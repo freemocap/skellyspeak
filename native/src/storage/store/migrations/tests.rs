@@ -2,6 +2,8 @@ use super::*;
 
 #[path = "blob_reference_tests.rs"]
 mod blob_references;
+#[path = "standard_model_default_tests.rs"]
+mod standard_model_default;
 
 #[path = "assessment_tests.rs"]
 mod assessment;

@@ -33,6 +33,7 @@ mod v72_streaks;
 mod v73_motion;
 mod v74_content;
 mod v75_blob_references;
+mod v76_standard_model_default;
 
 const MIN_VERSION: i32 = 45;
 const BASELINE: &str = include_str!("v45.sql");
@@ -194,6 +195,11 @@ const STEPS: &[Step] = &[
         from: 74,
         apply: v75_blob_references::apply,
         validate: v75_blob_references::validate,
+    },
+    Step {
+        from: 75,
+        apply: v76_standard_model_default::apply,
+        validate: v76_standard_model_default::validate,
     },
 ];
 

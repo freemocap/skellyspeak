@@ -526,7 +526,7 @@ mod tests {
         let database = db();
         let endpoint = settings(&database).unwrap().custom;
         let models = crate::ai::connections::configuration::config(&database).unwrap();
-        assert_eq!(models.standard_model, "google/gemini-2.5-flash");
+        assert_eq!(models.standard_model, "google/gemini-3-flash-preview");
         assert_eq!(models.fast_model, "google/gemini-2.5-flash-lite");
         assert_eq!(models.audio.transcription.model, "whisper-large-v3");
         assert!(endpoint.bearer_auth);
@@ -663,7 +663,7 @@ mod tests {
         let chat = resolve(&db, Capability::Chat).unwrap();
         assert!(chat.credential.is_none());
         assert_eq!(chat.url, "http://127.0.0.1:1234/v1/operations");
-        assert_eq!(chat.model, "google/gemini-2.5-flash");
+        assert_eq!(chat.model, "google/gemini-3-flash-preview");
         assert_eq!(
             resolve(&db, Capability::Transcription).unwrap().model,
             "whisper-large-v3"

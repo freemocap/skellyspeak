@@ -30,7 +30,7 @@ fn reference_indexes_preserve_originals_and_rollback_then_reopen() {
     let originals = rows(&db, "ai_content_records");
     let chunks = content_chunks(&db);
     assert!(
-        run_chain(&mut db, 74, 75, STEPS, |_| Err(AppError::new(
+        run_chain(&mut db, 74, 75, &STEPS[..30], |_| Err(AppError::new(
             ErrorCode::Storage,
             "injected"
         )))
@@ -46,7 +46,7 @@ fn reference_indexes_preserve_originals_and_rollback_then_reopen() {
         .unwrap(),
         0
     );
-    run_chain(&mut db, 74, 75, STEPS, v75_blob_references::validate).unwrap();
+    run_chain(&mut db, 74, 75, &STEPS[..30], v75_blob_references::validate).unwrap();
     assert_eq!(rows(&db, "learner"), before);
     assert_eq!(rows(&db, "ai_content_records"), originals);
     assert_eq!(content_chunks(&db), chunks);

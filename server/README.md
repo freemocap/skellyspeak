@@ -321,7 +321,7 @@ For other builds, set AI access to Custom URL manually with:
 
 In the separate Models section, example selections are:
 
-- Standard model: `google/gemini-2.5-flash`
+- Standard model: `google/gemini-3-flash-preview`
 - Fast model: `google/gemini-2.5-flash-lite`
 - Transcription model, when enabled: `whisper-large-v3`
 
