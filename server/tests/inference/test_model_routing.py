@@ -204,3 +204,26 @@ async def test_audio_named_model_with_text_output_is_not_rejected_by_grouped_rou
     response = await proxy.post('/v1/operations', json=request)
     assert json.loads(response.text.splitlines()[0])['code'] == 'OPENROUTER_HTTP_400'
     assert len(sent) == 1
+
+
+@pytest.mark.asyncio
+async def test_retired_default_model_is_aliased_server_side_for_existing_clients(proxy, monkeypatch):
+    sent = []
+    def respond(request):
+        body = json.loads(request.content)
+        sent.append(body)
+        return httpx.Response(200, json={
+            'id': 'ok',
+            'model': body['model'],
+            'choices': [{'message': {'content': 'Hola'}, 'finish_reason': 'stop'}],
+            'usage': {'cost': 0.00001, 'total_tokens': 5},
+        })
+    upstream(monkeypatch, respond)
+    request = envelope(2)
+    request['items'][0]['request']['model'] = 'google/gemini-2.5-flash'
+    request['items'][1]['request']['model'] = routing.LITE
+    response = await proxy.post('/v1/operations', json=request)
+    assert response.status_code == 200
+    events = [json.loads(line) for line in response.text.splitlines()]
+    assert [e['type'] for e in events] == ['result', 'result', 'complete']
+    assert sorted(b['model'] for b in sent) == sorted([routing.FLASH, routing.LITE])

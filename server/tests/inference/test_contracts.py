@@ -62,7 +62,8 @@ def test_structured_schema_is_preserved_with_server_owned_routing() -> None:
     assert "provider" not in source
     assert accepted.payload["provider"]["allow_fallbacks"] is False
     assert accepted.payload["provider"]["require_parameters"] is True
-    assert accepted.reserve_micros == math.ceil((len(json.dumps(source, ensure_ascii=False).encode("utf-8")) + 1024) * 0.3 + 2048 * 2.5)
+    assert accepted.payload["model"] == "google/gemini-3-flash-preview"
+    assert accepted.reserve_micros == math.ceil((len(json.dumps(source, ensure_ascii=False).encode("utf-8")) + 1024) * 0.5 + 2048 * 3.0)
 
 
 @pytest.mark.parametrize("response_format", [
