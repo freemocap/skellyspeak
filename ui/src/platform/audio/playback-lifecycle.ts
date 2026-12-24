@@ -1,6 +1,7 @@
 import { unlockSpeechAudio } from './speech-context'
 import { setPlaybackAllowed } from './speech'
 import { setRewardPlaybackAllowed, unlockRewardAudio } from './reward-sounds'
+import { setWorldSoundAllowed, unlockWorldSound } from './world/world-sound'
 
 export interface PlaybackLifecycle {
   focus: (focused: boolean) => void
@@ -19,6 +20,7 @@ export function installPlaybackLifecycle(): PlaybackLifecycle {
     const stopCapture = document.visibilityState === 'hidden' || [...blocked].some(reason => reason !== 'focus')
     setPlaybackAllowed(allowed, stopCapture)
     setRewardPlaybackAllowed(allowed)
+    setWorldSoundAllowed(allowed)
   }
   const setBlocked = (reason: string, value: boolean): void => {
     if (value) blocked.add(reason)
@@ -38,6 +40,7 @@ export function installPlaybackLifecycle(): PlaybackLifecycle {
     if (event.isTrusted && document.visibilityState === 'visible') focus(true)
     unlockRewardAudio()
     unlockSpeechAudio()
+    unlockWorldSound()
   }
   const visibility = (): void => setBlocked('visibility', document.visibilityState === 'hidden')
   const pageHide = (): void => setBlocked('page', true)
@@ -79,6 +82,7 @@ export function installPlaybackLifecycle(): PlaybackLifecycle {
       document.removeEventListener('visibilitychange', visibility)
       setPlaybackAllowed(false)
       setRewardPlaybackAllowed(false)
+      setWorldSoundAllowed(false)
     },
   }
 }

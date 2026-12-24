@@ -19,6 +19,22 @@ export function onSpeechInterrupted(listener: () => void): () => void {
 }
 const notifyInterrupted = () => { for (const listener of [...interruptionListeners]) listener() }
 
+/** Who has the word: the learner into the microphone, somebody aloud, or nobody. */
+export type Voices = 'recording' | 'speaking' | null
+const voiceListeners = new Set<(voices: Voices) => void>()
+let voicesNow: Voices = null
+/** Tells whenever that changes, before a recording begins. */
+export function onVoices(listener: (voices: Voices) => void): () => void {
+  voiceListeners.add(listener)
+  return () => { voiceListeners.delete(listener) }
+}
+function noteVoices(): void {
+  const now = capturing ? 'recording' : active ? 'speaking' : null
+  if (now === voicesNow) return
+  voicesNow = now
+  for (const listener of [...voiceListeners]) listener(now)
+}
+
 let active: ActiveSpeechPlayback | null = null
 // A permit is invalidated by suspension even if focus returns before an async
 // audio read completes. Returning to the app must never resume abandoned speech.
@@ -44,6 +60,7 @@ export function beginCapture(onSuspend?: () => void): object {
   active?.suspend()
   permit = null
   notifyInterrupted()
+  noteVoices()
   return token
 }
 
@@ -54,6 +71,7 @@ export function endCapture(token: object): void {
   capturing = null
   captureSuspension = null
   if (lifecycleAllowed) permit ??= {}
+  noteVoices()
 }
 
 /// Registration is exclusive: a new utterance replaces the previous one, and a
@@ -61,6 +79,7 @@ export function endCapture(token: object): void {
 export function registerSpeechPlayback(playback: ActiveSpeechPlayback | null): void {
   if (playback && !permit) { playback.suspend(); return }
   active = playback
+  noteVoices()
 }
 
 /** Lifecycle suspension stops the active utterance; returning never resumes it. */

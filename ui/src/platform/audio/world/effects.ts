@@ -1,0 +1,94 @@
+import type { Instruments } from './instruments'
+
+/** Short sounds with a cause that can be seen. */
+export type Ground = 'grass' | 'stone' | 'sand' | 'wood' | 'snow'
+export type Effect =
+  | { kind: 'step'; on: Ground }
+  | { kind: 'press' | 'open' | 'close' | 'clouds' | 'hammer' | 'bought' }
+  /** One syllable of somebody's voice, at their pitch in Hz. */
+  | { kind: 'syllable'; voice: number }
+
+interface Puff { type: BiquadFilterType; tone: number; sharp: number; long: number; loud: number; to?: number; rise?: number }
+
+const STEPS: Record<Ground, readonly Puff[]> = {
+  grass: [{ type: 'bandpass', tone: 900, sharp: 0.7, long: 0.1, loud: 0.42, rise: 0.02 }],
+  stone: [{ type: 'bandpass', tone: 1900, sharp: 1.2, long: 0.035, loud: 0.46 }, { type: 'lowpass', tone: 260, sharp: 0.8, long: 0.06, loud: 1 }],
+  sand: [{ type: 'highpass', tone: 2400, sharp: 0.5, long: 0.1, loud: 0.12, rise: 0.03 }, { type: 'lowpass', tone: 500, sharp: 0.5, long: 0.07, loud: 0.36 }],
+  wood: [{ type: 'bandpass', tone: 420, sharp: 4, long: 0.07, loud: 1.6 }, { type: 'bandpass', tone: 1500, sharp: 1, long: 0.02, loud: 0.28 }],
+  snow: [{ type: 'bandpass', tone: 1300, sharp: 0.9, long: 0.13, loud: 0.42, rise: 0.05, to: 700 }],
+}
+
+export function createEffects(context: BaseAudioContext, out: AudioNode, instruments: Instruments) {
+  let last = 0
+
+  function puff({ type, tone, sharp, long, loud, to, rise = 0.003 }: Puff, at: number): void {
+    const source = context.createBufferSource()
+    source.buffer = instruments.hiss()
+    const filter = context.createBiquadFilter()
+    filter.type = type; filter.Q.value = sharp
+    filter.frequency.setValueAtTime(tone * (0.9 + Math.random() * 0.2), at)
+    if (to) filter.frequency.exponentialRampToValueAtTime(to, at + long)
+    const gain = context.createGain()
+    gain.gain.setValueAtTime(0, at)
+    gain.gain.linearRampToValueAtTime(loud * (0.8 + Math.random() * 0.4), at + rise)
+    gain.gain.setTargetAtTime(0, at + rise, long / 3)
+    source.connect(filter).connect(gain).connect(out)
+    source.onended = () => { gain.disconnect() }
+    source.start(at, Math.random() * 3); source.stop(at + rise + long * 2.5)
+  }
+  function tone(frequency: number, at: number, long: number, loud: number, type: OscillatorType = 'sine', to = frequency): void {
+    const source = context.createOscillator()
+    source.type = type
+    source.frequency.setValueAtTime(frequency, at)
+    if (to !== frequency) source.frequency.exponentialRampToValueAtTime(to, at + long)
+    const gain = context.createGain()
+    gain.gain.setValueAtTime(0, at)
+    gain.gain.linearRampToValueAtTime(loud, at + 0.004)
+    gain.gain.exponentialRampToValueAtTime(0.0008, at + long)
+    source.connect(gain).connect(out)
+    source.onended = () => { gain.disconnect() }
+    source.start(at); source.stop(at + long + 0.02)
+  }
+  function plucked(instrument: 'marimba' | 'bell' | 'nylon', pitch: number, at: number, loud: number): void {
+    const { buffer, rate } = instruments.note(instrument, pitch)
+    const source = context.createBufferSource()
+    const gain = context.createGain()
+    source.buffer = buffer; source.playbackRate.value = rate; gain.gain.value = loud
+    source.connect(gain).connect(out)
+    source.onended = () => { gain.disconnect() }
+    source.start(at)
+  }
+
+  /** Between two people a vowel is mostly its two strongest overtones. */
+  function syllable(voice: number, at: number): void {
+    const pitch = voice * (0.92 + Math.random() * 0.2)
+    const vowel = [[700, 1200], [420, 2000], [320, 2300], [480, 900]][Math.floor(Math.random() * 4)]
+    const source = context.createOscillator()
+    source.type = 'sawtooth'
+    source.frequency.setValueAtTime(pitch, at); source.frequency.linearRampToValueAtTime(pitch * 0.94, at + 0.08)
+    const gain = context.createGain()
+    gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(0.42, at + 0.012); gain.gain.linearRampToValueAtTime(0, at + 0.085)
+    for (const [index, frequency] of vowel.entries()) {
+      const throat = context.createBiquadFilter()
+      throat.type = 'bandpass'; throat.frequency.value = frequency; throat.Q.value = 5 + index * 2
+      source.connect(throat).connect(gain)
+    }
+    gain.connect(out)
+    source.onended = () => { gain.disconnect() }
+    source.start(at); source.stop(at + 0.1)
+  }
+
+  return (effect: Effect): void => {
+    const now = context.currentTime
+    switch (effect.kind) {
+      case 'step': for (const part of STEPS[effect.on]) puff(part, now); return
+      case 'syllable': if (now - last < 0.06) return; last = now; syllable(effect.voice, now); return
+      case 'press': tone(620, now, 0.05, 0.24, 'triangle', 480); puff({ type: 'bandpass', tone: 2200, sharp: 1, long: 0.016, loud: 0.2 }, now); return
+      case 'open': plucked('marimba', 67, now, 0.13); plucked('marimba', 74, now + 0.06, 0.13); return
+      case 'close': plucked('marimba', 71, now, 0.1); plucked('marimba', 64, now + 0.06, 0.1); return
+      case 'clouds': puff({ type: 'bandpass', tone: 380, sharp: 0.6, long: 1.1, loud: 0.3, rise: 0.45, to: 900 }, now); return
+      case 'hammer': tone(190, now, 0.09, 0.32, 'triangle', 120); puff({ type: 'bandpass', tone: 2600, sharp: 2, long: 0.03, loud: 0.3 }, now); return
+      case 'bought': for (const [index, pitch] of [72, 76, 79, 84].entries()) plucked('bell', pitch, now + index * 0.075, 0.12); return
+    }
+  }
+}
