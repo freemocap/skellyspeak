@@ -10,7 +10,7 @@ import { useI18n } from '../../components/localization/i18n'
 import { InfoTip } from '../../components/controls/InfoTip'
 import { configureAudioVolumes } from '../../platform/audio/audio-volume'
 import { configureRewardSounds } from '../../platform/audio/reward-sounds'
-import { MusicVolume } from './MusicVolume'
+import { VillageVolumes } from './VillageVolumes'
 import { MicrophoneSelector } from '../../components/media/MicrophoneSelector'
 import { MicrophoneCheck } from '../../components/media/MicrophoneCheck'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
@@ -364,7 +364,7 @@ export function SettingsModal({
             onChange={event => setSettings({ ...settings, [key]: Number(event.target.value) })} />
           <output htmlFor={key}>{settings[key]}%</output>
         </div>)}
-        <MusicVolume />
+        <VillageVolumes />
         <div className="audio-volume-channel audio-effects-toggles">
           <label className="check-label"><input type="checkbox" checked={settings.reward_sounds !== 'no'}
             onChange={event => setSettings({ ...settings, reward_sounds: event.target.checked ? 'yes' : 'no' })} />{tr("Sound effects")}</label>

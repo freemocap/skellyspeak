@@ -7,10 +7,11 @@ import { SILENCE, createOutdoors, type Outdoors, type Surroundings } from './sur
 import { PASSES, type Tune } from './tune'
 
 /** Everything the world lets be heard, in one place: its music, what is around the
- * learner, and what they do. Voices always come first. A recording silences all of it
- * before the microphone opens, or it would be recorded too; somebody speaking is heard over
- * it; and it stops with the window. It begins with the first touch or key press, because
- * no platform lets a page make a sound before that. */
+ * learner, and what they do. Voices always come first. When a conversation begins the music
+ * dies away and only a breath of the outdoors is left, so there is nothing to break off when
+ * the microphone opens; that last breath goes as well, or it would be recorded. Afterwards
+ * all of it comes back as slowly as it went. It begins with the first touch or key press,
+ * because no platform lets a page make a sound before that. */
 
 export interface Place {
   tune: Tune | null
@@ -41,21 +42,23 @@ let broken = false
 let volumes = { music: 0.5, effects: 0.5 }
 let voices: 'recording' | 'speaking' | null = null
 let place: Place | null = null
-/** In a conversation the music steps back. */
+/** Somebody is being talked with. */
 let inside = false
 let timer: ReturnType<typeof setInterval> | null = null
 let next = { bar: 0, pass: 0, at: 0 }
 
-const loudness = () => !allowed || voices === 'recording' ? 0 : voices === 'speaking' ? 0.22 : 1
+const loudness = () => !allowed || voices === 'recording' ? 0 : voices === 'speaking' ? 0.35 : 1
 
 function settle(): void {
   if (!studio) return
   const { context, music, around, doing, all } = studio
   const ease = (gain: GainNode, to: number, within: number) => { gain.gain.cancelScheduledValues(context.currentTime); gain.gain.setTargetAtTime(to, context.currentTime, within) }
-  ease(all, loudness(), voices === 'recording' ? 0.012 : 0.25)
-  // Silence is meant at once; everything else comes and goes.
-  ease(music, volumes.music * (inside ? 0.45 : 1) * (place?.night ? 0.8 : 1), volumes.music ? 0.4 : 0.05)
-  ease(around, volumes.effects * (inside ? 0.6 : 1), volumes.effects ? 0.4 : 0.05)
+  // From next to nothing this is no jolt. From a loud place, a spoken phrase out in the
+  // village for instance, it still is quick enough for the microphone.
+  ease(all, loudness(), voices === 'recording' ? 0.05 : 0.35)
+  // Turning it off is meant at once; everything else comes and goes.
+  ease(music, inside ? 0 : volumes.music * (place?.night ? 0.8 : 1), volumes.music ? (inside ? 0.7 : 1.2) : 0.05)
+  ease(around, volumes.effects * (inside ? 0.3 : 1), volumes.effects ? 0.9 : 0.05)
   ease(doing, volumes.effects, 0.05)
 }
 

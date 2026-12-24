@@ -7,10 +7,9 @@ import { useWorldSoundStore } from '../../../state/settings/world-sound'
 import { regionOf } from '../residents'
 import { TUNES, tuneOf } from './tunes'
 
-/** Volumes are set by ear: half way along the slider should sound half as loud. */
-const byEar = (percent: number) => (percent / 100) ** 0.6
-/** Where the sliders stand to begin with. There, everything is as loud as it was made. */
-const START = { music: 60, effects: 20 } as const
+/** Volumes are set by ear: half way along the slider should sound half as loud, and how loud
+ * something sounds grows more slowly than its waves do. */
+const byEar = (percent: number) => (percent / 100) ** (5 / 3)
 
 /** Everything there is to hear in the world while it is on screen: the music of the place,
  * and by day and by night what lives there. `water` is how near the learner is to some. */
@@ -24,15 +23,12 @@ export function useWorldSound({ active, catalog, village, now, water, talking }:
   talking: boolean
 }): void {
   const settings = useSettingsStore(state => state.settings)
-  const { music, muted } = useWorldSoundStore()
+  const { music, sounds, muted } = useWorldSoundStore()
+  const master = settings?.master_volume ?? 100
   useEffect(() => {
-    if (!settings) return
-    const { master_volume: master, effects_volume: effects, reward_sounds: wanted } = settings
-    setWorldVolumes({
-      music: muted ? 0 : byEar(master) * byEar(music) / byEar(START.music),
-      effects: muted || wanted === 'no' ? 0 : byEar(master) * Math.min(2, byEar(effects) / byEar(START.effects)),
-    })
-  }, [settings, music, muted])
+    const all = muted ? 0 : byEar(master)
+    setWorldVolumes({ music: all * byEar(music), effects: all * byEar(sounds) })
+  }, [master, music, sounds, muted])
 
   const night = village !== null && darkness(sunHeight(village.globeLat, village.globeLon, now)) > 0.6
   const place = useMemo((): Place | null => {

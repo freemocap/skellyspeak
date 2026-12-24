@@ -9,9 +9,9 @@ const VILLAGE = { tune: TUNE, night: false, surroundings: SILENCE }
 class Param { value = 0; aim = 0; setValueAtTime(to: number) { this.value = this.aim = to } linearRampToValueAtTime() {} exponentialRampToValueAtTime() {} cancelScheduledValues() {} setTargetAtTime(to: number) { this.aim = to } }
 const contexts: Context[] = []
 class Context {
-  currentTime = 0; sampleRate = 2000; state = 'running'; destination = {}; started = 0; into: { gain: Param }[] = []
+  currentTime = 0; sampleRate = 2000; state = 'running'; destination = {}; started = 0; into: { gain: Param }[] = []; joined: { gain: Param }[] = []
   constructor() { contexts.push(this) }
-  node(more: object = {}) { const node = { gain: new Param(), frequency: new Param(), Q: new Param(), pan: new Param(), playbackRate: new Param(), disconnect() {}, start: () => { this.started += 1 }, stop() {}, ...more, connect: (to: object) => { if (to === this.limit) this.into.push(node); return to } }; return node }
+  node(more: object = {}) { const node = { gain: new Param(), frequency: new Param(), Q: new Param(), pan: new Param(), playbackRate: new Param(), disconnect() {}, start: () => { this.started += 1 }, stop() {}, ...more, connect: (to: object) => { if (to === this.limit) this.into.push(node); if (to === this.into[0]) this.joined.push(node); return to } }; return node }
   limit = this.node({ threshold: new Param(), ratio: new Param(), attack: new Param(), release: new Param() })
   createDynamicsCompressor() { return this.limit }
   createGain() { return this.node() }
@@ -60,6 +60,22 @@ it('is silent before a recording begins, and comes back after it', () => {
   expect(context.started).toBe(started)
   speech.endCapture(token)
   expect(context.heard).toBe(1)
+})
+
+it('leaves nothing to break off by the time somebody speaks into the microphone', () => {
+  const context = playing()
+  /** The music and the outdoors, in the order they are joined to what is heard. */
+  const parts = () => context.joined.map(node => node.gain.aim)
+  expect(parts()[0]).toBe(1)
+  sound.setInside(true)
+  expect(parts()[0]).toBe(0)
+  expect(parts()[1]).toBeLessThan(0.5)
+  const quiet = parts()
+  const token = speech.beginCapture()
+  speech.endCapture(token)
+  expect(parts()).toEqual(quiet)
+  sound.setInside(false)
+  expect(parts()[0]).toBe(1)
 })
 
 it('steps back while somebody is speaking', () => {
