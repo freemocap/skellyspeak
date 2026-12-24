@@ -1,22 +1,29 @@
+import { useCallback, useState } from 'react'
 import { nextUpgrade } from '../../../domain/world/economy'
 import { useI18n } from '../../../components/localization/i18n'
-import type { VillageBuildingView, VillageNpcView, VillageView, WorldCatalog } from '../../../generated/contracts'
+import type { LocalPhrases } from '../../../domain/world/phrasebook'
+import type { VillageBuildingView, VillageView, WorldCatalog } from '../../../generated/contracts'
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
-import { Coins, Hearts } from '../Counters'
+import { Coins } from '../Counters'
 import { BuildPlan } from './BuildPlan'
-import { Portrait } from '../Portrait'
-import { archetypeOf, occupationOf, tierOf } from '../residents'
+import { archetypeOf, tierOf } from '../residents'
+import { ResidentRow } from './ResidentRow'
+import { Room } from '../Room'
 import { ScenePanel } from '../ScenePanel'
+import { pitchOf } from '../sound/voices'
+import { SpokenLine } from '../SpokenLine'
 import { Shelves } from './Shelves'
 import type { Covered } from '../covered'
 
 /** One part of the village: who is there, what it sells, and what it could become.
  * The square's notice board lists the plans for everywhere else as well. */
-export function PlacePanel({ building, village, catalog, language, now, coins, discount, busy, onTalk, onAsk, onPoint, onBuild, onVisit, onRules, onClose, onCover }: {
+export function PlacePanel({ building, village, catalog, language, phrases, now, coins, discount, busy, onTalk, onAsk, onPoint, onBuild, onVisit, onRules, onClose, onCover }: {
   building: VillageBuildingView
   village: VillageView
   catalog: WorldCatalog
   language: LanguageInfo
+  /** Null where the language still lacks them. */
+  phrases: LocalPhrases | null
   now: Date
   coins: number
   discount: number
@@ -36,10 +43,17 @@ export function PlacePanel({ building, village, catalog, language, now, coins, d
   const title = built ? tr(tierOf(archetype, building.tier).name) : tr('Empty plot')
   const here = village.npcs.filter(npc => npc.slotId === building.slotId)
   const keeper = here.find(npc => npc.role === 'shopkeeper')
+  const [host] = here
+  const [speaking, setSpeaking] = useState(true)
+  const spoken = useCallback(() => setSpeaking(false), [])
   const elsewhere = archetype.role === 'plaza' ? village.buildings.filter(entry => entry.slotId !== building.slotId) : []
-  return <ScenePanel label={title} onClose={onClose} onCover={onCover} heading={<h2 className="world-heading">{title}</h2>}>
+  return <ScenePanel label={title} onClose={onClose} onCover={onCover} heading={<h2 className="world-heading">{title}</h2>} picture={host &&
+    <Room catalog={catalog} village={village} npc={host} now={now} speaking={speaking}>
+      <SpokenLine text={language.greeting.text} language={language.languageTag} direction={language.direction} voice={pitchOf(catalog, village, host)} onSpoken={spoken} />
+      {language.greeting.romanized && <small>{language.greeting.romanized}</small>}
+    </Room>}>
     {here.map(npc => <ResidentRow key={npc.id} npc={npc} catalog={catalog} language={language} busy={busy} onTalk={() => onTalk(npc.id)} />)}
-    {keeper && <Shelves catalog={catalog} tier={building.tier} keeper={keeper} coins={coins} busy={busy} onAsk={onAsk} onPoint={onPoint} />}
+    {keeper && <Shelves catalog={catalog} tier={building.tier} keeper={keeper} language={language} goods={phrases?.goods ?? {}} coins={coins} busy={busy} onAsk={onAsk} onPoint={onPoint} />}
     <section className="scene-panel-part" aria-label={tr('Next improvement')}>
       <h3 className="part-title">{built ? tr('Next improvement') : tr('Could be built here')}</h3>
       <BuildPlan key={`${building.slotId}:${building.tier}`} building={building} village={village} catalog={catalog} now={now} coins={coins} discount={discount} busy={busy} onBuild={onBuild} />
@@ -50,19 +64,6 @@ export function PlacePanel({ building, village, catalog, language, now, coins, d
       <button type="button" className="world-link" onClick={onRules}>{tr('How the village works')}</button>
     </section>}
   </ScenePanel>
-}
-
-function ResidentRow({ npc, catalog, language, busy, onTalk }: { npc: VillageNpcView; catalog: WorldCatalog; language: LanguageInfo; busy: boolean; onTalk: () => void }) {
-  const tr = useI18n()
-  return <div className="resident-row">
-    <Portrait look={npc.look} id={npc.id} scale={1} />
-    <div>
-      <strong lang={language.languageTag} dir={language.direction}>{npc.displayName}</strong>
-      <span className="world-note">{tr(occupationOf(catalog, npc))}</span>
-      <Hearts level={npc.hearts} />
-    </div>
-    <button type="button" className="world-button" disabled={busy} aria-label={tr('Talk to {name}', { name: npc.displayName })} onClick={onTalk}>{tr('Talk')}</button>
-  </div>
 }
 
 function PlanRow({ building, village, catalog, coins, discount, onVisit }: { building: VillageBuildingView; village: VillageView; catalog: WorldCatalog; coins: number; discount: number; onVisit: () => void }) {

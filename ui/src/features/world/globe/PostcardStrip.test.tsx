@@ -15,7 +15,11 @@ let destinations: Destination[]
 beforeAll(async () => {
   answerNative(() => ({ languages: bundledLanguages }))
   await loadLanguages()
-  destinations = worldCatalog.regions.regions.map(region => ({ region, language: languageFor(region.default_language)!, village: villages.find(village => village.regionId === region.id) ?? null }))
+  const { regions, open_languages: opened } = worldCatalog.regions
+  destinations = regions.map(region => {
+    const village = villages.find(village => village.regionId === region.id) ?? null
+    return { region, language: languageFor(region.default_language)!, village, open: village !== null || opened.includes(region.default_language) }
+  })
 })
 const scrolled = vi.fn()
 beforeEach(() => {
@@ -44,6 +48,19 @@ it('names every place, what is spoken there, and the level of a village that is'
   open()
   expect(card('oaxaca-valley')).toHaveTextContent('Oaxaca ValleySpanish')
   expect(card('kyoto-lanes')).toHaveTextContent('Cedar LanesJapanese · Level 1')
+})
+
+it('says which places are still being made, and leaves out no village that already stands', () => {
+  const { onPick } = open()
+  const closed = destinations.filter(destination => !destination.open).map(({ region }) => region.id)
+  expect(closed).toContain('provence-village')
+  for (const { region } of destinations) {
+    const soon = closed.includes(region.id)
+    expect(card(region.id).hasAttribute('aria-disabled'), region.id).toBe(soon)
+    expect(/Coming soon/.test(card(region.id).textContent), region.id).toBe(soon)
+  }
+  fireEvent.click(card('provence-village'))
+  expect(onPick).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ open: false, village: null }))
 })
 
 it('steps along the row, and stops offering to where it ends', () => {
@@ -84,8 +101,8 @@ it('points the globe at whatever is under the pointer', () => {
 
 it('brings the card of a place chosen on the globe into view', () => {
   const { choose } = open()
-  const shown = vi.spyOn(card('provence-village'), 'scrollIntoView')
-  choose('provence-village')
-  expect(card('provence-village')).toHaveAttribute('aria-current', 'true')
+  const shown = vi.spyOn(card('levant-hills'), 'scrollIntoView')
+  choose('levant-hills')
+  expect(card('levant-hills')).toHaveAttribute('aria-current', 'true')
   expect(shown).toHaveBeenCalledWith({ inline: 'center', block: 'nearest', behavior: 'smooth' })
 })

@@ -6,7 +6,9 @@ import { answerNative, type NativeStandIn } from '../../../tests/fixtures/native
 import { pass, until } from '../../../tests/fixtures/pace'
 import { createWorldStandIn, worldCatalog, type StandInOptions, type WorldStandIn } from '../../../tests/fixtures/world'
 import { I18nProvider } from '../../components/localization/i18n'
+import type { EffortProgress } from '../../generated/contracts'
 import { loadLanguages } from '../../platform/ipc/tauri'
+import { EffortProgressContext } from '../../state/learning/EffortProgressContext'
 import { useSettingsStore } from '../../state/settings/settings'
 import { useWorldStore } from '../../state/world/world'
 import type { Settings } from '../../types'
@@ -25,7 +27,8 @@ vi.mock('./globe/studio', async () => {
 const NOON = new Date('2026-06-21T18:00:00Z')
 const { economy_rewards: pay } = worldCatalog.behavioralShaping
 const regionOf = (id: string) => worldCatalog.regions.regions.find(region => region.id === id)!
-const residentsOf = (id: string) => regionOf(id).residents.map(person => person.name)
+/** The people of a place, by the names an English reader can say. */
+const residentsOf = (id: string) => regionOf(id).residents.map(person => person.romanized_name ?? person.name)
 const greetingOf = (language: string) => bundledLanguages.find(entry => entry.id === language)!.greeting.text
 
 let stand: WorldStandIn
@@ -39,9 +42,18 @@ async function open(options: StandInOptions = {}, before: () => void = () => {})
   await loadLanguages()
   before()
   const onTalk = vi.fn<(conversationId: string) => Promise<void>>(async () => {})
-  const page = (active: boolean) => <I18nProvider locale="english"><WorldPage active={active} onTalk={onTalk} clock={() => NOON} /></I18nProvider>
-  const { rerender } = render(page(true))
-  return { onTalk, goAway: () => rerender(page(false)), comeBack: () => rerender(page(true)) }
+  let [shown, understood] = [true, 0]
+  const page = () => <I18nProvider locale="english">
+    <EffortProgressContext value={{ target: 'spanish', value: { partnerUnderstood: understood, revisionsSent: 0 } as EffortProgress, error: null, arrived: [], effects: true }}><WorldPage active={shown} onTalk={onTalk} clock={() => NOON} /></EffortProgressContext>
+  </I18nProvider>
+  const { rerender } = render(page())
+  return {
+    onTalk,
+    goAway: () => { shown = false; rerender(page()) },
+    comeBack: () => { shown = true; rerender(page()) },
+    /** The app has worked out that somebody understood the learner. */
+    understand: (npcId: string) => { stand.understand(npcId); understood += 1; rerender(page()) },
+  }
 }
 const press = (name: string | RegExp, within_: HTMLElement = document.body) => fireEvent.click(within(within_).getByRole('button', { name }))
 const map = () => screen.getByRole('region', { name: 'World map' })
@@ -61,14 +73,27 @@ describe('the first village', () => {
   it('is settled with one press, and its people speak its language', async () => {
     await open()
     await until(map)
-    fireEvent.click(placeOnMap('kyoto-lanes'))
-    const plan = screen.getByRole('dialog', { name: 'Cedar Lanes' })
-    expect(plan).toHaveTextContent(greetingOf('japanese'))
+    fireEvent.click(placeOnMap('levant-hills'))
+    const plan = screen.getByRole('dialog', { name: 'Levant Hills' })
+    expect(plan).toHaveTextContent(greetingOf('arabic'))
     press('Settle here', plan)
-    const scene = await until(() => { const scene = village('Cedar Lanes'); expect(people(scene).length).toBeGreaterThan(0); return scene })
-    expect(native.asked('create_village')).toEqual([{ sessionId: 'fixture-session', input: { regionId: 'kyoto-lanes', templateId: regionOf('kyoto-lanes').default_template, name: 'Cedar Lanes', languageId: 'japanese', varietyId: regionOf('kyoto-lanes').default_variety, flavor: null } }])
-    expect(residentsOf('kyoto-lanes')).toEqual(expect.arrayContaining(people(scene)))
+    const scene = await until(() => { const scene = village('Levant Hills'); expect(people(scene).length).toBeGreaterThan(0); return scene })
+    expect(native.asked('create_village')).toEqual([{ sessionId: 'fixture-session', input: { regionId: 'levant-hills', templateId: regionOf('levant-hills').default_template, name: 'Levant Hills', languageId: 'arabic', varietyId: regionOf('levant-hills').default_variety, flavor: null } }])
+    expect(residentsOf('levant-hills')).toEqual(expect.arrayContaining(people(scene)))
     expect(screen.queryByRole('region', { name: 'World map' })).not.toBeInTheDocument()
+  })
+
+  it('cannot be settled where the villages are still being made', async () => {
+    await open()
+    await until(map)
+    expect(placeOnMap('kyoto-lanes')).toHaveTextContent('Coming soon')
+    fireEvent.click(placeOnMap('kyoto-lanes'))
+    await pass(1)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    fireEvent.click(placeOnMap('oaxaca-valley'))
+    // Nor can one of those languages be moved to a place that is open.
+    const offered = within(within(screen.getByRole('dialog', { name: 'Oaxaca Valley' })).getByRole('combobox', { name: 'Language' })).getAllByRole('option').map(option => (option as HTMLOptionElement).value)
+    expect(offered.sort()).toEqual([...worldCatalog.regions.open_languages].sort())
   })
 
   it('can have another name, layout and language first', async () => {
@@ -77,14 +102,16 @@ describe('the first village', () => {
     fireEvent.click(placeOnMap('oaxaca-valley'))
     const plan = screen.getByRole('dialog', { name: 'Oaxaca Valley' })
     fireEvent.click(within(plan).getByRole('radio', { name: worldCatalog.templates.templates[1].label }))
-    fireEvent.change(within(plan).getByRole('textbox', { name: 'Village name' }), { target: { value: '  Le Village  ' } })
-    fireEvent.change(within(plan).getByRole('combobox', { name: 'Language' }), { target: { value: 'french' } })
-    expect(plan).toHaveTextContent(greetingOf('french'))
+    fireEvent.change(within(plan).getByRole('textbox', { name: 'Village name' }), { target: { value: '  Qarya  ' } })
+    fireEvent.change(within(plan).getByRole('combobox', { name: 'Language' }), { target: { value: 'arabic' } })
+    expect(plan).toHaveTextContent(greetingOf('arabic'))
     press('Settle here', plan)
-    const scene = await until(() => { const scene = village('Le Village'); people(scene); return scene })
-    expect(native.asked('create_village')).toMatchObject([{ input: { regionId: 'oaxaca-valley', templateId: worldCatalog.templates.templates[1].id, name: 'Le Village', languageId: 'french' } }])
-    // Nobody in Oaxaca speaks French, so people from where it is spoken move in.
-    expect(residentsOf('provence-village')).toEqual(expect.arrayContaining(people(scene)))
+    const scene = await until(() => { const scene = village('Qarya'); people(scene); return scene })
+    expect(native.asked('create_village')).toMatchObject([{ input: { regionId: 'oaxaca-valley', templateId: worldCatalog.templates.templates[1].id, name: 'Qarya', languageId: 'arabic' } }])
+    // Nobody in Oaxaca speaks Arabic, so people from where it is spoken move in.
+    const { varietyId } = stand.snapshot.villages[0]
+    const home = worldCatalog.regions.regions.find(region => region.default_language === 'arabic' && region.default_variety === varietyId)!
+    expect(residentsOf(home.id)).toEqual(expect.arrayContaining(people(scene)))
   })
 
   it('needs a name', async () => {
@@ -199,12 +226,19 @@ describe('the language being practised', () => {
   it('takes them to a place to settle where they have none', async () => {
     await open(two, () => practise('japanese'))
     await until(() => people(village('Cedar Lanes')))
-    choose('english', regionOf('cotswolds-green').default_variety)
-    expect(await until(() => within(map()).getByRole('dialog', { name: regionOf('cotswolds-green').label }))).toHaveTextContent(greetingOf('english'))
-    choose('french')
-    expect(await until(() => within(map()).getByRole('dialog', { name: regionOf('provence-village').label }))).toHaveTextContent(greetingOf('french'))
+    choose('arabic', regionOf('maghreb-oasis').default_variety)
+    expect(await until(() => within(map()).getByRole('dialog', { name: regionOf('maghreb-oasis').label }))).toHaveTextContent(greetingOf('arabic'))
     // The village they came from is still one press away.
     expect(screen.getByRole('button', { name: 'Back to Cedar Lanes' })).toBeInTheDocument()
+  })
+
+  it('moves nobody to a language that has no place yet', async () => {
+    await open(two, () => practise('japanese'))
+    await until(() => people(village('Cedar Lanes')))
+    choose('french', regionOf('provence-village').default_variety)
+    await pass(3)
+    expect(village('Cedar Lanes')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'World map' })).not.toBeInTheDocument()
   })
 
   it('moves nobody when it changes on another page', async () => {
@@ -250,7 +284,7 @@ describe('talking to somebody', () => {
     return await until(() => screen.getByRole('dialog', { name }))
   }
 
-  it('hands over to the conversation, and brings back what it earned', async () => {
+  it('opens the conversation, and goes on with it after a look at another page', async () => {
     const { onTalk, goAway, comeBack } = await open({ villages: ['oaxaca-valley'] })
     press('Talk', await walkUp())
     await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(`conversation-${KEEPER}`))
@@ -258,11 +292,34 @@ describe('talking to somebody', () => {
     goAway()
     stand.understand(KEEPER)
     comeBack()
-    expect(useWorldStore.getState().visit).toBeNull()
+    expect(useWorldStore.getState().visit).toMatchObject({ npcId: KEEPER })
     const total = stand.snapshot.coinBalance
     expect(total).toBe(worldCatalog.behavioralShaping.onboarding.starting_coins + pay.coins_per_understood_turn + pay.coins_per_first_meeting)
     await until(() => screen.getByRole('button', { name: `Bag and coins: ${total} coins` }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('is paid for what was only understood after the learner had left', async () => {
+    const { onTalk, goAway, comeBack, understand } = await open({ villages: ['oaxaca-valley'] })
+    press('Talk', await walkUp())
+    await until(() => expect(onTalk).toHaveBeenCalled())
+    goAway()
+    act(() => useWorldStore.getState().heard(1))
+    comeBack()
+    await pass(1)
+    expect(useWorldStore.getState().snapshot?.coinBalance).toBe(worldCatalog.behavioralShaping.onboarding.starting_coins)
+    understand(KEEPER)
+    const total = stand.snapshot.coinBalance
+    await until(() => screen.getByRole('button', { name: `Bag and coins: ${total} coins` }))
+  })
+
+  it('does not end when the app turns to the language of the village', async () => {
+    const { onTalk, understand } = await open({ villages: ['oaxaca-valley'] })
+    onTalk.mockImplementationOnce(async () => { understand('village-1:guide') })
+    press('Talk', await walkUp())
+    await until(() => expect(onTalk).toHaveBeenCalled())
+    await pass(0.4)
+    expect(useWorldStore.getState().visit).toMatchObject({ npcId: KEEPER })
   })
 
   it('stays in front of them when the conversation cannot be shown', async () => {

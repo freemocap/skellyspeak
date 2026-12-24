@@ -23,23 +23,51 @@ export function fitLens(device: Size, world: Size): Lens {
 
 const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(Math.max(least, most), value))
 
-/** Room to keep around whatever is being looked at: half a house to either side, and
- * from the middle of one down past its doorstep. */
-const ROOM = { x: 72, y: 42 }
+/** Room to keep around whatever is being looked at: half a house and whoever stands
+ * beside it to either side, and from the middle of one down past its doorstep. */
+const ROOM: Point = { x: 96, y: 42 }
+/** And around two people talking. They belong near the middle of the picture, even where
+ * that shows what lies past the edge of the village. */
+export const COMPANY: Point = { x: 96, y: 104 }
 
 /** The top left corner that puts `target` in the middle of what is left uncovered.
- * The view stops at the edge of the village, and only goes past it when a panel
- * would otherwise hide what the learner is looking at. Everything is in world pixels. */
-export function aim(lens: Lens, world: Size, target: Point, covered: Covered = NOTHING_COVERED): Point {
-  const along = (at: number, room: number, size: number, view: number, from: number, to: number) => clamp(
-    at - (from + to) / 2,
-    Math.min(0, Math.max(at - room - from, 0 - from)),
-    Math.max(size - view, Math.min(at + room - to, size - to)),
-  )
-  return {
-    x: along(target.x, ROOM.x, world.width, lens.width, covered.left, lens.width - covered.right),
-    y: along(target.y, ROOM.y, world.height, lens.height, 0, lens.height - covered.bottom),
+ * The view stops at the edge of the village, and only goes past it when a panel would
+ * otherwise hide what the learner is looking at, or for COMPANY. Everything is in world
+ * pixels. */
+export function aim(lens: Lens, world: Size, target: Point, covered: Covered = NOTHING_COVERED, around: Point = ROOM): Point {
+  const past = around === COMPANY
+  /** `middle` is where the target goes, as a share of what is uncovered. */
+  const along = (at: number, wanted: number, size: number, view: number, from: number, to: number, middle = 0.5) => {
+    // Where there is less, they still stand clear of its edges.
+    const room = Math.min(wanted, (to - from) * 0.32)
+    return clamp(
+      at - from - (to - from) * middle,
+      Math.min(0, past ? at - room - from : Math.max(at - room - from, 0 - from)),
+      Math.max(size - view, past ? at + room - to : Math.min(at + room - to, size - to)),
+    )
   }
+  return {
+    x: along(target.x, around.x, world.width, lens.width, covered.left, lens.width - covered.right),
+    // What people say stands above them, so they stand a little lower.
+    y: along(target.y, around.y, world.height, lens.height, 0, lens.height - covered.bottom, past ? 0.62 : 0.5),
+  }
+}
+
+/** One stretch of ground in view: where it lies in the village, and which part of the
+ * picture it shows. */
+interface Stretch { start: number; length: number; at: number; flipped: boolean }
+
+/** What of a picture `size` long shows between `from` and `from + length`, when it goes on
+ * past either end as its own mirror image. */
+export function reflected(from: number, length: number, size: number): Stretch[] {
+  const stretches: Stretch[] = []
+  for (let copy = Math.floor(from / size); copy * size < from + length; copy += 1) {
+    const start = Math.max(from, copy * size)
+    const end = Math.min(from + length, (copy + 1) * size)
+    const flipped = copy % 2 !== 0
+    stretches.push({ start, length: end - start, at: flipped ? (copy + 1) * size - end : start - copy * size, flipped })
+  }
+  return stretches
 }
 
 /** Ease towards a point: quick at first, settling softly, the same at any frame rate. */

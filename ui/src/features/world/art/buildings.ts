@@ -2,11 +2,11 @@ import { hash2 } from '../../../domain/world/noise'
 import type { RoofStyle, WallStyle } from '../../../generated/contracts'
 import { ACCENTS, CLEAR, RAMPS, type Ramp, type RampName } from './palette'
 import { at, disc, line, outline, put, rect, sprite, type Sprite } from './pixels'
-import { awning, barrel, bay, climber, counter, crate, door, lantern, sign, window } from './openings'
+import { awning, barrel, bay, bunting, climber, counter, crate, door, lantern, pot, sign, wallMap, window } from './openings'
 import { chimney, dormer, gableEnd, roof } from './roofs'
 import { cornice, footing, wall } from './walls'
 
-export type BuildingKind = 'shop' | 'home' | 'cafe' | 'workshop'
+export type BuildingKind = 'shop' | 'home' | 'cafe' | 'workshop' | 'welcome'
 
 /** Everything a region decides about one building. Geometry comes from what the
  * building is and how far it has been improved. */
@@ -47,6 +47,7 @@ const SHAPES: Record<BuildingKind, readonly Shape[]> = {
   home: [{ half: 29, storey: 30, upper: 0, roof: 32 }, { half: 38, storey: 32, upper: 0, roof: 38 }, { half: 46, storey: 31, upper: 25, roof: 40 }],
   cafe: [{ half: 27, storey: 31, upper: 0, roof: 24 }, { half: 41, storey: 34, upper: 0, roof: 34 }, { half: 50, storey: 33, upper: 26, roof: 34 }],
   workshop: [{ half: 32, storey: 30, upper: 0, roof: 26 }, { half: 45, storey: 33, upper: 0, roof: 36 }, { half: 52, storey: 33, upper: 24, roof: 40 }],
+  welcome: [{ half: 31, storey: 31, upper: 0, roof: 27 }, { half: 43, storey: 34, upper: 0, roof: 36 }, { half: 51, storey: 33, upper: 26, roof: 40 }],
 }
 
 export function building(kind: BuildingKind, tier: number, look: BuildingLook, seed: number): Building {
@@ -153,6 +154,27 @@ export function building(kind: BuildingKind, tier: number, look: BuildingLook, s
       }
     }
     sign(art, CX - half + (tier <= 1 ? -5 : 2), tier <= 1 ? top + 1 : floor - 8, 'cafe', wood)
+  } else if (kind === 'welcome') {
+    vent(CX + Math.round(half * 0.55))
+    const flags = [accent, RAMPS.gold, RAMPS.cream]
+    if (tier <= 1) {
+      entrance = 10
+      enter(CX + entrance)
+      wallMap(art, CX - half + 6, BASE - 21, 20, 13, wood)
+      bunting(art, CX - half + 1, top + 1, half * 2 - 2, flags)
+      lantern(art, glow, CX + entrance + 9, BASE - 22, RAMPS.gold)
+    } else {
+      enter(CX, 14, 23)
+      wallMap(art, CX - half + 8, BASE - 22, tier === 2 ? 20 : 26, 14, wood)
+      pane(CX + 15, BASE - 22, tier === 2 ? 18 : 24, 13, { box: RAMPS.pink })
+      bunting(art, CX - half + 2, floor + 2, half * 2 - 4, flags)
+      for (const side of [-1, 1]) pot(art, CX + side * 13 - 4, BASE, side < 0 ? RAMPS.gold : RAMPS.red)
+      if (tier === 3) {
+        upstairs(4, false)
+        for (const side of [-1, 1]) lantern(art, glow, CX + side * (half - 1) - 2, floor + 16, RAMPS.gold)
+      }
+    }
+    sign(art, CX + entrance - 5, floor - 13, 'welcome', wood)
   } else {
     vent(CX + Math.round(half * 0.5))
     if (tier <= 1) bay(art, glow, CX - 21, BASE - 22, 36, 22, wood)

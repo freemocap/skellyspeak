@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useI18n } from '../../components/localization/i18n'
 import { languageLabel } from '../../domain/language/language-label'
 import { darkness, sunHeight } from '../../domain/world/sun'
-import type { CreateVillageInput, VillageView } from '../../generated/contracts'
+import type { CreateVillageInput, Difficulty, VillageView } from '../../generated/contracts'
 import { languageFor } from '../../platform/ipc/tauri'
+import { useVisibleEffort } from '../../state/learning/EffortProgressContext'
 import { practise } from '../../state/settings/practised-language'
 import { useSettingsStore } from '../../state/settings/settings'
 import { useWorldStore } from '../../state/world/world'
@@ -11,7 +12,9 @@ import { GlobeScene, type GlobeHandle } from './globe/GlobeScene'
 import { Passage, type Heading, type PassageHandle } from './Passage'
 import { Glyph } from './PixelArt'
 import { whereSpoken } from './residents'
-import { TownScene } from './town/TownScene'
+import { playEffect } from '../../platform/audio/world/world-sound'
+import { useWorldSound } from './sound/useWorldSound'
+import { TownScene, type HeldTalk } from './town/TownScene'
 import { useLanguageChoice } from './useLanguageChoice'
 import { WorldRules } from './WorldRules'
 
@@ -26,9 +29,11 @@ const MINUTE = 60_000
 
 /** The home screen: the map of the world, and the villages on it. Only one of them
  * is ever drawn; clouds close over the change from one to the other. */
-export default function WorldPage({ active, onTalk, clock }: {
+export default function WorldPage({ active, talk: held = null, onTalk, clock }: {
   active: boolean
-  /** Puts a villager's conversation on screen, in place of the world. */
+  /** The conversation being held in the village, for as long as its window is open. */
+  talk?: HeldTalk | null
+  /** Opens the window for a villager's conversation. */
   onTalk: (conversationId: string) => Promise<void>
   /** The time everywhere in the village; reviews and tests set their own. */
   clock?: () => Date
@@ -49,14 +54,18 @@ export default function WorldPage({ active, onTalk, clock }: {
   const [broken, setBroken] = useState<{ error: unknown } | null>(null)
   if (broken) throw broken.error
 
-  // Coming back from a conversation ends the visit and shows what it earned.
+  // Coming back from another page shows what has been earned there.
   useEffect(() => {
     if (!active) return
     setNow(read.current())
-    endVisit()
     if (useWorldStore.getState().snapshot) void refresh()
     else void load()
-  }, [active, load, refresh, endVisit])
+  }, [active, load, refresh])
+  // The last thing said is often judged only once the learner is back outside, and paid then.
+  const effort = useVisibleEffort().value
+  const here = useRef(active)
+  here.current = active
+  useEffect(() => { if (here.current) void refresh() }, [refresh, effort?.partnerUnderstood, effort?.revisionsSent])
   useEffect(() => {
     if (!active) return
     const timer = setInterval(() => setNow(read.current()), MINUTE)
@@ -88,6 +97,7 @@ export default function WorldPage({ active, onTalk, clock }: {
   const travel = useCallback(async (heading: Heading, settled: () => Promise<Destination>, over?: string) => {
     if (travelling.current) return
     travelling.current = true
+    playEffect({ kind: 'clouds' })
     if (over) globe.current?.dive(over)
     const [to] = await Promise.all([settled(), passage.current?.cover(heading)])
     const drawn = new Promise<void>(done => { arrived.current = done })
@@ -129,15 +139,18 @@ export default function WorldPage({ active, onTalk, clock }: {
     if (!catalog || !snapshot || !scene || travelling.current || village?.languageId === language) return
     const own = snapshot.villages.find(entry => entry.languageId === language)
     if (own) { enter(own.id); return }
-    const { regions } = catalog.regions
-    const free = regions.filter(region => !snapshot.villages.some(entry => entry.regionId === region.id))
-    const place = whereSpoken(free, language, variety) ?? whereSpoken(regions, language, variety)
-    if (village) leave(village, place?.id)
-    else if (scene.kind === 'globe') setScene({ ...scene, showing: place?.id })
+    const { regions, open_languages: opened } = catalog.regions
+    const open = regions.filter(region => opened.includes(region.default_language))
+    const free = open.filter(region => !snapshot.villages.some(entry => entry.regionId === region.id))
+    const place = whereSpoken(free, language, variety) ?? whereSpoken(open, language, variety)
+    // Nowhere speaks it yet, so there is nowhere to go.
+    if (!place) return
+    if (village) leave(village, place.id)
+    else if (scene.kind === 'globe') setScene({ ...scene, showing: place.id })
   })
 
-  async function talk(villageId: string, npcId: string, errand: string | null): Promise<boolean> {
-    const opened = await talkTo(villageId, npcId, errand)
+  async function talk(villageId: string, npcId: string, errand: string | null, difficulty: Difficulty | null): Promise<boolean> {
+    const opened = await talkTo(villageId, npcId, errand, difficulty)
     if (!opened) return false
     try {
       await onTalk(opened.conversationId)
@@ -149,13 +162,18 @@ export default function WorldPage({ active, onTalk, clock }: {
     }
   }
 
+  const [water, setWater] = useState(0)
+  useWorldSound({ active, catalog, village: village ?? null, now, water, talking: held !== null })
+
   const failed = useCallback((reason: unknown) => setBroken({ error: reason }), [])
   const hold = useCallback((handle: GlobeHandle | null) => { globe.current = handle }, [])
-  return <div className="world-page">
+  // Every button here is a wooden one.
+  const pressed = (event: MouseEvent) => { if ((event.target as Element).closest('.world-button, .town-pin > button')) playEffect({ kind: 'press' }) }
+  return <div className="world-page" onClickCapture={pressed}>
     {catalog && snapshot && scene?.kind === 'globe' && <GlobeScene key={scene.turn} catalog={catalog} snapshot={snapshot} busy={busy} active={active} now={now} language={practising}
       arriving={scene.from} showing={scene.showing ?? null} onReady={ready} onFailed={failed} onVisit={enter} onFound={input => void found(input)} onRules={() => setRules(true)} handle={hold} />}
-    {catalog && snapshot && village && <TownScene key={scene!.turn} catalog={catalog} snapshot={snapshot} village={village} active={active} now={now}
-      onReady={ready} onFailed={failed} onLeave={() => leave(village)} onRules={() => setRules(true)} onTalk={(npcId, errand) => talk(village.id, npcId, errand)} />}
+    {catalog && snapshot && village && <TownScene key={scene!.turn} catalog={catalog} snapshot={snapshot} village={village} active={active} now={now} talk={held}
+      onReady={ready} onFailed={failed} onLeave={() => leave(village)} onRules={() => setRules(true)} onTalk={(npcId, errand, difficulty) => talk(village.id, npcId, errand, difficulty)} onWater={setWater} />}
     <Passage ref={passage} first={home && headingFor(home)} />
     {rules && catalog && snapshot && <><div className="world-dim" /><WorldRules catalog={catalog} snapshot={snapshot} onClose={() => setRules(false)} /></>}
     {error && <div className="world-alert world-frame" role="alert">

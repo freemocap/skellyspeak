@@ -49,7 +49,7 @@ function Preview() {
   useEffect(() => {
     if (active) return
     const { visit } = useWorldStore.getState()
-    if (visit) { world.understand(visit.npcId); world.understand(visit.npcId) }
+    if (visit) { world.understand(visit.npcId); world.understand(visit.npcId); useWorldStore.getState().heard(2) }
     const timer = setTimeout(() => useNavigationStore.getState().openWorld(), 700)
     return () => clearTimeout(timer)
   }, [active])

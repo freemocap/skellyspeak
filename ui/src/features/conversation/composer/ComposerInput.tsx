@@ -5,6 +5,10 @@ import type { MicrophoneHealth } from '../../../domain/audio/microphone-health'
 import { VoicePanel } from '../../../components/media/VoicePanel'
 import type { RecorderLayout } from '../../../components/media/useRecorderLayout'
 interface ComposerInputProps {
+  /** Only the microphone and typing in reach; the rest waits in the recording settings. */
+  simple?: boolean
+  /** What else belongs in the row of controls, before Type. */
+  beside?: ReactNode
   transcriptionWarning?: string
   /** The live stream while recording, the waveform over the spectrogram; it fills the panel's face. */
   stream?: ReactNode
@@ -49,7 +53,7 @@ interface ComposerInputProps {
  * in the face as an editable draft with its own Send; Auto-send skips the draft.
  * Recording and request ownership stay with the caller. Chat's Auto (pause to
  * finish each line) needs native work, so it is shown and marked “Coming soon”. */
-export function ComposerInput({ input, available, sending, starting = false, health, deviceLabel, recording, transcribing, autoSend, onAutoSend, mode = 'tap', onMode, onHoldStart, onHoldEnd, microphoneSelector, microphoneCheck, device, silentTake, onDismissSilentTake, layout,
+export function ComposerInput({ simple = false, beside, input, available, sending, starting = false, health, deviceLabel, recording, transcribing, autoSend, onAutoSend, mode = 'tap', onMode, onHoldStart, onHoldEnd, microphoneSelector, microphoneCheck, device, silentTake, onDismissSilentTake, layout,
   transcriptionWarning, targetLanguageTag, targetLanguageName, stream, prompt, micShortcut, onInput, onSend, onDiscardRecording, onToggleRecording,
 }: ComposerInputProps) {
   const tr = useI18n()
@@ -89,9 +93,11 @@ export function ComposerInput({ input, available, sending, starting = false, hea
       <button type="submit" className="voice-send" aria-label={tr("Send")} title={tr("Enter: send")} disabled={!canSend}>↑</button>
     </div>
   </form>
+  const autoSendSwitch = <label className="voice-switch"><input type="checkbox" checked={autoSend} disabled={!onAutoSend}
+    onChange={event => onAutoSend?.(event.target.checked)} />{tr("Auto-send")}</label>
   return (
     <>
-      <VoicePanel label={tr("Message")} className="composer-voice" health={health} deviceLabel={deviceLabel} starting={starting} phase={starting ? 'preparing' : recording ? 'recording' : transcribing ? 'working' : 'ready'}
+      <VoicePanel simple={simple} settings={simple ? autoSendSwitch : undefined} label={tr("Message")} className="composer-voice" health={health} deviceLabel={deviceLabel} starting={starting} phase={starting ? 'preparing' : recording ? 'recording' : transcribing ? 'working' : 'ready'}
         face={recording ? stream ?? null : drafting ? draft : null} prompt={prompt}
         mode={mode} onMode={next => { if (next !== 'auto') onMode?.(next) }} laterModes={['auto']} modesDisabled={starting || recording || transcribing || !onMode}
         onDiscard={onDiscardRecording}
@@ -99,10 +105,10 @@ export function ComposerInput({ input, available, sending, starting = false, hea
           action: mode === 'hold' && onHoldStart && onHoldEnd ? { kind: 'hold', onHoldStart, onHoldEnd } : { kind: 'press', onPress: onToggleRecording } }}
         microphoneSelector={microphoneSelector} microphoneCheck={microphoneCheck} device={device} silentTake={silentTake} onDismissSilentTake={onDismissSilentTake} layout={layout}
         controls={<>
+          {beside}
           <button type="button" className="voice-mini voice-type" aria-pressed={drafting} disabled={starting || recording || !available}
             onClick={() => setTyping(value => !value)}><ToolbarIcon name="keyboard" size={15} /><span>{tr("Type")}</span></button>
-          <label className="voice-switch"><input type="checkbox" checked={autoSend} disabled={!onAutoSend}
-            onChange={event => onAutoSend?.(event.target.checked)} />{tr("Auto-send")}</label>
+          {!simple && autoSendSwitch}
         </>} />
       {transcriptionWarning && <div className="transcription-warning" role="note">{transcriptionWarning}</div>}
     </>

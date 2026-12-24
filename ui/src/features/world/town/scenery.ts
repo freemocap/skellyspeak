@@ -1,7 +1,7 @@
 import { layTown, type TownMap, type TownPlan } from '../../../domain/world/town'
 import { paced } from '../../../domain/world/work'
 import type { RegionLook } from '../../../generated/contracts'
-import { css, toCanvas } from '../art/canvas'
+import { toCanvas } from '../art/canvas'
 import { groundShadow } from '../art/furniture'
 import { paintingGround } from '../art/ground'
 import { CLEAR } from '../art/palette'
@@ -25,6 +25,8 @@ export interface Site extends Pick<Thing, 'x' | 'y' | 'box'> {}
 export interface Scenery {
   map: TownMap
   land: HTMLCanvasElement
+  /** The same ground before anything stood on it: no shade, for where nothing casts any. */
+  bare: HTMLCanvasElement
   waves: readonly HTMLCanvasElement[]
   /** Farthest from the viewer first. */
   things: readonly Thing[]
@@ -32,8 +34,6 @@ export interface Scenery {
   signs: ReadonlyMap<string, Site>
   /** Where the work happens when a plot is improved. */
   sites: ReadonlyMap<string, Site>
-  /** The colour the ground runs out in, past the southern edge. */
-  beyond: string
   /** What is in the air here. */
   air: { snowy: boolean; petals: boolean; leaves: boolean }
 }
@@ -88,6 +88,7 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
   await breathe()
   const ground = await paced(paintingGround(map, look, seed, snowy), breathe)
   const items = await paced(dressingStage(map, look, seed, snowy), breathe)
+  const bare = toCanvas(ground.land)
   for (const item of items) if (item.shade > 0) castShade(ground.land, item)
   await breathe()
   const measured = new Map<Sprite, Box>()
@@ -100,5 +101,5 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
   const { land } = ground
   const signs = areas(map, things, thing => thing.sign)
   const sites = areas(map, things, thing => CENTREPIECES.some(kind => thing.key.startsWith(kind)))
-  return { map, signs, sites: new Map([...signs, ...sites]), beyond: css(land.data[(land.height - 1) * land.width + 8]), land: toCanvas(land), waves: ground.waves.map(toCanvas), things, air }
+  return { map, signs, sites: new Map([...signs, ...sites]), land: toCanvas(land), bare, waves: ground.waves.map(toCanvas), things, air }
 }

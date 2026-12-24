@@ -1,12 +1,12 @@
 import { sequence } from '../../../domain/world/noise'
 import type { Tile } from '../../../domain/world/route'
-import { TILE, canStand } from '../../../domain/world/town'
+import { TILE, canStand, groundAt, type Ground } from '../../../domain/world/town'
 import { advance, lookAt, nearestStand, newWalker, sendTo, standAt, steer, strideFrame, tileAt, type Point } from '../../../domain/world/walker'
 import type { PersonLook } from '../../../generated/contracts'
 import { toCanvas } from '../art/canvas'
 import { person, skelly } from '../art/people'
 import { NOTHING_COVERED, type Covered } from '../covered'
-import { aim, fitLens, glide, type Lens } from './camera'
+import { COMPANY, aim, fitLens, glide, type Lens } from './camera'
 import { arrivingFolk, figureSheet, live, postFor, settledFolk, type Folk } from './folk'
 import { lampStrength } from './light'
 import { drift, stayAround, type Mote, type MoteKind } from './motes'
@@ -29,6 +29,10 @@ export interface TownEvents {
   greeting: (villagerId: string | null) => void
   /** The learner has set off by themselves. */
   walking: () => void
+  /** One of the learner's feet comes down. */
+  step: (on: Ground) => void
+  /** How near they are to running water: 1 beside it, 0 out of earshot. */
+  water: (near: number) => void
 }
 
 export interface TownEngine {
@@ -45,7 +49,11 @@ export interface TownEngine {
   finish: (scenery: Scenery, slotId: string) => void
   press: (direction: Direction, held: boolean) => void
   walkTo: (clientX: number, clientY: number) => void
-  approach: (target: Target) => void
+  /** Walk up to somebody or something, which is then `reached`. `unasked` when nobody
+   * pressed anything for it. */
+  approach: (target: Target, unasked?: boolean) => void
+  /** Walk up beside somebody for a conversation: nothing opens on arrival. */
+  join: (target: Target) => void
   /** Do whatever is within reach. */
   interact: () => void
   /** Pick something out. `look` also turns the camera to it, for keyboard users
@@ -53,9 +61,14 @@ export interface TownEngine {
   point: (target: Target | null, look?: boolean) => void
   /** Keep the camera on something while a panel covers part of the view, in CSS pixels. */
   attend: (target: Target | null, panel?: Covered) => void
+  /** Somebody, or the learner as `hero`, moves a little as they speak; null for nobody. */
+  speak: (who: string | null) => void
   hearts: (villagerId: string) => void
   coins: (from: Target | 'hero', to: DOMRect, count: number, landed: () => void) => void
   pin: (target: Target, element: HTMLElement | null) => void
+  /** Keeps an element with the learner, and tells it, as `data-side`, on which side of
+   * whoever they are talking with they stand. */
+  pinHero: (element: HTMLElement | null) => void
   dispose: () => void
 }
 
@@ -64,6 +77,8 @@ const HERO = 'hero'
 /** How close counts as being with somebody, in world pixels. */
 const TOGETHER = 30
 const AT_DOOR = 20
+/** How far running water carries, in tiles. */
+const EARSHOT = 9
 const keyOf = (target: Target) => `${target.kind}:${target.id}`
 
 export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvasElement; layer: HTMLElement; events: TownEvents }): TownEngine {
@@ -89,6 +104,9 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   let jolt: Moment['jolt'] = null
   let mark: Moment['mark'] = null
   let errand: Target | null = null
+  let joining: Target | null = null
+  let speaking: string | null = null
+  let heroPin: HTMLElement | null = null
   let company: Target | null = null
   let pointed: Target | null = null
   let watched: Target | null = null
@@ -102,6 +120,8 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   let before = 0
   let puffDue = 0
   let lookDue = 0
+  let stride = 0
+  let waterNear = 0
 
   const world = () => ({ width: (scenery?.map.width ?? 1) * TILE, height: (scenery?.map.height ?? 1) * TILE })
   const unit = () => lens.zoom / ratio
@@ -146,7 +166,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     const lift = subject?.kind === 'building' ? 34 : 10
     const target = !seen ? { x: hero.x, y: hero.y - 12 }
       : company?.kind === 'villager' ? { x: (hero.x + seen.x) / 2, y: (hero.y + seen.y) / 2 - lift } : { x: seen.x, y: seen.y - lift }
-    return aim(lens, world(), target, covered)
+    return aim(lens, world(), target, covered, company?.kind === 'villager' ? COMPANY : undefined)
   }
 
   function step(seconds: number): void {
@@ -160,7 +180,14 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       if (errand) { errand = null; release() }
       if (steer(map, hero, dx, dy, seconds)) events.walking()
       watched = null
-    } else if (!advance(hero, seconds) && errand) arrive()
+    } else if (!advance(hero, seconds)) {
+      if (errand) arrive()
+      else if (joining) { face(joining); joining = null }
+    }
+
+    const foot = strideFrame(hero)
+    if (foot !== stride && foot % 2 === 1) { const { x, y } = tileAt(hero); events.step(groundAt(map, x, y)) }
+    stride = foot
 
     for (const entry of folk) {
       if (!live(map, entry, hero, seconds, random, still)) continue
@@ -198,9 +225,22 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     })
   }
 
+  /** What there is to hear of a river, the sea or a fountain from here, in ten steps. */
+  function listen(): void {
+    if (!scenery) return
+    const { map } = scenery
+    const at = tileAt(hero)
+    let least = EARSHOT
+    for (let y = -EARSHOT; y <= EARSHOT; y += 1) for (let x = -EARSHOT; x <= EARSHOT; x += 1) if (Math.hypot(x, y) < least && groundAt(map, at.x + x, at.y + y) === 'water') least = Math.hypot(x, y)
+    for (const thing of scenery.things) if (thing.key.startsWith('fountain')) least = Math.min(least, Math.hypot(thing.x - hero.x, thing.y - hero.y) / TILE)
+    const near = Math.round((1 - least / EARSHOT) ** 1.6 * 10) / 10
+    if (near !== waterNear) { waterNear = near; events.water(near) }
+  }
+
   /** Brush past plants, see through what stands in front, and notice who is close. */
   function lookAround(): void {
     if (!scenery) return
+    listen()
     const moving = hero.walked > 0
     for (const thing of scenery.things) {
       if (moving && !still && thing.sway > 0 && thing.box.height < 26 && Math.abs(thing.x - hero.x) < 9 && Math.abs(thing.y - hero.y) < 8) stirs.set(thing.key, 1)
@@ -225,18 +265,48 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     if (found?.id !== nearby?.id || found?.kind !== nearby?.kind) { nearby = found; events.near(found) }
   }
 
+  /** The learner turns to where they were going, and whoever is there turns to them. */
+  function face(target: Target): void {
+    const place = placeOf(target)
+    if (!place) return
+    if (target.kind === 'building') { hero.heading = 'up'; return }
+    lookAt(hero, place)
+    const entry = folk.find(person => person.id === target.id)
+    if (entry) lookAt(entry.walker, hero)
+  }
+
   function arrive(): void {
     const target = errand
     errand = null
-    if (!target) return
-    const place = placeOf(target)
-    if (!place) return
-    if (target.kind === 'villager') {
-      const entry = folk.find(person => person.id === target.id)
-      lookAt(hero, place)
-      if (entry) lookAt(entry.walker, hero)
-    } else hero.heading = 'up'
+    if (!target || !placeOf(target)) return
+    face(target)
     events.reached(target)
+  }
+
+  /** Sets off for somebody or something. False when it is not there any more. */
+  function goTo(target: Target): boolean {
+    if (!scenery) return false
+    const { map } = scenery
+    release()
+    errand = null
+    joining = null
+    watched = null
+    if (target.kind === 'building') {
+      const plot = map.plots.find(entry => entry.slotId === target.id)
+      if (plot) sendTo(map, hero, plot.stop)
+      return plot !== undefined
+    }
+    const entry = folk.find(person => person.id === target.id)
+    if (!entry) return false
+    entry.mood = 'held'
+    const at = tileAt(entry.walker)
+    const beside = [[-1, 0], [1, 0], [-1, 1], [1, 1], [0, 1], [0, -1]]
+      .map(([x, y]) => ({ x: at.x + x, y: at.y + y }))
+      .filter(tile => canStand(map, tile.x, tile.y))
+      .sort((a, b) => Math.hypot(a.x * TILE - hero.x, a.y * TILE - hero.y) - Math.hypot(b.x * TILE - hero.x, b.y * TILE - hero.y))[0]
+    if (Math.hypot(entry.walker.x - hero.x, entry.walker.y - hero.y) < TOGETHER - 4) hero.route = []
+    else sendTo(map, hero, beside ?? at)
+    return true
   }
 
   function hammer(slotId: string): void {
@@ -249,6 +319,11 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   function place(eye: Point): void {
     const scale = unit()
     layer.style.transform = `translate3d(${-eye.x * scale}px, ${-eye.y * scale}px, 0)`
+    if (heroPin) {
+      heroPin.style.transform = `translate3d(${hero.x * scale}px, ${hero.y * scale}px, 0)`
+      const other = company && placeOf(company)
+      heroPin.dataset.side = other && other.x < hero.x ? 'right' : 'left'
+    }
     for (const pin of pins.values()) {
       const { target, element } = pin
       const spot = target.kind === 'villager' ? folk.find(entry => entry.id === target.id)?.walker : scenery?.signs.get(target.id)
@@ -267,8 +342,9 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   function render(): void {
     if (!scenery) return
     const eye = { x: Math.round(camera.x * lens.zoom) / lens.zoom, y: Math.round(camera.y * lens.zoom) / lens.zoom }
-    const figures: Figure[] = folk.map(entry => ({ id: entry.id, x: entry.walker.x, y: entry.walker.y, heading: entry.walker.heading, frame: strideFrame(entry.walker), sheet: sheets.get(entry.id) ?? heroSheet }))
-    figures.push({ id: HERO, x: hero.x, y: hero.y, heading: hero.heading, frame: strideFrame(hero), sheet: heroSheet })
+    const lift = (id: string) => id === speaking && !still ? Math.round(Math.max(0, Math.sin(clock * 11)) * 1.6 * lens.zoom) / lens.zoom : 0
+    const figures: Figure[] = folk.map(entry => ({ id: entry.id, x: entry.walker.x, y: entry.walker.y, heading: entry.walker.heading, frame: strideFrame(entry.walker), sheet: sheets.get(entry.id) ?? heroSheet, lift: lift(entry.id) }))
+    figures.push({ id: HERO, x: hero.x, y: hero.y, heading: hero.heading, frame: strideFrame(hero), sheet: heroSheet, lift: lift(HERO) })
     figures.sort((a, b) => a.y - b.y)
     const picked = company ? null : pointed ?? nearby
     view.draw({ scenery, lens, eye, clock, sunDegrees, still, figures, motes: [...motes, ...weather], picked: picked?.id ?? null, hero, veils, stirs, jolt, mark, flights })
@@ -328,7 +404,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       const start = from === 'road' && !still ? next.map.arrival : settle({ x: next.map.plaza.x, y: next.map.plaza.y + 3 })
       hero = newWalker(start, HERO_PACE, from === 'road' ? 'up' : 'down')
       if (from === 'road' && !still) sendTo(next.map, hero, { x: next.map.plaza.x, y: next.map.plaza.y + 3 })
-      errand = null; company = null; watched = null; nearby = null; pointed = null; greeted = null; jolt = null; mark = null
+      errand = null; joining = null; speaking = null; company = null; watched = null; nearby = null; pointed = null; greeted = null; jolt = null; mark = null
       motes = []; folk = []
       // Coins still in the air were earned all the same.
       for (const flight of flights.splice(0)) flight.landed()
@@ -370,33 +446,17 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       const at = { x: camera.x + (clientX - box.left) / unit(), y: camera.y + (clientY - box.top) / unit() }
       release()
       errand = null
+      joining = null
       watched = null
       events.walking()
       if (sendTo(scenery.map, hero, tileAt(at))) mark = { ...standAt(hero.route[hero.route.length - 1] ?? tileAt(at)), age: 0 }
     },
-    approach(target) {
-      if (!scenery) return
-      const { map } = scenery
-      release()
+    approach(target, unasked = false) {
+      if (!goTo(target)) return
       errand = target
-      watched = null
-      events.walking()
-      if (target.kind === 'building') {
-        const plot = map.plots.find(entry => entry.slotId === target.id)
-        if (plot) sendTo(map, hero, plot.stop)
-        return
-      }
-      const entry = folk.find(person => person.id === target.id)
-      if (!entry) { errand = null; return }
-      entry.mood = 'held'
-      const at = tileAt(entry.walker)
-      const beside = [[-1, 0], [1, 0], [-1, 1], [1, 1], [0, 1], [0, -1]]
-        .map(([x, y]) => ({ x: at.x + x, y: at.y + y }))
-        .filter(tile => canStand(map, tile.x, tile.y))
-        .sort((a, b) => Math.hypot(a.x * TILE - hero.x, a.y * TILE - hero.y) - Math.hypot(b.x * TILE - hero.x, b.y * TILE - hero.y))[0]
-      if (Math.hypot(entry.walker.x - hero.x, entry.walker.y - hero.y) < TOGETHER - 4) hero.route = []
-      else sendTo(map, hero, beside ?? at)
+      if (!unasked) events.walking()
     },
+    join(target) { if (goTo(target)) joining = target },
     interact() { if (nearby && !company) engine.approach(nearby) },
     point(target, look = false) { pointed = target; watched = look ? target : null },
     attend(target, panel = NOTHING_COVERED) {
@@ -407,6 +467,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       if (target?.kind === 'villager') { const entry = folk.find(person => person.id === target.id); if (entry) entry.mood = 'held' }
       if (!target) release()
     },
+    speak(who) { speaking = who },
     hearts(villagerId) {
       const at = placeOf({ kind: 'villager', id: villagerId })
       if (at) for (let index = 0; index < 5; index += 1) toss('heart', { x: at.x + (random() - 0.5) * 16, y: at.y - 26 - random() * 6 }, { x: (random() - 0.5) * 16, y: -20 - random() * 16 }, 1.1 + random() * 0.6)
@@ -425,6 +486,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       }
     },
     pin(target, element) { if (element) pins.set(keyOf(target), { target, element, placed: '' }); else pins.delete(keyOf(target)) },
+    pinHero(element) { heroPin = element },
     dispose() {
       active = false
       run()

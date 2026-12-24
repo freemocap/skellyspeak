@@ -31,11 +31,8 @@ export function FoundVillage({ destination, catalog, now, busy, onFound, onClose
   const [languageId, setLanguageId] = useState(region.default_language)
   const [varietyId, setVarietyId] = useState(region.default_variety)
   const [name, setName] = useState(label)
-  // Only languages somebody in the bundled regions speaks can fill a village.
-  const offered = useMemo(() => {
-    const spoken = new Set(catalog.regions.regions.map(entry => entry.default_language))
-    return languages().filter(entry => spoken.has(entry.code)).sort((a, b) => translatedName(tr.locale, a.name).localeCompare(translatedName(tr.locale, b.name), tr.browserLocale))
-  }, [catalog, tr])
+  const offered = useMemo(() => languages().filter(entry => catalog.regions.open_languages.includes(entry.code))
+    .sort((a, b) => translatedName(tr.locale, a.name).localeCompare(translatedName(tr.locale, b.name), tr.browserLocale)), [catalog, tr])
   const layouts = useMemo(() => catalog.templates.templates.map(template => ({ template, art: minimap(template.setting, template.layout_slots, region.look, seedFrom(region.id) % 1000) })), [catalog, region])
   const language = languageFor(languageId, varietyId)
   const people = homeOf(catalog, region.id, languageId, varietyId)

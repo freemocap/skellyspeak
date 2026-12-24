@@ -99,8 +99,8 @@ describe('changing the world', () => {
   })
 
   it('names the village that was just founded', async () => {
-    const founded = await world().foundVillage({ regionId: 'kyoto-lanes', templateId: null, name: 'Cedar', languageId: null, varietyId: null, flavor: null })
-    expect(founded).toMatchObject({ regionId: 'kyoto-lanes', name: 'Cedar' })
+    const founded = await world().foundVillage({ regionId: 'levant-hills', templateId: null, name: 'Cedar', languageId: null, varietyId: null, flavor: null })
+    expect(founded).toMatchObject({ regionId: 'levant-hills', name: 'Cedar' })
     expect(world().snapshot).toMatchObject({ activeVillageId: founded!.id, villages: [{ id: 'village-1' }, { id: founded!.id }] })
   })
 
@@ -124,7 +124,7 @@ describe('visiting somebody', () => {
     stand.understand(KEEPER)
     await world().refresh()
     const opened = await world().talkTo('village-1', KEEPER, 'warm-loaf')
-    expect(world().visit).toEqual({ villageId: 'village-1', npcId: KEEPER, conversationId: opened!.conversationId, errand: 'warm-loaf', since: lastEntry(stand.snapshot) })
+    expect(world().visit).toEqual({ villageId: 'village-1', npcId: KEEPER, conversationId: opened!.conversationId, errand: 'warm-loaf', since: lastEntry(stand.snapshot), replies: 0 })
     expect(earnedAfter(world().snapshot!, world().visit!.since)).toBe(0)
 
     stand.understand(KEEPER)
@@ -141,6 +141,28 @@ describe('visiting somebody', () => {
     await world().buyItem('village-1', 'warm-loaf', 'gesture_assisted')
     expect(world().visit).toMatchObject({ npcId: KEEPER, errand: null })
     world().endVisit()
+    expect(world().visit).toBeNull()
+  })
+
+  it('is something to say goodbye after once they have answered', async () => {
+    await world().talkTo('village-1', KEEPER)
+    world().endVisit()
+    expect(world()).toMatchObject({ visit: null, parting: null })
+
+    await world().talkTo('village-1', KEEPER)
+    world().heard(2)
+    expect(world().visit).toMatchObject({ npcId: KEEPER, replies: 2 })
+    world().endVisit()
+    expect(world()).toMatchObject({ visit: null, parting: { npcId: KEEPER, replies: 2 } })
+    // Another screen may ask for the visit to end once more; the goodbye still stands.
+    world().endVisit()
+    expect(world().parting).toMatchObject({ npcId: KEEPER })
+    world().parted()
+    expect(world().parting).toBeNull()
+  })
+
+  it('counts replies only while somebody is being visited', () => {
+    world().heard(3)
     expect(world().visit).toBeNull()
   })
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
+import { difficultyLabel } from '../../components/controls/DifficultySelect'
 import { useI18n } from '../../components/localization/i18n'
-import type { WorldCatalog, WorldSnapshot } from '../../generated/contracts'
+import { DIFFICULTY_LEVELS, type WorldCatalog, type WorldSnapshot } from '../../generated/contracts'
 import { Coins } from './Counters'
 import { ScenePanel } from './ScenePanel'
 
@@ -10,7 +11,7 @@ type Rule = [label: string, value: ReactNode]
  * A rule that is only planned stays off this page until it does something. */
 export function WorldRules({ catalog, snapshot, onClose }: { catalog: WorldCatalog; snapshot: WorldSnapshot; onClose: () => void }) {
   const tr = useI18n()
-  const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, onboarding, policy_id } = catalog.behavioralShaping
+  const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, onboarding, visits, policy_id } = catalog.behavioralShaping
   const percent = (share: number, sign: 'always' | 'auto' = 'auto') => tr.number(share / 100, { style: 'percent', signDisplay: sign })
   const points = (count: number) => tr.number(count, { signDisplay: 'always' })
   const gifts = catalog.templates.shop_items.map(item => item.npc_gift_bonus)
@@ -24,6 +25,8 @@ export function WorldRules({ catalog, snapshot, onClose }: { catalog: WorldCatal
       [tr('A villager understands your reply'), <Coins amount={pay.coins_per_understood_turn} />],
       [tr('Extra on that for each day of your streak, up to {most}', { most: percent(pay.streak_multiplier_cap_percent) }), percent(pay.streak_multiplier_per_day_percent, 'always')],
       [tr('You correct your own message'), <Coins amount={pay.coins_per_self_repair} />],
+      [tr('You finish a visit'), <Coins amount={pay.coins_per_finished_visit} />],
+      [tr('Extra on that for each level above {easiest}', { easiest: tr(difficultyLabel(DIFFICULTY_LEVELS[0])) }), <Coins amount={pay.coins_per_level_step} />],
       [tr('You meet somebody new'), <Coins amount={pay.coins_per_first_meeting} />],
       [tr('A friendship gains a heart'), <Coins amount={pay.coins_per_new_heart} />],
       ...(tips.enabled ? tips.drop_table.map((tip): Rule => [tr('{tip}: comes with {share} of understood replies', { tip: tr(tip.label), share: percent(tip.probability * 100) }), <Coins amount={tip.coin_amount} />]) : []),
@@ -32,8 +35,15 @@ export function WorldRules({ catalog, snapshot, onClose }: { catalog: WorldCatal
       [tr('Asking for something in the language'), percent(-shop.target_language_discount_percent)],
       [snapshot.upgradeDiscount > 0 ? tr('Off your first improvement') : tr('Off your first improvement (used)'), <Coins amount={onboarding.first_upgrade_discount_coins} />],
     ]}>{tr('Asking uses up one reply the shopkeeper understood.')}</RuleTable></div>
-    <div className="rules-column"><RuleTable title={tr('Friendship')} rows={[
+    <div className="rules-column"><RuleTable title={tr('Visits')} rows={[
+      [tr('Replies before a villager says goodbye'), tr.number(visits.replies)],
+      [tr('At the welcome center'), tr.number(visits.guide_replies)],
+      [tr('An unfinished visit waits for you'), tr.number(visits.resume_within_hours, { style: 'unit', unit: 'hour', unitDisplay: 'long' })],
+      [tr('Visits with most replies understood before the next level is offered'), tr.number(visits.next_level_after)],
+    ]}>{tr('You can stay and talk after the goodbye.')}</RuleTable>
+    <RuleTable title={tr('Friendship')} rows={[
       [tr('A villager understands your reply'), points(growth.friendship_xp_per_understood_turn)],
+      [tr('You finish a visit'), points(growth.friendship_xp_per_finished_visit)],
       [tr('You buy by asking'), points(shop.target_language_friendship_bonus)],
       [tr('You buy by pointing'), points(shop.gesture_friendship_bonus)],
       [tr('You give a present'), least === most ? points(most) : tr('{least} to {most}', { least: points(least), most: points(most) })],

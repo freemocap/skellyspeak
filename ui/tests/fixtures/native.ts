@@ -11,8 +11,8 @@ import { mockIPC } from '@tauri-apps/api/mocks'
 export interface NativeStandIn {
   /** What each call of this command was given, oldest first. */
   asked: (command: string) => unknown[]
-  /** Turn down the next call of this command. */
-  refuse: (command: string, message: string) => void
+  /** Turn down the next call of this command, or as many of them as asked. */
+  refuse: (command: string, message: string, how?: { code?: string; times?: number }) => void
   /** Let the next call of this command be carried out, but keep its answer on the way
    * until the returned function is called. */
   hold: (command: string) => () => void
@@ -20,14 +20,16 @@ export interface NativeStandIn {
 
 export function answerNative(answer: (command: string, args: unknown) => unknown): NativeStandIn {
   const asked: { command: string; args: unknown }[] = []
-  const refusals = new Map<string, string>()
+  const refusals = new Map<string, { message: string; code: string; times: number }>()
   const gates = new Map<string, Promise<void>>()
   mockIPC(async (command, args) => {
     asked.push({ command, args })
     if (command === 'record_frontend_diagnostic') return null
-    const message = refusals.get(command)
-    refusals.delete(command)
-    if (message !== undefined) throw { code: 'validation', message, retryable: false }
+    const refusal = refusals.get(command)
+    if (refusal) {
+      if (--refusal.times === 0) refusals.delete(command)
+      throw { code: refusal.code, message: refusal.message, retryable: false }
+    }
     const gate = gates.get(command)
     gates.delete(command)
     const result = await answer(command, args)
@@ -38,7 +40,7 @@ export function answerNative(answer: (command: string, args: unknown) => unknown
   }, { shouldMockEvents: true })
   return {
     asked: command => asked.filter(call => call.command === command).map(call => call.args),
-    refuse: (command, message) => { refusals.set(command, message) },
+    refuse: (command, message, { code = 'validation', times = 1 } = {}) => { refusals.set(command, { message, code, times }) },
     hold: command => {
       let release = () => {}
       gates.set(command, new Promise<void>(done => { release = done }))

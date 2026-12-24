@@ -1,12 +1,14 @@
 import { parse } from 'yaml'
 import regionsSource from '../../../content/world/world-regions.yaml?raw'
 import templatesSource from '../../../content/world/village-templates.yaml?raw'
+import phrasebookSource from '../../../content/world/phrasebook.yaml?raw'
 import policySource from '../../../content/policies/behavioral-shaping.yaml?raw'
 import type {
   BehavioralShapingPolicy, CreateVillageInput, CurrencyLedgerEntry, GiveItemInput, GiveItemResult, OpenNpcConversationResult, PersonLook,
-  PurchaseShopItemInput, PurchaseShopItemResult, Resident, UpgradeBuildingInput, UpgradeBuildingResult, VillageTemplates, VillageView,
+  Difficulty, Phrasebook, PhrasebookLanguage, PhrasebookLine, PhrasebookOpener, PhrasebookVariety, PurchaseShopItemInput, PurchaseShopItemResult, Resident, UpgradeBuildingInput, UpgradeBuildingResult, VillageTemplates, VillageView,
   WorldCatalog, WorldRegion, WorldRegions, WorldSnapshot,
 } from '../../src/generated/contracts'
+import { DIFFICULTY_LEVELS } from '../../src/generated/contracts'
 
 /// Test and preview fixtures only. The catalog is the bundled content itself. The
 /// stand-in under it keeps one learner's villages in memory and follows the prices
@@ -16,12 +18,24 @@ const PLAIN: Omit<PersonLook, 'skin' | 'hair' | 'cut' | 'top' | 'bottom'> = { he
 
 function readRegions(): WorldRegions {
   const raw = parse(regionsSource) as WorldRegions
-  return { ...raw, regions: raw.regions.map(region => ({ ...region, residents: region.residents.map(person => ({ ...person, romanized_name: person.romanized_name ?? null, look: { ...PLAIN, ...person.look } })) })) }
+  return { ...raw, regions: raw.regions.map(region => ({ ...region, residents: region.residents.map(person => ({ ...person, romanized_name: person.romanized_name ?? null, voice: person.voice ?? null, look: { ...PLAIN, ...person.look } })) })) }
+}
+
+/** The phrasebook as Rust hands it over, with everything that was left out filled in. */
+function readPhrasebook(): Phrasebook {
+  type Lines = Record<string, Pick<PhrasebookLine, 'text'> & Partial<PhrasebookLine>>
+  type Said = { notes?: string[]; lines?: Lines; goods?: Lines; openers?: Lines }
+  const raw = parse(phrasebookSource) as Omit<Phrasebook, 'languages' | 'openers'> & { openers: (Pick<PhrasebookOpener, 'id' | 'meaning' | 'answers'> & Partial<PhrasebookOpener>)[]; languages: Record<string, Said & Pick<PhrasebookLanguage, 'review'> & { varieties?: Record<string, Said> }> }
+  const each = <T, U>(record: Record<string, T> = {}, turn: (value: T) => U) => Object.fromEntries(Object.entries(record).map(([id, value]) => [id, turn(value)]))
+  const line = (said: Lines[string]): PhrasebookLine => ({ romanized: null, ...said })
+  const whole = ({ notes = [], lines, goods, openers }: Said): PhrasebookVariety => ({ notes, lines: each(lines, line), goods: each(goods, line), openers: each(openers, line) })
+  return { ...raw, openers: raw.openers.map(opener => ({ role: null, again: false, ...opener })), languages: each(raw.languages, ({ review, varieties, ...said }) => ({ review, ...whole(said), varieties: each(varieties, whole) })) }
 }
 
 export const worldCatalog: WorldCatalog = {
   regions: readRegions(),
   templates: parse(templatesSource) as VillageTemplates,
+  phrasebook: readPhrasebook(),
   behavioralShaping: parse(policySource) as BehavioralShapingPolicy,
   policyHash: 'fixture',
 }
@@ -34,7 +48,8 @@ export interface WorldStandIn {
   readonly snapshot: WorldSnapshot
   /** What the native side would answer, or undefined for commands that are not its own. */
   answer: (command: string, args: unknown) => unknown
-  /** One understood reply to a villager: coins, village growth and a language credit. */
+  /** One understood reply to a villager: coins, village growth and a language credit.
+   * As many as a visit has finish it. */
   understand: (npcId: string) => void
 }
 
@@ -46,7 +61,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     upgradeDiscount: options.upgradeDiscount ?? policy.onboarding.first_upgrade_discount_coins,
     activeVillageId: null, villages: [], inventory: [], recentLedger: [],
     behavioralState: {
-      policyId: policy.policy_id, activeVillageId: null, quietModeEnabled: false, onboardingStep: 'greet_neighbor', onboardingCompleted: false,
+      policyId: policy.policy_id, activeVillageId: null, quietModeEnabled: false, onboardingStep: policy.onboarding.arrival_steps[0], onboardingCompleted: false,
       consecutiveStruggleTurns: 0, consecutiveIndependentTurns: 0, recentFrictionSessions: 0, lastActiveAt: null, lastRepairedConstructId: null,
       repairPayoffTurnsRemaining: 0, updatedAt: NOW,
     },
@@ -54,8 +69,8 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
   let count = 0
   const fresh = (kind: string) => `${kind}-${++count}`
 
-  const record = (villageId: string, delta: number, reason: string, sourceKind: string, sourceId: string) => {
-    const entry: CurrencyLedgerEntry = { sequence: ++count, id: `entry-${count}`, villageId, currencyKind: 'coins', delta, reason, sourceKind, sourceId, policyId: policy.policy_id, metadata: {}, createdAt: NOW }
+  const record = (villageId: string, delta: number, reason: string, sourceKind: string, sourceId: string, metadata: Record<string, unknown> = {}) => {
+    const entry: CurrencyLedgerEntry = { sequence: ++count, id: `entry-${count}`, villageId, currencyKind: 'coins', delta, reason, sourceKind, sourceId, policyId: policy.policy_id, metadata, createdAt: NOW }
     state = { ...state, coinBalance: state.coinBalance + delta, recentLedger: [entry, ...state.recentLedger] }
   }
   const change = (villageId: string, edit: (village: VillageView) => VillageView) => { state = { ...state, villages: state.villages.map(village => village.id === villageId ? edit(village) : village) } }
@@ -75,7 +90,22 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     return newHeart
   }
   const spendTurn = (villageId: string, npcId: string) => change(villageId, village => ({ ...village, npcs: village.npcs.map(npc => npc.id === npcId ? { ...npc, languageCredits: npc.languageCredits - 1 } : npc) }))
+  /** Finished visits at the level the learner is at, for each language. */
+  const finished = new Map<string, number>()
+  const practise = (languageId: string, difficulty: Difficulty, visits: number) => {
+    finished.set(languageId, visits)
+    const nextDifficulty = visits < policy.visits.next_level_after ? null : DIFFICULTY_LEVELS[DIFFICULTY_LEVELS.indexOf(difficulty) + 1] ?? null
+    state = { ...state, villages: state.villages.map(village => village.languageId === languageId ? { ...village, difficulty, nextDifficulty } : village) }
+  }
   const villageOf = (id: string) => state.villages.find(village => village.id === id) ?? refuse('That village could not be found.')
+  /** How many replies the visit going on with each villager has had. */
+  const replies = new Map<string, number>()
+  /** A first step taken moves the learner on to the next one, but never back. */
+  const arrive = (step: string, next: string) => {
+    const steps = [...policy.onboarding.arrival_steps, 'completed']
+    const at = steps.indexOf(state.behavioralState.onboardingStep)
+    if (at <= steps.indexOf(step)) state = { ...state, behavioralState: { ...state.behavioralState, onboardingStep: next, onboardingCompleted: next === 'completed' } }
+  }
 
   const residentOf = (region: WorldRegion, languageId: string, varietyId: string, villager: string): Resident => {
     const speaking = worldCatalog.regions.regions.filter(entry => entry.default_language === languageId)
@@ -88,14 +118,23 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     const template = content.templates.find(entry => entry.id === village.templateId)!
     const npcs = template.starter_npcs.filter(entry => slotIds.includes(entry.slot_id)).map(entry => {
       const person = residentOf(region, village.languageId, village.varietyId, entry.id)
+      const { role } = content.villagers.find(villager => villager.id === entry.id)!
       return {
-        id: `${villageId}:${entry.id}`, slotId: entry.slot_id, templateNpcId: entry.id, role: content.villagers.find(villager => villager.id === entry.id)!.role,
+        id: `${villageId}:${entry.id}`, slotId: entry.slot_id, templateNpcId: entry.id, role,
         displayName: person.name, romanizedName: person.romanized_name, look: person.look, personalitySeed: entry.personality_seed,
         contactId: null, friendshipXp: 0, hearts: 0, storyHooks: [], lastVisitedAt: null, languageCredits: 0,
+        visits: 0, visitOpen: false, visitReplies: role === 'guide' ? policy.visits.guide_replies : policy.visits.replies,
       }
     })
     change(villageId, current => ({ ...current, npcs: [...current.npcs, ...npcs] }))
     return npcs.map(npc => npc.id)
+  }
+
+  function settle(input: CreateVillageInput): WorldSnapshot {
+    const region = worldCatalog.regions.regions.find(entry => entry.id === input.regionId) ?? refuse('Unknown region.')
+    const { open_languages: open } = worldCatalog.regions
+    if (!open.includes(region.default_language) || !open.includes(input.languageId ?? region.default_language)) refuse('That place is not open yet.')
+    return found(input)
   }
 
   function found(input: CreateVillageInput): WorldSnapshot {
@@ -106,7 +145,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     const village: VillageView = {
       id, regionId: region.id, templateId: template.id, name: input.name || region.label,
       languageId: input.languageId ?? region.default_language, varietyId: input.varietyId ?? region.default_variety,
-      globeLat: region.coordinates.lat, globeLon: region.coordinates.lon, townLevel: 1, townXp: 0, localMomentum: 0, flavor: {},
+      globeLat: region.coordinates.lat, globeLon: region.coordinates.lon, townLevel: 1, townXp: 0, difficulty: DIFFICULTY_LEVELS[0], nextDifficulty: null, localMomentum: 0, flavor: {},
       createdAt: NOW, lastVisitedAt: NOW, revision: 1, npcs: [],
       buildings: template.layout_slots.map(slot => ({ slotId: slot.slot_id, archetypeId: slot.archetype_id, tier: options.tiers?.[slot.archetype_id] ?? slot.initial_tier, customName: null, updatedAt: NOW })),
     }
@@ -130,6 +169,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     const friendshipGained = asked ? policy.shop_pricing.target_language_friendship_bonus : policy.shop_pricing.gesture_friendship_bonus
     befriend(village.id, keeper.id, friendshipGained)
     grow(village.id, policy.growth.town_xp_per_purchase)
+    arrive('visit_shop_and_buy', state.upgradeDiscount > 0 ? 'complete_first_upgrade' : 'completed')
     return { snapshot: state, itemId: item.id, coinsSpent: cost, discountSaved: item.base_cost - cost, friendshipGained, purchaseMode: input.purchaseMode }
   }
 
@@ -155,41 +195,62 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     change(village.id, current => ({ ...current, buildings: current.buildings.map(entry => entry.slotId === input.slotId ? { ...entry, tier: next.tier } : entry) }))
     const arrived = building.tier === 0 ? moveIn(village.id, [input.slotId]) : []
     grow(village.id, policy.growth.town_xp_per_upgrade)
+    if (state.behavioralState.onboardingStep === 'complete_first_upgrade') arrive('complete_first_upgrade', 'completed')
     return { snapshot: state, slotId: input.slotId, newTier: next.tier, coinsSpent: cost, firstUpgradeDiscount: saved, arrived }
   }
 
-  function talk(villageId: string, npcId: string): OpenNpcConversationResult {
+  function talk(villageId: string, npcId: string, difficulty: Difficulty | null): OpenNpcConversationResult {
     const village = villageOf(villageId)
+    if (difficulty && difficulty !== village.difficulty) practise(village.languageId, difficulty, 0)
     const npc = village.npcs.find(entry => entry.id === npcId) ?? refuse('That villager could not be found.')
-    const started = npc.contactId !== null
-    change(villageId, current => ({ ...current, npcs: current.npcs.map(entry => entry.id === npcId ? { ...entry, contactId: `contact-${npcId}` } : entry) }))
-    return { snapshot: state, conversationId: `conversation-${npcId}`, contactId: `contact-${npcId}`, npcId, languageId: village.languageId, varietyId: village.varietyId, started }
+    const said = replies.get(npcId) ?? 0
+    const over = said >= npc.visitReplies
+    if (over) replies.set(npcId, 0)
+    // One that nobody has said anything in yet is not going on, only ready.
+    const started = said > 0 && !over
+    change(villageId, current => ({ ...current, npcs: current.npcs.map(entry => entry.id === npcId ? { ...entry, contactId: `contact-${npcId}`, visitOpen: started } : entry) }))
+    const visit = started ? npc.visits : npc.visits + 1
+    return { snapshot: state, conversationId: `conversation-${npcId}${visit > 1 ? `-${visit}` : ''}`, contactId: `contact-${npcId}`, npcId, languageId: village.languageId, varietyId: village.varietyId, started }
   }
 
+  // Villages a learner already has stay theirs, in whatever language.
   for (const regionId of options.villages ?? (options.regionId ? [options.regionId] : [])) found({ regionId, templateId: null, name: null, languageId: null, varietyId: null, flavor: null })
 
   return {
     get snapshot() { return state },
     understand(npcId) {
       const village = state.villages.find(entry => entry.npcs.some(npc => npc.id === npcId)) ?? refuse('That villager could not be found.')
-      const met = village.npcs.find(npc => npc.id === npcId)!.friendshipXp > 0
+      const npc = village.npcs.find(entry => entry.id === npcId)!
+      const said = (replies.get(npcId) ?? 0) + 1
+      replies.set(npcId, said)
       record(village.id, policy.economy_rewards.coins_per_understood_turn, 'turn_understood', 'turn', fresh('turn'))
-      if (!met) record(village.id, policy.economy_rewards.coins_per_first_meeting, 'favor_completed', 'village_arrival', `met:${npcId}`)
+      if (npc.friendshipXp === 0) {
+        record(village.id, policy.economy_rewards.coins_per_first_meeting, 'favor_completed', 'village_arrival', `met:${npcId}`, { kind: 'firstMeeting', npcId })
+        if (npc.role === 'guide') arrive('visit_welcome_center', 'greet_neighbor')
+        else arrive('greet_neighbor', 'visit_shop_and_buy')
+      }
       befriend(village.id, npcId, policy.growth.friendship_xp_per_understood_turn)
-      change(village.id, current => ({ ...current, npcs: current.npcs.map(npc => npc.id === npcId ? { ...npc, languageCredits: npc.languageCredits + 1 } : npc) }))
+      if (said === npc.visitReplies) {
+        const { coins_per_finished_visit: pay, coins_per_level_step: step } = policy.economy_rewards
+        record(village.id, pay + step * DIFFICULTY_LEVELS.indexOf(village.difficulty), 'favor_completed', 'bonus_drop', `visit:${fresh(npcId)}`, { kind: 'visitFinished', npcId, difficulty: village.difficulty })
+        practise(village.languageId, village.difficulty, (finished.get(village.languageId) ?? 0) + 1)
+        befriend(village.id, npcId, policy.growth.friendship_xp_per_finished_visit)
+      }
+      change(village.id, current => ({ ...current, npcs: current.npcs.map(entry => entry.id === npcId
+        ? { ...entry, languageCredits: entry.languageCredits + 1, visits: entry.visits + Number(said === 1), visitOpen: said < npc.visitReplies } : entry) }))
       grow(village.id, policy.growth.town_xp_per_understood_turn)
     },
     answer(command, args) {
-      const { input, villageId, npcId } = (args ?? {}) as { input: never; villageId: string; npcId: string }
+      const { input, villageId, npcId, difficulty = null } = (args ?? {}) as { input: never; villageId: string; npcId: string; difficulty?: Difficulty | null }
       switch (command) {
         case 'get_world_catalog': return worldCatalog
         case 'get_world_snapshot': return state
-        case 'create_village': return found(input)
+        case 'create_village': return settle(input)
         case 'set_active_village': state = { ...state, activeVillageId: villageId }; return state
         case 'purchase_shop_item': return buy(input)
         case 'give_item': return give(input)
         case 'upgrade_building': return build(input)
-        case 'open_npc_conversation': return talk(villageId, npcId)
+        case 'open_npc_conversation': return talk(villageId, npcId, difficulty)
         default: return undefined
       }
     },

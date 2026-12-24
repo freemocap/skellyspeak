@@ -21,7 +21,8 @@ export function sceneryPlan(village: VillageView, catalog: WorldCatalog, now: Da
   }
 }
 
-export const planKey = (plan: SceneryPlan): string => `${plan.seed}:${plan.snowy ? 'snow' : 'green'}:${plan.slots.map(slot => slot.tier).join('')}`
+/** Everything the drawing depends on, so no village is ever shown another one's. */
+export const planKey = (plan: SceneryPlan): string => JSON.stringify([plan.seed, plan.setting, plan.snowy, plan.look, plan.slots])
 
 const KEPT = 4
 const drawn = new Map<string, Promise<Scenery>>()

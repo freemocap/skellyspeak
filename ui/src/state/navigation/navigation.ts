@@ -79,6 +79,9 @@ interface NavigationState {
   /// Return to the conversation, preserving its coach panel unless specified.
   /// This also clears and saves a previously selected Drill destination.
   openConversation: (surface?: MobileLocation) => void
+  /// Turn to the conversation or its coach without leaving the page on screen, for a
+  /// conversation that is held over the village.
+  turnTo: (surface: MobileLocation) => void
   /// The Progress page at `tab`. Every progress counter opens it here, on the
   /// tab that leads with the counter's number.
   openProgress: (tab: ProgressTab) => void
@@ -160,6 +163,7 @@ export const useNavigationStore = create<NavigationState>((set, get) => ({
     get().setPracticeView('chat')
     if (surface !== undefined) set({ mobileSurface: surface })
   },
+  turnTo: (mobileSurface) => set({ mobileSurface }),
   openProgress: (progressTab) => set({ mode: 'review', skillsOpened: true, page: 'skills', progressTab, overlay: null }),
   goHome: () => {
     get().openWorld()

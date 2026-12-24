@@ -1,0 +1,97 @@
+/* A conversation held in the village: the chat laid out as a window over it, in the same
+   corner as the card it grows out of. Inside, it is the chat's own stream and recorder in
+   the village's colours; only what a small window needs is different. */
+
+.conversation-holder.visiting {
+  position: absolute; z-index: var(--z-sticky); inset: calc(var(--control-height) + 2 * var(--space-10)) var(--space-10) var(--space-10) auto; width: var(--talk-width);
+  container: talk / size;
+}
+[dir='rtl'] .conversation-holder.visiting { right: auto; left: var(--space-10); }
+.visiting .guided-workspace { position: relative; }
+.split.visit-conversation { flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.split.visit-conversation > :is(.chat, .break, .break:not(.collapsed)) { border: 0; box-shadow: none; background: none; }
+.visit-conversation > .chat:not(.mobile-composer) { flex: 1; min-height: 0; overflow: hidden; }
+.visit-conversation > .mobile-composer { flex: none; overflow: visible; border-top: var(--border-width-strong) solid var(--world-paper-worn); }
+.visit-conversation .stream { padding: var(--space-8) var(--space-9) var(--space-6) calc(var(--space-6) + var(--bubble-tail-width)); gap: var(--space-8); }
+.visit-conversation .partner-turn { width: 100%; max-width: 100%; }
+.visit-conversation .turn-stack .learner-turn > .msg.chat-message.me { width: auto; max-width: 88%; }
+
+/* The coach opens over the conversation, inside the window. */
+.split.visit-conversation > .break { display: none; }
+.split.visit-conversation.mobile-coach > .break:not(.collapsed) { position: absolute; inset: 0; z-index: var(--z-raised); display: flex; min-height: 0; overflow-y: auto; background: var(--coach-surface); }
+.visit-conversation > .coach-scrim { display: none; }
+
+/* ── Its top: the room, and who is in it ────────────────────────────────── */
+.talk-head { position: relative; flex: none; color: var(--world-ink); font-family: var(--font-sans); }
+/* The room is a little lower here: what is said needs the height more. */
+.talk-top > .room { height: calc(64 * var(--room-unit)); }
+.talk-top > .room > .room-picture { top: calc(-5 * var(--room-unit)); }
+.talk-who { display: flex; align-items: center; gap: var(--space-7); min-width: 0; padding: calc(var(--space-4) + var(--world-pixel)) var(--space-8) var(--space-4); padding-inline-end: calc(var(--control-height) + 2 * var(--space-8)); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
+.talk-name { display: flex; align-items: center; gap: var(--space-3) var(--space-7); min-width: 0; }
+.talk-name > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-body); line-height: var(--leading-snug); }
+.talk-who small { margin-inline-start: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-regular); }
+.talk-name > .world-hearts, .talk-who > .portrait { flex: none; }
+.talk-who > .portrait { display: none; }
+.talk-who > .talk-words { width: var(--control-height-sm); min-height: var(--control-height-sm); margin-inline-start: auto; }
+.talk-who > .visit-earned { margin-inline-start: 0; }
+.talk-head > .chat-config-toggle { position: absolute; top: calc(64 * var(--room-unit) + var(--space-4) + var(--world-pixel)); inset-inline-end: var(--space-8); min-width: 0; min-height: var(--control-height-sm); border: 0; color: var(--world-ink); background: none; }
+.talk-head > .chat-config-toggle:is(:hover, [aria-expanded='true']) { background: var(--world-paper-lit); }
+/* Help to read while writing takes the place of what was said, and of the lines it holds
+   itself. The recorder stays free, and so does the room where there is height for it. */
+.chat:has(.talk-drop) > .talk-head, .talk-top:has(> .talk-drop) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.visit-conversation:has(.talk-drop) :is(.stream, .talk-aside) { display: none; }
+.talk-drop { position: relative; flex: 1; min-height: 0; }
+.talk-drop > .scene-panel.side { inset: var(--space-6); width: auto; max-height: none; }
+@container talk (max-height: 580px) {
+  .talk-top:has(> .talk-drop) > .room { display: none; }
+  .talk-head:has(.talk-drop) > .chat-config-toggle { top: var(--space-4); }
+}
+
+/* ── What to do next ────────────────────────────────────────────────────── */
+.talk-aside { padding: var(--space-5) var(--space-8) 0; color: var(--world-ink); font-family: var(--font-sans); }
+.talk-lines { display: flex; gap: var(--space-7); margin: 0; padding: var(--space-3) var(--space-1) var(--space-4); overflow-x: auto; list-style: none; scrollbar-width: none; }
+.talk-aside[data-waiting] { visibility: hidden; }
+.talk-aside > .world-note { font-size: var(--type-meta); line-height: var(--leading-tight); }
+.talk-lines > li { flex: none; max-width: 78%; }
+.talk-line { display: grid; justify-items: start; gap: 0; height: 100%; padding: var(--space-3) var(--space-7); text-align: start; }
+.talk-line > small { color: var(--world-ink-soft); font-size: var(--type-meta); font-weight: var(--weight-medium); }
+.talk-deal { display: flex; align-items: center; gap: var(--space-7); padding-bottom: var(--space-5); font-size: var(--type-ui); }
+.talk-deal > .world-button { margin-inline-start: auto; flex: none; }
+
+/* ── The recorder, with only the microphone and typing in reach ─────────── */
+.voice-panel[data-simple] .voice-grid { grid-template-columns: minmax(0, 1fr) 6.5rem; grid-template-rows: 4.5rem auto; grid-template-areas: "face pad" "controls controls"; }
+.voice-panel[data-simple][data-pad='start'] .voice-grid { grid-template-columns: 6.5rem minmax(0, 1fr); grid-template-areas: "pad face" "controls controls"; }
+.voice-settings .voice-modes { width: 100%; }
+.visiting .composer { padding: var(--space-3) var(--space-6) var(--space-6); background: none; }
+.visiting .composer-voice-resize { display: none; }
+.visiting .composer-voice { padding: var(--space-5) var(--space-6) var(--space-3); border-width: 0; background: var(--world-paper-worn); }
+/* One row of controls: the microphone's, the AI at work, help with an answer and the coach.
+   Help that is open takes a row of its own above them. */
+.visiting .voice-controls { flex-wrap: wrap; row-gap: var(--space-3); }
+.visiting .voice-controls > .composer-activity { flex: 1 1 0; max-width: none; min-width: 0; min-height: 0; padding: 0; }
+.visiting .voice-controls .voice-type { margin-inline-start: 0; }
+.visiting .voice-controls .reply-help { flex: 1 0 100%; order: -1; margin: 0; white-space: normal; }
+.visiting .voice-controls .reply-help-folded { margin: 0; }
+.visiting .voice-controls .reply-help-open { padding-inline: var(--space-4); }
+.visiting .voice-controls .reply-help-open > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Narrow windows and phones: the village keeps the top third, with the two of them in it,
+   and the row with the name says who it is, since the room does not fit. */
+@media (max-width: 860px) {
+  .conversation-holder.visiting, [dir='rtl'] .conversation-holder.visiting { inset: 32% var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom)); width: auto; }
+  .visiting .room { display: none; }
+  .visiting .talk-who { padding-top: var(--space-5); padding-inline-end: calc(var(--control-height) + var(--control-height-xs) + 3 * var(--space-6)); }
+  .visiting .talk-who > .portrait { display: block; }
+  .visiting .talk-name { flex-direction: column; align-items: flex-start; }
+  .visiting .talk-name > .world-hearts { display: none; }
+  .visiting .talk-head > .chat-config-toggle { top: var(--space-5); inset-inline-end: calc(var(--control-height-xs) + 2 * var(--space-6)); }
+  .visiting .chat-coach > span { display: none; }
+  /* Without its word, a lamp that is off says nothing. */
+  .visiting .voice-lamp[data-tone='idle'] { display: none; }
+}
+/* With a keyboard open there is no room for both; what is being written comes first. */
+@media (max-width: 860px) and (max-height: 550px) {
+  .conversation-holder.visiting, [dir='rtl'] .conversation-holder.visiting { inset: var(--space-5) var(--space-5); }
+}
+
+:where(:root[data-motion='reduced']) .talk-lines { scroll-behavior: auto; }

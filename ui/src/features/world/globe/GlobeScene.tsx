@@ -8,6 +8,7 @@ import { languageFor } from '../../../platform/ipc/tauri'
 import { Coins } from '../Counters'
 import type { Covered } from '../covered'
 import { Glyph } from '../PixelArt'
+import { SoundButton } from '../SoundButton'
 import { createGlobeEngine, type GlobeEngine, type GlobeEvents } from './engine'
 import { FoundVillage } from './FoundVillage'
 import { PostcardStrip, type Destination } from './PostcardStrip'
@@ -50,18 +51,19 @@ export function GlobeScene({ catalog, snapshot, busy, active, now, language: pra
   const { villages, activeVillageId } = snapshot
 
   const destinations = useMemo<Destination[]>(() => {
-    const listed = catalog.regions.regions.flatMap(region => {
+    const { regions, open_languages: opened } = catalog.regions
+    const listed = regions.flatMap(region => {
       const language = languageFor(region.default_language)
       const village = villages.find(entry => entry.regionId === region.id) ?? null
       const spoken = village ? languageFor(village.languageId) : language
-      return spoken ? [{ region, language: spoken, village }] : []
+      return spoken ? [{ region, language: spoken, village, open: village !== null || opened.includes(region.default_language) }] : []
     })
-    const rank = ({ village, region }: Destination) => village ? (village.id === activeVillageId ? 0 : 1) : region.default_language === practising ? 2 : 3
+    const rank = ({ village, region, open }: Destination) => village ? (village.id === activeVillageId ? 0 : 1) : !open ? 4 : region.default_language === practising ? 2 : 3
     const name = ({ language }: Destination) => translatedName(tr.locale, language.name)
     return listed.sort((a, b) => rank(a) - rank(b) || name(a).localeCompare(name(b), tr.browserLocale))
   }, [catalog, villages, activeVillageId, practising, tr])
-  const places = useMemo(() => destinations.map(({ region, village }) => ({
-    id: region.id, lat: region.coordinates.lat, lon: region.coordinates.lon, cloth: region.look.accents[0],
+  const places = useMemo(() => destinations.map(({ region, village, open }) => ({
+    id: region.id, lat: region.coordinates.lat, lon: region.coordinates.lon, open, cloth: open ? region.look.accents[0] : 'grey' as const,
     settled: village ? { level: village.townLevel, wall: region.look.paints[0], roof: region.look.roof_paint } : null,
   })), [destinations])
   const active_ = villages.find(village => village.id === activeVillageId) ?? null
@@ -69,12 +71,14 @@ export function GlobeScene({ catalog, snapshot, busy, active, now, language: pra
   const go = useCallback((destination: Destination) => {
     unlockRewardAudio()
     if (destination.village) onVisit(destination.village.id)
-    else setChosen(destination.region.id)
-  }, [onVisit])
+    else if (destination.open) setChosen(destination.region.id)
+    // Nobody lives there yet: its name says so, and that is all there is.
+    else engine?.point(destination.region.id)
+  }, [engine, onVisit])
 
   const events = useRef<GlobeEvents>({ over() {}, pressed() {} })
   events.current = {
-    over: setOver,
+    over: id => { engine?.point(null); setOver(id) },
     pressed: id => { const destination = destinations.find(entry => entry.region.id === id); if (destination) go(destination) },
   }
   const latest = useRef({ places, still, now, arriving, onReady, onFailed, handle })
@@ -132,13 +136,14 @@ export function GlobeScene({ catalog, snapshot, busy, active, now, language: pra
   return <section ref={scene} className="world-scene globe" aria-label={tr('World map')}>
     <canvas ref={canvas} className="globe-canvas" aria-hidden="true" />
     {engine && <div className="globe-tags" aria-hidden="true">
-      {destinations.map(({ region, language, village }) => <span key={region.id} ref={element => engine.pin(region.id, element)} className="globe-tag" data-settled={village ? '' : undefined} data-picked={over === region.id || chosen === region.id ? '' : undefined}>
-        <strong dir="auto">{village?.name ?? translatedName(tr.locale, region.label)}</strong><small>{translatedName(tr.locale, language.name)}</small>
+      {destinations.map(({ region, language, village, open }) => <span key={region.id} ref={element => engine.pin(region.id, element)} className="globe-tag" data-settled={village ? '' : undefined} data-picked={over === region.id || chosen === region.id ? '' : undefined}>
+        <strong dir="auto">{village?.name ?? translatedName(tr.locale, region.label)}</strong><small>{translatedName(tr.locale, language.name)}{!open && ` · ${tr('Coming soon')}`}</small>
       </span>)}
     </div>}
     <header className="globe-hud">
       {active_ ? <button type="button" className="world-button" onClick={() => onVisit(active_.id)}><Glyph name="home" />{tr('Back to {village}', { village: active_.name })}</button>
         : <h1 className="world-chip globe-title">{tr('Choose a place for your first village')}</h1>}
+      <SoundButton />
       <button type="button" className="world-button icon globe-rules" aria-label={tr('How the village works')} onClick={onRules}><Glyph name="book" /></button>
       {villages.length > 0 && <span className="world-chip"><span className="sr-only">{tr('Coins')}</span><Coins amount={snapshot.coinBalance} /></span>}
     </header>

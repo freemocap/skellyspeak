@@ -7,8 +7,9 @@ import { useReducedMotion } from '../../../platform/appearance/motion'
 import { Glyph } from '../PixelArt'
 import { Postcard } from './Postcard'
 
-/** A region the learner can go to: to their village there, or to found one. */
-export interface Destination { region: WorldRegion; language: LanguageInfo; village: VillageView | null }
+/** A region on the map. The learner can go to their village there, or found one if it
+ * is `open`; the villages of every other region are still being made. */
+export interface Destination { region: WorldRegion; language: LanguageInfo; village: VillageView | null; open: boolean }
 
 /** Every destination as a row of postcards. The globe is the pretty way to choose;
  * this is the sure one, and the one that works from a keyboard. */
@@ -45,13 +46,14 @@ export function PostcardStrip({ destinations, catalog, now, chosen, onPoint, onP
     <button type="button" className="world-button icon strip-step" disabled={ends.start} aria-label={tr('Earlier places')} onClick={() => slide(-1)}><span className="mirrored"><Glyph name="onward" /></span></button>
     <ul ref={list} className="postcards" onScroll={look} onWheel={event => { if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) along(event.deltaY, 'auto') }}>
       {destinations.map(destination => {
-        const { region, language, village } = destination
+        const { region, language, village, open } = destination
         const spoken = translatedName(tr.locale, language.name)
         return <li key={region.id}>
-          <button type="button" className="postcard" data-region={region.id} data-settled={village ? '' : undefined} aria-current={chosen === region.id || undefined}
+          <button type="button" className="postcard" data-region={region.id} data-settled={village ? '' : undefined} aria-disabled={!open || undefined} aria-current={chosen === region.id || undefined}
             onClick={() => onPick(destination)} onPointerEnter={() => onPoint(region.id)} onPointerLeave={() => onPoint(null)}
             onFocus={event => { if (event.currentTarget.matches(':focus-visible')) onPoint(region.id) }} onBlur={() => onPoint(null)}>
             <Postcard region={region} catalog={catalog} now={now} framing="close" />
+            {!open && <span className="postcard-soon">{tr('Coming soon')}</span>}
             <strong dir="auto">{village?.name ?? translatedName(tr.locale, region.label)}</strong>
             <span className="postcard-note">{village ? `${spoken} · ${tr('Level {level}', { level: village.townLevel })}` : spoken}</span>
           </button>

@@ -91,6 +91,7 @@
 @import './features/world/town.css';
 @import './features/world/globe.css';
 @import './features/world/visit.css';
+@import './features/world/talk.css';
 
 @import './foundations/motion.css';
 

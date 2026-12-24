@@ -40,7 +40,7 @@ const until = (done: () => boolean) => { for (let turn = 0; turn < 80 && !done()
 function open({ still = false, from = 'square', cast = everyone, sun = NOON }: { still?: boolean; from?: 'road' | 'square'; cast?: Cast[]; sun?: number } = {}) {
   const canvas = layOut(document.createElement('canvas'), VIEW)
   const layer = document.createElement('div')
-  const events = { near: vi.fn(), reached: vi.fn(), greeting: vi.fn(), walking: vi.fn() }
+  const events = { near: vi.fn(), reached: vi.fn(), greeting: vi.fn(), walking: vi.fn(), step: vi.fn(), water: vi.fn() }
   const town = createTownEngine({ canvas, layer, events })
   running.push(town)
   town.setStill(still)
@@ -123,6 +123,35 @@ describe('getting about', () => {
     expect(apart(learner(view), standAt(scenery.map.plots.find(plot => plot.slotId === shop)!.stop))).toBeLessThan(TILE)
   })
 
+  it('is led to whoever receives them, which does not count as having found out how to walk', () => {
+    const { town, events } = open()
+    town.approach(villager(keeper.id), true)
+    until(() => events.reached.mock.calls.length > 0)
+    expect(events.reached.mock.calls).toEqual([[villager(keeper.id)]])
+    expect(events.walking).not.toHaveBeenCalled()
+  })
+
+  it('is heard foot by foot, and not while standing', () => {
+    const view = open({ cast: [] })
+    view.town.approach(building(shop))
+    until(() => view.events.reached.mock.calls.length > 0)
+    const walked = view.events.step.mock.calls.map(([on]) => on)
+    expect(walked.length).toBeGreaterThan(4)
+    for (const on of walked) expect(['grass', 'path', 'plaza', 'sand', 'bridge', 'snow']).toContain(on)
+    pass(2)
+    expect(view.events.step).toHaveBeenCalledTimes(walked.length)
+  })
+
+  it('hears running water once there is some close by', () => {
+    const { town, events } = open({ cast: [] })
+    pass(1)
+    const before = events.water.mock.lastCall?.[0] ?? 0
+    town.finish(grown, square)
+    pass(1)
+    expect(events.water.mock.lastCall?.[0]).toBeGreaterThan(before)
+    expect(events.water.mock.lastCall?.[0]).toBeLessThanOrEqual(1)
+  })
+
   it('forgets where it was going once the learner takes over', () => {
     const { town, events } = open()
     town.approach(villager(keeper.id))
@@ -186,6 +215,61 @@ describe('getting about', () => {
     expect(events.greeting.mock.calls).toEqual([[expect.any(String)]])
     until(() => events.greeting.mock.lastCall?.[0] === null)
     expect(events.greeting).toHaveBeenLastCalledWith(null)
+  })
+})
+
+describe('a conversation', () => {
+  const host = everyone.filter(entry => entry.id === keeper.id)
+  const joined = (still = false) => {
+    const view = open({ cast: host, still })
+    view.town.join(villager(keeper.id))
+    pass(14)
+    return view
+  }
+
+  it('has the learner walk up to them, and nothing opens there', () => {
+    const { events } = joined()
+    expect(events.near).toHaveBeenLastCalledWith(villager(keeper.id))
+    expect(events.reached).not.toHaveBeenCalled()
+  })
+
+  it('keeps both of them in what its window leaves free, wherever they stand', () => {
+    const view = joined()
+    for (const covered of [{ ...NOTHING_COVERED, right: 460 }, { ...NOTHING_COVERED, left: 460 }, { ...NOTHING_COVERED, bottom: 400 }]) {
+      view.town.attend(villager(keeper.id), covered)
+      pass(3)
+      const both = view.figures()
+      expect(both).toHaveLength(2)
+      for (const at of both) {
+        const [x, y] = [(at.x - view.camera().x) * view.zoom(), (at.y - view.camera().y) * view.zoom()]
+        expect(x).toBeGreaterThan(covered.left); expect(x).toBeLessThan(VIEW.width - covered.right)
+        expect(y).toBeGreaterThan(0); expect(y).toBeLessThan(VIEW.height - covered.bottom)
+      }
+    }
+  })
+
+  it('is not walked away from by a key meant for the message being written', () => {
+    const view = joined()
+    view.town.attend(villager(keeper.id))
+    pass(1)
+    const before = view.figures()
+    view.town.press('left', true)
+    pass(1)
+    expect(view.figures()).toEqual(before)
+  })
+
+  it('has whoever is speaking move with it, unless motion is reduced', () => {
+    const heights = (view: Opened) => { const seen = new Set<number>(); for (let turn = 0; turn < 30; turn += 1) for (const { y } of view.figures()) seen.add(Math.round(y * 100)); return seen.size }
+    const view = joined()
+    const quiet = heights(view)
+    view.town.speak(keeper.id)
+    expect(heights(view)).toBeGreaterThan(quiet)
+    view.town.speak(null)
+    expect(heights(view)).toBe(quiet)
+    const still = joined(true)
+    const before = heights(still)
+    still.town.speak('hero')
+    expect(heights(still)).toBe(before)
   })
 })
 

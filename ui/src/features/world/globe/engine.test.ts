@@ -11,8 +11,10 @@ const VIEW = { width: 1200, height: 760 }
 const BARS = { head: 60, foot: 170 }
 const TAG = { width: 130, height: 34 }
 const NOON = new Date('2026-06-21T12:00:00Z')
-const places: Place[] = worldCatalog.regions.regions.map(region => ({ id: region.id, lat: region.coordinates.lat, lon: region.coordinates.lon, cloth: region.look.accents[0], settled: null }))
+const places: Place[] = worldCatalog.regions.regions.map(region => ({ id: region.id, lat: region.coordinates.lat, lon: region.coordinates.lon, cloth: region.look.accents[0], open: false, settled: null }))
 const placeOf = (id: string) => places.find(place => place.id === id)!
+/** The learner can go to these, and has been to none of them. */
+const opened = (...ids: string[]): Place[] => places.map(place => ({ ...place, open: ids.includes(place.id) }))
 const settled = (id: string, among = places): Place[] => among.map(place => place.id === id ? { ...place, settled: { level: 1, wall: 'cream', roof: 'red' } as Place['settled'] } : place)
 
 let atlas: Atlas
@@ -205,6 +207,12 @@ describe('the names on the globe', () => {
     pass(2)
     expect(named().length).toBeGreaterThan(1)
     expect(named()).toContain('andalusia-coast')
+  })
+
+  it('show where else the learner can go from any height', () => {
+    const { named } = open({ known: opened('oaxaca-valley', 'andalusia-coast'), settle: true })
+    pass(1)
+    expect(named()).toEqual(['oaxaca-valley'])
   })
 
   it('always name what is pointed at', () => {

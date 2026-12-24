@@ -16,7 +16,7 @@ const microphone = vi.hoisted(() => ({ transcribe: (_text: string) => {}, record
   pendingRecordings: [] as { recordingId: string; state: 'processing' | 'completed' | 'failed'; failure: unknown }[], retry: vi.fn() }))
 const chrome = vi.hoisted(() => ({ getSettings: vi.fn(), saveSettings: vi.fn() }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke: ipc.invoke }))
-vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: ipc.fault }))
+vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: ipc.fault, noteFault: ipc.fault }))
 vi.mock('../../platform/diagnostics/log', () => ({ logDiagnostic: vi.fn(), logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }))
 // Only peripheral presentation/hardware is replaced. The page, controller,
 // workspace command builder and native snapshot projection run unchanged.
@@ -314,6 +314,26 @@ it('retains the real draft, reading position and phone coach selection while the
     expect(document.querySelector('.split.mobile-coach')).not.toBeNull()
     view.unmount()
   } finally { media.mockRestore() }
+})
+it('keeps Send off between walking up to somebody and their first words', async () => {
+  let walkUp!: (conversationId: string) => Promise<void>
+  render(<ConversationPage nativePicker={null} mobileSurface="chat" active onOpenChatReady={open => { if (open) walkUp = open }} />)
+  await waitFor(() => expect(watches).toHaveLength(1))
+  await act(async () => { await walkUp('b') })
+  await waitFor(() => expect(watches).toHaveLength(2))
+  fireEvent.change(await draftField(), { target: { value: 'Hola' } })
+  await act(async () => watches[1].resolve(snapshot('b', 5)))
+  const begun = () => commands().filter(({ action }) => action.kind === 'startConversation')
+  await waitFor(() => expect(begun()).toHaveLength(1))
+  expect(begun()[0].action).toMatchObject({ conversationId: 'b', message: null })
+  // Something else about the chat arrives first. Until their line is on record, a
+  // message would try to begin the conversation a second time and be refused.
+  await act(async () => watches[2].resolve(snapshot('b', 6)))
+  expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+  fireEvent.submit(await draftField())
+  expect(begun()).toHaveLength(1)
+  await act(async () => watches[3].resolve({ ...snapshot('b', 7), opening: { kind: 'partner' } }))
+  expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
 })
 it('opens the conversation list from the chat header and lets the coach cover the chat on phones', async () => {
   const media = vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList)
@@ -894,7 +914,7 @@ it('starts a partner-first exchange from a topic in one press while the composer
   expect((await draftField())).toBeEnabled()
   fireEvent.click(screen.getByRole('button', { name: /Ordering food/ }))
   await waitFor(() => expect(commands()).toHaveLength(1))
-  expect(commands()[0].action).toEqual({ kind: 'startConversation', conversationId: 'a', expectedRevision: workspace.revision, configuration: { difficulty: 'beginner', varietyId: '', direction: { topic: { kind: 'builtin', id: 'food' }, timeReference: 'any', usePersonaDetails: true } }, message: null, input: null })
+  expect(commands()[0].action).toEqual({ kind: 'startConversation', conversationId: 'a', expectedRevision: workspace.conversations[0].revision, configuration: { difficulty: 'beginner', varietyId: '', direction: { topic: { kind: 'builtin', id: 'food' }, timeReference: 'any', usePersonaDetails: true } }, message: null, input: null })
   expect(screen.queryByText('¿Qué quieres beber?')).toBeNull()
   const response = snapshot('a', 42)
   response.messages = [{ ...exchangeSnapshot().messages[1], text: '¿Qué quieres beber?' }]
@@ -910,7 +930,7 @@ it('shows a failed partner start without blocking the composer', async () => {
   await act(async () => watches[0].resolve(snapshot('a', 41)))
   fireEvent.click(screen.getByRole('button', { name: / starts$/ }))
   await waitFor(() => expect(commands()).toHaveLength(1))
-  expect(commands()[0].action).toEqual({ kind: 'startConversation', conversationId: 'a', expectedRevision: workspace.revision, configuration: { difficulty: 'beginner', varietyId: '', direction: { topic: null, timeReference: 'any', usePersonaDetails: true } }, message: null, input: null })
+  expect(commands()[0].action).toEqual({ kind: 'startConversation', conversationId: 'a', expectedRevision: workspace.conversations[0].revision, configuration: { difficulty: 'beginner', varietyId: '', direction: { topic: null, timeReference: 'any', usePersonaDetails: true } }, message: null, input: null })
   expect(await screen.findByRole('alert')).toHaveTextContent('This conversation already started.')
   expect((await draftField())).toBeEnabled()
 })

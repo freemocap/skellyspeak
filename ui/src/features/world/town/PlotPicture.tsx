@@ -30,7 +30,7 @@ export function PlotPicture({ scenery, slotId, label }: { scenery: Promise<Scene
       }
       view.draw({
         scenery: drawn, lens: { zoom, width: VIEW.width, height: VIEW.height }, eye, clock: 0, sunDegrees: 60, still: true,
-        figures: [{ id: 'hero', ...hero, heading: 'down', frame: 0, sheet: toCanvas(figureSheet(skelly)) }],
+        figures: [{ id: 'hero', ...hero, heading: 'down', frame: 0, sheet: toCanvas(figureSheet(skelly)), lift: 0 }],
         motes: [], picked: null, hero, veils: new Map(), stirs: new Map(), jolt: null, mark: null, flights: [],
       })
       element.dataset.drawn = ''

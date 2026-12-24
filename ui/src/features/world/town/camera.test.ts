@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aim, fitLens, glide } from './camera'
+import { COMPANY, aim, fitLens, glide, reflected } from './camera'
 
 const world = { width: 640, height: 480 }
 
@@ -48,6 +48,28 @@ describe('the village camera', () => {
       expect(besideRight).toBeLessThan(lens.width - 120)
       expect(besideLeft).toBeGreaterThan(120)
     }
+  })
+
+  it('has two people who are talking near the middle of what is left, even in a corner of the village', () => {
+    const [desktop, phone] = [fitLens({ width: 1180, height: 760 }, world), fitLens({ width: 390 * 3, height: 780 * 3 }, world)]
+    for (const [lens, covered] of [[desktop, { left: 0, right: desktop.width * 0.4, bottom: 0 }], [phone, { left: 0, right: 0, bottom: phone.height * 0.6 }]] as const)
+      for (const target of [{ x: 12, y: 24 }, { x: 320, y: 240 }, { x: 628, y: 470 }]) {
+        const { x, y } = aim(lens, world, target, covered, COMPANY)
+        const free = { width: lens.width - covered.right, height: lens.height - covered.bottom }
+        for (const share of [(target.x - x) / free.width, (target.y - y) / free.height]) { expect(share).toBeGreaterThan(0.3); expect(share).toBeLessThan(0.7) }
+      }
+  })
+
+  it('sees the ground go on past the edge as its mirror image', () => {
+    /** The column of a picture this wide that shows at a place in the village. */
+    const shown = (at: number, size: number) => {
+      const { start, length, at: from, flipped } = reflected(at - 7, 20, size).find(stretch => stretch.start <= at && at < stretch.start + stretch.length)!
+      return flipped ? from + length - 1 - (at - start) : from + at - start
+    }
+    expect([-3, -2, -1, 0, 1, 2].map(at => shown(at, 100))).toEqual([2, 1, 0, 0, 1, 2])
+    expect([98, 99, 100, 101].map(at => shown(at, 100))).toEqual([98, 99, 99, 98])
+    // Wholly inside, it is one piece of the picture as it is.
+    expect(reflected(10, 50, 100)).toEqual([{ start: 10, length: 50, at: 10, flipped: false }])
   })
 
   it('settles in the same place at any frame rate', () => {

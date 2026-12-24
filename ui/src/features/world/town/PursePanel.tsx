@@ -13,6 +13,7 @@ function EarningsTable({ catalog }: { catalog: WorldCatalog }) {
   const rows: [string, number][] = [
     [tr('A villager understands your reply'), pay.coins_per_understood_turn],
     [tr('You correct your own message'), pay.coins_per_self_repair],
+    [tr('You finish a visit'), pay.coins_per_finished_visit],
     [tr('You meet somebody new'), pay.coins_per_first_meeting],
     [tr('A friendship gains a heart'), pay.coins_per_new_heart],
   ]
@@ -26,6 +27,7 @@ export function PursePanel({ snapshot, catalog, onRules, onClose }: { snapshot: 
     onboarding_stipend: tr('Welcome gift'), turn_understood: tr('Understood'), self_repair: tr('Own correction'), favor_completed: tr('Friendship'),
     variable_bonus: tr('Tip'), shop_purchase: tr('Shopping'), building_upgrade: tr('Building'),
   }
+  const favors: Record<string, string> = { firstMeeting: tr('New friend'), visitFinished: tr('Finished visit') }
   return <ScenePanel label={tr('Bag and coins')} onClose={onClose} heading={<h2 className="world-heading">{tr('Bag and coins')}</h2>}>
     <Goods items={snapshot.inventory} catalog={catalog} label={tr('In your bag')} empty={tr('Your bag is empty. The shop sells things to give.')} />
     <section className="scene-panel-part" aria-label={tr('Earning coins')}>
@@ -36,7 +38,7 @@ export function PursePanel({ snapshot, catalog, onRules, onClose }: { snapshot: 
     {snapshot.recentLedger.length > 0 && <section className="scene-panel-part" aria-label={tr('Latest')}>
       <h3 className="part-title">{tr('Latest')}</h3>
       <table className="world-table"><tbody>{snapshot.recentLedger.slice(0, LATEST).map(entry => <tr key={entry.id}>
-        <th scope="row">{reasons[entry.reason] ?? tr('Other')}</th>
+        <th scope="row">{favors[String(entry.metadata.kind)] ?? reasons[entry.reason] ?? tr('Other')}</th>
         <td data-spent={entry.delta < 0 ? '' : undefined}>{tr.number(entry.delta, { signDisplay: 'always' })}</td>
       </tr>)}</tbody></table>
     </section>}

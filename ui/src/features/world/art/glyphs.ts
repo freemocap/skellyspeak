@@ -26,6 +26,8 @@ const DRAWINGS = {
   lock: ['..sss..', '.s...z.', '.s...z.', 'yyyyyyo', 'yYYkYYo', 'yYYkYYo', 'ooooooo'],
   onward: ['mm....', 'mmm...', '.mmm..', '..mmm.', '..mmm.', '.mmm..', 'nnn...', 'nn....'],
   home: ['....r....', '...rrr...', '..rrrrr..', '.rrrrrrr.', 'RRRRRRRRR', '.mmmmmmn.', '.mbmmWWn.', '.mbmmWWn.', '.mmmmWWn.'],
+  voice: ['....m....', '...mm..m.', 'mmmmm...m', 'mmmmm.m.m', 'mmmmm.m.m', 'nnnnn...n', '...nn..n.', '....n....'],
+  silent: ['....m....', '...mm....', 'mmmmm.r.r', 'mmmmm..r.', 'mmmmm.r.r', 'nnnnn....', '...nn....', '....n....'],
   book: ['rrrr.rrrr', 'rmmmrmmmR', 'rmnnrnnmR', 'rmmmrmmmR', 'rmnnrnnmR', 'rmmmrmmmR', 'RRRRRRRRR'],
 } as const
 

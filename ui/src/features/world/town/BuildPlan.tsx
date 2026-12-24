@@ -5,7 +5,7 @@ import type { VillageBuildingView, VillageView, WorldCatalog } from '../../../ge
 import { Coins, Meter } from '../Counters'
 import { Glyph } from '../PixelArt'
 import { PlotPicture } from './PlotPicture'
-import { archetypeOf, newcomer, stockAdded } from '../residents'
+import { archetypeOf, calledIn, newcomer, stockAdded } from '../residents'
 import { drawVillage, sceneryPlan } from './studio'
 
 /** The next improvement to one place: a picture of the result, what it brings, and
@@ -39,7 +39,7 @@ export function BuildPlan({ building, village, catalog, now, coins, discount, bu
   return <article className="build-plan">
     <PlotPicture scenery={picture} slotId={slotId} label={tr('How the {place} will look', { place: name })} />
     <h3 className="world-heading">{name}</h3>
-    {mover && <p className="world-note">{tr('{name} moves in when it is built.', { name: mover.name })}</p>}
+    {mover && <p className="world-note">{tr('{name} moves in when it is built.', { name: calledIn(village.languageId, { displayName: mover.name, romanizedName: mover.romanized_name }, tr.locale) })}</p>}
     {goods.length > 0 && <p className="world-note">{tr('New on the shelves: {items}', { items: new Intl.ListFormat(tr.browserLocale, { type: 'conjunction' }).format(goods.map(item => tr(item.label))) })}</p>}
     {upgrade.needsLevel !== null
       ? <p className="build-locked"><Glyph name="lock" />{tr('Opens at village level {level}', { level: upgrade.needsLevel })}</p>

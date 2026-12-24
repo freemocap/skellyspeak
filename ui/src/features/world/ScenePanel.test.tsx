@@ -21,7 +21,8 @@ it.each<[string, DOMRect, 'side' | 'talk', Covered]>([
   ['on the right', new DOMRect(860, 60, 320, 640), 'side', { left: 0, right: 340, bottom: 0 }],
   ['on the left, where the interface reads the other way', new DOMRect(20, 60, 320, 640), 'side', { left: 340, right: 0, bottom: 0 }],
   ['along the bottom of a narrow window', new DOMRect(0, 440, 1200, 300), 'side', { left: 0, right: 0, bottom: 300 }],
-  ['under somebody being talked to', new DOMRect(300, 520, 600, 200), 'talk', { left: 0, right: 0, bottom: 220 }],
+  ['beside somebody who was walked up to', new DOMRect(740, 420, 440, 300), 'talk', { left: 0, right: 460, bottom: 0 }],
+  ['under them, in a narrow window', new DOMRect(10, 420, 1180, 300), 'talk', { left: 0, right: 0, bottom: 320 }],
 ])('says how much of the scene it hides: %s', (_, box, shape, covered) => {
   expect(open(box, shape).onCover).toHaveBeenLastCalledWith(covered)
 })

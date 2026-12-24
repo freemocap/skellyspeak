@@ -10,6 +10,9 @@ import { unreportedInput, type InputEvidence } from '../../../domain/learning/ev
 import { reportFault } from '../../../platform/diagnostics/faults'
 import { useConversationSnapshot } from './useConversationSnapshot'
 
+/** How often a message is tried when the chat keeps changing under it. */
+const SEND_ATTEMPTS = 4
+
 export type Turn = StoredTurn & { pendingText: string }
 interface Options {
   settings: Settings | null
@@ -164,10 +167,19 @@ export function useConversation({ settings, setHistoryOpen, resetView }: Options
     const owner = chatIdRef.current
     if (!owner) throw new Error('No conversation is open.')
     if (expectedConversationId !== undefined && owner.id !== expectedConversationId) throw new Error('The conversation changed before sending.')
-    const directory = await readWorkspace()
-    const conversation = directory.conversations.find(c => c.id === owner.id)
-    if (!conversation) throw new Error('Conversation is unavailable.')
-    return executeAction(directory, { kind: 'sendMessage', conversationId: owner.id, expectedRevision: conversation.revision, text, input })
+    for (let attempt = 1; ; attempt += 1) {
+      const directory = await readWorkspace()
+      const conversation = directory.conversations.find(c => c.id === owner.id)
+      if (!conversation) throw new Error('Conversation is unavailable.')
+      try {
+        return await executeAction(directory, { kind: 'sendMessage', conversationId: owner.id, expectedRevision: conversation.revision, text, input })
+      } catch (error) {
+        // Word meanings and feedback are filed while the learner writes. One of them
+        // arriving between the read and the send refuses the message before anything is
+        // recorded. It overwrites nothing, so it can go again on top of what arrived.
+        if ((error as { code?: string } | null)?.code !== 'conflict' || attempt === SEND_ATTEMPTS) throw error
+      }
+    }
   }, [])
 
   return { ...observation, turns, turnsRef, chats, currentChatId, openingFailed, chatIdRef, openChat, startNew, startFromPhrase, startFromSkill, runGuideAction, removeChat, sendMessage,

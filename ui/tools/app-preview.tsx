@@ -4,9 +4,10 @@
  * somebody, through a short conversation and home again. Partners say fixed lines and
  * understand everything. Nothing persists and nothing calls AI.
  *
- * Query: villages=a,b, tiers=cafe:1,shop:2, coins, language, locale, dark, still, pace=ms
+ * Query: villages=a,b, tiers=cafe:1,shop:2, coins, language, locale, palette=cool, dark, still, pace=ms
  */
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks'
+import { DEFAULT_APPEARANCE, type AppearancePreferences } from '../src/generated/contracts'
 import { useNavigationStore } from '../src/state/navigation/navigation'
 import { useWorldStore } from '../src/state/world/world'
 import { createWorkspaceStandIn } from '../tests/fixtures/workspace'
@@ -22,7 +23,7 @@ const workspace = createWorkspaceStandIn({
   world, pace: Number(query.get('pace') ?? 900), language: query.get('language') ?? 'spanish',
   preferences: {
     theme: query.has('dark') ? 'dark' : 'light', interfaceLocale: query.get('locale') ?? 'english',
-    appearance: { palette: 'cool', motion: query.has('still') ? 'reduced' : 'full' },
+    appearance: { palette: (query.get('palette') ?? DEFAULT_APPEARANCE.palette) as AppearancePreferences['palette'], motion: query.has('still') ? 'reduced' : 'full' },
   },
 })
 

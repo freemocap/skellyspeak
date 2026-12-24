@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type {
   CreateVillageInput,
+  Difficulty,
   GiveItemResult,
   OpenNpcConversationResult,
   PurchaseMode,
@@ -24,9 +25,10 @@ import {
 import { isTauri } from '../../platform/ipc/tauri'
 
 /** A conversation being held with a villager, from pressing Talk until the learner
- * walks away. `errand` is the shop item they went to ask for, and `since` the last
- * line of the ledger when they started, so what the visit earned can be told apart. */
-export interface Visit { villageId: string; npcId: string; conversationId: string; errand: string | null; since: number }
+ * walks away. `errand` is the shop item they went to ask for, `since` the last line of
+ * the ledger when they started, so what the visit earned can be told apart, and
+ * `replies` how often the villager has answered. */
+export interface Visit { villageId: string; npcId: string; conversationId: string; errand: string | null; since: number; replies: number }
 
 interface WorldState {
   catalog: WorldCatalog | null
@@ -36,6 +38,8 @@ interface WorldState {
   busy: boolean
   error: string | null
   visit: Visit | null
+  /** The visit the learner has just come back from, until the village has said goodbye. */
+  parting: Visit | null
   /** The village to show next, asked for from another screen. */
   bound: string | null
 
@@ -47,8 +51,13 @@ interface WorldState {
   buyItem: (villageId: string, itemId: string, purchaseMode: PurchaseMode) => Promise<PurchaseShopItemResult | null>
   giveItem: (villageId: string, npcId: string, inventoryId: string) => Promise<GiveItemResult | null>
   upgradeBuilding: (villageId: string, slotId: string) => Promise<UpgradeBuildingResult | null>
-  talkTo: (villageId: string, npcId: string, errand?: string | null) => Promise<OpenNpcConversationResult | null>
+  /** `difficulty` is the level the learner asks to talk at; left out, it stays the one they are at. */
+  talkTo: (villageId: string, npcId: string, errand?: string | null, difficulty?: Difficulty | null) => Promise<OpenNpcConversationResult | null>
+  /** The villager being visited has answered this many times. */
+  heard: (replies: number) => void
   endVisit: () => void
+  /** The goodbye has been said. */
+  parted: () => void
   headTo: (villageId: string | null) => void
   /** Show a failure from the screen that a visit leads to. */
   report: (error: unknown) => void
@@ -99,6 +108,7 @@ export const useWorldStore = create<WorldState>((set, get) => {
     busy: false,
     error: null,
     visit: null,
+    parting: null,
     bound: null,
 
     load: async () => {
@@ -149,13 +159,16 @@ export const useWorldStore = create<WorldState>((set, get) => {
     upgradeBuilding: (villageId, slotId) =>
       change(session => ipcUpgradeBuilding(session, { villageId, slotId, actionId: newAction('upgrade') }), result => result.snapshot),
 
-    talkTo: async (villageId, npcId, errand = null) => {
-      const result = await change(session => ipcOpenNpcConversation(session, villageId, npcId), opened => opened.snapshot)
-      if (result) set({ visit: { villageId, npcId, conversationId: result.conversationId, errand, since: lastEntry(result.snapshot) } })
+    talkTo: async (villageId, npcId, errand = null, difficulty = null) => {
+      const result = await change(session => ipcOpenNpcConversation(session, villageId, npcId, difficulty), opened => opened.snapshot)
+      if (result) set({ visit: { villageId, npcId, conversationId: result.conversationId, errand, since: lastEntry(result.snapshot), replies: 0 }, parting: null })
       return result
     },
 
-    endVisit: () => set({ visit: null }),
+    heard: (replies) => { const { visit } = get(); if (visit && visit.replies !== replies) set({ visit: { ...visit, replies } }) },
+    // Turning round before anything was said is not a visit to say goodbye after.
+    endVisit: () => { const { visit } = get(); if (visit) set({ visit: null, parting: visit.replies > 0 ? visit : null }) },
+    parted: () => set({ parting: null }),
     headTo: (bound) => set({ bound }),
     report: (error) => set({ error: errorMessage(error) }),
     dismissError: () => set({ error: null }),

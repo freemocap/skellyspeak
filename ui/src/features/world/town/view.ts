@@ -4,7 +4,7 @@ import { cssFrom, edgeOf, toCanvas } from '../art/canvas'
 import { groundShadow } from '../art/furniture'
 import { coin } from '../art/icons'
 import { PERSON } from '../art/people'
-import type { Lens } from './camera'
+import { reflected, type Lens } from './camera'
 import { SHEET_ROW } from './folk'
 import { cloudShade, daylight, lampPool, lampStrength } from './light'
 import { picture, type Mote } from './motes'
@@ -19,6 +19,8 @@ export interface Figure extends Point {
   heading: Heading
   frame: number
   sheet: HTMLCanvasElement
+  /** How far off the ground they are at this moment. */
+  lift: number
 }
 
 /** A coin on its way out of the village: it starts in the world, wherever the camera
@@ -86,20 +88,22 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
     view.globalAlpha = 1
     view.globalCompositeOperation = 'source-over'
 
-    const lay = (art: HTMLCanvasElement) => {
-      const left = Math.max(0, Math.floor(eye.x))
-      const top = Math.max(0, Math.floor(eye.y))
-      const width = Math.min(art.width - left, Math.ceil(lens.width) + 2)
-      const height = Math.min(art.height - top, Math.ceil(lens.height) + 2)
-      if (width > 0 && height > 0) view.drawImage(art, left, top, width, height, sx(left), sy(top), width * zoom, height * zoom)
+    // Beside a panel the view can run past the edge of the village. The ground goes on
+    // there as its own mirror image, so neither a road nor a river ends in a line.
+    // Nothing stands out there, so the picture that goes on has no shade in it.
+    const lay = (art: HTMLCanvasElement, beyond: HTMLCanvasElement) => {
+      const rows = reflected(Math.floor(eye.y), Math.ceil(lens.height) + 2, art.height)
+      for (const across of reflected(Math.floor(eye.x), Math.ceil(lens.width) + 2, art.width)) for (const down of rows) {
+        const width = across.length * zoom
+        const height = down.length * zoom
+        view.setTransform(across.flipped ? -1 : 1, 0, 0, down.flipped ? -1 : 1, sx(across.start) + (across.flipped ? width : 0), sy(down.start) + (down.flipped ? height : 0))
+        view.drawImage(across.flipped || down.flipped ? beyond : art, across.at, down.at, across.length, down.length, 0, 0, width, height)
+      }
+      view.resetTransform()
     }
-    // Beside a panel the view can run past the edge of the village, on any side.
-    if (eye.x < 0 || eye.y < 0 || eye.x + lens.width > scenery.land.width || eye.y + lens.height > scenery.land.height) {
-      view.fillStyle = scenery.beyond
-      view.fillRect(0, 0, canvas.width, canvas.height)
-    }
-    lay(scenery.land)
-    lay(scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length])
+    lay(scenery.land, scenery.bare)
+    const wave = scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length]
+    lay(wave, wave)
 
     if (moment.mark) {
       const { x, y, age } = moment.mark
@@ -163,7 +167,7 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       const { width, height, anchorX, anchorY } = PERSON
       if (figure.x + width < seen.left || figure.x - width > seen.right || figure.y < seen.top || figure.y - height > seen.bottom) return
       const x = sx(figure.x - anchorX)
-      const y = sy(figure.y - anchorY)
+      const y = sy(figure.y - anchorY - figure.lift)
       const paint = (source: HTMLCanvasElement, dx: number, dy: number) => view.drawImage(source, figure.frame * width, SHEET_ROW[figure.heading] * height, width, height, x + dx, y + dy, width * zoom, height * zoom)
       blit(footShade(), figure.x - 6, figure.y - 3, 13, 5)
       if (moment.picked === figure.id) outlined(figure.sheet, paint)

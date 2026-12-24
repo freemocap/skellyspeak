@@ -5,7 +5,7 @@ import { at, disc, outline, put, rect, shade, sprite, stamp, type Sprite } from 
 
 /** Head and shoulders for the dialogue box, drawn from the same style as the
  * walking figure so nobody changes face when the conversation opens. */
-const PORTRAIT_SIZE = 64
+export const PORTRAIT_SIZE = 64
 
 export interface Expression { mouth: 'closed' | 'open' | 'wide'; blink: boolean }
 
@@ -193,7 +193,8 @@ function hat(target: Sprite, style: PersonLook, seed: number): void {
   }
 }
 
-export function portrait(style: PersonLook, expression: Expression, seed: number): Sprite {
+/** `cutOut` leaves away the sky behind them, for somebody who stands in a room. */
+export function portrait(style: PersonLook, expression: Expression, seed: number, cutOut = false): Sprite {
   const figure = sprite(PORTRAIT_SIZE, PORTRAIT_SIZE)
   hairBehind(figure, style, seed)
   shoulders(figure, style)
@@ -202,6 +203,7 @@ export function portrait(style: PersonLook, expression: Expression, seed: number
   hairFront(figure, style, seed)
   hat(figure, style, seed)
   outline(figure, RAMPS.black[0], RAMPS.shingle[0])
+  if (cutOut) return figure
   const picture = sprite(PORTRAIT_SIZE, PORTRAIT_SIZE)
   backdrop(picture, RAMPS.sky)
   stamp(picture, figure, 0, 0)

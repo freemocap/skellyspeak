@@ -13,6 +13,11 @@ export const tierOf = (archetype: LocationArchetype, tier: number): BuildingTier
 
 export const keeperOf = (village: VillageView): VillageNpcView | undefined => village.npcs.find(npc => npc.role === 'shopkeeper')
 
+/** What a sentence of the interface calls somebody: their name as its reader can say it.
+ * Only a reader of the language it is in is sure to know those letters. */
+export const calledIn = (languageId: string, npc: Pick<VillageNpcView, 'displayName' | 'romanizedName'>, locale: string): string =>
+  languageId === locale ? npc.displayName : npc.romanizedName ?? npc.displayName
+
 export const occupationOf = (catalog: WorldCatalog, npc: Pick<VillageNpcView, 'templateNpcId'>): string =>
   catalog.templates.villagers.find(entry => entry.id === npc.templateNpcId)?.occupation ?? ''
 

@@ -24,10 +24,20 @@ class Recorder {
   fillStyle = '#000000'
   imageSmoothingEnabled = true
   strokes: Stroke[] = []
+  /** How the picture is turned over and moved: never turned at an angle or stretched. */
+  private lay = { flipX: 1, flipY: 1, x: 0, y: 0 }
 
   constructor(readonly canvas: HTMLCanvasElement) {}
 
-  private note(kind: Stroke['kind'], area: Area, art: HTMLCanvasElement | null = null, part: Area = NOWHERE) {
+  setTransform(flipX: number, skewY: number, skewX: number, flipY: number, x: number, y: number) {
+    if (skewX !== 0 || skewY !== 0 || Math.abs(flipX) !== 1 || Math.abs(flipY) !== 1) throw new Error('Pictures are only turned over and moved, which keeps their pixels whole.')
+    this.lay = { flipX, flipY, x, y }
+  }
+  resetTransform() { this.lay = { flipX: 1, flipY: 1, x: 0, y: 0 } }
+
+  private note(kind: Stroke['kind'], drawn: Area, art: HTMLCanvasElement | null = null, part: Area = NOWHERE) {
+    const { flipX, flipY, x, y } = this.lay
+    const area = { ...drawn, x: x + (flipX > 0 ? drawn.x : -drawn.x - drawn.width), y: y + (flipY > 0 ? drawn.y : -drawn.y - drawn.height) }
     this.strokes.push({ kind, ...area, art, part, alpha: this.globalAlpha, blend: this.globalCompositeOperation, fill: this.fillStyle })
   }
 

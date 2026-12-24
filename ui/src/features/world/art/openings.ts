@@ -162,6 +162,7 @@ const EMBLEMS = {
   cafe: ['..s.s..', '.......', 'wwwwww.', 'wccccww', 'wcccc.w', 'wwwwww.', '.wwww..'],
   workshop: ['sssss..', 'sssssss', '..bb...', '..bb...', '..bb...', '..bb...'],
   home: ['..r.r..', '.rrrrr.', '.rrrrr.', '..rrr..', '...r...'],
+  welcome: ['wwwwwww', 'wkkkkkw', 'wwwwwww', 'wkkkwww', 'wwwwwww', '.ww....', '.w.....'],
 } as const
 
 export type Emblem = keyof typeof EMBLEMS
@@ -169,7 +170,7 @@ export type Emblem = keyof typeof EMBLEMS
 /** A hanging board with a picture: readable without knowing any language. */
 export function sign(target: Sprite, x: number, y: number, kind: Emblem, wood: Ramp): void {
   const picture = fromRows(EMBLEMS[kind], {
-    o: RAMPS.orange[2], y: RAMPS.gold[3], w: RAMPS.cream[5], c: RAMPS.wood[2], s: RAMPS.silver[4], b: RAMPS.wood[4], r: RAMPS.red[3],
+    o: RAMPS.orange[2], y: RAMPS.gold[3], w: RAMPS.cream[5], c: RAMPS.wood[2], s: RAMPS.silver[4], b: RAMPS.wood[4], r: RAMPS.red[3], k: RAMPS.black[1],
   })
   rect(target, x - 1, y - 3, 1, 3, RAMPS.black[1]); rect(target, x + 11, y - 3, 1, 3, RAMPS.black[1])
   rect(target, x - 2, y, 15, 12, wood[1])
@@ -189,6 +190,47 @@ export function lantern(target: Sprite, glow: Sprite, x: number, y: number, ramp
   }
   rect(target, x + 1, y + 7, 3, 1, RAMPS.black[2])
   put(target, x + 2, y + 8, ramp[2])
+}
+
+/** A map of the village in a frame: water, woods, the road, and a pin where it hangs. */
+export function wallMap(target: Sprite, x: number, y: number, width: number, height: number, frame: Ramp): void {
+  rect(target, x - 2, y - 2, width + 4, height + 4, frame[1])
+  rect(target, x - 2, y - 2, width + 3, 1, frame[5])
+  rect(target, x - 1, y - 1, width + 2, height + 2, frame[3])
+  for (let row = 0; row < height; row += 1) for (let column = 0; column < width; column += 1) {
+    const shore = column * 0.8 + (height - row) - 5 - Math.sin(column * 0.9) * 1.2
+    const wood = (column - width + 3) ** 2 + (row - 3) ** 2 < 11
+    const road = Math.abs(row - height * 0.62 + (column - width / 2) * 0.28) < 0.9
+    const land = wood ? RAMPS.leaf[(column + row) % 3 ? 3 : 2] : road ? RAMPS.dirt[4] : RAMPS.meadow[(column * 3 + row) % 5 ? 4 : 5]
+    put(target, x + column, y + row, shore < 0 ? RAMPS.water[4] : shore < 1.4 ? RAMPS.sand[4] : land)
+  }
+  rect(target, x, y, width, 1, RAMPS.cream[5])
+  const pin = { x: x + Math.floor(width / 2), y: y + Math.floor(height * 0.62) }
+  put(target, pin.x, pin.y, RAMPS.black[0])
+  rect(target, pin.x - 1, pin.y - 4, 3, 3, RAMPS.red[3])
+  put(target, pin.x, pin.y - 1, RAMPS.red[2]); put(target, pin.x, pin.y - 5, RAMPS.red[4]); put(target, pin.x, pin.y - 3, RAMPS.cream[5])
+}
+
+/** Little flags on a cord, for a place that is expecting somebody. */
+export function bunting(target: Sprite, x: number, y: number, width: number, cloths: readonly Ramp[]): void {
+  for (let column = 0; column < width; column += 1) {
+    const cord = y + Math.round(Math.sin(((column % 28) / 28) * Math.PI) * 3)
+    put(target, x + column, cord, RAMPS.cream[4])
+    const within = column % 6
+    if (within === 5) continue
+    const cloth = cloths[Math.floor(column / 6) % cloths.length]
+    const drop = 5 - Math.abs(within - 2) * 2
+    for (let row = 1; row <= drop; row += 1) put(target, x + column, cord + row, cloth[row === 1 ? 4 : within > 2 ? 2 : 3])
+  }
+}
+
+/** A shrub in a clay pot, for either side of a door. */
+export function pot(target: Sprite, x: number, bottom: number, petals: Ramp): void {
+  disc(target, x + 4, bottom - 10, 4.4, 4.2, RAMPS.leaf[2])
+  disc(target, x + 3.4, bottom - 11, 3.2, 3, RAMPS.leaf[3])
+  for (const [dx, dy] of [[2, -13], [6, -11], [3, -9]]) { put(target, x + dx, bottom + dy, petals[4]); put(target, x + dx + 1, bottom + dy, petals[3]) }
+  rect(target, x, bottom - 7, 9, 2, RAMPS.clay[4]); rect(target, x + 6, bottom - 7, 3, 2, RAMPS.clay[2])
+  rect(target, x + 1, bottom - 5, 7, 5, RAMPS.clay[3]); rect(target, x + 5, bottom - 5, 3, 5, RAMPS.clay[2]); rect(target, x + 1, bottom - 5, 7, 1, RAMPS.clay[1])
 }
 
 /** Climbing leaves with a few blooms, up one side of a wall. */

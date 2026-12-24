@@ -16,6 +16,8 @@ export interface Place {
   lat: number
   lon: number
   cloth: RampName
+  /** The learner can go here; every other place is only named when asked about. */
+  open: boolean
   /** Set once the learner has a village here. */
   settled: { level: number; wall: RampName; roof: RampName } | null
 }
@@ -180,13 +182,14 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
   }
 
   /** Name as many places as fit without covering each other: what the learner is
-   * looking at first, their own villages next, and the rest once there is room. */
+   * looking at first, then their own villages, then wherever else they can go, and
+   * the rest once there is room. */
   function arrange(): void {
     const seen = planetView()
     const free = { left: covered.left, right: canvas.clientWidth - covered.right, top: edges.head, bottom: canvas.clientHeight - Math.max(edges.foot, covered.bottom) }
     const claims: { left: number; right: number; top: number; bottom: number }[] = []
     const picked = pointed ?? hovered
-    const order = (place: Place) => place.id === picked ? 0 : place.id === chosen?.id ? 1 : place.settled ? 2 : tags.get(place.id)?.shown ? 3 : 4
+    const order = (place: Place) => place.id === picked ? 0 : place.id === chosen?.id ? 1 : place.settled ? 2 : place.open ? 3 : tags.get(place.id)?.shown ? 4 : 5
     for (const place of [...places].sort((a, b) => order(a) - order(b))) {
       const tag = tags.get(place.id)
       if (!tag) continue
@@ -194,7 +197,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       const x = spot.x * css()
       const y = (spot.y - artOf(place, 0).height - 3) * css()
       const claim = { left: x - tag.width / 2 - 4, right: x + tag.width / 2 + 4, top: y - tag.height - 4, bottom: y + 2 }
-      const wanted = order(place) < 3 || orbit.close > 1.35
+      const wanted = order(place) < 4 || orbit.close > 1.35
       const clear = claims.every(other => claim.right < other.left || claim.left > other.right || claim.bottom < other.top || claim.top > other.bottom)
         // Never half under a menu. What the learner points at is named wherever it is.
         && (order(place) === 0 || (claim.left > free.left && claim.right < free.right && claim.top > free.top && claim.bottom < free.bottom))

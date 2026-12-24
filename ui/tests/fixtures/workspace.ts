@@ -3,6 +3,7 @@ import type {
   Action, ChatMessage, Command, ConnectionConfig, Conversation, ConversationSnapshot, EffortAward, EffortProgress, LanguageTotals, OpenNpcConversationResult, Opening,
   PersonaDetails, Preferences, Receipt, Snapshot, TurnView,
 } from '../../src/generated/contracts'
+import { phrasesFor } from '../../src/domain/world/phrasebook'
 import { skillDemo } from '../../src/domain/learning/catalog/skillDemo'
 import { bundledLanguages } from './languages'
 import { createWorldStandIn, worldCatalog, type WorldStandIn } from './world'
@@ -15,6 +16,7 @@ import { createWorldStandIn, worldCatalog, type WorldStandIn } from './world'
 const NOW = '2026-12-23T18:00:00.000Z'
 const LINES: Record<string, string[]> = {
   spanish: ['¡Buenos días! Pase, pase. ¿Qué busca hoy?', '¡Claro que sí! El pan salió del horno hace diez minutos.', 'Muy bien. ¿Algo más?', '¡Que tenga buen día! Vuelva pronto.'],
+  arabic: ['أَهْلًا!', 'تْشَرَّفْنَا! كِيف الحَال؟', 'مْنِيح! بِدَّك قَهْوِة؟', 'يِسْلَمُوا! مَعَ السَّلَامَة!'],
 }
 const CONNECTION: ConnectionConfig = {
   assessmentAdapter: 'jev_choice', route: 'hosted', signedIn: true, email: '', revision: 1, configured: true, standardModel: 'fixture/standard', fastModel: 'fixture/fast',
@@ -77,10 +79,16 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
   }
   const turn = (id: string, state: string, channel?: string): TurnView => ({ id, state, paused: false, hold: null, route: 'hosted', replacesTurnId: null, replacedBy: null, ...(channel ? { channel } : {}) })
   const settled = (id: string, turnId: string) => chat(id).turns.map(entry => entry.id === turnId ? { ...entry, state: 'completed' } : entry)
+  const villagerOf = (contactId: string) => world.snapshot.villages.flatMap(village => village.npcs).find(npc => npc.contactId === contactId)
+  /** What the partner says next. Villagers begin with the line that is written for them. */
   const line = (id: string) => {
-    const { languageId } = snapshot.conversations.find(entry => entry.id === id)!
+    const { languageId, contactId, settings: { varietyId } } = snapshot.conversations.find(entry => entry.id === id)!
+    const said = chat(id).messages.filter(message => message.role === 'assistant').length
+    const villager = villagerOf(contactId)
+    const opener = said === 0 && villager && phrasesFor(worldCatalog.phrasebook, languageId, varietyId)?.openers.find(entry => entry.id === (villager.role === 'shopkeeper' ? 'meet-keeper' : 'meet'))
+    if (opener) return opener.text.replace('{name}', villager.displayName)
     const lines = LINES[languageId] ?? [languageOf(languageId).greeting.text]
-    return lines[Math.min(lines.length - 1, chat(id).messages.filter(message => message.role === 'assistant').length)]
+    return lines[Math.min(lines.length - 1, said)]
   }
 
   function meet(contactId: string, languageId: string, varietyId: string, details: PersonaDetails, title: string, conversationId = fresh('conversation')): string {
@@ -99,7 +107,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
       id: conversationId, contactId, languageId, title, archived: false, revision: 1, settingsRevision: 1, createdAt: NOW, lastUsed: ++count,
       settings: {
         difficulty: 'beginner', direction: { topic: null, timeReference: 'any', usePersonaDetails: true }, explanationLanguage: 'english', explanationVarietyId: 'english-united-states', varietyId,
-        composingHelp: 'balanced', coachProactivity: 'on_request', translation: true, pronunciation: false, romanization: false, autoSend: false, readAloud: false, speechVoice: 'alloy',
+        composingHelp: 'balanced', coachProactivity: 'on_request', translation: false, pronunciation: false, romanization: false, autoSend: false, readAloud: false, speechVoice: 'alloy',
       },
     }] }
     chats.set(conversationId, {
@@ -136,7 +144,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
   function understood(id: string, turnId: string) {
     const { contactId, languageId, settings } = snapshot.conversations.find(entry => entry.id === id)!
     awards.unshift({ id: fresh('award'), dimension: 'partner_understood', sourceId: turnId, language: languageId, variety: settings.varietyId, conversationId: id, policy: 'fixture', createdAt: NOW, claimed: false })
-    const villager = world.snapshot.villages.flatMap(village => village.npcs).find(npc => npc.contactId === contactId)
+    const villager = villagerOf(contactId)
     if (villager) world.understand(villager.id)
     publish(id, {})
   }

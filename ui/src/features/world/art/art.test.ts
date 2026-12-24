@@ -19,7 +19,7 @@ import { dressingStage, plotBuilding } from './stage'
 const { regions } = worldCatalog.regions
 const { shop_items: items, templates } = worldCatalog.templates
 const FACINGS: Facing[] = ['down', 'up', 'side']
-const HOUSES: BuildingKind[] = ['shop', 'home', 'cafe', 'workshop']
+const HOUSES: BuildingKind[] = ['shop', 'home', 'cafe', 'workshop', 'welcome']
 
 const same = (a: Sprite, b: Sprite) => a.width === b.width && a.data.every((tone, index) => tone === b.data[index])
 const inked = (art: Sprite) => art.data.reduce((sum, tone) => sum + Number(tone !== CLEAR), 0)
@@ -141,7 +141,7 @@ describe('small things', () => {
   })
 
   it('draws every sign the interface uses, inside its own outline', () => {
-    const names: GlyphName[] = ['coin', 'heart', 'unfilled', 'lock', 'onward', 'home', 'book', 'cross', 'call', 'hammer', 'map', 'bag', 'sun', 'moon']
+    const names: GlyphName[] = ['coin', 'heart', 'unfilled', 'lock', 'onward', 'home', 'book', 'voice', 'cross', 'call', 'hammer', 'map', 'bag', 'sun', 'moon']
     for (const name of names) {
       const art = glyph(name)
       expect(inked(art), name).toBeGreaterThan(12)
