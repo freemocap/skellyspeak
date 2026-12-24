@@ -6,14 +6,14 @@ import type { ShopItemArchetype, VillageNpcView, VillageView, WorldCatalog, Worl
 import { languageFor } from '../../platform/ipc/tauri'
 import { useVisibleEffort } from '../../state/learning/EffortProgressContext'
 import { useNavigationStore } from '../../state/navigation/navigation'
-import { earnedAfter, lastEntry, useWorldStore, villagerBehind } from '../../state/world/world'
-import { Coins, Hearts } from './Counters'
+import { earningsAfter, lastEntry, useWorldStore, villagerBehind } from '../../state/world/world'
+import { Coins } from './Counters'
 import { FirstWords } from './FirstWords'
 import { Glyph } from './PixelArt'
 import { Portrait } from './Portrait'
 import { calledIn } from './residents'
 import { ScenePanel } from './ScenePanel'
-import { Replies } from './talk/Replies'
+import { Earned, Friendship, Replies } from './Signs'
 import { ItemPicture } from './town/Goods'
 
 /** Puts a line into the message being written: all of what the learner will say, or
@@ -47,7 +47,8 @@ function Visit({ catalog, snapshot, village, host, replies, onWrite }: { catalog
   const [opened] = useState(() => lastEntry(snapshot))
   const here = visit?.npcId === host.id ? visit : null
   useEffect(() => { if (here) heard(replies) }, [here, heard, replies])
-  const earned = earnedAfter(snapshot, here?.since ?? opened)
+  const earned = earningsAfter(snapshot, here?.since ?? opened)
+  const name = calledIn(village.languageId, host, tr.locale)
   const [taken, setTaken] = useState<ShopItemArchetype | null>(null)
   const [helping, setHelping] = useState(false)
   const errand = catalog.templates.shop_items.find(item => item.id === here?.errand)
@@ -63,13 +64,13 @@ function Visit({ catalog, snapshot, village, host, replies, onWrite }: { catalog
       </button>
       <Portrait look={host.look} id={host.id} close scale={1} />
       <strong className="visit-name" lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</strong>
-      <span className="visit-hearts"><Hearts level={host.hearts} /></span>
-      <Replies said={replies} whole={host.visitReplies} />
+      <span className="visit-hearts"><Friendship npc={host} name={name} policy={catalog.behavioralShaping} /></span>
+      <Replies said={replies} whole={host.visitReplies} name={name} policy={catalog.behavioralShaping} difficulty={village.difficulty} />
       {errand ? <Errand item={errand} catalog={catalog} snapshot={snapshot} village={village} host={host} onWrite={onWrite} onTaken={() => setTaken(errand)} />
         : taken ? <span className="visit-errand" role="status"><ItemPicture item={taken} scale={1} /><span>{tr('In your bag: {item}', { item: tr(taken.label) })}</span></span>
           : over ? <span className="visit-hint">{tr('Or stay and talk as long as you like.')}</span>
-            : earned === 0 && <span className="visit-hint">{tr('Every reply {name} understands earns coins.', { name: calledIn(village.languageId, host, tr.locale) })}</span>}
-      {earned > 0 && <span key={earned} className="visit-earned" role="img" aria-label={tr('Earned on this visit: {count} coins', { count: earned })}><Coins amount={earned} gained /></span>}
+            : earned.length === 0 && <span className="visit-hint">{tr('Every reply {name} understands earns coins.', { name })}</span>}
+      <Earned entries={earned} />
       {phrases && language && <button type="button" className="world-button visit-words" aria-label={tr('First words')} aria-expanded={helping} onClick={() => setHelping(!helping)}><Glyph name="book" /><span>{tr('First words')}</span></button>}
     </aside>
     {helping && phrases && language && <div className="visit-drop">

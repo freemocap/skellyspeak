@@ -69,10 +69,10 @@ describe('over a chat', () => {
     const { reply } = show()
     expect(strip()).toHaveTextContent(`Every reply ${name} understands earns coins.`)
     await reply()
-    expect(screen.getByRole('img', { name: `Earned on this visit: ${understoodPay} coins` })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `Earned on this visit: ${understoodPay} coins` })).toBeInTheDocument()
     expect(strip()).not.toHaveTextContent('earns coins.')
     await reply()
-    expect(screen.getByRole('img', { name: `Earned on this visit: ${2 * understoodPay} coins` })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `Earned on this visit: ${2 * understoodPay} coins` })).toBeInTheDocument()
   })
 
   it('also counts for a chat that was opened without walking there', async () => {
@@ -80,7 +80,7 @@ describe('over a chat', () => {
     useWorldStore.getState().endVisit()
     const { reply } = show()
     await reply()
-    expect(screen.getByRole('img', { name: `Earned on this visit: ${understoodPay + meetingPay} coins` })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `Earned on this visit: ${understoodPay + meetingPay} coins` })).toBeInTheDocument()
   })
 
   it('leads back to the village they live in', async () => {
@@ -98,7 +98,7 @@ describe('a visit', () => {
 
   it('shows how far it has got, and offers the goodbye once it is due', async () => {
     const { reply } = show()
-    const marks = () => screen.getByRole('img', { name: /^Replies on this visit/ })
+    const marks = () => screen.getByRole('button', { name: /^Replies on this visit/ })
     expect(marks()).toHaveAccessibleName(`Replies on this visit: 0 of ${WHOLE}`)
     for (let said = 1; said < WHOLE; said += 1) await reply()
     expect(marks()).toHaveAccessibleName(`Replies on this visit: ${WHOLE - 1} of ${WHOLE}`)
@@ -106,7 +106,7 @@ describe('a visit', () => {
     await reply()
     expect(marks().querySelectorAll('[data-said]')).toHaveLength(WHOLE)
     expect(strip()).toHaveTextContent('Or stay and talk as long as you like.')
-    expect(screen.getByRole('img', { name: `Earned on this visit: ${WHOLE * understoodPay + meetingPay + finishPay} coins` })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `Earned on this visit: ${WHOLE * understoodPay + meetingPay + finishPay} coins` })).toBeInTheDocument()
     // Staying is fine, and never asks for more than the visit had.
     await reply()
     expect(marks()).toHaveAccessibleName(`Replies on this visit: ${WHOLE} of ${WHOLE}`)
@@ -150,7 +150,7 @@ describe('with something to ask for', () => {
     expect(native.asked('purchase_shop_item')).toMatchObject([{ input: { villageId: 'village-1', itemId: LOAF.id, purchaseMode: 'target_language' } }])
     expect(stand.snapshot.coinBalance).toBe(understoodPay + meetingPay - price)
     // Paying for it takes nothing off what the visit earned.
-    expect(screen.getByRole('img', { name: `Earned on this visit: ${understoodPay + meetingPay} coins` })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `Earned on this visit: ${understoodPay + meetingPay} coins` })).toBeInTheDocument()
   })
 
   it('says how much is missing while there is too little', async () => {

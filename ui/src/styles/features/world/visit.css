@@ -17,9 +17,9 @@
 .visit-back { white-space: nowrap; }
 .visit-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-body); }
 /* One mark for every reply there is on the way to a goodbye. */
-.visit-replies { flex: none; display: inline-flex; align-items: center; gap: var(--space-3); }
-.visit-replies > span { width: calc(4 * var(--world-pixel-fine)); height: calc(4 * var(--world-pixel-fine)); background: var(--world-paper-worn); box-shadow: 0 calc(-1 * var(--world-pixel-fine)) var(--world-edge), 0 var(--world-pixel-fine) var(--world-edge), calc(-1 * var(--world-pixel-fine)) 0 var(--world-edge), var(--world-pixel-fine) 0 var(--world-edge); }
-.visit-replies > [data-said] { background: linear-gradient(var(--world-gold-lit) 0 34%, var(--world-gold) 34%); animation: earned-hop var(--dur-slow) var(--ease-out) backwards; }
+.visit-replies { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); }
+.visit-replies > span { display: inline-flex; }
+.visit-replies > [data-said] { animation: earned-hop var(--dur-slow) var(--ease-out) backwards; }
 .visit-errand { display: flex; align-items: center; gap: var(--space-5); min-width: 0; margin-inline-start: auto; }
 .visit-errand > span:not(.item-picture), .visit-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .visit-errand > .world-button { min-height: var(--control-height-sm); flex: none; }

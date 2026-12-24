@@ -24,6 +24,13 @@
   cursor: help;
 }
 
+/* Something that explains itself: a counter, a row of hearts. */
+.info-tip.on-sign { display: inline-flex; margin: 0; vertical-align: baseline; }
+.info-tip.on-sign > button { display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; padding: 0; color: inherit; text-align: start; }
+.info-tip.on-sign > button:is(:hover, [aria-expanded='true']) { filter: brightness(1.08); }
+/* It lies over the signs beside it, which must be as easy to point at. */
+.info-tip.on-sign > .info-tip-content { pointer-events: none; }
+
 .info-tip-content {
   z-index: var(--z-popover);
   position: fixed;
@@ -42,7 +49,8 @@
 }
 
 @media (pointer: coarse) {
-  .info-tip > button { min-width: 44px; min-height: 44px; }
+  .info-tip:not(.on-sign) > button { min-width: 44px; min-height: 44px; }
+  .info-tip.on-sign > button { min-height: 44px; }
 }
 
 .menu-scrim { position: fixed; inset: 0; z-index: var(--z-scrim); background: var(--scrim); }

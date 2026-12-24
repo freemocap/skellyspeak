@@ -40,7 +40,7 @@ const until = (done: () => boolean) => { for (let turn = 0; turn < 80 && !done()
 function open({ still = false, from = 'square', cast = everyone, sun = NOON }: { still?: boolean; from?: 'road' | 'square'; cast?: Cast[]; sun?: number } = {}) {
   const canvas = layOut(document.createElement('canvas'), VIEW)
   const layer = document.createElement('div')
-  const events = { near: vi.fn(), reached: vi.fn(), greeting: vi.fn(), walking: vi.fn(), step: vi.fn(), water: vi.fn() }
+  const events = { near: vi.fn(), reached: vi.fn(), greeting: vi.fn(), walking: vi.fn(), step: vi.fn(), water: vi.fn(), away: vi.fn() }
   const town = createTownEngine({ canvas, layer, events })
   running.push(town)
   town.setStill(still)
@@ -314,6 +314,70 @@ describe('the camera', () => {
     const there = view.camera()
     pass(3)
     expect(view.camera()).toEqual(there)
+  })
+})
+
+describe('looking around', () => {
+  /** Close up and far off to one side, where the learner is out of sight. */
+  const elsewhere = (view: Opened) => {
+    pass(1)
+    for (let turn = 0; turn < 3; turn += 1) view.town.zoom(true, 450, 300)
+    for (let turn = 0; turn < 40; turn += 1) view.town.drag(-80, -80)
+    pass(0.2)
+  }
+  it('moves the view with the hand and leaves the learner where they are', () => {
+    const view = open({ cast: [] })
+    pass(1)
+    const [before, stands] = [view.camera(), learner(view)]
+    view.town.drag(120, 60)
+    pass(0.1)
+    expect(view.camera().x).toBeCloseTo(before.x - 120 / view.zoom(), 0)
+    expect(view.camera().y).toBeCloseTo(before.y - 60 / view.zoom(), 0)
+    expect(apart(learner(view), stands)).toBeLessThan(1)
+    pass(4)
+    expect(view.camera().x).toBeCloseTo(before.x - 120 / view.zoom(), 0)
+    expect(view.events.walking).not.toHaveBeenCalled()
+  })
+
+  it('says when the learner is out of sight, and goes back to them', () => {
+    const view = open({ cast: [] })
+    elsewhere(view)
+    expect(view.events.away).toHaveBeenLastCalledWith(true)
+    // Never past the village by more than its edge.
+    const shown = { width: VIEW.width / view.zoom(), height: VIEW.height / view.zoom() }
+    expect(view.camera().x + shown.width).toBeLessThan(scenery.map.width * TILE + 40)
+    view.town.lookBack()
+    pass(3)
+    expect(view.events.away).toHaveBeenLastCalledWith(false)
+    expect(learner(view).x - view.camera().x).toBeGreaterThan(0)
+  })
+
+  it.each([['press on the ground', (town: TownEngine) => town.walkTo(500, 300)], ['key', (town: TownEngine) => town.press('left', true)], ['walk to somebody', (town: TownEngine) => town.approach(building(shop))]])('ends with a %s', (_, act) => {
+    const view = open({ cast: [] })
+    elsewhere(view)
+    expect(view.events.away).toHaveBeenLastCalledWith(true)
+    act(view.town)
+    pass(3)
+    expect(view.events.away).toHaveBeenLastCalledWith(false)
+  })
+
+  it('comes closer to what the pointer is on, in whole pixels, and goes back', () => {
+    const view = open({ cast: [] })
+    pass(1)
+    const far = view.zoom()
+    const under = () => ({ x: view.camera().x + 300 / view.zoom(), y: view.camera().y + 200 / view.zoom() })
+    const before = under()
+    view.town.zoom(true, 300, 200)
+    pass(0.1)
+    expect(view.zoom()).toBe(far + 1)
+    expect(apart(under(), before)).toBeLessThan(2)
+    for (let turn = 0; turn < 9; turn += 1) view.town.zoom(true, 300, 200)
+    pass(0.1)
+    expect(Number.isInteger(view.zoom())).toBe(true)
+    expect(view.zoom()).toBeLessThanOrEqual(far + 3)
+    for (let turn = 0; turn < 9; turn += 1) view.town.zoom(false, 300, 200)
+    pass(0.1)
+    expect(view.zoom()).toBe(far)
   })
 })
 

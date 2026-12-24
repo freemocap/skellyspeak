@@ -5,6 +5,7 @@ import type { LocalPhrases } from '../../../domain/world/phrasebook'
 import type { VillageBuildingView, VillageView, WorldCatalog } from '../../../generated/contracts'
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
 import { Coins } from '../Counters'
+import { Glyph } from '../PixelArt'
 import { BuildPlan } from './BuildPlan'
 import { archetypeOf, tierOf } from '../residents'
 import { ResidentRow } from './ResidentRow'
@@ -73,6 +74,6 @@ function PlanRow({ building, village, catalog, coins, discount, onVisit }: { bui
   if (!upgrade) return <li className="plan-done"><span>{tr(tierOf(archetype, building.tier).name)}</span><span className="world-note">{tr('Finished')}</span></li>
   return <li><button type="button" className="world-button plan-row" data-ready={upgrade.needsLevel === null && coins >= upgrade.cost ? '' : undefined} onClick={onVisit}>
     <span>{tr(upgrade.tier.name)}</span>
-    {upgrade.needsLevel !== null ? <span className="world-note">{tr('Level {level}', { level: upgrade.needsLevel })}</span> : <Coins amount={upgrade.cost} was={upgrade.cost + upgrade.saved} />}
+    {upgrade.needsLevel !== null ? <span className="world-note plan-locked"><Glyph name="lock" />{tr('Village level {level}', { level: upgrade.needsLevel })}</span> : <Coins amount={upgrade.cost} was={upgrade.cost + upgrade.saved} />}
   </button></li>
 }

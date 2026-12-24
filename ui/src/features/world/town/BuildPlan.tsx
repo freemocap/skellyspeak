@@ -3,7 +3,7 @@ import { nextUpgrade } from '../../../domain/world/economy'
 import { useI18n } from '../../../components/localization/i18n'
 import type { VillageBuildingView, VillageView, WorldCatalog } from '../../../generated/contracts'
 import { Coins, Meter } from '../Counters'
-import { Glyph } from '../PixelArt'
+import { Locked } from './Locked'
 import { PlotPicture } from './PlotPicture'
 import { archetypeOf, calledIn, newcomer, stockAdded } from '../residents'
 import { drawVillage, sceneryPlan } from './studio'
@@ -42,7 +42,7 @@ export function BuildPlan({ building, village, catalog, now, coins, discount, bu
     {mover && <p className="world-note">{tr('{name} moves in when it is built.', { name: calledIn(village.languageId, { displayName: mover.name, romanizedName: mover.romanized_name }, tr.locale) })}</p>}
     {goods.length > 0 && <p className="world-note">{tr('New on the shelves: {items}', { items: new Intl.ListFormat(tr.browserLocale, { type: 'conjunction' }).format(goods.map(item => tr(item.label))) })}</p>}
     {upgrade.needsLevel !== null
-      ? <p className="build-locked"><Glyph name="lock" />{tr('Opens at village level {level}', { level: upgrade.needsLevel })}</p>
+      ? <Locked village={village} needs={upgrade.needsLevel} perLevel={catalog.behavioralShaping.growth.town_xp_per_level} />
       : <>
           <button type="button" className="world-button primary" disabled={busy || short > 0} onClick={onBuild}>{tr('Build')}<Coins amount={upgrade.cost} was={upgrade.cost + upgrade.saved} /></button>
           {short > 0 && <div className="build-short"><Meter share={coins / upgrade.cost} /><span className="world-note">{tr('{count} more coins', { count: short })}</span></div>}

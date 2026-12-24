@@ -4,11 +4,12 @@ import { useI18n } from '../../../components/localization/i18n'
 import type { Phrase } from '../../../domain/world/phrasebook'
 import type { Difficulty, InventoryItemView, VillageNpcView, VillageView, WorldCatalog } from '../../../generated/contracts'
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
-import { Hearts } from '../Counters'
+import { Glyph } from '../PixelArt'
 import { Goods } from './Goods'
 import { calledIn, occupationOf } from '../residents'
 import { Room } from '../Room'
 import { ScenePanel } from '../ScenePanel'
+import { Friendship } from '../Signs'
 import { pitchOf } from '../sound/voices'
 import { SpokenLine } from '../SpokenLine'
 import type { Covered } from '../covered'
@@ -67,10 +68,18 @@ export function Dialogue({ npc, village, now, language, welcome, thanks, harder,
       <header className="dialogue-who">
         <h2 className="world-heading"><span lang={languageTag} dir={direction}>{npc.displayName}</span>{npc.romanizedName && <small>{npc.romanizedName}</small>}</h2>
         <p className="world-note">{tr(occupationOf(catalog, npc))}</p>
-        <Hearts level={npc.hearts} />
+        <Friendship npc={npc} name={calledIn(language.code, npc, tr.locale)} policy={catalog.behavioralShaping} />
       </header>
       {giving && <Goods items={bag} catalog={catalog} busy={busy} label={tr('Give something')} empty={tr('Your bag is empty. The shop sells things to give.')} onPick={item => void hand(item.id)} />}
-      {welcome && !giving && !thankful && <p>{tr('You are new in {village}, and I am here to help. Shall we start with your first words?', { village: village.name })}</p>}
+      {welcome && !giving && !thankful && <>
+        <p>{tr('You are new in {village}, and I am here to help. Shall we start with your first words?', { village: village.name })}</p>
+        {/* What there is to do here, for somebody who has never been in a village. */}
+        <ol className="how-here">
+          <li><Glyph name="said" /><span>{tr('Talk with people. Every reply they understand earns {coins} coins.', { coins: catalog.behavioralShaping.economy_rewards.coins_per_understood_turn })}</span></li>
+          <li><Glyph name="hammer" /><span>{tr('Spend coins in the shop, or build and improve places.')}</span></li>
+          <li><Glyph name="home" /><span>{tr('All of it raises the village level. Each level opens new places, and new people move in.')}</span></li>
+        </ol>
+      </>}
       <div className="dialogue-choices">
         {giving
           ? <button type="button" className="world-button" onClick={() => setGiving(false)}>{tr('Back')}</button>

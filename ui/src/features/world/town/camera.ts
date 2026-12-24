@@ -14,14 +14,22 @@ interface Size { width: number; height: number }
 /** Roughly how much of the village should show: a dozen tiles or so either way. */
 const COMFORTABLE = { width: 208, height: 236 }
 
-export function fitLens(device: Size, world: Size): Lens {
+/** `closer` steps nearer than is comfortable for walking about. */
+export function fitLens(device: Size, world: Size, closer = 0): Lens {
   const comfortable = Math.floor(Math.min(device.width / COMFORTABLE.width, device.height / COMFORTABLE.height))
   const covering = Math.max(Math.ceil(device.width / world.width), Math.ceil(device.height / world.height))
-  const zoom = Math.max(1, comfortable, covering)
+  const zoom = Math.max(1, comfortable, covering) + closer
   return { zoom, width: device.width / zoom, height: device.height / zoom }
 }
 
 const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(Math.max(least, most), value))
+
+/** A view that was moved by hand stays over the village, but for a strip past its edge that
+ * shows where it ends. */
+export function within(corner: Point, lens: Lens, world: Size): Point {
+  const strip = 24
+  return { x: clamp(corner.x, -strip, world.width - lens.width + strip), y: clamp(corner.y, -strip, world.height - lens.height + strip) }
+}
 
 /** Room to keep around whatever is being looked at: half a house and whoever stands
  * beside it to either side, and from the middle of one down past its doorstep. */

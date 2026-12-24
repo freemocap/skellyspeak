@@ -1,6 +1,8 @@
 /* A village on screen: the drawn scene, the names and menus laid over it. */
 
 .town-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; cursor: pointer; }
+.town-ground { position: absolute; inset: 0; touch-action: none; }
+.town-ground[data-dragging], .town-ground[data-dragging] * { cursor: grabbing; }
 
 /* Names ride on a layer the village moves with the camera, so they never lag. */
 .town-labels { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
@@ -13,39 +15,39 @@
 .town-pin > button:focus-visible { outline: none; }
 
 .name-tag, .speech {
-  position: absolute; left: 50%; width: max-content; max-width: 220px; padding: var(--space-2) var(--space-5);
+  position: absolute; left: 50%; width: max-content; max-width: min(220px, var(--label-room)); padding: var(--space-2) var(--space-5);
   color: var(--world-ink); background: var(--world-paper);
   font: var(--weight-semibold) var(--type-ui) var(--font-sans);
   box-shadow: 0 calc(-1 * var(--world-pixel-fine)) var(--world-edge), 0 var(--world-pixel-fine) var(--world-edge), calc(-1 * var(--world-pixel-fine)) 0 var(--world-edge), var(--world-pixel-fine) 0 var(--world-edge);
 }
-.name-tag { bottom: calc(100% + 2 * var(--world-pixel-fine)); opacity: 0; transform: translate(-50%, 4px); transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+.name-tag { bottom: calc(100% + 2 * var(--world-pixel-fine)); opacity: 0; transform: translate(var(--label-lean), 4px); transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out); }
 .place .name-tag { bottom: auto; top: calc(-1 * var(--space-6)); }
-.town-pin:is([data-near], :has(> button:hover), :has(> button:focus-visible)) .name-tag { opacity: 1; transform: translate(-50%, 0); }
+.town-pin:is([data-near], :has(> button:hover), :has(> button:focus-visible)) .name-tag { opacity: 1; transform: translate(var(--label-lean), 0); }
 .town-pin > button:focus-visible .name-tag { background: var(--world-focus); color: var(--world-gold-ink); }
 .town-pin:has(.speech) .name-tag { opacity: 0; }
 .name-tag > small { margin-inline-start: var(--space-3); color: var(--world-ink-soft); font-size: var(--type-meta); font-weight: var(--weight-medium); }
 .town-pin > button:focus-visible .name-tag > small { color: inherit; }
 
-.speech { bottom: calc(33 * var(--world-unit)); padding: var(--space-3) var(--space-7); background: var(--world-paper-lit); font-size: var(--type-body); transform: translateX(-50%); animation: speech-pop var(--dur-slow) var(--ease-out) backwards; }
+/* Names and words stay where they can be read: near the edge of the view, or of a window over
+   it, they shift sideways, and only a bubble's tail stays with whoever is speaking. */
+.speech {
+  bottom: calc(33 * var(--world-unit)); padding: var(--space-3) var(--space-7); background: var(--world-paper-lit); font-size: var(--type-body);
+  transform: translateX(var(--label-lean)); transform-origin: calc(-1 * var(--label-lean)) 100%; animation: speech-pop var(--dur-slow) var(--ease-out) backwards;
+}
 /* What people say begins with a capital, in scripts that have them. */
 .speech > [lang] { display: inline-block; }
 :is(.speech > [lang], .spoken-line)::first-letter { text-transform: uppercase; }
 .speech > small { display: block; color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-medium); text-align: center; }
-.speech::after { content: ''; position: absolute; left: calc(50% - 3px); top: 100%; width: 6px; height: 4px; background: var(--world-paper-lit); box-shadow: calc(-1 * var(--world-pixel-fine)) var(--world-pixel-fine) var(--world-edge), var(--world-pixel-fine) var(--world-pixel-fine) var(--world-edge), 0 calc(2 * var(--world-pixel-fine)) var(--world-edge); clip-path: inset(0 -4px -8px); }
+.speech::after { content: ''; position: absolute; left: calc(-1 * var(--label-lean) - 3px); top: 100%; width: 6px; height: 4px; background: var(--world-paper-lit); box-shadow: calc(-1 * var(--world-pixel-fine)) var(--world-pixel-fine) var(--world-edge), var(--world-pixel-fine) var(--world-pixel-fine) var(--world-edge), 0 calc(2 * var(--world-pixel-fine)) var(--world-edge); clip-path: inset(0 -4px -8px); }
 
 /* A conversation as it is seen from the village: the last line stands over whoever said it,
    and while an answer is on its way, dots do. */
-.speech.long { max-width: 250px; }
+.speech.long { max-width: min(250px, var(--label-room)); }
 .speech.long > [dir] { display: -webkit-box; overflow: hidden; font-weight: var(--weight-medium); line-height: var(--leading-snug); text-align: center; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .pondering { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-1); }
 .pondering > i { width: calc(3 * var(--world-pixel-fine)); height: calc(3 * var(--world-pixel-fine)); background: var(--world-ink); animation: ponder var(--dur-loop) steps(6) infinite; }
 .pondering > :nth-child(2) { animation-delay: calc(var(--dur-loop) / 6); }
 .pondering > :nth-child(3) { animation-delay: calc(var(--dur-loop) / 3); }
-/* The learner's own words lean away from whoever they are talking with. */
-.hero > .speech { left: auto; right: calc(-6 * var(--world-unit)); transform: none; animation-name: panel-rise; }
-.hero > .speech::after { left: auto; right: calc(6 * var(--world-unit) - 3px); }
-.hero[data-side='right'] > .speech { right: auto; left: calc(-6 * var(--world-unit)); }
-.hero[data-side='right'] > .speech::after { right: auto; left: calc(6 * var(--world-unit) - 3px); }
 .town[data-talking] .name-tag { visibility: hidden; }
 /* What the visit earns flies into the purse, so that stays; the map can wait. */
 .town[data-talking] .town-hud > .town-map { visibility: hidden; }
@@ -66,7 +68,14 @@
 .town-level .world-meter { width: 56px; margin-inline-start: var(--space-2); }
 /* Reaching a level while the learner is here. */
 .town-level[data-raised] { animation: earned-hop var(--dur-slow) var(--ease-out); }
-.town-hud > .world-sound { margin-inline-start: auto; }
+.town-hud > .sound-control { margin-inline-start: auto; }
+.level-short { display: none; }
+.sound-control { position: relative; flex: none; }
+.sound-panel { position: absolute; z-index: var(--z-dropdown); top: calc(100% + var(--space-7)); inset-inline-end: 0; display: grid; gap: var(--space-8); width: min(280px, 100vw - 2 * var(--space-10)); padding: var(--space-9) var(--space-10); font-size: var(--type-ui); animation: panel-rise var(--dur-base) var(--ease-out); }
+.sound-panel[data-muted] > .world-volume { opacity: .5; }
+.world-volume { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-6); font-weight: var(--weight-medium); }
+.world-volume > input { grid-column: 1 / -1; grid-row: 2; width: 100%; margin: 0; accent-color: var(--world-gold-worn); }
+.world-volume > output { color: var(--world-ink-soft); font-variant-numeric: tabular-nums; }
 .town-purse { gap: var(--space-8); flex: none; }
 
 .town-goal { position: absolute; top: calc(var(--control-height) + 2 * var(--space-9)); inset-inline-end: var(--space-8); min-height: var(--control-height-sm); max-width: calc(100% - 2 * var(--space-8)); font-weight: var(--weight-medium); animation: panel-rise var(--dur-slow) var(--ease-out); }
@@ -75,6 +84,7 @@
 .town-notice { position: absolute; inset: calc(var(--control-height) + 3 * var(--space-9)) var(--space-8) auto; margin: 0; display: grid; justify-items: center; pointer-events: none; }
 .town-notice > span { text-wrap: balance; animation: panel-rise var(--dur-slow) var(--ease-out); }
 
+.town-back { position: absolute; bottom: var(--space-12); inset-inline: 0; width: fit-content; margin-inline: auto; animation: panel-rise var(--dur-base) var(--ease-out); }
 .town-prompt { position: absolute; inset: auto 0 var(--space-12); display: grid; justify-items: center; pointer-events: none; }
 .town-prompt > * { pointer-events: auto; animation: panel-rise var(--dur-base) var(--ease-out); }
 .town-prompt > .scene-caption { pointer-events: none; }
@@ -127,7 +137,10 @@
 .build-plan { display: flex; flex-direction: column; gap: var(--space-5); align-items: stretch; }
 .plot-picture { display: block; width: 100%; aspect-ratio: 164 / 104; background: var(--world-paper-worn); image-rendering: pixelated; box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); opacity: 0; transition: opacity var(--dur-slow) var(--ease-out); }
 .plot-picture[data-drawn] { opacity: 1; }
+.how-here { display: grid; gap: var(--space-5); margin: 0; padding: var(--space-7) var(--space-8); background: var(--world-paper-worn); list-style: none; font-size: var(--type-ui); line-height: var(--leading-snug); }
+.how-here > li { display: grid; grid-template-columns: var(--space-11) minmax(0, 1fr); align-items: start; gap: var(--space-5); }
 .build-short { display: grid; gap: var(--space-4); }
+.plan-locked { display: inline-flex; align-items: center; gap: var(--space-3); }
 .build-locked { margin: 0; display: flex; align-items: center; gap: var(--space-4); font-size: var(--type-ui); font-weight: var(--weight-semibold); }
 .plans { display: grid; gap: var(--space-7); }
 .plan-row { width: 100%; justify-content: space-between; text-align: start; font-weight: var(--weight-medium); }
@@ -136,11 +149,15 @@
 
 /* In narrow windows the header keeps the name and the coins. */
 @container world (max-width: 720px) {
+  .level-long { display: none; }
+  .level-short { display: inline; }
   .town-prompt { bottom: var(--space-10); }
   .town[data-talking] .town-plate { visibility: hidden; }
 }
 @container world (max-width: 620px) { .town-time { display: none; } }
 @container world (max-width: 460px) {
+  .sound-control { position: static; }
+  .sound-panel { inset-inline: var(--space-8); top: 100%; width: auto; }
   .town-hud { gap: var(--space-7); padding: var(--space-7); }
   .town-level .world-meter { display: none; }
   .town-plate { padding-inline: var(--space-5); gap: var(--space-5); }

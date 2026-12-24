@@ -263,6 +263,10 @@
   --talk-width: 440px;
   /* Screen length of one village pixel; the village keeps it up to date. */
   --world-unit: 3px;
+  /* Where a name or somebody's words stand beside what they belong to, and the most room they
+     have, both written by features/world/town/pins.ts so that they stay in view. */
+  --label-lean: -50%;
+  --label-room: 100vw;
   /* And of one pixel of the room somebody is met in. */
   --room-unit: 2px;
 

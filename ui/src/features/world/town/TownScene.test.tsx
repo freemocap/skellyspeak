@@ -336,7 +336,7 @@ describe('making friends', () => {
       expect(friend).toContainElement(document.activeElement as HTMLElement)
     }
     expect(native.asked('give_item')[0]).toMatchObject({ input: { villageId: 'village-1', npcId: FRIEND } })
-    expect(within(friend).getByRole('img', { name: 'Friendship: 1 heart' })).toBeInTheDocument()
+    expect(within(friend).getByRole('button', { name: 'Friendship: 1 heart' })).toBeInTheDocument()
     press('Give something', friend)
     expect(within(friend).getByText('Your bag is empty. The shop sells things to give.')).toBeInTheDocument()
     await say(`${named('greeter-neighbor')}: 1 heart`)
@@ -376,18 +376,30 @@ describe('building', () => {
     const square = tiersOf('plaza')[0].name
     const board = await goTo(button(`Look at: ${square}`, inTown()), square)
     const plans = within(board).getByRole('region', { name: 'Plans for the village' })
-    expect(within(plans).getByRole('button', { name: new RegExp(locked.tiers[0].name) })).toHaveTextContent(`Level ${locked.unlock_town_level}`)
+    expect(within(plans).getByRole('button', { name: new RegExp(locked.tiers[0].name) })).toHaveTextContent(`Village level ${locked.unlock_town_level}`)
     press(new RegExp(locked.tiers[0].name), plans)
     const plot = await until(() => screen.getByRole('dialog', { name: 'Empty plot' }))
     expect(plot).toHaveTextContent(`Opens at village level ${locked.unlock_town_level}`)
+    // How far off that is, and what brings it closer.
+    expect(plot).toHaveTextContent(`with 0 of the ${(locked.unlock_town_level - 1) * policy.growth.town_xp_per_level} points it takes`)
+    expect(plot).toHaveTextContent('Talking, buying and building all raise the village level.')
     expect(within(plot).queryByRole('button', { name: /^Build/ })).not.toBeInTheDocument()
+  })
+
+  it('explains the village level to whoever points at it', async () => {
+    await open()
+    const sign = screen.getByRole('button', { name: 'Village level 1' })
+    fireEvent.mouseEnter(sign.parentElement!)
+    const said = document.getElementById(sign.getAttribute('aria-describedby')!)!
+    expect(said).toHaveTextContent(`of ${policy.growth.town_xp_per_level} points to level 2`)
+    for (const { unlock_town_level: level, tiers } of templates.location_archetypes.filter(entry => entry.unlock_town_level > 1)) expect(said).toHaveTextContent(`Level ${level} opens${tiers[0].name}`)
   })
 
   it('says when talking has raised the village a level, and what that opened', async () => {
     await open()
     const workshop = templates.location_archetypes.find(entry => entry.unlock_town_level === 2)!
     const turns = Math.ceil(policy.growth.town_xp_per_level / policy.growth.town_xp_per_understood_turn)
-    const plate = () => screen.getByText(/^Level \d+$/)
+    const plate = () => document.querySelector('.town-level')
     expect(plate()).not.toHaveAttribute('data-raised')
     for (let turn = 0; turn < turns; turn += 1) stand.understand(KEEPER)
     await act(async () => { await useWorldStore.getState().refresh() })

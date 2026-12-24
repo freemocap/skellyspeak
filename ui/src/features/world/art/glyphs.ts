@@ -1,4 +1,4 @@
-import { ACCENTS, RAMPS, type Color } from './palette'
+import { ACCENTS, RAMPS, color, type Color } from './palette'
 import { fromRows, outline, sprite, stamp, type Sprite } from './pixels'
 
 /** Small signs for the interface, drawn in the same pixels as the village so a
@@ -9,7 +9,9 @@ const KEY: Record<string, Color> = {
   y: RAMPS.gold[4], Y: RAMPS.gold[3], o: RAMPS.gold[2],
   m: RAMPS.cream[5], M: RAMPS.cream[4], n: RAMPS.cream[3], c: ACCENTS.white,
   s: RAMPS.silver[4], S: RAMPS.silver[2], z: RAMPS.silver[1], k: RAMPS.black[1],
-  r: RAMPS.red[3], R: RAMPS.red[2], p: RAMPS.red[5], e: RAMPS.shingle[3], E: RAMPS.shingle[2],
+  // A hollow: whatever it is drawn on, seen a little darker.
+  u: color('1b1f45', 22), U: color('1b1f45', 58),
+  r: RAMPS.red[3], R: RAMPS.red[2], q: RAMPS.red[4], p: RAMPS.red[5], e: RAMPS.shingle[3], E: RAMPS.shingle[2],
 }
 
 const DRAWINGS = {
@@ -21,8 +23,15 @@ const DRAWINGS = {
   call: ['.yyy.', '.yYo.', '.yYo.', '.yYo.', '..o..', '.....', '.yo..', '.Yo..'],
   cross: ['rr...rr', 'rrr.rrr', '.rrrrr.', '..rrr..', '.rrrrr.', 'RRR.RRR', 'RR...RR'],
   coin: ['..YYYYo..', '.YyyyyYo.', 'YyyYYYyYo', 'YyYYoYYYo', 'YyYYoYYYo', 'YyYYoYYYo', 'YYYYYYYYo', '.YYYYYYo.', '..ooooo..'],
-  heart: ['.rr...rr.', 'rpprrrrrR', 'rprrrrrrR', 'rrrrrrrrR', '.rrrrrrR.', '..rrrrR..', '...rrR...', '....R....'],
-  unfilled: ['.ee...ee.', 'eEEEeEEEe', 'eEEEEEEEe', 'eEEEEEEEe', '.eEEEEEe.', '..eEEEe..', '...eEe...', '....e....'],
+  heart: ['.qqq.qqq.', 'qpqqrqqrR', 'qpqrrrrrR', 'qqrrrrrrR', 'rrrrrrrRR', '.rrrrrRR.', '..rrrRR..', '...rRR...', '....R....'],
+  // The place for one: hollow, with a soft edge of its own instead of the dark one.
+  unfilled: ['.lll.lll.', 'lUUUlUUUl', 'lUuuuuuul', 'lUuuuuuul', 'luuuuuuul', '.luuuuul.', '..luuul..', '...lul...', '....l....'],
+  // A reply that has been given, and one still to come.
+  said: ['yyyyyyyyo', 'yYYYYYYYo', 'yYYYYYYYo', 'yYYYYYYYo', 'ooYYYoooo', '..Yoo....', '..o......'],
+  unsaid: ['lllllllll', 'lUUUUUUUl', 'lUuuuuuul', 'lUuuuuuul', 'llluullll', '..lul....', '..ll.....'],
+  // A window spread out, and one put back among others.
+  grow: ['mmmmmmmmm', 'mmmmmmmmm', 'm.......m', 'm.......m', 'm.......m', 'm.......m', 'nnnnnnnnn'],
+  shrink: ['..mmmmmmm', '..mmmmmmm', '..m.....m', 'mmmmmmm.m', 'mmmmmmm.m', 'm.....mnn', 'm.....m..', 'nnnnnnn..'],
   lock: ['..sss..', '.s...z.', '.s...z.', 'yyyyyyo', 'yYYkYYo', 'yYYkYYo', 'ooooooo'],
   onward: ['mm....', 'mmm...', '.mmm..', '..mmm.', '..mmm.', '.mmm..', 'nnn...', 'nn....'],
   home: ['....r....', '...rrr...', '..rrrrr..', '.rrrrrrr.', 'RRRRRRRRR', '.mmmmmmn.', '.mbmmWWn.', '.mbmmWWn.', '.mmmmWWn.'],
@@ -32,6 +41,8 @@ const DRAWINGS = {
 } as const
 
 export type GlyphName = keyof typeof DRAWINGS
+/** Signs for what is not there yet are drawn without the dark line round everything else. */
+const FAINT: readonly GlyphName[] = ['unfilled', 'unsaid']
 
 const drawn = new Map<GlyphName, Sprite>()
 
@@ -41,7 +52,7 @@ export function glyph(name: GlyphName): Sprite {
   const picture = fromRows(DRAWINGS[name], KEY)
   const framed = sprite(picture.width + 2, picture.height + 2)
   stamp(framed, picture, 1, 1)
-  outline(framed, RAMPS.black[0], RAMPS.shingle[0])
+  if (!FAINT.includes(name)) outline(framed, RAMPS.black[0], RAMPS.shingle[0])
   drawn.set(name, framed)
   return framed
 }

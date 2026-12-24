@@ -11,6 +11,10 @@ const goods = worldCatalog.templates.shop_items.map(item => itemIcon(item.id, it
 const ROLES: LocationRole[] = ['welcome', 'plaza', 'shop', 'home', 'cafe', 'workshop', 'garden']
 const at = (art: Sprite, x: number, y: number) => art.data[y * art.width + x]
 
+it('fills the top of the chat window until that puts the picture beside the words, at 600', () => {
+  expect(ROOM.width * 2).toBeGreaterThanOrEqual(600)
+})
+
 describe.each(regions.map(region => [region.id, region] as const))('the rooms of %s', (_, { look }) => {
   it.each(ROLES)('are whole, by day and by night: %s', role => {
     const pictures = [false, true].map(night => room(role, { look, seed: 7, night, goods: role === 'shop' ? goods : [] }))

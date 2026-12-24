@@ -3,8 +3,9 @@ import { supportsPopover } from './popover-support'
 import { useI18n } from '../localization/i18n'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
-/** A top-layer popover escapes scroll clipping and remains usable by touch/keyboard. */
-export function InfoTip({ children, onOpenChange }: { children: ReactNode; onOpenChange?: (open: boolean) => void }) {
+/** A top-layer popover escapes scroll clipping and remains usable by touch/keyboard. It hangs
+ * on a sign of its own, or on whatever `trigger` shows, which `label` then names. */
+export function InfoTip({ children, label, trigger, onOpenChange }: { children: ReactNode; label?: string; trigger?: ReactNode; onOpenChange?: (open: boolean) => void }) {
   const tr = useI18n()
   const nativePopover = supportsPopover()
   const [open, setOpen] = useState(false)
@@ -37,8 +38,8 @@ export function InfoTip({ children, onOpenChange }: { children: ReactNode; onOpe
     element.style.top = `${Math.max(8, rect.bottom + height + 8 > window.innerHeight ? rect.top - height - 4 : rect.bottom + 4)}px`
   }, [open, children])
   const content = <span ref={tip} id={id} className="info-tip-content" role="tooltip" popover={nativePopover ? "manual" : undefined} hidden={!nativePopover && !open}>{children}</span>
-  return <span className="info-tip" onMouseEnter={() => setOpen(true)} onMouseLeave={() => { if (!pinned.current) setOpen(false) }}>
-    <button ref={anchor} type="button" aria-label={tr("Information")} aria-describedby={open ? id : undefined} aria-expanded={open} onFocus={() => setOpen(true)} onBlur={event => { if (!tip.current?.contains(event.relatedTarget as Node)) close() }} onClick={() => { pinned.current = !pinned.current; setOpen(pinned.current) }} onKeyDown={event => { if (event.key === 'Escape') close() }}>ⓘ</button>
+  return <span className={trigger ? 'info-tip on-sign' : 'info-tip'} onMouseEnter={() => setOpen(true)} onMouseLeave={() => { if (!pinned.current) setOpen(false) }}>
+    <button ref={anchor} type="button" aria-label={label ?? tr("Information")} aria-describedby={open ? id : undefined} aria-expanded={open} onFocus={() => setOpen(true)} onBlur={event => { if (!tip.current?.contains(event.relatedTarget as Node)) close() }} onClick={() => { pinned.current = !pinned.current; setOpen(pinned.current) }} onKeyDown={event => { if (event.key === 'Escape') close() }}>{trigger ?? 'ⓘ'}</button>
     {nativePopover || !open ? content : createPortal(content, anchor.current?.closest('dialog[open]') ?? document.body)}
   </span>
 }

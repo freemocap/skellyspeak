@@ -84,7 +84,17 @@
 .world-meter { display: block; height: calc(3 * var(--world-pixel-fine)); background: var(--world-paper-worn); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); overflow: hidden; }
 .world-meter > span { display: block; height: 100%; background: linear-gradient(var(--world-gold-lit) 0 34%, var(--world-gold) 34%); transition: width var(--dur-deliberate) var(--ease-out); }
 
-.world-hearts { display: inline-flex; align-items: center; gap: var(--space-2); font-variant-numeric: tabular-nums; }
+.world-hearts { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
+/* What a small sign says about itself. */
+.world-page .on-sign > .info-tip-content, .visiting .on-sign > .info-tip-content { width: min(300px, calc(100vw - 16px)); padding: var(--space-7) var(--space-8); line-height: var(--leading-normal); }
+.on-sign > .info-tip-content > * { display: block; }
+.on-sign > .info-tip-content > * + * { margin-top: var(--space-5); }
+.sign-title { font-size: var(--type-body); line-height: var(--leading-snug); }
+.sign-towards > .world-meter { margin-bottom: var(--space-4); }
+.sign-towards > span:last-child { display: block; font-weight: var(--weight-semibold); }
+.sign-list > span { display: flex; justify-content: space-between; gap: var(--space-8); padding: var(--space-2) 0; }
+.sign-list > span + span { border-top: var(--border-width) solid var(--line-soft); }
+.sign-list b { font-weight: var(--weight-semibold); text-align: end; }
 
 .world-heading { margin: 0; font-size: var(--type-title); font-weight: var(--weight-bold); line-height: var(--leading-tight); text-wrap: balance; }
 .world-note { margin: 0; color: var(--world-ink-soft); font-size: var(--type-ui); line-height: var(--leading-snug); text-wrap: pretty; }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type ReactNode, type RefObject } from 'react'
 import { difficultyLabel } from '../../../components/controls/DifficultySelect'
 import { useI18n } from '../../../components/localization/i18n'
 import { nextGoal } from '../../../domain/world/economy'
@@ -7,7 +7,7 @@ import { phrasesFor } from '../../../domain/world/phrasebook'
 import { darkness, sunHeight } from '../../../domain/world/sun'
 import type { Ground } from '../../../domain/world/town'
 import { overhead, type TalkMoment } from '../../../domain/world/talk'
-import type { Difficulty, VillageView, WorldCatalog, WorldSnapshot } from '../../../generated/contracts'
+import type { Difficulty, VillageBuildingView, VillageView, WorldCatalog, WorldSnapshot } from '../../../generated/contracts'
 import { useReducedMotion } from '../../../platform/appearance/motion'
 import { playRewardSound, unlockRewardAudio } from '../../../platform/audio/reward-sounds'
 import { playEffect } from '../../../platform/audio/world/world-sound'
@@ -110,7 +110,8 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   const goal = useMemo(() => nextGoal(village, catalog, coins, discount), [village, catalog, coins, discount])
   const next = useMemo(() => nextStep(village, catalog, onboardingStep, goal), [village, catalog, goal, onboardingStep])
 
-  const events = useRef<TownEvents>({ near() {}, reached() {}, greeting() {}, walking() {}, step() {}, water() {} })
+  const [away, setAway] = useState(false)
+  const events = useRef<TownEvents>({ near() {}, reached() {}, greeting() {}, walking() {}, step() {}, water() {}, away() {} })
   events.current = {
     near: setNear,
     reached: target => { if (talking === null) setOpen(target) },
@@ -121,6 +122,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     },
     step: on => playEffect({ kind: 'step', on: FOOTING[on] ?? 'grass' }),
     water: onWater,
+    away: setAway,
     walking: () => { if (!walked) { localStorage.setItem(WALKED, ''); setWalked(true) } },
   }
 
@@ -129,7 +131,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     const made = createTownEngine({ canvas: canvas.current, layer: layer.current, events: {
       near: target => events.current.near(target), reached: target => events.current.reached(target),
       greeting: id => events.current.greeting(id), walking: () => events.current.walking(),
-      step: on => events.current.step(on), water: near => events.current.water(near),
+      step: on => events.current.step(on), water: near => events.current.water(near), away: gone => events.current.away(gone),
     } })
     const watch = new ResizeObserver(() => made.resize())
     watch.observe(canvas.current)
@@ -334,6 +336,12 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     if (!building) return ''
     return building.tier > 0 ? tr(tierOf(archetypeOf(catalog, building.archetypeId), building.tier).name) : tr('Empty plot')
   }
+  /** What an empty plot is waiting for. */
+  const planFor = (building: VillageBuildingView): string => {
+    const archetype = archetypeOf(catalog, building.archetypeId)
+    const plan = tr(tierOf(archetype, 1).name)
+    return village.townLevel < archetype.unlock_town_level ? tr('{place}, from village level {level}', { place: plan, level: archetype.unlock_town_level }) : plan
+  }
   const labelOf = (target: Target) => target.kind === 'villager' ? tr('Talk to {name}', { name: nameOf(target) }) : tr('Look at: {place}', { place: nameOf(target) })
   const pinned = (target: Target) => ({
     ref: (element: HTMLElement | null) => { engine?.pin(target, element) },
@@ -354,18 +362,16 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   const said = held && overhead(held.moment)
 
   return <section ref={scene} className="world-scene town" aria-label={village.name} data-talking={talking === null ? undefined : ''}>
-    <canvas ref={canvas} className="town-canvas" aria-hidden="true" onPointerDown={event => {
-      unlockRewardAudio()
+    <Grounds canvas={canvas} engine={engine} onPress={(x, y) => {
       if (talking !== null) return
       if (open) { setOpen(null); engine?.attend(null) }
-      engine?.walkTo(event.clientX, event.clientY)
-    }} />
-    <div className="town-labels" inert={talking !== null}><div ref={layer} className="town-layer">
+      engine?.walkTo(x, y)
+    }}><div className="town-labels" inert={talking !== null}><div ref={layer} className="town-layer">
       {engine && drawn && village.buildings.map(building => {
         const target: Target = { kind: 'building', id: building.slotId }
         const ready = goal?.slotId === building.slotId && goal.short === 0
         return <div key={building.slotId} className="town-pin place" {...pinned(target)}>
-          <button type="button" {...pressed(target)}><span className="name-tag">{nameOf(target)}</span></button>
+          <button type="button" {...pressed(target)}><span className="name-tag">{nameOf(target)}{building.tier === 0 && <small>{planFor(building)}</small>}</span></button>
           {ready && !open && <span className="town-cue" aria-hidden="true"><Glyph name="hammer" scale={3} /></span>}
         </div>
       })}
@@ -382,12 +388,13 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
       {engine && held && <div className="town-pin person hero" ref={engine.pinHero}>
         {doing === 'recording' ? <span className="speech"><Glyph name="voice" /></span> : said?.mine && <span key={held.moment.mine!.turn} className="speech long"><span dir="auto" lang={speech.lang}>{said.mine}</span></span>}
       </div>}
-    </div></div>
-    <TownHud village={village} policy={catalog.behavioralShaping} now={now} timeZone={regionOf(catalog, village).time_zone} night={darkness(sun) > 0.6} coins={coins} counterRef={counter}
+    </div></div></Grounds>
+    <TownHud village={village} catalog={catalog} now={now} timeZone={regionOf(catalog, village).time_zone} night={darkness(sun) > 0.6} coins={coins} counterRef={counter}
       bagCount={snapshot.inventory.reduce((sum, item) => sum + item.quantity, 0)} purseOpen={open === 'purse'} busy={talking !== null} onMap={onLeave} onPurse={() => setOpen(open === 'purse' ? null : 'purse')} />
     {next && !open && !building && !notice && talking === null && <GoalChip step={next} village={village} onGo={visit} />}
     <p className="town-notice" role="status">{notice && <span key={notice.id} className="world-chip">{notice.text}</span>}</p>
-    {!open && !building && drawn && talking === null && <div className="town-prompt">
+    {away && !open && talking === null && <button type="button" className="world-button town-back" onClick={() => engine?.lookBack()}><Glyph name="home" />{tr('Back to where you are')}</button>}
+    {!open && !building && drawn && talking === null && !away && <div className="town-prompt">
       {near ? <button type="button" className="world-button primary" onClick={() => { unlockRewardAudio(); engine?.interact() }}><span className="world-key" aria-hidden="true">E</span>{labelOf(near)}</button>
         : !walked && <p className="scene-caption"><span className="by-pointer">{tr('Press where you want to walk, or use the arrow keys.')}</span><span className="by-touch">{tr('Tap where you want to walk.')}</span></p>}
     </div>}
@@ -403,6 +410,57 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
           onVisit={slotId => visit({ kind: 'building', id: slotId })} onRules={onRules} onClose={close} onCover={setCovered} />)}
     {open === 'purse' && <PursePanel snapshot={snapshot} catalog={catalog} onRules={onRules} onClose={close} />}
   </section>
+}
+
+/** How far a press may slip before it is a drag. */
+const SLIP = 6
+
+/** The ground of the village and whatever stands on it. A press on open ground is somewhere to
+ * walk to; a drag, wherever it begins, moves the view, and the wheel brings it closer. */
+function Grounds({ canvas, engine, onPress, children }: { canvas: RefObject<HTMLCanvasElement | null>; engine: TownEngine | null; onPress: (clientX: number, clientY: number) => void; children: ReactNode }) {
+  const ground = useRef<HTMLDivElement>(null)
+  const hand = useRef<{ x: number; y: number } | null>(null)
+  /** A drag that began on a house must not also be a press on its door. */
+  const dragged = useRef(false)
+  const [dragging, setDragging] = useState(false)
+  // React listens to the wheel without being able to keep the page from scrolling.
+  useEffect(() => {
+    const element = ground.current
+    if (!element || !engine) return
+    let last = 0
+    const turn = (event: WheelEvent) => {
+      event.preventDefault()
+      // A touchpad sends dozens of these for one stroke.
+      if (Math.abs(event.deltaY) < 3 || event.timeStamp - last < 180) return
+      last = event.timeStamp
+      engine.zoom(event.deltaY < 0, event.clientX, event.clientY)
+    }
+    element.addEventListener('wheel', turn, { passive: false })
+    return () => element.removeEventListener('wheel', turn)
+  }, [engine])
+  const release = () => { hand.current = null; setDragging(false) }
+  return <div ref={ground} className="town-ground" data-dragging={dragging ? '' : undefined}
+    onPointerDown={event => { if (event.button !== 0) return; unlockRewardAudio(); dragged.current = false; hand.current = { x: event.clientX, y: event.clientY } }}
+    onPointerMove={event => {
+      const held = hand.current
+      if (!held) return
+      const [across, down] = [event.clientX - held.x, event.clientY - held.y]
+      if (!dragged.current) {
+        if (Math.hypot(across, down) < SLIP) return
+        dragged.current = true
+        setDragging(true)
+        // From here on it goes on outside the village as well.
+        event.currentTarget.setPointerCapture?.(event.pointerId)
+      }
+      engine?.drag(across, down)
+      hand.current = { x: event.clientX, y: event.clientY }
+    }}
+    onPointerUp={event => { const pressed = hand.current !== null && !dragged.current && event.target === canvas.current; release(); if (pressed) onPress(event.clientX, event.clientY) }}
+    onPointerCancel={release}
+    onClickCapture={event => { if (!dragged.current) return; dragged.current = false; event.preventDefault(); event.stopPropagation() }}>
+    <canvas ref={canvas} className="town-canvas" aria-hidden="true" />
+    {children}
+  </div>
 }
 
 /** Three dots that take turns, while somebody works out what to say. */

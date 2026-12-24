@@ -15,10 +15,10 @@ export function Coins({ amount, was, gained = false }: { amount: number; was?: n
   </span>
 }
 
-/** How close a villager has become to the learner. */
+/** Hearts, as many as friendship has gained. What holds them says so in words. */
 export function Hearts({ level }: { level: number }) {
   const tr = useI18n()
-  return <span className="world-hearts" role="img" aria-label={tr('Friendship: {count} hearts', { count: level })}>
+  return <span className="world-hearts" aria-hidden="true">
     {level > ROW
       ? <><Glyph name="heart" />{tr.number(level)}</>
       : Array.from({ length: ROW }, (_, index) => <Glyph key={index} name={index < level ? 'heart' : 'unfilled'} />)}

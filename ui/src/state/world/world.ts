@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type {
   CreateVillageInput,
+  CurrencyLedgerEntry,
   Difficulty,
   GiveItemResult,
   OpenNpcConversationResult,
@@ -178,9 +179,10 @@ export const useWorldStore = create<WorldState>((set, get) => {
 /** The newest line of the coin ledger, which is listed newest first. */
 export const lastEntry = (snapshot: WorldSnapshot): number => snapshot.recentLedger[0]?.sequence ?? 0
 
-/** Coins that came in after a line of the ledger. What was spent does not count against it. */
-export const earnedAfter = (snapshot: WorldSnapshot, sequence: number): number =>
-  snapshot.recentLedger.reduce((sum, entry) => entry.sequence > sequence && entry.delta > 0 ? sum + entry.delta : sum, 0)
+/** What came in after a line of the ledger. What was spent does not count against it. */
+export const earningsAfter = (snapshot: WorldSnapshot, sequence: number): CurrencyLedgerEntry[] =>
+  snapshot.recentLedger.filter(entry => entry.sequence > sequence && entry.delta > 0)
+export const earnedAfter = (snapshot: WorldSnapshot, sequence: number): number => earningsAfter(snapshot, sequence).reduce((sum, entry) => sum + entry.delta, 0)
 
 /** The villager a conversation partner is, and where they live; null for partners who live nowhere. */
 export function villagerBehind(contactId: string | null, snapshot: WorldSnapshot | null): { village: VillageView; host: VillageNpcView } | null {
