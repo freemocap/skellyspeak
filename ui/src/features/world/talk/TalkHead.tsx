@@ -1,23 +1,28 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
 import { hasGap, toWrite } from '../../../domain/world/phrasebook'
 import type { TalkMoment } from '../../../domain/world/talk'
-import { earnedAfter, useWorldStore } from '../../../state/world/world'
-import { Coins, Hearts } from '../Counters'
+import { earningsAfter, useWorldStore } from '../../../state/world/world'
 import { FirstWords } from '../FirstWords'
 import { Glyph } from '../PixelArt'
 import { Portrait } from '../Portrait'
 import { Room } from '../Room'
+import { calledIn } from '../residents'
 import { ScenePanel } from '../ScenePanel'
-import { Replies } from './Replies'
+import { Earned, Friendship, Replies } from '../Signs'
 import { useTalk } from './useTalk'
 
 /** The top of a conversation held in the village: the room it is held in, with whatever
  * the learner came for on the counter, who it is with, and how far it has got. */
-export function TalkHead({ replies, moment, onWrite, onLeave }: {
+export function TalkHead({ replies, moment, tools, expanded, onExpand, onWrite, onLeave }: {
   /** How often they have answered in this conversation. */
   replies: number
   moment: TalkMoment
+  /** What the chat itself keeps at hand up here: its settings, and its points where they fit. */
+  tools: ReactNode
+  /** Its window is spread over the village. */
+  expanded: boolean
+  onExpand: () => void
   /** Puts a line into the message being written: all of it, or only its start. */
   onWrite: (text: string, whole: boolean) => void
   onLeave: () => void
@@ -31,19 +36,24 @@ export function TalkHead({ replies, moment, onWrite, onLeave }: {
   useEffect(() => { heard(replies); void refresh() }, [heard, refresh, replies])
   if (!talk) return null
   const { catalog, snapshot, visit, village, host, language, phrases, over, errand } = talk
-  const earned = earnedAfter(snapshot, visit.since)
+  const policy = catalog.behavioralShaping
+  const name = calledIn(village.languageId, host, tr.locale)
   return <header className="talk-top">
     <Room catalog={catalog} village={village} npc={host} now={now} speaking={moment.doing === 'speaking'} wanted={errand?.item} />
     <div className="talk-who">
       <Portrait look={host.look} id={host.id} speaking={moment.doing === 'speaking'} close scale={1} />
       <div className="talk-name">
         <strong><span lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</span>{host.romanizedName && <small>{host.romanizedName}</small>}</strong>
-        <Hearts level={host.hearts} />
-        <Replies said={replies} whole={host.visitReplies} />
+        <Friendship npc={host} name={name} policy={policy} />
+        <Replies said={replies} whole={host.visitReplies} name={name} policy={policy} difficulty={village.difficulty} />
+        <Earned entries={earningsAfter(snapshot, visit.since)} />
       </div>
-      {earned > 0 && <span key={earned} className="visit-earned" role="img" aria-label={tr('Earned on this visit: {count} coins', { count: earned })}><Coins amount={earned} gained /></span>}
-      {phrases && language && <button type="button" className="world-button icon talk-words" aria-label={tr('First words')} title={tr('First words')} aria-expanded={helping} onClick={() => setHelping(!helping)}><Glyph name="book" /></button>}
+      <div className="talk-tools">
+        {phrases && language && <button type="button" className="world-button icon talk-words" aria-label={tr('First words')} title={tr('First words')} aria-expanded={helping} onClick={() => setHelping(!helping)}><Glyph name="book" /></button>}
+        {tools}
+      </div>
     </div>
+    <button type="button" className="world-button icon talk-expand" aria-pressed={expanded} aria-label={tr('Expand the conversation')} title={expanded ? tr('Make it smaller') : tr('Make it larger')} onClick={onExpand}><Glyph name={expanded ? 'shrink' : 'grow'} /></button>
     <button type="button" className="world-button icon scene-panel-close" aria-label={over ? tr('Say goodbye') : tr('Back to {village}', { village: village.name })} title={tr('Back to {village}', { village: village.name })} onClick={onLeave}><Glyph name="cross" /></button>
     {helping && phrases && language && <div className="talk-drop">
       <ScenePanel label={tr('First words')} stays onClose={() => setHelping(false)} heading={<>

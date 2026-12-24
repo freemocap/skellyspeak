@@ -8,7 +8,8 @@ import { bundledLanguages } from '../../tests/fixtures/languages'
 import { createWorkspaceStandIn, type WorkspaceOptions, type WorkspaceStandIn } from '../../tests/fixtures/workspace'
 import { createWorldStandIn, worldCatalog } from '../../tests/fixtures/world'
 import { phrasesFor } from '../domain/world/phrasebook'
-import type { Command } from '../generated/contracts'
+import type { Command, EffortAward } from '../generated/contracts'
+import { bindRewardOrigin, publishEffortAwards } from '../platform/ipc/reward-origin'
 import { loadLanguages } from '../platform/ipc/tauri'
 import { initStores } from '../state/init'
 import { useNavigationStore } from '../state/navigation/navigation'
@@ -94,7 +95,7 @@ it('goes from the village into a conversation, and home with what it earned', as
   await until(() => expect(said()).toHaveLength(3))
   await until(() => expect(overhead()).toBe(said()[2]))
   const earned = pay.coins_per_understood_turn + pay.coins_per_first_meeting
-  await until(() => within(chat()).getByRole('img', { name: `Earned on this visit: ${earned} coins` }))
+  await until(() => within(chat()).getByRole('button', { name: `Earned on this visit: ${earned} coins` }))
   // The coins are counted into the purse right there.
   await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${onboarding.starting_coins + earned} coins` }))
 
@@ -130,7 +131,7 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
   for (let reply = 1; reply <= visits.guide_replies; reply += 1) {
     expect(within(chat()).queryByRole('button', { name: 'Say goodbye' })).not.toBeInTheDocument()
     say(`Me llamo Ana ${reply}.`)
-    await until(() => within(chat()).getByRole('img', { name: `Replies on this visit: ${reply} of ${visits.guide_replies}` }))
+    await until(() => within(chat()).getByRole('button', { name: `Replies on this visit: ${reply} of ${visits.guide_replies}` }))
   }
   fireEvent.click(within(chat()).getAllByRole('button', { name: 'Say goodbye' })[0])
 
@@ -146,7 +147,20 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
   await talkTo(guide)
   await until(() => expect(said(`${first}-2`)).toHaveLength(1))
   expect(said(first)).toHaveLength(1 + 2 * visits.guide_replies)
-  expect(within(chat()).getByRole('img', { name: `Replies on this visit: 0 of ${visits.guide_replies}` })).toBeInTheDocument()
+  expect(within(chat()).getByRole('button', { name: `Replies on this visit: 0 of ${visits.guide_replies}` })).toBeInTheDocument()
+})
+
+it('leaves the icons of the skill counters to the pages that show those counters', async () => {
+  await start({ world: createWorldStandIn({ villages: ['oaxaca-valley'] }) })
+  const earn = (id: string) => {
+    fireEvent.click(document.body, { detail: 1, clientX: 10, clientY: 10 })
+    bindRewardOrigin(id)
+    act(() => publishEffortAwards([{ id, sourceId: id, dimension: 'bot', createdAt: new Date().toISOString() } as EffortAward]))
+    return document.querySelector('.action-reward-burst')
+  }
+  expect(earn('in-the-village')).toBeNull()
+  act(() => useNavigationStore.getState().openConversation())
+  expect(earn('in-the-chat')).not.toBeNull()
 })
 
 it('leaves a conversation by turning to another chat, and not by looking at another page', async () => {

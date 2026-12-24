@@ -34,9 +34,9 @@ async function talk(npcId: string, { errand = null, difficulty = null, ...option
   await loadLanguages()
   await useWorldStore.getState().load()
   await act(async () => { await useWorldStore.getState().talkTo('village-1', npcId, errand, difficulty) })
-  const [onWrite, onLeave] = [vi.fn<(text: string, whole: boolean) => void>(), vi.fn()]
+  const [onWrite, onLeave, onExpand] = [vi.fn<(text: string, whole: boolean) => void>(), vi.fn(), vi.fn()]
   const both = (replies: number, moment: TalkMoment) => <I18nProvider locale="english">
-    <TalkHead replies={replies} moment={moment} onWrite={onWrite} onLeave={onLeave} />
+    <TalkHead replies={replies} moment={moment} tools={null} expanded={false} onExpand={onExpand} onWrite={onWrite} onLeave={onLeave} />
     <TalkAside replies={replies} moment={moment} onWrite={onWrite} onLeave={onLeave} />
   </I18nProvider>
   const view = render(both(0, QUIET))
@@ -54,14 +54,14 @@ describe('a conversation in the village', () => {
   it('says who it is with, and counts it through to the goodbye', async () => {
     const { reply, onLeave } = await talk(GUIDE)
     expect(screen.getByRole('banner')).toHaveTextContent(nameOf('guide'))
-    const marks = () => screen.getByRole('img', { name: /^Replies on this visit/ })
+    const marks = () => screen.getByRole('button', { name: /^Replies on this visit/ })
     const whole = stand.snapshot.villages[0].npcs.find(npc => npc.id === GUIDE)!.visitReplies
     for (let said = 1; said <= whole; said += 1) {
       expect(goodbye()).not.toBeInTheDocument()
       await reply()
       expect(marks()).toHaveAccessibleName(`Replies on this visit: ${said} of ${whole}`)
     }
-    expect(screen.getByRole('img', { name: /^Earned on this visit: \d+ coins$/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Earned on this visit: \d+ coins$/ })).toBeInTheDocument()
     fireEvent.click(goodbye()!)
     expect(onLeave).toHaveBeenCalledOnce()
   })

@@ -1,59 +1,94 @@
-/* A conversation held in the village: the chat laid out as a window over it, in the same
-   corner as the card it grows out of. Inside, it is the chat's own stream and recorder in
-   the village's colours; only what a small window needs is different. */
+/* A conversation held in the village: the chat laid out as a window over it, which grows
+   out of the card it was opened from. Inside, it is the chat's own stream, recorder and
+   coach in the village's colours. Where the window stands is set on the element by
+   app/shell/useVisitWindow.ts; what is in it follows the window's own size. */
 
-.conversation-holder.visiting {
-  position: absolute; z-index: var(--z-sticky); inset: calc(var(--control-height) + 2 * var(--space-10)) var(--space-10) var(--space-10) auto; width: var(--talk-width);
-  container: talk / size;
-}
-[dir='rtl'] .conversation-holder.visiting { right: auto; left: var(--space-10); }
+.conversation-holder.visiting { position: absolute; z-index: var(--z-sticky); container: talk / size; }
+.conversation-holder.visiting[data-moving] { user-select: none; }
+/* While it is on the move only its frame matters. */
+.conversation-holder.visiting[data-moving] > .guided-workspace { pointer-events: none; }
+
+/* What it is pulled at. They lie on the wooden frame, corners over sides. */
+.window-grip { position: absolute; z-index: var(--z-popover); touch-action: none; }
+.window-grip:is([data-edge='n'], [data-edge='s']) { inset-inline: 0; height: calc(2 * var(--frame-width)); cursor: ns-resize; }
+.window-grip:is([data-edge='e'], [data-edge='w']) { inset-block: 0; width: calc(2 * var(--frame-width)); cursor: ew-resize; }
+.window-grip:is([data-edge='ne'], [data-edge='nw'], [data-edge='se'], [data-edge='sw']) { width: calc(3 * var(--frame-width)); height: calc(3 * var(--frame-width)); }
+.window-grip:is([data-edge='ne'], [data-edge='sw']) { cursor: nesw-resize; }
+.window-grip:is([data-edge='nw'], [data-edge='se']) { cursor: nwse-resize; }
+.window-grip:is([data-edge='n'], [data-edge='ne'], [data-edge='nw']) { top: calc(-1.4 * var(--frame-width)); }
+.window-grip:is([data-edge='s'], [data-edge='se'], [data-edge='sw']) { bottom: calc(-1.4 * var(--frame-width)); }
+.window-grip:is([data-edge='e'], [data-edge='ne'], [data-edge='se']) { right: calc(-1.4 * var(--frame-width)); }
+.window-grip:is([data-edge='w'], [data-edge='nw'], [data-edge='sw']) { left: calc(-1.4 * var(--frame-width)); }
+.window-grip:is([data-edge='e'], [data-edge='w']):hover { background: linear-gradient(90deg, transparent 25%, var(--world-gold) 25% 75%, transparent 75%); }
+.window-grip:is([data-edge='n'], [data-edge='s']):hover { background: linear-gradient(transparent 25%, var(--world-gold) 25% 75%, transparent 75%); }
+.window-grip:is([data-edge='ne'], [data-edge='nw'], [data-edge='se'], [data-edge='sw']):hover { background: var(--world-gold); }
+/* The same for whoever uses a keyboard: nothing to see until it is reached. */
+.window-grip-key { position: absolute; z-index: var(--z-popover); inset-block: 0; inset-inline-start: calc(-1 * var(--frame-width)); width: var(--frame-width); pointer-events: none; }
+.window-grip-key:focus-visible { background: var(--world-focus); outline: none; }
+
 .visiting .guided-workspace { position: relative; }
-.split.visit-conversation { flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.split.visit-conversation { gap: 0; padding: 0; overflow: hidden; }
 .split.visit-conversation > :is(.chat, .break, .break:not(.collapsed)) { border: 0; box-shadow: none; background: none; }
+.split.visit-conversation.mobile-conversation { flex-direction: column; }
 .visit-conversation > .chat:not(.mobile-composer) { flex: 1; min-height: 0; overflow: hidden; }
 .visit-conversation > .mobile-composer { flex: none; overflow: visible; border-top: var(--border-width-strong) solid var(--world-paper-worn); }
 .visit-conversation .stream { padding: var(--space-8) var(--space-9) var(--space-6) calc(var(--space-6) + var(--bubble-tail-width)); gap: var(--space-8); }
 .visit-conversation .partner-turn { width: 100%; max-width: 100%; }
 .visit-conversation .turn-stack .learner-turn > .msg.chat-message.me { width: auto; max-width: 88%; }
 
-/* The coach opens over the conversation, inside the window. */
-.split.visit-conversation > .break { display: none; }
+/* Where both halves fit, the coach stands beside the conversation, in its own colour. */
+.split.visit-conversation:not(.mobile-conversation) > .chat { flex: 1 1 var(--chat-share); border-inline-end: var(--border-width-strong) solid var(--world-paper-worn); }
+.split.visit-conversation:not(.mobile-conversation) > .break:not(.collapsed) { background: var(--coach-surface); }
+/* Where they do not, it opens over the conversation, inside the window. */
+.split.visit-conversation.mobile-conversation > .break { display: none; }
 .split.visit-conversation.mobile-coach > .break:not(.collapsed) { position: absolute; inset: 0; z-index: var(--z-raised); display: flex; min-height: 0; overflow-y: auto; background: var(--coach-surface); }
 .visit-conversation > .coach-scrim { display: none; }
 
-/* ── Its top: the room, and who is in it ────────────────────────────────── */
-.talk-head { position: relative; flex: none; color: var(--world-ink); font-family: var(--font-sans); }
+/* ── Its top: the room, and who is in it. The window is carried by it ───── */
+.talk-head { position: relative; flex: none; color: var(--world-ink); font-family: var(--font-sans); container: talk-head / inline-size; }
+.talk-top { cursor: grab; touch-action: none; }
+[data-moving] .talk-top { cursor: grabbing; }
 /* The room is a little lower here: what is said needs the height more. */
 .talk-top > .room { height: calc(64 * var(--room-unit)); }
 .talk-top > .room > .room-picture { top: calc(-5 * var(--room-unit)); }
-.talk-who { display: flex; align-items: center; gap: var(--space-7); min-width: 0; padding: calc(var(--space-4) + var(--world-pixel)) var(--space-8) var(--space-4); padding-inline-end: calc(var(--control-height) + 2 * var(--space-8)); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
-.talk-name { display: flex; align-items: center; gap: var(--space-3) var(--space-7); min-width: 0; }
+.talk-who { display: flex; align-items: center; gap: var(--space-7); min-width: 0; padding: calc(var(--space-4) + var(--world-pixel)) var(--space-8) var(--space-4); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
+.talk-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-8); min-width: 0; }
 .talk-name > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-body); line-height: var(--leading-snug); }
 .talk-who small { margin-inline-start: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-regular); }
-.talk-name > .world-hearts, .talk-who > .portrait { flex: none; }
-.talk-who > .portrait { display: none; }
-.talk-who > .talk-words { width: var(--control-height-sm); min-height: var(--control-height-sm); margin-inline-start: auto; }
-.talk-who > .visit-earned { margin-inline-start: 0; }
-.talk-head > .chat-config-toggle { position: absolute; top: calc(64 * var(--room-unit) + var(--space-4) + var(--world-pixel)); inset-inline-end: var(--space-8); min-width: 0; min-height: var(--control-height-sm); border: 0; color: var(--world-ink); background: none; }
-.talk-head > .chat-config-toggle:is(:hover, [aria-expanded='true']) { background: var(--world-paper-lit); }
-/* Help to read while writing takes the place of what was said, and of the lines it holds
-   itself. The recorder stays free, and so does the room where there is height for it. */
-.chat:has(.talk-drop) > .talk-head, .talk-top:has(> .talk-drop) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.visit-conversation:has(.talk-drop) :is(.stream, .talk-aside) { display: none; }
-.talk-drop { position: relative; flex: 1; min-height: 0; }
-.talk-drop > .scene-panel.side { inset: var(--space-6); width: auto; max-height: none; }
-@container talk (max-height: 580px) {
-  .talk-top:has(> .talk-drop) > .room { display: none; }
-  .talk-head:has(.talk-drop) > .chat-config-toggle { top: var(--space-4); }
+.talk-who > .portrait { flex: none; display: none; }
+.talk-tools { flex: none; display: flex; align-items: center; gap: var(--space-5); margin-inline-start: auto; }
+.talk-tools > .talk-words { flex: none; width: var(--control-height-sm); min-height: var(--control-height-sm); }
+.talk-tools > .chat-config-toggle { min-width: 0; min-height: var(--control-height-sm); border: 0; color: var(--world-ink); background: none; }
+.talk-tools > .chat-config-toggle:is(:hover, [aria-expanded='true']) { background: var(--world-paper-lit); }
+.world-button.icon.talk-expand { position: absolute; z-index: var(--z-raised); top: var(--space-6); inset-inline-end: calc(var(--control-height-xs) + 2 * var(--space-6)); width: var(--control-height-xs); height: var(--control-height-xs); min-height: 0; }
+
+/* With room across, the picture stands beside the words instead of over them. */
+@container talk-head (min-width: 600px) {
+  .talk-top { display: grid; grid-template-columns: minmax(0, calc(190 * var(--room-unit))) minmax(0, 1fr); align-items: stretch; border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
+  .talk-top:has(> .talk-drop) { grid-template-rows: auto minmax(0, 1fr); }
+  .talk-top > .talk-drop { grid-column: 1 / -1; }
+  .talk-who { flex-direction: column; align-items: stretch; justify-content: space-between; gap: var(--space-3); padding: var(--space-7) var(--space-8) var(--space-6) var(--space-9); border-bottom: 0; }
+  .talk-name { row-gap: var(--space-7); }
+  .talk-name > strong { flex: 1 1 100%; padding-inline-end: calc(2 * var(--control-height-xs) + 2 * var(--space-6)); font-size: var(--type-title); }
 }
 
+/* Help to read while writing takes the place of what was said, and of the lines it holds
+   itself. The recorder stays free, and so does the room where there is height for it. */
+.chat:has(.talk-drop) > .talk-head, .talk-top:has(> .talk-drop) { flex: 1; min-height: 0; }
+.chat:has(.talk-drop) > .talk-head { display: flex; flex-direction: column; }
+@container talk-head (max-width: 599px) { .talk-top:has(> .talk-drop) { display: flex; flex-direction: column; } }
+.visit-conversation:has(.talk-drop) :is(.stream, .talk-aside) { display: none; }
+.talk-drop { position: relative; flex: 1; min-height: 0; cursor: auto; }
+.talk-drop > .scene-panel.side { inset: var(--space-6); width: auto; max-height: none; }
+
 /* ── What to do next ────────────────────────────────────────────────────── */
-.talk-aside { padding: var(--space-5) var(--space-8) 0; color: var(--world-ink); font-family: var(--font-sans); }
+.talk-aside { flex: none; padding: var(--space-5) var(--space-8) 0; color: var(--world-ink); font-family: var(--font-sans); }
 .talk-lines { display: flex; gap: var(--space-7); margin: 0; padding: var(--space-3) var(--space-1) var(--space-4); overflow-x: auto; list-style: none; scrollbar-width: none; }
 .talk-aside[data-waiting] { visibility: hidden; }
 .talk-aside > .world-note { font-size: var(--type-meta); line-height: var(--leading-tight); }
-.talk-lines > li { flex: none; max-width: 78%; }
-.talk-line { display: grid; justify-items: start; gap: 0; height: 100%; padding: var(--space-3) var(--space-7); text-align: start; }
+/* They share one row, each taking a second line before any of them is cut off. */
+.talk-lines > li { flex: 0 1 auto; min-width: 0; }
+.talk-line { display: grid; align-content: start; justify-items: start; gap: 0; height: 100%; padding: var(--space-3) var(--space-7); text-align: start; white-space: normal; }
 .talk-line > small { color: var(--world-ink-soft); font-size: var(--type-meta); font-weight: var(--weight-medium); }
 .talk-deal { display: flex; align-items: center; gap: var(--space-7); padding-bottom: var(--space-5); font-size: var(--type-ui); }
 .talk-deal > .world-button { margin-inline-start: auto; flex: none; }
@@ -62,36 +97,50 @@
 .voice-panel[data-simple] .voice-grid { grid-template-columns: minmax(0, 1fr) 6.5rem; grid-template-rows: 4.5rem auto; grid-template-areas: "face pad" "controls controls"; }
 .voice-panel[data-simple][data-pad='start'] .voice-grid { grid-template-columns: 6.5rem minmax(0, 1fr); grid-template-areas: "pad face" "controls controls"; }
 .voice-settings .voice-modes { width: 100%; }
-.visiting .composer { padding: var(--space-3) var(--space-6) var(--space-6); background: none; }
+.visiting .composer { max-width: none; padding: var(--space-3) var(--space-6) var(--space-6); background: none; }
 .visiting .composer-voice-resize { display: none; }
 .visiting .composer-voice { padding: var(--space-5) var(--space-6) var(--space-3); border-width: 0; background: var(--world-paper-worn); }
 /* One row of controls: the microphone's, the AI at work, help with an answer and the coach.
    Help that is open takes a row of its own above them. */
-.visiting .voice-controls { flex-wrap: wrap; row-gap: var(--space-3); }
+.visiting .voice-panel[data-simple] .voice-controls { flex-wrap: wrap; row-gap: var(--space-3); }
 .visiting .voice-controls > .composer-activity { flex: 1 1 0; max-width: none; min-width: 0; min-height: 0; padding: 0; }
-.visiting .voice-controls .voice-type { margin-inline-start: 0; }
+.visiting .voice-panel[data-simple] .voice-type { margin-inline-start: 0; }
 .visiting .voice-controls .reply-help { flex: 1 0 100%; order: -1; margin: 0; white-space: normal; }
 .visiting .voice-controls .reply-help-folded { margin: 0; }
 .visiting .voice-controls .reply-help-open { padding-inline: var(--space-4); }
 .visiting .voice-controls .reply-help-open > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* Narrow windows and phones: the village keeps the top third, with the two of them in it,
-   and the row with the name says who it is, since the room does not fit. */
-@media (max-width: 860px) {
-  .conversation-holder.visiting, [dir='rtl'] .conversation-holder.visiting { inset: 32% var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom)); width: auto; }
-  .visiting .room { display: none; }
-  .visiting .talk-who { padding-top: var(--space-5); padding-inline-end: calc(var(--control-height) + var(--control-height-xs) + 3 * var(--space-6)); }
-  .visiting .talk-who > .portrait { display: block; }
-  .visiting .talk-name { flex-direction: column; align-items: flex-start; }
-  .visiting .talk-name > .world-hearts { display: none; }
-  .visiting .talk-head > .chat-config-toggle { top: var(--space-5); inset-inline-end: calc(var(--control-height-xs) + 2 * var(--space-6)); }
+/* ── As narrow as a phone, or as low ────────────────────────────────────── */
+/* The row with the name says who it is; the two of them stand in the village above. */
+@container talk (max-width: 420px) {
+  .talk-top > .room { display: none; }
+  .talk-who { padding: var(--space-5) var(--space-8) var(--space-4); padding-inline-end: calc(2 * var(--control-height-xs) + 3 * var(--space-6)); }
+  .talk-who > .portrait { display: block; }
+  .talk-name > strong { flex: 1 1 100%; }
+  .talk-name > :has(.world-hearts) { display: none; }
+  .talk-tools { gap: var(--space-2); }
+  .talk-lines { flex-wrap: wrap; gap: var(--space-5) var(--space-7); }
   .visiting .chat-coach > span { display: none; }
+  /* Words before the arrow that points from them to the microphone. */
+  .visiting .voice-prompt-text { text-align: center; white-space: normal; }
+  .visiting .voice-prompt::before, .visiting .voice-prompt svg { display: none; }
   /* Without its word, a lamp that is off says nothing. */
   .visiting .voice-lamp[data-tone='idle'] { display: none; }
 }
-/* With a keyboard open there is no room for both; what is being written comes first. */
-@media (max-width: 860px) and (max-height: 550px) {
-  .conversation-holder.visiting, [dir='rtl'] .conversation-holder.visiting { inset: var(--space-5) var(--space-5); }
+@container talk (max-height: 580px) {
+  .talk-top:has(> .talk-drop) > .room { display: none; }
+  .talk-top:has(> .talk-drop) > .talk-who { padding-inline-end: calc(2 * var(--control-height-xs) + 3 * var(--space-6)); }
+}
+@container talk (max-height: 430px) {
+  .talk-top > .room { display: none; }
+  .talk-top { grid-template-columns: minmax(0, 1fr); }
+  .talk-who { padding-block: var(--space-5); padding-inline-end: calc(2 * var(--control-height-xs) + 3 * var(--space-6)); }
 }
 
-:where(:root[data-motion='reduced']) .talk-lines { scroll-behavior: auto; }
+/* A finger swipes along them, and the next one peeks out from the edge. */
+@media (pointer: coarse) {
+  @container talk (max-width: 420px) {
+    .talk-lines { flex-wrap: nowrap; }
+    .talk-lines > li { flex: none; max-width: 78%; }
+  }
+}

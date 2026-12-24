@@ -102,7 +102,8 @@ export function AppShell() {
 
   return (
     <I18nProvider locale={settings?.interface_locale ?? 'english'}><ReadingTools settings={settings}><EffortProgressContext value={effort}><div className="app" data-place={place}>
-      <ActionRewardBursts enabled={effort.effects} />
+      {/* What talking earns in a village is coins, and the button that began it has gone. */}
+      <ActionRewardBursts enabled={effort.effects && page !== 'world'} />
       <LevelUpPresenter snapshot={effort.effects ? evidence.snapshot : null} />
       <UpdateBanner />
 

@@ -113,10 +113,11 @@ export default function ConversationPage({
 }: {
   active: boolean
   /// `visit` is the window a conversation with a villager is held in, over their village:
-  /// only the conversation and the recorder, with `head` above them and `aside`, what the
+  /// only the conversation and the recorder, with `head` above them, which finds a place for
+  /// the chat's own tools, and `aside`, what the
   /// learner could say next, between them.
-  layout?: 'page' | 'visit'
-  head?: ReactNode
+  layout?: 'page' | 'visit' | 'visit-roomy'
+  head?: (tools: ReactNode) => ReactNode
   aside?: ReactNode
   /// What was said last and who is doing what, for the village to show.
   onMoment?: (moment: TalkMoment) => void
@@ -335,9 +336,10 @@ export default function ConversationPage({
   useEffect(() => { if (pendingKey && !pendingMessage?.editing) jumpToLatest.current() }, [pendingKey])
 
   const tier = useWidthTier()
-  const visiting = layout === 'visit'
-  // The window over the village is as narrow as a phone, and laid out like one.
-  const isMobile = visiting || tier !== 'full'
+  const visiting = layout !== 'page'
+  // The window over the village is laid out like a phone until it is wide enough for both halves.
+  const isMobile = visiting ? layout === 'visit' : tier !== 'full'
+  const compact = visiting && isMobile
   const turnTo = useCallback((surface: MobileLocation) => {
     const navigation = useNavigationStore.getState()
     if (visiting) navigation.turnTo(surface); else navigation.openConversation(surface)
@@ -779,7 +781,7 @@ export default function ConversationPage({
             onUseDefault={() => void useSettingsStore.getState().update(current => ({ ...current, microphone_device_id: null }), 'Changing microphone').then(() => toggleMicRef.current())} />}
           {/* Stacked, one row above the answer holds reply help, the status line and
               the coach, instead of a row each. */}
-          {visiting && traySlot}
+          {compact && traySlot}
           {isMobile && !visiting && <div className="composer-assist" data-help-sized={replyHelpHeight === null ? undefined : ''}
             style={replyHelpHeight === null ? undefined : { '--reply-help-height': `${Math.round(replyHelpHeight)}px` } as CSSProperties}>
             {/* Opened reply help's top edge; the handle hides while help is folded. */}
@@ -793,7 +795,7 @@ export default function ConversationPage({
               stays with the conversation. */}
           <ResizeHandle className="composer-voice-resize" label={tr("Resize the recording panel")} axis="y" grow={-1} size={voiceHeight} min={150} max={640}
             measure={() => composer.current?.querySelector('.composer-voice')?.getBoundingClientRect().height ?? 0} onResize={setVoiceHeight} />
-          <ComposerInput simple={visiting} beside={visiting && <>{composerActivity}{replyHelp()}{coachButton}</>} stream={mic.recording ? <LiveRecording source={mic.waveSource} spectrum={mic.spectrum} time={recorder.time} /> : null} prompt={greetingPrompt}
+          <ComposerInput simple={compact} beside={compact && <>{composerActivity}{replyHelp()}{coachButton}</>} stream={mic.recording ? <LiveRecording source={mic.waveSource} spectrum={mic.spectrum} time={recorder.time} /> : null} prompt={greetingPrompt}
             layout={recorder} mode={voiceMode} onMode={setVoiceMode} onHoldStart={holdStart} onHoldEnd={holdEnd} onAutoSend={() => void toggleSetting('auto_send')}
             microphoneSelector={<MicrophoneSelector value={settings?.microphone_device_id ?? null} disabled={!settings || mic.starting || mic.recording || mic.transcribing}
               onChange={microphone_device_id => { void useSettingsStore.getState().update(current => ({ ...current, microphone_device_id }), 'Changing microphone') }} />}
@@ -820,8 +822,8 @@ export default function ConversationPage({
       reviewing={turn.analysisState === 'pending' || reviewing.has(turn.id)}
       onAskCoach={askCoach}
       onSelectMessage={selectMessage}
-      selectedSide={selectedTurn?.id === turn.id && (!visiting || coachCovers) ? selectedSide : undefined}
-      focused={!visiting && (pinnedId ?? latestAssistantId) === turn.id}
+      selectedSide={selectedTurn?.id === turn.id && (!compact || coachCovers) ? selectedSide : undefined}
+      focused={!compact && (pinnedId ?? latestAssistantId) === turn.id}
       ttsReady={isTauri && Boolean(turn.assistant?.messageId)}
       speaking={Boolean(turn.assistant?.messageId && speech.messageId === turn.assistant.messageId && speech.phase === 'playing')}
       speechError={speech.failure?.messageId === turn.assistant?.messageId ? speech.failure ?? undefined : undefined}
@@ -918,7 +920,7 @@ export default function ConversationPage({
       />
       {/* ── Chat half (paper) ─────────────────────────────────────────── */}
       <section className="chat" data-stripe={Array.from(currentChatId ?? '').reduce((sum, char) => sum + char.charCodeAt(0), 0) % CHAT_STRIPES}>
-        {visiting ? <div className="talk-head">{head}{conversationSettings}</div> : <ConversationHeader leading={<button type="button" className="chat-conversations" aria-label={tr("Conversations")} title={tr("Conversations")}
+        {visiting ? <div className="talk-head">{head?.(<>{!isMobile && <XpChip chatId={currentChatId} onOpen={openProgress} />}{conversationSettings}</>)}</div> : <ConversationHeader leading={<button type="button" className="chat-conversations" aria-label={tr("Conversations")} title={tr("Conversations")}
             aria-expanded={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}><ToolbarIcon name="menu" size={17} /></button>}
           persona={<PersonaPicker choices={contactChoices} currentId={activeContactId} open={partnerMenuOpen} onOpenChange={setPartnerMenuOpen}
           busy={creatingConversation} onSelect={id => { void chooseContact(id) }} onEdit={() => setEditingPersonaId(details.persona?.id ?? null)} onCreate={() => setNewPersonaOpen(true)} />} error={details.error}
@@ -955,7 +957,7 @@ export default function ConversationPage({
           {error && <RequestFailure error={error} onOpenSettings={onOpenSettings} />}
         </div>
 
-        {!isMobile && chatComposer}
+        {!isMobile && <>{visiting && aside}{chatComposer}</>}
       </section>
 
       {!isMobile && breakOpen && <PracticeDivider workspace={workspace} />}
