@@ -73,9 +73,11 @@ export function useVisitWindow({ open, here, holder, from }: { open: boolean; he
     const narrow = view.width < NARROW
     const all = { left: 0, top: 0, width: view.width, height: view.height }
     if (narrow) return { element, view: all, space: all, narrow }
-    const row = window.innerHeight <= LOW ? null : element.parentElement!.querySelector('.town-hud > *')?.getBoundingClientRect()
-    const top = row ? row.bottom - view.top + MARGIN : MARGIN
-    return { element, view: all, space: { left: MARGIN, top, width: view.width - 2 * MARGIN, height: view.height - top - MARGIN }, narrow }
+    const low = window.innerHeight <= LOW
+    const row = low ? null : element.parentElement!.querySelector('.town-hud > *')?.getBoundingClientRect()
+    const below = low ? FRAME : MARGIN
+    const top = row ? row.bottom - view.top + MARGIN : below
+    return { element, view: all, space: { left: MARGIN, top, width: view.width - 2 * MARGIN, height: view.height - top - below }, narrow }
   }, [holder])
   const put = useCallback((element: HTMLElement, next: Box) => { box.current = next; Object.assign(element.style, framed(next)) }, [])
   const rest = useCallback(() => {
