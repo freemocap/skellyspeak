@@ -48,6 +48,20 @@
 .talk-head { position: relative; flex: none; color: var(--world-ink); font-family: var(--font-sans); container: talk-head / inline-size; }
 .talk-top { cursor: grab; touch-action: none; }
 [data-moving] .talk-top { cursor: grabbing; }
+/* On a phone it has the whole screen but for a strip, and stays there. The strip shows who is
+   talking, so its top is one row: their picture is only wanted where it covers the strip too. */
+.visiting[data-fixed] .talk-top { cursor: default; touch-action: auto; }
+.visiting[data-fixed] .talk-top > .room { display: none; }
+.visiting[data-fixed] .talk-who > .portrait { display: none; }
+.visiting[data-fixed] .talk-top:has(> .talk-expand[aria-pressed='true']) > .talk-who > .portrait { display: block; }
+.visiting[data-fixed] .talk-who { flex-wrap: wrap; gap: var(--space-2) var(--space-6); padding: var(--space-4) var(--space-7) var(--space-3); }
+.visiting[data-fixed] .talk-name { display: contents; }
+.visiting[data-fixed] .talk-name > strong { flex: 1 1 calc(100% - 60px); line-height: calc(var(--control-height-xs) + var(--space-3)); padding-inline-end: calc(2 * var(--control-height-xs) + 2 * var(--space-6)); }
+.visiting[data-fixed] .talk-name > :has(.world-hearts) { display: none; }
+/* Bubbles get the width that is left: only somebody's reaction to a message stands beside them. */
+.visiting[data-fixed] .stream { padding-inline: var(--space-2) var(--space-7); }
+.visiting[data-fixed] .partner-turn { gap: 0; }
+.visiting[data-fixed] .partner-reaction-slot { width: var(--reaction-badge-gutter); }
 /* The room is a little lower here: what is said needs the height more. */
 .talk-top > .room { height: calc(64 * var(--room-unit)); }
 .talk-top > .room > .room-picture { top: calc(-5 * var(--room-unit)); }

@@ -812,7 +812,8 @@ export default function ConversationPage({
   const renderTurn = (turn: typeof activeTurns[number], onlySide?: 'user' | 'assistant') => (
     <ConversationErrorScope key={onlySide ? `message:${onlySide}:${turn.turnId ?? turn.id}` : turn.turnId ? turnDisplayKeys.get(turn.turnId) : turn.id} conversationId={snapshot?.conversationId} turn={turn.execution}><TurnView
       onlySide={onlySide}
-      onStartPhrase={startFromPhrase}
+      // A visit is no place to branch off into another chat, and its bubbles are narrow.
+      onStartPhrase={visiting ? undefined : startFromPhrase}
       turn={turn}
       pendingEdit={pendingMessage?.editing?.id === turn.id ? pendingMessage : undefined}
       editing={turn.id === editingTurnId}

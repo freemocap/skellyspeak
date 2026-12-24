@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { asking, phrasesFor } from '../../../domain/world/phrasebook'
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bundledLanguages } from '../../../../tests/fixtures/languages'
 import { answerNative, type NativeStandIn } from '../../../../tests/fixtures/native'
@@ -11,7 +12,7 @@ import { askingPrice } from '../../../domain/world/economy'
 import type { Difficulty } from '../../../generated/contracts'
 import { loadLanguages } from '../../../platform/ipc/tauri'
 import { useWorldStore } from '../../../state/world/world'
-import { TownScene } from './TownScene'
+import { TownScene, type HeldTalk } from './TownScene'
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 // Whole villages are drawn and walked through, which takes a slow machine a while.
@@ -29,6 +30,8 @@ const GUIDE = 'village-1:guide'
 
 let stand: WorldStandIn
 let native: NativeStandIn
+/** Holds a conversation in a window over the village. */
+let hold: (talk: HeldTalk | null) => void
 beforeEach(() => { vi.useFakeTimers(); vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear() })
 
@@ -41,7 +44,9 @@ async function open(options: StandInOptions = {}, before: () => void = () => {})
   const seen = { onReady: vi.fn(), onFailed: vi.fn(), onLeave: vi.fn(), onRules: vi.fn(), onWater: vi.fn(), onTalk: vi.fn<(npcId: string, errand: string | null, difficulty: Difficulty | null) => Promise<boolean>>(async () => true) }
   function Host() {
     const { catalog, snapshot } = useWorldStore()
-    return <I18nProvider locale="english"><TownScene catalog={catalog!} snapshot={snapshot!} village={snapshot!.villages[0]} active now={NOON} talk={null} {...seen} /></I18nProvider>
+    const [talk, setTalk] = useState<HeldTalk | null>(null)
+    hold = next => act(() => setTalk(next))
+    return <I18nProvider locale="english"><TownScene catalog={catalog!} snapshot={snapshot!} village={snapshot!.villages[0]} active now={NOON} talk={talk} {...seen} /></I18nProvider>
   }
   render(<Host />)
   await until(() => expect(seen.onReady).toHaveBeenCalledOnce())
@@ -101,7 +106,7 @@ describe('the first steps', () => {
     await refresh()
 
     press('Ask for something at the shop')
-    press(`Point at it: ${LOAF.label}, ${LOAF.base_cost} coins`, await until(() => screen.getByRole('dialog', { name: tiersOf('shop')[0].name })))
+    press(`Buy it: ${LOAF.label}, ${LOAF.base_cost} coins`, await until(() => screen.getByRole('dialog', { name: tiersOf('shop')[0].name })))
     await say(`In your bag: ${LOAF.label}`)
     press(`Close ${tiersOf('shop')[0].name}`)
     await until(() => button(/^You can build: /))
@@ -273,7 +278,7 @@ describe('the shop', () => {
     await open()
     press('See the shelves', await meet('shopkeeper'))
     const { goods } = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!
-    const loaf = button(`Point at it: ${LOAF.label}, ${LOAF.base_cost} coins`).closest('li')!
+    const loaf = button(`Buy it: ${LOAF.label}, ${LOAF.base_cost} coins`).closest('li')!
     expect(loaf).toHaveTextContent(`${goods[LOAF.id].text}${LOAF.label}`)
     // It is the same name the sentence that asks for it uses.
     expect(asking(worldCatalog.phrasebook, 'spanish', 'spanish-mexico', LOAF.id)!.text).toContain(goods[LOAF.id].text)
@@ -283,7 +288,7 @@ describe('the shop', () => {
     await open({ coins: 40 })
     const keeper = await meet('shopkeeper')
     press('See the shelves', keeper)
-    press(`Point at it: ${LOAF.label}, ${LOAF.base_cost} coins`)
+    press(`Buy it: ${LOAF.label}, ${LOAF.base_cost} coins`)
     await say(`In your bag: ${LOAF.label}`)
     expect(native.asked('purchase_shop_item')).toMatchObject([{ input: { villageId: 'village-1', itemId: LOAF.id, purchaseMode: 'gesture_assisted' } }])
     expect(counter()).toHaveAccessibleName(`Bag and coins: ${40 - LOAF.base_cost} coins`)
@@ -312,7 +317,7 @@ describe('the shop', () => {
   it('keeps out of reach what costs more than there is, except for asking about it', async () => {
     await open({ coins: 5 })
     press('See the shelves', await meet('shopkeeper'))
-    expect(button(`Point at it: ${LOAF.label}, ${LOAF.base_cost} coins`)).toBeDisabled()
+    expect(button(`Buy it: ${LOAF.label}, ${LOAF.base_cost} coins`)).toBeDisabled()
     expect(button(new RegExp(`^Ask for it: ${LOAF.label}`))).toBeEnabled()
     expect(screen.queryByText(templates.shop_items.find(item => item.required_shop_tier > 1)!.label)).not.toBeInTheDocument()
   })
@@ -455,5 +460,27 @@ describe('the bag', () => {
     expect(rows).toEqual([`Shopping-${LOAF.base_cost}`, `New friend+${policy.economy_rewards.coins_per_first_meeting}`, `Understood+${policy.economy_rewards.coins_per_understood_turn}`, `Welcome gift+${policy.onboarding.starting_coins}`])
     press('How the village works', bag)
     expect(onRules).toHaveBeenCalledOnce()
+  })
+})
+
+describe('a conversation held in a window over the village', () => {
+  const moment = { theirs: { turn: 1, text: '¿Cómo te llamas?' }, mine: null, doing: 'speaking' } as const
+  const bubbles = () => [...inTown().querySelectorAll('.speech')].map(bubble => bubble.textContent)
+
+  it('has what is said over their head, where there is room for it', async () => {
+    await open()
+    hold({ npcId: GUIDE, moment, covered: { left: 0, right: 400, bottom: 0 } })
+    expect(bubbles()).toEqual(['¿Cómo te llamas?'])
+  })
+
+  it('only shows whose turn it is in a strip, where words would not fit', async () => {
+    await open()
+    const covered = { left: 0, right: 320, bottom: 0, strip: true }
+    hold({ npcId: GUIDE, moment, covered })
+    expect(bubbles()).toEqual([''])
+    hold({ npcId: GUIDE, moment: { ...moment, doing: null }, covered })
+    expect(bubbles()).toEqual([])
+    hold({ npcId: GUIDE, moment: { ...moment, mine: { turn: 2, text: 'Me llamo Ana.' }, doing: 'thinking' }, covered })
+    expect(bubbles()).toHaveLength(1)
   })
 })

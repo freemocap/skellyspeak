@@ -360,8 +360,10 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   const place = subject?.kind === 'building' ? village.buildings.find(entry => entry.slotId === subject.id) : undefined
 
   const said = held && overhead(held.moment)
+  // Beside a window there may be no room for words. A sign then shows whose turn it is.
+  const strip = held?.covered.strip === true
 
-  return <section ref={scene} className="world-scene town" aria-label={village.name} data-talking={talking === null ? undefined : ''}>
+  return <section ref={scene} className="world-scene town" aria-label={village.name} data-talking={talking === null ? undefined : strip ? 'strip' : ''}>
     <Grounds canvas={canvas} engine={engine} onPress={(x, y) => {
       if (talking !== null) return
       if (open) { setOpen(null); engine?.attend(null) }
@@ -380,13 +382,13 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
         return <div key={npc.id} className="town-pin person" {...pinned(target)}>
           <button type="button" {...pressed(target)}><span className="name-tag"><span {...speech}>{npc.displayName}</span>{npc.romanizedName && <small>{npc.romanizedName}</small>}</span></button>
           {npc.contactId === null && greeting !== npc.id && !open && talking === null && <span className="town-cue" aria-hidden="true"><Glyph name="call" scale={3} /></span>}
-          {talking !== null ? talking === npc.id && (said?.theirs ? <span key={held!.moment.theirs!.turn} className="speech long"><span dir="auto" lang={speech.lang}>{said.theirs}</span></span> : doing === 'thinking' && <span className="speech"><Pondering /></span>)
+          {talking !== null ? talking === npc.id && (strip && doing === 'speaking' ? <span className="speech"><Glyph name="voice" /></span> : !strip && said?.theirs ? <span key={held!.moment.theirs!.turn} className="speech long"><span dir="auto" lang={speech.lang}>{said.theirs}</span></span> : doing === 'thinking' && <span className="speech"><Pondering /></span>)
             : farewell === npc.id && phrases ? !open && <Said {...phrases.farewell} speech={speech} />
             : greeting === npc.id && !open && <Said {...language.greeting} speech={speech} />}
         </div>
       })}
       {engine && held && <div className="town-pin person hero" ref={engine.pinHero}>
-        {doing === 'recording' ? <span className="speech"><Glyph name="voice" /></span> : said?.mine && <span key={held.moment.mine!.turn} className="speech long"><span dir="auto" lang={speech.lang}>{said.mine}</span></span>}
+        {doing === 'recording' ? <span className="speech"><Glyph name="voice" /></span> : !strip && said?.mine && <span key={held.moment.mine!.turn} className="speech long"><span dir="auto" lang={speech.lang}>{said.mine}</span></span>}
       </div>}
     </div></div></Grounds>
     <TownHud village={village} catalog={catalog} now={now} timeZone={regionOf(catalog, village).time_zone} night={darkness(sun) > 0.6} coins={coins} counterRef={counter}

@@ -20,7 +20,7 @@ function Village() {
   set = next => act(() => setState(before => ({ ...before, ...next })))
   seen = useVisitWindow({ ...state, holder, from })
   return <main><header className="town-hud"><span /></header>
-    <div ref={holder} data-testid="window" onPointerDown={event => { if (event.target === event.currentTarget) seen.grab(null)(event) }}>{seen.shown && <WindowGrips grab={seen.grab} nudge={seen.nudge} />}</div>
+    <div ref={holder} data-testid="window" onPointerDown={event => { if (event.target === event.currentTarget) seen.grab(null)(event) }}>{seen.shown && seen.movable && <WindowGrips grab={seen.grab} nudge={seen.nudge} />}</div>
   </main>
 }
 const element = () => screen.getByTestId('window')
@@ -53,7 +53,7 @@ it('grows out of the card it was opened from, while the village makes room for i
   mount()
   set({ open: true })
   const [left, top, width, height] = box()
-  expect(seen).toMatchObject({ shown: true, covered: { left: 0, right: village.width - left, bottom: 0 } })
+  expect(seen).toMatchObject({ shown: true, covered: { left: 0, right: village.width - left + 6, bottom: 0 } })
   expect(animations[0].frames[0]).toEqual({ left: '780px', top: '370px', width: '380px', height: '390px' })
   expect(animations[0].frames[1]).toEqual({ left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` })
 })
@@ -118,17 +118,22 @@ it('spreads over the village and back to where it was, and can be carried away f
   expect(box()[2]).toBeLessThan(village.width - 100)
 })
 
-it('is a tray on a phone, pulled up and down by its top', () => {
+it('takes a phone\'s whole screen but for a strip that shows who is talking', () => {
   village = rect(0, 50, 390, 780)
   mount()
   set({ open: true })
   const start = box()
-  expect(start[2]).toBe(390 - 18)
-  expect(seen).toMatchObject({ roomy: false, covered: { left: 0, right: 0, bottom: village.height - start[1] } })
+  expect([start[1], start[3], start[0] + start[2]]).toEqual([0, 780, 390])
+  expect(start[0]).toBeLessThan(80)
+  expect(seen).toMatchObject({ roomy: false, movable: false, covered: { left: 0, right: start[2] + 6, bottom: 0, strip: true } })
+  // It has nowhere to go, so a finger on its top does nothing to it.
+  expect(document.querySelector('.window-grip')).toBeNull()
   drag(element(), 90, 120)
-  expect(box()).toEqual([start[0], start[1] + 120, start[2], start[3] - 120])
+  expect(box()).toEqual(start)
   act(() => seen.toggle())
-  expect(box()[1]).toBeLessThan(20)
+  expect(box()).toEqual([0, 0, 390, 780])
+  act(() => seen.toggle())
+  expect(box()).toEqual(start)
 })
 
 it('can be made wider and narrower from the keyboard', () => {

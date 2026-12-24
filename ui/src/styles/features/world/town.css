@@ -49,6 +49,10 @@
 .pondering > :nth-child(2) { animation-delay: calc(var(--dur-loop) / 6); }
 .pondering > :nth-child(3) { animation-delay: calc(var(--dur-loop) / 3); }
 .town[data-talking] .name-tag { visibility: hidden; }
+/* A strip beside the window has no room for anything but the two of them. */
+.town[data-talking='strip'] > .town-hud { visibility: hidden; }
+.town[data-talking='strip'] .speech { padding: var(--space-2) var(--space-4); }
+@media (max-height: 550px) { .town[data-talking] > .town-hud { visibility: hidden; } }
 /* What the visit earns flies into the purse, so that stays; the map can wait. */
 .town[data-talking] .town-hud > .town-map { visibility: hidden; }
 .town[data-talking] > .town-labels { z-index: var(--z-raised); }

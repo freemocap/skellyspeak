@@ -73,10 +73,10 @@ export function SurfaceHost() {
   const holder = useRef<HTMLDivElement>(null)
   const card = useRef<DOMRect | null>(null)
   const visiting = inWorld && visit !== null && ready === visit.conversationId
-  const { shown, covered, roomy, expanded, toggle, grab, nudge } = useVisitWindow({ open: visiting, here: inWorld, holder, from: card })
+  const { shown, covered, roomy, expanded, movable, toggle, grab, nudge } = useVisitWindow({ open: visiting, here: inWorld, holder, from: card })
   const windowed = inWorld && shown
   /** The top of the window carries it, wherever there is nothing on it to press. */
-  const onTop = (event: { target: EventTarget }) => windowed && event.target instanceof Element && event.target.closest('.talk-top') !== null
+  const onTop = (event: { target: EventTarget }) => windowed && movable && event.target instanceof Element && event.target.closest('.talk-top') !== null
     && event.target.closest('button, a, input, select, textarea, [role="dialog"], [role="tooltip"]') === null
   // Turning to another chat on its own page is leaving: the window would show somebody else.
   const held = useRef<string | null>(null)
@@ -133,9 +133,9 @@ export function SurfaceHost() {
             </ActiveSurfaceContext>
           </PageBoundary>
         </div>
-        <div ref={holder} className={`page-holder conversation-holder ${windowed ? 'visiting world-frame' : ''} ${conversing || windowed ? '' : 'hidden'}`} aria-hidden={!conversing && !visiting}
+        <div ref={holder} className={`page-holder conversation-holder ${windowed ? 'visiting world-frame' : ''} ${conversing || windowed ? '' : 'hidden'}`} data-fixed={windowed && !movable ? '' : undefined} aria-hidden={!conversing && !visiting}
           onPointerDown={event => { if (onTop(event)) grab(null)(event) }} onDoubleClick={event => { if (onTop(event)) toggle() }}>
-          {windowed && <WindowGrips grab={grab} nudge={nudge} />}
+          {windowed && movable && <WindowGrips grab={grab} nudge={nudge} />}
           <PageBoundary>
             <VisitStrip contactId={partner.contactId} replies={partner.replies} active={conversing} onWrite={write} />
             <ActiveSurfaceContext value={conversing || visiting}><SkillEvidenceContext value={evidence}><ConversationPage active={conversing || visiting} mobileSurface={mobileSurface}
