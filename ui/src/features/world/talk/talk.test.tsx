@@ -36,7 +36,7 @@ async function talk(npcId: string, { errand = null, difficulty = null, ...option
   await act(async () => { await useWorldStore.getState().talkTo('village-1', npcId, errand, difficulty) })
   const [onWrite, onLeave, onExpand] = [vi.fn<(text: string, whole: boolean) => void>(), vi.fn(), vi.fn()]
   const both = (replies: number, moment: TalkMoment) => <I18nProvider locale="english">
-    <TalkHead replies={replies} moment={moment} tools={null} expanded={false} onExpand={onExpand} onWrite={onWrite} onLeave={onLeave} />
+    <TalkHead replies={replies} moment={moment} tools={null} whole={false} expanded={false} onExpand={onExpand} onWrite={onWrite} onLeave={onLeave} />
     <TalkAside replies={replies} moment={moment} onWrite={onWrite} onLeave={onLeave} />
   </I18nProvider>
   const view = render(both(0, QUIET))

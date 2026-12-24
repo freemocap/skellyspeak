@@ -11,6 +11,7 @@ import { QUIET, type TalkMoment } from '../../domain/world/talk'
 import { isTauri } from '../../platform/ipc/tauri'
 import ConversationPage, { type OpenChat } from '../../features/conversation/ConversationPage'
 import { TalkAside } from '../../features/world/talk/TalkAside'
+import { faceIn } from '../../features/world/Portrait'
 import { TalkHead } from '../../features/world/talk/TalkHead'
 import { VisitStrip } from '../../features/world/VisitStrip'
 import WorldPage from '../../features/world/WorldPage'
@@ -19,7 +20,7 @@ import { usePracticeSwipe } from '../navigation/usePracticeSwipe'
 import { NotTauriNotice } from './NotTauriNotice'
 import { PageBoundary } from './PageBoundary'
 import { ReturnStrip } from './ReturnStrip'
-import { useVisitWindow } from './useVisitWindow'
+import { useVisitWindow, type Opening } from './useVisitWindow'
 import { WindowGrips } from './WindowGrips'
 
 const SkillsPage = lazy(() => import('../../features/skills/SkillsPage'))
@@ -71,7 +72,7 @@ export function SurfaceHost() {
   const [moment, setMoment] = useState<TalkMoment>(QUIET)
   const stage = useRef<HTMLDivElement>(null)
   const holder = useRef<HTMLDivElement>(null)
-  const card = useRef<DOMRect | null>(null)
+  const card = useRef<Opening | null>(null)
   const visiting = inWorld && visit !== null && ready === visit.conversationId
   const { shown, covered, roomy, expanded, movable, toggle, grab, nudge } = useVisitWindow({ open: visiting, here: inWorld, holder, from: card })
   const windowed = inWorld && shown
@@ -127,7 +128,9 @@ export function SurfaceHost() {
                 // The chat brings its own language: wait for it, so the window never shows in the last one.
                 await useSettingsStore.getState().load()
                 useNavigationStore.getState().turnTo('chat')
-                card.current = stage.current?.querySelector('.world-scene > .scene-panel')?.getBoundingClientRect() ?? null
+                const panel = stage.current?.querySelector('.world-scene > .scene-panel')
+                const face = panel?.querySelector('.room .portrait')?.getBoundingClientRect()
+                card.current = panel ? { card: panel.getBoundingClientRect(), face: face ? faceIn(face) : null } : null
                 setReady(conversationId)
               }} />
             </ActiveSurfaceContext>
@@ -140,7 +143,7 @@ export function SurfaceHost() {
             <VisitStrip contactId={partner.contactId} replies={partner.replies} active={conversing} onWrite={write} />
             <ActiveSurfaceContext value={conversing || visiting}><SkillEvidenceContext value={evidence}><ConversationPage active={conversing || visiting} mobileSurface={mobileSurface}
               layout={windowed ? roomy ? 'visit-roomy' : 'visit' : 'page'}
-              head={tools => <TalkHead replies={partner.replies} moment={moment} tools={tools} expanded={expanded} onExpand={toggle} onWrite={write} onLeave={endVisit} />}
+              head={tools => <TalkHead replies={partner.replies} moment={moment} tools={tools} whole={!movable} expanded={expanded} onExpand={toggle} onWrite={write} onLeave={endVisit} />}
               aside={<TalkAside replies={partner.replies} moment={moment} onWrite={write} onLeave={endVisit} />}
               onMoment={setMoment}
               nativePicker={<NativePicker />}

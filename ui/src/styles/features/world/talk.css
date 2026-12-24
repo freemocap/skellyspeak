@@ -48,16 +48,19 @@
 .talk-head { position: relative; flex: none; color: var(--world-ink); font-family: var(--font-sans); container: talk-head / inline-size; }
 .talk-top { cursor: grab; touch-action: none; }
 [data-moving] .talk-top { cursor: grabbing; }
-/* On a phone it has the whole screen but for a strip, and stays there. The strip shows who is
-   talking, so its top is one row: their picture is only wanted where it covers the strip too. */
+/* On a phone it is the whole screen, and stays there. Their face stands beside everything
+   else its top says, and only the way back shares the first row with their name. */
 .visiting[data-fixed] .talk-top { cursor: default; touch-action: auto; }
-.visiting[data-fixed] .talk-top > .room { display: none; }
-.visiting[data-fixed] .talk-who > .portrait { display: none; }
-.visiting[data-fixed] .talk-top:has(> .talk-expand[aria-pressed='true']) > .talk-who > .portrait { display: block; }
-.visiting[data-fixed] .talk-who { flex-wrap: wrap; gap: var(--space-2) var(--space-6); padding: var(--space-4) var(--space-7) var(--space-3); }
-.visiting[data-fixed] .talk-name { display: contents; }
-.visiting[data-fixed] .talk-name > strong { flex: 1 1 calc(100% - 60px); line-height: calc(var(--control-height-xs) + var(--space-3)); padding-inline-end: calc(2 * var(--control-height-xs) + 2 * var(--space-6)); }
-.visiting[data-fixed] .talk-name > :has(.world-hearts) { display: none; }
+.visiting[data-fixed] .talk-who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--space-8); padding: var(--space-6) var(--space-7) var(--space-6) var(--space-8); }
+.visiting[data-fixed] .talk-who > .portrait { display: block; align-self: center; }
+.visiting[data-fixed] .talk-name { gap: var(--space-3) var(--space-8); }
+/* What it has earned stands in the row with the name, so nothing moves when it begins to. */
+.visiting[data-fixed] .talk-name > strong { flex: 1 1 calc(100% - 5rem); font-size: var(--type-title); line-height: var(--control-height-xs); }
+.visiting[data-fixed] .talk-name > :has(.world-hearts) { display: block; order: 1; }
+.visiting[data-fixed] .talk-name > :has(.visit-replies) { order: 1; }
+.visiting[data-fixed] .talk-tools { align-self: end; padding-block-start: calc(var(--control-height-xs) + var(--space-4)); }
+/* Its paper unfolds from the card and the face goes ahead; what is written follows. */
+.visiting[data-fixed][data-arriving] :is(.talk-name, .talk-tools, .stream, .talk-aside, .composer) { animation: arrive-words var(--dur-deliberate) var(--ease-out) backwards; animation-delay: var(--dur-base); }
 /* Bubbles get the width that is left: only somebody's reaction to a message stands beside them. */
 .visiting[data-fixed] .stream { padding-inline: var(--space-2) var(--space-7); }
 .visiting[data-fixed] .partner-turn { gap: 0; }

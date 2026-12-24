@@ -5,6 +5,8 @@ import { reducedMotion } from '../../platform/appearance/motion'
 
 const GROW = { duration: 420, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' }
 const TURN = { duration: 260, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' }
+/** On a phone the whole screen changes, which takes the eye a little longer. */
+const UNFOLD = { duration: 520, easing: 'cubic-bezier(0.22, 0.9, 0.24, 1)' }
 const FOLD = { duration: 240, easing: 'cubic-bezier(0.5, 0, 0.8, 0.4)', fill: 'forwards' as const }
 /** From this width on, the coach has room beside the conversation. */
 const ROOMY = 900
@@ -26,6 +28,9 @@ function kept(): Kept {
   } catch { return { wide: null, expanded: false } }
 }
 
+/** What a conversation is opened from: a card, and where on it somebody's face is. */
+export interface Opening { card: DOMRect; face: DOMRect | null }
+
 const framed = ({ left, top, width, height }: Box) => ({ left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` })
 
 export interface VisitWindow {
@@ -45,13 +50,26 @@ export interface VisitWindow {
   nudge: (pixels: number) => void
 }
 
+/** The paper of the card unfolds over the screen, and the face on it goes to its place at the
+ * top. Nothing in between is laid out again, so a phone keeps up with it. */
+function unfold(element: HTMLElement, { card, face }: Opening): Animation | undefined {
+  const to = element.getBoundingClientRect()
+  const edges = [card.top - to.top, to.right - card.right, to.bottom - card.bottom, card.left - to.left].map(edge => `${Math.max(0, edge)}px`)
+  const place = element.querySelector<HTMLElement>('.talk-who > .portrait')
+  if (face && place) {
+    const at = place.getBoundingClientRect()
+    if (at.width > 0) place.animate([{ transform: `translate(${face.left - at.left}px, ${face.top - at.top}px) scale(${face.width / at.width})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], UNFOLD)
+  }
+  return element.animate([{ clipPath: `inset(${edges.join(' ')})` }, { clipPath: 'inset(0px)' }], UNFOLD)
+}
+
 /** A conversation held in the village is a window over it. It grows out of the card it was
  * opened from, `from`, and folds back towards it at the end. In between it can be carried,
  * pulled at every side and spread over all there is; where it is put, it will open again.
  *
  * It is moved by hand, straight on the element: a conversation is far too much to render
  * again for every step of a pointer. `here` is whether the village is on screen at all. */
-export function useVisitWindow({ open, here, holder, from }: { open: boolean; here: boolean; holder: RefObject<HTMLElement | null>; from: RefObject<DOMRect | null> }): VisitWindow {
+export function useVisitWindow({ open, here, holder, from }: { open: boolean; here: boolean; holder: RefObject<HTMLElement | null>; from: RefObject<Opening | null> }): VisitWindow {
   const [shown, setShown] = useState(open)
   const [covered, setCovered] = useState<Covered>(NOTHING_COVERED)
   const [roomy, setRoomy] = useState(false)
@@ -80,21 +98,24 @@ export function useVisitWindow({ open, here, holder, from }: { open: boolean; he
     return { element, view: all, space: { left: MARGIN, top, width: view.width - 2 * MARGIN, height: view.height - top - below }, narrow }
   }, [holder])
   const put = useCallback((element: HTMLElement, next: Box) => { box.current = next; Object.assign(element.style, framed(next)) }, [])
-  const rest = useCallback(() => {
+  const rest = useCallback((arriving = false) => {
     const found = room()
     if (!found || !box.current || moving.current) return
-    setCovered(before => { const now = hiddenBy(withFrame(box.current!), found.view); return before.left === now.left && before.right === now.right && before.bottom === now.bottom && before.strip === now.strip ? before : now })
+    setCovered(before => {
+      const { whole, ...now } = hiddenBy(withFrame(box.current!), found.view)
+      // While it unfolds, the village around it is still there to see.
+      return before.left === now.left && before.right === now.right && before.bottom === now.bottom && before.whole === (whole && !arriving) ? before : { ...now, whole: whole && !arriving }
+    })
     setRoomy(!found.narrow && box.current.width >= ROOMY)
-    setMovable(!found.narrow)
   }, [room])
   /** Puts it where it belongs: where it was left, spread out, or where it stands by itself. */
-  const lay = useCallback(() => {
+  const lay = useCallback((arriving = false) => {
     const found = room()
     if (!found || moving.current) return
     const { element, space, narrow } = found
     const place = narrow ? null : places.current!.wide
     put(element, places.current!.expanded ? space : place ? boxOf(place, space) : standing(space, getComputedStyle(element).direction === 'rtl'))
-    rest()
+    rest(arriving)
   }, [room, put, rest])
   const keep = useCallback((change: Partial<Kept>) => {
     places.current = { ...places.current!, ...change }
@@ -102,18 +123,35 @@ export function useVisitWindow({ open, here, holder, from }: { open: boolean; he
     setExpanded(places.current.expanded)
   }, [])
 
+  // Known before it opens, because what unfolds has to be laid out for the place it is going to.
+  useLayoutEffect(() => {
+    const view = holder.current?.parentElement
+    if (!view) return
+    const measure = () => { const { width } = view.getBoundingClientRect(); if (width > 0) setMovable(width >= NARROW) }
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(view)
+    return () => watch.disconnect()
+  }, [holder])
+
   const present = open && shown && here
   useLayoutEffect(() => {
     const element = holder.current
     if (!present || !element) return
-    lay()
     const start = from.current
     from.current = null
+    const grows = start !== null && !reducedMotion() && element.animate !== undefined
+    lay(grows)
     const view = element.parentElement!.getBoundingClientRect()
-    const growing = start && box.current && !reducedMotion()
-      ? element.animate?.([framed({ left: start.left - view.left, top: start.top - view.top, width: start.width, height: start.height }), framed(box.current)], GROW) : undefined
-    if (growing) { moving.current = true; growing.onfinish = growing.oncancel = () => { moving.current = false; rest() } }
-    const watch = new ResizeObserver(lay)
+    let growing: Animation | undefined
+    if (grows && box.current && view.width < NARROW) growing = unfold(element, start)
+    else if (grows && box.current) growing = element.animate([framed({ left: start.card.left - view.left, top: start.card.top - view.top, width: start.card.width, height: start.card.height }), framed(box.current)], GROW)
+    if (growing) {
+      moving.current = true
+      element.dataset.arriving = ''
+      growing.onfinish = growing.oncancel = () => { moving.current = false; delete element.dataset.arriving; rest() }
+    }
+    const watch = new ResizeObserver(() => lay())
     watch.observe(element.parentElement!)
     return () => { growing?.cancel(); moving.current = false; watch.disconnect() }
   }, [present, holder, from, lay, rest])

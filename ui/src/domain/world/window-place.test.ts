@@ -15,13 +15,11 @@ describe('where the window stands by itself', () => {
     expect(standing(DESKTOP, true).left).toBe(DESKTOP.left)
   })
 
-  it('takes a phone\'s whole screen but for a strip of the village', () => {
-    const box = standing(PHONE)
-    expect(box).toMatchObject({ top: 0, height: PHONE.height })
-    expect(box.left + box.width).toBe(PHONE.width)
-    expect(box.width / PHONE.width).toBeGreaterThan(0.8)
-    expect(hiddenBy(box, PHONE)).toEqual({ left: 0, right: box.width, bottom: 0, strip: true })
-    expect(standing(PHONE, true)).toMatchObject({ left: 0, width: box.width })
+  it('takes all there is on a phone, and wherever only a sliver would be left', () => {
+    expect(standing(PHONE)).toEqual(PHONE)
+    expect(hiddenBy(standing(PHONE), PHONE)).toEqual({ left: 0, right: 0, bottom: 0, whole: true })
+    const upright = { left: 14, top: 72, width: 672, height: 900 }
+    expect(standing(upright)).toEqual(upright)
   })
 
   it.each([[320, 300], [500, 200], [3400, 1300]])('fits a space of %i by %i', (width, height) => {
@@ -66,10 +64,9 @@ describe('moving it by hand', () => {
 
 it('leaves those who are talking the roomiest part of the village', () => {
   const view = { left: 0, top: 0, width: 1180, height: 776 }
-  expect(hiddenBy({ left: 406, top: 72, width: 760, height: 690 }, view)).toEqual({ left: 0, right: 774, bottom: 0, strip: false })
-  expect(hiddenBy({ left: 14, top: 72, width: 760, height: 690 }, view)).toEqual({ left: 774, right: 0, bottom: 0, strip: false })
-  expect(hiddenBy({ left: 9, top: 300, width: 1160, height: 460 }, view)).toEqual({ left: 0, right: 0, bottom: 476, strip: false })
-  expect(hiddenBy({ left: 80, top: 72, width: 1086, height: 690 }, view)).toEqual({ left: 0, right: 1100, bottom: 0, strip: true })
+  expect(hiddenBy({ left: 406, top: 72, width: 760, height: 690 }, view)).toEqual({ left: 0, right: 774, bottom: 0, whole: false })
+  expect(hiddenBy({ left: 14, top: 72, width: 760, height: 690 }, view)).toEqual({ left: 774, right: 0, bottom: 0, whole: false })
+  expect(hiddenBy({ left: 9, top: 300, width: 1160, height: 460 }, view)).toEqual({ left: 0, right: 0, bottom: 476, whole: false })
   // Spread over all of it, there is nothing to make room in.
-  expect(hiddenBy({ left: 14, top: 72, width: 1152, height: 690 }, view)).toEqual({ left: 0, right: 0, bottom: 0, strip: false })
+  expect(hiddenBy({ left: 14, top: 72, width: 1152, height: 690 }, view)).toEqual({ left: 0, right: 0, bottom: 0, whole: false })
 })

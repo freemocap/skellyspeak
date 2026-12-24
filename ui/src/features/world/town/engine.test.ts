@@ -248,26 +248,6 @@ describe('a conversation', () => {
     }
   })
 
-  it.each(village.npcs.map(npc => [npc.displayName, npc.id]))('is seen from as close as a strip beside its window allows, with both of them whole: %s', (_, id) => {
-    const view = open({ cast: everyone.filter(person => person.id === id) })
-    pass(0.5)
-    const usual = view.zoom()
-    view.town.join(villager(id))
-    view.town.attend(villager(id), { ...NOTHING_COVERED, right: VIEW.width - 74, strip: true })
-    pass(12)
-    const both = view.figures()
-    expect(both).toHaveLength(2)
-    expect(Math.abs(both[0].x - both[1].x)).toBeGreaterThan(12)
-    for (const { x } of both) {
-      const across = (x - view.camera().x) * view.zoom()
-      expect(across - 8 * view.zoom()).toBeGreaterThanOrEqual(0)
-      expect(across + 8 * view.zoom()).toBeLessThanOrEqual(74)
-    }
-    view.town.attend(null)
-    pass(3)
-    expect(view.zoom()).toBe(usual)
-  })
-
   it('is not walked away from by a key meant for the message being written', () => {
     const view = joined()
     view.town.attend(villager(keeper.id))

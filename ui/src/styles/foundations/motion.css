@@ -76,6 +76,7 @@
 
 /* The village: a spoken word popping up, a cue hopping by whole pixels, and its
    menus arriving from the side they belong to. */
+@keyframes arrive-words { from { opacity: 0; transform: translateY(var(--space-7)); } }
 @keyframes speech-pop { from { opacity: 0; transform: translate(var(--label-lean), 6px) scale(0.86); } }
 @keyframes cue-bob { to { transform: translate(-50%, -4px); } }
 /* One turn of the repeating cloud front (features/world/Passage.tsx has six). */

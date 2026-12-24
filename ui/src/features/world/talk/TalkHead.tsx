@@ -14,12 +14,14 @@ import { useTalk } from './useTalk'
 
 /** The top of a conversation held in the village: the room it is held in, with whatever
  * the learner came for on the counter, who it is with, and how far it has got. */
-export function TalkHead({ replies, moment, tools, expanded, onExpand, onWrite, onLeave }: {
+export function TalkHead({ replies, moment, tools, whole, expanded, onExpand, onWrite, onLeave }: {
   /** How often they have answered in this conversation. */
   replies: number
   moment: TalkMoment
   /** What the chat itself keeps at hand up here: its settings, and its points where they fit. */
   tools: ReactNode
+  /** Its window is a phone's whole screen: their face then stands for the room they are in. */
+  whole: boolean
   /** Its window is spread over the village. */
   expanded: boolean
   onExpand: () => void
@@ -39,9 +41,9 @@ export function TalkHead({ replies, moment, tools, expanded, onExpand, onWrite, 
   const policy = catalog.behavioralShaping
   const name = calledIn(village.languageId, host, tr.locale)
   return <header className="talk-top">
-    <Room catalog={catalog} village={village} npc={host} now={now} speaking={moment.doing === 'speaking'} wanted={errand?.item} />
+    {!whole && <Room catalog={catalog} village={village} npc={host} now={now} speaking={moment.doing === 'speaking'} wanted={errand?.item} />}
     <div className="talk-who">
-      <Portrait look={host.look} id={host.id} speaking={moment.doing === 'speaking'} close scale={1} />
+      <Portrait look={host.look} id={host.id} speaking={moment.doing === 'speaking'} close scale={whole ? 2 : 1} />
       <div className="talk-name">
         <strong><span lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</span>{host.romanizedName && <small>{host.romanizedName}</small>}</strong>
         <Friendship npc={host} name={name} policy={policy} />
@@ -53,7 +55,7 @@ export function TalkHead({ replies, moment, tools, expanded, onExpand, onWrite, 
         {tools}
       </div>
     </div>
-    <button type="button" className="world-button icon talk-expand" aria-pressed={expanded} aria-label={tr('Expand the conversation')} title={expanded ? tr('Make it smaller') : tr('Make it larger')} onClick={onExpand}><Glyph name={expanded ? 'shrink' : 'grow'} /></button>
+    {!whole && <button type="button" className="world-button icon talk-expand" aria-pressed={expanded} aria-label={tr('Expand the conversation')} title={expanded ? tr('Make it smaller') : tr('Make it larger')} onClick={onExpand}><Glyph name={expanded ? 'shrink' : 'grow'} /></button>}
     <button type="button" className="world-button icon scene-panel-close" aria-label={over ? tr('Say goodbye') : tr('Back to {village}', { village: village.name })} title={tr('Back to {village}', { village: village.name })} onClick={onLeave}><Glyph name="cross" /></button>
     {helping && phrases && language && <div className="talk-drop">
       <ScenePanel label={tr('First words')} stays onClose={() => setHelping(false)} heading={<>

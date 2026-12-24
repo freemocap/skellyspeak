@@ -4,10 +4,10 @@ export interface Box { left: number; top: number; width: number; height: number 
 export type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw'
 export const EDGES: readonly Edge[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
 
-/** Spaces narrower than this are a phone's. The conversation takes all of it there, but for a
- * strip of the village along the side that shows who is talking. */
+/** Spaces narrower than this are a phone's. The conversation takes all of it there. */
 export const NARROW = 600
-const STRIP = { share: 0.17, least: 58, most: 96 }
+/** Less of the village than this beside the window is no view of it. */
+const SLICE = 160
 /** Smaller than this, nothing can be read in it. */
 const LEAST = { width: 360, height: 330 }
 /** Wider than this, lines get too long to follow. */
@@ -18,14 +18,11 @@ const right = (box: Box) => box.left + box.width
 const bottom = (box: Box) => box.top + box.height
 
 /** Where it stands until somebody moves it. The conversation is what they came for, so it
- * takes most of the space and leaves a slice of the village beside it. `mirrored` puts it on
- * the other side. */
+ * takes most of the space and leaves a slice of the village beside it, or none where that
+ * would be too narrow to look at. `mirrored` puts it on the other side. */
 export function standing(space: Box, mirrored = false): Box {
-  if (space.width < NARROW) {
-    const strip = clamp(Math.round(space.width * STRIP.share), STRIP.least, STRIP.most)
-    return { ...space, width: space.width - strip, left: mirrored ? space.left : space.left + strip }
-  }
-  const width = Math.min(space.width, clamp(Math.round(space.width * 0.66), 560, MOST))
+  const width = clamp(Math.round(space.width * 0.66), 560, MOST)
+  if (space.width - width < SLICE) return space
   return { top: space.top, height: space.height, width, left: mirrored ? space.left : right(space) - width }
 }
 
@@ -60,15 +57,14 @@ export const boxOf = ([left, top, width, height]: Place, space: Box): Box =>
   fitted({ left: space.left + left * space.width, top: space.top + top * space.height, width: width * space.width, height: height * space.height }, space)
 
 /** What a window leaves of a view, as how much is hidden from its left, its right and its
- * foot, so that what remains is the roomiest part beside or above it. Beside it that may be a
- * `strip`, with room for two people and nothing else. Nothing counts as hidden where not even
- * that remains to look at. */
-export function hiddenBy(box: Box, view: Box): { left: number; right: number; bottom: number; strip: boolean } {
+ * foot, so that what remains is the roomiest part beside or above it. Nothing counts as
+ * hidden where too little remains to look at, and `whole` says that nothing remains. */
+export function hiddenBy(box: Box, view: Box): { left: number; right: number; bottom: number; whole: boolean } {
   const free = [
     { area: (box.left - view.left) * view.height, across: box.left - view.left, hides: { left: 0, right: right(view) - box.left, bottom: 0 } },
     { area: (right(view) - right(box)) * view.height, across: right(view) - right(box), hides: { left: right(box) - view.left, right: 0, bottom: 0 } },
     { area: (box.top - view.top) * view.width, across: box.top - view.top, hides: { left: 0, right: 0, bottom: bottom(view) - box.top } },
-  ].filter(({ across, hides }) => across >= (hides.bottom > 0 ? 90 : 48)).sort((a, b) => b.area - a.area)[0]
-  if (!free) return { left: 0, right: 0, bottom: 0, strip: false }
-  return { ...free.hides, strip: free.hides.bottom === 0 && free.across < 130 }
+  ].filter(({ across }) => across >= 90).sort((a, b) => b.area - a.area)[0]
+  const whole = box.left <= view.left && box.top <= view.top && right(box) >= right(view) && bottom(box) >= bottom(view)
+  return { ...free?.hides ?? { left: 0, right: 0, bottom: 0 }, whole }
 }

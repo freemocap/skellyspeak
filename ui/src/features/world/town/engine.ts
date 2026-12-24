@@ -87,9 +87,6 @@ const TOGETHER = 30
 const AT_DOOR = 20
 /** How many steps closer than usual the view can come. */
 const CLOSEST = 3
-/** How much of the village lies across a strip beside a window, in world pixels: two people
- * standing next to each other. */
-const ACROSS = 38
 /** How far running water carries, in tiles. */
 const EARSHOT = 9
 const keyOf = (target: Target) => `${target.kind}:${target.id}`
@@ -112,8 +109,6 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   let camera: Point = { x: 0, y: 0 }
   /** What lies over the view, in CSS pixels, however close the view is. */
   let panel: Covered = NOTHING_COVERED
-  /** The two who are talking are seen in a strip beside their window. */
-  let strip = false
   let motes: Mote[] = []
   let weather: Mote[] = []
   let flights: (Flight & { landed: () => void })[] = []
@@ -145,15 +140,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   const world = () => ({ width: (scenery?.map.width ?? 1) * TILE, height: (scenery?.map.height ?? 1) * TILE })
   const unit = () => lens.zoom / ratio
   const covered = (): Covered => { const scale = Math.max(0.01, unit()); return { left: panel.left / scale, right: panel.right / scale, bottom: panel.bottom / scale } }
-  /** Fits the view to its element. In a strip there is no way to find, only two people to
-   * look at, so there it comes closer. */
-  const focus = () => {
-    const device = { width: canvas.width, height: canvas.height }
-    const usual = fitLens(device, world(), closer)
-    const steps = strip ? Math.floor((canvas.clientWidth - panel.left - panel.right) * ratio / ACROSS) - usual.zoom : 0
-    lens = steps > 0 ? fitLens(device, world(), closer + steps) : usual
-    pins.scale(unit())
-  }
+  const focus = () => { lens = fitLens({ width: canvas.width, height: canvas.height }, world(), closer); pins.scale(unit()) }
   const placeOf = (target: Target): Point | null => {
     if (target.kind === 'villager') return folk.find(entry => entry.id === target.id)?.walker ?? null
     const plot = scenery?.map.plots.find(entry => entry.slotId === target.id)
@@ -196,10 +183,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     const lift = subject?.kind === 'building' ? 34 : 10
     const target = !seen ? { x: hero.x, y: hero.y - 12 }
       : company?.kind === 'villager' ? { x: (hero.x + seen.x) / 2, y: (hero.y + seen.y) / 2 - lift } : { x: seen.x, y: seen.y - lift }
-    const hides = covered()
-    const corner = aim(lens, world(), target, hides, company?.kind === 'villager' ? COMPANY : undefined)
-    // A strip fits them exactly, so they are in the middle of it, wherever the village ends.
-    return strip ? { x: target.x - (hides.left + lens.width - hides.right) / 2, y: corner.y } : corner
+    return aim(lens, world(), target, covered(), company?.kind === 'villager' ? COMPANY : undefined)
   }
 
   function step(seconds: number): void {
@@ -342,7 +326,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       .map(([x, y]) => ({ x: at.x + x, y: at.y + y }))
       .filter(tile => canStand(map, tile.x, tile.y))
       .sort((a, b) => Math.hypot(a.x * TILE - hero.x, a.y * TILE - hero.y) - Math.hypot(b.x * TILE - hero.x, b.y * TILE - hero.y))[0]
-    if (!strip && Math.hypot(entry.walker.x - hero.x, entry.walker.y - hero.y) < TOGETHER - 4) hero.route = []
+    if (Math.hypot(entry.walker.x - hero.x, entry.walker.y - hero.y) < TOGETHER - 4) hero.route = []
     else sendTo(map, hero, beside ?? at)
     return true
   }
@@ -419,7 +403,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       const start = from === 'road' && !still ? next.map.arrival : settle({ x: next.map.plaza.x, y: next.map.plaza.y + 3 })
       hero = newWalker(start, HERO_PACE, from === 'road' ? 'up' : 'down')
       if (from === 'road' && !still) sendTo(next.map, hero, { x: next.map.plaza.x, y: next.map.plaza.y + 3 })
-      looked = null; closer = 0; panel = NOTHING_COVERED; strip = false
+      looked = null; closer = 0; panel = NOTHING_COVERED
       errand = null; joining = null; speaking = null; company = null; watched = null; nearby = null; pointed = null; greeted = null; jolt = null; mark = null
       motes = []; folk = []
       // Coins still in the air were earned all the same.
@@ -499,17 +483,6 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       if (target && target.id !== company?.id) looked = null
       company = target
       panel = over
-      const [{ zoom }, inStrip] = [lens, strip]
-      strip = over.strip === true && target?.kind === 'villager'
-      focus()
-      if (lens.zoom !== zoom && scenery) {
-        // What is being looked at stays where it is on screen while everything around it grows.
-        const at = (target && placeOf(target)) ?? hero
-        camera = { x: at.x - (at.x - camera.x) * zoom / lens.zoom, y: at.y - (at.y - camera.y) * zoom / lens.zoom }
-        fillAir()
-      }
-      // Near is not enough there: they stand right next to each other, or one of them is cut off.
-      if (strip && !inStrip) engine.join(target!)
       held.clear()
       if (target?.kind === 'villager') { const entry = folk.find(person => person.id === target.id); if (entry) entry.mood = 'held' }
       if (!target) release()

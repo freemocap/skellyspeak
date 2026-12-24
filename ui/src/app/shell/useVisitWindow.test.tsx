@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useRef, useState } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { I18nProvider } from '../../components/localization/i18n'
-import { useVisitWindow, type VisitWindow } from './useVisitWindow'
+import { useVisitWindow, type Opening, type VisitWindow } from './useVisitWindow'
 import { WindowGrips } from './WindowGrips'
 
 const rect = (left: number, top: number, width: number, height: number) => new DOMRect(left, top, width, height)
@@ -15,7 +15,7 @@ const animations: { frames: Keyframe[]; onfinish: (() => void) | null; oncancel:
 
 function Village() {
   const holder = useRef<HTMLDivElement>(null)
-  const from = useRef<DOMRect | null>(card)
+  const from = useRef<Opening | null>(card && { card, face: null })
   const [state, setState] = useState({ open: false, here: true })
   set = next => act(() => setState(before => ({ ...before, ...next })))
   seen = useVisitWindow({ ...state, holder, from })
@@ -118,22 +118,20 @@ it('spreads over the village and back to where it was, and can be carried away f
   expect(box()[2]).toBeLessThan(village.width - 100)
 })
 
-it('takes a phone\'s whole screen but for a strip that shows who is talking', () => {
-  village = rect(0, 50, 390, 780)
+it('unfolds over a phone\'s whole screen, and then the village can rest', () => {
+  village = rect(0, 50, 390, 780); card = rect(10, 430, 370, 390)
   mount()
   set({ open: true })
-  const start = box()
-  expect([start[1], start[3], start[0] + start[2]]).toEqual([0, 780, 390])
-  expect(start[0]).toBeLessThan(80)
-  expect(seen).toMatchObject({ roomy: false, movable: false, covered: { left: 0, right: start[2] + 6, bottom: 0, strip: true } })
+  expect(box()).toEqual([0, 0, 390, 780])
+  // Nothing is laid out again on the way: the paper only shows more and more of itself.
+  expect(animations[0].frames).toEqual([{ clipPath: 'inset(380px 10px 10px 10px)' }, { clipPath: 'inset(0px)' }])
+  expect(seen).toMatchObject({ roomy: false, movable: false, covered: { left: 0, right: 0, bottom: 0, whole: false } })
+  act(() => animations[0].onfinish?.())
+  expect(seen.covered.whole).toBe(true)
   // It has nowhere to go, so a finger on its top does nothing to it.
   expect(document.querySelector('.window-grip')).toBeNull()
   drag(element(), 90, 120)
-  expect(box()).toEqual(start)
-  act(() => seen.toggle())
   expect(box()).toEqual([0, 0, 390, 780])
-  act(() => seen.toggle())
-  expect(box()).toEqual(start)
 })
 
 it('can be made wider and narrower from the keyboard', () => {

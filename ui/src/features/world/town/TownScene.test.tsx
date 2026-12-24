@@ -473,14 +473,15 @@ describe('a conversation held in a window over the village', () => {
     expect(bubbles()).toEqual(['¿Cómo te llamas?'])
   })
 
-  it('only shows whose turn it is in a strip, where words would not fit', async () => {
+  it('stops drawing the village while nothing of it can be seen', async () => {
     await open()
-    const covered = { left: 0, right: 320, bottom: 0, strip: true }
-    hold({ npcId: GUIDE, moment, covered })
-    expect(bubbles()).toEqual([''])
-    hold({ npcId: GUIDE, moment: { ...moment, doing: null }, covered })
-    expect(bubbles()).toEqual([])
-    hold({ npcId: GUIDE, moment: { ...moment, mine: { turn: 2, text: 'Me llamo Ana.' }, doing: 'thinking' }, covered })
-    expect(bubbles()).toHaveLength(1)
+    const asked = vi.spyOn(window, 'requestAnimationFrame')
+    const frames = async () => { asked.mockClear(); await pass(200); return asked.mock.calls.length }
+    expect(await frames()).toBeGreaterThan(0)
+    hold({ npcId: GUIDE, moment, covered: { left: 0, right: 0, bottom: 0, whole: true } })
+    await pass(50)
+    expect(await frames()).toBe(0)
+    hold(null)
+    expect(await frames()).toBeGreaterThan(0)
   })
 })

@@ -2,13 +2,19 @@ import { useEffect, useMemo, useState } from 'react'
 import { seedFrom } from '../../domain/world/noise'
 import type { PersonLook } from '../../generated/contracts'
 import { useReducedMotion } from '../../platform/appearance/motion'
-import { portrait, type Expression } from './art/portraits'
+import { PORTRAIT_SIZE, portrait, type Expression } from './art/portraits'
 import { crop, type Sprite } from './art/pixels'
 import { PixelArt } from './PixelArt'
 
 const SPEAKING: Expression['mouth'][] = ['open', 'wide', 'open', 'closed']
 /** The part of a portrait that is recognised at a glance. */
 const FACE = [14, 10, 36, 36] as const
+/** Where the face is in a portrait that shows the shoulders as well. */
+export function faceIn(whole: DOMRect): DOMRect {
+  const unit = whole.width / PORTRAIT_SIZE
+  const [left, top, width, height] = FACE
+  return new DOMRect(whole.left + left * unit, whole.top + top * unit, width * unit, height * unit)
+}
 
 /** Somebody's face. It blinks now and then, and its mouth moves while they speak.
  * `close` leaves out the shoulders, for one row of an interface, and `cutOut` the sky
