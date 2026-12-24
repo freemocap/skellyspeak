@@ -33,6 +33,28 @@ Tauri Android initialization generated machine-local files. All tracked Android
 customizations were restored from a pre-initialization file snapshot before the
 subsequent developer-variant changes. Other existing working-tree changes were preserved.
 
+## Building on Windows (2026-12-24)
+
+Verified on Windows 11 with a Pixel 9 Pro XL: an optimized ARM64 build was
+installed as **SkellySpeak Dev** beside the published app, and used there.
+
+- Tools are in `~/Android`: `jdk-17`, and `Sdk` with platform tools, platform 36,
+  build tools 35.0.0 and NDK 27.2.12479018. `JAVA_HOME`, `ANDROID_HOME` and
+  `NDK_HOME` point there; the Rust Android targets come from rustup.
+- `tauri android build --debug --apk --target aarch64` compiles everything and
+  then stops: it links the library into the Gradle project, and Windows refuses
+  symbolic links while Developer Mode is off. Finish by hand:
+  1. Copy `native/target/aarch64-linux-android/debug/libskellyspeak_core.so` to
+     `native/gen/android/app/src/main/jniLibs/arm64-v8a/`.
+  2. Write `tauri.conf.json`, merged with the `--config` file, to
+     `native/gen/android/app/src/main/assets/`.
+  3. In `native/gen/android`, run `gradlew assembleArm64Debug -x rustBuildArm64Debug
+     -PabiList=arm64-v8a -ParchList=arm64 -PtargetList=aarch64`.
+- The build rewrites tracked files in `native/gen/android`. Restore them
+  afterwards, and only if that folder had no changes of its own.
+- The whole build takes about five minutes. On this computer the ignored script
+  `.local/android-all.sh` runs all of it.
+
 ## Separate installation implemented
 
 The initial standard-identity debug APK could not update the release-signed app.

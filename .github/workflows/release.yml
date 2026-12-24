@@ -192,6 +192,13 @@ jobs:
 
       - run: npm ci
 
+      # Left to itself, tauri-action installs whichever Tauri CLI is newest
+      # that day, and a release can break without a change here: 2.13.0 did
+      # that to 5.0.0. Raise this version on purpose. Android and iOS use the
+      # one in package-lock.json.
+      - name: Install the Tauri CLI for the desktop bundles
+        run: npm install --global @tauri-apps/cli@2.13.1
+
       # Prebuilt binary rather than `cargo install`, which would add minutes to
       # every Windows build. Tauri invokes it through bundle.windows.signCommand.
       - name: Install Azure Artifact Signing CLI
@@ -277,6 +284,7 @@ jobs:
           releaseDraft: true
           prerelease: false
           projectPath: native
+          tauriScript: tauri
           args: --config tauri.release.conf.json ${{ matrix.args }}
 
       # `tauri build` EXITS 0 even when it fails: a missing signing key prints

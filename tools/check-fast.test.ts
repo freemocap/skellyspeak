@@ -149,3 +149,12 @@ test('ordinary tests and every expensive CI job retain the fast validation gate'
   assert.equal(release.jobs.checks.with?.skip_validation, "${{ needs.version.outputs.skip_checks == 'true' }}")
   assert.ok([release.jobs['release-draft'].needs].flat().includes('checks'))
 })
+
+test('desktop releases build with a fixed Tauri CLI', () => {
+  // Without `tauriScript` the action installs the newest 2.x of that day.
+  const steps = workflow('release.yml').jobs.desktop.steps ?? []
+  const install = steps.findIndex(step => /^npm install --global @tauri-apps\/cli@\d+\.\d+\.\d+$/.test(step.run?.trim() ?? ''))
+  const build = steps.findIndex(step => step.uses?.startsWith('tauri-apps/tauri-action@'))
+  assert.ok(install >= 0 && install < build, 'An exact version must be installed before the build')
+  assert.equal(steps[build].with?.tauriScript, 'tauri')
+})

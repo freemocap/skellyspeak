@@ -235,7 +235,8 @@ fn the_first_conversation_starts_from_zero_and_the_level_follows_the_learner() {
         workspace
             .connection
             .execute(
-                "UPDATE conversations SET last_used=last_used+1000 WHERE id=?1",
+                // After every other, however long this machine took to get here.
+                "UPDATE conversations SET last_used=(SELECT MAX(last_used) FROM conversations)+1 WHERE id=?1",
                 [&chat],
             )
             .unwrap();

@@ -129,6 +129,21 @@ loss has been eliminated.
 - The recovery run recorded no frontend errors at final inspection. Whitespace
   checking passed. No repository Git mutations or deployment were performed.
 
+## False alarm at release 5.0.0 (2026-12-24)
+
+- Implemented: `tools/check-appimage.ts` skips AppImages in the bundler's own
+  `tools` folder. Tauri 2.13.0 started copying its packaging tools there
+  (`linuxdeploy-…` and its AppImage plugin). The check opened them as well and
+  failed the Linux x64 job, although the same step had just verified the audio
+  files of `SkellySpeak_5.0.0_amd64.AppImage`.
+- Implemented: the desktop release job installs a fixed `@tauri-apps/cli`,
+  2.13.1, the version that built 5.0.0. Before, `tauri-action` took whichever
+  2.x was newest that day. A test in `tools/check-fast.test.ts` requires an
+  exact version.
+- Open: Android and iOS still build with 2.11.4 from `package-lock.json`. Moving
+  them needs its own pass with a signed iOS build, because 2.12.0 changed the
+  Android Gradle scripts and how the CLI edits the Xcode project.
+
 ## Size/ownership
 
 Diagnostic helpers stay in the existing shared native response owner. The
