@@ -7,7 +7,10 @@
   Every other place on the map says "Coming soon". Depth comes first; see "Opening a language".
 - **Runs in:** the desktop app. It has been played there in its isolated mode: setup, map, whole
   visits, shopping, giving, building, changing languages and pages. The AI's side of those visits
-  came from a script on the same computer. With a live AI only first lines have been seen.
+  came from a script on the same computer; whole visits in Oaxaca, the Levant and the Maghreb have
+  also been held with a live AI, through a local server.
+- **Try it against a local server** rather than the hosted one: `npm run server:local`, then in the
+  app Settings → AI access → Custom URL → Connect to local server (desktop development builds).
 - **Judge speed in an optimized build.** With an AI that answers at once, a reply shows after about
   a second there. In the development profile it takes two seconds at first and nearly six by the
   fourth message, because each new message reads the learner's whole evidence again.
@@ -95,8 +98,22 @@ after three finished visits that went well the village offers the next one.
 - **No art files and no new dependencies.** A region is data. Adding one needs no drawing.
 - **The village stays in view.** Whatever is opened there opens over it, and the camera keeps its
   subject in what is left free. The whole app wears paper and wood for as long as it is on screen.
-- **Voices come first.** A recording silences the village before the microphone opens, somebody
-  speaking is heard over it, and nothing sounds before the first touch.
+- **Voices come first.** The music dies away as a conversation begins and only a breath of the
+  outdoors is left, so there is nothing to break off when the microphone opens. Somebody speaking
+  is heard over the rest, and nothing sounds before the first touch. The speaker button in the
+  village opens both volumes and the switch.
+- **The conversation is the main thing.** Its window opens over two thirds of the village. It can be
+  carried by its top, pulled at every side, spread out, and it opens again where it was put. From
+  900 pixels on, the coach stands beside the chat as it does on the chat's own page.
+- **Nothing that is to be read lies outside.** Names and speech bubbles shift sideways at the edge
+  of the view, or of a window over it, and only the tail stays with whoever is speaking
+  (`town/pins.ts`). The suggestions share their row before one of them is cut off.
+- **Every small sign says what it is.** Hearts, marks, coins and the village level explain
+  themselves to whoever points at them (`features/world/Signs.tsx`), with the numbers in force.
+- **The ground can be dragged,** whatever the drag begins on, and the wheel brings it closer. The
+  view goes back to the learner as soon as they go somewhere.
+- **What is written already is said, not asked for.** A villager's first line goes into the
+  conversation as it stands. No AI is asked to repeat it: one that was, made up its own.
 - **Every sound is worked out, none is recorded.** They are the same on every platform, and there
   is nothing to license.
 - **One problem, one message.** What the recorder, playback or a page explains where it happened
@@ -124,8 +141,9 @@ after three finished visits that went well the village offers the next one.
 
 Add it to `open_languages` in `world-regions.yaml`. The loader then wants its first words in
 `phrasebook.yaml`: every phrase, every first line, the shop's goods, and what a newcomer should
-know about the language. It also wants a `voice` for every resident of its regions. Regions, looks and residents for the other languages are already there, and drafts of
-their phrases are in [phrase-drafts.yaml](phrase-drafts.yaml).
+know about the language. It also wants a `voice` for every resident of its regions. Regions,
+looks and residents for the other languages are already there, and drafts of their phrases are in
+[phrase-drafts.yaml](phrase-drafts.yaml).
 
 **Every line in the phrasebook, Spanish and Arabic included, was drafted without a speaker, and the
 music was written without a musician from the place. Have both looked at before anybody relies on them.**
@@ -134,7 +152,7 @@ music was written without a musician from the place. Have both looked at before 
 
 | Piece | What exists | What is missing |
 | --- | --- | --- |
-| A voice for every villager | Each has a `voice` that suits them, and it goes into every conversation's settings and every speech request the app builds | The hosted service has one voice for everybody (`ELEVENLABS_VOICE_ID`, a man's) and refuses a speech request with any further field. It needs a catalog of voices and a way to say so in `/v1/protocol`; then the app can send the name. Until that is deployed, women in the villages are read out by a man |
+| A voice for every villager, on the hosted service | The app names the voice in every speech request, and `server/app/inference/voices.py` knows who reads for it. Heard through a local server on 2026-12-24 | Deploying the server. The one that is live ignores the name and reads everybody in one man's voice |
 | The other languages | Regions, residents, looks, drafted phrases | A speaker's review, and opening them one at a time |
 | AI flavor for villages | `ai_flavor_prompt_seed` in each template; `flavor_json` on each village | The generation step. It is AI-graph work: read the [graph foundations](../ai-graph-foundations.md) first |
 | Difficulty that follows the learner | The next level is offered after three visits that went well | Going back down, and pacing within a level: nothing reads `difficulty_pacing` |
@@ -161,15 +179,25 @@ Everything below ran on the finished source of this checkpoint, on Windows.
 | A village founded by the first pass | Opens with its coins; residents nobody has talked with take their regional names |
 | Frame pacing in that app | 60 frames a second on globe and village, 1180×800 and 2561×1440; one late frame in 1,332 |
 
-**Later the same day** (being received, the window over the village, rooms, sound, first lines, the next
-level): `check:fast`, `npm run build` and all 2,869 UI tests in 346 files passed on the finished source.
-Of the native tests, those for the world, configuration, prompts, phrase starts and the microphone
-passed; the whole native suite has not run on it yet. Both open languages were played through in the
-isolated desktop app: received, first words, a whole visit, the goodbye, bread asked for and bought.
-A cleaned copy of a real workspace opened, and its villagers with old, unanswered hellos greeted afresh.
-How loud everything is was measured; nobody has judged the music by ear.
+**Later the same day** (being received, rooms, sound, the movable window, first lines without an AI,
+voices, signs that explain themselves, dragging):
 
-Not run: a conversation with a live AI provider, macOS, Linux, iOS, Android, and a screen reader.
+| Check | Result |
+| --- | --- |
+| Native tests; format; Clippy; contracts, content and schemas | 1,059 passed, 5 ignored; all passed |
+| UI tests | 2,904 passed in 348 files. The pictures of rooms and empty hearts changed after that; the 834 tests around them passed again |
+| `check:fast`, `npm run build` | Passed |
+| Server tests | 632 passed, 8 skipped |
+| Desktop app, isolated, scripted AI | Both languages from being received to buying bread; no error logged |
+| The same with a live AI, through a local server | Itzel, Laylá and Nadia: three replies each, every request answered, replies after 0.9 to 2.9 seconds |
+| A cleaned copy of a real workspace | All 13 villagers in its three villages speak at once, also those whose first line had failed |
+| The real window at seven sizes, 360×520 to 1904×981 | Nothing lies outside it: globe, village, card and conversation |
+
+In the session before this, all 11 failures on record were first lines that an AI had been asked to
+repeat and had reworded.
+
+Not run: macOS, Linux, iOS, Android, and a screen reader. How loud everything is was measured;
+nobody has judged the music by ear.
 
 ### Known limits
 
