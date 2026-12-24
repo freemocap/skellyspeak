@@ -237,6 +237,19 @@ impl Registry {
     }
 }
 
+/// The exact authored material selected for a coach question.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum GuideCoachFocus {
+    Subskill { subskill_id: String },
+    Example { index: usize },
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -332,17 +345,4 @@ mod tests {
         assert!(registry.authored.guides.remove(path).is_some());
         assert!(registry.guide_source("arabic", "time_events").is_err());
     }
-}
-
-/// The exact authored material selected for a coach question.
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(
-    tag = "kind",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase",
-    deny_unknown_fields
-)]
-pub enum GuideCoachFocus {
-    Subskill { subskill_id: String },
-    Example { index: usize },
 }

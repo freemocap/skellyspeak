@@ -270,7 +270,7 @@ pub fn compare(target: &str, transcript: &str) -> DrillComparison {
     let edits = distance(&want, &got);
     // An empty target cannot be scored: there is nothing to measure against.
     // An empty transcript is scored, and scores zero.
-    let rate = (!want.is_empty()).then(|| edits as f64 / want.len() as f64);
+    let rate = (!want.is_empty()).then_some(edits as f64 / want.len() as f64);
     DrillComparison {
         policy: POLICY.into(),
         reliability: None,

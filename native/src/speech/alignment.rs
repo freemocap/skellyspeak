@@ -42,67 +42,6 @@ impl CharacterAlignment {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn alignment(source: &str) -> SpeechAlignment {
-        let text = format!("[voice cue]\n{source}");
-        let characters: Vec<String> = text.chars().map(|c| c.to_string()).collect();
-        let starts = (0..characters.len()).map(|i| i as f64 * 0.01).collect();
-        let ends = (1..=characters.len()).map(|i| i as f64 * 0.01).collect();
-        SpeechAlignment {
-            source_text: source.into(),
-            original: Some(CharacterAlignment {
-                characters,
-                starts,
-                ends,
-            }),
-            normalized: None,
-        }
-    }
-
-    #[test]
-    fn source_projection_preserves_character_data_and_excludes_cues_across_scripts() {
-        for source in [
-            "Hola, café.",
-            "مرحبا بالعالم",
-            "你好世界",
-            "नमस्ते दुनिया",
-            "cafe\u{301}",
-        ] {
-            let original = alignment(source);
-            let encoded =
-                serde_json::to_vec(&SpeechAudio::new(b"wav", Some(original.clone()))).unwrap();
-            let decoded = SpeechAudio::decode(&encoded).unwrap();
-            assert_eq!(decoded.alignment.as_ref(), Some(&original));
-            assert_eq!(decoded.wav().unwrap(), b"wav");
-            let words = original.words(2.0).unwrap();
-            assert_eq!(words.text, source);
-            assert!(
-                !words
-                    .words
-                    .iter()
-                    .any(|w| w.word == "voice" || w.word == "cue")
-            );
-            assert!(words.words[0].start >= 0.12);
-        }
-    }
-
-    #[test]
-    fn invalid_or_ambiguous_alignment_cannot_become_word_evidence() {
-        let mut value = alignment("Hola");
-        value.original.as_mut().unwrap().ends[0] = f64::NAN;
-        assert!(value.words(1.0).is_none());
-        let mut value = alignment("Hola");
-        value.source_text = "different".into();
-        assert!(value.words(1.0).is_none());
-        let mut value = alignment("Hola Hola");
-        value.source_text = "Hola".into();
-        assert!(value.words(1.0).is_none());
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct SpeechAlignment {
@@ -198,5 +137,66 @@ impl SpeechAudio {
         STANDARD
             .decode(&self.audio_base64)
             .map_err(|_| AppError::new(ErrorCode::Storage, "Saved speech audio is invalid."))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn alignment(source: &str) -> SpeechAlignment {
+        let text = format!("[voice cue]\n{source}");
+        let characters: Vec<String> = text.chars().map(|c| c.to_string()).collect();
+        let starts = (0..characters.len()).map(|i| i as f64 * 0.01).collect();
+        let ends = (1..=characters.len()).map(|i| i as f64 * 0.01).collect();
+        SpeechAlignment {
+            source_text: source.into(),
+            original: Some(CharacterAlignment {
+                characters,
+                starts,
+                ends,
+            }),
+            normalized: None,
+        }
+    }
+
+    #[test]
+    fn source_projection_preserves_character_data_and_excludes_cues_across_scripts() {
+        for source in [
+            "Hola, café.",
+            "مرحبا بالعالم",
+            "你好世界",
+            "नमस्ते दुनिया",
+            "cafe\u{301}",
+        ] {
+            let original = alignment(source);
+            let encoded =
+                serde_json::to_vec(&SpeechAudio::new(b"wav", Some(original.clone()))).unwrap();
+            let decoded = SpeechAudio::decode(&encoded).unwrap();
+            assert_eq!(decoded.alignment.as_ref(), Some(&original));
+            assert_eq!(decoded.wav().unwrap(), b"wav");
+            let words = original.words(2.0).unwrap();
+            assert_eq!(words.text, source);
+            assert!(
+                !words
+                    .words
+                    .iter()
+                    .any(|w| w.word == "voice" || w.word == "cue")
+            );
+            assert!(words.words[0].start >= 0.12);
+        }
+    }
+
+    #[test]
+    fn invalid_or_ambiguous_alignment_cannot_become_word_evidence() {
+        let mut value = alignment("Hola");
+        value.original.as_mut().unwrap().ends[0] = f64::NAN;
+        assert!(value.words(1.0).is_none());
+        let mut value = alignment("Hola");
+        value.source_text = "different".into();
+        assert!(value.words(1.0).is_none());
+        let mut value = alignment("Hola Hola");
+        value.source_text = "Hola".into();
+        assert!(value.words(1.0).is_none());
     }
 }
