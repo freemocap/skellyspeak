@@ -158,27 +158,29 @@ document!(ConversationPromptContent {
     coach_focus: String, past: String, future: String, opening: String, phrase_opening: String, response: String, subject: String,
     visit: VisitPrompt
 });
-document!(
+
 /// How a villager behaves over one visit; see `world::visits`.
-VisitPrompt {
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct VisitPrompt {
     /// Stands in for the messaging rules: the two are face to face.
-    interaction: String,
+    pub interaction: String,
     /// Stands in for the messaging opening: a visit starts with a greeting.
-    opening: String,
+    pub opening: String,
     /// Stands in for the easiest level, above the phrases a newcomer has been given.
-    first_steps: String,
+    pub first_steps: String,
     /// One of these three says how well they know each other.
-    stranger: String,
-    acquaintance: String,
-    friend: String,
-    friend_from_hearts: u32,
+    pub stranger: String,
+    pub acquaintance: String,
+    pub friend: String,
+    pub friend_from_hearts: u32,
     /// Introduces what was said last time.
-    remembered: String,
+    pub remembered: String,
     /// The reply before the last one, the last one, and any after that.
-    closing: String,
-    goodbye: String,
-    staying: String
-});
+    pub closing: String,
+    pub goodbye: String,
+    pub staying: String,
+}
 
 impl VisitPrompt {
     pub(super) fn parts(&self) -> [&str; 10] {
