@@ -1,0 +1,1402 @@
+# yaml-language-server: $schema=../rust-schemas/world-regions.yaml
+schema_version: 1
+revision: world-regions-2026-12-24
+regions:
+  - id: oaxaca-valley
+    label: Oaxaca Valley
+    coordinates:
+      lat: 17.07
+      lon: -96.72
+    time_zone: America/Mexico_City
+    default_language: spanish
+    default_variety: spanish-mexico
+    default_template: cozy-crossroads
+    climate_biome: valley
+    architecture_seed: Terracotta courtyards, painted stucco facades, woven market awnings, stone fountain plazas
+    local_flavor_tags:
+      - artisan_pottery
+      - morning_market
+      - cacao_roastery
+      - plaza_music
+    look:
+      grass: dry
+      paving: cobble
+      stone: limestone
+      cliff: limestone
+      wall: stucco
+      paints: [ochre, rose, mint, cobalt]
+      roof: flat
+      roof_paint: clay
+      frame: wood
+      accents: [teal, red, gold]
+      arched: true
+      chimneys: false
+      trees: [olive, oak, cactus]
+      shrubs: [agave, bush]
+      lamp: iron
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: Carmen
+        look: { skin: tan, hair: black, cut: bun, top: red, bottom: indigo, skirt: true, apron: cream }
+      - villager: greeter-neighbor
+        name: Mateo
+        look: { skin: brown, hair: black, cut: short, top: teal, bottom: cream }
+      - villager: home-neighbor
+        name: Rosario
+        look: { skin: tan, hair: silver, cut: braids, top: violet, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: Diego
+        look: { skin: tan, hair: black, cut: curly, top: white, bottom: charcoal, apron: teak }
+      - villager: artisan
+        name: Xóchitl
+        look: { skin: brown, hair: black, cut: braids, top: orange, bottom: cobalt, skirt: true }
+      - villager: gardener
+        name: Aurelio
+        look: { skin: brown, hair: grey, cut: short, headwear: straw, top: cream, bottom: wood, beard: true }
+  - id: andalusia-coast
+    label: Andalusia Coast
+    coordinates:
+      lat: 36.72
+      lon: -4.42
+    time_zone: Europe/Madrid
+    default_language: spanish
+    default_variety: spanish-spain
+    default_template: harbor-market
+    climate_biome: coastal
+    architecture_seed: Whitewashed alleys, cobalt ceramic tiles, citrus-lined courtyards, harbor promenade
+    local_flavor_tags:
+      - olive_press
+      - harbor_bakery
+      - ceramic_tiles
+      - evening_plaza
+    look:
+      grass: meadow
+      paving: cobble
+      stone: limestone
+      cliff: limestone
+      wall: stucco
+      paints: [white, cream]
+      roof: gable
+      roof_paint: clay
+      frame: wood
+      accents: [cobalt, red]
+      arched: false
+      chimneys: true
+      trees: [citrus, olive, cypress]
+      shrubs: [bush, agave]
+      lamp: iron
+      landmark: lighthouse
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: Manuel
+        look: { skin: tan, hair: grey, cut: short, top: white, bottom: charcoal, apron: cobalt, beard: true }
+      - villager: greeter-neighbor
+        name: Rocío
+        look: { skin: fair, hair: teak, cut: long, top: red, bottom: cream, skirt: true }
+      - villager: home-neighbor
+        name: Concha
+        look: { skin: fair, hair: silver, cut: bun, top: indigo, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: Paco
+        look: { skin: tan, hair: black, cut: short, top: cream, bottom: teak, apron: red }
+      - villager: artisan
+        name: Macarena
+        look: { skin: tan, hair: black, cut: curly, top: gold, bottom: cobalt }
+      - villager: gardener
+        name: Ángel
+        look: { skin: tan, hair: grey, cut: shaved, headwear: straw, top: sky, bottom: wood }
+  - id: levant-hills
+    label: Levant Hills
+    coordinates:
+      lat: 33.89
+      lon: 35.50
+    time_zone: Asia/Beirut
+    default_language: arabic
+    default_variety: arabic-levantine
+    default_template: hillside-hamlet
+    climate_biome: highland
+    architecture_seed: Honey-limestone arches, cedar shutters, terraced olive groves, shaded stone steps
+    local_flavor_tags:
+      - spice_merchant
+      - flatbread_oven
+      - olive_orchard
+      - courtyard_tea
+    look:
+      grass: meadow
+      paving: flagstone
+      stone: limestone
+      cliff: limestone
+      wall: stone
+      paints: [limestone, cream]
+      roof: gable
+      roof_paint: clay
+      frame: teak
+      accents: [teal, red]
+      arched: true
+      chimneys: false
+      trees: [olive, cypress, pine]
+      shrubs: [bush]
+      lamp: iron
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: سامي
+        romanized_name: Sāmī
+        look: { skin: tan, hair: black, cut: short, top: indigo, bottom: charcoal, apron: cream, beard: true }
+      - villager: greeter-neighbor
+        name: ليلى
+        romanized_name: Laylá
+        look: { skin: fair, hair: teak, cut: long, top: rose, bottom: cobalt }
+      - villager: home-neighbor
+        name: هدى
+        romanized_name: Hudá
+        look: { skin: fair, hair: black, cut: bun, headwear: scarf, top: teal, bottom: black, skirt: true }
+      - villager: barista
+        name: كريم
+        romanized_name: Karīm
+        look: { skin: tan, hair: black, cut: curly, top: cream, bottom: teak, apron: leaf }
+      - villager: artisan
+        name: رنا
+        romanized_name: Ranā
+        look: { skin: tan, hair: teak, cut: bob, top: gold, bottom: indigo, glasses: true }
+      - villager: gardener
+        name: إلياس
+        romanized_name: Ilyās
+        look: { skin: tan, hair: silver, cut: short, headwear: cap, top: leaf, bottom: wood, beard: true }
+  - id: maghreb-oasis
+    label: Caravan Oasis
+    coordinates:
+      lat: 31.63
+      lon: -7.98
+    time_zone: Africa/Casablanca
+    default_language: arabic
+    default_variety: arabic-modern-standard
+    default_template: cozy-crossroads
+    climate_biome: oasis
+    architecture_seed: Ochre plaster walls, carved wooden lanterns, palm-shaded courtyards, tiled water channels
+    local_flavor_tags:
+      - lantern_workshop
+      - date_market
+      - calligraphy_books
+      - mint_tea_house
+    look:
+      grass: sand
+      paving: brick
+      stone: limestone
+      cliff: clay
+      wall: stucco
+      paints: [rose, ochre]
+      roof: flat
+      roof_paint: clay
+      frame: teak
+      accents: [teal, cobalt, gold]
+      arched: true
+      chimneys: false
+      trees: [palm, palm, olive]
+      shrubs: [agave, bush]
+      lamp: iron
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: يوسف
+        romanized_name: Yūsuf
+        look: { skin: brown, hair: black, cut: short, top: teal, bottom: cream, apron: gold, beard: true }
+      - villager: greeter-neighbor
+        name: سلمى
+        romanized_name: Salmá
+        look: { skin: tan, hair: black, cut: long, top: violet, bottom: cream }
+      - villager: home-neighbor
+        name: فاطمة
+        romanized_name: Fāṭimah
+        look: { skin: brown, hair: black, cut: bun, headwear: scarf, top: rose, bottom: indigo, skirt: true }
+      - villager: barista
+        name: حسن
+        romanized_name: Ḥasan
+        look: { skin: tan, hair: black, cut: shaved, top: white, bottom: teak, apron: teal }
+      - villager: artisan
+        name: مريم
+        romanized_name: Maryam
+        look: { skin: tan, hair: teak, cut: curly, top: red, bottom: cobalt, skirt: true }
+      - villager: gardener
+        name: إدريس
+        romanized_name: Idrīs
+        look: { skin: brown, hair: grey, cut: short, headwear: straw, top: cream, bottom: wood, beard: true }
+  - id: provence-village
+    label: Provence Village
+    coordinates:
+      lat: 43.91
+      lon: 5.20
+    time_zone: Europe/Paris
+    default_language: french
+    default_variety: french-france
+    default_template: hillside-hamlet
+    climate_biome: valley
+    architecture_seed: Limestone cottages, pastel shutters, lavender borders, plane-tree market square
+    local_flavor_tags:
+      - stone_bakery
+      - lavender_soap
+      - corner_bistro
+      - Sunday_market
+    look:
+      grass: meadow
+      paving: cobble
+      stone: limestone
+      cliff: limestone
+      wall: stucco
+      paints: [cream, ochre, rose]
+      roof: gable
+      roof_paint: clay
+      frame: wood
+      accents: [violet, sky]
+      arched: false
+      chimneys: true
+      trees: [cypress, olive, oak]
+      shrubs: [bush]
+      lamp: iron
+      landmark: windmill
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: Lucien
+        look: { skin: fair, hair: grey, cut: short, headwear: beret, top: sky, bottom: charcoal, apron: cream }
+      - villager: greeter-neighbor
+        name: Margaux
+        look: { skin: fair, hair: teak, cut: bob, top: violet, bottom: cream, skirt: true }
+      - villager: home-neighbor
+        name: Odette
+        look: { skin: porcelain, hair: silver, cut: bun, top: rose, bottom: indigo, skirt: true, glasses: true }
+      - villager: barista
+        name: Bastien
+        look: { skin: tan, hair: wood, cut: curly, top: white, bottom: black, apron: red }
+      - villager: artisan
+        name: Solène
+        look: { skin: deep, hair: black, cut: braids, top: gold, bottom: cobalt }
+      - villager: gardener
+        name: Marcel
+        look: { skin: fair, hair: silver, cut: shaved, headwear: straw, top: leaf, bottom: wood, beard: true }
+  - id: quebec-harbor
+    label: St. Lawrence Harbor
+    coordinates:
+      lat: 46.81
+      lon: -71.21
+    time_zone: America/Toronto
+    default_language: french
+    default_variety: french-canada
+    default_template: harbor-market
+    climate_biome: riverfront
+    architecture_seed: Steep tin roofs, timber clapboard storefronts, riverfront boardwalk, maple-lined lanes
+    local_flavor_tags:
+      - maple_syrup_house
+      - river_bakery
+      - knitwear_shop
+      - fireside_cafe
+    look:
+      grass: meadow
+      paving: cobble
+      stone: stone
+      cliff: stone
+      wall: boards
+      paints: [white, sky, cream]
+      roof: steep
+      roof_paint: tin
+      frame: wood
+      accents: [red, cobalt]
+      arched: false
+      chimneys: true
+      trees: [maple, pine, birch]
+      shrubs: [bush]
+      lamp: iron
+      landmark: lighthouse
+      snowy_winter: true
+    residents:
+      - villager: shopkeeper
+        name: Geneviève
+        look: { skin: porcelain, hair: orange, cut: long, top: leaf, bottom: cream, apron: white }
+      - villager: greeter-neighbor
+        name: Étienne
+        look: { skin: fair, hair: wood, cut: short, headwear: cap, top: red, bottom: indigo, beard: true }
+      - villager: home-neighbor
+        name: Thérèse
+        look: { skin: porcelain, hair: silver, cut: bob, top: cobalt, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: Félix
+        look: { skin: brown, hair: black, cut: curly, top: cream, bottom: teak, apron: cobalt }
+      - villager: artisan
+        name: Maude
+        look: { skin: fair, hair: teak, cut: braids, top: gold, bottom: indigo }
+      - villager: gardener
+        name: Normand
+        look: { skin: fair, hair: grey, cut: short, headwear: cap, top: brick, bottom: charcoal, beard: true }
+  - id: bavaria-alpine
+    label: Alpine Valley
+    coordinates:
+      lat: 47.49
+      lon: 11.10
+    time_zone: Europe/Berlin
+    default_language: german
+    default_variety: german-germany
+    default_template: hillside-hamlet
+    climate_biome: highland
+    architecture_seed: Timber-framed gables, carved wooden balconies, window flower boxes, cobblestone square
+    local_flavor_tags:
+      - pretzel_bakery
+      - woodcarver_studio
+      - alpine_cheese
+      - orchard_cider
+    look:
+      grass: alpine
+      paving: flagstone
+      stone: stone
+      cliff: stone
+      wall: timber
+      paints: [plaster, cream]
+      roof: chalet
+      roof_paint: shingle
+      frame: wood
+      accents: [red, leaf]
+      arched: false
+      chimneys: true
+      trees: [pine, pine, birch]
+      shrubs: [bush]
+      lamp: iron
+      landmark: pines
+      snowy_winter: true
+    residents:
+      - villager: shopkeeper
+        name: Annemarie
+        look: { skin: porcelain, hair: gold, cut: bun, top: leaf, bottom: red, skirt: true, apron: white }
+      - villager: greeter-neighbor
+        name: Korbinian
+        look: { skin: fair, hair: wood, cut: short, top: white, bottom: teak, beard: true }
+      - villager: home-neighbor
+        name: Resi
+        look: { skin: porcelain, hair: silver, cut: braids, top: indigo, bottom: charcoal, skirt: true }
+      - villager: barista
+        name: Lukas
+        look: { skin: fair, hair: gold, cut: short, top: sky, bottom: black, apron: teak }
+      - villager: artisan
+        name: Veronika
+        look: { skin: fair, hair: teak, cut: bob, top: red, bottom: indigo, glasses: true }
+      - villager: gardener
+        name: Sepp
+        look: { skin: fair, hair: grey, cut: shaved, headwear: cap, top: leaf, bottom: wood, beard: true }
+  - id: tuscany-hills
+    label: Tuscan Ridge
+    coordinates:
+      lat: 43.32
+      lon: 11.33
+    time_zone: Europe/Rome
+    default_language: italian
+    default_variety: italian-italy
+    default_template: hillside-hamlet
+    climate_biome: valley
+    architecture_seed: Warm sandstone arches, cypress lanes, terracotta roofs, sunlit espresso piazza
+    local_flavor_tags:
+      - pasta_workshop
+      - espresso_bar
+      - vineyard_cellar
+      - leather_craft
+    look:
+      grass: meadow
+      paving: cobble
+      stone: limestone
+      cliff: limestone
+      wall: stone
+      paints: [limestone, ochre]
+      roof: gable
+      roof_paint: clay
+      frame: teak
+      accents: [leaf, red]
+      arched: true
+      chimneys: true
+      trees: [cypress, cypress, olive]
+      shrubs: [bush]
+      lamp: iron
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: Giancarlo
+        look: { skin: tan, hair: grey, cut: short, top: cream, bottom: charcoal, apron: red }
+      - villager: greeter-neighbor
+        name: Chiara
+        look: { skin: fair, hair: teak, cut: long, top: sky, bottom: cream, skirt: true }
+      - villager: home-neighbor
+        name: Assunta
+        look: { skin: tan, hair: silver, cut: bun, top: brick, bottom: black, skirt: true }
+      - villager: barista
+        name: Matteo
+        look: { skin: tan, hair: black, cut: curly, top: white, bottom: black, apron: leaf }
+      - villager: artisan
+        name: Ginevra
+        look: { skin: fair, hair: black, cut: bob, top: gold, bottom: indigo, glasses: true }
+      - villager: gardener
+        name: Piero
+        look: { skin: tan, hair: grey, cut: short, headwear: straw, top: leaf, bottom: wood, beard: true }
+  - id: bahia-bay
+    label: Bahia Bay
+    coordinates:
+      lat: -12.97
+      lon: -38.50
+    time_zone: America/Bahia
+    default_language: portuguese
+    default_variety: portuguese-brazil
+    default_template: harbor-market
+    climate_biome: coastal
+    architecture_seed: Bright colonial townhouses, cobbled harbor slopes, tropical courtyard palms, colorful awnings
+    local_flavor_tags:
+      - coffee_roaster
+      - fruit_stall
+      - percussion_workshop
+      - seafront_cafe
+    look:
+      grass: lush
+      paving: cobble
+      stone: stone
+      cliff: clay
+      wall: stucco
+      paints: [sky, rose, ochre, mint]
+      roof: gable
+      roof_paint: clay
+      frame: white
+      accents: [gold, teal, red]
+      arched: true
+      chimneys: false
+      trees: [palm, banana, palm]
+      shrubs: [bush, agave]
+      lamp: iron
+      landmark: lighthouse
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: Dandara
+        look: { skin: deep, hair: black, cut: curly, top: gold, bottom: white, skirt: true }
+      - villager: greeter-neighbor
+        name: Thiago
+        look: { skin: brown, hair: black, cut: short, top: teal, bottom: cream }
+      - villager: home-neighbor
+        name: Zélia
+        look: { skin: deep, hair: silver, cut: curly, headwear: scarf, top: white, bottom: cobalt, skirt: true }
+      - villager: barista
+        name: Caio
+        look: { skin: tan, hair: teak, cut: curly, top: orange, bottom: charcoal, apron: white }
+      - villager: artisan
+        name: Jussara
+        look: { skin: brown, hair: black, cut: long, top: red, bottom: indigo }
+      - villager: gardener
+        name: Benedito
+        look: { skin: deep, hair: grey, cut: shaved, headwear: straw, top: sky, bottom: wood, beard: true }
+  - id: kyoto-lanes
+    label: Cedar Lanes
+    coordinates:
+      lat: 35.01
+      lon: 135.77
+    time_zone: Asia/Tokyo
+    default_language: japanese
+    default_variety: japanese-japan
+    default_template: cozy-crossroads
+    climate_biome: woodland
+    architecture_seed: Lattice wooden townhouses, curved dark roof tiles, paper lanterns, stone canal footbridges
+    local_flavor_tags:
+      - matcha_tea_house
+      - pottery_kiln
+      - seasonal_sweets
+      - neighborhood_bakery
+    look:
+      grass: lush
+      paving: flagstone
+      stone: stone
+      cliff: stone
+      wall: lattice
+      paints: [cream, plaster]
+      roof: eaves
+      roof_paint: slate
+      frame: teak
+      accents: [indigo, red]
+      arched: false
+      chimneys: false
+      trees: [blossom, pine, maple, bamboo]
+      shrubs: [bush]
+      lamp: paper
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: 大輔
+        romanized_name: Daisuke
+        look: { skin: fair, hair: black, cut: short, top: indigo, bottom: charcoal, apron: cream }
+      - villager: greeter-neighbor
+        name: 美咲
+        romanized_name: Misaki
+        look: { skin: porcelain, hair: teak, cut: bob, top: pink, bottom: cream, skirt: true }
+      - villager: home-neighbor
+        name: 和子
+        romanized_name: Kazuko
+        look: { skin: fair, hair: silver, cut: bun, top: violet, bottom: slate, skirt: true, glasses: true }
+      - villager: barista
+        name: 翔太
+        romanized_name: Shōta
+        look: { skin: fair, hair: black, cut: short, top: white, bottom: teak, apron: indigo }
+      - villager: artisan
+        name: 千尋
+        romanized_name: Chihiro
+        look: { skin: porcelain, hair: black, cut: long, top: red, bottom: indigo }
+      - villager: gardener
+        name: 正雄
+        romanized_name: Masao
+        look: { skin: tan, hair: grey, cut: shaved, headwear: straw, top: leaf, bottom: wood }
+  - id: busan-cove
+    label: Busan Cove
+    coordinates:
+      lat: 35.18
+      lon: 129.08
+    time_zone: Asia/Seoul
+    default_language: korean
+    default_variety: korean-south-korea
+    default_template: harbor-market
+    climate_biome: coastal
+    architecture_seed: Tiered hillside pastel cottages, tiled courtyard eaves, lantern-lit market alleys, harbor overlook
+    local_flavor_tags:
+      - street_bakery
+      - sea_market
+      - rooftop_cafe
+      - stationery_shop
+    look:
+      grass: meadow
+      paving: flagstone
+      stone: stone
+      cliff: stone
+      wall: stucco
+      paints: [mint, rose, sky, cream]
+      roof: eaves
+      roof_paint: charcoal
+      frame: teak
+      accents: [red, teal]
+      arched: false
+      chimneys: false
+      trees: [pine, maple, blossom]
+      shrubs: [bush]
+      lamp: paper
+      landmark: lighthouse
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: 순자
+        romanized_name: Sunja
+        look: { skin: fair, hair: grey, cut: curly, top: red, bottom: charcoal, apron: pink }
+      - villager: greeter-neighbor
+        name: 지훈
+        romanized_name: Jihun
+        look: { skin: fair, hair: black, cut: short, top: sky, bottom: indigo, glasses: true }
+      - villager: home-neighbor
+        name: 미경
+        romanized_name: Migyeong
+        look: { skin: porcelain, hair: teak, cut: bob, top: violet, bottom: cream, skirt: true }
+      - villager: barista
+        name: 하은
+        romanized_name: Haeun
+        look: { skin: fair, hair: black, cut: long, top: cream, bottom: teak, apron: mint }
+      - villager: artisan
+        name: 태호
+        romanized_name: Taeho
+        look: { skin: tan, hair: black, cut: short, top: orange, bottom: charcoal }
+      - villager: gardener
+        name: 병철
+        romanized_name: Byeongcheol
+        look: { skin: tan, hair: silver, cut: short, headwear: cap, top: leaf, bottom: wood }
+  - id: sichuan-tea-hills
+    label: Tea Terrace Town
+    coordinates:
+      lat: 30.66
+      lon: 104.07
+    time_zone: Asia/Shanghai
+    default_language: mandarin
+    default_variety: mandarin-mainland-china
+    default_template: hillside-hamlet
+    climate_biome: woodland
+    architecture_seed: Upturned grey eaves, bamboo courtyard verandas, carved wooden screens, misty tea terraces
+    local_flavor_tags:
+      - bamboo_teahouse
+      - noodle_shop
+      - silk_craft
+      - morning_park
+    look:
+      grass: lush
+      paving: flagstone
+      stone: stone
+      cliff: stone
+      wall: lattice
+      paints: [plaster, white]
+      roof: eaves
+      roof_paint: charcoal
+      frame: teak
+      accents: [red, gold]
+      arched: false
+      chimneys: false
+      trees: [bamboo, bamboo, blossom, oak]
+      shrubs: [bush]
+      lamp: paper
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: 志强
+        romanized_name: Zhìqiáng
+        look: { skin: tan, hair: black, cut: short, top: cobalt, bottom: charcoal, apron: cream }
+      - villager: greeter-neighbor
+        name: 小雨
+        romanized_name: Xiǎoyǔ
+        look: { skin: fair, hair: black, cut: braids, top: red, bottom: indigo }
+      - villager: home-neighbor
+        name: 桂芳
+        romanized_name: Guìfāng
+        look: { skin: fair, hair: grey, cut: bun, top: teal, bottom: black, glasses: true }
+      - villager: barista
+        name: 子轩
+        romanized_name: Zǐxuān
+        look: { skin: fair, hair: black, cut: short, top: white, bottom: teak, apron: leaf }
+      - villager: artisan
+        name: 丽华
+        romanized_name: Lìhuá
+        look: { skin: porcelain, hair: black, cut: bob, top: gold, bottom: cobalt, skirt: true }
+      - villager: gardener
+        name: 建国
+        romanized_name: Jiànguó
+        look: { skin: tan, hair: silver, cut: shaved, headwear: straw, top: indigo, bottom: wood }
+  - id: hong-kong-harbor
+    label: Harbor Terrace
+    coordinates:
+      lat: 22.32
+      lon: 114.17
+    time_zone: Asia/Hong_Kong
+    default_language: cantonese
+    default_variety: cantonese-hong-kong
+    default_template: harbor-market
+    climate_biome: island
+    architecture_seed: Shophouse arcades, neon-tinted wooden signs, banyan-shaded steps, ferry pier promenade
+    local_flavor_tags:
+      - dim_sum_parlor
+      - milk_tea_cafe
+      - herbal_shop
+      - harbor_ferry
+    look:
+      grass: lush
+      paving: flagstone
+      stone: stone
+      cliff: stone
+      wall: stucco
+      paints: [mint, cream, ochre]
+      roof: gable
+      roof_paint: charcoal
+      frame: leaf
+      accents: [red, pink, teal]
+      arched: true
+      chimneys: false
+      trees: [banana, palm, oak]
+      shrubs: [bush]
+      lamp: paper
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: 阿明
+        romanized_name: aa3 ming4
+        look: { skin: tan, hair: black, cut: short, top: white, bottom: indigo, apron: cobalt }
+      - villager: greeter-neighbor
+        name: 嘉欣
+        romanized_name: gaa1 jan1
+        look: { skin: fair, hair: teak, cut: long, top: pink, bottom: charcoal }
+      - villager: home-neighbor
+        name: 玉珍
+        romanized_name: juk6 zan1
+        look: { skin: fair, hair: silver, cut: curly, top: violet, bottom: black, glasses: true }
+      - villager: barista
+        name: 俊傑
+        romanized_name: zeon3 git6
+        look: { skin: fair, hair: black, cut: short, top: cream, bottom: black, apron: red }
+      - villager: artisan
+        name: 詠詩
+        romanized_name: wing6 si1
+        look: { skin: porcelain, hair: black, cut: bob, top: gold, bottom: teal, skirt: true }
+      - villager: gardener
+        name: 國榮
+        romanized_name: gwok3 wing4
+        look: { skin: tan, hair: grey, cut: shaved, headwear: straw, top: sky, bottom: wood }
+  - id: aegean-island
+    label: Aegean Cove
+    coordinates:
+      lat: 37.09
+      lon: 25.15
+    time_zone: Europe/Athens
+    default_language: greek
+    default_variety: greek-greece
+    default_template: harbor-market
+    climate_biome: island
+    architecture_seed: Cycladic white domes, bougainvillea trellises, stone windmills, bright blue harbor steps
+    local_flavor_tags:
+      - honey_bakery
+      - olive_grocer
+      - seaside_taverna
+      - boat_builder
+    look:
+      grass: dry
+      paving: flagstone
+      stone: limestone
+      cliff: limestone
+      wall: stucco
+      paints: [white]
+      roof: dome
+      roof_paint: cobalt
+      frame: cobalt
+      accents: [pink, cobalt]
+      arched: true
+      chimneys: false
+      trees: [olive, cypress, citrus]
+      shrubs: [agave, bush]
+      lamp: iron
+      landmark: windmill
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: Νίκος
+        romanized_name: Nikos
+        look: { skin: tan, hair: black, cut: short, top: cobalt, bottom: cream, apron: white, beard: true }
+      - villager: greeter-neighbor
+        name: Σοφία
+        romanized_name: Sophia
+        look: { skin: tan, hair: teak, cut: long, top: white, bottom: sky, skirt: true }
+      - villager: home-neighbor
+        name: Μαρία
+        romanized_name: Maria
+        look: { skin: fair, hair: silver, cut: bun, headwear: scarf, top: indigo, bottom: black, skirt: true }
+      - villager: barista
+        name: Πέτρος
+        romanized_name: Petros
+        look: { skin: tan, hair: black, cut: curly, top: sky, bottom: charcoal, apron: cobalt }
+      - villager: artisan
+        name: Δάφνη
+        romanized_name: Daphnē
+        look: { skin: fair, hair: teak, cut: bob, top: red, bottom: cobalt }
+      - villager: gardener
+        name: Στέλιος
+        romanized_name: Stelios
+        look: { skin: tan, hair: grey, cut: short, headwear: cap, top: cream, bottom: wood, beard: true }
+  - id: galway-bay
+    label: Galway Harbor
+    coordinates:
+      lat: 53.27
+      lon: -9.05
+    time_zone: Europe/Dublin
+    default_language: irish
+    default_variety: irish-ireland
+    default_template: harbor-market
+    climate_biome: coastal
+    architecture_seed: Painted stone shopfronts, slate roofs, dry-stone meadow walls, harbor quay
+    local_flavor_tags:
+      - wool_weaver
+      - hearth_bakery
+      - folk_music_cafe
+      - coastal_garden
+    look:
+      grass: lush
+      paving: cobble
+      stone: stone
+      cliff: stone
+      wall: stucco
+      paints: [ochre, sky, rose, white]
+      roof: gable
+      roof_paint: slate
+      frame: white
+      accents: [leaf, red, cobalt]
+      arched: false
+      chimneys: true
+      trees: [oak, oak, birch]
+      shrubs: [bush]
+      lamp: iron
+      landmark: lighthouse
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: Pádraig
+        look: { skin: porcelain, hair: orange, cut: short, top: leaf, bottom: charcoal, apron: cream, beard: true }
+      - villager: greeter-neighbor
+        name: Siobhán
+        look: { skin: porcelain, hair: orange, cut: long, top: cobalt, bottom: cream }
+      - villager: home-neighbor
+        name: Bríd
+        look: { skin: porcelain, hair: silver, cut: bun, top: violet, bottom: charcoal, skirt: true, glasses: true }
+      - villager: barista
+        name: Oisín
+        look: { skin: fair, hair: wood, cut: curly, top: cream, bottom: teak, apron: red }
+      - villager: artisan
+        name: Gráinne
+        look: { skin: fair, hair: teak, cut: braids, top: gold, bottom: leaf }
+      - villager: gardener
+        name: Séamus
+        look: { skin: fair, hair: grey, cut: short, headwear: cap, top: brick, bottom: wood }
+  - id: jaipur-bazaar
+    label: Sandstone Bazaar
+    coordinates:
+      lat: 26.91
+      lon: 75.79
+    time_zone: Asia/Kolkata
+    default_language: hindi
+    default_variety: hindi-india
+    default_template: cozy-crossroads
+    climate_biome: oasis
+    architecture_seed: Terracotta-pink sandstone arches, carved lattice balconies, marigold garlands, lively square
+    local_flavor_tags:
+      - masala_chai_stall
+      - blockprint_textiles
+      - sweet_shop
+      - spice_courtyard
+    look:
+      grass: dry
+      paving: brick
+      stone: limestone
+      cliff: clay
+      wall: stucco
+      paints: [rose]
+      roof: flat
+      roof_paint: white
+      frame: white
+      accents: [gold, teal, pink]
+      arched: true
+      chimneys: false
+      trees: [palm, oak, banana]
+      shrubs: [cactus, bush]
+      lamp: iron
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: रवि
+        romanized_name: Ravi
+        look: { skin: brown, hair: black, cut: short, top: orange, bottom: cream, apron: red }
+      - villager: greeter-neighbor
+        name: प्रिया
+        romanized_name: Priyā
+        look: { skin: brown, hair: black, cut: long, top: pink, bottom: teal, skirt: true }
+      - villager: home-neighbor
+        name: कमला
+        romanized_name: Kamalā
+        look: { skin: brown, hair: silver, cut: bun, top: gold, bottom: violet, skirt: true, glasses: true }
+      - villager: barista
+        name: हरि
+        romanized_name: Hari
+        look: { skin: brown, hair: black, cut: curly, top: white, bottom: teak, apron: leaf }
+      - villager: artisan
+        name: मीरा
+        romanized_name: Mīrā
+        look: { skin: tan, hair: black, cut: braids, top: red, bottom: indigo }
+      - villager: gardener
+        name: रघु
+        romanized_name: Raghu
+        look: { skin: deep, hair: grey, cut: short, headwear: cap, top: cream, bottom: wood, beard: true }
+  - id: kerala-backwaters
+    label: Backwater Landing
+    coordinates:
+      lat: 9.49
+      lon: 76.33
+    time_zone: Asia/Kolkata
+    default_language: malayalam
+    default_variety: malayalam-kerala
+    default_template: harbor-market
+    climate_biome: riverfront
+    architecture_seed: Sloping clay-tile roofs, carved teak verandas, coconut-lined canals, wooden boat jetties
+    local_flavor_tags:
+      - spice_garden
+      - banana_leaf_cafe
+      - coir_craft
+      - canal_market
+    look:
+      grass: lush
+      paving: brick
+      stone: stone
+      cliff: clay
+      wall: stucco
+      paints: [white, cream]
+      roof: gable
+      roof_paint: clay
+      frame: teak
+      accents: [teal, leaf, red]
+      arched: false
+      chimneys: false
+      trees: [palm, palm, banana]
+      shrubs: [bush]
+      lamp: iron
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: രാജു
+        romanized_name: Rāju
+        look: { skin: brown, hair: black, cut: short, top: sky, bottom: white, apron: teak }
+      - villager: greeter-neighbor
+        name: ലക്ഷ്മി
+        romanized_name: Lakṣmi
+        look: { skin: brown, hair: black, cut: long, top: red, bottom: gold, skirt: true }
+      - villager: home-neighbor
+        name: സരോജിനി
+        romanized_name: Sarōjini
+        look: { skin: brown, hair: silver, cut: bun, top: white, bottom: gold, skirt: true, glasses: true }
+      - villager: barista
+        name: ബാബു
+        romanized_name: Bābu
+        look: { skin: deep, hair: black, cut: curly, top: teal, bottom: cream, apron: cream }
+      - villager: artisan
+        name: രേഖ
+        romanized_name: Rēkha
+        look: { skin: brown, hair: black, cut: braids, top: leaf, bottom: indigo }
+      - villager: gardener
+        name: ഗോപി
+        romanized_name: Gōpi
+        look: { skin: deep, hair: grey, cut: short, top: cream, bottom: wood, beard: true }
+  - id: bali-terraces
+    label: Green Terrace Village
+    coordinates:
+      lat: -8.51
+      lon: 115.26
+    time_zone: Asia/Makassar
+    default_language: indonesian
+    default_variety: indonesian-indonesia
+    default_template: hillside-hamlet
+    climate_biome: valley
+    architecture_seed: Carved courtyard gates, thatched pavilions, terraced rice walkways, tropical garden shrines
+    local_flavor_tags:
+      - coffee_garden
+      - wood_carving
+      - batik_shop
+      - warm_warung
+    look:
+      grass: lush
+      paving: flagstone
+      stone: stone
+      cliff: stone
+      wall: brick
+      paints: [brick, limestone]
+      roof: thatch
+      roof_paint: thatch
+      frame: teak
+      accents: [gold, red]
+      arched: false
+      chimneys: false
+      trees: [palm, banana, bamboo]
+      shrubs: [bush]
+      lamp: iron
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: Wayan
+        look: { skin: brown, hair: black, cut: short, top: white, bottom: gold, apron: red }
+      - villager: greeter-neighbor
+        name: Ayu
+        look: { skin: tan, hair: black, cut: bun, top: pink, bottom: leaf, skirt: true }
+      - villager: home-neighbor
+        name: Ketut
+        look: { skin: brown, hair: silver, cut: bun, top: gold, bottom: teak, skirt: true }
+      - villager: barista
+        name: Bagus
+        look: { skin: brown, hair: black, cut: short, top: orange, bottom: charcoal, apron: cream }
+      - villager: artisan
+        name: Sari
+        look: { skin: tan, hair: black, cut: long, top: teal, bottom: indigo }
+      - villager: gardener
+        name: Made
+        look: { skin: brown, hair: grey, cut: shaved, headwear: straw, top: leaf, bottom: wood }
+  - id: chiang-mai-old-town
+    label: Lantern Moat Town
+    coordinates:
+      lat: 18.79
+      lon: 98.98
+    time_zone: Asia/Bangkok
+    default_language: thai
+    default_variety: thai-thailand
+    default_template: cozy-crossroads
+    climate_biome: valley
+    architecture_seed: Brick courtyard gates, teak verandas, hanging paper lanterns, frangipani-lined lanes
+    local_flavor_tags:
+      - night_market_stall
+      - iced_tea_cafe
+      - woven_baskets
+      - flower_garden
+    look:
+      grass: lush
+      paving: brick
+      stone: brick
+      cliff: brick
+      wall: boards
+      paints: [teak, wood]
+      roof: steep
+      roof_paint: clay
+      frame: teak
+      accents: [gold, orange, pink]
+      arched: false
+      chimneys: false
+      trees: [palm, blossom, banana]
+      shrubs: [bush]
+      lamp: paper
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: สมชาย
+        romanized_name: Sǒm-chaai
+        look: { skin: tan, hair: black, cut: short, top: cobalt, bottom: charcoal, apron: gold }
+      - villager: greeter-neighbor
+        name: นภา
+        romanized_name: Ná-paa
+        look: { skin: fair, hair: black, cut: long, top: sky, bottom: cream, skirt: true }
+      - villager: home-neighbor
+        name: บุญมี
+        romanized_name: Bun-mii
+        look: { skin: tan, hair: silver, cut: bun, top: violet, bottom: teak, skirt: true }
+      - villager: barista
+        name: ต้น
+        romanized_name: Dtôn
+        look: { skin: tan, hair: black, cut: curly, top: white, bottom: indigo, apron: orange }
+      - villager: artisan
+        name: ดาว
+        romanized_name: Daao
+        look: { skin: tan, hair: teak, cut: bob, top: pink, bottom: charcoal, glasses: true }
+      - villager: gardener
+        name: แก้ว
+        romanized_name: Gɛ̂ɛo
+        look: { skin: brown, hair: black, cut: braids, headwear: straw, top: leaf, bottom: wood }
+  - id: cappadocia-terrace
+    label: Sunstone Terrace
+    coordinates:
+      lat: 38.64
+      lon: 34.83
+    time_zone: Europe/Istanbul
+    default_language: turkish
+    default_variety: turkish-turkiye
+    default_template: hillside-hamlet
+    climate_biome: highland
+    architecture_seed: Pale tuff-stone arches, woven rug terraces, sunlit courtyard stairs, apricot orchards
+    local_flavor_tags:
+      - tea_garden
+      - pottery_wheel
+      - dried_fruit_shop
+      - flatbread_hearth
+    look:
+      grass: dry
+      paving: flagstone
+      stone: limestone
+      cliff: limestone
+      wall: stone
+      paints: [limestone, cream]
+      roof: flat
+      roof_paint: clay
+      frame: teak
+      accents: [red, teal]
+      arched: true
+      chimneys: true
+      trees: [citrus, olive, cypress]
+      shrubs: [bush, agave]
+      lamp: iron
+      landmark: none
+      snowy_winter: true
+    residents:
+      - villager: shopkeeper
+        name: Mehmet
+        look: { skin: tan, hair: grey, cut: short, top: cream, bottom: charcoal, apron: red, beard: true }
+      - villager: greeter-neighbor
+        name: Zeynep
+        look: { skin: fair, hair: teak, cut: long, top: teal, bottom: cream }
+      - villager: home-neighbor
+        name: Ayşe
+        look: { skin: fair, hair: silver, cut: bun, headwear: scarf, top: red, bottom: indigo, skirt: true }
+      - villager: barista
+        name: Emre
+        look: { skin: tan, hair: black, cut: short, top: white, bottom: teak, apron: cobalt }
+      - villager: artisan
+        name: Elif
+        look: { skin: fair, hair: black, cut: curly, top: gold, bottom: violet, glasses: true }
+      - villager: gardener
+        name: Hüseyin
+        look: { skin: tan, hair: grey, cut: short, headwear: cap, top: brick, bottom: wood }
+  - id: hoi-an-lanterns
+    label: Lantern River Town
+    coordinates:
+      lat: 15.88
+      lon: 108.33
+    time_zone: Asia/Ho_Chi_Minh
+    default_language: vietnamese
+    default_variety: vietnamese-vietnam
+    default_template: harbor-market
+    climate_biome: riverfront
+    architecture_seed: Mustard-yellow shophouses, mossy tile roofs, silk river lanterns, wooden covered bridge
+    local_flavor_tags:
+      - lantern_maker
+      - iced_coffee_corner
+      - noodle_cart
+      - tailor_shop
+    look:
+      grass: lush
+      paving: brick
+      stone: stone
+      cliff: stone
+      wall: stucco
+      paints: [ochre, ochre, cream]
+      roof: eaves
+      roof_paint: shingle
+      frame: teak
+      accents: [red, gold, teal]
+      arched: false
+      chimneys: false
+      trees: [banana, palm, blossom]
+      shrubs: [bush]
+      lamp: paper
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: Hùng
+        look: { skin: tan, hair: black, cut: short, top: leaf, bottom: charcoal, apron: cream }
+      - villager: greeter-neighbor
+        name: Mai
+        look: { skin: fair, hair: black, cut: long, top: pink, bottom: white }
+      - villager: home-neighbor
+        name: Lan
+        look: { skin: fair, hair: silver, cut: bun, top: violet, bottom: black, glasses: true }
+      - villager: barista
+        name: Tuấn
+        look: { skin: tan, hair: black, cut: short, top: white, bottom: teak, apron: red }
+      - villager: artisan
+        name: Thảo
+        look: { skin: fair, hair: black, cut: braids, top: gold, bottom: cobalt, skirt: true }
+      - villager: gardener
+        name: Bình
+        look: { skin: tan, hair: grey, cut: shaved, headwear: straw, top: sky, bottom: wood }
+  - id: carpathian-meadow
+    label: Carpathian Meadow
+    coordinates:
+      lat: 48.45
+      lon: 24.55
+    # Kyiv time, by the name iOS 15 also knows.
+    time_zone: Europe/Kiev
+    default_language: ukrainian
+    default_variety: ukrainian-ukraine
+    default_template: hillside-hamlet
+    climate_biome: meadow
+    architecture_seed: Carved pine cottages, painted eaves, wildflower fences, mountain brook footbridge
+    local_flavor_tags:
+      - honey_apiary
+      - embroidered_linens
+      - hearth_bakery
+      - berry_tea_house
+    look:
+      grass: alpine
+      paving: dirt
+      stone: stone
+      cliff: stone
+      wall: logs
+      paints: [wood]
+      roof: steep
+      roof_paint: shingle
+      frame: wood
+      accents: [red, gold, leaf]
+      arched: false
+      chimneys: true
+      trees: [pine, pine, birch]
+      shrubs: [bush]
+      lamp: iron
+      landmark: pines
+      snowy_winter: true
+    residents:
+      - villager: shopkeeper
+        name: Тарас
+        romanized_name: Taras
+        look: { skin: fair, hair: wood, cut: short, top: white, bottom: teak, apron: red, beard: true }
+      - villager: greeter-neighbor
+        name: Оксана
+        romanized_name: Oksana
+        look: { skin: porcelain, hair: gold, cut: braids, top: red, bottom: black, skirt: true }
+      - villager: home-neighbor
+        name: Ганна
+        romanized_name: Hanna
+        look: { skin: porcelain, hair: silver, cut: bun, headwear: scarf, top: leaf, bottom: cobalt, skirt: true }
+      - villager: barista
+        name: Максим
+        romanized_name: Maksym
+        look: { skin: fair, hair: teak, cut: short, top: sky, bottom: charcoal, apron: cream }
+      - villager: artisan
+        name: Ірина
+        romanized_name: Iryna
+        look: { skin: fair, hair: black, cut: long, top: gold, bottom: indigo }
+      - villager: gardener
+        name: Богдан
+        romanized_name: Bohdan
+        look: { skin: fair, hair: grey, cut: shaved, headwear: straw, top: cream, bottom: wood, beard: true }
+  - id: volga-town
+    label: Birch River Town
+    coordinates:
+      lat: 56.42
+      lon: 40.45
+    time_zone: Europe/Moscow
+    default_language: russian
+    default_variety: russian-russia
+    default_template: cozy-crossroads
+    climate_biome: riverfront
+    architecture_seed: Carved wooden window frames, birch-lined lanes, painted domes, quiet river embankment
+    local_flavor_tags:
+      - samovar_tea_room
+      - pie_bakery
+      - bookshop_corner
+      - wooden_toys
+    look:
+      grass: meadow
+      paving: dirt
+      stone: stone
+      cliff: stone
+      wall: logs
+      paints: [wood, teak]
+      roof: steep
+      roof_paint: tin
+      frame: white
+      accents: [cobalt, red]
+      arched: false
+      chimneys: true
+      trees: [birch, birch, pine]
+      shrubs: [bush]
+      lamp: iron
+      landmark: none
+      snowy_winter: true
+    residents:
+      - villager: shopkeeper
+        name: Тамара
+        romanized_name: Tamara
+        look: { skin: porcelain, hair: orange, cut: curly, top: red, bottom: charcoal, apron: white }
+      - villager: greeter-neighbor
+        name: Иван
+        romanized_name: Ivan
+        look: { skin: fair, hair: gold, cut: short, top: sky, bottom: indigo }
+      - villager: home-neighbor
+        name: Вера
+        romanized_name: Vera
+        look: { skin: porcelain, hair: silver, cut: bun, headwear: scarf, top: violet, bottom: teak, skirt: true }
+      - villager: barista
+        name: Антон
+        romanized_name: Anton
+        look: { skin: fair, hair: black, cut: short, top: cream, bottom: black, apron: cobalt, glasses: true }
+      - villager: artisan
+        name: Полина
+        romanized_name: Polina
+        look: { skin: porcelain, hair: gold, cut: braids, top: gold, bottom: cobalt, skirt: true }
+      - villager: gardener
+        name: Степан
+        romanized_name: Stepan
+        look: { skin: fair, hair: grey, cut: short, headwear: cap, top: leaf, bottom: wood, beard: true }
+  - id: new-england-harbor
+    label: Maple Harbor
+    coordinates:
+      lat: 43.66
+      lon: -70.26
+    time_zone: America/New_York
+    default_language: english
+    default_variety: english-united-states
+    default_template: harbor-market
+    climate_biome: coastal
+    architecture_seed: Weathered shingle cottages, red boathouses, brick main street, lighthouse point
+    local_flavor_tags:
+      - cider_bakery
+      - harbor_general_store
+      - coastal_coffee_roaster
+      - book_and_map_shop
+    look:
+      grass: meadow
+      paving: brick
+      stone: stone
+      cliff: stone
+      wall: boards
+      paints: [red, white, sky]
+      roof: gable
+      roof_paint: slate
+      frame: white
+      accents: [cobalt, red]
+      arched: false
+      chimneys: true
+      trees: [maple, oak, pine]
+      shrubs: [bush]
+      lamp: iron
+      landmark: lighthouse
+      snowy_winter: true
+    residents:
+      - villager: shopkeeper
+        name: Walt
+        look: { skin: fair, hair: grey, cut: short, top: brick, bottom: charcoal, apron: cream, beard: true }
+      - villager: greeter-neighbor
+        name: June
+        look: { skin: brown, hair: black, cut: curly, top: gold, bottom: indigo }
+      - villager: home-neighbor
+        name: Harriet
+        look: { skin: porcelain, hair: silver, cut: bob, top: cobalt, bottom: cream, skirt: true, glasses: true }
+      - villager: barista
+        name: Marcus
+        look: { skin: deep, hair: black, cut: shaved, top: white, bottom: teak, apron: red }
+      - villager: artisan
+        name: Naomi
+        look: { skin: fair, hair: teak, cut: bun, top: leaf, bottom: charcoal }
+      - villager: gardener
+        name: Gus
+        look: { skin: fair, hair: grey, cut: short, headwear: cap, top: sky, bottom: wood }
+  - id: cotswolds-green
+    label: Meadow Green
+    coordinates:
+      lat: 51.83
+      lon: -1.83
+    time_zone: Europe/London
+    default_language: english
+    default_variety: english-united-kingdom
+    default_template: cozy-crossroads
+    climate_biome: meadow
+    architecture_seed: Honey-stone cottages, climbing roses, arched footbridge, village green bench
+    local_flavor_tags:
+      - village_tea_room
+      - corner_bakery
+      - garden_nursery
+      - second_hand_books
+    look:
+      grass: meadow
+      paving: flagstone
+      stone: limestone
+      cliff: limestone
+      wall: stone
+      paints: [limestone]
+      roof: thatch
+      roof_paint: thatch
+      frame: white
+      accents: [pink, leaf]
+      arched: false
+      chimneys: true
+      trees: [oak, oak, birch]
+      shrubs: [bush]
+      lamp: iron
+      landmark: windmill
+      snowy_winter: false
+    residents:
+      - villager: shopkeeper
+        name: Maureen
+        look: { skin: porcelain, hair: silver, cut: curly, top: violet, bottom: charcoal, apron: cream, glasses: true }
+      - villager: greeter-neighbor
+        name: Alfie
+        look: { skin: fair, hair: wood, cut: short, headwear: cap, top: red, bottom: indigo }
+      - villager: home-neighbor
+        name: Edith
+        look: { skin: porcelain, hair: silver, cut: bun, top: sky, bottom: teak, skirt: true }
+      - villager: barista
+        name: Imogen
+        look: { skin: fair, hair: orange, cut: long, top: leaf, bottom: black, apron: white }
+      - villager: artisan
+        name: Winston
+        look: { skin: deep, hair: grey, cut: short, top: gold, bottom: charcoal, beard: true }
+      - villager: gardener
+        name: Arthur
+        look: { skin: fair, hair: silver, cut: shaved, headwear: straw, top: brick, bottom: wood }

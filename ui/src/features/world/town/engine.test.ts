@@ -1,0 +1,364 @@
+// @vitest-environment jsdom
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { layOut, recordCanvases, type Stroke } from '../../../../tests/fixtures/canvas'
+import { createWorldStandIn, worldCatalog } from '../../../../tests/fixtures/world'
+import { sequence } from '../../../domain/world/noise'
+import { TILE, canStand } from '../../../domain/world/town'
+import { standAt, tileAt, type Point } from '../../../domain/world/walker'
+import { PERSON } from '../art/people'
+import { NOTHING_COVERED } from '../covered'
+import { createTownEngine, type Cast, type Direction, type Target, type TownEngine } from './engine'
+import { raiseScenery, type Scenery } from './scenery'
+import { sceneryPlan } from './studio'
+
+const VIEW = { width: 900, height: 600 }
+const [NOON, MIDNIGHT] = [60, -40]
+const village = createWorldStandIn({ villages: ['oaxaca-valley'] }).snapshot.villages[0]
+const everyone: Cast[] = village.npcs.map(({ id, slotId, look }) => ({ id, slotId, look }))
+const keeper = village.npcs.find(npc => npc.role === 'shopkeeper')!
+const villager = (id: string): Target => ({ kind: 'villager', id })
+const building = (id: string): Target => ({ kind: 'building', id })
+const raise = (planned?: { slotId: string; tier: number }) => raiseScenery(sceneryPlan(village, worldCatalog, new Date('2026-07-01T12:00:00Z'), planned), async () => {})
+
+let scenery: Scenery
+let grown: Scenery
+let canvases: ReturnType<typeof recordCanvases>
+const square = village.buildings.find(entry => entry.archetypeId === 'plaza')!.slotId
+const shop = village.buildings.find(entry => entry.archetypeId === 'shop')!.slotId
+
+beforeAll(async () => { recordCanvases(); [scenery, grown] = await Promise.all([raise(), raise({ slotId: square, tier: 2 })]) })
+beforeEach(() => { vi.useFakeTimers(); canvases = recordCanvases() })
+afterEach(() => {
+  for (const town of running.splice(0)) town.dispose()
+  vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals()
+})
+const running: TownEngine[] = []
+
+const pass = (seconds: number) => { vi.advanceTimersByTime(seconds * 1000) }
+const until = (done: () => boolean) => { for (let turn = 0; turn < 80 && !done(); turn += 1) pass(0.25) }
+
+function open({ still = false, from = 'square', cast = everyone, sun = NOON }: { still?: boolean; from?: 'road' | 'square'; cast?: Cast[]; sun?: number } = {}) {
+  const canvas = layOut(document.createElement('canvas'), VIEW)
+  const layer = document.createElement('div')
+  const events = { near: vi.fn(), reached: vi.fn(), greeting: vi.fn(), walking: vi.fn() }
+  const town = createTownEngine({ canvas, layer, events })
+  running.push(town)
+  town.setStill(still)
+  town.setSun(sun)
+  town.enter(scenery, cast, from)
+  town.setActive(true)
+  const zoom = () => Number.parseFloat(layer.style.getPropertyValue('--world-unit'))
+  const camera = (): Point => {
+    const [x, y] = [...layer.style.transform.matchAll(/(-?[\d.e-]+)px/g)].map(([, value]) => -Number(value) / zoom())
+    return { x, y }
+  }
+  const frame = () => canvases.during(canvas, () => { vi.advanceTimersToNextFrame() })
+  const isFigure = ({ kind, part }: Stroke) => kind === 'image' && part.width === PERSON.width && part.height === PERSON.height
+  return {
+    town, events, canvas, zoom, camera, frame,
+    /** Where everybody stands, in world pixels. With nobody cast, that is the learner. */
+    figures(): Point[] {
+      const drawn = frame().filter(isFigure)
+      return drawn.map(({ x, y }) => ({ x: x / zoom() + camera().x + PERSON.anchorX, y: y / zoom() + camera().y + PERSON.anchorY }))
+    },
+  }
+}
+type Opened = ReturnType<typeof open>
+const learner = (view: Opened): Point => { const all = view.figures(); expect(all).toHaveLength(1); return all[0] }
+const apart = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
+
+describe('arriving in a village', () => {
+  it('walks the learner in from the road to the middle of the square', () => {
+    const view = open({ from: 'road', cast: [] })
+    expect(apart(learner(view), standAt(scenery.map.arrival))).toBeLessThan(TILE)
+    pass(8)
+    expect(apart(learner(view), standAt({ x: scenery.map.plaza.x, y: scenery.map.plaza.y + 3 }))).toBeLessThan(TILE)
+  })
+
+  it('puts them there at once when motion is reduced', () => {
+    const view = open({ from: 'road', cast: [], still: true })
+    expect(apart(learner(view), standAt({ x: scenery.map.plaza.x, y: scenery.map.plaza.y + 3 }))).toBeLessThan(TILE)
+  })
+
+  it('brings everybody who lives there on screen or keeps them at their post', () => {
+    const view = open()
+    pass(0.5)
+    expect(view.figures().length).toBeGreaterThan(1)
+  })
+})
+
+describe('being behind another page', () => {
+  it('keeps its size and its place until it is back', () => {
+    const { town, canvas, zoom, camera } = open({ cast: [] })
+    pass(1)
+    const [size, place] = [zoom(), camera()]
+    town.setActive(false)
+    layOut(canvas, { width: 0, height: 0 })
+    town.resize()
+    expect([zoom(), camera()]).toEqual([size, place])
+    layOut(canvas, VIEW)
+    town.resize()
+    town.setActive(true)
+    pass(0.1)
+    expect([zoom(), camera()]).toEqual([size, place])
+  })
+})
+
+describe('getting about', () => {
+  it('walks up to a villager, who waits for them', () => {
+    const { town, events } = open()
+    town.approach(villager(keeper.id))
+    expect(events.walking).toHaveBeenCalledOnce()
+    until(() => events.reached.mock.calls.length > 0)
+    pass(1)
+    expect(events.reached.mock.calls).toEqual([[villager(keeper.id)]])
+    expect(events.near).toHaveBeenLastCalledWith(villager(keeper.id))
+  })
+
+  it('walks up to a door', () => {
+    const view = open({ cast: [] })
+    view.town.approach(building(shop))
+    until(() => view.events.reached.mock.calls.length > 0)
+    expect(view.events.reached.mock.calls).toEqual([[building(shop)]])
+    expect(apart(learner(view), standAt(scenery.map.plots.find(plot => plot.slotId === shop)!.stop))).toBeLessThan(TILE)
+  })
+
+  it('forgets where it was going once the learner takes over', () => {
+    const { town, events } = open()
+    town.approach(villager(keeper.id))
+    pass(0.3)
+    town.press('down', true)
+    pass(0.4)
+    town.press('down', false)
+    pass(8)
+    expect(events.reached).not.toHaveBeenCalled()
+  })
+
+  it('goes where the ground is pressed', () => {
+    const view = open({ cast: [] })
+    pass(2)
+    const start = learner(view)
+    const wanted = { x: start.x + 3 * TILE, y: start.y }
+    view.town.walkTo((wanted.x - view.camera().x) * view.zoom(), (wanted.y - view.camera().y) * view.zoom())
+    pass(4)
+    expect(apart(learner(view), wanted)).toBeLessThan(TILE)
+  })
+
+  it('never goes through a wall or into the water, however the keys are mashed', () => {
+    const view = open({ cast: [] })
+    const random = sequence(12)
+    const ways: Direction[] = ['up', 'down', 'left', 'right']
+    for (let turn = 0; turn < 90; turn += 1) {
+      const way = ways[Math.floor(random() * 4)]
+      view.town.press(way, random() > 0.35)
+      pass(0.3)
+      const at = tileAt(learner(view))
+      expect(canStand(scenery.map, at.x, at.y), `after ${turn} presses, at ${at.x},${at.y}`).toBe(true)
+    }
+  })
+
+  it('says once what is within reach, and once when it is left behind', () => {
+    const { town, events } = open({ cast: [] })
+    town.approach(building(shop))
+    until(() => events.reached.mock.calls.length > 0)
+    pass(1)
+    expect(events.near.mock.calls.filter(([target]) => target?.id === shop)).toHaveLength(1)
+    town.press('down', true)
+    pass(1.5)
+    expect(events.near).toHaveBeenLastCalledWith(null)
+  })
+
+  it('does what is within reach when asked to', () => {
+    const { town, events } = open({ cast: [] })
+    town.approach(building(shop))
+    until(() => events.reached.mock.calls.length > 0)
+    pass(1)
+    events.reached.mockClear()
+    town.interact()
+    pass(1)
+    expect(events.reached).toHaveBeenCalledWith(building(shop))
+  })
+
+  it('is greeted by whoever they come close to, who finishes speaking a moment later', () => {
+    const { town, events } = open()
+    town.approach(building(shop))
+    until(() => events.greeting.mock.calls.length > 0)
+    expect(events.greeting.mock.calls).toEqual([[expect.any(String)]])
+    until(() => events.greeting.mock.lastCall?.[0] === null)
+    expect(events.greeting).toHaveBeenLastCalledWith(null)
+  })
+})
+
+describe('the camera', () => {
+  /** Where something in the village is on the screen, in CSS pixels. */
+  const onScreen = (view: Opened, at: Point) => ({ x: (at.x - view.camera().x) * view.zoom(), y: (at.y - view.camera().y) * view.zoom() })
+  const door = (slotId: string) => standAt(scenery.map.plots.find(plot => plot.slotId === slotId)!.stop)
+
+  it.each([
+    ['beside a panel on the right', { ...NOTHING_COVERED, right: 380 }],
+    ['beside a panel on the left', { ...NOTHING_COVERED, left: 380 }],
+    ['above a tray', { ...NOTHING_COVERED, bottom: 330 }],
+  ])('keeps what is being looked at in sight %s', (_, covered) => {
+    const view = open({ cast: [] })
+    for (const slotId of village.buildings.map(entry => entry.slotId)) {
+      view.town.attend(building(slotId), covered)
+      pass(2.5)
+      const { x, y } = onScreen(view, door(slotId))
+      expect(x, slotId).toBeGreaterThan(covered.left)
+      expect(x, slotId).toBeLessThan(VIEW.width - covered.right)
+      expect(y, slotId).toBeGreaterThan(0)
+      expect(y, slotId).toBeLessThan(VIEW.height - covered.bottom)
+    }
+  })
+
+  it('goes back to the learner when the panel closes', () => {
+    const view = open({ cast: [] })
+    pass(1)
+    const before = view.camera()
+    view.town.attend(building(shop), { ...NOTHING_COVERED, right: 380 })
+    pass(3)
+    expect(apart(view.camera(), before)).toBeGreaterThan(TILE)
+    view.town.attend(null)
+    pass(3)
+    expect(apart(view.camera(), before)).toBeLessThan(1)
+  })
+
+  it('jumps instead of gliding when motion is reduced', () => {
+    const view = open({ cast: [], still: true })
+    view.town.attend(building(shop), { ...NOTHING_COVERED, right: 380 })
+    view.frame()
+    const there = view.camera()
+    pass(3)
+    expect(view.camera()).toEqual(there)
+  })
+})
+
+describe('coins', () => {
+  const purse = new DOMRect(800, 10, 60, 30)
+  const flying = (view: Opened) => view.frame().filter(({ kind, art, y }) => kind === 'image' && art !== null && art.width < 20 && art.width === art.height && y < VIEW.height && art.width > 6)
+
+  it('fly to the purse one after another and each lands once', () => {
+    const { town } = open({ cast: [] })
+    const landed = vi.fn()
+    town.coins('hero', purse, 5, landed)
+    pass(0.5)
+    expect(landed).not.toHaveBeenCalled()
+    pass(0.4)
+    expect(landed).toHaveBeenCalledTimes(1)
+    pass(2)
+    expect(landed).toHaveBeenCalledTimes(5)
+  })
+
+  it('wait while the village is off screen, and fly once it is looked at again', () => {
+    const view = open({ cast: [] })
+    const landed = vi.fn()
+    view.town.setActive(false)
+    view.town.coins('hero', purse, 3, landed)
+    pass(10)
+    expect(landed).not.toHaveBeenCalled()
+    view.town.setActive(true)
+    pass(0.3)
+    expect(flying(view).length).toBeGreaterThan(0)
+    pass(2)
+    expect(landed).toHaveBeenCalledTimes(3)
+  })
+
+  it('are counted even when the learner leaves before they land', () => {
+    const { town } = open({ cast: [] })
+    const landed = vi.fn()
+    town.coins('hero', purse, 4, landed)
+    pass(0.2)
+    town.enter(grown, [], 'square')
+    expect(landed).toHaveBeenCalledTimes(4)
+    pass(3)
+    expect(landed).toHaveBeenCalledTimes(4)
+  })
+
+  it('are counted at once when motion is reduced', () => {
+    const { town } = open({ cast: [], still: true })
+    const landed = vi.fn()
+    town.coins('hero', purse, 6, landed)
+    expect(landed).toHaveBeenCalledTimes(6)
+  })
+})
+
+describe('building', () => {
+  it('moves the learner out of the way of what now stands where they stood', () => {
+    // The fountain is wider than the well it replaces.
+    const { plaza } = scenery.map
+    const spot = { x: plaza.x + 2, y: plaza.y }
+    expect(canStand(scenery.map, spot.x, spot.y)).toBe(true)
+    expect(canStand(grown.map, spot.x, spot.y)).toBe(false)
+    const view = open({ cast: [] })
+    pass(1)
+    const at = standAt(spot)
+    view.town.walkTo((at.x - view.camera().x) * view.zoom(), (at.y - view.camera().y) * view.zoom())
+    pass(6)
+    expect(tileAt(learner(view))).toEqual(spot)
+    view.town.work(square)
+    pass(1)
+    view.town.finish(grown, square)
+    const now = tileAt(learner(view))
+    expect(canStand(grown.map, now.x, now.y)).toBe(true)
+  })
+
+  it('raises dust while the work goes on, and none when motion is reduced', () => {
+    const marks = (still: boolean) => {
+      const view = open({ cast: [], still })
+      pass(0.5)
+      const before = view.frame().length
+      view.town.work(shop)
+      pass(1)
+      return view.frame().length - before
+    }
+    expect(marks(false)).toBeGreaterThan(3)
+    expect(marks(true)).toBe(0)
+  })
+})
+
+describe('what is drawn', () => {
+  it('keeps every art pixel a whole number of screen pixels wide', () => {
+    const view = open()
+    view.town.point(villager(keeper.id))
+    view.town.press('left', true)
+    for (let turn = 0; turn < 12; turn += 1) {
+      pass(0.35)
+      for (const { kind, part, width, height, x, y } of view.frame()) {
+        expect([x, y].every(Number.isInteger)).toBe(true)
+        if (kind === 'image') expect([width / part.width, height / part.height]).toEqual([expect.closeTo(Math.round(width / part.width), 6), expect.closeTo(Math.round(height / part.height), 6)])
+      }
+    }
+  })
+
+  it('dims the view and lights the lamps at night, and does neither by day', () => {
+    const shaded = (sun: number) => open({ sun }).frame().filter(stroke => stroke.blend === 'multiply')
+    expect(shaded(NOON)).toHaveLength(0)
+    expect(shaded(MIDNIGHT)).toHaveLength(1)
+  })
+
+  it('stands perfectly still when motion is reduced', () => {
+    const view = open({ cast: [], still: true })
+    pass(1)
+    const picture = () => view.frame().map(({ x, y, width, height, part, alpha }) => [x, y, width, height, part.x, part.y, alpha])
+    const first = picture()
+    pass(2.3)
+    expect(picture()).toEqual(first)
+  })
+
+  it('asks for no frames while it is off screen, hidden or gone', () => {
+    const view = open()
+    pass(1)
+    view.town.setActive(false)
+    expect(vi.getTimerCount()).toBe(0)
+    view.town.setActive(true)
+    expect(vi.getTimerCount()).toBe(1)
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(vi.getTimerCount()).toBe(0)
+    hidden.mockReturnValue(false)
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(vi.getTimerCount()).toBe(1)
+    view.town.dispose()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+})

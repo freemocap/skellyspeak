@@ -34,6 +34,7 @@ vi.mock('./shell/UpdateBanner', () => ({ UpdateBanner: () => null }))
 vi.mock('../features/settings/SettingsModal', () => ({ SettingsModal: () => null }))
 vi.mock('../features/skills/SkillsPage', () => ({ default: ({ onPractice }: { onPractice: (language: string, variety: string, skill: string) => Promise<void> }) => <><button onClick={() => void onPractice('spanish', 'spanish-spain', 'time_events')}>Practice this skill</button><GuideActions guide={{ language: 'spanish', variety: 'spanish-spain', skillId: 'time_events', editionLanguage: 'english', fingerprint: 'source' }} subskill="sequence" /></> }))
 vi.mock('../features/drill/DrillPage', () => ({ default: () => <p>Drill surface</p> }))
+vi.mock('../features/world/WorldPage', () => ({ default: () => <p>World surface</p> }))
 // The page is replaced, but it reads access the way the real one does — from the
 // session store — rather than through props the shell no longer threads down.
 vi.mock('../features/conversation/ConversationPage', () => ({ default: ({ mobileSurface, onSkillStartReady, onGuideActionReady }: { mobileSurface: string; onSkillStartReady: (action: typeof startSkill | null) => void; onGuideActionReady: (action: RunGuideAction | null) => void }) => {
@@ -50,22 +51,25 @@ it('keeps navigation reachable and preserves the mounted page stub across destin
   HTMLDialogElement.prototype.close = function () { this.open = false }
   render(<App />)
   const nav = screen.getByRole('navigation', { name: 'Main navigation' })
-  expect(within(nav).getAllByRole('button').map(button => button.textContent)).toEqual(['Practice', 'Progress'])
+  expect(within(nav).getAllByRole('button').map(button => button.textContent)).toEqual(['Chat', 'Practice', 'Progress'])
+  expect(screen.getByText('World surface')).toBeInTheDocument()
   expect(screen.queryByText('Guided conversation')).not.toBeInTheDocument()
+  // Open legacy Chat workspace from the top bar and preserve its draft across destinations.
+  fireEvent.click(within(nav).getByRole('button', { name: 'Chat' }))
   fireEvent.change(screen.getByLabelText('Draft'), { target: { value: 'Keep my words' } })
   // Progress and back keeps the conversation mounted; the return strip leads back.
   fireEvent.click(within(nav).getByRole('button', { name: 'Progress' }))
   await screen.findByRole('button', { name: 'Practice this skill' })
   expect(within(nav).getByRole('button', { name: 'Progress' })).toHaveAttribute('aria-current', 'page')
   fireEvent.click(screen.getByRole('button', { name: 'Back to conversation' }))
-  expect(within(nav).queryByRole('button', { current: 'page' })).toBeNull()
+  expect(within(nav).getByRole('button', { name: 'Chat' })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByLabelText('Draft')).toHaveValue('Keep my words')
   expect(screen.getByText('Practice surface: chat')).toBeInTheDocument()
-  // The coach opens from the conversation; the wordmark brings the conversation back.
+  // The wordmark returns to World home while keeping the conversation mounted underneath.
   act(() => useNavigationStore.getState().openConversation('panel'))
   expect(screen.getByText('Practice surface: panel')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'SkellySpeak home — Chat' }))
-  expect(screen.getByText('Practice surface: chat')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'SkellySpeak home — World' }))
+  expect(useNavigationStore.getState().page).toBe('world')
   expect(screen.getByLabelText('Draft')).toHaveValue('Keep my words')
   fireEvent.click(screen.getByRole('button', { name: 'More' }))
   fireEvent.click(screen.getByRole('button', { name: 'AI activity' }))
@@ -127,6 +131,7 @@ it('connects the page stub to hosted sign-in through the session store', async (
   // it the same way rather than relying on the shell to fetch.
   await act(async () => { await useSessionStore.getState().refresh() })
   render(<App />)
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: 'Chat' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Sign in with Google' }))
   await waitFor(() => expect(native).toHaveBeenCalledWith('select_route', { expectedRevision: 7, route: 'hosted' }))
   await waitFor(() => expect(native).toHaveBeenCalledWith('hosted_sign_in'))

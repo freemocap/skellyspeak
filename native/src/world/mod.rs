@@ -1,0 +1,257 @@
+//! Durable world-map, localized village, currency ledger, inventory, and
+//! behavioral-shaping domain state. Rust owns all persistent world state;
+//! frontend views project snapshots from these contracts.
+pub(crate) mod commands;
+mod earnings;
+pub mod economy;
+pub mod snapshot;
+pub mod store;
+#[cfg(test)]
+mod tests;
+pub mod villagers;
+
+use crate::configuration::{
+    behavioral_shaping::BehavioralShapingPolicy,
+    world::{VillageTemplates, WorldRegions},
+    world_look::PersonLook,
+};
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum PurchaseMode {
+    TargetLanguage,
+    GestureAssisted,
+    RewardDrop,
+    Gift,
+}
+
+impl PurchaseMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::TargetLanguage => "target_language",
+            Self::GestureAssisted => "gesture_assisted",
+            Self::RewardDrop => "reward_drop",
+            Self::Gift => "gift",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw {
+            "target_language" => Some(Self::TargetLanguage),
+            "gesture_assisted" => Some(Self::GestureAssisted),
+            "reward_drop" => Some(Self::RewardDrop),
+            "gift" => Some(Self::Gift),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct WorldCatalog {
+    pub regions: WorldRegions,
+    pub templates: VillageTemplates,
+    pub behavioral_shaping: BehavioralShapingPolicy,
+    pub policy_hash: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct VillageBuildingView {
+    pub slot_id: String,
+    pub archetype_id: String,
+    pub tier: u32,
+    pub custom_name: Option<String>,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct VillageNpcView {
+    pub id: String,
+    pub slot_id: String,
+    pub template_npc_id: String,
+    pub role: String,
+    pub display_name: String,
+    pub romanized_name: Option<String>,
+    pub look: PersonLook,
+    pub personality_seed: String,
+    pub contact_id: Option<String>,
+    pub friendship_xp: u32,
+    /// Whole hearts this friendship has filled; somebody new has none.
+    pub hearts: u32,
+    pub story_hooks: Vec<String>,
+    pub last_visited_at: Option<String>,
+    /// Understood turns with this person that have not been used for a purchase.
+    pub language_credits: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct VillageView {
+    pub id: String,
+    pub region_id: String,
+    pub template_id: String,
+    pub name: String,
+    pub language_id: String,
+    pub variety_id: String,
+    pub globe_lat: f64,
+    pub globe_lon: f64,
+    pub town_level: u32,
+    pub town_xp: u32,
+    pub local_momentum: u32,
+    #[ts(type = "Record<string, unknown>")]
+    pub flavor: serde_json::Value,
+    pub created_at: String,
+    pub last_visited_at: String,
+    pub revision: i32,
+    pub buildings: Vec<VillageBuildingView>,
+    pub npcs: Vec<VillageNpcView>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct InventoryItemView {
+    pub id: String,
+    pub village_id: Option<String>,
+    pub item_id: String,
+    pub quantity: u32,
+    pub purchase_mode: PurchaseMode,
+    pub ledger_entry_id: Option<String>,
+    pub acquired_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct CurrencyLedgerEntry {
+    pub sequence: u32,
+    pub id: String,
+    pub village_id: Option<String>,
+    pub currency_kind: String,
+    pub delta: i32,
+    pub reason: String,
+    pub source_kind: String,
+    pub source_id: String,
+    pub policy_id: String,
+    #[ts(type = "Record<string, unknown>")]
+    pub metadata: serde_json::Value,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BehavioralStateView {
+    pub policy_id: String,
+    pub active_village_id: Option<String>,
+    pub quiet_mode_enabled: bool,
+    pub onboarding_step: String,
+    pub onboarding_completed: bool,
+    pub consecutive_struggle_turns: u32,
+    pub consecutive_independent_turns: u32,
+    pub recent_friction_sessions: u32,
+    pub last_active_at: Option<String>,
+    pub last_repaired_construct_id: Option<String>,
+    pub repair_payoff_turns_remaining: u32,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct WorldSnapshot {
+    pub session_id: String,
+    #[ts(type = "number")]
+    pub coin_balance: i64,
+    /// Coins the welcome still takes off the next upgrade; 0 once it is used.
+    pub upgrade_discount: u32,
+    pub active_village_id: Option<String>,
+    pub villages: Vec<VillageView>,
+    pub inventory: Vec<InventoryItemView>,
+    pub recent_ledger: Vec<CurrencyLedgerEntry>,
+    pub behavioral_state: BehavioralStateView,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CreateVillageInput {
+    pub region_id: String,
+    pub template_id: Option<String>,
+    pub name: Option<String>,
+    pub language_id: Option<String>,
+    pub variety_id: Option<String>,
+    #[serde(default)]
+    #[ts(type = "Record<string, unknown> | null")]
+    pub flavor: Option<serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PurchaseShopItemInput {
+    pub village_id: String,
+    pub item_id: String,
+    pub purchase_mode: PurchaseMode,
+    pub action_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct PurchaseShopItemResult {
+    pub snapshot: WorldSnapshot,
+    pub item_id: String,
+    pub coins_spent: u32,
+    pub discount_saved: u32,
+    pub friendship_gained: u32,
+    pub purchase_mode: PurchaseMode,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct UpgradeBuildingInput {
+    pub village_id: String,
+    pub slot_id: String,
+    pub action_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct UpgradeBuildingResult {
+    pub snapshot: WorldSnapshot,
+    pub slot_id: String,
+    pub new_tier: u32,
+    pub coins_spent: u32,
+    pub first_upgrade_discount: u32,
+    /// Villagers who moved in with the new building.
+    pub arrived: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct GiveItemInput {
+    pub village_id: String,
+    pub npc_id: String,
+    pub inventory_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct GiveItemResult {
+    pub snapshot: WorldSnapshot,
+    pub npc_id: String,
+    pub item_id: String,
+    pub friendship_gained: u32,
+    pub new_heart: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct OpenNpcConversationResult {
+    pub snapshot: WorldSnapshot,
+    pub conversation_id: String,
+    pub contact_id: String,
+    pub npc_id: String,
+    pub language_id: String,
+    pub variety_id: String,
+    /// Whether anything has been said yet; an unstarted one opens on its scene.
+    pub started: bool,
+}

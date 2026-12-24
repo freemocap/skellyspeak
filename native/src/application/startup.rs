@@ -291,6 +291,14 @@ pub fn run() {
             commands::workspace::dock_ai_window,
             commands::workspace::set_ai_view_selection,
             commands::workspace::get_ai_view_selection,
+            crate::world::commands::get_world_catalog,
+            crate::world::commands::get_world_snapshot,
+            crate::world::commands::create_village,
+            crate::world::commands::set_active_village,
+            crate::world::commands::purchase_shop_item,
+            crate::world::commands::give_item,
+            crate::world::commands::upgrade_building,
+            crate::world::commands::open_npc_conversation,
         ])
         .run(context)
         .expect("SkellySpeak could not start; no reset or fallback was performed");

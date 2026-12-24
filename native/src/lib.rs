@@ -12,5 +12,6 @@ pub mod speech;
 pub mod statistics;
 pub mod storage;
 pub(crate) mod updates;
+pub mod world;
 
 pub use application::run;

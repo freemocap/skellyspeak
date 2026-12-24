@@ -8,7 +8,10 @@ pub(super) fn require_files(files: &BTreeMap<String, String>) -> Result<()> {
         "language-foundations/language-foundations.yaml",
         "conversation-topics/conversation-topics.yaml",
         "policies/teaching-policy.yaml",
+        "policies/behavioral-shaping.yaml",
         "policies/guide-authoring.yaml",
+        "world/world-regions.yaml",
+        "world/village-templates.yaml",
         "prompts/skills/guide-translation.md",
         "prompts/skills/coach-guide.md",
         "speech/speech-routing.yaml",
@@ -73,6 +76,18 @@ pub(super) fn validate_file(files: &BTreeMap<String, String>, path: &str) -> Res
         }
         "policies/teaching-policy.yaml" => {
             let _: documents::TeachingPolicy = parse(files, path)?;
+        }
+        "policies/behavioral-shaping.yaml" => {
+            let policy: crate::configuration::behavioral_shaping::BehavioralShapingPolicy =
+                parse(files, path)?;
+            policy.validate()?;
+        }
+        "world/world-regions.yaml" => {
+            let _: crate::configuration::world::WorldRegions = parse(files, path)?;
+        }
+        "world/village-templates.yaml" => {
+            let templates: crate::configuration::world::VillageTemplates = parse(files, path)?;
+            templates.validate()?;
         }
         "speech/speech-routing.yaml" => {
             let d: crate::configuration::speech::Catalog = parse(files, path)?;

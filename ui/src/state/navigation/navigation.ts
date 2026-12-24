@@ -11,9 +11,10 @@ import { create } from 'zustand'
 /// which is why `Page` and `MobileLocation` live here — every layer that needs
 /// them sits at or above this one.
 
-/// The top-level surfaces the shell switches between: the guided practice
-/// surfaces, and the Progress page (`skills`).
-export type Page = 'guided' | 'skills'
+/// The top-level surfaces the shell switches between: the primary World Map /
+/// Town home screen (`world`), the legacy guided conversation/practice workspace
+/// (`guided`), and the Progress page (`skills`).
+export type Page = 'world' | 'guided' | 'skills'
 /// Which practice surface the guided page is showing: the conversation, or the
 /// drill. One replaces the other; they are never side by side.
 export type { PracticeView } from '../../generated/contracts'
@@ -73,15 +74,16 @@ interface NavigationState {
   suggestionsCollapsed: boolean
 
   showPage: (page: Page) => void
+  /// Return to the primary World Map / Town home screen, closing overlays.
+  openWorld: () => void
   /// Return to the conversation, preserving its coach panel unless specified.
   /// This also clears and saves a previously selected Drill destination.
   openConversation: (surface?: MobileLocation) => void
   /// The Progress page at `tab`. Every progress counter opens it here, on the
   /// tab that leads with the counter's number.
   openProgress: (tab: ProgressTab) => void
-  /// The wordmark: home is the guided
-  /// conversation, with everything over it closed. Leaving Practice this way
-  /// saves the conversation as the practice destination, as choosing it does.
+  /// The wordmark: home is the primary World Map / Town screen, with everything
+  /// over it closed.
   goHome: () => void
   toggleHistory: () => void
   setHistoryOpen: (open: boolean) => void
@@ -105,7 +107,7 @@ const practiceViewKey = 'skellyspeak.practice-view'
 const savedPracticeView = typeof window === 'undefined' ? null : window.localStorage.getItem(practiceViewKey)
 
 const initialState = {
-  page: 'guided' as Page,
+  page: 'world' as Page,
   practiceView: (savedPracticeView === 'drill' ? 'drill' : 'chat') as PracticeView,
   mode: 'practice' as WorkspaceMode,
   mobileSurface: 'chat' as MobileLocation,
@@ -146,7 +148,12 @@ export const useNavigationStore = create<NavigationState>((set, get) => ({
     if (mode === 'practice') get().openConversation('chat')
     else { get().openProgress(get().progressTab); set({ mobileSurface: 'chat', overlay: null }) }
   },
-  showPage: (page) => page === 'skills' ? get().openProgress(get().progressTab) : get().openConversation(),
+  showPage: (page) => {
+    if (page === 'skills') get().openProgress(get().progressTab)
+    else if (page === 'world') get().openWorld()
+    else get().openConversation()
+  },
+  openWorld: () => set({ page: 'world', overlay: null, historyOpen: false }),
   openConversation: (surface) => {
     // Always register an explicit selection, including while startup's saved
     // destination is still loading. A late read must not reopen Practice.
@@ -155,8 +162,7 @@ export const useNavigationStore = create<NavigationState>((set, get) => ({
   },
   openProgress: (progressTab) => set({ mode: 'review', skillsOpened: true, page: 'skills', progressTab, overlay: null }),
   goHome: () => {
-    get().openConversation('chat')
-    set({ historyOpen: false })
+    get().openWorld()
   },
   toggleHistory: () => set((state) => ({ historyOpen: !state.historyOpen })),
   setHistoryOpen: (historyOpen) => set({ historyOpen }),

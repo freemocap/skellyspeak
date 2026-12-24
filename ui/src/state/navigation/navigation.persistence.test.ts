@@ -24,7 +24,7 @@ it('remembers Drill and then Chat across reloads without reopening dialogs', asy
   first.getState().showOverlay('settings')
 
   const refreshed = await reloadNavigation()
-  expect(refreshed.getState()).toMatchObject({ practiceView: 'drill', page: 'guided', overlay: null })
+  expect(refreshed.getState()).toMatchObject({ practiceView: 'drill', page: 'world', overlay: null })
   refreshed.getState().setPracticeView('chat')
 
   expect((await reloadNavigation()).getState().practiceView).toBe('chat')

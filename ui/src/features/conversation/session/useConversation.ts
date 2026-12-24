@@ -46,12 +46,20 @@ export function useConversation({ settings, setHistoryOpen, resetView }: Options
   }, [target])
 
   useEffect(() => {
+    // Opening a chat in another language brings the settings along afterwards. When
+    // they arrive the right chat is already on screen; only the list is out of date.
+    const open = chatIdRef.current
+    if (open && open.target === target && open.native === native) {
+      void refresh().catch(error => reportFault('Loading conversations', nativeError(error)))
+      return
+    }
     let disposed = false
     chatIdRef.current = null
     setCurrentChatId(null)
     if (!target || !native) return
     void refresh().then(directory => {
-      if (disposed) return
+      // A chat opened during this read is the learner's own choice.
+      if (disposed || chatIdRef.current) return
       const selected = selectedConversation(directory, target)
       if (!selected) throw new Error('No conversation exists for this language. Start a new conversation.')
       chatIdRef.current = { id: selected.id, target, native }

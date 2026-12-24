@@ -34,11 +34,11 @@ function languageCutOff(bar: HTMLElement) {
   return cutOff(bar) || (!!name && !!box && name.getBoundingClientRect().width > box.clientWidth + 1)
 }
 
-/** The global bar: the wordmark, the language, then the Practice and Progress
+/** The global bar: the wordmark, the language, then the Chat, Practice and Progress
  * destinations, the progress counters, Settings and More. The skill level
  * opens the Progress page's Skills tab. Hovering the XP (or a first tap) shows
  * a card with every language's XP and effort; pressing it opens the XP tab,
- * and pressing a language's row opens the XP tab for that language. The conversation is home: the
+ * and pressing a language's row opens the XP tab for that language. The world is home: the
  * wordmark returns to it. Controls that belong to a place live in that place
  * (Conversations in the chat header; the AI status in the chat composer, with
  * AI activity under More everywhere). The theme and palette sit here when the
@@ -78,7 +78,7 @@ export function TopBar({ languagePicker = <LearningPicker /> }: { languagePicker
   const progressCard = useHoverCard(() => openProgress('xp'))
   return (
     <div ref={bar} className="topbar">
-      <button type="button" className="wordmark app-home" aria-label={tr("SkellySpeak home — Chat")} onClick={goHome}>
+      <button type="button" className="wordmark app-home" aria-label={tr("SkellySpeak home — World")} onClick={goHome}>
         <img src="/skellyspeak-logo.png" alt="" width="28" height="28" />
         <span>SkellySpeak</span>
       </button>

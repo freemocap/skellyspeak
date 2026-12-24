@@ -1,0 +1,236 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  BuildingTier:
+    additionalProperties: false
+    properties:
+      name:
+        type: string
+      tier:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      upgrade_cost:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - name
+    - tier
+    - upgrade_cost
+    type: object
+  LayoutSlot:
+    additionalProperties: false
+    properties:
+      archetype_id:
+        type: string
+      initial_tier:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      slot_id:
+        type: string
+      unlocked_by_default:
+        type: boolean
+      x:
+        format: double
+        type: number
+      y:
+        format: double
+        type: number
+    required:
+    - archetype_id
+    - initial_tier
+    - slot_id
+    - unlocked_by_default
+    - x
+    - y
+    type: object
+  LocationArchetype:
+    additionalProperties: false
+    properties:
+      conversation_focus:
+        type: string
+      id:
+        type: string
+      label:
+        type: string
+      role:
+        $ref: '#/definitions/LocationRole'
+      tiers:
+        items:
+          $ref: '#/definitions/BuildingTier'
+        type: array
+      unlock_town_level:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - conversation_focus
+    - id
+    - label
+    - role
+    - tiers
+    - unlock_town_level
+    type: object
+  LocationRole:
+    enum:
+    - plaza
+    - shop
+    - home
+    - cafe
+    - workshop
+    - garden
+    type: string
+  ShopItemArchetype:
+    additionalProperties: false
+    properties:
+      base_cost:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      category:
+        $ref: '#/definitions/ShopItemCategory'
+      id:
+        type: string
+      label:
+        type: string
+      npc_gift_bonus:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      required_shop_tier:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - base_cost
+    - category
+    - id
+    - label
+    - npc_gift_bonus
+    - required_shop_tier
+    type: object
+  ShopItemCategory:
+    enum:
+    - food
+    - craft
+    - decor
+    - tool
+    - gift
+    - key_item
+    type: string
+  StarterNpcTemplate:
+    additionalProperties: false
+    properties:
+      id:
+        description: The villager role this person fills.
+        type: string
+      personality_seed:
+        type: string
+      slot_id:
+        description: The building they spend the day at, and move in with.
+        type: string
+    required:
+    - id
+    - personality_seed
+    - slot_id
+    type: object
+  TownSetting:
+    description: The lie of the land a layout is drawn on.
+    enum:
+    - crossroads
+    - harbor
+    - hillside
+    type: string
+  VillageTemplate:
+    additionalProperties: false
+    properties:
+      ai_flavor_prompt_seed:
+        type: string
+      id:
+        type: string
+      label:
+        type: string
+      layout_slots:
+        items:
+          $ref: '#/definitions/LayoutSlot'
+        type: array
+      setting:
+        $ref: '#/definitions/TownSetting'
+      starter_npcs:
+        items:
+          $ref: '#/definitions/StarterNpcTemplate'
+        type: array
+      starting_shop_items:
+        items:
+          type: string
+        type: array
+      summary:
+        type: string
+    required:
+    - ai_flavor_prompt_seed
+    - id
+    - label
+    - layout_slots
+    - setting
+    - starter_npcs
+    - starting_shop_items
+    - summary
+    type: object
+  Villager:
+    additionalProperties: false
+    description: A kind of person every village has, whoever fills the role there.
+    properties:
+      id:
+        type: string
+      occupation:
+        type: string
+      role:
+        type: string
+      scene:
+        description: The first conversation's subject; may name {village} and {stock}.
+        type: string
+      vibe:
+        items:
+          type: string
+        type: array
+    required:
+    - id
+    - occupation
+    - role
+    - scene
+    - vibe
+    type: object
+properties:
+  location_archetypes:
+    items:
+      $ref: '#/definitions/LocationArchetype'
+    type: array
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0.0
+    type: integer
+  shop_items:
+    items:
+      $ref: '#/definitions/ShopItemArchetype'
+    type: array
+  templates:
+    items:
+      $ref: '#/definitions/VillageTemplate'
+    type: array
+  villagers:
+    items:
+      $ref: '#/definitions/Villager'
+    type: array
+required:
+- location_archetypes
+- revision
+- schema_version
+- shop_items
+- templates
+- villagers
+title: VillageTemplates
+type: object

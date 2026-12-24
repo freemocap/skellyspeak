@@ -1,0 +1,401 @@
+# yaml-language-server: $schema=../rust-schemas/village-templates.yaml
+schema_version: 1
+revision: village-templates-2026-12-24
+location_archetypes:
+  - id: plaza
+    role: plaza
+    label: Square
+    conversation_focus: Casual greetings, local news, weather, town events, and neighborly small talk.
+    unlock_town_level: 0
+    tiers:
+      - tier: 1
+        name: Village square
+        upgrade_cost: 0
+      - tier: 2
+        name: Fountain square
+        upgrade_cost: 45
+      - tier: 3
+        name: Festival pavilion
+        upgrade_cost: 120
+  - id: shop
+    role: shop
+    label: Shop
+    conversation_focus: Browsing shelves, asking prices and quantities, requesting specific items, and completing purchases.
+    unlock_town_level: 0
+    tiers:
+      - tier: 1
+        name: Market stall
+        upgrade_cost: 0
+      - tier: 2
+        name: Shopfront
+        upgrade_cost: 35
+      - tier: 3
+        name: Grand store
+        upgrade_cost: 110
+  - id: home
+    role: home
+    label: Home
+    conversation_focus: Hospitality, family routines, cooking, favorite memories, and personal favors.
+    unlock_town_level: 0
+    tiers:
+      - tier: 1
+        name: Cottage
+        upgrade_cost: 0
+      - tier: 2
+        name: Family house
+        upgrade_cost: 50
+      - tier: 3
+        name: Garden house
+        upgrade_cost: 130
+  - id: cafe
+    role: cafe
+    label: Café
+    conversation_focus: Ordering drinks and pastries, sharing opinions, talking about hobbies, and unwinding after a walk.
+    unlock_town_level: 1
+    tiers:
+      - tier: 1
+        name: Coffee counter
+        upgrade_cost: 30
+      - tier: 2
+        name: Café
+        upgrade_cost: 75
+      - tier: 3
+        name: Café terrace
+        upgrade_cost: 150
+  - id: workshop
+    role: workshop
+    label: Workshop
+    conversation_focus: Describing materials, steps, repairs, tools, and commissioning town improvements.
+    unlock_town_level: 2
+    tiers:
+      - tier: 1
+        name: Repair bench
+        upgrade_cost: 40
+      - tier: 2
+        name: Workshop
+        upgrade_cost: 90
+      - tier: 3
+        name: Guildhall
+        upgrade_cost: 170
+  - id: garden
+    role: garden
+    label: Garden
+    conversation_focus: Seasons, plants, ingredients, patience, and sharing harvests with neighbors.
+    unlock_town_level: 3
+    tiers:
+      - tier: 1
+        name: Vegetable beds
+        upgrade_cost: 35
+      - tier: 2
+        name: Orchard
+        upgrade_cost: 80
+      - tier: 3
+        name: Greenhouse
+        upgrade_cost: 160
+
+shop_items:
+  - id: warm-loaf
+    category: food
+    label: Loaf of bread
+    base_cost: 15
+    required_shop_tier: 1
+    npc_gift_bonus: 6
+  - id: herbal-tea-tin
+    category: food
+    label: Tin of tea
+    base_cost: 20
+    required_shop_tier: 1
+    npc_gift_bonus: 8
+  - id: painted-mug
+    category: craft
+    label: Painted cup
+    base_cost: 28
+    required_shop_tier: 1
+    npc_gift_bonus: 10
+  - id: paper-lantern
+    category: decor
+    label: Paper lantern
+    base_cost: 35
+    required_shop_tier: 1
+    npc_gift_bonus: 5
+  - id: woven-basket
+    category: craft
+    label: Market basket
+    base_cost: 42
+    required_shop_tier: 2
+    npc_gift_bonus: 12
+  - id: spice-jar-set
+    category: food
+    label: Spice set
+    base_cost: 48
+    required_shop_tier: 2
+    npc_gift_bonus: 14
+  - id: brass-watering-can
+    category: tool
+    label: Watering can
+    base_cost: 55
+    required_shop_tier: 2
+    npc_gift_bonus: 12
+  - id: festival-banner
+    category: decor
+    label: Festival banner
+    base_cost: 75
+    required_shop_tier: 3
+    npc_gift_bonus: 15
+  - id: artisan-keepsake
+    category: gift
+    label: Keepsake box
+    base_cost: 90
+    required_shop_tier: 3
+    npc_gift_bonus: 24
+
+# Who a village is made of. Each region names a resident for every role here, and
+# each template says where that person spends the day. A villager moves in when
+# the building they belong to is first built.
+#
+# `scene` opens the first conversation with them. {village} is the village's name
+# and {stock} lists what the shop can sell at its current tier, with prices.
+villagers:
+  - id: shopkeeper
+    role: shopkeeper
+    occupation: Runs the village's general shop
+    scene: >-
+      The learner has just walked into the shop you run in {village}. On your shelves today, with
+      prices in coins: {stock}. Make them welcome, ask what they are looking for, and let them ask
+      for it in their own words.
+    vibe: [🧺, 🥖, 🪙]
+  - id: greeter-neighbor
+    role: neighbor
+    occupation: Looks after the notice board in the village square
+    scene: >-
+      The learner is new in {village} and has stopped beside you in the square. Mention one small
+      thing happening in the village today and ask how their day is going.
+    vibe: [⛲, 📌, 👋]
+  - id: home-neighbor
+    role: neighbor
+    occupation: Lives in the cottage near the square
+    scene: >-
+      The learner has knocked at your door in {village} while you are in the middle of something
+      ordinary at home. Say what you are doing and ask about their own home.
+    vibe: [🏡, 🍲, 🧶]
+  - id: barista
+    role: barista
+    occupation: Runs the village cafe
+    scene: >-
+      The learner has sat down at your cafe in {village}, which has just opened. Ask what they would
+      like to drink or eat, and say what you would choose.
+    vibe: [☕, 🥐, 🎶]
+  - id: artisan
+    role: artisan
+    occupation: Builds and repairs things in the village workshop
+    scene: >-
+      The learner has come into your workshop in {village} while you are making something. Say what
+      it is and what it is made of, and ask whether anything of theirs needs fixing.
+    vibe: [🔨, 🪵, 📐]
+  - id: gardener
+    role: gardener
+    occupation: Keeps the village garden
+    scene: >-
+      The learner has come to the garden in {village} while you are working. Say what is growing at
+      the moment and ask what they would plant.
+    vibe: [🌱, 🍅, 🐝]
+
+templates:
+  - id: cozy-crossroads
+    label: Crossroads
+    setting: crossroads
+    summary: A walkable village square where the general shop, neighbor cottage, and crossroads plaza sit steps apart.
+    ai_flavor_prompt_seed: Adapt this crossroads village to the chosen region and target language variety with grounded local names, street atmosphere, and everyday goods without stereotypes.
+    starting_shop_items:
+      - warm-loaf
+      - herbal-tea-tin
+      - painted-mug
+      - paper-lantern
+    layout_slots:
+      - slot_id: central-plaza
+        archetype_id: plaza
+        x: 0.50
+        y: 0.53
+        initial_tier: 1
+        unlocked_by_default: true
+      - slot_id: corner-shop
+        archetype_id: shop
+        x: 0.25
+        y: 0.40
+        initial_tier: 1
+        unlocked_by_default: true
+      - slot_id: neighbor-home
+        archetype_id: home
+        x: 0.75
+        y: 0.37
+        initial_tier: 1
+        unlocked_by_default: true
+      - slot_id: south-cafe
+        archetype_id: cafe
+        x: 0.25
+        y: 0.80
+        initial_tier: 0
+        unlocked_by_default: false
+      - slot_id: east-workshop
+        archetype_id: workshop
+        x: 0.75
+        y: 0.77
+        initial_tier: 0
+        unlocked_by_default: false
+      - slot_id: north-garden
+        archetype_id: garden
+        x: 0.50
+        y: 0.27
+        initial_tier: 0
+        unlocked_by_default: false
+    starter_npcs:
+      - id: shopkeeper
+        slot_id: corner-shop
+        personality_seed: Warm, patient shopkeeper who enjoys helping newcomers browse, name items, and practice polite requests.
+      - id: greeter-neighbor
+        slot_id: central-plaza
+        personality_seed: Cheerful longtime resident who greets arrivals in the square and points them toward useful spots in town.
+      - id: home-neighbor
+        slot_id: neighbor-home
+        personality_seed: Hospitable neighbor who loves sharing daily routines, home cooking, and neighborhood stories.
+      - id: barista
+        slot_id: south-cafe
+        personality_seed: Quick with a joke and quicker with a coffee. Remembers what everyone ordered last time and asks about it.
+      - id: artisan
+        slot_id: east-workshop
+        personality_seed: Precise and curious, happy to explain any tool twice. Thinks almost everything can be mended.
+      - id: gardener
+        slot_id: north-garden
+        personality_seed: Unhurried and observant. Measures the year by what is ready to pick and always sends people home with something.
+  - id: harbor-market
+    label: Harbor
+    setting: harbor
+    summary: A breezy waterfront settlement anchored by a lively quay shop, plaza dock, and shoreline cottages.
+    ai_flavor_prompt_seed: Adapt this waterfront harbor town to the chosen region and target language variety with natural coastal occupations, market goods, and everyday warmth.
+    starting_shop_items:
+      - warm-loaf
+      - herbal-tea-tin
+      - painted-mug
+      - paper-lantern
+    layout_slots:
+      - slot_id: quay-plaza
+        archetype_id: plaza
+        x: 0.50
+        y: 0.57
+        initial_tier: 1
+        unlocked_by_default: true
+      - slot_id: pier-shop
+        archetype_id: shop
+        x: 0.22
+        y: 0.50
+        initial_tier: 1
+        unlocked_by_default: true
+      - slot_id: harbor-cottage
+        archetype_id: home
+        x: 0.78
+        y: 0.43
+        initial_tier: 1
+        unlocked_by_default: true
+      - slot_id: waterfront-cafe
+        archetype_id: cafe
+        x: 0.27
+        y: 0.24
+        initial_tier: 0
+        unlocked_by_default: false
+      - slot_id: boat-workshop
+        archetype_id: workshop
+        x: 0.72
+        y: 0.73
+        initial_tier: 0
+        unlocked_by_default: false
+      - slot_id: terrace-garden
+        archetype_id: garden
+        x: 0.72
+        y: 0.22
+        initial_tier: 0
+        unlocked_by_default: false
+    starter_npcs:
+      - id: shopkeeper
+        slot_id: pier-shop
+        personality_seed: Energetic harbor grocer who knows every morning boat delivery and encourages clear everyday requests.
+      - id: greeter-neighbor
+        slot_id: quay-plaza
+        personality_seed: Easygoing local who watches the tide, chats about weather and plans, and welcomes visitors warmly.
+      - id: home-neighbor
+        slot_id: harbor-cottage
+        personality_seed: Thoughtful neighbor who cooks coastal dishes and enjoys calm conversations about daily life.
+      - id: barista
+        slot_id: waterfront-cafe
+        personality_seed: Opens before the boats go out and closes when the last one is back. Loves hearing where people have come from.
+      - id: artisan
+        slot_id: boat-workshop
+        personality_seed: Builds and patches boats, and talks through each step aloud. Dry sense of humour about leaks.
+      - id: gardener
+        slot_id: terrace-garden
+        personality_seed: Grows whatever survives the sea wind and is proud of every tomato. Trades seedlings for stories.
+  - id: hillside-hamlet
+    label: Hillside
+    setting: hillside
+    summary: A terraced ridge village connected by stone steps linking the upper cottage, central terrace, and market stall.
+    ai_flavor_prompt_seed: Adapt this hillside village to the chosen region and target language variety with authentic terraced architecture, seasonal produce, and grounded local characters.
+    starting_shop_items:
+      - warm-loaf
+      - herbal-tea-tin
+      - painted-mug
+      - paper-lantern
+    layout_slots:
+      - slot_id: terrace-plaza
+        archetype_id: plaza
+        x: 0.52
+        y: 0.57
+        initial_tier: 1
+        unlocked_by_default: true
+      - slot_id: terrace-shop
+        archetype_id: shop
+        x: 0.24
+        y: 0.67
+        initial_tier: 1
+        unlocked_by_default: true
+      - slot_id: ridge-cottage
+        archetype_id: home
+        x: 0.76
+        y: 0.27
+        initial_tier: 1
+        unlocked_by_default: true
+      - slot_id: overlook-cafe
+        archetype_id: cafe
+        x: 0.27
+        y: 0.26
+        initial_tier: 0
+        unlocked_by_default: false
+      - slot_id: stone-workshop
+        archetype_id: workshop
+        x: 0.77
+        y: 0.67
+        initial_tier: 0
+        unlocked_by_default: false
+      - slot_id: orchard-garden
+        archetype_id: garden
+        x: 0.50
+        y: 0.93
+        initial_tier: 0
+        unlocked_by_default: false
+    starter_npcs:
+      - id: shopkeeper
+        slot_id: terrace-shop
+        personality_seed: Observant merchant who stocks fresh hill produce and tea and celebrates learners trying local phrases.
+      - id: greeter-neighbor
+        slot_id: terrace-plaza
+        personality_seed: Friendly storyteller who knows the village paths and starts conversations with approachable questions.
+      - id: home-neighbor
+        slot_id: ridge-cottage
+        personality_seed: Calm, welcoming host who talks about gardens, family meals, and the rhythm of the seasons.
+      - id: barista
+        slot_id: overlook-cafe
+        personality_seed: Chose the spot for the view and will point out every hill by name. Patient with people who cannot decide.
+      - id: artisan
+        slot_id: stone-workshop
+        personality_seed: Works in stone and wood and is particular about both. Asks good questions and listens to the whole answer.
+      - id: gardener
+        slot_id: orchard-garden
+        personality_seed: Keeps an old orchard going and knows which tree belongs to which family. Speaks slowly and means it.

@@ -7,7 +7,8 @@ Editable application behavior and authored language material. Native code owns p
 | `languages/` | One directory per target language, including its skill assessments and learner guides |
 | `skills/` | Eight skill definitions, their teaching subskills and shared translated concepts |
 | `prompts/` | Model instructions in Markdown and machine criteria in YAML |
-| `policies/` | Teaching and credit rules |
+| `policies/` | Teaching, credit, and open-book behavioral-shaping rules |
+| `world/` | Places on the globe, their looks and residents, and what a village can build and sell |
 | `language-foundations/` | Shared writing systems, language families and capabilities |
 | `conversation-topics/` | Conversation subjects and translated labels |
 | `speech/` | Speech models and routing |

@@ -1,0 +1,364 @@
+//! Open-book behavioral shaping policy for SkellySpeak's town game loop.
+//! Every pacing threshold, shop discount, reward multiplier, and drop rate is
+//! declarative, validated at startup, and inspectable in-app.
+use super::{Result, error};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
+use ts_rs::TS;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum TurnChallengeBand {
+    EasyWin,
+    Flow,
+    Stretch,
+    Challenge,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct TransparencyCommitment {
+    pub open_book: bool,
+    pub no_deception: bool,
+    pub learner_inspectable: bool,
+    pub summary: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct SessionArcBand {
+    pub min_turn: u32,
+    pub max_turn: Option<u32>,
+    pub target_band: TurnChallengeBand,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct RescueTriggers {
+    pub consecutive_struggle_turns: u32,
+    pub discarded_recordings_in_turn: u32,
+    pub hints_used_in_turn: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct StepUpTriggers {
+    pub consecutive_independent_turns: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct DifficultyPacingPolicy {
+    pub session_arc: Vec<SessionArcBand>,
+    pub rescue_triggers: RescueTriggers,
+    pub step_up_triggers: StepUpTriggers,
+    pub post_repair_payoff_window_turns: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct OnboardingPolicy {
+    pub scripted_arrival_enabled: bool,
+    pub starting_coins: u32,
+    pub first_upgrade_discount_coins: u32,
+    pub arrival_steps: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct SoftReentryPolicy {
+    pub gap_days_for_warmup: u32,
+    pub friction_sessions_for_warmup: u32,
+    pub warmup_turns: u32,
+    pub warmup_target_band: TurnChallengeBand,
+    pub async_event_min_hours_away: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct ShopPricingPolicy {
+    pub gesture_assisted_allowed: bool,
+    pub target_language_discount_percent: u32,
+    pub target_language_friendship_bonus: u32,
+    pub gesture_friendship_bonus: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct EconomyRewardsPolicy {
+    pub coins_per_understood_turn: u32,
+    /// Sending a changed version of an earlier message.
+    pub coins_per_self_repair: u32,
+    /// The first understood turn with each villager.
+    pub coins_per_first_meeting: u32,
+    pub coins_per_new_heart: u32,
+    pub streak_multiplier_per_day_percent: u32,
+    pub streak_multiplier_cap_percent: u32,
+}
+
+/// How quickly towns and friendships grow.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct GrowthPolicy {
+    pub town_xp_per_level: u32,
+    pub town_xp_per_understood_turn: u32,
+    pub town_xp_per_purchase: u32,
+    pub town_xp_per_upgrade: u32,
+    pub friendship_xp_per_heart: u32,
+    pub friendship_xp_per_understood_turn: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct NearMissPolicy {
+    pub surface_when_within_percent: u32,
+}
+
+/// A chance of extra coins on an understood turn.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct VariableRewardDrop {
+    pub id: String,
+    pub label: String,
+    pub probability: f64,
+    pub coin_amount: u32,
+}
+
+/// Each understood turn draws once.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct VariableRewardsPolicy {
+    pub enabled: bool,
+    pub drop_table: Vec<VariableRewardDrop>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct QuietModePolicy {
+    pub enabled: bool,
+    pub allow_text_and_listening_checkin: bool,
+    pub counts_toward_streak: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct BehavioralShapingPolicy {
+    pub schema_version: u32,
+    pub revision: String,
+    pub policy_id: String,
+    pub transparency: TransparencyCommitment,
+    pub difficulty_pacing: DifficultyPacingPolicy,
+    pub onboarding: OnboardingPolicy,
+    pub soft_reentry: SoftReentryPolicy,
+    pub shop_pricing: ShopPricingPolicy,
+    pub economy_rewards: EconomyRewardsPolicy,
+    pub growth: GrowthPolicy,
+    pub near_miss: NearMissPolicy,
+    pub variable_rewards: VariableRewardsPolicy,
+    pub quiet_mode: QuietModePolicy,
+}
+
+impl BehavioralShapingPolicy {
+    pub fn validate(&self) -> Result<()> {
+        let base = "policies/behavioral-shaping.yaml";
+        if self.schema_version != 1 {
+            return Err(error(base, "schema_version", "Expected schema_version 1."));
+        }
+        if self.revision.trim().is_empty() || self.policy_id.trim().is_empty() {
+            return Err(error(
+                base,
+                "empty_identity",
+                "Revision and policy_id must be non-empty.",
+            ));
+        }
+        if !self.transparency.open_book
+            || !self.transparency.no_deception
+            || !self.transparency.learner_inspectable
+            || self.transparency.summary.trim().is_empty()
+        {
+            return Err(error(
+                base,
+                "transparency_required",
+                "Open-book behavioral shaping requires open_book, no_deception, learner_inspectable, and a summary.",
+            ));
+        }
+        let arc = &self.difficulty_pacing.session_arc;
+        if arc.is_empty() {
+            return Err(error(
+                base,
+                "empty_session_arc",
+                "Define at least one difficulty_pacing.session_arc band.",
+            ));
+        }
+        let mut expected_turn = 1u32;
+        for (idx, band) in arc.iter().enumerate() {
+            if band.min_turn != expected_turn {
+                return Err(error(
+                    base,
+                    "session_arc_gap",
+                    format!(
+                        "Expected session_arc band starting at turn {expected_turn}, got {}.",
+                        band.min_turn
+                    ),
+                ));
+            }
+            let is_last = idx + 1 == arc.len();
+            match band.max_turn {
+                Some(max) => {
+                    if max < band.min_turn {
+                        return Err(error(
+                            base,
+                            "session_arc_bounds",
+                            "max_turn must be >= min_turn.",
+                        ));
+                    }
+                    if is_last {
+                        return Err(error(
+                            base,
+                            "session_arc_unbounded",
+                            "Final session_arc band must leave max_turn null.",
+                        ));
+                    }
+                    expected_turn = max + 1;
+                }
+                None => {
+                    if !is_last {
+                        return Err(error(
+                            base,
+                            "session_arc_early_unbounded",
+                            "Only the final session_arc band may leave max_turn null.",
+                        ));
+                    }
+                }
+            }
+        }
+        if self
+            .difficulty_pacing
+            .rescue_triggers
+            .consecutive_struggle_turns
+            == 0
+            || self
+                .difficulty_pacing
+                .step_up_triggers
+                .consecutive_independent_turns
+                == 0
+        {
+            return Err(error(
+                base,
+                "invalid_pacing_triggers",
+                "Rescue and step-up turn thresholds must be positive.",
+            ));
+        }
+        if self.onboarding.arrival_steps.is_empty()
+            || self
+                .onboarding
+                .arrival_steps
+                .iter()
+                .any(|step| step.trim().is_empty())
+        {
+            return Err(error(
+                base,
+                "invalid_arrival_steps",
+                "Provide non-empty onboarding.arrival_steps.",
+            ));
+        }
+        if self.shop_pricing.target_language_discount_percent > 100 {
+            return Err(error(
+                base,
+                "invalid_shop_discount",
+                "target_language_discount_percent must be between 0 and 100.",
+            ));
+        }
+        if self.growth.town_xp_per_level == 0 || self.growth.friendship_xp_per_heart == 0 {
+            return Err(error(
+                base,
+                "invalid_growth",
+                "town_xp_per_level and friendship_xp_per_heart must be positive.",
+            ));
+        }
+        if self.near_miss.surface_when_within_percent > 100 {
+            return Err(error(
+                base,
+                "invalid_near_miss_threshold",
+                "near_miss.surface_when_within_percent must be between 0 and 100.",
+            ));
+        }
+        let mut seen_drops = BTreeSet::new();
+        let mut total_probability = 0.0f64;
+        for drop in &self.variable_rewards.drop_table {
+            let path = format!("{base}#variable_rewards.drop_table.{}", drop.id);
+            if drop.id.trim().is_empty() || drop.label.trim().is_empty() {
+                return Err(error(
+                    &path,
+                    "empty_drop_identity",
+                    "Drop id and label must be non-empty.",
+                ));
+            }
+            if !seen_drops.insert(drop.id.as_str()) {
+                return Err(error(&path, "duplicate_drop_id", "Duplicate drop id."));
+            }
+            if !drop.probability.is_finite() || drop.probability <= 0.0 || drop.probability > 1.0 {
+                return Err(error(
+                    &path,
+                    "invalid_drop_probability",
+                    "Drop probability must be finite and in (0.0, 1.0].",
+                ));
+            }
+            if drop.coin_amount == 0 {
+                return Err(error(
+                    &path,
+                    "invalid_bonus_coins",
+                    "A drop must award a positive coin_amount.",
+                ));
+            }
+            total_probability += drop.probability;
+        }
+        if total_probability > 1.0 + 1e-9 {
+            return Err(error(
+                base,
+                "drop_probability_exceeds_one",
+                "Sum of variable_rewards.drop_table probabilities must not exceed 1.0.",
+            ));
+        }
+        Ok(())
+    }
+
+    /// Coins for one understood turn on the given day of a practice streak.
+    pub fn understood_turn_coins(&self, streak_days: u32) -> u32 {
+        let rewards = &self.economy_rewards;
+        let bonus = streak_days
+            .saturating_mul(rewards.streak_multiplier_per_day_percent)
+            .min(rewards.streak_multiplier_cap_percent);
+        (rewards.coins_per_understood_turn * (100 + bonus) + 50) / 100
+    }
+
+    /// The bonus an understood turn earns, if any. The turn's own identity decides,
+    /// so settling twice or on another screen cannot reroll it.
+    pub fn bonus_for_turn(&self, turn_id: &str) -> Option<&VariableRewardDrop> {
+        if !self.variable_rewards.enabled {
+            return None;
+        }
+        let digest = Sha256::digest(format!("{}\0{turn_id}", self.policy_id).as_bytes());
+        let draw = u64::from_le_bytes(digest[..8].try_into().expect("eight bytes")) as f64
+            / u64::MAX as f64;
+        let mut reached = 0.0;
+        self.variable_rewards.drop_table.iter().find(|drop| {
+            reached += drop.probability;
+            draw < reached
+        })
+    }
+
+    /// Computes effective shop price in coins for a given base item cost and purchase mode.
+    /// Gesture-assisted purchases pay `base_cost`; target-language requests earn the declared discount.
+    pub fn effective_shop_price(&self, base_cost: u32, via_target_language: bool) -> u32 {
+        if !via_target_language {
+            return base_cost;
+        }
+        let keep_percent =
+            100u32.saturating_sub(self.shop_pricing.target_language_discount_percent);
+        let discounted = (u64::from(base_cost) * u64::from(keep_percent)).div_ceil(100) as u32;
+        discounted.max(1).min(base_cost)
+    }
+}

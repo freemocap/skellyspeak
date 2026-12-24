@@ -1,0 +1,42 @@
+/** The REAL app, started the way it starts natively, on an in-memory workspace.
+ *
+ * Meant for walking a whole path across screens: from the map into a village, up to
+ * somebody, through a short conversation and home again. Partners say fixed lines and
+ * understand everything. Nothing persists and nothing calls AI.
+ *
+ * Query: villages=a,b, tiers=cafe:1,shop:2, coins, language, locale, dark, still, pace=ms
+ */
+import { mockIPC, mockWindows } from '@tauri-apps/api/mocks'
+import { useNavigationStore } from '../src/state/navigation/navigation'
+import { useWorldStore } from '../src/state/world/world'
+import { createWorkspaceStandIn } from '../tests/fixtures/workspace'
+import { createWorldStandIn } from '../tests/fixtures/world'
+
+const query = new URLSearchParams(location.search)
+const list = (name: string) => (query.get(name) ?? '').split(',').filter(Boolean)
+const world = createWorldStandIn({
+  villages: list('villages'), tiers: Object.fromEntries(list('tiers').map(pair => pair.split(':')).map(([key, tier]) => [key, Number(tier)])),
+  ...(query.has('coins') ? { coins: Number(query.get('coins')) } : {}),
+})
+const workspace = createWorkspaceStandIn({
+  world, pace: Number(query.get('pace') ?? 900), language: query.get('language') ?? 'spanish',
+  preferences: {
+    theme: query.has('dark') ? 'dark' : 'light', interfaceLocale: query.get('locale') ?? 'english',
+    appearance: { palette: 'cool', motion: query.has('still') ? 'reduced' : 'full' },
+  },
+})
+
+const unanswered = new Set<string>()
+mockWindows('main')
+mockIPC(async (command, args) => {
+  if (command === 'plugin:app|version') return '0.0.0'
+  const answer = await workspace.answer(command, args)
+  if (answer === undefined) {
+    unanswered.add(command)
+    throw { code: 'internal', message: `This preview does not answer ${command}.`, retryable: false }
+  }
+  return structuredClone(answer)
+}, { shouldMockEvents: true })
+
+Object.assign(window, { workspace, unanswered, store: useWorldStore, navigation: useNavigationStore })
+await import('../src/app/main')

@@ -86,6 +86,11 @@
 @import './features/skills/graph.css';
 @import './features/skills/review.css';
 @import './features/languages.css';
+@import './features/world/frame.css';
+@import './features/world/page.css';
+@import './features/world/town.css';
+@import './features/world/globe.css';
+@import './features/world/visit.css';
 
 @import './foundations/motion.css';
 

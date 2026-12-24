@@ -48,11 +48,10 @@ it('keeps the target language reachable, with Practice and Progress as destinati
   // The conversation list opens from the chat header; the theme is in Settings.
   expect(screen.queryByRole('button', {name:'Conversations'})).toBeNull()
   expect(screen.queryByRole('button', {name:/Switch to (dark|light) mode/})).toBeNull()
-  // The conversation is home and has no button; Practice and Progress follow the
-  // language, with the bar's other controls, in the one row the bar has at
-  // every width.
+  // World is home via the wordmark; Chat (legacy), Practice, and Progress follow
+  // the language in the one row the bar has at every width.
   const destinations = screen.getByRole('navigation', {name:'Main navigation'})
-  expect(within(destinations).getAllByRole('button').map(button => button.textContent)).toEqual(['Practice', 'Progress'])
+  expect(within(destinations).getAllByRole('button').map(button => button.textContent)).toEqual(['Chat', 'Practice', 'Progress'])
   const following = (first: Element, second: Element) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
   expect(following(screen.getByRole('button', {name:/SkellySpeak home/}), destinations)).toBe(true)
   expect(following(screen.getByRole('button', {name:'Target language'}), destinations)).toBe(true)
@@ -78,7 +77,7 @@ it('moves between the destinations, returns home from the wordmark and preserves
   expect(within(destinations).getByRole('button', {name:'Practice'})).toHaveAttribute('aria-current', 'page')
   expect(within(destinations).getByRole('button', {name:'Progress'})).not.toHaveAttribute('aria-current')
   fireEvent.click(screen.getByRole('button', {name:/SkellySpeak home/}))
-  expect(useNavigationStore.getState()).toMatchObject({page:'guided',practiceView:'chat',mobileSurface:'chat'})
+  expect(useNavigationStore.getState()).toMatchObject({page:'world'})
   expect(within(destinations).queryByRole('button', {current:'page'})).toBeNull()
   fireEvent.click(screen.getByRole('button', {name:'More'}))
   expect(useNavigationStore.getState().overlay).toBe('more')
@@ -98,7 +97,7 @@ it('shows the all-languages card on the first press and opens the XP tab on the 
   expect(xp).toHaveAccessibleDescription('App streak: 1')
   fireEvent.click(xp)
   expect(screen.getByRole('dialog', { name: 'All languages' })).toBeVisible()
-  expect(useNavigationStore.getState().page).toBe('guided')
+  expect(useNavigationStore.getState().page).toBe('world')
   fireEvent.click(xp)
   expect(screen.queryByRole('dialog', { name: 'All languages' })).toBeNull()
   expect(useNavigationStore.getState()).toMatchObject({ page: 'skills', progressTab: 'xp' })

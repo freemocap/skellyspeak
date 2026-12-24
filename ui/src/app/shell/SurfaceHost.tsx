@@ -1,11 +1,14 @@
 import { GuideActionContext, type RunGuideAction } from '../../components/learning/GuideActions'
 import { useI18n } from '../../components/localization/i18n'
-import { lazy, Suspense, useCallback, useRef } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { ActiveSurfaceContext } from '../../components/dialogs/useOverlayLayer'
 import { SkillEvidenceContext, useSkillEvidence } from '../../state/learning/useSkillEvidence'
 import { useNavigationStore } from '../../state/navigation/navigation'
+import { useSettingsStore } from '../../state/settings/settings'
 import { isTauri } from '../../platform/ipc/tauri'
 import ConversationPage from '../../features/conversation/ConversationPage'
+import { VisitStrip } from '../../features/world/VisitStrip'
+import WorldPage from '../../features/world/WorldPage'
 import { NativePicker } from '../../features/settings/language/LanguagePickers'
 import { usePracticeSwipe } from '../navigation/usePracticeSwipe'
 import { NotTauriNotice } from './NotTauriNotice'
@@ -20,13 +23,17 @@ const DrillPage = lazy(() => import('../../features/drill/DrillPage'))
 /// Every surface stays MOUNTED once shown and is hidden with CSS rather than
 /// unmounted: the conversation keeps its draft, scroll position and coach panel
 /// while the learner is in Practice or Skills. The two destinations carry a
-/// return strip back to the conversation. That rule lives here with the markup
-/// it governs.
+/// return strip back to the conversation, and a conversation with a villager
+/// carries one back to the village. That rule lives here with the markup it governs.
 export function SurfaceHost() {
   const guideAction = useRef<RunGuideAction | null>(null)
   const registerGuideAction = useCallback((action: RunGuideAction | null) => { guideAction.current = action }, [])
   const skillStart = useRef<((language: string, variety: string, skillId: string, subskillId?: string | null) => Promise<void>) | null>(null)
   const registerSkillStart = useCallback((action: typeof skillStart.current) => { skillStart.current = action }, [])
+  const openChatAction = useRef<((conversationId: string) => Promise<void>) | null>(null)
+  const registerOpenChat = useCallback((action: typeof openChatAction.current) => { openChatAction.current = action }, [])
+  // Who the open conversation is with; the world knows whether that is a villager.
+  const [partner, setPartner] = useState<string | null>(null)
   const tr = useI18n()
   const evidence = useSkillEvidence()
   const page = useNavigationStore((state) => state.page)
@@ -45,6 +52,7 @@ export function SurfaceHost() {
   // it has been asked for.
   const drilling = page === 'guided' && practiceView === 'drill'
   const conversing = page === 'guided' && !drilling
+  const inWorld = page === 'world'
 
   // Swiping between the halves is only meaningful with nothing over them.
   const swipe = usePracticeSwipe(
@@ -75,8 +83,22 @@ export function SurfaceHost() {
             <Suspense fallback={<p role="status">{tr("Loading Practice…")}</p>}><DrillPage active={drilling} /></Suspense>
           </PageBoundary></ActiveSurfaceContext>
         </div>}
-        <div className={`page-holder ${conversing ? '' : 'hidden'}`} aria-hidden={!conversing}>
+        <div className={`page-holder ${inWorld ? '' : 'hidden'}`} aria-hidden={!inWorld}>
           <PageBoundary>
+            <ActiveSurfaceContext value={inWorld}>
+              <WorldPage active={inWorld} onTalk={async conversationId => {
+                if (!openChatAction.current) throw new Error('The conversation is not ready.')
+                await openChatAction.current(conversationId)
+                // The chat brings its own language: wait for it, so the page never shows in the last one.
+                await useSettingsStore.getState().load()
+                openConversation('chat')
+              }} />
+            </ActiveSurfaceContext>
+          </PageBoundary>
+        </div>
+        <div className={`page-holder conversation-holder ${conversing ? '' : 'hidden'}`} aria-hidden={!conversing}>
+          <PageBoundary>
+            <VisitStrip contactId={partner} active={conversing} />
             <ActiveSurfaceContext value={conversing}><SkillEvidenceContext value={evidence}><ConversationPage active={conversing} mobileSurface={mobileSurface}
               nativePicker={<NativePicker />}
               historyOpen={historyOpen}
@@ -85,6 +107,8 @@ export function SurfaceHost() {
               onNewChatReady={registerNewChat}
               onSkillStartReady={registerSkillStart}
               onGuideActionReady={registerGuideAction}
+              onOpenChatReady={registerOpenChat}
+              onPartnerChange={setPartner}
             /></SkillEvidenceContext></ActiveSurfaceContext>
           </PageBoundary>
         </div>

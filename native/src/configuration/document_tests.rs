@@ -162,6 +162,19 @@ fn language_without_browser_or_speech_mapping_loads_and_resolves() {
     edit(&mut source, "policies/guide-authoring.yaml", |v| {
         v["source_explanation_languages"]["test-language"] = json!("english");
     });
+    // Villagers are named by a region that speaks their language, so it also
+    // needs a place on the globe.
+    edit(&mut source, "world/world-regions.yaml", |v| {
+        let regions = v["regions"].as_array_mut().expect("region list");
+        let mut region = regions
+            .iter()
+            .find(|region| region["default_language"] == "spanish")
+            .expect("a Spanish-speaking region")
+            .clone();
+        region["id"] = json!("test-region");
+        region["default_language"] = json!("test-language");
+        regions.push(region);
+    });
     let registry = Registry::from_files(source).unwrap();
     let context = registry.resolve("test-language", None, "english").unwrap();
     assert!(context.external_tags.is_empty());

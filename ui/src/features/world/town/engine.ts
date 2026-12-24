@@ -1,0 +1,436 @@
+import { sequence } from '../../../domain/world/noise'
+import type { Tile } from '../../../domain/world/route'
+import { TILE, canStand } from '../../../domain/world/town'
+import { advance, lookAt, nearestStand, newWalker, sendTo, standAt, steer, strideFrame, tileAt, type Point } from '../../../domain/world/walker'
+import type { PersonLook } from '../../../generated/contracts'
+import { toCanvas } from '../art/canvas'
+import { person, skelly } from '../art/people'
+import { NOTHING_COVERED, type Covered } from '../covered'
+import { aim, fitLens, glide, type Lens } from './camera'
+import { arrivingFolk, figureSheet, live, postFor, settledFolk, type Folk } from './folk'
+import { lampStrength } from './light'
+import { drift, stayAround, type Mote, type MoteKind } from './motes'
+import type { Scenery } from './scenery'
+import { createTownView, type Figure, type Flight, type Moment } from './view'
+
+/** Runs one village: time, walking, meeting people, and what the camera follows.
+ * React decides what is open and what anything means; this moves it. */
+
+export type Target = { kind: 'villager' | 'building'; id: string }
+export type Direction = 'up' | 'down' | 'left' | 'right'
+export interface Cast { id: string; slotId: string; look: PersonLook }
+
+export interface TownEvents {
+  /** Someone or something came within reach, or nothing is any more. */
+  near: (target: Target | null) => void
+  /** The learner has walked up to what they asked for. */
+  reached: (target: Target) => void
+  /** A villager says hello, and a few seconds later has finished saying it. */
+  greeting: (villagerId: string | null) => void
+  /** The learner has set off by themselves. */
+  walking: () => void
+}
+
+export interface TownEngine {
+  resize: () => void
+  setActive: (active: boolean) => void
+  setSun: (degrees: number) => void
+  setStill: (still: boolean) => void
+  /** Put a village on screen. `from: 'road'` has the learner walk in. */
+  enter: (scenery: Scenery, cast: readonly Cast[], from: 'road' | 'square') => void
+  setCast: (cast: readonly Cast[], arriving: readonly string[]) => void
+  /** Shake and dust a building until `finish` swaps in the new village, or `null`
+   * calls the work off. */
+  work: (slotId: string | null) => void
+  finish: (scenery: Scenery, slotId: string) => void
+  press: (direction: Direction, held: boolean) => void
+  walkTo: (clientX: number, clientY: number) => void
+  approach: (target: Target) => void
+  /** Do whatever is within reach. */
+  interact: () => void
+  /** Pick something out. `look` also turns the camera to it, for keyboard users
+   * stepping through what may be off screen. */
+  point: (target: Target | null, look?: boolean) => void
+  /** Keep the camera on something while a panel covers part of the view, in CSS pixels. */
+  attend: (target: Target | null, panel?: Covered) => void
+  hearts: (villagerId: string) => void
+  coins: (from: Target | 'hero', to: DOMRect, count: number, landed: () => void) => void
+  pin: (target: Target, element: HTMLElement | null) => void
+  dispose: () => void
+}
+
+const HERO_PACE = 82
+const HERO = 'hero'
+/** How close counts as being with somebody, in world pixels. */
+const TOGETHER = 30
+const AT_DOOR = 20
+const keyOf = (target: Target) => `${target.kind}:${target.id}`
+
+export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvasElement; layer: HTMLElement; events: TownEvents }): TownEngine {
+  const view = createTownView(canvas)
+  const random = sequence(Date.now() & 0xffffff)
+  const heroSheet = toCanvas(figureSheet(skelly))
+  const sheets = new Map<string, HTMLCanvasElement>()
+  const pins = new Map<string, { target: Target; element: HTMLElement; placed: string }>()
+  const held = new Set<Direction>()
+  const veils = new Map<string, number>()
+  const stirs = new Map<string, number>()
+
+  let scenery: Scenery | null = null
+  let folk: Folk[] = []
+  let hero = newWalker({ x: 0, y: 0 }, HERO_PACE)
+  let lens: Lens = { zoom: 1, width: 1, height: 1 }
+  let ratio = 1
+  let camera: Point = { x: 0, y: 0 }
+  let covered: Covered = NOTHING_COVERED
+  let motes: Mote[] = []
+  let weather: Mote[] = []
+  let flights: (Flight & { landed: () => void })[] = []
+  let jolt: Moment['jolt'] = null
+  let mark: Moment['mark'] = null
+  let errand: Target | null = null
+  let company: Target | null = null
+  let pointed: Target | null = null
+  let watched: Target | null = null
+  let nearby: Target | null = null
+  let greeted: { id: string; left: number } | null = null
+  let clock = 0
+  let sunDegrees = 45
+  let still = false
+  let active = false
+  let request = 0
+  let before = 0
+  let puffDue = 0
+  let lookDue = 0
+
+  const world = () => ({ width: (scenery?.map.width ?? 1) * TILE, height: (scenery?.map.height ?? 1) * TILE })
+  const unit = () => lens.zoom / ratio
+  const placeOf = (target: Target): Point | null => {
+    if (target.kind === 'villager') return folk.find(entry => entry.id === target.id)?.walker ?? null
+    const plot = scenery?.map.plots.find(entry => entry.slotId === target.id)
+    return plot ? standAt(plot.stop) : null
+  }
+
+  function release(): void {
+    for (const entry of folk) if (entry.mood === 'held') entry.mood = 'about'
+  }
+
+  function toss(kind: MoteKind, at: Point, speed: Point, life: number): void {
+    motes.push({ kind, x: at.x, y: at.y, vx: speed.x, vy: speed.y, age: 0, life, twist: random() })
+  }
+
+  /** What lives in the air here: snow, petals, leaves, butterflies or fireflies. */
+  function fillAir(): void {
+    weather = []
+    if (!scenery || still) return
+    const { snowy, petals, leaves } = scenery.air
+    const add = (kind: MoteKind, count: number, vx: number, vy: number) => {
+      for (let index = 0; index < count; index += 1) weather.push({
+        kind, x: camera.x + random() * lens.width, y: camera.y + random() * lens.height,
+        vx: vx * (0.7 + random() * 0.6), vy: vy * (0.7 + random() * 0.6), age: random() * 60, life: Infinity, twist: random(),
+      })
+    }
+    const area = (lens.width * lens.height) / 100000
+    if (snowy) add('snow', Math.round(62 * area), -5, 21)
+    else if (lampStrength(sunDegrees) > 0.6) add('firefly', Math.round(13 * area), 0, 0)
+    else add('butterfly', Math.max(3, Math.round(4 * area)), 0, 0)
+    if (!snowy && petals) add('petal', Math.round(11 * area), 7, 13)
+    if (!snowy && leaves) add('leaf', Math.round(8 * area), 9, 14)
+  }
+
+  /** Where the camera wants to be: on the learner, or on what they are looking at. */
+  function framing(): Point {
+    const subject = company ?? watched
+    const seen = subject && placeOf(subject)
+    // A house rises well above its door; look at the middle of it.
+    const lift = subject?.kind === 'building' ? 34 : 10
+    const target = !seen ? { x: hero.x, y: hero.y - 12 }
+      : company?.kind === 'villager' ? { x: (hero.x + seen.x) / 2, y: (hero.y + seen.y) / 2 - lift } : { x: seen.x, y: seen.y - lift }
+    return aim(lens, world(), target, covered)
+  }
+
+  function step(seconds: number): void {
+    if (!scenery) return
+    const { map } = scenery
+    clock += seconds
+
+    const dx = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0)
+    const dy = (held.has('down') ? 1 : 0) - (held.has('up') ? 1 : 0)
+    if ((dx || dy) && !company) {
+      if (errand) { errand = null; release() }
+      if (steer(map, hero, dx, dy, seconds)) events.walking()
+      watched = null
+    } else if (!advance(hero, seconds) && errand) arrive()
+
+    for (const entry of folk) {
+      if (!live(map, entry, hero, seconds, random, still)) continue
+      greeted = { id: entry.id, left: 3.4 }
+      events.greeting(entry.id)
+    }
+    if (greeted && (greeted.left -= seconds) <= 0) { greeted = null; events.greeting(null) }
+
+    if ((lookDue -= seconds) <= 0) { lookDue = 0.12; lookAround() }
+
+    camera = still ? framing() : glide(camera, framing(), seconds)
+
+    if (mark && (mark = { ...mark, age: mark.age + seconds }).age > 0.6) mark = null
+    if (jolt) {
+      jolt = { ...jolt, age: jolt.age + seconds }
+      if (jolt.kind === 'work') hammer(jolt.slotId)
+      else if (jolt.age > 1.1) jolt = null
+    }
+    for (const [key, stir] of stirs) if (stir - seconds * 1.7 <= 0) stirs.delete(key); else stirs.set(key, stir - seconds * 1.7)
+
+    if (!still && (puffDue -= seconds) <= 0) {
+      puffDue = 0.62
+      for (const thing of scenery.things) if (thing.smoke) toss('smoke', { x: thing.x + thing.smoke.x, y: thing.y + thing.smoke.y }, { x: 3 + random() * 3, y: -9 - random() * 4 }, 3.4)
+    }
+    motes = drift(motes, seconds)
+    weather = drift(weather, seconds)
+    const looking = { x: camera.x, y: camera.y, width: lens.width, height: lens.height }
+    for (const mote of weather) stayAround(mote, looking)
+
+    flights = flights.filter(flight => {
+      flight.age += seconds
+      if (flight.age < flight.wait + flight.span) return true
+      flight.landed()
+      return false
+    })
+  }
+
+  /** Brush past plants, see through what stands in front, and notice who is close. */
+  function lookAround(): void {
+    if (!scenery) return
+    const moving = hero.walked > 0
+    for (const thing of scenery.things) {
+      if (moving && !still && thing.sway > 0 && thing.box.height < 26 && Math.abs(thing.x - hero.x) < 9 && Math.abs(thing.y - hero.y) < 8) stirs.set(thing.key, 1)
+      const middle = thing.x + thing.box.left + thing.box.width / 2
+      const behind = thing.box.height > 34 && hero.y < thing.y - 1 && hero.y > thing.y + thing.box.top + 12 && Math.abs(hero.x - middle) < thing.box.width / 2 - 1
+      const now = veils.get(thing.key) ?? 1
+      const wanted = behind ? 0.42 : 1
+      if (now === wanted) continue
+      const eased = now + Math.sign(wanted - now) * Math.min(0.2, Math.abs(wanted - now))
+      if (eased >= 1) veils.delete(thing.key); else veils.set(thing.key, eased)
+    }
+    let found: Target | null = null
+    let least = TOGETHER
+    for (const entry of folk) {
+      const away = Math.hypot(entry.walker.x - hero.x, entry.walker.y - hero.y)
+      if (away < least) { least = away; found = { kind: 'villager', id: entry.id } }
+    }
+    if (!found) for (const plot of scenery.map.plots) {
+      const stop = standAt(plot.stop)
+      if (Math.hypot(stop.x - hero.x, stop.y - hero.y) < AT_DOOR) found = { kind: 'building', id: plot.slotId }
+    }
+    if (found?.id !== nearby?.id || found?.kind !== nearby?.kind) { nearby = found; events.near(found) }
+  }
+
+  function arrive(): void {
+    const target = errand
+    errand = null
+    if (!target) return
+    const place = placeOf(target)
+    if (!place) return
+    if (target.kind === 'villager') {
+      const entry = folk.find(person => person.id === target.id)
+      lookAt(hero, place)
+      if (entry) lookAt(entry.walker, hero)
+    } else hero.heading = 'up'
+    events.reached(target)
+  }
+
+  function hammer(slotId: string): void {
+    const site = scenery?.sites.get(slotId)
+    if (!site || still) return
+    if (random() > 0.55) toss('puff', { x: site.x + (random() - 0.5) * Math.max(50, site.box.width), y: site.y - random() * 10 }, { x: (random() - 0.5) * 34, y: -10 - random() * 16 }, 0.5 + random() * 0.3)
+    if (random() > 0.9) toss('spark', { x: site.x + (random() - 0.5) * 46, y: site.y - 12 - random() * 26 }, { x: (random() - 0.5) * 60, y: -34 - random() * 30 }, 0.55)
+  }
+
+  function place(eye: Point): void {
+    const scale = unit()
+    layer.style.transform = `translate3d(${-eye.x * scale}px, ${-eye.y * scale}px, 0)`
+    for (const pin of pins.values()) {
+      const { target, element } = pin
+      const spot = target.kind === 'villager' ? folk.find(entry => entry.id === target.id)?.walker : scenery?.signs.get(target.id)
+      if (!spot) continue
+      const box = 'box' in spot ? spot.box : null
+      const placed = `translate3d(${(spot.x + (box?.left ?? 0)) * scale}px, ${(spot.y + (box?.top ?? 0)) * scale}px, 0)`
+      if (placed === pin.placed) continue
+      pin.placed = placed
+      element.style.transform = placed
+      if (!box) continue
+      element.style.width = `${box.width * scale}px`
+      element.style.height = `${box.height * scale}px`
+    }
+  }
+
+  function render(): void {
+    if (!scenery) return
+    const eye = { x: Math.round(camera.x * lens.zoom) / lens.zoom, y: Math.round(camera.y * lens.zoom) / lens.zoom }
+    const figures: Figure[] = folk.map(entry => ({ id: entry.id, x: entry.walker.x, y: entry.walker.y, heading: entry.walker.heading, frame: strideFrame(entry.walker), sheet: sheets.get(entry.id) ?? heroSheet }))
+    figures.push({ id: HERO, x: hero.x, y: hero.y, heading: hero.heading, frame: strideFrame(hero), sheet: heroSheet })
+    figures.sort((a, b) => a.y - b.y)
+    const picked = company ? null : pointed ?? nearby
+    view.draw({ scenery, lens, eye, clock, sunDegrees, still, figures, motes: [...motes, ...weather], picked: picked?.id ?? null, hero, veils, stirs, jolt, mark, flights })
+    place(eye)
+  }
+
+  function tick(now: number): void {
+    request = requestAnimationFrame(tick)
+    // A slow frame must not send anybody through a wall, and the first one can be
+    // stamped a little before the loop was started.
+    const seconds = Math.max(0, Math.min(0.05, (now - before) / 1000))
+    before = now
+    step(seconds)
+    render()
+  }
+
+  function run(): void {
+    const running = active && scenery !== null && !document.hidden
+    if (running && request === 0) { before = performance.now(); request = requestAnimationFrame(tick) }
+    if (!running && request !== 0) { cancelAnimationFrame(request); request = 0 }
+  }
+  document.addEventListener('visibilitychange', run)
+
+  const settle = (point: Tile): Tile => canStand(scenery!.map, point.x, point.y) ? point : nearestStand(scenery!.map, point) ?? scenery!.map.plaza
+
+  const engine: TownEngine = {
+    resize() {
+      // Behind another page the scene measures nothing. It keeps the size it had.
+      if (canvas.clientWidth === 0 || canvas.clientHeight === 0) return
+      ratio = window.devicePixelRatio || 1
+      const width = Math.max(1, Math.round(canvas.clientWidth * ratio))
+      const height = Math.max(1, Math.round(canvas.clientHeight * ratio))
+      view.resize(width, height)
+      lens = fitLens({ width, height }, world())
+      layer.style.setProperty('--world-unit', `${unit()}px`)
+      if (!scenery) return
+      camera = aim(lens, world(), { x: hero.x, y: hero.y - 12 }, covered)
+      fillAir()
+      // Resizing clears the canvas, so fill it again before anybody sees.
+      render()
+    },
+    setActive(next) {
+      // Whatever closed while nobody was looking has already let go of the camera.
+      if (next && !active && scenery) camera = framing()
+      active = next
+      held.clear()
+      run()
+    },
+    setSun(degrees) {
+      const [was, now] = [lampStrength(sunDegrees) > 0.6, lampStrength(degrees) > 0.6]
+      sunDegrees = degrees
+      if (was !== now) fillAir()
+    },
+    setStill(next) { still = next; fillAir() },
+    enter(next, cast, from) {
+      scenery = next
+      const start = from === 'road' && !still ? next.map.arrival : settle({ x: next.map.plaza.x, y: next.map.plaza.y + 3 })
+      hero = newWalker(start, HERO_PACE, from === 'road' ? 'up' : 'down')
+      if (from === 'road' && !still) sendTo(next.map, hero, { x: next.map.plaza.x, y: next.map.plaza.y + 3 })
+      errand = null; company = null; watched = null; nearby = null; pointed = null; greeted = null; jolt = null; mark = null
+      motes = []; folk = []
+      // Coins still in the air were earned all the same.
+      for (const flight of flights.splice(0)) flight.landed()
+      veils.clear(); stirs.clear()
+      engine.setCast(cast, [])
+      engine.resize()
+      run()
+    },
+    setCast(cast, arriving) {
+      if (!scenery) return
+      const { map } = scenery
+      for (const { id, look } of cast) if (!sheets.has(id)) sheets.set(id, toCanvas(figureSheet((facing, frame) => person(look, facing, frame))))
+      folk = cast.flatMap(({ id, slotId }) => {
+        const known = folk.find(entry => entry.id === id)
+        if (known) return [known]
+        const plot = map.plots.find(entry => entry.slotId === slotId)
+        if (!plot) return []
+        const post = postFor(map, plot)
+        return [arriving.includes(id) && !still ? arrivingFolk(map, id, post, hero) : settledFolk(id, post, random)]
+      })
+    },
+    work(slotId) { jolt = slotId === null ? null : { slotId, kind: 'work', age: 0 } },
+    finish(next, slotId) {
+      scenery = next
+      veils.clear(); stirs.clear()
+      if (!canStand(next.map, tileAt(hero).x, tileAt(hero).y)) Object.assign(hero, standAt(settle(tileAt(hero))), { route: [] })
+      jolt = still ? null : { slotId, kind: 'rise', age: 0 }
+      const site = next.sites.get(slotId)
+      if (site && !still) for (let index = 0; index < 34; index += 1) {
+        const side = random() * 2 - 1
+        toss('puff', { x: site.x + (side * site.box.width) / 2, y: site.y - random() * 8 }, { x: side * (40 + random() * 50), y: -8 - random() * 26 }, 0.6 + random() * 0.5)
+        if (index % 2) toss('spark', { x: site.x + side * 30, y: site.y - site.box.height * (0.3 + random() * 0.6) }, { x: side * 90, y: -60 - random() * 60 }, 0.8 + random() * 0.5)
+      }
+    },
+    press(direction, down) { if (down) held.add(direction); else held.delete(direction) },
+    walkTo(clientX, clientY) {
+      if (!scenery || company) return
+      const box = canvas.getBoundingClientRect()
+      const at = { x: camera.x + (clientX - box.left) / unit(), y: camera.y + (clientY - box.top) / unit() }
+      release()
+      errand = null
+      watched = null
+      events.walking()
+      if (sendTo(scenery.map, hero, tileAt(at))) mark = { ...standAt(hero.route[hero.route.length - 1] ?? tileAt(at)), age: 0 }
+    },
+    approach(target) {
+      if (!scenery) return
+      const { map } = scenery
+      release()
+      errand = target
+      watched = null
+      events.walking()
+      if (target.kind === 'building') {
+        const plot = map.plots.find(entry => entry.slotId === target.id)
+        if (plot) sendTo(map, hero, plot.stop)
+        return
+      }
+      const entry = folk.find(person => person.id === target.id)
+      if (!entry) { errand = null; return }
+      entry.mood = 'held'
+      const at = tileAt(entry.walker)
+      const beside = [[-1, 0], [1, 0], [-1, 1], [1, 1], [0, 1], [0, -1]]
+        .map(([x, y]) => ({ x: at.x + x, y: at.y + y }))
+        .filter(tile => canStand(map, tile.x, tile.y))
+        .sort((a, b) => Math.hypot(a.x * TILE - hero.x, a.y * TILE - hero.y) - Math.hypot(b.x * TILE - hero.x, b.y * TILE - hero.y))[0]
+      if (Math.hypot(entry.walker.x - hero.x, entry.walker.y - hero.y) < TOGETHER - 4) hero.route = []
+      else sendTo(map, hero, beside ?? at)
+    },
+    interact() { if (nearby && !company) engine.approach(nearby) },
+    point(target, look = false) { pointed = target; watched = look ? target : null },
+    attend(target, panel = NOTHING_COVERED) {
+      company = target
+      const scale = Math.max(0.01, unit())
+      covered = { left: panel.left / scale, right: panel.right / scale, bottom: panel.bottom / scale }
+      held.clear()
+      if (target?.kind === 'villager') { const entry = folk.find(person => person.id === target.id); if (entry) entry.mood = 'held' }
+      if (!target) release()
+    },
+    hearts(villagerId) {
+      const at = placeOf({ kind: 'villager', id: villagerId })
+      if (at) for (let index = 0; index < 5; index += 1) toss('heart', { x: at.x + (random() - 0.5) * 16, y: at.y - 26 - random() * 6 }, { x: (random() - 0.5) * 16, y: -20 - random() * 16 }, 1.1 + random() * 0.6)
+    },
+    coins(from, to, count, landed) {
+      const at = from === 'hero' ? hero : placeOf(from)
+      // While the village is off screen they wait, and fly once it is looked at again.
+      if (!at || still) { for (let index = 0; index < count; index += 1) landed(); return }
+      const box = canvas.getBoundingClientRect()
+      const start = { x: at.x, y: at.y - 20 }
+      const end = { x: (to.left + to.width / 2 - box.left) * ratio, y: (to.top + to.height / 2 - box.top) * ratio }
+      for (let index = 0; index < count; index += 1) {
+        const turn = (index / count) * Math.PI * 2 + random()
+        const reach = 14 + random() * 16
+        flights.push({ from: start, over: { x: start.x + Math.cos(turn) * reach, y: start.y + Math.sin(turn) * reach * 0.6 - reach * 0.8 }, to: end, wait: index * 0.055, age: 0, span: 0.85, landed })
+      }
+    },
+    pin(target, element) { if (element) pins.set(keyOf(target), { target, element, placed: '' }); else pins.delete(keyOf(target)) },
+    dispose() {
+      active = false
+      run()
+      document.removeEventListener('visibilitychange', run)
+      pins.clear()
+    },
+  }
+  return engine
+}

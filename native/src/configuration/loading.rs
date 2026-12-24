@@ -84,6 +84,11 @@ impl Registry {
         let foundations: Foundations =
             parse(&files, "language-foundations/language-foundations.yaml")?;
         let policy: TeachingPolicy = parse(&files, "policies/teaching-policy.yaml")?;
+        let world_regions: world::WorldRegions = parse(&files, "world/world-regions.yaml")?;
+        let village_templates: world::VillageTemplates =
+            parse(&files, "world/village-templates.yaml")?;
+        let behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy =
+            parse(&files, "policies/behavioral-shaping.yaml")?;
         let topics: Vec<ConversationTopic> =
             parse(&files, "conversation-topics/conversation-topics.yaml")?;
         let communication = communication::Catalog {
@@ -149,6 +154,9 @@ impl Registry {
             feedback: policy.feedback,
             estimator: policy.estimator,
             game: policy.game,
+            world_regions,
+            village_templates,
+            behavioral_shaping,
             topics,
             conversation_prompt: conversation_prompt(&files)?,
             drill_instruction: required_text(&files, "prompts/practice/practice.md")?.into(),
@@ -173,6 +181,11 @@ impl Registry {
         }
         registry.validate_starter_content()?;
         registry.validate_practice_content()?;
+        registry.village_templates.validate()?;
+        registry
+            .world_regions
+            .validate(&registry.languages, &registry.village_templates)?;
+        registry.behavioral_shaping.validate()?;
         registry.validate(&bib).map_err(|mut e| {
             if let Some(path) = registry.entity_source(&e.path) {
                 e.path = path;

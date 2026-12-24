@@ -76,8 +76,9 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => {
         }, current)
         const saved = await updateOnboarding(fresh => ({ ...fresh, onboardingRequired: false,
           onboardingLanguage: null, onboarding: skip ? 'skipped' : 'completed', onboardingHelp: false }))
-        useNavigationStore.getState().showPage('guided')
+        // Setup ends at home, the map. Choosing chat first forgets an open Practice.
         useNavigationStore.getState().setPracticeView('chat')
+        useNavigationStore.getState().openWorld()
         set({ preferences: saved })
       } finally { set({ busy: false }) }
     },

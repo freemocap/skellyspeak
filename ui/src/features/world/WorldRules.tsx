@@ -1,0 +1,58 @@
+import type { ReactNode } from 'react'
+import { useI18n } from '../../components/localization/i18n'
+import type { WorldCatalog, WorldSnapshot } from '../../generated/contracts'
+import { Coins } from './Counters'
+import { ScenePanel } from './ScenePanel'
+
+type Rule = [label: string, value: ReactNode]
+
+/** Every number the village uses to keep somebody practising, as it applies them.
+ * A rule that is only planned stays off this page until it does something. */
+export function WorldRules({ catalog, snapshot, onClose }: { catalog: WorldCatalog; snapshot: WorldSnapshot; onClose: () => void }) {
+  const tr = useI18n()
+  const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, onboarding, policy_id } = catalog.behavioralShaping
+  const percent = (share: number, sign: 'always' | 'auto' = 'auto') => tr.number(share / 100, { style: 'percent', signDisplay: sign })
+  const points = (count: number) => tr.number(count, { signDisplay: 'always' })
+  const gifts = catalog.templates.shop_items.map(item => item.npc_gift_bonus)
+  const [least, most] = [Math.min(...gifts), Math.max(...gifts)]
+
+  return <ScenePanel shape="sheet" label={tr('How the village works')} onClose={onClose} heading={<>
+    <h2 className="world-heading">{tr('How the village works')}</h2>
+    <p className="world-note">{tr('Every reward and chance in the village is listed here. Prices are on the shelves and in the plans.')}</p>
+  </>}>
+    <div className="rules-column"><RuleTable title={tr('Earning coins')} rows={[
+      [tr('A villager understands your reply'), <Coins amount={pay.coins_per_understood_turn} />],
+      [tr('Extra on that for each day of your streak, up to {most}', { most: percent(pay.streak_multiplier_cap_percent) }), percent(pay.streak_multiplier_per_day_percent, 'always')],
+      [tr('You correct your own message'), <Coins amount={pay.coins_per_self_repair} />],
+      [tr('You meet somebody new'), <Coins amount={pay.coins_per_first_meeting} />],
+      [tr('A friendship gains a heart'), <Coins amount={pay.coins_per_new_heart} />],
+      ...(tips.enabled ? tips.drop_table.map((tip): Rule => [tr('{tip}: comes with {share} of understood replies', { tip: tr(tip.label), share: percent(tip.probability * 100) }), <Coins amount={tip.coin_amount} />]) : []),
+    ]} />
+    <RuleTable title={tr('Spending coins')} rows={[
+      [tr('Asking for something in the language'), percent(-shop.target_language_discount_percent)],
+      [snapshot.upgradeDiscount > 0 ? tr('Off your first improvement') : tr('Off your first improvement (used)'), <Coins amount={onboarding.first_upgrade_discount_coins} />],
+    ]}>{tr('Asking uses up one reply the shopkeeper understood.')}</RuleTable></div>
+    <div className="rules-column"><RuleTable title={tr('Friendship')} rows={[
+      [tr('A villager understands your reply'), points(growth.friendship_xp_per_understood_turn)],
+      [tr('You buy by asking'), points(shop.target_language_friendship_bonus)],
+      [tr('You buy by pointing'), points(shop.gesture_friendship_bonus)],
+      [tr('You give a present'), least === most ? points(most) : tr('{least} to {most}', { least: points(least), most: points(most) })],
+      [tr('Points for one heart'), tr.number(growth.friendship_xp_per_heart)],
+    ]} />
+    <RuleTable title={tr('Village level')} rows={[
+      [tr('A villager understands your reply'), points(growth.town_xp_per_understood_turn)],
+      [tr('You buy something'), points(growth.town_xp_per_purchase)],
+      [tr('You improve a place'), points(growth.town_xp_per_upgrade)],
+      [tr('Points for one level'), tr.number(growth.town_xp_per_level)],
+    ]}>{tr('Some places can only be built from a certain level.')}</RuleTable></div>
+    <p className="world-note rules-foot">{tr('The village points out an improvement once you are within {share} of its price.', { share: percent(nearMiss.surface_when_within_percent) })}<br />{tr('Rules in force: {id}', { id: policy_id })}</p>
+  </ScenePanel>
+}
+
+function RuleTable({ title, rows, children }: { title: string; rows: readonly Rule[]; children?: ReactNode }) {
+  return <section className="rules-part" aria-label={title}>
+    <h3 className="part-title">{title}</h3>
+    <table className="world-table"><tbody>{rows.map(([label, value]) => <tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table>
+    {children && <p className="world-note">{children}</p>}
+  </section>
+}

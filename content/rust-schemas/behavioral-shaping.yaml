@@ -1,0 +1,348 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  DifficultyPacingPolicy:
+    additionalProperties: false
+    properties:
+      post_repair_payoff_window_turns:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      rescue_triggers:
+        $ref: '#/definitions/RescueTriggers'
+      session_arc:
+        items:
+          $ref: '#/definitions/SessionArcBand'
+        type: array
+      step_up_triggers:
+        $ref: '#/definitions/StepUpTriggers'
+    required:
+    - post_repair_payoff_window_turns
+    - rescue_triggers
+    - session_arc
+    - step_up_triggers
+    type: object
+  EconomyRewardsPolicy:
+    additionalProperties: false
+    properties:
+      coins_per_first_meeting:
+        description: The first understood turn with each villager.
+        format: uint32
+        minimum: 0.0
+        type: integer
+      coins_per_new_heart:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      coins_per_self_repair:
+        description: Sending a changed version of an earlier message.
+        format: uint32
+        minimum: 0.0
+        type: integer
+      coins_per_understood_turn:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      streak_multiplier_cap_percent:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      streak_multiplier_per_day_percent:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - coins_per_first_meeting
+    - coins_per_new_heart
+    - coins_per_self_repair
+    - coins_per_understood_turn
+    - streak_multiplier_cap_percent
+    - streak_multiplier_per_day_percent
+    type: object
+  GrowthPolicy:
+    additionalProperties: false
+    description: How quickly towns and friendships grow.
+    properties:
+      friendship_xp_per_heart:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      friendship_xp_per_understood_turn:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      town_xp_per_level:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      town_xp_per_purchase:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      town_xp_per_understood_turn:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      town_xp_per_upgrade:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - friendship_xp_per_heart
+    - friendship_xp_per_understood_turn
+    - town_xp_per_level
+    - town_xp_per_purchase
+    - town_xp_per_understood_turn
+    - town_xp_per_upgrade
+    type: object
+  NearMissPolicy:
+    additionalProperties: false
+    properties:
+      surface_when_within_percent:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - surface_when_within_percent
+    type: object
+  OnboardingPolicy:
+    additionalProperties: false
+    properties:
+      arrival_steps:
+        items:
+          type: string
+        type: array
+      first_upgrade_discount_coins:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      scripted_arrival_enabled:
+        type: boolean
+      starting_coins:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - arrival_steps
+    - first_upgrade_discount_coins
+    - scripted_arrival_enabled
+    - starting_coins
+    type: object
+  QuietModePolicy:
+    additionalProperties: false
+    properties:
+      allow_text_and_listening_checkin:
+        type: boolean
+      counts_toward_streak:
+        type: boolean
+      enabled:
+        type: boolean
+    required:
+    - allow_text_and_listening_checkin
+    - counts_toward_streak
+    - enabled
+    type: object
+  RescueTriggers:
+    additionalProperties: false
+    properties:
+      consecutive_struggle_turns:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      discarded_recordings_in_turn:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      hints_used_in_turn:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - consecutive_struggle_turns
+    - discarded_recordings_in_turn
+    - hints_used_in_turn
+    type: object
+  SessionArcBand:
+    additionalProperties: false
+    properties:
+      max_turn:
+        format: uint32
+        minimum: 0.0
+        type:
+        - integer
+        - 'null'
+      min_turn:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      target_band:
+        $ref: '#/definitions/TurnChallengeBand'
+    required:
+    - min_turn
+    - target_band
+    type: object
+  ShopPricingPolicy:
+    additionalProperties: false
+    properties:
+      gesture_assisted_allowed:
+        type: boolean
+      gesture_friendship_bonus:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      target_language_discount_percent:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      target_language_friendship_bonus:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - gesture_assisted_allowed
+    - gesture_friendship_bonus
+    - target_language_discount_percent
+    - target_language_friendship_bonus
+    type: object
+  SoftReentryPolicy:
+    additionalProperties: false
+    properties:
+      async_event_min_hours_away:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      friction_sessions_for_warmup:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      gap_days_for_warmup:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      warmup_target_band:
+        $ref: '#/definitions/TurnChallengeBand'
+      warmup_turns:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - async_event_min_hours_away
+    - friction_sessions_for_warmup
+    - gap_days_for_warmup
+    - warmup_target_band
+    - warmup_turns
+    type: object
+  StepUpTriggers:
+    additionalProperties: false
+    properties:
+      consecutive_independent_turns:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - consecutive_independent_turns
+    type: object
+  TransparencyCommitment:
+    additionalProperties: false
+    properties:
+      learner_inspectable:
+        type: boolean
+      no_deception:
+        type: boolean
+      open_book:
+        type: boolean
+      summary:
+        type: string
+    required:
+    - learner_inspectable
+    - no_deception
+    - open_book
+    - summary
+    type: object
+  TurnChallengeBand:
+    enum:
+    - easy_win
+    - flow
+    - stretch
+    - challenge
+    type: string
+  VariableRewardDrop:
+    additionalProperties: false
+    description: A chance of extra coins on an understood turn.
+    properties:
+      coin_amount:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      id:
+        type: string
+      label:
+        type: string
+      probability:
+        format: double
+        type: number
+    required:
+    - coin_amount
+    - id
+    - label
+    - probability
+    type: object
+  VariableRewardsPolicy:
+    additionalProperties: false
+    description: Each understood turn draws once.
+    properties:
+      drop_table:
+        items:
+          $ref: '#/definitions/VariableRewardDrop'
+        type: array
+      enabled:
+        type: boolean
+    required:
+    - drop_table
+    - enabled
+    type: object
+properties:
+  difficulty_pacing:
+    $ref: '#/definitions/DifficultyPacingPolicy'
+  economy_rewards:
+    $ref: '#/definitions/EconomyRewardsPolicy'
+  growth:
+    $ref: '#/definitions/GrowthPolicy'
+  near_miss:
+    $ref: '#/definitions/NearMissPolicy'
+  onboarding:
+    $ref: '#/definitions/OnboardingPolicy'
+  policy_id:
+    type: string
+  quiet_mode:
+    $ref: '#/definitions/QuietModePolicy'
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0.0
+    type: integer
+  shop_pricing:
+    $ref: '#/definitions/ShopPricingPolicy'
+  soft_reentry:
+    $ref: '#/definitions/SoftReentryPolicy'
+  transparency:
+    $ref: '#/definitions/TransparencyCommitment'
+  variable_rewards:
+    $ref: '#/definitions/VariableRewardsPolicy'
+required:
+- difficulty_pacing
+- economy_rewards
+- growth
+- near_miss
+- onboarding
+- policy_id
+- quiet_mode
+- revision
+- schema_version
+- shop_pricing
+- soft_reentry
+- transparency
+- variable_rewards
+title: BehavioralShapingPolicy
+type: object

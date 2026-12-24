@@ -1,0 +1,231 @@
+import { DEFAULT_APPEARANCE, DEFAULT_EXECUTION } from '../../src/generated/contracts'
+import type {
+  Action, ChatMessage, Command, ConnectionConfig, Conversation, ConversationSnapshot, EffortAward, EffortProgress, LanguageTotals, OpenNpcConversationResult, Opening,
+  PersonaDetails, Preferences, Receipt, Snapshot, TurnView,
+} from '../../src/generated/contracts'
+import { skillDemo } from '../../src/domain/learning/catalog/skillDemo'
+import { bundledLanguages } from './languages'
+import { createWorldStandIn, worldCatalog, type WorldStandIn } from './world'
+
+/// Test and preview fixtures only: one learner's conversations in memory, answering
+/// the calls the shell, the chat and the village make, so the whole app can be walked
+/// through. Partners say a few fixed lines and every reply is understood. Nothing
+/// persists and nothing calls AI.
+
+const NOW = '2026-12-23T18:00:00.000Z'
+const LINES: Record<string, string[]> = {
+  spanish: ['¡Buenos días! Pase, pase. ¿Qué busca hoy?', '¡Claro que sí! El pan salió del horno hace diez minutos.', 'Muy bien. ¿Algo más?', '¡Que tenga buen día! Vuelva pronto.'],
+}
+const CONNECTION: ConnectionConfig = {
+  assessmentAdapter: 'jev_choice', route: 'hosted', signedIn: true, email: '', revision: 1, configured: true, standardModel: 'fixture/standard', fastModel: 'fixture/fast',
+  audio: { transcription: { model: 'fixture/transcription' }, speech: { model: 'fixture/speech' } }, paused: false,
+}
+const refuse = (message: string): never => { throw { code: 'validation', message, retryable: false } }
+
+export interface WorkspaceStandIn {
+  readonly world: WorldStandIn
+  readonly snapshot: Snapshot
+  chat: (conversationId: string) => ConversationSnapshot
+  /** What native would answer, or undefined for a command nobody here owns. */
+  answer: (command: string, args: unknown) => unknown
+}
+
+export interface WorkspaceOptions {
+  world?: WorldStandIn
+  /** The language of the conversation the learner had before meeting any villager. */
+  language?: string
+  preferences?: Partial<Preferences>
+  /** How long a partner takes to answer. */
+  pace?: number
+}
+
+export function createWorkspaceStandIn({ world = createWorldStandIn(), language: firstLanguage = 'spanish', preferences, pace = 0 }: WorkspaceOptions = {}): WorkspaceStandIn {
+  let count = 0
+  const fresh = (kind: string) => `${kind}-${++count}`
+  const languageOf = (id: string) => bundledLanguages.find(language => language.id === id) ?? refuse(`Unknown language ${id}.`)
+
+  let snapshot: Snapshot = {
+    sessionId: world.snapshot.sessionId, revision: 1, languages: bundledLanguages, languageProfiles: [], personas: [], contacts: [], conversations: [], savedTopics: [],
+    learner: { id: 'learner', name: '', revision: 1, preferences: {
+      execution: { ...DEFAULT_EXECUTION }, appearance: { ...DEFAULT_APPEARANCE }, practiceView: 'chat', theme: 'light', explanationLanguage: 'english', explanationVarietyId: 'english-united-states',
+      interfaceLocale: 'english', targetVarieties: {}, myLanguages: [firstLanguage], textSize: 100, textSpacing: 2, highContrast: false, onboarding: 'completed', onboardingRequired: false,
+      onboardingLanguage: null, onboardingHelp: false, ...preferences,
+    } },
+  }
+  const chats = new Map<string, ConversationSnapshot>()
+  const waiting = new Map<string, (() => void)[]>()
+  const awards: EffortAward[] = []
+
+  const chat = (id: string) => chats.get(id) ?? refuse('Conversation is unavailable.')
+  const change = (id: string, edit: Partial<Conversation>) => {
+    snapshot = { ...snapshot, revision: snapshot.revision + 1, conversations: snapshot.conversations.map(entry => entry.id === id ? { ...entry, revision: entry.revision + 1, ...edit } : entry) }
+  }
+  /** A new revision of one chat, delivered to whoever is watching it. */
+  const publish = (id: string, edit: Partial<ConversationSnapshot>) => {
+    const current = chat(id)
+    chats.set(id, { ...current, ...edit, revision: current.revision + 1, contentRevision: String(current.revision + 1) })
+    change(id, {})
+    for (const settle of waiting.get(id) ?? []) settle()
+    waiting.delete(id)
+  }
+  const say = (id: string, turnId: string, role: 'user' | 'assistant', text: string): ChatMessage[] => {
+    const { messages } = chat(id)
+    return [...messages, {
+      id: fresh('message'), turnId, role, text, sequence: messages.length + 1, createdAt: NOW, replacesTurnId: null, replacedBy: null, coachDecision: null,
+      wordGloss: null, glossState: null, glossError: null, glossOperationId: null, translation: null, translationState: null,
+    }]
+  }
+  const turn = (id: string, state: string, channel?: string): TurnView => ({ id, state, paused: false, hold: null, route: 'hosted', replacesTurnId: null, replacedBy: null, ...(channel ? { channel } : {}) })
+  const settled = (id: string, turnId: string) => chat(id).turns.map(entry => entry.id === turnId ? { ...entry, state: 'completed' } : entry)
+  const line = (id: string) => {
+    const { languageId } = snapshot.conversations.find(entry => entry.id === id)!
+    const lines = LINES[languageId] ?? [languageOf(languageId).greeting.text]
+    return lines[Math.min(lines.length - 1, chat(id).messages.filter(message => message.role === 'assistant').length)]
+  }
+
+  function meet(contactId: string, languageId: string, varietyId: string, details: PersonaDetails, title: string, conversationId = fresh('conversation')): string {
+    const personaId = fresh('persona')
+    snapshot = {
+      ...snapshot,
+      personas: [...snapshot.personas, { id: personaId, learnerId: 'learner', languageId, revision: 1, details }],
+      contacts: [...snapshot.contacts, { id: contactId, learnerId: 'learner', personaId, archived: false, revision: 1 }],
+    }
+    return begin(contactId, languageId, varietyId, title, conversationId)
+  }
+
+  function begin(contactId: string, languageId: string, varietyId: string, title: string, conversationId = fresh('conversation')): string {
+    const { greeting } = languageOf(languageId)
+    snapshot = { ...snapshot, revision: snapshot.revision + 1, conversations: [...snapshot.conversations, {
+      id: conversationId, contactId, languageId, title, archived: false, revision: 1, settingsRevision: 1, createdAt: NOW, lastUsed: ++count,
+      settings: {
+        difficulty: 'beginner', direction: { topic: null, timeReference: 'any', usePersonaDetails: true }, explanationLanguage: 'english', explanationVarietyId: 'english-united-states', varietyId,
+        composingHelp: 'balanced', coachProactivity: 'on_request', translation: true, pronunciation: false, romanization: false, autoSend: false, readAloud: false, speechVoice: 'alloy',
+      },
+    }] }
+    chats.set(conversationId, {
+      conversationId, sessionId: snapshot.sessionId, revision: 1, contentRevision: '1', topicChoices: [], starterGreeting: greeting, opening: null, revisionSuffixCounts: [],
+      transcriptionAttempts: [], coachMessages: [], messages: [], turns: [], connection: CONNECTION, hasOlder: false,
+    })
+    return conversationId
+  }
+
+  const starter = (languageId: string) => {
+    const { partner, defaultVariety } = languageOf(languageId)
+    return meet(fresh('contact'), languageId, defaultVariety, person(partner.name, partner.romanizedName, '', partner.vibe), partner.name)
+  }
+
+  /** The partner speaks first. */
+  function open(id: string, opening: Opening) {
+    const turnId = fresh('turn')
+    publish(id, { opening, turns: [turn(turnId, 'pending', 'persona_opening'), ...chat(id).turns] })
+    setTimeout(() => publish(id, { messages: say(id, turnId, 'assistant', line(id)), turns: settled(id, turnId) }), pace)
+    return turnId
+  }
+
+  /** The learner says something, the partner answers, and native settles what it earned. */
+  function send(id: string, text: string) {
+    const turnId = fresh('turn')
+    publish(id, { opening: chat(id).opening ?? { kind: 'learner' }, messages: say(id, turnId, 'user', text), turns: [turn(turnId, 'pending'), ...chat(id).turns] })
+    setTimeout(() => {
+      publish(id, { messages: say(id, turnId, 'assistant', line(id)), turns: settled(id, turnId) })
+      setTimeout(() => understood(id, turnId), pace / 2)
+    }, pace)
+    return turnId
+  }
+
+  function understood(id: string, turnId: string) {
+    const { contactId, languageId, settings } = snapshot.conversations.find(entry => entry.id === id)!
+    awards.unshift({ id: fresh('award'), dimension: 'partner_understood', sourceId: turnId, language: languageId, variety: settings.varietyId, conversationId: id, policy: 'fixture', createdAt: NOW, claimed: false })
+    const villager = world.snapshot.villages.flatMap(village => village.npcs).find(npc => npc.contactId === contactId)
+    if (villager) world.understand(villager.id)
+    publish(id, {})
+  }
+
+  function effort(target: string, conversation: string | null): EffortProgress {
+    const own = awards.filter(award => award.language === target && (!conversation || award.conversationId === conversation))
+    return { target, partnerUnderstood: own.length, revisionsSent: 0, practiceAttempts: 0, explorations: 0, bot: 0, recent: own }
+  }
+
+  function execute(action: Action): string {
+    switch (action.kind) {
+      case 'openConversation': change(action.conversationId, { lastUsed: ++count }); return action.conversationId
+      case 'startConversation': return action.message === null ? open(action.conversationId, { kind: 'partner' }) : send(action.conversationId, action.message)
+      case 'sendMessage': return send(action.conversationId, action.text)
+      case 'startChat': return starter(action.languageId)
+      case 'createConversation': {
+        const last = snapshot.conversations.filter(entry => entry.contactId === action.contactId).at(-1) ?? refuse('That contact could not be found.')
+        return begin(action.contactId, last.languageId, last.settings.varietyId, action.title)
+      }
+      case 'updateSettings': {
+        const current = snapshot.conversations.find(entry => entry.id === action.conversationId) ?? refuse('Conversation is unavailable.')
+        change(current.id, { settings: action.settings, settingsRevision: current.settingsRevision + 1 })
+        return current.id
+      }
+      case 'updateLearner': {
+        const { learner } = snapshot
+        snapshot = { ...snapshot, revision: snapshot.revision + 1, learner: { ...learner, name: action.name, preferences: action.preferences, revision: learner.revision + 1 } }
+        return learner.id
+      }
+      default: return refuse(`The stand-in does not carry out ${action.kind}.`)
+    }
+  }
+
+  /** Walking up to a villager: the world says who it is, the workspace holds the chat. */
+  function visit(args: unknown): OpenNpcConversationResult {
+    const result = world.answer('open_npc_conversation', args) as OpenNpcConversationResult
+    if (!chats.has(result.conversationId)) {
+      const village = result.snapshot.villages.find(entry => entry.npcs.some(npc => npc.id === result.npcId))!
+      const npc = village.npcs.find(entry => entry.id === result.npcId)!
+      const { occupation, vibe } = worldCatalog.templates.villagers.find(entry => entry.id === npc.templateNpcId)!
+      meet(result.contactId, result.languageId, result.varietyId, person(npc.displayName, npc.romanizedName, village.name, vibe, occupation), `${npc.displayName} · ${village.name}`, result.conversationId)
+    }
+    return { ...result, started: chat(result.conversationId).opening !== null }
+  }
+
+  const watch = ({ conversationId, afterRevision }: { conversationId: string; afterRevision: number }) => chat(conversationId).revision > afterRevision
+    ? chat(conversationId)
+    : new Promise<ConversationSnapshot>(resolve => { waiting.set(conversationId, [...waiting.get(conversationId) ?? [], () => resolve(chat(conversationId))]) })
+
+  starter(firstLanguage)
+
+  const constant: Record<string, unknown> = {
+    get_startup_state: { refusal: null, cleanup: null, credentialCleanup: null },
+    get_connection: CONNECTION,
+    get_access_settings: { customUrlIsUnsavedDefault: true, revision: 1, customKeyConfigured: false, custom: { baseUrl: '', bearerAuth: false } },
+    get_reward_settings: { revision: 1, fastMode: true, effectsEnabled: true, rewardSounds: 'off', masterVolume: 100, voiceVolume: 100, effectsVolume: 100 },
+    preferred_languages: ['en-US'], get_playback_rate: 1, get_microphone: null, list_microphones: { source: 'native', devices: [{ id: 'built-in', label: 'Built-in microphone', isDefault: true, channels: 1, sampleRate: 48_000, unavailable: null }] },
+    get_update_channel: 'development', ai_window_state: { supported: false, open: false }, set_ai_view_selection: null, get_ai_view_selection: null,
+    initialize_skill_level_events: [], claim_skill_level_events: [], claim_reward_events: [], set_practice_view: null, record_frontend_diagnostic: null,
+    refresh_streaks: { sessionId: snapshot.sessionId, today: 20810, app: { count: 0, day: null, celebration: null } },
+    hosted_account: { email: '', name: '', usedUsd: 0, limitUsd: 1, remainingUsd: 1, tokensToday: 0, requestsToday: 0, estimatedRequestsRemaining: 100, estimatedTokensRemaining: 100_000, customLimit: false, resets: NOW },
+  }
+
+  return {
+    world, chat,
+    get snapshot() { return snapshot },
+    answer(command, args) {
+      const input = (args ?? {}) as { command: Command; target: string; conversation?: string | null; ids: string[]; conversationId: string; afterRevision: number }
+      switch (command) {
+        case 'get_snapshot': return snapshot
+        case 'watch_conversation': return watch(input)
+        case 'execute_command': return { actionId: input.command.actionId, entityId: execute(input.command.action), revision: snapshot.revision } satisfies Receipt
+        case 'open_npc_conversation': return visit(args)
+        case 'get_practice_view': return snapshot.learner.preferences.practiceView ?? 'chat'
+        case 'get_skill_evidence': return { ...skillDemo, target: input.target }
+        case 'get_effort_progress': return effort(input.target, input.conversation ?? null)
+        case 'get_language_totals': return bundledLanguages.map(({ id, name, nativeName, languageTag }): LanguageTotals => {
+          const { recent: _recent, ...counts } = effort(id, null)
+          return { ...counts, name, nativeName, languageTag, xp: 0, conversations: snapshot.conversations.filter(entry => entry.languageId === id).length }
+        })
+        case 'claim_effort_awards':
+          for (const award of awards) if (input.ids.includes(award.id)) award.claimed = true
+          return input.ids
+        default: return command in constant ? constant[command] : world.answer(command, args)
+      }
+    },
+  }
+}
+
+const person = (name: string, romanizedName: string | null, location: string, vibe: string[], occupation = ''): PersonaDetails => ({
+  name, romanizedName, age: null, location, occupation, background: '', currentSituation: '', interests: [], opinions: [], interestingFacts: [], favoriteBooks: [], favoriteMovies: [], manner: '', quirks: [], vibe,
+})

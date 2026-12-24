@@ -99,6 +99,7 @@ not another readiness model or permission to bypass dispatch/adoption validation
 | [src/partners/](src/partners/) | Persona definitions, prompts, generation request projection, and reactions |
 | [src/drill/](src/drill/) | Manual phrases, attempts/comparisons, sessions/visits, reference cache and recording retention; recording and AI execution stay shared |
 | [src/learning/](src/learning/) | Coaching, learner evidence/state, progression, rewards and reward settings |
+| [src/world/](src/world/) | Villages, villagers and their conversations, the coin ledger, shop, gifts and building; pays for understood turns already on record |
 | [src/speech/](src/speech/) | Capture, recording commands, transcription receipts, audio inspection, fluency timing and one-time audio delivery |
 | [src/ai/](src/ai/) | Access, credentials, routing, admission, refusals, shared generation lifecycle and receipts, hosted connections and provider transports |
 | [src/storage/](src/storage/) | Workspace ownership, database initialization and schemas, reset and workspace-copy export |
@@ -650,7 +651,7 @@ revalidates their source before adoption. Schema 36 uses fresh development data.
 
 ### Workspace migrations
 
-Workspace format **72** upgrades supported files from baseline **45**. Format 72 adds prospective daily streak storage without backfilling activity or altering XP. Runtime tracking is app-wide only; the original scope column remains for format compatibility. The format
+Workspace format **77** upgrades supported files from baseline **45**. Format 77 adds village tables and an append-only coin ledger, without paying for earlier practice. Format 72 adds prospective daily streak storage without backfilling activity or altering XP. Runtime tracking is app-wide only; the original scope column remains for format compatibility. The format
 covers SQL and persisted JSON; application release numbers are independent.
 `storage/store/migrations/` owns consecutive steps and frozen historical contracts.
 `storage/schemas/` owns the current schema, including settings and result tables

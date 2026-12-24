@@ -1,0 +1,347 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  ClimateBiome:
+    enum:
+    - coastal
+    - highland
+    - valley
+    - woodland
+    - oasis
+    - island
+    - riverfront
+    - meadow
+    type: string
+  GlobeCoordinates:
+    additionalProperties: false
+    properties:
+      lat:
+        format: double
+        type: number
+      lon:
+        format: double
+        type: number
+    required:
+    - lat
+    - lon
+    type: object
+  GrassTone:
+    enum:
+    - meadow
+    - lush
+    - alpine
+    - dry
+    - sand
+    type: string
+  HairCut:
+    enum:
+    - short
+    - long
+    - bob
+    - bun
+    - curly
+    - braids
+    - shaved
+    type: string
+  Headwear:
+    enum:
+    - none
+    - straw
+    - cap
+    - scarf
+    - beret
+    type: string
+  LampStyle:
+    enum:
+    - iron
+    - paper
+    type: string
+  PavingStyle:
+    enum:
+    - dirt
+    - cobble
+    - flagstone
+    - brick
+    type: string
+  PersonLook:
+    additionalProperties: false
+    properties:
+      apron:
+        anyOf:
+        - $ref: '#/definitions/WorldPaint'
+        - type: 'null'
+        default: null
+      beard:
+        default: false
+        type: boolean
+      bottom:
+        $ref: '#/definitions/WorldPaint'
+      cut:
+        $ref: '#/definitions/HairCut'
+      glasses:
+        default: false
+        type: boolean
+      hair:
+        $ref: '#/definitions/WorldPaint'
+      headwear:
+        allOf:
+        - $ref: '#/definitions/Headwear'
+        default: none
+      skin:
+        $ref: '#/definitions/SkinTone'
+      skirt:
+        default: false
+        type: boolean
+      top:
+        $ref: '#/definitions/WorldPaint'
+    required:
+    - bottom
+    - cut
+    - hair
+    - skin
+    - top
+    type: object
+  RegionLook:
+    additionalProperties: false
+    description: Everything a region decides about how a village there is drawn.
+    properties:
+      accents:
+        description: Awnings, shutters, flags and flowers.
+        items:
+          $ref: '#/definitions/WorldPaint'
+        type: array
+      arched:
+        type: boolean
+      chimneys:
+        description: Whether houses here are heated by a hearth.
+        type: boolean
+      cliff:
+        $ref: '#/definitions/WorldPaint'
+      frame:
+        allOf:
+        - $ref: '#/definitions/WorldPaint'
+        description: Beams, doors and window frames.
+      grass:
+        $ref: '#/definitions/GrassTone'
+      lamp:
+        $ref: '#/definitions/LampStyle'
+      landmark:
+        $ref: '#/definitions/VillageLandmark'
+      paints:
+        description: Wall colours, handed out to buildings in turn.
+        items:
+          $ref: '#/definitions/WorldPaint'
+        type: array
+      paving:
+        $ref: '#/definitions/PavingStyle'
+      roof:
+        $ref: '#/definitions/RoofStyle'
+      roof_paint:
+        $ref: '#/definitions/WorldPaint'
+      shrubs:
+        items:
+          $ref: '#/definitions/WorldPlant'
+        type: array
+      snowy_winter:
+        description: Whether snow normally lies here in the local winter.
+        type: boolean
+      stone:
+        allOf:
+        - $ref: '#/definitions/WorldPaint'
+        description: Paths, square and quay.
+      trees:
+        items:
+          $ref: '#/definitions/WorldPlant'
+        type: array
+      wall:
+        $ref: '#/definitions/WallStyle'
+    required:
+    - accents
+    - arched
+    - chimneys
+    - cliff
+    - frame
+    - grass
+    - lamp
+    - landmark
+    - paints
+    - paving
+    - roof
+    - roof_paint
+    - shrubs
+    - snowy_winter
+    - stone
+    - trees
+    - wall
+    type: object
+  Resident:
+    additionalProperties: false
+    description: Someone who lives in a region, playing one of the shared villager roles.
+    properties:
+      look:
+        $ref: '#/definitions/PersonLook'
+      name:
+        description: Written as their own language writes it.
+        type: string
+      romanized_name:
+        default: null
+        description: Present exactly when that language is shown with a romanization.
+        type:
+        - string
+        - 'null'
+      villager:
+        type: string
+    required:
+    - look
+    - name
+    - villager
+    type: object
+  RoofStyle:
+    enum:
+    - gable
+    - chalet
+    - steep
+    - flat
+    - dome
+    - eaves
+    - thatch
+    type: string
+  SkinTone:
+    enum:
+    - porcelain
+    - fair
+    - tan
+    - brown
+    - deep
+    type: string
+  VillageLandmark:
+    enum:
+    - windmill
+    - lighthouse
+    - pines
+    - none
+    type: string
+  WallStyle:
+    enum:
+    - stucco
+    - stone
+    - timber
+    - boards
+    - logs
+    - lattice
+    - brick
+    type: string
+  WorldPaint:
+    description: A named six-tone colour, shared by walls, roofs, cloth and hair.
+    enum:
+    - stone
+    - limestone
+    - wood
+    - teak
+    - brick
+    - plaster
+    - white
+    - ochre
+    - rose
+    - sky
+    - mint
+    - cobalt
+    - clay
+    - slate
+    - charcoal
+    - thatch
+    - tin
+    - shingle
+    - red
+    - orange
+    - gold
+    - leaf
+    - teal
+    - indigo
+    - violet
+    - pink
+    - cream
+    - grey
+    - black
+    - silver
+    type: string
+  WorldPlant:
+    enum:
+    - oak
+    - maple
+    - blossom
+    - olive
+    - citrus
+    - pine
+    - birch
+    - cypress
+    - palm
+    - bamboo
+    - banana
+    - agave
+    - cactus
+    - bush
+    type: string
+  WorldRegion:
+    additionalProperties: false
+    properties:
+      architecture_seed:
+        type: string
+      climate_biome:
+        $ref: '#/definitions/ClimateBiome'
+      coordinates:
+        $ref: '#/definitions/GlobeCoordinates'
+      default_language:
+        type: string
+      default_template:
+        type: string
+      default_variety:
+        type: string
+      id:
+        type: string
+      label:
+        type: string
+      local_flavor_tags:
+        items:
+          type: string
+        type: array
+      look:
+        $ref: '#/definitions/RegionLook'
+      residents:
+        items:
+          $ref: '#/definitions/Resident'
+        type: array
+      time_zone:
+        description: IANA name of the zone people there set their clocks by.
+        type: string
+    required:
+    - architecture_seed
+    - climate_biome
+    - coordinates
+    - default_language
+    - default_template
+    - default_variety
+    - id
+    - label
+    - local_flavor_tags
+    - look
+    - residents
+    - time_zone
+    type: object
+properties:
+  regions:
+    items:
+      $ref: '#/definitions/WorldRegion'
+    type: array
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0.0
+    type: integer
+required:
+- regions
+- revision
+- schema_version
+title: WorldRegions
+type: object

@@ -14,7 +14,7 @@ mod snapshot;
 mod startup;
 mod workspace;
 
-use creation::{create_conversation, create_persona};
+pub(crate) use creation::{create_conversation, create_persona};
 use schema::GENERATION_SCHEMA;
 pub(crate) use schema::SCHEMA_VERSION;
 pub(super) use schema::{validate_current_schema, validate_database};

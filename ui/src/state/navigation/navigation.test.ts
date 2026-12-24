@@ -7,9 +7,9 @@ import { useNavigationStore } from './navigation'
 const store = () => useNavigationStore.getState()
 
 describe('navigation store', () => {
-  it('starts on the guided surface with everything closed', () => {
+  it('starts on the World primary home surface with everything closed', () => {
     const state = store()
-    expect(state.page).toBe('guided')
+    expect(state.page).toBe('world')
     expect(state.mobileSurface).toBe('chat')
     expect([state.historyOpen, state.overlay, state.skillsOpened, state.settingsBusy]).toEqual([false, null, false, false])
     expect(state.newChatAction).toBeNull()
@@ -72,13 +72,13 @@ describe('navigation store', () => {
     expect(store().progressTab).toBe('xp')
   })
 
-  it('goes home to the conversation with everything over it closed', () => {
+  it('goes home to the World map with everything over it closed', () => {
     store().openConversation('panel')
     store().setHistoryOpen(true)
     store().showOverlay('more')
     store().goHome()
     const state = store()
-    expect([state.page, state.mobileSurface, state.historyOpen, state.overlay]).toEqual(['guided', 'chat', false, null])
+    expect([state.page, state.historyOpen, state.overlay]).toEqual(['world', false, null])
   })
 
   it.each(['guided', 'skills'] as const)('returns from %s after Drill with the coach panel retained', page => {
@@ -118,7 +118,7 @@ describe('navigation store', () => {
     const state = store()
     expect(state.settingsBusy).toBe(false)
     expect(state.overlay).toBeNull()
-    expect(state.page).toBe('guided')
+    expect(state.page).toBe('world')
     expect(state.newChatAction).toBeNull()
   })
 })

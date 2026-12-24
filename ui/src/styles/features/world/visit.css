@@ -1,0 +1,37 @@
+/* The row over a conversation with a villager: a strip of the village's own paper
+   between the app's bar and the chat. One row at every width; what matters least
+   gives way first. */
+
+.conversation-holder { flex-direction: column; }
+
+.visit-strip {
+  flex: none; display: flex; align-items: center; gap: var(--space-8); min-width: 0; padding: var(--space-5) var(--space-8) calc(var(--space-5) + var(--world-pixel));
+  container: visit / inline-size; color: var(--world-ink); background: var(--world-paper);
+  font: var(--weight-medium) var(--type-ui) var(--world-latin), var(--font-sans);
+  box-shadow: inset 0 var(--world-pixel) var(--world-paper-lit), inset 0 calc(-1 * var(--world-pixel)) var(--world-wood);
+  animation: strip-lower var(--dur-slow) var(--ease-out);
+}
+.visit-strip [lang] { font-family: var(--world-latin), var(--font-sans); }
+.visit-strip > .portrait { align-self: center; margin-inline-start: var(--space-2); }
+.visit-back, .visit-hearts, .visit-earned { flex: none; }
+.visit-back { white-space: nowrap; }
+.visit-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-body); }
+.visit-errand { display: flex; align-items: center; gap: var(--space-5); min-width: 0; margin-inline-start: auto; }
+.visit-errand > span:not(.item-picture), .visit-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visit-errand > .world-button { min-height: var(--control-height-sm); flex: none; }
+.visit-hint { margin-inline-start: auto; color: var(--world-ink-soft); }
+.visit-earned { margin-inline-start: auto; padding: 0 var(--space-2); animation: earned-hop var(--dur-slow) steps(4) backwards; }
+.visit-errand + .visit-earned { margin-inline-start: 0; }
+
+@container visit (max-width: 780px) { .visit-hint { display: none; } }
+@container visit (max-width: 600px) { .visit-back > span { display: none; } .visit-back { width: var(--control-height); padding: 0; } }
+/* The name is right below on the chat's own bar; how well they know each other is not. */
+@container visit (max-width: 460px) {
+  .visit-name, .visit-hearts:has(~ .visit-errand) { display: none; }
+}
+
+@media (pointer: coarse) {
+  .visit-errand > .world-button { min-height: var(--touch-target); }
+}
+
+:where(:root[data-motion='reduced']) :is(.visit-strip, .visit-earned) { animation: none; }

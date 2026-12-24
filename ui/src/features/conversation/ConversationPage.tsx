@@ -27,6 +27,7 @@ import { ErrorDetails } from '../../components/feedback/ErrorDetails'
 import { RequestFailure } from './messages/RequestFailure'
 import { PendingTurn } from './messages/PendingTurn'
 import { useTurnDisplayKeys } from './messages/useTurnDisplayKeys'
+import { usePartnerFirst } from './session/usePartnerFirst'
 import { usePendingMessage } from './session/usePendingMessage'
 import { ReadingPreferencesProvider } from '../../components/reading/ReadingPreferences'
 import { configureRewardSounds, stopRewardSounds } from '../../platform/audio/reward-sounds'
@@ -94,6 +95,8 @@ export default function ConversationPage({
   onNewChatReady,
   onSkillStartReady,
   onGuideActionReady,
+  onOpenChatReady,
+  onPartnerChange,
 }: {
   active: boolean
   /// The explanation-language picker, kept in the conversation settings panel.
@@ -106,6 +109,11 @@ export default function ConversationPage({
   onNewChatReady?: (action: (() => void) | null) => void
   onGuideActionReady?: (action: RunGuideAction | null) => void
   onSkillStartReady?: (action: ((language: string, variety: string, skillId: string, subskillId?: string | null) => Promise<void>) | null) => void
+  /// Opens a chat the learner has walked into: its partner speaks first when
+  /// nothing has been said there yet.
+  onOpenChatReady?: (action: ((conversationId: string) => Promise<void>) | null) => void
+  /// The contact the open conversation is with, or null for none.
+  onPartnerChange?: (contactId: string | null) => void
   onOpenSettings?: () => void
 }) {
   const tr = useI18n()
@@ -435,6 +443,11 @@ export default function ConversationPage({
   }
   const submitRef = useRef(submitText)
   submitRef.current = submitText
+  const { greet, arriving } = usePartnerFirst({
+    chatId: currentChatId,
+    begun: snapshot && startConfiguration ? snapshot.opening !== null || turns.length > 0 || pendingMessage !== null : null,
+    start: startConfiguration && connection?.configured !== false ? () => startConversation(startConfiguration) : null,
+  })
 
   async function startConversation(configuration: ConversationStartConfig) {
     if (acceptingSend.current || sending) throw new Error('A conversation action is already pending.')
@@ -552,6 +565,15 @@ export default function ConversationPage({
     onNewChatReady?.(settings && !sending ? () => { void startNewConversation() } : null)
     return () => onNewChatReady?.(null)
   }, [onNewChatReady, settings, sending, startNewConversation])
+
+  useEffect(() => {
+    onOpenChatReady?.(async id => { await openChat(id); greet(id) })
+    return () => onOpenChatReady?.(null)
+  }, [onOpenChatReady, openChat, greet])
+
+  // Between two chats the last partner stands until the next one has been read.
+  const partnerId = currentChatId && !details.conversation ? undefined : details.contact?.id ?? null
+  useEffect(() => { if (partnerId !== undefined) onPartnerChange?.(partnerId) }, [onPartnerChange, partnerId])
 
   const savingReading = useSettingsStore((state) => state.savingPreference)
   const toggleSetting = useSettingsStore((state) => state.setPreference)
@@ -867,7 +889,7 @@ export default function ConversationPage({
               </button>
             </div>
           ) : turns.length === 0 && !readError && !error && !pendingMessage && (
-            snapshot && (snapshot.opening ? <OpeningStatus snapshot={snapshot} onActivity={() => useNavigationStore.getState().showOverlay('activity')} /> : startConfiguration && <ConversationStart conversationId={snapshot.conversationId} value={startConfiguration} onChange={value => setStartDraft({ id: snapshot.conversationId, value })} partnerSymbol={contactChoices.find(choice => choice.id === activeContactId)?.symbol} partnerName={details.persona ? personaName(details.persona.details) : undefined} key={snapshot.conversationId} topics={snapshot.topicChoices} busy={sending || pendingReply} onStart={startConversation} targetTag={targetLanguage?.languageTag ?? undefined} targetDir={rtl ? 'rtl' : 'ltr'} recording={mic.recording} transcribing={mic.transcribing} canPartnerStart={!input.trim() && !mic.recording && !mic.transcribing} onChangePartner={() => setPartnerMenuOpen(true)} onAboutPartner={details.persona ? () => setEditingPersonaId(details.persona!.id) : undefined} />)
+            snapshot && (snapshot.opening || arriving ? <OpeningStatus snapshot={snapshot} starting={arriving} onActivity={() => useNavigationStore.getState().showOverlay('activity')} /> : startConfiguration && <ConversationStart conversationId={snapshot.conversationId} value={startConfiguration} onChange={value => setStartDraft({ id: snapshot.conversationId, value })} partnerSymbol={contactChoices.find(choice => choice.id === activeContactId)?.symbol} partnerName={details.persona ? personaName(details.persona.details) : undefined} key={snapshot.conversationId} topics={snapshot.topicChoices} busy={sending || pendingReply} onStart={startConversation} targetTag={targetLanguage?.languageTag ?? undefined} targetDir={rtl ? 'rtl' : 'ltr'} recording={mic.recording} transcribing={mic.transcribing} canPartnerStart={!input.trim() && !mic.recording && !mic.transcribing} onChangePartner={() => setPartnerMenuOpen(true)} onAboutPartner={details.persona ? () => setEditingPersonaId(details.persona!.id) : undefined} />)
           )}
           {snapshot?.phraseSeed && <details><summary>{tr('Starting phrase')}</summary><p dir="auto">{snapshot.phraseSeed}</p></details>}
           {activeTurns.map(turn => renderTurn(turn))}

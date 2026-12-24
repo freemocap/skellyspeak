@@ -1,0 +1,167 @@
+import { noise2 } from '../../../domain/world/noise'
+import type { Placed, Plot, TownMap } from '../../../domain/world/town'
+import type { RegionLook } from '../../../generated/contracts'
+import { building, vacantLot, type Building, type BuildingKind, type BuildingLook } from './buildings'
+import { plant, type PlantKind } from './flora'
+import * as furniture from './furniture'
+import type { Prop } from './furniture'
+import { CLEAR, RAMPS } from './palette'
+import { at, put, shade, type Sprite } from './pixels'
+
+/** One thing standing on the ground, ready to be drawn in order of `y`. */
+export interface StageItem {
+  key: string
+  frames: readonly Sprite[]
+  glow: Sprite | null
+  x: number
+  y: number
+  anchor: { x: number; y: number }
+  /** How far the top bends in the wind, in pixels. */
+  sway: number
+  /** Width of the soft shade it casts on the ground; 0 casts none. */
+  shade: number
+  /** Radius of the light it throws after dark; 0 throws none. */
+  light: number
+  lightRise: number
+  bobbing: boolean
+  /** The plot it belongs to, if any. */
+  slotId: string | null
+  /** Whether pressing it means visiting that plot: the house itself, the notice
+   * board of the square, the fence and gate of the garden. */
+  sign: boolean
+  smoke: { x: number; y: number } | null
+}
+
+const PLACES: Record<string, BuildingKind> = { shop: 'shop', home: 'home', cafe: 'cafe', workshop: 'workshop' }
+
+export function buildingLook(look: RegionLook, archetypeId: string, order: number): BuildingLook {
+  // One dome is a landmark; four in a row is a pattern.
+  const roof = look.roof === 'dome' && archetypeId !== 'cafe' && archetypeId !== 'home' ? 'flat' : look.roof
+  return {
+    wall: look.wall, roof, roofPaint: look.roof_paint, frame: look.frame, arched: look.arched, chimney: look.chimneys,
+    paint: look.paints[order % look.paints.length], accent: look.accents[order % look.accents.length],
+  }
+}
+
+/** Snow lying on every upward face of a finished picture. */
+export function snowed(source: Sprite, seed: number, depth: number): Sprite {
+  const result: Sprite = { width: source.width, height: source.height, data: source.data.slice() }
+  for (let x = 0; x < source.width; x += 1) {
+    let run = -1
+    for (let y = 0; y < source.height; y += 1) {
+      if (at(source, x, y) === CLEAR) { run = -1; continue }
+      run += 1
+      if (run === 0) continue
+      const drift = depth * (0.6 + noise2(x / 4, 2, seed) * 0.8)
+      if (run > drift || y > source.height - 24) { if (run > depth * 1.5) break; continue }
+      put(result, x, y, shade(RAMPS.snow, 0.98 - (run / drift) * 0.46))
+    }
+  }
+  return result
+}
+
+/** The picture for one building plot at one tier; also used for the upgrade panel. */
+export function plotBuilding(plot: Pick<Plot, 'archetypeId'>, tier: number, look: RegionLook, order: number, seed: number, snowy: boolean): Building | null {
+  const kind = PLACES[plot.archetypeId]
+  if (tier < 1) return vacantLot(seed + order, RAMPS[look.frame])
+  if (!kind) return null
+  const drawn = building(kind, tier, buildingLook(look, plot.archetypeId, order), seed + order)
+  return snowy ? { ...drawn, art: snowed(drawn.art, seed + order, 9) } : drawn
+}
+
+const LANDMARKS = { tree: 1.15, fruit: 0.86 }
+const GARDEN_SIGNS: ReadonlySet<Placed['kind']> = new Set(['fence', 'post', 'trellis', 'greenhouse'])
+
+/** Pictures repeat: a village has a handful of tree shapes, not one per tree. */
+const VARIETY = 9
+
+/** Stands everything up, one thing at a time, nearest the viewer last. */
+export function* dressingStage(map: TownMap, look: RegionLook, seed: number, snowy: boolean): Generator<void, StageItem[], void> {
+  const cache = new Map<string, Prop>()
+  const cached = (key: string, draw: () => Prop): Prop => {
+    const known = cache.get(key)
+    if (known) return known
+    const made = draw()
+    cache.set(key, made)
+    return made
+  }
+  const growing = (kind: PlantKind, variant: number, size: number) => cached(`${kind}-${variant % VARIETY}-${size}`, () => {
+    const art = plant(kind, seed + (variant % VARIETY) * 17, size, snowy)
+    return { art, glow: null, anchor: { x: Math.floor(art.width / 2), y: art.height - 2 } }
+  })
+  const items: StageItem[] = []
+  const garden = map.plots.find(plot => plot.archetypeId === 'garden')?.slotId ?? null
+  const add = (prop: Placed, art: Prop, extra: Partial<StageItem> = {}) => items.push({
+    key: `${prop.kind}-${prop.x}-${prop.y}`, frames: [art.art], glow: art.glow, x: prop.x, y: prop.y, anchor: art.anchor,
+    sway: 0, shade: 0, light: 0, lightRise: 0, bobbing: false, slotId: prop.slotId, smoke: null,
+    sign: prop.kind === 'board' || (prop.slotId === garden && GARDEN_SIGNS.has(prop.kind)), ...extra,
+  })
+  const accent = RAMPS[look.accents[0]]
+  const second = RAMPS[look.accents[look.accents.length - 1]]
+  const roofing = RAMPS[look.roof_paint]
+  for (const prop of map.props) {
+    yield
+    switch (prop.kind) {
+      case 'tree': {
+        const kind = look.trees[prop.variant % look.trees.length]
+        const size = [0.92, 1.04, LANDMARKS.tree][Math.floor(prop.variant / 7) % 3]
+        const art = growing(kind, prop.variant, size)
+        add(prop, art, { sway: kind === 'cactus' ? 0 : 1, shade: Math.round(art.art.width * 0.62) })
+        break
+      }
+      case 'fruit': add(prop, growing('citrus', prop.variant, LANDMARKS.fruit), { sway: 1, shade: 20 }); break
+      case 'bush': { const art = growing(look.shrubs[prop.variant % look.shrubs.length], prop.variant, 1); add(prop, art, { shade: Math.round(art.art.width * 0.7) }); break }
+      case 'flowers': if (!snowy) add(prop, growing('flowers', prop.variant, 1), { sway: 0.6 }); break
+      case 'reeds': add(prop, growing('reeds', prop.variant, 1), { sway: 1 }); break
+      case 'rock': add(prop, cached(`rock-${prop.variant % 7}`, () => furniture.rock(prop.variant % 7, RAMPS[look.cliff])), { shade: 14 }); break
+      case 'lamp': add(prop, look.lamp === 'paper' ? cached('lantern', () => furniture.paperLantern(accent)) : cached('lamp', furniture.lamp), { shade: 8, light: 46, lightRise: look.lamp === 'paper' ? 26 : 34 }); break
+      case 'bench': add(prop, cached('bench', furniture.bench), { shade: 28 }); break
+      case 'board': add(prop, cached('board', furniture.noticeBoard), { shade: 26 }); break
+      case 'well': add(prop, cached('well', () => furniture.well(roofing)), { shade: 34 }); break
+      case 'fountain': {
+        const frames = [0, 1, 2, 3].map(frame => furniture.fountain(frame, RAMPS[look.stone]))
+        add(prop, frames[0], { frames: frames.map(frame => frame.art), shade: 62 })
+        break
+      }
+      case 'pavilion': add(prop, cached('pavilion', () => furniture.pavilion(roofing, accent)), { shade: 104, light: 70, lightRise: 40 }); break
+      case 'flag': {
+        const frames = [0, 1, 2, 3].map(frame => furniture.flagpole(prop.variant < 0 ? accent : second, frame))
+        add(prop, frames[0], { frames: frames.map(frame => frame.art), shade: 8 })
+        break
+      }
+      case 'table': add(prop, cached(`table-${prop.variant % 2}`, () => furniture.cafeTable(prop.variant % 2 ? second : accent)), { shade: 30 }); break
+      case 'woodpile': add(prop, cached('woodpile', furniture.woodpile), { shade: 28 }); break
+      case 'haystack': add(prop, cached('haystack', furniture.haystack), { shade: 24 }); break
+      case 'fence': add(prop, cached('fence', () => furniture.fence(false)), {}); break
+      case 'post': add(prop, cached('post', () => furniture.fence(true)), {}); break
+      case 'crop': add(prop, cached(`crop-${prop.variant}`, () => furniture.crop(prop.variant >> 2, snowy ? 0 : prop.variant & 3)), { sway: 0.6 }); break
+      case 'trellis': add(prop, cached('trellis', () => furniture.trellis(RAMPS.pink)), {}); break
+      case 'greenhouse': add(prop, cached('greenhouse', () => furniture.greenhouse(RAMPS.white)), { shade: 90, light: 60, lightRise: 24 }); break
+      case 'boat': add(prop, cached(`boat-${prop.variant}`, () => furniture.boat(prop.variant % 2 ? accent : second, false)), { bobbing: true }); break
+      case 'sailboat': add(prop, cached('sailboat', () => furniture.boat(accent, true)), { bobbing: true }); break
+      case 'landmark': {
+        if (look.landmark === 'lighthouse') add(prop, cached('lighthouse', () => furniture.lighthouse(accent)), { shade: 40, light: 90, lightRise: 98 })
+        else if (look.landmark === 'windmill') {
+          add(prop, cached('windmill', () => furniture.windmill(RAMPS[look.paints[0]], RAMPS.thatch)), { shade: 44 })
+          const turning = Array.from({ length: 10 }, (_, step) => furniture.sails((step / 10) * (Math.PI / 3)))
+          add({ ...prop, y: prop.y + 1 }, turning[0], { key: `sails-${prop.x}`, frames: turning.map(turn => turn.art), anchor: { x: 42, y: 42 + 56 } })
+        }
+        else if (look.landmark === 'pines') for (const [dx, dy] of [[-18, -6], [14, -10], [0, 6]]) {
+          const art = growing(look.trees[0], prop.variant + dx + 40, 1.15)
+          add({ ...prop, x: prop.x + dx, y: prop.y + dy }, art, { sway: 1, shade: Math.round(art.art.width * 0.62) })
+        }
+        break
+      }
+    }
+  }
+  for (const [order, plot] of map.plots.entries()) {
+    yield
+    const drawn = plotBuilding(plot, plot.tier, look, order, seed, snowy)
+    if (!drawn) continue
+    items.push({
+      key: `plot-${plot.slotId}`, frames: [drawn.art], glow: drawn.glow, x: plot.foot.x, y: plot.foot.y, anchor: drawn.anchor,
+      sway: 0, shade: plot.tier < 1 ? 0 : drawn.half * 2 + 10, light: plot.tier < 1 ? 0 : 58, lightRise: 12, bobbing: false, slotId: plot.slotId, sign: true, smoke: drawn.smoke,
+    })
+  }
+  return items.sort((a, b) => a.y - b.y || a.x - b.x)
+}

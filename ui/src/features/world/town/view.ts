@@ -1,0 +1,261 @@
+import { fractal2 } from '../../../domain/world/noise'
+import type { Heading, Point } from '../../../domain/world/walker'
+import { cssFrom, edgeOf, toCanvas } from '../art/canvas'
+import { groundShadow } from '../art/furniture'
+import { coin } from '../art/icons'
+import { PERSON } from '../art/people'
+import type { Lens } from './camera'
+import { SHEET_ROW } from './folk'
+import { cloudShade, daylight, lampPool, lampStrength } from './light'
+import { picture, type Mote } from './motes'
+import type { Scenery, Thing } from './scenery'
+
+/** Puts one moment of a village on the canvas. It draws at the screen's own
+ * resolution with every art pixel a whole number of screen pixels, so people move
+ * smoothly while the art stays sharp. */
+
+export interface Figure extends Point {
+  id: string
+  heading: Heading
+  frame: number
+  sheet: HTMLCanvasElement
+}
+
+/** A coin on its way out of the village: it starts in the world, wherever the camera
+ * is by then, and ends at a place on the screen, in screen pixels. */
+export interface Flight { from: Point; over: Point; to: Point; wait: number; age: number; span: number }
+
+export interface Moment {
+  scenery: Scenery
+  lens: Lens
+  /** Top left corner of the view, in world pixels. */
+  eye: Point
+  /** Seconds this village has been open. */
+  clock: number
+  sunDegrees: number
+  still: boolean
+  figures: readonly Figure[]
+  motes: readonly Mote[]
+  /** Whoever or whatever is within reach or pointed at: a figure's or a plot's id. */
+  picked: string | null
+  /** The learner, whose view of themselves is never blocked. */
+  hero: Point
+  veils: ReadonlyMap<string, number>
+  stirs: ReadonlyMap<string, number>
+  /** A building being worked on, or springing up finished. */
+  jolt: { slotId: string; kind: 'work' | 'rise'; age: number } | null
+  mark: (Point & { age: number }) | null
+  flights: readonly Flight[]
+}
+
+export interface TownView {
+  resize: (width: number, height: number) => void
+  draw: (moment: Moment) => void
+}
+
+const FLUTTER = 7
+const once = <T,>(make: () => T) => { let made: T | null = null; return () => (made ??= make()) }
+const clouds = once(() => toCanvas(cloudShade(256, (x, y) => fractal2(x / 52, y / 38, 91, 3))))
+const footShade = once(() => toCanvas(groundShadow(13, 5)))
+const coins = once(() => Array.from({ length: 6 }, (_, frame) => toCanvas(coin(frame))))
+const pools = new Map<number, HTMLCanvasElement>()
+const pool = (radius: number) => { const made = pools.get(radius) ?? toCanvas(lampPool(radius)); pools.set(radius, made); return made }
+
+/** Height and width of something springing up: flat, then tall, then settled. */
+export function spring(age: number): { wide: number; tall: number } {
+  const wobble = Math.exp(-6.5 * age) * Math.cos(age * 19)
+  return { wide: 1 + wobble * 0.22, tall: 1 - wobble * 0.46 }
+}
+
+export function createTownView(canvas: HTMLCanvasElement): TownView {
+  const view = canvas.getContext('2d', { alpha: false })
+  const shade = document.createElement('canvas')
+  const light = shade.getContext('2d')
+
+  function draw(moment: Moment): void {
+    if (!view || !light) return
+    const { scenery, lens, eye, clock, still } = moment
+    const { zoom } = lens
+    const dark = lampStrength(moment.sunDegrees)
+    const seen = { left: eye.x - 4, top: eye.y - 4, right: eye.x + lens.width + 4, bottom: eye.y + lens.height + 4 }
+    const sx = (x: number) => Math.round((x - eye.x) * zoom)
+    const sy = (y: number) => Math.round((y - eye.y) * zoom)
+    const blit = (art: CanvasImageSource, x: number, y: number, width: number, height: number) => view.drawImage(art, sx(x), sy(y), width * zoom, height * zoom)
+
+    view.imageSmoothingEnabled = false
+    view.globalAlpha = 1
+    view.globalCompositeOperation = 'source-over'
+
+    const lay = (art: HTMLCanvasElement) => {
+      const left = Math.max(0, Math.floor(eye.x))
+      const top = Math.max(0, Math.floor(eye.y))
+      const width = Math.min(art.width - left, Math.ceil(lens.width) + 2)
+      const height = Math.min(art.height - top, Math.ceil(lens.height) + 2)
+      if (width > 0 && height > 0) view.drawImage(art, left, top, width, height, sx(left), sy(top), width * zoom, height * zoom)
+    }
+    // Beside a panel the view can run past the edge of the village, on any side.
+    if (eye.x < 0 || eye.y < 0 || eye.x + lens.width > scenery.land.width || eye.y + lens.height > scenery.land.height) {
+      view.fillStyle = scenery.beyond
+      view.fillRect(0, 0, canvas.width, canvas.height)
+    }
+    lay(scenery.land)
+    lay(scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length])
+
+    if (moment.mark) {
+      const { x, y, age } = moment.mark
+      const reach = 3 + Math.min(1, age * 5) * 4
+      view.globalAlpha = Math.max(0, 1 - age / 0.6)
+      view.fillStyle = 'cornsilk'
+      for (let step = 0; step < 16; step += 1) {
+        const turn = (step / 16) * Math.PI * 2
+        view.fillRect(sx(Math.round(x + Math.cos(turn) * reach)), sy(Math.round(y + Math.sin(turn) * reach * 0.5)), zoom, zoom)
+      }
+      view.globalAlpha = 1
+    }
+
+    const outlined = (art: HTMLCanvasElement, paint: (source: HTMLCanvasElement, dx: number, dy: number) => void) => {
+      const edge = edgeOf(art)
+      const reach = Math.max(1, Math.round(zoom * 0.7))
+      for (const [dx, dy] of [[-reach, 0], [reach, 0], [0, -reach], [0, reach]]) paint(edge, dx, dy)
+    }
+
+    const stand = (thing: Thing) => {
+      const art = thing.frames[still || thing.frames.length === 1 ? 0 : Math.floor(clock * FLUTTER) % thing.frames.length]
+      const left = thing.x - thing.anchor.x
+      const top = thing.y - thing.anchor.y
+      if (left > seen.right || left + art.width < seen.left || top > seen.bottom || top + art.height < seen.top) return
+      const wide = art.width * zoom
+      const x = sx(left)
+      const y = sy(top) + (thing.bobbing && !still ? Math.round(Math.sin(clock * 1.5 + thing.x) * zoom * 0.9) : 0)
+      const jolt = moment.jolt && moment.jolt.slotId === thing.slotId ? moment.jolt : null
+      const veil = moment.veils.get(thing.key) ?? 1
+      view.globalAlpha = veil
+      if (jolt) {
+        const { wide: stretch, tall } = jolt.kind === 'rise' ? spring(jolt.age) : { wide: 1, tall: 1 }
+        const shake = jolt.kind === 'work' ? Math.round(Math.sin(jolt.age * 62)) * Math.max(1, zoom >> 1) : 0
+        const foot = sx(thing.x)
+        const floor = sy(thing.y)
+        view.drawImage(art, Math.round(foot - thing.anchor.x * zoom * stretch) + shake, Math.round(floor - thing.anchor.y * zoom * tall), Math.round(wide * stretch), Math.round(art.height * zoom * tall))
+      } else {
+        const stir = moment.stirs.get(thing.key) ?? 0
+        if ((thing.sway > 0 && !still) || stir > 0) {
+          // Gusts cross the village from west to east; tops move most, roots not at all.
+          const gust = 0.35 + 0.65 * Math.max(0, Math.sin(clock * 0.55 - thing.x * 0.008 + thing.y * 0.003))
+          const bend = Math.sin(clock * 1.9 + thing.x * 0.31) * gust * thing.sway * zoom * 0.55 + Math.sin(clock * 21) * stir * zoom * 0.7
+          const cut = [Math.round(art.height * 0.34), Math.round(art.height * 0.62)]
+          const band = (from: number, to: number, share: number) => view.drawImage(art, 0, from, art.width, to - from, x + Math.round(bend * share), y + from * zoom, wide, (to - from) * zoom)
+          band(cut[1], art.height, 0)
+          band(cut[0], cut[1], 0.5)
+          band(0, cut[0], 1)
+        } else {
+          if (thing.sign && moment.picked === thing.slotId) outlined(art, (edge, dx, dy) => view.drawImage(edge, x + dx, y + dy, wide, art.height * zoom))
+          view.drawImage(art, x, y, wide, art.height * zoom)
+        }
+        if (thing.glow && dark > 0) {
+          view.globalAlpha = dark * veil
+          view.drawImage(thing.glow, x, y, wide, art.height * zoom)
+        }
+      }
+      view.globalAlpha = 1
+    }
+
+    const appear = (figure: Figure) => {
+      const { width, height, anchorX, anchorY } = PERSON
+      if (figure.x + width < seen.left || figure.x - width > seen.right || figure.y < seen.top || figure.y - height > seen.bottom) return
+      const x = sx(figure.x - anchorX)
+      const y = sy(figure.y - anchorY)
+      const paint = (source: HTMLCanvasElement, dx: number, dy: number) => view.drawImage(source, figure.frame * width, SHEET_ROW[figure.heading] * height, width, height, x + dx, y + dy, width * zoom, height * zoom)
+      blit(footShade(), figure.x - 6, figure.y - 3, 13, 5)
+      if (moment.picked === figure.id) outlined(figure.sheet, paint)
+      paint(figure.sheet, 0, 0)
+    }
+
+    let next = 0
+    for (const thing of scenery.things) {
+      while (next < moment.figures.length && moment.figures[next].y <= thing.y) appear(moment.figures[next++])
+      stand(thing)
+    }
+    while (next < moment.figures.length) appear(moment.figures[next++])
+
+    const scatter = (mote: Mote) => {
+      const { art, alpha } = picture(mote)
+      if (alpha <= 0) return
+      view.globalAlpha = alpha
+      blit(art, mote.x - (art.width >> 1), mote.y - (art.height >> 1), art.width, art.height)
+    }
+    for (const mote of moment.motes) if (mote.kind !== 'firefly') scatter(mote)
+    view.globalAlpha = 1
+
+    if (dark < 1 && !still) {
+      const tile = clouds()
+      const size = tile.width * 2
+      const drift = { x: clock * 7, y: clock * 2.2 }
+      view.globalAlpha = 1 - dark
+      for (let x = Math.floor((eye.x - drift.x) / size) * size + drift.x; x < seen.right; x += size)
+        for (let y = Math.floor((eye.y - drift.y) / size) * size + drift.y; y < seen.bottom; y += size) blit(tile, x, y, size, size)
+      view.globalAlpha = 1
+    }
+
+    const tint = daylight(moment.sunDegrees)
+    if (tint[0] + tint[1] + tint[2] < 765) {
+      const ox = Math.floor(eye.x)
+      const oy = Math.floor(eye.y)
+      const width = Math.ceil(lens.width) + 2
+      const height = Math.ceil(lens.height) + 2
+      if (shade.width !== width || shade.height !== height) { shade.width = width; shade.height = height }
+      light.globalCompositeOperation = 'source-over'
+      light.globalAlpha = 1
+      light.fillStyle = cssFrom(tint)
+      light.fillRect(0, 0, width, height)
+      if (dark > 0) {
+        const shine = (radius: number, x: number, y: number, strength: number) => {
+          const art = pool(radius)
+          light.globalAlpha = strength
+          light.drawImage(art, Math.round(x - radius - ox), Math.round(y - art.height / 2 - oy))
+        }
+        for (const thing of scenery.things) {
+          if (!thing.light) continue
+          const flicker = still ? 1 : 0.94 + Math.sin(clock * 7 + thing.x) * 0.03 + Math.sin(clock * 17.3 + thing.y) * 0.03
+          shine(thing.light, thing.x, thing.y - 3, dark * 0.86 * flicker)
+          if (thing.lightRise > 20) shine(26, thing.x, thing.y - thing.lightRise, dark * flicker)
+        }
+        // The learner carries a lantern, so nobody has to feel their way.
+        shine(38, moment.hero.x, moment.hero.y - 6, dark * 0.62)
+        // Windows and lamps themselves are not dimmed at all.
+        light.globalCompositeOperation = 'lighter'
+        light.globalAlpha = dark
+        for (const thing of scenery.things) if (thing.glow) light.drawImage(thing.glow, thing.x - thing.anchor.x - ox, thing.y - thing.anchor.y - oy)
+      }
+      view.globalCompositeOperation = 'multiply'
+      view.drawImage(shade, sx(ox), sy(oy), width * zoom, height * zoom)
+      view.globalCompositeOperation = 'source-over'
+    }
+    for (const mote of moment.motes) if (mote.kind === 'firefly') scatter(mote)
+    view.globalAlpha = 1
+
+    const scale = Math.max(1, Math.round(zoom * 0.7))
+    for (const flight of moment.flights) {
+      const t = Math.max(0, Math.min(1, (flight.age - flight.wait) / flight.span))
+      if (flight.age < flight.wait) continue
+      // Out in a scatter, a beat in the air, then drawn in ever faster.
+      const out = Math.min(1, t / 0.4)
+      const home = Math.max(0, (t - 0.34) / 0.66) ** 2.4
+      const easeOut = 1 - (1 - out) ** 3
+      const art = coins()[Math.floor(flight.age * 14) % 6]
+      const [startX, startY] = [sx(flight.from.x), sy(flight.from.y)]
+      // Paid by somebody at the top of the screen, they still scatter in sight.
+      const [overX, overY] = [sx(flight.over.x), Math.max(art.height * scale, sy(flight.over.y))]
+      const x = startX + (overX - startX) * easeOut + (flight.to.x - overX) * home
+      const y = startY + (overY - startY) * easeOut + (flight.to.y - overY) * home
+      view.drawImage(art, Math.round(x - (art.width * scale) / 2), Math.round(y - (art.height * scale) / 2), art.width * scale, art.height * scale)
+    }
+  }
+
+  return {
+    resize(width, height) {
+      if (canvas.width !== width) canvas.width = width
+      if (canvas.height !== height) canvas.height = height
+    },
+    draw,
+  }
+}

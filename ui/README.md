@@ -40,17 +40,18 @@ infrastructure.
 | --- | --- |
 | `app/` | `shell/`, `windows/`, `navigation/`, `shortcuts/`; startup and composition remain at the root |
 | `features/conversation/` | `session/`, `messages/`, `composer/`, `reading/`, `coaching/`, `partners/`, `progress/`, `speech/`; composed by `ConversationPage.tsx` |
+| `features/world/` | The home screen: `globe/`, `town/` and the pixel-art `art/` they are drawn with; `WorldPage.tsx` moves between them and `VisitStrip.tsx` sits over a villager's chat |
 | `features/drill/` | Manual phrase/attempt composition, session/visit lifecycle and recording storage controls; uses shared reading components and `platform/audio/` |
 | `features/skills/` | `overview/`, `evidence/`, `learner/`; composed by `SkillsPage.tsx` |
 | `features/settings/` | `access/`, `appearance/`, `language/`, `workspace/`; composed by the settings dialog/modal |
 | `features/languages/` | In-app language browser and source/model inspection |
 | `features/activity/`, `features/startup/` | Small cohesive groups, kept flat |
 | `components/` | `controls/`, `dialogs/`, `feedback/`, `reading/`, `learning/`, `media/`, `localization/`, `layout/`, `persistence/` |
-| `state/` | `navigation/`, `session/`, `settings/`, `learning/`; shared initialization at the root |
-| `domain/` | `access/`, `audio/`, `input/`, `conversation/`, `reading/`, `language/`, `localization/`, `learning/`, `rewards/`, `update/` |
+| `state/` | `navigation/`, `session/`, `settings/`, `learning/`, `world/`; shared initialization at the root |
+| `domain/` | `access/`, `audio/`, `input/`, `conversation/`, `reading/`, `language/`, `localization/`, `learning/`, `rewards/`, `update/`, `world/` |
 | `domain/learning/` | `catalog/`, `evidence/`, `statistics/`, `rewards/` |
 | `platform/` | `ipc/`, `audio/`, `diagnostics/`, `appearance/`, `updates/` |
-| `styles/` | `foundations/`, `shell/`, `components/`, `features/conversation/`, `features/settings/`, `features/skills/`; ordered by `index.css` |
+| `styles/` | `foundations/`, `shell/`, `components/`, `features/conversation/`, `features/settings/`, `features/skills/`, `features/world/`; ordered by `index.css` |
 
 Conversation's partners, coaching and rewards still share its orchestration
 and context; they are submodules of that feature. Place a component with its feature
@@ -72,6 +73,26 @@ imports. Do not add ad hoc stylesheet imports to feature components.
 This pass grouped existing modules without decomposing their implementations.
 `src/types.ts` still mixes types from several areas; splitting it and the large
 components is separate work. `src/vite-env.d.ts` provides frontend type declarations.
+
+## Globe and village
+
+`domain/world/` decides where things stand, how people walk, where the coast and
+the sun are, and what a price is. `features/world/art/` paints sprites into plain
+arrays from a region's authored look; it touches no canvas, so it is tested
+directly. `globe/engine.ts` and `town/engine.ts` own their canvas and animation
+frame and stop while the page is hidden. React owns everything that is text or a
+button. Rust decides what is paid and charged; `state/world/world.ts` holds its
+latest snapshot and drops an answer that a later one has overtaken.
+
+Entering a village makes its language the practised one
+(`state/settings/practised-language.ts`). Choosing a language while the world is
+on screen goes to where it is spoken (`features/world/useLanguageChoice.ts`).
+Returning from Chat changes neither, so an open conversation stays open.
+
+Colors for pixel art live in `art/palette.ts`, because a canvas cannot read
+stylesheet tokens per pixel. Panels and controls around the scenes use tokens as
+everywhere else. See the
+[status note](../docs/notes/town-game-transition/04-what-is-built.md).
 
 ## Reply help and reading ownership
 
@@ -134,7 +155,9 @@ under root `tools/` because they resolve references across layers.
 Run `npm run previews:check` from the repository root to type-check all design
 previews against current production components. The conversation preview is at
 `/tools/conversation-preview.html`; its sample controls do not perform native
-operations or AI requests.
+operations or AI requests. `/tools/world-preview.html` shows the globe and
+villages on bundled content, and `/tools/app-preview.html` runs the whole app on an
+in-memory workspace; the first lines of each `.tsx` list their query options.
 
 Native commands and persistence belong to [native](../native/); the hosted API
 belongs to [server](../server/). `src/generated/contracts.ts` and

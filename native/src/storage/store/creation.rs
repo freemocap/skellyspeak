@@ -2,7 +2,7 @@ use super::*;
 
 /// The one place a persona and its contact are created, from the starter or from
 /// a generated result. The language is validated here.
-pub(super) fn create_persona(
+pub(crate) fn create_persona(
     db: &Connection,
     registry: &crate::configuration::Registry,
     learner: &str,
@@ -30,7 +30,7 @@ pub(super) fn create_persona(
 }
 
 /// The one place a conversation is created for a contact.
-pub(super) fn create_conversation(
+pub(crate) fn create_conversation(
     db: &Connection,
     contact_id: &str,
     language_id: &str,

@@ -214,6 +214,40 @@
   /* A band the recording could not carry: unavailable, not measured silence. */
   --spectrogram-unavailable: #4a4636;
 
+  /* ══ Colour: the world ═══════════════════════════════════════════════════
+     The village and globe draw their own pictures; these are the wooden frames,
+     paper and gold of the interface around them. They stay warm in every theme
+     so a menu always looks like it belongs to the place behind it. */
+  --world-paper: #f7e9cc;
+  --world-paper-lit: #fffaf0;
+  --world-paper-worn: #e3cba0;
+  --world-ink: #3f2a1d;
+  --world-ink-soft: #6a4a34;       /* 6.6:1 on paper */
+  --world-wood: #b8763f;
+  --world-wood-lit: #dca264;
+  --world-wood-worn: #8a5229;
+  --world-edge: #3a2015;           /* the dark line round every frame and button */
+  --world-gold: #f2b53c;
+  --world-gold-lit: #ffd873;
+  --world-gold-worn: #c9832a;
+  --world-gold-ink: #3b210c;
+  --world-heart: #c9303f;
+  --world-leaf: #4f8a38;
+  --world-shade: rgb(24 14 40 / 34%);
+  --world-veil: rgb(20 14 34 / 62%);  /* behind writing laid straight on the scene */
+  --world-on-scene: #fff4dc;
+  --world-space: #0e1330;             /* past the edge of the planet's picture */
+  --world-cloud: #e8f0f7;
+  --world-focus: #ffe9a8;
+  /* Goes ahead of --font-sans here: the shared stack opens with the script faces,
+     and the Arabic one also claims digits and punctuation, which prices need. */
+  --world-latin: 'IBM Plex Sans';
+  /* One drawn pixel of an interface frame, and of a small control. */
+  --world-pixel: 3px;
+  --world-pixel-fine: 2px;
+  /* Screen length of one village pixel; the village keeps it up to date. */
+  --world-unit: 3px;
+
   /* ══ Depth ═══════════════════════════════════════════════════════════════
      The depth preference (flat, default, raised, recessed) overrides the
      surface, floating and input shadows, the scrim and the surface fill. */
@@ -488,6 +522,22 @@
   --skill-reasons-connections: #87b651;
   --skill-reasons-connections-ink: #b9d69e;
   --ink-on-domain: var(--bg);
+  --world-paper: #33261f;
+  --world-paper-lit: #4b392e;
+  --world-paper-worn: #251a14;
+  --world-ink: #f6e6c9;
+  --world-ink-soft: #cfb391;
+  --world-wood: #80522f;
+  --world-wood-lit: #a9743f;
+  --world-wood-worn: #5b371e;
+  --world-edge: #150d09;
+  --world-gold: #e9a93a;
+  --world-gold-lit: #f8c862;
+  --world-gold-worn: #a86a1f;
+  --world-heart: #f0707a;
+  --world-leaf: #8cc46c;
+  --world-shade: rgb(0 0 0 / 46%);
+  --world-cloud: #b9c6de;
 }
 
 /* Palette variants of the dark theme. */

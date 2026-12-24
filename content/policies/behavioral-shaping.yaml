@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../rust-schemas/behavioral-shaping.yaml
+schema_version: 1
+revision: behavioral-shaping-2026-12-24
+policy_id: open-book-town-v2
+transparency:
+  open_book: true
+  no_deception: true
+  learner_inspectable: true
+  summary: >-
+    Every price, reward and chance the village uses to encourage speaking practice is
+    written here. The app shows the same numbers, and only the rules it applies.
+
+# In force. The village applies every number below, and its rules view shows them.
+onboarding:
+  scripted_arrival_enabled: true
+  starting_coins: 20
+  first_upgrade_discount_coins: 15
+  arrival_steps:
+    - greet_neighbor
+    - visit_shop_and_buy
+    - complete_first_upgrade
+# Coins are earned in conversations with villagers. A turn counts once, when the
+# reply shows the villager understood it; opening a conversation earns nothing.
+economy_rewards:
+  coins_per_understood_turn: 8
+  coins_per_self_repair: 15
+  coins_per_first_meeting: 15
+  coins_per_new_heart: 25
+  streak_multiplier_per_day_percent: 5
+  streak_multiplier_cap_percent: 50
+# Pointing at an item always works and costs full price. The language price uses
+# up one understood turn with that village's shopkeeper.
+shop_pricing:
+  gesture_assisted_allowed: true
+  target_language_discount_percent: 30
+  target_language_friendship_bonus: 5
+  gesture_friendship_bonus: 1
+growth:
+  town_xp_per_level: 50
+  town_xp_per_understood_turn: 5
+  town_xp_per_purchase: 8
+  town_xp_per_upgrade: 30
+  friendship_xp_per_heart: 25
+  friendship_xp_per_understood_turn: 3
+near_miss:
+  surface_when_within_percent: 35
+# Each understood turn draws once from this table. The draw is computed from the
+# turn itself, so asking again cannot change it.
+variable_rewards:
+  enabled: true
+  drop_table:
+    - id: tip-jar
+      label: Market tip jar
+      probability: 0.22
+      coin_amount: 6
+    - id: neighbors-thanks
+      label: A neighbor's thanks
+      probability: 0.08
+      coin_amount: 15
+
+# Planned. Nothing reads these blocks yet, so the rules view leaves them out.
+difficulty_pacing:
+  session_arc:
+    - min_turn: 1
+      max_turn: 2
+      target_band: easy_win
+    - min_turn: 3
+      max_turn: 3
+      target_band: flow
+    - min_turn: 4
+      max_turn: 5
+      target_band: stretch
+    - min_turn: 6
+      max_turn: null
+      target_band: challenge
+  rescue_triggers:
+    consecutive_struggle_turns: 2
+    discarded_recordings_in_turn: 2
+    hints_used_in_turn: 2
+  step_up_triggers:
+    consecutive_independent_turns: 3
+  post_repair_payoff_window_turns: 2
+soft_reentry:
+  gap_days_for_warmup: 2
+  friction_sessions_for_warmup: 1
+  warmup_turns: 2
+  warmup_target_band: easy_win
+  async_event_min_hours_away: 3
+quiet_mode:
+  enabled: true
+  allow_text_and_listening_checkin: true
+  counts_toward_streak: true

@@ -2,6 +2,7 @@
 //! Invalid bundled content blocks startup with ConfigLoadError.
 pub mod appearance;
 pub mod authoring;
+pub mod behavioral_shaping;
 mod citations;
 pub mod communication;
 pub mod communication_guides;
@@ -17,6 +18,9 @@ mod skill_conversation;
 mod skill_navigation;
 pub mod skills;
 pub mod speech;
+pub mod world;
+pub mod world_look;
+mod world_validation;
 pub(crate) use documents::ConversationPromptContent;
 mod identity;
 mod inspection;
@@ -74,6 +78,9 @@ pub struct Registry {
     feedback: FeedbackPolicy,
     estimator: EstimatorPolicy,
     game: GamePolicy,
+    world_regions: world::WorldRegions,
+    village_templates: world::VillageTemplates,
+    behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy,
     topics: Vec<documents::ConversationTopic>,
     conversation_prompt: documents::ConversationPromptContent,
     drill_instruction: String,
@@ -117,6 +124,18 @@ impl Registry {
     }
     pub fn feedback_policy(&self) -> &FeedbackPolicy {
         &self.feedback
+    }
+    pub fn world_regions(&self) -> &world::WorldRegions {
+        &self.world_regions
+    }
+    pub fn village_templates(&self) -> &world::VillageTemplates {
+        &self.village_templates
+    }
+    pub fn behavioral_shaping(&self) -> &behavioral_shaping::BehavioralShapingPolicy {
+        &self.behavioral_shaping
+    }
+    pub fn behavioral_shaping_hash(&self) -> String {
+        fingerprint(&self.behavioral_shaping)
     }
     pub fn catalog(&self) -> serde_json::Value {
         self.shared_practice_catalog()
@@ -512,3 +531,6 @@ mod guides_tests;
 
 #[cfg(test)]
 mod guide_grid_tests;
+
+#[cfg(test)]
+mod world_tests;

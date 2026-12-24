@@ -1,0 +1,45 @@
+import { useEffect, useMemo, useState } from 'react'
+import { seedFrom } from '../../domain/world/noise'
+import type { PersonLook } from '../../generated/contracts'
+import { useReducedMotion } from '../../platform/appearance/motion'
+import { portrait, type Expression } from './art/portraits'
+import { crop, type Sprite } from './art/pixels'
+import { PixelArt } from './PixelArt'
+
+const SPEAKING: Expression['mouth'][] = ['open', 'wide', 'open', 'closed']
+/** The part of a portrait that is recognised at a glance. */
+const FACE = [14, 10, 36, 36] as const
+
+/** Somebody's face. It blinks now and then, and its mouth moves while they speak.
+ * `close` leaves out the shoulders, for one row of an interface. */
+export function Portrait({ look, id, speaking = false, close = false, scale = 2 }: { look: PersonLook; id: string; speaking?: boolean; close?: boolean; scale?: number }) {
+  const still = useReducedMotion()
+  const seed = seedFrom(id) % 1000
+  const faces = useMemo(() => {
+    const drawn = new Map<string, Sprite>()
+    return (expression: Expression) => {
+      const key = `${expression.mouth}${expression.blink}`
+      const known = drawn.get(key)
+      if (known) return known
+      const whole = portrait(look, expression, seed)
+      const face = close ? crop(whole, ...FACE) : whole
+      drawn.set(key, face)
+      return face
+    }
+  }, [look, seed, close])
+  const [mouth, setMouth] = useState(0)
+  const [blink, setBlink] = useState(false)
+  useEffect(() => {
+    if (!speaking || still) return
+    const talk = setInterval(() => setMouth(step => step + 1), 110)
+    return () => clearInterval(talk)
+  }, [speaking, still])
+  useEffect(() => {
+    if (still) return
+    let timer: ReturnType<typeof setTimeout>
+    const wait = () => { timer = setTimeout(() => { setBlink(true); timer = setTimeout(() => { setBlink(false); wait() }, 130) }, 2200 + Math.random() * 3200) }
+    wait()
+    return () => clearTimeout(timer)
+  }, [still])
+  return <span className="portrait"><PixelArt art={faces({ mouth: speaking && !still ? SPEAKING[mouth % SPEAKING.length] : 'closed', blink })} scale={scale} /></span>
+}

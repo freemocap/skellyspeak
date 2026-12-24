@@ -1,6 +1,6 @@
 # policies
 
-`teaching-policy.yaml` declares teaching, feedback and reward configuration. `skill-credit.yaml` declares the main-skill correct-use threshold. Model instructions belong in `prompts/`; language facts belong in `languages/`.
+`teaching-policy.yaml` declares teaching, feedback and reward configuration. `skill-credit.yaml` declares the main-skill correct-use threshold. `behavioral-shaping.yaml` declares what practice in a village earns, the discount for asking in the language, level sizes and the chance of a tip. The app shows these numbers to the learner. Its last blocks (difficulty pacing, soft return, quiet mode) are marked planned: nothing reads them. Model instructions belong in `prompts/`; language facts belong in `languages/`.
 
 `guide-authoring.yaml` declares each target language's source explanation edition
 and the English, Spanish and Arabic bundled translation target. Source guides and

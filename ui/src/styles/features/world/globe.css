@@ -1,0 +1,92 @@
+/* The map of the world: the planet, the names on it, and the row of postcards. */
+
+.globe-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; cursor: grab; }
+.globe-canvas:active { cursor: grabbing; }
+
+/* Names of places. The globe moves them; it shows only as many as fit. */
+.globe-tags { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.globe-tag {
+  position: absolute; left: 0; top: 0; display: grid; justify-items: center; width: max-content; padding: var(--space-1) var(--space-5) var(--space-2);
+  color: var(--world-ink); background: var(--world-paper); font-size: var(--type-ui); line-height: var(--leading-tight); white-space: nowrap;
+  box-shadow: 0 calc(-1 * var(--world-pixel-fine)) var(--world-edge), 0 var(--world-pixel-fine) var(--world-edge), calc(-1 * var(--world-pixel-fine)) 0 var(--world-edge), var(--world-pixel-fine) 0 var(--world-edge);
+  opacity: 0; transition: opacity var(--dur-base) var(--ease-out);
+}
+.globe-tag > small { color: var(--world-ink-soft); font-size: var(--type-meta); }
+.globe-tag[data-shown] { opacity: 1; }
+.globe-tag[data-picked] { z-index: var(--z-raised); background: var(--world-paper-lit); }
+.globe-tag[data-settled] { color: var(--world-gold-ink); background: var(--world-gold); }
+.globe-tag[data-settled] > small { color: var(--world-gold-ink); }
+
+.globe-hud { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8); pointer-events: none; }
+.globe-hud > :is(button, .world-chip:not(.globe-title)) { pointer-events: auto; flex: none; }
+.globe-hud > :first-child { flex: 0 1 auto; min-width: 0; }
+.globe-hud > .world-button:first-child > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.globe-title { margin: 0; font-size: var(--type-ui); line-height: var(--leading-tight); text-wrap: balance; }
+.globe-rules { margin-inline-start: auto; }
+
+/* Postcards */
+.postcard-strip { position: absolute; inset: auto 0 0; display: flex; align-items: center; padding: 0 var(--space-6) var(--space-7); }
+/* A panel beside the map takes that end of the row. */
+.globe:has(> .scene-panel.side) > .postcard-strip { inset-inline-end: calc(336px + var(--space-10)); }
+.globe > .scene-panel.side { max-height: calc(100% - var(--control-height) - 3 * var(--space-10)); }
+.strip-step { z-index: var(--z-raised); }
+.strip-step .mirrored, [dir='rtl'] .strip-step > canvas { scale: -1 1; }
+[dir='rtl'] .strip-step .mirrored { scale: none; }
+.postcards { flex: 1; min-width: 0; display: flex; gap: var(--space-9); margin: 0; padding: var(--space-7) var(--space-9); list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; mask-image: linear-gradient(to right, transparent, var(--world-edge) var(--space-9) calc(100% - var(--space-9)), transparent); }
+.postcards > li { flex: none; display: flex; }
+.postcard {
+  display: flex; flex-direction: column; align-items: flex-start; padding: var(--space-4) var(--space-4) var(--space-5); border: 0; cursor: pointer; text-align: start;
+  color: var(--world-ink); background: var(--world-paper); font: var(--weight-regular) var(--type-ui) var(--world-latin), var(--font-sans); line-height: var(--leading-snug);
+  box-shadow:
+    inset 0 var(--world-pixel-fine) var(--world-paper-lit),
+    0 calc(-1 * var(--world-pixel-fine)) var(--world-edge), 0 var(--world-pixel-fine) var(--world-edge),
+    calc(-1 * var(--world-pixel-fine)) 0 var(--world-edge), var(--world-pixel-fine) 0 var(--world-edge),
+    0 calc(2 * var(--world-pixel-fine)) var(--world-shade);
+  transition: transform var(--dur-base) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.postcard:hover, .postcard:focus-visible { transform: translateY(calc(-2 * var(--world-pixel-fine))); background: var(--world-paper-lit); }
+.postcard:active { transform: none; }
+.postcard:focus-visible { outline: var(--focus-width) solid var(--world-focus); outline-offset: calc(2 * var(--world-pixel-fine)); }
+.postcard > strong { max-width: 100%; margin-top: var(--space-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--weight-semibold); }
+.postcard-note { color: var(--world-ink-soft); font-size: var(--type-meta); }
+/* Somewhere the learner lives, and the place being looked at. */
+.postcard[data-settled] { color: var(--world-gold-ink); background: var(--world-gold); }
+.postcard[data-settled]:is(:hover, :focus-visible) { background: var(--world-gold-lit); }
+.postcard[data-settled] > .postcard-note { color: var(--world-gold-ink); }
+.postcard[aria-current] { transform: translateY(calc(-2 * var(--world-pixel-fine))); outline: var(--world-pixel-fine) solid var(--world-focus); outline-offset: var(--world-pixel-fine); }
+
+.postcard-picture { display: block; flex: none; align-self: center; max-width: 100%; background: var(--world-paper-worn); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); overflow: clip; }
+.postcard-picture > canvas { animation: hydrate-arrive var(--dur-slow) var(--ease-out); }
+
+/* Founding a village */
+.place-speech { display: grid; gap: var(--space-1); }
+.greeting { margin: 0; font-size: var(--type-title); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+.layouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4) var(--space-7); margin: 0; padding: 0; border: 0; min-width: 0; }
+.layouts > .part-title { padding: 0 0 var(--space-5); }
+.layouts > label { display: grid; justify-items: center; gap: var(--space-4); font-size: var(--type-ui); cursor: pointer; }
+.layouts canvas { box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); transition: box-shadow var(--dur-fast) var(--ease-out); }
+.layouts > label:hover canvas { box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-wood); }
+.layouts > label:has(:checked) { font-weight: var(--weight-semibold); }
+.layouts > label:has(:checked) canvas { box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge), 0 0 0 calc(2 * var(--world-pixel-fine)) var(--world-gold), 0 0 0 calc(3 * var(--world-pixel-fine)) var(--world-edge); }
+.layouts > label:has(:focus-visible) canvas { outline: var(--focus-width) solid var(--focus-ring); outline-offset: calc(4 * var(--world-pixel-fine)); }
+
+/* Short windows keep the planet and lose the pictures. */
+@container world (max-height: 520px) {
+  .postcard-picture { display: none; }
+  .postcard > strong { margin-top: 0; }
+}
+@container world (max-height: 520px) and (min-width: 721px) { .scene-panel.side .postcard-picture { display: none; } }
+/* On a phone the panel is a tray over the whole row. */
+@container world (max-width: 720px) {
+  .globe:has(> .scene-panel.side) > .postcard-strip { inset-inline-end: 0; }
+  .globe > .scene-panel.side { max-height: 68%; }
+}
+@container world (max-width: 460px) {
+  .globe-hud { gap: var(--space-7); padding: var(--space-7); }
+  .postcard-strip { padding-inline: 0; }
+}
+/* Fingers push the row along; the arrows are for a mouse. */
+@media (hover: none) { .strip-step { display: none; } }
+
+:where(:root[data-motion='reduced']) .postcard-picture > canvas { animation: none; }
+:where(:root[data-motion='reduced']) :is(.globe-tag, .postcard) { transition: none; }

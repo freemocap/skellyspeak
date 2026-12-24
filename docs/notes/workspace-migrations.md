@@ -4,7 +4,7 @@ Status: implemented; verification results below. Approved direction: preserve
 workspace history through consecutive upgrades beginning at format 45. This
 supersedes the previous development reset policy for supported workspaces.
 
-Current format: **73**. Format 72 → 73 marks compatibility for the learner-owned Appearance motion preference. Existing JSON remains unchanged; an absent motion value means Follow system. The marker prevents older builds from opening a workspace after the new field is saved. Format 71 → 72 adds workspace-owned daily streak facts and presentation claims. It starts empty, retains activity after source-message deletion, and changes no existing XP or evidence. Format 70 → 71 makes cache payload ownership graph-only. Format 69 → 70 gives native assessment receipts explicit producer engine/run ownership. Format 68 → 69 adds message-owned native helper requests for explicit regeneration. Format 67 → 68 adds workspace-owned native engines and bounded reading projections. Format 66 → 67 adds message-owned native playback requests and a read-only union of conversation run owners. Format 65 → 66 is a no-op compatibility marker retained for development workspaces that may already have opened at 66. It changes no data, checkpoint contracts or SQL ownership. Format 64 → 65 adds native consumer-owned audio delivery
+Current format: **77**; see [format 77](#format-77-villages-and-coins) for the latest step. Format 72 → 73 marks compatibility for the learner-owned Appearance motion preference. Existing JSON remains unchanged; an absent motion value means Follow system. The marker prevents older builds from opening a workspace after the new field is saved. Format 71 → 72 adds workspace-owned daily streak facts and presentation claims. It starts empty, retains activity after source-message deletion, and changes no existing XP or evidence. Format 70 → 71 makes cache payload ownership graph-only. Format 69 → 70 gives native assessment receipts explicit producer engine/run ownership. Format 68 → 69 adds message-owned native helper requests for explicit regeneration. Format 67 → 68 adds workspace-owned native engines and bounded reading projections. Format 66 → 67 adds message-owned native playback requests and a read-only union of conversation run owners. Format 65 → 66 is a no-op compatibility marker retained for development workspaces that may already have opened at 66. It changes no data, checkpoint contracts or SQL ownership. Format 64 → 65 adds native consumer-owned audio delivery
 evidence: the delivered audio digest, exact source message, adopted attempt and
 receipt. It adds no permanent audio copy and preserves all historical rows.
 Delivery records follow native engine, turn, message and receipt deletion; cache
@@ -424,3 +424,24 @@ Verification is recorded with the performance batch in
 transaction rollback, preservation of original records/chunks and reopening;
 the existing migration suite covers all supported starting formats and schema
 equivalence.
+
+## Format 77: villages and coins
+
+Implementation: six new tables hold villages, their buildings and villagers, the
+coin ledger, the bag, and the game's own state. The consecutive 76-to-77 step
+creates them empty. It changes no existing row, identity, evidence or award, and
+pays nothing for practice that happened earlier.
+
+A villager points to an ordinary contact. Conversations, evidence and effort
+awards keep their owners; the ledger refers to the turn that was paid for. When a
+partner is deleted, the villager stays in the village and can be met again, but is
+never paid for twice.
+
+The ledger refuses changes to its lines. SQLite would have to change one to clear
+its village, so a village that has paid coins cannot be deleted. Use `archived`
+to retire one. Nothing in the application deletes villages.
+
+Verification: `world_game_tests.rs` covers every supported starting format,
+rollback after a failed validation, equality with a new workspace, refused changes
+to the ledger and one payment per source. The older preservation test in
+`tests.rs` now removes these tables when it rebuilds a format-45 workspace.

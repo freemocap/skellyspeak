@@ -43,10 +43,9 @@ import { useAppShortcuts } from './shortcuts/useAppShortcuts'
 /// is copied into component state and nothing can go stale behind a store update.
 export function AppShell() {
   const page = useNavigationStore((state) => state.page)
-  const practiceView = useNavigationStore(state => state.practiceView)
-  // The place on screen colours the band under the top bar: Chat, Practice, or
-  // neither (the Progress page).
-  const place = useNavigationStore((state) => state.page === 'skills' ? 'skills' : state.practiceView === 'drill' ? 'practice' : 'chat')
+  // The place on screen colours the band under the top bar: World, Chat, Practice,
+  // or Progress.
+  const place = useNavigationStore((state) => state.page === 'world' ? 'world' : state.page === 'skills' ? 'skills' : state.practiceView === 'drill' ? 'practice' : 'chat')
   const languageInfo = useNavigationStore(state => state.languageInfo)
   const overlay = useNavigationStore((state) => state.overlay)
   const showOverlay = useNavigationStore((state) => state.showOverlay)
@@ -66,9 +65,9 @@ export function AppShell() {
   // A request to show a skill, from anywhere, opens it on the Progress page.
   const mapRequest = useSkillNavigationStore((state) => state.mapRequest)
   useEffect(() => { if (mapRequest) useNavigationStore.getState().openProgress('skills') }, [mapRequest])
-  // Android back returns either destination to the retained conversation.
+  // Android back returns from secondary destinations toward World home.
   const isMobile = useIsMobile()
-  useEffect(() => isMobile && (page === 'skills' || practiceView === 'drill') ? openOverlay(() => useNavigationStore.getState().openConversation()) : undefined, [isMobile, page, practiceView])
+  useEffect(() => isMobile && page !== 'world' ? openOverlay(() => useNavigationStore.getState().openWorld()) : undefined, [isMobile, page])
   // A settings write can move the AI access projection with it.
   useEffect(() => {
     if (settingsVersion === 0) return

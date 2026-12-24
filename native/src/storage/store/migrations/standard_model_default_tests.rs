@@ -50,7 +50,7 @@ fn standard_model_default_is_transactional_and_keeps_custom_models() {
         &mut db,
         75,
         76,
-        STEPS,
+        &STEPS[..31],
         v76_standard_model_default::validate,
     )
     .unwrap();
@@ -64,7 +64,7 @@ fn standard_model_default_is_transactional_and_keeps_custom_models() {
     .unwrap();
     let before = rows(&db, "ai_config");
     assert!(
-        run_chain(&mut db, 75, 76, STEPS, |_| Err(AppError::new(
+        run_chain(&mut db, 75, 76, &STEPS[..31], |_| Err(AppError::new(
             ErrorCode::Storage,
             "injected"
         )))

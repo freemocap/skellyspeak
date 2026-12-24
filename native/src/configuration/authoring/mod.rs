@@ -162,6 +162,12 @@ pub fn schemas() -> BTreeMap<String, serde_json::Value> {
             Vec<documents::ConversationTopic>
         ),
         schema!("teaching-policy.yaml", documents::TeachingPolicy),
+        schema!(
+            "behavioral-shaping.yaml",
+            super::behavioral_shaping::BehavioralShapingPolicy
+        ),
+        schema!("world-regions.yaml", super::world::WorldRegions),
+        schema!("village-templates.yaml", super::world::VillageTemplates),
         schema!("speech-routing.yaml", super::speech::Catalog),
         schema!("assessment-criteria.yaml", prompts::Criteria),
         schema!("skill-credit.yaml", prompts::CreditPolicy),

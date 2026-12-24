@@ -32,6 +32,6 @@ it('only opens the page for the active language', async () => {
 it('reports a failed switch and leaves the page closed', async () => {
   select.mockRejectedValue(new Error('A language change is already being saved.'))
   await openLanguageProgress('spanish', 'xp')
-  expect(useNavigationStore.getState().page).toBe('guided')
+  expect(useNavigationStore.getState().page).toBe('world')
   expect(useFaultStore.getState().faults.at(-1)?.message).toContain('already being saved')
 })

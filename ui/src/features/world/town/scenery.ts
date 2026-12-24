@@ -1,0 +1,104 @@
+import { layTown, type TownMap, type TownPlan } from '../../../domain/world/town'
+import { paced } from '../../../domain/world/work'
+import type { RegionLook } from '../../../generated/contracts'
+import { css, toCanvas } from '../art/canvas'
+import { groundShadow } from '../art/furniture'
+import { paintingGround } from '../art/ground'
+import { CLEAR } from '../art/palette'
+import { glaze, type Sprite } from '../art/pixels'
+import { dressingStage, type StageItem } from '../art/stage'
+
+/** A village drawn and ready to be put on screen. */
+
+export interface Box { left: number; top: number; width: number; height: number }
+
+export interface Thing extends Omit<StageItem, 'frames' | 'glow'> {
+  frames: readonly HTMLCanvasElement[]
+  glow: HTMLCanvasElement | null
+  /** What its picture covers, relative to where it stands. */
+  box: Box
+}
+
+/** An area of the village, measured like a thing's box from the point it stands on. */
+export interface Site extends Pick<Thing, 'x' | 'y' | 'box'> {}
+
+export interface Scenery {
+  map: TownMap
+  land: HTMLCanvasElement
+  waves: readonly HTMLCanvasElement[]
+  /** Farthest from the viewer first. */
+  things: readonly Thing[]
+  /** What can be pressed to visit each plot. */
+  signs: ReadonlyMap<string, Site>
+  /** Where the work happens when a plot is improved. */
+  sites: ReadonlyMap<string, Site>
+  /** The colour the ground runs out in, past the southern edge. */
+  beyond: string
+  /** What is in the air here. */
+  air: { snowy: boolean; petals: boolean; leaves: boolean }
+}
+
+/** The part of a picture that has anything in it, measured from its foot. */
+export function extent(art: Sprite, anchor: { x: number; y: number }): Box {
+  let [left, top, right, bottom] = [art.width, art.height, -1, -1]
+  art.data.forEach((tone, index) => {
+    if (tone === CLEAR) return
+    const x = index % art.width
+    const y = (index - x) / art.width
+    left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y)
+  })
+  return right < 0 ? { left: 0, top: 0, width: 0, height: 0 } : { left: left - anchor.x, top: top - anchor.y, width: right - left + 1, height: bottom - top + 1 }
+}
+
+/** Shade lies on the ground, a little to the right of whatever casts it. */
+function castShade(land: Sprite, item: StageItem): void {
+  const shade = groundShadow(item.shade, Math.round(item.shade * 0.3) + 2)
+  const left = item.x - (shade.width >> 1) + 3
+  const top = item.y - (shade.height >> 1)
+  for (let y = 0; y < shade.height; y += 1) for (let x = 0; x < shade.width; x += 1) {
+    const tone = shade.data[y * shade.width + x]
+    if (tone !== CLEAR) glaze(land, left + x, top + y, tone)
+  }
+}
+
+/** Everything in a group, as one area standing on the group's lowest point. */
+function around(things: readonly Thing[]): Site {
+  const left = Math.min(...things.map(thing => thing.x + thing.box.left))
+  const right = Math.max(...things.map(thing => thing.x + thing.box.left + thing.box.width))
+  const top = Math.min(...things.map(thing => thing.y + thing.box.top))
+  const bottom = Math.max(...things.map(thing => thing.y + thing.box.top + thing.box.height))
+  const [x, y] = [Math.round((left + right) / 2), Math.max(...things.map(thing => thing.y))]
+  return { x, y, box: { left: left - x, top: top - y, width: right - left, height: bottom - top } }
+}
+
+function areas(map: TownMap, things: readonly Thing[], belongs: (thing: Thing) => boolean): Map<string, Site> {
+  return new Map(map.plots.flatMap(({ slotId }) => {
+    const group = things.filter(thing => thing.slotId === slotId && belongs(thing))
+    return group.length > 0 ? [[slotId, around(group)] as const] : []
+  }))
+}
+
+const CENTREPIECES = ['well', 'fountain', 'plot']
+
+export interface SceneryPlan extends TownPlan { look: RegionLook; snowy: boolean }
+
+export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<void>): Promise<Scenery> {
+  const { look, seed, snowy } = plan
+  const map = layTown(plan)
+  await breathe()
+  const ground = await paced(paintingGround(map, look, seed, snowy), breathe)
+  const items = await paced(dressingStage(map, look, seed, snowy), breathe)
+  for (const item of items) if (item.shade > 0) castShade(ground.land, item)
+  await breathe()
+  const measured = new Map<Sprite, Box>()
+  const things = items.map((item): Thing => {
+    const box = measured.get(item.frames[0]) ?? extent(item.frames[0], item.anchor)
+    measured.set(item.frames[0], box)
+    return { ...item, frames: item.frames.map(toCanvas), glow: item.glow && toCanvas(item.glow), box }
+  })
+  const air = { snowy, petals: look.trees.includes('blossom'), leaves: look.trees.includes('maple') }
+  const { land } = ground
+  const signs = areas(map, things, thing => thing.sign)
+  const sites = areas(map, things, thing => CENTREPIECES.some(kind => thing.key.startsWith(kind)))
+  return { map, signs, sites: new Map([...signs, ...sites]), beyond: css(land.data[(land.height - 1) * land.width + 8]), land: toCanvas(land), waves: ground.waves.map(toCanvas), things, air }
+}

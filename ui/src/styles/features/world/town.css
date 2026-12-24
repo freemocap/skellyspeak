@@ -1,0 +1,122 @@
+/* A village on screen: the drawn scene, the names and menus laid over it. */
+
+.town-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; cursor: pointer; }
+
+/* Names ride on a layer the village moves with the camera, so they never lag. */
+.town-labels { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.town-layer { position: absolute; left: 0; top: 0; }
+.town-pin { position: absolute; left: 0; top: 0; }
+.town-pin > button { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.town-pin.place > button { inset: 0; width: 100%; height: 100%; }
+.town-pin.person { z-index: var(--z-raised); }
+.town-pin.person > button { left: calc(-11 * var(--world-unit)); top: calc(-31 * var(--world-unit)); width: calc(22 * var(--world-unit)); height: calc(34 * var(--world-unit)); }
+.town-pin > button:focus-visible { outline: none; }
+
+.name-tag, .speech {
+  position: absolute; left: 50%; width: max-content; max-width: 220px; padding: var(--space-2) var(--space-5);
+  color: var(--world-ink); background: var(--world-paper);
+  font: var(--weight-semibold) var(--type-ui) var(--world-latin), var(--font-sans);
+  box-shadow: 0 calc(-1 * var(--world-pixel-fine)) var(--world-edge), 0 var(--world-pixel-fine) var(--world-edge), calc(-1 * var(--world-pixel-fine)) 0 var(--world-edge), var(--world-pixel-fine) 0 var(--world-edge);
+}
+.name-tag { bottom: calc(100% + 2 * var(--world-pixel-fine)); opacity: 0; transform: translate(-50%, 4px); transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+.place .name-tag { bottom: auto; top: calc(-1 * var(--space-6)); }
+.town-pin:is([data-near], :has(> button:hover), :has(> button:focus-visible)) .name-tag { opacity: 1; transform: translate(-50%, 0); }
+.town-pin > button:focus-visible .name-tag { background: var(--world-focus); color: var(--world-gold-ink); }
+.town-pin:has(.speech) .name-tag { opacity: 0; }
+
+.speech { bottom: calc(33 * var(--world-unit)); padding: var(--space-3) var(--space-7); background: var(--world-paper-lit); font-size: var(--type-body); transform: translateX(-50%); animation: speech-pop var(--dur-slow) var(--ease-out) backwards; }
+.speech::after { content: ''; position: absolute; left: calc(50% - 3px); top: 100%; width: 6px; height: 4px; background: var(--world-paper-lit); box-shadow: calc(-1 * var(--world-pixel-fine)) var(--world-pixel-fine) var(--world-edge), var(--world-pixel-fine) var(--world-pixel-fine) var(--world-edge), 0 calc(2 * var(--world-pixel-fine)) var(--world-edge); clip-path: inset(0 -4px -8px); }
+
+/* Somebody you have not met, or a place you can afford to improve. */
+.town-cue { position: absolute; left: 0; bottom: calc(31 * var(--world-unit)); transform: translateX(-50%); animation: cue-bob var(--dur-loop-fast) steps(2, jump-none) infinite alternate; }
+.place > .town-cue { left: 50%; bottom: 100%; }
+.town-pin:is([data-near], :has(> button:hover), :has(> button:focus-visible)) .town-cue { visibility: hidden; }
+
+/* The row along the top. */
+.town-hud { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8); pointer-events: none; }
+.town-hud > * { pointer-events: auto; }
+.town-plate { min-width: 0; gap: var(--space-8); overflow: clip; }
+.town-plate > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.town-level, .town-time, .town-bag { display: inline-flex; align-items: center; gap: var(--space-4); flex: none; white-space: nowrap; }
+.town-level, .town-time { color: var(--world-ink-soft); font-weight: var(--weight-medium); }
+.town-level .world-meter { width: 56px; margin-inline-start: var(--space-2); }
+/* Reaching a level while the learner is here. */
+.town-level[data-raised] { animation: earned-hop var(--dur-slow) var(--ease-out); }
+.town-purse { margin-inline-start: auto; gap: var(--space-8); flex: none; }
+
+.town-goal { position: absolute; top: calc(var(--control-height) + 2 * var(--space-9)); inset-inline-end: var(--space-8); min-height: var(--control-height-sm); max-width: calc(100% - 2 * var(--space-8)); font-weight: var(--weight-medium); animation: panel-rise var(--dur-slow) var(--ease-out); }
+.town-goal[data-ready] { font-weight: var(--weight-bold); }
+
+.town-notice { position: absolute; inset: calc(var(--control-height) + 3 * var(--space-9)) var(--space-8) auto; margin: 0; display: grid; justify-items: center; pointer-events: none; }
+.town-notice > span { text-wrap: balance; animation: panel-rise var(--dur-slow) var(--ease-out); }
+
+.town-prompt { position: absolute; inset: auto 0 var(--space-12); display: grid; justify-items: center; pointer-events: none; }
+.town-prompt > * { pointer-events: auto; animation: panel-rise var(--dur-base) var(--ease-out); }
+.town-prompt > .scene-caption { pointer-events: none; }
+.by-touch { display: none; }
+@media (hover: none) { .by-pointer { display: none; } .by-touch { display: inline; } }
+
+/* Inside its menus. */
+
+.portrait { display: block; flex: none; align-self: flex-start; box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); }
+.talk .portrait { box-shadow: 0 0 0 var(--world-pixel) var(--world-wood), 0 0 0 calc(2 * var(--world-pixel)) var(--world-edge); margin: var(--space-2); }
+
+.dialogue { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+.dialogue-who { display: grid; justify-items: start; gap: var(--space-2); padding-inline-end: var(--space-13); }
+.dialogue-who small { margin-inline-start: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-regular); }
+/* Their own words read in their own direction, from the side the rest of the card starts on. */
+.spoken-line { place-self: start; margin: 0; font-size: var(--type-reading); font-weight: var(--weight-medium); line-height: var(--leading-snug); overflow-wrap: anywhere; }
+.spoken-line .unspoken { visibility: hidden; }
+.dialogue-choices { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-4); padding-bottom: var(--space-2); }
+
+.resident-row { display: flex; align-items: center; gap: var(--space-8); }
+.resident-row > div { flex: 1; min-width: 0; display: grid; justify-items: start; gap: var(--space-1); }
+.resident-row strong { font-size: var(--type-body); }
+
+.item-picture { display: grid; place-items: center; flex: none; padding: var(--space-3); background: var(--world-paper-worn); box-shadow: inset 0 var(--world-pixel-fine) var(--world-shade); }
+.shelves, .goods, .plans { list-style: none; margin: 0; padding: 0; }
+.shelves { display: grid; gap: var(--space-8); }
+.shelves > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-8); }
+.shelves .item-picture { grid-row: span 2; align-self: start; }
+/* Side by side and equally wide, or one above the other where a language needs the room. */
+.shelf-ways { display: flex; flex-wrap: wrap; gap: var(--space-7); }
+.shelf-ways .world-button { flex: 1 1 0; min-width: max-content; min-height: var(--control-height-sm); padding-inline: var(--space-5); }
+
+.goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--space-8); padding: var(--space-1); }
+.goods-square { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); width: 100%; font-size: var(--type-meta); text-align: center; }
+.goods-square.world-button { justify-content: flex-start; height: 100%; padding: var(--space-4); font-weight: var(--weight-medium); }
+.goods-name { line-height: var(--leading-tight); text-wrap: balance; }
+.goods-count { position: absolute; top: var(--space-1); inset-inline-end: var(--space-2); padding: 0 var(--space-2); color: var(--world-paper); background: var(--world-edge); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+
+.build-plan { display: flex; flex-direction: column; gap: var(--space-5); align-items: stretch; }
+.plot-picture { display: block; width: 100%; aspect-ratio: 164 / 104; background: var(--world-paper-worn); image-rendering: pixelated; box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); opacity: 0; transition: opacity var(--dur-slow) var(--ease-out); }
+.plot-picture[data-drawn] { opacity: 1; }
+.build-short { display: grid; gap: var(--space-4); }
+.build-locked { margin: 0; display: flex; align-items: center; gap: var(--space-4); font-size: var(--type-ui); font-weight: var(--weight-semibold); }
+.plans { display: grid; gap: var(--space-7); }
+.plan-row { width: 100%; justify-content: space-between; text-align: start; font-weight: var(--weight-medium); }
+.plan-row[data-ready] { font-weight: var(--weight-bold); }
+.plan-done { display: flex; justify-content: space-between; padding: 0 var(--space-8); font-size: var(--type-ui); }
+
+/* In narrow windows the header keeps the name and the coins. */
+@container world (max-width: 720px) {
+  .town-prompt { bottom: var(--space-10); }
+}
+@container world (max-width: 620px) { .town-time { display: none; } }
+@container world (max-width: 460px) {
+  .town-hud { gap: var(--space-7); padding: var(--space-7); }
+  .town-level .world-meter { display: none; }
+  .town-plate { padding-inline: var(--space-5); gap: var(--space-5); }
+  /* Too narrow to put what to do beside the face: it goes underneath, within reach of a thumb. */
+  .talk > .scene-panel-body { display: grid; grid-template: auto auto 1fr auto / auto minmax(0, 1fr); gap: var(--space-5) var(--space-9); }
+  .talk .portrait { grid-row: 1 / span 3; }
+  .talk .dialogue { display: contents; }
+  .talk .dialogue > :not(.dialogue-choices, .goods) { grid-column: 2; }
+  .talk .dialogue > .goods { grid-column: 1 / -1; }
+  .dialogue-choices { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+  .dialogue-choices:has(> :nth-child(3)) > .primary { grid-column: 1 / -1; }
+}
+@container world (max-width: 340px) { .town-level { display: none; } }
+
+:where(:root[data-motion='reduced']) :is(.speech, .town-cue, .town-goal, .town-level, .town-notice > span, .town-prompt > *) { animation: none; }
+:where(:root[data-motion='reduced']) :is(.name-tag, .plot-picture) { transition: none; }

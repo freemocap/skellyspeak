@@ -1,0 +1,78 @@
+import { vi } from 'vitest'
+
+/// Test fixture only. jsdom has no canvas of its own, and the scenes run there without
+/// drawing anything. This gives every canvas a 2D context that writes down what it is
+/// asked to draw, so a test can look at a frame the way a person would.
+
+interface Area { x: number; y: number; width: number; height: number }
+
+export interface Stroke extends Area {
+  kind: 'image' | 'rect' | 'pixels'
+  /** The picture that was drawn, and which part of it. */
+  art: HTMLCanvasElement | null
+  part: Area
+  alpha: number
+  blend: string
+  fill: string
+}
+
+const NOWHERE: Area = { x: 0, y: 0, width: 0, height: 0 }
+
+class Recorder {
+  globalAlpha = 1
+  globalCompositeOperation = 'source-over'
+  fillStyle = '#000000'
+  imageSmoothingEnabled = true
+  strokes: Stroke[] = []
+
+  constructor(readonly canvas: HTMLCanvasElement) {}
+
+  private note(kind: Stroke['kind'], area: Area, art: HTMLCanvasElement | null = null, part: Area = NOWHERE) {
+    this.strokes.push({ kind, ...area, art, part, alpha: this.globalAlpha, blend: this.globalCompositeOperation, fill: this.fillStyle })
+  }
+
+  drawImage(art: HTMLCanvasElement, ...at: number[]) {
+    const whole = { x: 0, y: 0, width: art.width, height: art.height }
+    if (at.length === 8) this.note('image', { x: at[4], y: at[5], width: at[6], height: at[7] }, art, { x: at[0], y: at[1], width: at[2], height: at[3] })
+    else this.note('image', { x: at[0], y: at[1], width: at[2] ?? art.width, height: at[3] ?? art.height }, art, whole)
+  }
+
+  fillRect(x: number, y: number, width: number, height: number) { this.note('rect', { x, y, width, height }) }
+  clearRect() {}
+  putImageData(pixels: { width: number; height: number }, x: number, y: number) { this.note('pixels', { x, y, width: pixels.width, height: pixels.height }) }
+}
+
+/** Give every canvas a context that remembers. Undo it with `vi.restoreAllMocks()`
+ * and `vi.unstubAllGlobals()`. */
+export function recordCanvases() {
+  const contexts = new WeakMap<HTMLCanvasElement, Recorder>()
+  const contextOf = (canvas: HTMLCanvasElement) => {
+    const known = contexts.get(canvas) ?? new Recorder(canvas)
+    contexts.set(canvas, known)
+    return known
+  }
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) { return contextOf(this) as never })
+  vi.stubGlobal('ImageData', class {
+    constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {
+      // As strict as a browser, which will not make a picture of nothing.
+      if (!(width > 0) || data.length !== width * height * 4) throw new DOMException(`No picture is ${width} by ${height}.`, 'IndexSizeError')
+    }
+  })
+  return {
+    /** What was drawn on a canvas while something ran. */
+    during(canvas: HTMLCanvasElement, run: () => void): Stroke[] {
+      const context = contextOf(canvas)
+      context.strokes = []
+      run()
+      return context.strokes
+    },
+  }
+}
+
+/** jsdom lays nothing out; this says how large an element is, and where. */
+export function layOut<T extends HTMLElement>(element: T, { x = 0, y = 0, width, height }: Partial<Area> & Pick<Area, 'width' | 'height'>): T {
+  for (const name of ['clientWidth', 'offsetWidth']) Object.defineProperty(element, name, { configurable: true, value: width })
+  for (const name of ['clientHeight', 'offsetHeight']) Object.defineProperty(element, name, { configurable: true, value: height })
+  element.getBoundingClientRect = () => new DOMRect(x, y, width, height)
+  return element
+}
