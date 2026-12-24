@@ -66,7 +66,7 @@ pub fn recover_with_context(
 ) -> Result<(WordGlossView, serde_json::Value)> {
     let recovered = adapter::recovery::recover(&source.identity, &source.text, completion, context)
         .map_err(|error| gloss_error(error, completion))?;
-    let report = serde_json::json!({"policy": "word-gloss-recovery-v1", "rejected_spans": recovered.rejected});
+    let report = serde_json::json!({"policy": adapter::recovery::POLICY, "rejected_spans": recovered.rejected});
     Ok((
         project(source, recovered.analysis, operation, attempt)?,
         report,

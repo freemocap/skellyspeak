@@ -154,7 +154,7 @@ pub fn register(registry: &mut Registry, provider: Provider) -> graph::Result<()
     registry.register(
         Operation {
             contract: operation_contract(),
-            implementation: "language/gloss/graph/1".into(),
+            implementation: "language/gloss/graph/2".into(),
             inputs: inputs(),
             outputs: outputs(),
             resource: Resource::Provider,
@@ -190,7 +190,7 @@ pub fn register(registry: &mut Registry, provider: Provider) -> graph::Result<()
                     additional: BTreeMap::from([(
                         "gloss_recovery".into(),
                         EvidenceValue::ClassifiedJson(serde_json::json!({
-                            "policy":"word-gloss-recovery-v1", "rejected_spans":recovered.rejected,
+                            "policy":adapter::recovery::POLICY, "rejected_spans":recovered.rejected,
                         })),
                     )]),
                     ..Default::default()

@@ -516,7 +516,7 @@ async fn word_gloss_runs_the_conversation_gloss_contract_and_keeps_partial_meani
     assert_eq!(receipts[0]["requestedModel"], model);
     assert_eq!(
         receipts[0]["response"]["wordGlossValidation"]["policy"],
-        "word-gloss-recovery-v1"
+        "word-gloss-recovery-v2"
     );
     assert!(!receipts[0].to_string().contains("كتاب"));
     let after = state.lock().unwrap().profile().unwrap();

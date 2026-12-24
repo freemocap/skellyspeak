@@ -1,7 +1,13 @@
 //! Recover independently valid annotations without guessing source locations.
 use super::*;
 use crate::language::linguistics::{Origin, Span};
+use unicode_normalization::UnicodeNormalization;
 use unicode_segmentation::UnicodeSegmentation;
+
+pub const POLICY: &str = "word-gloss-recovery-v2";
+/// This many words that each mean themselves are no coincidence when they are nearly all of
+/// the passage.
+const FEWEST_REPEATS: usize = 3;
 
 #[derive(Debug, Serialize)]
 pub struct RejectedSpan {
@@ -13,6 +19,20 @@ pub struct RejectedSpan {
 pub struct Recovered {
     pub analysis: ValidatedAnalysis,
     pub rejected: Vec<RejectedSpan>,
+}
+
+/// Whether a gloss only says the word itself again, in whatever case or composition.
+fn repeats_source(source: &str, item: &CandidateSpan) -> bool {
+    let plain = |text: &str| text.trim().nfkc().collect::<String>().to_lowercase();
+    let Annotation::Gloss { gloss, .. } = &item.annotation else {
+        return false;
+    };
+    let word: String = source
+        .chars()
+        .skip(item.span.start)
+        .take(item.span.end - item.span.start)
+        .collect();
+    plain(gloss) == plain(&word)
 }
 
 // Preserve the strict decoder's duplicate-field rejection before converting a
@@ -120,7 +140,7 @@ pub fn recover_with_settings(
             })
         })
         .collect();
-    let mut spans = Vec::new();
+    let mut kept = Vec::new();
     for ((index, item), conflict) in accepted.into_iter().zip(conflicts) {
         if conflict {
             rejected.push(RejectedSpan {
@@ -129,9 +149,37 @@ pub fn recover_with_settings(
                 diagnostics: serde_json::json!({"stage":"word_gloss_validation","reason":"overlapping_annotations","index":index}),
             });
         } else {
-            spans.push(item);
+            kept.push((index, item));
         }
     }
+    // A model sometimes answers with the passage's own words. One of them may be a name or a
+    // word both languages share; nearly all of them are no meanings at all. Left unresolved,
+    // each can be asked for again.
+    let words = kept
+        .iter()
+        .filter(|(_, item)| item.annotation != Annotation::Literal)
+        .count();
+    let repeats = kept
+        .iter()
+        .filter(|(_, item)| repeats_source(source, item))
+        .count();
+    if identity.target_language_id != identity.explanation_language_id
+        && repeats >= FEWEST_REPEATS
+        && repeats * 5 >= words * 4
+    {
+        kept.retain(|(index, item)| {
+            let repeats = repeats_source(source, item);
+            if repeats {
+                rejected.push(RejectedSpan {
+                    index: *index,
+                    code: "gloss_repeats_source",
+                    diagnostics: serde_json::json!({"stage":"word_gloss_validation","reason":"gloss_repeats_source","index":index}),
+                });
+            }
+            !repeats
+        });
+    }
+    let mut spans: Vec<CandidateSpan> = kept.into_iter().map(|(_, item)| item).collect();
     // Fill only unannotated, unambiguous nonlexical graphemes. Apostrophes,
     // hyphens, digits, currency/math symbols and emoji stay unresolved.
     let mut start = 0;
@@ -301,6 +349,53 @@ mod tests {
         assert!(instruction.contains("g0002"));
         assert!(instruction.contains("g0003"));
         assert!(!instruction.contains("g0005"));
+    }
+    fn means(first: &str, last: &str, gloss: &str) -> serde_json::Value {
+        serde_json::json!({"first":first,"last":last,"kind":"gloss","gloss":gloss})
+    }
+    #[test]
+    fn a_passage_whose_words_all_mean_themselves_has_not_been_explained() {
+        // What a model sent for a villager's reply; every word was shown as its own meaning.
+        let result = run(
+            "¡Mucho gusto, Juan!",
+            serde_json::json!([
+                means("g0001", "g0005", "mucho"),
+                means("g0007", "g0011", "gusto"),
+                means("g0014", "g0017", "Juan")
+            ]),
+        );
+        assert_eq!(result.analysis.gloss_count(), 0);
+        assert_eq!(
+            result.analysis.coverage(),
+            super::super::super::Coverage::Partial
+        );
+        assert_eq!(
+            result.rejected.iter().map(|r| r.code).collect::<Vec<_>>(),
+            ["gloss_repeats_source"; 3]
+        );
+    }
+    #[test]
+    fn a_name_or_a_shared_word_may_look_the_same() {
+        let result = run(
+            "No, Juan, un hotel",
+            serde_json::json!([
+                means("g0000", "g0001", "no"),
+                means("g0004", "g0007", "Juan"),
+                means("g0010", "g0011", "a"),
+                means("g0013", "g0017", "hotel")
+            ]),
+        );
+        assert_eq!(result.analysis.gloss_count(), 4);
+        assert!(result.rejected.is_empty());
+        // Two words are too few to tell.
+        let short = run(
+            "No, Juan",
+            serde_json::json!([
+                means("g0000", "g0001", "no"),
+                means("g0004", "g0007", "Juan")
+            ]),
+        );
+        assert_eq!(short.analysis.gloss_count(), 2);
     }
     #[test]
     fn recovery_does_not_collapse_duplicate_source_anchors() {
