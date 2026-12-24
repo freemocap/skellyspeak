@@ -63,34 +63,7 @@ pub(crate) fn accept_native(
     conversation: &str,
     configuration: ConversationStartConfig,
     learner_message: Option<(String, crate::learning::coaching::InputEvidence)>,
-    expected: i32,
 ) -> Result<String> {
-    accept_captured(
-        db,
-        snapshot,
-        registry,
-        conversation,
-        configuration,
-        learner_message,
-        expected,
-    )
-}
-#[allow(clippy::too_many_arguments)]
-fn accept_captured(
-    db: &Connection,
-    snapshot: &Snapshot,
-    registry: &Registry,
-    conversation: &str,
-    configuration: ConversationStartConfig,
-    learner_message: Option<(String, crate::learning::coaching::InputEvidence)>,
-    expected: i32,
-) -> Result<String> {
-    if snapshot.revision != expected {
-        return Err(AppError::new(
-            ErrorCode::Conflict,
-            "The conversation changed. Review it before starting.",
-        ));
-    }
     let occupied:bool=db.query_row("SELECT EXISTS(SELECT 1 FROM turns WHERE conversation_id=?1 AND (state='pending' OR EXISTS(SELECT 1 FROM turn_execution_owners WHERE turn_id=turns.id AND channel IN ('persona_reply','persona_opening'))))",[conversation],|r|r.get(0))?;
     if occupied || selected(db, conversation)?.is_some() {
         return Err(AppError::new(

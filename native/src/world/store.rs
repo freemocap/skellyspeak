@@ -9,6 +9,7 @@ pub fn world_catalog(config: &Registry) -> WorldCatalog {
     WorldCatalog {
         regions: config.world_regions().clone(),
         templates: config.village_templates().clone(),
+        phrasebook: config.phrasebook().clone(),
         behavioral_shaping: config.behavioral_shaping().clone(),
         policy_hash: config.behavioral_shaping_hash(),
     }
@@ -130,6 +131,13 @@ pub fn create_village(
         .as_deref()
         .unwrap_or(&region.default_language);
     let language = config.language(language_id)?;
+    let regions = config.world_regions();
+    if !regions.open(&region.default_language) || !regions.open(language_id) {
+        return Err(AppError::new(
+            ErrorCode::Validation,
+            "That place is not open yet.",
+        ));
+    }
     let variety_id = match input.variety_id.as_deref() {
         Some(v) => {
             if !language.varieties.iter().any(|item| item.id == v) {
@@ -182,12 +190,6 @@ pub fn create_village(
             serde_json::to_string(&flavor)?,
         ],
     )?;
-    for slot in &template.layout_slots {
-        db.execute(
-            "INSERT INTO village_buildings(village_id,slot_id,archetype_id,tier) VALUES(?1,?2,?3,?4)",
-            params![village_id, slot.slot_id, slot.archetype_id, slot.initial_tier],
-        )?;
-    }
     villagers::settle_in(db, &learner, config)?;
     activate_village(db, &learner, config, &village_id)?;
     let onboarding = &config.behavioral_shaping().onboarding;

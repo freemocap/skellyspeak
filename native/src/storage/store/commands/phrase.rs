@@ -58,7 +58,6 @@ impl Handlers<'_> {
                 },
             },
             None,
-            current.revision,
         )?;
         crate::conversations::phrase_start::capture(
             self.tx,

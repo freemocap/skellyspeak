@@ -48,7 +48,6 @@ impl Handlers<'_> {
                 direction: settings.direction,
             },
             None,
-            current.revision,
         )?;
         self.graph_admission = Some((
             turn,

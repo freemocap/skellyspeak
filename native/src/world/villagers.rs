@@ -1,13 +1,17 @@
 //! The people of a village: who has moved in, what they are called, and the
 //! ordinary conversation partner behind each of them.
-use super::{OpenNpcConversationResult, snapshot};
-use crate::configuration::Registry;
+use super::{OpenNpcConversationResult, snapshot, visits};
+use crate::configuration::{Registry, SPEECH_VOICE, world_look::Resident};
 use crate::conversations::direction::{ConversationDirection, TimeReference, TopicChoice};
 use crate::model::{
-    AppError, Difficulty, ErrorCode, PersonaDetails, PracticeSettings, Preferences, Result,
+    AppError, Difficulty, ErrorCode, HelpAmount, PersonaDetails, PracticeSettings, Preferences,
+    Result,
 };
 use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
+
+/// The longest title a conversation can be renamed or archived under.
+const CONVERSATION_TITLE_MAX: usize = 100;
 
 struct Village {
     id: String,
@@ -44,9 +48,26 @@ fn missing_content(kind: &str, id: &str) -> AppError {
     )
 }
 
-/// Moves in everyone whose building stands, and keeps people nobody has talked
-/// with in step with the authored content. A conversation fixes who they are.
-/// Returns the villagers who just arrived.
+/// Who plays this role in this village.
+fn resident<'a>(
+    config: &'a Registry,
+    village: &Village,
+    template_npc_id: &str,
+) -> Result<&'a Resident> {
+    config
+        .world_regions()
+        .resident(
+            &village.region_id,
+            &village.language_id,
+            &village.variety_id,
+            template_npc_id,
+        )
+        .ok_or_else(|| missing_content("anyone to play", template_npc_id))
+}
+
+/// Lays out every place the village's layout has, moves in everyone whose building
+/// stands, and keeps people nobody has talked with in step with the authored content.
+/// A conversation fixes who they are. Returns the villagers who just arrived.
 pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Result<Vec<String>> {
     let mut arrived = Vec::new();
     for village in villages(db, learner)? {
@@ -54,6 +75,18 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
             .village_templates()
             .template(&village.template_id)
             .ok_or_else(|| missing_content("village layout", &village.template_id))?;
+        for slot in &template.layout_slots {
+            db.execute(
+                "INSERT INTO village_buildings(village_id,slot_id,archetype_id,tier)
+                 VALUES(?1,?2,?3,?4) ON CONFLICT(village_id,slot_id) DO NOTHING",
+                params![
+                    village.id,
+                    slot.slot_id,
+                    slot.archetype_id,
+                    slot.initial_tier
+                ],
+            )?;
+        }
         for npc in &template.starter_npcs {
             let tier: Option<u32> = db
                 .query_row(
@@ -65,15 +98,7 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
             if tier.unwrap_or(0) == 0 {
                 continue;
             }
-            let resident = config
-                .world_regions()
-                .resident(
-                    &village.region_id,
-                    &village.language_id,
-                    &village.variety_id,
-                    &npc.id,
-                )
-                .ok_or_else(|| missing_content("anyone to play", &npc.id))?;
+            let resident = resident(config, &village, &npc.id)?;
             let villager = config
                 .village_templates()
                 .villager(&npc.id)
@@ -126,91 +151,141 @@ fn preferences(db: &Connection, learner: &str) -> Result<Preferences> {
     Ok(serde_json::from_str(&raw)?)
 }
 
-/// The level the learner last practised this language at, so meeting somebody new
-/// does not start them over.
-fn latest_difficulty(db: &Connection, language: &str) -> Result<Option<Difficulty>> {
+/// The settings of the conversation last held in a language.
+fn practice(db: &Connection, language: &str) -> Result<Option<PracticeSettings>> {
     let raw: Option<String> = db
         .query_row(
-            "SELECT s.settings FROM conversations c JOIN conversation_settings s ON s.conversation_id=c.id
+            "SELECT s.settings FROM conversations c
+             JOIN conversation_settings s ON s.conversation_id=c.id
              WHERE c.language_id=?1 ORDER BY c.last_used DESC,c.id LIMIT 1",
             [language],
             |r| r.get(0),
         )
         .optional()?;
-    raw.map(|raw| Ok(serde_json::from_str::<PracticeSettings>(&raw)?.difficulty))
-        .transpose()
+    raw.map(|raw| Ok(serde_json::from_str(&raw)?)).transpose()
 }
 
-struct Meeting {
-    title: String,
-    details: PersonaDetails,
-    scene: String,
+/// Whether the learner has said anything in a language yet.
+fn has_spoken(db: &Connection, language: &str) -> Result<bool> {
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM messages m JOIN conversations c ON c.id=m.conversation_id
+         WHERE c.language_id=?1 AND m.role='user')",
+        [language],
+        |r| r.get(0),
+    )?)
 }
 
-/// Who the villager is to the conversation, and what is going on as you walk up.
-fn meeting(
+/// How the learner practises a language now: the way they last did, so meeting somebody
+/// new does not start them over. The very first conversation starts from zero, whoever it
+/// is with. Setup leaves an empty chat behind, so having one says nothing: a newcomer has
+/// not spoken and has not chosen a level either. Until something has been said, the words
+/// stand by themselves; each kind of help with them is one press away.
+fn usual(
     db: &Connection,
+    config: &Registry,
+    learner: &str,
+    language: &str,
+) -> Result<PracticeSettings> {
+    let defaults = config.preference_defaults(language, &preferences(db, learner)?)?;
+    let last = practice(db, language)?;
+    let spoken = has_spoken(db, language)?;
+    let newcomer = !spoken
+        && last
+            .as_ref()
+            .is_none_or(|last| last.difficulty == defaults.difficulty);
+    let mut usual = match last {
+        Some(last) => PracticeSettings {
+            explanation_language: defaults.explanation_language,
+            explanation_variety_id: defaults.explanation_variety_id,
+            speech_voice: defaults.speech_voice,
+            ..last
+        },
+        None => defaults,
+    };
+    if newcomer {
+        usual.difficulty = Difficulty::AbsoluteZero;
+        usual.composing_help = HelpAmount::Generous;
+    }
+    if !spoken {
+        usual.translation = false;
+        usual.pronunciation = false;
+        usual.romanization = false;
+    }
+    Ok(usual)
+}
+
+/// The level the learner is at in a language, which goes along to everybody who speaks it.
+pub(super) fn level(
+    db: &Connection,
+    config: &Registry,
+    learner: &str,
+    language: &str,
+) -> Result<Difficulty> {
+    Ok(usual(db, config, learner, language)?.difficulty)
+}
+
+/// How a new visit is set up.
+fn settings(
+    db: &Connection,
+    config: &Registry,
+    learner: &str,
+    village: &Village,
+    voice: &str,
+    scene: &str,
+) -> Result<PracticeSettings> {
+    let mut settings = usual(db, config, learner, &village.language_id)?;
+    settings.speech_voice = voice.to_owned();
+    settings.variety_id = village.variety_id.clone();
+    settings.direction = direction(scene);
+    config.validate_settings(&village.language_id, &settings)?;
+    Ok(settings)
+}
+
+/// Who the villager is to a conversation, whatever is going on at the moment.
+fn details(
     config: &Registry,
     village: &Village,
     template_npc_id: &str,
     name: &str,
     personality: &str,
-) -> Result<Meeting> {
-    let templates = config.village_templates();
-    let villager = templates
+) -> Result<PersonaDetails> {
+    let villager = config
+        .village_templates()
         .villager(template_npc_id)
         .ok_or_else(|| missing_content("villager role", template_npc_id))?;
     let region = config
         .world_regions()
         .region(&village.region_id)
         .ok_or_else(|| missing_content("region", &village.region_id))?;
-    let resident = config
-        .world_regions()
-        .resident(
-            &village.region_id,
-            &village.language_id,
-            &village.variety_id,
-            template_npc_id,
-        )
-        .ok_or_else(|| missing_content("anyone to play", template_npc_id))?;
-    let shop_tier: u32 = db.query_row(
-        "SELECT COALESCE(MAX(tier),0) FROM village_buildings WHERE village_id=?1 AND archetype_id='shop'",
-        [&village.id],
-        |r| r.get(0),
-    )?;
-    let scene = templates.scene(villager, &village.name, shop_tier);
-    let location = if village.name == region.label {
-        region.label.clone()
-    } else {
-        format!("{}, {}", village.name, region.label)
-    };
-    Ok(Meeting {
-        title: format!("{name} · {}", village.name),
-        details: PersonaDetails {
-            name: name.to_owned(),
-            romanized_name: resident
-                .romanized_name
-                .clone()
-                .filter(|_| resident.name == name),
-            age: None,
-            location,
-            occupation: villager.occupation.clone(),
-            background: format!("Lives among {}.", lower_first(&region.architecture_seed)),
-            current_situation: scene.clone(),
-            interests: region
-                .local_flavor_tags
-                .iter()
-                .map(|tag| tag.replace('_', " "))
-                .collect(),
-            opinions: vec![],
-            interesting_facts: vec![],
-            favorite_books: vec![],
-            favorite_movies: vec![],
-            manner: personality.to_owned(),
-            quirks: vec![],
-            vibe: villager.vibe.clone(),
+    let resident = resident(config, village, template_npc_id)?;
+    Ok(PersonaDetails {
+        name: name.to_owned(),
+        romanized_name: resident
+            .romanized_name
+            .clone()
+            .filter(|_| resident.name == name),
+        age: None,
+        location: if village.name == region.label {
+            region.label.clone()
+        } else {
+            format!("{}, {}", village.name, region.label)
         },
-        scene,
+        occupation: villager.occupation.clone(),
+        background: format!("Lives among {}.", lower_first(&region.architecture_seed)),
+        // Each visit brings its own scene.
+        current_situation: String::new(),
+        interests: region
+            .local_flavor_tags
+            .iter()
+            .map(|tag| tag.replace('_', " "))
+            .collect(),
+        opinions: vec![],
+        interesting_facts: vec![],
+        favorite_books: vec![],
+        favorite_movies: vec![],
+        manner: personality.to_owned(),
+        quirks: vec![],
+        vibe: villager.vibe.clone(),
     })
 }
 
@@ -219,6 +294,26 @@ fn lower_first(text: &str) -> String {
     letters.next().map_or_else(String::new, |first| {
         first.to_lowercase().collect::<String>() + letters.as_str()
     })
+}
+
+/// What is going on as the learner walks up, `earlier` visits in.
+fn scene(
+    db: &Connection,
+    config: &Registry,
+    village: &Village,
+    template_npc_id: &str,
+    earlier: u32,
+) -> Result<String> {
+    let templates = config.village_templates();
+    let villager = templates
+        .villager(template_npc_id)
+        .ok_or_else(|| missing_content("villager role", template_npc_id))?;
+    let shop_tier: u32 = db.query_row(
+        "SELECT COALESCE(MAX(tier),0) FROM village_buildings WHERE village_id=?1 AND archetype_id='shop'",
+        [&village.id],
+        |r| r.get(0),
+    )?;
+    Ok(templates.scene(villager, &village.name, shop_tier, earlier as usize))
 }
 
 fn direction(scene: &str) -> ConversationDirection {
@@ -231,15 +326,30 @@ fn direction(scene: &str) -> ConversationDirection {
     }
 }
 
-/// Opens the ordinary conversation behind a villager, creating their partner the
-/// first time. Until something has been said, the partner and scene keep following
-/// the village: a shop that has grown since the last visit mentions its new stock.
+/// Who it is with and where, and from the second visit on, which one it is.
+fn title(name: &str, village: &str, earlier: u32) -> String {
+    let which = match earlier {
+        0 => String::new(),
+        _ => format!(" ({})", earlier + 1),
+    };
+    let place = CONVERSATION_TITLE_MAX.saturating_sub(which.chars().count());
+    let mut title: String = format!("{name} · {village}").chars().take(place).collect();
+    title.push_str(&which);
+    title
+}
+
+/// Walks up to a villager. A visit that is not over carries on; otherwise a new one
+/// begins, with the partner the villager has always been. Until something has been said
+/// the scene keeps following the village: a shop that has grown since the last look
+/// mentions its new stock. Either way it is held at the level the learner is at, or at
+/// the one they ask for here.
 pub fn open_npc_conversation(
     db: &Connection,
     session_id: &str,
     config: &Registry,
     village_id: &str,
     npc_id: &str,
+    difficulty: Option<Difficulty>,
 ) -> Result<OpenNpcConversationResult> {
     let learner = super::store::learner_id(db)?;
     settle_in(db, &learner, config)?;
@@ -247,17 +357,27 @@ pub fn open_npc_conversation(
         .into_iter()
         .find(|village| village.id == village_id)
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That village could not be found."))?;
-    let (template_npc_id, name, personality, contact): (String, String, String, Option<String>) =
-        db.query_row(
-            "SELECT template_npc_id,display_name,personality_seed,
+    let (template_npc_id, role, name, personality, contact): (
+        String,
+        String,
+        String,
+        String,
+        Option<String>,
+    ) = db
+        .query_row(
+            "SELECT template_npc_id,role,display_name,personality_seed,
                     (SELECT id FROM contacts WHERE id=village_npcs.contact_id AND archived=0)
              FROM village_npcs WHERE id=?1 AND village_id=?2",
             params![npc_id, village_id],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
         )
         .optional()?
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That villager could not be found."))?;
-    let meeting = meeting(db, config, &village, &template_npc_id, &name, &personality)?;
+    let details = details(config, &village, &template_npc_id, &name, &personality)?;
+    let voice = resident(config, &village, &template_npc_id)?
+        .voice
+        .as_deref()
+        .unwrap_or(SPEECH_VOICE);
     let contact_id = match contact {
         Some(contact) => contact,
         None => {
@@ -266,7 +386,7 @@ pub fn open_npc_conversation(
                 config,
                 &learner,
                 &village.language_id,
-                meeting.details.clone(),
+                details.clone(),
             )?;
             db.execute(
                 "UPDATE village_npcs SET contact_id=?1 WHERE id=?2",
@@ -275,37 +395,33 @@ pub fn open_npc_conversation(
             contact
         }
     };
-    let latest: Option<(String, bool)> = db
-        .query_row(
-            "SELECT c.id,EXISTS(SELECT 1 FROM turns WHERE conversation_id=c.id)
-                    OR EXISTS(SELECT 1 FROM conversation_openings WHERE conversation_id=c.id)
-             FROM conversations c WHERE c.contact_id=?1 AND c.archived=0
-             ORDER BY c.last_used DESC,c.id LIMIT 1",
-            [&contact_id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
-        )
-        .optional()?;
-    let (conversation_id, started) = match latest {
-        Some((conversation, started)) => {
-            if !started {
-                refresh(db, config, &village, &contact_id, &conversation, &meeting)?;
+    let visits = visits::recorded(db, config, &contact_id, &role)?;
+    let current = visits::current(&visits);
+    let earlier = visits::had(&visits, current.map(|visit| visit.conversation.as_str()));
+    let scene = scene(db, config, &village, &template_npc_id, earlier)?;
+    let title = title(&name, &village.name, earlier);
+    let difficulty = match difficulty {
+        Some(chosen) => chosen,
+        None => level(db, config, &learner, &village.language_id)?,
+    };
+    let (conversation_id, started) = match current {
+        Some(visit) => {
+            if !visit.started && earlier == 0 {
+                update_partner(db, config, &village, &contact_id, &details)?;
             }
-            (conversation, started)
+            update_visit(db, &village, visit, &title, &scene, voice, difficulty)?;
+            (visit.conversation.clone(), visit.started)
         }
         None => {
-            let mut settings =
-                config.preference_defaults(&village.language_id, &preferences(db, &learner)?)?;
-            settings.variety_id = village.variety_id.clone();
-            settings.direction = direction(&meeting.scene);
-            if let Some(difficulty) = latest_difficulty(db, &village.language_id)? {
-                settings.difficulty = difficulty;
-            }
-            config.validate_settings(&village.language_id, &settings)?;
+            let settings = PracticeSettings {
+                difficulty,
+                ..settings(db, config, &learner, &village, voice, &scene)?
+            };
             let conversation = crate::storage::store::create_conversation(
                 db,
                 &contact_id,
                 &village.language_id,
-                &meeting.title,
+                &title,
                 &settings,
             )?;
             (conversation, false)
@@ -327,38 +443,58 @@ pub fn open_npc_conversation(
     })
 }
 
-fn refresh(
+fn update_partner(
     db: &Connection,
     config: &Registry,
     village: &Village,
     contact: &str,
-    conversation: &str,
-    meeting: &Meeting,
+    details: &PersonaDetails,
 ) -> Result<()> {
     crate::partners::persona::validate_for_language(
-        &meeting.details,
+        details,
         &config.language(&village.language_id)?,
     )?;
     db.execute(
         "UPDATE personas SET details=?1,revision=revision+1
          WHERE id=(SELECT persona_id FROM contacts WHERE id=?2) AND details<>?1",
-        params![serde_json::to_string(&meeting.details)?, contact],
+        params![serde_json::to_string(details)?, contact],
     )?;
-    db.execute(
-        "UPDATE conversations SET title=?1,revision=revision+1 WHERE id=?2 AND title<>?1",
-        params![meeting.title, conversation],
-    )?;
+    Ok(())
+}
+
+/// Walking up to somebody again. What a visit is about is settled by its first words;
+/// until then it follows the authored content. Its people go on speaking the way their
+/// village does, whichever variety has been chosen for the open chat in the meantime, and
+/// a level reached with somebody else is not lost by coming back to them.
+fn update_visit(
+    db: &Connection,
+    village: &Village,
+    visit: &visits::Recorded,
+    title: &str,
+    scene: &str,
+    voice: &str,
+    difficulty: Difficulty,
+) -> Result<()> {
     let raw: String = db.query_row(
         "SELECT settings FROM conversation_settings WHERE conversation_id=?1",
-        [conversation],
+        [&visit.conversation],
         |r| r.get(0),
     )?;
     let mut settings: PracticeSettings = serde_json::from_str(&raw)?;
-    settings.direction = direction(&meeting.scene);
+    settings.variety_id = village.variety_id.clone();
+    settings.speech_voice = voice.to_owned();
+    settings.difficulty = difficulty;
+    if !visit.started {
+        settings.direction = direction(scene);
+        db.execute(
+            "UPDATE conversations SET title=?1,revision=revision+1 WHERE id=?2 AND title<>?1",
+            params![title, visit.conversation],
+        )?;
+    }
     db.execute(
         "UPDATE conversation_settings SET settings=?1,revision=revision+1
          WHERE conversation_id=?2 AND settings<>?1",
-        params![serde_json::to_string(&settings)?, conversation],
+        params![serde_json::to_string(&settings)?, visit.conversation],
     )?;
     Ok(())
 }

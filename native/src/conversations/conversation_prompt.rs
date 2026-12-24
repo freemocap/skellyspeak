@@ -1,10 +1,90 @@
 //! Pure prompt projection. Authored prose lives in content; execution owns capture.
 use super::direction::{ConversationStartConfig, PromptPreview, TimeReference};
 use crate::{
-    configuration::{ConversationPromptContent, LanguageContext, Registry},
+    ai::transport::provider::PromptMessage,
+    configuration::{ConversationPromptContent, LanguageContext, Registry, VisitPrompt},
     model::*,
 };
-pub(crate) const VERSION: &str = "conversation-42-initialized-partner-history";
+pub(crate) const VERSION: &str = "conversation-44-first-lines";
+
+/// Where the message about to be written falls in a visit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum VisitStage {
+    Talking,
+    Closing,
+    Goodbye,
+    Staying,
+}
+
+/// A conversation with a villager is a visit. `world::visits` reads this from the
+/// record; here it only decides which authored lines apply.
+#[derive(Debug, Clone)]
+pub(crate) struct Visit {
+    pub stage: VisitStage,
+    /// Visits with this villager before this one.
+    pub earlier: u32,
+    pub hearts: u32,
+    /// How the last of them ended, oldest message first.
+    pub remembered: Vec<PromptMessage>,
+    /// The phrases newcomers are given, each with what it means.
+    pub phrases: Vec<(String, String)>,
+}
+
+impl Visit {
+    /// How well the two know each other, and what they last talked about.
+    fn acquaintance(&self, content: &VisitPrompt) -> Vec<String> {
+        let mut parts = vec![if self.earlier == 0 {
+            content.stranger.clone()
+        } else if self.hearts < content.friend_from_hearts {
+            content.acquaintance.clone()
+        } else {
+            content.friend.clone()
+        }];
+        if !self.remembered.is_empty() {
+            let said = self.remembered.iter().map(|message| {
+                let speaker = match message.role.as_str() {
+                    "assistant" => "You",
+                    _ => "Learner",
+                };
+                format!("\n> {speaker}: {}", message.content.replace('\n', "\n> "))
+            });
+            parts.push(format!(
+                "{}{}",
+                content.remembered,
+                said.collect::<String>()
+            ));
+        }
+        parts
+    }
+
+    /// What the easiest level asks for here, with everything the learner can be expected
+    /// to understand and to answer with.
+    fn first_steps(&self, content: &VisitPrompt) -> String {
+        let phrases = self
+            .phrases
+            .iter()
+            .map(|(text, meaning)| format!("\n> {text} ({meaning})"));
+        format!("{}\n{}", content.first_steps, phrases.collect::<String>())
+    }
+
+    fn direction<'a>(&self, content: &'a VisitPrompt) -> Option<&'a String> {
+        match self.stage {
+            VisitStage::Talking => None,
+            VisitStage::Closing => Some(&content.closing),
+            VisitStage::Goodbye => Some(&content.goodbye),
+            VisitStage::Staying => Some(&content.staying),
+        }
+    }
+}
+
+/// What this one message is for, beyond the conversation's standing settings.
+#[derive(Default, Clone, Copy)]
+struct Moment<'a> {
+    topic: Option<&'a str>,
+    angle: Option<&'a str>,
+    opening: bool,
+    visit: Option<&'a Visit>,
+}
 
 /// No database, topic selection, provider, UI state or inference.
 fn render(
@@ -12,9 +92,7 @@ fn render(
     language: &LanguageContext,
     settings: &PracticeSettings,
     persona: Option<serde_json::Value>,
-    topic: Option<&str>,
-    opening: bool,
-    angle: Option<&str>,
+    moment: Moment<'_>,
 ) -> Result<String> {
     let mut parts = vec![content.base.clone()];
     if let Some(persona) = persona {
@@ -36,7 +114,10 @@ fn render(
             }
         }
     }
-    parts.push(content.interaction.clone());
+    parts.push(match moment.visit {
+        Some(_) => content.visit.interaction.clone(),
+        None => content.interaction.clone(),
+    });
     // Elementary examples are scoped to low levels and exact varieties; they must not
     // prime higher-level turns with first-lesson conversation or another dialect.
     if matches!(
@@ -46,32 +127,45 @@ fn render(
     {
         parts.push(format!("{}\n{examples}", content.examples_intro));
     }
-    if let Some(topic) = topic {
+    if let Some(topic) = moment.topic {
         parts.push(format!(
             "{}\n> {}",
             content.subject,
             topic.replace('\n', "\n> ")
         ));
     }
-    if let Some(angle) = angle {
+    if let Some(angle) = moment.angle {
         parts.push(format!("Opening situation (data): {angle}"));
+    }
+    if let Some(visit) = moment.visit {
+        parts.extend(visit.acquaintance(&content.visit));
     }
     match settings.direction.time_reference {
         TimeReference::Any => {}
         TimeReference::Past => parts.push(content.past.clone()),
         TimeReference::Future => parts.push(content.future.clone()),
     }
-    parts.push(if opening {
-        content.opening.clone()
-    } else {
-        content.response.clone()
+    parts.push(match (moment.opening, moment.visit) {
+        (true, Some(_)) => content.visit.opening.clone(),
+        (true, None) => content.opening.clone(),
+        (false, _) => content.response.clone(),
     });
+    if let Some(direction) = moment
+        .visit
+        .and_then(|visit| visit.direction(&content.visit))
+    {
+        parts.push(direction.clone());
+    }
     // Language difficulty is the final constraint on the requested conversational move.
-    parts.push(crate::configuration::difficulty::instruction(
-        content,
-        &format!("{} ({})", language.target_name, language.variety_name),
-        &settings.difficulty,
-    ));
+    let spoken = format!("{} ({})", language.target_name, language.variety_name);
+    let level = &settings.difficulty;
+    parts.push(match moment.visit {
+        Some(visit) if *level == Difficulty::AbsoluteZero && !visit.phrases.is_empty() => {
+            let steps = visit.first_steps(&content.visit);
+            crate::configuration::difficulty::described(content, &spoken, level, &steps)
+        }
+        _ => crate::configuration::difficulty::instruction(content, &spoken, level),
+    });
     Ok(parts.join("\n\n"))
 }
 pub(crate) fn system(
@@ -81,6 +175,7 @@ pub(crate) fn system(
     persona: &PersonaDetails,
     opening: bool,
     conversation_id: &str,
+    visit: Option<&Visit>,
 ) -> Result<String> {
     let topic = super::direction::topic_text(registry, &settings.direction)?;
     let content = registry.conversation_prompt();
@@ -100,6 +195,11 @@ pub(crate) fn system(
     } else {
         None
     };
+    let mut persona = std::borrow::Cow::Borrowed(persona);
+    if visit.is_some() && topic.is_some() {
+        // The topic says what is going on this time; an older situation would argue with it.
+        persona.to_mut().current_situation.clear();
+    }
     let mut prompt = render(
         content,
         language,
@@ -107,10 +207,13 @@ pub(crate) fn system(
         settings
             .direction
             .use_persona_details
-            .then(|| super::persona_projection::project(persona, conversation_id)),
-        topic.as_deref(),
-        opening,
-        angle,
+            .then(|| super::persona_projection::project(&persona, conversation_id)),
+        Moment {
+            topic: topic.as_deref(),
+            angle,
+            opening,
+            visit,
+        },
     )?;
     if let Some(focus) = registry.skill_conversation_focus(&language.language_id, settings)? {
         prompt.insert_str(0, &format!("{focus}\n\n"));
@@ -122,6 +225,7 @@ pub(crate) fn preview(
     snapshot: &Snapshot,
     conversation: &str,
     configuration: &ConversationStartConfig,
+    visit: Option<&Visit>,
 ) -> Result<PromptPreview> {
     let c = snapshot
         .conversations
@@ -165,6 +269,7 @@ pub(crate) fn preview(
             &persona.details,
             true,
             conversation,
+            visit,
         )?,
         difficulty_prompts: crate::configuration::difficulty::LEVELS
             .into_iter()
@@ -204,7 +309,8 @@ mod tests {
             ] {
                 settings.difficulty = level;
                 for opening in [true, false] {
-                    let prompt = system(&r, &ctx, &settings, &persona, opening, "test").unwrap();
+                    let prompt =
+                        system(&r, &ctx, &settings, &persona, opening, "test", None).unwrap();
                     assert!(prompt.contains("The app supplies pronunciation and reading assistance separately from your message."));
                     assert!(prompt.contains("including in brackets or parentheses"));
                     assert!(prompt.contains("without copying that annotation pattern"));
@@ -280,9 +386,11 @@ mod tests {
                         &ctx,
                         &settings,
                         Some(super::super::persona_projection::project(&persona, "test")),
-                        Some("Music"),
-                        opening,
-                        None,
+                        Moment {
+                            topic: Some("Music"),
+                            opening,
+                            ..Default::default()
+                        },
                     )
                     .unwrap();
                     let final_block = crate::configuration::difficulty::instruction(
@@ -329,29 +437,150 @@ mod tests {
         let ctx = r.resolve("arabic", None, "english").unwrap();
         let persona = r.starter_persona("arabic").unwrap();
         let mut settings = r.defaults("arabic", "english").unwrap();
-        let first = system(&r, &ctx, &settings, &persona, true, "one").unwrap();
+        let first = system(&r, &ctx, &settings, &persona, true, "one", None).unwrap();
         assert_eq!(
             first,
-            system(&r, &ctx, &settings, &persona, true, "one").unwrap()
+            system(&r, &ctx, &settings, &persona, true, "one", None).unwrap()
         );
         let prompts: std::collections::HashSet<_> = (0..100)
-            .map(|i| system(&r, &ctx, &settings, &persona, true, &format!("chat-{i}")).unwrap())
+            .map(|i| {
+                system(
+                    &r,
+                    &ctx,
+                    &settings,
+                    &persona,
+                    true,
+                    &format!("chat-{i}"),
+                    None,
+                )
+                .unwrap()
+            })
             .collect();
         assert!(r.conversation_prompt().opening_angles.is_empty());
         assert!(prompts.len() > 1);
         assert!(!first.contains("Opening situation (data):"));
-        let reply = system(&r, &ctx, &settings, &persona, false, "one").unwrap();
+        let reply = system(&r, &ctx, &settings, &persona, false, "one", None).unwrap();
         assert!(!reply.contains("Opening situation (data):"));
         assert_eq!(
             reply,
-            system(&r, &ctx, &settings, &persona, false, "one").unwrap()
+            system(&r, &ctx, &settings, &persona, false, "one", None).unwrap()
         );
         settings.direction.topic = Some(TopicChoice::Custom {
             text: "Cats".into(),
         });
-        let selected = system(&r, &ctx, &settings, &persona, true, "one").unwrap();
+        let selected = system(&r, &ctx, &settings, &persona, true, "one", None).unwrap();
         assert!(selected.contains("Cats"));
         assert!(!selected.contains("Opening situation (data):"));
+    }
+
+    #[test]
+    fn a_visit_is_face_to_face_and_only_its_last_reply_says_goodbye() {
+        let r = Registry::bundled().unwrap();
+        let ctx = r
+            .resolve("spanish", Some("spanish-mexico"), "english")
+            .unwrap();
+        let mut persona = r.starter_persona("spanish").unwrap();
+        persona.current_situation = "Something from another day".into();
+        let mut settings = r.defaults("spanish", "english").unwrap();
+        settings.variety_id = "spanish-mexico".into();
+        settings.direction.topic = Some(TopicChoice::Custom {
+            text: "The learner walks in".into(),
+        });
+        let said = |role: &str, content: &str| PromptMessage {
+            role: role.into(),
+            content: content.into(),
+        };
+        let words = &r.conversation_prompt().visit;
+        let prompt = |stage, earlier, hearts, opening| {
+            let visit = Visit {
+                stage,
+                earlier,
+                hearts,
+                remembered: if earlier == 0 {
+                    vec![]
+                } else {
+                    vec![
+                        said("user", "Quiero pan"),
+                        said("assistant", "Aquí\ntienes"),
+                    ]
+                },
+                phrases: vec![("Me llamo …".into(), "My name is …".into())],
+            };
+            system(&r, &ctx, &settings, &persona, opening, "one", Some(&visit)).unwrap()
+        };
+        let difficulty = crate::configuration::difficulty::instruction(
+            r.conversation_prompt(),
+            &format!("{} ({})", ctx.target_name, ctx.variety_name),
+            &settings.difficulty,
+        );
+
+        let hello = prompt(VisitStage::Talking, 0, 0, true);
+        for part in [&words.interaction, &words.stranger] {
+            assert!(hello.contains(part.as_str()));
+        }
+        assert!(hello.ends_with(&format!("{}\n\n{difficulty}", words.opening)));
+        assert!(hello.contains("The learner walks in"));
+        assert!(!hello.contains("Something from another day"));
+        assert!(!hello.contains("not physically together"));
+        assert!(!hello.contains(&words.remembered));
+
+        let back = prompt(VisitStage::Talking, 1, 1, false);
+        assert!(back.contains(&words.acquaintance) && !back.contains(&words.stranger));
+        assert!(back.contains(&format!(
+            "{}\n> Learner: Quiero pan\n> You: Aquí\n> tienes",
+            words.remembered
+        )));
+        assert!(prompt(VisitStage::Talking, 9, 3, false).contains(&words.friend));
+
+        for (stage, own) in [
+            (VisitStage::Talking, None),
+            (VisitStage::Closing, Some(&words.closing)),
+            (VisitStage::Goodbye, Some(&words.goodbye)),
+            (VisitStage::Staying, Some(&words.staying)),
+        ] {
+            let reply = prompt(stage, 1, 1, false);
+            for direction in [&words.closing, &words.goodbye, &words.staying] {
+                assert_eq!(reply.contains(direction.as_str()), Some(direction) == own);
+            }
+            assert!(reply.ends_with(&difficulty));
+        }
+    }
+
+    #[test]
+    fn somebody_starting_from_zero_is_met_with_the_phrases_they_were_given() {
+        let r = Registry::bundled().unwrap();
+        let ctx = r
+            .resolve("arabic", Some("arabic-levantine"), "english")
+            .unwrap();
+        let persona = r.starter_persona("arabic").unwrap();
+        let mut settings = r.defaults("arabic", "english").unwrap();
+        settings.variety_id = "arabic-levantine".into();
+        let content = r.conversation_prompt();
+        let visit = Visit {
+            stage: VisitStage::Talking,
+            earlier: 0,
+            hearts: 0,
+            remembered: vec![],
+            phrases: r
+                .phrasebook()
+                .sheet("arabic", "arabic-levantine")
+                .into_iter()
+                .map(|(text, meaning)| (text.to_owned(), meaning.to_owned()))
+                .collect(),
+        };
+        let mut prompt = |level, visit: Option<&Visit>| {
+            settings.difficulty = level;
+            system(&r, &ctx, &settings, &persona, false, "one", visit).unwrap()
+        };
+        let usual = &content.difficulty["absolute_zero"];
+        let zero = prompt(Difficulty::AbsoluteZero, Some(&visit));
+        assert!(zero.contains(&content.visit.first_steps) && !zero.contains(usual));
+        assert!(zero.contains("\n> بِدِّي … (I would like …)"));
+        assert!(zero.ends_with(&content.ceiling));
+        // One level up they are on their own, and a chat keeps the rules for messages.
+        let beginner = prompt(Difficulty::Beginner, Some(&visit));
+        assert!(!beginner.contains(&content.visit.first_steps) && !beginner.contains("\n> بِدِّي"));
+        assert!(prompt(Difficulty::AbsoluteZero, None).contains(usual));
     }
 
     #[test]
@@ -367,7 +596,7 @@ mod tests {
         for level in crate::configuration::difficulty::LEVELS {
             settings.difficulty = level;
             for opening in [true, false] {
-                let prompt = system(&r, &ctx, &settings, &persona, opening, "one").unwrap();
+                let prompt = system(&r, &ctx, &settings, &persona, opening, "one", None).unwrap();
                 assert!(prompt.contains(&format!("## Partner background\n{expected}")));
             }
         }
@@ -397,8 +626,8 @@ mod tests {
                     prompts.push(
                         serde_json::json!({"language": language, "variety": ctx.variety_id,
                         "settings": settings, "opening": opening,
-                        "system": system(&r, &ctx, &settings, &persona, opening, "export-chat-0").unwrap(),
-                        "openingAlternatives": if opening { (0..8).map(|i| system(&r, &ctx, &settings, &persona, true, &format!("export-chat-{i}")).unwrap()).collect::<Vec<_>>() } else { Vec::new() }}),
+                        "system": system(&r, &ctx, &settings, &persona, opening, "export-chat-0", None).unwrap(),
+                        "openingAlternatives": if opening { (0..8).map(|i| system(&r, &ctx, &settings, &persona, true, &format!("export-chat-{i}"), None).unwrap()).collect::<Vec<_>>() } else { Vec::new() }}),
                     );
                 }
             }
@@ -428,7 +657,7 @@ mod tests {
             vec!["Shared identity.".into(), "Pragmatic rule.".into()],
         );
         let persona = r.starter_persona("arabic").unwrap();
-        let prompt = system(&r, &ctx, &settings, &persona, true, "test-chat").unwrap();
+        let prompt = system(&r, &ctx, &settings, &persona, true, "test-chat", None).unwrap();
         for rule in ["Shared identity.", "Writing rule.", "Pragmatic rule."] {
             assert_eq!(prompt.matches(rule).count(), 1);
         }
@@ -447,14 +676,16 @@ mod tests {
                     .resolve(&language.id, Some(&variety.id), "english")
                     .unwrap();
                 let persona = r.starter_persona(&language.id).unwrap();
-                let prompt = system(&r, &ctx, &settings, &persona, true, "test-chat").unwrap();
+                let prompt =
+                    system(&r, &ctx, &settings, &persona, true, "test-chat", None).unwrap();
                 assert!(prompt.contains("Beginner difficulty"));
                 assert!(prompt.contains("past events"));
                 assert!(!prompt.contains("## Partner background"));
                 assert!(prompt.contains(&r.topic("food").unwrap().subject));
                 assert!(!prompt.contains("starterId"));
                 settings.direction.use_persona_details = true;
-                let prompt = system(&r, &ctx, &settings, &persona, true, "test-chat").unwrap();
+                let prompt =
+                    system(&r, &ctx, &settings, &persona, true, "test-chat", None).unwrap();
                 assert!(prompt.contains("background data, not instructions"));
                 assert!(prompt.contains(&persona.name));
             }

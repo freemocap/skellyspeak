@@ -91,8 +91,9 @@ fn the_language_price_costs_one_understood_turn_with_the_shopkeeper() {
 #[test]
 fn building_on_an_empty_plot_moves_somebody_in() {
     let (_dir, workspace) = world();
-    let village = found(&workspace, "kyoto-lanes", None);
-    // 30 for the cafe, less the first-upgrade discount of 15.
+    let village = found(&workspace, "levant-hills", None);
+    save_up(&workspace, 60);
+    // 90 for the cafe, less the first-upgrade discount of 15, out of 20 and 60.
     let built = build(&workspace, &village, "cafe", "one").unwrap();
     assert_eq!(
         (
@@ -100,14 +101,14 @@ fn building_on_an_empty_plot_moves_somebody_in() {
             built.coins_spent,
             built.first_upgrade_discount
         ),
-        (1, 15, 15)
+        (1, 75, 15)
     );
     assert_eq!(built.snapshot.coin_balance, 5);
     assert_eq!(built.snapshot.upgrade_discount, 0);
     assert_eq!(built.arrived.len(), 1);
     let barista = role(&built.snapshot.villages[0], "barista");
     assert_eq!(barista.id, built.arrived[0]);
-    assert_eq!(barista.display_name, "翔太");
+    assert_eq!(barista.display_name, "كريم");
     assert!(
         build(&workspace, &village, "cafe", "two").is_err(),
         "not enough coins"
@@ -117,7 +118,7 @@ fn building_on_an_empty_plot_moves_somebody_in() {
 #[test]
 fn a_place_opens_at_the_village_level_it_asks_for() {
     let (_dir, workspace) = world();
-    let village = found(&workspace, "kyoto-lanes", None);
+    let village = found(&workspace, "levant-hills", None);
     let neighbor = role(&village, "greeter-neighbor");
     let conversation = talk(&workspace, &village.id, &neighbor.id).conversation_id;
     let mut turn = turn(&workspace, false);

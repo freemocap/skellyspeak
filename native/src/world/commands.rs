@@ -7,7 +7,7 @@ use super::{
 };
 use crate::application::Application;
 use crate::configuration::Registry;
-use crate::model::{AppError, ErrorCode, Result};
+use crate::model::{AppError, Difficulty, ErrorCode, Result};
 use rusqlite::Connection;
 use std::sync::Arc;
 
@@ -106,8 +106,9 @@ pub(crate) fn open_npc_conversation(
     session_id: String,
     village_id: String,
     npc_id: String,
+    difficulty: Option<Difficulty>,
 ) -> Result<OpenNpcConversationResult> {
     change(&state, Some(&session_id), |db, session, config| {
-        villagers::open_npc_conversation(db, session, config, &village_id, &npc_id)
+        villagers::open_npc_conversation(db, session, config, &village_id, &npc_id, difficulty)
     })
 }

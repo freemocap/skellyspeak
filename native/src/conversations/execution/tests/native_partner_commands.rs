@@ -5,12 +5,12 @@ use std::sync::Arc;
 
 fn start(store: &Store, conversation: &str, learner: bool) -> Command {
     let snapshot = store.snapshot().unwrap();
-    let settings = &snapshot
+    let current = snapshot
         .conversations
         .iter()
         .find(|c| c.id == conversation)
-        .unwrap()
-        .settings;
+        .unwrap();
+    let settings = &current.settings;
     Command {
         session_id: store.session_id.clone(),
         action_id: id(),
@@ -24,8 +24,26 @@ fn start(store: &Store, conversation: &str, learner: bool) -> Command {
             },
             message: learner.then(|| "Hola, ¿cómo estás?".into()),
             input: learner.then(Default::default),
-            expected_revision: snapshot.revision,
+            expected_revision: current.revision,
         },
+    }
+}
+
+/// Leaving one conversation for the next does not wait until everything about it is filed.
+#[test]
+fn only_changes_to_the_conversation_itself_refuse_its_start() {
+    for (changed, refused) in [
+        ("UPDATE metadata SET revision=revision+1", false),
+        ("UPDATE conversations SET revision=revision+1", true),
+    ] {
+        let (_dir, mut store, conversation) = setup();
+        let command = start(&store, &conversation, false);
+        store.connection.execute(changed, []).unwrap();
+        let started = store.execute(command);
+        assert_eq!(started.is_err(), refused);
+        if let Err(error) = started {
+            assert!(matches!(error.code, ErrorCode::Conflict));
+        }
     }
 }
 

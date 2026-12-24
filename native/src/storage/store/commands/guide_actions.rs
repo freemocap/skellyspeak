@@ -158,7 +158,6 @@ impl Handlers<'_> {
                 direction: settings.direction,
             },
             None,
-            current.revision,
         )?;
         crate::conversations::phrase_start::capture_source(
             self.tx,

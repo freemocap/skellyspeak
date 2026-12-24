@@ -122,6 +122,15 @@ fn read_npcs(
     for (id, template_npc_id) in ids {
         let person = resident(&template_npc_id)?;
         let language_credits = earnings::unspent_turns(db, learner, &id)?;
+        let (role, contact): (String, Option<String>) = db.query_row(
+            "SELECT role,contact_id FROM village_npcs WHERE id=?1",
+            [&id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        let visits = contact.as_deref().map_or_else(
+            || Ok(Vec::new()),
+            |contact| visits::recorded(db, config, contact, &role),
+        )?;
         npcs.push(db.query_row(
             "SELECT slot_id,role,display_name,personality_seed,contact_id,
                     friendship_xp,story_hooks_json,last_visited_at
@@ -145,6 +154,9 @@ fn read_npcs(
                     last_visited_at: r.get(7)?,
                     look: person.look.clone(),
                     language_credits,
+                    visits: visits::had(&visits, None),
+                    visit_open: visits::current(&visits).is_some_and(|visit| visit.started),
+                    visit_replies: visits::length(config, &role),
                     id: id.clone(),
                     template_npc_id: template_npc_id.clone(),
                     display_name,
@@ -175,6 +187,9 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
                 globe_lon: r.get(7)?,
                 town_level: r.get(8)?,
                 town_xp: r.get(9)?,
+                // Both read below, from the visits so far.
+                difficulty: Difficulty::AbsoluteZero,
+                next_difficulty: None,
                 local_momentum: r.get(10)?,
                 flavor: json(r, 11)?,
                 created_at: r.get(12)?,
@@ -188,6 +203,9 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
     for village in &mut villages {
         village.buildings = read_buildings(db, &village.id)?;
         village.npcs = read_npcs(db, learner, config, village)?;
+        let language = &village.language_id;
+        village.difficulty = villagers::level(db, config, learner, language)?;
+        village.next_difficulty = levels::next(db, config, learner, language, &village.difficulty)?;
     }
     Ok(villages)
 }

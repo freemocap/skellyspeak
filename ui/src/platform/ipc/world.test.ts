@@ -22,7 +22,7 @@ it.each<[string, () => Promise<unknown>, Record<string, unknown>?]>([
   ['purchase_shop_item', () => purchaseShopItem('s-1', purchase), { sessionId: 's-1', input: purchase }],
   ['give_item', () => giveItem('s-1', gift), { sessionId: 's-1', input: gift }],
   ['upgrade_building', () => upgradeBuilding('s-1', upgrade), { sessionId: 's-1', input: upgrade }],
-  ['open_npc_conversation', () => openNpcConversation('s-1', 'v-1', 'n-1'), { sessionId: 's-1', villageId: 'v-1', npcId: 'n-1' }],
+  ['open_npc_conversation', () => openNpcConversation('s-1', 'v-1', 'n-1', 'beginner'), { sessionId: 's-1', villageId: 'v-1', npcId: 'n-1', difficulty: 'beginner' }],
 ])('sends %s with exactly what it takes, and hands back the answer', async (command, call, args) => {
   expect(await call()).toEqual({ from: command })
   expect(invoke.mock.calls).toEqual([args ? [command, args] : [command]])

@@ -25,8 +25,17 @@ definitions:
   EconomyRewardsPolicy:
     additionalProperties: false
     properties:
+      coins_per_finished_visit:
+        format: uint32
+        minimum: 0.0
+        type: integer
       coins_per_first_meeting:
         description: The first understood turn with each villager.
+        format: uint32
+        minimum: 0.0
+        type: integer
+      coins_per_level_step:
+        description: Added to a finished visit for each level above the easiest.
         format: uint32
         minimum: 0.0
         type: integer
@@ -52,7 +61,9 @@ definitions:
         minimum: 0.0
         type: integer
     required:
+    - coins_per_finished_visit
     - coins_per_first_meeting
+    - coins_per_level_step
     - coins_per_new_heart
     - coins_per_self_repair
     - coins_per_understood_turn
@@ -63,6 +74,10 @@ definitions:
     additionalProperties: false
     description: How quickly towns and friendships grow.
     properties:
+      friendship_xp_per_finished_visit:
+        format: uint32
+        minimum: 0.0
+        type: integer
       friendship_xp_per_heart:
         format: uint32
         minimum: 0.0
@@ -88,6 +103,7 @@ definitions:
         minimum: 0.0
         type: integer
     required:
+    - friendship_xp_per_finished_visit
     - friendship_xp_per_heart
     - friendship_xp_per_understood_turn
     - town_xp_per_level
@@ -301,6 +317,35 @@ definitions:
     - drop_table
     - enabled
     type: object
+  VisitPolicy:
+    additionalProperties: false
+    description: How long one conversation with a villager lasts, counted in their replies.
+    properties:
+      guide_replies:
+        description: For whoever runs the welcome center.
+        format: uint32
+        minimum: 0.0
+        type: integer
+      next_level_after:
+        description: Finished and mostly understood visits at one level before the next is offered.
+        format: uint32
+        minimum: 0.0
+        type: integer
+      replies:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      resume_within_hours:
+        description: Coming back within this time continues a visit that was not over yet.
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - guide_replies
+    - next_level_after
+    - replies
+    - resume_within_hours
+    type: object
 properties:
   difficulty_pacing:
     $ref: '#/definitions/DifficultyPacingPolicy'
@@ -330,6 +375,8 @@ properties:
     $ref: '#/definitions/TransparencyCommitment'
   variable_rewards:
     $ref: '#/definitions/VariableRewardsPolicy'
+  visits:
+    $ref: '#/definitions/VisitPolicy'
 required:
 - difficulty_pacing
 - economy_rewards
@@ -344,5 +391,6 @@ required:
 - soft_reentry
 - transparency
 - variable_rewards
+- visits
 title: BehavioralShapingPolicy
 type: object

@@ -145,11 +145,20 @@ pub fn purchase_shop_item(
         &input.village_id,
         policy.growth.town_xp_per_purchase,
     )?;
+    let built_before = upgrade_discount(db, &learner, config)? == 0;
     store::advance_onboarding(
         db,
         &learner,
-        &["greet_neighbor", "visit_shop_and_buy"],
-        "complete_first_upgrade",
+        &[
+            "visit_welcome_center",
+            "greet_neighbor",
+            "visit_shop_and_buy",
+        ],
+        if built_before {
+            "completed"
+        } else {
+            "complete_first_upgrade"
+        },
     )?;
     Ok(PurchaseShopItemResult {
         snapshot: snapshot::read_world_snapshot(db, session_id, config)?,

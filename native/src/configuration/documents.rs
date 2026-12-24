@@ -155,5 +155,47 @@ document!(ConversationPromptContent {
     base: String, persona: String, interaction: String, history_start: String,
     examples_intro: String, examples: BTreeMap<String, String>, opening_angles: Vec<String>,
     difficulty: BTreeMap<String,String>, ceiling: String,
-    coach_focus: String, past: String, future: String, opening: String, phrase_opening: String, response: String, subject: String
+    coach_focus: String, past: String, future: String, opening: String, phrase_opening: String, response: String, subject: String,
+    visit: VisitPrompt
 });
+document!(
+/// How a villager behaves over one visit; see `world::visits`.
+VisitPrompt {
+    /// Stands in for the messaging rules: the two are face to face.
+    interaction: String,
+    /// Stands in for the messaging opening: a visit starts with a greeting.
+    opening: String,
+    /// For a first message that is already written.
+    first_line: String,
+    /// Stands in for the easiest level, above the phrases a newcomer has been given.
+    first_steps: String,
+    /// One of these three says how well they know each other.
+    stranger: String,
+    acquaintance: String,
+    friend: String,
+    friend_from_hearts: u32,
+    /// Introduces what was said last time.
+    remembered: String,
+    /// The reply before the last one, the last one, and any after that.
+    closing: String,
+    goodbye: String,
+    staying: String
+});
+
+impl VisitPrompt {
+    pub(super) fn parts(&self) -> [&str; 11] {
+        [
+            &self.interaction,
+            &self.opening,
+            &self.first_line,
+            &self.first_steps,
+            &self.stranger,
+            &self.acquaintance,
+            &self.friend,
+            &self.remembered,
+            &self.closing,
+            &self.goodbye,
+            &self.staying,
+        ]
+    }
+}

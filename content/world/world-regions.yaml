@@ -1,6 +1,12 @@
 # yaml-language-server: $schema=../rust-schemas/world-regions.yaml
 schema_version: 1
-revision: world-regions-2026-12-24
+revision: world-regions-2026-12-24.3
+# The languages whose villages are finished enough to settle in. The other places stay
+# on the globe and say they are coming; villages founded there earlier keep working.
+# Opening a language takes its lines in phrasebook.yaml.
+open_languages: [spanish, arabic]
+# `voice` is how a resident sounds, one of the app's speech voices. Everybody in an open
+# language has one that suits them; nobody shares it with whoever stands next to them.
 regions:
   - id: oaxaca-valley
     label: Oaxaca Valley
@@ -37,23 +43,33 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: Itzel
+        voice: coral
+        look: { skin: tan, hair: black, cut: long, headwear: cap, top: leaf, bottom: cream, skirt: true }
       - villager: shopkeeper
         name: Carmen
+        voice: sage
         look: { skin: tan, hair: black, cut: bun, top: red, bottom: indigo, skirt: true, apron: cream }
       - villager: greeter-neighbor
         name: Mateo
+        voice: ash
         look: { skin: brown, hair: black, cut: short, top: teal, bottom: cream }
       - villager: home-neighbor
         name: Rosario
+        voice: shimmer
         look: { skin: tan, hair: silver, cut: braids, top: violet, bottom: black, skirt: true, glasses: true }
       - villager: barista
         name: Diego
+        voice: verse
         look: { skin: tan, hair: black, cut: curly, top: white, bottom: charcoal, apron: teak }
       - villager: artisan
         name: Xóchitl
+        voice: coral
         look: { skin: brown, hair: black, cut: braids, top: orange, bottom: cobalt, skirt: true }
       - villager: gardener
         name: Aurelio
+        voice: ballad
         look: { skin: brown, hair: grey, cut: short, headwear: straw, top: cream, bottom: wood, beard: true }
   - id: andalusia-coast
     label: Andalusia Coast
@@ -90,23 +106,33 @@ regions:
       landmark: lighthouse
       snowy_winter: false
     residents:
+      - villager: guide
+        name: Triana
+        voice: coral
+        look: { skin: tan, hair: wood, cut: bob, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: Manuel
+        voice: ballad
         look: { skin: tan, hair: grey, cut: short, top: white, bottom: charcoal, apron: cobalt, beard: true }
       - villager: greeter-neighbor
         name: Rocío
+        voice: shimmer
         look: { skin: fair, hair: teak, cut: long, top: red, bottom: cream, skirt: true }
       - villager: home-neighbor
         name: Concha
+        voice: sage
         look: { skin: fair, hair: silver, cut: bun, top: indigo, bottom: black, skirt: true, glasses: true }
       - villager: barista
         name: Paco
+        voice: ash
         look: { skin: tan, hair: black, cut: short, top: cream, bottom: teak, apron: red }
       - villager: artisan
         name: Macarena
+        voice: coral
         look: { skin: tan, hair: black, cut: curly, top: gold, bottom: cobalt }
       - villager: gardener
         name: Ángel
+        voice: echo
         look: { skin: tan, hair: grey, cut: shaved, headwear: straw, top: sky, bottom: wood }
   - id: levant-hills
     label: Levant Hills
@@ -143,29 +169,40 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: طارق
+        romanized_name: Ṭāriq
+        voice: ash
+        look: { skin: tan, hair: black, cut: short, headwear: cap, top: leaf, bottom: cream, beard: true }
       - villager: shopkeeper
         name: سامي
         romanized_name: Sāmī
+        voice: echo
         look: { skin: tan, hair: black, cut: short, top: indigo, bottom: charcoal, apron: cream, beard: true }
       - villager: greeter-neighbor
         name: ليلى
         romanized_name: Laylá
+        voice: coral
         look: { skin: fair, hair: teak, cut: long, top: rose, bottom: cobalt }
       - villager: home-neighbor
         name: هدى
         romanized_name: Hudá
+        voice: sage
         look: { skin: fair, hair: black, cut: bun, headwear: scarf, top: teal, bottom: black, skirt: true }
       - villager: barista
         name: كريم
         romanized_name: Karīm
+        voice: verse
         look: { skin: tan, hair: black, cut: curly, top: cream, bottom: teak, apron: leaf }
       - villager: artisan
         name: رنا
         romanized_name: Ranā
+        voice: shimmer
         look: { skin: tan, hair: teak, cut: bob, top: gold, bottom: indigo, glasses: true }
       - villager: gardener
         name: إلياس
         romanized_name: Ilyās
+        voice: ballad
         look: { skin: tan, hair: silver, cut: short, headwear: cap, top: leaf, bottom: wood, beard: true }
   - id: maghreb-oasis
     label: Caravan Oasis
@@ -202,29 +239,40 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: نادية
+        romanized_name: Nādiyah
+        voice: coral
+        look: { skin: brown, hair: black, cut: curly, headwear: cap, top: leaf, bottom: indigo, skirt: true }
       - villager: shopkeeper
         name: يوسف
         romanized_name: Yūsuf
+        voice: echo
         look: { skin: brown, hair: black, cut: short, top: teal, bottom: cream, apron: gold, beard: true }
       - villager: greeter-neighbor
         name: سلمى
         romanized_name: Salmá
+        voice: shimmer
         look: { skin: tan, hair: black, cut: long, top: violet, bottom: cream }
       - villager: home-neighbor
         name: فاطمة
         romanized_name: Fāṭimah
+        voice: sage
         look: { skin: brown, hair: black, cut: bun, headwear: scarf, top: rose, bottom: indigo, skirt: true }
       - villager: barista
         name: حسن
         romanized_name: Ḥasan
+        voice: ash
         look: { skin: tan, hair: black, cut: shaved, top: white, bottom: teak, apron: teal }
       - villager: artisan
         name: مريم
         romanized_name: Maryam
+        voice: coral
         look: { skin: tan, hair: teak, cut: curly, top: red, bottom: cobalt, skirt: true }
       - villager: gardener
         name: إدريس
         romanized_name: Idrīs
+        voice: ballad
         look: { skin: brown, hair: grey, cut: short, headwear: straw, top: cream, bottom: wood, beard: true }
   - id: provence-village
     label: Provence Village
@@ -261,6 +309,9 @@ regions:
       landmark: windmill
       snowy_winter: false
     residents:
+      - villager: guide
+        name: Camille
+        look: { skin: fair, hair: wood, cut: bob, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: Lucien
         look: { skin: fair, hair: grey, cut: short, headwear: beret, top: sky, bottom: charcoal, apron: cream }
@@ -314,6 +365,9 @@ regions:
       landmark: lighthouse
       snowy_winter: true
     residents:
+      - villager: guide
+        name: Maxime
+        look: { skin: porcelain, hair: wood, cut: short, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: Geneviève
         look: { skin: porcelain, hair: orange, cut: long, top: leaf, bottom: cream, apron: white }
@@ -367,6 +421,9 @@ regions:
       landmark: pines
       snowy_winter: true
     residents:
+      - villager: guide
+        name: Magdalena
+        look: { skin: porcelain, hair: gold, cut: braids, headwear: cap, top: leaf, bottom: charcoal, skirt: true }
       - villager: shopkeeper
         name: Annemarie
         look: { skin: porcelain, hair: gold, cut: bun, top: leaf, bottom: red, skirt: true, apron: white }
@@ -420,6 +477,9 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: Lorenzo
+        look: { skin: tan, hair: black, cut: curly, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: Giancarlo
         look: { skin: tan, hair: grey, cut: short, top: cream, bottom: charcoal, apron: red }
@@ -473,6 +533,9 @@ regions:
       landmark: lighthouse
       snowy_winter: false
     residents:
+      - villager: guide
+        name: Iara
+        look: { skin: brown, hair: black, cut: curly, headwear: cap, top: leaf, bottom: white }
       - villager: shopkeeper
         name: Dandara
         look: { skin: deep, hair: black, cut: curly, top: gold, bottom: white, skirt: true }
@@ -526,6 +589,10 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: 葵
+        romanized_name: Aoi
+        look: { skin: fair, hair: black, cut: bob, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: 大輔
         romanized_name: Daisuke
@@ -585,6 +652,10 @@ regions:
       landmark: lighthouse
       snowy_winter: false
     residents:
+      - villager: guide
+        name: 유진
+        romanized_name: Yujin
+        look: { skin: fair, hair: black, cut: long, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: 순자
         romanized_name: Sunja
@@ -644,6 +715,10 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: 晓梅
+        romanized_name: Xiǎoméi
+        look: { skin: tan, hair: black, cut: braids, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: 志强
         romanized_name: Zhìqiáng
@@ -703,6 +778,10 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: 美玲
+        romanized_name: mei5 ling4
+        look: { skin: tan, hair: black, cut: bob, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: 阿明
         romanized_name: aa3 ming4
@@ -762,6 +841,10 @@ regions:
       landmark: windmill
       snowy_winter: false
     residents:
+      - villager: guide
+        name: Ελένη
+        romanized_name: Elenē
+        look: { skin: tan, hair: black, cut: long, headwear: cap, top: leaf, bottom: white, skirt: true }
       - villager: shopkeeper
         name: Νίκος
         romanized_name: Nikos
@@ -821,6 +904,9 @@ regions:
       landmark: lighthouse
       snowy_winter: false
     residents:
+      - villager: guide
+        name: Aoife
+        look: { skin: porcelain, hair: orange, cut: braids, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: Pádraig
         look: { skin: porcelain, hair: orange, cut: short, top: leaf, bottom: charcoal, apron: cream, beard: true }
@@ -874,6 +960,10 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: अनीता
+        romanized_name: Anītā
+        look: { skin: brown, hair: black, cut: braids, headwear: cap, top: leaf, bottom: orange, skirt: true }
       - villager: shopkeeper
         name: रवि
         romanized_name: Ravi
@@ -933,6 +1023,10 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: അഞ്ജലി
+        romanized_name: Añjali
+        look: { skin: brown, hair: black, cut: long, headwear: cap, top: leaf, bottom: cream, skirt: true }
       - villager: shopkeeper
         name: രാജു
         romanized_name: Rāju
@@ -992,6 +1086,9 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: Putu
+        look: { skin: brown, hair: black, cut: short, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: Wayan
         look: { skin: brown, hair: black, cut: short, top: white, bottom: gold, apron: red }
@@ -1045,6 +1142,10 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: ฟ้า
+        romanized_name: Fáa
+        look: { skin: tan, hair: black, cut: bob, headwear: cap, top: leaf, bottom: cream, skirt: true }
       - villager: shopkeeper
         name: สมชาย
         romanized_name: Sǒm-chaai
@@ -1104,6 +1205,9 @@ regions:
       landmark: none
       snowy_winter: true
     residents:
+      - villager: guide
+        name: Deniz
+        look: { skin: tan, hair: black, cut: curly, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: Mehmet
         look: { skin: tan, hair: grey, cut: short, top: cream, bottom: charcoal, apron: red, beard: true }
@@ -1157,6 +1261,9 @@ regions:
       landmark: none
       snowy_winter: false
     residents:
+      - villager: guide
+        name: Linh
+        look: { skin: tan, hair: black, cut: long, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: Hùng
         look: { skin: tan, hair: black, cut: short, top: leaf, bottom: charcoal, apron: cream }
@@ -1211,6 +1318,10 @@ regions:
       landmark: pines
       snowy_winter: true
     residents:
+      - villager: guide
+        name: Соломія
+        romanized_name: Solomiia
+        look: { skin: fair, hair: gold, cut: braids, headwear: cap, top: leaf, bottom: red, skirt: true }
       - villager: shopkeeper
         name: Тарас
         romanized_name: Taras
@@ -1270,6 +1381,10 @@ regions:
       landmark: none
       snowy_winter: true
     residents:
+      - villager: guide
+        name: Даша
+        romanized_name: Dasha
+        look: { skin: porcelain, hair: gold, cut: bob, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: Тамара
         romanized_name: Tamara
@@ -1329,6 +1444,9 @@ regions:
       landmark: lighthouse
       snowy_winter: true
     residents:
+      - villager: guide
+        name: Riley
+        look: { skin: brown, hair: black, cut: short, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: Walt
         look: { skin: fair, hair: grey, cut: short, top: brick, bottom: charcoal, apron: cream, beard: true }
@@ -1382,6 +1500,9 @@ regions:
       landmark: windmill
       snowy_winter: false
     residents:
+      - villager: guide
+        name: Poppy
+        look: { skin: porcelain, hair: orange, cut: curly, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: Maureen
         look: { skin: porcelain, hair: silver, cut: curly, top: violet, bottom: charcoal, apron: cream, glasses: true }

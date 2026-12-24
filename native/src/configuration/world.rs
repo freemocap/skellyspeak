@@ -49,12 +49,16 @@ pub struct WorldRegion {
 pub struct WorldRegions {
     pub schema_version: u32,
     pub revision: String,
+    /// The languages whose villages are finished enough to settle in. Every other
+    /// place is on the globe too, and says that it is coming.
+    pub open_languages: Vec<String>,
     pub regions: Vec<WorldRegion>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum LocationRole {
+    Welcome,
     Plaza,
     Shop,
     Home,
@@ -132,8 +136,10 @@ pub struct Villager {
     pub id: String,
     pub role: String,
     pub occupation: String,
-    /// The first conversation's subject; may name {village} and {stock}.
+    /// What is going on at the first visit; may name {village} and {stock}.
     pub scene: String,
+    /// What is going on at the visits after it, in turn.
+    pub later_scenes: Vec<String>,
     pub vibe: Vec<String>,
 }
 
@@ -174,8 +180,21 @@ pub struct VillageTemplates {
 pub const VILLAGE_NAME_MAX: usize = 80;
 
 impl VillageTemplates {
-    /// What is happening as the learner walks up to this villager.
-    pub fn scene(&self, villager: &Villager, village: &str, shop_tier: u32) -> String {
+    /// What is happening as the learner walks up to this villager, having visited
+    /// them `earlier` times before.
+    pub fn scene(
+        &self,
+        villager: &Villager,
+        village: &str,
+        shop_tier: u32,
+        earlier: usize,
+    ) -> String {
+        let scene = match earlier.checked_sub(1) {
+            Some(turn) if !villager.later_scenes.is_empty() => {
+                &villager.later_scenes[turn % villager.later_scenes.len()]
+            }
+            _ => &villager.scene,
+        };
         let stock = self
             .shop_items
             .iter()
@@ -183,8 +202,7 @@ impl VillageTemplates {
             .map(|item| format!("{} ({})", item.label, item.base_cost))
             .collect::<Vec<_>>()
             .join(", ");
-        villager
-            .scene
+        scene
             .replace("{stock}", &stock)
             .replace("{village}", village)
     }
@@ -209,6 +227,11 @@ impl VillageTemplates {
 impl WorldRegions {
     pub fn region(&self, id: &str) -> Option<&WorldRegion> {
         self.regions.iter().find(|r| r.id == id)
+    }
+
+    /// Whether villages speaking this language can be settled in yet.
+    pub fn open(&self, language_id: &str) -> bool {
+        self.open_languages.iter().any(|open| open == language_id)
     }
 
     /// Who fills a role in one village. Any language can be spoken anywhere on this

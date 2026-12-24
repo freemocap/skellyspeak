@@ -4,17 +4,21 @@
 pub(crate) mod commands;
 mod earnings;
 pub mod economy;
+mod levels;
 pub mod snapshot;
 pub mod store;
 #[cfg(test)]
 mod tests;
 pub mod villagers;
+pub(crate) mod visits;
 
 use crate::configuration::{
     behavioral_shaping::BehavioralShapingPolicy,
+    phrasebook::Phrasebook,
     world::{VillageTemplates, WorldRegions},
     world_look::PersonLook,
 };
+use crate::model::Difficulty;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -53,6 +57,7 @@ impl PurchaseMode {
 pub struct WorldCatalog {
     pub regions: WorldRegions,
     pub templates: VillageTemplates,
+    pub phrasebook: Phrasebook,
     pub behavioral_shaping: BehavioralShapingPolicy,
     pub policy_hash: String,
 }
@@ -86,6 +91,12 @@ pub struct VillageNpcView {
     pub last_visited_at: Option<String>,
     /// Understood turns with this person that have not been used for a purchase.
     pub language_credits: u32,
+    /// Conversations with them that got as far as a reply.
+    pub visits: u32,
+    /// Something was said and the visit is not over: walking up carries on with it.
+    pub visit_open: bool,
+    /// How many replies a visit with them has, the goodbye included.
+    pub visit_replies: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -101,6 +112,10 @@ pub struct VillageView {
     pub globe_lon: f64,
     pub town_level: u32,
     pub town_xp: u32,
+    /// The level somebody met here now would talk at.
+    pub difficulty: Difficulty,
+    /// The one after it, once visits have gone well enough to offer it.
+    pub next_difficulty: Option<Difficulty>,
     pub local_momentum: u32,
     #[ts(type = "Record<string, unknown>")]
     pub flavor: serde_json::Value,

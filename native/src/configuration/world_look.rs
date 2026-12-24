@@ -1,6 +1,6 @@
 //! How each region is drawn and who lives there. This is presentation and naming:
 //! nothing here changes prices, unlocks, language content or learner evidence.
-use super::{Result, error};
+use super::{Result, SPEECH_VOICES, error};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -212,6 +212,9 @@ pub struct Resident {
     /// Present exactly when that language is shown with a romanization.
     #[serde(default)]
     pub romanized_name: Option<String>,
+    /// How they sound: one of the app's speech voices.
+    #[serde(default)]
+    pub voice: Option<String>,
     pub look: PersonLook,
 }
 
@@ -236,12 +239,14 @@ impl RegionLook {
 }
 
 /// Every villager role needs exactly one named resident, so no village can be
-/// populated by placeholders.
+/// populated by placeholders. In a language that is open to settle in, each also has a
+/// voice of their own.
 pub(super) fn validate_residents(
     path: &str,
     residents: &[Resident],
     villagers: &BTreeSet<&str>,
     romanized: bool,
+    open: bool,
 ) -> Result<()> {
     let mut roles = BTreeSet::new();
     let mut names = BTreeSet::new();
@@ -277,6 +282,17 @@ pub(super) fn validate_residents(
                 &path,
                 "resident_romanization",
                 "Give a romanized name exactly when the region's language is shown with one.",
+            ));
+        }
+        if !resident
+            .voice
+            .as_deref()
+            .map_or(!open, |voice| SPEECH_VOICES.contains(&voice))
+        {
+            return Err(error(
+                &path,
+                "resident_voice",
+                "Give every resident of an open language one of the app's speech voices.",
             ));
         }
     }

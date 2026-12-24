@@ -191,6 +191,12 @@ definitions:
         - 'null'
       villager:
         type: string
+      voice:
+        default: null
+        description: 'How they sound: one of the app''s speech voices.'
+        type:
+        - string
+        - 'null'
     required:
     - look
     - name
@@ -329,6 +335,11 @@ definitions:
     - time_zone
     type: object
 properties:
+  open_languages:
+    description: The languages whose villages are finished enough to settle in. Every other place is on the globe too, and says that it is coming.
+    items:
+      type: string
+    type: array
   regions:
     items:
       $ref: '#/definitions/WorldRegion'
@@ -340,6 +351,7 @@ properties:
     minimum: 0.0
     type: integer
 required:
+- open_languages
 - regions
 - revision
 - schema_version

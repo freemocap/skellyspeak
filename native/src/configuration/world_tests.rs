@@ -217,6 +217,241 @@ fn scenes_only_use_placeholders_the_village_can_fill() {
 }
 
 #[test]
+fn a_villager_opens_on_the_first_scene_once_and_then_takes_the_others_in_turn() {
+    let registry = Registry::bundled().unwrap();
+    let mut templates = registry.village_templates().clone();
+    let keeper = templates.villager("shopkeeper").unwrap().clone();
+    let scene = |earlier| templates.scene(&keeper, "Here", 1, earlier);
+    let mut seen: Vec<_> = (0..=keeper.later_scenes.len()).map(scene).collect();
+    assert!(
+        seen.iter()
+            .all(|scene| scene.contains("Here") && scene.contains("Loaf of bread (15)"))
+    );
+    assert_eq!(scene(keeper.later_scenes.len() + 1), seen[1]);
+    seen.sort();
+    seen.dedup();
+    assert_eq!(seen.len(), keeper.later_scenes.len() + 1);
+
+    templates.villagers[0].later_scenes[0] = "Back in {town}.".into();
+    assert_eq!(
+        templates.validate().unwrap_err().code,
+        "unknown_placeholder"
+    );
+    templates.villagers[0].later_scenes.clear();
+    assert_eq!(
+        templates.validate().unwrap_err().code,
+        "missing_later_scenes"
+    );
+}
+
+#[test]
+fn a_village_opens_with_a_welcome_center_and_only_in_languages_that_exist() {
+    let registry = Registry::bundled().unwrap();
+    let mut templates = registry.village_templates().clone();
+    let welcome = templates.templates[0]
+        .layout_slots
+        .iter_mut()
+        .find(|slot| slot.archetype_id == "welcome")
+        .unwrap();
+    welcome.unlocked_by_default = false;
+    welcome.initial_tier = 0;
+    assert_eq!(
+        templates.validate().unwrap_err().code,
+        "missing_starter_locations"
+    );
+    for (open, code) in [
+        (vec![], "nothing_open"),
+        (vec!["klingon".to_owned()], "unknown_language"),
+    ] {
+        let mut regions = registry.world_regions().clone();
+        regions.open_languages = open;
+        assert_eq!(
+            regions
+                .validate(&registry.languages, registry.village_templates())
+                .unwrap_err()
+                .code,
+            code
+        );
+    }
+}
+
+#[test]
+fn everybody_in_an_open_language_has_a_voice_the_app_can_speak_in() {
+    let registry = Registry::bundled().unwrap();
+    let check = |change: &dyn Fn(&mut world::WorldRegions)| {
+        let mut regions = registry.world_regions().clone();
+        change(&mut regions);
+        regions
+            .validate(&registry.languages, registry.village_templates())
+            .map_err(|error| error.code)
+    };
+    let refused = || Err("resident_voice".to_owned());
+    let voice = |region: &'static str, voice: Option<&'static str>| {
+        check(&move |regions: &mut world::WorldRegions| {
+            let place = regions.regions.iter_mut().find(|r| r.id == region).unwrap();
+            place.residents[0].voice = voice.map(str::to_owned);
+        })
+    };
+    assert_eq!(voice("levant-hills", Some("sage")), Ok(()));
+    assert_eq!(voice("levant-hills", None), refused());
+    assert_eq!(voice("levant-hills", Some("fable")), refused());
+    // Next door to each other, people can be told apart by ear.
+    for region in &registry.world_regions().regions {
+        if registry.world_regions().open(&region.default_language) {
+            let first: std::collections::BTreeSet<_> =
+                region.residents.iter().take(4).map(|r| &r.voice).collect();
+            assert_eq!(first.len(), 4, "{}", region.id);
+        }
+    }
+}
+
+#[test]
+fn first_lines_belong_to_a_role_and_take_turns() {
+    let registry = Registry::bundled().unwrap();
+    let said = |variety, role, earlier| {
+        registry
+            .phrasebook()
+            .opener("arabic", variety, role, earlier)
+            .map(|(opener, line)| (opener.id.as_str(), line.text.as_str()))
+            .unwrap()
+    };
+    let levantine = "arabic-levantine";
+    assert_eq!(said(levantine, "neighbor", 0).0, "meet");
+    assert_eq!(said(levantine, "shopkeeper", 0).0, "meet-keeper");
+    assert_eq!(said(levantine, "shopkeeper", 3).0, "keeper-again");
+    let later: Vec<_> = (1..5)
+        .map(|earlier| said(levantine, "neighbor", earlier).0)
+        .collect();
+    assert_eq!(later, ["how-are-you", "coffee", "how-are-you", "coffee"]);
+    assert_ne!(
+        said(levantine, "neighbor", 0).1,
+        said("arabic-modern-standard", "neighbor", 0).1
+    );
+    assert!(
+        registry
+            .phrasebook()
+            .opener("thai", "thai-thailand", "neighbor", 0)
+            .is_none()
+    );
+}
+
+#[test]
+fn the_phrasebook_says_everything_in_every_variety_that_is_open() {
+    let registry = Registry::bundled().unwrap();
+    let open = &registry.world_regions().open_languages;
+    let goods = &registry.village_templates().shop_items;
+    let check = |book: &phrasebook::Phrasebook| book.validate(&registry.languages, open, goods);
+    check(registry.phrasebook()).unwrap();
+    let rejects = |change: &dyn Fn(&mut phrasebook::Phrasebook), code: &str| {
+        let mut book = registry.phrasebook().clone();
+        change(&mut book);
+        assert_eq!(check(&book).unwrap_err().code, code);
+    };
+    rejects(
+        &|book| {
+            book.languages.remove("arabic");
+        },
+        "missing_language",
+    );
+    rejects(
+        &|book| {
+            let spanish = book.languages.get_mut("spanish").unwrap();
+            spanish.lines.remove("please");
+        },
+        "missing_line",
+    );
+    rejects(
+        &|book| {
+            let arabic = book.languages.get_mut("arabic").unwrap();
+            arabic.goods.get_mut("warm-loaf").unwrap().romanized = None;
+        },
+        "line_romanization",
+    );
+    rejects(
+        &|book| {
+            let spanish = book.languages.get_mut("spanish").unwrap();
+            spanish.lines.get_mut("please").unwrap().romanized = Some("por favor".into());
+        },
+        "line_romanization",
+    );
+    rejects(
+        &|book| {
+            let spanish = book.languages.get_mut("spanish").unwrap();
+            let line = spanish.goods["warm-loaf"].clone();
+            spanish.goods.insert("spaceship".into(), line);
+        },
+        "unknown_line",
+    );
+    rejects(&|book| book.farewell = "so-long".into(), "unknown_phrase");
+    rejects(&|book| book.welcome = "come-in".into(), "unknown_phrase");
+    rejects(&|book| book.thanks = "cheers".into(), "unknown_phrase");
+    rejects(
+        &|book| {
+            let spanish = book.languages.get_mut("spanish").unwrap();
+            spanish
+                .varieties
+                .insert("french-france".into(), Default::default());
+        },
+        "unknown_variety",
+    );
+    // Everybody has something to say first, which the learner has been given an answer to.
+    rejects(
+        &|book| book.openers.retain(|opener| opener.again),
+        "missing_opener",
+    );
+    rejects(
+        &|book| book.openers[0].answers = vec!["no-idea".into()],
+        "invalid_opener",
+    );
+    rejects(
+        &|book| {
+            let arabic = book.languages.get_mut("arabic").unwrap();
+            arabic.openers.remove("coffee");
+        },
+        "missing_line",
+    );
+    // Somebody who knows nothing about a language is told something about it.
+    rejects(
+        &|book| book.languages.get_mut("spanish").unwrap().notes.clear(),
+        "invalid_notes",
+    );
+    rejects(
+        &|book| {
+            let arabic = book.languages.get_mut("arabic").unwrap();
+            let levantine = arabic.varieties.get_mut("arabic-levantine").unwrap();
+            levantine.notes.push(" ".into());
+        },
+        "invalid_notes",
+    );
+}
+
+#[test]
+fn a_visit_has_room_for_a_goodbye_and_pays_for_it() {
+    let registry = Registry::bundled().unwrap();
+    let mut short = registry.behavioral_shaping().clone();
+    short.visits.guide_replies = 1;
+    assert_eq!(short.validate().unwrap_err().code, "invalid_visits");
+    let mut unpaid = registry.behavioral_shaping().clone();
+    unpaid.economy_rewards.coins_per_finished_visit = 0;
+    assert_eq!(unpaid.validate().unwrap_err().code, "invalid_visit_reward");
+    let mut given_away = registry.behavioral_shaping().clone();
+    given_away.visits.next_level_after = 0;
+    assert_eq!(
+        given_away.validate().unwrap_err().code,
+        "invalid_next_level"
+    );
+}
+
+#[test]
+fn a_visit_pays_more_the_harder_it_was() {
+    let registry = Registry::bundled().unwrap();
+    let policy = registry.behavioral_shaping();
+    let paid =
+        crate::configuration::difficulty::LEVELS.map(|level| policy.finished_visit_coins(&level));
+    assert_eq!(paid, [10, 15, 20, 25, 30]);
+}
+
+#[test]
 fn coins_follow_the_published_streak_and_bonus_rules() {
     let registry = Registry::bundled().unwrap();
     let policy = registry.behavioral_shaping();

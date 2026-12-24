@@ -75,6 +75,7 @@ definitions:
     type: object
   LocationRole:
     enum:
+    - welcome
     - plaza
     - shop
     - home
@@ -184,12 +185,17 @@ definitions:
     properties:
       id:
         type: string
+      later_scenes:
+        description: What is going on at the visits after it, in turn.
+        items:
+          type: string
+        type: array
       occupation:
         type: string
       role:
         type: string
       scene:
-        description: The first conversation's subject; may name {village} and {stock}.
+        description: What is going on at the first visit; may name {village} and {stock}.
         type: string
       vibe:
         items:
@@ -197,6 +203,7 @@ definitions:
         type: array
     required:
     - id
+    - later_scenes
     - occupation
     - role
     - scene

@@ -1,7 +1,8 @@
 //! Open-book behavioral shaping policy for SkellySpeak's town game loop.
 //! Every pacing threshold, shop discount, reward multiplier, and drop rate is
 //! declarative, validated at startup, and inspectable in-app.
-use super::{Result, error};
+use super::{Result, difficulty::LEVELS, error};
+use crate::model::Difficulty;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -66,6 +67,19 @@ pub struct OnboardingPolicy {
     pub arrival_steps: Vec<String>,
 }
 
+/// How long one conversation with a villager lasts, counted in their replies.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct VisitPolicy {
+    pub replies: u32,
+    /// For whoever runs the welcome center.
+    pub guide_replies: u32,
+    /// Coming back within this time continues a visit that was not over yet.
+    pub resume_within_hours: u32,
+    /// Finished and mostly understood visits at one level before the next is offered.
+    pub next_level_after: u32,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct SoftReentryPolicy {
@@ -94,6 +108,9 @@ pub struct EconomyRewardsPolicy {
     /// The first understood turn with each villager.
     pub coins_per_first_meeting: u32,
     pub coins_per_new_heart: u32,
+    pub coins_per_finished_visit: u32,
+    /// Added to a finished visit for each level above the easiest.
+    pub coins_per_level_step: u32,
     pub streak_multiplier_per_day_percent: u32,
     pub streak_multiplier_cap_percent: u32,
 }
@@ -108,6 +125,7 @@ pub struct GrowthPolicy {
     pub town_xp_per_upgrade: u32,
     pub friendship_xp_per_heart: u32,
     pub friendship_xp_per_understood_turn: u32,
+    pub friendship_xp_per_finished_visit: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
@@ -151,6 +169,7 @@ pub struct BehavioralShapingPolicy {
     pub transparency: TransparencyCommitment,
     pub difficulty_pacing: DifficultyPacingPolicy,
     pub onboarding: OnboardingPolicy,
+    pub visits: VisitPolicy,
     pub soft_reentry: SoftReentryPolicy,
     pub shop_pricing: ShopPricingPolicy,
     pub economy_rewards: EconomyRewardsPolicy,
@@ -264,6 +283,30 @@ impl BehavioralShapingPolicy {
                 "Provide non-empty onboarding.arrival_steps.",
             ));
         }
+        if self.visits.replies < 2
+            || self.visits.guide_replies < 2
+            || self.visits.resume_within_hours == 0
+        {
+            return Err(error(
+                base,
+                "invalid_visits",
+                "A visit needs at least two replies, to say something and to say goodbye, and some time to come back to it.",
+            ));
+        }
+        if self.visits.next_level_after == 0 {
+            return Err(error(
+                base,
+                "invalid_next_level",
+                "The next level is offered for visits that went well, so visits.next_level_after must be positive.",
+            ));
+        }
+        if self.economy_rewards.coins_per_finished_visit == 0 {
+            return Err(error(
+                base,
+                "invalid_visit_reward",
+                "A finished visit must pay something: its line in the ledger is what keeps it from being counted twice.",
+            ));
+        }
         if self.shop_pricing.target_language_discount_percent > 100 {
             return Err(error(
                 base,
@@ -332,6 +375,14 @@ impl BehavioralShapingPolicy {
             .saturating_mul(rewards.streak_multiplier_per_day_percent)
             .min(rewards.streak_multiplier_cap_percent);
         (rewards.coins_per_understood_turn * (100 + bonus) + 50) / 100
+    }
+
+    /// What a visit at this level pays once it has got as far as its goodbye.
+    pub fn finished_visit_coins(&self, level: &Difficulty) -> u32 {
+        let rewards = &self.economy_rewards;
+        let steps = LEVELS.iter().take_while(|known| *known != level).count();
+        rewards.coins_per_finished_visit
+            + rewards.coins_per_level_step * u32::try_from(steps).unwrap_or(u32::MAX)
     }
 
     /// The bonus an understood turn earns, if any. The turn's own identity decides,

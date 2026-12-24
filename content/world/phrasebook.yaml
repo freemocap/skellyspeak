@@ -1,0 +1,292 @@
+# yaml-language-server: $schema=../rust-schemas/phrasebook.yaml
+# What a village's welcome center teaches somebody who arrives knowing none of the
+# language: the first things to be able to say, and what the shop's goods are called.
+# The language's own greeting comes before these; it is in its file under
+# content/languages. Every open language in world-regions.yaml needs an entry here.
+#
+# `meaning` and `label` are interface text, translated like any other. In a line, …
+# marks where the learner's own word goes. `romanized` is there exactly when the app
+# shows that language with a romanization. A variety lists only what it says differently.
+# `notes` are interface text too: what to know about the language before the first word.
+#
+# Every line still needs a speaker's review.
+schema_version: 1
+revision: phrasebook-2026-12-24.2
+# The line a shop item's name completes, and what villagers say when somebody is new, as
+# the learner leaves, and when they are given something.
+request: i-would-like
+welcome: welcome
+farewell: goodbye
+thanks: thank-you
+groups:
+  - id: meeting
+    label: Meeting somebody
+  - id: answering
+    label: Answering
+  - id: asking
+    label: Asking
+  - id: slowing-down
+    label: When it goes too fast
+  - id: counting
+    label: Counting coins
+phrases:
+  - id: welcome
+    group: meeting
+    meaning: Welcome
+  - id: my-name
+    group: meeting
+    meaning: My name is …
+  - id: nice-to-meet-you
+    group: meeting
+    meaning: Nice to meet you
+  - id: how-are-you
+    group: meeting
+    meaning: 'How are you?'
+  - id: im-fine
+    group: meeting
+    meaning: Fine, thank you
+  - id: goodbye
+    group: meeting
+    meaning: Goodbye
+  - id: yes
+    group: answering
+    meaning: 'Yes'
+  - id: no
+    group: answering
+    meaning: 'No'
+  - id: please
+    group: answering
+    meaning: Please
+  - id: thank-you
+    group: answering
+    meaning: Thank you
+  - id: i-would-like
+    group: asking
+    meaning: I would like …
+  - id: how-much
+    group: asking
+    meaning: 'How much is it?'
+  - id: what-is-this
+    group: asking
+    meaning: 'What is this?'
+  - id: where-is
+    group: asking
+    meaning: 'Where is …?'
+  - id: dont-understand
+    group: slowing-down
+    meaning: I don’t understand
+  - id: say-again
+    group: slowing-down
+    meaning: 'Could you say that again?'
+  - id: slowly
+    group: slowing-down
+    meaning: More slowly, please
+  - id: one
+    group: counting
+    meaning: One
+  - id: two
+    group: counting
+    meaning: Two
+  - id: three
+    group: counting
+    meaning: Three
+  - id: four
+    group: counting
+    meaning: Four
+  - id: five
+    group: counting
+    meaning: Five
+  - id: six
+    group: counting
+    meaning: Six
+  - id: seven
+    group: counting
+    meaning: Seven
+  - id: eight
+    group: counting
+    meaning: Eight
+  - id: nine
+    group: counting
+    meaning: Nine
+  - id: ten
+    group: counting
+    meaning: Ten
+# What villagers say first to somebody who is only beginning, word for word: always at the
+# easiest level, and at the next one when they first meet. After that the AI speaks for them.
+# A line for one `role` comes before the ones for everybody; `again` is for somebody they
+# know, and those take turns. {name} is the villager's own name. `answers` are the phrases
+# that answer it, the likeliest first.
+openers:
+  - id: meet
+    meaning: 'Hello! I’m {name}. What’s your name?'
+    answers: [my-name, nice-to-meet-you]
+  - id: meet-keeper
+    role: shopkeeper
+    meaning: 'Welcome! I’m {name}. What would you like?'
+    answers: [i-would-like, how-much]
+  - id: how-are-you
+    again: true
+    meaning: 'Hello! How are you today?'
+    answers: [im-fine, how-are-you]
+  - id: coffee
+    again: true
+    meaning: 'Hello! Would you like a coffee?'
+    answers: ['yes', 'no', thank-you]
+  - id: keeper-again
+    role: shopkeeper
+    again: true
+    meaning: 'Hello! What would you like today?'
+    answers: [i-would-like, how-much]
+languages:
+  arabic:
+    review: needs_review
+    notes:
+      - Arabic is written and read from right to left.
+      - Letters join up, and most of them change shape with their place in a word.
+      - The small marks above and below the letters are short vowels. They are usually left out; here they are always written.
+      - Under each line is the same line in Latin letters. Letters with a dot, like ḥ and ṣ, stand for sounds of their own.
+      - Many words end differently when you speak to a man and when you speak to a woman.
+    lines:
+      welcome: { text: 'أَهْلًا وَسَهْلًا', romanized: 'ahlan wa-sahlan' }
+      my-name: { text: 'اِسْمِي …', romanized: 'ismī …' }
+      nice-to-meet-you: { text: 'تْشَرَّفْنَا', romanized: 'tsharrafnā' }
+      how-are-you: { text: 'كِيف الحَال؟', romanized: 'kīf al-ḥāl?' }
+      im-fine: { text: 'تَمَام، شُكْرًا', romanized: 'tamām, shukran' }
+      goodbye: { text: 'مَعَ السَّلَامَة', romanized: 'ma‘a al-salāmah' }
+      yes: { text: 'أَيْوَه', romanized: 'aywah' }
+      no: { text: 'لَا', romanized: 'lā' }
+      please: { text: 'لَوْ سَمَحْت', romanized: 'law samaḥt' }
+      thank-you: { text: 'شُكْرًا', romanized: 'shukran' }
+      i-would-like: { text: 'بِدِّي …', romanized: 'biddī …' }
+      how-much: { text: 'بْقَدِّيش هَاد؟', romanized: 'bqaddīsh hād?' }
+      what-is-this: { text: 'شُو هَاد؟', romanized: 'shū hād?' }
+      where-is: { text: 'وَيْن …؟', romanized: 'wayn …?' }
+      dont-understand: { text: 'مَا فْهِمْت', romanized: 'mā fhimt' }
+      say-again: { text: 'مَرَّة تَانْيِة، لَوْ سَمَحْت', romanized: 'marrah tānyih, law samaḥt' }
+      slowly: { text: 'شْوَي شْوَي، لَوْ سَمَحْت', romanized: 'shway shway, law samaḥt' }
+      one: { text: 'وَاحَد', romanized: 'wāḥad' }
+      two: { text: 'تْنَيْن', romanized: 'tnayn' }
+      three: { text: 'تْلَاتِة', romanized: 'tlātih' }
+      four: { text: 'أَرْبَعَة', romanized: 'arba‘ah' }
+      five: { text: 'خَمْسِة', romanized: 'khamsih' }
+      six: { text: 'سِتِّة', romanized: 'sittih' }
+      seven: { text: 'سَبْعَة', romanized: 'sab‘ah' }
+      eight: { text: 'تْمَانْيِة', romanized: 'tmānyih' }
+      nine: { text: 'تِسْعَة', romanized: 'tis‘ah' }
+      ten: { text: 'عَشَرَة', romanized: '‘asharah' }
+    goods:
+      warm-loaf: { text: 'رَغِيف خُبْز', romanized: 'raghīf khubz' }
+      herbal-tea-tin: { text: 'عِلْبِة شَاي', romanized: '‘ilbit shāy' }
+      painted-mug: { text: 'فِنْجَان مُلَوَّن', romanized: 'finjān mulawwan' }
+      paper-lantern: { text: 'فَانُوس وَرَق', romanized: 'fānūs waraq' }
+      woven-basket: { text: 'سَلِّة', romanized: 'sallih' }
+      spice-jar-set: { text: 'طَقْم بْهَارَات', romanized: 'ṭaqm bhārāt' }
+      brass-watering-can: { text: 'مْرَشِّة', romanized: 'mrashshih' }
+      festival-banner: { text: 'رَايَة العِيد', romanized: 'rāyat al-‘īd' }
+      artisan-keepsake: { text: 'عِلْبِة تِذْكَار', romanized: '‘ilbit tidhkār' }
+    openers:
+      meet: { text: 'مَرْحَبًا! أَنَا {name}. شُو اِسْمَك؟', romanized: 'marḥaban! anā {name}. shū ismak?' }
+      meet-keeper: { text: 'أَهْلًا وَسَهْلًا! أَنَا {name}. شُو بِدَّك؟', romanized: 'ahlan wa-sahlan! anā {name}. shū biddak?' }
+      how-are-you: { text: 'أَهْلًا! كِيفَك اليَوْم؟', romanized: 'ahlan! kīfak al-yawm?' }
+      coffee: { text: 'أَهْلًا! بِدَّك قَهْوِة؟', romanized: 'ahlan! biddak qahwih?' }
+      keeper-again: { text: 'أَهْلًا! شُو بِدَّك اليَوْم؟', romanized: 'ahlan! shū biddak al-yawm?' }
+    varieties:
+      arabic-levantine:
+        notes:
+          - People here speak Levantine Arabic, the everyday language of the eastern Mediterranean. Books and the news use Standard Arabic.
+      arabic-modern-standard:
+        notes:
+          - People here speak Standard Arabic, the language of books and the news. Everyday speech differs from country to country.
+        lines:
+          nice-to-meet-you: { text: 'تَشَرَّفْنَا', romanized: 'tasharrafnā' }
+          how-are-you: { text: 'كَيْفَ الحَال؟', romanized: 'kayfa al-ḥāl?' }
+          im-fine: { text: 'بِخَيْر، شُكْرًا', romanized: 'bi-khayr, shukran' }
+          yes: { text: 'نَعَمْ', romanized: 'na‘am' }
+          please: { text: 'مِنْ فَضْلِك', romanized: 'min faḍlik' }
+          i-would-like: { text: 'أُرِيدُ …', romanized: 'urīdu …' }
+          how-much: { text: 'بِكَمْ هٰذَا؟', romanized: 'bi-kam hādhā?' }
+          what-is-this: { text: 'مَا هٰذَا؟', romanized: 'mā hādhā?' }
+          where-is: { text: 'أَيْنَ …؟', romanized: 'ayna …?' }
+          dont-understand: { text: 'لَا أَفْهَم', romanized: 'lā afham' }
+          say-again: { text: 'مَرَّةً أُخْرَى، مِنْ فَضْلِك', romanized: 'marratan ukhrá, min faḍlik' }
+          slowly: { text: 'بِبُطْء، مِنْ فَضْلِك', romanized: 'bi-buṭ’, min faḍlik' }
+          one: { text: 'وَاحِد', romanized: 'wāḥid' }
+          two: { text: 'اِثْنَان', romanized: 'ithnān' }
+          three: { text: 'ثَلَاثَة', romanized: 'thalāthah' }
+          five: { text: 'خَمْسَة', romanized: 'khamsah' }
+          six: { text: 'سِتَّة', romanized: 'sittah' }
+          eight: { text: 'ثَمَانِيَة', romanized: 'thamāniyah' }
+        goods:
+          herbal-tea-tin: { text: 'عُلْبَة شَاي', romanized: '‘ulbat shāy' }
+          paper-lantern: { text: 'فَانُوس وَرَقِيّ', romanized: 'fānūs waraqī' }
+          woven-basket: { text: 'سَلَّة', romanized: 'sallah' }
+          spice-jar-set: { text: 'مَجْمُوعَة تَوَابِل', romanized: 'majmū‘at tawābil' }
+          brass-watering-can: { text: 'مِرَشَّة', romanized: 'mirashshah' }
+          artisan-keepsake: { text: 'عُلْبَة تَذْكَارِيَّة', romanized: '‘ulbah tadhkārīyah' }
+        openers:
+          meet: { text: 'مَرْحَبًا! أَنَا {name}. مَا اسْمُكَ؟', romanized: 'marḥaban! anā {name}. mā ismuka?' }
+          meet-keeper: { text: 'أَهْلًا وَسَهْلًا! أَنَا {name}. مَاذَا تُرِيدُ؟', romanized: 'ahlan wa-sahlan! anā {name}. mādhā turīdu?' }
+          how-are-you: { text: 'أَهْلًا! كَيْفَ حَالُكَ اليَوْم؟', romanized: 'ahlan! kayfa ḥāluka al-yawm?' }
+          coffee: { text: 'أَهْلًا! هَلْ تُرِيدُ قَهْوَة؟', romanized: 'ahlan! hal turīdu qahwah?' }
+          keeper-again: { text: 'أَهْلًا! مَاذَا تُرِيدُ اليَوْم؟', romanized: 'ahlan! mādhā turīdu al-yawm?' }
+  spanish:
+    review: needs_review
+    notes:
+      - Each vowel has one sound, wherever it stands in a word.
+      - An accent mark, as in “adiós”, shows which part of a word to stress.
+      - A question starts with ¿ and ends with ?.
+      - Things are either “un” or “una”. Learn the little word together with the thing.
+      - The end of a verb tells who is doing it, so the words for “I” and “you” are often left out.
+    lines:
+      welcome: { text: 'Te damos la bienvenida' }
+      my-name: { text: 'Me llamo …' }
+      nice-to-meet-you: { text: 'Mucho gusto' }
+      how-are-you: { text: '¿Cómo está?' }
+      im-fine: { text: 'Bien, gracias' }
+      goodbye: { text: 'Adiós' }
+      yes: { text: 'Sí' }
+      no: { text: 'No' }
+      please: { text: 'Por favor' }
+      thank-you: { text: 'Gracias' }
+      i-would-like: { text: 'Quisiera …' }
+      how-much: { text: '¿Cuánto cuesta?' }
+      what-is-this: { text: '¿Qué es esto?' }
+      where-is: { text: '¿Dónde está …?' }
+      dont-understand: { text: 'No entiendo' }
+      say-again: { text: '¿Puede repetir?' }
+      slowly: { text: 'Más despacio, por favor' }
+      one: { text: 'Uno' }
+      two: { text: 'Dos' }
+      three: { text: 'Tres' }
+      four: { text: 'Cuatro' }
+      five: { text: 'Cinco' }
+      six: { text: 'Seis' }
+      seven: { text: 'Siete' }
+      eight: { text: 'Ocho' }
+      nine: { text: 'Nueve' }
+      ten: { text: 'Diez' }
+    goods:
+      warm-loaf: { text: 'un pan' }
+      herbal-tea-tin: { text: 'una lata de té' }
+      painted-mug: { text: 'una taza pintada' }
+      paper-lantern: { text: 'un farol de papel' }
+      woven-basket: { text: 'una canasta' }
+      spice-jar-set: { text: 'un juego de especias' }
+      brass-watering-can: { text: 'una regadera' }
+      festival-banner: { text: 'una banderola de fiesta' }
+      artisan-keepsake: { text: 'una cajita de recuerdos' }
+    openers:
+      meet: { text: '¡Hola! Soy {name}. ¿Cómo te llamas?' }
+      meet-keeper: { text: '¡Hola! Soy {name}. ¿Qué quieres comprar?' }
+      how-are-you: { text: '¡Hola! ¿Cómo estás hoy?' }
+      coffee: { text: '¡Hola! ¿Quieres un café?' }
+      keeper-again: { text: '¡Hola! ¿Qué quieres hoy?' }
+    varieties:
+      spanish-spain:
+        lines:
+          how-are-you: { text: '¿Cómo estás?' }
+          say-again: { text: '¿Puedes repetir?' }
+        goods:
+          warm-loaf: { text: 'una barra de pan' }
+          paper-lantern: { text: 'un farolillo de papel' }
+          woven-basket: { text: 'una cesta' }

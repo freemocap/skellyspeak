@@ -19,10 +19,35 @@ impl Handlers<'_> {
                 ));
             }
         };
-        let kind = if learner_message.is_some() {
-            crate::conversations::execution::context::Kind::Reply
+        // Checked against the conversation itself. The workspace's own revision also moves
+        // with everything still being filed about the conversation somebody just left.
+        let current = self
+            .snapshot
+            .conversations
+            .iter()
+            .find(|c| c.id == conversation_id)
+            .ok_or_else(missing)?;
+        if current.revision != expected_revision {
+            return Err(AppError::new(
+                ErrorCode::Conflict,
+                "The conversation changed. Review it before starting.",
+            ));
+        }
+        // To somebody who is only beginning, a villager starts with a line written for them.
+        let line = if learner_message.is_none() {
+            crate::world::visits::first_line(
+                self.tx,
+                self.config,
+                current,
+                &configuration.difficulty,
+            )?
         } else {
-            crate::conversations::execution::context::Kind::Opening
+            None
+        };
+        let kind = match (&learner_message, &line) {
+            (Some(_), _) => crate::conversations::execution::context::Kind::Reply,
+            (None, Some(_)) => crate::conversations::execution::context::Kind::SeededOpening,
+            (None, None) => crate::conversations::execution::context::Kind::Opening,
         };
         let id = crate::conversations::openers::accept_native(
             self.tx,
@@ -31,8 +56,16 @@ impl Handlers<'_> {
             &conversation_id,
             configuration,
             learner_message,
-            expected_revision,
         )?;
+        if let Some((opener, line)) = line {
+            crate::conversations::phrase_start::capture_line(
+                self.tx,
+                &id,
+                serde_json::json!({"villageOpener":opener}),
+                &line,
+                &self.config.conversation_prompt().visit.first_line,
+            )?;
+        }
         self.conversation_scope = Some(conversation_id);
         self.graph_admission = Some((
             id.clone(),

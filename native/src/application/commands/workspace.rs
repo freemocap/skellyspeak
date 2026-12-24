@@ -384,18 +384,27 @@ pub(in crate::application) fn preview_conversation_prompt(
     };
     let store = state.lock()?;
     let snapshot = store.snapshot()?;
-    let mut preview = crate::conversations::conversation_prompt::preview(
-        &store.config,
-        &snapshot,
-        &conversation_id,
-        &configuration,
-    )?;
     let mut conversation = snapshot
         .conversations
         .iter()
         .find(|c| c.id == conversation_id)
         .cloned()
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Conversation not found."))?;
+    let visit = crate::world::visits::for_turn(
+        &store.connection,
+        &store.config,
+        &conversation.contact_id,
+        &conversation_id,
+        None,
+        true,
+    )?;
+    let mut preview = crate::conversations::conversation_prompt::preview(
+        &store.config,
+        &snapshot,
+        &conversation_id,
+        &configuration,
+        visit.as_ref(),
+    )?;
     conversation.settings = crate::conversations::direction::settings(
         &store.config,
         &conversation.language_id,

@@ -1,5 +1,6 @@
 import type {
   CreateVillageInput,
+  Difficulty,
   GiveItemInput,
   GiveItemResult,
   OpenNpcConversationResult,
@@ -31,5 +32,6 @@ export const giveItem = (sessionId: string, input: GiveItemInput) =>
 export const upgradeBuilding = (sessionId: string, input: UpgradeBuildingInput) =>
   invoke<UpgradeBuildingResult>('upgrade_building', { sessionId, input })
 
-export const openNpcConversation = (sessionId: string, villageId: string, npcId: string) =>
-  invoke<OpenNpcConversationResult>('open_npc_conversation', { sessionId, villageId, npcId })
+/** `difficulty` is the level the learner asks to talk at, or null for the one they are at. */
+export const openNpcConversation = (sessionId: string, villageId: string, npcId: string, difficulty: Difficulty | null) =>
+  invoke<OpenNpcConversationResult>('open_npc_conversation', { sessionId, villageId, npcId, difficulty })

@@ -12,6 +12,7 @@ pub(super) fn require_files(files: &BTreeMap<String, String>) -> Result<()> {
         "policies/guide-authoring.yaml",
         "world/world-regions.yaml",
         "world/village-templates.yaml",
+        "world/phrasebook.yaml",
         "prompts/skills/guide-translation.md",
         "prompts/skills/coach-guide.md",
         "speech/speech-routing.yaml",
@@ -40,6 +41,7 @@ pub(super) fn require_files(files: &BTreeMap<String, String>) -> Result<()> {
         "prompts/conversation/examples.yaml",
         "prompts/conversation/difficulty.yaml",
         "prompts/conversation/opening-angles.yaml",
+        "prompts/conversation/visit.yaml",
     ] {
         if !files.contains_key(path) {
             return Err(error(path, "missing", "Required content file is missing."));
@@ -89,6 +91,9 @@ pub(super) fn validate_file(files: &BTreeMap<String, String>, path: &str) -> Res
             let templates: crate::configuration::world::VillageTemplates = parse(files, path)?;
             templates.validate()?;
         }
+        "world/phrasebook.yaml" => {
+            let _: crate::configuration::phrasebook::Phrasebook = parse(files, path)?;
+        }
         "speech/speech-routing.yaml" => {
             let d: crate::configuration::speech::Catalog = parse(files, path)?;
             d.validate()?;
@@ -124,6 +129,12 @@ pub(super) fn validate_file(files: &BTreeMap<String, String>, path: &str) -> Res
         }
         "prompts/conversation/opening-angles.yaml" => {
             let _: Vec<String> = parse(files, path)?;
+        }
+        "prompts/conversation/visit.yaml" => {
+            let visit: documents::VisitPrompt = parse(files, path)?;
+            for part in visit.parts() {
+                text(path, part)?;
+            }
         }
         _ => return Err(error(path, "unknown_file", "Unknown content file.")),
     }

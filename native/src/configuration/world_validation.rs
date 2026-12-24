@@ -147,22 +147,30 @@ impl VillageTemplates {
             require_nonempty(&path, &villager.id, "empty_id")?;
             require_nonempty(&path, &villager.role, "empty_role")?;
             require_nonempty(&path, &villager.occupation, "empty_occupation")?;
-            require_nonempty(&path, &villager.scene, "empty_scene")?;
             if !ids.insert(villager.id.as_str()) {
                 return Err(error(&path, "duplicate_id", "Duplicate villager id."));
             }
-            // The longest scene a learner can reach: every shelf full, in a village
-            // with the longest name. It becomes the conversation's topic.
-            let longest = self.scene(villager, &"m".repeat(VILLAGE_NAME_MAX), u32::MAX);
-            if longest.contains(['{', '}']) {
+            if villager.later_scenes.is_empty() {
                 return Err(error(
                     &path,
-                    "unknown_placeholder",
-                    "A scene may only name {village} and {stock}.",
+                    "missing_later_scenes",
+                    "Say what is going on when the learner comes back.",
                 ));
             }
-            crate::conversations::direction::validate_text(&longest)
-                .map_err(|reason| error(&path, "invalid_scene", reason.message))?;
+            for visit in 0..=villager.later_scenes.len() {
+                // The longest scene a learner can reach: every shelf full, in a village
+                // with the longest name. It becomes the conversation's topic.
+                let longest = self.scene(villager, &"m".repeat(VILLAGE_NAME_MAX), u32::MAX, visit);
+                if longest.contains(['{', '}']) {
+                    return Err(error(
+                        &path,
+                        "unknown_placeholder",
+                        "A scene may only name {village} and {stock}.",
+                    ));
+                }
+                crate::conversations::direction::validate_text(&longest)
+                    .map_err(|reason| error(&path, "invalid_scene", reason.message))?;
+            }
         }
         if ids.is_empty() {
             return Err(error(
@@ -196,11 +204,10 @@ impl VillageTemplate {
         Ok(())
     }
 
-    /// A village opens with somewhere to shop and somewhere to meet.
+    /// A village opens with somewhere to start, somewhere to shop and somewhere to meet.
     fn validate_slots(&self, path: &str, places: &Places) -> Result<Ids<'_>> {
         let mut slot_ids = Ids::new();
-        let mut has_unlocked_shop = false;
-        let mut has_unlocked_plaza = false;
+        let mut open_places = Vec::new();
         for slot in &self.layout_slots {
             let slot_path = format!("{path}.layout_slots.{}", slot.slot_id);
             require_nonempty(&slot_path, &slot.slot_id, "empty_slot_id")?;
@@ -239,18 +246,20 @@ impl VillageTemplate {
                     "Unlocked default slots must start at tier 1 or higher.",
                 ));
             }
-            if slot.unlocked_by_default && archetype.role == LocationRole::Shop {
-                has_unlocked_shop = true;
-            }
-            if slot.unlocked_by_default && archetype.role == LocationRole::Plaza {
-                has_unlocked_plaza = true;
+            if slot.unlocked_by_default {
+                open_places.push(archetype.role);
             }
         }
-        if !has_unlocked_shop || !has_unlocked_plaza {
+        let starts_with = [
+            LocationRole::Welcome,
+            LocationRole::Shop,
+            LocationRole::Plaza,
+        ];
+        if !starts_with.iter().all(|role| open_places.contains(role)) {
             return Err(error(
                 path,
                 "missing_starter_locations",
-                "Every template needs at least one unlocked shop and one unlocked plaza.",
+                "Every template opens with a welcome center, a shop and a plaza.",
             ));
         }
         Ok(slot_ids)
@@ -295,6 +304,24 @@ impl WorldRegions {
                 base,
                 "empty_regions",
                 "Define at least one world region.",
+            ));
+        }
+        if self.open_languages.is_empty() {
+            return Err(error(
+                base,
+                "nothing_open",
+                "Open at least one language to settle in.",
+            ));
+        }
+        if let Some(unknown) = self
+            .open_languages
+            .iter()
+            .find(|open| !languages.iter().any(|language| language.id == **open))
+        {
+            return Err(error(
+                base,
+                "unknown_language",
+                format!("Unknown open language '{unknown}'."),
             ));
         }
         let mut seen = Ids::new();
@@ -363,7 +390,8 @@ impl WorldRegions {
                     && super::Registry::variety_romanization(language, variety).is_some()
             });
             let villagers = templates.villagers.iter().map(|v| v.id.as_str()).collect();
-            validate_residents(&path, &region.residents, &villagers, romanized)?;
+            let open = self.open(&region.default_language);
+            validate_residents(&path, &region.residents, &villagers, romanized, open)?;
             if templates.template(&region.default_template).is_none() {
                 return Err(error(
                     &path,

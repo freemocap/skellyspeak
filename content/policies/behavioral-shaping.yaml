@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../rust-schemas/behavioral-shaping.yaml
 schema_version: 1
-revision: behavioral-shaping-2026-12-24
-policy_id: open-book-town-v2
+revision: behavioral-shaping-2026-12-24.3
+policy_id: open-book-town-v4
 transparency:
   open_book: true
   no_deception: true
@@ -16,9 +16,20 @@ onboarding:
   starting_coins: 20
   first_upgrade_discount_coins: 15
   arrival_steps:
+    - visit_welcome_center
     - greet_neighbor
     - visit_shop_and_buy
     - complete_first_upgrade
+# A visit is one conversation with a villager: a hello, this many replies from them, and
+# a goodbye. The learner may talk on afterward. Walking back in continues a visit that
+# is not over yet, unless it was left alone for too long; otherwise a new one begins.
+# After this many finished visits at one level, on which most replies were understood,
+# people offer to talk at the next one. Only the learner ever changes the level.
+visits:
+  replies: 6
+  guide_replies: 3
+  resume_within_hours: 12
+  next_level_after: 3
 # Coins are earned in conversations with villagers. A turn counts once, when the
 # reply shows the villager understood it; opening a conversation earns nothing.
 economy_rewards:
@@ -26,6 +37,9 @@ economy_rewards:
   coins_per_self_repair: 15
   coins_per_first_meeting: 15
   coins_per_new_heart: 25
+  coins_per_finished_visit: 10
+  # Added to a finished visit for each level above the easiest.
+  coins_per_level_step: 5
   streak_multiplier_per_day_percent: 5
   streak_multiplier_cap_percent: 50
 # Pointing at an item always works and costs full price. The language price uses
@@ -42,6 +56,8 @@ growth:
   town_xp_per_upgrade: 30
   friendship_xp_per_heart: 25
   friendship_xp_per_understood_turn: 3
+  # With six understood replies, a whole visit is worth one heart.
+  friendship_xp_per_finished_visit: 7
 near_miss:
   surface_when_within_percent: 35
 # Each understood turn draws once from this table. The draw is computed from the

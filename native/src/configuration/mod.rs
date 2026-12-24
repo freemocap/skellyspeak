@@ -13,6 +13,7 @@ mod documents;
 pub mod execution;
 pub(crate) mod guide_translation;
 pub mod guides;
+pub mod phrasebook;
 pub mod practice;
 mod skill_conversation;
 mod skill_navigation;
@@ -21,8 +22,8 @@ pub mod speech;
 pub mod world;
 pub mod world_look;
 mod world_validation;
-pub(crate) use documents::ConversationPromptContent;
-mod identity;
+pub(crate) use documents::{ConversationPromptContent, VisitPrompt};
+pub(crate) mod identity;
 mod inspection;
 mod linking;
 mod loading;
@@ -80,6 +81,7 @@ pub struct Registry {
     game: GamePolicy,
     world_regions: world::WorldRegions,
     village_templates: world::VillageTemplates,
+    phrasebook: phrasebook::Phrasebook,
     behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy,
     topics: Vec<documents::ConversationTopic>,
     conversation_prompt: documents::ConversationPromptContent,
@@ -130,6 +132,9 @@ impl Registry {
     }
     pub fn village_templates(&self) -> &world::VillageTemplates {
         &self.village_templates
+    }
+    pub fn phrasebook(&self) -> &phrasebook::Phrasebook {
+        &self.phrasebook
     }
     pub fn behavioral_shaping(&self) -> &behavioral_shaping::BehavioralShapingPolicy {
         &self.behavioral_shaping
@@ -452,7 +457,7 @@ impl Registry {
             &settings.explanation_language,
             Some(&settings.explanation_variety_id),
         )?;
-        if settings.speech_voice != SPEECH_VOICE {
+        if !SPEECH_VOICES.contains(&settings.speech_voice.as_str()) {
             return Err(model::AppError::new(
                 model::ErrorCode::Validation,
                 "Choose a supported speech voice.",
@@ -493,7 +498,11 @@ mod validation;
 #[cfg(test)]
 mod baseline_tests;
 
-/// The one supported speech voice, for conversations and reading requests.
+/// The voices a partner can have. Every speech route the app offers knows these.
+pub const SPEECH_VOICES: &[&str] = &[
+    "alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse",
+];
+/// The voice of reading requests, and of a partner who was given none.
 pub const SPEECH_VOICE: &str = "alloy";
 /// Interface translations are independent of the learning-language catalog.
 pub const INTERFACE_LOCALES: &[&str] = &[

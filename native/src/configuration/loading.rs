@@ -46,6 +46,7 @@ fn conversation_prompt(files: &BTreeMap<String, String>) -> Result<ConversationP
         examples: parse(files, "prompts/conversation/examples.yaml")?,
         difficulty: parse(files, "prompts/conversation/difficulty.yaml")?,
         opening_angles: parse(files, "prompts/conversation/opening-angles.yaml")?,
+        visit: parse(files, "prompts/conversation/visit.yaml")?,
     })
 }
 
@@ -87,6 +88,7 @@ impl Registry {
         let world_regions: world::WorldRegions = parse(&files, "world/world-regions.yaml")?;
         let village_templates: world::VillageTemplates =
             parse(&files, "world/village-templates.yaml")?;
+        let phrasebook: phrasebook::Phrasebook = parse(&files, "world/phrasebook.yaml")?;
         let behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy =
             parse(&files, "policies/behavioral-shaping.yaml")?;
         let topics: Vec<ConversationTopic> =
@@ -156,6 +158,7 @@ impl Registry {
             game: policy.game,
             world_regions,
             village_templates,
+            phrasebook,
             behavioral_shaping,
             topics,
             conversation_prompt: conversation_prompt(&files)?,
@@ -185,6 +188,11 @@ impl Registry {
         registry
             .world_regions
             .validate(&registry.languages, &registry.village_templates)?;
+        registry.phrasebook.validate(
+            &registry.languages,
+            &registry.world_regions.open_languages,
+            &registry.village_templates.shop_items,
+        )?;
         registry.behavioral_shaping.validate()?;
         registry.validate(&bib).map_err(|mut e| {
             if let Some(path) = registry.entity_source(&e.path) {

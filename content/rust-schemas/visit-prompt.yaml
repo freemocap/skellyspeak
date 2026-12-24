@@ -1,0 +1,52 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+description: How a villager behaves over one visit; see `world::visits`.
+properties:
+  acquaintance:
+    type: string
+  closing:
+    description: The reply before the last one, the last one, and any after that.
+    type: string
+  first_line:
+    description: For a first message that is already written.
+    type: string
+  first_steps:
+    description: Stands in for the easiest level, above the phrases a newcomer has been given.
+    type: string
+  friend:
+    type: string
+  friend_from_hearts:
+    format: uint32
+    minimum: 0.0
+    type: integer
+  goodbye:
+    type: string
+  interaction:
+    description: 'Stands in for the messaging rules: the two are face to face.'
+    type: string
+  opening:
+    description: 'Stands in for the messaging opening: a visit starts with a greeting.'
+    type: string
+  remembered:
+    description: Introduces what was said last time.
+    type: string
+  staying:
+    type: string
+  stranger:
+    description: One of these three says how well they know each other.
+    type: string
+required:
+- acquaintance
+- closing
+- first_line
+- first_steps
+- friend
+- friend_from_hearts
+- goodbye
+- interaction
+- opening
+- remembered
+- staying
+- stranger
+title: VisitPrompt
+type: object

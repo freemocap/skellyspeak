@@ -154,6 +154,18 @@ fn accept_turn(
         Some(&conversation.settings.explanation_variety_id),
     )?;
     let settings = serde_json::to_string(&conversation.settings)?;
+    let visit = if coach {
+        None
+    } else {
+        crate::world::visits::for_turn(
+            db,
+            registry,
+            &contact.id,
+            conversation_id,
+            replaced,
+            opening.is_some(),
+        )?
+    };
     let mut system = crate::conversations::conversation_prompt::system(
         registry,
         &language_context,
@@ -161,6 +173,7 @@ fn accept_turn(
         &persona.details,
         opening.is_some(),
         conversation_id,
+        visit.as_ref(),
     )?;
     // Channel belongs to the turn, independently of its execution machinery.
     let channel = if coach { "coach" } else { "persona_reply" };

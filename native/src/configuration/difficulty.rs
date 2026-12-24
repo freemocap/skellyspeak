@@ -44,10 +44,19 @@ pub fn instruction(
     language: &str,
     level: &Difficulty,
 ) -> String {
+    described(content, language, level, &content.difficulty[key(level)])
+}
+
+/// The same instruction with other words for the level, where a setting has its own.
+pub fn described(
+    content: &ConversationPromptContent,
+    language: &str,
+    level: &Difficulty,
+    text: &str,
+) -> String {
     format!(
-        "{language}. {} difficulty level: {}\n\n{}",
+        "{language}. {} difficulty level: {text}\n\n{}",
         prompt_label(level),
-        content.difficulty[key(level)],
         content.ceiling
     )
 }

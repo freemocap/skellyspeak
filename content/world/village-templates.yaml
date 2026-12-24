@@ -1,7 +1,22 @@
 # yaml-language-server: $schema=../rust-schemas/village-templates.yaml
 schema_version: 1
-revision: village-templates-2026-12-24
+revision: village-templates-2026-12-24.3
 location_archetypes:
+  - id: welcome
+    role: welcome
+    label: Welcome center
+    conversation_focus: Saying hello, names, how somebody is, and finding the way around the village.
+    unlock_town_level: 0
+    tiers:
+      - tier: 1
+        name: Welcome center
+        upgrade_cost: 0
+      - tier: 2
+        name: Welcome house
+        upgrade_cost: 115
+      - tier: 3
+        name: Welcome hall
+        upgrade_cost: 150
   - id: plaza
     role: plaza
     label: Square
@@ -13,10 +28,10 @@ location_archetypes:
         upgrade_cost: 0
       - tier: 2
         name: Fountain square
-        upgrade_cost: 45
+        upgrade_cost: 115
       - tier: 3
         name: Festival pavilion
-        upgrade_cost: 120
+        upgrade_cost: 160
   - id: shop
     role: shop
     label: Shop
@@ -28,10 +43,10 @@ location_archetypes:
         upgrade_cost: 0
       - tier: 2
         name: Shopfront
-        upgrade_cost: 35
+        upgrade_cost: 125
       - tier: 3
         name: Grand store
-        upgrade_cost: 110
+        upgrade_cost: 175
   - id: home
     role: home
     label: Home
@@ -43,10 +58,10 @@ location_archetypes:
         upgrade_cost: 0
       - tier: 2
         name: Family house
-        upgrade_cost: 50
+        upgrade_cost: 120
       - tier: 3
         name: Garden house
-        upgrade_cost: 130
+        upgrade_cost: 165
   - id: cafe
     role: cafe
     label: Café
@@ -55,13 +70,13 @@ location_archetypes:
     tiers:
       - tier: 1
         name: Coffee counter
-        upgrade_cost: 30
+        upgrade_cost: 90
       - tier: 2
         name: Café
-        upgrade_cost: 75
+        upgrade_cost: 130
       - tier: 3
         name: Café terrace
-        upgrade_cost: 150
+        upgrade_cost: 185
   - id: workshop
     role: workshop
     label: Workshop
@@ -70,13 +85,13 @@ location_archetypes:
     tiers:
       - tier: 1
         name: Repair bench
-        upgrade_cost: 40
+        upgrade_cost: 110
       - tier: 2
         name: Workshop
-        upgrade_cost: 90
+        upgrade_cost: 140
       - tier: 3
         name: Guildhall
-        upgrade_cost: 170
+        upgrade_cost: 205
   - id: garden
     role: garden
     label: Garden
@@ -85,13 +100,13 @@ location_archetypes:
     tiers:
       - tier: 1
         name: Vegetable beds
-        upgrade_cost: 35
+        upgrade_cost: 100
       - tier: 2
         name: Orchard
-        upgrade_cost: 80
+        upgrade_cost: 135
       - tier: 3
         name: Greenhouse
-        upgrade_cost: 160
+        upgrade_cost: 195
 
 shop_items:
   - id: warm-loaf
@@ -117,31 +132,31 @@ shop_items:
     label: Paper lantern
     base_cost: 35
     required_shop_tier: 1
-    npc_gift_bonus: 5
+    npc_gift_bonus: 12
   - id: woven-basket
     category: craft
     label: Market basket
     base_cost: 42
     required_shop_tier: 2
-    npc_gift_bonus: 12
+    npc_gift_bonus: 14
   - id: spice-jar-set
     category: food
     label: Spice set
     base_cost: 48
     required_shop_tier: 2
-    npc_gift_bonus: 14
+    npc_gift_bonus: 15
   - id: brass-watering-can
     category: tool
     label: Watering can
     base_cost: 55
     required_shop_tier: 2
-    npc_gift_bonus: 12
+    npc_gift_bonus: 17
   - id: festival-banner
     category: decor
     label: Festival banner
     base_cost: 75
     required_shop_tier: 3
-    npc_gift_bonus: 15
+    npc_gift_bonus: 20
   - id: artisan-keepsake
     category: gift
     label: Keepsake box
@@ -153,9 +168,28 @@ shop_items:
 # each template says where that person spends the day. A villager moves in when
 # the building they belong to is first built.
 #
-# `scene` opens the first conversation with them. {village} is the village's name
-# and {stock} lists what the shop can sell at its current tier, with prices.
+# `scene` opens the first visit with them, and `later_scenes` take turns after that, so
+# no two visits running start the same way. {village} is the village's name and {stock}
+# lists what the shop can sell at its current tier, with prices.
 villagers:
+  - id: guide
+    role: guide
+    occupation: Runs the village's welcome center
+    scene: >-
+      The learner has just arrived in {village} and come into the welcome center, which you run.
+      They may know none of the language yet. Welcome them to the village and ask one very easy
+      thing, such as their name or how they are.
+    later_scenes:
+      - >-
+        The learner is back in the welcome center you run in {village}. Ask who they have met in the
+        village so far, and be pleased with a one-word answer.
+      - >-
+        The learner is back in the welcome center you run in {village}. You are putting up a map of
+        the village. Name one place on it, say who can be found there, and ask whether they have been.
+      - >-
+        The learner is back in the welcome center you run in {village}. Say one small thing you like
+        about the village, and ask what they like.
+    vibe: [🧭, 📍, 👋]
   - id: shopkeeper
     role: shopkeeper
     occupation: Runs the village's general shop
@@ -163,6 +197,18 @@ villagers:
       The learner has just walked into the shop you run in {village}. On your shelves today, with
       prices in coins: {stock}. Make them welcome, ask what they are looking for, and let them ask
       for it in their own words.
+    later_scenes:
+      - >-
+        The learner is back in the shop you run in {village}. On your shelves, with prices in coins:
+        {stock}. A delivery has just come and you are unpacking it. Say what is in it, and ask what
+        they need today.
+      - >-
+        The learner is back in the shop you run in {village}. On your shelves, with prices in coins:
+        {stock}. You cannot decide what belongs in the window. Ask which of these they would put
+        there, and whether they are shopping for somebody.
+      - >-
+        The learner is back in the shop you run in {village}. On your shelves, with prices in coins:
+        {stock}. Say who was in earlier and what they bought, and ask what the learner is looking for.
     vibe: [🧺, 🥖, 🪙]
   - id: greeter-neighbor
     role: neighbor
@@ -170,6 +216,16 @@ villagers:
     scene: >-
       The learner is new in {village} and has stopped beside you in the square. Mention one small
       thing happening in the village today and ask how their day is going.
+    later_scenes:
+      - >-
+        You and the learner meet in the square in {village}. You are pinning up a notice about
+        something small happening this week. Say what it is and ask whether they will come.
+      - >-
+        You and the learner meet in the square in {village}. You have lost something ordinary and are
+        looking for it. Say what it is and ask the learner where they would look.
+      - >-
+        You and the learner meet in the square in {village}. The weather has changed since this
+        morning. Say what it has done to your plans and ask about theirs.
     vibe: [⛲, 📌, 👋]
   - id: home-neighbor
     role: neighbor
@@ -177,6 +233,16 @@ villagers:
     scene: >-
       The learner has knocked at your door in {village} while you are in the middle of something
       ordinary at home. Say what you are doing and ask about their own home.
+    later_scenes:
+      - >-
+        The learner has come by your home in {village} and something is cooking. Say what it is and
+        what is still missing from it, and ask what they like to eat.
+      - >-
+        The learner has come by your home in {village} while you are looking at old photographs. Say
+        who is in one of them, and ask about somebody in their family or a friend.
+      - >-
+        The learner has come by your home in {village} just as you need a small favor. Ask for it, say
+        why, and offer something in return.
     vibe: [🏡, 🍲, 🧶]
   - id: barista
     role: barista
@@ -184,6 +250,16 @@ villagers:
     scene: >-
       The learner has sat down at your cafe in {village}, which has just opened. Ask what they would
       like to drink or eat, and say what you would choose.
+    later_scenes:
+      - >-
+        The learner is back at your cafe in {village}. You are trying out something new for the menu.
+        Say what it is, and ask whether they would like to taste it or prefer something they know.
+      - >-
+        The learner is back at your cafe in {village}, and somebody is playing music outside. Say
+        whether you like it, and ask what they listen to.
+      - >-
+        The learner is back at your cafe in {village}. Two regulars have just argued about something
+        harmless. Say what it was about, and ask which side the learner takes.
     vibe: [☕, 🥐, 🎶]
   - id: artisan
     role: artisan
@@ -191,6 +267,16 @@ villagers:
     scene: >-
       The learner has come into your workshop in {village} while you are making something. Say what
       it is and what it is made of, and ask whether anything of theirs needs fixing.
+    later_scenes:
+      - >-
+        The learner is back in your workshop in {village}. Something you were repairing has come out
+        wrong. Say what happened, and ask what they would do with it now.
+      - >-
+        The learner is back in your workshop in {village}, and you need a second pair of hands. Ask
+        them to help with one small thing, and say what it is for.
+      - >-
+        The learner is back in your workshop in {village}. You are choosing between two materials for
+        something the village needs. Name both, and ask which they would choose.
     vibe: [🔨, 🪵, 📐]
   - id: gardener
     role: gardener
@@ -198,6 +284,16 @@ villagers:
     scene: >-
       The learner has come to the garden in {village} while you are working. Say what is growing at
       the moment and ask what they would plant.
+    later_scenes:
+      - >-
+        The learner is back in the garden in {village}, and something is ready to pick. Say what it
+        is, and ask what they would make with it.
+      - >-
+        The learner is back in the garden in {village}. An animal has been eating the plants. Say what
+        it ate, and ask what they would do about it.
+      - >-
+        The learner is back in the garden in {village}, where you are planning next season. Say what
+        you will not plant again, and ask what they would like to see growing here.
     vibe: [🌱, 🍅, 🐝]
 
 templates:
@@ -212,6 +308,12 @@ templates:
       - painted-mug
       - paper-lantern
     layout_slots:
+      - slot_id: road-welcome
+        archetype_id: welcome
+        x: 0.70
+        y: 0.93
+        initial_tier: 1
+        unlocked_by_default: true
       - slot_id: central-plaza
         archetype_id: plaza
         x: 0.50
@@ -249,6 +351,9 @@ templates:
         initial_tier: 0
         unlocked_by_default: false
     starter_npcs:
+      - id: guide
+        slot_id: road-welcome
+        personality_seed: Patient and cheerful. Has taught half the village's visitors their first words and never tires of hearing them.
       - id: shopkeeper
         slot_id: corner-shop
         personality_seed: Warm, patient shopkeeper who enjoys helping newcomers browse, name items, and practice polite requests.
@@ -278,6 +383,12 @@ templates:
       - painted-mug
       - paper-lantern
     layout_slots:
+      - slot_id: landing-welcome
+        archetype_id: welcome
+        x: 0.08
+        y: 0.63
+        initial_tier: 1
+        unlocked_by_default: true
       - slot_id: quay-plaza
         archetype_id: plaza
         x: 0.50
@@ -315,6 +426,9 @@ templates:
         initial_tier: 0
         unlocked_by_default: false
     starter_npcs:
+      - id: guide
+        slot_id: landing-welcome
+        personality_seed: Meets every boat. Speaks slowly without being asked and remembers who arrived when.
       - id: shopkeeper
         slot_id: pier-shop
         personality_seed: Energetic harbor grocer who knows every morning boat delivery and encourages clear everyday requests.
@@ -344,6 +458,12 @@ templates:
       - painted-mug
       - paper-lantern
     layout_slots:
+      - slot_id: gate-welcome
+        archetype_id: welcome
+        x: 0.80
+        y: 0.93
+        initial_tier: 1
+        unlocked_by_default: true
       - slot_id: terrace-plaza
         archetype_id: plaza
         x: 0.52
@@ -381,6 +501,9 @@ templates:
         initial_tier: 0
         unlocked_by_default: false
     starter_npcs:
+      - id: guide
+        slot_id: gate-welcome
+        personality_seed: Calm and clear. Walks newcomers around the terraces and is delighted by every word they try.
       - id: shopkeeper
         slot_id: terrace-shop
         personality_seed: Observant merchant who stocks fresh hill produce and tea and celebrates learners trying local phrases.

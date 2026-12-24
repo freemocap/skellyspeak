@@ -4,8 +4,10 @@ use rusqlite::params;
 use tempfile::TempDir;
 
 mod earning;
+mod levels;
 mod spending;
 mod villages;
+mod visiting;
 
 fn world() -> (TempDir, Store) {
     let dir = tempfile::tempdir().unwrap();
@@ -35,6 +37,18 @@ fn found(workspace: &Store, region: &str, language: Option<(&str, &str)>) -> Vil
         .unwrap()
 }
 
+/// Coins from nowhere, for tests that are about spending them.
+fn save_up(workspace: &Store, coins: i64) {
+    workspace
+        .connection
+        .execute(
+            "INSERT INTO currency_ledger(id,learner_id,delta,reason,source_kind,source_id,policy_id)
+             SELECT ?1,id,?2,'adjustment','transaction',?1,'test' FROM learner",
+            params![uuid::Uuid::new_v4().to_string(), coins],
+        )
+        .unwrap();
+}
+
 fn look_around(workspace: &Store) -> WorldSnapshot {
     store::open_world(
         &workspace.connection,
@@ -53,12 +67,22 @@ fn role<'a>(village: &'a VillageView, id: &str) -> &'a VillageNpcView {
 }
 
 fn talk(workspace: &Store, village: &str, npc: &str) -> OpenNpcConversationResult {
+    talk_at(workspace, village, npc, None)
+}
+
+fn talk_at(
+    workspace: &Store,
+    village: &str,
+    npc: &str,
+    difficulty: Option<Difficulty>,
+) -> OpenNpcConversationResult {
     villagers::open_npc_conversation(
         &workspace.connection,
         &workspace.session_id,
         &workspace.config,
         village,
         npc,
+        difficulty,
     )
     .unwrap()
 }
@@ -84,6 +108,48 @@ fn say(workspace: &Store, conversation: &str, turn: &str) {
             params![turn, conversation],
         )
         .unwrap();
+}
+
+/// A hello, said just now and not answered yet.
+fn greet(workspace: &Store, conversation: &str, turn: &str) {
+    say(workspace, conversation, turn);
+    workspace
+        .connection
+        .execute(
+            "INSERT INTO messages(id,conversation_id,turn_id,sequence,role,text)
+             SELECT ?2||'-hello',?1,?2,COALESCE(MAX(sequence),0)+1,'assistant','Hello!'
+             FROM messages WHERE conversation_id=?1",
+            params![conversation, turn],
+        )
+        .unwrap();
+}
+
+/// One exchange: what the learner said, and what the villager said back.
+fn answer(workspace: &Store, conversation: &str, turn: &str) {
+    say(workspace, conversation, turn);
+    workspace
+        .connection
+        .execute(
+            "INSERT INTO turn_execution_owners(turn_id,executor,channel) VALUES(?1,'legacy','persona_reply')",
+            [turn],
+        )
+        .unwrap();
+    for speaker in ["user", "assistant"] {
+        workspace
+            .connection
+            .execute(
+                "INSERT INTO messages(id,conversation_id,turn_id,sequence,role,text)
+                 SELECT ?1,?2,?3,COALESCE(MAX(sequence),0)+1,?4,?5 FROM messages WHERE conversation_id=?2",
+                params![
+                    format!("{turn}-{speaker}"),
+                    conversation,
+                    turn,
+                    speaker,
+                    format!("{speaker} in {turn}")
+                ],
+            )
+            .unwrap();
+    }
 }
 
 fn buy(

@@ -9,23 +9,25 @@ fn a_new_village_is_home_to_named_people_and_pays_the_stipend_once() {
         (oaxaca.language_id.as_str(), oaxaca.variety_id.as_str()),
         ("spanish", "spanish-mexico")
     );
-    assert_eq!(oaxaca.buildings.len(), 6);
+    assert_eq!(oaxaca.buildings.len(), 7);
     let names: Vec<_> = oaxaca
         .npcs
         .iter()
         .map(|npc| npc.display_name.as_str())
         .collect();
-    assert_eq!(names.len(), 3, "only people whose building stands");
-    assert!(names.contains(&"Carmen") && names.contains(&"Mateo") && names.contains(&"Rosario"));
+    assert_eq!(names.len(), 4, "only people whose building stands");
+    for name in ["Itzel", "Carmen", "Mateo", "Rosario"] {
+        assert!(names.contains(&name), "{name}");
+    }
     assert_eq!(look_around(&workspace).coin_balance, 20);
 
-    // Any language can be spoken anywhere, and its people are named in it.
-    let kyoto = found(
+    // Another open language can be spoken there, and its people are named in it.
+    let coast = found(
         &workspace,
-        "kyoto-lanes",
+        "andalusia-coast",
         Some(("arabic", "arabic-levantine")),
     );
-    let keeper = role(&kyoto, "shopkeeper");
+    let keeper = role(&coast, "shopkeeper");
     assert_eq!(
         (
             keeper.display_name.as_str(),
@@ -39,7 +41,7 @@ fn a_new_village_is_home_to_named_people_and_pays_the_stipend_once() {
 #[test]
 fn villages_survive_reopening_the_workspace() {
     let (dir, workspace) = world();
-    let village = found(&workspace, "galway-bay", None);
+    let village = found(&workspace, "andalusia-coast", None);
     drop(workspace);
     let reopened = Store::open(&dir.path().join("world.sqlite3")).unwrap();
     let snapshot = look_around(&reopened);
@@ -47,7 +49,7 @@ fn villages_survive_reopening_the_workspace() {
         snapshot.active_village_id.as_deref(),
         Some(village.id.as_str())
     );
-    assert_eq!(snapshot.villages[0].npcs.len(), 3);
+    assert_eq!(snapshot.villages[0].npcs.len(), 4);
 }
 
 #[test]
@@ -70,6 +72,16 @@ fn unknown_places_and_mismatched_varieties_are_refused() {
     };
     assert!(attempt("nowhere", None, None).is_err());
     assert!(attempt("oaxaca-valley", Some("spanish"), Some("japanese-japan")).is_err());
+    for (region, language) in [
+        ("kyoto-lanes", None),
+        ("oaxaca-valley", Some("japanese")),
+        ("kyoto-lanes", Some("spanish")),
+    ] {
+        assert_eq!(
+            attempt(region, language, None).unwrap_err().message,
+            "That place is not open yet."
+        );
+    }
     assert!(
         store::set_active_village(
             &workspace.connection,
@@ -129,7 +141,7 @@ fn a_villager_follows_the_village_until_the_first_words_are_said() {
     assert!(!again.started);
     assert!(stock(&again.conversation_id).contains("Market basket (42)"));
 
-    say(&workspace, &again.conversation_id, "spoken");
+    greet(&workspace, &again.conversation_id, "spoken");
     workspace
         .connection
         .execute(
@@ -140,6 +152,39 @@ fn a_villager_follows_the_village_until_the_first_words_are_said() {
     let later = talk(&workspace, &village.id, &keeper);
     assert!(later.started);
     assert!(!stock(&later.conversation_id).contains("Festival banner"));
+}
+
+/// Villages founded before their layout had a welcome center get one, with its guide.
+#[test]
+fn a_village_gains_the_places_its_layout_has_gained() {
+    let (_dir, workspace) = world();
+    let village = found(&workspace, "oaxaca-valley", None);
+    let db = &workspace.connection;
+    db.execute("DELETE FROM village_npcs WHERE role='guide'", [])
+        .unwrap();
+    db.execute(
+        "DELETE FROM village_buildings WHERE archetype_id='welcome'",
+        [],
+    )
+    .unwrap();
+    db.execute(
+        "UPDATE village_buildings SET tier=2 WHERE archetype_id='shop'",
+        [],
+    )
+    .unwrap();
+    let after = look_around(&workspace);
+    let after = &after.villages[0];
+    assert_eq!(after.id, village.id);
+    let tier = |place: &str| {
+        after
+            .buildings
+            .iter()
+            .find(|building| building.archetype_id == place)
+            .unwrap()
+            .tier
+    };
+    assert_eq!((tier("welcome"), tier("shop"), tier("cafe")), (1, 2, 0));
+    assert_eq!(role(after, "guide").display_name, "Itzel");
 }
 
 /// Speaking first is enough: the chat has introduced them under that name.
@@ -156,6 +201,7 @@ fn whoever_has_spoken_keeps_the_name_they_spoke_under() {
             [&chat.conversation_id],
         )
         .unwrap();
+    greet(&workspace, &chat.conversation_id, "hello");
     // As if they had moved in before the bundled content gave them another name.
     workspace
         .connection
@@ -173,11 +219,18 @@ fn whoever_has_spoken_keeps_the_name_they_spoke_under() {
 }
 
 #[test]
-fn villagers_exist_for_every_language_and_open_on_a_valid_scene() {
+fn every_open_place_has_villagers_who_open_on_a_valid_scene() {
     let (_dir, workspace) = world();
-    let regions = workspace.config.world_regions().regions.clone();
-    for region in regions {
+    let world = workspace.config.world_regions().clone();
+    let open: Vec<_> = world
+        .regions
+        .iter()
+        .filter(|region| world.open(&region.default_language))
+        .collect();
+    assert_eq!(open.len(), 4);
+    for region in open {
         let village = found(&workspace, &region.id, None);
+        assert_eq!(village.npcs.len(), 4);
         for npc in &village.npcs {
             let opened = talk(&workspace, &village.id, &npc.id);
             assert_eq!(opened.language_id, region.default_language);

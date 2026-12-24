@@ -13,7 +13,7 @@ fn opening_a_conversation_earns_nothing_but_being_understood_does() {
     assert_eq!(opened.snapshot.coin_balance, 20);
     assert_eq!(
         opened.snapshot.behavioral_state.onboarding_step,
-        "greet_neighbor"
+        "visit_welcome_center"
     );
 
     let first = plain();
@@ -50,6 +50,70 @@ fn opening_a_conversation_earns_nothing_but_being_understood_does() {
     );
     // 8 for the turn and 15 for the repair; meeting them was already paid.
     assert_eq!(look_around(&workspace).coin_balance, 66);
+}
+
+#[test]
+fn the_arrival_goes_from_the_guide_to_a_neighbor_to_the_shop_to_a_first_building() {
+    let (_dir, workspace) = world();
+    let village = found(&workspace, "levant-hills", None);
+    let step = || look_around(&workspace).behavioral_state.onboarding_step;
+    let mut plain = turn(&workspace, false);
+    let mut understood_by = |villager: &str| {
+        let chat = talk(&workspace, &village.id, &role(&village, villager).id);
+        effort(
+            &workspace,
+            &chat.conversation_id,
+            "partner_understood",
+            &plain(),
+        );
+    };
+    assert_eq!(step(), "visit_welcome_center");
+    understood_by("guide");
+    assert_eq!(step(), "greet_neighbor");
+    understood_by("home-neighbor");
+    assert_eq!(step(), "visit_shop_and_buy");
+    buy(
+        &workspace,
+        &village.id,
+        "warm-loaf",
+        PurchaseMode::GestureAssisted,
+        "a",
+    )
+    .unwrap();
+    assert_eq!(step(), "complete_first_upgrade");
+    save_up(&workspace, 100);
+    build(&workspace, &village, "cafe", "b").unwrap();
+    assert_eq!(step(), "completed");
+}
+
+/// Somebody who builds first has nothing left to build for the arrival's sake.
+#[test]
+fn the_arrival_does_not_ask_for_a_second_first_building() {
+    let (_dir, workspace) = world();
+    let village = found(&workspace, "oaxaca-valley", None);
+    save_up(&workspace, 100);
+    build(&workspace, &village, "cafe", "a").unwrap();
+    let neighbor = role(&village, "greeter-neighbor").id.clone();
+    let chat = talk(&workspace, &village.id, &neighbor);
+    let lines = turn(&workspace, false)();
+    effort(
+        &workspace,
+        &chat.conversation_id,
+        "partner_understood",
+        &lines,
+    );
+    let bought = buy(
+        &workspace,
+        &village.id,
+        "warm-loaf",
+        PurchaseMode::GestureAssisted,
+        "b",
+    )
+    .unwrap();
+    assert_eq!(
+        bought.snapshot.behavioral_state.onboarding_step,
+        "completed"
+    );
 }
 
 #[test]

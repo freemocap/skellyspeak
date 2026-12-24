@@ -68,6 +68,14 @@ export function watchConversation(conversationId: string, afterRevision = -1, be
   return read
 }
 
+/** What a command about one conversation is checked against: the conversation's own
+ * revision. The workspace's also moves with whatever is still being filed about others. */
+export function conversationRevision(snapshot: Snapshot, conversationId: string): number {
+  const conversation = snapshot.conversations.find(entry => entry.id === conversationId)
+  if (!conversation) throw new Error('Conversation is unavailable.')
+  return conversation.revision
+}
+
 export function selectedConversation(snapshot: Snapshot, languageId?: string): Conversation | null {
   return snapshot.conversations.filter(c => !c.archived && (!languageId || c.languageId === languageId))
     .sort((a, b) => b.lastUsed - a.lastUsed || a.id.localeCompare(b.id))[0] ?? null
