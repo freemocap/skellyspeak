@@ -187,7 +187,7 @@ voices, signs that explain themselves, dragging):
 | Native tests; format; Clippy; contracts, content and schemas | 1,059 passed, 5 ignored; all passed |
 | UI tests | 2,904 passed in 348 files. The pictures of rooms and empty hearts changed after that; the 834 tests around them passed again |
 | `check:fast`, `npm run build` | Passed |
-| Server tests | 632 passed, 8 skipped |
+| Server tests | 616 passed, 8 skipped |
 | Desktop app, isolated, scripted AI | Both languages from being received to buying bread; no error logged |
 | The same with a live AI, through a local server | Itzel, Laylá and Nadia: three replies each, every request answered, replies after 0.9 to 2.9 seconds |
 | A cleaned copy of a real workspace | All 13 villagers in its three villages speak at once, also those whose first line had failed |
