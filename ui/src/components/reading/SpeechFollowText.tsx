@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { getSpeechFollow, subscribeSpeechFollow } from '../../platform/audio/speech-follow'
 import { spokenRangeInText } from '../../domain/audio/speech-follow'
@@ -95,6 +95,15 @@ function FollowText({ text, children, source }: { text: string; children: ReactN
       window.visualViewport?.removeEventListener('scroll', reposition)
     }
   }, [follow, text, children, source?.text, source?.start])
+  // Once the reading is over nobody measures again. In a window that has become narrower the
+  // last word's place would lie outside it, unseen, and make the page wider than the window.
+  const left = !follow && rects.length > 0
+  useEffect(() => {
+    if (!left) return
+    const forget = () => setGeometry([])
+    window.addEventListener('resize', forget)
+    return () => window.removeEventListener('resize', forget)
+  }, [left])
   return <InsideFollowText value={true}><span ref={host}>{children}</span>
     {rects.length > 0 && createPortal(<div aria-hidden="true" className="speech-follow-overlay" data-active={follow !== null}>{rects.map((rect, i) => <div key={i} className="speech-follow-word" style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }} />)}</div>, host.current?.closest('dialog, [popover]') ?? document.body)}
   </InsideFollowText>

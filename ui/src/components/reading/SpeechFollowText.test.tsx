@@ -51,6 +51,16 @@ it('renders highlights inside the owning dialog top layer', () => {
   expect(view.container.querySelector('dialog .speech-follow-word')).not.toBeNull()
 })
 
+it('leaves nothing behind for a window that has become narrower once the reading is over', () => {
+  measureRanges()
+  render(<TargetText text="hello" />)
+  act(() => publishSpeechFollow({ text: 'hello', word: { start: 0, end: 5, from: 0, to: 1 } }))
+  act(() => publishSpeechFollow(null))
+  expect(document.querySelectorAll('.speech-follow-word')).toHaveLength(1)
+  act(() => { window.dispatchEvent(new Event('resize')) })
+  expect(document.querySelector('.speech-follow-word')).toBeNull()
+})
+
 it('positions a speech highlight in a scrolled dialog without applying its viewport offset twice', () => {
   measureRanges()
   const view = render(<dialog open style={{ position: 'fixed' }}><TargetText text="hello" /></dialog>)
