@@ -1,0 +1,308 @@
+# First-word drafts for languages whose villages are not open yet (2026-12-24).
+# To do: extend to the list in content/world/phrasebook.yaml, have a speaker review,
+# move the language there and add it to open_languages in content/world/world-regions.yaml.
+languages:
+  cantonese:
+    review: needs_review
+    lines:
+      my-name: { text: '我叫…', romanized: 'ngo5 giu3 …' }
+      nice-to-meet-you: { text: '好高興認識你', romanized: 'hou2 gou1 hing3 jing6 sik1 nei5' }
+      goodbye: { text: '再見', romanized: 'zoi3 gin3' }
+      yes: { text: '係', romanized: 'hai6' }
+      no: { text: '唔係', romanized: 'm4 hai6' }
+      please: { text: '唔該', romanized: 'm4 goi1' }
+      thank-you: { text: '多謝', romanized: 'do1 ze6' }
+      i-would-like: { text: '我想要…', romanized: 'ngo5 soeng2 jiu3 …' }
+      how-much: { text: '幾多錢？', romanized: 'gei2 do1 cin2?' }
+      what-is-this: { text: '呢個係咩？', romanized: 'ni1 go3 hai6 me1?' }
+      dont-understand: { text: '我唔明', romanized: 'ngo5 m4 ming4' }
+      say-again: { text: '唔該再講一次', romanized: 'm4 goi1 zoi3 gong2 jat1 ci3' }
+      slowly: { text: '唔該講慢啲', romanized: 'm4 goi1 gong2 maan6 di1' }
+  english:
+    review: needs_review
+    lines:
+      my-name: { text: 'My name is …' }
+      nice-to-meet-you: { text: 'Nice to meet you' }
+      goodbye: { text: 'Goodbye' }
+      yes: { text: 'Yes' }
+      no: { text: 'No' }
+      please: { text: 'Please' }
+      thank-you: { text: 'Thank you' }
+      i-would-like: { text: 'I would like …' }
+      how-much: { text: 'How much is it?' }
+      what-is-this: { text: 'What is this?' }
+      dont-understand: { text: 'I don’t understand' }
+      say-again: { text: 'Could you say that again?' }
+      slowly: { text: 'More slowly, please' }
+  french:
+    review: needs_review
+    lines:
+      my-name: { text: 'Je m’appelle …' }
+      nice-to-meet-you: { text: 'C’est un plaisir' }
+      goodbye: { text: 'Au revoir' }
+      yes: { text: 'Oui' }
+      no: { text: 'Non' }
+      please: { text: 'S’il vous plaît' }
+      thank-you: { text: 'Merci' }
+      i-would-like: { text: 'Je voudrais …' }
+      how-much: { text: 'C’est combien ?' }
+      what-is-this: { text: 'Qu’est-ce que c’est ?' }
+      dont-understand: { text: 'Je ne comprends pas' }
+      say-again: { text: 'Vous pouvez répéter ?' }
+      slowly: { text: 'Plus lentement, s’il vous plaît' }
+  german:
+    review: needs_review
+    lines:
+      my-name: { text: 'Ich heiße …' }
+      nice-to-meet-you: { text: 'Freut mich' }
+      goodbye: { text: 'Auf Wiedersehen' }
+      yes: { text: 'Ja' }
+      no: { text: 'Nein' }
+      please: { text: 'Bitte' }
+      thank-you: { text: 'Danke' }
+      i-would-like: { text: 'Ich möchte …' }
+      how-much: { text: 'Was kostet das?' }
+      what-is-this: { text: 'Was ist das?' }
+      dont-understand: { text: 'Ich verstehe nicht' }
+      say-again: { text: 'Noch einmal, bitte' }
+      slowly: { text: 'Langsamer, bitte' }
+  greek:
+    review: needs_review
+    lines:
+      my-name: { text: 'Με λένε …', romanized: 'Me lene …' }
+      nice-to-meet-you: { text: 'Χαίρω πολύ', romanized: 'Chairō poly' }
+      goodbye: { text: 'Αντίο', romanized: 'Antio' }
+      yes: { text: 'Ναι', romanized: 'Nai' }
+      no: { text: 'Όχι', romanized: 'Ochi' }
+      please: { text: 'Παρακαλώ', romanized: 'Parakalō' }
+      thank-you: { text: 'Ευχαριστώ', romanized: 'Eucharistō' }
+      i-would-like: { text: 'Θα ήθελα …', romanized: 'Tha ēthela …' }
+      how-much: { text: 'Πόσο κάνει;', romanized: 'Poso kanei?' }
+      what-is-this: { text: 'Τι είναι αυτό;', romanized: 'Ti einai auto?' }
+      dont-understand: { text: 'Δεν καταλαβαίνω', romanized: 'Den katalavainō' }
+      say-again: { text: 'Ξανά, παρακαλώ', romanized: 'Xana, parakalō' }
+      slowly: { text: 'Πιο αργά, παρακαλώ', romanized: 'Pio arga, parakalō' }
+  hindi:
+    review: needs_review
+    lines:
+      my-name: { text: 'मेरा नाम … है', romanized: 'merā nāma … hai' }
+      nice-to-meet-you: { text: 'आपसे मिलकर खुशी हुई', romanized: 'āpase milakara khuśī huī' }
+      goodbye: { text: 'फिर मिलेंगे', romanized: 'phira mileṅge' }
+      yes: { text: 'हाँ', romanized: 'hām̐' }
+      no: { text: 'नहीं', romanized: 'nahīṃ' }
+      please: { text: 'कृपया', romanized: 'kr̥payā' }
+      thank-you: { text: 'धन्यवाद', romanized: 'dhanyavāda' }
+      i-would-like: { text: 'मुझे … चाहिए', romanized: 'mujhe … cāhie' }
+      how-much: { text: 'यह कितने का है?', romanized: 'yaha kitane kā hai?' }
+      what-is-this: { text: 'यह क्या है?', romanized: 'yaha kyā hai?' }
+      dont-understand: { text: 'मुझे समझ नहीं आया', romanized: 'mujhe samajha nahīṃ āyā' }
+      say-again: { text: 'फिर से बोलिए', romanized: 'phira se bolie' }
+      slowly: { text: 'धीरे बोलिए', romanized: 'dhīre bolie' }
+  indonesian:
+    review: needs_review
+    lines:
+      my-name: { text: 'Nama saya …' }
+      nice-to-meet-you: { text: 'Senang bertemu dengan Anda' }
+      goodbye: { text: 'Sampai jumpa' }
+      yes: { text: 'Ya' }
+      no: { text: 'Tidak' }
+      please: { text: 'Tolong' }
+      thank-you: { text: 'Terima kasih' }
+      i-would-like: { text: 'Saya mau …' }
+      how-much: { text: 'Berapa harganya?' }
+      what-is-this: { text: 'Apa ini?' }
+      dont-understand: { text: 'Saya tidak mengerti' }
+      say-again: { text: 'Tolong ulangi' }
+      slowly: { text: 'Tolong pelan-pelan' }
+  irish:
+    review: needs_review
+    lines:
+      my-name: { text: '… is ainm dom' }
+      nice-to-meet-you: { text: 'Deas bualadh leat' }
+      goodbye: { text: 'Slán' }
+      yes: { text: 'Sea' }
+      no: { text: 'Ní hea' }
+      please: { text: 'Le do thoil' }
+      thank-you: { text: 'Go raibh maith agat' }
+      i-would-like: { text: 'Ba mhaith liom …' }
+      how-much: { text: 'Cé mhéad atá air?' }
+      what-is-this: { text: 'Cad é seo?' }
+      dont-understand: { text: 'Ní thuigim' }
+      say-again: { text: 'Abair arís é, le do thoil' }
+      slowly: { text: 'Níos moille, le do thoil' }
+  italian:
+    review: needs_review
+    lines:
+      my-name: { text: 'Mi chiamo …' }
+      nice-to-meet-you: { text: 'Piacere' }
+      goodbye: { text: 'Arrivederci' }
+      yes: { text: 'Sì' }
+      no: { text: 'No' }
+      please: { text: 'Per favore' }
+      thank-you: { text: 'Grazie' }
+      i-would-like: { text: 'Vorrei …' }
+      how-much: { text: 'Quanto costa?' }
+      what-is-this: { text: 'Che cos’è?' }
+      dont-understand: { text: 'Non capisco' }
+      say-again: { text: 'Può ripetere?' }
+      slowly: { text: 'Più lentamente, per favore' }
+  japanese:
+    review: needs_review
+    lines:
+      my-name: { text: '…です', romanized: '… desu' }
+      nice-to-meet-you: { text: 'はじめまして', romanized: 'hajimemashite' }
+      goodbye: { text: 'では、また', romanized: 'dewa, mata' }
+      yes: { text: 'はい', romanized: 'hai' }
+      no: { text: 'いいえ', romanized: 'iie' }
+      please: { text: 'お願いします', romanized: 'onegai shimasu' }
+      thank-you: { text: 'ありがとうございます', romanized: 'arigatō gozaimasu' }
+      i-would-like: { text: '…をください', romanized: '… o kudasai' }
+      how-much: { text: 'いくらですか', romanized: 'ikura desu ka' }
+      what-is-this: { text: 'これは何ですか', romanized: 'kore wa nan desu ka' }
+      dont-understand: { text: 'わかりません', romanized: 'wakarimasen' }
+      say-again: { text: 'もう一度お願いします', romanized: 'mō ichido onegai shimasu' }
+      slowly: { text: 'ゆっくりお願いします', romanized: 'yukkuri onegai shimasu' }
+  korean:
+    review: needs_review
+    lines:
+      my-name: { text: '저는 …입니다', romanized: 'jeoneun … imnida' }
+      nice-to-meet-you: { text: '반갑습니다', romanized: 'bangapseumnida' }
+      goodbye: { text: '또 봐요', romanized: 'tto bwayo' }
+      yes: { text: '네', romanized: 'ne' }
+      no: { text: '아니요', romanized: 'aniyo' }
+      please: { text: '부탁합니다', romanized: 'butakamnida' }
+      thank-you: { text: '감사합니다', romanized: 'gamsahamnida' }
+      i-would-like: { text: '… 주세요', romanized: '… juseyo' }
+      how-much: { text: '얼마예요?', romanized: 'eolmayeyo?' }
+      what-is-this: { text: '이게 뭐예요?', romanized: 'ige mwoyeyo?' }
+      dont-understand: { text: '이해가 안 돼요', romanized: 'ihaega an dwaeyo' }
+      say-again: { text: '다시 말해 주세요', romanized: 'dasi malhae juseyo' }
+      slowly: { text: '천천히 말해 주세요', romanized: 'cheoncheonhi malhae juseyo' }
+  malayalam:
+    review: needs_review
+    lines:
+      my-name: { text: 'എന്റെ പേര് …', romanized: 'enṟe pērȧ …' }
+      nice-to-meet-you: { text: 'കണ്ടതിൽ സന്തോഷം', romanized: 'kaṇṭatil santōṣaṁ' }
+      goodbye: { text: 'പിന്നെ കാണാം', romanized: 'pinne kāṇāṁ' }
+      yes: { text: 'അതെ', romanized: 'ate' }
+      no: { text: 'അല്ല', romanized: 'alla' }
+      please: { text: 'ദയവായി', romanized: 'dayavāyi' }
+      thank-you: { text: 'നന്ദി', romanized: 'nandi' }
+      i-would-like: { text: 'എനിക്ക് … വേണം', romanized: 'enikkȧ … vēṇaṁ' }
+      how-much: { text: 'എത്രയാണ് വില?', romanized: 'etrayāṇȧ vila?' }
+      what-is-this: { text: 'ഇതെന്താണ്?', romanized: 'itentāṇȧ?' }
+      dont-understand: { text: 'മനസ്സിലായില്ല', romanized: 'manassilāyilla' }
+      say-again: { text: 'ഒന്നുകൂടി പറയാമോ?', romanized: 'onnukūṭi paṟayāmō?' }
+      slowly: { text: 'പതുക്കെ പറയാമോ?', romanized: 'patukke paṟayāmō?' }
+  mandarin:
+    review: needs_review
+    lines:
+      my-name: { text: '我叫…', romanized: 'wǒ jiào …' }
+      nice-to-meet-you: { text: '很高兴认识你', romanized: 'hěn gāoxìng rènshi nǐ' }
+      goodbye: { text: '再见', romanized: 'zàijiàn' }
+      yes: { text: '是', romanized: 'shì' }
+      no: { text: '不是', romanized: 'bú shì' }
+      please: { text: '请', romanized: 'qǐng' }
+      thank-you: { text: '谢谢', romanized: 'xièxie' }
+      i-would-like: { text: '我想要…', romanized: 'wǒ xiǎng yào …' }
+      how-much: { text: '多少钱？', romanized: 'duōshao qián?' }
+      what-is-this: { text: '这是什么？', romanized: 'zhè shì shénme?' }
+      dont-understand: { text: '我听不懂', romanized: 'wǒ tīng bu dǒng' }
+      say-again: { text: '请再说一遍', romanized: 'qǐng zài shuō yí biàn' }
+      slowly: { text: '请说慢一点', romanized: 'qǐng shuō màn yìdiǎn' }
+  portuguese:
+    review: needs_review
+    lines:
+      my-name: { text: 'Meu nome é …' }
+      nice-to-meet-you: { text: 'Prazer' }
+      goodbye: { text: 'Tchau' }
+      yes: { text: 'Sim' }
+      no: { text: 'Não' }
+      please: { text: 'Por favor' }
+      thank-you: { text: 'Obrigado' }
+      i-would-like: { text: 'Eu queria …' }
+      how-much: { text: 'Quanto custa?' }
+      what-is-this: { text: 'O que é isso?' }
+      dont-understand: { text: 'Não entendi' }
+      say-again: { text: 'Pode repetir?' }
+      slowly: { text: 'Mais devagar, por favor' }
+  russian:
+    review: needs_review
+    lines:
+      my-name: { text: 'Меня зовут …', romanized: 'Meni͡a zovut …' }
+      nice-to-meet-you: { text: 'Очень приятно', romanized: 'Ochenʹ prii͡atno' }
+      goodbye: { text: 'До свидания', romanized: 'Do svidanii͡a' }
+      yes: { text: 'Да', romanized: 'Da' }
+      no: { text: 'Нет', romanized: 'Net' }
+      please: { text: 'Пожалуйста', romanized: 'Pozhaluĭsta' }
+      thank-you: { text: 'Спасибо', romanized: 'Spasibo' }
+      i-would-like: { text: 'Мне, пожалуйста, …', romanized: 'Mne, pozhaluĭsta, …' }
+      how-much: { text: 'Сколько это стоит?', romanized: 'Skolʹko ėto stoit?' }
+      what-is-this: { text: 'Что это?', romanized: 'Chto ėto?' }
+      dont-understand: { text: 'Я не понимаю', romanized: 'I͡a ne ponimai͡u' }
+      say-again: { text: 'Повторите, пожалуйста', romanized: 'Povtorite, pozhaluĭsta' }
+      slowly: { text: 'Помедленнее, пожалуйста', romanized: 'Pomedlennee, pozhaluĭsta' }
+  thai:
+    review: needs_review
+    lines:
+      my-name: { text: 'ชื่อ…', romanized: 'chʉ̂ʉ …' }
+      nice-to-meet-you: { text: 'ยินดีที่ได้รู้จัก', romanized: 'yin-dii tîi dâai rúu-jàk' }
+      goodbye: { text: 'แล้วเจอกัน', romanized: 'lɛ́ɛo jəə gan' }
+      yes: { text: 'ใช่', romanized: 'châi' }
+      no: { text: 'ไม่ใช่', romanized: 'mâi châi' }
+      please: { text: 'ขอหน่อย', romanized: 'kɔ̌ɔ nɔ̀i' }
+      thank-you: { text: 'ขอบคุณ', romanized: 'kɔ̀ɔp kun' }
+      i-would-like: { text: 'ขอ…', romanized: 'kɔ̌ɔ …' }
+      how-much: { text: 'เท่าไหร่', romanized: 'tâo-rài' }
+      what-is-this: { text: 'นี่อะไร', romanized: 'nîi à-rai' }
+      dont-understand: { text: 'ไม่เข้าใจ', romanized: 'mâi kâo-jai' }
+      say-again: { text: 'พูดอีกครั้งได้ไหม', romanized: 'pûut ìik kráng dâai mǎi' }
+      slowly: { text: 'พูดช้าๆ หน่อย', romanized: 'pûut cháa-cháa nɔ̀i' }
+  turkish:
+    review: needs_review
+    lines:
+      my-name: { text: 'Benim adım …' }
+      nice-to-meet-you: { text: 'Memnun oldum' }
+      goodbye: { text: 'Görüşürüz' }
+      yes: { text: 'Evet' }
+      no: { text: 'Hayır' }
+      please: { text: 'Lütfen' }
+      thank-you: { text: 'Teşekkürler' }
+      i-would-like: { text: '… istiyorum' }
+      how-much: { text: 'Ne kadar?' }
+      what-is-this: { text: 'Bu ne?' }
+      dont-understand: { text: 'Anlamıyorum' }
+      say-again: { text: 'Tekrar eder misiniz?' }
+      slowly: { text: 'Daha yavaş, lütfen' }
+  ukrainian:
+    review: needs_review
+    lines:
+      my-name: { text: 'Мене звати …', romanized: 'Mene zvaty …' }
+      nice-to-meet-you: { text: 'Дуже приємно', romanized: 'Duz͡he pryi͡emno' }
+      goodbye: { text: 'До побачення', romanized: 'Do pobachenni͡a' }
+      yes: { text: 'Так', romanized: 'Tak' }
+      no: { text: 'Ні', romanized: 'Ni' }
+      please: { text: 'Будь ласка', romanized: 'Budʹ laska' }
+      thank-you: { text: 'Дякую', romanized: 'Di͡akui͡u' }
+      i-would-like: { text: 'Мені, будь ласка, …', romanized: 'Meni, budʹ laska, …' }
+      how-much: { text: 'Скільки це коштує?', romanized: 'Skilʹky t͡se koshtui͡e?' }
+      what-is-this: { text: 'Що це?', romanized: 'Shcho t͡se?' }
+      dont-understand: { text: 'Я не розумію', romanized: 'I͡a ne rozumii͡u' }
+      say-again: { text: 'Повторіть, будь ласка', romanized: 'Povtoritʹ, budʹ laska' }
+      slowly: { text: 'Повільніше, будь ласка', romanized: 'Povilʹnishe, budʹ laska' }
+  vietnamese:
+    review: needs_review
+    lines:
+      my-name: { text: 'Tôi tên là …' }
+      nice-to-meet-you: { text: 'Rất vui được gặp bạn' }
+      goodbye: { text: 'Tạm biệt' }
+      yes: { text: 'Vâng' }
+      no: { text: 'Không' }
+      please: { text: 'Làm ơn' }
+      thank-you: { text: 'Cảm ơn' }
+      i-would-like: { text: 'Cho tôi …' }
+      how-much: { text: 'Bao nhiêu tiền?' }
+      what-is-this: { text: 'Đây là gì?' }
+      dont-understand: { text: 'Tôi không hiểu' }
+      say-again: { text: 'Xin nói lại' }
+      slowly: { text: 'Xin nói chậm hơn' }
