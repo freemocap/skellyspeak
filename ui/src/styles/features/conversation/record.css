@@ -3,7 +3,7 @@
    recorder kept at the bottom. The board is placed from measured heights and
    scaled down to fit the screen's width. */
 
-.record-screen { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; flex-direction: column; background: var(--bg); color: var(--ink); }
+.record-screen { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; flex-direction: column; background: var(--ground-pattern), var(--bg); color: var(--ink); }
 .record-head {
   flex: none; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-6);
   border-bottom: var(--border-width) solid var(--line); background: var(--sheet);

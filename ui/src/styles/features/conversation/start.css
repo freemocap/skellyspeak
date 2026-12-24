@@ -22,8 +22,8 @@
   background: var(--partner-tint); border: var(--border-width) solid var(--partner-line); border-radius: var(--radius-xl);
 }
 .start-partner .persona-avatar {
-  width: 3rem; height: 3rem; border-radius: var(--radius-circle);
-  background: var(--sheet); border: var(--border-width-strong) solid var(--partner-mark); font-size: var(--type-display);
+  width: 3rem; height: 3rem; border-radius: var(--radius-md);
+  background: var(--sheet); border: var(--border-width) solid var(--edge); font-size: var(--type-display);
 }
 .start-partner-text { display: grid; gap: var(--space-2); min-width: 0; }
 .start-partner h2 { margin: 0; font-size: var(--type-title); overflow-wrap: anywhere; }
@@ -32,7 +32,7 @@
   justify-self: start; min-height: var(--control-height-xs); padding: 0; border: 0; background: none; color: var(--interaction-ink); cursor: pointer;
   font: var(--weight-medium) var(--type-ui) var(--font-sans); text-decoration: underline; text-underline-offset: var(--space-2); text-decoration-thickness: var(--border-width);
 }
-.start-link:hover:not(:disabled) { color: var(--interaction-fill-hover); }
+.start-link:hover:not(:disabled) { color: var(--ink); }
 .start-link:disabled { opacity: .5; cursor: default; }
 .start-conversation-button {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-4);
@@ -69,7 +69,7 @@
 .saved-topic-delete {
   position: absolute; inset-block-start: calc(var(--space-4) * -1); inset-inline-end: calc(var(--space-4) * -1);
   display: grid; place-items: center; width: var(--control-height-xs); height: var(--control-height-xs); padding: 0;
-  border: var(--border-width) solid var(--line); border-radius: var(--radius-circle); background: var(--field); color: var(--ink-3);
+  border: var(--border-width) solid var(--line); border-radius: var(--radius-sm); background: var(--field); color: var(--ink-3);
   box-shadow: var(--shadow-sm); cursor: pointer; opacity: 0;
   transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
@@ -174,7 +174,7 @@
 .scene-label { font-size: var(--type-ui); font-weight: var(--weight-semibold); line-height: var(--leading-snug); }
 
 /* The prompt creator: the start choices unfolded, the YAML and the preview. */
-.prompt-tabs .btn[aria-selected=true] { background: var(--interaction-ink); color: var(--ink-on-fill); }
+.prompt-tabs .btn[aria-selected=true] { background: var(--interaction-ink); color: var(--ink-on-interaction); }
 .prompt-actions, .prompt-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .prompt-creator { display: grid; gap: var(--space-5); }
 .prompt-creator > section:not([hidden]) { display: grid; gap: var(--space-5); }

@@ -18,7 +18,7 @@
 .ai-stops::before { content: ''; position: absolute; inset-inline: 0; top: 50%; height: var(--border-width-strong); background: var(--track); }
 .ai-stops-unloaded { position: absolute; inset-block: 0; inset-inline-start: calc(-1 * var(--space-6)); width: var(--space-6); background: repeating-linear-gradient(135deg, var(--line-soft) 0 3px, transparent 3px 6px); }
 .ai-stop { position: relative; display: flex; align-items: center; justify-content: center; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
-.ai-stop > span { width: 6px; height: 6px; border-radius: var(--radius-circle); background: var(--interaction-line); }
+.ai-stop > span { width: 6px; height: 6px; border-radius: var(--radius-xs); background: var(--interaction-line); }
 .ai-stop[data-changed=true] > span { width: 10px; height: 10px; background: var(--interaction-mark); }
 .ai-stop[aria-pressed=true] > span { width: 14px; height: 14px; border: var(--border-width-strong) solid var(--interaction-mark); background: var(--sheet); }
 
@@ -30,7 +30,7 @@
 .ai-lane-cursor { grid-row: 1; align-self: stretch; background: var(--interaction-tint); }
 .ai-lane-segment {
   grid-row: 1; box-sizing: border-box; height: 8px; margin-inline: var(--space-1); border-radius: var(--radius-xs);
-  overflow: hidden; font-family: var(--font-mono); font-size: var(--type-meta); line-height: var(--leading-none); color: var(--ink-on-fill); white-space: nowrap; text-align: center;
+  overflow: hidden; font-family: var(--font-mono); font-size: var(--type-meta); line-height: var(--leading-none); color: var(--ink-on-interaction); white-space: nowrap; text-align: center;
 }
 .ai-lane-segment[data-tone=waiting] { background: repeating-linear-gradient(135deg, var(--line-soft) 0 3px, transparent 3px 6px); border: var(--border-width) solid var(--line-soft); }
 .ai-lane-segment[data-tone=ask] { background: transparent; border: var(--border-width) dashed var(--interaction-line); }

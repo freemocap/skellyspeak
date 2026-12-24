@@ -60,7 +60,8 @@ export function AppShell() {
   const shortcuts = useSettingsStore((state) => state.settings?.shortcuts ?? SHORTCUT_DEFAULTS)
 
   const onboarding = useOnboardingStore(state => state.preferences)
-  useAppearance(settings)
+  // The village is paper and wood, whatever the rest of the app is made of.
+  useAppearance(settings, page === 'world' ? 'warm' : undefined)
 
   // A request to show a skill, from anywhere, opens it on the Progress page.
   const mapRequest = useSkillNavigationStore((state) => state.mapRequest)

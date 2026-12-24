@@ -35,7 +35,7 @@
   --ink: #1c1f24;             /* primary text */
   --ink-2: #454a52;           /* labels, supporting text */
   --ink-3: #565d66;           /* metadata, glosses, placeholders; ≥4.5:1 on sheet, bg and chip */
-  --ink-on-fill: #ffffff;     /* text on interaction-fill, danger-fill and recording-fill */
+  --ink-on-fill: #ffffff;     /* text on danger-fill and recording-fill */
 
   /* Reply ideas sit in a tinted tray so suggestions never read as conversation. */
   --reply-tray: color-mix(in srgb, var(--track) 45%, var(--sheet));
@@ -49,9 +49,9 @@
   --bubble-partner-line: #e2bd83;
   --bubble-learner-bg: #dce7f8;
   --bubble-learner-line: #a9bfe3;
-  /* A bubble's tail: a curved spur below the speaker-side corner. */
-  --bubble-tail-width: 9px;
-  --bubble-tail-height: 10px;
+  /* A bubble's tail: a flight of steps down to the speaker's side, in pixels of 2px. */
+  --bubble-tail-width: 12px;
+  --bubble-tail-height: 12px;
   /* How far outside a selected bubble, and its tail, the selection ring stands.
      Fixed like the tail, whose ring path is drawn for this gap. */
   --bubble-ring-gap: 2px;
@@ -67,6 +67,7 @@
   --interaction-ink: #1f4785;
   --interaction-fill: #1f4785;
   --interaction-fill-hover: #12395e;
+  --ink-on-interaction: #ffffff; /* text on interaction-fill and its hover */
   --interaction-tint: color-mix(in srgb, #6f9bff 15%, transparent);
   --interaction-mark: #3d74c9;   /* small marks for your choices: selected edges, score bars */
   --interaction-line: #a9bfe3;   /* borders of selected and ready controls */
@@ -75,6 +76,22 @@
      say), bold, so the language being learned scans apart from explanations.
      Its own role so it can move apart from the controls' blue. */
   --target-ink: #1a3d7c;
+
+  /* ══ Colour: edges and frames ════════════════════════════════════════════
+     Everything you press or pick up is drawn the way the village draws its own
+     menus: a dark line round it, light along its top, shade along its bottom and
+     a hard shadow under it. A frame is the wood round a sheet or a dialog. */
+  --edge: #39414d;
+  --edge-lit: rgb(255 255 255 / 75%);
+  --edge-worn: rgb(20 26 38 / 12%);
+  --edge-cast: rgb(20 26 38 / 20%);
+  --ring: var(--edge);        /* the line round a menu or a popover, seen against what lies under it */
+  --frame: #8d98a8;
+  --frame-lit: #b5becb;
+  --frame-worn: #67727f;
+  /* Patterns drawn in whole pixels on the ground and the bar; none leaves them plain. */
+  --ground-pattern: none;
+  --bar-pattern: none;
 
   /* ══ Colour: identity ════════════════════════════════════════════════════
      Places and voices, one meaning each: the partner and the Chat tab, the
@@ -239,26 +256,41 @@
   --world-space: #0e1330;             /* past the edge of the planet's picture */
   --world-cloud: #e8f0f7;
   --world-focus: #ffe9a8;
-  /* Goes ahead of --font-sans here: the shared stack opens with the script faces,
-     and the Arabic one also claims digits and punctuation, which prices need. */
-  --world-latin: 'IBM Plex Sans';
   /* One drawn pixel of an interface frame, and of a small control. */
   --world-pixel: 3px;
   --world-pixel-fine: 2px;
+  /* A conversation held in the village, from the card it opens on to its goodbye. */
+  --talk-width: 440px;
   /* Screen length of one village pixel; the village keeps it up to date. */
   --world-unit: 3px;
+  /* And of one pixel of the room somebody is met in. */
+  --room-unit: 2px;
 
   /* ══ Depth ═══════════════════════════════════════════════════════════════
-     The depth preference (flat, default, raised, recessed) overrides the
-     surface, floating and input shadows, the scrim and the surface fill. */
-  --shadow-sm: 0 1px 2px rgb(31 28 23 / 8%);                                   /* cards, active tab */
-  --shadow-bubble: 0 1px 1px rgb(31 28 23 / 10%), 0 2px 5px rgb(31 28 23 / 7%); /* chat bubbles off the sheet */
-  --shadow-surface: 0 1px 2px rgb(31 28 23 / 8%), 0 8px 24px rgb(31 28 23 / 6%); /* the chat sheet off the ground */
-  --shadow-floating: 0 4px 12px rgb(0 0 0 / 16%), 0 16px 40px rgb(0 0 0 / 12%); /* dialogs, popovers, rewards */
-  --shadow-menu: 0 8px 24px rgb(0 0 0 / 25%);                                  /* menus */
-  --shadow-drawer: 2px 0 18px rgb(0 0 0 / 35%);                                /* side drawers */
-  --shadow-input: inset 0 1px 3px rgb(0 0 0 / 12%);                            /* fields */
-  --shadow-recessed: inset 0 2px 6px rgb(0 0 0 / 16%), inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); /* the coach, inspectors */
+     Built from hard-edged lines, never blur, so a control or a dialog has the
+     same grain as the village behind it. A ring is four copies of its box, each
+     moved one pixel, which leaves the corner pixel out as the village's own
+     frames do. A frame needs a box with square corners (--radius-none). */
+  --shadow-sm: inset 0 2px var(--edge-lit), inset 0 -2px var(--edge-worn), 0 2px var(--edge-cast); /* buttons, cards, the active tab */
+  --shadow-pressed: inset 0 2px var(--edge-worn);                               /* a button while it is held down */
+  --shadow-bubble: 0 2px var(--edge-cast);                                      /* chat bubbles off the sheet */
+  --shadow-ring: 0 -2px var(--ring), 0 2px var(--ring), -2px 0 var(--ring), 2px 0 var(--ring);
+  --shadow-surface: var(--shadow-ring), 0 4px var(--edge-cast);                 /* a card off its sheet */
+  --shadow-floating: var(--shadow-ring), 0 6px var(--edge-cast);                /* popovers, rewards */
+  --shadow-menu: var(--shadow-ring), 0 5px var(--edge-cast);                    /* menus */
+  --shadow-drawer: 0 0 0 3px var(--frame), 0 0 0 6px var(--edge), 0 0 0 12px var(--edge-cast); /* side drawers */
+  /* The wood round a sheet: how thick one of its lines is, and how far it reaches. */
+  --frame-pixel: 3px;
+  --frame-width: calc(2 * var(--frame-pixel));
+  --shadow-frame:
+    0 calc(-1 * var(--frame-pixel)) var(--frame-lit), 0 var(--frame-pixel) var(--frame-worn),
+    calc(-1 * var(--frame-pixel)) 0 var(--frame), var(--frame-pixel) 0 var(--frame),
+    0 calc(-2 * var(--frame-pixel)) var(--edge), 0 calc(2 * var(--frame-pixel)) var(--edge),
+    calc(-2 * var(--frame-pixel)) 0 var(--edge), calc(2 * var(--frame-pixel)) 0 var(--edge),
+    0 0 0 var(--frame-pixel) var(--edge);                                       /* the chat, the coach, a page's sheet */
+  --shadow-dialog: var(--shadow-frame), 0 calc(3 * var(--frame-pixel)) 0 var(--frame-pixel) var(--edge-cast); /* dialogs */
+  --shadow-input: inset 0 2px var(--edge-worn);                                 /* fields */
+  --shadow-recessed: inset 0 3px var(--edge-worn), inset 0 0 0 1px var(--edge-worn); /* the coach, inspectors */
   --scrim: rgb(0 0 0 / 38%);                                                   /* behind dialogs */
   --scrim-strong: rgb(5 9 15 / 72%);                                           /* behind drawers and destructive confirmations */
 
@@ -267,11 +299,14 @@
 
   /* ── Typography ───────────────────────────────────────────────────────── */
   /* Script faces are range-limited: mixed-language text gets the same fonts in
-     every surface without replacing Latin glyphs or depending on the UI locale. */
+     every surface without replacing Latin glyphs or depending on the UI locale.
+     The characters scripts share (space, digits, ASCII punctuation) follow the
+     direction of their text: the Latin face leads here, the script faces lead
+     in right-to-left text (the :dir(rtl) rule at the end of this file). */
   --font-scripts: 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
-  --font-sans: var(--font-scripts), 'IBM Plex Sans', 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
-  --font-serif: var(--font-scripts), 'Newsreader', 'Noto Sans', Georgia, 'Times New Roman', serif;
-  --font-mono: var(--font-scripts), 'IBM Plex Mono', 'Noto Sans', ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  --font-sans: 'IBM Plex Sans', var(--font-scripts), 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-serif: 'Newsreader', var(--font-scripts), 'Noto Sans', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', var(--font-scripts), 'Noto Sans', ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
   --font-reading-aid: 'Noto Sans', var(--font-scripts), sans-serif;
 
   --type-hero: 30px;
@@ -322,13 +357,19 @@
   --space-12: calc(32px * var(--layout-scale));
   --space-13: calc(40px * var(--layout-scale));
 
-  /* ── Radius ───────────────────────────────────────────────────────────── */
-  --radius-xs: 3px;       /* tags, badges */
-  --radius-sm: 6px;       /* tabs, small buttons, a bubble's tail corner */
-  --radius-md: 8px;       /* buttons, fields */
-  --radius-lg: 12px;      /* cards */
-  --radius-xl: 16px;      /* bubbles, the composer, dialogs, sheets */
-  --radius-pill: 999px;
+  /* ── Radius ─────────────────────────────────────────────────────────────
+     Corners are notched, not rounded (foundations/reset.css), so a radius is the
+     square step cut out of a corner: one drawn pixel, as wide as the line round
+     the box, so the line stays unbroken. Every size of thing loses the same
+     pixel; the names still say what they are for. Circles that must stay round
+     (a turning spinner, a dial) use corner-shape: round. */
+  --radius-none: 0;       /* anything inside a wooden frame */
+  --radius-xs: 2px;       /* tags, badges, lamps */
+  --radius-sm: 2px;       /* tabs, small buttons, a bubble's tail corner */
+  --radius-md: 2px;       /* buttons, fields */
+  --radius-lg: 2px;       /* cards */
+  --radius-xl: 2px;       /* bubbles, the composer, sheets */
+  --radius-pill: 2px;     /* chips, counters, meters */
   --radius-circle: 50%;
 
   /* ── Controls and lines ───────────────────────────────────────────────── */
@@ -352,9 +393,10 @@
   --graph-pin: 10px;
   --record-bubble-width: 320px;
   --record-field-width: 184px;
-  --border-width: 1px;
-  --border-width-strong: 2px;
-  --border-width-thick: 3px;
+  /* A line is one drawn pixel, as in the village. */
+  --border-width: 2px;
+  --border-width-strong: 3px;
+  --border-width-thick: 4px;
   --focus-width-thin: 1px;
   --focus-width: 2px;
   --focus-width-thick: 3px;
@@ -401,6 +443,7 @@
        --reply-help-height  dragged reply help     features/conversation/ConversationPage.tsx
        --ai-tray-height     dragged AI tray        features/activity/AiViewPanel.tsx
        --lamp-level      microphone level 0–1     components/media/MicrophoneLamp.tsx
+       --name-x/-y       a skill name's place     components/learning/SkillRadar.tsx
        --drill-*         resized drill panes      features/drill/DrillPage.tsx, DrillComparison.tsx
                          (the plot rows are grid track sizes: the reference shares
                          the stage at full width and has its own height stacked) */
@@ -420,6 +463,8 @@
   --reply-help-height: min(320px, 38dvh);
   --ai-tray-height: min(260px, 34dvh);
   --lamp-level: 0;
+  --name-x: 50%;
+  --name-y: 50%;
   --drill-dock-height: auto;
   --drill-reference-row: 1fr;
   --drill-attempt-row: minmax(8rem, 18dvh);
@@ -427,20 +472,53 @@
   --drill-plot-height: clamp(64px, 22vh, 280px);
 }
 
-/* The warm palette: paper surfaces and brown inks. It comes before the dark
-   theme so dark wins where both apply; warm dark is a palette variant below. */
+/* The warm palette: the village's own materials. Paper sheets in wooden frames
+   on a plank floor, brown ink, and gold for the thing to press next. It comes
+   before the dark theme so dark wins where both apply; warm dark, the village at
+   night, is a palette variant below. */
 :root[data-palette='warm'] {
-  --bg: #ede8dc; --chrome: #f7f4ec; --sheet: #fffdf8; --field: #ffffff;
-  --chip: #dbd4c5; --track: #e2dac6;
-  --line: #cfc5b0; --line-soft: #e6dfcf;
-  --ink: #1f1c17; --ink-2: #3a3630; --ink-3: #5c564b;
+  --bg: #dfc393; --chrome: #f0dcb4; --sheet: #f7e9cc; --field: #fffaf0;
+  --bar: #e3b984;
+  --chip: #e6d0a4; --track: #dcc190;
+  --line: #ad7c45; --line-soft: #e0c797;
+  --ink: #3f2a1d; --ink-2: #553828; --ink-3: #64452f;
+  --edge: #3a2015; --edge-lit: rgb(255 250 240 / 80%); --edge-worn: rgb(96 52 18 / 20%); --edge-cast: rgb(58 32 21 / 28%);
+  --frame: #b8763f; --frame-lit: #dca264; --frame-worn: #8a5229;
+  /* Floorboards: seams every 48px, and joints that step from board to board. */
+  --ground-pattern:
+    linear-gradient(rgb(96 52 18 / 12%) 2px, rgb(255 246 224 / 22%) 2px 4px, transparent 4px) 0 0 / 100% 48px,
+    conic-gradient(from 0deg at 2px 48px, transparent 75%, rgb(96 52 18 / 12%) 0) 90px 0 / 420px 96px,
+    conic-gradient(from 0deg at 2px 48px, transparent 75%, rgb(96 52 18 / 12%) 0) 300px 48px / 420px 96px;
+  /* The bar is one beam: a few strokes of grain along it. */
+  --bar-pattern:
+    linear-gradient(90deg, rgb(96 52 18 / 16%) 54px, transparent 54px) 30px 10px / 236px 2px repeat-x,
+    linear-gradient(90deg, rgb(255 246 224 / 30%) 86px, transparent 86px) 130px 16px / 310px 2px repeat-x,
+    linear-gradient(90deg, rgb(96 52 18 / 16%) 72px, transparent 72px) 170px 28px / 274px 2px repeat-x,
+    linear-gradient(90deg, rgb(255 246 224 / 30%) 40px, transparent 40px) 60px 34px / 198px 2px repeat-x;
+  --coach-surface: #dcd8a4;
+  --bubble-partner-bg: #fffaf0; --bubble-partner-line: #8a5229;
+  --bubble-learner-bg: #dbe8f0; --bubble-learner-line: #4b6f93;
+  --interaction-ink: #8a3f0c; --interaction-fill: #f2b53c; --interaction-fill-hover: #ffd873; --ink-on-interaction: #3b210c;
+  --interaction-tint: color-mix(in srgb, #f2b53c 30%, transparent);
+  --interaction-mark: #c9832a; --interaction-line: #c9832a;
+  --partner-tint: #fbe2b8; --partner-line: #d79a56; --partner-ink: #7f430d;
+  --coach-tint: #e3e6bd; --coach-line: #8fae63; --coach-ink: #2f5a26; --coach-mark: #4f8a38;
+  --practice-tint: #e9dbe6; --practice-line: #ab8fc4; --practice-ink: #523082;
+  --progress-tint: #fbe6a8; --progress-line: #d9a63a; --progress-ink: #6f4a00;
 }
 
 /* Dark: the same roles in graphite. Muted text stays readable at small sizes. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  /* Floating surfaces need a lit edge and soft halo against dark surroundings. */
-  --shadow-floating: 0 0 0 1px rgb(255 255 255 / 32%), 0 0 24px rgb(255 255 255 / 14%), 0 16px 40px rgb(0 0 0 / 48%);
+  --edge: #08090b;
+  --edge-lit: rgb(255 255 255 / 9%);
+  --edge-worn: rgb(0 0 0 / 26%);
+  --edge-cast: rgb(0 0 0 / 46%);
+  /* Against dark surroundings a dark line would vanish, so menus are ringed in wood. */
+  --ring: var(--frame);
+  --frame: #5c6673;
+  --frame-lit: #7a8594;
+  --frame-worn: #434b56;
   --bg: #141517;
   --chrome: #1b1d20;
   --sheet: #24262a;
@@ -547,9 +625,28 @@
   --ink: #f0f1f3; --ink-2: #d3d6da; --ink-3: #a3a8af;
 }
 :root[data-theme='dark'][data-palette='warm'] {
-  --bg: #191714; --chrome: #201e19; --sheet: #292620; --field: #15130f;
-  --line: #6b6051; --line-soft: #463f34;
-  --ink: #f5f0e6; --ink-2: #ded6c8; --ink-3: #b8ad9b;
+  --bg: #1d140f; --chrome: #2b1f18; --sheet: #33261f; --field: #1f1610;
+  --bar: #4a2f1c;
+  --chip: #241912; --track: #4f3b2d;
+  --line: #80583a; --line-soft: #4a372b;
+  --ink: #f6e6c9; --ink-2: #e6d2b0; --ink-3: #cfb391;
+  --edge: #150d09; --edge-lit: rgb(255 226 176 / 14%); --edge-worn: rgb(0 0 0 / 26%); --edge-cast: rgb(0 0 0 / 46%);
+  --frame: #80522f; --frame-lit: #a9743f; --frame-worn: #5b371e;
+  --ground-pattern:
+    linear-gradient(rgb(0 0 0 / 26%) 2px, rgb(255 214 150 / 5%) 2px 4px, transparent 4px) 0 0 / 100% 48px,
+    conic-gradient(from 0deg at 2px 48px, transparent 75%, rgb(0 0 0 / 26%) 0) 90px 0 / 420px 96px,
+    conic-gradient(from 0deg at 2px 48px, transparent 75%, rgb(0 0 0 / 26%) 0) 300px 48px / 420px 96px;
+  --bar-pattern:
+    linear-gradient(90deg, rgb(0 0 0 / 24%) 54px, transparent 54px) 30px 10px / 236px 2px repeat-x,
+    linear-gradient(90deg, rgb(255 214 150 / 8%) 86px, transparent 86px) 130px 16px / 310px 2px repeat-x,
+    linear-gradient(90deg, rgb(0 0 0 / 24%) 72px, transparent 72px) 170px 28px / 274px 2px repeat-x,
+    linear-gradient(90deg, rgb(255 214 150 / 8%) 40px, transparent 40px) 60px 34px / 198px 2px repeat-x;
+  --coach-surface: #2a2b1c;
+  --bubble-partner-bg: #4b392e; --bubble-partner-line: #a9743f;
+  --bubble-learner-bg: #24374a; --bubble-learner-line: #587fa8;
+  --interaction-ink: #f8c862; --interaction-fill: #e9a93a; --interaction-fill-hover: #f8c862; --ink-on-interaction: #3b210c;
+  --interaction-tint: color-mix(in srgb, #e9a93a 20%, transparent);
+  --interaction-mark: #e9a93a; --interaction-line: #a86a1f;
 }
 
 /* Controls never go below the platform touch minimum. */
@@ -802,13 +899,21 @@
    a Japanese or Korean face. Latin roles keep their existing owners. */
 :where([lang]) {
   --font-scripts: 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
-  --font-sans: var(--font-scripts), 'IBM Plex Sans', 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
-  --font-serif: var(--font-scripts), 'Newsreader', 'Noto Sans', Georgia, 'Times New Roman', serif;
-  --font-mono: var(--font-scripts), 'IBM Plex Mono', 'Noto Sans', ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  --font-sans: 'IBM Plex Sans', var(--font-scripts), 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-serif: 'Newsreader', var(--font-scripts), 'Noto Sans', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', var(--font-scripts), 'Noto Sans', ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
 }
 :where([lang|="ja"]) {
   --font-scripts: 'Noto Sans JP', 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
 }
 :where([lang|="ko"]) {
   --font-scripts: 'Noto Sans KR', 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
+}
+
+/* Right-to-left text is set whole in its script's face, spaces and digits
+   included, so its runs are never split between two faces. */
+:where(:dir(rtl)) {
+  --font-sans: var(--font-scripts), 'IBM Plex Sans', 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-serif: var(--font-scripts), 'Newsreader', 'Noto Sans', Georgia, 'Times New Roman', serif;
+  --font-mono: var(--font-scripts), 'IBM Plex Mono', 'Noto Sans', ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
 }

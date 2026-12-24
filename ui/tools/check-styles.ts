@@ -71,9 +71,10 @@ for (const { name, path, css } of parsed) {
     }
     const selector = parent?.type === "rule" ? (parent as {selector:string}).selector : "";
     const theme = /^:root(?:\[data-(?:theme|palette|density|spacing|depth)='[a-z_]+'\])+$/.test(selector);
-    // Script families follow explicit text-language boundaries; only these
-    // font roles may vary here. All other tokens remain root/theme-owned.
-    const languageFont = /^:where\(\[lang(?:\|="[a-z]{2,3}")?\]\)$/.test(selector)
+    // Script families follow explicit text-language boundaries, and the characters
+    // scripts share follow the text's direction; only these font roles may vary
+    // here. All other tokens remain root/theme-owned.
+    const languageFont = /^:where\((?:\[lang(?:\|="[a-z]{2,3}")?\]|:dir\(rtl\))\)$/.test(selector)
       && ["--font-scripts", "--font-sans", "--font-serif", "--font-mono"].includes(decl.prop);
     if (name !== tokens || (selector !== ":root" && !theme && !languageFont))
       errors.push(`${where(path, decl)}: ${decl.prop} must be a root token or theme override in ${tokens}`);

@@ -160,10 +160,12 @@
 
 .msg.plain, .msg.pending { font-size: calc(var(--type-reading) * var(--reading-scale) * var(--script-scale)); }
 
-/* Stream bubbles end in a tail on the speaker's side: the square corner meets a
-   curved spur. ::before draws the spur in the border colour; ::after fills it
-   one border width inside and covers the bubble's own border where they join.
-   The paths are drawn for --bubble-tail-width × --bubble-tail-height. */
+/* Stream bubbles end in a tail on the speaker's side, drawn like the village's own
+   speech: a flight of steps from the square corner, in pixels of one line each.
+   ::before is the outline and ::after the paper inside it, which covers the
+   bubble's own line where they join. Both are masks drawn for
+   --bubble-tail-width × --bubble-tail-height: an image lands on whole pixels
+   wherever its bubble sits, which a clip-path does not. */
 .msg.chat-message.bot { border-bottom-left-radius: 0; }
 .msg.chat-message.me { border-bottom-right-radius: 0; }
 /* Admission fades in without moving or scaling the bubble's geometry. */
@@ -173,58 +175,40 @@
 .msg.chat-message.me::before, .msg.chat-message.me::after {
   content: ''; position: absolute; bottom: calc(-1 * var(--border-width));
   width: var(--bubble-tail-width); height: var(--bubble-tail-height); pointer-events: none;
+  mask-size: 100% 100%;
 }
-.msg.chat-message.bot::before, .msg.chat-message.bot::after { left: calc(var(--border-width) - var(--bubble-tail-width)); }
-.msg.chat-message.me::before, .msg.chat-message.me::after { right: calc(var(--border-width) - var(--bubble-tail-width)); transform: scaleX(-1); }
-.msg.chat-message.bot::before, .msg.chat-message.me::before { clip-path: path('M9 0 L7 0 C6.5 5.5 4 8.8 0 10 L9 10 Z'); }
-.msg.chat-message.bot::after, .msg.chat-message.me::after { clip-path: path('M9 0 L8 0 C7.5 5 5 8 1.5 9 L9 9 Z'); }
-.msg.chat-message.bot::before { background: var(--bubble-partner-line); }
-.msg.chat-message.bot::after { background: var(--bubble-partner-bg); }
-.msg.chat-message.me::before { background: var(--bubble-learner-line); }
-.msg.chat-message.me::after { background: var(--bubble-learner-bg); }
+.msg.chat-message.bot::before, .msg.chat-message.bot::after { left: calc(-1 * var(--bubble-tail-width)); }
+.msg.chat-message.me::before, .msg.chat-message.me::after { right: calc(-1 * var(--bubble-tail-width)); }
+.msg.chat-message.bot::before { background: var(--bubble-partner-line); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M12 0H10V2H8V4H6V6H4V8H2V10H0V12H12Z'/%3E%3C/svg%3E"); }
+.msg.chat-message.bot::after { background: var(--bubble-partner-bg); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M12 2H10V4H8V6H6V8H4V10H12Z'/%3E%3C/svg%3E"); }
+.msg.chat-message.me::before { background: var(--bubble-learner-line); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M0 0H2V2H4V4H6V6H8V8H10V10H12V12H0Z'/%3E%3C/svg%3E"); }
+.msg.chat-message.me::after { background: var(--bubble-learner-bg); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M0 2H2V4H4V6H6V8H8V10H0Z'/%3E%3C/svg%3E"); }
 
-/* Selection leaves the bubble's size alone: a glow in the coach's colour under
-   it, and a line --bubble-ring-gap outside it that follows the tail
-   (SelectionRing). ::before is a rounded ring with the tail's corner cut away;
-   ::after is the ring round the tail. The tail piece's box, cut and path are
-   drawn for the tail tokens, that gap and a --border-width line (selected) or a
-   --border-width-strong line (keyboard focus). The learner's ring is mirrored
-   with its tail. Forced colours keep a plain outline. */
-.msg.chat-message.focused {
-  box-shadow: var(--shadow-bubble), 0 var(--space-2) var(--space-12) color-mix(in srgb, var(--coach-mark) 70%, transparent);
-}
+/* Selection leaves the bubble's size alone: a line in the coach's colour that
+   stands --bubble-ring-gap outside it and follows the tail (SelectionRing).
+   ::before is the ring, whose near side is a background so that it can stop
+   above the tail; ::after is the ring round the tail, a mask drawn for the tail
+   tokens, that gap and a --border-width line. The learner's ring is mirrored. Keyboard focus is the same
+   ring in the focus colour. Forced colours keep a plain outline. */
 .msg.chat-message[tabindex] { cursor: pointer; }
 .msg.chat-message[tabindex]:focus-visible { outline: none; }
-.msg-selection { display: none; position: absolute; pointer-events: none; }
+.msg-selection { display: none; position: absolute; pointer-events: none; color: var(--coach-mark); }
 .msg-selection::before, .msg-selection::after { content: ''; position: absolute; }
-.msg-selection::before { inset: 0; border-style: solid; border-color: var(--coach-mark); }
-.msg-selection::after { width: 13px; height: 17px; background: var(--coach-mark); }
 .msg.chat-message.me > .msg-selection { transform: scaleX(-1); }
 /* Placed from the bubble’s padding box, so its own border joins the gap and the line. */
-.msg.chat-message.focused > .msg-selection { display: block; inset: calc(-1 * (var(--border-width) + var(--bubble-ring-gap) + var(--border-width))); }
-.msg.chat-message.focused > .msg-selection::before {
-  border-width: var(--border-width); border-radius: calc(var(--radius-xl) + var(--bubble-ring-gap) + var(--border-width)); border-bottom-left-radius: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(var(--bubble-ring-gap) + var(--border-width)) 100%,
-    calc(var(--bubble-ring-gap) + var(--border-width)) calc(100% - var(--bubble-ring-gap) - var(--border-width) - 11px), 0 calc(100% - var(--bubble-ring-gap) - var(--border-width) - 11px));
+.msg.chat-message:is(.focused, [tabindex]:focus-visible) > .msg-selection { display: block; inset: calc(-1 * (2 * var(--border-width) + var(--bubble-ring-gap))); }
+.msg.chat-message[tabindex]:focus-visible > .msg-selection { color: var(--focus-ring); }
+.msg-selection::before {
+  inset: 0; border: var(--border-width) solid currentColor; border-left: 0; border-radius: var(--radius-xl); border-bottom-left-radius: 0;
+  background: linear-gradient(currentColor 0 0) 0 0 / var(--border-width) calc(100% - 18px) border-box no-repeat;
 }
-.msg.chat-message.focused > .msg-selection::after {
-  left: calc(var(--bubble-ring-gap) + var(--border-width) - 12px); bottom: calc(var(--bubble-ring-gap) + var(--border-width) - 5px);
-  clip-path: path('M9 0 L9.01 1.73 C8.59 6.37 7.2 8.21 4.14 9.13 A3 3 0 0 0 5 15 L13 15 L13 14 L5 14 A2 2 0 0 1 4.43 10.08 C7.8 9.07 9.56 6.75 10.01 1.82 L10 0 Z');
-}
-.msg.chat-message[tabindex]:focus-visible > .msg-selection { display: block; inset: calc(-1 * (var(--border-width) + var(--bubble-ring-gap) + var(--border-width-strong))); }
-.msg.chat-message[tabindex]:focus-visible > .msg-selection::before {
-  border-width: var(--border-width-strong); border-radius: calc(var(--radius-xl) + var(--bubble-ring-gap) + var(--border-width-strong)); border-bottom-left-radius: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(var(--bubble-ring-gap) + var(--border-width-strong)) 100%,
-    calc(var(--bubble-ring-gap) + var(--border-width-strong)) calc(100% - var(--bubble-ring-gap) - var(--border-width-strong) - 11px), 0 calc(100% - var(--bubble-ring-gap) - var(--border-width-strong) - 11px));
-}
-.msg.chat-message[tabindex]:focus-visible > .msg-selection::after {
-  left: calc(var(--bubble-ring-gap) + var(--border-width-strong) - 12px); bottom: calc(var(--bubble-ring-gap) + var(--border-width-strong) - 5px);
-  clip-path: path('M8 0 L8.02 1.64 C7.62 6 6.6 7.34 3.85 8.17 A4 4 0 0 0 5 16 L13 16 L13 14 L5 14 A2 2 0 0 1 4.43 10.08 C7.8 9.07 9.56 6.75 10.01 1.82 L10 0 Z');
+.msg-selection::after {
+  left: -10px; bottom: 0; width: 12px; height: 20px; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20' shape-rendering='crispEdges'%3E%3Cpath d='M12 0H10V2H8V4H6V6H4V8H2V10H0V20H12V18H2V12H4V10H6V8H8V6H10V4H12Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
 }
 @media (forced-colors: active) {
   .msg.chat-message.focused > .msg-selection, .msg.chat-message[tabindex]:focus-visible > .msg-selection { display: none; }
-  .msg.chat-message.focused { outline: var(--border-width) solid; outline-offset: var(--bubble-ring-gap); }
-  .msg.chat-message[tabindex]:focus-visible { outline: var(--border-width-strong) solid; outline-offset: var(--bubble-ring-gap); }
+  .msg.chat-message:is(.focused, [tabindex]:focus-visible) { outline: var(--border-width) solid; outline-offset: var(--bubble-ring-gap); }
 }
 
 

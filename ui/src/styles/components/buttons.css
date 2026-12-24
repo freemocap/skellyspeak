@@ -27,20 +27,22 @@
   background: var(--field);
 }
 
+/* A button is raised and gives way by one pixel when it is pressed. */
+
 .btn {
-  border: var(--border-width) solid var(--line); background: var(--chrome); color: var(--ink); box-shadow: var(--shadow-sm);
-  border-radius: var(--radius-md); padding: var(--space-4) var(--space-8); cursor: pointer; font-weight: var(--weight-medium);
+  border: var(--border-width) solid var(--edge); background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md); padding: var(--space-4) var(--space-8); cursor: pointer; font-weight: var(--weight-semibold);
 }
 
-.btn:hover:not(:disabled) { border-color: var(--ink-3); background: var(--chrome); }
+.btn:hover:not(:disabled) { background: var(--field); }
 
-.btn.primary { background: var(--interaction-fill); border-color: var(--interaction-fill); color: var(--ink-on-fill); }
+.btn:active:not(:disabled) { transform: translateY(var(--border-width)); box-shadow: var(--shadow-pressed); }
 
-.btn.primary:hover:not(:disabled) { background: var(--interaction-fill-hover); border-color: var(--interaction-fill-hover); }
+.btn.primary { background: var(--interaction-fill); color: var(--ink-on-interaction); }
 
-.btn.outline { border-color: var(--interaction-mark); color: var(--interaction-ink); }
+.btn.primary:hover:not(:disabled) { background: var(--interaction-fill-hover); }
 
-.btn.outline:hover:not(:disabled) { border-color: var(--interaction-ink); background: var(--interaction-tint); }
+.btn.outline { color: var(--interaction-ink); }
 
 .btn:disabled { opacity: 0.5; cursor: default; }
 
@@ -67,7 +69,7 @@
   cursor: pointer;
 }
 
-.new-chat:hover:not(:disabled) { background: var(--bubble-learner-bg); border-color: var(--ink); }
+.new-chat:hover:not(:disabled) { background: var(--interaction-tint); border-color: var(--edge); }
 
 .new-chat:disabled { opacity: .5; cursor: default; }
 
@@ -107,7 +109,7 @@
   color: var(--ink-2); font: var(--weight-medium) var(--type-ui) var(--font-sans); cursor: pointer;
 }
 .segmented button:hover:not(:disabled):not([aria-checked='true']) { color: var(--ink); background: var(--sheet); }
-.segmented button[aria-checked='true'] { background: var(--interaction-fill); color: var(--ink-on-fill); box-shadow: var(--shadow-sm); }
+.segmented button[aria-checked='true'] { background: var(--interaction-fill); color: var(--ink-on-interaction); box-shadow: var(--shadow-sm); }
 .segmented button[aria-checked='true']:hover:not(:disabled) { background: var(--interaction-fill-hover); }
 .segmented button:disabled { cursor: default; }
 .segmented button:disabled:not([aria-checked='true']) { opacity: 0.5; }

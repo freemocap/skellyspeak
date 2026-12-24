@@ -8,11 +8,10 @@
 }
 
 @media not all and (max-width: 860px) {
-  .split > .chat, .split > .break { border: 0; border-radius: var(--radius-xl); }
-  .split > .chat { box-shadow: var(--shadow-surface); }
-  .split > .break { box-shadow: var(--shadow-recessed); }
+  .split > .chat, .split > .break { border: 0; border-radius: var(--radius-none); }
+  .split > :is(.chat, .break:not(.collapsed)) { box-shadow: var(--shadow-frame); }
   /* The open coach carries the coach's colour on the edge that faces the conversation. */
-  .split > .break:not(.collapsed) { border-inline-start: var(--border-width-strong) solid var(--coach-mark); }
+  .split > .break:not(.collapsed) { border-inline-start: var(--border-width-thick) solid var(--coach-mark); }
   /* Folded, only its edge tab remains. */
   .split > .break.collapsed { background: transparent; box-shadow: none; }
 }
@@ -75,7 +74,9 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: var(--space-3) var(--space-3);
+    /* The learner's side leaves room for a bubble's tail and its selection. */
+    padding: var(--space-3);
+    padding-inline-end: calc(var(--bubble-tail-width) + var(--bubble-ring-gap) + 2 * var(--border-width));
   }
   .mobile-conversation .mobile-composer {
     top: 0;

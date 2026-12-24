@@ -135,7 +135,7 @@
 .conversation-settings-close {
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--touch-target); height: var(--touch-target); padding: 0;
-  border: 0; border-radius: var(--radius-circle); background: transparent; color: var(--ink-2); cursor: pointer;
+  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink-2); cursor: pointer;
 }
 
 .conversation-settings-close:hover { background: var(--line-soft); color: var(--ink); }
@@ -190,12 +190,12 @@
 
 .conversation-setting input[role=switch]::after {
   content: ''; position: absolute; top: 2px; inset-inline-start: 2px;
-  width: 18px; height: 18px; border-radius: var(--radius-circle);
-  background: var(--field); box-shadow: var(--shadow-sm);
+  width: 16px; height: 16px; border-radius: var(--radius-xs);
+  background: var(--field); box-shadow: 0 0 0 var(--border-width) var(--edge), inset 0 calc(-1 * var(--border-width)) var(--edge-worn);
   transition: inset-inline-start var(--dur-fast) var(--ease-out);
 }
 
-.conversation-setting input[role=switch]:checked { background: var(--interaction-fill); border-color: var(--interaction-fill); }
+.conversation-setting input[role=switch]:checked { background: var(--interaction-fill); border-color: var(--edge); }
 .conversation-setting input[role=switch]:checked::after { inset-inline-start: 18px; }
 .conversation-setting input[role=switch]:disabled { opacity: .5; cursor: default; }
 
@@ -211,14 +211,14 @@
 :where(:root[data-motion="reduced"]) .conversation-setting input[role=switch], :where(:root[data-motion="reduced"]) .conversation-setting input[role=switch]::after { transition: none; }
 
 .chat-head .persona-picker-toggle { max-width: 100%; border: 0; border-radius: var(--radius-pill); background: transparent; gap: var(--space-4); padding: var(--space-1) var(--space-2); height: auto; }
-.chat-head .persona-picker-toggle:hover { background: var(--bubble-learner-bg); }
-.chat-head .persona-avatar { width: 32px; height: 32px; border-radius: var(--radius-circle); background: var(--bubble-partner-bg); border: var(--border-width) solid var(--bubble-partner-line); font-size: var(--type-title); }
+.chat-head .persona-picker-toggle:hover { background: var(--interaction-tint); }
+.chat-head .persona-avatar { width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--partner-tint); border: var(--border-width) solid var(--edge); font-size: var(--type-title); }
 .partner-identity { white-space: normal; display: grid; gap: var(--space-2); text-align: start; min-width: 0; }
 .partner-identity strong { font-size: var(--type-body); font-weight: var(--weight-semibold); overflow: hidden; text-overflow: ellipsis; }
 /* The header's controls are icons of one size; their names are in their labels and tooltips. */
 .chat-new, .chat-conversations, .chat-config-toggle { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: var(--control-height); min-height: var(--control-height); padding: var(--space-2) var(--space-4); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-md); background: var(--sheet); color: var(--ink-2); font-size: var(--type-ui); cursor: pointer; white-space: nowrap; }
 .chat-config-toggle:hover { border-color: var(--interaction-ink); }
-.chat-config-toggle[aria-expanded=true] { border-color: var(--interaction-ink); background: var(--bubble-learner-bg); color: var(--interaction-ink); }
+.chat-config-toggle[aria-expanded=true] { border-color: var(--interaction-ink); background: var(--interaction-tint); color: var(--interaction-ink); }
 /* The conversation list opens from the start of the header, beside the partner. */
 .chat-conversations { flex: none; margin-inline-end: var(--space-3); }
 .chat-conversations[aria-expanded='true'] { color: var(--ink); border-color: var(--line); background: var(--field); }

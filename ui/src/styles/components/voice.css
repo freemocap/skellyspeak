@@ -52,10 +52,10 @@
 }
 .voice-draft .field.voice-text:dir(rtl) { line-height: var(--leading-vocalized); }
 .voice-draft-actions { display: flex; align-items: flex-end; gap: var(--space-3); padding: var(--space-4); }
-.voice-draft-discard, .voice-send { display: grid; place-items: center; width: var(--control-height); height: var(--control-height); border-radius: var(--radius-circle); cursor: pointer; }
-.voice-draft-discard { border: var(--border-width) solid var(--line); background: var(--sheet); color: var(--ink-2); }
+.voice-draft-discard, .voice-send { display: grid; place-items: center; width: var(--control-height); height: var(--control-height); padding: 0; border: var(--border-width) solid var(--edge); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer; }
+.voice-draft-discard { background: var(--sheet); color: var(--ink-2); }
 .voice-draft-discard:hover:not(:disabled) { border-color: var(--danger-line); color: var(--danger-ink); }
-.voice-send { border: 0; background: var(--interaction-fill); color: var(--ink-on-fill); font: var(--weight-bold) var(--type-title) var(--font-sans); }
+.voice-send { background: var(--interaction-fill); color: var(--ink-on-interaction); font: var(--weight-bold) var(--type-title) var(--font-sans); }
 .voice-send:hover:not(:disabled) { background: var(--interaction-fill-hover); }
 .voice-draft-discard:disabled, .voice-send:disabled { opacity: 0.4; cursor: default; }
 
@@ -65,11 +65,11 @@
   padding: var(--space-1) var(--space-5); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--sheet) 88%, transparent);
   color: var(--recording-ink); font: var(--weight-semibold) var(--type-meta) var(--font-mono); box-shadow: var(--shadow-sm);
 }
-.voice-dot { width: var(--space-4); height: var(--space-4); border-radius: var(--radius-circle); background: var(--recording-mark); animation: voice-blink var(--dur-loop) var(--ease-in-out) infinite; }
+.voice-dot { width: 8px; height: 8px; border-radius: var(--radius-xs); background: var(--recording-mark); animation: voice-blink var(--dur-loop) var(--ease-in-out) infinite; }
 /* Keep the original overlay inside the stream, at the edge nearest the pad. */
 .voice-discard-recording {
   position: absolute; bottom: var(--space-3); z-index: var(--z-raised); display: grid; place-items: center;
-  width: var(--control-height-sm); height: var(--control-height-sm); border: var(--border-width) solid var(--line); border-radius: var(--radius-circle);
+  width: var(--control-height-sm); height: var(--control-height-sm); border: var(--border-width) solid var(--line); border-radius: var(--radius-md);
   background: var(--sheet); color: var(--ink-2); cursor: pointer;
 }
 /* Frequency labels occupy the spectrogram's right edge. */
@@ -104,29 +104,31 @@
 .voice-face-card .btn { padding-block: var(--space-2); }
 .voice-face-card-close {
   position: absolute; top: var(--space-2); inset-inline-end: var(--space-2); display: grid; place-items: center;
-  width: var(--control-height-xs); height: var(--control-height-xs); padding: 0; border: 0; border-radius: var(--radius-circle);
+  width: var(--control-height-xs); height: var(--control-height-xs); padding: 0; border: 0; border-radius: var(--radius-sm);
   background: transparent; color: var(--ink-3); cursor: pointer;
 }
 .voice-face-card-close:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 
-/* The microphone pad: an icon, never a word. Ready is a calm blue; recording is
-   red, outlined and glowing; waiting is faded. Colour carries the state. */
+/* The microphone pad: an icon, never a word. It is the biggest button in the app
+   and drawn as one: raised in the action colour when ready, pressed in and red
+   while it records, faded while it waits. Colour carries the state. */
 .voice-pad {
   grid-area: pad; display: grid; place-items: center; width: 100%; height: 100%;
-  border: var(--border-width-strong) solid var(--interaction-line); border-radius: var(--radius-xl);
-  /* Opaque, so the panel's place tint behind it cannot muddy the blue. */
-  background: color-mix(in srgb, var(--interaction-mark) 12%, var(--sheet)); color: var(--interaction-ink); box-shadow: var(--shadow-surface);
+  border: var(--border-width) solid var(--edge); border-radius: var(--radius-xl);
+  background: var(--interaction-fill); color: var(--ink-on-interaction);
+  box-shadow: inset 0 var(--border-width-strong) var(--edge-lit), inset 0 calc(-2 * var(--border-width-strong)) var(--edge-worn), 0 var(--border-width-strong) var(--edge-cast);
   cursor: pointer; touch-action: none; user-select: none;
-  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 /* Hover never masks recording: the pointer is still over the pad after a press. */
-.voice-pad:hover:not(:disabled, [data-live='true']) { background: color-mix(in srgb, var(--interaction-mark) 20%, var(--sheet)); border-color: var(--interaction-mark); }
-.voice-pad:active:not(:disabled) { transform: scale(0.98); }
+.voice-pad:hover:not(:disabled, [data-live='true']) { background: var(--interaction-fill-hover); }
+.voice-pad:active:not(:disabled) { transform: translateY(var(--border-width)); box-shadow: inset 0 var(--border-width-strong) var(--edge-worn); }
 .voice-pad[data-live='true'] {
-  background: var(--recording-fill); border-color: var(--recording-mark); color: var(--ink-on-fill);
-  box-shadow: 0 0 0 var(--space-2) var(--recording-glow), 0 0 var(--space-12) var(--recording-glow);
-  animation: voice-live var(--dur-loop) var(--ease-in-out) infinite;
+  background: var(--recording-fill); color: var(--ink-on-fill);
+  animation: voice-live var(--dur-loop) steps(4) infinite;
 }
+/* With words in the draft, Send is the next thing to press and the pad steps back. */
+.voice-panel:has(.voice-send:not(:disabled)) .voice-pad:not([data-live='true']) { background: var(--chrome); color: var(--ink-2); }
 .voice-pad:disabled { opacity: 0.45; cursor: default; }
 
 /* Keep recording actions on one row: the settings button, the microphone lamp,
@@ -145,7 +147,6 @@
 .voice-mini:hover:not(:disabled), .voice-switch:hover:has(input:not(:disabled)) { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .voice-mini:disabled { opacity: 0.5; cursor: default; }
 .voice-mini[aria-pressed='true'], .voice-mini[aria-expanded='true'] { color: var(--interaction-ink); background: var(--interaction-tint); }
-.voice-switch input { accent-color: var(--interaction-fill); }
 .voice-switch:has(input:disabled) { color: var(--ink-3); cursor: default; }
 
 /* The microphone lamp (components/media/MicrophoneLamp.tsx) follows the settings
@@ -161,7 +162,7 @@
   font: var(--weight-medium) var(--type-ui)/var(--leading-tight) var(--font-sans); cursor: pointer; white-space: nowrap;
 }
 .voice-lamp-pill::before {
-  content: ''; flex: none; width: 8px; height: 8px; border-radius: var(--radius-circle); background: var(--ink-3);
+  content: ''; flex: none; width: 8px; height: 8px; border-radius: var(--radius-xs); background: var(--ink-3);
   transition: background var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 .voice-lamp-pill:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
@@ -211,9 +212,10 @@
 .voice-choice-label { color: var(--ink); font-size: var(--type-ui); }
 .voice-choice .segmented { display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(5rem, auto); }
 
+/* Two rings of light that step out from the pad and back, one pixel at a time. */
 @keyframes voice-live {
-  0%, 100% { box-shadow: 0 0 0 var(--space-2) var(--recording-glow), 0 0 var(--space-8) var(--recording-glow); }
-  50% { box-shadow: 0 0 0 var(--space-4) var(--recording-glow), 0 0 var(--space-13) var(--recording-glow); }
+  0%, 100% { box-shadow: inset 0 var(--border-width-strong) var(--edge-worn), 0 0 0 var(--border-width) var(--recording-glow); }
+  50% { box-shadow: inset 0 var(--border-width-strong) var(--edge-worn), 0 0 0 calc(3 * var(--border-width)) var(--recording-glow); }
 }
 @keyframes voice-blink { 50% { opacity: 0.35; } }
 @keyframes voice-soon-in { from { opacity: 0; transform: translateY(var(--space-2)); } }

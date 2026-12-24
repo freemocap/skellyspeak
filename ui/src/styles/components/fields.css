@@ -35,7 +35,7 @@ select option, select optgroup { background: var(--field); color: var(--ink); }
   margin-bottom: var(--space-2);
 }
 
-.form-row input, .form-row select {
+.form-row input:not([type='range']), .form-row select {
   width: 100%; background: var(--field); color: var(--ink);
   border: var(--border-width) solid var(--line); border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); font-family: var(--font-sans); font-size: var(--type-ui);
 }
@@ -46,8 +46,6 @@ select option, select optgroup { background: var(--field); color: var(--ink); }
   display: flex; align-items: center; gap: var(--space-4); cursor: pointer;
   font-family: var(--font-sans); font-size: var(--type-ui); color: var(--ink);
 }
-
-.check-row input[type='checkbox'] { width: auto; accent-color: var(--interaction-fill); }
 
 @media (max-width: 860px) {
   .field, .form-row input, .form-row select { font-size: var(--type-reading); }

@@ -14,6 +14,14 @@ it('applies theme and palette globally', () => {
   expect(root.dataset).toMatchObject({ theme: 'light', palette: 'warm' })
 })
 
+it('lets what is on screen wear its own palette, and gives the learner theirs back', () => {
+  const settings = { theme: 'light', appearance: { ...DEFAULT_APPEARANCE, palette: 'cool' } } as Settings
+  const view = renderHook(({ worn }: { worn?: 'warm' }) => useAppearance(settings, worn), { initialProps: { worn: 'warm' } as { worn?: 'warm' } })
+  expect(document.documentElement.dataset.palette).toBe('warm')
+  view.rerender({})
+  expect(document.documentElement.dataset.palette).toBe('cool')
+})
+
 it('tracks system appearance and removes the listener on unmount', () => {
   const media = { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }
   const spy = vi.spyOn(window, 'matchMedia').mockReturnValue(media as unknown as MediaQueryList)

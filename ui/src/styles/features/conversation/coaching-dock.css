@@ -25,20 +25,20 @@
 
 .break-head .live { font-family: var(--font-sans); font-size: var(--type-meta); color: var(--ink-3); }
 
-/* Folded, the column is only its edge tab, and the tab's glow shows past it. */
+/* Folded, the column is only its edge tab, and the tab's shadow shows past it. */
 .break.collapsed { flex: 0 0 auto; min-width: 0; overflow: visible; }
 
 /* Folded, the coach is a slim tab at the top of the conversation's edge, about
    four controls long with its icon and name in the middle: a full border in
-   the coach's line, a slightly heavier edge in its colour facing the
-   conversation, and a faint glow in that colour. No line runs down the
+   the coach's line and a slightly heavier edge in its colour facing the
+   conversation. No line runs down the
    conversation's whole height. Narrower windows have no folded panel: their
    coach opens from the Coach button above the answer (composer.css). */
 .break.collapsed .break-head {
   flex: none; flex-direction: column; justify-content: center; align-items: center; gap: var(--space-4);
   width: auto; min-height: calc(4 * var(--control-height)); padding: var(--space-6) var(--space-3);
   border: var(--border-width) solid var(--coach-line); border-inline-start: var(--border-width-strong) solid var(--coach-mark); border-radius: var(--radius-lg);
-  background: var(--sheet); color: var(--ink-2); box-shadow: 0 0 var(--space-6) color-mix(in srgb, var(--coach-mark) 25%, transparent);
+  background: var(--sheet); color: var(--ink-2); box-shadow: var(--shadow-sm);
   font: var(--weight-semibold) var(--type-ui) var(--font-sans); text-transform: none; letter-spacing: normal;
 }
 .break.collapsed .break-head span { writing-mode: vertical-rl; }

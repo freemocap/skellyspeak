@@ -36,11 +36,11 @@
   color: var(--ink); font-family: var(--font-sans); font-size: var(--type-body); padding: var(--space-4) var(--space-6);
 }
 
-.coach-input:focus { border-color: var(--interaction-ink); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--interaction-ink) 14%, transparent); }
+.coach-input:focus { border-color: var(--interaction-ink); outline: none; box-shadow: var(--shadow-input), 0 0 0 var(--border-width) var(--interaction-tint); }
 
 .coach-send {
-  flex: none; width: 36px; height: 36px; border-radius: var(--radius-md);
-  border: none; background: var(--interaction-fill); color: var(--ink-on-fill);
+  flex: none; width: var(--control-height); height: var(--control-height); padding: 0; border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+  border: var(--border-width) solid var(--edge); background: var(--interaction-fill); color: var(--ink-on-interaction);
   font-weight: var(--weight-bold); cursor: pointer;
 }
 

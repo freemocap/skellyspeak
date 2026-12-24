@@ -21,7 +21,7 @@ beforeEach(() => {
   vi.stubGlobal('cancelAnimationFrame', vi.fn((id: number) => { frames.delete(id) }))
   // The strip paints with design tokens, and jsdom loads no stylesheet, so
   // declare the ones it reads.
-  for (const [name, value] of [['--interaction-ink', '#6f9bff'], ['--field', '#0c1420'], ['--ink-on-fill', '#ffffff'], ['--recording-mark', '#f04a56']])
+  for (const [name, value] of [['--interaction-ink', '#6f9bff'], ['--field', '#0c1420'], ['--ink', '#ffffff'], ['--recording-mark', '#f04a56']])
     document.documentElement.style.setProperty(name, value)
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })

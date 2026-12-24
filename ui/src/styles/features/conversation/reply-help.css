@@ -188,7 +188,7 @@
   cursor: pointer;
 }
 
-.help-insert:hover { background: var(--interaction-fill); border-color: var(--interaction-fill); color: var(--ink-on-fill); }
+.help-insert:hover { background: var(--interaction-fill); border-color: var(--interaction-fill); color: var(--ink-on-interaction); }
 
 .help-insert:disabled { opacity: .5; cursor: default; }
 

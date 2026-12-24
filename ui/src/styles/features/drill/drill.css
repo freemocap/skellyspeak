@@ -23,11 +23,11 @@
 .drill-cards-fold:dir(rtl) svg { transform: rotate(-90deg); }
 .drill-cards > .drill-rail { padding: 0; background: transparent; border: 0; }
 /* The cards' edge tab matches the coach's: a full border in Practice's line, a
-   slightly heavier edge in its colour facing the stage, and a faint glow in that colour. */
+   slightly heavier edge in its colour facing the stage. */
 .drill-cards-edge {
   align-self: start; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-8) var(--space-3);
   border: var(--border-width) solid var(--practice-line); border-inline-end: var(--border-width-strong) solid var(--practice-mark); border-radius: var(--radius-lg);
-  background: var(--sheet); color: var(--ink-2); box-shadow: 0 0 var(--space-6) color-mix(in srgb, var(--practice-mark) 25%, transparent);
+  background: var(--sheet); color: var(--ink-2); box-shadow: var(--shadow-sm);
   font: var(--weight-semibold) var(--type-ui) var(--font-sans); cursor: pointer;
 }
 .drill-cards-edge span:first-of-type { writing-mode: vertical-rl; }
@@ -187,10 +187,10 @@
 .drill-meter-fill { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--success-line); transition: width var(--dur-fast) var(--ease-out); }
 .drill-meter[data-above="true"] .drill-meter-fill { background: var(--success-ink); }
 .drill-meter-noise { position: absolute; inset-inline-start: 0; top: calc(50% - var(--space-3)); height: var(--space-6); border-inline-end: var(--border-width-thick) dashed var(--ink-3); pointer-events: none; }
-/* The threshold marker is the handle: a bar with a round grip, wider to grab than it looks. */
+/* The threshold marker is the handle: a bar with a square grip, wider to grab than it looks. */
 .drill-meter-threshold { position: absolute; inset-block: 0; width: var(--space-5); margin-inline-start: calc(var(--space-5) / -2); cursor: ew-resize; }
 .drill-meter-threshold::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(50% - var(--space-hairline)); width: var(--border-width-thick); background: var(--interaction-ink); }
-.drill-meter-threshold::after { content: ""; position: absolute; top: calc(50% - var(--space-3)); inset-inline-start: calc(50% - var(--space-3)); width: var(--space-6); height: var(--space-6); border-radius: var(--radius-circle); background: var(--interaction-fill); border: var(--border-width-thick) solid var(--sheet); box-shadow: var(--shadow-sm); }
+.drill-meter-threshold::after { content: ""; position: absolute; top: calc(50% - var(--space-3)); inset-inline-start: calc(50% - var(--space-3)); width: var(--space-6); height: var(--space-6); box-sizing: border-box; border-radius: var(--radius-xs); background: var(--interaction-fill); border: var(--border-width) solid var(--edge); }
 
 /* Clearing the recent past: a quiet control that opens to explicit choices. */
 .drill-clear { flex: none; align-self: flex-end; font-size: var(--type-ui); }
@@ -473,7 +473,7 @@
 
 
 .drill-info summary { display: grid; place-items: center; width: var(--touch-target); height: var(--touch-target); list-style: none; cursor: pointer; background: transparent; color: var(--ink-2); font-style: italic; }
-.drill-info summary > span { display: grid; place-items: center; box-sizing: border-box; width: var(--space-9); height: var(--space-9); border: var(--border-width) solid var(--line); border-radius: var(--radius-circle); background: var(--sheet); }
+.drill-info summary > span { display: grid; place-items: center; box-sizing: border-box; width: var(--space-9); height: var(--space-9); border: var(--border-width) solid var(--line); border-radius: var(--radius-sm); background: var(--sheet); }
 
 .drill-info summary::-webkit-details-marker { display: none; }
 .drill-info > div { position: absolute; inset-inline-end: 0; bottom: 100%; width: min(28rem, calc(100vw - var(--space-8))); max-height: 60dvh; overflow: auto; padding: var(--space-3); background: var(--sheet); color: var(--ink); border: var(--border-width) solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-floating); }
@@ -535,7 +535,7 @@
 .drill-rail-add { display: grid; align-content: center; justify-items: center; gap: var(--space-4); min-height: 16rem; padding: var(--space-8); border: var(--border-width) dashed var(--interaction-line); border-radius: var(--radius-lg); background: var(--sheet); color: var(--interaction-ink); font: inherit; cursor: pointer; }
 .drill-rail-add:hover:not(:disabled) { border-color: var(--interaction-mark); background: var(--interaction-tint); }
 .drill-rail-add:disabled { opacity: 0.5; cursor: default; }
-.drill-rail-add-mark { display: grid; place-items: center; width: calc(2 * var(--control-height)); height: calc(2 * var(--control-height)); border-radius: var(--radius-circle); background: var(--interaction-tint); }
+.drill-rail-add-mark { display: grid; place-items: center; width: calc(2 * var(--control-height)); height: calc(2 * var(--control-height)); border-radius: var(--radius-lg); background: var(--interaction-tint); }
 .drill-rail-add-label { font-size: var(--type-body); font-weight: var(--weight-semibold); }
 .drill-rail-add-note { color: var(--ink-3); font-size: var(--type-ui); }
 .drill-cards:has(> .drill-rail > .drill-rail-add) > .drill-rail { grid-template-rows: minmax(0, 1fr) auto; }
@@ -582,7 +582,7 @@ section.drill-bundled-buttons { display: block; padding-top: var(--space-4); }
 .drill-bundled h3 { margin: 0 0 var(--space-3); font-size: var(--type-body); }
 .drill-starter-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3); width: 100%; }
 .drill-starter-busy { display: flex; align-items: center; justify-content: center; gap: var(--space-3); min-height: var(--control-height); margin: 0; border: var(--border-width) solid var(--interaction-line); border-radius: var(--radius-md); background: var(--interaction-tint); color: var(--interaction-ink); font-size: var(--type-ui); font-weight: var(--weight-medium); }
-.drill-starter-spinner { width: var(--space-7); height: var(--space-7); border: var(--border-width-strong) solid var(--interaction-line); border-top-color: var(--interaction-ink); border-radius: var(--radius-circle); animation: drill-starter-spin var(--dur-spin) linear infinite; }
+.drill-starter-spinner { width: var(--space-7); height: var(--space-7); border: var(--border-width-strong) solid var(--interaction-line); border-top-color: var(--interaction-ink); border-radius: var(--radius-circle); corner-shape: round; animation: drill-starter-spin var(--dur-spin) linear infinite; }
 @keyframes drill-starter-spin { to { transform: rotate(1turn); } }
 /* A line of help that draws a control's icon where the words name it: the
    starter's tip and the Add practice cards list's Keep hint. */

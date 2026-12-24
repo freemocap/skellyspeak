@@ -41,7 +41,7 @@
 .skill-radar-ring-tag[data-goal] { border-color: var(--progress-line); background: var(--progress-tint); color: var(--progress-ink); }
 
 /* One name per arm, anchored at the arm's end on the side facing away from the centre. */
-.skill-radar-label { position: absolute; display: flex; flex-direction: column; gap: var(--space-hairline); padding: var(--space-1) var(--space-3); border: var(--border-width-strong) solid transparent; border-radius: var(--radius-sm); background: transparent; font-size: var(--type-ui); line-height: var(--leading-tight); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.skill-radar-label { position: absolute; left: var(--name-x); top: var(--name-y); display: flex; flex-direction: column; gap: var(--space-hairline); padding: var(--space-1) var(--space-3); border: var(--border-width-strong) solid transparent; border-radius: var(--radius-sm); background: transparent; font-size: var(--type-ui); line-height: var(--leading-tight); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
 .skill-radar-label strong { font-weight: var(--weight-semibold); }
 .skill-radar-label span { color: var(--ink-2); font-family: var(--font-mono); font-size: var(--type-meta); font-weight: var(--weight-medium); }
 .skill-radar-label[data-hover] { background: color-mix(in srgb, currentColor 8%, var(--sheet)); }
@@ -51,6 +51,12 @@
 .skill-radar-label[data-side='bottom'] { transform: translate(-50%, 0); align-items: center; text-align: center; }
 .skill-radar-label[data-side='right'] { transform: translate(0, -50%); align-items: flex-start; text-align: start; }
 .skill-radar-label[data-side='left'] { transform: translate(-100%, -50%); align-items: flex-end; text-align: end; }
+/* On a phone the chart is too narrow for that: names beside it line up with its edges instead of running past them. */
+@container (max-width: 380px) {
+  .skill-radar-label { padding-inline: var(--space-1); }
+  .skill-radar-label[data-side='right'] { left: auto; right: 0; transform: translate(0, -50%); align-items: flex-end; text-align: end; }
+  .skill-radar-label[data-side='left'] { left: 0; transform: translate(0, -50%); align-items: flex-start; text-align: start; }
+}
 
 /* The chip glyph: the resting picture only, sized by its owner. */
 .skill-radar-glyph { display: inline-block; flex: none; max-width: none; margin-inline: 0; }

@@ -83,4 +83,6 @@
 @keyframes panel-slide { from { opacity: 0; transform: translateX(var(--space-11)); } to { opacity: 1; transform: none; } }
 @keyframes strip-lower { from { opacity: 0; transform: translateY(calc(-1 * var(--space-8))); } to { opacity: 1; transform: none; } }
 @keyframes earned-hop { from { opacity: 0; transform: translateY(8px); } 45% { opacity: 1; transform: translateY(-6px); } to { transform: none; } }
-@keyframes talk-rise { from { opacity: 0; transform: translate(-50%, var(--space-11)); } to { opacity: 1; transform: translateX(-50%); } }
+/* Something put down on a counter, and three dots taking turns. */
+@keyframes put-down { from { opacity: 0; transform: translateY(-18px); } 60% { opacity: 1; transform: translateY(2px); } to { transform: none; } }
+@keyframes ponder { 0%, 60%, 100% { transform: none; opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }

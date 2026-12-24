@@ -1,6 +1,6 @@
 /* First-run composition; fields, buttons and access controls retain their owners. */
-.onboarding-page { height: 100%; overflow: auto; padding: var(--space-12) var(--space-11); background: var(--bg); }
-.onboarding-sheet { max-width: min(100%, 720px); margin-inline: auto; padding: var(--space-12); background: var(--sheet); border: var(--border-width) solid var(--line); border-radius: var(--radius-xl); box-shadow: var(--shadow-surface); }
+.onboarding-page { height: 100%; overflow: auto; padding: var(--space-12) var(--space-11); background: var(--ground-pattern), var(--bg); background-attachment: local; }
+.onboarding-sheet { max-width: min(100%, 720px); margin-inline: auto; padding: var(--space-12); background: var(--sheet); border-radius: var(--radius-none); box-shadow: var(--shadow-frame); }
 .onboarding-sheet h1 { font-size: var(--type-display); letter-spacing: var(--tracking-tight); margin-block: 0 var(--space-8); }
 .onboarding-sheet p { line-height: var(--leading-normal); }
 .onboarding-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -50,7 +50,7 @@
 .language-choice[data-start='true'] { background: var(--interaction-tint); }
 .language-choice-start {
   display: grid; justify-items: center; align-content: center; gap: var(--space-2);
-  min-height: 7rem; padding: var(--space-9) var(--space-4) var(--space-7); text-align: center;
+  min-height: 7rem; padding: var(--space-12) var(--space-4) var(--space-7); text-align: center;
   background: transparent; color: inherit; border: 0; border-radius: inherit;
   font-family: var(--font-sans); cursor: pointer;
 }
@@ -58,27 +58,27 @@
 .language-choice-badge {
   position: absolute; top: var(--space-3); inset-inline-start: var(--space-3);
   padding: 0 var(--space-3); border-radius: var(--radius-pill);
-  background: var(--interaction-fill); color: var(--ink-on-fill);
+  background: var(--interaction-fill); color: var(--ink-on-interaction);
   font-size: var(--type-meta); font-weight: var(--weight-semibold); line-height: var(--leading-normal);
 }
-/* Unchecked, the empty ring says the card can be added; checked, it fills. */
+/* Unchecked, the empty box says the card can be added; checked, it fills. */
 .language-choice-check {
-  position: absolute; top: var(--space-3); inset-inline-end: var(--space-3);
-  display: flex; align-items: center; justify-content: center;
-  width: var(--control-height-xs); height: var(--control-height-xs); padding: 0;
-  background: transparent; border: 0; border-radius: var(--radius-circle); cursor: pointer;
+  position: absolute; top: 0; inset-inline-end: 0;
+  display: flex; align-items: flex-start; justify-content: flex-end;
+  width: var(--control-height-sm); height: var(--control-height-sm); padding: var(--space-4);
+  background: transparent; border: 0; border-radius: var(--radius-md); cursor: pointer;
 }
 .language-choice-check::before {
-  content: ''; position: absolute; inset: var(--space-2);
-  border: var(--border-width-strong) solid var(--ink-3); border-radius: var(--radius-circle); background: var(--field);
+  content: ''; position: absolute; top: var(--space-2); inset-inline-end: var(--space-2); box-sizing: border-box; width: 22px; height: 22px;
+  border: var(--border-width) solid var(--line); border-radius: var(--radius-xs); background: var(--field); box-shadow: var(--shadow-input);
 }
-.language-choice-check[aria-checked='true']::before { border-color: var(--interaction-fill); background: var(--interaction-fill); }
-.language-choice-check svg { position: relative; color: var(--ink-on-fill); }
+.language-choice-check[aria-checked='true']::before { border-color: var(--edge); background: var(--interaction-fill); box-shadow: none; }
+.language-choice-check svg { position: relative; flex: none; color: var(--ink-on-interaction); }
 /* The endonym is the card: its own script, its own scale, its own direction. */
 .language-choice-endonym { font-size: calc(var(--type-title) * var(--script-scale)); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
 .language-choice-greeting { font-family: var(--font-serif); font-size: var(--type-body); color: var(--interaction-ink); line-height: var(--leading-snug); }
 .language-choice-name { font-size: var(--type-meta); color: var(--ink-3); line-height: var(--leading-snug); }
-@media (pointer: coarse) { .language-choice-check { width: var(--touch-target); height: var(--touch-target); top: 0; inset-inline-end: 0; } }
+@media (pointer: coarse) { .language-choice-check { width: var(--touch-target); height: var(--touch-target); } }
 
 /* The payoff for choosing: who you are about to meet. */
 .language-chosen { display: grid; gap: var(--space-5); margin-top: var(--space-8); padding: var(--space-8);
@@ -101,7 +101,7 @@
    body, whether that body is the map or one view's demo page. */
 .tour-overlay {
   box-sizing: border-box; width: 100vw; height: 100dvh; max-width: none; max-height: none;
-  margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); overflow: hidden;
+  margin: 0; padding: 0; border: 0; background: var(--ground-pattern), var(--bg); color: var(--ink); overflow: hidden;
   display: flex; flex-direction: column;
 }
 .tour-overlay::backdrop { background: var(--scrim-strong); }
@@ -113,7 +113,7 @@
 .tour-head-spacer { flex-grow: 1; }
 .tour-close {
   display: flex; align-items: center; justify-content: center; width: var(--control-height); height: var(--control-height);
-  padding: 0; background: var(--sheet); border: var(--border-width) solid var(--line); border-radius: var(--radius-circle); color: var(--ink-2);
+  padding: 0; background: var(--sheet); border: var(--border-width) solid var(--edge); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); color: var(--ink-2);
 }
 
 /* ── The map: a small live render of each demo, its controls pinned ─────── */
@@ -133,7 +133,7 @@
 .tour-map-pin {
   position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center;
   width: var(--space-9); min-width: var(--space-9); height: var(--space-9); min-height: var(--space-9); padding: 0; background: var(--field); border: var(--border-width-strong) solid var(--interaction-ink);
-  border-radius: var(--radius-circle); color: var(--interaction-ink); font-size: var(--type-meta); font-weight: var(--weight-semibold); box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-xs); color: var(--interaction-ink); font-size: var(--type-meta); font-weight: var(--weight-semibold); box-shadow: var(--shadow-sm);
 }
 .tour-map-pin:hover { background: var(--interaction-tint); }
 .tour-map-actions { display: flex; justify-content: flex-end; }

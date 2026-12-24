@@ -1,9 +1,16 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+/* Every box is cut from the village's pixel grid: a corner loses one drawn pixel
+   instead of being rounded. Circles ask for corner-shape: round themselves. Where
+   the property is unknown, the same radius reads as a small round corner. */
+:where(*, ::before, ::after) { corner-shape: notch; }
+
 html, body, #root { margin: 0; height: 100%; overscroll-behavior: none; }
 
+html { scrollbar-color: var(--line) transparent; }
+
 body {
-  background: var(--bg);
+  background: var(--ground-pattern), var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
   overflow: hidden;
@@ -13,6 +20,9 @@ body {
 
 button, input, select { touch-action: manipulation; }
 
+/* Controls speak in the page's typeface; the browser gives them its own. */
+:where(button, input, select, textarea) { font-family: inherit; }
+
 /* Selection is independent of execution state and keyboard focus. */
 
 :where(button, a, input, textarea, select, summary, [role="separator"], [role="button"], [tabindex]):focus-visible {
@@ -21,6 +31,26 @@ button, input, select { touch-action: manipulation; }
 }
 
 input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
+
+/* Native controls in the same materials: a square that takes a tick, a button for
+   one of several, and a peg that slides along a groove. Switches draw their own. */
+:where(input[type='checkbox']:not([role='switch']), input[type='radio']) {
+  appearance: none; flex: none; display: inline-grid; place-content: center; box-sizing: border-box; width: 18px; height: 18px; margin: 0; vertical-align: middle;
+  border: var(--border-width) solid var(--line); border-radius: var(--radius-xs); background: var(--field); color: var(--ink-on-interaction); box-shadow: var(--shadow-input); cursor: pointer;
+}
+:where(input[type='checkbox']:not([role='switch']), input[type='radio'])::before { content: ''; width: 10px; height: 10px; }
+:where(input[type='checkbox']:not([role='switch']), input[type='radio']):checked { border-color: var(--edge); background: var(--interaction-fill); box-shadow: none; }
+:where(input[type='checkbox']:not([role='switch'])):checked::before { background: currentColor; clip-path: polygon(80% 0, 100% 0, 100% 40%, 80% 40%, 80% 60%, 60% 60%, 60% 80%, 40% 80%, 40% 100%, 20% 100%, 20% 80%, 0 80%, 0 40%, 20% 40%, 20% 60%, 40% 60%, 40% 40%, 60% 40%, 60% 20%, 80% 20%); }
+:where(input[type='radio']):checked::before { background: currentColor; border-radius: var(--radius-xs); }
+:where(input[type='checkbox']:not([role='switch']), input[type='radio']):disabled { opacity: .5; cursor: default; }
+:where(input[type='range']) { appearance: none; min-height: var(--control-height-xs); padding: 0; border: 0; background: transparent; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { box-sizing: border-box; height: 8px; border: var(--border-width) solid var(--line); border-radius: var(--radius-xs); background: var(--track); }
+input[type='range']::-webkit-slider-thumb {
+  appearance: none; box-sizing: border-box; width: 14px; height: 22px; margin-top: calc(-7px - var(--border-width));
+  border: var(--border-width) solid var(--edge); border-radius: var(--radius-xs); background: var(--interaction-fill); box-shadow: inset 0 2px var(--edge-lit), inset 0 -2px var(--edge-worn);
+}
+input[type='range']:disabled { opacity: .5; cursor: default; }
+@media (forced-colors: active) { :where(input[type='checkbox'], input[type='radio'], input[type='range']) { appearance: auto; } }
 
 @media (pointer: coarse) {
   button, select, summary { min-height: var(--touch-target); }

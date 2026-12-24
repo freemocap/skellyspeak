@@ -9,7 +9,7 @@
 .world-frame {
   color: var(--world-ink);
   background: var(--world-paper);
-  font-family: var(--world-latin), var(--font-sans);
+  font-family: var(--font-sans);
   box-shadow:
     inset 0 var(--world-pixel) var(--world-paper-lit),
     inset 0 calc(-1 * var(--world-pixel)) var(--world-paper-worn),
@@ -29,7 +29,7 @@
 .world-chip, .world-button {
   color: var(--world-ink);
   background: var(--world-paper);
-  font: var(--weight-semibold) var(--type-ui) var(--world-latin), var(--font-sans);
+  font: var(--weight-semibold) var(--type-ui) var(--font-sans);
   box-shadow:
     inset 0 var(--world-pixel-fine) var(--world-paper-lit),
     inset 0 calc(-1 * var(--world-pixel-fine)) var(--world-paper-worn),
@@ -75,7 +75,7 @@
 .world-scene :is(button, a, summary):focus-visible { outline-color: var(--world-focus); }
 .world-frame :is(button, a, summary):focus-visible { outline-color: var(--focus-ring); }
 
-.world-key { display: inline-grid; place-items: center; min-width: var(--space-10); padding: 0 var(--space-3); color: var(--world-paper); background: var(--world-edge); font: var(--weight-bold) var(--type-meta) var(--world-latin), var(--font-sans); }
+.world-key { display: inline-grid; place-items: center; min-width: var(--space-10); padding: 0 var(--space-3); color: var(--world-gold-lit); background: var(--world-edge); font: var(--weight-bold) var(--type-meta) var(--font-sans); }
 @media (hover: none) { .world-key { display: none; } }
 
 .world-coins { display: inline-flex; align-items: center; gap: var(--space-3); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -92,7 +92,7 @@
 /* Things to fill in, sunk into the paper. */
 .world-field { display: grid; gap: var(--space-3); font-size: var(--type-ui); }
 .world-field > span { color: var(--world-ink-soft); }
-.world-field > :is(input, select) { width: 100%; min-height: var(--control-height); padding: var(--space-3) var(--space-6); border: 0; border-radius: 0; color: var(--world-ink); background: var(--world-paper-lit); font: var(--weight-medium) var(--type-ui) var(--world-latin), var(--font-sans); box-shadow: inset 0 var(--world-pixel-fine) var(--world-paper-worn), 0 calc(-1 * var(--world-pixel-fine)) var(--world-edge), 0 var(--world-pixel-fine) var(--world-edge), calc(-1 * var(--world-pixel-fine)) 0 var(--world-edge), var(--world-pixel-fine) 0 var(--world-edge); }
+.world-field > :is(input, select) { width: 100%; min-height: var(--control-height); padding: var(--space-3) var(--space-6); border: 0; border-radius: 0; color: var(--world-ink); background: var(--world-paper-lit); font: var(--weight-medium) var(--type-ui) var(--font-sans); box-shadow: inset 0 var(--world-pixel-fine) var(--world-paper-worn), 0 calc(-1 * var(--world-pixel-fine)) var(--world-edge), 0 var(--world-pixel-fine) var(--world-edge), calc(-1 * var(--world-pixel-fine)) 0 var(--world-edge), var(--world-pixel-fine) 0 var(--world-edge); }
 .world-field > :is(input, select):focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: calc(2 * var(--world-pixel-fine)); }
 
 /* Details most learners never need. */

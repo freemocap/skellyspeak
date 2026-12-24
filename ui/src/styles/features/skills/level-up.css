@@ -1,7 +1,7 @@
 /* Level celebrations (features/skills/levels/LevelUpPresenter.tsx). Skill steps are a
    receipt in the corner; a language step is a floating card whose badge rolls from the
    old level to the new one while the radar settles. Both dismiss themselves. */
-.level-up { position: fixed; z-index: var(--z-reward); display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-8) var(--space-10); border: var(--border-width) solid var(--line); border-radius: var(--radius-xl); background: var(--sheet); box-shadow: var(--shadow-floating); color: var(--ink); animation: level-up-enter var(--dur-slow) var(--ease-out); }
+.level-up { position: fixed; z-index: var(--z-reward); display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-8) var(--space-10); border-radius: var(--radius-none); background: var(--sheet); box-shadow: var(--shadow-dialog); color: var(--ink); animation: level-up-enter var(--dur-slow) var(--ease-out); }
 .level-up-skills { inset-inline-end: var(--space-12); inset-block-end: var(--space-12); min-width: calc(var(--control-height) * 7); }
 .level-up-skills header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); font-size: var(--type-ui); }
 .level-up-skills ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
@@ -17,7 +17,7 @@
 .level-up-roll { display: flex; flex-direction: column; animation: level-up-roll var(--dur-slow) var(--ease-out) var(--dur-deliberate) forwards; }
 .level-up-roll span { height: var(--control-height); display: flex; align-items: center; justify-content: center; }
 @keyframes level-up-enter { from { opacity: 0; transform: translateY(var(--space-4)); } }
-@keyframes level-up-settle { 0% { transform: scale(1.08); filter: drop-shadow(0 0 var(--space-8) var(--progress-mark)); } 60% { filter: drop-shadow(0 0 var(--space-4) var(--progress-mark)); } 100% { transform: scale(1); filter: none; } }
+@keyframes level-up-settle { 0% { transform: scale(1.12); filter: brightness(1.35); } 60% { filter: brightness(1.15); } 100% { transform: scale(1); filter: none; } }
 @keyframes level-up-roll { to { transform: translateY(-50%); } }
 :where(:root[data-motion="reduced"]) .level-up, :where(:root[data-motion="reduced"]) .level-up-skills li, :where(:root[data-motion="reduced"]) .level-up-radar .skill-radar-glyph { animation: none; }
 :where(:root[data-motion="reduced"]) .level-up-roll { animation: none; transform: translateY(-50%); }

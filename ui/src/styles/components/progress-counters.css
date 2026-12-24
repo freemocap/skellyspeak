@@ -131,7 +131,7 @@
 /* Manual popovers keep the action burst above dialogs without intercepting input. */
 .action-reward-burst { position: fixed; inset: auto; margin: 0; padding: 0; width: 0; height: 0; overflow: visible; border: 0; background: transparent; pointer-events: none; z-index: var(--z-reward); }
 .action-reward-burst::backdrop { background: transparent; pointer-events: none; }
-.action-reward-center, .action-reward-particle { position: absolute; display: flex; pointer-events: none; filter: drop-shadow(0 0 var(--space-1) var(--sheet)); }
+.action-reward-center, .action-reward-particle { position: absolute; display: flex; pointer-events: none; filter: drop-shadow(0 var(--border-width) var(--edge)); }
 .action-reward-center { animation: action-reward-pop calc(var(--dur-deliberate) * 2) var(--ease-out) both; }
 .action-reward-particle { animation: action-reward-scatter calc(var(--dur-deliberate) * 2) var(--ease-out) both; }
 :where(:root[data-motion="reduced"]) .action-reward-burst { display: none; }

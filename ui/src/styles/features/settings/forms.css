@@ -36,14 +36,14 @@
   text-transform: none;
 }
 
-.settings-modal .form-row input, .settings-modal .form-row select {
+.settings-modal .form-row input:not([type='range']), .settings-modal .form-row select {
   min-height: var(--control-height-lg);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-6);
   font-size: var(--type-body);
 }
 
-.settings-modal .form-row input[type="range"] { width: 100%; padding: 0; min-height: var(--control-height); }
+.settings-modal .form-row input[type="range"] { width: 100%; min-height: var(--control-height); margin: 0; }
 
 .settings-modal .check-label { display: flex; align-items: center; gap: var(--space-4); min-height: var(--control-height); }
 

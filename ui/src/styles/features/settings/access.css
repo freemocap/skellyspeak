@@ -44,7 +44,7 @@
   width: 14px;
   height: 14px;
   border: var(--border-width-strong) solid currentColor;
-  border-radius: var(--radius-circle);
+  border-radius: var(--radius-circle); corner-shape: round;
 }
 
 .access-tabs [aria-selected="true"] .access-route-indicator {
@@ -139,7 +139,7 @@
 .connection-health-item:last-child { border-bottom: 0; }
 .connection-health-item[data-state="accepted"] { color: var(--success-ink); }
 .connection-health-item[data-state="rejected"], .connection-health-item[data-state="unreachable"], .connection-health-item[data-state="invalid_response"] { color: var(--danger-ink); background: var(--danger-tint); }
-.connection-health-icon { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: var(--radius-circle); background: color-mix(in srgb, currentColor 14%, transparent); font-size: var(--type-ui); font-weight: var(--weight-semibold); }
+.connection-health-icon { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: var(--radius-sm); background: color-mix(in srgb, currentColor 14%, transparent); font-size: var(--type-ui); font-weight: var(--weight-semibold); }
 .connection-health-name { display: flex; flex-direction: column; flex: 1; min-width: 0; color: var(--ink); font-size: var(--type-body); }
 .connection-health-name small { color: var(--ink-3); font-size: var(--type-ui); }
 .connection-health-badge { border: 0; border-radius: var(--radius-pill); padding: 0; font-size: var(--type-ui); font-weight: var(--weight-medium); }

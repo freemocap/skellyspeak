@@ -56,8 +56,8 @@ for (const theme of Object.keys(themes)) {
     for (const background of ['sheet', 'chrome', 'bubble-learner-bg', 'bubble-partner-bg']) {
       expect(contrast(c('ink-3'), c(background))).toBeGreaterThanOrEqual(4.5)
     }
-    expect(contrast(c('ink-on-fill'), c('interaction-fill'))).toBeGreaterThanOrEqual(4.5)
-    expect(contrast(c('ink-on-fill'), c('interaction-fill-hover'))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(c('ink-on-interaction'), c('interaction-fill'))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(c('ink-on-interaction'), c('interaction-fill-hover'))).toBeGreaterThanOrEqual(4.5)
     for (const background of ['sheet', 'field', 'bubble-learner-bg', 'bubble-partner-bg']) {
       expect(contrast(c('focus-ring'), c(background)), `focus on ${background}`).toBeGreaterThanOrEqual(3)
     }
@@ -69,7 +69,7 @@ for (const theme of Object.keys(themes)) {
         expect(contrast(c(ink), c(background)), `${ink} on ${background}`).toBeGreaterThanOrEqual(4.5)
       }
     }
-    for (const background of ['danger-fill', 'danger-fill-hover']) {
+    for (const background of ['danger-fill', 'danger-fill-hover', 'recording-fill']) {
       expect(contrast(c('ink-on-fill'), c(background)), `white on ${background}`).toBeGreaterThanOrEqual(4.5)
     }
   })

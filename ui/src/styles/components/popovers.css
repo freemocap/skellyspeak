@@ -10,7 +10,7 @@
   border: var(--border-width) solid var(--line);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
-  box-shadow: var(--shadow-floating);
+  box-shadow: var(--shadow-menu);
 }
 
 .info-tip { display: inline-block; position: relative; margin-inline: var(--space-2); vertical-align: middle; }

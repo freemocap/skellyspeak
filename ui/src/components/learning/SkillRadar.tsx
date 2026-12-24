@@ -1,4 +1,4 @@
-import { useId, useState, type PointerEvent } from 'react'
+import { useId, useState, type CSSProperties, type PointerEvent } from 'react'
 import { useI18n } from '../localization/i18n'
 import { skillColors, skillShortLabel } from '../../domain/learning/catalog/skill-domains'
 import type { ConversationSkillPoints, LanguageSkillLevels } from '../../domain/learning/statistics/skill-levels'
@@ -34,6 +34,11 @@ export function SkillRadar({ levels, extent, marks = { of: 'language' }, selecte
   const tips = extent.skills.map((length, index) => polar(frame, frame.ring * length, index, count))
   const centre = frame.view / 2
   const place = (point: { x: number; y: number }) => ({ left: `${point.x / frame.view * 100}%`, top: `${point.y / frame.view * 100}%` })
+  /** Names carry their place as properties, so a narrow chart can line them up with its edges. */
+  const nameAt = (point: { x: number; y: number }, color: string) => {
+    const at = place(point)
+    return { '--name-x': at.left, '--name-y': at.top, color } as CSSProperties
+  }
   const [hover, setHover] = useState<RadarHover>(null)
   const hoveredSkill = hover?.kind === 'skill' ? hover.id : null
   // Level k's ring: earned rings are levels 1…level, the gold ring is the next level.
@@ -75,7 +80,7 @@ export function SkillRadar({ levels, extent, marks = { of: 'language' }, selecte
       return <button type="button" key={skill.id} className="skill-radar-label" data-reward-skill={skill.id} data-side={labelSide(index, count)}
         data-active={selected === skill.id ? 'true' : undefined} data-hover={hoveredSkill === skill.id ? 'true' : undefined} aria-pressed={selected === skill.id} {...skillHover(skill.id)}
         aria-label={markName(tr, marks, skill, index)}
-        style={{ ...place(polar(frame, frame.ring * LABEL_RADIUS, index, count)), color: colours.mark }}
+        style={nameAt(polar(frame, frame.ring * LABEL_RADIUS, index, count), colours.mark)}
         onClick={() => onSelect(skill.id)}>
         <strong style={{ color: colours.ink }}>{tr(skillShortLabel(skill.id))}</strong>
         <span>{markDetail(tr, marks, skill, index)}</span>

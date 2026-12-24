@@ -15,7 +15,7 @@
 .name-tag, .speech {
   position: absolute; left: 50%; width: max-content; max-width: 220px; padding: var(--space-2) var(--space-5);
   color: var(--world-ink); background: var(--world-paper);
-  font: var(--weight-semibold) var(--type-ui) var(--world-latin), var(--font-sans);
+  font: var(--weight-semibold) var(--type-ui) var(--font-sans);
   box-shadow: 0 calc(-1 * var(--world-pixel-fine)) var(--world-edge), 0 var(--world-pixel-fine) var(--world-edge), calc(-1 * var(--world-pixel-fine)) 0 var(--world-edge), var(--world-pixel-fine) 0 var(--world-edge);
 }
 .name-tag { bottom: calc(100% + 2 * var(--world-pixel-fine)); opacity: 0; transform: translate(-50%, 4px); transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out); }
@@ -23,9 +23,33 @@
 .town-pin:is([data-near], :has(> button:hover), :has(> button:focus-visible)) .name-tag { opacity: 1; transform: translate(-50%, 0); }
 .town-pin > button:focus-visible .name-tag { background: var(--world-focus); color: var(--world-gold-ink); }
 .town-pin:has(.speech) .name-tag { opacity: 0; }
+.name-tag > small { margin-inline-start: var(--space-3); color: var(--world-ink-soft); font-size: var(--type-meta); font-weight: var(--weight-medium); }
+.town-pin > button:focus-visible .name-tag > small { color: inherit; }
 
 .speech { bottom: calc(33 * var(--world-unit)); padding: var(--space-3) var(--space-7); background: var(--world-paper-lit); font-size: var(--type-body); transform: translateX(-50%); animation: speech-pop var(--dur-slow) var(--ease-out) backwards; }
+/* What people say begins with a capital, in scripts that have them. */
+.speech > [lang] { display: inline-block; }
+:is(.speech > [lang], .spoken-line)::first-letter { text-transform: uppercase; }
+.speech > small { display: block; color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-medium); text-align: center; }
 .speech::after { content: ''; position: absolute; left: calc(50% - 3px); top: 100%; width: 6px; height: 4px; background: var(--world-paper-lit); box-shadow: calc(-1 * var(--world-pixel-fine)) var(--world-pixel-fine) var(--world-edge), var(--world-pixel-fine) var(--world-pixel-fine) var(--world-edge), 0 calc(2 * var(--world-pixel-fine)) var(--world-edge); clip-path: inset(0 -4px -8px); }
+
+/* A conversation as it is seen from the village: the last line stands over whoever said it,
+   and while an answer is on its way, dots do. */
+.speech.long { max-width: 250px; }
+.speech.long > [dir] { display: -webkit-box; overflow: hidden; font-weight: var(--weight-medium); line-height: var(--leading-snug); text-align: center; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.pondering { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-1); }
+.pondering > i { width: calc(3 * var(--world-pixel-fine)); height: calc(3 * var(--world-pixel-fine)); background: var(--world-ink); animation: ponder var(--dur-loop) steps(6) infinite; }
+.pondering > :nth-child(2) { animation-delay: calc(var(--dur-loop) / 6); }
+.pondering > :nth-child(3) { animation-delay: calc(var(--dur-loop) / 3); }
+/* The learner's own words lean away from whoever they are talking with. */
+.hero > .speech { left: auto; right: calc(-6 * var(--world-unit)); transform: none; animation-name: panel-rise; }
+.hero > .speech::after { left: auto; right: calc(6 * var(--world-unit) - 3px); }
+.hero[data-side='right'] > .speech { right: auto; left: calc(-6 * var(--world-unit)); }
+.hero[data-side='right'] > .speech::after { right: auto; left: calc(6 * var(--world-unit) - 3px); }
+.town[data-talking] .name-tag { visibility: hidden; }
+/* What the visit earns flies into the purse, so that stays; the map can wait. */
+.town[data-talking] .town-hud > .town-map { visibility: hidden; }
+.town[data-talking] > .town-labels { z-index: var(--z-raised); }
 
 /* Somebody you have not met, or a place you can afford to improve. */
 .town-cue { position: absolute; left: 0; bottom: calc(31 * var(--world-unit)); transform: translateX(-50%); animation: cue-bob var(--dur-loop-fast) steps(2, jump-none) infinite alternate; }
@@ -42,7 +66,8 @@
 .town-level .world-meter { width: 56px; margin-inline-start: var(--space-2); }
 /* Reaching a level while the learner is here. */
 .town-level[data-raised] { animation: earned-hop var(--dur-slow) var(--ease-out); }
-.town-purse { margin-inline-start: auto; gap: var(--space-8); flex: none; }
+.town-hud > .world-sound { margin-inline-start: auto; }
+.town-purse { gap: var(--space-8); flex: none; }
 
 .town-goal { position: absolute; top: calc(var(--control-height) + 2 * var(--space-9)); inset-inline-end: var(--space-8); min-height: var(--control-height-sm); max-width: calc(100% - 2 * var(--space-8)); font-weight: var(--weight-medium); animation: panel-rise var(--dur-slow) var(--ease-out); }
 .town-goal[data-ready] { font-weight: var(--weight-bold); }
@@ -59,25 +84,36 @@
 /* Inside its menus. */
 
 .portrait { display: block; flex: none; align-self: flex-start; box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); }
-.talk .portrait { box-shadow: 0 0 0 var(--world-pixel) var(--world-wood), 0 0 0 calc(2 * var(--world-pixel)) var(--world-edge); margin: var(--space-2); }
 
 .dialogue { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6); }
-.dialogue-who { display: grid; justify-items: start; gap: var(--space-2); padding-inline-end: var(--space-13); }
+.dialogue > p { margin: 0; font-size: var(--type-ui); line-height: var(--leading-snug); text-wrap: pretty; }
+.dialogue-who { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-1) var(--space-6); }
+.dialogue-who > .world-note { grid-column: 1; }
+.dialogue-who > .world-hearts { grid-area: 1 / 2 / span 2; }
 .dialogue-who small { margin-inline-start: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-regular); }
 /* Their own words read in their own direction, from the side the rest of the card starts on. */
 .spoken-line { place-self: start; margin: 0; font-size: var(--type-reading); font-weight: var(--weight-medium); line-height: var(--leading-snug); overflow-wrap: anywhere; }
 .spoken-line .unspoken { visibility: hidden; }
-.dialogue-choices { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-4); padding-bottom: var(--space-2); }
+.dialogue-choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin-top: var(--space-2); padding-bottom: var(--space-2); }
+.dialogue-choices:has(> :nth-child(3)) > .primary, .dialogue-choices > :only-child { grid-column: 1 / -1; }
 
 .resident-row { display: flex; align-items: center; gap: var(--space-8); }
 .resident-row > div { flex: 1; min-width: 0; display: grid; justify-items: start; gap: var(--space-1); }
 .resident-row strong { font-size: var(--type-body); }
+.resident-row small, .neighbor-row small { margin-inline-start: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-regular); }
+.world-button.neighbor-row { width: 100%; justify-content: flex-start; gap: var(--space-7); padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4); text-align: start; font-weight: var(--weight-regular); }
+.neighbor-row > .portrait { align-self: center; }
+.neighbor-row > span:not(.portrait) { flex: 1; min-width: 0; display: grid; gap: var(--space-1); }
+.neighbor-row strong { font-weight: var(--weight-semibold); }
+.language-notes { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; font-size: var(--type-ui); line-height: var(--leading-snug); text-wrap: pretty; }
+.language-notes > li { padding-inline-start: var(--space-7); border-inline-start: var(--world-pixel-fine) solid var(--world-gold); }
 
 .item-picture { display: grid; place-items: center; flex: none; padding: var(--space-3); background: var(--world-paper-worn); box-shadow: inset 0 var(--world-pixel-fine) var(--world-shade); }
 .shelves, .goods, .plans { list-style: none; margin: 0; padding: 0; }
 .shelves { display: grid; gap: var(--space-8); }
 .shelves > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-8); }
 .shelves .item-picture { grid-row: span 2; align-self: start; }
+.shelf-name { display: grid; justify-items: start; min-width: 0; }
 /* Side by side and equally wide, or one above the other where a language needs the room. */
 .shelf-ways { display: flex; flex-wrap: wrap; gap: var(--space-7); }
 .shelf-ways .world-button { flex: 1 1 0; min-width: max-content; min-height: var(--control-height-sm); padding-inline: var(--space-5); }
@@ -101,22 +137,15 @@
 /* In narrow windows the header keeps the name and the coins. */
 @container world (max-width: 720px) {
   .town-prompt { bottom: var(--space-10); }
+  .town[data-talking] .town-plate { visibility: hidden; }
 }
 @container world (max-width: 620px) { .town-time { display: none; } }
 @container world (max-width: 460px) {
   .town-hud { gap: var(--space-7); padding: var(--space-7); }
   .town-level .world-meter { display: none; }
   .town-plate { padding-inline: var(--space-5); gap: var(--space-5); }
-  /* Too narrow to put what to do beside the face: it goes underneath, within reach of a thumb. */
-  .talk > .scene-panel-body { display: grid; grid-template: auto auto 1fr auto / auto minmax(0, 1fr); gap: var(--space-5) var(--space-9); }
-  .talk .portrait { grid-row: 1 / span 3; }
-  .talk .dialogue { display: contents; }
-  .talk .dialogue > :not(.dialogue-choices, .goods) { grid-column: 2; }
-  .talk .dialogue > .goods { grid-column: 1 / -1; }
-  .dialogue-choices { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
-  .dialogue-choices:has(> :nth-child(3)) > .primary { grid-column: 1 / -1; }
 }
 @container world (max-width: 340px) { .town-level { display: none; } }
 
-:where(:root[data-motion='reduced']) :is(.speech, .town-cue, .town-goal, .town-level, .town-notice > span, .town-prompt > *) { animation: none; }
+:where(:root[data-motion='reduced']) :is(.speech, .pondering > i, .town-cue, .town-goal, .town-level, .town-notice > span, .town-prompt > *) { animation: none; }
 :where(:root[data-motion='reduced']) :is(.name-tag, .plot-picture) { transition: none; }

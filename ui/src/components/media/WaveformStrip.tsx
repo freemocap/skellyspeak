@@ -40,7 +40,7 @@ export function WaveformStrip({
     // tokens once per source; opacity is a drawing parameter, not a colour.
     const backgroundColor = cssToken('--field')
     const waveColor = cssToken('--interaction-ink')
-    const gridColor = cssToken('--ink-on-fill')
+    const gridColor = cssToken('--ink')
     const nowColor = cssToken('--recording-mark')
 
     const maxSamples = Math.max(1, Math.floor(timelineSeconds * source.samplesPerSecond))

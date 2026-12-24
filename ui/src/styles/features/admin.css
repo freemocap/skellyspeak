@@ -41,12 +41,12 @@
 #admin-console .heat-0 { background: var(--chrome); }
 #admin-console .heat-1 { background: var(--interaction-tint); }
 #admin-console .heat-2 { background: color-mix(in srgb, var(--interaction-fill) 35%, var(--sheet)); }
-#admin-console .heat-3 { background: var(--interaction-fill); color: var(--ink-on-fill); }
-#admin-console .heat-4 { background: var(--interaction-fill-hover); color: var(--ink-on-fill); }
+#admin-console .heat-3 { background: var(--interaction-fill); color: var(--ink-on-interaction); }
+#admin-console .heat-4 { background: var(--interaction-fill-hover); color: var(--ink-on-interaction); }
 #admin-console dialog { border: var(--border-width) solid var(--line); border-radius: var(--radius-lg); padding: var(--space-11); max-width: 650px; width: calc(100% - 32px); max-height: 85vh; overflow: auto; }
 #admin-console dialog::backdrop { background: var(--scrim-strong); }
 #admin-console .dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-6); }
-#admin-console #apply-change { background: var(--interaction-fill); color: var(--ink-on-fill); }
+#admin-console #apply-change { background: var(--interaction-fill); color: var(--ink-on-interaction); }
 @media (max-width: 600px) { #admin-console header { flex-direction: column; align-items: flex-start; padding: var(--space-10); } #admin-console main { padding: var(--space-8); } #admin-console section { padding: var(--space-8); } }
 @media (pointer: coarse) { #admin-console button, #admin-console input, #admin-console select { min-height: 44px; } }
 

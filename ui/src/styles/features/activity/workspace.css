@@ -22,7 +22,7 @@
   border: var(--border-width) solid var(--line); border-radius: var(--radius-pill); background: var(--sheet); color: var(--ink);
   font: inherit; font-weight: var(--weight-medium); cursor: pointer;
 }
-.ai-now-chip::before { content: ''; width: 8px; height: 8px; border-radius: var(--radius-circle); background: var(--line); }
+.ai-now-chip::before { content: ''; width: 8px; height: 8px; border-radius: var(--radius-xs); background: var(--line); }
 .ai-now-chip:hover { border-color: var(--ink-3); }
 .ai-now-chip.is-running { border-color: var(--interaction-line); background: var(--interaction-tint); }
 .ai-now-chip.is-running::before { background: var(--interaction-mark); animation: inside-pulse var(--dur-loop-fast) ease-in-out infinite; }
@@ -69,7 +69,7 @@
 .ai-workspace[data-focus] .ai-edge-group[data-related] { opacity: 1; }
 .ai-workspace[data-focus] .ai-edge-group[data-related] > .ai-edge { stroke-width: calc(var(--border-width-thick) * 1.5); }
 
-.ai-dot { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: var(--radius-circle); background: var(--line); box-sizing: border-box; }
+.ai-dot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: var(--radius-xs); background: var(--line); box-sizing: border-box; }
 [data-tone=done] > .ai-dot, .ai-dot[data-tone=done] { background: var(--success-ink); }
 [data-tone=running] > .ai-dot, .ai-dot[data-tone=running] { background: var(--interaction-mark); }
 [data-tone=waiting] > .ai-dot, .ai-dot[data-tone=waiting] { background: transparent; border: var(--border-width-strong) solid var(--ink-3); }
@@ -97,7 +97,7 @@
   flex: none; box-sizing: border-box; height: var(--graph-header);
   display: flex; align-items: center; gap: var(--space-3); padding-inline: var(--space-5);
   border-radius: calc(var(--radius-md) - var(--border-width)) calc(var(--radius-md) - var(--border-width)) 0 0;
-  background: var(--interaction-fill); color: var(--ink-on-fill); font-weight: var(--weight-semibold); cursor: grab;
+  background: var(--interaction-fill); color: var(--ink-on-interaction); font-weight: var(--weight-semibold); cursor: grab;
 }
 .ai-node[data-resource=Local] .ai-node-head { background: var(--chip); color: var(--ink); }
 /* A station outside the artifact: dashed, on the ground, no fill. */
@@ -116,7 +116,7 @@
 /* Collapsed: the header alone is the node. */
 .ai-node.is-collapsed {
   flex-direction: row; align-items: center; gap: var(--space-3); padding-inline: var(--space-5);
-  background: var(--interaction-fill); color: var(--ink-on-fill); font: inherit; font-size: var(--type-ui); font-weight: var(--weight-semibold); text-align: start; cursor: grab;
+  background: var(--interaction-fill); color: var(--ink-on-interaction); font: inherit; font-size: var(--type-ui); font-weight: var(--weight-semibold); text-align: start; cursor: grab;
 }
 .ai-node.is-collapsed[data-resource=Local] { background: var(--chip); color: var(--ink); }
 .ai-node.is-collapsed:hover { box-shadow: var(--shadow-surface); }
@@ -136,7 +136,7 @@
 .ai-row.is-fact .ai-row-detail { color: var(--ink); font-family: inherit; font-size: inherit; }
 .ai-socket {
   position: absolute; top: 50%; width: var(--graph-pin); height: var(--graph-pin); box-sizing: border-box; transform: translateY(-50%);
-  border-radius: var(--radius-circle); background: var(--line); border: var(--border-width) solid var(--ink); box-shadow: 0 0 0 var(--border-width) var(--sheet);
+  border-radius: var(--radius-xs); background: var(--line); border: var(--border-width) solid var(--ink); box-shadow: 0 0 0 var(--border-width) var(--sheet);
 }
 .ai-socket.is-in { inset-inline-start: calc(var(--graph-pin) / -2 - var(--border-width)); }
 .ai-socket.is-out { inset-inline-end: calc(var(--graph-pin) / -2 - var(--border-width)); }
@@ -220,7 +220,7 @@
 .ai-popover-port dd { margin: 0; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .ai-popover-source { font-size: var(--type-meta); color: var(--ink-3); }
 .ai-port-type { font-family: var(--font-mono); }
-.ai-pin-mark { flex: none; width: var(--graph-pin); height: var(--graph-pin); box-sizing: border-box; border-radius: var(--radius-circle); background: transparent; border: var(--border-width-strong) solid var(--ink-3); }
+.ai-pin-mark { flex: none; width: var(--graph-pin); height: var(--graph-pin); box-sizing: border-box; border-radius: var(--radius-xs); background: transparent; border: var(--border-width-strong) solid var(--ink-3); }
 .ai-pin-mark[data-kind=wired] { border-color: transparent; }
 .ai-pin-mark[data-kind=constant] { border-style: dashed; }
 .ai-pin-mark[data-kind=control] { border-style: dotted; }

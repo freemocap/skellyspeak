@@ -11,7 +11,8 @@
   padding: var(--space-10) var(--space-8) var(--space-13);
   overflow: auto;
   color: var(--ink);
-  background: var(--bg);
+  background: var(--ground-pattern), var(--bg);
+  background-attachment: local;
   font-family: var(--font-sans);
 }
 :where(.skills-page) button, :where(.skills-page) select { font: inherit; }
@@ -21,7 +22,7 @@
 .skills-page-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
 .skills-page-head h1 { display: flex; align-items: center; gap: var(--space-4); margin: 0; font-size: var(--type-display); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
 .skills-page-demo { margin-block: 0; color: var(--warning-ink); font-size: var(--type-meta); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-tag); }
-.skills-page .skill-levels { padding: var(--space-9); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-xl); background: var(--sheet); box-shadow: var(--shadow-surface); }
+.skills-page .skill-levels { padding: var(--space-9); border-radius: var(--radius-none); background: var(--sheet); box-shadow: var(--shadow-frame); }
 .skills-page .skill-levels-head { border-color: var(--progress-line); background: var(--progress-tint); }
 
 /* Wide panes: one screen. The level header spans the top; the chart card
@@ -52,7 +53,7 @@
 .progress-section h3 { margin: 0; color: var(--ink-2); font-size: var(--type-meta); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-label); text-transform: uppercase; }
 .progress-section-note { margin: 0; color: var(--ink-2); font-size: var(--type-ui); }
 /* Each top-level section of the XP tab is its own card. */
-.progress-xp > .progress-section { padding: var(--space-8) var(--space-9); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-xl); background: var(--sheet); box-shadow: var(--shadow-surface); }
+.progress-xp > .progress-section { padding: var(--space-8) var(--space-9); border-radius: var(--radius-none); background: var(--sheet); box-shadow: var(--shadow-frame); }
 .progress-xp-equation { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-4); margin: 0; }
 .progress-xp-equation > div { flex: 1 1 10rem; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5) var(--space-7); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-lg); background: var(--chrome); }
 .progress-xp-equation > div[data-total='xp'] { border-color: var(--progress-line); background: var(--progress-tint); }

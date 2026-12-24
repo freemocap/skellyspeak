@@ -32,7 +32,7 @@
   color: var(--ink-on-domain);
 }
 
-.reward-domain-dot { width: 9px; height: 9px; border-radius: var(--radius-circle); flex-shrink: 0; }
+.reward-domain-dot { width: 8px; height: 8px; border-radius: var(--radius-xs); flex-shrink: 0; }
 
 .reward-badge blockquote {
   margin: var(--space-6) 0 0;
@@ -79,7 +79,7 @@
 .xp-ledger-skills td { font-family: var(--font-mono); }
 .xp-ledger-stats [data-unit] dt { display: flex; align-items: center; gap: var(--space-2); }
 
-.xp-domain-dot { flex: none; width: 9px; height: 9px; border-radius: var(--radius-circle); }
+.xp-domain-dot { flex: none; width: 8px; height: 8px; border-radius: var(--radius-xs); }
 
 .xp-ledger-heading { display: flex; align-items: baseline; gap: var(--space-4); padding: var(--space-6) var(--space-7); }
 .xp-ledger-heading h2 { flex: 1; margin: 0; font: var(--weight-semibold) var(--type-body) var(--font-sans); }

@@ -16,7 +16,7 @@
   height: 12px;
   border: var(--border-width-strong) solid currentColor;
   border-right-color: transparent;
-  border-radius: var(--radius-circle);
+  border-radius: var(--radius-circle); corner-shape: round;
   animation: activity-spin var(--dur-spin) linear infinite;
 }
 
@@ -122,7 +122,7 @@
   border: var(--border-width) solid var(--line); border-radius: var(--radius-pill); background: var(--chip); color: var(--ink-2);
   font: var(--weight-semibold) var(--type-ui) var(--font-sans); line-height: var(--leading-none); cursor: pointer; white-space: nowrap;
 }
-.ai-status-pill::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: var(--radius-circle); background: var(--ink-3); }
+.ai-status-pill::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: var(--radius-xs); background: var(--ink-3); }
 .ai-status-pill-surface { display: none; }
 .ai-status-pill[data-configured=true]::before { background: var(--connected-mark); }
 .ai-status-pill:hover { border-color: var(--interaction-ink); color: var(--ink); }

@@ -11,17 +11,15 @@
    Phones use the compact controls below, with secondary destinations in More. */
 .topbar {
   display: flex; align-items: center; flex-wrap: nowrap;
-  min-height: 44px; padding: 0 var(--space-6) 0 var(--space-4);
-  border-bottom: var(--border-width) solid var(--line-soft); background: var(--bar);
+  min-height: calc(var(--control-height) + 5 * var(--border-width)); padding: 0 var(--space-6) var(--border-width) var(--space-4);
+  border-bottom: var(--border-width) solid var(--edge); background: var(--bar-pattern), var(--bar);
+  box-shadow: inset 0 var(--border-width) var(--edge-lit), inset 0 calc(-1 * var(--border-width)) var(--edge-worn);
   flex: none; justify-content: flex-start; gap: var(--space-4);
 }
 
 /* Practice keeps its colour as a line along the bar's lower edge while it is
    open; the conversation, as home, leaves the bar plain. */
-.app[data-place='practice'] .topbar {
-  border-bottom: var(--border-width-strong) solid color-mix(in srgb, var(--practice-mark) 75%, var(--line-soft));
-  background: linear-gradient(to top, color-mix(in srgb, var(--practice-mark) 28%, var(--bar)), var(--bar) var(--space-9));
-}
+.app[data-place='practice'] .topbar { box-shadow: inset 0 var(--border-width) var(--edge-lit), inset 0 calc(-1 * var(--border-width-strong)) var(--practice-mark); }
 
 /* Practice and Skills are destinations visited from the conversation, so they
    sit with the bar's other controls rather than leading it as tabs. Each icon
@@ -32,23 +30,23 @@
 .destination {
   display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-height); padding: 0 var(--space-6);
   border: var(--border-width) solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--ink-2);
-  font: var(--weight-medium) var(--type-ui) var(--font-sans); cursor: pointer;
+  font: var(--weight-semibold) var(--type-ui) var(--font-sans); cursor: pointer;
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-.destination:hover { color: var(--ink); background: var(--line-soft); }
-.destination[data-place='practice'] svg { color: var(--practice-mark); }
-.destination[data-place='skills'] svg { color: var(--progress-mark); }
-.destination[aria-current='page'] { color: var(--ink); background: var(--sheet); border-color: var(--line); }
+.destination:hover { color: var(--ink); background: var(--edge-worn); }
+.destination[data-place='practice'] svg { color: var(--practice-ink); }
+.destination[data-place='skills'] svg { color: var(--progress-ink); }
+.destination[aria-current='page'] { color: var(--ink); background: var(--sheet); border-color: var(--edge); box-shadow: var(--shadow-sm); }
 
 /* The way back from a destination: one strip above its page. */
 .page-holder.destination-page { flex-direction: column; }
 .destination-page > .return-strip { align-self: stretch; }
 .destination-page > .skills-page, .destination-page > .drill-page { flex: 1; height: auto; min-height: 0; }
-.return-strip { display: flex; align-items: center; gap: var(--space-6); flex: none; padding: var(--space-3) var(--space-8); border-bottom: var(--border-width) solid var(--line-soft); background: var(--chrome); }
+.return-strip { display: flex; align-items: center; gap: var(--space-6); flex: none; padding: var(--space-5) var(--space-8) calc(var(--space-5) + var(--frame-pixel)); background: var(--sheet); box-shadow: inset 0 var(--frame-pixel) var(--edge-lit), inset 0 calc(-1 * var(--frame-pixel)) var(--frame); }
 /* Way-back buttons (Back to world, Back to conversation, All skills) are primary navigation:
-   accent text on an accent wash, filled on hover, never a quiet grey button. */
-:is(.return-strip > .btn, .skill-detail-page .return-to-conversation) { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-height); padding-inline: var(--space-5) var(--space-7); border-color: var(--interaction-line); background: var(--interaction-tint); color: var(--interaction-ink); font-weight: var(--weight-semibold); }
-:is(.return-strip > .btn, .skill-detail-page .return-to-conversation):hover:not(:disabled) { border-color: var(--interaction-fill); background: var(--interaction-fill); color: var(--ink-on-fill); }
+   the same raised buttons the village's own strip has, gold under the pointer. */
+:is(.return-strip > .btn, .skill-detail-page .return-to-conversation) { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-height); padding-inline: var(--space-5) var(--space-7); }
+:is(.return-strip > .btn, .skill-detail-page .return-to-conversation):hover:not(:disabled) { background: var(--interaction-fill); color: var(--ink-on-interaction); }
 
 .wordmark { font-weight: var(--weight-semibold); font-size: var(--type-title); letter-spacing: var(--tracking-tight); }
 
@@ -76,9 +74,9 @@
   color: var(--ink-2); cursor: pointer; padding: var(--space-3) var(--space-5); font-size: var(--type-body);
 }
 
-.gear:hover { color: var(--ink); background: var(--line-soft); }
+.gear:hover { color: var(--ink); background: var(--edge-worn); }
 
-.content { flex: 1; min-height: 0; display: flex; }
+.content { position: relative; flex: 1; min-height: 0; display: flex; }
 
 /* Tab pages stay mounted (state survives tab switches); inactive ones are
    display:none so they neither paint nor intercept input. */
@@ -105,12 +103,13 @@
 
 .guided-workspace { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
 
-.split { flex: 1; min-height: 0; display: flex; padding: 0; gap: 0; background: var(--bg); }
+.split { flex: 1; min-height: 0; display: flex; padding: 0; gap: 0; }
 
-/* Desktop: the conversation and coach are raised sheets on the paper ground,
-   so the page reads as ground → sheet → card instead of one flat plane. */
+/* Desktop: the conversation and coach are framed sheets lying on the boards,
+   so the page reads as ground → sheet → card instead of one flat plane. The
+   frames stand outside their boxes, so the room round them allows for both. */
 @media not all and (max-width: 860px) {
-  .split { padding: var(--space-3); gap: var(--space-3); }
+  .split { padding: calc(var(--frame-width) + var(--space-3)); gap: calc(2 * var(--frame-width) + var(--space-3)); }
 }
 
 /* Overflow guards: flex's default min-width/min-height:auto lets wide
@@ -122,7 +121,7 @@
 .nav-item {
   display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-md); border: none; background: none; color: var(--ink-2);
-  cursor: pointer; font-size: var(--type-body); text-align: start;
+  cursor: pointer; font: var(--weight-medium) var(--type-body) var(--font-sans); text-align: start;
 }
 
 .nav-item:hover { color: var(--ink); background: var(--sheet); }
@@ -270,10 +269,10 @@
    arrow joined to it that opens Cool/Warm. Under 860px it lives in Settings only. */
 .topbar-theme { position: relative; display: inline-flex; align-items: stretch; height: var(--control-height); margin-inline-end: var(--space-2); border-radius: var(--radius-md); }
 .topbar-theme > button { display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
-.topbar-theme > button:hover { color: var(--ink); background: var(--line-soft); }
+.topbar-theme > button:hover { color: var(--ink); background: var(--edge-worn); }
 .topbar-theme-toggle { width: var(--control-height); border-radius: var(--radius-md) 0 0 var(--radius-md); }
 .topbar-theme-more { width: var(--space-10); padding: 0; border-radius: 0 var(--radius-md) var(--radius-md) 0; }
-.topbar-theme-more[aria-expanded=true] { color: var(--ink); background: var(--line-soft); }
+.topbar-theme-more[aria-expanded=true] { color: var(--ink); background: var(--edge-worn); }
 .topbar-theme-menu { position: absolute; top: calc(100% + var(--space-2)); inset-inline-end: 0; z-index: var(--z-dropdown); display: grid; min-width: max-content; padding: var(--space-2); border: var(--border-width) solid var(--line); border-radius: var(--radius-md); background: var(--chrome); box-shadow: var(--shadow-menu); }
 .topbar-theme-menu button { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-sm); padding: 0 var(--space-5) 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: var(--weight-medium) var(--type-ui) var(--font-sans); text-align: start; cursor: pointer; }
 .topbar-theme-menu button:hover { background: var(--line-soft); }
@@ -332,7 +331,7 @@
 
 .topbar-language { flex: 0 1 280px; min-width: 140px; display: flex; align-items: center; gap: var(--space-2); }
 .topbar-language .language-dropdown { flex: 1; }
-.topbar-language .learning-picker { min-height: var(--control-height); font-size: var(--type-ui); font-weight: var(--weight-medium); width: 100%; border-color: var(--line); border-radius: var(--radius-md); background: var(--sheet); padding-inline: var(--space-6); }
+.topbar-language .learning-picker { min-height: var(--control-height); font-size: var(--type-ui); font-weight: var(--weight-medium); width: 100%; border-color: var(--edge); border-radius: var(--radius-md); background: var(--sheet); box-shadow: var(--shadow-sm); padding-inline: var(--space-6); }
 @media (pointer: coarse) { .topbar-language .learning-picker, .topbar-actions > button, .destination { min-height: var(--touch-target); } }
 
 
