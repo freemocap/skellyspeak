@@ -36,7 +36,10 @@ const MODES: readonly VoiceMode[] = ['tap', 'hold', 'auto']
  * face, where the eye is: sustained quiet while recording is a band across the
  * stream, and a recording that never rose above the floor leaves a card that
  * leads to the check. Recording logic stays with the caller. */
-export function VoicePanel({ label, phase, starting = false, health, deviceLabel, device, silentTake = false, onDismissSilentTake, face, prompt, mode, onMode, laterModes = [], modesDisabled = false, pad, controls, settings, microphoneSelector, microphoneCheck, status, faceTitle, onDiscard, layout, className }: {
+export function VoicePanel({ simple = false, label, phase, starting = false, health, deviceLabel, device, silentTake = false, onDismissSilentTake, face, prompt, mode, onMode, laterModes = [], modesDisabled = false, pad, controls, settings, microphoneSelector, microphoneCheck, status, faceTitle, onDiscard, layout, className }: {
+  /** For a small place: how a recording begins and ends, and which device it uses, are
+   * chosen in the recording settings. */
+  simple?: boolean
   label: string
   phase: VoicePhase
   starting?: boolean
@@ -121,7 +124,17 @@ export function VoicePanel({ label, phase, starting = false, health, deviceLabel
   const modeShort = { tap: tr('Tap'), hold: tr('Hold'), auto: tr('Auto') }
   const seconds = Math.floor(elapsed)
 
-  return <section className={['voice-panel', className].filter(Boolean).join(' ')} data-phase={phase} data-mode={mode} data-pad={padAt} data-pad-side={padSide} aria-label={label}>
+  const modes = <div className="voice-modes" role="radiogroup" aria-label={tr('Recording mode')}>
+    {MODES.map(option => {
+      const later = laterModes.includes(option)
+      return <button key={option} type="button" role="radio" aria-checked={mode === option} aria-label={modeName[option]} title={modeName[option]}
+        aria-disabled={later || undefined} data-later={later || undefined} disabled={modesDisabled}
+        onClick={() => { if (later) setSoon(true); else onMode(option) }}>{modeShort[option]}</button>
+    })}
+    {soon && <span className="voice-soon" role="status">{tr('Coming soon')}</span>}
+  </div>
+
+  return <section className={['voice-panel', className].filter(Boolean).join(' ')} data-simple={simple || undefined} data-phase={phase} data-mode={mode} data-pad={padAt} data-pad-side={padSide} aria-label={label}>
     <div className="voice-grid">
       <div className="voice-face" title={faceTitle}>
         {face ?? (phase === 'ready' && !pad.disabled && <div className="voice-prompt" aria-hidden={prompt ? undefined : true}>
@@ -148,18 +161,10 @@ export function VoicePanel({ label, phase, starting = false, health, deviceLabel
         <button type="button" className="voice-mini voice-mini-icon" aria-label={tr('Recording settings')} title={tr('Recording settings')}
           aria-haspopup="dialog" aria-expanded={settingsOpen} onClick={() => openSettings()}><ToolbarIcon name="settings" size={15} /></button>
         <MicrophoneLamp phase={phase} health={health ?? null} presence={presence} deviceLabel={deviceLabel} onOpen={() => openSettings()} />
-        {desktop && !settingsOpen && microphoneSelector && <div className="voice-microphone">{microphoneSelector}</div>}
+        {desktop && !simple && !settingsOpen && microphoneSelector && <div className="voice-microphone">{microphoneSelector}</div>}
         {controls}
       </div>
-      <div className="voice-modes" role="radiogroup" aria-label={tr('Recording mode')}>
-        {MODES.map(option => {
-          const later = laterModes.includes(option)
-          return <button key={option} type="button" role="radio" aria-checked={mode === option} aria-label={modeName[option]} title={modeName[option]}
-            aria-disabled={later || undefined} data-later={later || undefined} disabled={modesDisabled}
-            onClick={() => { if (later) setSoon(true); else onMode(option) }}>{modeShort[option]}</button>
-        })}
-        {soon && <span className="voice-soon" role="status">{tr('Coming soon')}</span>}
-      </div>
+      {!simple && modes}
     </div>
     <p className="voice-status" role="status" aria-live="polite">{(starting || phase === 'preparing' || phase === 'working') && <span className="activity-spinner" aria-hidden="true" />}{starting ? tr('Starting…') : status}</p>
     {settingsOpen && <DetailDialog title={tr('Recording settings')} capture="preserve" onClose={closeSettings}>
@@ -168,6 +173,7 @@ export function VoicePanel({ label, phase, starting = false, health, deviceLabel
         {microphoneSelector}
         <MicrophoneCheckStart.Provider value={checkAtOnce}>{microphoneCheck}</MicrophoneCheckStart.Provider>
         {settings}
+        {simple && modes}
         {layout && <>
           <Choice label={tr('Microphone button')} value={layout.padSide} onChange={layout.onPadSide}
             options={[['left', tr('Left')], ['right', tr('Right')]]} />

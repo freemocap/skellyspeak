@@ -17,7 +17,7 @@ const api = vi.hoisted(() => ({
 vi.mock('../../platform/ipc/drill-generation', () => api)
 const bundled = vi.hoisted(() => ({ getPracticeSets: vi.fn(), previewPracticeSet: vi.fn(), acceptPracticePhrases: vi.fn() }))
 vi.mock('../../platform/ipc/practice-sets', () => bundled)
-vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn() }))
+vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn(), noteFault: vi.fn() }))
 vi.mock('../../platform/ipc/tauri', () => ({
   languageFor: () => ({ languageTag: 'es', direction: 'ltr', romanization: null }),
   languages: () => [],

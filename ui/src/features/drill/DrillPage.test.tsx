@@ -21,7 +21,7 @@ const setPreference = vi.hoisted(() => vi.fn())
 const script = vi.hoisted(() => ({ direction: 'ltr' as 'ltr' | 'rtl' }))
 vi.mock('../../platform/audio/scrub-player', () => ({ createScrubPlayer: () => ({ start: vi.fn(), move: vi.fn(), end: vi.fn(), dispose: vi.fn(), setVolume: vi.fn() }) }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke }))
-vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn() }))
+vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn(), noteFault: vi.fn() }))
 vi.mock('../../platform/audio/reading-speech', async () => ({ ...await vi.importActual('../../platform/audio/reading-speech'), speakSelection: speak }))
 vi.mock('../../platform/audio/speech-player', () => ({ playSpeechAudio: play }))
 vi.mock('../../platform/audio/speech', async () => {

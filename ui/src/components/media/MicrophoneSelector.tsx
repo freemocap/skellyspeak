@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../localization/i18n'
 import { ActivityIndicator } from '../feedback/ActivityIndicator'
 import { ErrorNotice } from '../feedback/ErrorNotice'
+import { connectedAs } from '../../domain/audio/microphone-name'
 import { listMicrophones } from '../../platform/audio/microphones'
 import { errorMessage } from '../../platform/diagnostics/error-details'
-import { reportFault } from '../../platform/diagnostics/faults'
+import { noteFault } from '../../platform/diagnostics/faults'
 import type { MicrophoneList } from '../../generated/contracts'
 
 /** Shared device picker; owners decide whether changes save immediately or edit a
@@ -21,18 +22,19 @@ export function MicrophoneSelector({ value, onChange, disabled = false }: {
     if (refreshing.current) return
     refreshing.current = true; setLoading(true)
     try { setMics(await listMicrophones(requestAccess)); setMicError(null) }
-    catch (error) { setMicError(error); reportFault('Listing microphones', error) }
+    catch (error) { setMicError(error); noteFault('Listing microphones', error) }
     finally { refreshing.current = false; setLoading(false) }
   }, [])
   useEffect(() => { void listMics(false) }, [listMics])
   const systemMicrophone = mics?.devices.find(device => device.isDefault)
-  const missingMicrophone = mics && value !== null && !mics.devices.some(device => device.id === value) ? value : null
+  const chosen = value === null ? undefined : mics && connectedAs(value, mics.devices)
+  const missingMicrophone = mics && value !== null && !chosen ? value : null
   return (
         <div className="form-row">
           <label>{tr("Microphone")}</label>
           <div className="microphone-row">
             <select
-              value={value ?? ''}
+              value={chosen?.id ?? value ?? ''}
               disabled={disabled}
               aria-label={tr("Microphone")}
               onChange={event => onChange(event.target.value || null)}

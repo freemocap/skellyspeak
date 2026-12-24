@@ -63,19 +63,51 @@ pub struct Capture {
     workflow: Option<super::workflow::Session>,
 }
 
+/// Windows numbers a device again each time it comes back on another port: "Microphone
+/// (Yeti X)" returns as "Microphone (2- Yeti X)". This is the name without that number.
+/// The interface reads names the same way, in `domain/audio/microphone-name.ts`.
+fn without_port_number(name: &str) -> String {
+    if let Some((kind, model)) = name.split_once('(') {
+        let digits = model.chars().take_while(char::is_ascii_digit).count();
+        if let Some(model) = model[digits..].strip_prefix("- ").filter(|_| digits > 0) {
+            return format!("{kind}({model}");
+        }
+    }
+    name.to_owned()
+}
+
+/// Which connected device a saved name means: the one called exactly that, or the only one
+/// that differs from it by nothing but such a number. Between two alike it does not guess.
+fn meant(wanted: &str, connected: &[String]) -> Option<usize> {
+    connected
+        .iter()
+        .position(|name| name == wanted)
+        .or_else(|| {
+            let plain = without_port_number(wanted);
+            let mut alike = (0..connected.len())
+                .filter(|index| without_port_number(&connected[*index]) == plain);
+            alike.next().filter(|_| alike.next().is_none())
+        })
+}
+
 fn open(name: Option<&str>) -> Result<cpal::Device, String> {
     let host = cpal::default_host();
     match name {
-        Some(wanted) => host
-            .input_devices()
-            .map_err(|e| format!("The system would not list microphones: {e}"))?
-            .find(|d| d.name().map(|n| n == wanted).unwrap_or(false))
-            .ok_or_else(|| {
-                format!(
-                    "The microphone \"{wanted}\" is not connected. Pick another one in \
-                     Settings, or choose System default."
-                )
-            }),
+        Some(wanted) => {
+            let (names, mut devices): (Vec<String>, Vec<cpal::Device>) = host
+                .input_devices()
+                .map_err(|e| format!("The system would not list microphones: {e}"))?
+                .filter_map(|device| Some((device.name().ok()?, device)))
+                .unzip();
+            meant(wanted, &names)
+                .map(|index| devices.swap_remove(index))
+                .ok_or_else(|| {
+                    format!(
+                        "The microphone \"{wanted}\" is not connected. Pick another one in \
+                         Settings, or choose System default."
+                    )
+                })
+        }
         None => host
             .default_input_device()
             .ok_or_else(|| "This computer has no microphone available.".to_string()),
@@ -458,6 +490,37 @@ pub(super) fn replay_error(buffers: &Arc<Mutex<Buffers>>, error: String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn a_microphone_that_only_gained_a_number_is_still_the_same_one() {
+        let connected = |names: &[&str]| names.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+        let desk = connected(&[
+            "Microphone (2- USB Camera)",
+            "Microphone (5- USB Camera)",
+            "Microphone (2- Yeti X)",
+            "Digital Audio Interface (2- Cam Link 4K)",
+        ]);
+        for (saved, found) in [
+            ("Microphone (Yeti X)", Some(2)),
+            ("Microphone (2- Yeti X)", Some(2)),
+            ("Microphone (3- Yeti X)", Some(2)),
+            ("Digital Audio Interface (Cam Link 4K)", Some(3)),
+            // Two of the same model: only the exact name says which.
+            ("Microphone (USB Camera)", None),
+            ("Microphone (5- USB Camera)", Some(1)),
+            ("Microphone (Yeti)", None),
+            ("Yeti X", None),
+        ] {
+            assert_eq!(meant(saved, &desk), found, "{saved}");
+        }
+        for name in [
+            "Microphone",
+            "Built-in (4K)",
+            "Interface (12 inputs)",
+            "Mic (- x)",
+        ] {
+            assert_eq!(without_port_number(name), name);
+        }
+    }
     #[test]
     fn wav_contains_mono_clamped_pcm_with_actual_rate() {
         let bytes = encode_wav(&[-2.0, 0.0, 2.0], 48000).unwrap();

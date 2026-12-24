@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { useDrillVisit } from './useDrillVisit'
 const api = vi.hoisted(() => ({ start: vi.fn(), end: vi.fn(), enter: vi.fn(), leave: vi.fn() }))
 vi.mock('../../platform/ipc/drill', () => ({ startDrillSession: api.start, endDrillSession: api.end, enterDrillVisit: api.enter, leaveDrillVisit: api.leave }))
-vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn() }))
+vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn(), noteFault: vi.fn() }))
 beforeEach(() => {
   vi.clearAllMocks()
   api.start.mockResolvedValue('session')

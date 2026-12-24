@@ -2,9 +2,11 @@
 ///
 /// A log line is not a user-facing surface. Every failure that is not a
 /// 100%-expected part of normal operation goes through `reportFault`, which
-/// both logs it and puts it on the screen at the top of the app. There is no
-/// other acceptable way to handle an error: no swallowing, no degrading to a
-/// lesser code path, no `catch { log }`.
+/// both logs it and puts it on the screen at the top of the app. The one
+/// exception is a failure that its own screen already shows and explains, such
+/// as the recorder's: `noteFault` logs that. There is no other acceptable way
+/// to handle an error: no swallowing, no degrading to a lesser code path, no
+/// `catch { log }`.
 
 import { errorDetails, errorMessage } from './error-details'
 import { create } from 'zustand'
@@ -55,6 +57,14 @@ export function reportFault(context: string, e: unknown): void {
   useFaultStore.getState().publish({ id, context, message, diagnostics: errorDetails(e) })
   void Promise.resolve(logDiagnostic(context, e, id)).catch((error: unknown) => {
     // The sink cannot report its own failure through the sink.
+    reportDiagnosticBridgeFailure(new CustomEvent('diagnostic-bridge-failed', { detail: errorDetails(error) }))
+  })
+}
+
+/// Record a failure that the screen it happened on explains itself, together with what to
+/// do about it. Shown across the top of the window as well, one problem would look like two.
+export function noteFault(context: string, e: unknown): void {
+  void Promise.resolve(logDiagnostic(context, e, nextId++)).catch((error: unknown) => {
     reportDiagnosticBridgeFailure(new CustomEvent('diagnostic-bridge-failed', { detail: errorDetails(error) }))
   })
 }

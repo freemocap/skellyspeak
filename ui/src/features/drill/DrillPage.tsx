@@ -2,6 +2,7 @@ import { useWordArrival } from './useWordArrival'
 import { MobileAttemptHistory } from './MobileAttemptHistory'
 import { MicrophoneSelector } from '../../components/media/MicrophoneSelector'
 import { MicrophoneCheck } from '../../components/media/MicrophoneCheck'
+import { MicrophoneFailure } from '../../components/media/MicrophoneFailure'
 import { useAudibleScrub } from '../../components/media/useAudibleScrub'
 import { useRecordingPlayback } from '../../components/media/useRecordingPlayback'
 import { useClipPreview } from './useClipPreview'
@@ -10,7 +11,7 @@ import { PracticeAiStatus } from './PracticeAiStatus'
 import { ErrorNotice } from '../../components/feedback/ErrorNotice'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '../../components/localization/i18n'
-import { reportFault } from '../../platform/diagnostics/faults'
+import { noteFault } from '../../platform/diagnostics/faults'
 import { errorMessage } from '../../platform/diagnostics/error-details'
 import { onRecordingPublished } from '../../platform/audio/recording-events'
 import { useMicRecorder } from '../../platform/audio/useMicRecorder'
@@ -25,6 +26,7 @@ import { ResizeHandle, useStoredSize } from '../../components/layout/ResizeHandl
 import { useRecorderLayout } from '../../components/media/useRecorderLayout'
 import { useUiDirection } from '../../components/localization/useUiDirection'
 import { languageFor } from '../../platform/ipc/tauri'
+import { useSessionStore } from '../../state/session/session'
 import { useSettingsStore } from '../../state/settings/settings'
 import { aiTraySlot } from '../../state/navigation/ai-tray'
 import { clearDrillAttempts, deleteDrillAttempt, deleteDrillItem, drillItems, lastDrillItem, inspectDrillAudio } from '../../platform/ipc/drill'
@@ -123,7 +125,7 @@ export function DrillPage({ active }: { active: boolean }) {
   useEffect(() => {
     if (!selected || selected.language !== creating?.language) return
     try { localStorage.setItem(`skellyspeak_drill_phrase_${selected.language}`, selected.id) }
-    catch (error) { setFailure(error); reportFault('Saving selected drill phrase', error) }
+    catch (error) { setFailure(error); noteFault('Saving selected drill phrase', error) }
   }, [selected?.id, selected?.language, creating?.language])
   // The item's own stored scope: an aid asks about the phrase as it was written,
   // not as today's settings happen to read.
@@ -158,7 +160,7 @@ export function DrillPage({ active }: { active: boolean }) {
   const refresh = useCallback((keep?: string) => {
     void reload(keep)
       .then(() => { if (mounted.current) setLoadFailure(null) })
-      .catch(error => { if (mounted.current) setLoadFailure(error); reportFault('Loading drill items', error) })
+      .catch(error => { if (mounted.current) setLoadFailure(error); noteFault('Loading drill items', error) })
   }, [reload])
   useEffect(() => {
     if (!active) return
@@ -482,8 +484,9 @@ export function DrillPage({ active }: { active: boolean }) {
       '--drill-report-width': px(reportWidth), '--drill-dock-height': px(dockHeight),
     } as CSSProperties}>
       <div className="drill-error-overlay">
-          {mic.failure != null && <ErrorNotice as="div" error={mic.failure}><strong>{tr('Microphone')}</strong><p>{errorMessage(mic.failure)}</p><ResponseDetails value={mic.failure} />
-            <button type="button" className="btn" disabled={mic.recording || mic.transcribing} onClick={() => void mic.toggleMic()}>{tr('Record again')}</button></ErrorNotice>}
+          {mic.failure != null && <MicrophoneFailure failure={mic.failure} busy={mic.recording || mic.transcribing} onRecordAgain={() => void mic.toggleMic()}
+            onUseDefault={() => void useSettingsStore.getState().update(current => ({ ...current, microphone_device_id: null }), 'Changing microphone').then(() => mic.toggleMic())}
+            onSignIn={() => void useSessionStore.getState().startHostedSignIn()} />}
       </div>
       <DrillLayout items={items} empty={empty} selectedId={selectedId} locked={holdingAudio} onAddPhrases={() => setAsking(true)}
         onSelect={id => { selectionGeneration.current++; setChosenAttemptId(null); setSelectedId(id) }}

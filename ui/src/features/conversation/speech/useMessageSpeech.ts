@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { readMessageAudio } from '../../../platform/ipc/message-speech'
 import type { ConversationSnapshot, SpeechAudioState } from '../../../generated/contracts'
 import { executeAction } from '../../../platform/ipc/workspace'
-import { reportFault } from '../../../platform/diagnostics/faults'
+import { noteFault, reportFault } from '../../../platform/diagnostics/faults'
 import { interruptSpeech, speechPlaybackPermit } from '../../../platform/audio/speech'
 import { createSpeechStreamPlayer, type SpeechStreamPlayer } from '../../../platform/audio/speech-stream-player'
 import { playSpeechAudio, type PlaybackHandle } from '../../../platform/audio/speech-player'
@@ -70,7 +70,7 @@ export function useMessageSpeech(snapshot: ConversationSnapshot | null, conversa
       }
     }
     const failed = (error: unknown) => {
-      if (scope === generation.current) { setFailure({ messageId: sourceId, text: errorMessage(error), details: errorDetails(error) }); reportFault('Speech playback', error); finish() }
+      if (scope === generation.current) { setFailure({ messageId: sourceId, text: errorMessage(error), details: errorDetails(error) }); noteFault('Speech playback', error); finish() }
     }
     const observer = {
       sourceText: latest.current?.messages.find(message => message.id === sourceId)?.text,
@@ -138,7 +138,7 @@ export function useMessageSpeech(snapshot: ConversationSnapshot | null, conversa
       if (speechPlaybackPermit() !== permit) { void logDiagnostic('speech', null, undefined, 'ui_event', 'info', { eventName: 'speech_suppressed' }); stop(); return }
       await consume(scope, permit, state.sessionId, operationId, sourceId, startSeconds)
     } catch (error) {
-      if (scope === generation.current) { stop(); setFailure({ messageId: sourceId, text: errorMessage(error), details: errorDetails(error) }); reportFault('Speech', error) }
+      if (scope === generation.current) { stop(); setFailure({ messageId: sourceId, text: errorMessage(error), details: errorDetails(error) }); noteFault('Speech', error) }
     }
   }, [active, conversationId, stop, consume, cancelOperation])
 

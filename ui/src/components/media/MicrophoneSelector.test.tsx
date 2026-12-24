@@ -1,10 +1,21 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { expect, it, vi } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
 import { MicrophoneSelector } from './MicrophoneSelector'
 const list = vi.hoisted(() => vi.fn())
 vi.mock('../../platform/audio/microphones', () => ({ listMicrophones: list }))
-vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn() }))
+vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn(), noteFault: vi.fn() }))
+
+beforeEach(() => { list.mockReset() })
+
+it('knows a microphone again that came back with a number', async () => {
+  const device = (id: string) => ({ id, label: id, isDefault: false, channels: 1, sampleRate: 48000, unavailable: null })
+  list.mockResolvedValueOnce({ source: 'native', devices: [device('Microphone (2- Yeti X)'), device('Microphone (Webcam)')] })
+  render(<MicrophoneSelector value="Microphone (Yeti X)" onChange={vi.fn()} />)
+  await act(async () => {})
+  expect(screen.getByRole('combobox', { name: 'Microphone' })).toHaveValue('Microphone (2- Yeti X)')
+  expect(screen.queryByText(/not connected/)).not.toBeInTheDocument()
+})
 
 it('acknowledges refresh immediately, blocks repeats and unlocks after failure', async () => {
   list.mockResolvedValueOnce({ devices: [] })

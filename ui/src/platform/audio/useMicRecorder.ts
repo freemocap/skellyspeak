@@ -1,7 +1,7 @@
 import { bindRewardOrigin, captureRewardOrigin, inheritRewardOrigin } from '../ipc/reward-origin'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { invoke } from '../ipc/native'
-import { reportFault } from '../diagnostics/faults'
+import { noteFault, reportFault } from '../diagnostics/faults'
 import { startBrowserRecording, type BrowserRecording } from './browser-recording'
 import { MicrophoneMonitor, type MicrophoneHealth } from '../../domain/audio/microphone-health'
 import { recordingPublished } from './recording-events'
@@ -42,6 +42,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
   const [spectrum] = useState(createSpectrumFeed)
   const [listeningStatus, setListeningStatus] = useState<ListeningStatus | null>(null)
   const [pendingRecordings, setPendingRecordings] = useState<PendingRecording[]>([])
+  // Every owner shows it beside the recorder, so it is not reported a second time.
   const [failure, setFailure] = useState<unknown>(null)
   const continuous = useRef(false)
   const publications = useRef(0)
@@ -142,7 +143,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
         }
       })().catch(error => {
         if (active.current !== recordingId) return
-        setFailure(error); reportFault('Microphone', error); cancel()
+        setFailure(error); noteFault('Microphone', error); cancel()
       }).finally(() => { polling = false })
     }, 100)
     return () => clearInterval(timer)
@@ -165,7 +166,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
         if (next) spectrum.set(mergeSpectrum(spectrum.get(), next))
       })().catch(error => {
         if (active.current !== recordingId) return
-        setFailure(error); reportFault('Microphone spectrum', error); cancel()
+        setFailure(error); noteFault('Microphone spectrum', error); cancel()
       }).finally(() => { polling = false })
     }, 50)
     return () => clearInterval(timer)
@@ -179,7 +180,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
       setHealth(next)
       if (next.signal === 'stalled') {
         const error = new Error('The microphone stopped sending audio. Check its connection.')
-        setFailure(error); reportFault('Microphone', error); cancel()
+        setFailure(error); noteFault('Microphone', error); cancel()
       }
     }, 250)
     return () => clearInterval(timer)
@@ -249,7 +250,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
           setFailure(new Error('Listening stopped because the app was suspended or another view opened. Start again to continue.'))
           const id = active.current
           browser.current?.cancel(); browser.current = null
-          if (id) void invoke('mic_cancel', { recordingId: id }).catch(error => { setFailure(error); reportFault('Stopping listening', error) })
+          if (id) void invoke('mic_cancel', { recordingId: id }).catch(error => { setFailure(error); noteFault('Stopping listening', error) })
           else cancel()
         })
         const { recordingId, samplesPerSecond, browserCapture, browserDeviceId, deviceLabel } = await invoke<RecordingStarted>(settings ? 'mic_listen_start' : 'mic_start', settings ? { owner, settings, ...(captureModeRef.current ? { captureMode: captureModeRef.current } : {}) } : { owner })
@@ -265,7 +266,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
           try {
             // A listening run hands native all of its audio; a single recording keeps its
             // WAV and sends native copies only for the live spectrogram.
-            const capture = await startBrowserRecording(error => { setFailure(error); reportFault('Microphone', error); cancel() }, settings
+            const capture = await startBrowserRecording(error => { setFailure(error); noteFault('Microphone', error); cancel() }, settings
               ? (samples, sampleRate, sequence) => {
                 if (monitor.current) setHealth(monitor.current.update(samples, performance.now()))
                 return invoke('mic_listen_push', { recordingId, samples, sampleRate, sequence })
@@ -290,7 +291,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
       release()
       if (generation.current === scope) {
         if (stoppedRecordingId) setPendingRecordings(takes => takes.map(take => take.recordingId === stoppedRecordingId ? { ...take, state: 'failed', failure: error } : take))
-        setFailure(error); reportFault('Microphone', error)
+        setFailure(error); noteFault('Microphone', error)
       }
     }
     finally {
@@ -332,7 +333,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
       setLastTranscription(result)
       if (result.text.trim()) callback.current(result.text, result)
     } catch (error) {
-      if (generation.current === scope) { mark({ state: 'failed', failure: error }); setFailure(error); reportFault('Microphone', error) }
+      if (generation.current === scope) { mark({ state: 'failed', failure: error }); setFailure(error); noteFault('Microphone', error) }
     } finally {
       working.current = false
       setTranscribing(false)
@@ -342,7 +343,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
   const discardCurrent = useCallback(() => {
     const recordingId = active.current
     if (recordingId && continuous.current) {
-      void invoke('mic_listen_discard', { recordingId }).catch(error => { setFailure(error); reportFault('Discarding current take', error) })
+      void invoke('mic_listen_discard', { recordingId }).catch(error => { setFailure(error); noteFault('Discarding current take', error) })
     } else cancel()
   }, [cancel])
 
@@ -350,7 +351,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
   const tune = useCallback((settings: ListeningSettings, captureMode?: ListeningMode) => {
     const recordingId = active.current
     if (!recordingId || !continuous.current) throw new Error('Listening settings can only be tuned while listening.')
-    void invoke('mic_listen_tune', { recordingId, settings, ...(captureMode ? { captureMode } : {}) }).catch(error => { setFailure(error); reportFault('Tuning listening', error) })
+    void invoke('mic_listen_tune', { recordingId, settings, ...(captureMode ? { captureMode } : {}) }).catch(error => { setFailure(error); noteFault('Tuning listening', error) })
   }, [])
 
   return { health, deviceLabel, silentTake, dismissSilentTake, starting, pendingRecordings, tune, spectrum, failure, listeningStatus, discardCurrent, recording, transcribing, waveSource, lastTranscription: lastTranscription && `${lastTranscription.inspection.owner.kind}:${lastTranscription.inspection.owner.id}` === ownerKey ? lastTranscription : null, toggleMic, stopMic, retry, cancel }

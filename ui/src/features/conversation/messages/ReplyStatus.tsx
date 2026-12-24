@@ -6,6 +6,7 @@ import { nativeError } from '../../../platform/ipc/workspace'
 import { ActivityIndicator } from '../../../components/feedback/ActivityIndicator'
 import { useI18n } from '../../../components/localization/i18n'
 import { useReadingPreferences } from '../../../components/reading/ReadingPreferences'
+import { SignInAgain } from '../session/SignInAgain'
 import { PendingBubble, ReceivedText } from './PendingBubble'
 
 /** The partner's reply before it lands. Only first admission requests the
@@ -33,7 +34,7 @@ export function ReplyStatus({ reply, stream, retainedText, visibleText, rtl, onC
   return <div className="partner-turn"><span className="partner-reaction-slot" aria-hidden="true" /><div className="msg chat-message bot" data-reply-state={state}>
     {received && <ReceivedText text={received} streaming={false} rtl={rtl} />}
     <p role={state === 'failed' || state === 'unknown' || state === 'unavailable' ? 'alert' : 'status'}>{label}</p>
-    {reply?.error && <FriendlyReason error={reply.error} />}
+    {reply?.error && <><FriendlyReason error={reply.error} /><SignInAgain error={reply.error} /></>}
     {reply?.control && onControl && <button type="button" disabled={pending} onClick={() => {
       if (locked.current) return
       locked.current = true; setPending(true); setError(null)

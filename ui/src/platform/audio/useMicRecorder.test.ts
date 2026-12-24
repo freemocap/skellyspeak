@@ -16,9 +16,10 @@ const fault = vi.hoisted(() => vi.fn())
 const browserStart = vi.hoisted(() => vi.fn())
 vi.mock('./browser-recording', () => ({ startBrowserRecording: browserStart }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke }))
-vi.mock('../diagnostics/faults', () => ({ reportFault: fault }))
+const noted = vi.hoisted(() => vi.fn())
+vi.mock('../diagnostics/faults', () => ({ reportFault: fault, noteFault: noted }))
 beforeEach(() => {
-  invoke.mockReset(); fault.mockReset(); browserStart.mockReset()
+  invoke.mockReset(); fault.mockReset(); noted.mockReset(); browserStart.mockReset()
   invoke.mockImplementation(async (command: string) => {
     if (command === 'mic_start') return { recordingId: 'fixture-recording', samplesPerSecond: 689 }
     if (command === 'mic_wave') return []
@@ -147,7 +148,10 @@ it('reports capture failure without claiming to record', async () => {
   const { result } = setup()
   await act(async () => { await result.current.toggleMic() })
   expect(result.current.recording).toBe(false)
-  expect(fault).toHaveBeenCalled()
+  // The recorder's own screen shows it, and it is logged; the bar at the top stays free.
+  expect(result.current.failure).toEqual(new Error('Microphone unavailable'))
+  expect(noted).toHaveBeenCalledExactlyOnceWith('Microphone', new Error('Microphone unavailable'))
+  expect(fault).not.toHaveBeenCalled()
 })
 
 it('uses the native waveform rate and drains each sample once', async () => {
@@ -180,7 +184,7 @@ it.each([
   await act(async () => { await result.current.toggleMic() })
   expect(onTranscribe).not.toHaveBeenCalled()
   expect(result.current.lastTranscription).toBeNull()
-  expect(fault).toHaveBeenCalled()
+  expect(noted).toHaveBeenCalled()
 })
 it('keeps inspection of an empty transcript without changing the composer', async () => {
   const { result, onTranscribe } = setup()
@@ -240,7 +244,7 @@ it('refreshes a Drill owner after post-publication cleanup fails without retrans
   await act(async () => { await result.current.toggleMic() })
   expect(published).toHaveBeenCalledWith(owner)
   expect(invoke.mock.calls.filter(([command]) => command === 'mic_transcribe')).toHaveLength(1)
-  expect(fault).toHaveBeenCalledWith('Microphone', expect.any(Error))
+  expect(noted).toHaveBeenCalledWith('Microphone', expect.any(Error))
   unsubscribe()
 })
 

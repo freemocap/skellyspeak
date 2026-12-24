@@ -6,7 +6,7 @@ import { microphoneHeld } from './speech'
 const invoke = vi.hoisted(() => vi.fn())
 const browser = vi.hoisted(() => vi.fn())
 vi.mock('../ipc/native', () => ({ invoke }))
-vi.mock('../diagnostics/faults', () => ({ reportFault: vi.fn() }))
+vi.mock('../diagnostics/faults', () => ({ reportFault: vi.fn(), noteFault: vi.fn() }))
 vi.mock('./browser-recording', () => ({ startBrowserRecording: browser }))
 beforeEach(() => {
   vi.useFakeTimers(); invoke.mockReset(); browser.mockReset()

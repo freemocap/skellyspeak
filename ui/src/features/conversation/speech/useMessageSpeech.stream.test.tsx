@@ -8,7 +8,7 @@ import { useMessageSpeech } from './useMessageSpeech'
 const mocks = vi.hoisted(() => ({ invoke: vi.fn(), execute: vi.fn(), stream: vi.fn(), full: vi.fn(), append: vi.fn(), finish: vi.fn(), stop: vi.fn(), play: vi.fn(), rate: vi.fn(), volume: vi.fn() }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke: mocks.invoke }))
 vi.mock('../../../platform/ipc/workspace', () => ({ executeAction: mocks.execute }))
-vi.mock('../../../platform/diagnostics/faults', () => ({ reportFault: vi.fn() }))
+vi.mock('../../../platform/diagnostics/faults', () => ({ reportFault: vi.fn(), noteFault: vi.fn() }))
 vi.mock('../../../platform/audio/speech-player', () => ({ playSpeechAudio: mocks.full }))
 vi.mock('../../../platform/audio/speech-stream-player', () => ({ createSpeechStreamPlayer: mocks.stream }))
 const snapshot = { sessionId: 'session', conversationId: 'chat', messages: [{ id: 'message', role: 'assistant', text: 'A reply.' }], turns: [] } as unknown as ConversationSnapshot

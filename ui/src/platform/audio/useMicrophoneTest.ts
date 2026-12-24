@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { MicrophoneTestStarted } from '../../generated/contracts'
 import { MicrophoneMonitor, type MicrophoneHealth } from '../../domain/audio/microphone-health'
 import { invoke } from '../ipc/native'
-import { reportFault } from '../diagnostics/faults'
+import { noteFault } from '../diagnostics/faults'
 import { startBrowserRecording, type BrowserRecording } from './browser-recording'
 import { beginCapture, endCapture } from './speech'
 
@@ -30,7 +30,7 @@ export function useMicrophoneTest(device: string | null) {
     session.capture?.cancel()
     try { await invoke('microphone_test_stop', { testId: session.id }) }
     catch (reason) {
-      setError(reason); reportFault('Stopping microphone test', reason)
+      setError(reason); noteFault('Stopping microphone test', reason)
       session.cancelled = false; setPhase('testing')
       return // Keep capture exclusion until a retry acknowledges the stop.
     }
@@ -67,7 +67,7 @@ export function useMicrophoneTest(device: string | null) {
         })().catch(reason => { setError(reason); void stop() }).finally(() => { polling = false })
       }, 100)
       session.end = setTimeout(() => { void stop() }, MICROPHONE_TEST_SECONDS * 1000)
-    })().catch(reason => { setError(reason); reportFault('Testing microphone', reason) })
+    })().catch(reason => { setError(reason); noteFault('Testing microphone', reason) })
     await session.ready
     // Startup failures have no live polling timer to clean them up.
     if (!session.timer && !session.cancelled) await stop()

@@ -11,7 +11,7 @@ export type FriendlyLevel = 'passing' | 'needs-you' | 'broke'
 
 export type FriendlyError =
   | { kind: 'credits' | 'shared-credits'; level: 'needs-you'; resetAt: number }
-  | { kind: 'signed-out' | 'silent-microphone' | 'offline'; level: 'needs-you'; resetAt: null }
+  | { kind: 'signed-out' | 'silent-microphone' | 'missing-microphone' | 'offline'; level: 'needs-you'; resetAt: null }
   | { kind: 'service-paused' | 'busy' | 'stopped' | 'dropped' | 'unusable-answer'; level: 'passing'; resetAt: null }
   | { kind: 'unknown'; level: 'broke'; resetAt: null; explanation: string | null }
 
@@ -28,9 +28,10 @@ const SHARED_CODES = ['shared_allowance_exhausted', 'shared_account_daily_limit'
 const DAILY_TEXT = /daily allowance cannot cover|daily (?:authenticated-)?request limit|Daily request limit reached/i
 const SHARED_TEXT = /The shared remaining daily allowance|The service's daily/i
 const PAUSED_TEXT = /spending is paused/i
-const SIGNED_OUT_TEXT = /Sign in again/
+const SIGNED_OUT_TEXT = /Sign in again|\bService HTTP 401\b/
 const BUSY_TEXT = /rate[- ]limit|Transcription is busy|too many (?:requests|sign-in attempts)/i
 const MICROPHONE_TEXT = /microphone captured no audio/i
+const MISSING_MICROPHONE_TEXT = /microphone (?:".*" )?is not connected/i
 const STOPPED_TEXT = /Listening is stopping|was cancelled|stopped or its source\/access changed/i
 const OFFLINE_TEXT = /Could not reach the|dns error|failed to lookup address/i
 const DROPPED_TEXT = /transport_failed|decode_failed|Provider processing may have occurred|outcome is unknown/i
@@ -88,9 +89,10 @@ export function friendlyError(error: unknown, now: number): FriendlyError {
     return { kind: has(SHARED_CODES) || SHARED_TEXT.test(text) ? 'shared-credits' : 'credits', level: 'needs-you', resetAt }
   }
   if (codes.has('spending_paused') || PAUSED_TEXT.test(text)) return { kind: 'service-paused', level: 'passing', resetAt: null }
-  if (codes.has('session_expired') || SIGNED_OUT_TEXT.test(text)) return { kind: 'signed-out', level: 'needs-you', resetAt: null }
+  if (has(['session_expired', 'authentication_required']) || SIGNED_OUT_TEXT.test(text)) return { kind: 'signed-out', level: 'needs-you', resetAt: null }
   if (codes.has('rate_limit') || isRateLimited(error) || BUSY_TEXT.test(text)) return { kind: 'busy', level: 'passing', resetAt: null }
   if (MICROPHONE_TEXT.test(text)) return { kind: 'silent-microphone', level: 'needs-you', resetAt: null }
+  if (MISSING_MICROPHONE_TEXT.test(text)) return { kind: 'missing-microphone', level: 'needs-you', resetAt: null }
   if (STOPPED_TEXT.test(text)) return { kind: 'stopped', level: 'passing', resetAt: null }
   if (codes.has('connection_failed') || OFFLINE_TEXT.test(text)) return { kind: 'offline', level: 'needs-you', resetAt: null }
   if (has(['unknown_outcome', 'transport_failed', 'decode_failed']) || DROPPED_TEXT.test(text)) return { kind: 'dropped', level: 'passing', resetAt: null }

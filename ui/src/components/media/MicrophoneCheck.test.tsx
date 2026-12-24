@@ -5,7 +5,7 @@ import { MicrophoneCheck } from './MicrophoneCheck'
 import { I18nProvider } from '../localization/i18n'
 const invoke = vi.hoisted(() => vi.fn())
 vi.mock('../../platform/ipc/native', () => ({ invoke }))
-vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn() }))
+vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn(), noteFault: vi.fn() }))
 vi.mock('../../platform/audio/browser-recording', () => ({ startBrowserRecording: vi.fn() }))
 
 let samples: number[]

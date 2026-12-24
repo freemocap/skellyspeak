@@ -22,6 +22,7 @@ export function useFriendlyCopy(friendly: FriendlyError): { title: string; body:
     case 'signed-out': return { title: tr("You've been signed out"), body: tr('Sign in again to keep going.') }
     case 'busy': return { title: tr('The AI service is busy'), body: tr('Wait a few seconds, then try again.') }
     case 'silent-microphone': return { title: tr("The microphone didn't pick anything up"), body: tr("Check that it's allowed and not muted, then try again.") }
+    case 'missing-microphone': return { title: tr("That microphone isn't connected"), body: tr('Plug it back in, or record with another one.') }
     case 'stopped': return { title: tr('Stopped before it finished'), body: tr('Start it again if you still want it.') }
     case 'offline': return { title: tr("Can't reach the AI service"), body: tr('Check your connection, then try again.') }
     case 'dropped': return { title: tr('The connection dropped'), body: tr("The answer didn't make it back. Try again.") }

@@ -6,7 +6,7 @@ import { I18nProvider } from '../localization/i18n'
 const list = vi.hoisted(() => vi.fn())
 const invoke = vi.hoisted(() => vi.fn())
 vi.mock('../../platform/audio/microphones', () => ({ listMicrophones: list }))
-vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn() }))
+vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn(), noteFault: vi.fn() }))
 vi.mock('../../platform/ipc/native', () => ({ invoke }))
 vi.mock('../../platform/audio/browser-recording', () => ({ startBrowserRecording: vi.fn() }))
 beforeEach(() => {

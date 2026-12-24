@@ -55,6 +55,9 @@ describe('friendlyError', () => {
     expect(friendlyError({ code: 'conflict', message: 'Listening is stopping.' }, NOW).kind).toBe('stopped')
     expect(friendlyError('Speech consumer was cancelled.', NOW).kind).toBe('stopped')
     expect(friendlyError({ code: 'session_expired', message: 'Session ended.' }, NOW).kind).toBe('signed-out')
+    // As the hosted service puts it when a saved sign-in has run out.
+    expect(friendlyError({ code: 'provider', message: 'Service HTTP 401: Your session is invalid.', diagnostics: { response: { code: 'AUTHENTICATION_REQUIRED', detail: 'Your session is invalid.' }, status: 401 } }, NOW).kind).toBe('signed-out')
+    expect(friendlyError('Service HTTP 401: Your session is invalid. No automatic retry was made.', NOW).kind).toBe('signed-out')
     expect(friendlyError('This session was signed out remotely. Sign in again.', NOW).kind).toBe('signed-out')
   })
 

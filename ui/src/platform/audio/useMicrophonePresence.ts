@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { connectedAs } from '../../domain/audio/microphone-name'
 import type { MicrophoneList } from '../../generated/contracts'
 import { errorMessage } from '../diagnostics/error-details'
 import { reportFault } from '../diagnostics/faults'
@@ -16,7 +17,7 @@ export interface MicrophonePresence {
 
 /** Reads one device list against the saved choice (`null` is the system default). */
 export function presenceOf(list: MicrophoneList, device: string | null): MicrophonePresence {
-  const found = list.devices.find(entry => device === null ? entry.isDefault : entry.id === device)
+  const found = device === null ? list.devices.find(entry => entry.isDefault) : connectedAs(device, list.devices)
   // Browser inventories are permission-filtered, including saved device IDs.
   // Absence from that list does not establish that capture cannot open it.
   const absent = list.source === 'browser' ? 'unknown' : 'missing'

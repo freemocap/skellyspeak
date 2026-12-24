@@ -7,7 +7,7 @@ import { useMessageSpeech } from './useMessageSpeech'
 const native = vi.hoisted(() => ({ invoke: vi.fn(), execute: vi.fn(), fault: vi.fn(), play: vi.fn(), stop: vi.fn(), player: vi.fn(), seek: vi.fn(), rate: vi.fn(), volume: vi.fn() }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke: native.invoke }))
 vi.mock('../../../platform/ipc/workspace', () => ({ executeAction: native.execute, nativeError: String }))
-vi.mock('../../../platform/diagnostics/faults', () => ({ reportFault: native.fault }))
+vi.mock('../../../platform/diagnostics/faults', () => ({ reportFault: vi.fn(), noteFault: native.fault }))
 vi.mock('../../../platform/audio/speech-player', () => ({ playSpeechAudio: native.player }))
 function snapshot(ids: string[], operation = true): ConversationSnapshot {
   return { conversationId: 'chat', sessionId: 'session', revision: ids.length, messages: ids.map((id, i) => ({ id, sequence: i, role: 'assistant', text: id })), turns: operation ? ids.map(id => ({ speech: { id: `speech-${id}`, state: 'running', sourceMessageId: id } })) : [] } as unknown as ConversationSnapshot
