@@ -12,12 +12,17 @@ pub fn scope(target: &ResolvedTarget, install: &str) -> Result<String> {
         target.credential
     ]))?))
 }
+/// Raise this whenever the service starts to read a voice differently: what is kept on this
+/// device under a name was read by whoever had it then.
+const READERS: &str = "speech-local-v4";
+
 pub fn request_key(scope: &str, input: &SpeechInput) -> Result<String> {
     Ok(digest(&serde_json::to_vec(&json!([
-        "speech-local-v3",
+        READERS,
         scope,
         input.text,
         input.language,
-        input.language_tag
+        input.language_tag,
+        input.voice
     ]))?))
 }

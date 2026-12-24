@@ -9,9 +9,24 @@
     {
       "name": "previews",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "1421"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "1421"
+      ],
       "port": 1421,
       "url": "http://127.0.0.1:1421"
+    },
+    {
+      "name": "local-server",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "server:local"
+      ],
+      "port": 8765
     }
   ]
 }

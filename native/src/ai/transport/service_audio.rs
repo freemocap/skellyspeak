@@ -6,6 +6,10 @@ use crate::model::{AppError, ConnectionRoute, ErrorCode, Result};
 #[cfg(test)]
 use base64::{Engine, engine::general_purpose::STANDARD};
 
+/// Names the voice that suits whoever is speaking. A header rather than part of the body,
+/// because a service that does not know voices ignores it and reads with the one it has.
+const VOICE: &str = "x-skellyspeak-voice";
+
 pub(in crate::ai) fn validate(input: &SpeechInput) -> Result<()> {
     if crate::configuration::speech::primary(&input.language_tag).is_none()
         || input.text.trim().is_empty()
@@ -120,6 +124,7 @@ pub(super) async fn synthesize_stream_live(
             .post(&target.url)
             .header(reqwest::header::ACCEPT, "application/x-ndjson")
             .header(reqwest::header::CONTENT_TYPE, "application/json")
+            .header(VOICE, &input.voice)
             .body(body);
         if !key.is_empty() {
             request = request.bearer_auth(key);
@@ -318,11 +323,12 @@ mod tests {
             }
             let request = String::from_utf8(request).unwrap();
             assert!(request.starts_with("POST /v1/audio/speech"));
-            assert!(
-                request
-                    .to_lowercase()
-                    .contains("authorization: bearer server-token")
-            );
+            for header in [
+                "authorization: bearer server-token",
+                "x-skellyspeak-voice: coral",
+            ] {
+                assert!(request.to_lowercase().contains(header), "{header}");
+            }
             let value: serde_json::Value =
                 serde_json::from_str(request.split_once("\r\n\r\n").unwrap().1).unwrap();
             assert_eq!(value, expected);
@@ -344,7 +350,7 @@ mod tests {
                 &SpeechInput {
                     language_tag: "es-MX".into(),
                     text: source.into(),
-                    voice: "alloy".into(),
+                    voice: "coral".into(),
                     language: "Spanish — Mexico".into(),
                 },
                 "install",

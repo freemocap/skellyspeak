@@ -16,7 +16,7 @@ fn speech_identity_preserves_exact_inputs_and_effective_access_scope() {
         language_tag: "en".into(),
         text: "\u{00e9}".into(),
         language: "fr".into(),
-        voice: "unused".into(),
+        voice: "coral".into(),
     };
     let key = speech::request_key(&scope, &input).unwrap();
     let mut tagged = input.clone();
@@ -33,8 +33,10 @@ fn speech_identity_preserves_exact_inputs_and_effective_access_scope() {
         assert_ne!(key, speech::request_key(&scope, &changed).unwrap());
     }
     changed = input.clone();
-    changed.voice = "different-unused-voice".into();
-    assert_eq!(key, speech::request_key(&scope, &changed).unwrap());
+    // Somebody else says the same words in another voice.
+    changed.voice = "ash".into();
+    assert_ne!(key, speech::request_key(&scope, &changed).unwrap());
+    changed = input.clone();
     changed.language = "other-language-tag".into();
     assert_ne!(key, speech::request_key(&scope, &changed).unwrap());
     let mut changed_target = target.clone();

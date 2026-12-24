@@ -66,6 +66,7 @@ import server.app.identity.auth_store as auth_store
 import server.app.config as config
 import server.app.accounting.quota as quota
 import server.app.inference.streaming as streaming
+import server.app.inference.voices as voices
 import server.app.diagnostics.observability as observability
 import server.app.diagnostics.runtime as runtime
 import server.app.diagnostics.provider_errors as provider_errors
@@ -900,7 +901,7 @@ async def protocol(who: quota.Principal = Depends(diagnostic_user), verify_provi
             "audio": {"version": 3, "routing": audio_service.availability(CFG), "transcription_provider": "groq",
                       "transcription_models": ["whisper-large-v3", "whisper-large-v3-turbo"] + (["scribe_v2"] if CFG.elevenlabs_key else []),
                       "speech_provider": "elevenlabs", "speech_model": CFG.tts_model,
-                      "speech_stream_versions": [3],
+                      "speech_stream_versions": [3], "speech_voices": sorted(voices.VOICES),
                       "speech_ready": bool(CFG.elevenlabs_key and CFG.elevenlabs_voice_id)}}
     if verify_providers:
         result["providers"] = await provider_health.check(CFG)

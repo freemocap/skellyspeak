@@ -29,6 +29,7 @@ app/diagnostics/*
 !app/inference/__init__.py
 !app/inference/grouped.py
 !app/inference/contracts.py
+!app/inference/voices.py
 !app/inference/model_routing.py
 !app/inference/streaming.py
 !app/inference/audio_input.py

@@ -584,9 +584,13 @@ the version 3 relay contract. No deployment is implicit in source edits.
 Set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` in the private local environment.
 The public sample uses George (`JBFqnCBsd6RMkjVDRZzb`). Synthesis currently binds
 `eleven_v3`; transcription uses the requested model. Missing provider credentials
-fail before provider submission. The service-wide voice is explicit; it does not map persona
-OpenAI voice names onto invented ElevenLabs equivalents. Native clients use their selected service connection for both audio tasks.
-The voice catalog remains later work.
+fail before provider submission. Native clients use their selected service connection for both audio tasks.
+
+A speech request may name a voice in the header `X-SkellySpeak-Voice`. The names are the app's
+own: it gives everybody in a village one that suits them. `app/inference/voices.py` alone decides
+which ElevenLabs voice reads for each; `/v1/protocol` lists the names as `audio.speech_voices`.
+Any other name, or none, is read with `ELEVENLABS_VOICE_ID`. Being a header, it is ignored by a
+service that does not know voices, so an app may always send it.
 
 Audio allowance rates are estimates: 111,000 microdollars/hour for Whisper Large v3,
 40,000 for Whisper Large v3 Turbo and 220,000 for Scribe transcription

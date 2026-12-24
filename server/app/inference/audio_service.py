@@ -13,7 +13,7 @@ import httpx
 from fastapi import HTTPException
 from fastapi.responses import JSONResponse
 
-from server.app.inference import audio_input
+from server.app.inference import audio_input, voices
 from server.app.inference.transcription_languages import availability
 from server.app.inference.audio_contracts import AudioFailure, SynthesisRequest, TranscriptionRequest
 from server.app.inference.elevenlabs import ElevenLabs
@@ -121,7 +121,8 @@ async def synthesize(request, who, cfg, reserve, settle, read_body):
         if not valid:
             raise HTTPException(400, "Invalid speech source text.")
         # [@elevenlabs_pricing_20260918] Explicit service rate, not actual billing.
-        source = SynthesisRequest(model, cfg.elevenlabs_voice_id, text, language_code=code)
+        voice = voices.voice_for(request.headers.get(voices.HEADER), cfg.elevenlabs_voice_id)
+        source = SynthesisRequest(model, voice, text, language_code=code)
         limit = 2_000 if model == "eleven_v4_turbo" else 5_000
         if len(text) > limit:
             raise HTTPException(400, "Speech exceeds provider input limit.")

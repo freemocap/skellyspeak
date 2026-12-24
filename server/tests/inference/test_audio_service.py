@@ -9,6 +9,7 @@ import httpx
 import pytest
 
 from server.app import main
+from server.app.inference import voices
 from server.tests.inference.test_proxy import proxy, upstream
 from server.tests.accounting.test_budget import ledger
 
@@ -44,6 +45,23 @@ async def test_speech_route_converts_request_and_accounts_estimate(proxy, ledger
     assert row["status"] == "settled" and row["cost_basis"] == "estimate"
     assert row["actual_micros"] == len("[Spanish — Mexico accent]\nGracias.") * 100
     assert row["provider_id"] == "speech-receipt"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("name, voice", [("coral", voices.VOICES["coral"]), ("ash", voices.VOICES["ash"]),
+    ("alloy", "fixtureVoice"), ("../../v1/user", "fixtureVoice"), ("", "fixtureVoice"), (None, "fixtureVoice")])
+@pytest.mark.parametrize("model", ["eleven_v3", "eleven_v4_turbo"])
+async def test_a_known_voice_reads_and_any_other_name_leaves_it_to_the_configured_one(proxy, ledger, monkeypatch, name, voice, model):
+    asked = []
+    def respond(request):
+        body = json.loads(request.content)
+        asked.append(body["inputs"][0]["voice_id"] if "inputs" in body else request.url.path.split("/")[3])
+        return httpx.Response(200, json={"audio_base64": base64.b64encode(b"\0\0").decode(), "alignment": None})
+    upstream(monkeypatch, respond)
+    response = await proxy.post("/v1/audio/speech", json={"language_code": None, "model": model, "text": "Hola"},
+        headers={} if name is None else {voices.HEADER: name})
+    assert response.status_code == 200, response.text
+    assert asked == [voice]
 
 
 @pytest.mark.asyncio
