@@ -51,6 +51,8 @@ android {
     buildTypes {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
+            // Told apart from the published app where both are installed.
+            manifestPlaceholders["appLabel"] = "SkellySpeak Dev"
             isDebuggable = true
             isJniDebuggable = true
             isMinifyEnabled = false

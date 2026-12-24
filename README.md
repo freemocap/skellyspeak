@@ -173,7 +173,7 @@ npm run tauri -- android build --debug --apk --target aarch64 --ci --config '{"v
 adb install -r native/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
 ```
 
-Keep the config version equal to `native/Cargo.toml`. This installs **SkellySpeak**
+Keep the config version equal to `native/Cargo.toml`. This installs **SkellySpeak Dev**
 using `com.freemocap.skellyspeak` and the normal `skellyspeak://auth` callback.
 Uninstall a differently signed release before the first local install; subsequent
 local builds update the same app. The APK bundles the interface and works without

@@ -3,5 +3,8 @@
     <style name="Theme.skellyspeak" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- See values/themes.xml: keyboard must resize the window. -->
         <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+        <item name="android:windowBackground">@color/frame</item>
+        <item name="android:statusBarColor">@color/frame</item>
+        <item name="android:navigationBarColor">@color/frame</item>
     </style>
 </resources>

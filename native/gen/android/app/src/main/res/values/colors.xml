@@ -6,4 +6,7 @@
     <color name="ic_launcher_background">#0C1420</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Behind the system's own bars, and what shows until the app has drawn itself: the wood of
+         the app's top bar by day, and of the frame around it by night. -->
+    <color name="frame">#FFE3B984</color>
 </resources>

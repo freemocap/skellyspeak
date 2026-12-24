@@ -6,5 +6,8 @@
              adjustResize (keyboard covers the input). Opt out — we're a
              chat-style app and want the window to shrink above the keyboard. -->
         <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+        <item name="android:windowBackground">@color/frame</item>
+        <item name="android:statusBarColor">@color/frame</item>
+        <item name="android:navigationBarColor">@color/frame</item>
     </style>
 </resources>
