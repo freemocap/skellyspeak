@@ -1,6 +1,7 @@
 //! Villagers begin with a line written for them where the learner is only beginning.
 use super::*;
-use crate::conversations::{direction::ConversationStartConfig, phrase_start};
+use crate::ai::graph::*;
+use crate::conversations::direction::ConversationStartConfig;
 use crate::model::Difficulty;
 use crate::world::{CreateVillageInput, store as world, villagers};
 
@@ -94,25 +95,66 @@ fn somebody_who_is_only_beginning_hears_a_line_that_was_written_down() {
         Difficulty::AbsoluteZero,
     );
     let context = captured(&store, &turn);
-    assert_eq!(context["phraseSeed"]["text"], hello);
-    assert_eq!(context["phraseSeed"]["villageOpener"], "meet");
-    let messages = context["messages"].as_array().unwrap();
-    assert_eq!(messages.len(), 2);
     assert_eq!(
-        serde_json::from_str::<serde_json::Value>(messages[1]["content"].as_str().unwrap())
-            .unwrap(),
-        serde_json::json!({ "phrase": hello })
+        context["writtenLine"],
+        serde_json::json!({ "source": "meet", "text": hello })
     );
+    // Whoever helps with an answer still knows who is speaking and where.
+    assert_eq!(context["messages"].as_array().unwrap().len(), 1);
     assert_eq!(context["speechVoice"], "coral");
+}
 
-    // Marks, capitals and punctuation may come back differently; the words may not.
-    for said in [hello, "مرحبا! أنا ليلى. شو اسمك؟", "مرحبا أنا ليلى شو اسمك"]
-    {
-        phrase_start::validate(&store.connection, &turn, said).unwrap();
+/// Nothing an AI could do can keep somebody from saying hello, and it costs nothing.
+#[tokio::test]
+async fn a_line_that_was_written_down_is_said_without_asking_anybody() {
+    let (_dir, mut store, _) = setup();
+    let (chat, turn) = greeted(
+        &mut store,
+        "oaxaca-valley",
+        "guide",
+        Difficulty::AbsoluteZero,
+    );
+    // No provider can be reached; only work done on this computer is taken up.
+    for _ in 0..12 {
+        let claim = store
+            .graph_runtime
+            .next(
+                &mut store.connection,
+                false,
+                &store.config,
+                &store.session_id,
+            )
+            .unwrap();
+        let Some(claim) = claim else { break };
+        assert_eq!(claim.resource, Resource::Local);
+        let report = claim
+            .invocation
+            .execute(EvidenceLimits {
+                observations: 16,
+                bytes: 65536,
+            })
+            .await;
+        store
+            .graph_runtime
+            .finish(&mut store.connection, &chat, &turn, report)
+            .unwrap();
     }
-    for said in ["مرحبًا! أنا ليلى. شو هاد؟", "أنا ليلى.", ""] {
-        assert!(phrase_start::validate(&store.connection, &turn, said).is_err());
-    }
+    let said = store.conversation_snapshot(&chat, None).unwrap().messages;
+    assert_eq!(said.len(), 1);
+    assert_eq!(said[0].text, "¡Hola! Soy Itzel. ¿Cómo te llamas?");
+    let graph = store
+        .graph_runtime
+        .inspection(&store.connection, &chat, &turn)
+        .unwrap()
+        .unwrap();
+    assert_eq!(graph.nodes["reply"], Disposition::Adopted);
+    let sent: i64 = store
+        .connection
+        .query_row("SELECT count(*) FROM graph_transport_identities", [], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    assert_eq!(sent, 0);
 }
 
 #[test]
@@ -120,7 +162,7 @@ fn who_speaks_and_how_far_along_the_learner_is_decide_the_first_line() {
     let (_dir, mut store, _) = setup();
     let mut line = |villager, level| {
         let (_, turn) = greeted(&mut store, "oaxaca-valley", villager, level);
-        captured(&store, &turn)["phraseSeed"]["text"]
+        captured(&store, &turn)["writtenLine"]["text"]
             .as_str()
             .map(str::to_owned)
     };

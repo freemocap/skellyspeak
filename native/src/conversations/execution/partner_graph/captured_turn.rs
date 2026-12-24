@@ -169,6 +169,11 @@ pub fn inputs(
                 messages,
                 source_ids: read(captured, "sourceIds")?,
             },
+            written_line: if matches!(kind, context::Kind::WrittenOpening) {
+                Some(read(&captured["writtenLine"], "text")?)
+            } else {
+                None
+            },
             learner_source,
             reply_source_id,
             languages: translation_graph::Languages {

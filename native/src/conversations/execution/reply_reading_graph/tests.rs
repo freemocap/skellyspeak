@@ -23,6 +23,7 @@ fn captured(kind: context::Kind) -> Captured {
         credential: None,
     };
     Captured {
+        written_line: None,
         context: context::Captured {
             kind,
             messages,

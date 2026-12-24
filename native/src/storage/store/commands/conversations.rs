@@ -46,7 +46,7 @@ impl Handlers<'_> {
         };
         let kind = match (&learner_message, &line) {
             (Some(_), _) => crate::conversations::execution::context::Kind::Reply,
-            (None, Some(_)) => crate::conversations::execution::context::Kind::SeededOpening,
+            (None, Some(_)) => crate::conversations::execution::context::Kind::WrittenOpening,
             (None, None) => crate::conversations::execution::context::Kind::Opening,
         };
         let id = crate::conversations::openers::accept_native(
@@ -58,13 +58,7 @@ impl Handlers<'_> {
             learner_message,
         )?;
         if let Some((opener, line)) = line {
-            crate::conversations::phrase_start::capture_line(
-                self.tx,
-                &id,
-                serde_json::json!({"villageOpener":opener}),
-                &line,
-                &self.config.conversation_prompt().visit.first_line,
-            )?;
+            crate::conversations::execution::written::assign(self.tx, &id, &opener, &line)?;
         }
         self.conversation_scope = Some(conversation_id);
         self.graph_admission = Some((

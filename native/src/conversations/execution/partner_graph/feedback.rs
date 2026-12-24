@@ -68,7 +68,10 @@ pub(super) fn capture(
             .map(|(name, value)| (format!("feedback_{name}"), value))
             .collect())
         }
-        (context::Kind::Opening | context::Kind::SeededOpening, None) => Ok(BTreeMap::new()),
+        (
+            context::Kind::Opening | context::Kind::SeededOpening | context::Kind::WrittenOpening,
+            None,
+        ) => Ok(BTreeMap::new()),
         _ => Err(invalid()),
     }
 }

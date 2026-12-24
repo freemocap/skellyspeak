@@ -4,10 +4,12 @@
 //! pronunciation: a transcript is text evidence, and the recognizer that
 //! produced it has its own errors. The policy version travels with each result
 //! so an old attempt is never silently re-interpreted under new rules.
-use crate::language::matching::normalize;
 use crate::model::*;
+use regex::Regex;
 use serde::Serialize;
+use std::sync::LazyLock;
 use ts_rs::TS;
+use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 use unicode_segmentation::UnicodeSegmentation;
 
 pub const POLICY: &str = "drill-comparison-v2";
@@ -68,6 +70,43 @@ pub enum ScriptNote {
     Matches,
     Mismatch,
     Unknown,
+}
+
+/// Base-text matching is intentionally insensitive to Unicode marks in every
+/// script. Canonical decomposition exposes marks in precomposed characters;
+/// recomposition keeps unmarked graphemes (including syllables) intact.
+/// This lossy comparison is not a spelling or pronunciation assessment. Original
+/// text remains in the result; only the derived matching view is normalized.
+fn normalize(text: &str) -> (String, Vec<&'static str>) {
+    static PUNCTUATION: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"[\p{P}[:punct:]]").expect("valid Unicode punctuation pattern")
+    });
+    let composed: String = text.nfc().collect();
+    let folded = composed.to_lowercase();
+    let unmarked: String = folded
+        .nfd()
+        .filter(|c| !is_combining_mark(*c))
+        .nfc()
+        .collect();
+    let stripped = PUNCTUATION.replace_all(&unmarked, "");
+    let collapsed = stripped.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut applied = Vec::new();
+    if composed != text {
+        applied.push("unicode_nfc");
+    }
+    if folded != composed {
+        applied.push("lowercase");
+    }
+    if unmarked != folded {
+        applied.push("strip_unicode_marks");
+    }
+    if stripped != unmarked {
+        applied.push("strip_punctuation");
+    }
+    if collapsed != stripped {
+        applied.push("collapse_whitespace");
+    }
+    (collapsed, applied)
 }
 
 fn graphemes(text: &str) -> Vec<&str> {

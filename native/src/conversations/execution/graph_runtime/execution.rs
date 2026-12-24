@@ -49,6 +49,13 @@ fn owner(
                 [authority.run],
             )?;
         }
+        CommitIntent::Adopt { .. }
+            if work.is_some_and(|w| w.operation == written::operation_contract()) =>
+        {
+            graph_publication::publish_reply(db, request, |db, authority| {
+                graph_authority::check_written(db, &request.next.stamp().engine, authority)
+            })?;
+        }
         CommitIntent::Adopt { .. } => {
             let work = work.ok_or_else(|| {
                 AppError::new(ErrorCode::Internal, "Missing native adoption producer.")

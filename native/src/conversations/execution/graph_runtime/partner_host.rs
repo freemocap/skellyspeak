@@ -18,6 +18,7 @@ pub type TextProvider = Arc<
 pub struct PartnerHost {
     pub reply: Arc<Executable>,
     pub opening: Arc<Executable>,
+    pub written_opening: Arc<Executable>,
     pub playback: Arc<Executable>,
     pub gloss: Arc<Executable>,
     pub feedback: Arc<Executable>,
@@ -144,6 +145,13 @@ impl PartnerHost {
             opening: Arc::new(
                 partner_graph::compile(
                     context::Kind::Opening,
+                    providers(&text, &evidence, &speech, &lookup),
+                )
+                .map_err(error)?,
+            ),
+            written_opening: Arc::new(
+                partner_graph::compile(
+                    context::Kind::WrittenOpening,
                     providers(&text, &evidence, &speech, &lookup),
                 )
                 .map_err(error)?,

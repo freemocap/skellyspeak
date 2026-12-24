@@ -165,8 +165,6 @@ VisitPrompt {
     interaction: String,
     /// Stands in for the messaging opening: a visit starts with a greeting.
     opening: String,
-    /// For a first message that is already written.
-    first_line: String,
     /// Stands in for the easiest level, above the phrases a newcomer has been given.
     first_steps: String,
     /// One of these three says how well they know each other.
@@ -183,11 +181,10 @@ VisitPrompt {
 });
 
 impl VisitPrompt {
-    pub(super) fn parts(&self) -> [&str; 11] {
+    pub(super) fn parts(&self) -> [&str; 10] {
         [
             &self.interaction,
             &self.opening,
-            &self.first_line,
             &self.first_steps,
             &self.stranger,
             &self.acquaintance,

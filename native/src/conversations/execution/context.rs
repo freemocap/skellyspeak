@@ -9,7 +9,10 @@ use std::{collections::BTreeMap, sync::Arc};
 pub enum Kind {
     Reply,
     Opening,
+    /// The partner writes the first message around a phrase the learner chose.
     SeededOpening,
+    /// The partner's first message is written already.
+    WrittenOpening,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -61,7 +64,7 @@ pub fn validate(context: &Captured) -> Result<(), Violation> {
                 return Err(Violation::FinalUserMessage);
             }
         }
-        Kind::Opening | Kind::SeededOpening => {
+        Kind::Opening | Kind::SeededOpening | Kind::WrittenOpening => {
             let expected = if matches!(context.kind, Kind::SeededOpening) {
                 2
             } else {

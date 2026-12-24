@@ -124,6 +124,7 @@ async fn composed_partner_exchange_runs_reading_and_assessment_from_one_native_a
             credential: None,
         };
         let reply = reply_reading_graph::Captured {
+            written_line: None,
             context: context::Captured {
                 kind,
                 messages: messages.clone(),

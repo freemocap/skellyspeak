@@ -7,7 +7,7 @@ mod explanations;
 pub mod feedback;
 mod speech;
 pub mod support;
-use super::{context, prose, reply_reading_graph};
+use super::{context, prose, reply_reading_graph, written};
 use crate::{
     ai::{connections::access::ResolvedTarget, graph::*},
     language::{gloss_graph, translation_graph},
@@ -36,6 +36,9 @@ pub fn compile(kind: context::Kind, providers: Providers) -> Result<Executable> 
         providers.translation,
         providers.gloss,
     )?;
+    if matches!(kind, context::Kind::WrittenOpening) {
+        written::register(&mut registry)?;
+    }
     assessment_graph::register(&mut registry, providers.assessment)?;
     attribution_graph::register(&mut registry, providers.attribution)?;
     support_graph::register(&mut registry, providers.support)?;
@@ -44,10 +47,10 @@ pub fn compile(kind: context::Kind, providers: Providers) -> Result<Executable> 
     support_graph::explanation_snapshot::register(&mut registry, providers.available_evidence)?;
     let mut definition = reply_reading_graph::definition(kind);
     definition.contract = Contract::new(
-        if matches!(kind, context::Kind::Reply) {
-            "conversation.partner-reply"
-        } else {
-            "conversation.partner-opening"
+        match kind {
+            context::Kind::Reply => "conversation.partner-reply",
+            context::Kind::WrittenOpening => "conversation.partner-written-opening",
+            context::Kind::Opening | context::Kind::SeededOpening => "conversation.partner-opening",
         },
         1,
     );
@@ -150,7 +153,10 @@ pub fn capture(
                 &reply.install_id,
             )?
         }
-        (context::Kind::Opening | context::Kind::SeededOpening, None) => BTreeMap::new(),
+        (
+            context::Kind::Opening | context::Kind::SeededOpening | context::Kind::WrittenOpening,
+            None,
+        ) => BTreeMap::new(),
         _ => return Err(invalid()),
     };
     let mut captured = reply_reading_graph::capture(reply)?;

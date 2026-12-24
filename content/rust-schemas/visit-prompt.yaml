@@ -7,9 +7,6 @@ properties:
   closing:
     description: The reply before the last one, the last one, and any after that.
     type: string
-  first_line:
-    description: For a first message that is already written.
-    type: string
   first_steps:
     description: Stands in for the easiest level, above the phrases a newcomer has been given.
     type: string
@@ -38,7 +35,6 @@ properties:
 required:
 - acquaintance
 - closing
-- first_line
 - first_steps
 - friend
 - friend_from_hearts

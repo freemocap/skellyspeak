@@ -43,11 +43,12 @@ impl Runtime {
                 } else {
                     None
                 };
-                let graph = if matches!(kind, context::Kind::Reply) {
-                    self.partner.reply.clone()
-                } else {
-                    self.partner.opening.clone()
-                };
+                let graph = match kind {
+                    context::Kind::Reply => &self.partner.reply,
+                    context::Kind::WrittenOpening => &self.partner.written_opening,
+                    context::Kind::Opening | context::Kind::SeededOpening => &self.partner.opening,
+                }
+                .clone();
                 let inputs = partner_graph::captured_turn::inputs(
                     kind,
                     &captured,

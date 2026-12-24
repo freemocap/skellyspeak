@@ -26,6 +26,7 @@ async fn admitted_reply_identity_is_the_published_message_identity() {
         credential: Some("reference".into()),
     };
     let capture = reply_reading_graph::capture(reply_reading_graph::Captured {
+        written_line: None,
         context: context::Captured {
             kind: context::Kind::Reply,
             messages: vec![

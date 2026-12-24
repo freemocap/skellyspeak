@@ -28,8 +28,7 @@ const GAP = '…'
 const LOST = ['dont-understand', 'say-again', 'slowly']
 
 /** The letters of a line. Vowel marks, capitals, spacing and punctuation may be written
- * differently without anything else having been said; native compares them the same way,
- * in `native/src/language/matching.rs`. */
+ * differently without anything else having been said. */
 const letters = (text: string): string => text.normalize('NFD').replace(/[\p{M}\p{P}\p{White_Space}]/gu, '').toLowerCase()
 
 /** The first line this is, if it was written for somebody called `name` to say. */

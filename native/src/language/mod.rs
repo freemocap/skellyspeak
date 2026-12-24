@@ -3,7 +3,6 @@ pub mod gloss;
 pub mod gloss_graph;
 pub mod languages;
 pub mod linguistics;
-pub(crate) mod matching;
 pub mod source_graph;
 pub(crate) mod translation;
 pub mod translation_graph;

@@ -89,6 +89,31 @@ pub fn check_owner(
     captured: &prose::Request,
     phase: Phase,
 ) -> Result<()> {
+    let (turn, paused, held) = reply_owner(db, engine, authority)?;
+    if !matches!(phase, Phase::Adoption)
+        && ((paused && !matches!(phase, Phase::SteppedDispatch))
+            || held
+            || configuration::config(db)?.paused)
+    {
+        return Err(rejected("dispatch_paused"));
+    }
+    source_authority::check(db, &turn, &captured.context.source_ids)?;
+    access::check_captured(db, access::Capability::Chat, &captured.target)
+}
+
+/// A line that is written already was sent nowhere and quotes nobody, so there is no
+/// destination and no source to check again: only that its turn still wants it.
+pub fn check_written(db: &Connection, engine: &str, authority: &Authority<'_>) -> Result<()> {
+    reply_owner(db, engine, authority).map(|_| ())
+}
+
+/// The turn a reply belongs to while it may still be published, and whether that turn is
+/// paused or held.
+fn reply_owner(
+    db: &Connection,
+    engine: &str,
+    authority: &Authority<'_>,
+) -> Result<(String, bool, bool)> {
     if db.is_autocommit() {
         return Err(rejected("transaction_required"));
     }
@@ -99,14 +124,5 @@ pub fn check_owner(
         "SELECT t.id,t.paused,t.refusal_hold IS NOT NULL FROM turn_execution_owners o JOIN turns t ON t.id=o.turn_id JOIN conversations c ON c.id=t.conversation_id JOIN contacts contact ON contact.id=c.contact_id JOIN conversation_graph_effects e ON e.turn_id=t.id WHERE o.executor='graph' AND o.channel IN ('coach','persona_reply','persona_opening') AND o.engine_id=?1 AND o.run_id=?2 AND o.artifact_id=?3 AND e.node_key=?4 AND e.scope=?5 AND e.role=CASE o.channel WHEN 'coach' THEN 'coach_reply' ELSE o.channel END AND c.archived=0 AND contact.archived=0 AND t.state IN ('pending','assisting')",
         params![engine, authority.run, authority.artifact, authority.node, authority.scope],
         |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?))).optional()?;
-    let (turn, paused, held) = owner.ok_or_else(|| rejected("owner_revoked"))?;
-    if !matches!(phase, Phase::Adoption)
-        && ((paused && !matches!(phase, Phase::SteppedDispatch))
-            || held
-            || configuration::config(db)?.paused)
-    {
-        return Err(rejected("dispatch_paused"));
-    }
-    source_authority::check(db, &turn, &captured.context.source_ids)?;
-    access::check_captured(db, access::Capability::Chat, &captured.target)
+    owner.ok_or_else(|| rejected("owner_revoked"))
 }

@@ -1,13 +1,6 @@
 //! Exact source text seeds a partner opening; it never creates learner evidence.
-use crate::language::matching::normalize;
 use crate::model::*;
 use rusqlite::{Connection, OptionalExtension};
-
-/// The phrase has to come back unchanged.
-const EXACT: &str = "exact-phrase-1";
-/// The line has to have been said. Its vowel marks, capitals and punctuation may come back
-/// differently, as they may from anybody writing down the same words.
-const SPOKEN: &str = "spoken-line-1";
 
 pub(crate) fn source(db: &Connection, message: &str, phrase: &str) -> Result<String> {
     if phrase.trim().is_empty()
@@ -66,28 +59,6 @@ pub(crate) fn capture_source(
     phrase: &str,
     instructions: &str,
 ) -> Result<()> {
-    seed(db, turn, source, phrase, instructions, EXACT)
-}
-
-/// A line written for the partner to begin with.
-pub(crate) fn capture_line(
-    db: &Connection,
-    turn: &str,
-    source: serde_json::Value,
-    line: &str,
-    instructions: &str,
-) -> Result<()> {
-    seed(db, turn, source, line, instructions, SPOKEN)
-}
-
-fn seed(
-    db: &Connection,
-    turn: &str,
-    source: serde_json::Value,
-    phrase: &str,
-    instructions: &str,
-    policy: &str,
-) -> Result<()> {
     let raw: String = db.query_row("SELECT context FROM turns WHERE id=?1", [turn], |r| {
         r.get(0)
     })?;
@@ -116,7 +87,7 @@ fn seed(
     }
     context["phraseSeed"] = source;
     context["phraseSeed"]["text"] = phrase.into();
-    context["phraseSeed"]["policy"] = policy.into();
+    context["phraseSeed"]["policy"] = "exact-phrase-1".into();
     db.execute(
         "UPDATE turns SET context=?2 WHERE id=?1",
         rusqlite::params![turn, serde_json::to_string(&context)?],
@@ -125,17 +96,12 @@ fn seed(
 }
 
 pub(crate) fn validate(db: &Connection, turn: &str, text: &str) -> Result<()> {
-    let (phrase, policy): (Option<String>, Option<String>) = db.query_row(
-        "SELECT json_extract(context,'$.phraseSeed.text'),json_extract(context,'$.phraseSeed.policy')
-         FROM turns WHERE id=?1",
+    let phrase: Option<String> = db.query_row(
+        "SELECT json_extract(context,'$.phraseSeed.text') FROM turns WHERE id=?1",
         [turn],
-        |r| Ok((r.get(0)?, r.get(1)?)),
+        |r| r.get(0),
     )?;
-    let said = |phrase: &str| match policy.as_deref() {
-        Some(SPOKEN) => normalize(text).0.contains(&normalize(phrase).0),
-        _ => text.contains(phrase),
-    };
-    if phrase.is_some_and(|phrase| !said(&phrase)) {
+    if phrase.is_some_and(|phrase| !text.contains(&phrase)) {
         return Err(AppError::new(ErrorCode::Provider,"The opening did not contain the exact selected phrase. Retry the opening.")
             .with_diagnostics(serde_json::json!({"stage":"phrase_opening_validation","path":"text","reason":"exact_phrase_missing","expected":"opening containing the unchanged source phrase"})));
     }

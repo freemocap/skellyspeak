@@ -23,6 +23,7 @@ mod snapshots;
 mod source_authority;
 mod speech;
 mod turns;
+pub(crate) mod written;
 
 use crate::ai::connections::configuration::active_credential;
 use crate::ai::connections::configuration::config;
