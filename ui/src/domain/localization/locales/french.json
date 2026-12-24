@@ -1706,7 +1706,6 @@
   "Earning coins": "Gagner des pièces",
   "Other": "Autre",
   "You spoke with {name}, so the next thing you ask for is cheaper.": "Vous avez parlé avec {name} : la prochaine chose que vous demanderez coûtera moins cher.",
-  "Ask {name} for something in conversation and it costs less.": "Demandez quelque chose à {name} pendant la conversation : cela coûte moins cher.",
   "Ask for it: {item}, {count} coins": {
     "few": "Demander : {item}, {count} pièces",
     "many": "Demander : {item}, {count} pièces",
@@ -1716,15 +1715,6 @@
     "zero": "Demander : {item}, {count} pièces"
   },
   "Ask": "Demander",
-  "Point at it: {item}, {count} coins": {
-    "few": "Montrer du doigt : {item}, {count} pièces",
-    "many": "Montrer du doigt : {item}, {count} pièces",
-    "one": "Montrer du doigt : {item}, {count} pièce",
-    "other": "Montrer du doigt : {item}, {count} pièces",
-    "two": "Montrer du doigt : {item}, {count} pièces",
-    "zero": "Montrer du doigt : {item}, {count} pièces"
-  },
-  "Point": "Montrer",
   "Bag and coins: {count} coins": {
     "few": "Sac et pièces : {count} pièces",
     "many": "Sac et pièces : {count} pièces",
@@ -1840,11 +1830,7 @@
   "That microphone isn't connected": "Ce micro n'est pas connecté",
   "Plug it back in, or record with another one.": "Rebranchez-le, ou enregistrez avec un autre.",
   "Use the system's microphone": "Utiliser le micro du système",
-  "Village music volume": "Volume de la musique du village",
   "Write this": "Écrire cette phrase",
-  "Music and sounds": "Musique et sons",
-  "Turn sound on": "Activer le son",
-  "Turn sound off": "Couper le son",
   "Replies on this visit: {done} of {total}": "Réponses pendant cette visite : {done} sur {total}",
   "Or stay and talk as long as you like.": "Ou restez discuter aussi longtemps que vous voulez.",
   "Say goodbye": "Dire au revoir",
@@ -1919,7 +1905,6 @@
   "Things are either “un” or “una”. Learn the little word together with the thing.": "Les noms prennent « un » ou « una ». Apprenez ce petit mot avec le nom.",
   "The end of a verb tells who is doing it, so the words for “I” and “you” are often left out.": "La fin du verbe dit qui fait l’action ; les mots pour « je » et « tu » sont donc souvent omis.",
   "Resize the conversation": "Redimensionner la conversation",
-  "Village sounds volume": "Volume des sons du village",
   "Your friendship with {name}": "Votre amitié avec {name}",
   "{done} of {total} points to the next heart": "{done} points sur {total} avant le prochain cœur",
   "A reply they understand: {reply}. A finished visit: {visit}. Presents count too.": "Une réponse comprise : {reply}. Une visite terminée : {visit}. Les cadeaux comptent aussi.",
@@ -1932,7 +1917,6 @@
   "A reply they understand: {reply}. Something bought: {purchase}. A place improved: {upgrade}.": "Une réponse comprise : {reply}. Un achat : {purchase}. Un lieu amélioré : {upgrade}.",
   "Level {level} opens": "Le niveau {level} ouvre",
   "Music": "Musique",
-  "Footsteps and surroundings": "Pas et ambiance",
   "Expand the conversation": "Agrandir la conversation",
   "Make it smaller": "Réduire",
   "Make it larger": "Agrandir",
@@ -1942,5 +1926,10 @@
   "{village} is at level {now}, with {done} of the {total} points it takes.": "{village} est au niveau {now}, avec {done} des {total} points nécessaires.",
   "Talking, buying and building all raise the village level.": "Parler, acheter et construire font tous monter le niveau du village.",
   "{place}, from village level {level}": "{place}, à partir du niveau {level} du village",
-  "Back to where you are": "Revenir à votre place"
+  "Back to where you are": "Revenir à votre place",
+  "Music volume": "Volume de la musique",
+  "Voice": "Voix",
+  "Turn on music and effects": "Remettre la musique et les effets",
+  "Turn off music and effects": "Couper la musique et les effets",
+  "Presents for people here. Ask {name} for one in conversation and it costs less.": "Des cadeaux pour les gens d’ici. Demandez-en un à {name} dans la conversation : c’est moins cher."
 }

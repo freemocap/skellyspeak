@@ -1706,7 +1706,6 @@
   "Earning coins": "Earning coins",
   "Other": "Other",
   "You spoke with {name}, so the next thing you ask for is cheaper.": "You spoke with {name}, so the next thing you ask for is cheaper.",
-  "Ask {name} for something in conversation and it costs less.": "Ask {name} for something in conversation and it costs less.",
   "Ask for it: {item}, {count} coins": {
     "few": "Ask for it: {item}, {count} coins",
     "many": "Ask for it: {item}, {count} coins",
@@ -1716,15 +1715,6 @@
     "zero": "Ask for it: {item}, {count} coins"
   },
   "Ask": "Ask",
-  "Point at it: {item}, {count} coins": {
-    "few": "Point at it: {item}, {count} coins",
-    "many": "Point at it: {item}, {count} coins",
-    "one": "Point at it: {item}, {count} coin",
-    "other": "Point at it: {item}, {count} coins",
-    "two": "Point at it: {item}, {count} coins",
-    "zero": "Point at it: {item}, {count} coins"
-  },
-  "Point": "Point",
   "Bag and coins: {count} coins": {
     "few": "Bag and coins: {count} coins",
     "many": "Bag and coins: {count} coins",
@@ -1840,11 +1830,7 @@
   "That microphone isn't connected": "That microphone isn't connected",
   "Plug it back in, or record with another one.": "Plug it back in, or record with another one.",
   "Use the system's microphone": "Use the system's microphone",
-  "Village music volume": "Village music volume",
   "Write this": "Write this",
-  "Music and sounds": "Music and sounds",
-  "Turn sound on": "Turn sound on",
-  "Turn sound off": "Turn sound off",
   "Replies on this visit: {done} of {total}": "Replies on this visit: {done} of {total}",
   "Or stay and talk as long as you like.": "Or stay and talk as long as you like.",
   "Say goodbye": "Say goodbye",
@@ -1919,7 +1905,6 @@
   "Things are either “un” or “una”. Learn the little word together with the thing.": "Things are either “un” or “una”. Learn the little word together with the thing.",
   "The end of a verb tells who is doing it, so the words for “I” and “you” are often left out.": "The end of a verb tells who is doing it, so the words for “I” and “you” are often left out.",
   "Resize the conversation": "Resize the conversation",
-  "Village sounds volume": "Village sounds volume",
   "Your friendship with {name}": "Your friendship with {name}",
   "{done} of {total} points to the next heart": "{done} of {total} points to the next heart",
   "A reply they understand: {reply}. A finished visit: {visit}. Presents count too.": "A reply they understand: {reply}. A finished visit: {visit}. Presents count too.",
@@ -1932,7 +1917,6 @@
   "A reply they understand: {reply}. Something bought: {purchase}. A place improved: {upgrade}.": "A reply they understand: {reply}. Something bought: {purchase}. A place improved: {upgrade}.",
   "Level {level} opens": "Level {level} opens",
   "Music": "Music",
-  "Footsteps and surroundings": "Footsteps and surroundings",
   "Expand the conversation": "Expand the conversation",
   "Make it smaller": "Make it smaller",
   "Make it larger": "Make it larger",
@@ -1942,5 +1926,10 @@
   "{village} is at level {now}, with {done} of the {total} points it takes.": "{village} is at level {now}, with {done} of the {total} points it takes.",
   "Talking, buying and building all raise the village level.": "Talking, buying and building all raise the village level.",
   "{place}, from village level {level}": "{place}, from village level {level}",
-  "Back to where you are": "Back to where you are"
+  "Back to where you are": "Back to where you are",
+  "Music volume": "Music volume",
+  "Voice": "Voice",
+  "Turn on music and effects": "Turn on music and effects",
+  "Turn off music and effects": "Turn off music and effects",
+  "Presents for people here. Ask {name} for one in conversation and it costs less.": "Presents for people here. Ask {name} for one in conversation and it costs less."
 }

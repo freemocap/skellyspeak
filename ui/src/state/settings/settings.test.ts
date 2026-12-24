@@ -8,6 +8,8 @@ import type { Settings } from '../../types'
 const native = vi.hoisted(() => ({ get: vi.fn(), save: vi.fn() }))
 vi.mock('../../platform/ipc/tauri', () => ({ getSettings: native.get, saveSettings: native.save, languageFor: () => null, languages: () => [{ code: 'french', defaultVariety: 'french-france' }, { code: 'german', defaultVariety: 'german-germany' }] }))
 vi.mock('../../platform/diagnostics/faults', () => ({ reportFault: vi.fn() }))
+const heard = vi.hoisted(() => vi.fn())
+vi.mock('../../platform/audio/audio-volume', () => ({ configureAudioVolumes: heard }))
 
 /// The record Rust owns. Only the fields a test reads are meaningful; a write
 /// sends the whole thing back, which is what the assertions compare.
@@ -37,6 +39,22 @@ it('reads the record without counting a read as a change', async () => {
   // The revision means "a write has landed": a read must not look like one, or
   // every mount would clear the shell's "you changed something" effects.
   expect(useSettingsStore.getState().revision).toBe(0)
+})
+
+it('lets a volume be heard while its slider moves, and writes it once that rests', async () => {
+  vi.useFakeTimers()
+  try {
+    native.get.mockResolvedValue(record({ voice_volume: 100, effects_volume: 20 }))
+    await useSettingsStore.getState().load()
+    for (const value of [80, 60, 55]) useSettingsStore.getState().setVolume('voice_volume', value)
+    useSettingsStore.getState().setVolume('effects_volume', 10)
+    expect(heard.mock.calls.map(([settings]) => [settings.voice_volume, settings.effects_volume])).toEqual([[80, 20], [60, 20], [55, 20], [55, 10]])
+    expect(useSettingsStore.getState().settings).toMatchObject({ voice_volume: 55, effects_volume: 10 })
+    expect(native.save).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(600)
+    expect(native.save).toHaveBeenCalledOnce()
+    expect(native.save.mock.calls[0][0]).toMatchObject({ voice_volume: 55, effects_volume: 10 })
+  } finally { vi.useRealTimers() }
 })
 
 it('counts a read of something another surface wrote as a change', async () => {

@@ -1706,7 +1706,6 @@
   "Earning coins": "赚取金币",
   "Other": "其他",
   "You spoke with {name}, so the next thing you ask for is cheaper.": "你和{name}聊过了，接下来开口要的东西会便宜一些。",
-  "Ask {name} for something in conversation and it costs less.": "在对话中向{name}开口要东西，会便宜一些。",
   "Ask for it: {item}, {count} coins": {
     "few": "开口要：{item}，{count} 枚金币",
     "many": "开口要：{item}，{count} 枚金币",
@@ -1716,15 +1715,6 @@
     "zero": "开口要：{item}，{count} 枚金币"
   },
   "Ask": "开口要",
-  "Point at it: {item}, {count} coins": {
-    "few": "用手指：{item}，{count} 枚金币",
-    "many": "用手指：{item}，{count} 枚金币",
-    "one": "用手指：{item}，{count} 枚金币",
-    "other": "用手指：{item}，{count} 枚金币",
-    "two": "用手指：{item}，{count} 枚金币",
-    "zero": "用手指：{item}，{count} 枚金币"
-  },
-  "Point": "用手指",
   "Bag and coins: {count} coins": {
     "few": "背包和金币：{count} 枚金币",
     "many": "背包和金币：{count} 枚金币",
@@ -1840,11 +1830,7 @@
   "That microphone isn't connected": "该麦克风未连接",
   "Plug it back in, or record with another one.": "重新插上，或者用另一个麦克风录音。",
   "Use the system's microphone": "使用系统麦克风",
-  "Village music volume": "村庄音乐音量",
   "Write this": "写这句",
-  "Music and sounds": "音乐和声音",
-  "Turn sound on": "打开声音",
-  "Turn sound off": "关闭声音",
   "Replies on this visit: {done} of {total}": "本次拜访的回复：{done}/{total}",
   "Or stay and talk as long as you like.": "或者留下来，想聊多久就聊多久。",
   "Say goodbye": "告别",
@@ -1919,7 +1905,6 @@
   "Things are either “un” or “una”. Learn the little word together with the thing.": "名词要么用 “un”，要么用 “una”。把这个小词和名词一起记。",
   "The end of a verb tells who is doing it, so the words for “I” and “you” are often left out.": "动词的词尾表明是谁在做，所以“我”和“你”常常省略。",
   "Resize the conversation": "调整对话大小",
-  "Village sounds volume": "村庄音效音量",
   "Your friendship with {name}": "你与{name}的友谊",
   "{done} of {total} points to the next heart": "距离下一颗心：{done}/{total}分",
   "A reply they understand: {reply}. A finished visit: {visit}. Presents count too.": "一条被听懂的回复：{reply}。完成一次拜访：{visit}。送礼物也算。",
@@ -1932,7 +1917,6 @@
   "A reply they understand: {reply}. Something bought: {purchase}. A place improved: {upgrade}.": "一条被听懂的回复：{reply}。买一样东西：{purchase}。改善一个地方：{upgrade}。",
   "Level {level} opens": "等级{level}开放",
   "Music": "音乐",
-  "Footsteps and surroundings": "脚步和环境声",
   "Expand the conversation": "展开对话",
   "Make it smaller": "缩小",
   "Make it larger": "放大",
@@ -1942,5 +1926,10 @@
   "{village} is at level {now}, with {done} of the {total} points it takes.": "{village}现在是等级{now}，已有所需{total}分中的{done}分。",
   "Talking, buying and building all raise the village level.": "交谈、购物和建设都会提升村庄等级。",
   "{place}, from village level {level}": "{place}，村庄等级{level}起",
-  "Back to where you are": "回到你所在的位置"
+  "Back to where you are": "回到你所在的位置",
+  "Music volume": "音乐音量",
+  "Voice": "人声",
+  "Turn on music and effects": "开启音乐和音效",
+  "Turn off music and effects": "关闭音乐和音效",
+  "Presents for people here. Ask {name} for one in conversation and it costs less.": "送给这里的人的礼物。在对话中向{name}要，会更便宜。"
 }

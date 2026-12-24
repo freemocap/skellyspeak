@@ -10,6 +10,9 @@ import { TUNES, tuneOf } from './tunes'
 /** Volumes are set by ear: half way along the slider should sound half as loud, and how loud
  * something sounds grows more slowly than its waves do. */
 const byEar = (percent: number) => (percent / 100) ** (5 / 3)
+/** Footsteps, wind and water against the app's other effects, which share their volume: at the
+ * volume those start with, they are only just there. */
+const UNDERFOOT = 0.87
 
 /** Everything there is to hear in the world while it is on screen: the music of the place,
  * and by day and by night what lives there. `water` is how near the learner is to some. */
@@ -23,12 +26,13 @@ export function useWorldSound({ active, catalog, village, now, water, talking }:
   talking: boolean
 }): void {
   const settings = useSettingsStore(state => state.settings)
-  const { music, sounds, muted } = useWorldSoundStore()
+  const { music, muted } = useWorldSoundStore()
   const master = settings?.master_volume ?? 100
+  const effects = settings?.effects_volume ?? 0
   useEffect(() => {
     const all = muted ? 0 : byEar(master)
-    setWorldVolumes({ music: all * byEar(music), effects: all * byEar(sounds) })
-  }, [master, music, sounds, muted])
+    setWorldVolumes({ music: all * byEar(music), effects: all * UNDERFOOT * effects / 100 })
+  }, [master, music, effects, muted])
 
   const night = village !== null && darkness(sunHeight(village.globeLat, village.globeLon, now)) > 0.6
   const place = useMemo((): Place | null => {

@@ -1706,7 +1706,6 @@
   "Earning coins": "Ganhar moedas",
   "Other": "Outros",
   "You spoke with {name}, so the next thing you ask for is cheaper.": "Você conversou com {name}, então a próxima coisa que pedir sai mais barata.",
-  "Ask {name} for something in conversation and it costs less.": "Peça algo a {name} durante a conversa e custa menos.",
   "Ask for it: {item}, {count} coins": {
     "few": "Pedir: {item}, {count} moedas",
     "many": "Pedir: {item}, {count} moedas",
@@ -1716,15 +1715,6 @@
     "zero": "Pedir: {item}, {count} moedas"
   },
   "Ask": "Pedir",
-  "Point at it: {item}, {count} coins": {
-    "few": "Apontar: {item}, {count} moedas",
-    "many": "Apontar: {item}, {count} moedas",
-    "one": "Apontar: {item}, {count} moeda",
-    "other": "Apontar: {item}, {count} moedas",
-    "two": "Apontar: {item}, {count} moedas",
-    "zero": "Apontar: {item}, {count} moedas"
-  },
-  "Point": "Apontar",
   "Bag and coins: {count} coins": {
     "few": "Bolsa e moedas: {count} moedas",
     "many": "Bolsa e moedas: {count} moedas",
@@ -1840,11 +1830,7 @@
   "That microphone isn't connected": "Esse microfone não está conectado",
   "Plug it back in, or record with another one.": "Reconecte-o ou grave com outro.",
   "Use the system's microphone": "Usar o microfone do sistema",
-  "Village music volume": "Volume da música da vila",
   "Write this": "Escrever isto",
-  "Music and sounds": "Música e sons",
-  "Turn sound on": "Ativar o som",
-  "Turn sound off": "Desativar o som",
   "Replies on this visit: {done} of {total}": "Respostas nesta visita: {done} de {total}",
   "Or stay and talk as long as you like.": "Ou fique e converse o quanto quiser.",
   "Say goodbye": "Despedir-se",
@@ -1919,7 +1905,6 @@
   "Things are either “un” or “una”. Learn the little word together with the thing.": "As coisas são “un” ou “una”. Aprenda a palavrinha junto com a coisa.",
   "The end of a verb tells who is doing it, so the words for “I” and “you” are often left out.": "O final do verbo diz quem faz a ação, por isso as palavras para “eu” e “você” costumam ser omitidas.",
   "Resize the conversation": "Redimensionar a conversa",
-  "Village sounds volume": "Volume dos sons da vila",
   "Your friendship with {name}": "Sua amizade com {name}",
   "{done} of {total} points to the next heart": "{done} de {total} pontos para o próximo coração",
   "A reply they understand: {reply}. A finished visit: {visit}. Presents count too.": "Uma resposta compreendida: {reply}. Uma visita concluída: {visit}. Presentes também contam.",
@@ -1932,7 +1917,6 @@
   "A reply they understand: {reply}. Something bought: {purchase}. A place improved: {upgrade}.": "Uma resposta compreendida: {reply}. Uma compra: {purchase}. Um lugar melhorado: {upgrade}.",
   "Level {level} opens": "O nível {level} abre",
   "Music": "Música",
-  "Footsteps and surroundings": "Passos e ambiente",
   "Expand the conversation": "Expandir a conversa",
   "Make it smaller": "Diminuir",
   "Make it larger": "Aumentar",
@@ -1942,5 +1926,10 @@
   "{village} is at level {now}, with {done} of the {total} points it takes.": "{village} está no nível {now}, com {done} dos {total} pontos necessários.",
   "Talking, buying and building all raise the village level.": "Conversar, comprar e construir aumentam o nível da vila.",
   "{place}, from village level {level}": "{place}, a partir do nível {level} da vila",
-  "Back to where you are": "Voltar para onde você está"
+  "Back to where you are": "Voltar para onde você está",
+  "Music volume": "Volume da música",
+  "Voice": "Voz",
+  "Turn on music and effects": "Ligar música e efeitos",
+  "Turn off music and effects": "Desligar música e efeitos",
+  "Presents for people here. Ask {name} for one in conversation and it costs less.": "Presentes para as pessoas daqui. Peça um a {name} na conversa e ele custa menos."
 }

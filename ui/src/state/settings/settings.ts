@@ -3,6 +3,7 @@ import { languages } from '../../platform/ipc/tauri'
 import { create } from 'zustand'
 import { applyFontSizeAction, type FontSizeAction } from '../../domain/input/font-size'
 import { browserLocale, UI_LOCALE_METADATA } from '../../domain/localization'
+import { configureAudioVolumes } from '../../platform/audio/audio-volume'
 import { reportFault } from '../../platform/diagnostics/faults'
 import { getSettings, saveSettings } from '../../platform/ipc/tauri'
 import type { Settings } from '../../types'
@@ -76,6 +77,8 @@ interface SettingsState {
   selectLanguageVariety: (language: string, variety: string) => Promise<void>
   setLanguage: (field: LanguageField, value: string) => Promise<void>
   setPreference: (key: PreferenceKey, value?: number) => Promise<void>
+  /** Heard at once, while its slider still moves, and written once that rests. */
+  setVolume: (key: 'voice_volume' | 'effects_volume', value: number) => void
   changeTextSize: (action: FontSizeAction) => void
 }
 
@@ -104,7 +107,12 @@ function changesEvidenceScope(previous: Settings | null, next: Settings): boolea
   })
 }
 
+/** How long a slider has to rest before its volume is written. */
+const RESTING_MS = 500
+
 export const useSettingsStore = create<SettingsState>((set, get) => {
+  const moved: Partial<Record<'voice_volume' | 'effects_volume', number>> = {}
+  let resting: ReturnType<typeof setTimeout> | undefined
   /// Adopt a record Rust produced. `changed` is false for a plain read: the same
   /// record, described again.
   const adopt = (saved: Settings, changed: boolean) => {
@@ -199,6 +207,21 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
       } finally {
         set({ savingPreference: false })
       }
+    },
+
+    setVolume: (key, value) => {
+      const { settings } = get()
+      if (!settings) return
+      const next = { ...settings, [key]: value }
+      configureAudioVolumes(next)
+      set({ settings: next })
+      moved[key] = value
+      clearTimeout(resting)
+      resting = setTimeout(() => {
+        const change = { ...moved }
+        delete moved.voice_volume; delete moved.effects_volume
+        void get().update(current => ({ ...current, ...change }), 'Saving volume')
+      }, RESTING_MS)
     },
 
     // Reading size is a learner preference, not transient WebView zoom. Both the

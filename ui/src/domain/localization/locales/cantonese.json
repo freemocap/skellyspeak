@@ -1706,7 +1706,6 @@
   "Earning coins": "賺金幣",
   "Other": "其他",
   "You spoke with {name}, so the next thing you ask for is cheaper.": "你同{name}傾過偈，所以下一樣開口要嘅嘢會平啲。",
-  "Ask {name} for something in conversation and it costs less.": "喺對話入面開口問{name}要嘢，會平啲。",
   "Ask for it: {item}, {count} coins": {
     "few": "開口要：{item}，{count} 個金幣",
     "many": "開口要：{item}，{count} 個金幣",
@@ -1716,15 +1715,6 @@
     "zero": "開口要：{item}，{count} 個金幣"
   },
   "Ask": "開口要",
-  "Point at it: {item}, {count} coins": {
-    "few": "用手指：{item}，{count} 個金幣",
-    "many": "用手指：{item}，{count} 個金幣",
-    "one": "用手指：{item}，{count} 個金幣",
-    "other": "用手指：{item}，{count} 個金幣",
-    "two": "用手指：{item}，{count} 個金幣",
-    "zero": "用手指：{item}，{count} 個金幣"
-  },
-  "Point": "用手指",
   "Bag and coins: {count} coins": {
     "few": "袋同金幣：{count} 個金幣",
     "many": "袋同金幣：{count} 個金幣",
@@ -1840,11 +1830,7 @@
   "That microphone isn't connected": "呢個咪未接駁",
   "Plug it back in, or record with another one.": "重新插返，或者用另一個咪錄音。",
   "Use the system's microphone": "用系統嘅咪",
-  "Village music volume": "村莊音樂音量",
   "Write this": "寫呢句",
-  "Music and sounds": "音樂同聲音",
-  "Turn sound on": "開聲",
-  "Turn sound off": "閂聲",
   "Replies on this visit: {done} of {total}": "今次探訪嘅回覆：{done}／{total}",
   "Or stay and talk as long as you like.": "或者留低，想傾幾耐就傾幾耐。",
   "Say goodbye": "講再見",
@@ -1919,7 +1905,6 @@
   "Things are either “un” or “una”. Learn the little word together with the thing.": "物件唔係 “un” 就係 “una”。將呢個細字同件物件一齊記。",
   "The end of a verb tells who is doing it, so the words for “I” and “you” are often left out.": "動詞嘅尾音話畀你知邊個做，所以「我」同「你」好多時會省略。",
   "Resize the conversation": "調整對話大小",
-  "Village sounds volume": "村莊聲效音量",
   "Your friendship with {name}": "你同{name}嘅友誼",
   "{done} of {total} points to the next heart": "距離下一粒心：{done}/{total}分",
   "A reply they understand: {reply}. A finished visit: {visit}. Presents count too.": "佢哋明白嘅回覆：{reply}。完成一次探訪：{visit}。送禮都計。",
@@ -1932,7 +1917,6 @@
   "A reply they understand: {reply}. Something bought: {purchase}. A place improved: {upgrade}.": "佢哋明白嘅回覆：{reply}。買一樣嘢：{purchase}。改善一個地方：{upgrade}。",
   "Level {level} opens": "等級{level}開放",
   "Music": "音樂",
-  "Footsteps and surroundings": "腳步同環境聲",
   "Expand the conversation": "放大對話",
   "Make it smaller": "縮細",
   "Make it larger": "放大",
@@ -1942,5 +1926,10 @@
   "{village} is at level {now}, with {done} of the {total} points it takes.": "{village}而家係等級{now}，有所需{total}分入面嘅{done}分。",
   "Talking, buying and building all raise the village level.": "傾偈、買嘢同建設都會提升村莊等級。",
   "{place}, from village level {level}": "{place}，村莊等級{level}起",
-  "Back to where you are": "返去你企緊嘅位"
+  "Back to where you are": "返去你企緊嘅位",
+  "Music volume": "音樂音量",
+  "Voice": "人聲",
+  "Turn on music and effects": "開啟音樂同音效",
+  "Turn off music and effects": "關閉音樂同音效",
+  "Presents for people here. Ask {name} for one in conversation and it costs less.": "送俾呢度嘅人嘅禮物。喺對話入面問{name}攞，會平啲。"
 }

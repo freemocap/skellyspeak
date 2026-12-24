@@ -1706,7 +1706,6 @@
   "Earning coins": "Münzen verdienen",
   "Other": "Sonstiges",
   "You spoke with {name}, so the next thing you ask for is cheaper.": "Du hast mit {name} gesprochen. Das Nächste, wonach du fragst, ist günstiger.",
-  "Ask {name} for something in conversation and it costs less.": "Frag {name} im Gespräch nach etwas, dann kostet es weniger.",
   "Ask for it: {item}, {count} coins": {
     "few": "Danach fragen: {item}, {count} Münzen",
     "many": "Danach fragen: {item}, {count} Münzen",
@@ -1716,15 +1715,6 @@
     "zero": "Danach fragen: {item}, {count} Münzen"
   },
   "Ask": "Fragen",
-  "Point at it: {item}, {count} coins": {
-    "few": "Darauf zeigen: {item}, {count} Münzen",
-    "many": "Darauf zeigen: {item}, {count} Münzen",
-    "one": "Darauf zeigen: {item}, {count} Münze",
-    "other": "Darauf zeigen: {item}, {count} Münzen",
-    "two": "Darauf zeigen: {item}, {count} Münzen",
-    "zero": "Darauf zeigen: {item}, {count} Münzen"
-  },
-  "Point": "Zeigen",
   "Bag and coins: {count} coins": {
     "few": "Tasche und Münzen: {count} Münzen",
     "many": "Tasche und Münzen: {count} Münzen",
@@ -1840,11 +1830,7 @@
   "That microphone isn't connected": "Dieses Mikrofon ist nicht angeschlossen",
   "Plug it back in, or record with another one.": "Schließ es wieder an oder nimm mit einem anderen auf.",
   "Use the system's microphone": "Mikrofon des Systems verwenden",
-  "Village music volume": "Lautstärke der Dorfmusik",
   "Write this": "Das schreiben",
-  "Music and sounds": "Musik und Geräusche",
-  "Turn sound on": "Ton einschalten",
-  "Turn sound off": "Ton ausschalten",
   "Replies on this visit: {done} of {total}": "Antworten bei diesem Besuch: {done} von {total}",
   "Or stay and talk as long as you like.": "Oder bleib und rede, so lange du willst.",
   "Say goodbye": "Verabschieden",
@@ -1919,7 +1905,6 @@
   "Things are either “un” or “una”. Learn the little word together with the thing.": "Dinge sind entweder „un“ oder „una“. Lerne das kleine Wort zusammen mit dem Ding.",
   "The end of a verb tells who is doing it, so the words for “I” and “you” are often left out.": "Die Endung des Verbs sagt, wer etwas tut, deshalb fallen die Wörter für „ich“ und „du“ oft weg.",
   "Resize the conversation": "Größe des Gesprächs ändern",
-  "Village sounds volume": "Lautstärke der Dorfgeräusche",
   "Your friendship with {name}": "Deine Freundschaft mit {name}",
   "{done} of {total} points to the next heart": "{done} von {total} Punkten bis zum nächsten Herz",
   "A reply they understand: {reply}. A finished visit: {visit}. Presents count too.": "Eine verstandene Antwort: {reply}. Ein beendeter Besuch: {visit}. Geschenke zählen auch.",
@@ -1932,7 +1917,6 @@
   "A reply they understand: {reply}. Something bought: {purchase}. A place improved: {upgrade}.": "Eine verstandene Antwort: {reply}. Ein Einkauf: {purchase}. Ein ausgebauter Ort: {upgrade}.",
   "Level {level} opens": "Stufe {level} öffnet",
   "Music": "Musik",
-  "Footsteps and surroundings": "Schritte und Umgebung",
   "Expand the conversation": "Gespräch vergrößern",
   "Make it smaller": "Verkleinern",
   "Make it larger": "Vergrößern",
@@ -1942,5 +1926,10 @@
   "{village} is at level {now}, with {done} of the {total} points it takes.": "{village} ist auf Stufe {now} und hat {done} der nötigen {total} Punkte.",
   "Talking, buying and building all raise the village level.": "Reden, Einkaufen und Bauen heben alle die Dorfstufe.",
   "{place}, from village level {level}": "{place}, ab Dorfstufe {level}",
-  "Back to where you are": "Zurück zu dir"
+  "Back to where you are": "Zurück zu dir",
+  "Music volume": "Musiklautstärke",
+  "Voice": "Stimme",
+  "Turn on music and effects": "Musik und Effekte einschalten",
+  "Turn off music and effects": "Musik und Effekte ausschalten",
+  "Presents for people here. Ask {name} for one in conversation and it costs less.": "Geschenke für die Leute hier. Frag {name} im Gespräch danach, dann kosten sie weniger."
 }

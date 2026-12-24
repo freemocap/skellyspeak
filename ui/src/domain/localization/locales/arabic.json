@@ -1706,7 +1706,6 @@
   "Earning coins": "كسب العملات",
   "Other": "أخرى",
   "You spoke with {name}, so the next thing you ask for is cheaper.": "لأنك تحدثت مع {name}، فسعر ما تطلبه بعد ذلك أقل.",
-  "Ask {name} for something in conversation and it costs less.": "اطلب شيئًا من {name} أثناء المحادثة ليكلفك أقل.",
   "Ask for it: {item}, {count} coins": {
     "few": "طلب: {item}، {count} عملات",
     "many": "طلب: {item}، {count} عملة",
@@ -1716,15 +1715,6 @@
     "zero": "طلب: {item}، {count} عملات"
   },
   "Ask": "طلب",
-  "Point at it: {item}, {count} coins": {
-    "few": "إشارة إلى: {item}، {count} عملات",
-    "many": "إشارة إلى: {item}، {count} عملة",
-    "one": "إشارة إلى: {item}، {count} عملة",
-    "other": "إشارة إلى: {item}، {count} عملة",
-    "two": "إشارة إلى: {item}، {count} عملتان",
-    "zero": "إشارة إلى: {item}، {count} عملات"
-  },
-  "Point": "إشارة",
   "Bag and coins: {count} coins": {
     "few": "الحقيبة والعملات: {count} عملات",
     "many": "الحقيبة والعملات: {count} عملة",
@@ -1840,11 +1830,7 @@
   "That microphone isn't connected": "هذا الميكروفون غير متصل",
   "Plug it back in, or record with another one.": "أعد توصيله أو سجّل بميكروفون آخر.",
   "Use the system's microphone": "استخدام ميكروفون النظام",
-  "Village music volume": "مستوى موسيقى القرية",
   "Write this": "كتابة هذا",
-  "Music and sounds": "الموسيقى والأصوات",
-  "Turn sound on": "تشغيل الصوت",
-  "Turn sound off": "كتم الصوت",
   "Replies on this visit: {done} of {total}": "الردود في هذه الزيارة: {done} من {total}",
   "Or stay and talk as long as you like.": "أو متابعة الحديث بقدر ما تريد.",
   "Say goodbye": "توديع",
@@ -1919,7 +1905,6 @@
   "Things are either “un” or “una”. Learn the little word together with the thing.": "تأخذ الأسماء إما “un” أو “una”. من الأفضل حفظ هذه الكلمة الصغيرة مع الاسم.",
   "The end of a verb tells who is doing it, so the words for “I” and “you” are often left out.": "تدل نهاية الفعل على من يقوم به، لذلك تُحذف كثيرًا كلمتا “أنا” و“أنت”.",
   "Resize the conversation": "تغيير حجم المحادثة",
-  "Village sounds volume": "مستوى أصوات القرية",
   "Your friendship with {name}": "صداقتك مع {name}",
   "{done} of {total} points to the next heart": "{done} من {total} نقطة حتى القلب التالي",
   "A reply they understand: {reply}. A finished visit: {visit}. Presents count too.": "ردّ يفهمونه: {reply}. زيارة مكتملة: {visit}. والهدايا تُحتسب أيضًا.",
@@ -1932,7 +1917,6 @@
   "A reply they understand: {reply}. Something bought: {purchase}. A place improved: {upgrade}.": "ردّ يفهمونه: {reply}. شيء تشتريه: {purchase}. مكان تحسّنه: {upgrade}.",
   "Level {level} opens": "المستوى {level} يفتح",
   "Music": "الموسيقى",
-  "Footsteps and surroundings": "الخطوات والأجواء",
   "Expand the conversation": "توسيع المحادثة",
   "Make it smaller": "تصغير",
   "Make it larger": "تكبير",
@@ -1942,5 +1926,10 @@
   "{village} is at level {now}, with {done} of the {total} points it takes.": "{village} في المستوى {now}، ولديها {done} من {total} نقطة مطلوبة.",
   "Talking, buying and building all raise the village level.": "الحديث والشراء والبناء، كلها ترفع مستوى القرية.",
   "{place}, from village level {level}": "{place}، ابتداءً من مستوى القرية {level}",
-  "Back to where you are": "العودة إلى مكانك"
+  "Back to where you are": "العودة إلى مكانك",
+  "Music volume": "مستوى الموسيقى",
+  "Voice": "الصوت البشري",
+  "Turn on music and effects": "تشغيل الموسيقى والمؤثرات",
+  "Turn off music and effects": "إيقاف الموسيقى والمؤثرات",
+  "Presents for people here. Ask {name} for one in conversation and it costs less.": "هدايا لأهل القرية. اطلب واحدة من {name} في المحادثة فتدفع أقل."
 }
