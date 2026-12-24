@@ -49,8 +49,8 @@ screens replace it entirely; its durable parts (content, format 77, commands) we
 5. **Earn coins** for replies the villager understood, for correcting an own message, for meeting
    somebody, for a finished visit and for a new heart. The window counts them, and they fly from
    that villager to the purse.
-6. **Spend them** in the shop, on gifts, and on seven places to build and improve. Asking for goods
-   in the language costs less, and the shop offers the sentence. Workshop and garden open at
+6. **Spend them** in the shop, whose goods are presents for people, and on seven places to build and
+   improve. Asking for goods in the language costs less, and the shop offers the sentence. Workshop and garden open at
    village levels 2 and 3. People say thank you for presents in their own language.
 7. **Always know what is next.** One line at the top of the village leads through the first steps,
    then takes turns: what the coins are enough for, then whoever has just moved in, and otherwise
@@ -101,10 +101,14 @@ after three finished visits that went well the village offers the next one.
 - **Voices come first.** The music dies away as a conversation begins and only a breath of the
   outdoors is left, so there is nothing to break off when the microphone opens. Somebody speaking
   is heard over the rest, and nothing sounds before the first touch. The speaker button in the
-  village opens both volumes and the switch.
+  village opens three volumes: music, which belongs to the device, and the app's own two for voices
+  and sound effects. Footsteps and surroundings are sound effects.
 - **The conversation is the main thing.** Its window opens over two thirds of the village. It can be
   carried by its top, pulled at every side, spread out, and it opens again where it was put. From
   900 pixels on, the coach stands beside the chat as it does on the chat's own page.
+- **On a phone it is the whole screen.** The card unfolds over it and the face on the card goes to its
+  place at the top. A strip of the village beside the chat was tried and turned down on the phone.
+  While nothing of the village can be seen, it is not drawn.
 - **Nothing that is to be read lies outside.** Names and speech bubbles shift sideways at the edge
   of the view, or of a window over it, and only the tail stays with whoever is speaking
   (`town/pins.ts`). The suggestions share their row before one of them is cut off.
