@@ -3,7 +3,6 @@ pub(crate) mod auth_errors;
 pub mod credentials;
 pub(crate) mod model_routing;
 
-#[cfg(target_os = "macos")]
 mod credential_cache;
 
 #[cfg(target_os = "macos")]

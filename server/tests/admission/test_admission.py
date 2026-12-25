@@ -41,8 +41,14 @@ def test_account_and_auth_limits_do_not_refund(ledger: FakeDb, monkeypatch: pyte
     admission.take(ledger, lane="account", subject="another")
 
 
-def test_default_daily_account_checks_allow_480_then_reject(ledger: FakeDb) -> None:
-    for _ in range(480):
+def test_default_daily_account_checks_allow_default_limit_then_reject(ledger: FakeDb) -> None:
+    assert admission.DIAGNOSTICS_PER_DAY == 4_800
+    assert admission.GLOBAL_DIAGNOSTICS_PER_DAY == 20_000
+    day = quota.utc_day()
+    ledger.collection(quota.USERS).document("learner").collection(admission.ADMISSION).document(day).set(
+        {"diagnostics_requests": admission.DIAGNOSTICS_PER_DAY - 2}
+    )
+    for _ in range(2):
         admission.take(ledger, lane="diagnostics", subject="learner")
     with pytest.raises(admission.Rejection) as failure:
         admission.take(ledger, lane="diagnostics", subject="learner")

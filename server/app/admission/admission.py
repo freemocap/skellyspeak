@@ -21,8 +21,8 @@ REQUESTS_PER_MINUTE = 240
 AUTH_PER_DAY = 500
 ACCOUNT_REQUESTS_PER_DAY = 2_000
 GLOBAL_REQUESTS_PER_DAY = 10_000
-DIAGNOSTICS_PER_DAY = 480
-GLOBAL_DIAGNOSTICS_PER_DAY = 600
+DIAGNOSTICS_PER_DAY = 4_800
+GLOBAL_DIAGNOSTICS_PER_DAY = 20_000
 ADMISSION = "admission"
 
 
@@ -43,8 +43,8 @@ class Ingress:
 
 
 IngressLane = Literal["inference", "control"]
-SUBJECT_LIMITS: dict[IngressLane, int] = {"inference": 600, "control": 30}
-PROCESS_LIMITS: dict[IngressLane, int] = {"inference": 2400, "control": 60}
+SUBJECT_LIMITS: dict[IngressLane, int] = {"inference": 600, "control": 300}
+PROCESS_LIMITS: dict[IngressLane, int] = {"inference": 2400, "control": 600}
 MAX_ACTIVE_SUBJECTS = 128
 
 

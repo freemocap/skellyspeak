@@ -162,7 +162,7 @@ fn read_npcs(
     let rows = db
         .prepare(
             "SELECT id,template_npc_id,slot_id,role,display_name,personality_seed,contact_id,
-                    friendship_xp,story_hooks_json,last_visited_at
+                    friendship_xp,story_hooks_json,last_visited_at,look_json,romanized_name
              FROM village_npcs WHERE village_id=?1 ORDER BY slot_id,id",
         )?
         .query_map([&village.id], |r| {
@@ -177,6 +177,8 @@ fn read_npcs(
                 r.get::<_, u32>(7)?,
                 json::<Vec<String>>(r, 8)?,
                 r.get::<_, Option<String>>(9)?,
+                r.get::<_, String>(10)?,
+                r.get::<_, String>(11)?,
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -192,9 +194,24 @@ fn read_npcs(
         friendship_xp,
         story_hooks,
         last_visited_at,
+        look_json,
+        stored_romanized_name,
     ) in rows
     {
         let person = resident(&template_npc_id)?;
+        let look = if look_json.is_empty() {
+            person.look.clone()
+        } else {
+            serde_json::from_str(&look_json)?
+        };
+        let romanized_name = if !stored_romanized_name.is_empty() {
+            Some(stored_romanized_name)
+        } else {
+            person
+                .romanized_name
+                .clone()
+                .filter(|_| person.name == display_name)
+        };
         let own = here.place(&slot_id);
         let visits = contact_id.as_deref().map_or_else(
             || Ok(Vec::new()),
@@ -217,10 +234,7 @@ fn read_npcs(
             .wish_of(&template_npc_id)
             .is_some_and(|wish| here.decision(&wish.id).is_none());
         npcs.push(VillageNpcView {
-            romanized_name: person
-                .romanized_name
-                .clone()
-                .filter(|_| person.name == display_name),
+            romanized_name,
             hearts: friendship_xp / per_heart,
             friendship_xp,
             free,
@@ -231,7 +245,7 @@ fn read_npcs(
             clears: thorns::next(config, &here.places, &slot_id).map(|place| place.slot.clone()),
             story_hooks,
             last_visited_at,
-            look: person.look.clone(),
+            look,
             visits: visits::had(&visits, None),
             slot_id,
             role,
@@ -248,28 +262,37 @@ fn read_npcs(
 fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Vec<VillageView>> {
     let mut villages = db
         .prepare(
-            "SELECT id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon,
+            "SELECT id,region_id,template_id,name,kind,seed,language_id,variety_id,globe_lat,globe_lon,
                     flavor_json,created_at,last_visited_at,revision
              FROM villages WHERE learner_id=?1 AND archived=0
              ORDER BY last_visited_at DESC, id ASC",
         )?
         .query_map([learner], |r| {
+            let region_id: String = r.get(1)?;
+            let globe_lat: f64 = r.get(8)?;
+            let globe_lon: f64 = r.get(9)?;
+            let look = overland::look_for_place(config, &region_id, globe_lat, globe_lon);
+            let time_zone = overland::time_zone_for_place(config, &region_id, globe_lon);
             Ok(VillageView {
                 id: r.get(0)?,
-                region_id: r.get(1)?,
+                region_id,
                 template_id: r.get(2)?,
                 name: r.get(3)?,
-                language_id: r.get(4)?,
-                variety_id: r.get(5)?,
-                globe_lat: r.get(6)?,
-                globe_lon: r.get(7)?,
+                kind: r.get(4)?,
+                seed: r.get(5)?,
+                language_id: r.get(6)?,
+                variety_id: r.get(7)?,
+                globe_lat,
+                globe_lon,
+                look,
+                time_zone,
                 // These are read below, from the visits so far and from what stands open.
                 difficulty: Difficulty::AbsoluteZero,
                 next_difficulty: None,
-                flavor: json(r, 8)?,
-                created_at: r.get(9)?,
-                last_visited_at: r.get(10)?,
-                revision: r.get(11)?,
+                flavor: json(r, 10)?,
+                created_at: r.get(11)?,
+                last_visited_at: r.get(12)?,
+                revision: r.get(13)?,
                 awake: false,
                 wishes: Vec::new(),
                 buildings: Vec::new(),
@@ -384,5 +407,6 @@ pub fn read_world_snapshot(
         recent_ledger: read_ledger(db, &learner)?,
         recent_deeds: deeds::recent(db, &learner)?,
         behavioral_state,
+        overland: overland::read_overland_snapshot(db, &learner, config)?,
     })
 }

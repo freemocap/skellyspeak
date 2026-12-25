@@ -29,7 +29,17 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
   const observation = useConversationSnapshot(currentChatId, active)
   const { snapshot } = observation
   const turns = useMemo(() => snapshot ? conversationTurns(snapshot).map(t => ({ ...t, pendingText: '' })) : [], [snapshot?.messages, snapshot?.turns, snapshot?.connection])
-  useEffect(() => { if (snapshot) useSkillEvidenceStore.getState().reload() }, [snapshot?.contentRevision, currentChatId])
+  // Reload skill evidence when settled snapshots advance (assessment, hearing, awards),
+  // while skipping redundant reloads on every streaming preview tick of a pending reply.
+  const evidenceKey = useMemo(() => {
+    if (!snapshot) return null
+    if (snapshot.turns.some(t => t.state === 'pending')) {
+      const turnStates = snapshot.turns.map(t => `${t.id}:${t.state}`).join(',')
+      return `pending|${snapshot.sessionId}|${snapshot.conversationId}|${snapshot.messages.length}|${turnStates}`
+    }
+    return `settled|${snapshot.sessionId}|${snapshot.conversationId}|${snapshot.revision}`
+  }, [snapshot])
+  useEffect(() => { if (evidenceKey) useSkillEvidenceStore.getState().reload() }, [evidenceKey, currentChatId])
   const turnsRef = useRef<Turn[]>([])
   turnsRef.current = turns
   const chatIdRef = useRef<{ target: string; native: string; id: string } | null>(null)

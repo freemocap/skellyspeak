@@ -75,8 +75,8 @@ export interface TownEngine {
    * the learner goes somewhere or `lookBack` returns to them. */
   drag: (across: number, down: number) => void
   lookBack: () => void
-  /** Closer to a place on the screen, or farther off, a step at a time. */
-  zoom: (closer: boolean, clientX: number, clientY: number) => void
+  /** Closer to a place on the screen, or farther off, a step at a time. Returns false at the limit. */
+  zoom: (closer: boolean, clientX: number, clientY: number) => boolean
   /** Walk up to somebody or something, which is then `reached`. `unasked` when nobody
    * pressed anything for it. */
   approach: (target: Target, unasked?: boolean) => void
@@ -664,11 +664,11 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     },
     lookBack() { looked = null },
     zoom(nearer, clientX, clientY) {
-      if (!scenery) return
+      if (!scenery) return false
       const wanted = Math.max(0, Math.min(CLOSEST, closer + (nearer ? 1 : -1)))
-      if (wanted === closer) return
+      if (wanted === closer) return false
       closer = wanted
-      if (scenery.indoors) { focus(); return }
+      if (scenery.indoors) { focus(); return true }
       const box = canvas.getBoundingClientRect()
       const at = { x: (clientX - box.left) * ratio, y: (clientY - box.top) * ratio }
       const held = { x: camera.x + at.x / lens.zoom, y: camera.y + at.y / lens.zoom }
@@ -676,6 +676,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       // Whatever is under the pointer stays there.
       looked = within({ x: held.x - at.x / lens.zoom, y: held.y - at.y / lens.zoom }, lens, world())
       fillAir()
+      return true
     },
     approach(target, unasked = false) {
       if (!goTo(target)) return

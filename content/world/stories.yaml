@@ -113,6 +113,31 @@ villagers:
               Draw that as well. Say how many places are still closed, and ask whether the map looks good.
             answers: ['yes', a-little, 'no']
           - say: Say that the map is done for today and that you are hanging it on the wall. Thank them.
+      - id: guide-place
+        title: '{name} has something local to share.'
+        inside: true
+        scene: >-
+          A traveler has arrived in {village}. You are right in the middle of what this village is
+          known for (see the village facts below), while thorns still hold some of your neighbors.
+          Jump straight into local life here—no formal introductions, no asking for their name, and
+          no acting surprised that they are a skeleton.
+        beats:
+          - say: >-
+              Greet the traveler warmly right in the middle of what you are doing here, mention one
+              concrete detail about what this place is known for (from the village facts), and ask
+              one simple, natural question about it.
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              React to their answer with a vivid local detail or small quirk about this village or
+              your work here, and ask what they think or what caught their eye.
+            answers: [i-like-it, a-little, very-good]
+          - say: >-
+              Mention one neighbor who is still stuck behind the thorns and what they are up to,
+              and ask whether the learner wants to talk with them next.
+            answers: ['yes', ill-help, who-is-it]
+          - say: >-
+              Point them toward that neighbor, add a warm parting line tied to what this village is
+              known for, and wish them luck.
     later:
       - id: guide-sign
         title: '{name} is making a sign about you.'
@@ -165,12 +190,13 @@ villagers:
           - say: Say hello and ask whether somebody is there.
             answers: [im-here, 'yes', ill-help]
           - say: >-
-              Be relieved. Say your name and that you are stuck here on the square. Ask what their name
-              is.
-            answers: [my-name]
+              Be relieved. Say that thorns trapped you right beside the notice board in this village,
+              and ask whether the square looks as strange from outside as it does from in here.
+            answers: ['yes', 'no', a-little]
           - say: >-
-              Greet them by their name. There are fewer thorns in front of you now, and you can see the
-              learner for the first time. Say what you see, a skeleton, and ask whether that is right.
+              Some thorns have just loosened and you can see more of the street now. Mention a lively
+              detail about this village that you miss seeing from the square, and ask whether they
+              have been walking far today.
             answers: ['yes', 'no', a-little]
           - say: Say that you are not afraid. Ask whether other neighbors are stuck too.
             answers: ['yes', 'no', i-dont-know]
@@ -267,12 +293,13 @@ villagers:
               come out. Ask whether they will help you.
             answers: [ill-help, 'yes', a-little]
           - say: >-
-              Thank them. Say how they can help: by talking with you, because the thorns let go when the two of
-              you understand each other. Ask what their name is.
-            answers: [my-name]
+              Thank them. Say you have been counting loaves of bread and tins of tea in the dark to
+              pass the time, and ask which one they would rather smell right now: bread or tea.
+            answers: [bread, tea, i-dont-know]
           - say: >-
-              Greet them by their name. Some thorns have just let go: say that a little light is coming in. Ask
-              whether they can see the door now.
+              Some thorns have just let go and a strip of daylight is coming through. Say what you
+              want to put out front first as soon as the door opens, and ask whether they can see the
+              door now.
             answers: ['yes', a-little, 'no']
           - say: >-
               Say that you have been in here for three days, with nothing to eat but bread. Ask whether other
@@ -504,12 +531,12 @@ villagers:
               come out. Ask whether they will help you.
             answers: [ill-help, 'yes', a-little]
           - say: >-
-              Thank them. Say how they can help: by talking with you, because the thorns let go when the two of
-              you understand each other. Ask what their name is.
-            answers: [my-name]
+              Thank them. Say the coffee pot has gone cold in the dark and ask whether they prefer
+              coffee, tea or chocolate.
+            answers: [coffee, tea, chocolate]
           - say: >-
-              Greet them by their name. Some thorns have just let go: say that a little light is coming in. Say
-              that you have been in the dark for three days, and ask whether it is day or night out there.
+              Some thorns have just let go: say that a little light is coming in. Say that you have
+              been in the dark for three days, and ask whether it is day or night out there.
             answers: [by-day, by-night, i-dont-know]
           - say: >-
               Say that you want to see that for yourself. Ask whether there are still many thorns in front of the
@@ -631,12 +658,12 @@ villagers:
           - say: Say hello and that you cannot come out. Ask whether they will help you.
             answers: [ill-help, 'yes', im-here]
           - say: >-
-              Be relieved. Say your name, and that you have tried your saw on the thorns, but that they are too
-              strong for it. Ask what their name is.
-            answers: [my-name]
+              Be relieved. Say that you tried your saw on the thorns, and the thorns won. Ask whether
+              they have ever seen stubborn vines like these.
+            answers: ['yes', 'no', a-little]
           - say: >-
-              Greet them by their name. Some thorns have just let go, and you did not do anything: be surprised,
-              and ask whether that was the learner.
+              Some thorns have just let go without a single swing of your saw: be surprised, and ask
+              whether talking is really what made them move.
             answers: ['yes', 'no', i-dont-know]
           - say: >-
               Say what you think it is: the thorns let go when the two of you understand each other, and that works
@@ -730,13 +757,13 @@ villagers:
           - say: Say hello and that you are in the garden. Ask whether they see you.
             answers: ['yes', 'no', a-little]
           - say: >-
-              Say your name, and that there are thorns all around you, so that you cannot get out. Ask what their
-              name is.
-            answers: [my-name]
+              Say that thorns grew up all around your beds so you cannot reach the well, and ask
+              whether it looks dry out there today.
+            answers: ['yes', 'no', i-dont-know]
           - say: >-
-              Greet them by their name. Say that your plants need water, and that you cannot get to the well as long
-              as the thorns are there. Ask whether they will help you to get out.
-            answers: [ill-help, 'yes', a-little]
+              Say that your plants have been waiting for water and ask which they like best: corn,
+              tomatoes or flowers.
+            answers: [corn, tomatoes, flowers]
           - say: >-
               Thank them. Say how it works: the thorns let go when the two of you understand each other, and a few
               have just done that. Ask whether they can see your plants now.

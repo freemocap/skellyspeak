@@ -28,6 +28,7 @@ export interface ToldMark {
 export interface OverlandSpot {
   place: OverlandPlace
   free: boolean
+  seen?: boolean
   done: number
   order: number
   heart: boolean
@@ -300,7 +301,7 @@ export class OverlandWorld {
     const now = new Map<OverlandSpot, SpotVisibility>()
     for (const s of this.spots) {
       if (s.free || (s.camp !== null && s.goal > 0)) now.set(s, 'free')
-      else if (s.goal > 0) now.set(s, 'caught')
+      else if (s.goal > 0 || s.seen) now.set(s, 'caught')
     }
     for (const h of this.holding) {
       for (const s of this.near(h.place, (h.goal + 3.4) * KM)) {

@@ -16,6 +16,7 @@ pub(super) fn require_files(files: &BTreeMap<String, String>) -> Result<()> {
         "world/stories.yaml",
         "world/places.yaml",
         "world/places-by-chance.yaml",
+        "world/place-gazetteer.yaml",
         "world/tongues.yaml",
         "prompts/skills/guide-translation.md",
         "prompts/skills/coach-guide.md",
@@ -107,6 +108,9 @@ pub(super) fn validate_file(files: &BTreeMap<String, String>, path: &str) -> Res
         }
         "world/places-by-chance.yaml" => {
             let _: crate::configuration::places::ChancePlaces = parse(files, path)?;
+        }
+        "world/place-gazetteer.yaml" => {
+            let _: crate::configuration::places::PlaceGazetteer = parse(files, path)?;
         }
         "world/tongues.yaml" => {
             let tongues: crate::configuration::tongues::Tongues = parse(files, path)?;

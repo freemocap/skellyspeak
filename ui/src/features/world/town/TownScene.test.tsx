@@ -247,11 +247,15 @@ describe('the next level', () => {
     await act(async () => { useWorldStore.getState().endVisit(); await useWorldStore.getState().refresh() })
   }
 
-  it('is news once enough visits went well, and is offered by whoever is met next', async () => {
+  it('lets the learner pick a difficulty before starting the talk, and announces when the next level is ready', async () => {
     const { onTalk } = await open()
     for (const npcId of [GUIDE, FRIEND]) await visit(npcId)
     const card = await meet('shopkeeper')
     expect(within(card).queryByRole('button', { name: /^Next level/ })).not.toBeInTheDocument()
+    const picker = within(card).getByRole('combobox', { name: 'Difficulty' })
+    expect(picker).toHaveValue('absolute_zero')
+    fireEvent.change(picker, { target: { value: 'intermediate' } })
+    expect(onTalk).not.toHaveBeenCalled()
     press(`Close ${named('shopkeeper')}`, card)
     await visit(KEEPER)
     await say('You can now talk at the next level: Beginner')
@@ -259,11 +263,14 @@ describe('the next level', () => {
     const again = await meet('home-neighbor')
     press('Talk', again)
     await until(() => expect(onTalk).toHaveBeenLastCalledWith('village-1:home-neighbor', atTheDoor))
-    press('Next level: Beginner', await meet('home-neighbor'))
+    const nextCard = await meet('home-neighbor')
+    fireEvent.change(within(nextCard).getByRole('combobox', { name: 'Difficulty' }), { target: { value: 'beginner' } })
+    expect(onTalk).toHaveBeenCalledTimes(1)
+    press('Talk', nextCard)
     await until(() => expect(onTalk).toHaveBeenLastCalledWith('village-1:home-neighbor', { ...atTheDoor, difficulty: 'beginner' }))
   })
 
-  it('waits until a visit that is under way is over', async () => {
+  it('keeps the difficulty selector available while a visit is under way', async () => {
     await open()
     for (const npcId of [GUIDE, FRIEND, KEEPER]) await visit(npcId)
     await act(async () => { await useWorldStore.getState().talkTo('village-1', KEEPER) })
@@ -271,6 +278,7 @@ describe('the next level', () => {
     await act(async () => { await useWorldStore.getState().refresh() })
     const card = await meet('shopkeeper')
     expect(button('Keep talking', card)).toBeEnabled()
+    expect(within(card).getByRole('combobox', { name: 'Difficulty' })).toBeInTheDocument()
     expect(within(card).queryByRole('button', { name: /^Next level/ })).not.toBeInTheDocument()
   })
 })
@@ -420,21 +428,22 @@ describe('a village that thorns have', () => {
   })
 
   it('lets whoever is stuck be talked with over them, and handed nothing', async () => {
-    const { onTalk } = await open({ asleep: true, cleared: { plaza: 3 } })
+    const { onTalk } = await open({ asleep: true, cleared: { plaza: 1 } })
     const card = await meet('greeter-neighbor')
     expect(card).toHaveTextContent(`${named('greeter-neighbor')} is stuck on the square.`)
-    expect(within(card).getByRole('button', { name: `Thorns: 3 of ${patches('plaza')} patches gone` })).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: `Thorns: 1 of ${patches('plaza')} patches gone` })).toBeInTheDocument()
     expect(within(card).queryByRole('button', { name: 'Give something' })).not.toBeInTheDocument()
-    expect(card.querySelectorAll('.room-thorn')).toHaveLength(patches('plaza') - 3)
+    expect(card.querySelectorAll('.room-thorn')).toHaveLength(patches('plaza') - 1)
     press('Talk', card)
     await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(FRIEND, atTheDoor))
   })
 
   it('lets go one patch at a time, and of the whole square with the last', async () => {
-    // The visit with the guide took three of them.
+    // The visit with the guide loosened everything down to the last patches kept for the square's own talk.
+    const guideCleared = Math.min(policy.visits.guide_replies, Math.max(0, patches('plaza') - policy.thorns.left_for_their_own_talk))
     await open({ asleep: true }, () => { visit('guide') })
     hold({ npcId: FRIEND, moment: { theirs: null, mine: null, doing: null }, covered: { left: 0, right: 400, bottom: 0 } })
-    for (let gone = policy.visits.guide_replies + 1; gone < patches('plaza'); gone += 1) {
+    for (let gone = guideCleared + 1; gone < patches('plaza'); gone += 1) {
       await understood(FRIEND)
       expect(stuck()).toHaveLength(1)
       expect(stuck()[0]).toHaveTextContent(`${gone}/${patches('plaza')}`)

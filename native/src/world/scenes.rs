@@ -98,8 +98,12 @@ impl<'a> Telling<'a> {
         let closed = |place: &Place| place.closed() || place.opened.as_deref().is_some_and(later);
         let besides = visit.map(|visit| &*visit.conversation);
         let decision = self.wish.and_then(|wish| self.here.decision(&wish.id));
+        // Overland places with their own local identity and any village visited after the learner
+        // has already talked elsewhere skip the generic first-time skeleton-arrival tutorial.
+        let skip_first =
+            self.story.always_free() && (self.here.met_elsewhere || self.here.has_place_story);
         Standing {
-            new: self.before(besides).next().is_none(),
+            new: self.before(besides).next().is_none() && !skip_first,
             thorns: if self.story.always_free() {
                 self.here.places.iter().any(closed)
             } else {
@@ -128,7 +132,20 @@ impl<'a> Telling<'a> {
         }
         // The first of those with whoever was never stuck was their first visit of all.
         let unknown = unknown - usize::from(self.story.always_free() && unknown > 0);
-        (!scenes.is_empty()).then(|| scenes[(told + unknown) % scenes.len()])
+        if scenes.is_empty() {
+            return None;
+        }
+        let offset = if self.here.has_place_story {
+            scenes
+                .iter()
+                .position(|scene| scene.id == "guide-place")
+                .unwrap_or(0)
+        } else if self.here.seed > 0 {
+            (self.here.seed as usize) % scenes.len()
+        } else {
+            0
+        };
+        Some(scenes[(told + unknown + offset) % scenes.len()])
     }
 
     /// What a visit on record is about.
@@ -240,9 +257,13 @@ impl<'a> Playing<'a> {
     }
 
     /// The line it begins with, word for word, to somebody who would not get far with anything
-    /// else: always at the easiest level, and at the next one when they `first` meet. Most scenes
-    /// leave it to the AI.
+    /// else: always at the easiest level, and at the next one when they `first` meet. Overland
+    /// places with their own local identity, and any village visited after talking elsewhere,
+    /// always let the AI write a fresh context-specific opening instead of repeating canned lines.
     pub fn written(&self, difficulty: &Difficulty, first: bool) -> Option<&'a str> {
+        if self.here.met_elsewhere || self.here.has_place_story {
+            return None;
+        }
         let suits = match difficulty {
             Difficulty::AbsoluteZero => true,
             Difficulty::Beginner => first,

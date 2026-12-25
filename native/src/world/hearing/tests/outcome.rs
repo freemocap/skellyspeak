@@ -52,12 +52,12 @@ fn everything_within_reach_is_asked_about_and_nothing_else() {
             && scene.setting.contains("inside the small café")
     );
     assert_eq!(scene.with_the_learner, ["loaf of bread (“un pan”)"]);
-    // Nobody in the app knows a word of French, and it is asked all the same.
+    // French is open in the phrasebook, so the question names the local word alongside English.
     let french = moment("le-cafe", "Un café");
     assert!(
         french.questions["ware:coffee"]
             .instructions
-            .contains("this: coffee.")
+            .contains("this: coffee (“Un café”).")
     );
     let written: Vec<_> = [&cafe, &french]
         .into_iter()

@@ -71,6 +71,9 @@ pub(crate) fn internal() -> AppError {
 }
 
 pub(crate) async fn read_secret(id: String) -> Result<Zeroizing<String>> {
+    if let Some(cached) = credentials::read_cached(&id)? {
+        return Ok(cached);
+    }
     static READS: std::sync::LazyLock<admission::CredentialReads> =
         std::sync::LazyLock::new(admission::CredentialReads::new);
     READS.read(move || credentials::read(&id)).await

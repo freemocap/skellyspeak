@@ -25,6 +25,7 @@ export interface OverlandSceneProps {
   onPushToward?: (spot: OverlandSpot) => void
   onLandHere?: (spot: OverlandSpot) => void
   onNews?: (text: string) => void
+  onReady?: () => void
   onEngineReady?: (engine: OverlandEngine) => void
   children?: React.ReactNode
 }
@@ -47,6 +48,7 @@ export default function OverlandScene({
   onPushToward,
   onLandHere,
   onNews,
+  onReady,
   onEngineReady,
   children,
 }: OverlandSceneProps) {
@@ -105,6 +107,7 @@ export default function OverlandScene({
 
     engineRef.current = engine
     onEngineReady?.(engine)
+    onReady?.()
     return () => {
       engine.dispose()
       engineRef.current = null
@@ -128,8 +131,8 @@ export default function OverlandScene({
   const handleToggleTongue = useCallback((tongue: Tongue) => {
     const now = engineRef.current?.lightTongue(tongue.code) ?? null
     setActiveTongue(now)
-    onNewsRef.current?.(now ? `Lit up: everywhere people speak ${tongue.own}.` : '')
-  }, [])
+    onNewsRef.current?.(now ? labels.litUpTongue(tongue.own) : '')
+  }, [labels])
 
   const handleCardLayout = useCallback((spot: OverlandSpot, rect: DOMRect) => {
     engineRef.current?.makeRoomForCard(spot, rect)
@@ -143,7 +146,7 @@ export default function OverlandScene({
   }, [onAskAround])
 
   const selectedVisibility = selected
-    ? (world.visibleSpots().find(v => v.s === selected)?.as ?? 'told')
+    ? (world.visibleSpots().find(v => v.s.place.id === selected.place.id)?.as ?? 'told')
     : null
   const short = selected ? world.short(selected.place) : null
 

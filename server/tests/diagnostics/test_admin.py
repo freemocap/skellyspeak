@@ -78,7 +78,7 @@ def test_email_label_masks_components_without_changing_source(address, expected)
 
 @pytest.mark.asyncio
 async def test_admin_bypasses_exhausted_learner_quota_but_requires_csrf(database):
-    database.collection('admission').document(quota.utc_day()).set({'diagnostics_requests': 600})
+    database.collection('admission').document(quota.utc_day()).set({'diagnostics_requests': 20_000})
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url='https://test.invalid', headers={'cookie': cookie(database)}) as client:
         response = await client.get('/admin/api/overview?days=7')
         assert response.status_code == 200
@@ -107,7 +107,7 @@ async def test_google_callback_completes_owner_flow_without_learner_quota(databa
         return {'id_token': 'fake-google-token'}
     monkeypatch.setattr(main, 'provider_json', provider)
     monkeypatch.setattr(auth, 'parse_google_id_token', lambda *a, **k: auth.GoogleIdentity('owner', admin_auth.OWNER, True, '', ''))
-    database.collection('admission').document(quota.utc_day()).set({'auth_requests': 500, 'diagnostics_requests': 600})
+    database.collection('admission').document(quota.utc_day()).set({'auth_requests': 500, 'diagnostics_requests': 20_000})
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url='https://test.invalid') as client:
         start = await client.get('/admin/login')
         state = parse_qs(urlparse(start.headers['location']).query)['state'][0]

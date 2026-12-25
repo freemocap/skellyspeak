@@ -2,8 +2,8 @@
 //! something runs in one transaction, so a refusal leaves nothing behind.
 use super::{
     CreateVillageInput, OpenNpcConversationResult, PurchaseShopItemInput, PurchaseShopItemResult,
-    UpgradeBuildingInput, UpgradeBuildingResult, WorldCatalog, WorldSnapshot, economy, store,
-    villagers,
+    UpgradeBuildingInput, UpgradeBuildingResult, WorldCatalog, WorldSnapshot, economy, overland,
+    store, villagers,
 };
 use crate::application::Application;
 use crate::configuration::Registry;
@@ -31,10 +31,9 @@ async fn change<T: Send + 'static>(
                 "The workspace session changed.",
             ));
         }
-        let session = workspace.session_id.clone();
-        let config = workspace.config.clone();
-        let tx = workspace.connection.transaction()?;
-        let result = work(&tx, &session, &config)?;
+        let store: &mut crate::storage::store::Store = &mut workspace;
+        let tx = store.connection.transaction()?;
+        let result = work(&tx, &store.session_id, &store.config)?;
         tx.commit()?;
         Ok(result)
     })
@@ -67,6 +66,18 @@ pub(crate) async fn create_village(
 ) -> Result<WorldSnapshot> {
     change(&state, Some(session_id), |db, session, config| {
         store::create_village(db, session, config, input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn enter_place(
+    state: State<'_>,
+    session_id: String,
+    input: overland::EnterPlaceInput,
+) -> Result<overland::EnterPlaceResult> {
+    change(&state, Some(session_id), |db, session, config| {
+        overland::enter_place(db, session, config, input)
     })
     .await
 }

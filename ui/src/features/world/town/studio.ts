@@ -2,12 +2,11 @@ import { seedFrom } from '../../../domain/world/noise'
 import { isWinter } from '../../../domain/world/sun'
 import type { VillageView, WorldCatalog } from '../../../generated/contracts'
 import { breathe } from '../art/canvas'
-import { regionOf } from '../residents'
 import { raiseScenery, type Scenery, type SceneryPlan } from './scenery'
 
 /** What a village looks like right now, or would look like with one more thing built. */
 export function sceneryPlan(village: VillageView, catalog: WorldCatalog, now: Date, planned?: { slotId: string; tier: number }): SceneryPlan {
-  const { look } = regionOf(catalog, village)
+  const { look } = village
   const template = catalog.templates.templates.find(entry => entry.id === village.templateId)
   if (!template) throw new Error(`The village ${village.name} was laid out from a template that is no longer bundled: ${village.templateId}`)
   const standing = new Map(village.buildings.map(building => [building.slotId, building]))

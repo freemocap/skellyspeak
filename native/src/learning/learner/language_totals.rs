@@ -5,6 +5,17 @@ use rusqlite::OptionalExtension;
 use serde_json::Value;
 use std::collections::BTreeSet;
 
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TotalsContext {
+    #[serde(default)]
+    construct_registry_hash: Option<String>,
+    #[serde(default)]
+    skill_assessment_attempt: Option<String>,
+    #[serde(default)]
+    reward_events: Option<Value>,
+}
+
 pub(super) fn read(store: &Store) -> Result<Vec<LanguageTotals>> {
     // Keep one consistent read transaction across the projection. Autocommit
     // would repeatedly acquire/release SQLite file locks for its small queries.
@@ -14,9 +25,9 @@ pub(super) fn read(store: &Store) -> Result<Vec<LanguageTotals>> {
         .then(|| store.connection.unchecked_transaction())
         .transpose()?;
     let hash = crate::learning::coaching::construct_hash(&store.config);
-    // Scan assessment contexts once. Filtering separately per catalog language
-    // repeatedly parses the same persisted JSON through SQLite's join plan.
-    let mut contexts = std::collections::BTreeMap::<String, Vec<(String, Value)>>::new();
+    // Scan assessment contexts once, deserializing only the reward-ledger fields
+    // instead of building a full JSON DOM for every captured prompt/message history.
+    let mut contexts = std::collections::BTreeMap::<String, Vec<(String, TotalsContext)>>::new();
     let mut statement = store.connection.prepare("SELECT c.language_id,t.id,t.context FROM turns t JOIN conversations c ON c.id=t.conversation_id JOIN messages m ON m.turn_id=t.id AND m.role='user' WHERE json_type(t.context,'$.skillAssessment')='object'")?;
     let records = statement.query_map([], |r| {
         Ok((
@@ -30,7 +41,7 @@ pub(super) fn read(store: &Store) -> Result<Vec<LanguageTotals>> {
         contexts
             .entry(language)
             .or_default()
-            .push((turn, serde_json::from_str(&raw)?));
+            .push((turn, serde_json::from_str::<TotalsContext>(&raw)?));
     }
     let catalog = store.config.shared_practice_catalog();
     let mut rows = vec![];
@@ -46,9 +57,15 @@ pub(super) fn read(store: &Store) -> Result<Vec<LanguageTotals>> {
         let excluded: BTreeSet<String> = serde_json::from_str(excluded.as_deref().unwrap_or("[]"))?;
         let mut eligible = vec![];
         for (turn, context) in contexts.get(&language.id).into_iter().flatten() {
-            let credits = crate::learning::rewards::credits(context)?;
-            let attempt = context["skillAssessmentAttempt"].as_str().unwrap_or(turn);
-            if context["constructRegistryHash"] != hash || excluded.contains(attempt) {
+            let credits =
+                crate::learning::rewards::credits_from_events(context.reward_events.clone())?;
+            let attempt = context
+                .skill_assessment_attempt
+                .as_deref()
+                .unwrap_or(turn.as_str());
+            if context.construct_registry_hash.as_deref() != Some(hash.as_str())
+                || excluded.contains(attempt)
+            {
                 continue;
             }
             eligible.extend(credits);

@@ -61,6 +61,7 @@ pub(crate) fn context(db: &Connection, turn: &str) -> Result<Value> {
 /// Product reads use the running engine's verified records rather than replaying
 /// all history for every displayed assessment. Historical-only owners still use
 /// the same recorded inspection path as exports and disclosure commands.
+#[cfg(test)]
 pub(crate) fn view(
     db: &Connection,
     turn: &str,
@@ -69,13 +70,31 @@ pub(crate) fn view(
     Value,
     Option<crate::learning::coaching::conversation_support::ConversationFeedback>,
 )> {
+    let raw: String = db.query_row("SELECT context FROM turns WHERE id=?1", [turn], |r| {
+        r.get(0)
+    })?;
+    let context: Value = serde_json::from_str(&raw)?;
+    view_with_context(db, turn, &context, runtime)
+}
+
+/// Same as `view`, reusing an already-parsed turn context instead of re-reading
+/// and re-parsing `turns.context`.
+pub(crate) fn view_with_context(
+    db: &Connection,
+    turn: &str,
+    context: &Value,
+    runtime: &crate::conversations::execution::graph_runtime::Runtime,
+) -> Result<(
+    Value,
+    Option<crate::learning::coaching::conversation_support::ConversationFeedback>,
+)> {
     if db.is_autocommit() {
         let tx = db.unchecked_transaction()?;
-        return view(&tx, turn, runtime);
+        return view_with_context(&tx, turn, context, runtime);
     }
     let mut read = |kind: &str| native::current_using(db, turn, kind, Some(runtime));
     Ok((
-        context_using(db, turn, &mut read)?,
+        apply_coach_context(db, context.clone(), &mut read)?,
         feedback_using(db, turn, &mut read)?,
     ))
 }
@@ -88,7 +107,15 @@ fn context_using(
     let raw: String = db.query_row("SELECT context FROM turns WHERE id=?1", [turn], |r| {
         r.get(0)
     })?;
-    let mut context: Value = serde_json::from_str(&raw)?;
+    let context: Value = serde_json::from_str(&raw)?;
+    apply_coach_context(db, context, current)
+}
+
+fn apply_coach_context(
+    db: &Connection,
+    mut context: Value,
+    current: &mut impl FnMut(&str) -> Result<Option<(String, Value)>>,
+) -> Result<Value> {
     if let Some((attempt, result)) = current("coach_feedback")? {
         context["coachObservation"] = result["observation"].clone();
         let disclosed = native::disclosure(db, &attempt)?;

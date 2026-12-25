@@ -9,7 +9,7 @@ import { awningCloth, cat } from './art/wishes'
 import { ROOM, room } from './art/rooms'
 import { crispScale, PixelArt } from './PixelArt'
 import { Portrait } from './Portrait'
-import { archetypeOf, regionOf } from './residents'
+import { archetypeOf } from './residents'
 
 /** Somebody where they spend the day: the shop with its goods, the welcome center, the
  * café. `wanted` is put down on the counter in front of them, and `children` is what they
@@ -26,17 +26,17 @@ export function Room({ catalog, village, npc, now, speaking = false, wanted, chi
 }) {
   const building = village.buildings.find(entry => entry.slotId === npc.slotId)
   const night = darkness(sunHeight(village.globeLat, village.globeLon, now)) > 0.6
-  const region = regionOf(catalog, village)
+  const { look } = village
   const tier = building?.tier ?? 1
   const role = building ? archetypeOf(catalog, building.archetypeId).role : 'plaza'
   const wishes = useMemo(() => Object.fromEntries(village.wishes.map(({ id, option }) => [id, option])), [village.wishes])
   const cloth = role === 'shop' ? awningCloth(wishes) : undefined
   const art = useMemo(() => room(role, {
-    look: cloth ? { ...region.look, accents: [cloth, ...region.look.accents.slice(1)] } : region.look, seed: seedFrom(village.id) % 1000, night,
+    look: cloth ? { ...look, accents: [cloth, ...look.accents.slice(1)] } : look, seed: seedFrom(village.id) % 1000, night,
     goods: role === 'shop' ? catalog.templates.shop_items.filter(item => item.required_shop_tier <= tier && item.id !== wanted?.id).map(item => itemIcon(item.id, item.category)) : [],
-  }), [role, region, village.id, night, catalog, tier, wanted?.id, cloth])
+  }), [role, look, village.id, night, catalog, tier, wanted?.id, cloth])
   const pet = useMemo(() => role === 'home' && wishes.cat ? cat(wishes.cat)?.art : undefined, [role, wishes.cat])
-  const petals = useMemo(() => petalsOf(region.look), [region])
+  const petals = useMemo(() => petalsOf(look), [look])
   const asked = useMemo(() => wanted && itemIcon(wanted.id, wanted.category), [wanted])
   return <div className="room" data-stuck={npc.free ? undefined : ''} style={{ '--room-unit': `${crispScale(2)}px` } as CSSProperties}>
     <div className="room-picture">

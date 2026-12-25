@@ -133,6 +133,8 @@
 /* Their own words read in their own direction, from the side the rest of the card starts on. */
 .spoken-line { place-self: start; margin: 0; font-size: var(--type-reading); font-weight: var(--weight-medium); line-height: var(--leading-snug); overflow-wrap: anywhere; }
 .spoken-line .unspoken { visibility: hidden; }
+.dialogue-level { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); font-size: var(--type-ui); color: var(--world-ink-soft); }
+.dialogue-level > .chat-language-picker { min-height: var(--control-height-sm); }
 .dialogue-choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin-top: var(--space-2); padding-bottom: var(--space-2); }
 .dialogue-choices:has(> :nth-child(3)) > .primary, .dialogue-choices > :only-child { grid-column: 1 / -1; }
 

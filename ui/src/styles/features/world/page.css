@@ -81,6 +81,8 @@ button.phrase:focus-visible { outline: var(--focus-width) solid var(--focus-ring
 
 /* ── Clouds over a journey ──────────────────────────────────────────────── */
 .passage { position: absolute; inset: 0; z-index: var(--z-dropdown); overflow: clip; }
+.passage.passage-circle { background: var(--world-space); }
+.passage.passage-circle .passage-name { color: var(--world-on-scene); }
 .passage[data-state='open'] { visibility: hidden; }
 .cloud-bank { position: absolute; top: 0; bottom: 0; width: calc(50% + 180px); will-change: transform; }
 .cloud-bank.left { left: 0; }

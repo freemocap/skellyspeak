@@ -53,12 +53,17 @@ fn conversation_prompt(files: &BTreeMap<String, String>) -> Result<ConversationP
 
 impl Registry {
     pub fn bundled() -> Result<Self> {
-        Self::from_files(
-            SEEDS
-                .iter()
-                .map(|(n, t)| (n.to_string(), t.to_string()))
-                .collect(),
-        )
+        static BUNDLED: std::sync::OnceLock<Result<Registry>> = std::sync::OnceLock::new();
+        BUNDLED
+            .get_or_init(|| {
+                Self::from_files(
+                    SEEDS
+                        .iter()
+                        .map(|(n, t)| (n.to_string(), t.to_string()))
+                        .collect(),
+                )
+            })
+            .clone()
     }
     /// Repository tooling only. Runtime always loads the packaged content.
     pub fn load(dir: &Path) -> Result<Self> {
@@ -93,6 +98,7 @@ impl Registry {
         let stories: stories::Stories = parse(&files, "world/stories.yaml")?;
         let written_places: places::WrittenPlaces = parse(&files, "world/places.yaml")?;
         let chance_places: places::ChancePlaces = parse(&files, "world/places-by-chance.yaml")?;
+        let place_gazetteer: places::PlaceGazetteer = parse(&files, "world/place-gazetteer.yaml")?;
         let tongues: tongues::Tongues = parse(&files, "world/tongues.yaml")?;
         let behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy =
             parse(&files, "policies/behavioral-shaping.yaml")?;
@@ -167,6 +173,7 @@ impl Registry {
             stories,
             written_places,
             chance_places,
+            place_gazetteer,
             tongues,
             behavioral_shaping,
             topics,
@@ -203,6 +210,7 @@ impl Registry {
             &registry.village_templates.shop_items,
         )?;
         places::validate_places(&registry.written_places, &registry.chance_places)?;
+        places::validate_gazetteer(&registry.place_gazetteer, &registry.chance_places)?;
         registry.tongues.validate()?;
         registry.behavioral_shaping.validate()?;
         registry.stories.validate(

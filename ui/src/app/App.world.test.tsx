@@ -7,7 +7,10 @@ import { until } from '../../tests/fixtures/pace'
 import { bundledLanguages } from '../../tests/fixtures/languages'
 import { createWorkspaceStandIn, type WorkspaceOptions, type WorkspaceStandIn } from '../../tests/fixtures/workspace'
 import { createWorldStandIn, worldCatalog } from '../../tests/fixtures/world'
+import { GH, GW } from '../domain/world/globe-grid'
 import { phrasesFor } from '../domain/world/phrasebook'
+import type { OverlandEngine } from '../features/world/overland/engine'
+import type { OverlandWorld } from '../features/world/overland/state'
 import type { Command, EffortAward, Preferences } from '../generated/contracts'
 import { bindRewardOrigin, publishEffortAwards } from '../platform/ipc/reward-origin'
 import { loadLanguages } from '../platform/ipc/tauri'
@@ -29,6 +32,34 @@ vi.mock('../features/world/globe/studio', async () => {
   const atlas = buildAtlas(180, 90)
   return { drawPlanet: async () => ({ atlas, planet: { paint() {}, overgrow: () => () => false, overrun: () => () => () => false } }) }
 })
+vi.mock('../features/world/overland/project', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../features/world/overland/project')>()
+  const ground = new Uint8Array(GW * GH).fill(4)
+  const height = new Uint8Array(GW * GH).fill(20)
+  const river = new Uint8Array(GW * GH)
+  const packed = new Uint8Array(GW * GH * 3)
+  return {
+    ...actual,
+    loadOverlandGlobe: async () => ({ globe: { ground, height, river }, packed }),
+  }
+})
+let capturedEngine: OverlandEngine | null = null
+let capturedWorld: OverlandWorld | null = null
+vi.mock('../features/world/overland/OverlandScene', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../features/world/overland/OverlandScene')>()
+  return {
+    default: (props: Parameters<typeof actual.default>[0]) => {
+      capturedWorld = props.world
+      return actual.default({
+        ...props,
+        onEngineReady: engine => {
+          capturedEngine = engine
+          props.onEngineReady?.(engine)
+        },
+      })
+    },
+  }
+})
 
 const KEEPER = 'village-1:shopkeeper'
 const { economy_rewards: pay, onboarding, visits } = worldCatalog.behavioralShaping
@@ -40,6 +71,8 @@ let workspace: WorkspaceStandIn
 let native: NativeStandIn
 let marks: Map<string, Iterable<Range>>
 beforeEach(() => {
+  capturedEngine = null
+  capturedWorld = null
   vi.useFakeTimers()
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   // Every native call leaves two lines in the development log.
@@ -204,10 +237,16 @@ it('practises the language of the village it is in, and goes where a chosen one 
   await until(town)
   await arrived()
   fireEvent.click(within(town()).getByRole('button', { name: 'World map' }))
-  fireEvent.click(await until(() => within(screen.getByRole('region', { name: 'World map' })).getByRole('button', { name: /^Levant Hills/ })))
+  await until(() => {
+    expect(screen.getByRole('region', { name: 'World map' })).toBeInTheDocument()
+    expect(capturedEngine).not.toBeNull()
+    expect(capturedWorld?.get('madaba')).toBeDefined()
+  })
   await arrived()
-  fireEvent.click(screen.getByRole('button', { name: 'Settle here' }))
-  await until(() => screen.getByRole('region', { name: 'Levant Hills' }))
+  act(() => { capturedEngine!.select(capturedWorld!.get('madaba')!) })
+  const card = await until(() => screen.getByRole('region', { name: 'Madaba' }))
+  fireEvent.click(within(card).getByRole('button', { name: 'Come down here' }))
+  await until(() => screen.getByRole('region', { name: 'Madaba' }))
   await arrived()
   expect(practised()).toMatchObject({ target_language: 'arabic', target_variety: 'arabic-levantine', my_languages: expect.arrayContaining(['spanish', 'arabic']) })
   expect(screen.getByRole('button', { name: 'Target language' })).toHaveTextContent(bundledLanguages.find(language => language.id === 'arabic')!.nativeName)
@@ -250,9 +289,14 @@ it('takes a new learner through the beginning to the map, and asks for a sign-in
 
   // An empty chat was there already. Nothing in it speaks for Spain.
   const picker = screen.getByRole('button', { name: 'Target language' })
-  fireEvent.click(await until(() => within(map).getByRole('button', { name: /^Oaxaca Valley/ })))
-  await press('Settle here')
-  await until(town)
+  await until(() => {
+    expect(capturedEngine).not.toBeNull()
+    expect(capturedWorld?.get('barichara')).toBeDefined()
+  })
+  act(() => { capturedEngine!.select(capturedWorld!.get('barichara')!) })
+  const baricharaCard = await until(() => within(map).getByRole('region', { name: 'Barichara' }))
+  fireEvent.click(within(baricharaCard).getByRole('button', { name: 'Come down here' }))
+  await until(() => screen.getByRole('region', { name: 'Barichara' }))
   await until(() => expect(picker).toHaveTextContent('Mexico'))
   expect(useSettingsStore.getState().settings).toMatchObject({ target_language: 'spanish', target_variety: 'spanish-mexico' })
 
@@ -260,10 +304,11 @@ it('takes a new learner through the beginning to the map, and asks for a sign-in
   const guide = named('guide')
   fireEvent.click(within(await until(() => screen.getByRole('dialog', { name: guide }))).getByRole('button', { name: 'Talk' }))
   const offer = await until(() => screen.getByRole('region', { name: `Sign in to answer ${guide}` }))
-  heldInTown()
+  expect(chat()).toHaveClass('visiting')
+  expect(screen.getByRole('region', { name: 'Barichara' })).toHaveAttribute('data-talking')
   const hello = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!.openers.find(opener => opener.id === 'guide-arrival')!.text
   expect(chat()).toHaveTextContent(hello)
-  await until(() => expect(overhead()).toBe(hello))
+  await until(() => expect(screen.getByRole('region', { name: 'Barichara' }).querySelector('.speech')?.textContent).toBe(hello))
   expect(chat().querySelector('.composer')).toBeNull()
   expect(starts()).toHaveLength(0)
   // Signing in is all it takes: then they really say it, and can be answered.
@@ -277,10 +322,11 @@ it('skips the beginning on request, and has nobody start out practising their ow
   await start({ preferences: { ...NEW, interfaceLocale: 'spanish', explanationLanguage: 'spanish' } })
   await press('Empezar')
   await press('Saltar')
-  await until(() => expect(screen.getByRole('region', { name: 'Mapa del mundo' })).toBeVisible())
+  const map = await until(() => screen.getByRole('region', { name: 'Mapa del mundo' }))
+  expect(map).toBeVisible()
   expect(useSettingsStore.getState().settings).toMatchObject({ target_language: 'arabic', native_language: 'spanish', interface_locale: 'spanish' })
-  // Whoever speaks something new to them comes first.
-  expect(document.querySelector('.postcards .postcard')).toHaveTextContent('Árabe')
+  // Arabic landing places are available on the overland map.
+  expect(useWorldStore.getState().snapshot?.overland.places.some(p => p.languages.some(t => t.code === 'ar'))).toBe(true)
 })
 
 it('tells the beginning again without touching anything, in whatever language is chosen there', async () => {

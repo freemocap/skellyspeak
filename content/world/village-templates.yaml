@@ -26,8 +26,8 @@ location_archetypes:
     role: plaza
     label: Square
     conversation_focus: Casual greetings, local news, weather, town events, and neighborly small talk.
-    # The first talk with the guide lets go of three of them.
-    thorns: 7
+    # The first talk with the guide loosens one of them; the last two wait for the square's own talk.
+    thorns: 3
     tiers:
       - tier: 1
         name: Village square
@@ -42,7 +42,7 @@ location_archetypes:
     role: shop
     label: Shop
     conversation_focus: Browsing shelves, asking prices and quantities, requesting specific items, and completing purchases.
-    thorns: 5
+    thorns: 3
     tiers:
       - tier: 1
         name: Small shop
@@ -57,7 +57,7 @@ location_archetypes:
     role: home
     label: Home
     conversation_focus: Hospitality, family routines, cooking, favorite memories, and personal favors.
-    thorns: 5
+    thorns: 3
     tiers:
       - tier: 1
         name: Cottage
@@ -72,7 +72,7 @@ location_archetypes:
     role: cafe
     label: Café
     conversation_focus: Ordering drinks and pastries, sharing opinions, talking about hobbies, and unwinding after a walk.
-    thorns: 6
+    thorns: 3
     tiers:
       - tier: 1
         name: Small café
@@ -87,7 +87,7 @@ location_archetypes:
     role: workshop
     label: Workshop
     conversation_focus: Describing materials, steps, repairs, tools, and commissioning town improvements.
-    thorns: 6
+    thorns: 3
     tiers:
       - tier: 1
         name: Small workshop
@@ -102,7 +102,7 @@ location_archetypes:
     role: garden
     label: Garden
     conversation_focus: Seasons, plants, ingredients, patience, and sharing harvests with neighbors.
-    thorns: 7
+    thorns: 3
     tiers:
       - tier: 1
         name: Vegetable beds

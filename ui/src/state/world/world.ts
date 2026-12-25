@@ -3,6 +3,7 @@ import type {
   CreateVillageInput,
   DeedView,
   Difficulty,
+  EnterPlaceInput,
   OpenNpcConversationResult,
   PurchaseMode,
   PurchaseShopItemResult,
@@ -14,6 +15,7 @@ import type {
 } from '../../generated/contracts'
 import {
   createVillage as ipcCreateVillage,
+  enterPlace as ipcEnterPlace,
   getWorldCatalog,
   getWorldSnapshot,
   openNpcConversation as ipcOpenNpcConversation,
@@ -53,6 +55,7 @@ interface WorldState {
   refresh: () => Promise<void>
   settleIn: (villageId: string) => Promise<boolean>
   foundVillage: (input: CreateVillageInput) => Promise<VillageView | null>
+  enterPlace: (input: EnterPlaceInput) => Promise<VillageView | null>
   buyItem: (villageId: string, itemId: string, purchaseMode: PurchaseMode) => Promise<PurchaseShopItemResult | null>
   upgradeBuilding: (villageId: string, slotId: string) => Promise<UpgradeBuildingResult | null>
   talkTo: (villageId: string, npcId: string, coming?: Coming) => Promise<OpenNpcConversationResult | null>
@@ -147,6 +150,11 @@ export const useWorldStore = create<WorldState>((set, get) => {
       const before = new Set(get().snapshot?.villages.map(village => village.id))
       const snapshot = await change(session => ipcCreateVillage(session, input), result => result)
       return snapshot?.villages.find(village => !before.has(village.id)) ?? null
+    },
+
+    enterPlace: async (input) => {
+      const result = await change(session => ipcEnterPlace(session, input), entered => entered.snapshot)
+      return result?.snapshot.villages.find(village => village.id === result.villageId) ?? null
     },
 
     buyItem: (villageId, itemId, purchaseMode) =>

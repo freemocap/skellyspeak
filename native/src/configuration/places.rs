@@ -83,6 +83,36 @@ pub struct ChancePlaces {
     pub places: Vec<ChancePlace>,
 }
 
+/// Real-world town or natural/cultural point of interest matched to a `places-by-chance.yaml` spot.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct GazetteerPlace {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub known_for: String,
+    #[serde(default)]
+    pub who: String,
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub wikipedia_url: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PlaceGazetteer {
+    pub schema_version: u32,
+    pub revision: String,
+    pub places: Vec<GazetteerPlace>,
+}
+
+impl PlaceGazetteer {
+    pub fn get(&self, id: &str) -> Option<&GazetteerPlace> {
+        self.places.iter().find(|place| place.id == id)
+    }
+}
+
 const KNOWN_ICONS: &[&str] = &[
     "ash",
     "balls",
@@ -275,6 +305,47 @@ pub fn validate_places(written: &WrittenPlaces, chance: &ChancePlaces) -> Result
         )?;
     }
 
+    Ok(())
+}
+
+/// Validates `content/world/place-gazetteer.yaml` against `places-by-chance.yaml`.
+pub fn validate_gazetteer(gazetteer: &PlaceGazetteer, chance: &ChancePlaces) -> Result<()> {
+    let base = "world/place-gazetteer.yaml";
+    if gazetteer.schema_version != 1 {
+        return Err(error(base, "schema_version", "Expected schema_version 1."));
+    }
+    if gazetteer.revision.trim().is_empty() {
+        return Err(error(
+            base,
+            "empty_revision",
+            "Expected non-empty revision.",
+        ));
+    }
+    let valid_ids: BTreeSet<&str> = chance.places.iter().map(|p| p.id.as_str()).collect();
+    let mut seen = BTreeSet::new();
+    for place in &gazetteer.places {
+        let path = format!("{base}#places.{}", place.id);
+        if place.id.trim().is_empty() || !valid_ids.contains(place.id.as_str()) {
+            return Err(error(
+                &path,
+                "unknown_chance_place",
+                format!(
+                    "Gazetteer place '{}' does not exist in places-by-chance.yaml.",
+                    place.id
+                ),
+            ));
+        }
+        if !seen.insert(place.id.as_str()) {
+            return Err(error(
+                &path,
+                "duplicate_id",
+                "Duplicate gazetteer place id.",
+            ));
+        }
+        if place.name.trim().is_empty() {
+            return Err(error(&path, "empty_name", "Gazetteer place needs a name."));
+        }
+    }
     Ok(())
 }
 

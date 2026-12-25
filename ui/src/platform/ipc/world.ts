@@ -1,6 +1,8 @@
 import type {
   CreateVillageInput,
   Difficulty,
+  EnterPlaceInput,
+  EnterPlaceResult,
   OpenNpcConversationResult,
   PurchaseShopItemInput,
   PurchaseShopItemResult,
@@ -17,6 +19,9 @@ export const getWorldSnapshot = () => invoke<WorldSnapshot>('get_world_snapshot'
 
 export const createVillage = (sessionId: string, input: CreateVillageInput) =>
   invoke<WorldSnapshot>('create_village', { sessionId, input })
+
+export const enterPlace = (sessionId: string, input: EnterPlaceInput) =>
+  invoke<EnterPlaceResult>('enter_place', { sessionId, input })
 
 export const setActiveVillage = (sessionId: string, villageId: string) =>
   invoke<WorldSnapshot>('set_active_village', { sessionId, villageId })

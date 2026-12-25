@@ -59,46 +59,59 @@ async fn provide_text(
         model = Some(prepared.request.model.clone());
         private_content.extend(prepared.request.messages.iter().map(|m| m.content.clone()));
         if let Some(credential) = &prepared.request.target.credential {
-            key = read_secret(credential.clone()).await?;
+            if let Some(cached) = credentials::read_cached(credential)? {
+                key = cached;
+            } else {
+                key = read_secret(credential.clone()).await?;
+                authorize()?;
+            }
         }
-        authorize()?;
-        let server = state
-            .servers
-            .protocol(&client, &key, &prepared.request)
-            .await?;
-        authorize()?;
+        let server =
+            if let Some(cached) = state.servers.cached_protocol(&prepared.request.target.url) {
+                cached
+            } else {
+                let negotiated = state
+                    .servers
+                    .protocol(&client, &key, &prepared.request)
+                    .await?;
+                authorize()?;
+                negotiated
+            };
         prepared.request.settle(&server.decisions);
         model = Some(prepared.request.model.clone());
+        let output = prepared.output();
+        let stream_preview = matches!(output, provider::RequestOutput::Prose);
         let request = &prepared.request;
-        let transport = graph_request::execute(
-            &client,
-            &key,
-            request,
-            prepared.output(),
-            &invocation,
-            server.deltas,
-        );
+        let transport =
+            graph_request::execute(&client, &key, request, output, &invocation, server.deltas);
         let transport = crate::ai::content::capture::scope(
             state.content_writer(invocation.identity())?,
             transport,
         );
         tokio::pin!(transport);
-        let mut retained = None;
-        let outcome = loop {
-            tokio::select! {
-                outcome = &mut transport => break outcome,
-                _ = tokio::time::sleep(Duration::from_millis(250)) => {
-                    let snapshot = invocation.snapshot().map_err(graph_runtime::error)?;
-                    if retained.as_ref() != Some(&snapshot) {
-                        let mut guard = state.lock()?;
-                        let store: &mut Store = &mut guard;
-                        store.graph_runtime.observe(&mut store.connection, snapshot.clone())?;
-                        retained = Some(snapshot);
-                        drop(guard);
-                        state.conversation_changed.notify_waiters();
+        // Only prose replies stream visible provisional text to the learner.
+        // Background structured/decision tasks commit their complete evidence on finish
+        // instead of acquiring the store lock and writing partial JSON every tick.
+        let outcome = if stream_preview {
+            let mut retained = None;
+            loop {
+                tokio::select! {
+                    outcome = &mut transport => break outcome,
+                    _ = tokio::time::sleep(Duration::from_millis(80)) => {
+                        let snapshot = invocation.snapshot().map_err(graph_runtime::error)?;
+                        if retained.as_ref() != Some(&snapshot) {
+                            let mut guard = state.lock()?;
+                            let store: &mut Store = &mut guard;
+                            store.graph_runtime.observe(&mut store.connection, snapshot.clone())?;
+                            retained = Some(snapshot);
+                            drop(guard);
+                            state.conversation_changed.notify_waiters();
+                        }
                     }
                 }
             }
+        } else {
+            transport.await
         };
         if outcome.capture_failure.is_some() {
             return Err(AppError::new(
@@ -137,20 +150,25 @@ async fn provide_text(
     })
 }
 
+const SCHEDULE_BATCH_YIELD: usize = 16;
+
 pub(super) async fn schedule(state: &Arc<Application>, client: &reqwest::Client) -> Result<()> {
-    // Drain ready work without a node-count quota. Yield after each launch so
-    // completions and UI reads can run; this introduces no polling delay or cap.
-    while schedule_one(state, client)? {
+    // Drain ready work without a node-count quota. Claim ready siblings together
+    // so parallel branches of one turn launch without lock-contention stagger,
+    // yielding cooperatively if a large backlog exceeds a batch.
+    while schedule_batch(state, client)? {
         tokio::task::yield_now().await;
     }
     Ok(())
 }
 
-fn schedule_one(state: &Arc<Application>, client: &reqwest::Client) -> Result<bool> {
-    let mut permit = state.admission.try_chat();
-    let (claim, session) = {
+fn schedule_batch(state: &Arc<Application>, client: &reqwest::Client) -> Result<bool> {
+    let mut ready = Vec::new();
+    let mut more = false;
+    {
         let mut guard = state.lock()?;
         let store: &mut Store = &mut guard;
+        let mut permit = state.admission.try_chat();
         let before = super::workspace_version::Version::of(store);
         if state
             .scheduler_idle
@@ -206,76 +224,94 @@ fn schedule_one(state: &Arc<Application>, client: &reqwest::Client) -> Result<bo
                     provide(state.ok_or_else(fault)?, client, context, request).await
                 })
             }));
-        let claim = store.graph_runtime.next(
-            &mut store.connection,
-            permit.is_some(),
-            &store.config,
-            &store.session_id,
-        )?;
-        state
-            .scheduler_idle
-            .lock()
-            .map_err(|_| internal())?
-            .observe(
-                before,
-                super::workspace_version::Version::of(store),
+        let session = store.session_id.clone();
+        loop {
+            let pass_before = super::workspace_version::Version::of(store);
+            let claim = store.graph_runtime.next(
+                &mut store.connection,
                 permit.is_some(),
-                claim.is_some(),
-            );
-        (claim, store.session_id.clone())
-    };
-    let Some(claim) = claim else {
-        return Ok(false);
-    };
-    if claim.resource == graph::Resource::Local {
-        permit.take();
-    }
-    let state = state.clone();
-    tauri::async_runtime::spawn(async move {
-        let graph_runtime::Claim {
-            conversation,
-            run,
-            invocation,
-            ..
-        } = claim;
-        let report = invocation
-            .execute_with_provisional(
-                graph::EvidenceLimits {
-                    observations: 64,
-                    bytes: 512 * 1024,
-                },
-                graph::ProvisionalLimits { bytes: 512 * 1024 },
-            )
-            .await;
-        let result = state.lock().and_then(|mut guard| {
-            let store: &mut Store = &mut guard;
-            if store.session_id != session {
-                return Ok(());
+                &store.config,
+                &store.session_id,
+            )?;
+            let Some(claim) = claim else {
+                state
+                    .scheduler_idle
+                    .lock()
+                    .map_err(|_| internal())?
+                    .observe(
+                        pass_before,
+                        super::workspace_version::Version::of(store),
+                        permit.is_some(),
+                        false,
+                    );
+                break;
+            };
+            let claimed_permit = if claim.resource == graph::Resource::Local {
+                None
+            } else {
+                permit.take()
+            };
+            ready.push((claim, claimed_permit, session.clone()));
+            if ready.len() >= SCHEDULE_BATCH_YIELD {
+                more = true;
+                break;
             }
-            if !store.connection.query_row(
-                "SELECT EXISTS(SELECT 1 FROM conversations WHERE id=?1)",
-                [&conversation],
-                |r| r.get::<_, bool>(0),
-            )? {
-                return Ok(()); // The learner deleted the owning conversation.
+            if permit.is_none() {
+                permit = state.admission.try_chat();
             }
-            store
-                .graph_runtime
-                .finish(&mut store.connection, &conversation, &run, report.clone())
-        });
-        drop(permit);
-        state.scheduler_wake.notify_waiters();
-        state.conversation_changed.notify_waiters();
-        if let Err(error) = result {
-            state
-                .graph_reports
-                .lock()
-                .unwrap_or_else(|poison| poison.into_inner())
-                .push(report);
-            state.stop(error);
         }
-    });
-    Ok(true)
+    }
+    for (claim, permit, session) in ready {
+        let state = state.clone();
+        tauri::async_runtime::spawn(async move {
+            let graph_runtime::Claim {
+                conversation,
+                run,
+                invocation,
+                ..
+            } = claim;
+            let report = invocation
+                .execute_with_provisional(
+                    graph::EvidenceLimits {
+                        observations: 64,
+                        bytes: 512 * 1024,
+                    },
+                    graph::ProvisionalLimits { bytes: 512 * 1024 },
+                )
+                .await;
+            let result = state.lock().and_then(|mut guard| {
+                let store: &mut Store = &mut guard;
+                if store.session_id != session {
+                    return Ok(());
+                }
+                if !store.connection.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM conversations WHERE id=?1)",
+                    [&conversation],
+                    |r| r.get::<_, bool>(0),
+                )? {
+                    return Ok(()); // The learner deleted the owning conversation.
+                }
+                store.graph_runtime.finish(
+                    &mut store.connection,
+                    &conversation,
+                    &run,
+                    report.clone(),
+                )
+            });
+            drop(permit);
+            state.scheduler_wake.notify_waiters();
+            state.conversation_changed.notify_waiters();
+            if let Err(error) = result {
+                state
+                    .graph_reports
+                    .lock()
+                    .unwrap_or_else(|poison| poison.into_inner())
+                    .push(report);
+                state.stop(error);
+            }
+        });
+    }
+    Ok(more)
 }
 
 #[cfg(test)]

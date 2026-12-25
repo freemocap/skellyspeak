@@ -26,6 +26,7 @@ pub fn open_world(db: &Connection, session_id: &str, config: &Registry) -> Resul
     let learner = learner_id(db)?;
     villagers::settle_in(db, &learner, config)?;
     earnings::settle(db, &learner, config)?;
+    overland::settle(db, &learner, config)?;
     snapshot::read_world_snapshot(db, session_id, config)
 }
 
@@ -229,6 +230,7 @@ pub fn create_village(
             },
         )?;
     }
+    overland::settle(db, &learner, config)?;
     snapshot::read_world_snapshot(db, session_id, config)
 }
 

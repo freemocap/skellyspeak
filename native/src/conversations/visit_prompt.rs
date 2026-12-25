@@ -59,6 +59,8 @@ pub(crate) struct Next {
     pub decision: Option<String>,
     /// Whoever answers is closed in by thorns.
     pub stuck: bool,
+    /// One line about a nearby unseen place, added when the talk reaches its goodbye.
+    pub goodbye_tip: Option<String>,
 }
 
 /// A conversation with a villager is a visit. `world::visits` reads this from the record; here it only
@@ -180,19 +182,38 @@ impl Visit {
         }
     }
 
-    /// What stands at the end where the villager speaks first: what for, and how.
+    /// What stands at the end of the villager's instructions: what this message is for, and how to write it.
+    /// Included on both openings and replies so the reply can run in parallel with background hearing.
     pub(super) fn ending(
         &self,
         content: &ConversationPromptContent,
         spoken: &str,
         chosen: &Difficulty,
     ) -> Option<String> {
-        let Purpose::First(direction) = &self.purpose else {
-            return None;
-        };
-        let purpose = direction.purpose(&content.visit);
-        let manner = self.manner(content, spoken, chosen, direction);
-        Some(joined([purpose, manner]))
+        match &self.purpose {
+            Purpose::First(direction) => {
+                let purpose = direction.purpose(&content.visit);
+                let manner = self.manner(content, spoken, chosen, direction);
+                Some(joined([purpose, manner]))
+            }
+            Purpose::Next(next) => {
+                let direction = next
+                    .after
+                    .get(&Turn::Answered)
+                    .or_else(|| next.after.values().next())?;
+                let mut purpose = direction.purpose(&content.visit);
+                if matches!(direction.cue, Cue::Goodbye(_))
+                    && let Some(tip) = next.goodbye_tip.as_deref()
+                {
+                    if !purpose.is_empty() {
+                        purpose.push('\n');
+                    }
+                    purpose.push_str(&quoted(tip));
+                }
+                let manner = self.manner(content, spoken, chosen, direction);
+                Some(joined([purpose, manner]))
+            }
+        }
     }
 
     /// What there is to be said about everything that the learner's message can turn out to do.
@@ -239,8 +260,17 @@ impl Visit {
                 .after
                 .iter()
                 .map(|(turn, direction)| {
+                    let mut purpose = direction.purpose(&content.visit);
+                    if matches!(direction.cue, Cue::Goodbye(_))
+                        && let Some(tip) = next.goodbye_tip.as_deref()
+                    {
+                        if !purpose.is_empty() {
+                            purpose.push('\n');
+                        }
+                        purpose.push_str(&quoted(tip));
+                    }
                     let ending = Ending {
-                        purpose: direction.purpose(&content.visit),
+                        purpose,
                         manner: self.manner(content, spoken, chosen, direction),
                     };
                     (*turn, ending)

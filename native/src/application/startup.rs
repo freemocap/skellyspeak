@@ -294,6 +294,7 @@ pub fn run() {
             crate::world::commands::get_world_catalog,
             crate::world::commands::get_world_snapshot,
             crate::world::commands::create_village,
+            crate::world::commands::enter_place,
             crate::world::commands::set_active_village,
             crate::world::commands::purchase_shop_item,
             crate::world::commands::upgrade_building,

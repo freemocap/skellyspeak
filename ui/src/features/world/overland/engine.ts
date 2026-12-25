@@ -115,7 +115,71 @@ export function createOverlandEngine({
   initialEye?: Partial<Camera>
   skipIntro?: boolean
 }): OverlandEngine {
-  const front = canvas.getContext('2d', { alpha: false })!
+  const ctx = canvas.getContext('2d', { alpha: false })
+  if (!ctx) {
+    // Headless / jsdom test fallback: expose selection and camera controls without 2D drawing.
+    const hero: HeroState = {
+      lat: initialHero.lat,
+      lon: initialHero.lon,
+      face: 'down',
+      left: false,
+      step: 0,
+      way: [],
+      to: null,
+    }
+    const eye: Camera = {
+      lat: initialEye?.lat ?? hero.lat,
+      lon: initialEye?.lon ?? hero.lon,
+      s: initialEye?.s ?? 32,
+    }
+    let shown: OverlandSpot | null = null
+    return {
+      eye,
+      hero,
+      resize() {},
+      setActive() {},
+      setStill() {},
+      syncWorld() {},
+      select(spot) {
+        shown = spot
+        callbacks.onSelect(spot)
+      },
+      flyTo(to, scale, carry, then) {
+        eye.lat = to.lat
+        eye.lon = to.lon
+        eye.s = scale
+        if (carry) {
+          hero.lat = to.lat
+          hero.lon = to.lon
+        }
+        then?.()
+      },
+      flyHome() {
+        eye.lat = hero.lat
+        eye.lon = hero.lon
+      },
+      flyGlobe() {
+        eye.s = 2
+      },
+      zoomStep() {},
+      zoomTo(s) { eye.s = s },
+      walkOrFlyTo(spot) {
+        hero.lat = spot.place.lat
+        hero.lon = spot.place.lon
+        shown = spot
+        callbacks.onSelect(spot)
+      },
+      isReachable: () => true,
+      lightTongue: code => code,
+      makeRoomForCard() {},
+      wake() {},
+      isSleeping: () => true,
+      dispose() {
+        void shown
+      },
+    }
+  }
+  const front: CanvasRenderingContext2D = ctx
   const globePainter = new GlobePainter(globe)
   const stage = new Stage()
   const marks = getMarks()

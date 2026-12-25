@@ -55,6 +55,7 @@
 /* What it is about, whole: it is the one thing everybody has to know. */
 .talk-about > p { margin: 0; font-size: var(--type-ui); line-height: var(--leading-snug); text-wrap: pretty; }
 .talk-tools { flex: none; display: flex; align-items: center; gap: var(--space-3); }
+.talk-tools > .chat-language-picker { flex: 0 1 auto; min-width: 0; height: var(--control-height-sm); min-height: var(--control-height-sm); padding-block: 0; font-size: var(--type-ui); }
 .talk-tools > :is(.world-button, .chat-config-toggle) { flex: none; width: var(--control-height-sm); min-width: 0; min-height: var(--control-height-sm); padding: 0; }
 .talk-tools > .chat-config-toggle { border: 0; color: var(--world-ink); background: none; }
 .talk-tools > .chat-config-toggle:is(:hover, [aria-expanded='true']) { background: var(--world-paper-lit); }

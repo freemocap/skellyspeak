@@ -275,7 +275,7 @@ fn what_was_heard_is_kept_with_the_message() {
     let kept = ["village_npcs", "village_deeds", "village_visits", "turns"];
     let before = kept.map(|table| rows(&db, table));
     assert!(
-        run_chain(&mut db, 79, 80, STEPS, |_| Err(AppError::new(
+        run_chain(&mut db, 79, 80, &STEPS[..35], |_| Err(AppError::new(
             ErrorCode::Storage,
             "Injected validation failure."
         )))
@@ -283,7 +283,92 @@ fn what_was_heard_is_kept_with_the_message() {
     );
     assert_eq!(version(&db), 79);
     assert!(db.prepare("SELECT * FROM village_heard").is_err());
-    run_chain(&mut db, 79, 80, STEPS, v80_heard::validate).unwrap();
+    run_chain(&mut db, 79, 80, &STEPS[..35], v80_heard::validate).unwrap();
     assert_eq!(kept.map(|table| rows(&db, table)), before);
     assert!(rows(&db, "village_heard").is_empty());
+}
+
+#[test]
+fn overland_migration_backfills_seen_freed_and_heart_and_enforces_append_only() {
+    assert_eq!(
+        include_str!("v81_overland.sql").replace("\r\n", "\n"),
+        include_str!("../../schemas/overland.sql").replace("\r\n", "\n")
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = with_coins(&dir.path().join("source"), 67);
+    run_chain(&mut db, 77, 80, &STEPS[..35], v80_heard::validate).unwrap();
+    db.execute_batch(
+        "INSERT INTO villages(id,learner_id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon,created_at)
+         SELECT 'older',id,'oaxaca-valley','cozy-crossroads','Older','spanish','spanish-mexico',17,-96,'2026-01-01T00:00:00.000Z' FROM learner;
+         INSERT INTO village_buildings(village_id,slot_id,archetype_id,tier) VALUES('older','central-plaza','plaza',1);
+         INSERT INTO villages(id,learner_id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon,created_at)
+         SELECT 'newer',id,'granada-coast','harbor-cove','Newer','spanish','spanish-spain',36,-3,'2026-02-01T00:00:00.000Z' FROM learner;
+         INSERT INTO village_buildings(village_id,slot_id,archetype_id,tier) VALUES('newer','central-plaza','plaza',0);
+         INSERT INTO village_npcs(id,village_id,slot_id,template_npc_id,role,display_name,personality_seed)
+         VALUES('mateo','older','central-plaza','greeter-neighbor','neighbor','Mateo','');",
+    )
+    .unwrap();
+    let kept = ["currency_ledger", "village_buildings", "village_heard"];
+    let before = kept.map(|table| rows(&db, table));
+    assert!(
+        run_chain(&mut db, 80, 81, STEPS, |_| Err(AppError::new(
+            ErrorCode::Storage,
+            "Injected validation failure."
+        )))
+        .is_err()
+    );
+    assert_eq!(version(&db), 80);
+    assert!(db.prepare("SELECT * FROM place_marks").is_err());
+
+    run_chain(&mut db, 80, 81, STEPS, v81_overland::validate).unwrap();
+    assert_eq!(version(&db), 81);
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+
+    // Defaults applied to existing rows.
+    let (kind, seed): (String, i64) = db
+        .query_row(
+            "SELECT kind, seed FROM villages WHERE id='older'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!((kind.as_str(), seed), ("village", 0));
+
+    let (look_json, voice, romanized): (String, String, String) = db
+        .query_row(
+            "SELECT look_json, voice, romanized_name FROM village_npcs WHERE id='mateo'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(
+        (look_json.as_str(), voice.as_str(), romanized.as_str()),
+        ("", "", "")
+    );
+
+    // Backfilled place_marks: older is seen+freed and heart=1; newer is seen and heart=0.
+    let marks: Vec<(String, String, i64)> = db
+        .prepare("SELECT place_id, kind, heart FROM place_marks ORDER BY sequence")
+        .unwrap()
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(
+        marks,
+        vec![
+            ("oaxaca-valley".to_owned(), "seen".to_owned(), 1),
+            ("granada-coast".to_owned(), "seen".to_owned(), 0),
+            ("oaxaca-valley".to_owned(), "freed".to_owned(), 1),
+        ]
+    );
+
+    // Append-only trigger rejects updates.
+    assert!(
+        db.execute(
+            "UPDATE place_marks SET kind='lost' WHERE place_id='oaxaca-valley'",
+            []
+        )
+        .is_err()
+    );
 }

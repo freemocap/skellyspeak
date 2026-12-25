@@ -236,7 +236,10 @@ fn what_is_told_goes_by_the_thorns_by_the_wish_and_by_the_place() {
     assert_eq!(guide(outside, true, true), ["guide-arrival"]);
     assert_eq!(guide(inside, true, false), ["guide-arrival"]);
     assert!(guide(outside, false, true).is_empty());
-    assert_eq!(guide(inside, false, true), ["guide-next", "guide-map"]);
+    assert_eq!(
+        guide(inside, false, true),
+        ["guide-next", "guide-map", "guide-place"]
+    );
     assert_eq!(
         guide(inside, false, false),
         ["guide-sign", "guide-postcard"]

@@ -30,6 +30,7 @@ describe('friendlyError', () => {
       'ElevenLabs HTTP 429: The provider rate limit was reached. This is separate from your SkellySpeak allowance. Usage is unconfirmed; no automatic retry was made.',
       'Transcription is busy. Try again shortly.',
       { code: 'provider', message: 'Refused', refusal: { reason: 'rate_limit', serviceWide: false, retryAt: null, requestId: null } },
+      { code: 'provider', message: 'Service HTTP 429: Daily request limit reached. Resets at 00:00 UTC.', diagnostics: { response: { code: 'PERSONAL_DIAGNOSTICS_DAILY_LIMIT', detail: 'Daily request limit reached. Resets at 00:00 UTC.' }, status: 429 } },
       { message: 'ElevenLabs system_busy', diagnostics: { status: 429, message: 'Heavy traffic. Try again.' } },
     ]) expect(friendlyError(error, NOW)).toEqual({ kind: 'busy', level: 'passing', resetAt: null })
   })

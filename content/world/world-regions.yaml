@@ -4,7 +4,7 @@ revision: world-regions-2026-12-24.3
 # The languages whose villages are finished enough to settle in. The other places stay
 # on the globe and say they are coming; villages founded there earlier keep working.
 # Opening a language takes its lines in phrasebook.yaml.
-open_languages: [spanish, arabic]
+open_languages: [spanish, arabic, english, french]
 # `voice` is how a resident sounds, one of the app's speech voices. Everybody in an open
 # language has one that suits them; nobody shares it with whoever stands next to them.
 regions:
@@ -311,24 +311,31 @@ regions:
     residents:
       - villager: guide
         name: Camille
+        voice: coral
         look: { skin: fair, hair: wood, cut: bob, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: Lucien
+        voice: ballad
         look: { skin: fair, hair: grey, cut: short, headwear: beret, top: sky, bottom: charcoal, apron: cream }
       - villager: greeter-neighbor
         name: Margaux
+        voice: shimmer
         look: { skin: fair, hair: teak, cut: bob, top: violet, bottom: cream, skirt: true }
       - villager: home-neighbor
         name: Odette
+        voice: sage
         look: { skin: porcelain, hair: silver, cut: bun, top: rose, bottom: indigo, skirt: true, glasses: true }
       - villager: barista
         name: Bastien
+        voice: verse
         look: { skin: tan, hair: wood, cut: curly, top: white, bottom: black, apron: red }
       - villager: artisan
         name: Solène
+        voice: coral
         look: { skin: deep, hair: black, cut: braids, top: gold, bottom: cobalt }
       - villager: gardener
         name: Marcel
+        voice: echo
         look: { skin: fair, hair: silver, cut: shaved, headwear: straw, top: leaf, bottom: wood, beard: true }
   - id: quebec-harbor
     label: St. Lawrence Harbor
@@ -367,24 +374,31 @@ regions:
     residents:
       - villager: guide
         name: Maxime
+        voice: ash
         look: { skin: porcelain, hair: wood, cut: short, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: Geneviève
+        voice: sage
         look: { skin: porcelain, hair: orange, cut: long, top: leaf, bottom: cream, apron: white }
       - villager: greeter-neighbor
         name: Étienne
+        voice: ballad
         look: { skin: fair, hair: wood, cut: short, headwear: cap, top: red, bottom: indigo, beard: true }
       - villager: home-neighbor
         name: Thérèse
+        voice: shimmer
         look: { skin: porcelain, hair: silver, cut: bob, top: cobalt, bottom: black, skirt: true, glasses: true }
       - villager: barista
         name: Félix
+        voice: verse
         look: { skin: brown, hair: black, cut: curly, top: cream, bottom: teak, apron: cobalt }
       - villager: artisan
         name: Maude
+        voice: coral
         look: { skin: fair, hair: teak, cut: braids, top: gold, bottom: indigo }
       - villager: gardener
         name: Normand
+        voice: echo
         look: { skin: fair, hair: grey, cut: short, headwear: cap, top: brick, bottom: charcoal, beard: true }
   - id: bavaria-alpine
     label: Alpine Valley
@@ -1446,24 +1460,31 @@ regions:
     residents:
       - villager: guide
         name: Riley
+        voice: coral
         look: { skin: brown, hair: black, cut: short, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: Walt
+        voice: ballad
         look: { skin: fair, hair: grey, cut: short, top: brick, bottom: charcoal, apron: cream, beard: true }
       - villager: greeter-neighbor
         name: June
+        voice: shimmer
         look: { skin: brown, hair: black, cut: curly, top: gold, bottom: indigo }
       - villager: home-neighbor
         name: Harriet
+        voice: sage
         look: { skin: porcelain, hair: silver, cut: bob, top: cobalt, bottom: cream, skirt: true, glasses: true }
       - villager: barista
         name: Marcus
+        voice: verse
         look: { skin: deep, hair: black, cut: shaved, top: white, bottom: teak, apron: red }
       - villager: artisan
         name: Naomi
+        voice: coral
         look: { skin: fair, hair: teak, cut: bun, top: leaf, bottom: charcoal }
       - villager: gardener
         name: Gus
+        voice: echo
         look: { skin: fair, hair: grey, cut: short, headwear: cap, top: sky, bottom: wood }
   - id: cotswolds-green
     label: Meadow Green
@@ -1502,22 +1523,29 @@ regions:
     residents:
       - villager: guide
         name: Poppy
+        voice: coral
         look: { skin: porcelain, hair: orange, cut: curly, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: Maureen
+        voice: sage
         look: { skin: porcelain, hair: silver, cut: curly, top: violet, bottom: charcoal, apron: cream, glasses: true }
       - villager: greeter-neighbor
         name: Alfie
+        voice: ash
         look: { skin: fair, hair: wood, cut: short, headwear: cap, top: red, bottom: indigo }
       - villager: home-neighbor
         name: Edith
+        voice: shimmer
         look: { skin: porcelain, hair: silver, cut: bun, top: sky, bottom: teak, skirt: true }
       - villager: barista
         name: Imogen
+        voice: coral
         look: { skin: fair, hair: orange, cut: long, top: leaf, bottom: black, apron: white }
       - villager: artisan
         name: Winston
+        voice: ballad
         look: { skin: deep, hair: grey, cut: short, top: gold, bottom: charcoal, beard: true }
       - villager: gardener
         name: Arthur
+        voice: echo
         look: { skin: fair, hair: silver, cut: shaved, headwear: straw, top: brick, bottom: wood }

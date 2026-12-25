@@ -124,6 +124,9 @@ impl Setting {
             village: "village".into(),
             language: self.speaks.0.clone(),
             variety: self.speaks.1.clone(),
+            seed: 0,
+            met_elsewhere: false,
+            has_place_story: false,
             places: vec![Place {
                 slot: "home".into(),
                 role,

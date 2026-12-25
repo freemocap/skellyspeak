@@ -89,6 +89,7 @@ pub struct Registry {
     stories: stories::Stories,
     written_places: places::WrittenPlaces,
     chance_places: places::ChancePlaces,
+    place_gazetteer: places::PlaceGazetteer,
     tongues: tongues::Tongues,
     behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy,
     topics: Vec<documents::ConversationTopic>,
@@ -152,6 +153,9 @@ impl Registry {
     }
     pub fn chance_places(&self) -> &places::ChancePlaces {
         &self.chance_places
+    }
+    pub fn place_gazetteer(&self) -> &places::PlaceGazetteer {
+        &self.place_gazetteer
     }
     pub fn tongues(&self) -> &tongues::Tongues {
         &self.tongues

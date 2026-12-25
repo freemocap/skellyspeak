@@ -8,6 +8,8 @@ use rusqlite::{Connection, params};
 
 /// Who is speaking, and in which conversation.
 pub(super) struct Speaker<'a> {
+    /// Template villager id (`guide`, `shopkeeper`, etc.).
+    pub villager: &'a str,
     /// Where they belong.
     pub home: &'a str,
     pub contact: &'a str,
@@ -83,13 +85,31 @@ pub(super) fn known(
 ) -> Result<Vec<String>> {
     let words: &VisitFacts = &config.conversation_prompt().visit.facts;
     let places = &here.places;
-    let (name, latitude, longitude, hour, month): (String, f64, f64, f64, u32) = db.query_row(
-        "SELECT name,globe_lat,globe_lon,
+    let (name, region_id, seed, latitude, longitude, hour, month): (
+        String,
+        String,
+        u32,
+        f64,
+        f64,
+        f64,
+        u32,
+    ) = db.query_row(
+        "SELECT name,region_id,seed,globe_lat,globe_lon,
                 CAST(strftime('%H','now') AS REAL)+CAST(strftime('%M','now') AS REAL)/60.0,
                 CAST(strftime('%m','now') AS INTEGER)
          FROM villages WHERE id=?1",
         [&here.village],
-        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+        |r| {
+            Ok((
+                r.get(0)?,
+                r.get(1)?,
+                r.get(2)?,
+                r.get(3)?,
+                r.get(4)?,
+                r.get(5)?,
+                r.get(6)?,
+            ))
+        },
     )?;
     let people = db
         .prepare("SELECT slot_id,display_name FROM village_npcs WHERE village_id=?1")?
@@ -112,13 +132,38 @@ pub(super) fn known(
 
     let mut facts = Vec::new();
     let (time, season) = moment(latitude, longitude, hour, month);
+    let generic_name = matches!(name.as_str(), "Village" | "Sight");
+    let display_place = if generic_name {
+        "this village"
+    } else {
+        name.as_str()
+    };
     facts.push(
         words
             .time
             .replace("{time}", time)
-            .replace("{village}", &name),
+            .replace("{village}", display_place),
     );
     facts.extend(season.map(|season| words.season.replace("{season}", season)));
+    if let Some(flavor) = super::overland::place_flavor(config, &region_id, seed) {
+        if !flavor.known_for.is_empty() {
+            if generic_name {
+                facts.push(format!("This village is known for {}.", flavor.known_for));
+            } else {
+                facts.push(format!("{name} is known for {}.", flavor.known_for));
+            }
+        }
+        if !flavor.who.is_empty() {
+            if speaker.villager == "guide" {
+                facts.push(format!("Around here you are known as {}.", flavor.who));
+            } else {
+                facts.push(format!("A well-known local here is {}.", flavor.who));
+            }
+        }
+        if !flavor.gives.is_empty() && !flavor.gives.contains(':') {
+            facts.push(format!("Visitors often come here for {}.", flavor.gives));
+        }
+    }
     let begun: Option<String> = db.query_row(
         "SELECT MIN(created_at) FROM messages WHERE conversation_id=?1",
         [speaker.conversation],

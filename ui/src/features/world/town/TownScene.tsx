@@ -28,7 +28,7 @@ import { raiseRoom, roomKey, roomPlan } from './interior'
 import { PlacePanel } from './PlacePanel'
 import { PursePanel } from './PursePanel'
 import { RoomBar, ThingCard } from './RoomSigns'
-import { archetypeOf, calledIn, keeperOf, placeOf, regionOf, stuckIn, tierOf } from '../residents'
+import { archetypeOf, calledIn, keeperOf, placeOf, stuckIn, tierOf } from '../residents'
 import { murmur, pitchOf } from '../sound/voices'
 import { drawVillage, planKey, sceneryPlan } from './studio'
 import type { SceneryPlan } from './scenery'
@@ -313,6 +313,13 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   const leaveRoom = useRef(() => {})
   leaveRoom.current = () => void go(null)
   useEffect(() => inside !== null && talking === null ? openOverlay(() => leaveRoom.current()) : undefined, [inside, talking])
+  // Outside in the village with no panel open, Escape returns to the overland map.
+  const leaveVillage = useRef(onLeave)
+  leaveVillage.current = onLeave
+  useEffect(
+    () => active && inside === null && open === null && talking === null ? openOverlay(() => leaveVillage.current()) : undefined,
+    [active, inside, open, talking],
+  )
 
   // Once a talk is over, thorns that let go behind the learner's back are looked at.
   useEffect(() => {
@@ -506,6 +513,8 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
       if (talking !== null) return
       if (open) { setOpen(null); engine?.attend(null) }
       engine?.walkTo(x, y)
+    }} onZoomOut={() => {
+      if (inside === null && open === null && talking === null) onLeave()
     }}><div className="town-labels" inert={talking !== null}><div ref={layer} className="town-layer">
       {engine && inside !== null && things.map(id => {
         const target: Target = { kind: 'building', id }
@@ -550,7 +559,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
         {doing === 'recording' ? <span className="speech"><Glyph name="voice" /></span> : said?.mine && <span key={held.moment.mine!.turn} className="speech long"><span dir="auto" lang={speech.lang}>{said.mine}</span></span>}
       </div>}
     </div></div></Grounds>
-    <TownHud village={village} catalog={catalog} now={now} timeZone={regionOf(catalog, village).time_zone} night={darkness(sun) > 0.6} coins={coins} counterRef={counter}
+    <TownHud village={village} catalog={catalog} now={now} timeZone={village.timeZone} night={darkness(sun) > 0.6} coins={coins} counterRef={counter}
       bagCount={snapshot.inventory.reduce((sum, item) => sum + item.quantity, 0)} purseOpen={open === 'purse'} busy={talking !== null} onMap={onLeave} onPurse={() => setOpen(open === 'purse' ? null : 'purse')} />
     {next && !open && !building && !notice && talking === null && !(inside !== null && next.kind === 'talk' && next.npcId === room?.host?.id) && <GoalChip step={next} village={village} onGo={target => void visit(target, next.kind !== 'talk')} />}
     {room && talking === null && !open && <RoomBar role={room.role} place={nameOf({ kind: 'building', id: inside! })} onOut={() => void go(null)} onMore={() => setOpen({ kind: 'building', id: inside! })} />}

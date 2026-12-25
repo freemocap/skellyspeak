@@ -255,7 +255,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
   }
 
   function isBusy(): boolean {
-    return pointers.size > 0 || goal !== null || Math.abs(speed.lon) + Math.abs(speed.lat) > 0.6 || stale
+    return pointers.size > 0 || goal !== null || coming !== null || Math.abs(speed.lon) + Math.abs(speed.lat) > 0.6 || stale
   }
 
   function tick(now: number): void {
@@ -460,6 +460,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       started = orbit.lon
       goal = null
       home = null
+      run()
     },
     overrun(seconds, done) {
       if (!coming) return
@@ -469,6 +470,8 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       goal = newOrbit(steady(lat - 8), home)
       // As long as they take, so that nothing has come to rest before they have it all.
       rate = 5 / seconds
+      stale = true
+      run()
     },
     turn(east, north) {
       goal = { ...(goal ?? orbit), lon: (goal ?? orbit).lon + east / orbit.close, lat: steady((goal ?? orbit).lat + north / orbit.close) }

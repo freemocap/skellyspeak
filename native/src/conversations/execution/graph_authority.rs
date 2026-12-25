@@ -107,14 +107,14 @@ pub fn check_written(db: &Connection, engine: &str, authority: &Authority<'_>) -
     reply_owner(db, engine, authority).map(|_| ())
 }
 
-/// The turn that a run answers, as long as its answer is still wanted. For what is settled about it before
-/// that answer is written.
+/// The turn that a run answers, as long as it has not been cancelled, invalidated, or replaced.
+/// With parallel hearing, `telling` may adopt before or after `reply` publishes.
 pub fn answered_turn(db: &Connection, engine: &str, authority: &Authority<'_>) -> Result<String> {
     if db.is_autocommit() {
         return Err(rejected("transaction_required"));
     }
     let turn: Option<String> = db.query_row(
-        "SELECT t.id FROM turn_execution_owners o JOIN turns t ON t.id=o.turn_id JOIN conversations c ON c.id=t.conversation_id JOIN contacts contact ON contact.id=c.contact_id JOIN conversation_graph_effects e ON e.turn_id=t.id WHERE o.executor='graph' AND o.channel='persona_reply' AND o.engine_id=?1 AND o.run_id=?2 AND o.artifact_id=?3 AND e.scope=?4 AND e.role=o.channel AND c.archived=0 AND contact.archived=0 AND t.state='pending'",
+        "SELECT t.id FROM turn_execution_owners o JOIN turns t ON t.id=o.turn_id JOIN conversations c ON c.id=t.conversation_id JOIN contacts contact ON contact.id=c.contact_id JOIN conversation_graph_effects e ON e.turn_id=t.id WHERE o.executor='graph' AND o.channel='persona_reply' AND o.engine_id=?1 AND o.run_id=?2 AND o.artifact_id=?3 AND e.scope=?4 AND e.role=o.channel AND c.archived=0 AND contact.archived=0 AND t.state NOT IN ('cancelled','invalidated') AND NOT EXISTS(SELECT 1 FROM turns child WHERE child.replaces_turn_id=t.id)",
         params![engine, authority.run, authority.artifact, authority.scope],
         |row| row.get(0)).optional()?;
     turn.ok_or_else(|| rejected("owner_revoked"))

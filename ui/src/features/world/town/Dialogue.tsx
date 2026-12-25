@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { difficultyLabel } from '../../../components/controls/DifficultySelect'
+import { useCallback, useEffect, useState } from 'react'
+import { DifficultySelect } from '../../../components/controls/DifficultySelect'
 import { useI18n } from '../../../components/localization/i18n'
 import type { Phrase } from '../../../domain/world/phrasebook'
 import { talkIn } from '../../../domain/world/talk'
@@ -18,7 +18,7 @@ import type { Covered } from '../covered'
 /** Standing in front of somebody: who they are, what is going on with them, and what to do next.
  * The conversation itself opens from here, and so does giving them something, which is said to them
  * rather than done with a button; nothing on this card is made up by AI. */
-export function Dialogue({ npc, inside, village, now, language, welcome, harder, catalog, bag, busy, onTalk, onOffer, onShelves, onWords, onClose, onCover }: {
+export function Dialogue({ npc, inside, village, now, language, welcome, catalog, bag, busy, onTalk, onOffer, onShelves, onWords, onClose, onCover }: {
   npc: VillageNpcView
   /** The learner is in their place. */
   inside: boolean
@@ -27,8 +27,8 @@ export function Dialogue({ npc, inside, village, now, language, welcome, harder,
   language: LanguageInfo
   /** How they receive somebody who has only just arrived, in place of their hello. */
   welcome?: Phrase
-  /** The level people offer to talk at next, once visits have gone well enough. */
-  harder: Difficulty | null
+  /** Kept for compatibility with callers; difficulty is chosen directly from the selector. */
+  harder?: Difficulty | null
   catalog: WorldCatalog
   bag: readonly InventoryItemView[]
   busy: boolean
@@ -46,6 +46,8 @@ export function Dialogue({ npc, inside, village, now, language, welcome, harder,
   const tr = useI18n()
   const [speaking, setSpeaking] = useState(true)
   const [giving, setGiving] = useState(false)
+  const [difficulty, setDifficulty] = useState<Difficulty>(village.difficulty)
+  useEffect(() => { setDifficulty(village.difficulty) }, [village.difficulty])
   const finished = useCallback(() => setSpeaking(false), [])
   const { greeting, languageTag, direction } = language
   const line = welcome ?? greeting
@@ -74,12 +76,15 @@ export function Dialogue({ npc, inside, village, now, language, welcome, harder,
         <li><Glyph name="call" /><span>{tr('Behind the thorns, everybody is in the middle of something. What you say decides how it goes on.')}</span></li>
         <li><Glyph name="coin" /><span>{tr('Messages, looking things up and practice pay coins, for presents and better buildings.')}</span></li>
       </ol>}
+      {!giving && <div className="dialogue-level">
+        <span>{tr('Difficulty')}</span>
+        <DifficultySelect value={difficulty} saving={busy} onChange={async chosen => { setDifficulty(chosen) }} />
+      </div>}
       <div className="dialogue-choices">
         {giving
           ? <button type="button" className="world-button" onClick={() => setGiving(false)}>{tr('Back')}</button>
           : <>
-              <button type="button" className="world-button primary" disabled={busy} onClick={() => onTalk(null)}>{open ? tr('Keep talking') : tr('Talk')}</button>
-              {harder && !open && <button type="button" className="world-button" disabled={busy} onClick={() => onTalk(harder)}>{tr('Next level: {level}', { level: tr(difficultyLabel(harder)) })}</button>}
+              <button type="button" className="world-button primary" disabled={busy} onClick={() => onTalk(difficulty === village.difficulty ? null : difficulty)}>{open ? tr('Keep talking') : tr('Talk')}</button>
               {onWords && <button type="button" className="world-button" onClick={onWords}>{tr('First words')}</button>}
               {onShelves && <button type="button" className="world-button" onClick={onShelves}>{tr('See the shelves')}</button>}
               {/* Nothing can be handed over thorns. */}

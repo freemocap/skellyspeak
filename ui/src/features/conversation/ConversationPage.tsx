@@ -14,6 +14,7 @@ import { LiveCoachReview } from './coaching/LiveCoachReview'
 import { AccessOffer } from './session/AccessOffer'
 import { OpeningStatus } from './session/OpeningStatus'
 import { useNavigationStore } from '../../state/navigation/navigation'
+import { useWorldStore } from '../../state/world/world'
 import { ConversationStart } from './session/ConversationStart'
 import { PersonaProfileDialog } from './partners/PersonaProfileDialog'
 import { DifficultySelect } from '../../components/controls/DifficultySelect'
@@ -693,6 +694,13 @@ export default function ConversationPage({
   useEffect(() => {
     onMoment?.({ theirs: foretold ? { turn: 0, text: foretold } : theirText === null ? null : { turn: theirTurn, text: theirText }, mine: myText === null ? null : { turn: myTurn, text: myText }, doing })
   }, [onMoment, foretold, theirTurn, theirText, myTurn, myText, doing])
+  // Parallel hearing/assessment can settle deeds or goodbyes after the reply lands.
+  const settledWorldRevision = snapshot && snapshot.turns.some(turn => turn.state === 'succeeded') && !snapshot.turns.some(turn => turn.state === 'pending')
+    ? snapshot.revision
+    : null
+  useEffect(() => {
+    if (visiting && settledWorldRevision !== null) void useWorldStore.getState().refresh()
+  }, [visiting, settledWorldRevision])
   const toggleMic = () => { stopSpeechRef.current(); void mic.toggleMic() }
   // Tap or Hold: in Hold the microphone records while the pad is held down.
   const [voiceMode, setVoiceMode] = useState<'tap' | 'hold'>('tap')
@@ -905,10 +913,10 @@ export default function ConversationPage({
   // The difficulty select sits beside the partner whenever the header has room
   // for it. The header measures its own room and says when the select has to
   // lead the settings sheet instead; it is never wrapped onto a second row.
-  const difficultyControl = details.conversation && <DifficultySelect value={!snapshot?.opening && startConfiguration ? startConfiguration.difficulty : details.conversation.settings.difficulty} saving={details.saving} onChange={async difficulty => { if (!snapshot?.opening && startConfiguration && currentChatId) setStartDraft({ id: currentChatId, value: { ...startConfiguration, difficulty } }); else await details.saveDifficulty(difficulty) }} />
+  const difficultyControl = details.conversation && <DifficultySelect value={!snapshot?.opening && startConfiguration ? startConfiguration.difficulty : details.conversation.settings.difficulty} saving={details.saving} onChange={async difficulty => { if (!snapshot?.opening && startConfiguration && currentChatId) setStartDraft({ id: currentChatId, value: { ...startConfiguration, difficulty } }); else { await details.saveDifficulty(difficulty); if (visiting) void useWorldStore.getState().refresh() } }} />
 
   const conversationSettings = <ConversationSettings summary={settings?.auto_speak ? tr("Reading aloud") : undefined} open={settingsOpen} onOpenChange={setSettingsOpen} settings={settings} saving={savingReading} onToggle={toggleSetting}
-    nativePicker={nativePicker} difficulty={visiting || difficultyPlace === 'settings' ? difficultyControl : undefined} showRomanization={showRomanization} exportDisabled={!currentChatId} onExport={() => setExportOpen(true)}
+    nativePicker={nativePicker} difficulty={!visiting && difficultyPlace === 'settings' ? difficultyControl : undefined} showRomanization={showRomanization} exportDisabled={!currentChatId} onExport={() => setExportOpen(true)}
     promptControls={!visiting && snapshot?.opening && details.conversation && <ConversationDirectionSettings conversationId={snapshot.conversationId} topics={snapshot.topicChoices} direction={details.conversation.settings.direction} />} />
 
   return (
@@ -931,7 +939,7 @@ export default function ConversationPage({
       />
       {/* ── Chat half (paper) ─────────────────────────────────────────── */}
       <section className="chat" data-stripe={Array.from(currentChatId ?? '').reduce((sum, char) => sum + char.charCodeAt(0), 0) % CHAT_STRIPES}>
-        {visiting ? <div className="talk-head">{head?.(conversationSettings)}</div> : <ConversationHeader leading={<button type="button" className="chat-conversations" aria-label={tr("Conversations")} title={tr("Conversations")}
+        {visiting ? <div className="talk-head">{head?.(<>{difficultyControl}{conversationSettings}</>)}</div> : <ConversationHeader leading={<button type="button" className="chat-conversations" aria-label={tr("Conversations")} title={tr("Conversations")}
             aria-expanded={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}><ToolbarIcon name="menu" size={17} /></button>}
           persona={<PersonaPicker choices={contactChoices} currentId={activeContactId} open={partnerMenuOpen} onOpenChange={setPartnerMenuOpen}
           busy={creatingConversation} onSelect={id => { void chooseContact(id) }} onEdit={() => setEditingPersonaId(details.persona?.id ?? null)} onCreate={() => setNewPersonaOpen(true)} />} error={details.error}

@@ -9,7 +9,9 @@ export interface OverlandLabels {
   wholeGlobe: string
   backToHero: string
   close: string
+  spokenHere: string
   lightUpTongue: (name: string) => string
+  litUpTongue: (name: string) => string
   pushToward: string
   whoToldMe: string
   comeDownThere: string
@@ -35,6 +37,8 @@ export interface OverlandLabels {
   yoursNow: (gives: string) => string
   caughtInBrambles: (who: string) => string
   bramblesHaveIt: string
+  namelessVillage?: string
+  namelessSight?: string
 }
 
 export interface PlaceCardProps {
@@ -90,7 +94,8 @@ export default function PlaceCard({
   }, [spot, onLayout])
 
   const { place } = spot
-  const label = namelessLabel(spot)
+  const label = place.name
+    || (spot.camp !== null ? '' : place.village ? (labels.namelessVillage ?? namelessLabel(spot)) : (labels.namelessSight ?? namelessLabel(spot)))
   const title = visibility === 'told'
     ? (spot.lost ? label || labels.fallenFlag : labels.somethingOutThere)
     : label
@@ -139,6 +144,7 @@ export default function PlaceCard({
       {said ? <p className="overland-said">{quote(said)}</p> : null}
       {tongues.length > 0 ? (
         <div className="overland-chips">
+          <span className="overland-chips-label">{labels.spokenHere}</span>
           {tongues.map(t => (
             <button
               key={t.code}

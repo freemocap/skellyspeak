@@ -281,8 +281,7 @@ body,
   margin: 4px 0 10px;
 }
 
-.overland-chips::before {
-  content: "Spoken here:";
+.overland-chips-label {
   align-self: center;
   font-size: 14px;
 }

@@ -25,6 +25,19 @@ impl Servers {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// Synchronously return a cached protocol entry when it is still fresh,
+    /// avoiding an async boundary and redundant re-authorization locks.
+    pub fn cached_protocol(&self, url: &str) -> Option<Protocol> {
+        let remembers = !cfg!(feature = "workflow-capture");
+        if !remembers {
+            return None;
+        }
+        self.known()
+            .get(url)
+            .filter(|(asked, _)| asked.elapsed() < KNOWN_FOR)
+            .map(|(_, said)| said.clone())
+    }
+
     /// What the server of this request says about itself. It is asked, unless it has said so a moment ago.
     pub async fn protocol(
         &self,
@@ -33,12 +46,8 @@ impl Servers {
         request: &TextRequest,
     ) -> Result<Protocol> {
         // A recording has every request in it, and is played again one by one.
-        let remembers = !cfg!(feature = "workflow-capture");
         let url = &request.target.url;
-        let before = self.known().get(url).cloned();
-        if let Some((_, said)) =
-            before.filter(|(asked, _)| remembers && asked.elapsed() < KNOWN_FOR)
-        {
+        if let Some(said) = self.cached_protocol(url) {
             return Ok(said);
         }
         let said = grouped::protocol(client, key, request).await?;

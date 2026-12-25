@@ -41,10 +41,10 @@ visits:
 # Whether a reply was understood is judged by an AI, which can be turned off or out of reach. As many
 # replies as a visit has therefore make at least this many patches let go.
 thorns:
-  whole_visit_at_least: 3
+  whole_visit_at_least: 2
   # The last patches around somebody wait for a talk with them, so nobody gets free without having
   # been met. What is understood elsewhere loosens the ones before, and after that lets go of nothing.
-  left_for_their_own_talk: 4
+  left_for_their_own_talk: 2
 # Everything else that is practice pays coins, whoever it was with: every message that got an
 # answer, saying something better, looking a thing up, looking into what the AI did, and saying words
 # aloud in practice. Coins pay for goods and buildings. Each thing pays once.
