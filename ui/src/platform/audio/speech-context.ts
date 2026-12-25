@@ -7,6 +7,13 @@ export function speechContext(): AudioContext {
   return context
 }
 
+/** Pause the speech audio device when the window loses focus or is hidden. */
+export function suspendSpeechAudio(): void {
+  if (context?.state === 'running' && typeof context.suspend === 'function') {
+    void context.suspend().catch(() => {})
+  }
+}
+
 /** Unlock on a real interaction, before an asynchronous synthesis response arrives. */
 export function unlockSpeechAudio(): void {
   if (!speechPlaybackPermit() || typeof AudioContext === 'undefined') return

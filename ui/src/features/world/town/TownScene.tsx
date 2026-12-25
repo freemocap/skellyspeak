@@ -102,8 +102,11 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
 
   const language = languageFor(village.languageId, village.varietyId)
   const phrases = useMemo(() => phrasesFor(catalog.phrasebook, village.languageId, village.varietyId), [catalog, village.languageId, village.varietyId])
-  const plan = sceneryPlan(village, catalog, now)
-  const key = planKey(plan)
+  const month = now.getMonth()
+  // Only the season changes the scenery; the minute hand does not.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const plan = useMemo(() => sceneryPlan(village, catalog, now), [village, catalog, month])
+  const key = useMemo(() => planKey(plan), [plan])
   const sun = sunHeight(village.globeLat, village.globeLon, now)
   const discount = snapshot.upgradeDiscount
   const { onboardingStep } = snapshot.behavioralState

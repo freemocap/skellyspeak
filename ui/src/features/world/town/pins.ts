@@ -30,6 +30,7 @@ export function createPins(layer: HTMLElement): Pins {
   const pins = new Map<string, Pin>()
   let unit = 1
   let room = 0
+  let layerTransform = ''
 
   /** Where a label starts, counted from what it belongs to. A percentage is of its own width. */
   const lean = (leans: Spot['leans'], left: number, right: number): string => {
@@ -42,11 +43,13 @@ export function createPins(layer: HTMLElement): Pins {
     set(key, element, spot) { if (element) pins.set(key, { element, spot, placed: '', lean: '' }); else pins.delete(key) },
     scale(next) {
       unit = next
+      layerTransform = ''
       layer.style.setProperty('--world-unit', `${unit}px`)
       for (const pin of pins.values()) pin.placed = ''
     },
     place(eye, free) {
-      layer.style.transform = `translate3d(${-eye.x * unit}px, ${-eye.y * unit}px, 0)`
+      const nextTransform = `translate3d(${-eye.x * unit}px, ${-eye.y * unit}px, 0)`
+      if (nextTransform !== layerTransform) { layerTransform = nextTransform; layer.style.transform = nextTransform }
       const wide = Math.max(0, Math.round((free.right - free.left) * unit) - 2 * GAP)
       if (wide !== room) { room = wide; layer.style.setProperty('--label-room', `${room}px`) }
       for (const pin of pins.values()) {

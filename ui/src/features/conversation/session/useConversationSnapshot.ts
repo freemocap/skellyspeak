@@ -71,15 +71,27 @@ function observePage(current: Observation, page: ConversationSnapshot, replace =
     hasOlder: replace || extendsHistory ? page.hasOlder : source!.hasOlder }
 }
 
-/** Read-only observation with explicit reconnection. Reconnecting never admits AI work. */
-export function useConversationSnapshot(chatId: string | null) {
+const hasPendingWork = (snapshot: ConversationSnapshot | null): boolean =>
+  snapshot !== null && snapshot.turns.some(turn => turn.state === 'pending' || turn.speech?.state === 'pending')
+
+/** How long to keep watching after leaving a conversation so trailing background
+ * assessments (e.g. understanding/effort awards) still publish before idling. */
+const SETTLE_GRACE_MS = 10_000
+
+/** Read-only observation with explicit reconnection. Reconnecting never admits AI work.
+ * When `active` is false (the conversation surface is hidden), observation does not start
+ * on a cold mount and stops after a short settling window once no turn has pending work. */
+export function useConversationSnapshot(chatId: string | null, active = true) {
   const [snapshot, setSnapshot] = useState<ConversationSnapshot | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
   const [olderError, setOlderError] = useState<string | null>(null)
   const [loadingOlder, setLoadingOlder] = useState(false)
   const [retryVersion, setRetryVersion] = useState(0)
   const observation = useRef<Observation | null>(null)
+  const wasActive = useRef(false)
   useEffect(() => {
+    const previouslyActive = wasActive.current
+    wasActive.current = active
     const previous = observation.current
     const sameScope = previous?.chatId === chatId
     const current: Observation | null = chatId ? { active: true, stopped: false, chatId, snapshot: sameScope ? previous.snapshot : null, floor: sameScope ? previous.floor : null, loading: false,
@@ -87,6 +99,13 @@ export function useConversationSnapshot(chatId: string | null) {
     observation.current = current
     setSnapshot(current?.snapshot ?? null); setReadError(null); setOlderError(null); setLoadingOlder(false)
     if (!current) return
+    const trailing = !active && sameScope && (previouslyActive || hasPendingWork(current.snapshot))
+    if (!active && !trailing) return
+    let graceExpired = false
+    const graceTimer = trailing ? setTimeout(() => {
+      graceExpired = true
+      if (!hasPendingWork(current.snapshot)) current.active = false
+    }, SETTLE_GRACE_MS) : null
     const fail = (error: unknown) => {
       if (!current.active || current.stopped) return
       current.stopped = true; setReadError(nativeError(error))
@@ -120,8 +139,8 @@ export function useConversationSnapshot(chatId: string | null) {
       })
     }
     void (async () => {
-      let revision = -1
-      let contentRevision: string | null = null
+      let revision = trailing && current.snapshot ? current.snapshot.revision : -1
+      let contentRevision: string | null = trailing && current.snapshot ? current.snapshot.contentRevision : null
       while (current.active && !current.stopped) {
         const next = await watchConversation(current.chatId, revision)
         if (!current.active || current.stopped) return
@@ -141,10 +160,14 @@ export function useConversationSnapshot(chatId: string | null) {
         }
         revision = next.revision
         contentRevision = next.contentRevision
+        if (!active && graceExpired && !hasPendingWork(current.snapshot)) return
       }
     })().catch(fail)
-    return () => { current.active = false }
-  }, [chatId, retryVersion])
+    return () => {
+      current.active = false
+      if (graceTimer !== null) clearTimeout(graceTimer)
+    }
+  }, [chatId, retryVersion, active])
 
   const loadOlder = useCallback(async () => {
     const current = observation.current

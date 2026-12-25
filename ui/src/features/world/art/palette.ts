@@ -138,8 +138,13 @@ export const channels = (value: Color): [number, number, number, number] =>
 
 /** Straight interpolation between two opaque colours, `t` from 0 to 1. */
 export function mix(from: Color, to: Color, t: number): Color {
-  const [r1, g1, b1, a1] = channels(from)
-  const [r2, g2, b2, a2] = channels(to)
-  const at = (a: number, b: number) => Math.round(a + (b - a) * t)
-  return ((at(a1, a2) << 24) | (at(b1, b2) << 16) | (at(g1, g2) << 8) | at(r1, r2)) >>> 0
+  const r1 = from & 0xff
+  const g1 = (from >>> 8) & 0xff
+  const b1 = (from >>> 16) & 0xff
+  const a1 = from >>> 24
+  const r = Math.round(r1 + ((to & 0xff) - r1) * t)
+  const g = Math.round(g1 + (((to >>> 8) & 0xff) - g1) * t)
+  const b = Math.round(b1 + (((to >>> 16) & 0xff) - b1) * t)
+  const a = Math.round(a1 + ((to >>> 24) - a1) * t)
+  return ((a << 24) | (b << 16) | (g << 8) | r) >>> 0
 }

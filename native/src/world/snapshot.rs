@@ -110,59 +110,70 @@ fn read_npcs(
             })
     };
     let per_heart = config.behavioral_shaping().growth.friendship_xp_per_heart;
-    let ids = db
+    let credits = earnings::unspent_turns_by_npc(db, learner, &village.id)?;
+    let rows = db
         .prepare(
-            "SELECT id,template_npc_id FROM village_npcs WHERE village_id=?1 ORDER BY slot_id,id",
+            "SELECT id,template_npc_id,slot_id,role,display_name,personality_seed,contact_id,
+                    friendship_xp,story_hooks_json,last_visited_at
+             FROM village_npcs WHERE village_id=?1 ORDER BY slot_id,id",
         )?
         .query_map([&village.id], |r| {
-            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, String>(4)?,
+                r.get::<_, String>(5)?,
+                r.get::<_, Option<String>>(6)?,
+                r.get::<_, u32>(7)?,
+                json::<Vec<String>>(r, 8)?,
+                r.get::<_, Option<String>>(9)?,
+            ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    let mut npcs = Vec::with_capacity(ids.len());
-    for (id, template_npc_id) in ids {
+    let mut npcs = Vec::with_capacity(rows.len());
+    for (
+        id,
+        template_npc_id,
+        slot_id,
+        role,
+        display_name,
+        personality_seed,
+        contact_id,
+        friendship_xp,
+        story_hooks,
+        last_visited_at,
+    ) in rows
+    {
         let person = resident(&template_npc_id)?;
-        let language_credits = earnings::unspent_turns(db, learner, &id)?;
-        let (role, contact): (String, Option<String>) = db.query_row(
-            "SELECT role,contact_id FROM village_npcs WHERE id=?1",
-            [&id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
-        )?;
-        let visits = contact.as_deref().map_or_else(
+        let language_credits = credits.get(&id).copied().unwrap_or(0);
+        let visits = contact_id.as_deref().map_or_else(
             || Ok(Vec::new()),
             |contact| visits::recorded(db, config, contact, &role),
         )?;
-        npcs.push(db.query_row(
-            "SELECT slot_id,role,display_name,personality_seed,contact_id,
-                    friendship_xp,story_hooks_json,last_visited_at
-             FROM village_npcs WHERE id=?1",
-            [&id],
-            |r| {
-                let display_name: String = r.get(2)?;
-                let friendship_xp: u32 = r.get(5)?;
-                Ok(VillageNpcView {
-                    slot_id: r.get(0)?,
-                    role: r.get(1)?,
-                    romanized_name: person
-                        .romanized_name
-                        .clone()
-                        .filter(|_| person.name == display_name),
-                    personality_seed: r.get(3)?,
-                    contact_id: r.get(4)?,
-                    hearts: friendship_xp / per_heart,
-                    friendship_xp,
-                    story_hooks: json(r, 6)?,
-                    last_visited_at: r.get(7)?,
-                    look: person.look.clone(),
-                    language_credits,
-                    visits: visits::had(&visits, None),
-                    visit_open: visits::current(&visits).is_some_and(|visit| visit.started),
-                    visit_replies: visits::length(config, &role),
-                    id: id.clone(),
-                    template_npc_id: template_npc_id.clone(),
-                    display_name,
-                })
-            },
-        )?);
+        npcs.push(VillageNpcView {
+            slot_id,
+            romanized_name: person
+                .romanized_name
+                .clone()
+                .filter(|_| person.name == display_name),
+            personality_seed,
+            contact_id,
+            hearts: friendship_xp / per_heart,
+            friendship_xp,
+            story_hooks,
+            last_visited_at,
+            look: person.look.clone(),
+            language_credits,
+            visits: visits::had(&visits, None),
+            visit_open: visits::current(&visits).is_some_and(|visit| visit.started),
+            visit_replies: visits::length(config, &role),
+            role,
+            id,
+            template_npc_id,
+            display_name,
+        });
     }
     Ok(npcs)
 }
@@ -200,12 +211,25 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut language_levels: std::collections::HashMap<String, (Difficulty, Option<Difficulty>)> =
+        std::collections::HashMap::new();
     for village in &mut villages {
         village.buildings = read_buildings(db, &village.id)?;
         village.npcs = read_npcs(db, learner, config, village)?;
-        let language = &village.language_id;
-        village.difficulty = villagers::level(db, config, learner, language)?;
-        village.next_difficulty = levels::next(db, config, learner, language, &village.difficulty)?;
+        let (difficulty, next_difficulty) =
+            if let Some(cached) = language_levels.get(&village.language_id) {
+                cached.clone()
+            } else {
+                let difficulty = villagers::level(db, config, learner, &village.language_id)?;
+                let next = levels::next(db, config, learner, &village.language_id, &difficulty)?;
+                language_levels.insert(
+                    village.language_id.clone(),
+                    (difficulty.clone(), next.clone()),
+                );
+                (difficulty, next)
+            };
+        village.difficulty = difficulty;
+        village.next_difficulty = next_difficulty;
     }
     Ok(villages)
 }

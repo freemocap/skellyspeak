@@ -38,6 +38,7 @@ export interface Moment {
   still: boolean
   figures: readonly Figure[]
   motes: readonly Mote[]
+  weather?: readonly Mote[]
   /** Whoever or whatever is within reach or pointed at: a figure's or a plot's id. */
   picked: string | null
   /** The learner, whose view of themselves is never blocked. */
@@ -73,6 +74,9 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
   const view = canvas.getContext('2d', { alpha: false })
   const shade = document.createElement('canvas')
   const light = shade.getContext('2d')
+  let cachedSun = Number.NaN
+  let cachedTint: readonly [number, number, number] = [255, 255, 255]
+  let cachedTintCss = ''
 
   function draw(moment: Moment): void {
     if (!view || !light) return
@@ -91,19 +95,48 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
     // Beside a panel the view can run past the edge of the village. The ground goes on
     // there as its own mirror image, so neither a road nor a river ends in a line.
     // Nothing stands out there, so the picture that goes on has no shade in it.
-    const lay = (art: HTMLCanvasElement, beyond: HTMLCanvasElement) => {
+    const lay = (art: HTMLCanvasElement, beyond: HTMLCanvasElement, clip?: { left: number; top: number; width: number; height: number } | null) => {
       const rows = reflected(Math.floor(eye.y), Math.ceil(lens.height) + 2, art.height)
-      for (const across of reflected(Math.floor(eye.x), Math.ceil(lens.width) + 2, art.width)) for (const down of rows) {
-        const width = across.length * zoom
-        const height = down.length * zoom
-        view.setTransform(across.flipped ? -1 : 1, 0, 0, down.flipped ? -1 : 1, sx(across.start) + (across.flipped ? width : 0), sy(down.start) + (down.flipped ? height : 0))
-        view.drawImage(across.flipped || down.flipped ? beyond : art, across.at, down.at, across.length, down.length, 0, 0, width, height)
+      const cols = reflected(Math.floor(eye.x), Math.ceil(lens.width) + 2, art.width)
+      for (const across of cols) {
+        let aAt = across.at
+        let aLen = across.length
+        let aStart = across.start
+        if (clip) {
+          const cLeft = Math.max(aAt, clip.left)
+          const cRight = Math.min(aAt + aLen, clip.left + clip.width)
+          if (cRight <= cLeft) continue
+          if (across.flipped) aStart += (aAt + aLen) - cRight
+          else aStart += cLeft - aAt
+          aAt = cLeft
+          aLen = cRight - cLeft
+        }
+        const width = aLen * zoom
+        for (const down of rows) {
+          let dAt = down.at
+          let dLen = down.length
+          let dStart = down.start
+          if (clip) {
+            const cTop = Math.max(dAt, clip.top)
+            const cBottom = Math.min(dAt + dLen, clip.top + clip.height)
+            if (cBottom <= cTop) continue
+            if (down.flipped) dStart += (dAt + dLen) - cBottom
+            else dStart += cTop - dAt
+            dAt = cTop
+            dLen = cBottom - cTop
+          }
+          const height = dLen * zoom
+          view.setTransform(across.flipped ? -1 : 1, 0, 0, down.flipped ? -1 : 1, sx(aStart) + (across.flipped ? width : 0), sy(dStart) + (down.flipped ? height : 0))
+          view.drawImage(across.flipped || down.flipped ? beyond : art, aAt, dAt, aLen, dLen, 0, 0, width, height)
+        }
       }
       view.resetTransform()
     }
     lay(scenery.land, scenery.bare)
-    const wave = scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length]
-    lay(wave, wave)
+    if (scenery.waterBounds) {
+      const wave = scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length]
+      lay(wave, wave, scenery.waterBounds)
+    }
 
     if (moment.mark) {
       const { x, y, age } = moment.mark
@@ -188,6 +221,7 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       blit(art, mote.x - (art.width >> 1), mote.y - (art.height >> 1), art.width, art.height)
     }
     for (const mote of moment.motes) if (mote.kind !== 'firefly') scatter(mote)
+    if (moment.weather) for (const mote of moment.weather) if (mote.kind !== 'firefly') scatter(mote)
     view.globalAlpha = 1
 
     if (dark < 1 && !still) {
@@ -200,7 +234,12 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       view.globalAlpha = 1
     }
 
-    const tint = daylight(moment.sunDegrees)
+    if (moment.sunDegrees !== cachedSun) {
+      cachedSun = moment.sunDegrees
+      cachedTint = daylight(cachedSun)
+      cachedTintCss = cssFrom(cachedTint)
+    }
+    const tint = cachedTint
     if (tint[0] + tint[1] + tint[2] < 765) {
       const ox = Math.floor(eye.x)
       const oy = Math.floor(eye.y)
@@ -209,16 +248,16 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       if (shade.width !== width || shade.height !== height) { shade.width = width; shade.height = height }
       light.globalCompositeOperation = 'source-over'
       light.globalAlpha = 1
-      light.fillStyle = cssFrom(tint)
+      light.fillStyle = cachedTintCss
       light.fillRect(0, 0, width, height)
       if (dark > 0) {
         const shine = (radius: number, x: number, y: number, strength: number) => {
+          if (x + radius < seen.left || x - radius > seen.right || y + radius < seen.top || y - radius > seen.bottom) return
           const art = pool(radius)
           light.globalAlpha = strength
           light.drawImage(art, Math.round(x - radius - ox), Math.round(y - art.height / 2 - oy))
         }
-        for (const thing of scenery.things) {
-          if (!thing.light) continue
+        for (const thing of scenery.lights) {
           const flicker = still ? 1 : 0.94 + Math.sin(clock * 7 + thing.x) * 0.03 + Math.sin(clock * 17.3 + thing.y) * 0.03
           shine(thing.light, thing.x, thing.y - 3, dark * 0.86 * flicker)
           if (thing.lightRise > 20) shine(26, thing.x, thing.y - thing.lightRise, dark * flicker)
@@ -228,13 +267,20 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
         // Windows and lamps themselves are not dimmed at all.
         light.globalCompositeOperation = 'lighter'
         light.globalAlpha = dark
-        for (const thing of scenery.things) if (thing.glow) light.drawImage(thing.glow, thing.x - thing.anchor.x - ox, thing.y - thing.anchor.y - oy)
+        for (const thing of scenery.glows) {
+          const glow = thing.glow!
+          const left = thing.x - thing.anchor.x
+          const top = thing.y - thing.anchor.y
+          if (left > seen.right || left + glow.width < seen.left || top > seen.bottom || top + glow.height < seen.top) continue
+          light.drawImage(glow, left - ox, top - oy)
+        }
       }
       view.globalCompositeOperation = 'multiply'
       view.drawImage(shade, sx(ox), sy(oy), width * zoom, height * zoom)
       view.globalCompositeOperation = 'source-over'
     }
     for (const mote of moment.motes) if (mote.kind === 'firefly') scatter(mote)
+    if (moment.weather) for (const mote of moment.weather) if (mote.kind === 'firefly') scatter(mote)
     view.globalAlpha = 1
 
     const scale = Math.max(1, Math.round(zoom * 0.7))

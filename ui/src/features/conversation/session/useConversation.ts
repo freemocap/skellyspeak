@@ -18,14 +18,15 @@ interface Options {
   settings: Settings | null
   setHistoryOpen: (open: boolean) => void
   resetView: () => void
+  active?: boolean
 }
 
 /** Native snapshots own messages. Mounting observes; only explicit commands create work. */
-export function useConversation({ settings, setHistoryOpen, resetView }: Options) {
+export function useConversation({ settings, setHistoryOpen, resetView, active = true }: Options) {
   const [chats, setChats] = useState<ChatSummary[]>([])
   const [currentChatId, setCurrentChatId] = useState<string | null>(null)
   const [openingFailed, setOpeningFailed] = useState(false)
-  const observation = useConversationSnapshot(currentChatId)
+  const observation = useConversationSnapshot(currentChatId, active)
   const { snapshot } = observation
   const turns = useMemo(() => snapshot ? conversationTurns(snapshot).map(t => ({ ...t, pendingText: '' })) : [], [snapshot?.messages, snapshot?.turns, snapshot?.connection])
   useEffect(() => { if (snapshot) useSkillEvidenceStore.getState().reload() }, [snapshot?.contentRevision, currentChatId])

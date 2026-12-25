@@ -344,12 +344,16 @@ describe('left to itself', () => {
     expect(view.strokes(() => { view.globe.point('oaxaca-valley'); pass(0.1) }).length).toBeGreaterThan(0)
   })
 
-  it('asks for no frames while it is off screen or gone', () => {
+  it('asks for no frames while it is off screen, unfocused or gone', () => {
     const { globe } = open()
     pass(0.5)
     globe.setActive(false)
     expect(vi.getTimerCount()).toBe(0)
     globe.setActive(true)
+    expect(vi.getTimerCount()).toBe(1)
+    window.dispatchEvent(new Event('blur'))
+    expect(vi.getTimerCount()).toBe(0)
+    window.dispatchEvent(new Event('focus'))
     expect(vi.getTimerCount()).toBe(1)
     globe.dispose()
     expect(vi.getTimerCount()).toBe(0)

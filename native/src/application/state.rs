@@ -292,6 +292,9 @@ impl Application {
         self.clean_credentials_with(remove)?;
         result
     }
+    pub(crate) fn notify_conversation_changed(&self) {
+        self.conversation_changed.notify_waiters();
+    }
     pub(crate) fn stop(&self, error: AppError) {
         crate::diagnostics::failures::report("scheduler_stopped", &error);
         *self.fatal.lock().expect("execution fault mutex") = Some(error);

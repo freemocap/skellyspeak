@@ -51,7 +51,7 @@ export interface GlobeEngine {
   dispose: () => void
 }
 
-interface Tag { element: HTMLElement; width: number; height: number; shown: boolean }
+interface Tag { element: HTMLElement; width: number; height: number; shown: boolean; placed: string }
 interface Ship extends Ornament { art: readonly HTMLCanvasElement[]; shade: number }
 
 const DEGREES = 180 / Math.PI
@@ -59,6 +59,10 @@ const REACH = 30
 const TAP = 6
 /** How long the globe is left alone before it starts to turn by itself. */
 const IDLE = 2.2
+/** Cap active rendering at ~60fps (prevents 2-4x waste on 120-240Hz monitors)
+ * and throttle idle auto-sway/twinkling to ~20fps. */
+const ACTIVE_FRAME_MS = 15
+const IDLE_FRAME_MS = 48
 
 export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
   canvas: HTMLCanvasElement
@@ -96,8 +100,10 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
   let edges = { head: 0, foot: 0 }
   let still = false
   let active = false
+  let focused = true
   let request = 0
   let before = 0
+  let lastDraw = 0
   let clock = 0
   let idle = 0
   let swing = 0
@@ -176,7 +182,8 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       if (!tag.shown || !place) continue
       const spot = project(place.lat, place.lon, seen)
       const rise = artOf(place, 0).height + 3
-      tag.element.style.transform = `translate3d(${Math.round(spot.x * css())}px, ${Math.round((spot.y - rise) * css())}px, 0) translate(-50%, -100%)`
+      const placed = `translate3d(${Math.round(spot.x * css())}px, ${Math.round((spot.y - rise) * css())}px, 0) translate(-50%, -100%)`
+      if (placed !== tag.placed) { tag.placed = placed; tag.element.style.transform = placed }
     }
     stale = false
   }
@@ -210,21 +217,34 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
     }
   }
 
+  function isBusy(): boolean {
+    return pointers.size > 0 || goal !== null || Math.abs(speed.lon) + Math.abs(speed.lat) > 0.6 || stale
+  }
+
   function tick(now: number): void {
+    const busy = isBusy()
+    if (still && !busy) { request = 0; return }
     request = requestAnimationFrame(tick)
-    const seconds = Math.max(0, Math.min(0.05, (now - before) / 1000))
+    const minGap = busy ? ACTIVE_FRAME_MS : IDLE_FRAME_MS
+    if (lastDraw > 0 && now - lastDraw < minGap) return
+    const seconds = Math.max(0, Math.min(0.1, (now - before) / 1000))
     before = now
+    lastDraw = now
     const waiting = goal !== null
     step(seconds)
     // Standing still, the globe is only drawn again when something about it changed.
     if (!still || stale || waiting) render()
+    if (still && !isBusy() && request !== 0) { cancelAnimationFrame(request); request = 0 }
   }
 
   function run(): void {
-    const running = active && ships.length > 0 && !document.hidden
-    if (running && request === 0) { before = performance.now(); request = requestAnimationFrame(tick) }
+    const running = active && ships.length > 0 && !document.hidden && focused && (!still || isBusy())
+    if (running && request === 0) { before = performance.now(); lastDraw = 0; request = requestAnimationFrame(tick) }
     if (!running && request !== 0) { cancelAnimationFrame(request); request = 0 }
   }
+
+  const onBlur = () => { focused = false; pointers.clear(); run() }
+  const onFocus = () => { focused = true; run() }
 
   function placeAt(clientX: number, clientY: number): string | null {
     const box = canvas.getBoundingClientRect()
@@ -248,6 +268,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
     canvas.style.cursor = id === null ? 'grab' : 'pointer'
     events.over(id)
     arrange()
+    run()
   }
 
   const spreadOf = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y) }
@@ -282,6 +303,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       speed.lat = speed.lat * 0.6 + (north / seconds) * 0.4
       if (pointers.size === 2) { const now = spreadOf(); if (spread > 0) orbit.close = Math.max(LEAN.rest, Math.min(LEAN.most, orbit.close * (now / spread))); spread = now }
       rest(null)
+      run()
     },
     pointerup(event) {
       const known = pointers.delete(event.pointerId)
@@ -295,6 +317,8 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
   }
   for (const [kind, listen] of Object.entries(listeners)) canvas.addEventListener(kind, listen as EventListener, { passive: false })
   document.addEventListener('visibilitychange', run)
+  window.addEventListener('blur', onBlur)
+  window.addEventListener('focus', onFocus)
 
   const aimAt = (place: Place, close: number) => over(place, orbit, close, covered, stage, ratio)
 
@@ -306,7 +330,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       edges = bars()
       stage = fitStage({ width: canvas.clientWidth, height: canvas.clientHeight }, ratio, edges.head, edges.foot)
       view.resize(stage, Math.max(1, Math.round(canvas.clientWidth * ratio)), Math.max(1, Math.round(canvas.clientHeight * ratio)))
-      for (const tag of tags.values()) { tag.width = tag.element.offsetWidth; tag.height = tag.element.offsetHeight }
+      for (const tag of tags.values()) { tag.width = tag.element.offsetWidth; tag.height = tag.element.offsetHeight; tag.placed = '' }
       const place = find(chosen?.id ?? null)
       // On its way there it keeps going, to where the place is now. At rest it holds on to it.
       if (place && goal) goal = aimAt(place, goal.close)
@@ -316,8 +340,8 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       if (ships.length > 0) render()
     },
     setActive(next) { active = next; pointers.clear(); run() },
-    setStill(next) { still = next; stale = true },
-    setClock(now) { at = now; shadeEverything() },
+    setStill(next) { still = next; stale = true; run() },
+    setClock(now) { at = now; shadeEverything(); run() },
     setPlaces(next) {
       places = next
       if (ships.length === 0) {
@@ -340,6 +364,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       swing = 0
       idle = 0
       stale = true
+      run()
     },
     choose(id) {
       const place = find(id)
@@ -358,14 +383,17 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       }
       stale = true
       arrange()
+      run()
     },
     cover(next) {
       covered = next
       const place = find(chosen?.id ?? null)
       if (place) { goal = aimAt(place, goal?.close ?? orbit.close); rate = 4 }
+      stale = true
       arrange()
+      run()
     },
-    point(id) { if (id === pointed) return; pointed = id; stale = true; arrange() },
+    point(id) { if (id === pointed) return; pointed = id; stale = true; arrange(); run() },
     dive(id) {
       const place = find(id)
       if (!place) return
@@ -373,25 +401,31 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       covered = NOTHING_COVERED
       rate = 4.6
       goal = still ? null : { ...newOrbit(steady(place.lat), nearestTurn(orbit.lon, place.lon), LEAN.landing) }
+      stale = true
       arrange()
+      run()
     },
     turn(east, north) {
       goal = { ...(goal ?? orbit), lon: (goal ?? orbit).lon + east / orbit.close, lat: steady((goal ?? orbit).lat + north / orbit.close) }
       rate = 9
+      run()
     },
     lean(factor) {
       goal = { ...(goal ?? orbit), close: Math.max(LEAN.rest, Math.min(LEAN.most, (goal ?? orbit).close * factor)) }
       rate = 9
+      run()
     },
     pin(id, element) {
       if (!element) { tags.delete(id); return }
-      tags.set(id, { element, width: element.offsetWidth, height: element.offsetHeight, shown: element.hasAttribute('data-shown') })
+      tags.set(id, { element, width: element.offsetWidth, height: element.offsetHeight, shown: element.hasAttribute('data-shown'), placed: '' })
     },
     dispose() {
       active = false
       run()
       for (const [kind, listen] of Object.entries(listeners)) canvas.removeEventListener(kind, listen as EventListener)
       document.removeEventListener('visibilitychange', run)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('focus', onFocus)
       tags.clear()
     },
   }

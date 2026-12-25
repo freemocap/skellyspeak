@@ -22,10 +22,13 @@ export interface Mote extends Point {
 /** Downward pull, and how quickly the air slows it. */
 const WEIGHT: Partial<Record<MoteKind, readonly [pull: number, drag: number]>> = { puff: [-6, 3.4], spark: [130, 1.2], smoke: [-2, 0.5], heart: [-4, 1.6] }
 
-/** Move everything on and drop what has finished. */
-export function drift(motes: Mote[], seconds: number): Mote[] {
-  for (const mote of motes) {
+/** Move everything on in place and compact out finished motes without allocating. */
+export function driftInPlace(motes: Mote[], seconds: number): void {
+  let kept = 0
+  for (let index = 0; index < motes.length; index += 1) {
+    const mote = motes[index]
     mote.age += seconds
+    if (mote.age >= mote.life) continue
     const [pull, drag] = WEIGHT[mote.kind] ?? [0, 0]
     mote.vx *= Math.max(0, 1 - drag * seconds)
     mote.vy = mote.vy * Math.max(0, 1 - drag * seconds) + pull * seconds
@@ -38,8 +41,17 @@ export function drift(motes: Mote[], seconds: number): Mote[] {
       case 'butterfly': mote.x += (Math.sin(wander * 0.4) * 22 + Math.sin(wander * 2.3) * 9) * seconds; mote.y += (Math.cos(wander * 0.5 + 2) * 14 + Math.cos(wander * 3.1) * 11) * seconds; break
       default: mote.x += mote.vx * seconds; mote.y += mote.vy * seconds
     }
+    if (kept !== index) motes[kept] = mote
+    kept += 1
   }
-  return motes.filter(mote => mote.age < mote.life)
+  motes.length = kept
+}
+
+/** Move everything on and drop what has finished. */
+export function drift(motes: Mote[], seconds: number): Mote[] {
+  const copy = motes.slice()
+  driftInPlace(copy, seconds)
+  return copy
 }
 
 /** Keep something that lives in the air inside the part being looked at. */

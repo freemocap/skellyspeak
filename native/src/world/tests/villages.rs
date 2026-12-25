@@ -219,6 +219,21 @@ fn whoever_has_spoken_keeps_the_name_they_spoke_under() {
 }
 
 #[test]
+fn settled_open_world_performs_no_database_writes() {
+    let (_dir, workspace) = world();
+    let _ = found(&workspace, "oaxaca-valley", None);
+    let _ = look_around(&workspace);
+    let before = workspace.connection.total_changes();
+    let snapshot = look_around(&workspace);
+    assert_eq!(snapshot.villages.len(), 1);
+    assert_eq!(
+        workspace.connection.total_changes(),
+        before,
+        "repeated open_world reads must not execute writes when nothing needs settling"
+    );
+}
+
+#[test]
 fn every_open_place_has_villagers_who_open_on_a_valid_scene() {
     let (_dir, workspace) = world();
     let world = workspace.config.world_regions().clone();

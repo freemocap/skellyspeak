@@ -327,12 +327,27 @@ pub(super) fn unspent_turn(db: &Connection, learner: &str, npc: &str) -> Result<
         .optional()?)
 }
 
-pub(super) fn unspent_turns(db: &Connection, learner: &str, npc: &str) -> Result<u32> {
-    Ok(db.query_row(
-        &format!("SELECT COUNT(*) {UNSPENT}"),
-        params![learner, npc],
-        |r| r.get(0),
-    )?)
+pub(super) fn unspent_turns_by_npc(
+    db: &Connection,
+    learner: &str,
+    village: &str,
+) -> Result<std::collections::HashMap<String, u32>> {
+    Ok(db
+        .prepare(
+            "SELECT n.id, COUNT(*)
+             FROM effort_awards a
+             JOIN conversations c ON c.id=a.conversation_id
+             JOIN village_npcs n ON n.contact_id=c.contact_id
+             WHERE n.village_id=?2 AND a.dimension='partner_understood'
+               AND NOT EXISTS(
+                 SELECT 1 FROM currency_ledger l
+                 WHERE l.learner_id=?1 AND l.source_kind='turn' AND l.source_id=a.source_id AND l.reason='shop_purchase')
+             GROUP BY n.id",
+        )?
+        .query_map(params![learner, village], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, u32>(1)?))
+        })?
+        .collect::<rusqlite::Result<std::collections::HashMap<_, _>>>()?)
 }
 
 const UNSPENT: &str = "FROM effort_awards a

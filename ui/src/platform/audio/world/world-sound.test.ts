@@ -9,19 +9,33 @@ const VILLAGE = { tune: TUNE, night: false, surroundings: SILENCE }
 class Param { value = 0; aim = 0; setValueAtTime(to: number) { this.value = this.aim = to } linearRampToValueAtTime() {} exponentialRampToValueAtTime() {} cancelScheduledValues() {} setTargetAtTime(to: number) { this.aim = to } }
 const contexts: Context[] = []
 class Context {
-  currentTime = 0; sampleRate = 2000; state = 'running'; destination = {}; started = 0; into: { gain: Param }[] = []; joined: { gain: Param }[] = []
+  currentTime = 0; sampleRate = 2000; state = 'running'; destination = {}; started = 0; suspended = 0; resumed = 0; into: { gain: Param }[] = []; joined: { gain: Param }[] = []
+  panners: { disconnected: boolean; onended?: (() => void) | null }[] = []
+  oscillators: { onended: (() => void) | null }[] = []
   constructor() { contexts.push(this) }
-  node(more: object = {}) { const node = { gain: new Param(), frequency: new Param(), Q: new Param(), pan: new Param(), playbackRate: new Param(), disconnect() {}, start: () => { this.started += 1 }, stop() {}, ...more, connect: (to: object) => { if (to === this.limit) this.into.push(node); if (to === this.into[0]) this.joined.push(node); return to } }; return node }
+  node(more: object = {}) {
+    const node = {
+      gain: new Param(), frequency: new Param(), Q: new Param(), pan: new Param(), playbackRate: new Param(),
+      disconnected: false, onended: null as (() => void) | null,
+      disconnect() { node.disconnected = true },
+      start: () => { this.started += 1 },
+      stop() {},
+      ...more,
+      connect: (to: object) => { if (to === this.limit) this.into.push(node); if (to === this.into[0]) this.joined.push(node); return to },
+    }
+    return node
+  }
   limit = this.node({ threshold: new Param(), ratio: new Param(), attack: new Param(), release: new Param() })
   createDynamicsCompressor() { return this.limit }
   createGain() { return this.node() }
   createBiquadFilter() { return this.node() }
   createBufferSource() { return this.node() }
-  createOscillator() { return this.node() }
+  createOscillator() { const osc = this.node(); this.oscillators.push(osc); return osc }
   createConvolver() { return this.node() }
-  createStereoPanner() { return this.node() }
+  createStereoPanner() { const panner = this.node(); this.panners.push(panner); return panner }
   createBuffer(_: number, length: number) { return { duration: length / this.sampleRate, getChannelData: () => new Float32Array(length), copyToChannel() {} } }
-  resume = async () => {}
+  resume = async () => { this.state = 'running'; this.resumed += 1 }
+  suspend = async () => { this.state = 'suspended'; this.suspended += 1 }
   /** Everything there is to hear goes through one volume before it leaves. */
   get heard() { expect(this.into).toHaveLength(1); return this.into[0].gain.aim }
 }
@@ -99,4 +113,43 @@ it('does without where there is no audio to be had', () => {
   vi.stubGlobal('AudioContext', undefined)
   sound.goToPlace(VILLAGE); sound.unlockWorldSound()
   expect(() => sound.playEffect({ kind: 'press' })).not.toThrow()
+})
+
+it('suspends the audio context when inactive or muted and resumes when active again', () => {
+  const context = playing()
+  expect(context.state).toBe('running')
+  sound.setWorldSoundAllowed(false)
+  pass(1)
+  expect(context.state).toBe('suspended')
+  expect(context.suspended).toBe(1)
+  sound.setWorldSoundAllowed(true)
+  expect(context.state).toBe('running')
+  sound.setWorldVolumes({ music: 0, effects: 0 })
+  pass(0.2)
+  expect(context.state).toBe('suspended')
+})
+
+it('does not schedule music notes while muted or inside a conversation', () => {
+  const context = playing()
+  sound.setWorldVolumes({ music: 0, effects: 1 })
+  const mutedStart = context.started
+  pass(4)
+  expect(context.started).toBe(mutedStart)
+  sound.setWorldVolumes({ music: 1, effects: 1 })
+  sound.setInside(true)
+  const insideStart = context.started
+  pass(4)
+  expect(context.started).toBe(insideStart)
+})
+
+it('disconnects bird stereo panners once their whistles finish', () => {
+  sound.setWorldVolumes({ music: 0, effects: 1 })
+  sound.goToPlace({ tune: null, night: false, surroundings: { ...SILENCE, birds: 'doves' } })
+  sound.unlockWorldSound()
+  const [context] = contexts
+  pass(25)
+  expect(context.panners.length).toBeGreaterThan(0)
+  expect(context.oscillators.length).toBeGreaterThan(0)
+  for (const osc of context.oscillators) osc.onended?.()
+  expect(context.panners.every(panner => panner.disconnected)).toBe(true)
 })
