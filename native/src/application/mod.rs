@@ -79,3 +79,8 @@ pub(crate) async fn read_secret(id: String) -> Result<Zeroizing<String>> {
 #[cfg(test)]
 #[path = "tests/structured_server.rs"]
 mod test_server;
+/// Recorded talks need the local server only while they are being recorded, and are played everywhere the
+/// tests run.
+#[cfg(all(test, debug_assertions, desktop))]
+#[path = "tests/village_talks/mod.rs"]
+mod village_talks;

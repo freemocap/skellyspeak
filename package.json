@@ -36,6 +36,7 @@
     "design-system:check": "node ui/tools/design-system/build.ts --check",
     "server:local": "node tools/dev-run.ts server",
     "logs:test": "node --test tools/run-log.test.ts",
+    "talks": "node tools/village-talks.ts",
     "logs:check": "tsc --noEmit --strict --skipLibCheck --target es2022 --module nodenext --allowImportingTsExtensions tools/run-log.ts tools/dev-run.ts tools/run-log.test.ts",
     "graph": "node tools/import-graph.ts",
     "move": "node tools/refactor-move.ts",

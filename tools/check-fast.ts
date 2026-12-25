@@ -23,6 +23,7 @@ export function fastChecks(root = repositoryRoot): Check[] {
         .map(file => resolve(repositoryRoot, 'ui/tools/localization', file)),
       resolve(repositoryRoot, 'tools/check-fast.test.ts'),
       resolve(repositoryRoot, 'tools/ci/native-tests.test.ts'),
+      resolve(repositoryRoot, 'tools/village-talks.test.ts'),
     ] },
   ]
 }

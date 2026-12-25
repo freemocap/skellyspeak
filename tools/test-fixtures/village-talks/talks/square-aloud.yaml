@@ -1,0 +1,18 @@
+about: >-
+  Said into the microphone. Somebody names two things for the square, of which there is room for one, and says it with a voice that
+  the recognizer has to make out.
+region: oaxaca-valley
+with: greeter-neighbor
+level: beginner
+free: [plaza]
+lines:
+  - voice: flores-y-musica.wav
+    understood: Pues, flores y también música.
+    turn: answered
+    decides: flowers
+  - voice: me-gusta-mucho.wav
+    turn: answered
+  - voice: ya-me-voy.wav
+    turn: leaving
+    does: { goodbye: Cuídate mucho }
+after: { wishes: { square: flowers }, open: false }

@@ -461,6 +461,36 @@ pub async fn mic_retry_transcription(
     retry_held_take(state.inner().clone(), &recording_id).await
 }
 
+/// A take that was recorded some other time goes the same way as one from the microphone, from the moment
+/// it is stopped. Returns what it is kept under as well.
+#[cfg(test)]
+pub(crate) async fn transcribe_clip(
+    state: Arc<Application>,
+    owner: RecordingOwner,
+    wav: Vec<u8>,
+) -> Result<(
+    String,
+    crate::speech::analysis::audio_inspection::TranscriptionInspectionResult,
+)> {
+    let prepared = super::preflight::prepare(&state, &owner).await?;
+    let request = {
+        let store = state.lock()?;
+        let scope = owner.scope(&store)?;
+        prepared.validate(&store.connection, &scope.language_context)?;
+        Transcription {
+            id: uuid::Uuid::new_v4().to_string(),
+            install: store.learner_id()?,
+            visit: None,
+            target: prepared.target,
+            language: scope.language,
+            context: scope.context,
+            owner,
+        }
+    };
+    let id = request.id.clone();
+    Ok((id, transcribe_holding_failure(state, request, wav).await?))
+}
+
 // Manual clips and segmented utterances share inspection, admission, receipts,
 // provider execution, and durable publication without a second attempt writer.
 pub(super) async fn transcribe(

@@ -1,0 +1,23 @@
+about: >-
+  Somebody looks for a present, hears what a cup costs, takes it with one word, and is told that the lantern is too dear.
+region: oaxaca-valley
+with: shopkeeper
+inside: true
+level: beginner
+free: [plaza, shop]
+coins: 16
+lines:
+  - say: Busco un regalo para una amiga
+    turn: answered
+  - say: 'Esa taza está padre. ¿En cuánto sale?'
+    turn: request
+    does: { request painted-mug: Esa taza está padre }
+  - say: Va
+    turn: answered
+    does: { purchase painted-mug: 'Va' }
+  - say: 'Perdón, ¿cómo dijiste? No te entendí'
+    turn: lost
+  - say: 'Ah, ok. Gracias por todo, nos vemos mañana'
+    turn: leaving
+    does: { goodbye: nos vemos mañana }
+after: { bag: [painted-mug], open: false }
