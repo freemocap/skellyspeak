@@ -413,6 +413,11 @@ Unconfirmed usage retains its reservation pending reconciliation.
 treat advertised text and transcription bindings as recommendations in Custom URL
 connection checks, regardless of the advertised list.
 
+`decisions.models` in the same answer is an allowlist: the versions of the decision model (Jev) that this server
+carries. Clients ask the best of them that they know, and 1.13 where nothing is listed, so a newer version reaches
+installed apps by deploying the server. `app/inference/decisions.py` owns the list, the endpoint and the bounds.
+Clients remember this answer for five minutes; it counts as a diagnostic request.
+
 Grouped provider refusals affect their own operation, allowing siblings to finish.
 The existing error `code` carries `OPENROUTER_HTTP_<status>` or
 `GROQ_HTTP_<status>` with service status 502. Updated native clients explain the

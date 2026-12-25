@@ -896,7 +896,7 @@ async def protocol(who: quota.Principal = Depends(diagnostic_user), verify_provi
             "operations_versions": list(grouped.SUPPORTED_VERSIONS),
             "chat_models": list(model_routing.RECOMMENDED_TEXT_MODELS),
             "accepts_other_text_models": True,
-            "decisions": {"version": 1, "models": [decisions.MODEL]},
+            "decisions": {"version": 1, "models": list(decisions.MODELS)},
             "transcription_model": "whisper-large-v3",
             "audio": {"version": 3, "routing": audio_service.availability(CFG), "transcription_provider": "groq",
                       "transcription_models": ["whisper-large-v3", "whisper-large-v3-turbo"] + (["scribe_v2"] if CFG.elevenlabs_key else []),

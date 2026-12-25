@@ -2,17 +2,19 @@
 from server.app.diagnostics.exceptions import DiagnosticValueError
 import json
 import math
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlsplit
 from server.app.inference.contracts import ChatRequest, reject
 
-MODEL = "typesafe/jev-1.13"
+# Only versions whose answers have been checked against the questions this app asks. An alias that moves on
+# by itself is not among them: every version needs its own check.
+MODELS = ("typesafe/jev-1.13", "typesafe/jev-1.16")
 
 def encoded_size(value) -> int:
     # Match serde_json's compact UTF-8 representation used by native admission.
     return len(json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode())
 
 def request(payload: dict) -> ChatRequest:
-    if set(payload) != {"model", "state", "questions"} or payload.get("model") != MODEL:
+    if set(payload) != {"model", "state", "questions"} or payload.get("model") not in MODELS:
         reject("Unsupported decisions request or model.")
     state, questions = payload["state"], payload["questions"]
     if not isinstance(state, dict) or not isinstance(questions, dict) or not 1 <= len(questions) <= 64:
@@ -43,7 +45,6 @@ def request(payload: dict) -> ChatRequest:
     return ChatRequest(payload=payload, reserve_micros=math.ceil(reserve))
 
 def endpoint(base: str) -> str:
-    parts = urlsplit(base)
-    if not parts.path.rstrip('/').endswith('/v1'):
+    if not urlsplit(base).path.rstrip('/').endswith('/v1'):
         raise DiagnosticValueError("Decisions require an OpenRouter API base ending in /v1")
-    return urlunsplit((parts.scheme, parts.netloc, parts.path.rstrip('/')[:-3] + '/alpha/decisions', '', ''))
+    return f"{base.rstrip('/')}/decisions"
