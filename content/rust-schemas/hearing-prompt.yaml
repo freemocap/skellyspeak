@@ -32,6 +32,10 @@ definitions:
       wants:
         format: double
         type: number
+      wants_again:
+        description: The same thing once more, when it stands in front of the learner already.
+        format: double
+        type: number
       wants_while_giving:
         format: double
         type: number
@@ -39,6 +43,7 @@ definitions:
     - settles
     - hands_over
     - wants
+    - wants_again
     - wants_while_giving
     type: object
   HearingPart:
