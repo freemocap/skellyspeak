@@ -162,9 +162,11 @@ part:
 # How likely an answer has to be for something to come of it. Where the villager has just asked, whether something is
 # for them, whether it is taken or what is chosen, the answer is mostly about that, and little speaks against it. Nobody
 # gives something away by mistake: where it is less sure than this, the villager asks whether it is for them. And whoever
-# hands something over in the same message is hardly ordering.
+# hands something over in the same message is hardly ordering. What stands in front of the learner already is
+# mentioned more often than it is ordered again: “with my coffee”.
 enough:
   settles: 0.3
   hands_over: 0.7
   wants: 0.4
+  wants_again: 0.8
   wants_while_giving: 0.75

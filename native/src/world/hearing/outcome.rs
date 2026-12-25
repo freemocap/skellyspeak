@@ -137,6 +137,8 @@ impl Moment {
             let costs = told.likely(&ware(id), label::PRICE);
             let likely_enough = if giving {
                 wants + costs >= enough.wants_while_giving
+            } else if reach.served.contains(id) {
+                wants >= enough.wants_again || costs >= LIKELY
             } else {
                 wants >= enough.wants || wants + costs >= LIKELY
             };

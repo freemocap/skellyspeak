@@ -49,6 +49,7 @@ moments:
     said: '¡De nada! ¿Cómo ha estado tu día?'
     bag: [warm-loaf]
     menu: { coffee: 4, tea: 3, chocolate: 5, ice-cream: 6, bread: 3 }
+    served: [coffee]
     sentences:
       - { say: 'Muy bien, gracias. ¿Y el tuyo?', turn: answers_and_asks }
       - { say: 'Otro café, por favor', does: [order coffee] }

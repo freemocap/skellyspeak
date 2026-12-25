@@ -38,6 +38,8 @@ struct Setting {
     menu: BTreeMap<String, u32>,
     #[serde(default)]
     shelf: BTreeMap<String, u32>,
+    #[serde(default)]
+    served: Vec<String>,
     offered: Option<String>,
     priced: Option<String>,
     decide: Option<String>,
@@ -172,6 +174,7 @@ impl Setting {
             earlier: &earlier,
             wares: [wares(&self.menu, true), wares(&self.shelf, false)].concat(),
             asked_for_wares: self.asks_for_wares,
+            served: self.served.clone(),
             bag: self.bag.clone(),
             coins: 40,
             before: &offered.chain(priced).collect::<Vec<_>>(),
@@ -222,10 +225,12 @@ fn given(moment: &Moment, recorded: &BTreeMap<String, BTreeMap<String, u8>>) -> 
     moment.questions.iter().map(answer).collect()
 }
 
+/// How sure an answer has to be is not a part of the question, and can be tried out on the same answers.
 fn asked_with(config: &Registry) -> String {
     use sha2::{Digest, Sha256};
-    let hearing = serde_json::to_string(&config.conversation_prompt().hearing).unwrap();
-    format!("{:x}", Sha256::digest(hearing.as_bytes()))
+    let mut hearing = serde_json::to_value(&config.conversation_prompt().hearing).unwrap();
+    hearing.as_object_mut().unwrap().remove("enough");
+    format!("{:x}", Sha256::digest(hearing.to_string().as_bytes()))
 }
 
 /// What is right about a sentence, and what is not.

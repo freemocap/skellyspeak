@@ -54,6 +54,8 @@ pub(in super::super) struct Circumstances<'a> {
     pub wares: Vec<Ware>,
     /// The learner was just asked what they would like to have.
     pub asked_for_wares: bool,
+    /// What they have been served at this visit.
+    pub served: Vec<String>,
     pub bag: Vec<String>,
     pub coins: i64,
     /// What the message before did.
@@ -188,6 +190,7 @@ impl Circumstances<'_> {
                 .collect(),
             bag: self.bag.clone(),
             wares: self.to_be_had(),
+            served: self.served.clone(),
             pending: self.pending(),
             deciding: self.wish.map(|wish| Deciding {
                 wish: wish.id.clone(),

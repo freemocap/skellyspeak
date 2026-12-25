@@ -73,6 +73,8 @@ pub struct HearingEnough {
     pub settles: f64,
     pub hands_over: f64,
     pub wants: f64,
+    /// The same thing once more, when it stands in front of the learner already.
+    pub wants_again: f64,
     pub wants_while_giving: f64,
 }
 
@@ -175,6 +177,7 @@ impl HearingPrompt {
             enough.settles,
             enough.hands_over,
             enough.wants,
+            enough.wants_again,
             enough.wants_while_giving,
         ];
         if all.iter().any(|enough| !(*enough > 0.0 && *enough < 1.0)) {
