@@ -1,6 +1,9 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { build } from 'vite'
 import { css, cssTarget } from '../../vite.config'
+
+// Each of these runs the real build, which takes a while on a busy computer.
+vi.setConfig({ testTimeout: 30_000 })
 
 const SHEET = 'virtual.css'
 /** What the production build makes of a stylesheet. */
