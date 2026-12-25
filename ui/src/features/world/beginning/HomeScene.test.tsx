@@ -51,6 +51,19 @@ it('shows how to walk and to talk, that dew does nothing here, and why to go out
   await until(() => expect(onLeave).toHaveBeenCalledOnce())
 })
 
+it('can be looked around in by hand, which is no press to walk', async () => {
+  await open()
+  const ground = document.querySelector('canvas')!
+  fireEvent.pointerDown(ground, { pointerId: 1, button: 0, clientX: 200, clientY: 200 })
+  for (const clientX of [180, 140, 100]) fireEvent.pointerMove(ground, { pointerId: 1, clientX, clientY: 200 })
+  fireEvent.pointerUp(ground, { pointerId: 1, clientX: 100, clientY: 200 })
+  await until(() => expect(screen.getByRole('button', { name: 'Back to where you are' })).toBeInTheDocument())
+  press('Back to where you are')
+  // Nobody has gone anywhere, so how to walk is still to be learned.
+  await until(() => expect(screen.getByText('Press where you want to walk, or use the arrow keys.')).toBeInTheDocument())
+  expect(screen.queryByRole('button', { name: 'Back to where you are' })).not.toBeInTheDocument()
+})
+
 it('can be interrupted, and goes on where it was', async () => {
   const { onSkip } = await open()
   const talk = await meet('June', 'See what June has found')
