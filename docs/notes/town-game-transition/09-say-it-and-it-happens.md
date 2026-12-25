@@ -170,7 +170,7 @@ of the village. How they are made, and how somebody plays their own again, is in
 The user's own nine talks of 24 and 25 December were taken out of their save, with 39 recordings of their voice, and played through this
 version as well. They stay on this computer. What they changed:
 
-- "No hay tiempo para esto" was heard as a goodbye. The question says now what a goodbye is not.
+- That there was no time for something was heard as a goodbye. The question says now what a goodbye is not.
 - Asking Carmen for bread at her counter was answered with "¡Aquí no hay pan!". Now she names the price.
 - The app's own work for a message grew with every line; see
   [the efficiency note](../ai-graph-efficiency-audit.md).
@@ -179,22 +179,53 @@ What a message did is shown completely now: bread and coffee ordered in one sent
 goodbye is one as well. An answer that has not come has buttons in the app's own look, and the line under the message says that it is being
 understood.
 
+## After a quarter of an hour of play
+
+The user played this version on the desktop on the afternoon of 2026-12-25, with the hosted server and its older Jev: 25 spoken messages to five
+villagers in 14 minutes, "it worked pretty well". The log holds no error and no warning. 24 of the 25 were heard right, and waits no longer
+grow with a talk. What was wrong, and what has become of it:
+
+| What happened | Why | Now |
+| --- | --- | --- |
+| Something to eat "with my coffee", ordered after the coffee was served, brought and charged a second coffee | The older Jev was 0.67 sure that coffee was wanted too, and 0.4 was enough | What has been served at a visit is served again at 0.8 (`enough.wants_again`). A real second one has 0.87 with the older Jev and 1.00 with the newest. The questions are the same, so nothing had to be asked again |
+| Two messages showed no words for the skills they were credited with | The small model likes one entry for each quote, and its answer has room for as many entries as there are skills. So each skill it names twice leaves another one out, and the answer was turned away. That had happened to 4 of the 16 messages with four or more skills in the save | Entries for the same skill are put together. One that is left out is only without quotes, and says so (`left_out`) |
+| Progress numbers were read about 80 times for a message | Every step of the app counts as a change of the conversation, and each made the screen read everything about the learner again | About 22 times; see [the efficiency note](../ai-graph-efficiency-audit.md) |
+| On Android, the button for a new version opens a page that is gone | The documentation has moved | It downloads the package for the phone's processor from the newest release, or opens the release where there is none. Versions up to 5.0.0 keep the old address |
+
+**Still open:** the answer about skills would be better as one with a place for each skill, where none can be named twice or left out. That changes
+what the AI is asked for, so it has to be measured with real answers first.
+
+**Taking one's own talks out of a save** left out what had been given away since the talk, and kept the answers to messages that were
+taken back. Both are repaired. A test plays a talk, takes a message back in it, takes the talk out of the save, and plays that.
+
+### Put together with main
+
+The branch now holds the commit "Reduce idle CPU usage in world audio, rendering, and native polling" and the
+[dependency updates](https://github.com/freemocap/skellyspeak/pull/52), and is proposed for `main` in
+[one pull request](https://github.com/freemocap/skellyspeak/pull/53). Two things to know about it:
+
+- The village and the globe stand still while their window is not in front. Any press in it wakes them as well, for systems that do not say
+  when it is there again. Whoever drives the app from outside has to send it a `focus`.
+- A conversation is looked at every two seconds and otherwise when something has happened. In the app, played from recordings, answers come as
+  quickly as before: a message is heard after about a second, and what the villager says stands there after four to six.
+
 ## Verification
 
-Everything below ran on Windows on 2026-12-25.
+Everything below ran on Windows on 2026-12-25, after all of that.
 
 | Check | Result |
 | --- | --- |
-| Native tests; format; Clippy with warnings denied, also for the recording build and the programs | 1,163 passed, 11 ignored; passed |
+| Native tests; format; Clippy with warnings denied, also for the recording build and the programs | 1,169 passed, 11 ignored; passed |
 | Contracts, content, readiness, schemas, benchmark fixtures | Passed |
-| UI tests | 3,072 passed in 362 files |
-| Server tests | 625 passed, 8 skipped |
+| UI tests | 3,085 passed in 365 files |
+| Server tests | 625 passed, 8 skipped. With the updated dependencies they ran on the build server only |
 | `check:fast`, `npm run build`, docs links and demos, tool checks | Passed |
 | What learners say, heard by a live Jev through the local server | See the table above |
 | Five talks with a live AI, through the local server | The café in Spanish and in Arabic, the shop, Diego stuck, and the square with a spoken voice. They are the recordings |
-| The user's own nine talks, with their voice | Played offline. What was heard comes from Jev's real answers to their sentences |
+| The user's own fourteen talks, with their voice | Played offline. For the first nine, what was heard comes from Jev's real answers to their sentences; the last five have it on record. The second coffee is gone |
 | Eight more talks with a live AI, in the desktop app, in words no phrasebook has | "Pues que haya canciones y guitarras" is music for the square, "el color del cielo" a blue awning, "la que es como el carbón" a black cat, "متل لون السما" blue as well. "No me voy" is no goodbye, "ahí nos vemos" and "يلا باي" are. A cup "pensando en ti" is asked about first and then taken. 27 answers, the middle one after 2.4 s |
-| The desktop app, isolated, answered from the recordings in the time an AI takes | The café from the first word to the goodbye: at desktop size, as narrow as a phone, light and dark, in Spanish, and in Arabic with the interface from right to left. A hearing that fails, and a second try |
+| The desktop app, isolated, answered from the recordings in the time an AI takes | The café from the first word to the goodbye: at desktop size, as narrow as a phone, light and dark, in Spanish, and in Arabic with the interface from right to left. A hearing that fails, and a second try. After the merge once more, with the village by day and by night and the globe |
+| Linux, the Android and the iPhone build | On the build servers, with the [pull request](https://github.com/freemocap/skellyspeak/pull/53). An Android build for a Pixel was made here as well |
 
 **Not played with a live AI in this version:** the counters of the café and the shop beyond the recorded talks, the café's sign, the vane, the soup,
-the chair, the guide. Also not run: a phone, macOS, Linux, a screen reader.
+the chair, the guide. Also not played: on a phone, on macOS, on Linux, with a screen reader.
