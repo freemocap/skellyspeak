@@ -54,11 +54,13 @@
 .reply-placeholder::before { content: '\00a0'; }
 
 /* Hydration: only a surface whose operation is running moves, with one moving
-   edge. Waiting and held surfaces are still. */
+   edge. Waiting and held surfaces are still. The edge stays inside the surface: the
+   tools of a message scroll sideways on a phone, and a row that scrolls cuts off
+   whatever stands out above and below it. */
 .is-hydrating { position: relative; }
 
 .is-hydrating::after {
-  content: ''; position: absolute; inset: calc(-1 * var(--border-width)); border-radius: inherit;
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
   padding: var(--border-width); pointer-events: none;
   background: linear-gradient(90deg, transparent 0%, var(--interaction-ink) 18%, transparent 36%, transparent 100%) 0 0 / 300% 100%;
   mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
