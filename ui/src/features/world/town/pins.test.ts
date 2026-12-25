@@ -13,8 +13,8 @@ test('everything moves with the camera, on one layer', () => {
   pins.scale(2)
   pins.set('villager:laila', name, () => ({ x: 300, y: 80 }))
   pins.place({ x: 100, y: 40 }, VIEW)
-  expect(layer.style.transform).toBe('translate3d(-200px, -80px, 0)')
-  expect(name.style.transform).toBe('translate3d(600px, 160px, 0)')
+  expect(layer.style.transform).toBe('translate3d(-200px, -80px, 0px)')
+  expect(name.style.transform).toBe('translate3d(600px, 160px, 0px)')
 })
 
 test('what has a size in the village covers it, and grows as the view comes closer', () => {
@@ -23,7 +23,7 @@ test('what has a size in the village covers it, and grows as the view comes clos
   pins.scale(2)
   pins.set('building:shop', sign, () => ({ x: 300, y: 80, box: { left: -20, top: -50, width: 40, height: 50 } }))
   pins.place({ x: 0, y: 0 }, VIEW)
-  expect(sign.style.transform).toBe('translate3d(560px, 60px, 0)')
+  expect(sign.style.transform).toBe('translate3d(560px, 60px, 0px)')
   expect([sign.style.width, sign.style.height]).toEqual(['80px', '100px'])
   pins.scale(3)
   pins.place({ x: 0, y: 0 }, VIEW)
@@ -74,7 +74,7 @@ test('somebody who has left the village, or an element that is gone, is left alo
   pins.place({ x: 0, y: 0 }, VIEW)
   here = false
   pins.place({ x: 50, y: 0 }, VIEW)
-  expect(person.style.transform).toBe('translate3d(10px, 10px, 0)')
+  expect(person.style.transform).toBe('translate3d(10px, 10px, 0px)')
   here = true
   pins.set('villager:laila', null, () => null)
   person.style.transform = ''

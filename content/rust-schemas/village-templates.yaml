@@ -8,15 +8,15 @@ definitions:
         type: string
       tier:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       upgrade_cost:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
-    - name
     - tier
+    - name
     - upgrade_cost
     type: object
   LayoutSlot:
@@ -33,8 +33,8 @@ definitions:
         format: double
         type: number
     required:
-    - archetype_id
     - slot_id
+    - archetype_id
     - x
     - y
     type: object
@@ -52,17 +52,17 @@ definitions:
       thorns:
         description: Patches of brambles that have to let go before the place is open.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       tiers:
         items:
           $ref: '#/definitions/BuildingTier'
         type: array
     required:
-    - conversation_focus
     - id
-    - label
     - role
+    - label
+    - conversation_focus
     - thorns
     - tiers
     type: object
@@ -85,7 +85,7 @@ definitions:
         type: string
       price:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
     - phrase
@@ -96,7 +96,7 @@ definitions:
     properties:
       base_cost:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       category:
         $ref: '#/definitions/ShopItemCategory'
@@ -106,19 +106,19 @@ definitions:
         type: string
       npc_gift_bonus:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       required_shop_tier:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
-    - base_cost
-    - category
     - id
+    - category
     - label
-    - npc_gift_bonus
+    - base_cost
     - required_shop_tier
+    - npc_gift_bonus
     type: object
   ShopItemCategory:
     enum:
@@ -142,8 +142,8 @@ definitions:
         type: string
     required:
     - id
-    - personality_seed
     - slot_id
+    - personality_seed
     type: object
   TownSetting:
     description: The lie of the land a layout is drawn on.
@@ -178,14 +178,14 @@ definitions:
       summary:
         type: string
     required:
-    - ai_flavor_prompt_seed
     - id
     - label
-    - layout_slots
     - setting
-    - starter_npcs
-    - starting_shop_items
     - summary
+    - ai_flavor_prompt_seed
+    - starting_shop_items
+    - layout_slots
+    - starter_npcs
     type: object
   Villager:
     additionalProperties: false
@@ -203,8 +203,8 @@ definitions:
         type: array
     required:
     - id
-    - occupation
     - role
+    - occupation
     - vibe
     type: object
 properties:
@@ -220,7 +220,7 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   shop_items:
     items:
@@ -235,12 +235,12 @@ properties:
       $ref: '#/definitions/Villager'
     type: array
 required:
-- location_archetypes
-- menu
-- revision
 - schema_version
+- revision
+- location_archetypes
 - shop_items
-- templates
+- menu
 - villagers
+- templates
 title: VillageTemplates
 type: object

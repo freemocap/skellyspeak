@@ -16,17 +16,17 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   subskill_credit:
     type: boolean
 required:
-- assessment_unit
-- minimum_positive_probability
+- schema_version
+- revision
 - policy_id
 - positive_categories
-- revision
-- schema_version
+- minimum_positive_probability
+- assessment_unit
 - subskill_credit
 title: CreditPolicy
 type: object

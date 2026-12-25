@@ -47,6 +47,8 @@ if (typeof document !== 'undefined') {
 
   // Nothing under test scrolls, but the chat stream asks the DOM to.
   Element.prototype.scrollIntoView ??= vi.fn()
+  // A made-up pointer event has no pointer behind it, and capturing it throws.
+  Element.prototype.setPointerCapture = () => {}
   // Model dialog visibility for all modal consumers; geometry stays browser-tested.
   HTMLDialogElement.prototype.showModal ??= function () { this.setAttribute('open', '') }
   HTMLDialogElement.prototype.close ??= function () { this.removeAttribute('open') }

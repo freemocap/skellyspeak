@@ -27,7 +27,7 @@ definitions:
         type: number
       minimum_independent_observations:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       sources:
         items:
@@ -43,21 +43,21 @@ definitions:
         type: object
       version:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
-    - due_recall
-    - failure_shrink
-    - initial_half_life_days
+    - version
     - initial_rating
     - learning_rate
-    - max_half_life_days
+    - initial_half_life_days
     - min_half_life_days
-    - minimum_independent_observations
-    - sources
+    - max_half_life_days
     - success_growth
+    - failure_shrink
+    - due_recall
+    - minimum_independent_observations
     - support
-    - version
+    - sources
     type: object
   FeedbackPolicy:
     additionalProperties: false
@@ -82,9 +82,9 @@ definitions:
         type: array
     required:
     - correct_only
+    - skip_sources
     - intensity
     - never
-    - skip_sources
     - sources
     type: object
   GamePolicy:
@@ -93,7 +93,7 @@ definitions:
       base:
         additionalProperties:
           format: uint32
-          minimum: 0.0
+          minimum: 0
           type: integer
         type: object
       difficulty:
@@ -126,23 +126,24 @@ definitions:
       tiers:
         additionalProperties:
           format: uint8
-          minimum: 0.0
+          maximum: 255
+          minimum: 0
           type: integer
         type: object
       version:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
-    - base
-    - difficulty
-    - never_from
-    - novelty
-    - rules
-    - sources
-    - support
-    - tiers
     - version
+    - rules
+    - base
+    - support
+    - difficulty
+    - novelty
+    - tiers
+    - never_from
+    - sources
     type: object
   Guidance:
     additionalProperties: false
@@ -157,8 +158,8 @@ definitions:
         type: string
     required:
     - scope
-    - sources
     - text
+    - sources
     type: object
   GuidanceScope:
     enum:
@@ -178,8 +179,8 @@ definitions:
       start_at:
         type: string
     required:
-    - show_logged
     - start_at
+    - show_logged
     type: object
 properties:
   estimator:
@@ -193,9 +194,9 @@ properties:
       $ref: '#/definitions/Guidance'
     type: array
 required:
-- estimator
-- feedback
-- game
 - guidance
+- feedback
+- estimator
+- game
 title: TeachingPolicy
 type: object

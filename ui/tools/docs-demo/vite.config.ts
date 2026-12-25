@@ -2,10 +2,12 @@ import { fileURLToPath } from 'node:url'
 import { readdirSync, readFileSync } from 'node:fs'
 import { defineConfig, normalizePath } from 'vite'
 import react from '@vitejs/plugin-react'
+import { css, cssTarget } from '../../vite.config'
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: './',
+  css,
   resolve: { alias: [{ find: /^\/fonts\//, replacement: `${normalizePath(fileURLToPath(new URL('../../public/fonts/', import.meta.url)))}/` }] },
   plugins: [react(), {
     name: 'docs-font-provenance',
@@ -18,6 +20,7 @@ export default defineConfig({
   }],
   build: {
     target: 'es2022',
+    cssTarget,
     outDir: fileURLToPath(new URL('../../../docs/docs-site/static/demos', import.meta.url)),
     emptyOutDir: true,
   },

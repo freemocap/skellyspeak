@@ -1,23 +1,27 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
-import ts from 'typescript'
+import * as ts from 'typescript/ast'
 import { buildGraph, isTestFile } from '../../../tools/import-graph'
+import { isQuotedText, withSource } from '../../../tools/read-source'
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))
+const SCRIPT = /\\[pP]\{(?:Script|Script_Extensions|sc|scx)=/
 
 /** Check actual regex/string syntax, not translated labels or comments. Unicode
  * script interpretation belongs to the language owner; renderers ask capabilities. */
 function scriptMatchers(path: string, source: string): string[] {
-  const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true)
-  const matches: string[] = []
-  function visit(node: ts.Node) {
-    if ((ts.isRegularExpressionLiteral(node) || ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
-      && /\\[pP]\{(?:Script|Script_Extensions|sc|scx)=/.test(node.getText(file))) matches.push(node.getText(file))
-    ts.forEachChild(node, visit)
-  }
-  visit(file)
-  return matches
+  // Parsing takes the time, and hardly any file holds such text at all.
+  if (!SCRIPT.test(source)) return []
+  return withSource(path, source, file => {
+    const matches: string[] = []
+    function visit(node: ts.Node) {
+      if ((ts.isRegularExpressionLiteral(node) || isQuotedText(node)) && SCRIPT.test(node.getText(file))) matches.push(node.getText(file))
+      node.forEachChild(visit)
+    }
+    visit(file)
+    return matches
+  })
 }
 
 it('keeps Unicode script matching inside language handling', () => {

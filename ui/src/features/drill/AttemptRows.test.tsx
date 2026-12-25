@@ -38,7 +38,7 @@ it('draws one cell per target word, newest take first, and gives each cell its w
   expect(cells[1]).toHaveAttribute('title', 'café: Uncertain')
   // The columns divide the width with no minimum, so the row cannot overflow.
   expect(drawn[0].querySelector<HTMLElement>('.drill-word-row-cells')?.style.gridTemplateColumns)
-    .toBe('repeat(2, minmax(0, 1fr))')
+    .toBe('repeat(2, minmax(0px, 1fr))')
 })
 
 it('marks the take that just arrived, and the rows it displaced, while it moves', () => {
