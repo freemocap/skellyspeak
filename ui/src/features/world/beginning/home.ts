@@ -24,8 +24,8 @@ export function homeVillage(catalog: WorldCatalog, region: WorldRegion): Village
       const person = region.residents.find(resident => resident.villager === id)!
       return {
         id, slotId, templateNpcId: id, role: villagers.find(entry => entry.id === id)!.role, displayName: person.name, romanizedName: person.romanized_name, look: person.look, personalitySeed,
-        contactId: null, friendshipXp: 0, hearts: 0, free: true, withinReach: true, scene: '', firstLine: null, asks: false, clears: null, storyHooks: [], lastVisitedAt: null, languageCredits: 0,
-        visits: 1, visitOpen: false, visitReplies: 0, visitUnderstood: 0,
+        contactId: null, friendshipXp: 0, hearts: 0, free: true, withinReach: true, asks: false, clears: null, storyHooks: [], lastVisitedAt: null, visits: 1,
+        talk: { scene: '', inside: false, shows: [], firstLine: null, answers: [], wares: [], asksForWares: false, open: false, replies: 0, understood: 0 }, room: null,
       }
     }),
   }

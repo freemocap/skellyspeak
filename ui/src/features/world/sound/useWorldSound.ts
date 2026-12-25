@@ -17,7 +17,7 @@ const UNDERFOOT = 0.87
 /** Everything there is to hear in the world while it is on screen: the music of the place,
  * and by day and by night what lives there. `water` is how near the learner is to some, and
  * where it is `quiet` there is only the wind. */
-export function useWorldSound({ active, catalog, village, now, water, talking, quiet = false }: {
+export function useWorldSound({ active, catalog, village, now, water, talking, quiet = false, indoors = false }: {
   active: boolean
   catalog: WorldCatalog | null
   /** Null on the map. */
@@ -26,6 +26,8 @@ export function useWorldSound({ active, catalog, village, now, water, talking, q
   water: number
   talking: boolean
   quiet?: boolean
+  /** Behind a door, where little of all that comes through. */
+  indoors?: boolean
 }): void {
   const settings = useSettingsStore(state => state.settings)
   const { music, muted } = useWorldSoundStore()
@@ -46,9 +48,9 @@ export function useWorldSound({ active, catalog, village, now, water, talking, q
     // While a village sleeps there is only the wind.
     return {
       tune: awake ? tuneOf(village.regionId) : null, night,
-      surroundings: { wind: awake ? 0.45 : 0.9, water, sea: harbor ? 0.55 : 0, crickets: night ? 1 : 0, birds: night || !awake ? null : look.roof === 'flat' || look.wall === 'stone' ? 'doves' : 'song' },
+      surroundings: indoors ? { wind: 0.12, water: 0, sea: 0, crickets: night ? 0.2 : 0, birds: null } : { wind: awake ? 0.45 : 0.9, water, sea: harbor ? 0.55 : 0, crickets: night ? 1 : 0, birds: night || !awake ? null : look.roof === 'flat' || look.wall === 'stone' ? 'doves' : 'song' },
     }
-  }, [active, catalog, village?.id, village?.regionId, village?.templateId, awake, night, water, quiet])
+  }, [active, catalog, village?.id, village?.regionId, village?.templateId, awake, night, water, quiet, indoors])
   useEffect(() => { goToPlace(place) }, [place])
   useEffect(() => () => goToPlace(null), [])
   useEffect(() => { setInside(talking) }, [talking])

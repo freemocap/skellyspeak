@@ -48,7 +48,7 @@ export function WelcomePanel({ building, village, catalog, language, phrases, no
       <SpokenLine text={(phrases?.welcome ?? language.greeting).text} language={language.languageTag} direction={language.direction} voice={pitchOf(catalog, village, guide)} onSpoken={spokenOut} />
       {phrases && <small>{[phrases.welcome.romanized, tr(phrases.welcome.meaning)].filter(Boolean).join(' · ')}</small>}
     </Room>}
-    footer={guide && <button type="button" className={met ? 'world-button' : 'world-button primary'} disabled={busy} onClick={() => onTalk(guide.id)}>{guide.visitOpen
+    footer={guide && <button type="button" className={met ? 'world-button' : 'world-button primary'} disabled={busy} onClick={() => onTalk(guide.id)}>{(guide.room ?? guide.talk).open
       ? tr('Keep talking with {name}', { name: calledIn(village.languageId, guide, tr.locale) }) : tr('Talk to {name}', { name: calledIn(village.languageId, guide, tr.locale) })}</button>}>
     {phrases ? <>
       <section className="scene-panel-part" aria-label={tr('First words')}>

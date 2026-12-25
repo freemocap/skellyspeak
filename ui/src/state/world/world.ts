@@ -1,9 +1,8 @@
 import { create } from 'zustand'
 import type {
   CreateVillageInput,
-  CurrencyLedgerEntry,
+  DeedView,
   Difficulty,
-  GiveItemResult,
   OpenNpcConversationResult,
   PurchaseMode,
   PurchaseShopItemResult,
@@ -17,7 +16,6 @@ import {
   createVillage as ipcCreateVillage,
   getWorldCatalog,
   getWorldSnapshot,
-  giveItem as ipcGiveItem,
   openNpcConversation as ipcOpenNpcConversation,
   purchaseShopItem as ipcPurchaseShopItem,
   setActiveVillage as ipcSetActiveVillage,
@@ -25,11 +23,17 @@ import {
 } from '../../platform/ipc/world'
 import { isTauri } from '../../platform/ipc/tauri'
 
+/** What the learner came to say: that they would like something from the shelf, or that something
+ * from their bag is for whoever they talk with. */
+export interface Errand { kind: 'ask' | 'give'; item: string }
+
 /** A conversation being held with a villager, from pressing Talk until the learner
- * walks away. `errand` is the shop item they went to ask for, `since` the last line of
- * the ledger when they started, so what the visit earned can be told apart, and
- * `replies` how often the villager has answered. */
-export interface Visit { villageId: string; npcId: string; conversationId: string; errand: string | null; since: number; replies: number }
+ * walks away, `inside` that villager's place or in front of it. `replies` is how often the
+ * villager has answered. */
+export interface Visit { villageId: string; npcId: string; conversationId: string; inside: boolean; errand: Errand | null; replies: number }
+
+/** How a talk begins: where the learner is, what for, and at which level if not the one they are at. */
+export interface Coming { inside?: boolean; errand?: Errand | null; difficulty?: Difficulty | null }
 
 interface WorldState {
   catalog: WorldCatalog | null
@@ -50,10 +54,8 @@ interface WorldState {
   settleIn: (villageId: string) => Promise<boolean>
   foundVillage: (input: CreateVillageInput) => Promise<VillageView | null>
   buyItem: (villageId: string, itemId: string, purchaseMode: PurchaseMode) => Promise<PurchaseShopItemResult | null>
-  giveItem: (villageId: string, npcId: string, inventoryId: string) => Promise<GiveItemResult | null>
   upgradeBuilding: (villageId: string, slotId: string) => Promise<UpgradeBuildingResult | null>
-  /** `difficulty` is the level the learner asks to talk at; left out, it stays the one they are at. */
-  talkTo: (villageId: string, npcId: string, errand?: string | null, difficulty?: Difficulty | null) => Promise<OpenNpcConversationResult | null>
+  talkTo: (villageId: string, npcId: string, coming?: Coming) => Promise<OpenNpcConversationResult | null>
   /** The villager being visited has answered this many times. */
   heard: (replies: number) => void
   endVisit: () => void
@@ -147,22 +149,15 @@ export const useWorldStore = create<WorldState>((set, get) => {
       return snapshot?.villages.find(village => !before.has(village.id)) ?? null
     },
 
-    buyItem: async (villageId, itemId, purchaseMode) => {
-      const result = await change(session => ipcPurchaseShopItem(session, { villageId, itemId, purchaseMode, actionId: newAction('shop') }), bought => bought.snapshot)
-      const { visit } = get()
-      if (result && visit?.errand === itemId) set({ visit: { ...visit, errand: null } })
-      return result
-    },
-
-    giveItem: (villageId, npcId, inventoryId) =>
-      change(session => ipcGiveItem(session, { villageId, npcId, inventoryId }), result => result.snapshot),
+    buyItem: (villageId, itemId, purchaseMode) =>
+      change(session => ipcPurchaseShopItem(session, { villageId, itemId, purchaseMode, actionId: newAction('shop') }), bought => bought.snapshot),
 
     upgradeBuilding: (villageId, slotId) =>
       change(session => ipcUpgradeBuilding(session, { villageId, slotId, actionId: newAction('upgrade') }), result => result.snapshot),
 
-    talkTo: async (villageId, npcId, errand = null, difficulty = null) => {
-      const result = await change(session => ipcOpenNpcConversation(session, villageId, npcId, difficulty), opened => opened.snapshot)
-      if (result) set({ visit: { villageId, npcId, conversationId: result.conversationId, errand, since: lastEntry(result.snapshot), replies: 0 }, parting: null })
+    talkTo: async (villageId, npcId, { inside = false, errand = null, difficulty = null } = {}) => {
+      const result = await change(session => ipcOpenNpcConversation(session, villageId, npcId, inside, difficulty), opened => opened.snapshot)
+      if (result) set({ visit: { villageId, npcId, conversationId: result.conversationId, inside: result.inside, errand, replies: 0 }, parting: null })
       return result
     },
 
@@ -179,10 +174,9 @@ export const useWorldStore = create<WorldState>((set, get) => {
 /** The newest line of the coin ledger, which is listed newest first. */
 export const lastEntry = (snapshot: WorldSnapshot): number => snapshot.recentLedger[0]?.sequence ?? 0
 
-/** What came in after a line of the ledger. What was spent does not count against it. */
-export const earningsAfter = (snapshot: WorldSnapshot, sequence: number): CurrencyLedgerEntry[] =>
-  snapshot.recentLedger.filter(entry => entry.sequence > sequence && entry.delta > 0)
-export const earnedAfter = (snapshot: WorldSnapshot, sequence: number): number => earningsAfter(snapshot, sequence).reduce((sum, entry) => sum + entry.delta, 0)
+/** What the learner has done in a conversation by saying it, the latest first. */
+export const deedsIn = (snapshot: WorldSnapshot, conversationId: string): DeedView[] =>
+  snapshot.recentDeeds.filter(deed => deed.conversationId === conversationId)
 
 /** The villager a conversation partner is, and where they live; null for partners who live nowhere. */
 export function villagerBehind(contactId: string | null, snapshot: WorldSnapshot | null): { village: VillageView; host: VillageNpcView } | null {

@@ -7,7 +7,7 @@ import { useNavigationStore } from '../../state/navigation/navigation'
 import { useSettingsStore } from '../../state/settings/settings'
 import { useWorldStore } from '../../state/world/world'
 import { openOverlay } from '../../domain/input/back'
-import { QUIET, type TalkMoment } from '../../domain/world/talk'
+import { QUIET, talkIn, type TalkMoment } from '../../domain/world/talk'
 import { isTauri } from '../../platform/ipc/tauri'
 import ConversationPage, { type OpenChat } from '../../features/conversation/ConversationPage'
 import { TalkAside } from '../../features/world/talk/TalkAside'
@@ -68,7 +68,10 @@ export function SurfaceHost() {
   // The conversation held in the village, from when it can be shown until its goodbye.
   const visit = useWorldStore(state => state.visit)
   const endVisit = useWorldStore(state => state.endVisit)
-  const overture = useWorldStore(({ snapshot, visit }) => snapshot?.villages.find(village => village.id === visit?.villageId)?.npcs.find(npc => npc.id === visit?.npcId)?.firstLine ?? null)
+  const overture = useWorldStore(({ snapshot, visit }) => {
+    const host = visit && snapshot?.villages.find(village => village.id === visit.villageId)?.npcs.find(npc => npc.id === visit.npcId)
+    return host ? talkIn(host, visit.inside).firstLine : null
+  })
   const [ready, setReady] = useState<string | null>(null)
   const [moment, setMoment] = useState<TalkMoment>(QUIET)
   const stage = useRef<HTMLDivElement>(null)
@@ -144,7 +147,7 @@ export function SurfaceHost() {
             <VisitStrip contactId={partner.contactId} replies={partner.replies} active={conversing} onWrite={write} />
             <ActiveSurfaceContext value={conversing || visiting}><SkillEvidenceContext value={evidence}><ConversationPage active={conversing || visiting} mobileSurface={mobileSurface}
               layout={windowed ? roomy ? 'visit-roomy' : 'visit' : 'page'}
-              head={tools => <TalkHead replies={partner.replies} moment={moment} tools={tools} whole={!movable} expanded={expanded} onExpand={toggle} onWrite={write} onLeave={endVisit} />}
+              head={tools => <TalkHead replies={partner.replies} moment={moment} tools={tools} whole={!movable} expanded={expanded} onExpand={toggle} onLeave={endVisit} />}
               overture={overture}
               aside={<TalkAside replies={partner.replies} moment={moment} onWrite={write} onLeave={endVisit} />}
               onMoment={setMoment}

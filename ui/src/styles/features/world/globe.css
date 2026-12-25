@@ -18,7 +18,7 @@
 .globe-tag[data-settled] > small { color: var(--world-gold-ink); }
 
 .globe-hud { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8); pointer-events: none; }
-.globe-hud > :is(button, .world-chip:not(.globe-title)) { pointer-events: auto; flex: none; }
+.globe-hud > :not(.globe-title) { pointer-events: auto; flex: none; }
 .globe-hud > :first-child { flex: 0 1 auto; min-width: 0; }
 .globe-hud > .world-button:first-child > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .globe-title { margin: 0; font-size: var(--type-ui); line-height: var(--leading-tight); text-wrap: balance; }

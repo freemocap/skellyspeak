@@ -5,11 +5,12 @@ import phrasebookSource from '../../../content/world/phrasebook.yaml?raw'
 import storiesSource from '../../../content/world/stories.yaml?raw'
 import policySource from '../../../content/policies/behavioral-shaping.yaml?raw'
 import type {
-  BehavioralShapingPolicy, CreateVillageInput, CurrencyLedgerEntry, GiveItemInput, GiveItemResult, OpenNpcConversationResult, PersonLook,
-  Difficulty, Phrasebook, PhrasebookLanguage, PhrasebookLine, PhrasebookVariety, PurchaseShopItemInput, PurchaseShopItemResult, Resident, UpgradeBuildingInput, UpgradeBuildingResult, VillageTemplates, VillageView,
+  BehavioralShapingPolicy, CreateVillageInput, CurrencyLedgerEntry, DeedKind, DeedView, OpenNpcConversationResult, PersonLook,
+  Difficulty, Phrasebook, PhrasebookLanguage, PhrasebookLine, PhrasebookVariety, PurchaseShopItemInput, PurchaseShopItemResult, Resident, SceneProp, TalkView, UpgradeBuildingInput, UpgradeBuildingResult, VillageNpcView, VillageTemplates, VillageView, Ware,
   WorldCatalog, WorldRegion, WorldRegions, WorldSnapshot,
 } from '../../src/generated/contracts'
 import { DIFFICULTY_LEVELS } from '../../src/generated/contracts'
+import { askingPrice } from '../../src/domain/world/economy'
 import { phrasesFor } from '../../src/domain/world/phrasebook'
 
 /// Test and preview fixtures only. The catalog is the bundled content itself. The
@@ -26,19 +27,20 @@ function readRegions(): WorldRegions {
 /** The phrasebook as Rust hands it over, with everything that was left out filled in. */
 function readPhrasebook(): Phrasebook {
   type Lines = Record<string, Pick<PhrasebookLine, 'text'> & Partial<PhrasebookLine>>
-  type Said = { notes?: string[]; lines?: Lines; goods?: Lines; openers?: Lines }
+  type Said = { notes?: string[]; lines?: Lines; goods?: Lines; things?: Lines; openers?: Lines }
   const raw = parse(phrasebookSource) as Omit<Phrasebook, 'languages'> & { languages: Record<string, Said & Pick<PhrasebookLanguage, 'review'> & { varieties?: Record<string, Said> }> }
   const each = <T, U>(record: Record<string, T> = {}, turn: (value: T) => U) => Object.fromEntries(Object.entries(record).map(([id, value]) => [id, turn(value)]))
-  const line = (said: Lines[string]): PhrasebookLine => ({ romanized: null, also: [], ...said })
-  const whole = ({ notes = [], lines, goods, openers }: Said): PhrasebookVariety => ({ notes, lines: each(lines, line), goods: each(goods, line), openers: each(openers, line) })
+  const line = (said: Lines[string]): PhrasebookLine => ({ romanized: null, ...said })
+  const whole = ({ notes = [], lines, goods, things, openers }: Said): PhrasebookVariety => ({ notes, lines: each(lines, line), goods: each(goods, line), things: each(things, line), openers: each(openers, line) })
   return { ...raw, languages: each(raw.languages, ({ review, varieties, ...said }) => ({ review, ...whole(said), varieties: each(varieties, whole) })) }
 }
 
 interface Story { villager: string; first?: Scene; thorns: Scene[]; freed?: Scene; later: Scene[] }
-interface Scene { id: string; title: string }
+interface Beat { answers?: string[]; wares?: boolean }
+interface Scene { id: string; title: string; inside?: boolean; shows?: SceneProp[]; beats: Beat[] }
 interface Wish { id: string; villager: string; options: string[] }
-/** What goes on in a village, which only Rust hands on, a title at a time. */
-export const stories = parse(storiesSource) as { villagers: Story[]; wishes: Wish[] }
+/** What goes on in a village, which only Rust hands on, a title and a few answers at a time. */
+export const stories = parse(storiesSource) as { villagers: Story[]; wishes: Wish[]; back: Beat; waiting: Beat }
 
 export const worldCatalog: WorldCatalog = {
   regions: readRegions(),
@@ -56,12 +58,23 @@ export interface WorldStandIn {
   readonly snapshot: WorldSnapshot
   /** What the native side would answer, or undefined for commands that are not its own. */
   answer: (command: string, args: unknown) => unknown
-  /** One message to a villager that they answered and understood: coins, a patch of thorns and a
-   * language credit. As many as a visit has finish it. */
+  /** One message to a villager that they answered and understood: coins and a patch of thorns. As
+   * many as a visit has finish it. */
   understand: (npcId: string) => void
   /** One that says something they wanted decided. */
   decide: (npcId: string, option: string) => void
+  /** One that does something by being said, in these words: it gives, buys or orders `item`, or takes
+   * leave. `turnId` is the message it was. */
+  does: (npcId: string, kind: DeedKind, item: string, words: string, turnId?: string) => void
+  /** Something is in the bag. */
+  carry: (item: string) => void
+  /** What a conversation is about, by the id of the scene, and where it is held; null for one that is
+   * no visit. */
+  about: (conversationId: string) => { scene: string; inside: boolean } | null
 }
+
+/** One visit with somebody, as far as it has got. */
+interface Held { conversationId: string; scene: Scene; inside: boolean; replies: number; /** How far they have got with what they have to say. */ beat: number; /** After how many of them they were free. */ rescued: number | null; left: boolean; /** They have asked whether the learner takes something, or gives it. */ waits: 'request' | 'offer' | null }
 
 /** What stands open in the villages a learner already has, unless they are to be `asleep`. In one that
  * is founded only the welcome center does. */
@@ -71,7 +84,7 @@ export interface StandInOptions { regionId?: string; coins?: number; tiers?: Rec
 export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
   let state: WorldSnapshot = {
     sessionId: 'fixture-session', coinBalance: options.coins ?? policy.onboarding.starting_coins,
-    activeVillageId: null, villages: [], inventory: [], recentLedger: [],
+    activeVillageId: null, villages: [], inventory: [], recentLedger: [], recentDeeds: [],
     behavioralState: {
       policyId: policy.policy_id, activeVillageId: null, quietModeEnabled: false, onboardingStep: policy.onboarding.arrival_steps[0], onboardingCompleted: false,
       consecutiveStruggleTurns: 0, consecutiveIndependentTurns: 0, recentFrictionSessions: 0, lastActiveAt: null, lastRepairedConstructId: null,
@@ -86,8 +99,35 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     state = { ...state, coinBalance: state.coinBalance + delta, recentLedger: [entry, ...state.recentLedger] }
   }
   const placeOf = (village: VillageView, slotId: string) => village.buildings.find(entry => entry.slotId === slotId)!
-  /** Visits had, and how many of them since the thorns let go, for each villager. */
-  const had = new Map<string, { all: number; since: number }>()
+  /** Every visit with each villager, the last one last. */
+  const visits = new Map<string, Held[]>()
+  const usual = (npc: Pick<VillageNpcView, 'role'>) => npc.role === 'guide' ? policy.visits.guide_replies : policy.visits.replies
+  const wares = (village: VillageView, npc: Pick<VillageNpcView, 'role' | 'slotId'>): Ware[] => {
+    const { tier } = placeOf(village, npc.slotId)
+    if (npc.role === 'barista' && tier > 0) return content.menu.map(({ phrase, price }) => ({ id: phrase, price, served: true }))
+    return npc.role === 'shopkeeper' ? content.shop_items.filter(item => item.required_shop_tier <= tier).map(item => ({ id: item.id, price: askingPrice(policy, item.base_cost), served: false })) : []
+  }
+  /** The scenes that take turns inside somebody's place or in front of it; see `VillagerStory::turns`. */
+  const turns = (story: Story, inside: boolean, isNew: boolean, thorns: boolean, undecided: boolean): Scene[] => {
+    if (story.first && isNew) return [story.first]
+    if (thorns && !story.first) return inside ? [] : story.thorns
+    if (story.freed && undecided && !inside) return [story.freed]
+    return (thorns ? story.thorns : story.later).filter(scene => (scene.inside ?? false) === inside)
+  }
+  /** What there is to talk about there, and the visit it belongs to if one is going on. */
+  const next = (village: VillageView, npc: VillageNpcView, inside: boolean): { scene: Scene; going: Held | null } | null => {
+    const story = stories.villagers.find(entry => entry.villager === npc.templateNpcId)!
+    const had = (visits.get(npc.id) ?? []).filter(visit => visit.replies > 0)
+    const free = placeOf(village, npc.slotId).tier > 0
+    const going = had.filter(visit => visit.inside === inside && !visit.left && !over(visit, npc, free)).at(-1) ?? null
+    if (going) return { scene: going.scene, going }
+    const thorns = story.first ? village.buildings.some(place => place.tier === 0) : !free
+    const wish = stories.wishes.find(entry => entry.villager === npc.templateNpcId)
+    const scenes = turns(story, inside, had.length === 0, thorns, wish !== undefined && !village.wishes.some(({ id }) => id === wish.id))
+    return scenes.length > 0 ? { scene: scenes[had.filter(visit => scenes.includes(visit.scene)).length % scenes.length], going: null } : null
+  }
+  const lengthOf = (visit: Held, npc: Pick<VillageNpcView, 'role'>, free: boolean): number | null => visit.rescued ?? (free ? usual(npc) : null)
+  const over = (visit: Held, npc: Pick<VillageNpcView, 'role'>, free: boolean) => { const length = lengthOf(visit, npc, free); return length !== null && visit.replies >= length }
   /** Everything about a village that follows from what has happened in it. */
   const follow = (village: VillageView): VillageView => {
     const order = content.templates.find(entry => entry.id === village.templateId)!.layout_slots.map(slot => slot.slot_id)
@@ -97,32 +137,44 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     return { ...village, awake, npcs: village.npcs.map(npc => {
       const place = placeOf(village, npc.slotId)
       const free = place.tier > 0
-      const story = stories.villagers.find(entry => entry.villager === npc.templateNpcId)!
-      const { all, since } = had.get(npc.id) ?? { all: 0, since: 0 }
-      const thorns = story.first ? closed.length > 0 : !free
-      const turn = (scenes: Scene[], nth: number) => scenes[nth % scenes.length]
-      const scene = story.first && all === 0 ? story.first : thorns ? turn(story.thorns, all - Number(story.first !== undefined)) : story.freed && since === 0 ? story.freed : turn(story.later, Math.max(0, since - Number(story.freed !== undefined)))
+      const all = visits.get(npc.id) ?? []
+      const met = all.some(visit => visit.replies > 0)
       const wish = stories.wishes.find(entry => entry.villager === npc.templateNpcId)
+      const undecided = wish !== undefined && !village.wishes.some(({ id }) => id === wish.id)
+      const view = (inside: boolean): TalkView | null => {
+        const there = next(village, npc, inside)
+        if (!there) return null
+        const { scene, going } = there
+        const last = going ?? all.filter(visit => visit.inside === inside && visit.replies > 0).at(-1)
+        // Whatever answers the last thing they said, or else the first thing they will say.
+        const beat = scene.beats[going?.beat ?? 0] ?? stories.waiting
+        const { giving, buying } = worldCatalog.phrasebook.suggestions
+        const answers = going?.waits ? going.waits === 'offer' ? giving : buying : beat.answers ?? []
+        const zero = village.difficulty === 'absolute_zero' || (village.difficulty === 'beginner' && !met)
+        return {
+          scene: scene.title, inside, shows: scene.shows ?? [], answers, wares: wares(village, npc), asksForWares: !going?.waits && (beat.wares ?? false), open: going !== null,
+          firstLine: going || !zero ? null : openers?.find(({ id }) => id === scene.id)?.text ?? null, replies: last ? lengthOf(last, npc, free) : free ? usual(npc) : null, understood: last?.replies ?? 0,
+        }
+      }
+      const room = view(true)
       return {
-        ...npc, free, withinReach: free || awake || place.archetypeId === 'plaza', scene: npc.visitOpen ? npc.scene : scene.title,
-        firstLine: npc.visitOpen || (village.difficulty !== 'absolute_zero' && !(village.difficulty === 'beginner' && all === 0)) ? null : openers?.find(({ id }) => id === scene.id)?.text ?? null,
-        asks: free && wish !== undefined && !village.wishes.some(({ id }) => id === wish.id), clears: (free ? closed[0] : place)?.slotId ?? null,
+        ...npc, free, withinReach: free || awake || place.archetypeId === 'plaza', talk: view(false) ?? room!, room, visits: all.filter(visit => visit.replies > 0).length,
+        asks: free && undecided, clears: (free ? closed.find(({ thorns, cleared }) => thorns - cleared > policy.thorns.left_for_their_own_talk) : place)?.slotId ?? null,
       }
     }) }
   }
   const change = (villageId: string, edit: (village: VillageView) => VillageView) => { state = { ...state, villages: state.villages.map(village => village.id === villageId ? follow(edit(village)) : village) } }
-  const befriend = (villageId: string, npcId: string, xp: number): boolean => {
-    let newHeart = false
+  const befriend = (villageId: string, npcId: string, xp: number) => {
+    let heart = 0
     change(villageId, village => ({ ...village, npcs: village.npcs.map(npc => {
       if (npc.id !== npcId) return npc
       const friendshipXp = npc.friendshipXp + xp
       const hearts = Math.floor(friendshipXp / policy.growth.friendship_xp_per_heart)
-      newHeart = hearts > npc.hearts
+      if (hearts > npc.hearts) heart = hearts
       return { ...npc, friendshipXp, hearts }
     }) }))
-    return newHeart
+    if (heart > 0) record(villageId, policy.economy_rewards.coins_per_new_heart, 'favor_completed', 'bonus_drop', `heart:${npcId}:${heart}`, { kind: 'newHeart', npcId, heart })
   }
-  const spendTurn = (villageId: string, npcId: string) => change(villageId, village => ({ ...village, npcs: village.npcs.map(npc => npc.id === npcId ? { ...npc, languageCredits: npc.languageCredits - 1 } : npc) }))
   /** Finished visits at the level the learner is at, for each language. */
   const finished = new Map<string, number>()
   const practise = (languageId: string, difficulty: Difficulty, visits: number) => {
@@ -131,8 +183,6 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     state = { ...state, villages: state.villages.map(village => village.languageId === languageId ? { ...village, difficulty, nextDifficulty } : village) }
   }
   const villageOf = (id: string) => state.villages.find(village => village.id === id) ?? refuse('That village could not be found.')
-  /** How many replies the visit going on with each villager has had. */
-  const replies = new Map<string, number>()
   /** A first step taken moves the learner on to the next one, but never back. */
   const arrive = (step: string, next: string) => {
     const steps = [...policy.onboarding.arrival_steps, 'completed']
@@ -155,9 +205,9 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
       return {
         id: `${villageId}:${entry.id}`, slotId: entry.slot_id, templateNpcId: entry.id, role,
         displayName: person.name, romanizedName: person.romanized_name, look: person.look, personalitySeed: entry.personality_seed,
-        contactId: null, friendshipXp: 0, hearts: 0, storyHooks: [], lastVisitedAt: null, languageCredits: 0,
-        free: false, withinReach: false, asks: false, scene: '', firstLine: null, clears: null,
-        visits: 0, visitOpen: false, visitReplies: role === 'guide' ? policy.visits.guide_replies : policy.visits.replies, visitUnderstood: 0,
+        contactId: null, friendshipXp: 0, hearts: 0, storyHooks: [], lastVisitedAt: null,
+        free: false, withinReach: false, asks: false, clears: null, visits: 0, room: null,
+        talk: { scene: '', inside: false, shows: [], firstLine: null, answers: [], wares: [], asksForWares: false, open: false, replies: null, understood: 0 },
       }
     })
     change(villageId, current => ({ ...current, npcs }))
@@ -192,29 +242,21 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     return state
   }
 
+  const carry = (villageId: string, itemId: string, purchaseMode: PurchaseShopItemInput['purchaseMode']) => { state = { ...state, inventory: [...state.inventory, { id: fresh('item'), villageId, itemId, quantity: 1, purchaseMode, ledgerEntryId: null, acquiredAt: NOW }] } }
+
   function buy(input: PurchaseShopItemInput): PurchaseShopItemResult {
     const village = villageOf(input.villageId)
     const item = content.shop_items.find(entry => entry.id === input.itemId) ?? refuse('Unknown shop item.')
     const keeper = village.npcs.find(npc => npc.role === 'shopkeeper') ?? refuse('This village has no shopkeeper.')
-    const asked = input.purchaseMode === 'target_language'
-    if (asked && keeper.languageCredits < 1) refuse('Ask the shopkeeper for it first.')
-    const cost = asked ? Math.max(1, Math.ceil(item.base_cost * (100 - policy.shop_pricing.target_language_discount_percent) / 100)) : item.base_cost
+    if (input.purchaseMode === 'target_language') refuse('Ask the shopkeeper for it.')
+    const cost = item.base_cost
     if (state.coinBalance < cost) refuse(`Not enough coins: need ${cost}, currently have ${state.coinBalance}.`)
-    record(village.id, -cost, 'shop_purchase', asked ? 'turn' : 'transaction', input.actionId)
-    state = { ...state, inventory: [...state.inventory, { id: fresh('item'), villageId: village.id, itemId: item.id, quantity: 1, purchaseMode: input.purchaseMode, ledgerEntryId: null, acquiredAt: NOW }] }
-    if (asked) spendTurn(village.id, keeper.id)
-    const friendshipGained = asked ? policy.shop_pricing.target_language_friendship_bonus : policy.shop_pricing.gesture_friendship_bonus
+    record(village.id, -cost, 'shop_purchase', 'transaction', input.actionId, { kind: 'goods' })
+    carry(village.id, item.id, input.purchaseMode)
+    const friendshipGained = policy.shop_pricing.gesture_friendship_bonus
     befriend(village.id, keeper.id, friendshipGained)
     arrive('visit_shop_and_buy', 'completed')
-    return { snapshot: state, itemId: item.id, coinsSpent: cost, discountSaved: item.base_cost - cost, friendshipGained, purchaseMode: input.purchaseMode }
-  }
-
-  function give(input: GiveItemInput): GiveItemResult {
-    const held = state.inventory.find(entry => entry.id === input.inventoryId) ?? refuse('That item is no longer in your bag.')
-    const item = content.shop_items.find(entry => entry.id === held.itemId)!
-    state = { ...state, inventory: state.inventory.filter(entry => entry.id !== held.id) }
-    const newHeart = befriend(input.villageId, input.npcId, item.npc_gift_bonus)
-    return { snapshot: state, npcId: input.npcId, itemId: item.id, friendshipGained: item.npc_gift_bonus, newHeart }
+    return { snapshot: state, itemId: item.id, coinsSpent: cost, friendshipGained, purchaseMode: input.purchaseMode }
   }
 
   function build(input: UpgradeBuildingInput): UpgradeBuildingResult {
@@ -230,19 +272,28 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     return { snapshot: state, slotId: input.slotId, newTier: next.tier, coinsSpent: cost }
   }
 
-  function talk(villageId: string, npcId: string, difficulty: Difficulty | null): OpenNpcConversationResult {
+  function talk(villageId: string, npcId: string, wanted: boolean, difficulty: Difficulty | null): OpenNpcConversationResult {
     const village = villageOf(villageId)
     if (difficulty && difficulty !== village.difficulty) practise(village.languageId, difficulty, 0)
     const npc = village.npcs.find(entry => entry.id === npcId) ?? refuse('That villager could not be found.')
     if (!npc.withinReach) refuse('There are too many thorns between you.')
-    const said = replies.get(npcId) ?? 0
-    const over = said >= npc.visitReplies
-    if (over) replies.set(npcId, 0)
+    const inside = next(village, npc, wanted) ? wanted : !wanted
+    const { scene, going } = next(village, npc, inside)!
     // One that nobody has said anything in yet is not going on, only ready.
-    const started = said > 0 && !over
-    change(villageId, current => ({ ...current, npcs: current.npcs.map(entry => entry.id === npcId ? { ...entry, contactId: `contact-${npcId}`, visitOpen: started } : entry) }))
-    const visit = started ? npc.visits : npc.visits + 1
-    return { snapshot: state, conversationId: `conversation-${npcId}${visit > 1 ? `-${visit}` : ''}`, contactId: `contact-${npcId}`, npcId, languageId: village.languageId, varietyId: village.varietyId, started }
+    const had = (visits.get(npcId) ?? []).filter(visit => visit.replies > 0)
+    const nth = had.length + 1
+    const visit: Held = going ?? { conversationId: `conversation-${npcId}${nth > 1 ? `-${nth}` : ''}`, scene, inside, replies: 0, beat: 0, rescued: null, left: false, waits: null }
+    visits.set(npcId, [...had.filter(entry => entry !== visit), visit])
+    change(villageId, current => ({ ...current, npcs: current.npcs.map(entry => entry.id === npcId ? { ...entry, contactId: `contact-${npcId}` } : entry) }))
+    return { snapshot: state, conversationId: visit.conversationId, contactId: `contact-${npcId}`, npcId, languageId: village.languageId, varietyId: village.varietyId, inside, started: going !== null }
+  }
+  /** The visit somebody is on, which begins in front of their place if nobody has said where. */
+  const visitWith = (npcId: string): { village: VillageView; npc: VillageNpcView; visit: Held } => {
+    const village = state.villages.find(entry => entry.npcs.some(npc => npc.id === npcId)) ?? refuse('That villager could not be found.')
+    const npc = village.npcs.find(entry => entry.id === npcId)!
+    // Whatever is said after the end belongs to no other visit.
+    if (!visits.has(npcId)) talk(village.id, npcId, false, null)
+    return { village, npc, visit: visits.get(npcId)!.at(-1)! }
   }
 
   // Villages a learner already has stay theirs, in whatever language.
@@ -251,16 +302,17 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
   return {
     get snapshot() { return state },
     understand(npcId) {
-      const village = state.villages.find(entry => entry.npcs.some(npc => npc.id === npcId)) ?? refuse('That villager could not be found.')
-      const npc = village.npcs.find(entry => entry.id === npcId)!
-      const said = (replies.get(npcId) ?? 0) + 1
-      replies.set(npcId, said)
+      const { village, npc, visit } = visitWith(npcId)
+      visit.replies += 1
+      visit.beat += 1
+      visit.waits = null
       record(village.id, policy.economy_rewards.coins_per_message, 'favor_completed', 'turn', fresh('turn'), { kind: 'message', npcId })
       arrive(npc.role === 'guide' ? 'visit_welcome_center' : 'greet_neighbor', npc.role === 'guide' ? 'greet_neighbor' : 'visit_shop_and_buy')
       befriend(village.id, npcId, policy.growth.friendship_xp_per_understood_turn)
-      const finishes = said === npc.visitReplies
-      if (said === 1) { const { all, since } = had.get(npcId) ?? { all: 0, since: 0 }; had.set(npcId, { all: all + 1, since: since + Number(npc.free) }) }
-      if (finishes) {
+      const place = placeOf(village, npc.slotId)
+      const frees = !npc.free && place.cleared + 1 >= place.thorns
+      if (frees) visit.rescued = visit.replies
+      if (frees || visit.replies === lengthOf(visit, npc, npc.free)) {
         const { coins_per_finished_visit: pay, coins_per_level_step: step } = policy.economy_rewards
         record(village.id, pay + step * DIFFICULTY_LEVELS.indexOf(village.difficulty), 'favor_completed', 'bonus_drop', `visit:${fresh(npcId)}`, { kind: 'visitFinished', npcId, difficulty: village.difficulty })
         practise(village.languageId, village.difficulty, (finished.get(village.languageId) ?? 0) + 1)
@@ -272,9 +324,33 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
           if (place.slotId !== clears) return place
           const cleared = place.cleared + 1
           return { ...place, cleared, tier: cleared >= place.thorns ? 1 : 0 }
-        }),
-        npcs: current.npcs.map(entry => entry.id === npcId
-          ? { ...entry, languageCredits: entry.languageCredits + 1, visits: entry.visits + Number(said === 1), visitOpen: said < npc.visitReplies, visitUnderstood: said } : entry) }))
+        }) }))
+    },
+    does(npcId, kind, item, words, turnId = fresh('turn')) {
+      const { village, npc, visit } = visitWith(npcId)
+      const ware = npc.talk.wares.find(({ id }) => id === item)
+      const price = ware && !(kind === 'order' && state.coinBalance < ware.price) ? ware.price : 0
+      const pays = ['purchase', 'order'].includes(kind) ? price : 0
+      visit.waits = kind === 'request' || kind === 'offer' ? kind : null
+      // Whatever comes first is said instead of what they were about to say.
+      if (kind !== 'purchase' && kind !== 'order') visit.beat -= 1
+      if (kind === 'goodbye') { visit.left = true; record(village.id, policy.economy_rewards.coins_per_goodbye, 'favor_completed', 'bonus_drop', `goodbye:${visit.conversationId}`, { kind, npcId }) }
+      if (kind === 'gift') {
+        const held = state.inventory.find(entry => entry.itemId === item) ?? refuse('That is not in the bag.')
+        state = { ...state, inventory: state.inventory.filter(entry => entry !== held) }
+        befriend(village.id, npcId, content.shop_items.find(entry => entry.id === item)!.npc_gift_bonus)
+        record(village.id, policy.economy_rewards.coins_per_gift, 'favor_completed', 'bonus_drop', `gift:${fresh('turn')}:${item}`, { kind, npcId, itemId: item })
+      }
+      if (pays > 0) record(village.id, -pays, 'shop_purchase', 'transaction', fresh('turn'), { kind: kind === 'order' ? 'served' : 'goods', npcId })
+      if (kind === 'purchase') { carry(village.id, item, 'target_language'); arrive('visit_shop_and_buy', 'completed') }
+      const deed: DeedView = { sequence: ++count, villageId: village.id, npcId, conversationId: visit.conversationId, turnId, kind, itemId: item, price, words }
+      state = { ...state, recentDeeds: [deed, ...state.recentDeeds] }
+      change(village.id, current => current)
+    },
+    carry(item) { carry(state.villages[0].id, item, 'gift') },
+    about(conversationId) {
+      const visit = [...visits.values()].flat().find(entry => entry.conversationId === conversationId)
+      return visit ? { scene: visit.scene.id, inside: visit.inside } : null
     },
     decide(npcId, option) {
       const village = state.villages.find(entry => entry.npcs.some(npc => npc.id === npcId)) ?? refuse('That villager could not be found.')
@@ -283,16 +359,15 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
       change(village.id, current => ({ ...current, wishes: [...current.wishes, { id: wish.id, option }] }))
     },
     answer(command, args) {
-      const { input, villageId, npcId, difficulty = null } = (args ?? {}) as { input: never; villageId: string; npcId: string; difficulty?: Difficulty | null }
+      const { input, villageId, npcId, inside = false, difficulty = null } = (args ?? {}) as { input: never; villageId: string; npcId: string; inside?: boolean; difficulty?: Difficulty | null }
       switch (command) {
         case 'get_world_catalog': return worldCatalog
         case 'get_world_snapshot': return state
         case 'create_village': return settle(input)
         case 'set_active_village': state = { ...state, activeVillageId: villageId }; return state
         case 'purchase_shop_item': return buy(input)
-        case 'give_item': return give(input)
         case 'upgrade_building': return build(input)
-        case 'open_npc_conversation': return talk(villageId, npcId, difficulty)
+        case 'open_npc_conversation': return talk(villageId, npcId, inside, difficulty)
         default: return undefined
       }
     },

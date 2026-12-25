@@ -1,3 +1,9 @@
+import type { TalkView, VillageNpcView } from '../../generated/contracts'
+
+/** The talk there is to have with somebody, for whoever is inside their place already or in front
+ * of it. Whoever has nothing to show outside asks the learner in. */
+export const talkIn = (npc: Pick<VillageNpcView, 'talk' | 'room'>, inside: boolean): TalkView => inside && npc.room ? npc.room : npc.talk
+
 /** What is going on in a conversation with a villager, as the village shows it: who said
  * what last, over their heads, and what either of them is doing. */
 export interface TalkMoment {

@@ -29,6 +29,26 @@
 .name-tag > small { margin-inline-start: var(--space-3); color: var(--world-ink-soft); font-size: var(--type-meta); font-weight: var(--weight-medium); }
 .town-pin > button:focus-visible .name-tag > small { color: inherit; }
 
+/* ── Inside a building ──────────────────────────────────────────────────── */
+/* It is dark on the way through a door, for as long as the scene behind it changes. */
+.town-threshold { position: absolute; inset: 0; z-index: var(--z-popover); background: var(--world-edge); opacity: 0; pointer-events: none; transition: opacity var(--dur-base) var(--ease-out); }
+.town-threshold[data-dark] { opacity: 1; }
+/* What a thing is called stands over it, and small things stand close together. */
+.thing > button { z-index: var(--z-raised); }
+/* Somebody at a table is as high as they sit. */
+.guest > .speech { bottom: calc(100% + 3 * var(--world-pixel-fine)); }
+.way-out .name-tag { top: auto; bottom: calc(100% + 2 * var(--world-pixel-fine)); opacity: 1; transform: translate(var(--label-lean), 0); }
+.room-bar { position: absolute; top: calc(var(--control-height) + 2 * var(--space-9)); left: 50%; display: flex; align-items: center; gap: var(--space-5); width: max-content; max-width: calc(100% - 2 * var(--space-8)); transform: translateX(-50%); animation: strip-lower var(--dur-slow) var(--ease-out); }
+.room-bar > .world-button { flex: none; min-height: var(--control-height-sm); }
+.room-bar > .world-chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.town:has(.room-bar) .town-goal { top: auto; bottom: var(--space-12); }
+.town:has(.room-bar) .town-notice { inset-block-start: calc(var(--control-height) + var(--control-height-sm) + 4 * var(--space-9)); }
+/* What was just walked up to comes first. */
+.town:has(.thing-card) .town-goal { visibility: hidden; }
+.thing-card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-7); padding: var(--space-5) var(--space-8); font-size: var(--type-ui); }
+.thing-card > strong { font-size: var(--type-title); line-height: var(--leading-tight); }
+.thing-card > span:last-child { color: var(--world-ink-soft); }
+
 /* Names and words stay where they can be read: near the edge of the view, or of a window over
    it, they shift sideways, and only a bubble's tail stays with whoever is speaking. */
 .speech {
@@ -171,4 +191,4 @@
 @container world (max-width: 340px) { .town-open { display: none; } }
 
 :where(:root[data-motion='reduced']) :is(.speech, .pondering > i, .town-cue, .town-goal, .town-open, .town-notice > span, .town-prompt > *) { animation: none; }
-:where(:root[data-motion='reduced']) :is(.name-tag, .plot-picture) { transition: none; }
+:where(:root[data-motion='reduced']) :is(.name-tag, .plot-picture, .town-threshold) { transition: none; }

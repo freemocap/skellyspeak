@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COMPANY, aim, fitLens, glide, reflected } from './camera'
+import { COMPANY, aim, aimRoom, fitLens, fitRoom, glide, reflected } from './camera'
 
 const world = { width: 640, height: 480 }
 
@@ -79,5 +79,32 @@ describe('the village camera', () => {
     for (let frame = 0; frame < 15; frame += 1) choppy = glide(choppy, { x: 100, y: 40 }, 1 / 15)
     expect(smooth.x).toBeCloseTo(choppy.x, 6)
     expect(smooth.x).toBeGreaterThan(98)
+  })
+})
+
+describe('a room', () => {
+  const ROOM = { width: 240, height: 176 }
+
+  it('is shown whole, in the middle of whatever is free', () => {
+    const lens = fitRoom({ width: 1600, height: 900 }, ROOM)
+    expect(lens.width).toBeGreaterThan(ROOM.width)
+    expect(lens.height).toBeGreaterThan(ROOM.height)
+    const eye = aimRoom(lens, ROOM, { x: 10, y: 10 })
+    expect(eye.x + lens.width / 2).toBeCloseTo(ROOM.width / 2)
+    expect(eye.y + lens.height / 2).toBeCloseTo(ROOM.height / 2)
+  })
+
+  it('comes closer on a narrow screen, and goes no farther than its walls', () => {
+    const lens = fitRoom({ width: 780, height: 1600 }, ROOM)
+    expect(lens.width).toBeLessThan(ROOM.width)
+    expect(aimRoom(lens, ROOM, { x: 0, y: 90 }).x).toBeCloseTo(0)
+    expect(aimRoom(lens, ROOM, { x: 240, y: 90 }).x).toBeCloseTo(ROOM.width - lens.width)
+  })
+
+  it('keeps whoever is looked at clear of a window that covers part of it', () => {
+    const lens = fitRoom({ width: 1300, height: 800 }, ROOM)
+    const covered = { left: 0, right: lens.width * 0.65, bottom: 0 }
+    const eye = aimRoom(lens, ROOM, { x: 120, y: 90 }, covered)
+    expect(120 - eye.x).toBeCloseTo((lens.width - covered.right) / 2)
   })
 })

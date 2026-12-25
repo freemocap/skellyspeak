@@ -471,7 +471,7 @@ version and configured chat/transcription capabilities, and performs no inferenc
 Our server requires a session token issued by that server. Selecting no authentication
 cannot bypass server authentication. Hosted session credentials are never reused for
 Custom URL; its token is stored separately and bound to the saved destination.
-Simple translation and reaction tasks use the Fast model; other chat tasks use Standard. Read-aloud uses the shared AI access route and its selected
+Simple translation and reaction tasks and the replies of chat partners use the Fast model; other chat tasks, and what villagers say, use Standard. Read-aloud uses the shared AI access route and its selected
 speech model; actual playback requires device verification. A protocol check does not establish live inference quality.
 
 Standard and Fast model IDs apply to chat. Models settings selects only models,

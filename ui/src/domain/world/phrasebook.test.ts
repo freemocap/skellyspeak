@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { worldCatalog } from '../../../tests/fixtures/world'
-import { aloud, answersTo, asking, hasGap, phrasesFor, toWrite } from './phrasebook'
+import { aloud, asking, hasGap, offering, phrasesFor, toWrite } from './phrasebook'
 
 const { phrasebook: book, regions, templates } = worldCatalog
 const goods = templates.shop_items.map(item => item.id)
@@ -13,6 +13,9 @@ describe('the first words of a village', () => {
     const said = phrases.groups.flatMap(group => group.phrases)
     expect(said).toHaveLength(book.phrases.length)
     for (const { text, meaning } of [...said, { ...phrases.farewell, meaning: 'the goodbye' }]) expect(text, meaning).toBeTruthy()
+    // There is a way to leave, and one to hand over whatever can be bought.
+    expect(phrases.leaving.map(({ id }) => id)).toEqual(book.suggestions.leaving)
+    for (const item of goods) expect(offering(book, region.default_language, region.default_variety, item)?.text, item).not.toMatch(/…/)
     expect(Object.keys(phrases.goods).sort()).toEqual([...goods].sort())
     expect(phrases.notes.length).toBeGreaterThan(2)
   })
@@ -24,41 +27,15 @@ describe('the first words of a village', () => {
     expect(line('arabic', 'arabic-modern-standard', 'what-is-this')).toBe(varieties['arabic-modern-standard'].lines['what-is-this'].text)
   })
 
+  it('can be asked for one at a time', () => {
+    const { phrase } = phrasesFor(book, 'spanish', 'spanish-mexico')!
+    expect(phrase('dont-understand')).toMatchObject({ text: 'No entiendo' })
+    expect(phrase('spaceship')).toBeUndefined()
+  })
+
   it('are missing for a language nobody has written them in', () => {
     expect(phrasesFor(book, 'welsh', 'welsh-wales')).toBeNull()
     expect(asking(book, 'welsh', 'welsh-wales', goods[0])).toBeNull()
-  })
-})
-
-describe('what somebody says first', () => {
-  const [spanish, arabic] = [phrasesFor(book, 'spanish', 'spanish-mexico')!, phrasesFor(book, 'arabic', 'arabic-levantine')!]
-
-  const ids = (phrases: typeof spanish, said: string) => answersTo(phrases, said)?.map(phrase => phrase.id) ?? null
-
-  it('is recognised however it was punctuated or marked', () => {
-    const bread = spanish.openers.find(opener => opener.id === 'shop-bread')!
-    expect(ids(spanish, bread.text)).toEqual(['yes', 'over-there', 'no'])
-    expect(ids(spanish, bread.text.replace(/[¡!¿?.]/g, '').toLowerCase())).toEqual(['yes', 'over-there', 'no'])
-    const awning = arabic.openers.find(opener => opener.id === 'shop-awning')!
-    // Vowel marks are for reading; leaving them out says the same thing.
-    expect(ids(arabic, awning.text.normalize('NFD').replace(/\p{M}/gu, ''))).toEqual(['red', 'blue', 'green'])
-  })
-
-  it('is answered with one of the choices it names, whoever wrote it', () => {
-    expect(ids(spanish, '¡Qué colores! ¿Lo quieres azul, o tal vez verde?')).toEqual(['blue', 'green'])
-    expect(ids(spanish, 'Hay una estrella y un pez.')).toEqual(['fish', 'star'])
-    expect(ids(arabic, 'بدك ديك ولا سمكة؟')).toEqual(['rooster', 'fish'])
-    // One of them is no choice, and part of a word is not the word.
-    expect(ids(spanish, 'El toldo es azul.')).toBeNull()
-    expect(ids(spanish, 'Un azulejo y una verdura.')).toBeNull()
-    expect(ids(spanish, 'Hoy hace sol.')).toBeNull()
-  })
-
-  it('comes with something to answer it, and so does not following at all', () => {
-    for (const phrases of [spanish, arabic]) {
-      for (const { id, answers } of phrases.openers) { expect(answers.length, id).toBeGreaterThan(0); for (const { text, meaning } of answers) expect([text, meaning].every(Boolean), id).toBe(true) }
-      expect(phrases.lost.map(phrase => phrase.id)).toEqual(['dont-understand', 'say-again', 'slowly'])
-    }
   })
 })
 
@@ -71,6 +48,11 @@ describe('asking for something', () => {
 
   it('has no sentence for something the shop does not know', () => {
     expect(asking(book, 'spanish', 'spanish-mexico', 'spaceship')).toBeNull()
+  })
+
+  it('has one for handing it over as well', () => {
+    expect(offering(book, 'spanish', 'spanish-mexico', 'warm-loaf')).toMatchObject({ text: 'Un pan para ti', romanized: null })
+    expect(offering(book, 'arabic', 'arabic-levantine', 'warm-loaf')).toMatchObject({ text: 'رَغِيف خُبْز إِلَك', romanized: 'raghīf khubz ilak' })
   })
 })
 

@@ -1,10 +1,11 @@
 import { DEFAULT_APPEARANCE, DEFAULT_EXECUTION } from '../../src/generated/contracts'
 import type {
-  Action, ChatMessage, Command, ConnectionConfig, Conversation, ConversationSnapshot, EffortAward, EffortProgress, LanguageTotals, OpenNpcConversationResult, Opening,
-  PersonaDetails, Preferences, Receipt, Snapshot, TurnView,
+  Action, ChatMessage, Command, ConnectionConfig, Conversation, ConversationSnapshot, DeedKind, EffortAward, EffortProgress, LanguageTotals, OpenNpcConversationResult, Opening,
+  PersonaDetails, Preferences, Receipt, Snapshot, TurnView, VillageNpcView,
 } from '../../src/generated/contracts'
 import { UI_LOCALE_METADATA } from '../../src/domain/localization'
-import { phrasesFor } from '../../src/domain/world/phrasebook'
+import { asking, offering, phrasesFor } from '../../src/domain/world/phrasebook'
+import { talkIn } from '../../src/domain/world/talk'
 import { skillDemo } from '../../src/domain/learning/catalog/skillDemo'
 import { bundledLanguages } from './languages'
 import { createWorldStandIn, stories, worldCatalog, type WorldStandIn } from './world'
@@ -90,8 +91,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     const { languageId, contactId, settings: { varietyId } } = snapshot.conversations.find(entry => entry.id === id)!
     const said = chat(id).messages.filter(message => message.role === 'assistant').length
     const villager = villagerOf(contactId)
-    const scene = stories.villagers.flatMap(({ first, thorns, freed, later }) => [first, ...thorns, freed, ...later]).find(entry => entry?.title === villager?.scene)
-    const opener = said === 0 && villager && phrasesFor(worldCatalog.phrasebook, languageId, varietyId)?.openers.find(entry => entry.id === scene?.id)
+    const opener = said === 0 && phrasesFor(worldCatalog.phrasebook, languageId, varietyId)?.openers.find(entry => entry.id === world.about(id)?.scene)
     if (opener) return opener.text
     const lines = villager ? LINES[languageId] : undefined
     return lines ? lines[Math.min(lines.length - 1, Math.max(0, said - 1))] : languageOf(languageId).greeting.text
@@ -147,6 +147,27 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     return turnId
   }
 
+  /** What a message does, as far as it is one of the lines the learner is offered. In the app an AI finds that
+   * out, whatever the words. */
+  function done(villager: VillageNpcView, id: string, said: string): [kind: DeedKind, item: string, words: string] | null {
+    const { languageId, settings: { varietyId } } = snapshot.conversations.find(entry => entry.id === id)!
+    const { phrasebook: book, templates } = worldCatalog
+    const phrases = phrasesFor(book, languageId, varietyId)
+    /** These words, as they were put. */
+    const quoted = (words: string) => { const at = said.toLowerCase().indexOf(words.toLowerCase()); return at < 0 ? said : said.slice(at, at + words.length) }
+    const bye = phrases?.leaving.find(({ text }) => said.includes(text))
+    if (bye) return ['goodbye', '', bye.text]
+    const talk = talkIn(villager, world.about(id)?.inside ?? false)
+    const [before] = world.snapshot.recentDeeds
+    if (before?.conversationId === id && before.kind === 'request' && book.suggestions.buying.some(answer => answer !== 'no' && said.includes(phrases?.phrase(answer)?.text ?? said))) return ['purchase', before.itemId, said]
+    for (const { id: item } of templates.shop_items) {
+      if (said === offering(book, languageId, varietyId, item)?.text && world.snapshot.inventory.some(({ itemId }) => itemId === item)) return ['gift', item, quoted(phrases!.goods[item].text)]
+      if (said === asking(book, languageId, varietyId, item)?.text && talk.wares.some(ware => ware.id === item)) return ['request', item, quoted(phrases!.goods[item].text)]
+    }
+    const ordered = talk.asksForWares ? talk.wares.find(ware => ware.served && said.includes(phrases?.phrase(ware.id)?.text ?? '\n')) : undefined
+    return ordered ? ['order', ordered.id, quoted(phrases!.phrase(ordered.id)!.text)] : null
+  }
+
   function understood(id: string, turnId: string) {
     const { contactId, languageId, settings } = snapshot.conversations.find(entry => entry.id === id)!
     awards.unshift({ id: fresh('award'), dimension: 'partner_understood', sourceId: turnId, language: languageId, variety: settings.varietyId, conversationId: id, policy: 'fixture', createdAt: NOW, claimed: false })
@@ -156,9 +177,11 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
       const said = chat(id).messages.find(message => message.turnId === turnId && message.role === 'user')?.text ?? ''
       const spoken = said.toLowerCase().split(/[^\p{L}\p{M}]+/u)
       const phrases = phrasesFor(worldCatalog.phrasebook, languageId, settings.varietyId)?.groups.flatMap(group => group.phrases) ?? []
-      const chosen = wish ? wish.options.filter(option => phrases.some(phrase => phrase.id === option && [phrase.text, ...phrase.also].some(form => spoken.includes(form.toLowerCase())))) : []
+      const chosen = wish ? wish.options.filter(option => phrases.some(phrase => phrase.id === option && spoken.includes(phrase.text.toLowerCase()))) : []
+      const deed = done(villager, id, said)
       world.understand(villager.id)
       if (chosen.length === 1) world.decide(villager.id, chosen[0])
+      if (deed) world.does(villager.id, ...deed, turnId)
     }
     publish(id, {})
   }

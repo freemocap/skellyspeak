@@ -187,6 +187,27 @@ export function person(style: PersonLook, facing: Facing, frame: number): Sprite
   return art
 }
 
+/** Somebody on a chair at a table to their right: at rest with a hand on it, or drinking. */
+export function seated(style: PersonLook, drinks: boolean): Sprite {
+  const art = sprite(PERSON.width, PERSON.height)
+  const [cloth, sleeve, skin] = [RAMPS[style.bottom], RAMPS[style.top], RAMPS[style.skin]]
+  const [face, top] = [9, 17]
+  // Knees under the table, and one foot in front of the other.
+  const lap = style.skirt ? 4 : 3
+  for (let x = CX - 3; x < CX + 5; x += 1) for (let y = 0; y < lap; y += 1) put(art, x, top + 6 + y, cloth[y === 0 ? 4 : y === lap - 1 ? 1 : 3])
+  for (const [x, near] of [[CX - 1, false], [CX + 3, true]] as const) for (let y = 0; y < 3; y += 1) rect(art, x, top + 8 + y, 2, 1, y === 2 ? RAMPS.shingle[near ? 3 : 2] : (style.skirt ? skin : cloth)[near ? 3 : 2])
+  for (let y = 0; y < 7; y += 1) for (let x = CX - 3; x < CX + 3; x += 1) put(art, x, top + y, sleeve[x < CX - 1 ? 4 : x > CX + 1 ? 2 : 3])
+  if (style.apron) for (let y = 2; y < 7; y += 1) rect(art, CX, top + y, 3, 1, RAMPS[style.apron][4])
+  head(art, 'side', face, style)
+  const arm = drinks ? [[-1, 2], [0, 2], [1, 1], [2, 1], [3, 0], [4, -1]] : [[-1, 2], [0, 3], [1, 4], [2, 4], [3, 4], [4, 4]]
+  for (const [x, y] of arm) { put(art, CX + x, top + y, sleeve[2]); put(art, CX + x, top + y + 1, sleeve[1]) }
+  const [handX, handY] = drinks ? [CX + 5, top - 2] : [CX + 5, top + 4]
+  rect(art, handX, handY, 2, 2, skin[3]); put(art, handX + 1, handY + 1, skin[2])
+  if (drinks) { rect(art, CX + 5, face + 5, 4, 3, RAMPS.white[4]); rect(art, CX + 5, face + 5, 4, 1, RAMPS.white[2]); put(art, CX + 9, face + 6, RAMPS.white[3]) }
+  outline(art, RAMPS.black[0], RAMPS.shingle[0])
+  return art
+}
+
 const STAR = [[0, -1], [-1, 0], [0, 0], [1, 0], [0, 1]] as const
 
 /** The learner's own figure: the little skull from the app icon, out for a walk. */

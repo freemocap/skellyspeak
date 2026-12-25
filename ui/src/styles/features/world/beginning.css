@@ -3,13 +3,15 @@
 
 .opening { display: grid; grid-template-rows: auto 1fr auto; padding: var(--space-8); pointer-events: none; }
 .opening > :not(canvas) { z-index: var(--z-raised); pointer-events: auto; }
+/* The name lies over the corner where the language is chosen, and lets every press through. */
+.opening > .opening-title { pointer-events: none; }
 .opening-head { display: flex; justify-content: flex-end; gap: var(--space-8); }
 .opening-locale { padding-inline-end: var(--space-3); }
 .opening-locale > select { min-height: var(--control-height-sm); border: 0; border-radius: 0; color: inherit; background: transparent; font: inherit; cursor: pointer; }
 .opening-locale > select:focus-visible { outline: var(--focus-width) solid var(--focus-ring); }
 
 /* The name stands in the sky above the world, drawn as large as whole pixels allow. */
-.opening-title { position: absolute; inset: 0 0 auto; height: 46%; display: grid; place-content: center; margin: 0; padding-bottom: calc(18 * var(--world-pixel)); pointer-events: none; transition: opacity var(--dur-deliberate) var(--ease-out); }
+.opening-title { position: absolute; inset: 0 0 auto; height: 46%; display: grid; place-content: center; margin: 0; padding-bottom: calc(18 * var(--world-pixel)); transition: opacity var(--dur-deliberate) var(--ease-out); }
 /* The drawing is 117 pixels wide. */
 .opening-title > canvas { width: calc(117 * var(--world-pixel)); height: auto; }
 @container world (min-width: 560px) { .opening-title > canvas { width: calc(117 * 2 * var(--world-pixel-fine)); } }

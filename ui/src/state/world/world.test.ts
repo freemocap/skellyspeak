@@ -5,7 +5,7 @@ import { createWorldStandIn, worldCatalog, type WorldStandIn } from '../../../te
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 
-import { earnedAfter, lastEntry, useWorldStore, villagerBehind } from './world'
+import { deedsIn, useWorldStore, villagerBehind } from './world'
 
 const KEEPER = 'village-1:shopkeeper'
 const { economy_rewards: pay } = worldCatalog.behavioralShaping
@@ -120,28 +120,28 @@ describe('changing the world', () => {
 describe('visiting somebody', () => {
   beforeEach(() => world().load())
 
-  it('remembers who, what for, and what had been earned by then', async () => {
-    stand.understand(KEEPER)
-    await world().refresh()
-    const opened = await world().talkTo('village-1', KEEPER, 'warm-loaf')
-    expect(world().visit).toEqual({ villageId: 'village-1', npcId: KEEPER, conversationId: opened!.conversationId, errand: 'warm-loaf', since: lastEntry(stand.snapshot), replies: 0 })
-    expect(earnedAfter(world().snapshot!, world().visit!.since)).toBe(0)
-
-    stand.understand(KEEPER)
-    await world().refresh()
-    await world().buyItem('village-1', 'warm-loaf', 'target_language')
-    // What was spent is not taken off what was earned.
-    expect(earnedAfter(world().snapshot!, world().visit!.since)).toBe(pay.coins_per_message)
+  it('remembers who, where and what for', async () => {
+    const errand = { kind: 'ask', item: 'warm-loaf' } as const
+    const opened = await world().talkTo('village-1', KEEPER, { inside: true, errand })
+    expect(world().visit).toEqual({ villageId: 'village-1', npcId: KEEPER, conversationId: opened!.conversationId, inside: true, errand, replies: 0 })
+    expect(native.asked('open_npc_conversation')).toEqual([{ sessionId: 'fixture-session', villageId: 'village-1', npcId: KEEPER, inside: true, difficulty: null }])
   })
 
-  it('crosses the errand off once that very thing is bought', async () => {
-    await world().talkTo('village-1', KEEPER, 'warm-loaf')
-    await world().buyItem('village-1', 'herbal-tea-tin', 'gesture_assisted')
-    expect(world().visit?.errand).toBe('warm-loaf')
-    await world().buyItem('village-1', 'warm-loaf', 'gesture_assisted')
-    expect(world().visit).toMatchObject({ npcId: KEEPER, errand: null })
-    world().endVisit()
-    expect(world().visit).toBeNull()
+  it('is held where there is something to talk about, whatever was asked for', async () => {
+    // Nobody can be inside a square.
+    await world().talkTo('village-1', 'village-1:greeter-neighbor', { inside: true })
+    expect(world().visit).toMatchObject({ inside: false, errand: null })
+  })
+
+  it('knows what has been done in it by saying it, the latest first', async () => {
+    const { conversationId } = (await world().talkTo('village-1', KEEPER, { inside: true }))!
+    stand.does(KEEPER, 'request', 'warm-loaf', 'un pan')
+    stand.does(KEEPER, 'purchase', 'warm-loaf', 'Sí')
+    await world().talkTo('village-1', 'village-1:guide')
+    stand.does('village-1:guide', 'goodbye', '', 'Adiós')
+    await world().refresh()
+    expect(deedsIn(world().snapshot!, conversationId).map(({ kind, words }) => [kind, words])).toEqual([['purchase', 'Sí'], ['request', 'un pan']])
+    expect(world().snapshot!.inventory).toMatchObject([{ itemId: 'warm-loaf', purchaseMode: 'target_language' }])
   })
 
   it('is something to say goodbye after once they have answered', async () => {

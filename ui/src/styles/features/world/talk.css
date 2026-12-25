@@ -44,84 +44,72 @@
 .split.visit-conversation.mobile-coach > .break:not(.collapsed) { position: absolute; inset: 0; z-index: var(--z-raised); display: flex; min-height: 0; overflow-y: auto; background: var(--coach-surface); }
 .visit-conversation > .coach-scrim { display: none; }
 
-/* ── Its top: the room, and who is in it. The window is carried by it ───── */
-.talk-head { position: relative; flex: none; color: var(--world-ink); font-family: var(--font-sans); container: talk-head / inline-size; }
-.talk-top { cursor: grab; touch-action: none; }
+/* ── Its top: one low band. The window is carried by it ───────────────── */
+.talk-head { position: relative; flex: none; color: var(--world-ink); font-family: var(--font-sans); }
+.talk-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-8); min-width: 0; padding: calc(var(--space-3) + var(--world-pixel)) var(--space-6) var(--space-3) var(--space-8); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); cursor: grab; touch-action: none; }
 [data-moving] .talk-top { cursor: grabbing; }
-/* On a phone it is the whole screen, and stays there. Their face stands beside everything
-   else its top says, and only the way back shares the first row with their name. */
+.talk-top > .portrait { display: block; }
+.talk-about { min-width: 0; }
+.talk-about > strong { display: block; overflow: hidden; font-size: var(--type-body); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
+.talk-about > strong > small { margin-inline-start: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-regular); }
+/* What it is about, whole: it is the one thing everybody has to know. */
+.talk-about > p { margin: 0; font-size: var(--type-ui); line-height: var(--leading-snug); text-wrap: pretty; }
+.talk-tools { flex: none; display: flex; align-items: center; gap: var(--space-3); }
+.talk-tools > :is(.world-button, .chat-config-toggle) { flex: none; width: var(--control-height-sm); min-width: 0; min-height: var(--control-height-sm); padding: 0; }
+.talk-tools > .chat-config-toggle { border: 0; color: var(--world-ink); background: none; }
+.talk-tools > .chat-config-toggle:is(:hover, [aria-expanded='true']) { background: var(--world-paper-lit); }
+.talk-thing { flex: none; display: flex; margin-inline-end: var(--space-3); }
+/* What is in the way: a thorn for every patch, and a flower where one has let go. */
+.visit-hedge { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-7); vertical-align: middle; }
+.visit-hedge > span { display: inline-flex; }
+.visit-hedge > [data-mark='bloom'] > canvas { animation: earned-hop var(--dur-slow) var(--ease-out); }
+
+/* On a phone it is the whole screen, and stays there. */
 .visiting[data-fixed] .talk-top { cursor: default; touch-action: auto; }
-.visiting[data-fixed] .talk-who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--space-8); padding: var(--space-6) var(--space-7) var(--space-6) var(--space-8); }
-.visiting[data-fixed] .talk-who > .portrait { display: block; align-self: center; }
-.visiting[data-fixed] .talk-name { gap: var(--space-3) var(--space-8); }
-/* What it has earned stands in the row with the name, so nothing moves when it begins to. */
-.visiting[data-fixed] .talk-name > strong { flex: 1 1 calc(100% - 5rem); font-size: var(--type-title); line-height: var(--control-height-xs); }
-.visiting[data-fixed] .talk-name > :has(.world-hearts) { display: block; order: 1; }
-.visiting[data-fixed] .talk-name > :has(.visit-replies) { order: 1; }
-.visiting[data-fixed] .talk-hedge { grid-column: 1 / -1; }
-.visiting[data-fixed] .talk-tools { align-self: end; padding-block-start: calc(var(--control-height-xs) + var(--space-4)); }
 /* Its paper unfolds from the card and the face goes ahead; what is written follows. */
-.visiting[data-fixed][data-arriving] :is(.talk-name, .talk-tools, .stream, .talk-aside, .composer) { animation: arrive-words var(--dur-deliberate) var(--ease-out) backwards; animation-delay: var(--dur-base); }
+.visiting[data-fixed][data-arriving] :is(.talk-about, .talk-tools, .stream, .talk-aside, .composer) { animation: arrive-words var(--dur-deliberate) var(--ease-out) backwards; animation-delay: var(--dur-base); }
 /* Bubbles get the width that is left: only somebody's reaction to a message stands beside them. */
 .visiting[data-fixed] .stream { padding-inline: var(--space-2) var(--space-7); }
 .visiting[data-fixed] .partner-turn { gap: 0; }
 .visiting[data-fixed] .partner-reaction-slot { width: var(--reaction-badge-gutter); }
-/* The room is a little lower here: what is said needs the height more. */
-.talk-top > .room { height: calc(64 * var(--room-unit)); }
-.talk-top > .room > .room-picture { top: calc(-5 * var(--room-unit)); }
-.talk-who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-7); min-width: 0; padding: calc(var(--space-4) + var(--world-pixel)) var(--space-8) var(--space-4); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
-.talk-name { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-8); min-width: 0; }
-.talk-name > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-body); line-height: var(--leading-snug); }
-.talk-scene { flex: 1 1 100%; margin: 0; overflow: hidden; color: var(--world-ink-soft); font-size: var(--type-ui); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
-/* What is in the way: a clump for every patch, and flowers where it has let go already. They
-   share the row, closer together the more there are. */
-.talk-hedge { flex: 1 1 100%; min-width: 0; }
-.talk-hedge:empty { display: none; }
-.talk-hedge > :is(span, button), .talk-hedge > span > button { display: block; width: 100%; }
-.visit-hedge { display: flex; align-items: flex-end; }
-.visit-hedge > span { flex: 1 1 0; display: flex; justify-content: center; min-width: 0; max-width: calc(10 * var(--world-pixel)); }
-.visit-hedge canvas { flex: none; }
-.visit-hedge .let-go { animation: earned-hop var(--dur-slow) var(--ease-out); }
-.talk-who small { margin-inline-start: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-regular); }
-.talk-who > .portrait { flex: none; display: none; }
-.talk-tools { flex: none; display: flex; align-items: center; gap: var(--space-5); margin-inline-start: auto; }
-.talk-tools > .talk-words { flex: none; width: var(--control-height-sm); min-height: var(--control-height-sm); }
-.talk-tools > .chat-config-toggle { min-width: 0; min-height: var(--control-height-sm); border: 0; color: var(--world-ink); background: none; }
-.talk-tools > .chat-config-toggle:is(:hover, [aria-expanded='true']) { background: var(--world-paper-lit); }
-.world-button.icon.talk-expand { position: absolute; z-index: var(--z-raised); top: var(--space-6); inset-inline-end: calc(var(--control-height-xs) + 2 * var(--space-6)); width: var(--control-height-xs); height: var(--control-height-xs); min-height: 0; }
-
-/* With room across, the picture stands beside the words instead of over them. */
-@container talk-head (min-width: 600px) {
-  .talk-top { display: grid; grid-template-columns: minmax(0, calc(190 * var(--room-unit))) minmax(0, 1fr); align-items: stretch; border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
-  .talk-top:has(> .talk-drop) { grid-template-rows: auto minmax(0, 1fr); }
-  .talk-top > .talk-drop { grid-column: 1 / -1; }
-  .talk-who { display: grid; grid-template: 'name name' 1fr 'hedge tools' auto / minmax(0, 1fr) auto; align-items: end; gap: var(--space-3) var(--space-8); padding: var(--space-7) var(--space-8) var(--space-6) var(--space-9); border-bottom: 0; }
-  .talk-name { grid-area: name; align-self: start; row-gap: var(--space-7); }
-  .talk-tools { grid-area: tools; }
-  .talk-hedge { grid-area: hedge; }
-  .talk-name > strong { flex: 1 1 100%; padding-inline-end: calc(2 * var(--control-height-xs) + 2 * var(--space-6)); font-size: var(--type-title); }
-}
-
-/* Help to read while writing takes the place of what was said, and of the lines it holds
-   itself. The recorder stays free, and so does the room where there is height for it. */
-.chat:has(.talk-drop) > .talk-head, .talk-top:has(> .talk-drop) { flex: 1; min-height: 0; }
-.chat:has(.talk-drop) > .talk-head { display: flex; flex-direction: column; }
-@container talk-head (max-width: 599px) { .talk-top:has(> .talk-drop) { display: flex; flex-direction: column; } }
-.visit-conversation:has(.talk-drop) :is(.stream, .talk-aside) { display: none; }
-.talk-drop { position: relative; flex: 1; min-height: 0; cursor: auto; }
-.talk-drop > .scene-panel.side { inset: var(--space-6); width: auto; max-height: none; }
 
 /* ── What to do next ────────────────────────────────────────────────────── */
-.talk-aside { flex: none; padding: var(--space-5) var(--space-8) 0; color: var(--world-ink); font-family: var(--font-sans); }
-.talk-lines { display: flex; gap: var(--space-7); margin: 0; padding: var(--space-3) var(--space-1) var(--space-4); overflow-x: auto; list-style: none; scrollbar-width: none; }
-.talk-aside[data-waiting] { visibility: hidden; }
-.talk-aside > .world-note { font-size: var(--type-meta); line-height: var(--leading-tight); }
-/* They share one row, each taking a second line before any of them is cut off. */
+.talk-aside { position: relative; flex: none; padding: var(--space-4) var(--space-8) 0; color: var(--world-ink); font-family: var(--font-sans); }
+.talk-could[data-waiting] { visibility: hidden; }
+.talk-could > .world-note { font-size: var(--type-meta); line-height: var(--leading-tight); }
+.talk-lines { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-5) var(--space-6); margin: 0; padding: var(--space-3) var(--space-1) var(--space-4); list-style: none; }
 .talk-lines > li { flex: 0 1 auto; min-width: 0; }
-.talk-line { display: grid; align-content: start; justify-items: start; gap: 0; height: 100%; padding: var(--space-3) var(--space-7); text-align: start; white-space: normal; }
+.talk-line { display: grid; align-content: center; justify-items: start; gap: 0; height: 100%; padding: var(--space-2) var(--space-6); text-align: start; white-space: normal; }
 .talk-line > small { color: var(--world-ink-soft); font-size: var(--type-meta); font-weight: var(--weight-medium); }
-.talk-deal { display: flex; align-items: center; gap: var(--space-7); padding-bottom: var(--space-5); font-size: var(--type-ui); }
-.talk-deal > .world-button { margin-inline-start: auto; flex: none; }
+/* Its picture says what a word means to whoever cannot read the line under it. */
+.talk-line[data-pictured] { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-5); padding-inline-start: var(--space-4); }
+.talk-line[data-pictured] > canvas { grid-row: 1 / span 2; align-self: center; }
+.talk-line.lost { color: var(--world-ink-soft); font-weight: var(--weight-regular); }
+.talk-words { width: var(--control-height-sm); height: 100%; min-height: var(--control-height-sm); }
+.talk-done { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
+.talk-news { display: flex; align-items: center; gap: var(--space-6); width: fit-content; max-width: 100%; margin: var(--space-1) 0 var(--space-5); padding: var(--space-3) var(--space-6); background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-gold-worn), inset 0 0 0 var(--world-pixel-fine) var(--world-gold-lit); font-size: var(--type-ui); animation: earned-hop var(--dur-slow) var(--ease-out); }
+.talk-news > canvas { flex: none; }
+.talk-line > small > .world-coins { margin-inline-start: var(--space-4); color: var(--world-ink); vertical-align: middle; }
+/* Taking leave is something to say like anything else, and worth something. */
+.talk-line.leaving { background: color-mix(in srgb, var(--world-gold) 30%, var(--world-paper)); }
+.talk-line.leaving:hover { background: color-mix(in srgb, var(--world-gold) 45%, var(--world-paper-lit)); }
+
+/* The words in their own message that did something. */
+::highlight(said-and-done) { background-color: color-mix(in srgb, var(--world-gold) 24%, transparent); text-decoration: underline solid var(--world-gold) 3px; }
+/* They have said goodbye: their words, what that brings, and a moment to stay after all. */
+.talk-leaving { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin: var(--space-4) var(--space-6) var(--space-2); padding: var(--space-5) var(--space-7); overflow: hidden; color: var(--world-gold-ink); background: var(--world-gold); box-shadow: inset 0 var(--world-pixel-fine) var(--world-gold-lit), inset 0 calc(-1 * var(--world-pixel-fine)) var(--world-gold-worn); animation: earned-hop var(--dur-slow) var(--ease-out); }
+.talk-said { display: flex; flex: 1 1 auto; align-items: center; gap: var(--space-5); min-width: 0; font-size: var(--type-ui); }
+.talk-said > strong { min-width: 0; font-size: var(--type-title); line-height: var(--leading-tight); }
+.talk-leaving > .world-button { flex: none; }
+/* How much of that moment is left. How long it is comes from `Leaving.tsx`. */
+.talk-parting { position: absolute; inset-inline: 0; bottom: 0; height: var(--world-pixel); background: var(--world-gold-ink); transform-origin: 0 0; animation: talk-parting var(--dur-deliberate) linear forwards; }
+[dir='rtl'] .talk-parting { transform-origin: 100% 0; }
+@keyframes talk-parting { to { transform: scaleX(0); } }
+:where(:root[data-motion='reduced']) :is(.talk-news, .talk-leaving) { animation: none; }
+:where(:root[data-motion='reduced']) .talk-parting { display: none; }
+/* Help to read while writing opens over what was said and leaves the recorder free. */
+.talk-drop { position: absolute; z-index: var(--z-dropdown); inset-inline: var(--space-6); bottom: 100%; height: min(460px, 58cqh); }
+.talk-drop > .scene-panel.side { inset: 0; width: auto; max-height: none; }
 
 /* ── The recorder, with only the microphone and typing in reach ─────────── */
 .voice-panel[data-simple] .voice-grid { grid-template-columns: minmax(0, 1fr) 6.5rem; grid-template-rows: 4.5rem auto; grid-template-areas: "face pad" "controls controls"; }
@@ -141,15 +129,7 @@
 .visiting .voice-controls .reply-help-open > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ── As narrow as a phone, or as low ────────────────────────────────────── */
-/* The row with the name says who it is; the two of them stand in the village above. */
 @container talk (max-width: 420px) {
-  .talk-top > .room { display: none; }
-  .talk-who { padding: var(--space-5) var(--space-8) var(--space-4); padding-inline-end: calc(2 * var(--control-height-xs) + 3 * var(--space-6)); }
-  .talk-who > .portrait { display: block; }
-  .talk-name > strong { flex: 1 1 100%; }
-  .talk-name > :has(.world-hearts) { display: none; }
-  .talk-tools { gap: var(--space-2); }
-  .talk-lines { flex-wrap: wrap; gap: var(--space-5) var(--space-7); }
   .visiting .chat-coach > span { display: none; }
   /* Words before the arrow that points from them to the microphone. */
   .visiting .voice-prompt-text { text-align: center; white-space: normal; }
@@ -157,22 +137,16 @@
   /* Without its word, a lamp that is off says nothing. */
   .visiting .voice-lamp[data-tone='idle'] { display: none; }
 }
-@container talk (max-height: 580px) {
-  .talk-top:has(> .talk-drop) > .room { display: none; }
-  .talk-top:has(> .talk-drop) > .talk-who { padding-inline-end: calc(2 * var(--control-height-xs) + 3 * var(--space-6)); }
-}
 /* A phone held sideways: what was said comes before what could be. */
 @container talk (max-height: 430px) {
-  .talk-aside:not(.talk-deal) { display: none; }
-  .talk-top > .room { display: none; }
-  .talk-top { grid-template-columns: minmax(0, 1fr); }
-  .talk-who { padding-block: var(--space-5); padding-inline-end: calc(2 * var(--control-height-xs) + 3 * var(--space-6)); }
+  .talk-could { display: none; }
 }
 
 /* A finger swipes along them, and the next one peeks out from the edge. */
 @media (pointer: coarse) {
+  .talk-tools > :is(.world-button, .chat-config-toggle) { width: var(--touch-target); min-height: var(--touch-target); }
   @container talk (max-width: 420px) {
-    .talk-lines { flex-wrap: nowrap; }
+    .talk-lines { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .talk-lines > li { flex: none; max-width: 78%; }
   }
 }

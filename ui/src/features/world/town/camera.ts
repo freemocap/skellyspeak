@@ -22,7 +22,27 @@ export function fitLens(device: Size, world: Size, closer = 0): Lens {
   return { zoom, width: device.width / zoom, height: device.height / zoom }
 }
 
+/** The least of a room that has to be in view from one side to the other, in world pixels. */
+const ACROSS = 168
+/** A room is shown whole, with a little of the dark around it. On a narrow screen it comes closer
+ * instead, and the view goes along with whoever walks about in it. */
+export function fitRoom(device: Size, room: Size, closer = 0): Lens {
+  const high = device.height / (room.height + 28)
+  const zoom = Math.max(1, Math.floor(Math.min(device.width / (room.width + 8), high)), Math.floor(Math.min(device.width / ACROSS, high / 1.35))) + closer
+  return { zoom, width: device.width / zoom, height: device.height / zoom }
+}
+
 const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(Math.max(least, most), value))
+
+/** The corner that puts a room in the middle of what is left uncovered. Where it does not fit, it
+ * follows whoever is being looked at, no farther than its own walls. */
+export function aimRoom(lens: Lens, room: Size, target: Point, covered: Covered = NOTHING_COVERED): Point {
+  const along = (at: number, size: number, from: number, to: number) => {
+    const middle = (from + to) / 2
+    return size <= to - from ? size / 2 - middle : clamp(at - middle, -from, size - to)
+  }
+  return { x: along(target.x, room.width, covered.left, lens.width - covered.right), y: along(target.y, room.height, 0, lens.height - covered.bottom) }
+}
 
 /** A view that was moved by hand stays over the village, but for a strip past its edge that
  * shows where it ends. */

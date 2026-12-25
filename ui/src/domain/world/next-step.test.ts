@@ -23,8 +23,12 @@ describe('what to do next', () => {
   it('is to finish what was begun, and to decide what somebody wants decided, before anything else', () => {
     const here = but(village(), { '*': met, shopkeeper: { ...met, asks: true } })
     expect(who(nextStep(here, worldCatalog, 'visit_shop_and_buy', goal), here)).toBe('shopkeeper')
-    const broken = but(here, { gardener: { ...met, visitOpen: true } })
+    const { talk } = here.npcs.find(npc => npc.templateNpcId === 'gardener')!
+    const broken = but(here, { gardener: { ...met, talk: { ...talk, open: true } } })
     expect(who(nextStep(broken, worldCatalog, 'completed', goal), broken)).toBe('gardener')
+    // So does one that was begun inside.
+    const within = but(here, { 'home-neighbor': { ...met, room: { ...talk, inside: true, open: true } } })
+    expect(who(nextStep(within, worldCatalog, 'completed', goal), within)).toBe('home-neighbor')
   })
 
   it('is a look at the shop, once, and whatever there are coins for', () => {

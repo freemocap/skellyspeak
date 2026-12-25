@@ -19,7 +19,7 @@ export function nextStep(village: VillageView, { behavioralShaping: policy }: Wo
   const around = village.npcs.filter(npc => npc.withinReach)
   const placeOf = (npc: VillageNpcView): VillageBuildingView | undefined => village.buildings.find(({ slotId }) => slotId === npc.slotId)
   const guide = around.find(npc => npc.role === 'guide' && npc.visits === 0)
-  const begun = around.find(npc => npc.visitOpen)
+  const begun = around.find(npc => npc.talk.open || npc.room?.open)
   const asking = around.find(npc => npc.asks)
   if (begun ?? guide ?? asking) return talk(begun ?? guide ?? asking)
   const shop = arrivalStep === 'visit_shop_and_buy' && village.buildings.find(building => building.archetypeId === 'shop' && building.tier > 0)
