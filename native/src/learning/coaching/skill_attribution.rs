@@ -93,7 +93,7 @@ struct Item {
     skill_id: String,
     spans: Vec<Quote>,
 }
-#[derive(Deserialize)]
+#[derive(PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Quote {
     quote: String,
@@ -136,13 +136,24 @@ pub(crate) fn validate_source(
         &schema(ids),
         "Skill attribution rejected",
     )?;
-    let mut skills = BTreeMap::new();
+    // Small models like to give a skill one entry for each of its quotes. That says the same as one
+    // entry with all of them, but there is only room for as many entries as there are skills.
+    let mut quoted: BTreeMap<String, Vec<Quote>> = BTreeMap::new();
     for item in response.skills {
-        if !ids.contains(&item.skill_id) || skills.contains_key(&item.skill_id) {
-            return Err(fail("skills", "exactly one entry per selected skill"));
+        if !ids.contains(&item.skill_id) {
+            return Err(fail("skills", "only selected skills"));
         }
-        let spans: Option<Vec<_>> = item.spans.iter().map(|q| locate(source, q)).collect();
-        let reason = if item.spans.is_empty() {
+        let quotes = quoted.entry(item.skill_id).or_default();
+        for quote in item.spans {
+            if !quotes.contains(&quote) {
+                quotes.push(quote);
+            }
+        }
+    }
+    let mut skills = BTreeMap::new();
+    for (skill, quotes) in quoted {
+        let spans: Option<Vec<_>> = quotes.iter().map(|q| locate(source, q)).collect();
+        let reason = if quotes.is_empty() {
             "not_localized"
         } else if spans.is_none() {
             "unmatched_quote"
@@ -154,10 +165,22 @@ pub(crate) fn validate_source(
         } else {
             vec![]
         };
-        skills.insert(item.skill_id, json!({"evidence_kind":if spans.is_empty(){"whole_message"}else{"quoted"},"spans":spans,"reason":reason}));
+        skills.insert(skill, json!({"evidence_kind":if spans.is_empty(){"whole_message"}else{"quoted"},"spans":spans,"reason":reason}));
     }
-    if skills.keys().cloned().collect::<BTreeSet<_>>() != *ids {
-        return Err(fail("coverage", "all selected skills"));
+    if skills.is_empty() {
+        return Err(fail("coverage", "at least one of the selected skills"));
+    }
+    // Whatever had no room is only without quotes. It does not take those of the others with it.
+    for left_out in ids
+        .iter()
+        .filter(|id| !skills.contains_key(*id))
+        .cloned()
+        .collect::<Vec<_>>()
+    {
+        skills.insert(
+            left_out,
+            json!({"evidence_kind":"whole_message","spans":[],"reason":"left_out"}),
+        );
     }
     Ok(json!({"skills":skills,"model":output.actual_model}))
 }
@@ -178,6 +201,51 @@ mod tests {
         assert!(locate("中文", &q("中文", 0)).is_some());
         assert!(locate("हिन्दी", &q("हिन्दी", 0)).is_some());
         assert_eq!(locate("aaaa", &q("aa", 1)).unwrap()["start"], 1);
+    }
+    #[test]
+    fn a_skill_that_is_named_more_than_once_has_all_of_its_quotes() {
+        let ids = BTreeSet::from(["people_places".to_owned(), "time_events".to_owned()]);
+        let answer = |skills: Value| Completion {
+            text: json!({ "skills": skills }).to_string(),
+            finish_reason: "stop".into(),
+            actual_model: "m".into(),
+            provider_id: "fixture".into(),
+            input_tokens: None,
+            output_tokens: None,
+            diagnostics: None,
+        };
+        let entry = |skill: &str, quotes: &[&str]| {
+            let spans: Vec<_> = quotes
+                .iter()
+                .map(|quote| json!({"quote": quote, "occurrence": 0}))
+                .collect();
+            json!({"skill_id": skill, "spans": spans})
+        };
+        let source = "Ayer fui al mercado con Ana";
+        let quotes = |skills: Value| {
+            let found = validate_source(source, &ids, &answer(skills)).unwrap();
+            let spans = found["skills"]["people_places"]["spans"].as_array();
+            let quoted = spans.unwrap().iter().map(|span| span["quote"].clone());
+            quoted.collect::<Vec<_>>()
+        };
+        let time = entry("time_events", &["Ayer"]);
+        let place = entry("people_places", &["al mercado"]);
+        assert_eq!(
+            quotes(json!([place, time, entry("people_places", &["con Ana"])])),
+            ["al mercado", "con Ana"]
+        );
+        assert_eq!(quotes(json!([place, place, time])), ["al mercado"]);
+        // Naming one twice has cost the other its place: that one is only without quotes.
+        let found = validate_source(source, &ids, &answer(json!([place, place]))).unwrap();
+        assert_eq!(found["skills"]["people_places"]["reason"], "localized");
+        assert_eq!(
+            found["skills"]["time_events"],
+            json!({"evidence_kind": "whole_message", "spans": [], "reason": "left_out"})
+        );
+        // What was not asked about is still turned away, and so is an answer about nothing.
+        for wrong in [json!([place, time, entry("grammar", &[])]), json!([])] {
+            assert!(validate_source(source, &ids, &answer(wrong)).is_err());
+        }
     }
     #[test]
     fn threshold_requires_positive_category_and_combined_probability() {
