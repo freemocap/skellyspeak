@@ -1,10 +1,11 @@
 # Babel Brambles: a story and a structure for the village game
 
-- **Status:** Design, 2026-12-24. The first two steps of the [order](#order) are built. The rest is a
+- **Status:** Design, 2026-12-24. The first four steps of the [order](#order) are built. The rest is a
   proposal, except for [thorns that grow back](#thorns-that-grow-back), which the user decided. The
   pictures here are concept art.
 - **Changed by the user the same evening:** drops and coins are two things, and conversations have to be
   about something. [07](07-babel-brambles-step-2.md) replaces "What you collect" and the numbers here.
+  [08](08-talks-that-make-sense.md) has the numbers in force, and the first rooms.
 - **Pictures:** [storyboard.html](babel-brambles/storyboard.html) shows all of them in order.
 - **Step 1:** [04](04-what-is-built.md) says what it does, [06](06-babel-brambles-step-1-plan.md) how it was planned. Its
   numbers replace the drafts here: meeting somebody pays nothing extra, and a finished visit pays 3.
@@ -157,6 +158,9 @@ at the slowest in ten weeks.
 
 ## Rooms
 
+**Built since:** five buildings can be walked into, with the first words in the welcome center and the goods
+in the shop. The gym, and the guides, the letters and the maps of the welcome center, are still to do.
+
 A door opens into a room of its own. You walk in it as you do outside, and the mat leads out.
 **Each thing in a room is one thing you can do**, so a room replaces a page and its menu.
 
@@ -237,11 +241,16 @@ that a few hundred of them cost no frames.
 1. **Thorns, waking up, drops.** Changes the first five minutes, and reuses the most. Built.
 2. **Stories, two currencies, and the beginning at home.** Asked for after playing step 1. Built;
    see [07](07-babel-brambles-step-2.md).
-3. **Growing back**, with its setting. The same drawings and most of the same rules.
-4. **The welcome center as a room**, with the books.
-5. **The gym as a room.** Practice moves in; strength; holding the thorns for a day.
-6. **English villages.** The words can be written at any time.
-7. **The long talk, and visitors at home.**
+3. **Talks that make sense, and buildings to walk into.** Asked for after playing step 2. Built;
+   see [08](08-talks-that-make-sense.md).
+4. **Say it and it happens:** talks that stay where they are held, giving, buying, ordering and leaving by saying
+   so, and guests in the café. Asked for after playing step 3. Built; see [09](09-say-it-and-it-happens.md). What a message does
+   is heard by the app's own AI, not by a list of phrases, and recorded talks are played through the app as tests.
+5. **Growing back**, with its setting. The same drawings and most of the same rules.
+6. **The books, the letters and the map** in the welcome center's room.
+7. **The gym as a room.** Practice moves in; strength; holding the thorns for a day.
+8. **English villages.** The words can be written at any time.
+9. **The long talk, and visitors at home.**
 
 ## Open
 

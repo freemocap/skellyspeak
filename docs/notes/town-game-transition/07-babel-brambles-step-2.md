@@ -3,6 +3,9 @@
 - **Status:** Implemented behavior, decisions and verification, 2026-12-24.
 - **Follows:** [step 1](06-babel-brambles-step-1-plan.md), which the user played that evening. The
   [design](05-babel-brambles.md) stands except where this says otherwise.
+- **Changed since:** what people say, the top of their window and the number of patches are in
+  [08](08-talks-that-make-sense.md). "Everybody is in the middle of something" and "One reply is one patch"
+  below are the record of this step.
 
 ## What was asked for
 

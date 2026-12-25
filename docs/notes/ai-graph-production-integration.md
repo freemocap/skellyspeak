@@ -63,6 +63,7 @@ serialization and presentation preserve native identities and facts.
 |---|---|---|
 | execute_command: StartConversation, SendMessage, ReviseTurn | graph_runtime admission | Partner turn |
 | execute_command: StartConversation with a villager who begins with a line written for them | graph_runtime admission of `conversation.partner-written-opening`: the reply node is the local operation `conversation.say-written-line`; reading aids, help and speech are the opening's own | Partner turn |
+| execute_command: SendMessage and ReviseTurn to a villager | graph_runtime admission of `conversation.partner-heard-reply`: the decision operation `conversation.hear-message` asks what the message does, the local operation `conversation.tell-partner` draws the conclusion and completes the instructions, and the reply takes them as its input. The owner keeps the conclusion as `telling` is adopted (`graph_runtime/execution.rs::owner`). Everything else is that of a reply | Partner turn |
 | execute_command: StartGuideConversation, StartSkillConversation, StartPhraseConversation | graph_runtime partner admission | Seeded/new partner turn |
 | execute_command: AskCoach, AskGuideCoach | graph_runtime coach admission | Coach turn |
 | execute_command: RequestMessageHelp, RequestExplanations, RequestSuggestions, RetryReplyHelp | graph_runtime help demand/retry | Exact message |
