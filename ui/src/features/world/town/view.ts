@@ -1,4 +1,5 @@
 import { fractal2 } from '../../../domain/world/noise'
+import { TILE } from '../../../domain/world/town'
 import type { Heading, Point } from '../../../domain/world/walker'
 import { css, cssFrom, edgeOf, toCanvas } from '../art/canvas'
 import { groundShadow } from '../art/furniture'
@@ -63,9 +64,6 @@ export interface TownView {
 }
 
 const FLUTTER = 7
-/** How much of the ground at the edge of a village goes on past it, in world pixels: under the first thorns only so much
- * that a road or a river does not end in a line, and more of the open sea. */
-const EDGE = { thorns: 40, sea: 64 }
 /** How much farther along the same waves come again, below each other. */
 const DRIFT = 233
 const once = <T,>(make: () => T) => { let made: T | null = null; return () => (made ??= make()) }
@@ -109,14 +107,15 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
     // image, so neither a road nor a river ends in a line, until there is nothing but thorns.
     // No house stands out there, so the picture that goes on has no shade in it.
     const { wilds } = scenery
+    const rim = wilds?.rim ?? { side: TILE, below: TILE, sea: null }
     const ground = {
       left: Math.max(Math.floor(eye.x), wilds && !wilds.hem ? wilds.whole.left : -Infinity), right: Math.min(Math.ceil(eye.x + lens.width) + 1, wilds && !wilds.hem ? wilds.whole.right : Infinity),
       top: Math.max(Math.floor(eye.y), wilds ? wilds.whole.top : -Infinity), bottom: Math.min(Math.ceil(eye.y + lens.height) + 1, wilds && !wilds.hem ? wilds.whole.bottom : Infinity),
     }
     const lay = (art: HTMLCanvasElement, beyond: HTMLCanvasElement, clip?: { left: number; top: number; width: number; height: number } | null, bottom = ground.bottom) => {
       if (bottom <= ground.top) return
-      const rows = reflected(ground.top, bottom - ground.top, art.height, wilds && !wilds.hem ? EDGE.thorns : EDGE.sea)
-      const cols = reflected(ground.left, ground.right - ground.left, art.width, wilds && !wilds.hem ? EDGE.thorns : art.width)
+      const rows = reflected(ground.top, bottom - ground.top, art.height, rim.below)
+      const cols = reflected(ground.left, ground.right - ground.left, art.width, rim.side)
       for (const across of cols) {
         let aAt = across.at
         let aLen = across.length
@@ -151,14 +150,19 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       }
       view.resetTransform()
     }
-    /** The last waves of a harbor, over and over on the open sea. */
-    const swell = (wave: HTMLCanvasElement) => {
-      const first = wave.height - EDGE.sea
-      const top = Math.max(ground.top, first)
-      for (const down of repeated(top, ground.bottom - top, EDGE.sea, first)) for (const across of repeated(ground.left, ground.right - ground.left, wave.width, Math.floor((down.start - first) / EDGE.sea) * DRIFT)) {
-        const [x, y] = [sx(across.start), sy(down.start)]
-        view.drawImage(wave, across.at, first + down.at, across.length, down.length, x, y, sx(across.start + across.length) - x, sy(down.start + down.length) - y)
+    /** The waves of a harbor on the open sea: beside it those from its other end, and below it the last ones over and over. */
+    const swell = (wave: HTMLCanvasElement, sea: number) => {
+      const last = wave.height - rim.below
+      const roll = (start: number, length: number, at: number, shift: number) => {
+        for (const across of repeated(ground.left, ground.right - ground.left, wave.width, shift)) {
+          const [x, y] = [sx(across.start), sy(start)]
+          view.drawImage(wave, across.at, at, across.length, length, x, y, sx(across.start + across.length) - x, sy(start + length) - y)
+        }
       }
+      const [top, bottom] = [Math.max(ground.top, sea), Math.min(ground.bottom, last)]
+      if (bottom > top) roll(top, bottom - top, top, 0)
+      const from = Math.max(ground.top, last)
+      for (const { start, length, at } of repeated(from, ground.bottom - from, rim.below, last)) roll(start, length, last + at, (Math.floor((start - last) / rim.below) + 1) * DRIFT)
     }
     /** Fills an area out there with one piece of the thorns after the other. */
     const overgrow = (piece: HTMLCanvasElement, left: number, top: number, right: number, bottom: number, from = 0) => {
@@ -178,8 +182,8 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       lay(moment.turn?.land ?? scenery.land, scenery.bare)
       if (scenery.waterBounds) {
         const wave = scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length]
-        lay(wave, wave, scenery.waterBounds, wilds?.hem ? wave.height - EDGE.sea : undefined)
-        if (wilds?.hem) swell(wave)
+        lay(wave, wave, scenery.waterBounds, rim.sea ?? undefined)
+        if (rim.sea !== null) swell(wave, rim.sea)
       }
       if (wilds) {
         const { piece, whole, hem, behind } = wilds

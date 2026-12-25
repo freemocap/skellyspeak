@@ -6,10 +6,10 @@ import { drained } from '../../../domain/world/work'
 import type { BuildingKind } from './buildings'
 import { cloudFront } from './clouds'
 import { glyph, type GlyphName } from './glyphs'
-import { WATER_FRAMES, paintingGround } from './ground'
+import { OPEN_SEA, WATER_FRAMES, paintingGround } from './ground'
 import { dewdrop, itemIcon } from './icons'
 import { minimap } from './minimap'
-import { CLEAR, RAMPS } from './palette'
+import { CLEAR, RAMPS, mix } from './palette'
 import { WALK_FRAMES, person, skelly, type Facing } from './people'
 import type { Sprite } from './pixels'
 import { portrait } from './portraits'
@@ -95,6 +95,15 @@ describe.each(layouts)('a village drawn as %s', (_, layout) => {
     expect(land.data.every(tone => tone >>> 24 === 255)).toBe(true)
     expect(waves).toHaveLength(WATER_FRAMES)
     expect(same(waves[0], waves[1])).toBe(false)
+  })
+
+  it('has some of the open sea below a harbor, where the pier has ended', () => {
+    const { land, waves } = drained(paintingGround(map, region.look, 41, false))
+    const height = map.height * TILE
+    expect(land.height).toBe(layout.setting === 'harbor' ? height + OPEN_SEA : height)
+    expect(waves.every(wave => wave.height === land.height)).toBe(true)
+    const blue = new Set([...RAMPS.water, mix(RAMPS.water[3], RAMPS.water[2], 0.55)])
+    expect(land.data.subarray(height * land.width).every(tone => blue.has(tone))).toBe(true)
   })
 
   it('runs the paving right up to the planks it meets, with no bank or water between', () => {

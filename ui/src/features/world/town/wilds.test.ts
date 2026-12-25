@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { recordCanvases, type Stroke } from '../../../../tests/fixtures/canvas'
 import { TILE, layTown, type TownSetting } from '../../../domain/world/town'
+import { OPEN_SEA } from '../art/ground'
 import { PIECE, growWilds, type Layer } from './wilds'
 
 const SLOTS = [['square', 'plaza', 0.5, 0.45], ['centre', 'welcome', 0.72, 0.8], ['shop', 'shop', 0.75, 0.55]] as const
@@ -39,6 +40,21 @@ it('has the open sea below a harbor, with thorns only on the land to both sides'
   expect(hem!.art.width).toBe(PIECE.width)
   // On the beach they end where they stand, and not in a line.
   for (const layer of [behind, hem!]) for (const { y, height } of drawnIn(layer)) expect(y + height).toBeLessThanOrEqual(layer.y + layer.art.height)
+})
+
+it('lets the ground go on to both sides no farther than it takes to see a pier twice', () => {
+  const map = mapOf('harbor'), { side, below, sea } = growWilds(map).rim
+  const planks = map.ground.flatMap((ground, index) => ground === 'dock' ? [index % map.width] : [])
+  expect(planks.length).toBeGreaterThan(0)
+  for (const column of planks) expect(Math.min(column, map.width - 1 - column) * TILE).toBeGreaterThanOrEqual(side)
+  expect(side).toBeGreaterThan(100)
+  // From there on it is nothing but water, but for the pier.
+  const lower = map.ground.slice(Math.floor(sea! / TILE) * map.width)
+  expect(lower.length).toBeGreaterThan(2 * map.width)
+  expect(new Set(lower)).toEqual(new Set(['water', 'dock']))
+  expect(below).toBeLessThan(OPEN_SEA)
+  // Everywhere else only so much that a road does not end in a line under the first thorns.
+  expect(growWilds(mapOf('crossroads')).rim).toEqual({ side: 40, below: 40, sea: null })
 })
 
 it('grows the same thorns around every village, drawn once', () => {

@@ -14,6 +14,9 @@ import { thicket } from '../art/thorns'
 export interface Layer { art: HTMLCanvasElement; x: number; y: number }
 
 export interface Wilds {
+  /** How much of the ground at the edge of the village goes on past it, as its own mirror image and back again. By a
+   * harbor also from which row on there is only the sea. */
+  rim: { side: number; below: number; sea: number | null }
   piece: HTMLCanvasElement
   /** The way from the village to where it is darkest, as far as it grows behind everybody in there, */
   behind: Layer
@@ -111,6 +114,15 @@ function paint(left: number, top: number, right: number, bottom: number, choose:
 
 const piece = once(() => paint(0, 0, PIECE.width, PIECE.height, ({ kind }) => ({ kind, step: DEEP, closed: true }), true).art)
 
+/** Under the first thorns, only so much that a road or a river does not end in a line. More of the open sea. */
+const RIM = 40
+const SEA = 64
+/** How far in from both sides a harbor has no planks. They are part of the ground, and nobody is to see the same pier twice. */
+const freeOfPlanks = (map: TownMap) => TILE * map.ground.reduce((free, ground, index) => ground === 'dock' ? Math.min(free, index % map.width, map.width - 1 - (index % map.width)) : free, map.width)
+
+/** Below its last piece of land, and what that sheds into the water. */
+const seaBelow = (map: TownMap) => (Math.floor(map.ground.reduce((last, ground, index) => ground === 'water' || ground === 'dock' ? last : index, 0) / map.width) + 2) * TILE
+
 /** Where the beach begins out there, to both sides of a harbor. */
 function shoreOf(map: TownMap): number | null {
   if (map.setting !== 'harbor') return null
@@ -136,6 +148,7 @@ export function growWilds(map: TownMap): Wilds {
     return { kind: low ? 'low' as const : thicket.kind, step: Math.min(DEEP, Math.floor(away / STEP + (thicket.roll * 7) % 1 * 0.7)), closed: away > CLOSED && (shore === null || thicket.y <= shore - BEACH) }
   }
   return {
+    rim: shore === null ? { side: RIM, below: RIM, sea: null } : { side: Math.max(RIM, freeOfPlanks(map)), below: SEA, sea: seaBelow(map) },
     piece: piece(), whole,
     behind: paint(whole.left, whole.top, whole.right, below + REACH.down, thicket => thicket.y >= below ? null : grown(thicket)),
     before: shore === null ? paint(whole.left, below - 44, whole.right, whole.bottom, thicket => thicket.y < below ? null : grown(thicket)) : null,

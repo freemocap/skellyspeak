@@ -127,11 +127,14 @@ function hold(tiles: Uint8Array, { width, height }: TownMap): (x: number, y: num
   return (x, y) => {
     const u = x / TILE - 0.5 + (noise2(x / 9, y / 9, 71) - 0.5) * 1.4
     const v = y / TILE - 0.5 + (noise2(x / 9, y / 9, 72) - 0.5) * 1.4
+    // Out at sea they lose it again.
+    const out = Math.max(0, (v + 0.5 - height) / 2)
+    if (out >= 1) return 0
     const [left, top] = [Math.floor(u), Math.floor(v)]
     const [across, down] = [u - left, v - top]
     const upper = has(left, top) * (1 - across) + has(left + 1, top) * across
     const lower = has(left, top + 1) * (1 - across) + has(left + 1, top + 1) * across
-    return Math.max(0, Math.min(1, (upper * (1 - down) + lower * down - 0.25) / 0.5))
+    return Math.max(0, Math.min(1, (upper * (1 - down) + lower * down - 0.25) / 0.5)) * (1 - out)
   }
 }
 

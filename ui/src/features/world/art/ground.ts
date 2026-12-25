@@ -5,6 +5,8 @@ import { ACCENTS, RAMPS, mix, type Color, type Ramp } from './palette'
 import { shade, sprite, type Sprite } from './pixels'
 
 export const WATER_FRAMES = 4
+/** How many more rows of the sea are painted below a harbor. Its pier has ended there, so the last of them can go on and on. */
+export const OPEN_SEA = 96
 /** Rows painted between pauses: a few milliseconds' work. */
 const ROWS = 12
 /** Height in pixels of the drop between the two terraces of a hillside. */
@@ -33,9 +35,8 @@ function feather(map: TownMap, kinds: readonly Ground[]): (x: number, y: number)
 
 /** Where paving meets planks: 1 at the seam, fading out a tile away. Banks and paths
  * wander, but somebody built this join, and nothing shows through it. */
-function seams(map: TownMap): Float32Array {
-  const width = map.width * TILE
-  const near = new Float32Array(width * map.height * TILE)
+function seams(map: TownMap, width: number, height: number): Float32Array {
+  const near = new Float32Array(width * height)
   map.ground.forEach((ground, tile) => {
     if (ground !== 'path') return
     const [column, row] = [tile % map.width, Math.floor(tile / map.width)]
@@ -134,7 +135,7 @@ export interface GroundArt {
 /** Paints the ground a few rows at a time, so a caller can spread the work out. */
 export function* paintingGround(map: TownMap, look: Pick<RegionLook, 'grass' | 'paving' | 'stone' | 'cliff'>, seed: number, snowy: boolean): Generator<void, GroundArt, void> {
   const width = map.width * TILE
-  const height = map.height * TILE
+  const height = map.height * TILE + (map.setting === 'harbor' ? OPEN_SEA : 0)
   const land = sprite(width, height)
   const waves = Array.from({ length: WATER_FRAMES }, () => sprite(width, height))
   const grass = RAMPS[snowy ? 'snow' : look.grass]
@@ -173,7 +174,7 @@ export function* paintingGround(map: TownMap, look: Pick<RegionLook, 'grass' | '
     bendX[y * width + x] = x + (noise2(x / 21, y / 21, seed + 75) - 0.5) * 17
     bendY[y * width + x] = y + (noise2(x / 21, y / 21, seed + 76) - 0.5) * 17
   }
-  const seam = seams(map)
+  const seam = seams(map, width, height)
   const wetness = (x: number, y: number) => {
     const index = y * width + x
     return Math.max(wet(bendX[index], bendY[index]), kind(x, y) === 'dock' ? 1 : 0) + waver[index] * 0.3 - seam[index] * 0.8
