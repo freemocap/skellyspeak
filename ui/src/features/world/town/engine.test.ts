@@ -579,6 +579,10 @@ describe('what is drawn', () => {
     expect(vi.getTimerCount()).toBe(0)
     window.dispatchEvent(new Event('focus'))
     expect(vi.getTimerCount()).toBe(1)
+    // A press only ever comes to a window in front, also where nobody says that it is there again.
+    window.dispatchEvent(new Event('blur'))
+    window.dispatchEvent(new Event('pointerdown'))
+    expect(vi.getTimerCount()).toBe(1)
     view.town.dispose()
     expect(vi.getTimerCount()).toBe(0)
   })

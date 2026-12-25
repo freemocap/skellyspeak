@@ -358,6 +358,8 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
   document.addEventListener('visibilitychange', run)
   window.addEventListener('blur', onBlur)
   window.addEventListener('focus', onFocus)
+  // A press only ever comes to a window in front, also where nobody says that it is there again.
+  window.addEventListener('pointerdown', onFocus, true)
 
   const aimAt = (place: Place, close: number) => over(place, orbit, close, covered, stage, ratio)
 
@@ -495,6 +497,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       document.removeEventListener('visibilitychange', run)
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener('pointerdown', onFocus, true)
       tags.clear()
     },
   }

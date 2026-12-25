@@ -511,6 +511,8 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   document.addEventListener('visibilitychange', run)
   window.addEventListener('blur', onBlur)
   window.addEventListener('focus', onFocus)
+  // A press only ever comes to a window in front, also where nobody says that it is there again.
+  window.addEventListener('pointerdown', onFocus, true)
 
   const settle = (point: Tile): Tile => canStand(scenery!.map, point.x, point.y) ? point : nearestStand(scenery!.map, point) ?? scenery!.entry
 
@@ -729,6 +731,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       document.removeEventListener('visibilitychange', run)
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener('pointerdown', onFocus, true)
       pins.clear()
     },
   }
