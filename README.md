@@ -272,8 +272,8 @@ team check instead. Local verification does not establish that the restored
 workflow has passed on GitHub or that Apple has accepted a new build. See
 [the restoration report](https://github.com/freemocap/skellyspeak/blob/d16874e0a59ee00772ef0952751ac35d9e6e6d78/old/notes/workflow/reports/ios-v0-workflow-restoration.md).
 
-Desktop release builds install signed updates through the app. Android opens
-https://docs.freemocap.org/skellyspeak/download for APK installation. Debug builds
+Desktop release builds install signed updates through the app. Android downloads the
+APK for its processor from the latest GitHub release in the browser. Debug builds
 do not install updates. Release builds use `native/tauri.release.conf.json` to
 retain the distributed application's identity and signing continuity.
 

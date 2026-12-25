@@ -500,7 +500,7 @@ export function SettingsModal({
       section: 'updates',
       label: tr('Application updates'),
       kw: 'update updates upgrade version release install newer check',
-      node: <div className="update-controls"><button type="button" className="btn" onClick={() => window.dispatchEvent(new Event('skellyspeak-check-update'))}>{tr("Check for updates")}</button><button type="button" className="btn" onClick={() => { void openDownloads().catch(error => reportFault('Opening downloads', error)) }}>{tr("Downloads")}</button><InfoTip>{tr("Desktop updates install in the app. Android updates open the APK download page. Development builds do not install updates.")}</InfoTip></div>,
+      node: <div className="update-controls"><button type="button" className="btn" onClick={() => window.dispatchEvent(new Event('skellyspeak-check-update'))}>{tr("Check for updates")}</button><button type="button" className="btn" onClick={() => { void openDownloads().catch(error => reportFault('Opening downloads', error)) }}>{tr("Downloads")}</button><InfoTip>{tr("Desktop updates install in the app. Android updates download the APK. Development builds do not install updates.")}</InfoTip></div>,
     },
     data_copy: {
       section: 'data',

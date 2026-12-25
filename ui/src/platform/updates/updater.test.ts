@@ -36,15 +36,14 @@ describe('native update channels', () => {
     expect(await checkForUpdate()).toEqual({ kind: 'current', currentVersion: '0.4.6' })
   })
 
-  it('opens the docs download page on Android without the updater plugin', async () => {
-    vi.mocked(invoke).mockResolvedValueOnce('download').mockResolvedValueOnce({
-      version: '0.5.0', url: 'https://github.com/freemocap/skellyspeak/releases/tag/v0.5.0', notes: '',
-    })
+  it('downloads the package for an Android device without the updater plugin', async () => {
+    const url = 'https://github.com/freemocap/skellyspeak/releases/download/v0.5.0/SkellySpeak_0.5.0_arm64-v8a.apk'
+    vi.mocked(invoke).mockResolvedValueOnce('download').mockResolvedValueOnce({ version: '0.5.0', url, notes: '' })
     const offer = await checkForUpdate()
-    expect(offer).toMatchObject({ kind: 'download', version: '0.5.0', url: 'https://docs.freemocap.org/skellyspeak/download' })
+    expect(offer).toMatchObject({ kind: 'download', version: '0.5.0', url })
     if (offer?.kind !== 'download') throw new Error('Expected a download offer')
     await offer.open()
-    expect(openUrl).toHaveBeenCalledExactlyOnceWith('https://docs.freemocap.org/skellyspeak/download')
+    expect(openUrl).toHaveBeenCalledExactlyOnceWith(url)
     expect(check).not.toHaveBeenCalled()
   })
 
