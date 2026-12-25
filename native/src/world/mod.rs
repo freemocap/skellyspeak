@@ -6,6 +6,7 @@ mod earnings;
 pub mod economy;
 mod facts;
 mod levels;
+pub mod ring;
 pub mod snapshot;
 pub mod store;
 #[cfg(test)]

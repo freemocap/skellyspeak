@@ -1,0 +1,762 @@
+import { DEG, KINDS, KM, RAD, type Kind } from '../../../domain/world/land'
+import { hash2, noise2 } from '../../../domain/world/noise'
+import { css, toCanvas } from '../art/canvas'
+import { plant } from '../art/flora'
+import { groundShadow } from '../art/furniture'
+import { RAMPS, channels, color, type Color } from '../art/palette'
+import type { Sprite } from '../art/pixels'
+import { twice } from '../art/sights'
+import { hushed, thicket } from '../art/thorns'
+import { ornamentArt } from '../globe/ornaments'
+import { GROUND, PH, PW, T, type Page } from './page'
+
+/** Draws overland terrain with glowing ring borders, flowering/withered hedges,
+ * pixel sparkles, trees, peaks, and sorted actors. */
+
+export { T }
+/** Offset of the glowing light line in tiles from the edge of free land. */
+export const LINE = -0.35
+
+const pales = new WeakMap<Sprite, Sprite>()
+const paleOf = (art: Sprite): Sprite => {
+  const existing = pales.get(art)
+  if (existing) return existing
+  const made = hushed(art)
+  pales.set(art, made)
+  return made
+}
+
+interface Tuft {
+  art: HTMLCanvasElement
+  ax: number
+  ay: number
+  whole: HTMLCanvasElement
+}
+
+interface Hedge {
+  art: HTMLCanvasElement[]
+  ax: number
+  ay: number
+}
+
+const PETALS = [RAMPS.pink, RAMPS.gold, RAMPS.white]
+const DRY = [0, 0.35, 0.65, 0.9]
+
+const browned = (art: Sprite, amount: number): Sprite =>
+  amount === 0
+    ? art
+    : {
+      ...art,
+      data: art.data.map(t => {
+        if (!t) return t
+        const [r, g, b, a] = channels(t)
+        const l = (r * 0.35 + g * 0.5 + b * 0.15) / 255
+        const to = [58 + 143 * l, 42 + 126 * l, 51 + 68 * l]
+        return (
+          (a << 24)
+          | (Math.round(b + (to[2] - b) * amount) << 16)
+          | (Math.round(g + (to[1] - g) * amount) << 8)
+          | Math.round(r + (to[0] - r) * amount)
+        ) >>> 0
+      }),
+    }
+
+const shades = new Map<number, HTMLCanvasElement>()
+export function shadeOf(w: number): HTMLCanvasElement {
+  const existing = shades.get(w)
+  if (existing) return existing
+  const made = toCanvas(groundShadow(w, Math.round(w * 0.3) + 2))
+  shades.set(w, made)
+  return made
+}
+
+let hedgesCache: Hedge[][] | null = null
+let thornsCache: { low: Tuft[]; high: Tuft[] } | null = null
+
+function getHedges(): Hedge[][] {
+  if (hedgesCache) return hedgesCache
+  hedgesCache = PETALS.map(p =>
+    Array.from({ length: 9 }, (_, i) => {
+      const t = thicket('low', i, p)
+      return { art: DRY.map(d => toCanvas(browned(t.art, d))), ax: t.anchor.x, ay: t.anchor.y }
+    }),
+  )
+  return hedgesCache
+}
+
+function getThorns(): { low: Tuft[]; high: Tuft[] } {
+  if (thornsCache) return thornsCache
+  const build = (kind: 'low' | 'high'): Tuft[] =>
+    Array.from({ length: 9 }, (_, i) => {
+      const t = thicket(kind, i)
+      const art = toCanvas(t.art)
+      const whole = document.createElement('canvas')
+      const s = shadeOf(kind === 'high' ? 40 : 22)
+      whole.width = art.width
+      whole.height = art.height
+      const ctx = whole.getContext('2d')
+      if (ctx) {
+        ctx.drawImage(s, t.anchor.x - (s.width >> 1) + 2, t.anchor.y - (s.height >> 1))
+        ctx.drawImage(art, 0, 0)
+      }
+      return { art, ax: t.anchor.x, ay: t.anchor.y, whole }
+    })
+  thornsCache = { low: build('low'), high: build('high') }
+  return thornsCache
+}
+
+export interface Bush {
+  kind: 'bush'
+  x: number
+  y: number
+  tx: number
+  ty: number
+  v: number
+  roll: number
+  thin: boolean
+  high: boolean
+  now: 0 | 1 | 2
+  want: 0 | 1 | 2
+  g: number
+  gone?: boolean
+}
+
+export interface Standing {
+  kind: 'stands'
+  x: number
+  y: number
+  tx: number
+  ty: number
+  frames: HTMLCanvasElement[]
+  pale: HTMLCanvasElement | null
+  ax: number
+  ay: number
+  shade: number
+  pace: number
+  gone?: boolean
+}
+
+export function stands(
+  art: Sprite | Sprite[],
+  x: number,
+  y: number,
+  ax: number,
+  ay: number,
+  shade: number,
+  pace = 0,
+): Standing {
+  const list = Array.isArray(art) ? art : [art]
+  return {
+    kind: 'stands',
+    x,
+    y,
+    tx: x / T,
+    ty: (y - 3) / T,
+    frames: list.map(toCanvas),
+    pale: toCanvas(paleOf(list[0])),
+    ax,
+    ay,
+    shade,
+    pace,
+  }
+}
+
+export interface Actor {
+  y: number
+  draw: (paper: CanvasRenderingContext2D, cx: number, cy: number) => void
+}
+
+export interface Disc {
+  x: number
+  y: number
+  r: number
+  ring: number
+}
+
+export interface Light {
+  /** Brightness in [0, 1]. */
+  power: number
+  flare: number
+  /** Hedge dryness step 0..3. */
+  dry: number
+}
+
+/** Offscreen 1:1 art-pixel canvas pair that grows monotonically. */
+export class Stage {
+  readonly canvas = document.createElement('canvas')
+  readonly paper = this.canvas.getContext('2d')!
+  readonly lit = document.createElement('canvas')
+  readonly light = this.lit.getContext('2d')!
+  ground!: ImageData
+  over!: ImageData
+  out!: Uint32Array
+  top!: Uint32Array
+  w = 0
+  h = 0
+  dirty: [number, number] | null = null
+
+  fit(w: number, h: number): void {
+    if (w <= this.w && h <= this.h) return
+    this.w = Math.max(this.w, w)
+    this.h = Math.max(this.h, h)
+    this.dirty = null
+    for (const c of [this.canvas, this.lit]) {
+      c.width = this.w
+      c.height = this.h
+    }
+    this.ground = this.paper.createImageData(this.w, this.h)
+    this.over = this.light.createImageData(this.w, this.h)
+    this.out = new Uint32Array(this.ground.data.buffer)
+    this.top = new Uint32Array(this.over.data.buffer)
+  }
+}
+
+const GLOW: readonly Color[] = [RAMPS.gold[3], RAMPS.gold[4], RAMPS.gold[5], color('ffffff')]
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16)
+const shine = (d: number): number =>
+  Math.abs(d) < 0.1
+    ? 1.25
+    : d > 0
+      ? d < 2.3 ? 0.86 * (1 - d / 2.3) ** 1.7 : 0
+      : d > -1.25 ? 0.8 * (1 + d / 1.25) ** 1.5 : 0
+const TINT = [0.3, 0.5, 0.68, 0.9] as const
+
+const WAVE_CSS = css(RAMPS.water[5])
+const SPARK_WARM_CSS = css(color('ffd75e'))
+const SPARK_BRIGHT_CSS = css(color('fff6cf'))
+const SPARK_CORE_CSS = css(color('ffffff'))
+const SPARK_HALO_CSS = css(color('ffe58a'))
+
+export interface Plan {
+  w: number
+  h: number
+  live: Uint32Array
+  pale: Uint32Array
+  wet: Uint8Array
+  rag: Float32Array
+  squeeze?: Float32Array
+  things: (Bush | Standing)[]
+  tall: number
+  edge?: { thorns: number; hedge: number }
+}
+
+export class RingScene {
+  readonly w: number
+  readonly h: number
+  readonly pw: number
+  readonly ph: number
+  lights: Light[] = []
+  discs: Disc[] = []
+  private readonly rows: (Bush | Standing)[][]
+  private readonly S: Float32Array
+  private readonly owner: Uint8Array
+  private readonly mode: Uint8Array
+  private readonly stirring = new Set<Bush>()
+  private rim: { x: number; y: number }[] = []
+  private readonly gw: number
+  private readonly gh: number
+
+  constructor(readonly plan: Plan) {
+    this.w = plan.w
+    this.h = plan.h
+    this.pw = plan.w * T
+    this.ph = plan.h * T
+    this.gw = plan.w * 2 + 1
+    this.gh = plan.h * 2 + 1
+    this.S = new Float32Array(this.gw * this.gh).fill(-99)
+    this.owner = new Uint8Array(this.gw * this.gh)
+    this.mode = new Uint8Array(plan.w * 2 * plan.h * 2)
+    this.rows = Array.from({ length: plan.h + 2 }, () => [])
+    for (const t of plan.things) {
+      this.rows[Math.max(0, Math.min(plan.h + 1, Math.floor(t.y / T)))].push(t)
+    }
+    for (const row of this.rows) row.sort((a, b) => a.y - b.y || a.x - b.x)
+  }
+
+  get isStirring(): boolean {
+    return this.stirring.size > 0
+  }
+
+  at(x: number, y: number): number {
+    const r = Math.max(0, Math.min(this.gh - 1, Math.round(y * 2)))
+    const c = Math.max(0, Math.min(this.gw - 1, Math.round(x * 2)))
+    return this.S[r * this.gw + c]
+  }
+
+  lightAt(x: number, y: number): Light | undefined {
+    const r = Math.max(0, Math.min(this.gh - 1, Math.round(y * 2)))
+    const c = Math.max(0, Math.min(this.gw - 1, Math.round(x * 2)))
+    return this.lights[this.owner[r * this.gw + c]]
+  }
+
+  lay(discs: Disc[], lights: Light[], quick = false): void {
+    this.discs = discs
+    this.lights = lights
+    const { S, owner, gw, gh, mode } = this
+    const { rag, squeeze } = this.plan
+    S.fill(-99)
+
+    for (const d of discs) {
+      if (d.r <= 0) continue
+      const reach = d.r + 6
+      const y0 = Math.max(0, Math.floor((d.y - reach) * 2))
+      const y1 = Math.min(gh - 1, Math.ceil((d.y + reach) * 2))
+      for (let j = y0; j <= y1; j += 1) {
+        const k = squeeze ? squeeze[j] : 1
+        const dy = j / 2 - d.y
+        const x0 = Math.max(0, Math.floor((d.x - reach / k) * 2))
+        const x1 = Math.min(gw - 1, Math.ceil((d.x + reach / k) * 2))
+        for (let i = x0; i <= x1; i += 1) {
+          const v = d.r - Math.hypot((i / 2 - d.x) * k, dy)
+          const n = j * gw + i
+          if (v > S[n]) {
+            S[n] = v
+            owner[n] = d.ring
+          }
+        }
+      }
+    }
+
+    for (let n = 0; n < S.length; n += 1) if (S[n] > -90) S[n] += rag[n]
+
+    for (let j = 0; j < gh - 1; j += 1) {
+      for (let i = 0; i < gw - 1; i += 1) {
+        const n = j * gw + i
+        const a = S[n]
+        const b = S[n + 1]
+        const c = S[n + gw]
+        const d = S[n + gw + 1]
+        const low = Math.min(a, b, c, d)
+        const high = Math.max(a, b, c, d)
+        mode[j * (gw - 1) + i] = high < LINE - 1.4 ? 0 : low > LINE + 2.5 ? 1 : 2
+      }
+    }
+
+    this.rim = []
+    for (let y = 0; y < this.h; y += 1) {
+      for (let x = 0; x < this.w; x += 1) {
+        if (!this.plan.wet[y * this.w + x] && Math.abs(this.at(x + 0.5, y + 0.5) - LINE) <= 1) {
+          this.rim.push({ x, y })
+        }
+      }
+    }
+
+    const { thorns, hedge } = this.plan.edge ?? { thorns: -1.55, hedge: 1.55 }
+    for (const row of this.rows) {
+      for (const b of row) {
+        if (b.kind !== 'bush') continue
+        const s = this.at(b.tx, b.ty)
+        const south = Math.max(s, this.at(b.tx, b.ty - 1.5) - 0.2)
+        b.want = s > 0.25 && s < hedge
+          ? b.roll > 0.16 && !b.thin ? 2 : 0
+          : south < thorns && b.roll > (b.thin ? 0.82 : 0.36) ? 1 : 0
+        if (quick) {
+          b.now = b.want
+          b.g = b.now ? 1 : 0
+          this.stirring.delete(b)
+        } else if (b.want !== b.now || (b.now && b.g < 1)) {
+          this.stirring.add(b)
+        }
+      }
+    }
+  }
+
+  clear(x: number, y: number, r: number): void {
+    for (let j = Math.max(0, Math.floor(y - r)); j <= Math.min(this.h + 1, Math.ceil(y + r)); j += 1) {
+      for (const t of this.rows[j]) {
+        if (Math.hypot(t.x / T - x, t.y / T - y) < r) t.gone = true
+      }
+    }
+  }
+
+  tick(dt: number): void {
+    for (const b of this.stirring) {
+      if (b.want === b.now) {
+        b.g = b.now ? Math.min(1, b.g + dt * 2.6) : 0
+        if (b.g === 1 || !b.now) this.stirring.delete(b)
+      } else if (b.now === 1 && b.want === 2) {
+        b.now = 2
+      } else {
+        b.g -= dt * 2.6
+        if (b.g <= 0) {
+          b.g = 0
+          b.now = b.want
+        }
+      }
+    }
+  }
+
+  paint(stage: Stage, cx: number, cy: number, vw: number, vh: number, clock: number, actors: Actor[]): void {
+    const { paper, light, out, top } = stage
+    const { live, pale, wet } = this.plan
+    const { S, owner, mode, gw, pw, ph, lights } = this
+    const stride = stage.w
+    const thorns = getThorns()
+    const hedges = getHedges()
+
+    if (stage.dirty) {
+      top.fill(0, stage.dirty[0] * stride, (stage.dirty[1] + 1) * stride)
+      light.clearRect(0, stage.dirty[0], stride, stage.dirty[1] - stage.dirty[0] + 1)
+    }
+    stage.dirty = null
+
+    const x0 = Math.max(0, -cx)
+    const x1 = Math.min(vw, pw - cx)
+    const y0 = Math.max(0, -cy)
+    const y1 = Math.min(vh, ph - cy)
+    let first = -1
+    let last = -1
+
+    for (let py = 0; py < vh; py += 1) {
+      const o = py * stride
+      if (py < y0 || py >= y1 || x1 <= x0) {
+        out.fill(0, o, o + vw)
+        continue
+      }
+      if (x0 > 0) out.fill(0, o, o + x0)
+      if (x1 < vw) out.fill(0, o + x1, o + vw)
+      const wy = cy + py
+      const j = wy >> 3
+      const v = (wy & 7) / 8
+      const base = wy * pw + cx
+      const row = j * (gw - 1)
+      const dotRow = (wy & 3) * 4
+
+      for (let px = x0; px < x1;) {
+        const i = (cx + px) >> 3
+        const m = mode[row + i]
+        const e = Math.min(x1, ((i + 1) << 3) - cx)
+        if (m === 0) {
+          for (; px < e; px += 1) out[o + px] = pale[base + px]
+        } else if (m === 1) {
+          for (; px < e; px += 1) out[o + px] = live[base + px]
+        } else {
+          const n = j * gw + i
+          const a = S[n]
+          const b = S[n + 1]
+          const c = S[n + gw]
+          const d2 = S[n + gw + 1]
+          const lit = lights[owner[n]]
+          const power = lit ? 0.1 + 0.9 * lit.power ** 0.8 : 0
+          const flare = lit ? lit.flare : 0
+          for (; px < e; px += 1) {
+            const wx = cx + px
+            const u = (wx & 7) / 8
+            const s = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d2 * u) * v
+            const dots = BAYER[dotRow + (wx & 3)]
+            const water = wet[(wy >> 4) * this.w + (wx >> 4)] === 1
+            const d = s - LINE
+            let tone = d + (dots - 0.5) * 0.22 > 0 ? live[base + px] : pale[base + px]
+            if (d < 2.4 && d > -1.3) {
+              let l = shine(d) * power * (0.84 + 0.2 * Math.sin((wx + wy * 0.7) / 19 - clock * 2.4))
+                + flare * 0.5 * Math.max(0, 1 - Math.abs(d) / 2.2)
+              if (water) l *= 0.34
+              const level = Math.min(4, Math.floor(l * 4 + dots * 0.95))
+              if (level > 0) {
+                const g = GLOW[level - 1]
+                const k = TINT[level - 1]
+                const r0 = tone & 255
+                const g0 = (tone >>> 8) & 255
+                const b0 = (tone >>> 16) & 255
+                tone = (
+                  0xff000000
+                  | (Math.round(b0 + (((g >>> 16) & 255) - b0) * k) << 16)
+                  | (Math.round(g0 + (((g >>> 8) & 255) - g0) * k) << 8)
+                  | Math.round(r0 + ((g & 255) - r0) * k)
+                ) >>> 0
+              }
+              if (l > 0.12) {
+                top[o + px] = ((Math.min(255, Math.round(l * 120)) << 24) | 0x0062c8ff) >>> 0
+                if (first < 0) first = py
+                last = py
+              }
+            }
+            out[o + px] = tone
+          }
+        }
+      }
+    }
+
+    paper.putImageData(stage.ground, 0, 0, 0, 0, vw, vh)
+    if (first >= 0) {
+      light.putImageData(stage.over, 0, 0, 0, first, vw, last - first + 1)
+      stage.dirty = [first, last]
+    }
+
+    // Open-water crests
+    paper.fillStyle = WAVE_CSS
+    for (let ty = Math.max(0, cy >> 4); ty <= Math.min(this.h - 1, (cy + vh) >> 4); ty += 1) {
+      for (let tx = Math.max(0, cx >> 4); tx <= Math.min(this.w - 1, (cx + vw) >> 4); tx += 1) {
+        if (!wet[ty * this.w + tx] || hash2(tx, ty, 201) < 0.9) continue
+        const turn = clock * 0.35 + hash2(tx, ty, 202) * 7
+        const u = turn % 1
+        const long = Math.round(Math.sin(u * Math.PI) * 7)
+        if (long > 1) paper.fillRect(tx * T - cx + 8 - (long >> 1) + Math.round(u * 5), ty * T - cy + 8, long, 1)
+      }
+    }
+
+    const from = Math.max(0, (cy >> 4) - 1)
+    const to = Math.min(this.rows.length - 1, ((cy + vh) >> 4) + this.plan.tall)
+    const left = cx - 70
+    const right = cx + vw + 70
+    actors.sort((a, b) => a.y - b.y)
+    let next = 0
+    while (next < actors.length && actors[next].y < from * T) actors[next++].draw(paper, cx, cy)
+
+    for (let r = from; r <= to; r += 1) {
+      for (const t of this.rows[r]) {
+        while (next < actors.length && actors[next].y <= t.y) actors[next++].draw(paper, cx, cy)
+        if (t.x < left || t.x > right || t.gone) continue
+        if (t.kind === 'bush') {
+          if (!t.now || t.g <= 0) continue
+          const x = Math.round(t.x - cx)
+          const y = Math.round(t.y - cy)
+          let art: HTMLCanvasElement
+          let ax: number
+          let ay: number
+          if (t.now === 1) {
+            const k = (t.high ? thorns.high : thorns.low)[t.v % 9]
+            if (t.g >= 1) {
+              paper.drawImage(k.whole, x - k.ax, y - k.ay)
+              continue
+            }
+            art = k.art
+            ax = k.ax
+            ay = k.ay
+          } else {
+            const k = hedges[t.v % 3][(t.v >> 2) % 9]
+            art = k.art[this.lightAt(t.tx, t.ty)?.dry ?? 0]
+            ax = k.ax
+            ay = k.ay
+          }
+          const s = shadeOf(t.high ? 40 : 22)
+          paper.drawImage(s, x - (s.width >> 1) + 2, y - (s.height >> 1))
+          const h = t.g >= 1 ? art.height : Math.round(art.height * t.g)
+          if (h > 0) paper.drawImage(art, 0, 0, art.width, h, x - ax, y - ay + art.height - h, art.width, h)
+        } else {
+          const x = Math.round(t.x - cx)
+          const y = Math.round(t.y - cy)
+          const open = this.at(t.tx, t.ty) > LINE
+          if (t.shade) {
+            const s = shadeOf(t.shade)
+            paper.drawImage(s, x - (s.width >> 1) + 2, y - (s.height >> 1))
+          }
+          paper.drawImage(
+            open || !t.pale ? t.frames[t.pace ? Math.floor(clock * t.pace + t.x) % t.frames.length : 0] : t.pale,
+            x - t.ax,
+            y - t.ay,
+          )
+        }
+      }
+    }
+    while (next < actors.length) actors[next++].draw(paper, cx, cy)
+
+    if (first >= 0) {
+      paper.globalCompositeOperation = 'lighter'
+      paper.drawImage(stage.lit, 0, first, vw, last - first + 1, 0, first, vw, last - first + 1)
+      paper.globalCompositeOperation = 'source-over'
+    }
+
+    // Sparks rising from the glowing edge
+    for (const { x: tx, y: ty } of this.rim) {
+      const sx = tx * T - cx
+      const sy = ty * T - cy
+      if (sx < -T || sy < -T || sx > vw || sy > vh + T) continue
+      const lit = this.lightAt(tx + 0.5, ty + 0.5)
+      if (!lit) continue
+      for (let n = 0; n < 2; n += 1) {
+        const span = 1.3 + hash2(tx, ty, 70 + n) * 1.1
+        const turn = clock / span + hash2(tx, ty, 80 + n) * 9
+        const round = Math.floor(turn)
+        const u = turn - round
+        if (hash2(tx, ty * 7 + n, round) > (0.1 + 0.9 * lit.power ** 0.8) * 0.95 + lit.flare) continue
+        let bx = 0
+        let by = 0
+        let least = 9
+        for (let q = 0; q < 4; q += 1) {
+          const x = tx + hash2(tx + q, ty, round + 90 + n)
+          const y = ty + hash2(tx, ty + q, round + 95 + n)
+          const d = Math.abs(this.at(x, y) - LINE)
+          if (d < least) {
+            least = d
+            bx = x
+            by = y
+          }
+        }
+        if (least < 0.45) {
+          spark(
+            paper,
+            Math.round(bx * T - cx),
+            Math.round(by * T - cy - 2 - u * 13),
+            u < 0.15 || u > 0.85 ? 0 : u < 0.3 || u > 0.65 ? 1 : 2 + (hash2(tx, ty, round) > 0.6 ? 1 : 0),
+            u > 0.7 ? SPARK_WARM_CSS : SPARK_BRIGHT_CSS,
+          )
+        }
+      }
+    }
+  }
+}
+
+export function spark(paper: CanvasRenderingContext2D, x: number, y: number, size: number, tone: string): void {
+  paper.fillStyle = tone
+  paper.fillRect(x, y, 1, 1)
+  if (size > 0) {
+    paper.fillRect(x - 1, y, 3, 1)
+    paper.fillRect(x, y - 1, 1, 3)
+  }
+  if (size > 1) {
+    paper.fillStyle = SPARK_CORE_CSS
+    paper.fillRect(x - 2, y, 5, 1)
+    paper.fillRect(x, y - 2, 1, 5)
+  }
+  if (size > 2) {
+    paper.fillStyle = SPARK_HALO_CSS
+    paper.fillRect(x - 3, y, 1, 1)
+    paper.fillRect(x + 3, y, 1, 1)
+    paper.fillRect(x, y - 3, 1, 1)
+    paper.fillRect(x, y + 3, 1, 1)
+  }
+}
+
+// --- Populating flora, peaks and bushes on a map page ---
+type Kit = { art: Sprite; ax: number; ay: number }
+type PlantKey = 'pine' | 'palm' | 'oak' | 'birch' | 'olive' | 'agave' | 'banana' | 'cactus' | 'snowy'
+
+let floraCache: { plants: Record<PlantKey, Kit[]>; peak: Kit; crag: Kit } | null = null
+
+function getFlora(): { plants: Record<PlantKey, Kit[]>; peak: Kit; crag: Kit } {
+  if (floraCache) return floraCache
+  const grown = (kind: Parameters<typeof plant>[0], size: number, snowy = false): Kit[] =>
+    [0, 1, 2, 3].map(v => {
+      const art = plant(kind, 40 + v * 17 + kind.length, size, snowy)
+      return { art, ax: art.width >> 1, ay: art.height - 2 }
+    })
+  const orn = ornamentArt()
+  const hill = (kind: 'peak' | 'crag'): Kit => {
+    const art = twice(orn[kind][0])
+    return { art, ax: art.width >> 1, ay: art.height - 2 }
+  }
+  floraCache = {
+    plants: {
+      pine: grown('pine', 0.55),
+      palm: grown('palm', 0.55),
+      oak: grown('oak', 0.55),
+      birch: grown('birch', 0.55),
+      olive: grown('olive', 0.55),
+      agave: grown('agave', 0.55),
+      banana: grown('banana', 0.55),
+      cactus: grown('cactus', 0.5),
+      snowy: grown('pine', 0.55, true),
+    },
+    peak: hill('peak'),
+    crag: hill('crag'),
+  }
+  return floraCache
+}
+
+const WOODS: Record<Kind, { list: readonly PlantKey[]; grove: number; open: number }> = {
+  jungle: { list: ['palm', 'oak', 'banana', 'oak'], grove: 0.4, open: 0.13 },
+  temperate: { list: ['oak', 'oak', 'birch', 'pine'], grove: 0.34, open: 0.08 },
+  taiga: { list: ['pine', 'pine', 'pine', 'birch'], grove: 0.42, open: 0.2 },
+  savanna: { list: ['olive', 'oak'], grove: 0.14, open: 0.04 },
+  steppe: { list: ['birch'], grove: 0.04, open: 0.008 },
+  desert: { list: ['palm'], grove: 0.03, open: 0.008 },
+  tundra: { list: ['pine'], grove: 0.04, open: 0.004 },
+  rock: { list: ['pine'], grove: 0.16, open: 0.05 },
+  snowcap: { list: ['snowy'], grove: 0.1, open: 0.03 },
+  ice: { list: ['snowy'], grove: 0, open: 0 },
+}
+
+export function sceneOfPage(page: Page, places: readonly { x: number; y: number }[]): RingScene {
+  const { at, ground, kind, high } = page
+  const { plants, peak, crag } = getFlora()
+  const things: (Bush | Standing)[] = []
+  const near = new Uint8Array(PW * PH)
+  const west = at.lon > -170 && at.lon < -30
+
+  for (const p of places) {
+    for (let y = Math.floor(p.y) - 4; y <= p.y + 3; y += 1) {
+      for (let x = Math.floor(p.x) - 3; x <= p.x + 3; x += 1) {
+        if (x >= 0 && y >= 0 && x < PW && y < PH) {
+          const d = Math.hypot(x + 0.5 - p.x, y + 0.9 - p.y)
+          if (d < 2.6) near[y * PW + x] = Math.max(near[y * PW + x], d < 1.9 ? 2 : 1)
+        }
+      }
+    }
+  }
+
+  const trail = (x: number, y: number) => x >= 0 && y >= 0 && x < PW && y < PH && ground[y * PW + x] === GROUND.trail
+
+  for (let y = 0; y < PH; y += 1) {
+    for (let x = 0; x < PW; x += 1) {
+      const n = y * PW + x
+      if (ground[n] === GROUND.sea) continue
+      const X = x + at.from
+      const Y = y + at.row * 777
+      const c = hash2(X, Y, 61)
+      const px = (x + 0.5) * T + (hash2(X, Y, 51) - 0.5) * 9
+      const py = (y + 1) * T + (hash2(X, Y, 52) - 0.5) * 7
+      const up = high[n] / 100
+
+      things.push({
+        kind: 'bush',
+        x: px,
+        y: py + 4,
+        tx: x + 0.5,
+        ty: y + 0.8,
+        v: Math.floor(c * 9000),
+        roll: hash2(X, Y, 62),
+        thin: trail(x, y) || near[n] > 1,
+        high: false,
+        now: 0,
+        want: 0,
+        g: 0,
+      })
+
+      if (
+        ground[n] !== GROUND.land
+        || near[n]
+        || trail(x, y)
+        || trail(x + 1, y)
+        || trail(x - 1, y)
+        || trail(x, y + 1)
+        || trail(x, y - 1)
+      ) {
+        continue
+      }
+
+      const landKind = KINDS[kind[n]]
+      const woods = WOODS[landKind]
+      const grove = noise2(X / 6, Y / 6, 60)
+      if (up > 0.46 && c < 0.4) {
+        const k = up > 0.7 ? peak : crag
+        things.push(stands(k.art, px, py, k.ax, k.ay, 20))
+      } else if (c < (grove > 0.55 ? woods.grove : woods.open)) {
+        const list: readonly PlantKey[] = west && landKind === 'desert'
+          ? ['cactus', 'cactus', 'agave']
+          : west && landKind === 'savanna'
+            ? [...woods.list, 'agave']
+            : woods.list
+        const k = plants[list[Math.floor(hash2(X, Y, 63) * list.length)]][Math.floor(hash2(X, Y, 64) * 4)]
+        things.push(stands(k.art, px, py, k.ax, k.ay, 13))
+      }
+    }
+  }
+
+  const cos = Math.cos(at.lat * RAD)
+  const squeeze = Float32Array.from({ length: PH * 2 + 1 }, (_, j) =>
+    Math.max(0.02, Math.cos(Math.max(-89, Math.min(89, at.lat - (j / 2 - PH / 2) * KM / DEG)) * RAD)) / cos,
+  )
+
+  return new RingScene({
+    w: PW,
+    h: PH,
+    live: page.live,
+    pale: page.pale,
+    wet: Uint8Array.from(ground, g => (g === GROUND.sea ? 1 : 0)),
+    rag: page.rag,
+    squeeze,
+    things,
+    tall: 4,
+  })
+}

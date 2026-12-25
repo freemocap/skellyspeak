@@ -1,0 +1,1226 @@
+# Authored places on the globe: 42 in Central America, then 76 landing places elsewhere.
+schema_version: 1
+revision: 2026-12-25
+places:
+  - id: copan
+    name: Copán
+    kind: village
+    lat: 14.84
+    lon: -89.14
+    known_for: signs carved in stone
+    icon: null
+    landing: false
+    who: a stone carver
+    gives: "where you begin: the guide and the first words"
+    tale: "{Way} is Copán. They carve signs into stone there, so that nobody can say they forgot."
+  - id: suchitoto
+    name: Suchitoto
+    kind: village
+    lat: 13.94
+    lon: -89.03
+    known_for: blue dye
+    icon: null
+    landing: false
+    who: a dyer with blue hands
+    gives: blue cloth
+    tale: In Suchitoto, {way}, everybody has blue hands. It is only dye. Probably.
+  - id: la-esperanza
+    name: La Esperanza
+    kind: village
+    lat: 14.31
+    lon: -88.18
+    known_for: the biggest potato market
+    icon: null
+    landing: false
+    who: a potato seller who names every potato
+    gives: potatoes, and gossip from everywhere
+    tale: "{Way} is La Esperanza. Somebody there knows forty kinds of potato by name."
+  - id: livingston
+    name: Livingston
+    kind: village
+    lat: 15.83
+    lon: -88.75
+    known_for: coconut bread
+    icon: null
+    landing: false
+    who: a baker with something under the hat
+    gives: coconut bread
+    tale: "{Way}, where the river meets the sea, is Livingston. You smell the bread before you see it."
+  - id: chamelco
+    name: San Juan Chamelco
+    kind: village
+    lat: 15.42
+    lon: -90.33
+    known_for: cardamom
+    icon: null
+    landing: false
+    who: a cardamom farmer who is missing a hat
+    gives: spices
+    tale: San Juan Chamelco is {way}. When it smells of cardamom, you are nearly there.
+  - id: atitlan
+    name: Santiago Atitlán
+    kind: village
+    lat: 14.64
+    lon: -91.23
+    known_for: birds sewn onto cloth
+    icon: null
+    landing: false
+    who: somebody sewing on the forty-first bird
+    gives: belts with birds on them
+    tale: "{Way} is Santiago Atitlán. They sew birds there that look as if they might fly off."
+  - id: flores
+    name: Flores
+    kind: village
+    lat: 16.93
+    lon: -89.89
+    known_for: a village on an island in a lake
+    icon: null
+    landing: false
+    who: a boatman who cannot swim
+    gives: a boat across the lake
+    tale: Flores is {way}, on an island. The boatman cannot swim, so the boat goes very carefully.
+  - id: san-ignacio
+    name: San Ignacio
+    kind: village
+    lat: 17.16
+    lon: -88.95
+    known_for: a very spicy sauce
+    icon: null
+    landing: false
+    who: a cook who cries at work
+    gives: a spicy sauce
+    tale: In San Ignacio, {way}, they make a sauce so spicy that it made my uncle sing.
+  - id: placencia
+    name: Placencia
+    kind: village
+    lat: 16.51
+    lon: -88.37
+    known_for: the narrowest main street anywhere
+    icon: null
+    landing: false
+    who: a fisher and the fisher’s cat
+    gives: fish
+    tale: "{Way} is Placencia. The main street is so narrow that you have to say hello."
+  - id: san-cristobal
+    name: San Cristóbal
+    kind: village
+    lat: 16.74
+    lon: -92.64
+    known_for: amber
+    icon: null
+    landing: false
+    who: a polisher with a fly in amber
+    gives: amber, with or without a fly
+    tale: "{Way}, up in the cold, is San Cristóbal. They have a fly there that is older than the mountains."
+  - id: paredon
+    name: Paredón
+    kind: village
+    lat: 16.05
+    lon: -93.87
+    known_for: shrimp nets
+    icon: null
+    landing: false
+    who: a net mender
+    gives: nets
+    tale: In Paredón, {way}, they mend nets all day and eat shrimp all night.
+  - id: bacalar
+    name: Bacalar
+    kind: village
+    lat: 18.68
+    lon: -88.39
+    known_for: a lagoon in seven blues
+    icon: null
+    landing: false
+    who: a painter who has only found six
+    gives: paint
+    tale: "{Way} is Bacalar. The lagoon has seven blues, and somebody has been looking for the seventh for years."
+  - id: valladolid
+    name: Valladolid
+    kind: village
+    lat: 20.55
+    lon: -88.6
+    known_for: hammocks
+    icon: null
+    landing: false
+    who: a hammock maker who has never tried one
+    gives: a hammock
+    tale: In Valladolid, {way}, you have to lie down to buy a hammock.
+  - id: champoton
+    name: Champotón
+    kind: village
+    lat: 19.3
+    lon: -90.6
+    known_for: pirate stories
+    icon: null
+    landing: false
+    who: somebody whose grandfather was not a pirate
+    gives: old maps
+    tale: "{Way} is Champotón. Do not ask about pirates, or you will still be there tomorrow."
+  - id: trujillo
+    name: Trujillo
+    kind: village
+    lat: 15.8
+    lon: -85.95
+    known_for: a very long pier
+    icon: null
+    landing: false
+    who: a pier painter who never finishes
+    gives: boats to the islands
+    tale: Trujillo is {way}. When they have finished painting the pier, they start again at the other end.
+  - id: oak-ridge
+    name: Oak Ridge
+    kind: village
+    lat: 16.39
+    lon: -86.35
+    known_for: wooden boats
+    icon: null
+    landing: false
+    who: a boat builder
+    gives: a boat of your own
+    tale: "{Way}, across the water, is Oak Ridge. They build boats out of doors, because no house is big enough."
+  - id: brus
+    name: Brus Laguna
+    kind: village
+    lat: 15.6
+    lon: -84.55
+    known_for: canoes cut from one tree
+    icon: null
+    landing: false
+    who: a canoe maker
+    gives: a canoe
+    tale: "{Way} is Brus Laguna. One tree, one canoe, no nails."
+  - id: bilwi
+    name: Bilwi
+    kind: village
+    lat: 14.04
+    lon: -83.55
+    known_for: lobster soup for a whole street
+    icon: null
+    landing: false
+    who: a cook with one enormous pot
+    gives: soup for everybody
+    tale: In Bilwi, {way}, there is a pot so big that it takes two people to stir it.
+  - id: bluefields
+    name: Bluefields
+    kind: village
+    lat: 12.05
+    lon: -83.95
+    known_for: dancing all of May
+    icon: null
+    landing: false
+    who: a shoe mender who starts in April
+    gives: shoes to dance in
+    tale: "{Way} is Bluefields. They dance all of May there, and practice in April."
+  - id: matagalpa
+    name: Matagalpa
+    kind: village
+    lat: 12.95
+    lon: -85.8
+    known_for: black pottery and coffee
+    icon: null
+    landing: false
+    who: a potter who drinks a lot of coffee
+    gives: cups
+    tale: Matagalpa is {way}. The cups are black there, and so is the coffee.
+  - id: san-juan
+    name: San Juan de Oriente
+    kind: village
+    lat: 11.88
+    lon: -86.25
+    known_for: a kiln in every yard
+    icon: null
+    landing: false
+    who: two potters who do not speak to each other
+    gives: plates
+    tale: In San Juan de Oriente, {way}, every yard has a kiln, and two of the potters have not spoken since the blue plate.
+  - id: nicoya
+    name: Nicoya
+    kind: village
+    lat: 10.15
+    lon: -85.4
+    known_for: people over a hundred years old
+    icon: null
+    landing: false
+    who: a young one, ninety-one
+    gives: advice
+    tale: "{Way} is Nicoya. My grandmother went there, and they called her child."
+  - id: sarchi
+    name: Sarchí
+    kind: village
+    lat: 10.12
+    lon: -84.3
+    known_for: painted ox carts
+    icon: null
+    landing: false
+    who: a cart painter
+    gives: a painted cart
+    tale: In Sarchí, {way}, they paint ox carts so beautifully that the oxen walk slower.
+  - id: cahuita
+    name: Cahuita
+    kind: village
+    lat: 9.75
+    lon: -82.95
+    known_for: calypso and chocolate
+    icon: null
+    landing: false
+    who: a singer who makes up songs about visitors
+    gives: chocolate
+    tale: "{Way} is Cahuita. Tell the singer your name, and by evening there is a song about you."
+  - id: boquete
+    name: Boquete
+    kind: village
+    lat: 8.75
+    lon: -82.35
+    known_for: flowers, and rain without clouds
+    icon: null
+    landing: false
+    who: a gardener under an umbrella
+    gives: flowers
+    tale: Boquete is {way}. It rains there out of a blue sky, and nobody minds, because of the flowers.
+  - id: santa-fe
+    name: Santa Fe
+    kind: village
+    lat: 8.5
+    lon: -81.05
+    known_for: orchids
+    icon: null
+    landing: false
+    who: an orchid finder
+    gives: orchids
+    tale: "{Way} is Santa Fe. Somebody there looks for orchids with a ladder and a lot of patience."
+  - id: bus
+    name: The broken-down bus
+    kind: sight
+    lat: 14.55
+    lon: -90.2
+    known_for: a whole band in it, going nowhere
+    icon: bus
+    landing: false
+    who: a driver, and a band that is late for a birthday
+    gives: "once it runs: a ride between free villages"
+    tale: A bus broke down {way}. The people in it have started to sing.
+  - id: cave
+    name: The glowing cave
+    kind: sight
+    lat: 14.95
+    lon: -86
+    known_for: light, and nobody knows who switched it on
+    icon: cave
+    landing: false
+    who: a cave guide who counts everybody twice
+    gives: a stone that glows
+    tale: "{Way} there is a cave that glows in the dark. Nobody knows who left the light on."
+  - id: temple
+    name: The temple above the trees
+    kind: sight
+    lat: 17.35
+    lon: -90.3
+    known_for: the view from the top
+    icon: temple
+    landing: false
+    who: somebody counting the steps
+    gives: from the top you see places farther off
+    tale: "{Way} a temple sticks out of the trees. I have counted its steps twice and got two answers."
+  - id: pools
+    name: The turquoise pools
+    kind: sight
+    lat: 15.35
+    lon: -89.75
+    known_for: water to jump into
+    icon: pools
+    landing: false
+    who: a lifeguard who is afraid of water
+    gives: a swim
+    tale: "{Way} there are pools as blue as paint. You can jump in. The lifeguard will not."
+  - id: ceiba
+    name: The great ceiba
+    kind: sight
+    lat: 16.3
+    lon: -91.35
+    known_for: shade for a whole village
+    icon: ceiba
+    landing: false
+    who: an old storyteller
+    gives: a new story each time
+    tale: There is a tree {way} that is so wide, a whole village takes its nap under it.
+  - id: cenote
+    name: The cenote
+    kind: sight
+    lat: 19.75
+    lon: -87.9
+    known_for: a round hole full of sky
+    icon: cenote
+    landing: false
+    who: a diver looking for a hat
+    gives: things people have dropped
+    tale: "{Way} there is a round hole full of water. People drop things into it. Mostly hats."
+  - id: salt
+    name: The pink salt lake
+    kind: sight
+    lat: 21.35
+    lon: -88.3
+    known_for: pink water, white hills
+    icon: salt
+    landing: false
+    who: a salt raker and a flamingo
+    gives: salt
+    tale: "{Way} there is a pink lake. I know how that sounds."
+  - id: lighthouse
+    name: The lighthouse on the reef
+    kind: sight
+    lat: 17.3
+    lon: -87.45
+    known_for: a light in the middle of the sea
+    icon: lighthouse
+    landing: false
+    who: a keeper who has not talked for a year
+    gives: "light: you see places farther off"
+    tale: "{Way}, out on the reef, there is a light at night. Somebody must be lighting it."
+  - id: radio
+    name: The radio hill
+    kind: sight
+    lat: 13.75
+    lon: -87.2
+    known_for: heard all the way to the coast
+    icon: radio
+    landing: false
+    who: a radio host with a new guest
+    gives: news from all over, in every way of speaking
+    tale: There is a radio on a hill {way}. They let anybody talk. That is the trouble with it.
+  - id: ash
+    name: The black ash slope
+    kind: sight
+    lat: 12.55
+    lon: -86.75
+    known_for: sliding down a volcano on a board
+    icon: ash
+    landing: false
+    who: somebody with a board and one shoe
+    gives: a ride down
+    tale: "{Way} people slide down a volcano on a board. On purpose."
+  - id: volcano
+    name: The volcano in the lake
+    kind: sight
+    lat: 11.5
+    lon: -85.55
+    known_for: smoke every morning at nine
+    icon: volcano
+    landing: false
+    who: a watcher with a very old clock
+    gives: the weather for tomorrow
+    tale: There is a volcano in the lake {way}. It smokes at nine. You can set your clock by it.
+  - id: canoe
+    name: The river landing
+    kind: sight
+    lat: 13.35
+    lon: -84.6
+    known_for: the only way through the forest
+    icon: canoe
+    landing: false
+    who: a paddler
+    gives: a way through the forest
+    tale: "{Way} the road stops, and somebody with a canoe goes on."
+  - id: turtles
+    name: The turtle beach
+    kind: sight
+    lat: 10.65
+    lon: -83.65
+    known_for: turtles, one night at a time
+    icon: turtle
+    landing: false
+    who: a night watcher counting eggs
+    gives: a turtle named after you
+    tale: "{Way} there is a beach where turtles come up at night. You have to whisper."
+  - id: spring
+    name: The hot spring
+    kind: sight
+    lat: 11
+    lon: -84.75
+    known_for: soup-warm water
+    icon: spring
+    landing: false
+    who: three neighbors who never get out
+    gives: rest, and gossip
+    tale: "{Way} there is a hot spring. The three who are in it went in on a Tuesday."
+  - id: quetzal
+    name: The quetzal tree
+    kind: sight
+    lat: 9.55
+    lon: -83.75
+    known_for: a bird everybody has just missed
+    icon: quetzal
+    landing: false
+    who: a bird watcher, whispering
+    gives: maybe the bird
+    tale: "{Way} there is a tree with a quetzal in it. It was there a minute ago."
+  - id: balls
+    name: The stone balls
+    kind: sight
+    lat: 8.95
+    lon: -83.3
+    known_for: perfectly round, and very old
+    icon: balls
+    landing: false
+    who: somebody with a theory
+    gives: another theory
+    tale: "{Way} there are balls of stone, as round as the moon. Everybody has a theory."
+  - id: barichara
+    name: Barichara
+    kind: village
+    lat: 6.64
+    lon: -73.22
+    known_for: streets of yellow stone
+    icon: null
+    landing: true
+    who: a stonemason with yellow shoes
+    gives: yellow stone
+  - id: cuetzalan
+    name: Cuetzalan
+    kind: village
+    lat: 20.02
+    lon: -97.52
+    known_for: fog and coffee
+    icon: null
+    landing: true
+    who: somebody looking for the square, in the fog
+    gives: coffee
+  - id: otavalo
+    name: Otavalo
+    kind: village
+    lat: 0.23
+    lon: -78.26
+    known_for: striped blankets
+    icon: null
+    landing: true
+    who: a weaver who dreams in stripes
+    gives: a blanket
+  - id: taquile
+    name: Taquile
+    kind: village
+    lat: -15.77
+    lon: -69.68
+    known_for: knitting while walking
+    icon: null
+    landing: true
+    who: a knitter who has walked into a wall
+    gives: a hat
+  - id: albarracin
+    name: Albarracín
+    kind: village
+    lat: 40.41
+    lon: -1.44
+    known_for: houses the color of the rock
+    icon: null
+    landing: true
+    who: somebody who cannot find the right house
+    gives: red plaster
+  - id: cadaques
+    name: Cadaqués
+    kind: village
+    lat: 42.29
+    lon: 3.28
+    known_for: anchovies
+    icon: null
+    landing: true
+    who: a fisher who counts anchovies one by one
+    gives: anchovies
+  - id: atacama
+    name: San Pedro de Atacama
+    kind: village
+    lat: -22.91
+    lon: -68.2
+    known_for: the clearest stars
+    icon: null
+    landing: true
+    who: a star counter at number nine thousand
+    gives: a star with your name
+  - id: purmamarca
+    name: Purmamarca
+    kind: village
+    lat: -23.75
+    lon: -65.5
+    known_for: a hill in seven colors
+    icon: null
+    landing: true
+    who: somebody who has painted it six times
+    gives: red earth
+  - id: castro
+    name: Castro
+    kind: village
+    lat: -42.48
+    lon: -73.76
+    known_for: houses on legs
+    icon: null
+    landing: true
+    who: somebody whose boat is parked under the kitchen
+    gives: a rowing boat
+  - id: chefchaouen
+    name: Chefchaouen
+    kind: village
+    lat: 35.17
+    lon: -5.27
+    known_for: walls painted blue
+    icon: null
+    landing: true
+    who: a painter who has run out of blue
+    gives: blue paint
+  - id: essaouira
+    name: Essaouira
+    kind: village
+    lat: 31.51
+    lon: -9.77
+    known_for: wind
+    icon: null
+    landing: true
+    who: somebody holding on to a hat
+    gives: a kite
+  - id: matmata
+    name: Matmata
+    kind: village
+    lat: 33.54
+    lon: 9.97
+    known_for: houses dug into the ground
+    icon: null
+    landing: true
+    who: somebody who sweeps the roof by sweeping the street
+    gives: a cool room
+  - id: ghadames
+    name: Ghadames
+    kind: village
+    lat: 30.13
+    lon: 9.5
+    known_for: streets with a roof over them
+    icon: null
+    landing: true
+    who: a lamp lighter who works at noon
+    gives: shade
+  - id: siwa
+    name: Siwa
+    kind: village
+    lat: 29.2
+    lon: 25.52
+    known_for: dates, and houses built of salt
+    icon: null
+    landing: true
+    who: a builder who is afraid of rain
+    gives: dates
+  - id: jbeil
+    name: Jbeil
+    kind: village
+    lat: 34.12
+    lon: 35.65
+    known_for: a very old harbor
+    icon: null
+    landing: true
+    who: a fisher whose cat owns the boat
+    gives: fish
+  - id: madaba
+    name: Madaba
+    kind: village
+    lat: 31.72
+    lon: 35.79
+    known_for: floors made of little stones
+    icon: null
+    landing: true
+    who: somebody with one stone missing
+    gives: a picture of stone
+  - id: nablus
+    name: Nablus
+    kind: village
+    lat: 32.22
+    lon: 35.26
+    known_for: soap made of olive oil
+    icon: null
+    landing: true
+    who: a soap maker who builds towers of soap
+    gives: soap
+  - id: nizwa
+    name: Nizwa
+    kind: village
+    lat: 22.93
+    lon: 57.53
+    known_for: a market for goats
+    icon: null
+    landing: true
+    who: a goat with an opinion, and its owner
+    gives: a small bell
+  - id: shibam
+    name: Shibam
+    kind: village
+    lat: 15.93
+    lon: 48.63
+    known_for: tall houses made of mud
+    icon: null
+    landing: true
+    who: somebody on the eighth floor who forgot the keys
+    gives: honey
+  - id: suakin
+    name: Suakin
+    kind: village
+    lat: 19.1
+    lon: 37.33
+    known_for: houses made of coral
+    icon: null
+    landing: true
+    who: a boatman who talks to pelicans
+    gives: a ride along the coast
+  - id: tobermory
+    name: Tobermory
+    kind: village
+    lat: 56.62
+    lon: -6.07
+    known_for: a harbor in every color
+    icon: null
+    landing: true
+    who: somebody painting a house to match a boat
+    gives: paint
+  - id: lunenburg
+    name: Lunenburg
+    kind: village
+    lat: 44.38
+    lon: -64.31
+    known_for: wooden ships
+    icon: null
+    landing: true
+    who: a ship builder who gets seasick
+    gives: planks
+  - id: dingle
+    name: Dingle
+    kind: village
+    lat: 52.14
+    lon: -10.27
+    known_for: music in the hardware shop
+    icon: null
+    landing: true
+    who: a shopkeeper who sells nails and plays the fiddle
+    gives: a tune
+  - id: portantonio
+    name: Port Antonio
+    kind: village
+    lat: 18.18
+    lon: -76.45
+    known_for: bamboo rafts
+    icon: null
+    landing: true
+    who: somebody steering a raft while standing up
+    gives: a raft
+  - id: cooberpedy
+    name: Coober Pedy
+    kind: village
+    lat: -29.01
+    lon: 134.75
+    known_for: houses under the ground
+    icon: null
+    landing: true
+    who: somebody who digs a new room whenever a guest comes
+    gives: a green stone
+  - id: marfa
+    name: Marfa
+    kind: village
+    lat: 30.31
+    lon: -104.02
+    known_for: lights that nobody can explain
+    icon: null
+    landing: true
+    who: somebody with an explanation
+    gives: another explanation
+  - id: roussillon
+    name: Roussillon
+    kind: village
+    lat: 43.9
+    lon: 5.29
+    known_for: red and yellow earth
+    icon: null
+    landing: true
+    who: a painter who digs instead of buying
+    gives: ocher
+  - id: gruyeres
+    name: Gruyères
+    kind: village
+    lat: 46.58
+    lon: 7.08
+    known_for: cheese as large as wheels
+    icon: null
+    landing: true
+    who: somebody chasing a cheese downhill
+    gives: cheese
+  - id: tadoussac
+    name: Tadoussac
+    kind: village
+    lat: 48.14
+    lon: -69.71
+    known_for: whales
+    icon: null
+    landing: true
+    who: somebody who says that there was one just now
+    gives: a look at a whale
+  - id: saintlouis
+    name: Saint-Louis
+    kind: village
+    lat: 16.02
+    lon: -16.5
+    known_for: music by the river
+    icon: null
+    landing: true
+    who: a trumpet player who wakes the pelicans
+    gives: music
+  - id: cilaos
+    name: Cilaos
+    kind: village
+    lat: -21.14
+    lon: 55.47
+    known_for: lentils and lace
+    icon: null
+    landing: true
+    who: a lace maker who eats lentils on Mondays
+    gives: lentils
+  - id: paraty
+    name: Paraty
+    kind: village
+    lat: -23.22
+    lon: -44.71
+    known_for: streets that the sea washes
+    icon: null
+    landing: true
+    who: somebody rowing to the bakery
+    gives: a pair of boots
+  - id: obidos
+    name: Óbidos
+    kind: village
+    lat: 39.36
+    lon: -9.16
+    known_for: a wall to walk on, all around
+    icon: null
+    landing: true
+    who: somebody on the ninth time around
+    gives: a view
+  - id: burano
+    name: Burano
+    kind: village
+    lat: 45.49
+    lon: 12.42
+    known_for: houses in loud colors
+    icon: null
+    landing: true
+    who: a lace maker with very good eyes
+    gives: lace
+  - id: alberobello
+    name: Alberobello
+    kind: village
+    lat: 40.78
+    lon: 17.24
+    known_for: pointed stone roofs
+    icon: null
+    landing: true
+    who: a roofer who uses no mortar
+    gives: a stone hat
+  - id: quedlinburg
+    name: Quedlinburg
+    kind: village
+    lat: 51.79
+    lon: 11.15
+    known_for: crooked houses
+    icon: null
+    landing: true
+    who: a carpenter with a crooked ruler
+    gives: a door that nearly fits
+  - id: symi
+    name: Symi
+    kind: village
+    lat: 36.62
+    lon: 27.84
+    known_for: sponges
+    icon: null
+    landing: true
+    who: a diver who can hold a breath for a long time, and does
+    gives: a sponge
+  - id: goreme
+    name: Göreme
+    kind: village
+    lat: 38.64
+    lon: 34.83
+    known_for: houses inside of rocks
+    icon: null
+    landing: true
+    who: somebody whose basement has a basement
+    gives: a cave of your own
+  - id: masuleh
+    name: Masuleh
+    kind: village
+    lat: 37.16
+    lon: 48.99
+    known_for: roofs that are the next street
+    icon: null
+    landing: true
+    who: somebody who hears everybody walking overhead
+    gives: warm socks
+  - id: karimabad
+    name: Karimabad
+    kind: village
+    lat: 36.32
+    lon: 74.67
+    known_for: apricots
+    icon: null
+    landing: true
+    who: somebody drying apricots on every roof
+    gives: apricots
+  - id: mawsynram
+    name: Mawsynram
+    kind: village
+    lat: 25.3
+    lon: 91.58
+    known_for: rain
+    icon: null
+    landing: true
+    who: somebody who has seen the sun, once
+    gives: an umbrella made of leaves
+  - id: hampi
+    name: Hampi
+    kind: village
+    lat: 15.34
+    lon: 76.46
+    known_for: boulders that do not fall
+    icon: null
+    landing: true
+    who: somebody who stands under them all the same
+    gives: bananas
+  - id: alappuzha
+    name: Alappuzha
+    kind: village
+    lat: 9.5
+    lon: 76.34
+    known_for: boats with houses on them
+    icon: null
+    landing: true
+    who: a captain who has hit the kitchen
+    gives: a night on the water
+  - id: srimangal
+    name: Srimangal
+    kind: village
+    lat: 24.31
+    lon: 91.73
+    known_for: tea in seven layers
+    icon: null
+    landing: true
+    who: a tea maker who never says how
+    gives: tea in seven layers
+  - id: inle
+    name: Inle
+    kind: village
+    lat: 20.55
+    lon: 96.91
+    known_for: rowing with one leg
+    icon: null
+    landing: true
+    who: a fisher standing on the other
+    gives: a ride to the floating gardens
+  - id: kampot
+    name: Kampot
+    kind: village
+    lat: 10.61
+    lon: 104.18
+    known_for: pepper
+    icon: null
+    landing: true
+    who: a pepper farmer who sneezes
+    gives: pepper
+  - id: hoian
+    name: Hội An
+    kind: village
+    lat: 15.88
+    lon: 108.33
+    known_for: lanterns
+    icon: null
+    landing: true
+    who: a lantern maker who is afraid of the dark
+    gives: a lantern
+  - id: jingdezhen
+    name: Jingdezhen
+    kind: village
+    lat: 29.27
+    lon: 117.18
+    known_for: porcelain
+    icon: null
+    landing: true
+    who: a potter surrounded by cups with one flaw each
+    gives: a cup
+  - id: dunhuang
+    name: Dunhuang
+    kind: village
+    lat: 40.14
+    lon: 94.66
+    known_for: dunes that sing
+    icon: null
+    landing: true
+    who: somebody who sings back
+    gives: a jar of singing sand
+  - id: fenghuang
+    name: Fenghuang
+    kind: village
+    lat: 27.95
+    lon: 109.6
+    known_for: houses on stilts
+    icon: null
+    landing: true
+    who: somebody fishing out of the window
+    gives: a stool by the river
+  - id: shirakawa
+    name: Shirakawa
+    kind: village
+    lat: 36.26
+    lon: 136.91
+    known_for: roofs as steep as mountains
+    icon: null
+    landing: true
+    who: a roofer who slides down to lunch
+    gives: straw boots
+  - id: aogashima
+    name: Aogashima
+    kind: village
+    lat: 32.46
+    lon: 139.77
+    known_for: a village inside of a volcano
+    icon: null
+    landing: true
+    who: somebody cooking an egg on the ground
+    gives: an egg
+  - id: jeonju
+    name: Jeonju
+    kind: village
+    lat: 35.82
+    lon: 127.15
+    known_for: paper
+    icon: null
+    landing: true
+    who: a paper maker who writes on everything but paper
+    gives: paper
+  - id: khatgal
+    name: Khatgal
+    kind: village
+    lat: 50.44
+    lon: 100.16
+    known_for: a lake to drive on in winter
+    icon: null
+    landing: true
+    who: somebody waiting for winter
+    gives: a sled
+  - id: suzdal
+    name: Suzdal
+    kind: village
+    lat: 56.42
+    lon: 40.45
+    known_for: cucumbers
+    icon: null
+    landing: true
+    who: somebody with forty jars and no lid
+    gives: pickles
+  - id: kochkor
+    name: Kochkor
+    kind: village
+    lat: 42.21
+    lon: 75.76
+    known_for: carpets made of felt
+    icon: null
+    landing: true
+    who: somebody rolling a carpet with both feet
+    gives: a carpet
+  - id: mestia
+    name: Mestia
+    kind: village
+    lat: 43.05
+    lon: 42.73
+    known_for: a tower for every family
+    icon: null
+    landing: true
+    who: somebody on top of the wrong tower
+    gives: cheese bread
+  - id: zalipie
+    name: Zalipie
+    kind: village
+    lat: 50.23
+    lon: 20.85
+    known_for: flowers painted on everything
+    icon: null
+    landing: true
+    who: a painter who has started on the dog
+    gives: a painted bucket
+  - id: kosiv
+    name: Kosiv
+    kind: village
+    lat: 48.31
+    lon: 25.09
+    known_for: green and yellow plates
+    icon: null
+    landing: true
+    who: a potter who talks to the kiln
+    gives: a plate
+  - id: inari
+    name: Inari
+    kind: village
+    lat: 68.91
+    lon: 27.03
+    known_for: lights in the winter sky
+    icon: null
+    landing: true
+    who: somebody with a reindeer that will not look up
+    gives: warm mittens
+  - id: husavik
+    name: Húsavík
+    kind: village
+    lat: 66.04
+    lon: -17.34
+    known_for: whales, and wool
+    icon: null
+    landing: true
+    who: a knitter who measures whales
+    gives: a sweater
+  - id: reine
+    name: Reine
+    kind: village
+    lat: 67.93
+    lon: 13.09
+    known_for: fish drying in the wind
+    icon: null
+    landing: true
+    who: somebody who no longer smells it
+    gives: dried fish
+  - id: lamu
+    name: Lamu
+    kind: village
+    lat: -2.27
+    lon: 40.9
+    known_for: donkeys
+    icon: null
+    landing: true
+    who: a donkey that knows the way, and a rider who does not
+    gives: a ride through the alleys
+  - id: harar
+    name: Harar
+    kind: village
+    lat: 9.31
+    lon: 42.13
+    known_for: coffee, and very many alleys
+    icon: null
+    landing: true
+    who: somebody who went out for bread on Tuesday
+    gives: coffee
+  - id: osogbo
+    name: Osogbo
+    kind: village
+    lat: 7.77
+    lon: 4.56
+    known_for: patterns in blue cloth
+    icon: null
+    landing: true
+    who: somebody drawing with a feather
+    gives: blue cloth
+  - id: bonwire
+    name: Bonwire
+    kind: village
+    lat: 6.78
+    lon: -1.47
+    known_for: cloth woven in strips
+    icon: null
+    landing: true
+    who: a weaver who has woven a story and lost the end
+    gives: woven cloth
+  - id: ambositra
+    name: Ambositra
+    kind: village
+    lat: -20.53
+    lon: 47.25
+    known_for: boxes without a visible lid
+    icon: null
+    landing: true
+    who: a carver who has locked a sandwich in one
+    gives: a box
+  - id: chinchero
+    name: Chinchero
+    kind: village
+    lat: -13.39
+    lon: -72.05
+    known_for: colors made of plants
+    icon: null
+    landing: true
+    who: a dyer who tastes every color
+    gives: red wool
+  - id: itaugua
+    name: Itauguá
+    kind: village
+    lat: -25.39
+    lon: -57.35
+    known_for: lace like spider webs
+    icon: null
+    landing: true
+    who: a lace maker who is friends with a spider
+    gives: lace
+  - id: rotorua
+    name: Rotorua
+    kind: village
+    lat: -38.14
+    lon: 176.25
+    known_for: ground that boils
+    icon: null
+    landing: true
+    who: somebody cooking lunch in the garden
+    gives: a warm stone
+  - id: hangaroa
+    name: Hanga Roa
+    kind: village
+    lat: -27.15
+    lon: -109.43
+    known_for: stone faces that look inland
+    icon: null
+    landing: true
+    who: somebody who says good morning to every one of them
+    gives: a story about each of them
+  - id: ilulissat
+    name: Ilulissat
+    kind: village
+    lat: 69.22
+    lon: -51.1
+    known_for: icebergs
+    icon: null
+    landing: true
+    who: somebody who gives every one of them a name
+    gives: an iceberg with your name
+  - id: kinngait
+    name: Kinngait
+    kind: village
+    lat: 64.23
+    lon: -76.54
+    known_for: owls printed on paper
+    icon: null
+    landing: true
+    who: a printer with an owl on one shoulder
+    gives: an owl on paper
+  - id: lasem
+    name: Lasem
+    kind: village
+    lat: -6.69
+    lon: 111.45
+    known_for: red cloth drawn with wax
+    icon: null
+    landing: true
+    who: somebody with wax on every finger
+    gives: red cloth
+  - id: banaue
+    name: Banaue
+    kind: village
+    lat: 16.92
+    lon: 121.06
+    known_for: stairs made of rice fields
+    icon: null
+    landing: true
+    who: somebody who left a hat at the top
+    gives: rice
+  - id: goroka
+    name: Goroka
+    kind: village
+    lat: -6.08
+    lon: 145.39
+    known_for: coffee
+    icon: null
+    landing: true
+    who: somebody who has roasted enough for the whole valley
+    gives: coffee beans

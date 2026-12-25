@@ -1,0 +1,342 @@
+# Draft, written by a large model from memory on 2026-12-25, and corrected. Real towns and real sights; positions are rough,
+# and what somebody is like is made up. Not read by the app. `tale` is what people elsewhere say about a place when they are
+# asked what is around: {way} is where it lies, {Way} the same at the start of a sentence. What is spoken there is worked
+# out from where-languages-are-spoken.txt.
+villages:
+  - id: copan
+    name: 'Copán'
+    at: [14.84, -89.14]
+    known_for: 'signs carved in stone'
+    who: 'a stone carver'
+    gives: 'where you begin: the guide and the first words'
+    tale: '{Way} is Copán. They carve signs into stone there, so that nobody can say they forgot.'
+    # spoken: español
+  - id: suchitoto
+    name: 'Suchitoto'
+    at: [13.94, -89.03]
+    known_for: 'blue dye'
+    who: 'a dyer with blue hands'
+    gives: 'blue cloth'
+    tale: 'In Suchitoto, {way}, everybody has blue hands. It is only dye. Probably.'
+    # spoken: español
+  - id: la-esperanza
+    name: 'La Esperanza'
+    at: [14.31, -88.18]
+    known_for: 'the biggest potato market'
+    who: 'a potato seller who names every potato'
+    gives: 'potatoes, and gossip from everywhere'
+    tale: '{Way} is La Esperanza. Somebody there knows forty kinds of potato by name.'
+    # spoken: español
+  - id: livingston
+    name: 'Livingston'
+    at: [15.83, -88.75]
+    known_for: 'coconut bread'
+    who: 'a baker with something under the hat'
+    gives: 'coconut bread'
+    tale: '{Way}, where the river meets the sea, is Livingston. You smell the bread before you see it.'
+    # spoken: Garifuna, español
+  - id: chamelco
+    name: 'San Juan Chamelco'
+    at: [15.42, -90.33]
+    known_for: 'cardamom'
+    who: 'a cardamom farmer who is missing a hat'
+    gives: 'spices'
+    tale: 'San Juan Chamelco is {way}. When it smells of cardamom, you are nearly there.'
+    # spoken: español, Q’eqchi’
+  - id: atitlan
+    name: 'Santiago Atitlán'
+    at: [14.64, -91.23]
+    known_for: 'birds sewn onto cloth'
+    who: 'somebody sewing on the forty-first bird'
+    gives: 'belts with birds on them'
+    tale: '{Way} is Santiago Atitlán. They sew birds there that look as if they might fly off.'
+    # spoken: Tzʼutujil, español, Qatzijob’al, Kaqchikel Ch’ab’äl
+  - id: flores
+    name: 'Flores'
+    at: [16.93, -89.89]
+    known_for: 'a village on an island in a lake'
+    who: 'a boatman who cannot swim'
+    gives: 'a boat across the lake'
+    tale: 'Flores is {way}, on an island. The boatman cannot swim, so the boat goes very carefully.'
+    # spoken: español
+  - id: san-ignacio
+    name: 'San Ignacio'
+    at: [17.16, -88.95]
+    known_for: 'a very spicy sauce'
+    who: 'a cook who cries at work'
+    gives: 'a spicy sauce'
+    tale: 'In San Ignacio, {way}, they make a sauce so spicy that it made my uncle sing.'
+    # spoken: español, English
+  - id: placencia
+    name: 'Placencia'
+    at: [16.51, -88.37]
+    known_for: 'the narrowest main street anywhere'
+    who: 'a fisher and the fisher’s cat'
+    gives: 'fish'
+    tale: '{Way} is Placencia. The main street is so narrow that you have to say hello.'
+    # spoken: English, español
+  - id: san-cristobal
+    name: 'San Cristóbal'
+    at: [16.74, -92.64]
+    known_for: 'amber'
+    who: 'a polisher with a fly in amber'
+    gives: 'amber, with or without a fly'
+    tale: '{Way}, up in the cold, is San Cristóbal. They have a fly there that is older than the mountains.'
+    # spoken: español, Batsʼi kʼop
+  - id: paredon
+    name: 'Paredón'
+    at: [16.05, -93.87]
+    known_for: 'shrimp nets'
+    who: 'a net mender'
+    gives: 'nets'
+    tale: 'In Paredón, {way}, they mend nets all day and eat shrimp all night.'
+    # spoken: español
+  - id: bacalar
+    name: 'Bacalar'
+    at: [18.68, -88.39]
+    known_for: 'a lagoon in seven blues'
+    who: 'a painter who has only found six'
+    gives: 'paint'
+    tale: '{Way} is Bacalar. The lagoon has seven blues, and somebody has been looking for the seventh for years.'
+    # spoken: español, Maayaʼ Tʼàan
+  - id: valladolid
+    name: 'Valladolid'
+    at: [20.55, -88.6]
+    known_for: 'hammocks'
+    who: 'a hammock maker who has never tried one'
+    gives: 'a hammock'
+    tale: 'In Valladolid, {way}, you have to lie down to buy a hammock.'
+    # spoken: español, Maayaʼ Tʼàan
+  - id: champoton
+    name: 'Champotón'
+    at: [19.3, -90.6]
+    known_for: 'pirate stories'
+    who: 'somebody whose grandfather was not a pirate'
+    gives: 'old maps'
+    tale: '{Way} is Champotón. Do not ask about pirates, or you will still be there tomorrow.'
+    # spoken: español, Maayaʼ Tʼàan
+  - id: trujillo
+    name: 'Trujillo'
+    at: [15.8, -85.95]
+    known_for: 'a very long pier'
+    who: 'a pier painter who never finishes'
+    gives: 'boats to the islands'
+    tale: 'Trujillo is {way}. When they have finished painting the pier, they start again at the other end.'
+    # spoken: español, English
+  - id: oak-ridge
+    name: 'Oak Ridge'
+    at: [16.39, -86.35]
+    known_for: 'wooden boats'
+    who: 'a boat builder'
+    gives: 'a boat of your own'
+    tale: '{Way}, across the water, is Oak Ridge. They build boats out of doors, because no house is big enough.'
+    # spoken: English, español
+  - id: brus
+    name: 'Brus Laguna'
+    at: [15.6, -84.55]
+    known_for: 'canoes cut from one tree'
+    who: 'a canoe maker'
+    gives: 'a canoe'
+    tale: '{Way} is Brus Laguna. One tree, one canoe, no nails.'
+    # spoken: español, Mískitu
+  - id: bilwi
+    name: 'Bilwi'
+    at: [14.04, -83.55]
+    known_for: 'lobster soup for a whole street'
+    who: 'a cook with one enormous pot'
+    gives: 'soup for everybody'
+    tale: 'In Bilwi, {way}, there is a pot so big that it takes two people to stir it.'
+    # spoken: Mískitu, español
+  - id: bluefields
+    name: 'Bluefields'
+    at: [12.05, -83.95]
+    known_for: 'dancing all of May'
+    who: 'a shoe mender who starts in April'
+    gives: 'shoes to dance in'
+    tale: '{Way} is Bluefields. They dance all of May there, and practice in April.'
+    # spoken: English, español
+  - id: matagalpa
+    name: 'Matagalpa'
+    at: [12.95, -85.8]
+    known_for: 'black pottery and coffee'
+    who: 'a potter who drinks a lot of coffee'
+    gives: 'cups'
+    tale: 'Matagalpa is {way}. The cups are black there, and so is the coffee.'
+    # spoken: español
+  - id: san-juan
+    name: 'San Juan de Oriente'
+    at: [11.88, -86.25]
+    known_for: 'a kiln in every yard'
+    who: 'two potters who do not speak to each other'
+    gives: 'plates'
+    tale: 'In San Juan de Oriente, {way}, every yard has a kiln, and two of the potters have not spoken since the blue plate.'
+    # spoken: español
+  - id: nicoya
+    name: 'Nicoya'
+    at: [10.15, -85.4]
+    known_for: 'people over a hundred years old'
+    who: 'a young one, ninety-one'
+    gives: 'advice'
+    tale: '{Way} is Nicoya. My grandmother went there, and they called her child.'
+    # spoken: español
+  - id: sarchi
+    name: 'Sarchí'
+    at: [10.12, -84.3]
+    known_for: 'painted ox carts'
+    who: 'a cart painter'
+    gives: 'a painted cart'
+    tale: 'In Sarchí, {way}, they paint ox carts so beautifully that the oxen walk slower.'
+    # spoken: español
+  - id: cahuita
+    name: 'Cahuita'
+    at: [9.75, -82.95]
+    known_for: 'calypso and chocolate'
+    who: 'a singer who makes up songs about visitors'
+    gives: 'chocolate'
+    tale: '{Way} is Cahuita. Tell the singer your name, and by evening there is a song about you.'
+    # spoken: español, English, Bribri
+  - id: boquete
+    name: 'Boquete'
+    at: [8.75, -82.35]
+    known_for: 'flowers, and rain without clouds'
+    who: 'a gardener under an umbrella'
+    gives: 'flowers'
+    tale: 'Boquete is {way}. It rains there out of a blue sky, and nobody minds, because of the flowers.'
+    # spoken: español, Ngäbere, English
+  - id: santa-fe
+    name: 'Santa Fe'
+    at: [8.5, -81.05]
+    known_for: 'orchids'
+    who: 'an orchid finder'
+    gives: 'orchids'
+    tale: '{Way} is Santa Fe. Somebody there looks for orchids with a ladder and a lot of patience.'
+    # spoken: español, Ngäbere
+sights:
+  - id: bus
+    name: 'The broken-down bus'
+    at: [14.55, -90.2]
+    is: 'a whole band in it, going nowhere'
+    who: 'a driver, and a band that is late for a birthday'
+    gives: 'once it runs: a ride between free villages'
+    tale: 'A bus broke down {way}. The people in it have started to sing.'
+    # spoken: español
+  - id: cave
+    name: 'The glowing cave'
+    at: [14.95, -86]
+    is: 'light, and nobody knows who switched it on'
+    who: 'a cave guide who counts everybody twice'
+    gives: 'a stone that glows'
+    tale: '{Way} there is a cave that glows in the dark. Nobody knows who left the light on.'
+    # spoken: español
+  - id: temple
+    name: 'The temple above the trees'
+    at: [17.35, -90.3]
+    is: 'the view from the top'
+    who: 'somebody counting the steps'
+    gives: 'from the top you see places farther off'
+    tale: '{Way} a temple sticks out of the trees. I have counted its steps twice and got two answers.'
+    # spoken: español
+  - id: pools
+    name: 'The turquoise pools'
+    at: [15.35, -89.75]
+    is: 'water to jump into'
+    who: 'a lifeguard who is afraid of water'
+    gives: 'a swim'
+    tale: '{Way} there are pools as blue as paint. You can jump in. The lifeguard will not.'
+    # spoken: español, Q’eqchi’
+  - id: ceiba
+    name: 'The great ceiba'
+    at: [16.3, -91.35]
+    is: 'shade for a whole village'
+    who: 'an old storyteller'
+    gives: 'a new story each time'
+    tale: 'There is a tree {way} that is so wide, a whole village takes its nap under it.'
+    # spoken: español
+  - id: cenote
+    name: 'The cenote'
+    at: [19.75, -87.9]
+    is: 'a round hole full of sky'
+    who: 'a diver looking for a hat'
+    gives: 'things people have dropped'
+    tale: '{Way} there is a round hole full of water. People drop things into it. Mostly hats.'
+    # spoken: español, Maayaʼ Tʼàan
+  - id: salt
+    name: 'The pink salt lake'
+    at: [21.35, -88.3]
+    is: 'pink water, white hills'
+    who: 'a salt raker and a flamingo'
+    gives: 'salt'
+    tale: '{Way} there is a pink lake. I know how that sounds.'
+    # spoken: español, Maayaʼ Tʼàan
+  - id: lighthouse
+    name: 'The lighthouse on the reef'
+    at: [17.3, -87.45]
+    is: 'a light in the middle of the sea'
+    who: 'a keeper who has not talked for a year'
+    gives: 'light: you see places farther off'
+    tale: '{Way}, out on the reef, there is a light at night. Somebody must be lighting it.'
+    # spoken: English
+  - id: radio
+    name: 'The radio hill'
+    at: [13.75, -87.2]
+    is: 'heard all the way to the coast'
+    who: 'a radio host with a new guest'
+    gives: 'news from all over, in every way of speaking'
+    tale: 'There is a radio on a hill {way}. They let anybody talk. That is the trouble with it.'
+    # spoken: español
+  - id: ash
+    name: 'The black ash slope'
+    at: [12.55, -86.75]
+    is: 'sliding down a volcano on a board'
+    who: 'somebody with a board and one shoe'
+    gives: 'a ride down'
+    tale: '{Way} people slide down a volcano on a board. On purpose.'
+    # spoken: español
+  - id: volcano
+    name: 'The volcano in the lake'
+    at: [11.5, -85.55]
+    is: 'smoke every morning at nine'
+    who: 'a watcher with a very old clock'
+    gives: 'the weather for tomorrow'
+    tale: 'There is a volcano in the lake {way}. It smokes at nine. You can set your clock by it.'
+    # spoken: español
+  - id: canoe
+    name: 'The river landing'
+    at: [13.35, -84.6]
+    is: 'the only way through the forest'
+    who: 'a paddler'
+    gives: 'a way through the forest'
+    tale: '{Way} the road stops, and somebody with a canoe goes on.'
+    # spoken: español, Mískitu
+  - id: turtles
+    name: 'The turtle beach'
+    at: [10.65, -83.65]
+    is: 'turtles, one night at a time'
+    who: 'a night watcher counting eggs'
+    gives: 'a turtle named after you'
+    tale: '{Way} there is a beach where turtles come up at night. You have to whisper.'
+    # spoken: español
+  - id: spring
+    name: 'The hot spring'
+    at: [11, -84.75]
+    is: 'soup-warm water'
+    who: 'three neighbors who never get out'
+    gives: 'rest, and gossip'
+    tale: '{Way} there is a hot spring. The three who are in it went in on a Tuesday.'
+    # spoken: español
+  - id: quetzal
+    name: 'The quetzal tree'
+    at: [9.55, -83.75]
+    is: 'a bird everybody has just missed'
+    who: 'a bird watcher, whispering'
+    gives: 'maybe the bird'
+    tale: '{Way} there is a tree with a quetzal in it. It was there a minute ago.'
+    # spoken: español
+  - id: balls
+    name: 'The stone balls'
+    at: [8.95, -83.3]
+    is: 'perfectly round, and very old'
+    who: 'somebody with a theory'
+    gives: 'another theory'
+    tale: '{Way} there are balls of stone, as round as the moon. Everybody has a theory.'
+    # spoken: español

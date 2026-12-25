@@ -1,0 +1,81 @@
+# Draft, written by a large model on 2026-12-25. Not read by the app; the sketch shows all of it.
+#
+# Somewhere to come down in the rest of the world, until its pages are written. Real towns, rather small than famous. Where they
+# are and what they are known for is from memory, and nobody from there has read it.
+places:
+  - { id: barichara, name: 'Barichara', lat: 6.64, lon: -73.22, known_for: 'streets of yellow stone', who: 'a stonemason with yellow shoes', gives: 'yellow stone' }
+  - { id: cuetzalan, name: 'Cuetzalan', lat: 20.02, lon: -97.52, known_for: 'fog and coffee', who: 'somebody looking for the square, in the fog', gives: 'coffee' }
+  - { id: otavalo, name: 'Otavalo', lat: 0.23, lon: -78.26, known_for: 'striped blankets', who: 'a weaver who dreams in stripes', gives: 'a blanket' }
+  - { id: taquile, name: 'Taquile', lat: -15.77, lon: -69.68, known_for: 'knitting while walking', who: 'a knitter who has walked into a wall', gives: 'a hat' }
+  - { id: albarracin, name: 'Albarracín', lat: 40.41, lon: -1.44, known_for: 'houses the color of the rock', who: 'somebody who cannot find the right house', gives: 'red plaster' }
+  - { id: cadaques, name: 'Cadaqués', lat: 42.29, lon: 3.28, known_for: 'anchovies', who: 'a fisher who counts anchovies one by one', gives: 'anchovies' }
+  - { id: atacama, name: 'San Pedro de Atacama', lat: -22.91, lon: -68.2, known_for: 'the clearest stars', who: 'a star counter at number nine thousand', gives: 'a star with your name' }
+  - { id: purmamarca, name: 'Purmamarca', lat: -23.75, lon: -65.5, known_for: 'a hill in seven colors', who: 'somebody who has painted it six times', gives: 'red earth' }
+  - { id: castro, name: 'Castro', lat: -42.48, lon: -73.76, known_for: 'houses on legs', who: 'somebody whose boat is parked under the kitchen', gives: 'a rowing boat' }
+  - { id: chefchaouen, name: 'Chefchaouen', lat: 35.17, lon: -5.27, known_for: 'walls painted blue', who: 'a painter who has run out of blue', gives: 'blue paint' }
+  - { id: essaouira, name: 'Essaouira', lat: 31.51, lon: -9.77, known_for: 'wind', who: 'somebody holding on to a hat', gives: 'a kite' }
+  - { id: matmata, name: 'Matmata', lat: 33.54, lon: 9.97, known_for: 'houses dug into the ground', who: 'somebody who sweeps the roof by sweeping the street', gives: 'a cool room' }
+  - { id: ghadames, name: 'Ghadames', lat: 30.13, lon: 9.5, known_for: 'streets with a roof over them', who: 'a lamp lighter who works at noon', gives: 'shade' }
+  - { id: siwa, name: 'Siwa', lat: 29.2, lon: 25.52, known_for: 'dates, and houses built of salt', who: 'a builder who is afraid of rain', gives: 'dates' }
+  - { id: jbeil, name: 'Jbeil', lat: 34.12, lon: 35.65, known_for: 'a very old harbor', who: 'a fisher whose cat owns the boat', gives: 'fish' }
+  - { id: madaba, name: 'Madaba', lat: 31.72, lon: 35.79, known_for: 'floors made of little stones', who: 'somebody with one stone missing', gives: 'a picture of stone' }
+  - { id: nablus, name: 'Nablus', lat: 32.22, lon: 35.26, known_for: 'soap made of olive oil', who: 'a soap maker who builds towers of soap', gives: 'soap' }
+  - { id: nizwa, name: 'Nizwa', lat: 22.93, lon: 57.53, known_for: 'a market for goats', who: 'a goat with an opinion, and its owner', gives: 'a small bell' }
+  - { id: shibam, name: 'Shibam', lat: 15.93, lon: 48.63, known_for: 'tall houses made of mud', who: 'somebody on the eighth floor who forgot the keys', gives: 'honey' }
+  - { id: suakin, name: 'Suakin', lat: 19.1, lon: 37.33, known_for: 'houses made of coral', who: 'a boatman who talks to pelicans', gives: 'a ride along the coast' }
+  - { id: tobermory, name: 'Tobermory', lat: 56.62, lon: -6.07, known_for: 'a harbor in every color', who: 'somebody painting a house to match a boat', gives: 'paint' }
+  - { id: lunenburg, name: 'Lunenburg', lat: 44.38, lon: -64.31, known_for: 'wooden ships', who: 'a ship builder who gets seasick', gives: 'planks' }
+  - { id: dingle, name: 'Dingle', lat: 52.14, lon: -10.27, known_for: 'music in the hardware shop', who: 'a shopkeeper who sells nails and plays the fiddle', gives: 'a tune' }
+  - { id: portantonio, name: 'Port Antonio', lat: 18.18, lon: -76.45, known_for: 'bamboo rafts', who: 'somebody steering a raft while standing up', gives: 'a raft' }
+  - { id: cooberpedy, name: 'Coober Pedy', lat: -29.01, lon: 134.75, known_for: 'houses under the ground', who: 'somebody who digs a new room whenever a guest comes', gives: 'a green stone' }
+  - { id: marfa, name: 'Marfa', lat: 30.31, lon: -104.02, known_for: 'lights that nobody can explain', who: 'somebody with an explanation', gives: 'another explanation' }
+  - { id: roussillon, name: 'Roussillon', lat: 43.9, lon: 5.29, known_for: 'red and yellow earth', who: 'a painter who digs instead of buying', gives: 'ocher' }
+  - { id: gruyeres, name: 'Gruyères', lat: 46.58, lon: 7.08, known_for: 'cheese as large as wheels', who: 'somebody chasing a cheese downhill', gives: 'cheese' }
+  - { id: tadoussac, name: 'Tadoussac', lat: 48.14, lon: -69.71, known_for: 'whales', who: 'somebody who says that there was one just now', gives: 'a look at a whale' }
+  - { id: saintlouis, name: 'Saint-Louis', lat: 16.02, lon: -16.5, known_for: 'music by the river', who: 'a trumpet player who wakes the pelicans', gives: 'music' }
+  - { id: cilaos, name: 'Cilaos', lat: -21.14, lon: 55.47, known_for: 'lentils and lace', who: 'a lace maker who eats lentils on Mondays', gives: 'lentils' }
+  - { id: paraty, name: 'Paraty', lat: -23.22, lon: -44.71, known_for: 'streets that the sea washes', who: 'somebody rowing to the bakery', gives: 'a pair of boots' }
+  - { id: obidos, name: 'Óbidos', lat: 39.36, lon: -9.16, known_for: 'a wall to walk on, all around', who: 'somebody on the ninth time around', gives: 'a view' }
+  - { id: burano, name: 'Burano', lat: 45.49, lon: 12.42, known_for: 'houses in loud colors', who: 'a lace maker with very good eyes', gives: 'lace' }
+  - { id: alberobello, name: 'Alberobello', lat: 40.78, lon: 17.24, known_for: 'pointed stone roofs', who: 'a roofer who uses no mortar', gives: 'a stone hat' }
+  - { id: quedlinburg, name: 'Quedlinburg', lat: 51.79, lon: 11.15, known_for: 'crooked houses', who: 'a carpenter with a crooked ruler', gives: 'a door that nearly fits' }
+  - { id: symi, name: 'Symi', lat: 36.62, lon: 27.84, known_for: 'sponges', who: 'a diver who can hold a breath for a long time, and does', gives: 'a sponge' }
+  - { id: goreme, name: 'Göreme', lat: 38.64, lon: 34.83, known_for: 'houses inside of rocks', who: 'somebody whose basement has a basement', gives: 'a cave of your own' }
+  - { id: masuleh, name: 'Masuleh', lat: 37.16, lon: 48.99, known_for: 'roofs that are the next street', who: 'somebody who hears everybody walking overhead', gives: 'warm socks' }
+  - { id: karimabad, name: 'Karimabad', lat: 36.32, lon: 74.67, known_for: 'apricots', who: 'somebody drying apricots on every roof', gives: 'apricots' }
+  - { id: mawsynram, name: 'Mawsynram', lat: 25.3, lon: 91.58, known_for: 'rain', who: 'somebody who has seen the sun, once', gives: 'an umbrella made of leaves' }
+  - { id: hampi, name: 'Hampi', lat: 15.34, lon: 76.46, known_for: 'boulders that do not fall', who: 'somebody who stands under them all the same', gives: 'bananas' }
+  - { id: alappuzha, name: 'Alappuzha', lat: 9.5, lon: 76.34, known_for: 'boats with houses on them', who: 'a captain who has hit the kitchen', gives: 'a night on the water' }
+  - { id: srimangal, name: 'Srimangal', lat: 24.31, lon: 91.73, known_for: 'tea in seven layers', who: 'a tea maker who never says how', gives: 'tea in seven layers' }
+  - { id: inle, name: 'Inle', lat: 20.55, lon: 96.91, known_for: 'rowing with one leg', who: 'a fisher standing on the other', gives: 'a ride to the floating gardens' }
+  - { id: kampot, name: 'Kampot', lat: 10.61, lon: 104.18, known_for: 'pepper', who: 'a pepper farmer who sneezes', gives: 'pepper' }
+  - { id: hoian, name: 'Hội An', lat: 15.88, lon: 108.33, known_for: 'lanterns', who: 'a lantern maker who is afraid of the dark', gives: 'a lantern' }
+  - { id: jingdezhen, name: 'Jingdezhen', lat: 29.27, lon: 117.18, known_for: 'porcelain', who: 'a potter surrounded by cups with one flaw each', gives: 'a cup' }
+  - { id: dunhuang, name: 'Dunhuang', lat: 40.14, lon: 94.66, known_for: 'dunes that sing', who: 'somebody who sings back', gives: 'a jar of singing sand' }
+  - { id: fenghuang, name: 'Fenghuang', lat: 27.95, lon: 109.6, known_for: 'houses on stilts', who: 'somebody fishing out of the window', gives: 'a stool by the river' }
+  - { id: shirakawa, name: 'Shirakawa', lat: 36.26, lon: 136.91, known_for: 'roofs as steep as mountains', who: 'a roofer who slides down to lunch', gives: 'straw boots' }
+  - { id: aogashima, name: 'Aogashima', lat: 32.46, lon: 139.77, known_for: 'a village inside of a volcano', who: 'somebody cooking an egg on the ground', gives: 'an egg' }
+  - { id: jeonju, name: 'Jeonju', lat: 35.82, lon: 127.15, known_for: 'paper', who: 'a paper maker who writes on everything but paper', gives: 'paper' }
+  - { id: khatgal, name: 'Khatgal', lat: 50.44, lon: 100.16, known_for: 'a lake to drive on in winter', who: 'somebody waiting for winter', gives: 'a sled' }
+  - { id: suzdal, name: 'Suzdal', lat: 56.42, lon: 40.45, known_for: 'cucumbers', who: 'somebody with forty jars and no lid', gives: 'pickles' }
+  - { id: kochkor, name: 'Kochkor', lat: 42.21, lon: 75.76, known_for: 'carpets made of felt', who: 'somebody rolling a carpet with both feet', gives: 'a carpet' }
+  - { id: mestia, name: 'Mestia', lat: 43.05, lon: 42.73, known_for: 'a tower for every family', who: 'somebody on top of the wrong tower', gives: 'cheese bread' }
+  - { id: zalipie, name: 'Zalipie', lat: 50.23, lon: 20.85, known_for: 'flowers painted on everything', who: 'a painter who has started on the dog', gives: 'a painted bucket' }
+  - { id: kosiv, name: 'Kosiv', lat: 48.31, lon: 25.09, known_for: 'green and yellow plates', who: 'a potter who talks to the kiln', gives: 'a plate' }
+  - { id: inari, name: 'Inari', lat: 68.91, lon: 27.03, known_for: 'lights in the winter sky', who: 'somebody with a reindeer that will not look up', gives: 'warm mittens' }
+  - { id: husavik, name: 'Húsavík', lat: 66.04, lon: -17.34, known_for: 'whales, and wool', who: 'a knitter who measures whales', gives: 'a sweater' }
+  - { id: reine, name: 'Reine', lat: 67.93, lon: 13.09, known_for: 'fish drying in the wind', who: 'somebody who no longer smells it', gives: 'dried fish' }
+  - { id: lamu, name: 'Lamu', lat: -2.27, lon: 40.9, known_for: 'donkeys', who: 'a donkey that knows the way, and a rider who does not', gives: 'a ride through the alleys' }
+  - { id: harar, name: 'Harar', lat: 9.31, lon: 42.13, known_for: 'coffee, and very many alleys', who: 'somebody who went out for bread on Tuesday', gives: 'coffee' }
+  - { id: osogbo, name: 'Osogbo', lat: 7.77, lon: 4.56, known_for: 'patterns in blue cloth', who: 'somebody drawing with a feather', gives: 'blue cloth' }
+  - { id: bonwire, name: 'Bonwire', lat: 6.78, lon: -1.47, known_for: 'cloth woven in strips', who: 'a weaver who has woven a story and lost the end', gives: 'woven cloth' }
+  - { id: ambositra, name: 'Ambositra', lat: -20.53, lon: 47.25, known_for: 'boxes without a visible lid', who: 'a carver who has locked a sandwich in one', gives: 'a box' }
+  - { id: chinchero, name: 'Chinchero', lat: -13.39, lon: -72.05, known_for: 'colors made of plants', who: 'a dyer who tastes every color', gives: 'red wool' }
+  - { id: itaugua, name: 'Itauguá', lat: -25.39, lon: -57.35, known_for: 'lace like spider webs', who: 'a lace maker who is friends with a spider', gives: 'lace' }
+  - { id: rotorua, name: 'Rotorua', lat: -38.14, lon: 176.25, known_for: 'ground that boils', who: 'somebody cooking lunch in the garden', gives: 'a warm stone' }
+  - { id: hangaroa, name: 'Hanga Roa', lat: -27.15, lon: -109.43, known_for: 'stone faces that look inland', who: 'somebody who says good morning to every one of them', gives: 'a story about each of them' }
+  - { id: ilulissat, name: 'Ilulissat', lat: 69.22, lon: -51.1, known_for: 'icebergs', who: 'somebody who gives every one of them a name', gives: 'an iceberg with your name' }
+  - { id: kinngait, name: 'Kinngait', lat: 64.23, lon: -76.54, known_for: 'owls printed on paper', who: 'a printer with an owl on one shoulder', gives: 'an owl on paper' }
+  - { id: lasem, name: 'Lasem', lat: -6.69, lon: 111.45, known_for: 'red cloth drawn with wax', who: 'somebody with wax on every finger', gives: 'red cloth' }
+  - { id: banaue, name: 'Banaue', lat: 16.92, lon: 121.06, known_for: 'stairs made of rice fields', who: 'somebody who left a hat at the top', gives: 'rice' }
+  - { id: goroka, name: 'Goroka', lat: -6.08, lon: 145.39, known_for: 'coffee', who: 'somebody who has roasted enough for the whole valley', gives: 'coffee beans' }

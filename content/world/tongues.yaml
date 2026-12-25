@@ -1,0 +1,1914 @@
+# Where languages are spoken across the globe, without borders or gaps.
+schema_version: 1
+revision: '2026-12-25'
+tongues:
+  - id: "en-northamerica"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: 40.5, lon: -80, reach: 1500, strength: 1 }, { lat: 36, lon: -92, reach: 1300, strength: 1 }, { lat: 41, lon: -100, reach: 1300, strength: 1 }, { lat: 39, lon: -112, reach: 1200, strength: 1 }, { lat: 46, lon: -120, reach: 1100, strength: 1 }, { lat: 37, lon: -120, reach: 900, strength: 1 }, { lat: 33, lon: -85, reach: 1000, strength: 1 }, { lat: 50, lon: -100, reach: 1400, strength: 0.95 }, { lat: 51, lon: -115, reach: 1100, strength: 1 }, { lat: 44, lon: -66, reach: 600, strength: 1 }, { lat: 48, lon: -55, reach: 550, strength: 1 }, { lat: 45, lon: -80, reach: 900, strength: 1 }, { lat: 61, lon: -150, reach: 1100, strength: 0.9 }, { lat: 55, lon: -125, reach: 900, strength: 1 }, { lat: 30, lon: -97, reach: 800, strength: 1 }, { lat: 28, lon: -82, reach: 650, strength: 1 }, { lat: 20.5, lon: -157, reach: 600, strength: 0.9 }]
+  - id: "en-caribbean"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: 17.3, lon: -88.3, reach: 210, strength: 0.95 }, { lat: 16.35, lon: -86.5, reach: 140, strength: 0.95 }, { lat: 12.1, lon: -83.6, reach: 190, strength: 0.85 }, { lat: 9.95, lon: -83, reach: 120, strength: 0.75 }, { lat: 9.3, lon: -82.2, reach: 120, strength: 0.75 }, { lat: 18.1, lon: -77.3, reach: 230, strength: 1 }, { lat: 24.5, lon: -76.5, reach: 420, strength: 1 }, { lat: 13.2, lon: -59.5, reach: 150, strength: 1 }, { lat: 10.5, lon: -61.3, reach: 180, strength: 1 }, { lat: 5.5, lon: -58.8, reach: 420, strength: 1 }, { lat: 17.5, lon: -62.8, reach: 150, strength: 1 }, { lat: 12.1, lon: -61.7, reach: 100, strength: 1 }]
+  - id: "en-isles"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: 52.5, lon: -1.5, reach: 330, strength: 1 }, { lat: 51, lon: -1, reach: 260, strength: 1 }, { lat: 54.5, lon: -2.5, reach: 260, strength: 1 }, { lat: 56.3, lon: -4, reach: 260, strength: 1 }, { lat: 57.5, lon: -4.5, reach: 250, strength: 0.95 }, { lat: 54.6, lon: -6.6, reach: 140, strength: 1 }, { lat: 53.2, lon: -7.3, reach: 240, strength: 1 }]
+  - id: "en-oceania"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: -33.5, lon: 150, reach: 600, strength: 1 }, { lat: -37.5, lon: 145, reach: 500, strength: 1 }, { lat: -27, lon: 152, reach: 600, strength: 1 }, { lat: -34.5, lon: 138.7, reach: 500, strength: 1 }, { lat: -32, lon: 117, reach: 600, strength: 1 }, { lat: -24, lon: 133, reach: 900, strength: 0.6 }, { lat: -20, lon: 146, reach: 600, strength: 1 }, { lat: -26, lon: 118, reach: 800, strength: 0.6 }, { lat: -17, lon: 128, reach: 700, strength: 0.5 }, { lat: -42.5, lon: 147, reach: 300, strength: 1 }, { lat: -22, lon: 143, reach: 700, strength: 1 }, { lat: -30, lon: 125, reach: 800, strength: 0.6 }, { lat: -30, lon: 137, reach: 700, strength: 0.6 }, { lat: -13, lon: 131.5, reach: 400, strength: 0.6 }, { lat: -43.5, lon: 171.5, reach: 420, strength: 1 }, { lat: -38.5, lon: 176, reach: 380, strength: 1 }, { lat: -9.4, lon: 147.2, reach: 220, strength: 0.5 }]
+  - id: "en-westafrica"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: 8, lon: 7.5, reach: 520, strength: 0.55 }, { lat: 6.5, lon: -1, reach: 300, strength: 0.55 }, { lat: 6.3, lon: -10, reach: 220, strength: 0.85 }, { lat: 8.4, lon: -12.8, reach: 160, strength: 0.5 }, { lat: 4.8, lon: 9.5, reach: 140, strength: 0.6 }]
+  - id: "en-eastafrica"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: 0, lon: 34, reach: 520, strength: 0.5 }, { lat: -14, lon: 28.5, reach: 450, strength: 0.5 }, { lat: -14, lon: 34, reach: 250, strength: 0.45 }, { lat: -18.8, lon: 31, reach: 330, strength: 0.5 }]
+  - id: "en-southafrica"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: -33.9, lon: 18.6, reach: 180, strength: 0.6 }, { lat: -30, lon: 30.5, reach: 200, strength: 0.5 }, { lat: -26.2, lon: 28.1, reach: 180, strength: 0.6 }, { lat: -22.5, lon: 17, reach: 300, strength: 0.5 }, { lat: -24, lon: 25.5, reach: 260, strength: 0.45 }]
+  - id: "en-india"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: 13, lon: 77.6, reach: 300, strength: 0.42 }, { lat: 19, lon: 73, reach: 180, strength: 0.42 }, { lat: 25.5, lon: 91.9, reach: 180, strength: 0.5 }, { lat: 26, lon: 94.3, reach: 160, strength: 0.55 }, { lat: 28.6, lon: 77.2, reach: 150, strength: 0.42 }, { lat: 22.6, lon: 88.4, reach: 130, strength: 0.42 }, { lat: 7, lon: 80, reach: 130, strength: 0.45 }, { lat: 31.5, lon: 74.3, reach: 200, strength: 0.42 }]
+  - id: "en-seasia"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: 12.5, lon: 122.5, reach: 750, strength: 0.5 }, { lat: 1.35, lon: 103.85, reach: 90, strength: 0.9 }, { lat: 3.1, lon: 101.7, reach: 150, strength: 0.5 }, { lat: 22.3, lon: 114.2, reach: 50, strength: 0.6 }]
+  - id: "es-mexico"
+    code: "es"
+    name: "Spanish"
+    own: "español"
+    from: [{ lat: 19.4, lon: -99.1, reach: 800, strength: 1 }, { lat: 23, lon: -103, reach: 900, strength: 1 }, { lat: 27, lon: -107, reach: 800, strength: 1 }, { lat: 28, lon: -111, reach: 600, strength: 1 }, { lat: 25, lon: -100, reach: 600, strength: 1 }, { lat: 18, lon: -95, reach: 450, strength: 1 }, { lat: 26, lon: -111.5, reach: 600, strength: 1 }, { lat: 20.5, lon: -89, reach: 450, strength: 1 }, { lat: 17, lon: -94, reach: 350, strength: 1 }, { lat: 33, lon: -107, reach: 900, strength: 0.8 }, { lat: 34, lon: -117, reach: 600, strength: 0.8 }, { lat: 29, lon: -99, reach: 700, strength: 0.9 }]
+  - id: "es-central"
+    code: "es"
+    name: "Spanish"
+    own: "español"
+    from: [{ lat: 14.6, lon: -90.5, reach: 430, strength: 1 }, { lat: 14.2, lon: -87.5, reach: 450, strength: 1 }, { lat: 12.4, lon: -86, reach: 430, strength: 1 }, { lat: 10, lon: -84, reach: 400, strength: 1 }, { lat: 13.6, lon: -89, reach: 300, strength: 1 }, { lat: 16.8, lon: -90, reach: 350, strength: 1 }, { lat: 16.5, lon: -92.3, reach: 300, strength: 1 }, { lat: 8.6, lon: -82.2, reach: 260, strength: 1 }, { lat: 14.6, lon: -84.2, reach: 380, strength: 0.62 }]
+  - id: "es-caribbean"
+    code: "es"
+    name: "Spanish"
+    own: "español"
+    from: [{ lat: 22, lon: -79.5, reach: 650, strength: 1 }, { lat: 18.8, lon: -70.3, reach: 280, strength: 1 }, { lat: 18.2, lon: -66.5, reach: 260, strength: 1 }, { lat: 10, lon: -67.5, reach: 650, strength: 1 }, { lat: 10, lon: -74.8, reach: 420, strength: 1 }, { lat: 8, lon: -66, reach: 600, strength: 0.95 }, { lat: 9, lon: -79.6, reach: 330, strength: 1 }, { lat: 26, lon: -81, reach: 350, strength: 0.8 }, { lat: 40.7, lon: -74, reach: 200, strength: 0.5 }]
+  - id: "es-andes"
+    code: "es"
+    name: "Spanish"
+    own: "español"
+    from: [{ lat: 4.6, lon: -74.1, reach: 500, strength: 1 }, { lat: 6.5, lon: -73, reach: 400, strength: 1 }, { lat: 0, lon: -78.5, reach: 400, strength: 1 }, { lat: -12, lon: -76.5, reach: 700, strength: 1 }, { lat: -6, lon: -78.5, reach: 500, strength: 1 }, { lat: -13.5, lon: -72, reach: 500, strength: 0.95 }, { lat: -16.8, lon: -67, reach: 600, strength: 0.95 }, { lat: -17.8, lon: -63.5, reach: 500, strength: 1 }, { lat: -20, lon: -65, reach: 450, strength: 1 }, { lat: 7.5, lon: -71.5, reach: 350, strength: 1 }, { lat: 1.5, lon: -73, reach: 500, strength: 0.7 }, { lat: -4, lon: -74, reach: 400, strength: 0.75 }]
+  - id: "es-plate"
+    code: "es"
+    name: "Spanish"
+    own: "español"
+    from: [{ lat: -34.6, lon: -59, reach: 900, strength: 1 }, { lat: -32.5, lon: -56, reach: 450, strength: 1 }, { lat: -38, lon: -64, reach: 800, strength: 1 }, { lat: -31.5, lon: -64, reach: 700, strength: 1 }, { lat: -27, lon: -62, reach: 600, strength: 1 }, { lat: -27, lon: -65.5, reach: 400, strength: 1 }, { lat: -42, lon: -67, reach: 800, strength: 1 }, { lat: -49, lon: -70, reach: 800, strength: 1 }, { lat: -54, lon: -68, reach: 400, strength: 1 }, { lat: -25, lon: -57.5, reach: 600, strength: 1 }, { lat: -22, lon: -60.5, reach: 500, strength: 1 }]
+  - id: "es-chile"
+    code: "es"
+    name: "Spanish"
+    own: "español"
+    from: [{ lat: -33.5, lon: -71, reach: 600, strength: 1 }, { lat: -38.5, lon: -72.5, reach: 500, strength: 1 }, { lat: -27.5, lon: -70.3, reach: 500, strength: 1 }, { lat: -21, lon: -69.7, reach: 450, strength: 1 }, { lat: -45.5, lon: -73, reach: 600, strength: 1 }, { lat: -52.5, lon: -72.5, reach: 500, strength: 1 }]
+  - id: "es-spain"
+    code: "es"
+    name: "Spanish"
+    own: "español"
+    from: [{ lat: 40.4, lon: -3.7, reach: 420, strength: 1 }, { lat: 37.4, lon: -5.5, reach: 380, strength: 1 }, { lat: 42, lon: -4.5, reach: 350, strength: 1 }, { lat: 39.5, lon: -1, reach: 260, strength: 1 }, { lat: 28.2, lon: -16, reach: 330, strength: 1 }, { lat: 41.5, lon: 1.5, reach: 230, strength: 0.8 }, { lat: 42.8, lon: -8, reach: 180, strength: 0.7 }, { lat: 43, lon: -2.3, reach: 160, strength: 0.85 }, { lat: 39.6, lon: 2.9, reach: 150, strength: 0.8 }, { lat: 35.6, lon: -5.4, reach: 120, strength: 0.5 }]
+  - id: "es-africa"
+    code: "es"
+    name: "Spanish"
+    own: "español"
+    from: [{ lat: 1.8, lon: 10.3, reach: 140, strength: 0.85 }, { lat: 3.6, lon: 8.7, reach: 80, strength: 0.95 }, { lat: 26, lon: -13, reach: 260, strength: 0.42 }]
+  - id: "pt-brazil"
+    code: "pt"
+    name: "Portuguese"
+    own: "português"
+    from: [{ lat: -23.5, lon: -47, reach: 1000, strength: 1 }, { lat: -15.8, lon: -47.9, reach: 1100, strength: 1 }, { lat: -8.5, lon: -37, reach: 900, strength: 1 }, { lat: -3.5, lon: -41, reach: 700, strength: 1 }, { lat: -30, lon: -52.5, reach: 700, strength: 1 }, { lat: -20, lon: -55, reach: 800, strength: 1 }, { lat: -12, lon: -56, reach: 900, strength: 1 }, { lat: -2.5, lon: -49, reach: 800, strength: 1 }, { lat: -4, lon: -61, reach: 1100, strength: 0.9 }, { lat: -9, lon: -68, reach: 700, strength: 0.95 }, { lat: 1.5, lon: -61, reach: 600, strength: 0.8 }, { lat: -14, lon: -41, reach: 800, strength: 1 }, { lat: -18, lon: -42, reach: 700, strength: 1 }, { lat: -7, lon: -57, reach: 900, strength: 1 }]
+  - id: "pt-europe"
+    code: "pt"
+    name: "Portuguese"
+    own: "português"
+    from: [{ lat: 39.5, lon: -8.2, reach: 330, strength: 1 }, { lat: 41.3, lon: -8, reach: 180, strength: 1 }, { lat: 37.3, lon: -8, reach: 150, strength: 1 }, { lat: 38.2, lon: -27.5, reach: 400, strength: 1 }, { lat: 32.7, lon: -17, reach: 220, strength: 1 }]
+  - id: "pt-africa"
+    code: "pt"
+    name: "Portuguese"
+    own: "português"
+    from: [{ lat: -10.5, lon: 15.5, reach: 650, strength: 0.85 }, { lat: -19, lon: 35, reach: 700, strength: 0.6 }, { lat: -25.5, lon: 32.5, reach: 200, strength: 0.8 }, { lat: -13.5, lon: 39.5, reach: 300, strength: 0.45 }, { lat: 12, lon: -15, reach: 120, strength: 0.5 }, { lat: 15.1, lon: -23.6, reach: 200, strength: 0.5 }, { lat: 0.2, lon: 6.6, reach: 120, strength: 1 }, { lat: -8.8, lon: 125.7, reach: 130, strength: 0.5 }]
+  - id: "fr-europe"
+    code: "fr"
+    name: "French"
+    own: "français"
+    from: [{ lat: 47, lon: 2.4, reach: 520, strength: 1 }, { lat: 44.5, lon: 0.5, reach: 330, strength: 1 }, { lat: 43.8, lon: 5, reach: 260, strength: 1 }, { lat: 48.5, lon: -3, reach: 260, strength: 1 }, { lat: 50.4, lon: 4.8, reach: 150, strength: 1 }, { lat: 46.6, lon: 6.6, reach: 120, strength: 1 }, { lat: 42.1, lon: 9.1, reach: 120, strength: 0.95 }, { lat: 49.6, lon: 6.1, reach: 70, strength: 0.8 }]
+  - id: "fr-canada"
+    code: "fr"
+    name: "French"
+    own: "français"
+    from: [{ lat: 47, lon: -71, reach: 700, strength: 1 }, { lat: 49, lon: -76, reach: 700, strength: 1 }, { lat: 48.5, lon: -67, reach: 500, strength: 1 }, { lat: 46.5, lon: -65, reach: 250, strength: 1 }, { lat: 30.2, lon: -92, reach: 250, strength: 0.5 }]
+  - id: "fr-africa"
+    code: "fr"
+    name: "French"
+    own: "français"
+    from: [{ lat: 7, lon: -5, reach: 350, strength: 0.6 }, { lat: 14.7, lon: -17, reach: 220, strength: 0.55 }, { lat: 12.5, lon: -1.5, reach: 260, strength: 0.45 }, { lat: 6.5, lon: 2.3, reach: 160, strength: 0.5 }, { lat: 4, lon: 11, reach: 300, strength: 0.75 }, { lat: 0.4, lon: 9.8, reach: 280, strength: 0.95 }, { lat: -4.3, lon: 15.3, reach: 350, strength: 0.65 }, { lat: 12.6, lon: -8, reach: 220, strength: 0.45 }, { lat: 35.5, lon: 2, reach: 500, strength: 0.5 }, { lat: 33.5, lon: -6.5, reach: 360, strength: 0.48 }, { lat: 36.5, lon: 10, reach: 220, strength: 0.55 }, { lat: -18.9, lon: 47.5, reach: 280, strength: 0.45 }, { lat: 11.6, lon: 43, reach: 110, strength: 0.6 }, { lat: -21.1, lon: 55.5, reach: 120, strength: 1 }, { lat: -20.3, lon: 57.6, reach: 120, strength: 0.7 }, { lat: 10.5, lon: -13, reach: 260, strength: 0.45 }, { lat: 12.1, lon: 15, reach: 200, strength: 0.45 }, { lat: 4.4, lon: 18.6, reach: 250, strength: 0.5 }, { lat: 18, lon: -15.9, reach: 250, strength: 0.42 }, { lat: 13.6, lon: 2, reach: 200, strength: 0.45 }, { lat: -3, lon: 23, reach: 500, strength: 0.42 }, { lat: -11.7, lon: 27.5, reach: 250, strength: 0.45 }]
+  - id: "fr-caribbean"
+    code: "fr"
+    name: "French"
+    own: "français"
+    from: [{ lat: 16.2, lon: -61.5, reach: 170, strength: 0.95 }, { lat: 14.6, lon: -61, reach: 150, strength: 0.95 }, { lat: 18.5, lon: -72.3, reach: 170, strength: 0.5 }, { lat: 4, lon: -53, reach: 320, strength: 1 }]
+  - id: "fr-pacific"
+    code: "fr"
+    name: "French"
+    own: "français"
+    from: [{ lat: -21.4, lon: 165.5, reach: 320, strength: 0.95 }, { lat: -17.6, lon: -149.4, reach: 600, strength: 0.85 }, { lat: -16.5, lon: 168, reach: 300, strength: 0.45 }]
+  - id: "ar-levant"
+    code: "ar"
+    name: "Arabic"
+    own: "العربية"
+    from: [{ lat: 33.5, lon: 36, reach: 340, strength: 1 }, { lat: 31.9, lon: 35.3, reach: 240, strength: 1 }, { lat: 35.5, lon: 37, reach: 280, strength: 1 }, { lat: 31.3, lon: 36.5, reach: 260, strength: 1 }, { lat: 30.6, lon: 34.8, reach: 170, strength: 0.9 }]
+  - id: "ar-iraq"
+    code: "ar"
+    name: "Arabic"
+    own: "العربية"
+    from: [{ lat: 32.5, lon: 44.5, reach: 420, strength: 1 }, { lat: 35.8, lon: 41.5, reach: 300, strength: 1 }, { lat: 30.7, lon: 47.3, reach: 250, strength: 1 }, { lat: 31.3, lon: 48.6, reach: 170, strength: 0.8 }]
+  - id: "ar-arabia"
+    code: "ar"
+    name: "Arabic"
+    own: "العربية"
+    from: [{ lat: 25.5, lon: 50, reach: 420, strength: 1 }, { lat: 24, lon: 54, reach: 380, strength: 1 }, { lat: 25.5, lon: 45, reach: 680, strength: 1 }, { lat: 21, lon: 48, reach: 720, strength: 1 }, { lat: 22, lon: 40, reach: 520, strength: 1 }, { lat: 27, lon: 37.5, reach: 450, strength: 1 }, { lat: 15, lon: 44.5, reach: 450, strength: 1 }, { lat: 15.5, lon: 49.5, reach: 450, strength: 1 }, { lat: 22.5, lon: 57.5, reach: 400, strength: 1 }, { lat: 18.5, lon: 54.5, reach: 360, strength: 1 }, { lat: 30, lon: 41, reach: 420, strength: 1 }]
+  - id: "ar-nile"
+    code: "ar"
+    name: "Arabic"
+    own: "العربية"
+    from: [{ lat: 30, lon: 31.2, reach: 350, strength: 1 }, { lat: 27, lon: 30.5, reach: 470, strength: 1 }, { lat: 25, lon: 29, reach: 520, strength: 1 }, { lat: 29, lon: 34, reach: 220, strength: 1 }, { lat: 25.7, lon: 32.6, reach: 300, strength: 1 }, { lat: 15.5, lon: 32.5, reach: 680, strength: 1 }, { lat: 18.5, lon: 31, reach: 520, strength: 1 }, { lat: 13.5, lon: 28, reach: 520, strength: 1 }, { lat: 13.3, lon: 24.5, reach: 430, strength: 1 }, { lat: 19, lon: 36.5, reach: 300, strength: 0.6 }, { lat: 5, lon: 31.5, reach: 300, strength: 0.75 }, { lat: 9, lon: 29.5, reach: 350, strength: 0.45 }]
+  - id: "ar-chad"
+    code: "ar"
+    name: "Arabic"
+    own: "العربية"
+    from: [{ lat: 13, lon: 18.5, reach: 520, strength: 0.95 }, { lat: 11, lon: 20, reach: 380, strength: 0.85 }, { lat: 15.5, lon: 20, reach: 400, strength: 0.7 }, { lat: 12, lon: 14.5, reach: 200, strength: 0.6 }]
+  - id: "ar-maghreb"
+    code: "ar"
+    name: "Arabic"
+    own: "العربية"
+    from: [{ lat: 31.5, lon: 16, reach: 570, strength: 1 }, { lat: 27, lon: 15, reach: 680, strength: 1 }, { lat: 31, lon: 21.8, reach: 380, strength: 1 }, { lat: 27, lon: 22, reach: 600, strength: 1 }, { lat: 35, lon: 9.8, reach: 320, strength: 1 }, { lat: 35.5, lon: 3, reach: 470, strength: 1 }, { lat: 32, lon: 3, reach: 620, strength: 1 }, { lat: 36, lon: -0.5, reach: 320, strength: 1 }, { lat: 33, lon: -6.5, reach: 440, strength: 1 }, { lat: 31, lon: -8.5, reach: 350, strength: 1 }, { lat: 34.5, lon: -3.5, reach: 300, strength: 1 }, { lat: 28, lon: -1, reach: 600, strength: 0.85 }, { lat: 25, lon: 1, reach: 500, strength: 0.55 }]
+  - id: "ar-hassaniya"
+    code: "ar"
+    name: "Arabic"
+    own: "العربية"
+    from: [{ lat: 19, lon: -12, reach: 720, strength: 1 }, { lat: 24, lon: -12, reach: 620, strength: 1 }, { lat: 17, lon: -7.5, reach: 600, strength: 1 }, { lat: 21, lon: -6, reach: 720, strength: 1 }, { lat: 18.5, lon: -1.5, reach: 460, strength: 0.7 }, { lat: 27.5, lon: -9, reach: 350, strength: 0.9 }]
+  - id: "zh-mandarin"
+    code: "zh"
+    name: "Mandarin"
+    own: "中文"
+    from: [{ lat: 40, lon: 116.5, reach: 540, strength: 1 }, { lat: 45.5, lon: 126.5, reach: 620, strength: 1 }, { lat: 42, lon: 122, reach: 460, strength: 1 }, { lat: 34.5, lon: 113, reach: 500, strength: 1 }, { lat: 35, lon: 106, reach: 470, strength: 1 }, { lat: 38, lon: 112.3, reach: 320, strength: 0.95 }, { lat: 30, lon: 104.5, reach: 470, strength: 1 }, { lat: 26.5, lon: 106.5, reach: 400, strength: 1 }, { lat: 25, lon: 102, reach: 400, strength: 1 }, { lat: 30.7, lon: 112.5, reach: 400, strength: 1 }, { lat: 32.3, lon: 118.5, reach: 300, strength: 1 }, { lat: 37.5, lon: 102.5, reach: 500, strength: 1 }, { lat: 40, lon: 96, reach: 520, strength: 0.95 }, { lat: 43.5, lon: 88, reach: 520, strength: 0.8 }, { lat: 39.5, lon: 78, reach: 400, strength: 0.45 }, { lat: 36.5, lon: 97, reach: 420, strength: 0.85 }, { lat: 24, lon: 121, reach: 240, strength: 0.95 }, { lat: 30.6, lon: 120.8, reach: 230, strength: 0.7 }, { lat: 26.2, lon: 118.6, reach: 230, strength: 0.7 }, { lat: 23, lon: 113.2, reach: 250, strength: 0.55 }, { lat: 28, lon: 113, reach: 330, strength: 0.75 }, { lat: 23.5, lon: 108, reach: 280, strength: 0.75 }, { lat: 19.6, lon: 110, reach: 160, strength: 0.8 }, { lat: 41.5, lon: 109.5, reach: 420, strength: 0.85 }, { lat: 49, lon: 121, reach: 350, strength: 0.8 }, { lat: 30, lon: 92, reach: 300, strength: 0.42 }, { lat: 47, lon: 133, reach: 350, strength: 1 }, { lat: 1.35, lon: 103.85, reach: 90, strength: 0.95 }, { lat: 37, lon: 121, reach: 260, strength: 1 }, { lat: 44.5, lon: 117, reach: 350, strength: 0.7 }, { lat: 22.5, lon: 114, reach: 120, strength: 0.8 }]
+  - id: "yue"
+    code: "yue"
+    name: "Cantonese"
+    own: "粵語"
+    from: [{ lat: 23, lon: 113, reach: 300, strength: 1 }, { lat: 22.7, lon: 110.5, reach: 230, strength: 0.92 }, { lat: 22.35, lon: 114.15, reach: 100, strength: 1 }, { lat: 21.8, lon: 111.8, reach: 170, strength: 1 }]
+  - id: "wuu"
+    code: "wuu"
+    name: "Wu"
+    own: "吴语"
+    from: [{ lat: 30.5, lon: 120.6, reach: 250, strength: 1 }, { lat: 28.6, lon: 120.4, reach: 170, strength: 1 }]
+  - id: "nan"
+    code: "nan"
+    name: "Min Nan"
+    own: "閩南語"
+    from: [{ lat: 24.8, lon: 118.2, reach: 180, strength: 1 }, { lat: 23.5, lon: 120.5, reach: 180, strength: 0.92 }, { lat: 24.9, lon: 121.3, reach: 130, strength: 0.85 }, { lat: 23.5, lon: 116.6, reach: 100, strength: 0.95 }, { lat: 20.2, lon: 109.9, reach: 110, strength: 0.8 }, { lat: 4.5, lon: 100.8, reach: 90, strength: 0.4 }]
+  - id: "cdo"
+    code: "cdo"
+    name: "Eastern Min"
+    own: "閩東語"
+    from: [{ lat: 26.2, lon: 119.3, reach: 120, strength: 0.92 }]
+  - id: "hak"
+    code: "hak"
+    name: "Hakka"
+    own: "客家話"
+    from: [{ lat: 24.5, lon: 115.7, reach: 180, strength: 1 }, { lat: 24.8, lon: 121, reach: 60, strength: 0.6 }]
+  - id: "hsn"
+    code: "hsn"
+    name: "Xiang"
+    own: "湘语"
+    from: [{ lat: 27.8, lon: 112, reach: 220, strength: 0.95 }]
+  - id: "gan"
+    code: "gan"
+    name: "Gan"
+    own: "赣语"
+    from: [{ lat: 28.3, lon: 115.8, reach: 200, strength: 0.95 }]
+  - id: "za"
+    code: "za"
+    name: "Zhuang"
+    own: "Vahcuengh"
+    from: [{ lat: 23.7, lon: 108.2, reach: 270, strength: 0.95 }]
+  - id: "hmn"
+    code: "hmn"
+    name: "Hmong"
+    own: "Hmoob"
+    from: [{ lat: 26.5, lon: 108.5, reach: 210, strength: 0.8 }, { lat: 22.5, lon: 103, reach: 190, strength: 0.75 }, { lat: 20.5, lon: 103.5, reach: 150, strength: 0.6 }]
+  - id: "ii"
+    code: "ii"
+    name: "Nuosu"
+    own: "ꆈꌠ"
+    from: [{ lat: 28, lon: 102.5, reach: 210, strength: 0.92 }]
+  - id: "bca"
+    code: "bca"
+    name: "Bai"
+    own: "Baip"
+    from: [{ lat: 26, lon: 100, reach: 100, strength: 0.8 }]
+  - id: "khb"
+    code: "khb"
+    name: "Lü"
+    own: "ᦺᦑᦟᦹᧉ"
+    from: [{ lat: 21.9, lon: 100.7, reach: 140, strength: 0.92 }]
+  - id: "bo"
+    code: "bo"
+    name: "Tibetan"
+    own: "བོད་སྐད་"
+    from: [{ lat: 30, lon: 91, reach: 620, strength: 1 }, { lat: 31.5, lon: 97.5, reach: 440, strength: 1 }, { lat: 34.5, lon: 99.5, reach: 440, strength: 1 }, { lat: 32, lon: 84, reach: 680, strength: 1 }, { lat: 35, lon: 89, reach: 550, strength: 1 }, { lat: 33.5, lon: 93, reach: 450, strength: 1 }]
+  - id: "ug"
+    code: "ug"
+    name: "Uyghur"
+    own: "ئۇيغۇرچە"
+    from: [{ lat: 40, lon: 80, reach: 670, strength: 1 }, { lat: 43, lon: 87, reach: 400, strength: 0.85 }, { lat: 38, lon: 84, reach: 550, strength: 0.95 }, { lat: 42.5, lon: 93, reach: 250, strength: 0.7 }]
+  - id: "mn"
+    code: "mn"
+    name: "Mongolian"
+    own: "Монгол"
+    from: [{ lat: 47, lon: 104, reach: 820, strength: 1 }, { lat: 46.5, lon: 111, reach: 520, strength: 1 }, { lat: 47.5, lon: 95, reach: 520, strength: 1 }, { lat: 42.5, lon: 113, reach: 450, strength: 0.95 }, { lat: 49, lon: 119.5, reach: 320, strength: 0.85 }, { lat: 43, lon: 104, reach: 520, strength: 1 }, { lat: 40.5, lon: 107.5, reach: 320, strength: 0.6 }, { lat: 45, lon: 99, reach: 500, strength: 1 }, { lat: 44, lon: 120, reach: 300, strength: 0.7 }]
+  - id: "ko"
+    code: "ko"
+    name: "Korean"
+    own: "한국어"
+    from: [{ lat: 37.3, lon: 127.6, reach: 300, strength: 1 }, { lat: 35.5, lon: 128.4, reach: 230, strength: 1 }, { lat: 39.8, lon: 126.5, reach: 300, strength: 1 }, { lat: 42.3, lon: 129.3, reach: 170, strength: 0.92 }, { lat: 33.4, lon: 126.5, reach: 90, strength: 1 }]
+  - id: "ja"
+    code: "ja"
+    name: "Japanese"
+    own: "日本語"
+    from: [{ lat: 35.7, lon: 138.5, reach: 430, strength: 1 }, { lat: 34.7, lon: 134.5, reach: 340, strength: 1 }, { lat: 39.5, lon: 140.7, reach: 350, strength: 1 }, { lat: 43.3, lon: 142.8, reach: 350, strength: 1 }, { lat: 32.8, lon: 130.8, reach: 270, strength: 1 }, { lat: 33.6, lon: 133.2, reach: 210, strength: 1 }, { lat: 26.5, lon: 127.9, reach: 340, strength: 0.95 }]
+  - id: "ryu"
+    code: "ryu"
+    name: "Okinawan"
+    own: "沖縄口"
+    from: [{ lat: 26.5, lon: 128, reach: 200, strength: 0.8 }]
+  - id: "hi"
+    code: "hi"
+    name: "Hindi"
+    own: "हिन्दी"
+    from: [{ lat: 28.6, lon: 77.5, reach: 420, strength: 1 }, { lat: 26.5, lon: 80.5, reach: 370, strength: 1 }, { lat: 23.5, lon: 78, reach: 440, strength: 1 }, { lat: 26.5, lon: 74.5, reach: 400, strength: 1 }, { lat: 25.5, lon: 85, reach: 270, strength: 1 }, { lat: 21.5, lon: 81.8, reach: 280, strength: 1 }, { lat: 30.5, lon: 78.5, reach: 220, strength: 1 }, { lat: 32, lon: 77, reach: 150, strength: 0.8 }, { lat: 24, lon: 86, reach: 250, strength: 0.6 }, { lat: 21, lon: 79, reach: 250, strength: 0.6 }, { lat: 17.4, lon: 78.5, reach: 130, strength: 0.4 }]
+  - id: "ur"
+    code: "ur"
+    name: "Urdu"
+    own: "اردو"
+    from: [{ lat: 25.2, lon: 67.5, reach: 260, strength: 0.7 }, { lat: 31.5, lon: 73.5, reach: 350, strength: 0.62 }, { lat: 28.5, lon: 77.5, reach: 200, strength: 0.42 }, { lat: 17.4, lon: 78.5, reach: 140, strength: 0.5 }, { lat: 34, lon: 73, reach: 200, strength: 0.6 }, { lat: 29, lon: 66.5, reach: 350, strength: 0.45 }, { lat: 35.8, lon: 75, reach: 250, strength: 0.6 }]
+  - id: "pa"
+    code: "pa"
+    name: "Punjabi"
+    own: "ਪੰਜਾਬੀ · پنجابی"
+    from: [{ lat: 31.3, lon: 74, reach: 270, strength: 1 }, { lat: 30, lon: 72, reach: 250, strength: 0.92 }]
+  - id: "sd"
+    code: "sd"
+    name: "Sindhi"
+    own: "سنڌي"
+    from: [{ lat: 26, lon: 68.7, reach: 240, strength: 1 }]
+  - id: "gu"
+    code: "gu"
+    name: "Gujarati"
+    own: "ગુજરાતી"
+    from: [{ lat: 22.6, lon: 71.7, reach: 300, strength: 1 }]
+  - id: "mr"
+    code: "mr"
+    name: "Marathi"
+    own: "मराठी"
+    from: [{ lat: 19.2, lon: 75.5, reach: 370, strength: 1 }, { lat: 19, lon: 73.1, reach: 220, strength: 1 }]
+  - id: "kok"
+    code: "kok"
+    name: "Konkani"
+    own: "कोंकणी"
+    from: [{ lat: 15.4, lon: 74, reach: 100, strength: 0.85 }]
+  - id: "kn"
+    code: "kn"
+    name: "Kannada"
+    own: "ಕನ್ನಡ"
+    from: [{ lat: 14.5, lon: 76, reach: 300, strength: 1 }]
+  - id: "te"
+    code: "te"
+    name: "Telugu"
+    own: "తెలుగు"
+    from: [{ lat: 16.5, lon: 79.8, reach: 370, strength: 1 }]
+  - id: "ta"
+    code: "ta"
+    name: "Tamil"
+    own: "தமிழ்"
+    from: [{ lat: 11, lon: 78.3, reach: 300, strength: 1 }, { lat: 9.5, lon: 80.3, reach: 130, strength: 0.95 }, { lat: 3.1, lon: 101.7, reach: 120, strength: 0.4 }]
+  - id: "ml"
+    code: "ml"
+    name: "Malayalam"
+    own: "മലയാളം"
+    from: [{ lat: 10.2, lon: 76.4, reach: 210, strength: 1 }, { lat: 11.6, lon: 75.6, reach: 120, strength: 1 }]
+  - id: "or"
+    code: "or"
+    name: "Odia"
+    own: "ଓଡ଼ିଆ"
+    from: [{ lat: 20.5, lon: 84.7, reach: 270, strength: 1 }]
+  - id: "bn"
+    code: "bn"
+    name: "Bengali"
+    own: "বাংলা"
+    from: [{ lat: 23.5, lon: 88.3, reach: 270, strength: 1 }, { lat: 23.8, lon: 90.5, reach: 270, strength: 1 }, { lat: 22.5, lon: 91.8, reach: 140, strength: 0.92 }, { lat: 23.9, lon: 91.5, reach: 100, strength: 1 }]
+  - id: "as"
+    code: "as"
+    name: "Assamese"
+    own: "অসমীয়া"
+    from: [{ lat: 26.5, lon: 92.8, reach: 240, strength: 1 }]
+  - id: "ne"
+    code: "ne"
+    name: "Nepali"
+    own: "नेपाली"
+    from: [{ lat: 28, lon: 84.5, reach: 350, strength: 1 }, { lat: 27.2, lon: 88.4, reach: 110, strength: 1 }]
+  - id: "mai"
+    code: "mai"
+    name: "Maithili"
+    own: "मैथिली"
+    from: [{ lat: 26.2, lon: 86, reach: 140, strength: 0.85 }]
+  - id: "bho"
+    code: "bho"
+    name: "Bhojpuri"
+    own: "भोजपुरी"
+    from: [{ lat: 26, lon: 84, reach: 180, strength: 0.82 }]
+  - id: "sat"
+    code: "sat"
+    name: "Santali"
+    own: "ᱥᱟᱱᱛᱟᱲᱤ"
+    from: [{ lat: 23.5, lon: 86.5, reach: 170, strength: 0.65 }]
+  - id: "ks"
+    code: "ks"
+    name: "Kashmiri"
+    own: "کٲشُر"
+    from: [{ lat: 34, lon: 74.8, reach: 120, strength: 1 }]
+  - id: "lbj"
+    code: "lbj"
+    name: "Ladakhi"
+    own: "ལ་དྭགས་སྐད་"
+    from: [{ lat: 34.2, lon: 77.6, reach: 220, strength: 1 }, { lat: 35.5, lon: 76, reach: 150, strength: 0.9 }]
+  - id: "si"
+    code: "si"
+    name: "Sinhala"
+    own: "සිංහල"
+    from: [{ lat: 7.3, lon: 80.7, reach: 200, strength: 1 }]
+  - id: "dv"
+    code: "dv"
+    name: "Dhivehi"
+    own: "ދިވެހި"
+    from: [{ lat: 3.5, lon: 73.3, reach: 350, strength: 1 }]
+  - id: "mni"
+    code: "mni"
+    name: "Meitei"
+    own: "ꯃꯩꯇꯩꯂꯣꯟ"
+    from: [{ lat: 24.8, lon: 93.9, reach: 110, strength: 1 }]
+  - id: "lus"
+    code: "lus"
+    name: "Mizo"
+    own: "Mizo ṭawng"
+    from: [{ lat: 23.3, lon: 92.8, reach: 100, strength: 1 }]
+  - id: "kha"
+    code: "kha"
+    name: "Khasi"
+    own: "Khasi"
+    from: [{ lat: 25.5, lon: 91.8, reach: 100, strength: 0.95 }]
+  - id: "nag"
+    code: "nag"
+    name: "Nagamese"
+    own: "Nagamese"
+    from: [{ lat: 26, lon: 94.5, reach: 120, strength: 0.95 }]
+  - id: "dz"
+    code: "dz"
+    name: "Dzongkha"
+    own: "རྫོང་ཁ"
+    from: [{ lat: 27.4, lon: 90.4, reach: 150, strength: 1 }]
+  - id: "gon"
+    code: "gon"
+    name: "Gondi"
+    own: "गोंडी"
+    from: [{ lat: 19.5, lon: 80, reach: 210, strength: 0.65 }]
+  - id: "vi"
+    code: "vi"
+    name: "Vietnamese"
+    own: "Tiếng Việt"
+    from: [{ lat: 21, lon: 105.8, reach: 240, strength: 1 }, { lat: 16.3, lon: 107.7, reach: 270, strength: 1 }, { lat: 11, lon: 107, reach: 310, strength: 1 }, { lat: 10, lon: 105.5, reach: 210, strength: 1 }, { lat: 18.7, lon: 105.6, reach: 220, strength: 1 }, { lat: 13.5, lon: 108.5, reach: 220, strength: 1 }]
+  - id: "lo"
+    code: "lo"
+    name: "Lao"
+    own: "ລາວ"
+    from: [{ lat: 18.5, lon: 103.5, reach: 350, strength: 1 }, { lat: 15.3, lon: 106, reach: 220, strength: 1 }, { lat: 16.5, lon: 103.5, reach: 250, strength: 0.85 }, { lat: 20.8, lon: 102, reach: 220, strength: 1 }]
+  - id: "th"
+    code: "th"
+    name: "Thai"
+    own: "ไทย"
+    from: [{ lat: 15, lon: 100.5, reach: 350, strength: 1 }, { lat: 18.5, lon: 99.3, reach: 270, strength: 1 }, { lat: 8.5, lon: 99.4, reach: 270, strength: 1 }, { lat: 16.5, lon: 102.8, reach: 270, strength: 0.95 }, { lat: 7, lon: 100.5, reach: 170, strength: 1 }]
+  - id: "km"
+    code: "km"
+    name: "Khmer"
+    own: "ខ្មែរ"
+    from: [{ lat: 12.5, lon: 105, reach: 300, strength: 1 }, { lat: 10, lon: 106, reach: 110, strength: 0.5 }]
+  - id: "my"
+    code: "my"
+    name: "Burmese"
+    own: "မြန်မာ"
+    from: [{ lat: 20.5, lon: 95.7, reach: 440, strength: 1 }, { lat: 16.8, lon: 95.8, reach: 320, strength: 1 }, { lat: 12.5, lon: 98.5, reach: 280, strength: 1 }, { lat: 19, lon: 94.2, reach: 180, strength: 1 }, { lat: 23, lon: 95.5, reach: 300, strength: 1 }]
+  - id: "shn"
+    code: "shn"
+    name: "Shan"
+    own: "လိၵ်ႈတႆး"
+    from: [{ lat: 21.8, lon: 98.3, reach: 240, strength: 1 }]
+  - id: "ksw"
+    code: "ksw"
+    name: "Karen"
+    own: "ကညီကျိာ်"
+    from: [{ lat: 17.5, lon: 97.5, reach: 190, strength: 0.95 }]
+  - id: "kac"
+    code: "kac"
+    name: "Jingpho"
+    own: "Jinghpaw"
+    from: [{ lat: 25.8, lon: 97.4, reach: 220, strength: 1 }]
+  - id: "cnh"
+    code: "cnh"
+    name: "Chin"
+    own: "Lai"
+    from: [{ lat: 22.5, lon: 93.6, reach: 160, strength: 0.95 }]
+  - id: "ms"
+    code: "ms"
+    name: "Malay"
+    own: "Bahasa Melayu"
+    from: [{ lat: 3.7, lon: 102.3, reach: 350, strength: 1 }, { lat: 5.8, lon: 102, reach: 220, strength: 1 }, { lat: 2, lon: 112.5, reach: 400, strength: 0.85 }, { lat: 5.2, lon: 115.3, reach: 270, strength: 0.88 }, { lat: 1.35, lon: 103.85, reach: 100, strength: 0.7 }, { lat: 6.5, lon: 101.3, reach: 130, strength: 0.9 }]
+  - id: "iba"
+    code: "iba"
+    name: "Iban"
+    own: "Jaku Iban"
+    from: [{ lat: 2, lon: 112.3, reach: 240, strength: 0.95 }]
+  - id: "dtp"
+    code: "dtp"
+    name: "Dusun"
+    own: "Boros Dusun"
+    from: [{ lat: 5.9, lon: 116.6, reach: 170, strength: 0.92 }]
+  - id: "id"
+    code: "id"
+    name: "Indonesian"
+    own: "Bahasa Indonesia"
+    from: [{ lat: -2, lon: 103, reach: 700, strength: 0.88 }, { lat: -1, lon: 114, reach: 720, strength: 0.92 }, { lat: -3, lon: 121, reach: 620, strength: 0.88 }, { lat: -6.5, lon: 107, reach: 370, strength: 0.82 }, { lat: -3.5, lon: 129, reach: 620, strength: 0.92 }, { lat: -4.5, lon: 137, reach: 720, strength: 0.92 }, { lat: -9, lon: 121, reach: 520, strength: 0.88 }, { lat: 3, lon: 98, reach: 420, strength: 0.8 }, { lat: -7.5, lon: 111, reach: 350, strength: 0.7 }, { lat: -8.5, lon: 116, reach: 250, strength: 0.7 }]
+  - id: "ace"
+    code: "ace"
+    name: "Acehnese"
+    own: "Bahsa Acèh"
+    from: [{ lat: 4.8, lon: 96, reach: 180, strength: 1 }]
+  - id: "btk"
+    code: "btk"
+    name: "Batak"
+    own: "Hata Batak"
+    from: [{ lat: 2.2, lon: 99, reach: 160, strength: 1 }]
+  - id: "min"
+    code: "min"
+    name: "Minangkabau"
+    own: "Baso Minangkabau"
+    from: [{ lat: -0.5, lon: 100.5, reach: 180, strength: 1 }]
+  - id: "su"
+    code: "su"
+    name: "Sundanese"
+    own: "Basa Sunda"
+    from: [{ lat: -7, lon: 107.5, reach: 170, strength: 1 }]
+  - id: "jv"
+    code: "jv"
+    name: "Javanese"
+    own: "Basa Jawa"
+    from: [{ lat: -7.5, lon: 110.8, reach: 300, strength: 1 }]
+  - id: "mad"
+    code: "mad"
+    name: "Madurese"
+    own: "Bhâsa Madhurâ"
+    from: [{ lat: -7.3, lon: 113.6, reach: 130, strength: 0.92 }]
+  - id: "ban"
+    code: "ban"
+    name: "Balinese"
+    own: "Basa Bali"
+    from: [{ lat: -8.4, lon: 115.2, reach: 100, strength: 1 }]
+  - id: "bjn"
+    code: "bjn"
+    name: "Banjar"
+    own: "Basa Banjar"
+    from: [{ lat: -3, lon: 115, reach: 200, strength: 0.95 }]
+  - id: "nij"
+    code: "nij"
+    name: "Ngaju"
+    own: "Ngaju"
+    from: [{ lat: -1.8, lon: 113.5, reach: 240, strength: 0.92 }]
+  - id: "bug"
+    code: "bug"
+    name: "Buginese"
+    own: "ᨅᨔ ᨕᨘᨁᨗ"
+    from: [{ lat: -4, lon: 120, reach: 190, strength: 1 }]
+  - id: "xmm"
+    code: "xmm"
+    name: "Manado Malay"
+    own: "Bahasa Manado"
+    from: [{ lat: 1.2, lon: 124.8, reach: 170, strength: 1 }]
+  - id: "tet"
+    code: "tet"
+    name: "Tetum"
+    own: "Tetun"
+    from: [{ lat: -8.8, lon: 125.8, reach: 140, strength: 1 }]
+  - id: "dnw"
+    code: "dnw"
+    name: "Dani"
+    own: "Dani"
+    from: [{ lat: -4, lon: 139, reach: 220, strength: 0.92 }]
+  - id: "fil"
+    code: "fil"
+    name: "Tagalog"
+    own: "Tagalog"
+    from: [{ lat: 14.5, lon: 121.2, reach: 270, strength: 1 }, { lat: 13, lon: 120.9, reach: 210, strength: 0.95 }]
+  - id: "ilo"
+    code: "ilo"
+    name: "Ilocano"
+    own: "Ilokano"
+    from: [{ lat: 17.3, lon: 121, reach: 220, strength: 1 }]
+  - id: "ceb"
+    code: "ceb"
+    name: "Cebuano"
+    own: "Binisaya"
+    from: [{ lat: 10.3, lon: 123.9, reach: 240, strength: 1 }, { lat: 8, lon: 125, reach: 280, strength: 1 }]
+  - id: "hil"
+    code: "hil"
+    name: "Hiligaynon"
+    own: "Hiligaynon"
+    from: [{ lat: 10.7, lon: 122.6, reach: 160, strength: 1 }]
+  - id: "war"
+    code: "war"
+    name: "Waray"
+    own: "Winaray"
+    from: [{ lat: 11.8, lon: 125, reach: 130, strength: 1 }]
+  - id: "bik"
+    code: "bik"
+    name: "Bikol"
+    own: "Bikol"
+    from: [{ lat: 13.4, lon: 123.5, reach: 130, strength: 1 }]
+  - id: "mdh"
+    code: "mdh"
+    name: "Maguindanao"
+    own: "Maguindanawn"
+    from: [{ lat: 7.3, lon: 124.3, reach: 140, strength: 0.92 }]
+  - id: "tsg"
+    code: "tsg"
+    name: "Tausug"
+    own: "Bahasa Sūg"
+    from: [{ lat: 6, lon: 121, reach: 140, strength: 0.95 }]
+  - id: "tpi"
+    code: "tpi"
+    name: "Tok Pisin"
+    own: "Tok Pisin"
+    from: [{ lat: -6, lon: 145, reach: 620, strength: 1 }, { lat: -4.5, lon: 150.5, reach: 470, strength: 1 }, { lat: -6.2, lon: 155.5, reach: 170, strength: 1 }]
+  - id: "ho"
+    code: "ho"
+    name: "Hiri Motu"
+    own: "Hiri Motu"
+    from: [{ lat: -9, lon: 147.5, reach: 240, strength: 0.72 }]
+  - id: "enq"
+    code: "enq"
+    name: "Enga"
+    own: "Enga"
+    from: [{ lat: -5.5, lon: 143.6, reach: 100, strength: 0.75 }]
+  - id: "pis"
+    code: "pis"
+    name: "Pijin"
+    own: "Pijin"
+    from: [{ lat: -9.5, lon: 160, reach: 470, strength: 1 }]
+  - id: "bi"
+    code: "bi"
+    name: "Bislama"
+    own: "Bislama"
+    from: [{ lat: -16.5, lon: 168, reach: 440, strength: 1 }]
+  - id: "fj"
+    code: "fj"
+    name: "Fijian"
+    own: "Vosa Vakaviti"
+    from: [{ lat: -17.8, lon: 178.4, reach: 350, strength: 1 }]
+  - id: "hif"
+    code: "hif"
+    name: "Fiji Hindi"
+    own: "फ़िजी हिंदी"
+    from: [{ lat: -17.7, lon: 177.6, reach: 240, strength: 0.72 }]
+  - id: "sm"
+    code: "sm"
+    name: "Samoan"
+    own: "Gagana Sāmoa"
+    from: [{ lat: -13.7, lon: -172.2, reach: 320, strength: 1 }]
+  - id: "to"
+    code: "to"
+    name: "Tongan"
+    own: "Lea Faka-Tonga"
+    from: [{ lat: -20.5, lon: -175, reach: 320, strength: 1 }]
+  - id: "ty"
+    code: "ty"
+    name: "Tahitian"
+    own: "Reo Tahiti"
+    from: [{ lat: -17.6, lon: -149.4, reach: 620, strength: 1 }]
+  - id: "dhv"
+    code: "dhv"
+    name: "Drehu"
+    own: "Drehu"
+    from: [{ lat: -20.9, lon: 167.2, reach: 150, strength: 0.85 }]
+  - id: "haw"
+    code: "haw"
+    name: "Hawaiian"
+    own: "ʻŌlelo Hawaiʻi"
+    from: [{ lat: 20.5, lon: -157, reach: 420, strength: 0.65 }]
+  - id: "mi"
+    code: "mi"
+    name: "Māori"
+    own: "Te reo Māori"
+    from: [{ lat: -38.2, lon: 177, reach: 350, strength: 0.92 }, { lat: -35.3, lon: 173.7, reach: 190, strength: 0.85 }]
+  - id: "pjt"
+    code: "pjt"
+    name: "Pitjantjatjara"
+    own: "Pitjantjatjara"
+    from: [{ lat: -26, lon: 130, reach: 620, strength: 0.95 }, { lat: -28.5, lon: 123, reach: 370, strength: 0.72 }]
+  - id: "wbp"
+    code: "wbp"
+    name: "Warlpiri"
+    own: "Warlpiri"
+    from: [{ lat: -20.8, lon: 131.5, reach: 370, strength: 0.95 }]
+  - id: "aer"
+    code: "aer"
+    name: "Arrernte"
+    own: "Arrernte"
+    from: [{ lat: -23.5, lon: 134.3, reach: 270, strength: 0.92 }]
+  - id: "yol"
+    code: "yol"
+    name: "Yolŋu"
+    own: "Yolŋu Matha"
+    from: [{ lat: -12.5, lon: 135.8, reach: 240, strength: 1 }]
+  - id: "rop"
+    code: "rop"
+    name: "Kriol"
+    own: "Kriol"
+    from: [{ lat: -15, lon: 132.5, reach: 440, strength: 0.95 }, { lat: -17.5, lon: 126, reach: 350, strength: 0.85 }]
+  - id: "mpj"
+    code: "mpj"
+    name: "Martu"
+    own: "Martu Wangka"
+    from: [{ lat: -22.5, lon: 123.5, reach: 470, strength: 0.95 }]
+  - id: "tcs"
+    code: "tcs"
+    name: "Torres Strait Creole"
+    own: "Yumplatok"
+    from: [{ lat: -10.2, lon: 142.3, reach: 210, strength: 1 }]
+  - id: "wim"
+    code: "wim"
+    name: "Wik-Mungkan"
+    own: "Wik-Mungkan"
+    from: [{ lat: -13.8, lon: 141.9, reach: 170, strength: 0.82 }]
+  - id: "nv"
+    code: "nv"
+    name: "Navajo"
+    own: "Diné bizaad"
+    from: [{ lat: 36.3, lon: -109.5, reach: 290, strength: 1 }]
+  - id: "cr"
+    code: "cr"
+    name: "Cree"
+    own: "ᓀᐦᐃᔭᐍᐏᐣ"
+    from: [{ lat: 53, lon: -90, reach: 1100, strength: 0.82 }, { lat: 54, lon: -105, reach: 820, strength: 0.72 }]
+  - id: "oj"
+    code: "oj"
+    name: "Ojibwe"
+    own: "ᐊᓂᔑᓈᐯᒧᐎᓐ"
+    from: [{ lat: 49.5, lon: -89, reach: 620, strength: 0.7 }]
+  - id: "iu"
+    code: "iu"
+    name: "Inuktitut"
+    own: "ᐃᓄᒃᑎᑐᑦ"
+    from: [{ lat: 64, lon: -85, reach: 1500, strength: 1 }, { lat: 60, lon: -73, reach: 620, strength: 1 }, { lat: 69, lon: -75, reach: 1300, strength: 1 }, { lat: 70, lon: -110, reach: 1000, strength: 1 }]
+  - id: "kl"
+    code: "kl"
+    name: "Greenlandic"
+    own: "Kalaallisut"
+    from: [{ lat: 68, lon: -50, reach: 900, strength: 1 }, { lat: 72, lon: -40, reach: 1050, strength: 1 }, { lat: 62, lon: -46, reach: 500, strength: 1 }, { lat: 78, lon: -45, reach: 900, strength: 1 }, { lat: 76, lon: -62, reach: 700, strength: 1 }]
+  - id: "den"
+    code: "den"
+    name: "Dene"
+    own: "Dene K’e"
+    from: [{ lat: 62, lon: -115, reach: 1000, strength: 0.82 }, { lat: 60, lon: -108, reach: 720, strength: 0.7 }]
+  - id: "esu"
+    code: "esu"
+    name: "Yup’ik"
+    own: "Yugtun"
+    from: [{ lat: 61, lon: -161, reach: 520, strength: 1 }]
+  - id: "ik"
+    code: "ik"
+    name: "Iñupiaq"
+    own: "Iñupiatun"
+    from: [{ lat: 68.5, lon: -156, reach: 660, strength: 1 }]
+  - id: "gwi"
+    code: "gwi"
+    name: "Gwich’in"
+    own: "Gwich’in"
+    from: [{ lat: 67, lon: -138, reach: 460, strength: 1 }]
+  - id: "lkt"
+    code: "lkt"
+    name: "Lakota"
+    own: "Lakȟótiyapi"
+    from: [{ lat: 44, lon: -102, reach: 360, strength: 0.62 }]
+  - id: "chr"
+    code: "chr"
+    name: "Cherokee"
+    own: "ᏣᎳᎩ"
+    from: [{ lat: 35.9, lon: -95, reach: 210, strength: 0.52 }]
+  - id: "tli"
+    code: "tli"
+    name: "Tlingit"
+    own: "Lingít"
+    from: [{ lat: 57.5, lon: -134, reach: 310, strength: 0.55 }]
+  - id: "moe"
+    code: "moe"
+    name: "Innu"
+    own: "Innu-aimun"
+    from: [{ lat: 53, lon: -63, reach: 620, strength: 0.72 }]
+  - id: "nah"
+    code: "nah"
+    name: "Nahuatl"
+    own: "Nāhuatl"
+    from: [{ lat: 20.5, lon: -98, reach: 270, strength: 0.72 }, { lat: 18.7, lon: -97, reach: 210, strength: 0.7 }, { lat: 17.9, lon: -99.3, reach: 210, strength: 0.6 }, { lat: 13.7, lon: -89.6, reach: 70, strength: 0.42 }]
+  - id: "mix"
+    code: "mix"
+    name: "Mixtec"
+    own: "Tuꞌun savi"
+    from: [{ lat: 17.2, lon: -97.8, reach: 180, strength: 0.72 }]
+  - id: "zap"
+    code: "zap"
+    name: "Zapotec"
+    own: "Diidxazá"
+    from: [{ lat: 16.9, lon: -96.3, reach: 200, strength: 0.75 }, { lat: 16.4, lon: -95, reach: 90, strength: 0.8 }]
+  - id: "oto"
+    code: "oto"
+    name: "Otomi"
+    own: "Hñähñu"
+    from: [{ lat: 20.4, lon: -99.3, reach: 150, strength: 0.62 }]
+  - id: "top"
+    code: "top"
+    name: "Totonac"
+    own: "Tutunakú"
+    from: [{ lat: 20.1, lon: -97.6, reach: 120, strength: 0.62 }]
+  - id: "tsz"
+    code: "tsz"
+    name: "Purépecha"
+    own: "Pʼurhépecha"
+    from: [{ lat: 19.6, lon: -102, reach: 140, strength: 0.62 }]
+  - id: "hch"
+    code: "hch"
+    name: "Huichol"
+    own: "Wixárika"
+    from: [{ lat: 21.9, lon: -104.2, reach: 160, strength: 0.62 }]
+  - id: "tar"
+    code: "tar"
+    name: "Rarámuri"
+    own: "Rarámuri"
+    from: [{ lat: 27.2, lon: -107.6, reach: 260, strength: 0.7 }]
+  - id: "mfy"
+    code: "mfy"
+    name: "Mayo"
+    own: "Yorem Nokki"
+    from: [{ lat: 27.3, lon: -109.6, reach: 190, strength: 0.62 }]
+  - id: "yua"
+    code: "yua"
+    name: "Yucatec Maya"
+    own: "Maayaʼ Tʼàan"
+    from: [{ lat: 20.3, lon: -88.8, reach: 340, strength: 0.9 }]
+  - id: "tzo"
+    code: "tzo"
+    name: "Tzotzil"
+    own: "Batsʼi kʼop"
+    from: [{ lat: 16.8, lon: -92.5, reach: 150, strength: 0.85 }]
+  - id: "ctu"
+    code: "ctu"
+    name: "Ch’ol"
+    own: "Lakty’añ"
+    from: [{ lat: 17.3, lon: -92.2, reach: 120, strength: 0.72 }]
+  - id: "mam"
+    code: "mam"
+    name: "Mam"
+    own: "Qyool Mam"
+    from: [{ lat: 15, lon: -91.8, reach: 120, strength: 0.82 }]
+  - id: "quc"
+    code: "quc"
+    name: "K’iche’"
+    own: "Qatzijob’al"
+    from: [{ lat: 15, lon: -91.2, reach: 120, strength: 0.86 }]
+  - id: "tzj"
+    code: "tzj"
+    name: "Tz’utujil"
+    own: "Tzʼutujil"
+    from: [{ lat: 14.62, lon: -91.25, reach: 70, strength: 0.95 }]
+  - id: "cak"
+    code: "cak"
+    name: "Kaqchikel"
+    own: "Kaqchikel Ch’ab’äl"
+    from: [{ lat: 14.7, lon: -90.9, reach: 90, strength: 0.82 }]
+  - id: "kek"
+    code: "kek"
+    name: "Q’eqchi’"
+    own: "Q’eqchi’"
+    from: [{ lat: 15.6, lon: -90, reach: 190, strength: 0.9 }]
+  - id: "cab"
+    code: "cab"
+    name: "Garifuna"
+    own: "Garifuna"
+    from: [{ lat: 15.8, lon: -87.5, reach: 170, strength: 0.72 }, { lat: 15.9, lon: -88.7, reach: 95, strength: 0.75 }]
+  - id: "miq"
+    code: "miq"
+    name: "Miskito"
+    own: "Mískitu"
+    from: [{ lat: 14.4, lon: -83.8, reach: 280, strength: 0.92 }]
+  - id: "bzd"
+    code: "bzd"
+    name: "Bribri"
+    own: "Bribri"
+    from: [{ lat: 9.6, lon: -83, reach: 85, strength: 0.6 }]
+  - id: "gym"
+    code: "gym"
+    name: "Ngäbere"
+    own: "Ngäbere"
+    from: [{ lat: 8.6, lon: -81.8, reach: 150, strength: 0.72 }]
+  - id: "cuk"
+    code: "cuk"
+    name: "Guna"
+    own: "Dulegaya"
+    from: [{ lat: 9.3, lon: -78.2, reach: 160, strength: 0.85 }]
+  - id: "emb"
+    code: "emb"
+    name: "Emberá"
+    own: "Ẽberã Bed’ea"
+    from: [{ lat: 7.6, lon: -77.4, reach: 170, strength: 0.75 }]
+  - id: "ht"
+    code: "ht"
+    name: "Haitian Creole"
+    own: "Kreyòl ayisyen"
+    from: [{ lat: 19, lon: -72.5, reach: 240, strength: 1 }]
+  - id: "gcf"
+    code: "gcf"
+    name: "Antillean Creole"
+    own: "Kréyòl"
+    from: [{ lat: 16.2, lon: -61.5, reach: 160, strength: 0.9 }, { lat: 14.6, lon: -61, reach: 150, strength: 0.9 }, { lat: 13.9, lon: -61, reach: 100, strength: 0.95 }, { lat: 15.4, lon: -61.3, reach: 80, strength: 0.9 }, { lat: 4, lon: -53, reach: 200, strength: 0.5 }]
+  - id: "pap"
+    code: "pap"
+    name: "Papiamento"
+    own: "Papiamentu"
+    from: [{ lat: 12.3, lon: -69, reach: 140, strength: 1 }]
+  - id: "srn"
+    code: "srn"
+    name: "Sranan"
+    own: "Sranantongo"
+    from: [{ lat: 4.5, lon: -55.9, reach: 340, strength: 1 }]
+  - id: "nl-suriname"
+    code: "nl"
+    name: "Dutch"
+    own: "Nederlands"
+    from: [{ lat: 4.8, lon: -55.8, reach: 300, strength: 0.9 }]
+  - id: "qu"
+    code: "qu"
+    name: "Quechua"
+    own: "Runasimi"
+    from: [{ lat: -13.5, lon: -72.5, reach: 620, strength: 0.88 }, { lat: -1.5, lon: -78.7, reach: 360, strength: 0.72 }, { lat: -9.5, lon: -77, reach: 360, strength: 0.72 }, { lat: -18.5, lon: -65.3, reach: 400, strength: 0.82 }, { lat: -28, lon: -64, reach: 260, strength: 0.52 }]
+  - id: "ay"
+    code: "ay"
+    name: "Aymara"
+    own: "Aymar aru"
+    from: [{ lat: -16.5, lon: -69, reach: 310, strength: 0.88 }]
+  - id: "gn"
+    code: "gn"
+    name: "Guaraní"
+    own: "Avañe’ẽ"
+    from: [{ lat: -25, lon: -56.5, reach: 670, strength: 0.96 }, { lat: -22, lon: -60, reach: 520, strength: 0.72 }, { lat: -28, lon: -56, reach: 310, strength: 0.62 }, { lat: -20, lon: -63, reach: 250, strength: 0.6 }]
+  - id: "arn"
+    code: "arn"
+    name: "Mapudungun"
+    own: "Mapudungun"
+    from: [{ lat: -38.7, lon: -72.2, reach: 260, strength: 0.72 }, { lat: -39.5, lon: -70.5, reach: 260, strength: 0.45 }]
+  - id: "tca"
+    code: "tca"
+    name: "Tikuna"
+    own: "Duüxü̃gu"
+    from: [{ lat: -3.8, lon: -70, reach: 310, strength: 0.88 }]
+  - id: "shp"
+    code: "shp"
+    name: "Shipibo"
+    own: "Shipibo"
+    from: [{ lat: -8.3, lon: -74.6, reach: 290, strength: 0.78 }]
+  - id: "cni"
+    code: "cni"
+    name: "Asháninka"
+    own: "Asháninka"
+    from: [{ lat: -11.5, lon: -74, reach: 260, strength: 0.78 }]
+  - id: "yab"
+    code: "yab"
+    name: "Yanomami"
+    own: "Yanomami"
+    from: [{ lat: 2.5, lon: -64, reach: 310, strength: 0.95 }]
+  - id: "guc"
+    code: "guc"
+    name: "Wayuu"
+    own: "Wayuunaiki"
+    from: [{ lat: 11.7, lon: -72, reach: 190, strength: 0.88 }]
+  - id: "tuo"
+    code: "tuo"
+    name: "Tukano"
+    own: "Ye’pâ-masa"
+    from: [{ lat: 0.5, lon: -69, reach: 300, strength: 0.85 }]
+  - id: "jiv"
+    code: "jiv"
+    name: "Shuar"
+    own: "Shuar chicham"
+    from: [{ lat: -3.5, lon: -77.7, reach: 240, strength: 0.85 }]
+  - id: "mbc"
+    code: "mbc"
+    name: "Makushi"
+    own: "Makusi maimu"
+    from: [{ lat: 4, lon: -60, reach: 260, strength: 0.72 }]
+  - id: "aoc"
+    code: "aoc"
+    name: "Pemón"
+    own: "Pemón"
+    from: [{ lat: 5, lon: -61.7, reach: 210, strength: 0.85 }]
+  - id: "txu"
+    code: "txu"
+    name: "Kayapó"
+    own: "Mẽbêngôkre"
+    from: [{ lat: -7.5, lon: -52, reach: 360, strength: 0.78 }]
+  - id: "xav"
+    code: "xav"
+    name: "Xavante"
+    own: "A’uwẽ"
+    from: [{ lat: -14, lon: -52.5, reach: 240, strength: 0.62 }]
+  - id: "yrl"
+    code: "yrl"
+    name: "Nheengatu"
+    own: "Ñe’engatu"
+    from: [{ lat: 0, lon: -66.5, reach: 260, strength: 0.72 }]
+  - id: "wba"
+    code: "wba"
+    name: "Warao"
+    own: "Warao"
+    from: [{ lat: 9, lon: -61.3, reach: 160, strength: 0.85 }]
+  - id: "ca"
+    code: "ca"
+    name: "Catalan"
+    own: "català"
+    from: [{ lat: 41.6, lon: 1.8, reach: 240, strength: 1 }, { lat: 39.5, lon: -0.4, reach: 180, strength: 0.95 }, { lat: 39.6, lon: 2.9, reach: 150, strength: 1 }]
+  - id: "gl"
+    code: "gl"
+    name: "Galician"
+    own: "galego"
+    from: [{ lat: 42.8, lon: -8.1, reach: 180, strength: 1 }]
+  - id: "eu"
+    code: "eu"
+    name: "Basque"
+    own: "euskara"
+    from: [{ lat: 43.1, lon: -2.2, reach: 140, strength: 1 }]
+  - id: "oc"
+    code: "oc"
+    name: "Occitan"
+    own: "occitan"
+    from: [{ lat: 43.8, lon: 1.5, reach: 290, strength: 0.5 }]
+  - id: "br"
+    code: "br"
+    name: "Breton"
+    own: "brezhoneg"
+    from: [{ lat: 48.3, lon: -3.8, reach: 140, strength: 0.62 }]
+  - id: "co"
+    code: "co"
+    name: "Corsican"
+    own: "corsu"
+    from: [{ lat: 42.1, lon: 9.1, reach: 110, strength: 0.85 }]
+  - id: "cy"
+    code: "cy"
+    name: "Welsh"
+    own: "Cymraeg"
+    from: [{ lat: 52.4, lon: -3.9, reach: 130, strength: 0.92 }]
+  - id: "gd"
+    code: "gd"
+    name: "Scottish Gaelic"
+    own: "Gàidhlig"
+    from: [{ lat: 57.6, lon: -6.6, reach: 160, strength: 0.85 }]
+  - id: "sco"
+    code: "sco"
+    name: "Scots"
+    own: "Scots"
+    from: [{ lat: 55.6, lon: -3.5, reach: 190, strength: 0.65 }, { lat: 57.3, lon: -2.4, reach: 110, strength: 0.6 }]
+  - id: "ga"
+    code: "ga"
+    name: "Irish"
+    own: "Gaeilge"
+    from: [{ lat: 53.4, lon: -9.5, reach: 140, strength: 0.95 }, { lat: 55, lon: -8.2, reach: 90, strength: 0.85 }, { lat: 51.9, lon: -10.1, reach: 90, strength: 0.75 }]
+  - id: "nl"
+    code: "nl"
+    name: "Dutch"
+    own: "Nederlands"
+    from: [{ lat: 52, lon: 5.3, reach: 210, strength: 1 }, { lat: 51, lon: 4.2, reach: 130, strength: 1 }]
+  - id: "fy"
+    code: "fy"
+    name: "Frisian"
+    own: "Frysk"
+    from: [{ lat: 53.1, lon: 5.8, reach: 80, strength: 0.85 }]
+  - id: "lb"
+    code: "lb"
+    name: "Luxembourgish"
+    own: "Lëtzebuergesch"
+    from: [{ lat: 49.7, lon: 6.1, reach: 70, strength: 1 }]
+  - id: "de"
+    code: "de"
+    name: "German"
+    own: "Deutsch"
+    from: [{ lat: 51, lon: 10, reach: 430, strength: 1 }, { lat: 48.5, lon: 11.5, reach: 340, strength: 1 }, { lat: 47.5, lon: 14, reach: 340, strength: 1 }, { lat: 53, lon: 10.5, reach: 310, strength: 1 }, { lat: 52.5, lon: 13.4, reach: 290, strength: 1 }, { lat: 47.2, lon: 8.3, reach: 160, strength: 1 }, { lat: 48.7, lon: 8.5, reach: 210, strength: 1 }, { lat: 46.7, lon: 11.4, reach: 90, strength: 0.9 }]
+  - id: "it"
+    code: "it"
+    name: "Italian"
+    own: "italiano"
+    from: [{ lat: 43.5, lon: 11.8, reach: 310, strength: 1 }, { lat: 45.2, lon: 9.8, reach: 280, strength: 1 }, { lat: 41.5, lon: 14, reach: 290, strength: 1 }, { lat: 40.3, lon: 16.7, reach: 240, strength: 1 }, { lat: 37.6, lon: 14.2, reach: 190, strength: 0.92 }, { lat: 40.1, lon: 9, reach: 170, strength: 0.9 }, { lat: 46.1, lon: 8.8, reach: 70, strength: 0.8 }]
+  - id: "scn"
+    code: "scn"
+    name: "Sicilian"
+    own: "sicilianu"
+    from: [{ lat: 37.6, lon: 14.2, reach: 180, strength: 0.92 }, { lat: 38.6, lon: 16.3, reach: 110, strength: 0.6 }]
+  - id: "sc"
+    code: "sc"
+    name: "Sardinian"
+    own: "sardu"
+    from: [{ lat: 40.1, lon: 9, reach: 160, strength: 0.95 }]
+  - id: "mt"
+    code: "mt"
+    name: "Maltese"
+    own: "Malti"
+    from: [{ lat: 35.9, lon: 14.4, reach: 70, strength: 1 }]
+  - id: "da"
+    code: "da"
+    name: "Danish"
+    own: "dansk"
+    from: [{ lat: 56, lon: 10, reach: 240, strength: 1 }, { lat: 55.6, lon: 12, reach: 130, strength: 1 }]
+  - id: "no"
+    code: "no"
+    name: "Norwegian"
+    own: "norsk"
+    from: [{ lat: 60.5, lon: 8.5, reach: 410, strength: 1 }, { lat: 64, lon: 12, reach: 390, strength: 1 }, { lat: 68, lon: 16, reach: 370, strength: 1 }, { lat: 70, lon: 26, reach: 300, strength: 0.85 }]
+  - id: "sv"
+    code: "sv"
+    name: "Swedish"
+    own: "svenska"
+    from: [{ lat: 59, lon: 15.5, reach: 440, strength: 1 }, { lat: 63, lon: 16.5, reach: 410, strength: 1 }, { lat: 56.7, lon: 14.2, reach: 240, strength: 1 }, { lat: 66.5, lon: 20, reach: 300, strength: 0.85 }, { lat: 60.2, lon: 20.5, reach: 150, strength: 0.9 }]
+  - id: "se"
+    code: "se"
+    name: "Northern Sámi"
+    own: "davvisámegiella"
+    from: [{ lat: 69, lon: 24, reach: 460, strength: 0.92 }, { lat: 67.5, lon: 19, reach: 340, strength: 0.75 }]
+  - id: "fi"
+    code: "fi"
+    name: "Finnish"
+    own: "suomi"
+    from: [{ lat: 62.5, lon: 26, reach: 430, strength: 1 }, { lat: 65.5, lon: 27, reach: 370, strength: 1 }, { lat: 68, lon: 26, reach: 250, strength: 0.85 }]
+  - id: "et"
+    code: "et"
+    name: "Estonian"
+    own: "eesti"
+    from: [{ lat: 58.7, lon: 25.6, reach: 200, strength: 1 }]
+  - id: "lv"
+    code: "lv"
+    name: "Latvian"
+    own: "latviešu"
+    from: [{ lat: 56.9, lon: 25, reach: 200, strength: 1 }]
+  - id: "lt"
+    code: "lt"
+    name: "Lithuanian"
+    own: "lietuvių"
+    from: [{ lat: 55.3, lon: 23.9, reach: 210, strength: 1 }]
+  - id: "is"
+    code: "is"
+    name: "Icelandic"
+    own: "íslenska"
+    from: [{ lat: 64.9, lon: -18.5, reach: 350, strength: 1 }]
+  - id: "fo"
+    code: "fo"
+    name: "Faroese"
+    own: "føroyskt"
+    from: [{ lat: 62, lon: -6.9, reach: 90, strength: 1 }]
+  - id: "pl"
+    code: "pl"
+    name: "Polish"
+    own: "polski"
+    from: [{ lat: 52, lon: 19.3, reach: 420, strength: 1 }, { lat: 50.5, lon: 20, reach: 260, strength: 1 }]
+  - id: "cs"
+    code: "cs"
+    name: "Czech"
+    own: "čeština"
+    from: [{ lat: 49.8, lon: 15.3, reach: 240, strength: 1 }]
+  - id: "sk"
+    code: "sk"
+    name: "Slovak"
+    own: "slovenčina"
+    from: [{ lat: 48.7, lon: 19.4, reach: 200, strength: 1 }]
+  - id: "hu"
+    code: "hu"
+    name: "Hungarian"
+    own: "magyar"
+    from: [{ lat: 47.1, lon: 19.4, reach: 260, strength: 1 }, { lat: 46.4, lon: 25.4, reach: 130, strength: 0.85 }]
+  - id: "sl"
+    code: "sl"
+    name: "Slovene"
+    own: "slovenščina"
+    from: [{ lat: 46.1, lon: 14.7, reach: 120, strength: 1 }]
+  - id: "sh"
+    code: "hr"
+    name: "Bosnian, Croatian, Serbian"
+    own: "bosanski · hrvatski · српски"
+    from: [{ lat: 45.2, lon: 16.5, reach: 240, strength: 1 }, { lat: 44.2, lon: 20.7, reach: 240, strength: 1 }, { lat: 43.3, lon: 17.6, reach: 190, strength: 1 }]
+  - id: "sq"
+    code: "sq"
+    name: "Albanian"
+    own: "shqip"
+    from: [{ lat: 41.2, lon: 20.1, reach: 180, strength: 1 }, { lat: 42.6, lon: 20.9, reach: 90, strength: 0.95 }]
+  - id: "mk"
+    code: "mk"
+    name: "Macedonian"
+    own: "македонски"
+    from: [{ lat: 41.6, lon: 21.6, reach: 120, strength: 1 }]
+  - id: "bg"
+    code: "bg"
+    name: "Bulgarian"
+    own: "български"
+    from: [{ lat: 42.7, lon: 25.2, reach: 260, strength: 1 }]
+  - id: "ro"
+    code: "ro"
+    name: "Romanian"
+    own: "română"
+    from: [{ lat: 45.8, lon: 25, reach: 340, strength: 1 }, { lat: 47.3, lon: 28.3, reach: 190, strength: 1 }]
+  - id: "el"
+    code: "el"
+    name: "Greek"
+    own: "ελληνικά"
+    from: [{ lat: 39.3, lon: 22.3, reach: 290, strength: 1 }, { lat: 37.3, lon: 23.5, reach: 260, strength: 1 }, { lat: 35.3, lon: 25, reach: 190, strength: 1 }, { lat: 35, lon: 33.1, reach: 120, strength: 1 }, { lat: 38.5, lon: 26, reach: 170, strength: 1 }]
+  - id: "uk"
+    code: "uk"
+    name: "Ukrainian"
+    own: "українська"
+    from: [{ lat: 49.5, lon: 31, reach: 440, strength: 1 }, { lat: 49.3, lon: 25, reach: 290, strength: 1 }, { lat: 47.5, lon: 33.5, reach: 310, strength: 1 }, { lat: 48.5, lon: 36.5, reach: 270, strength: 1 }]
+  - id: "be"
+    code: "be"
+    name: "Belarusian"
+    own: "беларуская"
+    from: [{ lat: 53.5, lon: 28, reach: 310, strength: 1 }]
+  - id: "ru"
+    code: "ru"
+    name: "Russian"
+    own: "русский"
+    from: [{ lat: 55.8, lon: 37.6, reach: 920, strength: 1 }, { lat: 59.5, lon: 32, reach: 570, strength: 1 }, { lat: 53, lon: 45, reach: 720, strength: 1 }, { lat: 57, lon: 57, reach: 820, strength: 1 }, { lat: 56, lon: 70, reach: 920, strength: 1 }, { lat: 55, lon: 84, reach: 820, strength: 1 }, { lat: 56.5, lon: 95, reach: 820, strength: 1 }, { lat: 53, lon: 108, reach: 720, strength: 1 }, { lat: 60, lon: 110, reach: 920, strength: 0.72 }, { lat: 51.5, lon: 120, reach: 720, strength: 1 }, { lat: 49, lon: 134, reach: 620, strength: 1 }, { lat: 62, lon: 140, reach: 920, strength: 0.62 }, { lat: 63, lon: 155, reach: 920, strength: 0.72 }, { lat: 65, lon: 45, reach: 720, strength: 1 }, { lat: 65, lon: 60, reach: 620, strength: 0.82 }, { lat: 47, lon: 41, reach: 520, strength: 1 }, { lat: 45.5, lon: 40, reach: 360, strength: 1 }, { lat: 53.5, lon: 158.5, reach: 520, strength: 1 }, { lat: 66, lon: 75, reach: 820, strength: 0.72 }, { lat: 48, lon: 135, reach: 520, strength: 1 }, { lat: 68, lon: 170, reach: 920, strength: 0.62 }, { lat: 51.5, lon: 70, reach: 700, strength: 0.72 }, { lat: 53.5, lon: 28, reach: 300, strength: 0.72 }, { lat: 48.2, lon: 37.5, reach: 280, strength: 0.72 }, { lat: 42.9, lon: 74.6, reach: 200, strength: 0.52 }, { lat: 44.8, lon: 34.3, reach: 150, strength: 0.9 }, { lat: 59, lon: 26.5, reach: 110, strength: 0.5 }, { lat: 43.3, lon: 77, reach: 220, strength: 0.6 }, { lat: 72, lon: 100, reach: 700, strength: 0.6 }, { lat: 71, lon: 140, reach: 800, strength: 0.55 }, { lat: 50, lon: 142.5, reach: 350, strength: 1 }]
+  - id: "tt"
+    code: "tt"
+    name: "Tatar"
+    own: "татарча"
+    from: [{ lat: 55.6, lon: 50, reach: 290, strength: 0.78 }]
+  - id: "ba"
+    code: "ba"
+    name: "Bashkir"
+    own: "башҡортса"
+    from: [{ lat: 54, lon: 56.3, reach: 240, strength: 0.75 }]
+  - id: "cv"
+    code: "cv"
+    name: "Chuvash"
+    own: "чӑвашла"
+    from: [{ lat: 55.5, lon: 47.2, reach: 140, strength: 0.75 }]
+  - id: "ce"
+    code: "ce"
+    name: "Chechen"
+    own: "нохчийн"
+    from: [{ lat: 43.2, lon: 45.7, reach: 120, strength: 0.92 }]
+  - id: "av"
+    code: "av"
+    name: "Avar"
+    own: "авар мацӀ"
+    from: [{ lat: 42.6, lon: 46.7, reach: 120, strength: 0.85 }]
+  - id: "os"
+    code: "os"
+    name: "Ossetian"
+    own: "ирон"
+    from: [{ lat: 42.9, lon: 44.3, reach: 80, strength: 0.8 }]
+  - id: "kbd"
+    code: "kbd"
+    name: "Kabardian"
+    own: "адыгэбзэ"
+    from: [{ lat: 43.5, lon: 43.4, reach: 100, strength: 0.85 }]
+  - id: "kv"
+    code: "kv"
+    name: "Komi"
+    own: "коми"
+    from: [{ lat: 64, lon: 54, reach: 460, strength: 0.65 }]
+  - id: "udm"
+    code: "udm"
+    name: "Udmurt"
+    own: "удмурт"
+    from: [{ lat: 57, lon: 53, reach: 160, strength: 0.55 }]
+  - id: "chm"
+    code: "chm"
+    name: "Mari"
+    own: "марий"
+    from: [{ lat: 56.6, lon: 48, reach: 130, strength: 0.55 }]
+  - id: "yrk"
+    code: "yrk"
+    name: "Nenets"
+    own: "ненэцяʼ вада"
+    from: [{ lat: 68.5, lon: 70, reach: 720, strength: 0.88 }]
+  - id: "kca"
+    code: "kca"
+    name: "Khanty"
+    own: "хӑнты"
+    from: [{ lat: 62, lon: 70, reach: 420, strength: 0.52 }]
+  - id: "evn"
+    code: "evn"
+    name: "Evenki"
+    own: "эвэды"
+    from: [{ lat: 62, lon: 105, reach: 920, strength: 0.65 }]
+  - id: "sah"
+    code: "sah"
+    name: "Sakha"
+    own: "саха тыла"
+    from: [{ lat: 63, lon: 128, reach: 1020, strength: 0.96 }, { lat: 67, lon: 135, reach: 920, strength: 0.92 }]
+  - id: "ckt"
+    code: "ckt"
+    name: "Chukchi"
+    own: "ԓыгъоравэтԓьэн"
+    from: [{ lat: 67, lon: 175, reach: 620, strength: 0.85 }, { lat: 66, lon: -172, reach: 300, strength: 0.85 }]
+  - id: "bua"
+    code: "bua"
+    name: "Buryat"
+    own: "буряад"
+    from: [{ lat: 52.5, lon: 109, reach: 360, strength: 0.72 }]
+  - id: "tyv"
+    code: "tyv"
+    name: "Tuvan"
+    own: "тыва"
+    from: [{ lat: 51.7, lon: 94.5, reach: 260, strength: 0.92 }]
+  - id: "alt"
+    code: "alt"
+    name: "Altai"
+    own: "алтай"
+    from: [{ lat: 50.8, lon: 87.5, reach: 190, strength: 0.65 }]
+  - id: "xal"
+    code: "xal"
+    name: "Kalmyk"
+    own: "хальмг"
+    from: [{ lat: 46.3, lon: 45, reach: 190, strength: 0.65 }]
+  - id: "eve"
+    code: "eve"
+    name: "Even"
+    own: "эвэды"
+    from: [{ lat: 65, lon: 150, reach: 620, strength: 0.62 }]
+  - id: "dlg"
+    code: "dlg"
+    name: "Dolgan"
+    own: "дулҕан"
+    from: [{ lat: 71.5, lon: 98, reach: 520, strength: 0.85 }]
+  - id: "he"
+    code: "he"
+    name: "Hebrew"
+    own: "עברית"
+    from: [{ lat: 32.08, lon: 34.85, reach: 55, strength: 0.95 }, { lat: 32.78, lon: 35.05, reach: 45, strength: 0.85 }, { lat: 31.25, lon: 34.8, reach: 42, strength: 0.8 }, { lat: 31.77, lon: 35.18, reach: 28, strength: 0.85 }]
+  - id: "ka"
+    code: "ka"
+    name: "Georgian"
+    own: "ქართული"
+    from: [{ lat: 42, lon: 43.5, reach: 230, strength: 1 }]
+  - id: "hy"
+    code: "hy"
+    name: "Armenian"
+    own: "հայերեն"
+    from: [{ lat: 40.2, lon: 45, reach: 160, strength: 1 }]
+  - id: "az"
+    code: "az"
+    name: "Azerbaijani"
+    own: "azərbaycanca"
+    from: [{ lat: 40.4, lon: 47.8, reach: 270, strength: 1 }, { lat: 38, lon: 46.8, reach: 310, strength: 1 }]
+  - id: "tr"
+    code: "tr"
+    name: "Turkish"
+    own: "Türkçe"
+    from: [{ lat: 39.3, lon: 33, reach: 540, strength: 1 }, { lat: 38.5, lon: 28.5, reach: 310, strength: 1 }, { lat: 40.5, lon: 38, reach: 360, strength: 1 }, { lat: 37.5, lon: 37.2, reach: 290, strength: 1 }, { lat: 41.2, lon: 27.2, reach: 160, strength: 1 }, { lat: 35.3, lon: 33.3, reach: 80, strength: 0.9 }]
+  - id: "ku"
+    code: "ku"
+    name: "Kurdish"
+    own: "kurdî · کوردی"
+    from: [{ lat: 37.5, lon: 43, reach: 340, strength: 0.96 }, { lat: 36, lon: 45.3, reach: 240, strength: 0.96 }, { lat: 38.5, lon: 41, reach: 260, strength: 0.92 }]
+  - id: "fa"
+    code: "fa"
+    name: "Persian"
+    own: "فارسی"
+    from: [{ lat: 33, lon: 53, reach: 720, strength: 1 }, { lat: 35.7, lon: 51.4, reach: 460, strength: 1 }, { lat: 30, lon: 56, reach: 520, strength: 1 }, { lat: 36, lon: 59.3, reach: 420, strength: 1 }, { lat: 29.7, lon: 52.5, reach: 420, strength: 1 }, { lat: 34.5, lon: 66.5, reach: 440, strength: 1 }, { lat: 34.4, lon: 62.5, reach: 270, strength: 1 }]
+  - id: "lrc"
+    code: "lrc"
+    name: "Luri"
+    own: "لۊری"
+    from: [{ lat: 33, lon: 48.5, reach: 210, strength: 0.75 }]
+  - id: "glk"
+    code: "glk"
+    name: "Gilaki"
+    own: "گیلکی"
+    from: [{ lat: 37, lon: 49.8, reach: 130, strength: 0.75 }, { lat: 36.5, lon: 52.5, reach: 130, strength: 0.7 }]
+  - id: "bal"
+    code: "bal"
+    name: "Balochi"
+    own: "بلۏچی"
+    from: [{ lat: 28, lon: 61.5, reach: 470, strength: 0.96 }, { lat: 27.5, lon: 65.5, reach: 420, strength: 0.94 }]
+  - id: "ps"
+    code: "ps"
+    name: "Pashto"
+    own: "پښتو"
+    from: [{ lat: 32.5, lon: 67, reach: 440, strength: 0.96 }, { lat: 33.5, lon: 70.5, reach: 270, strength: 0.96 }]
+  - id: "tg"
+    code: "tg"
+    name: "Tajik"
+    own: "тоҷикӣ"
+    from: [{ lat: 38.7, lon: 69.5, reach: 310, strength: 1 }]
+  - id: "uz"
+    code: "uz"
+    name: "Uzbek"
+    own: "oʻzbekcha"
+    from: [{ lat: 40.5, lon: 66, reach: 420, strength: 1 }, { lat: 41.2, lon: 69.2, reach: 220, strength: 1 }, { lat: 41.3, lon: 61, reach: 310, strength: 1 }, { lat: 40.6, lon: 71.5, reach: 210, strength: 1 }, { lat: 36.7, lon: 66, reach: 210, strength: 0.72 }]
+  - id: "tk"
+    code: "tk"
+    name: "Turkmen"
+    own: "türkmençe"
+    from: [{ lat: 39, lon: 59, reach: 440, strength: 1 }]
+  - id: "kaa"
+    code: "kaa"
+    name: "Karakalpak"
+    own: "qaraqalpaqsha"
+    from: [{ lat: 43.3, lon: 59, reach: 240, strength: 1 }]
+  - id: "kk"
+    code: "kk"
+    name: "Kazakh"
+    own: "қазақша"
+    from: [{ lat: 48, lon: 67, reach: 920, strength: 1 }, { lat: 44.5, lon: 77, reach: 520, strength: 1 }, { lat: 50, lon: 80, reach: 520, strength: 1 }, { lat: 48, lon: 53, reach: 520, strength: 1 }, { lat: 46.5, lon: 87, reach: 320, strength: 1 }]
+  - id: "ky"
+    code: "ky"
+    name: "Kyrgyz"
+    own: "кыргызча"
+    from: [{ lat: 41.5, lon: 74.5, reach: 350, strength: 1 }]
+  - id: "sgh"
+    code: "sgh"
+    name: "Shughni"
+    own: "хуг̌ну̊н зив"
+    from: [{ lat: 37.8, lon: 72, reach: 130, strength: 0.85 }]
+  - id: "gdq"
+    code: "gdq"
+    name: "Mehri"
+    own: "مهريّت"
+    from: [{ lat: 17.2, lon: 52.2, reach: 180, strength: 0.85 }]
+  - id: "zgh"
+    code: "zgh"
+    name: "Tamazight"
+    own: "ⵜⴰⵎⴰⵣⵉⵖⵜ"
+    from: [{ lat: 32.3, lon: -5, reach: 270, strength: 0.92 }, { lat: 30.2, lon: -8.7, reach: 260, strength: 0.96 }, { lat: 35, lon: -3.8, reach: 140, strength: 0.92 }]
+  - id: "kab"
+    code: "kab"
+    name: "Kabyle"
+    own: "Taqbaylit"
+    from: [{ lat: 36.6, lon: 4.5, reach: 160, strength: 0.96 }, { lat: 35.3, lon: 6.5, reach: 140, strength: 0.75 }]
+  - id: "tmh"
+    code: "tmh"
+    name: "Tuareg"
+    own: "ⵜⵎⴰⵌⵆ"
+    from: [{ lat: 22.5, lon: 6, reach: 680, strength: 1 }, { lat: 18.5, lon: 8, reach: 570, strength: 1 }, { lat: 19.5, lon: 1.5, reach: 520, strength: 1 }, { lat: 24.5, lon: 10, reach: 350, strength: 1 }]
+  - id: "jbn"
+    code: "jbn"
+    name: "Nafusi"
+    own: "Nafusi"
+    from: [{ lat: 31.9, lon: 12, reach: 120, strength: 0.65 }]
+  - id: "siz"
+    code: "siz"
+    name: "Siwi"
+    own: "Jlan n Isiwan"
+    from: [{ lat: 29.2, lon: 25.5, reach: 120, strength: 0.75 }]
+  - id: "nub"
+    code: "nub"
+    name: "Nubian"
+    own: "Nobiin"
+    from: [{ lat: 20.5, lon: 30.5, reach: 260, strength: 0.88 }]
+  - id: "bej"
+    code: "bej"
+    name: "Beja"
+    own: "Bidhaawyeet"
+    from: [{ lat: 19.5, lon: 36.3, reach: 340, strength: 0.96 }]
+  - id: "fur"
+    code: "fur"
+    name: "Fur"
+    own: "Fòor"
+    from: [{ lat: 13.3, lon: 24.2, reach: 230, strength: 0.85 }]
+  - id: "zag"
+    code: "zag"
+    name: "Zaghawa"
+    own: "Beria"
+    from: [{ lat: 15.5, lon: 23, reach: 260, strength: 0.85 }]
+  - id: "tuq"
+    code: "tuq"
+    name: "Tubu"
+    own: "Tudaga"
+    from: [{ lat: 20.5, lon: 17, reach: 570, strength: 1 }, { lat: 17, lon: 15.5, reach: 350, strength: 0.9 }]
+  - id: "kr"
+    code: "kr"
+    name: "Kanuri"
+    own: "Kanuri"
+    from: [{ lat: 12.5, lon: 12.5, reach: 340, strength: 0.96 }, { lat: 14.5, lon: 13.2, reach: 320, strength: 0.85 }]
+  - id: "ha"
+    code: "ha"
+    name: "Hausa"
+    own: "Hausa"
+    from: [{ lat: 12, lon: 8.5, reach: 500, strength: 1 }, { lat: 13.8, lon: 8, reach: 420, strength: 1 }, { lat: 10.5, lon: 8.5, reach: 320, strength: 0.85 }]
+  - id: "ff"
+    code: "ff"
+    name: "Fula"
+    own: "Fulfulde · Pulaar"
+    from: [{ lat: 15.5, lon: -13, reach: 340, strength: 0.92 }, { lat: 11, lon: -12, reach: 240, strength: 0.96 }, { lat: 9.5, lon: 13, reach: 350, strength: 0.92 }, { lat: 14, lon: -1, reach: 340, strength: 0.82 }, { lat: 14.5, lon: -4.2, reach: 260, strength: 0.75 }]
+  - id: "wo"
+    code: "wo"
+    name: "Wolof"
+    own: "Wolof"
+    from: [{ lat: 15, lon: -15.8, reach: 260, strength: 1 }, { lat: 14.7, lon: -17.2, reach: 170, strength: 1 }]
+  - id: "srr"
+    code: "srr"
+    name: "Serer"
+    own: "Seereer"
+    from: [{ lat: 14.3, lon: -16.4, reach: 100, strength: 0.75 }]
+  - id: "mnk"
+    code: "mnk"
+    name: "Mandinka"
+    own: "Mandinka"
+    from: [{ lat: 13.3, lon: -14.5, reach: 240, strength: 0.92 }]
+  - id: "dyo"
+    code: "dyo"
+    name: "Jola"
+    own: "Jóola"
+    from: [{ lat: 12.8, lon: -16.2, reach: 100, strength: 0.85 }]
+  - id: "bm"
+    code: "bm"
+    name: "Bambara"
+    own: "Bamanankan"
+    from: [{ lat: 12.8, lon: -7.5, reach: 470, strength: 1 }, { lat: 14.5, lon: -6, reach: 350, strength: 0.85 }]
+  - id: "snk"
+    code: "snk"
+    name: "Soninke"
+    own: "Sooninkanxanne"
+    from: [{ lat: 14.8, lon: -10, reach: 230, strength: 0.85 }]
+  - id: "son"
+    code: "son"
+    name: "Songhay"
+    own: "Soŋay · Zarma"
+    from: [{ lat: 16.5, lon: -1, reach: 400, strength: 0.96 }, { lat: 13.7, lon: 1.8, reach: 270, strength: 0.96 }]
+  - id: "dog"
+    code: "dog"
+    name: "Dogon"
+    own: "Dɔgɔsɔ"
+    from: [{ lat: 14.3, lon: -3.4, reach: 120, strength: 0.85 }]
+  - id: "mos"
+    code: "mos"
+    name: "Mooré"
+    own: "Mooré"
+    from: [{ lat: 12.5, lon: -1.6, reach: 280, strength: 1 }]
+  - id: "dyu"
+    code: "dyu"
+    name: "Dioula"
+    own: "Julakan"
+    from: [{ lat: 10.5, lon: -4.5, reach: 320, strength: 0.92 }]
+  - id: "sef"
+    code: "sef"
+    name: "Senufo"
+    own: "Senari"
+    from: [{ lat: 10, lon: -5.8, reach: 190, strength: 0.75 }]
+  - id: "bci"
+    code: "bci"
+    name: "Baoulé"
+    own: "Wawle"
+    from: [{ lat: 7.2, lon: -4.9, reach: 180, strength: 0.92 }]
+  - id: "ak"
+    code: "ak"
+    name: "Akan"
+    own: "Akan · Twi"
+    from: [{ lat: 6.6, lon: -1.5, reach: 240, strength: 1 }]
+  - id: "ee"
+    code: "ee"
+    name: "Ewe"
+    own: "Eʋegbe"
+    from: [{ lat: 6.7, lon: 0.8, reach: 160, strength: 0.96 }]
+  - id: "fon"
+    code: "fon"
+    name: "Fon"
+    own: "Fɔngbe"
+    from: [{ lat: 7.3, lon: 2.1, reach: 160, strength: 0.96 }]
+  - id: "dag"
+    code: "dag"
+    name: "Dagbani"
+    own: "Dagbanli"
+    from: [{ lat: 9.6, lon: -0.5, reach: 170, strength: 0.92 }]
+  - id: "yo"
+    code: "yo"
+    name: "Yoruba"
+    own: "Yorùbá"
+    from: [{ lat: 7.7, lon: 4, reach: 280, strength: 1 }]
+  - id: "ig"
+    code: "ig"
+    name: "Igbo"
+    own: "Igbo"
+    from: [{ lat: 5.8, lon: 7.3, reach: 180, strength: 1 }]
+  - id: "pcm"
+    code: "pcm"
+    name: "Nigerian Pidgin"
+    own: "Naijá"
+    from: [{ lat: 5.5, lon: 6.2, reach: 430, strength: 0.62 }, { lat: 4.6, lon: 9.6, reach: 130, strength: 0.8 }]
+  - id: "tiv"
+    code: "tiv"
+    name: "Tiv"
+    own: "Tiv"
+    from: [{ lat: 7.2, lon: 8.9, reach: 140, strength: 0.85 }]
+  - id: "bin"
+    code: "bin"
+    name: "Edo"
+    own: "Ẹ̀dó"
+    from: [{ lat: 6.5, lon: 5.8, reach: 100, strength: 0.75 }]
+  - id: "ijo"
+    code: "ijo"
+    name: "Ijaw"
+    own: "Ịjọ"
+    from: [{ lat: 4.9, lon: 6.1, reach: 110, strength: 0.75 }]
+  - id: "efi"
+    code: "efi"
+    name: "Efik"
+    own: "Efịk"
+    from: [{ lat: 5, lon: 8, reach: 100, strength: 0.85 }]
+  - id: "gux"
+    code: "gux"
+    name: "Gurma"
+    own: "Gulmancema"
+    from: [{ lat: 11.8, lon: 0.8, reach: 170, strength: 0.85 }]
+  - id: "men"
+    code: "men"
+    name: "Mende"
+    own: "Mɛnde yia"
+    from: [{ lat: 7.8, lon: -11.3, reach: 140, strength: 0.92 }]
+  - id: "tem"
+    code: "tem"
+    name: "Temne"
+    own: "KʌThemnɛ"
+    from: [{ lat: 8.7, lon: -12.2, reach: 120, strength: 0.88 }]
+  - id: "kri"
+    code: "kri"
+    name: "Krio"
+    own: "Krio"
+    from: [{ lat: 8.4, lon: -12.8, reach: 210, strength: 0.75 }]
+  - id: "kpe"
+    code: "kpe"
+    name: "Kpelle"
+    own: "Kpɛlɛɛ"
+    from: [{ lat: 7.3, lon: -9.5, reach: 180, strength: 0.92 }]
+  - id: "pov"
+    code: "pov"
+    name: "Guinea-Bissau Creole"
+    own: "Kriol"
+    from: [{ lat: 12, lon: -15.3, reach: 160, strength: 0.96 }]
+  - id: "kea"
+    code: "kea"
+    name: "Cape Verdean"
+    own: "Kabuverdianu"
+    from: [{ lat: 15.1, lon: -23.6, reach: 270, strength: 1 }]
+  - id: "sus"
+    code: "sus"
+    name: "Susu"
+    own: "Sosoxui"
+    from: [{ lat: 10, lon: -13.3, reach: 140, strength: 0.85 }]
+  - id: "man"
+    code: "man"
+    name: "Maninka"
+    own: "Maninkakan"
+    from: [{ lat: 10.5, lon: -9.5, reach: 240, strength: 0.92 }]
+  - id: "ewo"
+    code: "ewo"
+    name: "Ewondo"
+    own: "Ewondo"
+    from: [{ lat: 3.8, lon: 11.6, reach: 180, strength: 0.85 }]
+  - id: "bbj"
+    code: "bbj"
+    name: "Bamileke"
+    own: "Ghɔmáláʼ"
+    from: [{ lat: 5.4, lon: 10.4, reach: 120, strength: 0.88 }]
+  - id: "fan"
+    code: "fan"
+    name: "Fang"
+    own: "Faŋ"
+    from: [{ lat: 1.7, lon: 11, reach: 230, strength: 0.92 }]
+  - id: "sg"
+    code: "sg"
+    name: "Sango"
+    own: "Sängö"
+    from: [{ lat: 6.5, lon: 20.5, reach: 500, strength: 1 }, { lat: 5, lon: 23, reach: 350, strength: 0.85 }]
+  - id: "gba"
+    code: "gba"
+    name: "Gbaya"
+    own: "Gbaya"
+    from: [{ lat: 5.5, lon: 15.5, reach: 230, strength: 0.75 }]
+  - id: "ln"
+    code: "ln"
+    name: "Lingala"
+    own: "Lingála"
+    from: [{ lat: 1.5, lon: 18.5, reach: 500, strength: 1 }, { lat: -2, lon: 17.5, reach: 400, strength: 0.92 }, { lat: 2.5, lon: 23, reach: 400, strength: 0.85 }]
+  - id: "kg"
+    code: "kg"
+    name: "Kikongo"
+    own: "Kikongo"
+    from: [{ lat: -5, lon: 14.7, reach: 350, strength: 1 }, { lat: -4, lon: 12.6, reach: 240, strength: 0.92 }]
+  - id: "lua"
+    code: "lua"
+    name: "Tshiluba"
+    own: "Tshiluba"
+    from: [{ lat: -6, lon: 22.5, reach: 350, strength: 1 }]
+  - id: "lol"
+    code: "lol"
+    name: "Mongo"
+    own: "Lomongo"
+    from: [{ lat: -1, lon: 21.5, reach: 350, strength: 0.85 }]
+  - id: "zne"
+    code: "zne"
+    name: "Zande"
+    own: "Pazande"
+    from: [{ lat: 4.5, lon: 27, reach: 270, strength: 0.92 }]
+  - id: "sw"
+    code: "sw"
+    name: "Swahili"
+    own: "Kiswahili"
+    from: [{ lat: -6.5, lon: 35.5, reach: 670, strength: 1 }, { lat: -9, lon: 36, reach: 520, strength: 1 }, { lat: -4, lon: 38.8, reach: 370, strength: 1 }, { lat: -1.5, lon: 38, reach: 400, strength: 0.92 }, { lat: -2, lon: 27.5, reach: 500, strength: 0.96 }, { lat: -8, lon: 27.5, reach: 500, strength: 0.96 }, { lat: 0.5, lon: 26.5, reach: 370, strength: 0.75 }, { lat: 0, lon: 36.5, reach: 420, strength: 0.72 }, { lat: -11, lon: 40, reach: 220, strength: 0.65 }]
+  - id: "ki"
+    code: "ki"
+    name: "Kikuyu"
+    own: "Gĩkũyũ"
+    from: [{ lat: -0.6, lon: 37, reach: 120, strength: 0.92 }]
+  - id: "luo"
+    code: "luo"
+    name: "Luo"
+    own: "Dholuo"
+    from: [{ lat: -0.4, lon: 34.5, reach: 140, strength: 0.92 }]
+  - id: "kln"
+    code: "kln"
+    name: "Kalenjin"
+    own: "Kalenjin"
+    from: [{ lat: 0.5, lon: 35.4, reach: 140, strength: 0.85 }]
+  - id: "mas"
+    code: "mas"
+    name: "Maasai"
+    own: "Maa"
+    from: [{ lat: -2.5, lon: 36.3, reach: 250, strength: 0.88 }]
+  - id: "tuv"
+    code: "tuv"
+    name: "Turkana"
+    own: "Ng’aturk(w)ana"
+    from: [{ lat: 3.3, lon: 35.5, reach: 240, strength: 1 }]
+  - id: "lg"
+    code: "lg"
+    name: "Luganda"
+    own: "Oluganda"
+    from: [{ lat: 0.6, lon: 32, reach: 200, strength: 1 }]
+  - id: "nyn"
+    code: "nyn"
+    name: "Runyankole"
+    own: "Runyankore"
+    from: [{ lat: -0.7, lon: 30.4, reach: 130, strength: 0.92 }]
+  - id: "ach"
+    code: "ach"
+    name: "Acholi"
+    own: "Acoli"
+    from: [{ lat: 2.7, lon: 32.5, reach: 190, strength: 0.96 }]
+  - id: "teo"
+    code: "teo"
+    name: "Ateso"
+    own: "Ateso"
+    from: [{ lat: 1.6, lon: 33.9, reach: 120, strength: 0.85 }]
+  - id: "rw"
+    code: "rw"
+    name: "Kinyarwanda"
+    own: "Ikinyarwanda"
+    from: [{ lat: -2, lon: 29.9, reach: 140, strength: 1 }]
+  - id: "rn"
+    code: "rn"
+    name: "Kirundi"
+    own: "Ikirundi"
+    from: [{ lat: -3.4, lon: 29.9, reach: 130, strength: 1 }]
+  - id: "suk"
+    code: "suk"
+    name: "Sukuma"
+    own: "Kɪsukuma"
+    from: [{ lat: -3.2, lon: 33.3, reach: 210, strength: 0.85 }]
+  - id: "din"
+    code: "din"
+    name: "Dinka"
+    own: "Thuɔŋjäŋ"
+    from: [{ lat: 8, lon: 29.5, reach: 350, strength: 1 }]
+  - id: "nus"
+    code: "nus"
+    name: "Nuer"
+    own: "Thok Naath"
+    from: [{ lat: 8.8, lon: 32, reach: 240, strength: 0.96 }]
+  - id: "am"
+    code: "am"
+    name: "Amharic"
+    own: "አማርኛ"
+    from: [{ lat: 11, lon: 38, reach: 350, strength: 1 }, { lat: 9, lon: 39.3, reach: 270, strength: 0.92 }]
+  - id: "ti"
+    code: "ti"
+    name: "Tigrinya"
+    own: "ትግርኛ"
+    from: [{ lat: 14.3, lon: 38.8, reach: 210, strength: 1 }]
+  - id: "tig"
+    code: "tig"
+    name: "Tigre"
+    own: "ትግረ"
+    from: [{ lat: 16.5, lon: 38, reach: 180, strength: 0.92 }]
+  - id: "om"
+    code: "om"
+    name: "Oromo"
+    own: "Afaan Oromoo"
+    from: [{ lat: 8, lon: 38.5, reach: 440, strength: 1 }, { lat: 5, lon: 39.5, reach: 400, strength: 1 }, { lat: 9.2, lon: 41, reach: 250, strength: 0.92 }]
+  - id: "so"
+    code: "so"
+    name: "Somali"
+    own: "Soomaali"
+    from: [{ lat: 5, lon: 46, reach: 680, strength: 1 }, { lat: 9, lon: 46.5, reach: 500, strength: 1 }, { lat: 6.5, lon: 44, reach: 420, strength: 1 }, { lat: 1.5, lon: 43.5, reach: 440, strength: 1 }, { lat: 10.5, lon: 50, reach: 370, strength: 1 }]
+  - id: "aa"
+    code: "aa"
+    name: "Afar"
+    own: "Qafar"
+    from: [{ lat: 12.5, lon: 41.3, reach: 250, strength: 1 }]
+  - id: "sid"
+    code: "sid"
+    name: "Sidama"
+    own: "Sidaamu Afoo"
+    from: [{ lat: 6.7, lon: 38.4, reach: 90, strength: 0.85 }]
+  - id: "wal"
+    code: "wal"
+    name: "Wolaytta"
+    own: "Wolayttattuwa"
+    from: [{ lat: 6.9, lon: 37.7, reach: 90, strength: 0.75 }]
+  - id: "mg"
+    code: "mg"
+    name: "Malagasy"
+    own: "Malagasy"
+    from: [{ lat: -19, lon: 46.7, reach: 570, strength: 1 }, { lat: -23.5, lon: 45.5, reach: 470, strength: 1 }, { lat: -15, lon: 48.5, reach: 470, strength: 1 }]
+  - id: "zdj"
+    code: "zdj"
+    name: "Comorian"
+    own: "Shikomori"
+    from: [{ lat: -12, lon: 43.8, reach: 190, strength: 1 }]
+  - id: "mfe"
+    code: "mfe"
+    name: "Mauritian Creole"
+    own: "Kreol morisien"
+    from: [{ lat: -20.3, lon: 57.6, reach: 140, strength: 1 }]
+  - id: "crs"
+    code: "crs"
+    name: "Seychellois Creole"
+    own: "Seselwa"
+    from: [{ lat: -4.7, lon: 55.5, reach: 220, strength: 1 }]
+  - id: "kmb"
+    code: "kmb"
+    name: "Kimbundu"
+    own: "Kimbundu"
+    from: [{ lat: -9.2, lon: 14.5, reach: 240, strength: 0.92 }]
+  - id: "umb"
+    code: "umb"
+    name: "Umbundu"
+    own: "Umbundu"
+    from: [{ lat: -12.7, lon: 15.5, reach: 320, strength: 1 }]
+  - id: "cjk"
+    code: "cjk"
+    name: "Chokwe"
+    own: "Chokwe"
+    from: [{ lat: -9.7, lon: 20.5, reach: 350, strength: 1 }, { lat: -13, lon: 20.5, reach: 300, strength: 0.7 }]
+  - id: "bem"
+    code: "bem"
+    name: "Bemba"
+    own: "Ichibemba"
+    from: [{ lat: -10.5, lon: 30, reach: 350, strength: 1 }]
+  - id: "ny"
+    code: "ny"
+    name: "Chewa"
+    own: "Chichewa"
+    from: [{ lat: -14, lon: 33.8, reach: 350, strength: 1 }, { lat: -15, lon: 30, reach: 320, strength: 0.88 }]
+  - id: "toi"
+    code: "toi"
+    name: "Tonga"
+    own: "Chitonga"
+    from: [{ lat: -17, lon: 27.3, reach: 200, strength: 0.96 }]
+  - id: "loz"
+    code: "loz"
+    name: "Lozi"
+    own: "Silozi"
+    from: [{ lat: -15.7, lon: 23.2, reach: 270, strength: 1 }]
+  - id: "lun"
+    code: "lun"
+    name: "Lunda"
+    own: "Chilunda"
+    from: [{ lat: -12.5, lon: 25, reach: 240, strength: 0.85 }]
+  - id: "sn"
+    code: "sn"
+    name: "Shona"
+    own: "chiShona"
+    from: [{ lat: -18.8, lon: 31, reach: 350, strength: 1 }]
+  - id: "nd"
+    code: "nd"
+    name: "Ndebele"
+    own: "isiNdebele"
+    from: [{ lat: -20.3, lon: 28.7, reach: 180, strength: 0.96 }]
+  - id: "vmw"
+    code: "vmw"
+    name: "Makhuwa"
+    own: "Emakhuwa"
+    from: [{ lat: -15, lon: 39, reach: 350, strength: 1 }]
+  - id: "seh"
+    code: "seh"
+    name: "Sena"
+    own: "Cisena"
+    from: [{ lat: -17.7, lon: 35, reach: 210, strength: 0.96 }]
+  - id: "ts"
+    code: "ts"
+    name: "Tsonga"
+    own: "Xitsonga"
+    from: [{ lat: -23.5, lon: 33, reach: 290, strength: 1 }]
+  - id: "tn"
+    code: "tn"
+    name: "Tswana"
+    own: "Setswana"
+    from: [{ lat: -23.5, lon: 24.5, reach: 500, strength: 1 }, { lat: -26, lon: 25.5, reach: 240, strength: 0.96 }]
+  - id: "st"
+    code: "st"
+    name: "Sotho"
+    own: "Sesotho"
+    from: [{ lat: -29, lon: 27.8, reach: 210, strength: 1 }, { lat: -26.6, lon: 27.8, reach: 150, strength: 0.8 }]
+  - id: "nso"
+    code: "nso"
+    name: "Pedi"
+    own: "Sepedi"
+    from: [{ lat: -24.2, lon: 29.5, reach: 200, strength: 1 }]
+  - id: "zu"
+    code: "zu"
+    name: "Zulu"
+    own: "isiZulu"
+    from: [{ lat: -28.5, lon: 30.8, reach: 250, strength: 1 }, { lat: -26.3, lon: 28.3, reach: 170, strength: 0.9 }]
+  - id: "ss"
+    code: "ss"
+    name: "Swazi"
+    own: "siSwati"
+    from: [{ lat: -26.5, lon: 31.4, reach: 120, strength: 1 }]
+  - id: "xh"
+    code: "xh"
+    name: "Xhosa"
+    own: "isiXhosa"
+    from: [{ lat: -32, lon: 27.8, reach: 280, strength: 1 }]
+  - id: "ve"
+    code: "ve"
+    name: "Venda"
+    own: "Tshivenḓa"
+    from: [{ lat: -22.8, lon: 30.3, reach: 120, strength: 0.96 }]
+  - id: "af"
+    code: "af"
+    name: "Afrikaans"
+    own: "Afrikaans"
+    from: [{ lat: -32.5, lon: 20.5, reach: 500, strength: 1 }, { lat: -29, lon: 23, reach: 440, strength: 0.92 }, { lat: -26.5, lon: 27.5, reach: 240, strength: 0.65 }]
+  - id: "kj"
+    code: "kj"
+    name: "Oshiwambo"
+    own: "Oshikwanyama"
+    from: [{ lat: -17.9, lon: 16.2, reach: 240, strength: 1 }]
+  - id: "hz"
+    code: "hz"
+    name: "Herero"
+    own: "Otjiherero"
+    from: [{ lat: -20.5, lon: 16.5, reach: 310, strength: 0.92 }]
+  - id: "naq"
+    code: "naq"
+    name: "Khoekhoe"
+    own: "Khoekhoegowab"
+    from: [{ lat: -24.5, lon: 17, reach: 440, strength: 1 }]
+  - id: "kwn"
+    code: "kwn"
+    name: "Kwangali"
+    own: "Rukwangali"
+    from: [{ lat: -18, lon: 19.8, reach: 180, strength: 0.92 }]
+  - id: "ktz"
+    code: "ktz"
+    name: "Juǀʼhoan"
+    own: "Juǀʼhoansi"
+    from: [{ lat: -19.8, lon: 21, reach: 210, strength: 0.85 }]

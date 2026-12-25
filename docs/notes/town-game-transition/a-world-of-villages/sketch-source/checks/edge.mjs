@@ -1,0 +1,5 @@
+export default async p => {
+  await p.go('fresh&fast'); await p.until('toy.sheet() && !toy.flight()'); const sizes = {}
+  for (const id of ['suchitoto', 'la-esperanza', 'livingston', 'chamelco']) { await p.run(`(()=>{const s=toy.world.get('${id}');toy.goIn(s.place,s)})()`); await p.until('toy.visit() && !toy.iris()'); sizes[id] = await p.run('toy.visit().ground.people.length'); await p.run(`(()=>{for(const q of toy.visit().ground.people)toy.visit().ground.understand(q,0)})()`); await p.sleep(200); if (id !== 'suchitoto') { await p.run(`document.getElementById('out').click()`); await p.until('!toy.visit() && !toy.iris()') } else { await p.run(`(()=>{const v=toy.visit();for(let i=0;i<80;i++)v.ground.tick(.05,0,{x:0,y:0});v.ground.goTo(v.ground.hero.x,v.ground.hero.y-90)})()`); await p.sleep(1500); console.log('still inside after a walk:', await p.run('!!toy.visit()')); await p.run(`(()=>{const v=toy.visit();v.ground.goTo(4,v.ground.hero.y)})()`); console.log('out over the edge after', await p.until('!toy.visit() && !toy.iris()', 20000), 'ms') } }
+  console.log(JSON.stringify(sizes))
+}

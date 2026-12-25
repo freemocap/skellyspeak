@@ -1,0 +1,178 @@
+# Draft, written by a large model on 2026-12-25 with the briefs in briefs.md. Not read by the app.
+#
+# Two finished bricks, to judge the writing by: a sight and what a village is known for. This is the second version. The
+# first was read by a model that knew nothing of it, with the reader's brief, and both were written again after that.
+#
+# Beats keep the form of content/world/stories.yaml: they say what to tell and ask, never the words. When a scene of
+# somebody who is stuck has run out, `waiting` from that file takes over. `answers` are phrases of the phrasebook; the few that
+# are new are at the end. {place_1}, {place_2}, {tale_1} and {tale_2} are places around here, filled in by the app.
+
+sight:
+  id: broken-down-bus
+  stands: beside a trail
+  thorns: 4
+  # Nothing is talked about that is not on this list or has not been told.
+  seen: [the bus, six musicians at its windows, a marimba on the roof, a guitar, a drum, the driver’s legs under the hood, the horn]
+  # Free, it takes the learner to any other free place in the ring.
+  opens: rides
+  actors:
+    - id: band-leader
+      manner: Hears everything as music and counts everything in.
+      knows:
+        - The band is on the way to a birthday in {place_1} and is three days late for it.
+        - The marimba on the roof is older than anybody in the bus.
+    - id: driver
+      manner: Knows every sound the engine makes. Speaks little, and dryly.
+      knows:
+        - It was only the belt. The thorns were the trouble.
+        - The bus has never missed a birthday before.
+  scenes:
+    thorns:
+      - id: bus-stuck
+        actor: band-leader
+        title: The bus is full, and somebody in it is singing.
+        scene: >-
+          You lead a band. You were on the way to a birthday in {place_1} when the belt of the bus tore, and overnight the
+          thorns grew over the door. The driver is under the hood and would have it done, if anybody could get out. To pass the
+          time the band plays its only song that needs no sheet music. It has played it for three days.
+        beats:
+          - say: Call out of the window over the music, and ask whether they hear you.
+            answers: ['yes', a-little, who-is-it]
+          - say: >-
+              Stop the band. Say your name, that you all have to get to a birthday in {place_1}, and that thorns have the
+              door. Ask whether they will help you.
+            answers: [ill-help, 'yes', a-little]
+          - say: >-
+              Thank them. Say that the band has played the same song for three days, and ask whether they would like to hear it.
+            answers: ['yes', 'no', a-little]
+          - say: >-
+              If they would, the band plays it, far too loud. If not, say that the driver feels the same. Say that the first
+              window is free, and ask what you should all do first when you are out: eat, sleep or play.
+            answers: [to-eat, to-sleep, to-play]
+          - say: >-
+              Say that this is what you will do. The door is moving. Count it in, one, two, three, and have them say what comes
+              next.
+            answers: [four, i-dont-know]
+    freed:
+      - id: bus-horn
+        actor: driver
+        title: The bus runs. The band has been at the horn.
+        # From now on this is what the horn sounds like, for good.
+        wish: horn
+        scene: >-
+          The thorns are gone, the new belt is on, and the engine runs as it should. While you were under the hood the band took your
+          horn apart, and now it can sound like anything but a horn.
+        beats:
+          - say: >-
+              Say that you are the driver, and thank them for getting everybody out. Say what the band has done, and ask
+              which horn it should be: a duck, a cat or music.
+            answers: [a-duck, a-cat, music]
+          - say: Press the horn. It sounds like what they chose, and the whole bus laughs. Say so, and ask whether they like it.
+            answers: [i-like-it, a-little, i-dont-like-it]
+          - say: >-
+              If they like it, say that it stays. If not, say that you will hear it more often than they will. Say that the bus goes to {place_1}
+              and to {place_2} today, and ask where they would go first.
+            answers: ['{place_1}', '{place_2}', i-dont-know]
+          - say: >-
+              Tell them what people say about the place they named: {tale_1} or {tale_2} Ask whether they are coming along.
+            answers: ['yes', 'no', tomorrow]
+          - say: >-
+              If they are coming, tell them that the seat behind you is free. If not, say that the bus stops here every day. Say that
+              they never have to pay, because they stayed.
+    later:
+      - id: bus-song
+        actor: band-leader
+        title: The band has two songs now.
+        scene: >-
+          The birthday was a success, late as it was. Since then the band has a second song. It is about a skeleton who got a bus out of the
+          thorns, and one word of it is still missing.
+        beats:
+          - say: >-
+              Say that there is a new song and that it is about them. Say that one word is missing, and ask what a
+              skeleton likes best: flowers, coffee or dogs.
+            answers: [flowers, coffee, a-dog]
+          - say: Sing the line with that word in it, one short line, and ask whether it is true.
+            answers: ['yes', 'no', a-little]
+          - say: >-
+              If it is not, say that it sounds good all the same. Ask whether the band should play it on the square tomorrow.
+            answers: ['yes', 'no', very-good]
+          - say: Say that they will hear the bus before they see it, count the band in, and say goodbye.
+
+village:
+  id: dye-house
+  known_for: blue dye
+  # What the land has to offer counts these points, and the best one for a village wins. No neighbor has the same.
+  suits: { river: 3, lake: 2, hills: 1 }
+  makes: blue cloth
+  needs: { cloth: weaver, wood: woodcutter }
+  # Stands in the middle of the village, where others have a well.
+  middle: a vat of blue as wide as a room
+  seen: [the vat, a long wooden paddle, cloth on a line, the dyer’s blue hands, a dog]
+  actors:
+    - id: dyer
+      manner: Calm and exact. Never in doubt about blue, and now and then about the rest.
+      knows:
+        - Blue comes from a green plant.
+        - The cloth comes out of the vat green and turns blue in the air, and nobody believes it until they see it.
+  scenes:
+    thorns:
+      - id: dye-house-stuck
+        title: '{name} cannot stop stirring.'
+        inside: true
+        scene: >-
+          You dye cloth blue in {village}. Thorns have your door. A vat of blue has to be stirred without a break, or the blue is
+          lost, and you have been stirring for three days, alone with your dog. Somebody is outside.
+        beats:
+          - say: Say that you cannot come to the door because you are stirring, and ask who is there.
+            answers: [im-here, my-name, ill-help]
+          - say: >-
+              Say your name, and that the blue is lost if you stop. Say that thorns have your door, and ask whether they will help you.
+            answers: [ill-help, 'yes', a-little]
+          - say: >-
+              The thorns have left a first gap, just wide enough for your dog. Say that the dog is coming out, and ask whether they
+              see it.
+            answers: ['yes', 'no', a-dog]
+          - say: Say that the dog fell into the vat yesterday, and ask what color it is.
+            answers: [blue, i-dont-know]
+          - say: >-
+              Say that you were afraid of that. Say what the dog is called and that it will be blue until spring. Ask whether they
+              will hold on to it until your door opens.
+            answers: ['yes', ill-help, 'no']
+    freed:
+      - id: dyer-green
+        title: '{name} has pulled a green cloth out of the blue.'
+        # They wear the scarf or the bag from then on. The blanket is the dog's.
+        wish: cloth
+        inside: true
+        scene: >-
+          Your door is open, and somebody else can stir for once. You have pulled a cloth out of the vat, and it is green. That is
+          as it should be: in the air it turns blue while one looks at it.
+        beats:
+          - say: Thank them for getting you out. Hold up the wet cloth, and ask what color it is.
+            answers: [green, blue, i-dont-know]
+          - say: Tell them to keep looking. It is turning. Ask what color it is now.
+            answers: [blue, green]
+          - say: >-
+              Say that only the air does that. Say that the cloth is for them, and ask what you should make of it: a scarf, a bag, or a
+              blanket for the dog.
+            answers: [a-scarf, a-bag, a-blanket]
+          - say: It is done, and both of you can see it. Say so, and ask whether they like it.
+            answers: [i-like-it, a-little, i-dont-like-it]
+          - say: >-
+              Say that it gets a little bluer every day, like your hands. Say that they can come and stir whenever they like.
+
+# What is new for the phrasebook: seven words and four first lines. Everything else is in it already. The Spanish is
+# Central American, with vos. Nobody who speaks it has read this yet.
+phrases:
+  - { id: to-eat, meaning: Eat, spanish: 'comer', english: 'eat' }
+  - { id: to-sleep, meaning: Sleep, spanish: 'dormir', english: 'sleep' }
+  - { id: to-play, meaning: Play music, spanish: 'tocar', english: 'play', also: [tocar música] }
+  - { id: a-duck, meaning: A duck, spanish: 'un pato', english: 'a duck' }
+  - { id: a-scarf, meaning: A scarf, spanish: 'una bufanda', english: 'a scarf' }
+  - { id: a-bag, meaning: A bag, spanish: 'una bolsa', english: 'a bag' }
+  - { id: a-blanket, meaning: A blanket, spanish: 'una cobija', english: 'a blanket', also: [una manta] }
+openers:
+  - { id: bus-stuck, meaning: 'Hello! Over here, in the bus! Do you hear me?', spanish: '¡Hola! ¡Aquí, en el bus! ¿Me oís?', english: 'Hello! Over here, in the bus! Do you hear me?' }
+  - { id: bus-horn, meaning: 'Thank you! The bus is running. Which horn do you want: a duck, a cat or music?', spanish: '¡Gracias! El bus ya camina. ¿Qué bocina querés: pato, gato o música?', english: 'Thank you! The bus is running. Which horn do you want: a duck, a cat or music?' }
+  - { id: dye-house-stuck, meaning: 'I cannot come to the door! Who is there?', spanish: '¡No puedo abrir! ¿Quién es?', english: 'I can’t come to the door! Who is there?' }
+  - { id: dyer-green, meaning: 'Thank you! Look at the cloth. What color is it?', spanish: '¡Gracias! Mirá la tela. ¿De qué color es?', english: 'Thank you! Look at the cloth. What color is it?' }
