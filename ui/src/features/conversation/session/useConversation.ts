@@ -2,12 +2,12 @@ import type { GuideAction } from '../../../components/learning/GuideActions'
 import { useSkillEvidenceStore } from '../../../state/learning/skill-evidence'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChatSummary, Settings, StoredTurn } from '../../../types'
-import type { Snapshot } from '../../../generated/contracts'
+import type { ConversationSnapshot, Snapshot } from '../../../generated/contracts'
 import { conversationTurns } from '../../../domain/conversation/conversation-view'
 import { replyState } from '../../../domain/conversation/reply-state'
 import { executeAction, nativeError, readWorkspace, selectedConversation } from '../../../platform/ipc/workspace'
 import { unreportedInput, type InputEvidence } from '../../../domain/learning/evidence/skills'
-import { evidenceSources } from '../../../domain/learning/evidence/evidence-sources'
+import { learnedSince } from '../../../domain/learning/evidence/learned-since'
 import { reportFault } from '../../../platform/diagnostics/faults'
 import { useConversationSnapshot } from './useConversationSnapshot'
 
@@ -30,8 +30,13 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
   const observation = useConversationSnapshot(currentChatId, active)
   const { snapshot } = observation
   const turns = useMemo(() => snapshot ? conversationTurns(snapshot).map(t => ({ ...t, pendingText: '' })) : [], [snapshot?.messages, snapshot?.turns, snapshot?.connection])
-  const evidence = useMemo(() => snapshot && evidenceSources(snapshot), [snapshot])
-  useEffect(() => { if (evidence) useSkillEvidenceStore.getState().reload() }, [evidence])
+  const seen = useRef<ConversationSnapshot | null>(null)
+  useEffect(() => {
+    if (!snapshot) return
+    const before = seen.current
+    seen.current = snapshot
+    if (learnedSince(before, snapshot)) useSkillEvidenceStore.getState().reload()
+  }, [snapshot])
   const turnsRef = useRef<Turn[]>([])
   turnsRef.current = turns
   const chatIdRef = useRef<{ target: string; native: string; id: string } | null>(null)

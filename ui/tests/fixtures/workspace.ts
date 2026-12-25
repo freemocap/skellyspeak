@@ -8,6 +8,7 @@ import { asking, offering, phrasesFor } from '../../src/domain/world/phrasebook'
 import { talkIn } from '../../src/domain/world/talk'
 import { skillDemo } from '../../src/domain/learning/catalog/skillDemo'
 import { bundledLanguages } from './languages'
+import { pipelineSnapshot } from './graph-artifacts'
 import { createWorldStandIn, stories, worldCatalog, type WorldStandIn } from './world'
 
 /// Test and preview fixtures only: one learner's conversations in memory, answering
@@ -30,8 +31,9 @@ export interface WorkspaceStandIn {
   readonly world: WorldStandIn
   readonly snapshot: Snapshot
   chat: (conversationId: string) => ConversationSnapshot
-  /** A step of native’s that has nothing to do with what is said: the conversation has changed, and looks the same. */
-  work: (id: string) => void
+  /** A step that native takes for this conversation, or elsewhere in the workspace. The conversation has changed,
+   * and looks the same. */
+  work: (id: string, where?: 'elsewhere') => void
   /** What native would answer, or undefined for a command nobody here owns. */
   answer: (command: string, args: unknown) => unknown
 }
@@ -247,7 +249,8 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
   }
 
   return {
-    world, chat, work: id => publish(id, {}),
+    world, chat,
+    work: (id, where) => publish(id, where ? {} : { turns: chat(id).turns.map(entry => ({ ...entry, nativeGraph: pipelineSnapshot({ revision: String(++count) }) })) }),
     get snapshot() { return snapshot },
     answer(command, args) {
       const input = (args ?? {}) as { command: Command; target: string; conversation?: string | null; ids: string[]; conversationId: string; afterRevision: number }

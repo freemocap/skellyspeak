@@ -19,14 +19,12 @@ it('reads the evidence again when something was learned, and not whenever the co
   const { result } = renderHook(() => useConversation({ settings, setHistoryOpen: () => {}, resetView: () => {} }))
   await waitFor(() => expect(result.current.snapshot).not.toBeNull())
   const id = result.current.currentChatId!
-  const work = async () => {
-    workspace.work(id)
+  const work = async (where?: 'elsewhere') => {
+    workspace.work(id, where)
     await waitFor(() => expect(result.current.snapshot!.revision).toBe(workspace.chat(id).revision))
   }
   // Once for the language, and once for the conversation on screen.
   await waitFor(() => expect(reads()).toBe(2))
-  for (let step = 0; step < 20; step++) await work()
-  expect(reads()).toBe(2)
 
   await act(async () => { await result.current.sendMessage('Me llamo Ana') })
   await waitFor(() => expect(result.current.snapshot!.turns[0].state).toBe('succeeded'))
@@ -34,4 +32,7 @@ it('reads the evidence again when something was learned, and not whenever the co
   await waitFor(() => expect(reads()).toBe(5))
   for (let step = 0; step < 20; step++) await work()
   expect(reads()).toBe(5)
+  // Somebody the learner has just walked away from can still be thinking about what was said.
+  await work('elsewhere')
+  await waitFor(() => expect(reads()).toBe(6))
 })
