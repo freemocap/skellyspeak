@@ -38,8 +38,10 @@ const LOW = { side: 30, below: 54 }
 /** How much of the light is gone, a step at a time, and how wide a step is. */
 const DARK = [0, 0.24, 0.46, 0.64, 0.78]
 const STEP = 34
-/** How far out no ground shows any more. */
+/** How far out no ground shows any more, and how high the dark is there: on a beach it must not reach past the last of them. */
 const CLOSED = 40
+const FAR = 24
+const BEACH = FAR - 7 + 1 - REACH.down
 const DEEP = DARK.length - 1
 
 const SHAPES = { high: 7, low: 4 }
@@ -70,7 +72,7 @@ const shapes = once(() => {
 /** The dark under them, where no ground shows through: under each one near the village, and everywhere farther out. */
 const shadows = once(() => {
   const draw = (width: number, height: number): Shape => { const art = sprite(width * 2 + 1, height * 2 + 1); disc(art, width, height, width, height, RAMPS.bramble[0]); return { art: toCanvas(art), anchor: { x: width, y: height + 7 } } }
-  return { near: draw(27, 12), far: draw(36, 24) }
+  return { near: draw(27, 12), far: draw(36, FAR) }
 })
 
 interface Grown { x: number; y: number; kind: Kind; roll: number }
@@ -131,12 +133,12 @@ export function growWilds(map: TownMap): Wilds {
     if (side < 0 && above < 0 && under < 0) return null
     const away = Math.hypot(Math.max(0, side), Math.max(0, above, under))
     const low = above < 0 && (side >= 0 ? side < LOW.side && under < LOW.below : under < LOW.below)
-    return { kind: low ? 'low' as const : thicket.kind, step: Math.min(DEEP, Math.floor(away / STEP + (thicket.roll * 7) % 1 * 0.7)), closed: away > CLOSED }
+    return { kind: low ? 'low' as const : thicket.kind, step: Math.min(DEEP, Math.floor(away / STEP + (thicket.roll * 7) % 1 * 0.7)), closed: away > CLOSED && (shore === null || thicket.y <= shore - BEACH) }
   }
   return {
     piece: piece(), whole,
     behind: paint(whole.left, whole.top, whole.right, below + REACH.down, thicket => thicket.y >= below ? null : grown(thicket)),
     before: shore === null ? paint(whole.left, below - 44, whole.right, whole.bottom, thicket => thicket.y < below ? null : grown(thicket)) : null,
-    hem: shore === null ? null : paint(0, shore - REACH.up, PIECE.width, shore + REACH.down, ({ y, kind }) => y >= shore ? null : { kind, step: DEEP, closed: true }),
+    hem: shore === null ? null : paint(0, shore - REACH.up, PIECE.width, shore + REACH.down, ({ y, kind }) => y >= shore ? null : { kind, step: DEEP, closed: y <= shore - BEACH }),
   }
 }

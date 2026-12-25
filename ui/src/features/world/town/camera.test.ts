@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aim, aimRoom, glide, lensAt, reflected, roomZooms, villageZooms, within, type Lens } from './camera'
+import { aim, aimRoom, glide, lensAt, reflected, repeated, roomZooms, villageZooms, within, type Lens } from './camera'
 
 const world = { width: 640, height: 480 }
 /** Screens in device pixels, with how many of them make a CSS pixel. */
@@ -84,6 +84,13 @@ describe('the village camera', () => {
       expect(pieces[0].start).toBe(from)
       pieces.forEach((piece, nth) => expect(piece.start + piece.length).toBe(pieces[nth + 1]?.start ?? from + 60))
     }
+  })
+
+  it('sees waves go on with the other end of their picture, a little farther along', () => {
+    expect(repeated(10, 50, 100)).toEqual([{ start: 10, length: 50, at: 10, flipped: false }])
+    expect(repeated(-30, 160, 100)).toEqual([{ start: -30, length: 30, at: 70, flipped: false }, { start: 0, length: 100, at: 0, flipped: false }, { start: 100, length: 30, at: 0, flipped: false }])
+    expect(repeated(0, 100, 100, 30)).toEqual([{ start: 0, length: 30, at: 70, flipped: false }, { start: 30, length: 70, at: 0, flipped: false }])
+    expect(repeated(5, -20, 100)).toEqual([])
   })
 
   it('settles in the same place at any frame rate', () => {

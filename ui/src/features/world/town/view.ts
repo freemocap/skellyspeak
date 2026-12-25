@@ -5,7 +5,7 @@ import { groundShadow } from '../art/furniture'
 import { coin, dewdrop } from '../art/icons'
 import { RAMPS } from '../art/palette'
 import { PERSON } from '../art/people'
-import { reflected, type Lens } from './camera'
+import { reflected, repeated, type Lens } from './camera'
 import { SHEET_ROW } from './folk'
 import { cloudShade, daylight, lampPool, lampStrength } from './light'
 import { picture, type Mote } from './motes'
@@ -66,6 +66,8 @@ const FLUTTER = 7
 /** How much of the ground at the edge of a village goes on past it, in world pixels: under the first thorns only so much
  * that a road or a river does not end in a line, and more of the open sea. */
 const EDGE = { thorns: 40, sea: 64 }
+/** How much farther along the same waves come again, below each other. */
+const DRIFT = 233
 const once = <T,>(make: () => T) => { let made: T | null = null; return () => (made ??= make()) }
 const clouds = once(() => toCanvas(cloudShade(256, (x, y) => fractal2(x / 52, y / 38, 91, 3))))
 const footShade = once(() => toCanvas(groundShadow(13, 5)))
@@ -111,8 +113,9 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       left: Math.max(Math.floor(eye.x), wilds && !wilds.hem ? wilds.whole.left : -Infinity), right: Math.min(Math.ceil(eye.x + lens.width) + 1, wilds && !wilds.hem ? wilds.whole.right : Infinity),
       top: Math.max(Math.floor(eye.y), wilds ? wilds.whole.top : -Infinity), bottom: Math.min(Math.ceil(eye.y + lens.height) + 1, wilds && !wilds.hem ? wilds.whole.bottom : Infinity),
     }
-    const lay = (art: HTMLCanvasElement, beyond: HTMLCanvasElement, clip?: { left: number; top: number; width: number; height: number } | null) => {
-      const rows = reflected(ground.top, ground.bottom - ground.top, art.height, wilds && !wilds.hem ? EDGE.thorns : EDGE.sea)
+    const lay = (art: HTMLCanvasElement, beyond: HTMLCanvasElement, clip?: { left: number; top: number; width: number; height: number } | null, bottom = ground.bottom) => {
+      if (bottom <= ground.top) return
+      const rows = reflected(ground.top, bottom - ground.top, art.height, wilds && !wilds.hem ? EDGE.thorns : EDGE.sea)
       const cols = reflected(ground.left, ground.right - ground.left, art.width, wilds && !wilds.hem ? EDGE.thorns : art.width)
       for (const across of cols) {
         let aAt = across.at
@@ -148,6 +151,15 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       }
       view.resetTransform()
     }
+    /** The last waves of a harbor, over and over on the open sea. */
+    const swell = (wave: HTMLCanvasElement) => {
+      const first = wave.height - EDGE.sea
+      const top = Math.max(ground.top, first)
+      for (const down of repeated(top, ground.bottom - top, EDGE.sea, first)) for (const across of repeated(ground.left, ground.right - ground.left, wave.width, Math.floor((down.start - first) / EDGE.sea) * DRIFT)) {
+        const [x, y] = [sx(across.start), sy(down.start)]
+        view.drawImage(wave, across.at, first + down.at, across.length, down.length, x, y, sx(across.start + across.length) - x, sy(down.start + down.length) - y)
+      }
+    }
     /** Fills an area out there with one piece of the thorns after the other. */
     const overgrow = (piece: HTMLCanvasElement, left: number, top: number, right: number, bottom: number, from = 0) => {
       const [x1, y1, x2, y2] = [Math.max(left, Math.floor(eye.x)), Math.max(top, Math.floor(eye.y)), Math.min(right, Math.ceil(eye.x + lens.width) + 1), Math.min(bottom, Math.ceil(eye.y + lens.height) + 1)]
@@ -166,7 +178,8 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       lay(moment.turn?.land ?? scenery.land, scenery.bare)
       if (scenery.waterBounds) {
         const wave = scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length]
-        lay(wave, wave, scenery.waterBounds)
+        lay(wave, wave, scenery.waterBounds, wilds?.hem ? wave.height - EDGE.sea : undefined)
+        if (wilds?.hem) swell(wave)
       }
       if (wilds) {
         const { piece, whole, hem, behind } = wilds

@@ -95,6 +95,19 @@ export function reflected(from: number, length: number, size: number, band = siz
   return stretches
 }
 
+/** The same for waves, which go on with the other end of their picture, `shift` farther along: nobody notices where a
+ * wave breaks off, but its mirror image would look like a kaleidoscope. */
+export function repeated(from: number, length: number, size: number, shift = 0): Stretch[] {
+  const stretches: Stretch[] = []
+  for (let start = from; start < from + length;) {
+    const at = (((start - shift) % size) + size) % size
+    const run = Math.min(size - at, from + length - start)
+    stretches.push({ start, length: run, at, flipped: false })
+    start += run
+  }
+  return stretches
+}
+
 /** Ease towards a point: quick at first, settling softly, the same at any frame rate. */
 export function glide(from: Point, to: Point, seconds: number, rate = 5.5): Point {
   const share = 1 - Math.exp(-seconds * rate)

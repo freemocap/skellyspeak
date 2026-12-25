@@ -37,6 +37,8 @@ it('has the open sea below a harbor, with thorns only on the land to both sides'
   for (const layer of [behind, hem!]) for (const { y, height } of drawnIn(layer)) expect(y + height).toBeLessThan(sea + TILE)
   expect(whole.bottom).toBeLessThan(sea + TILE)
   expect(hem!.art.width).toBe(PIECE.width)
+  // On the beach they end where they stand, and not in a line.
+  for (const layer of [behind, hem!]) for (const { y, height } of drawnIn(layer)) expect(y + height).toBeLessThanOrEqual(layer.y + layer.art.height)
 })
 
 it('grows the same thorns around every village, drawn once', () => {
