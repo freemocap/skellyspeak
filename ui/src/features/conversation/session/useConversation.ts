@@ -7,6 +7,7 @@ import { conversationTurns } from '../../../domain/conversation/conversation-vie
 import { replyState } from '../../../domain/conversation/reply-state'
 import { executeAction, nativeError, readWorkspace, selectedConversation } from '../../../platform/ipc/workspace'
 import { unreportedInput, type InputEvidence } from '../../../domain/learning/evidence/skills'
+import { evidenceSources } from '../../../domain/learning/evidence/evidence-sources'
 import { reportFault } from '../../../platform/diagnostics/faults'
 import { useConversationSnapshot } from './useConversationSnapshot'
 
@@ -29,7 +30,8 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
   const observation = useConversationSnapshot(currentChatId, active)
   const { snapshot } = observation
   const turns = useMemo(() => snapshot ? conversationTurns(snapshot).map(t => ({ ...t, pendingText: '' })) : [], [snapshot?.messages, snapshot?.turns, snapshot?.connection])
-  useEffect(() => { if (snapshot) useSkillEvidenceStore.getState().reload() }, [snapshot?.contentRevision, currentChatId])
+  const evidence = useMemo(() => snapshot && evidenceSources(snapshot), [snapshot])
+  useEffect(() => { if (evidence) useSkillEvidenceStore.getState().reload() }, [evidence])
   const turnsRef = useRef<Turn[]>([])
   turnsRef.current = turns
   const chatIdRef = useRef<{ target: string; native: string; id: string } | null>(null)

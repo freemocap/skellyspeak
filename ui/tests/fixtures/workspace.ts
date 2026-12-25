@@ -30,6 +30,8 @@ export interface WorkspaceStandIn {
   readonly world: WorldStandIn
   readonly snapshot: Snapshot
   chat: (conversationId: string) => ConversationSnapshot
+  /** A step of native’s that has nothing to do with what is said: the conversation has changed, and looks the same. */
+  work: (id: string) => void
   /** What native would answer, or undefined for a command nobody here owns. */
   answer: (command: string, args: unknown) => unknown
 }
@@ -84,7 +86,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     }]
   }
   const turn = (id: string, state: string, channel?: string): TurnView => ({ id, state, paused: false, hold: null, route: 'hosted', replacesTurnId: null, replacedBy: null, ...(channel ? { channel } : {}) })
-  const settled = (id: string, turnId: string) => chat(id).turns.map(entry => entry.id === turnId ? { ...entry, state: 'completed' } : entry)
+  const at = (id: string, turnId: string, state: string) => chat(id).turns.map(entry => entry.id === turnId ? { ...entry, state } : entry)
   const villagerOf = (contactId: string) => world.snapshot.villages.flatMap(village => village.npcs).find(npc => npc.contactId === contactId)
   /** What the partner says next. Villagers begin with the line that is written for them. */
   const line = (id: string) => {
@@ -132,7 +134,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
   function open(id: string, opening: Opening) {
     const turnId = fresh('turn')
     publish(id, { opening, turns: [turn(turnId, 'pending', 'persona_opening'), ...chat(id).turns] })
-    setTimeout(() => publish(id, { messages: say(id, turnId, 'assistant', line(id)), turns: settled(id, turnId) }), pace)
+    setTimeout(() => publish(id, { messages: say(id, turnId, 'assistant', line(id)), turns: at(id, turnId, 'succeeded') }), pace)
     return turnId
   }
 
@@ -141,7 +143,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     const turnId = fresh('turn')
     publish(id, { opening: chat(id).opening ?? { kind: 'learner' }, messages: say(id, turnId, 'user', text), turns: [turn(turnId, 'pending'), ...chat(id).turns] })
     setTimeout(() => {
-      publish(id, { messages: say(id, turnId, 'assistant', line(id)), turns: settled(id, turnId) })
+      publish(id, { messages: say(id, turnId, 'assistant', line(id)), turns: at(id, turnId, 'assisting') })
       setTimeout(() => understood(id, turnId), pace / 2)
     }, pace)
     return turnId
@@ -183,7 +185,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
       if (chosen.length === 1) world.decide(villager.id, chosen[0])
       if (deed) world.does(villager.id, ...deed, turnId)
     }
-    publish(id, {})
+    publish(id, { turns: at(id, turnId, 'succeeded') })
   }
 
   function effort(target: string, conversation: string | null): EffortProgress {
@@ -245,7 +247,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
   }
 
   return {
-    world, chat,
+    world, chat, work: id => publish(id, {}),
     get snapshot() { return snapshot },
     answer(command, args) {
       const input = (args ?? {}) as { command: Command; target: string; conversation?: string | null; ids: string[]; conversationId: string; afterRevision: number }
