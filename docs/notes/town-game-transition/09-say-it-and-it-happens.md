@@ -209,6 +209,22 @@ The branch now holds the commit "Reduce idle CPU usage in world audio, rendering
 - A conversation is looked at every two seconds and otherwise when something has happened. In the app, played from recordings, answers come as
   quickly as before: a message is heard after about a second, and what the villager says stands there after four to six.
 
+## On the phone
+
+The user played it on a Pixel 9 Pro XL on the same afternoon. What did not feel right there:
+
+| What happened | Why | Now |
+| --- | --- | --- |
+| Cards, bubbles and buttons squashed to strips | The app drew without the graphics chip, and WebView has a mistake in how it does that | The chip draws again. Where it has failed, the app goes without it; see [squashed pictures on Android](../android-squashed-pictures-2026-12-25.md) |
+| The loop around a busy button was two flashing lines | It stood a pixel outside the button, where a row that scrolls sideways cuts it off | It runs along the inside of the edge |
+| The camera could not be moved, and somebody at the edge of the village stood at the edge of the screen | It stopped at the edge of the village, and at that closeness a village was hardly higher than the screen | Any point of the village can be in the middle of the view. The learner is in the middle wherever they stand, from the start |
+| Coming closer jumped from step to step, and only the wheel did it | The closeness was a whole number at any moment | Two fingers bring it closer and move it at once. It comes to rest on the next whole number, where the art is crisp. The place under the fingers, or under the mouse, stays where it is |
+| In a room, "Back to where you are" lay over the next step | Both belong to the lower edge | On a narrow screen the next step makes room |
+
+Past the edge there is something to see now: thorns around the whole village, darker the farther away. They are the story as well. Oaxaca is
+free for as far as people talk with each other, and the thorns begin where that ends. By a harbor the sea goes on. They stand in one pattern
+that repeats, drawn once for all villages (`town/wilds.ts`), so they cost nothing while playing.
+
 ## Verification
 
 Everything below ran on Windows on 2026-12-25, after all of that.

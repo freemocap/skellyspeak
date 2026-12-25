@@ -105,7 +105,8 @@ after three finished visits that went well the village offers the next one.
 ### Rules worth keeping
 
 - **One pixel grid.** Art is drawn at its own size and enlarged by whole numbers only. Nothing in a
-  scene is rotated, blurred or scaled by a fraction.
+  scene is rotated or blurred. Only on its way from one closeness to another is it scaled by a
+  fraction, and every picture still begins and ends on a whole pixel of the screen.
 - **One set of colors.** Every material is a six-tone ramp in `art/palette.ts`. A region names
   materials; it never supplies colors.
 - **Nature wanders, built things join square.** Banks and verges bend off the tile grid. Piers,
@@ -133,8 +134,12 @@ after three finished visits that went well the village offers the next one.
   themselves to whoever points at them (`features/world/Signs.tsx`), with the numbers in force.
 - **A talk is for talking.** Its top is one low band: a face, a name, what this is about, and the
   thorns while there are any. Coins, hearts and progress are on the card and on the page of rules.
-- **The ground can be dragged,** whatever the drag begins on, and the wheel brings it closer. The
-  view goes back to the learner as soon as they go somewhere.
+- **The camera goes anywhere.** The ground can be dragged, whatever the drag begins on, until any point
+  of the village is in the middle of the view, and it runs on a little after a push. The wheel or two
+  fingers bring it closer. The view goes back to the learner as soon as they go somewhere, and the
+  learner is in the middle of it wherever they stand.
+- **Around every village there are only thorns,** darker the farther away, or the open sea
+  (`town/wilds.ts`).
 - **What is written already is said, not asked for.** A villager's first line goes into the
   conversation as it stands. No AI is asked to repeat it: one that was, made up its own.
 - **Every sound is worked out, none is recorded.** They are the same on every platform, and there
