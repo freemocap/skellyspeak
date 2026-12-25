@@ -38,6 +38,7 @@ const name = named('shopkeeper')
 
 let workspace: WorkspaceStandIn
 let native: NativeStandIn
+let marks: Map<string, Iterable<Range>>
 beforeEach(() => {
   vi.useFakeTimers()
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
@@ -45,8 +46,12 @@ beforeEach(() => {
   vi.spyOn(console, 'debug').mockImplementation(() => {})
   vi.spyOn(console, 'info').mockImplementation(() => {})
   mockWindows('main')
+  // The browser here has no marks to lay over text, so these stand in for them.
+  marks = new Map()
+  vi.stubGlobal('CSS', { escape: (text: string) => text, highlights: marks })
+  vi.stubGlobal('Highlight', class extends Set<Range> { constructor(...ranges: Range[]) { super(ranges) } })
 })
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear() })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); localStorage.clear() })
 
 async function start(options: WorkspaceOptions) {
   workspace = createWorkspaceStandIn({ pace: 400, ...options })
@@ -68,6 +73,8 @@ async function talkTo(somebody: string, how = 'Talk') {
   fireEvent.click(within(await until(() => screen.getByRole('dialog', { name: somebody }))).getByRole('button', { name: how }))
   await until(() => expect(chat()).not.toHaveAttribute('aria-hidden', 'true'))
 }
+/** The line that takes leave, once there is nothing more that has to be said. */
+const goodbye = () => within(chat()).queryByRole('button', { name: /^Adiós/ })
 const draft = () => chat().querySelector<HTMLTextAreaElement>('.composer-input')
 /** Write something in the open chat and send it. */
 function say(text: string) {
@@ -94,7 +101,6 @@ it('goes from the village into a conversation, and home with what it earned', as
   say('Hola, busco pan.')
   await until(() => expect(said()).toHaveLength(3))
   await until(() => expect(overhead()).toBe(said()[2]))
-  await until(() => expect(chat().querySelectorAll('[data-mark=drop]')).toHaveLength(1))
   // The coins are counted into the purse right there.
   await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${onboarding.starting_coins + pay.coins_per_message} coins` }))
 
@@ -128,25 +134,33 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
   expect(draft()).toHaveValue('Un poco')
 
   for (let reply = 1; reply <= visits.guide_replies; reply += 1) {
-    expect(within(chat()).queryByRole('button', { name: 'Say goodbye' })).not.toBeInTheDocument()
+    expect(goodbye()).not.toBeInTheDocument()
     say(`Me llamo Ana ${reply}.`)
-    await until(() => within(chat()).getByRole('button', { name: `Replies on this visit: ${reply} of ${visits.guide_replies}` }))
+    await until(() => expect(said(first)).toHaveLength(1 + 2 * reply))
   }
-  fireEvent.click(within(chat()).getAllByRole('button', { name: 'Say goodbye' })[0])
+  // What is left is a goodbye, which is something to say like anything else.
+  fireEvent.click(goodbye()!)
+  expect(draft()).toHaveValue('Adiós')
+  say('Gracias. ¡Adiós!')
 
-  // They say goodbye as people here do, and the village sends the learner to whoever needs them.
+  // It is noticed, and ends the talk by itself. Nobody says it twice, and the village sends the
+  // learner to whoever needs them.
+  await until(() => within(chat()).getByRole('button', { name: 'Stay a little longer' }))
+  // Those very words are marked in their message.
+  expect([...marks.get('said-and-done') ?? []].map(String)).toEqual(['Adiós'])
+  await until(() => expect(town()).not.toHaveAttribute('data-talking'))
   const { farewell } = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!
-  await until(() => within(town()).getByText(farewell.text))
+  expect(within(town()).queryByText(farewell.text)).not.toBeInTheDocument()
   await until(() => within(town()).getByText(`You finished a visit with ${guide}.`))
   await until(() => within(town()).getByRole('button', { name: `${named('shopkeeper')} needs a new awning.` }))
-  const earned = visits.guide_replies * pay.coins_per_message + pay.coins_per_finished_visit
+  const earned = (visits.guide_replies + 1) * pay.coins_per_message + pay.coins_per_finished_visit + pay.coins_per_goodbye
   await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${onboarding.starting_coins + earned} coins` }))
 
   // Another visit is another conversation, and it begins with a hello.
   await talkTo(guide)
   await until(() => expect(said(`${first}-2`)).toHaveLength(1))
-  expect(said(first)).toHaveLength(1 + 2 * visits.guide_replies)
-  expect(within(chat()).getByRole('button', { name: `Replies on this visit: 0 of ${visits.guide_replies}` })).toBeInTheDocument()
+  expect(said(first)).toHaveLength(1 + 2 * (visits.guide_replies + 1))
+  expect(goodbye()).not.toBeInTheDocument()
 })
 
 it('leaves the icons of the skill counters to the pages that show those counters', async () => {

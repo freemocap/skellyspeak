@@ -77,6 +77,8 @@ pub struct VisitPolicy {
     pub resume_within_hours: u32,
     /// Finished and mostly understood visits at one level before the next is offered.
     pub next_level_after: u32,
+    /// Saying goodbye after more replies than this was taking leave of a visit, and pays.
+    pub goodbye_after: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
@@ -104,6 +106,8 @@ pub struct ShopPricingPolicy {
 pub struct ThornsPolicy {
     /// Patches of thorns that a finished visit lets go of, whatever was judged of its replies.
     pub whole_visit_at_least: u32,
+    /// The last patches around somebody. Only what they understand themselves lets go of those.
+    pub left_for_their_own_talk: u32,
 }
 
 /// Coins, for everything else that is practice.
@@ -122,6 +126,10 @@ pub struct EconomyRewardsPolicy {
     pub coins_per_practice: u32,
     /// Deciding something for a villager by saying it.
     pub coins_per_wish: u32,
+    /// Saying goodbye oneself, once at every visit.
+    pub coins_per_goodbye: u32,
+    /// Handing something over by saying so.
+    pub coins_per_gift: u32,
     pub coins_per_new_heart: u32,
     pub coins_per_finished_visit: u32,
     /// Added to a finished visit for each level above the easiest.

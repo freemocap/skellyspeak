@@ -29,7 +29,7 @@ impl Runtime {
                 "coach",
             ),
             Admission::Partner(kind) => {
-                let learner = if matches!(kind, context::Kind::Reply) {
+                let learner = if kind.is_reply() {
                     Some(tx.query_row(
                         "SELECT id,text FROM messages WHERE turn_id=?1 AND role='user'",
                         [turn],
@@ -45,6 +45,7 @@ impl Runtime {
                 };
                 let graph = match kind {
                     context::Kind::Reply => &self.partner.reply,
+                    context::Kind::HeardReply => &self.partner.heard_reply,
                     context::Kind::WrittenOpening => &self.partner.written_opening,
                     context::Kind::Opening | context::Kind::SeededOpening => &self.partner.opening,
                 }
@@ -63,7 +64,7 @@ impl Runtime {
                     graph,
                     inputs,
                     policy,
-                    if matches!(kind, context::Kind::Reply) {
+                    if kind.is_reply() {
                         "persona_reply"
                     } else {
                         "persona_opening"

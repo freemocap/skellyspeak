@@ -197,7 +197,7 @@ pub fn definition(kind: context::Kind) -> Definition {
     ]);
     // Opening and exchange are distinct graph definitions. No source value is
     // fabricated for an opening and no optional value feeds a required port.
-    let name = if matches!(kind, context::Kind::Reply) {
+    let name = if kind.is_reply() {
         "conversation.reply-reading"
     } else {
         inputs.remove("learner_source");
@@ -253,22 +253,18 @@ pub fn capture(captured: Captured) -> Result<Values> {
             path: "reply_source_id".into(),
         });
     }
-    let source_matches = match (&captured.context.kind, &captured.learner_source) {
-        (context::Kind::Reply, Some(source)) => {
-            !source.id.is_empty()
-                && source.id != captured.reply_source_id
-                && captured
-                    .context
-                    .messages
-                    .last()
-                    .is_some_and(|message| message.role == "user" && message.content == source.text)
-        }
-        (
-            context::Kind::Opening | context::Kind::SeededOpening | context::Kind::WrittenOpening,
-            None,
-        ) => true,
-        _ => false,
-    };
+    let source_matches =
+        match (&captured.context.kind, &captured.learner_source) {
+            (kind, Some(source)) if kind.is_reply() => {
+                !source.id.is_empty()
+                    && source.id != captured.reply_source_id
+                    && captured.context.messages.last().is_some_and(|message| {
+                        message.role == "user" && message.content == source.text
+                    })
+            }
+            (kind, None) => !kind.is_reply(),
+            _ => false,
+        };
     if !source_matches {
         return Err(Fault {
             code: "reply_source_invalid".into(),

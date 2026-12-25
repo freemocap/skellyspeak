@@ -13,7 +13,7 @@ pub(super) fn extend(definition: &mut Definition, kind: context::Kind) {
             optional: true,
         },
     );
-    let learner = if matches!(kind, context::Kind::Reply) {
+    let learner = if kind.is_reply() {
         Source::Input("learner_source".into())
     } else {
         Source::Absent(source_graph::contract())

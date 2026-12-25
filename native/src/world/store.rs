@@ -62,6 +62,20 @@ pub(super) fn advance_onboarding(
     Ok(())
 }
 
+/// Something was bought, which is the last of the first steps.
+pub(super) fn shopped(db: &Connection, learner: &str) -> Result<()> {
+    advance_onboarding(
+        db,
+        learner,
+        &[
+            "visit_welcome_center",
+            "greet_neighbor",
+            "visit_shop_and_buy",
+        ],
+        "completed",
+    )
+}
+
 pub(super) fn village_exists(db: &Connection, learner: &str, village: &str) -> Result<()> {
     db.query_row(
         "SELECT 1 FROM villages WHERE id=?1 AND learner_id=?2 AND archived=0",

@@ -35,12 +35,14 @@ export function ReplyStatus({ reply, stream, retainedText, visibleText, rtl, onC
     {received && <ReceivedText text={received} streaming={false} rtl={rtl} />}
     <p role={state === 'failed' || state === 'unknown' || state === 'unavailable' ? 'alert' : 'status'}>{label}</p>
     {reply?.error && <><FriendlyReason error={reply.error} /><SignInAgain error={reply.error} /></>}
-    {reply?.control && onControl && <button type="button" disabled={pending} onClick={() => {
-      if (locked.current) return
-      locked.current = true; setPending(true); setError(null)
-      void onControl(reply.control!).catch(reason => setError(nativeError(reason))).finally(() => { locked.current = false; setPending(false) })
-    }}>{reply.control === 'retry' ? tr('Retry exchange') : tr('Resume exchange')}</button>}
-    {onActivity && <button type="button" onClick={onActivity}>{tr('Open AI activity')}</button>}
+    <div className="reply-recovery">
+      {reply?.control && onControl && <button type="button" className="btn tiny primary" disabled={pending} onClick={() => {
+        if (locked.current) return
+        locked.current = true; setPending(true); setError(null)
+        void onControl(reply.control!).catch(reason => setError(nativeError(reason))).finally(() => { locked.current = false; setPending(false) })
+      }}>{reply.control === 'retry' ? tr('Retry exchange') : tr('Resume exchange')}</button>}
+      {onActivity && <button type="button" className="btn tiny" onClick={onActivity}>{tr('Open AI activity')}</button>}
+    </div>
     {error && <ErrorNotice as="p" error={error}>{error}</ErrorNotice>}
   </div></div>
 }

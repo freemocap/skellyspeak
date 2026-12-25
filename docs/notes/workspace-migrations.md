@@ -4,7 +4,7 @@ Status: implemented; verification results below. Approved direction: preserve
 workspace history through consecutive upgrades beginning at format 45. This
 supersedes the previous development reset policy for supported workspaces.
 
-Current format: **78**; see [format 78](#format-78-dewdrops-beside-coins) for the latest step. Format 72 → 73 marks compatibility for the learner-owned Appearance motion preference. Existing JSON remains unchanged; an absent motion value means Follow system. The marker prevents older builds from opening a workspace after the new field is saved. Format 71 → 72 adds workspace-owned daily streak facts and presentation claims. It starts empty, retains activity after source-message deletion, and changes no existing XP or evidence. Format 70 → 71 makes cache payload ownership graph-only. Format 69 → 70 gives native assessment receipts explicit producer engine/run ownership. Format 68 → 69 adds message-owned native helper requests for explicit regeneration. Format 67 → 68 adds workspace-owned native engines and bounded reading projections. Format 66 → 67 adds message-owned native playback requests and a read-only union of conversation run owners. Format 65 → 66 is a no-op compatibility marker retained for development workspaces that may already have opened at 66. It changes no data, checkpoint contracts or SQL ownership. Format 64 → 65 adds native consumer-owned audio delivery
+Current format: **79**; see [format 79](#format-79-where-a-talk-is-held-and-what-is-done-in-it) for the latest step. Format 72 → 73 marks compatibility for the learner-owned Appearance motion preference. Existing JSON remains unchanged; an absent motion value means Follow system. The marker prevents older builds from opening a workspace after the new field is saved. Format 71 → 72 adds workspace-owned daily streak facts and presentation claims. It starts empty, retains activity after source-message deletion, and changes no existing XP or evidence. Format 70 → 71 makes cache payload ownership graph-only. Format 69 → 70 gives native assessment receipts explicit producer engine/run ownership. Format 68 → 69 adds message-owned native helper requests for explicit regeneration. Format 67 → 68 adds workspace-owned native engines and bounded reading projections. Format 66 → 67 adds message-owned native playback requests and a read-only union of conversation run owners. Format 65 → 66 is a no-op compatibility marker retained for development workspaces that may already have opened at 66. It changes no data, checkpoint contracts or SQL ownership. Format 64 → 65 adds native consumer-owned audio delivery
 evidence: the delivered audio digest, exact source message, adopted attempt and
 receipt. It adds no permanent audio copy and preserves all historical rows.
 Delivery records follow native engine, turn, message and receipt deletion; cache
@@ -466,3 +466,38 @@ test build ever had it, under an identity of its own. A save from that build is 
 
 Verification: `native/src/world/tests/` and the migration tests cover every supported starting format,
 rollback after a failed validation, equality with a new workspace, and lines that refuse to be changed.
+
+## Format 79: where a talk is held, and what is done in it
+
+Implementation: the consecutive 78-to-79 step adds two tables, empty, and changes no existing line, table,
+evidence or award.
+
+- `village_visits`: what a visit is about, and whether it is held inside somebody's place or in front
+  of it. It is written down before anything is said, and stays from then on. A visit from before has no line;
+  what it was about follows from the others, by the rule that chose it then.
+- `village_deeds`: what the learner does by saying it, one line for each thing a message does, with the
+  words that did it. It is written with the message and comes true with the answer, which is when coins
+  and things change hands. Coins still go through the ledger, once for each source.
+
+Conversations are named by their id without a foreign key, so that a present that was given stays given when
+its conversation is deleted.
+
+Verification of format 79: `native/src/world/tests/{rooms,doing}.rs` and the migration tests cover every supported starting
+format, rollback after a failed validation, equality with a new workspace, talks on record without a scene, a
+message said differently, and one that nobody answered.
+
+## Format 80: what a message was heard to do
+
+Implementation: the consecutive 79-to-80 step adds one table, empty, and changes no existing line, table, evidence or award.
+
+- `village_heard`: one line for each message to a villager, with how the talk goes on after it, what it decides, and which version of
+  the decision model said so. It is written before anybody is asked for an answer, in the transaction that adopts the conclusion. What
+  the message brings about stands in `village_deeds`, as before.
+
+Messages from before have no line. What they did is in `village_deeds` and `village_wishes` already, and nothing is asked about them
+afterwards. A message has one line at most: another try at a failed answer goes by what was heard before, and a message that is said
+differently is a message of its own.
+
+Verification: `native/src/world/hearing/tests/`, `native/src/conversations/execution/tests/village_replies.rs` and the migration tests: every
+supported starting format, rollback after a failed validation, equality with a new workspace, a message said differently, a failed
+hearing and a second try.

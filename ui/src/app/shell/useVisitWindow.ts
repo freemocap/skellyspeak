@@ -55,7 +55,7 @@ export interface VisitWindow {
 function unfold(element: HTMLElement, { card, face }: Opening): Animation | undefined {
   const to = element.getBoundingClientRect()
   const edges = [card.top - to.top, to.right - card.right, to.bottom - card.bottom, card.left - to.left].map(edge => `${Math.max(0, edge)}px`)
-  const place = element.querySelector<HTMLElement>('.talk-who > .portrait')
+  const place = element.querySelector<HTMLElement>('.talk-top > .portrait')
   if (face && place) {
     const at = place.getBoundingClientRect()
     if (at.width > 0) place.animate([{ transform: `translate(${face.left - at.left}px, ${face.top - at.top}px) scale(${face.width / at.width})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], UNFOLD)

@@ -4,7 +4,7 @@ import type { Instruments } from './instruments'
 export type Ground = 'grass' | 'stone' | 'sand' | 'wood' | 'snow'
 export type Effect =
   | { kind: 'step'; on: Ground }
-  | { kind: 'press' | 'open' | 'close' | 'clouds' | 'hammer' | 'bought' | 'drip' | 'bloom' }
+  | { kind: 'press' | 'open' | 'close' | 'door' | 'clouds' | 'hammer' | 'bought' | 'drip' | 'bloom' }
   /** Brambles growing over everything, for as long as they take. */
   | { kind: 'brambles'; seconds: number }
   /** One syllable of somebody's voice, at their pitch in Hz. */
@@ -88,6 +88,12 @@ export function createEffects(context: BaseAudioContext, out: AudioNode, instrum
       case 'press': tone(620, now, 0.05, 0.24, 'triangle', 480); puff({ type: 'bandpass', tone: 2200, sharp: 1, long: 0.016, loud: 0.2 }, now); return
       case 'open': plucked('marimba', 67, now, 0.13); plucked('marimba', 74, now + 0.06, 0.13); return
       case 'close': plucked('marimba', 71, now, 0.1); plucked('marimba', 64, now + 0.06, 0.1); return
+      // A latch, hinges, and the door falling to.
+      case 'door':
+        puff({ type: 'bandpass', tone: 2400, sharp: 3, long: 0.02, loud: 0.5 }, now)
+        tone(118, now + 0.04, 0.2, 0.05, 'sawtooth', 176)
+        tone(150, now + 0.3, 0.09, 0.3, 'triangle', 78); puff({ type: 'lowpass', tone: 300, sharp: 0.8, long: 0.07, loud: 0.9 }, now + 0.3)
+        return
       case 'clouds': puff({ type: 'bandpass', tone: 380, sharp: 0.6, long: 1.1, loud: 0.3, rise: 0.45, to: 900 }, now); return
       case 'hammer': tone(190, now, 0.09, 0.32, 'triangle', 120); puff({ type: 'bandpass', tone: 2600, sharp: 2, long: 0.03, loud: 0.3 }, now); return
       case 'drip': tone(1150 * (0.9 + Math.random() * 0.2), now, 0.07, 0.2, 'sine', 2100); return

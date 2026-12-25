@@ -1,14 +1,20 @@
+use super::hearing::Heard;
 use super::*;
+use crate::conversations::visit_prompt::{Cue, Purpose, Visit};
 use crate::storage::store::Store;
+use deeds::Deed;
 use rusqlite::params;
 use tempfile::TempDir;
 
 mod choosing;
 mod clearing;
+mod doing;
 mod earning;
 mod knowing;
 mod levels;
+mod rooms;
 mod spending;
+mod telling;
 mod villages;
 mod visiting;
 
@@ -102,15 +108,147 @@ fn talk_at(
     npc: &str,
     difficulty: Option<Difficulty>,
 ) -> OpenNpcConversationResult {
+    talk_from(workspace, village, npc, false, difficulty)
+}
+
+/// `inside` their place, or in front of it.
+fn talk_from(
+    workspace: &Store,
+    village: &str,
+    npc: &str,
+    inside: bool,
+    difficulty: Option<Difficulty>,
+) -> OpenNpcConversationResult {
     villagers::open_npc_conversation(
         &workspace.connection,
         &workspace.session_id,
         &workspace.config,
         village,
         npc,
+        inside,
         difficulty,
     )
     .unwrap()
+}
+
+/// What a villager's next message is given to go by.
+struct Coming {
+    cue: Cue,
+    answers: Vec<String>,
+    /// What was heard in the learner's message, and what happens with it as a villager is told.
+    heard: Option<Heard>,
+    doing: Vec<String>,
+    visit: Visit,
+}
+
+impl std::ops::Deref for Coming {
+    type Target = Visit;
+    fn deref(&self) -> &Visit {
+        &self.visit
+    }
+}
+
+impl Coming {
+    fn deeds(&self) -> &[Deed] {
+        self.heard.as_ref().map_or(&[], |heard| &heard.deeds)
+    }
+
+    fn asks(&self) -> bool {
+        self.heard.as_ref().is_some_and(|heard| heard.asks)
+    }
+}
+
+/// Where the villager speaks first.
+fn beginning(workspace: &Store, chat: &OpenNpcConversationResult) -> Coming {
+    let visit = visit(workspace, chat, None, None);
+    let Purpose::First(direction) = visit.purpose.clone() else {
+        panic!("nobody has said anything yet")
+    };
+    Coming {
+        cue: direction.cue,
+        answers: direction.answers,
+        heard: None,
+        doing: vec![],
+        visit,
+    }
+}
+
+fn visit(
+    workspace: &Store,
+    chat: &OpenNpcConversationResult,
+    replaced: Option<&str>,
+    text: Option<&str>,
+) -> Visit {
+    visits::for_turn(
+        &workspace.connection,
+        &workspace.config,
+        &chat.contact_id,
+        &chat.conversation_id,
+        replaced,
+        text,
+    )
+    .unwrap()
+    .unwrap()
+}
+
+/// After the learner has said `text`, and that was heard to do this; see `hearing::tests::answers`.
+fn coming(workspace: &Store, chat: &OpenNpcConversationResult, text: &str, does: &str) -> Coming {
+    listened(visit(workspace, chat, None, Some(text)), workspace, does)
+}
+
+fn listened(visit: Visit, workspace: &Store, does: &str) -> Coming {
+    let Purpose::Next(next) = &visit.purpose else {
+        panic!("the learner has said something")
+    };
+    let answers = hearing::tests::answers(&next.moment, does);
+    let heard = next.moment.hear(&answers, "model");
+    let content = workspace.config.conversation_prompt();
+    let script = visit.script(content, "", &Difficulty::Beginner).unwrap();
+    let after = next.after[&heard.turn].clone();
+    Coming {
+        cue: after.cue,
+        answers: after.answers,
+        doing: script.happening(&heard),
+        heard: Some(heard),
+        visit,
+    }
+}
+
+/// One exchange as the app has it: it is found out what the learner's message does, whoever answers is
+/// told, and with the answer it comes true.
+fn exchange(
+    workspace: &Store,
+    chat: &OpenNpcConversationResult,
+    turn: &str,
+    text: &str,
+    does: &str,
+) -> Coming {
+    let coming = coming(workspace, chat, text, does);
+    answer_with(workspace, &chat.conversation_id, turn, text);
+    keep(workspace, turn, &coming);
+    coming
+}
+
+/// What was heard is written down with the message.
+fn keep(workspace: &Store, turn: &str, coming: &Coming) {
+    let heard = coming.heard.as_ref().unwrap();
+    hearing::record::keep(&workspace.connection, turn, heard).unwrap();
+}
+
+/// Lets the clock go on, which tells things apart that happened in one conversation.
+fn moment() {
+    std::thread::sleep(std::time::Duration::from_millis(3));
+}
+
+/// Everything that has been said so far was said this many minutes ago.
+fn wait(workspace: &Store, minutes: u32) {
+    workspace
+        .connection
+        .execute(
+            "UPDATE messages SET created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now',?1)",
+            [format!("-{minutes} minutes")],
+        )
+        .unwrap();
 }
 
 /// What the assessment pipeline leaves behind when a partner understood a turn.

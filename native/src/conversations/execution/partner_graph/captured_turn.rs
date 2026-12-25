@@ -71,7 +71,7 @@ pub fn inputs(
             practice_settings: support_graph::Practice {
                 difficulty: read(&captured["practiceSettings"], "difficulty")?,
             },
-            input: if matches!(kind, context::Kind::Reply) {
+            input: if kind.is_reply() {
                 Some(reasoning_input(captured)?)
             } else {
                 None
@@ -81,7 +81,7 @@ pub fn inputs(
         brief_target: target("fast"),
         assistance_target: target("standard"),
     };
-    let (assessment, feedback) = if matches!(kind, context::Kind::Reply) {
+    let (assessment, feedback) = if kind.is_reply() {
         let assessment = AssessmentCapture {
             context: assessment_graph::Context {
                 messages: messages.clone(),
@@ -162,6 +162,13 @@ pub fn inputs(
             },
         )?)
     };
+    let hearing = match kind {
+        context::Kind::HeardReply => {
+            let heard: hearing_graph::Captured = read(captured, "hearing")?;
+            hearing_graph::capture(&heard, &standard, &install_id)?
+        }
+        _ => BTreeMap::new(),
+    };
     let mut values = capture(
         reply_reading_graph::Captured {
             context: context::Captured {
@@ -183,7 +190,8 @@ pub fn inputs(
             },
             gloss_settings: (&language).into(),
             gloss_target: target(crate::language::gloss::ROLE),
-            reply_target: target("fast"),
+            // A turn captured before villagers had a role of their own used the fast model.
+            reply_target: target(captured["replyRole"].as_str().unwrap_or("fast")),
             reading_target: target(crate::language::translation::ROLE),
             install_id,
         },
@@ -191,6 +199,7 @@ pub fn inputs(
         support,
         feedback,
     )?;
+    values.extend(hearing);
     if let Some(speech) = speech {
         values.insert("speech".into(), speech);
     }
@@ -218,7 +227,7 @@ pub fn policy(kind: context::Kind, captured: &Value) -> Result<BTreeMap<String, 
         ("reply_translation".into(), mode(preferences.reading)),
         ("reply_gloss".into(), mode(preferences.reading)),
     ]);
-    if matches!(kind, context::Kind::Reply) {
+    if kind.is_reply() {
         policy.extend([
             ("assessment".into(), mode(preferences.assessment)),
             // Selection and attribution follow an explicitly demanded assessment.

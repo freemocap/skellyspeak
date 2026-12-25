@@ -23,6 +23,8 @@ const PACE = 27
 const HURRY = 62
 /** How far from their post they wander, in tiles. */
 const ROAM = 4
+/** Seconds until they would greet the same visitor again. */
+export const AGAIN = 22
 /** How close somebody has to come to be noticed, in world pixels. */
 export const NOTICE = 46
 
@@ -44,14 +46,15 @@ export function arrivingFolk(map: TownMap, id: string, post: Tile, towards: Poin
   return folk
 }
 
-/** One moment of a villager's day. Returns true when they greet the visitor. */
-export function live(map: TownMap, folk: Folk, visitor: Point, seconds: number, random: () => number, still = false): boolean {
+/** One moment of a villager's day. Returns true when they greet the visitor. `hidden` says where
+ * something in front of them would cover them. */
+export function live(map: TownMap, folk: Folk, visitor: Point, seconds: number, random: () => number, still = false, hidden: (tile: Tile) => boolean = () => false): boolean {
   const { walker } = folk
   folk.shy = Math.max(0, folk.shy - seconds)
   const away = Math.hypot(visitor.x - walker.x, visitor.y - walker.y)
   const greet = () => {
     if (folk.shy > 0) return false
-    folk.shy = 22
+    folk.shy = AGAIN
     return true
   }
   if (folk.mood === 'arriving') {
@@ -63,6 +66,8 @@ export function live(map: TownMap, folk: Folk, visitor: Point, seconds: number, 
     return greet()
   }
   if (folk.mood === 'held' || away < NOTICE) {
+    // Somebody who is wanted first steps out to where they can be seen.
+    if (folk.mood === 'held' && walker.route.length > 0 && advance(walker, seconds)) return false
     walker.route = []
     walker.walked = 0
     if (away > 1) lookAt(walker, visitor)
@@ -78,7 +83,7 @@ export function live(map: TownMap, folk: Folk, visitor: Point, seconds: number, 
     // Stay in front of the building, where people can be seen.
     y: folk.post.y + Math.round(random() * 2.4 - 0.7),
   }
-  if (canStand(map, stroll.x, stroll.y)) sendTo(map, walker, stroll)
+  if (canStand(map, stroll.x, stroll.y) && !hidden(stroll)) sendTo(map, walker, stroll)
   else walker.heading = random() > 0.5 ? 'down' : random() > 0.5 ? 'left' : 'right'
   return false
 }

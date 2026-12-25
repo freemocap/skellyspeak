@@ -76,7 +76,8 @@ async fn composed_partner_exchange_runs_reading_and_assessment_from_one_native_a
                     support_graph::Task::Assistance => json!({"replies":[{"text":"Hola.","translation":"Hello.","romanization":"","pronunciation":"oh-la"},{"text":"Buenos días.","translation":"Good morning.","romanization":"","pronunciation":"bweh-nos dee-as"}],"frames":["Hola ___.","Buenos ___."],"starters":["Hola", "Buenos días"]}),
                 }))
             })),
-            reply: Arc::new(|_, _| Box::pin(async { Ok("Hola.".into()) })),
+            hearing: Arc::new(|_, _| Box::pin(async { panic!("Nobody listens in this fixture") })),
+        reply: Arc::new(|_, _| Box::pin(async { Ok("Hola.".into()) })),
             translation: Arc::new(|_, request| Box::pin(async move { Ok(completed(json!({"source":request.source.text,"translation":"Hello."}))) })),
             gloss: Arc::new(|_, _| Box::pin(async { Ok(completed(json!({"spans":[]}))) })),
             attribution: Arc::new(move |_, request| {

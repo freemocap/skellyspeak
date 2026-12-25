@@ -20,7 +20,8 @@ The localization command-line tools accept `--root <directory>` so tests can
 validate disposable source trees without changing the checkout's dictionaries.
 
 `test-fixtures/` contains fixtures shared by native/UI tests and the device runner.
-`e2e/` contains explicit device tests. Live provider runs are not part of layout
+`npm run talks` plays recorded talks with villagers through the native application; see
+[how they are made and recorded](test-fixtures/village-talks/README.md). `e2e/` contains explicit device tests. Live provider runs are not part of layout
 verification. `npm run benchmarks:test` runs offline screening and schema-portability checks.
 Its native gloss fixture is generated and checked with `npm run benchmarks:fixtures`
 and `npm run benchmarks:fixtures:check`; see

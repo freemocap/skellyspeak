@@ -1,0 +1,200 @@
+# Say it and it happens
+
+- **Status:** Implemented behavior, decisions and verification, 2026-12-25.
+- **Follows:** [talks that make sense](08-talks-that-make-sense.md), which the user played the next morning.
+
+## What was asked for
+
+1. Diego "started out nicely recognizing that he was stuck, and then kind of jumped straight into cafe conversation".
+   What people say has to belong to what is going on.
+2. On going into the café, the first thing he said there was the "adiós" from the talk before.
+3. Talking with him inside "kicked me out into the outer world again". Inside the café it should be about the café: coffee,
+   tea, drinking. And people should be sitting at the tables.
+4. Giving something, and saying goodbye, was a button. It should be done by saying it, be recognized in the
+   conversation, and a goodbye should be highlighted and bring something extra.
+5. After a talk, a press on the ground did not make the skeleton walk any more. The arrow keys did.
+
+And later the same day, about the first version of this:
+
+6. No list of phrases: "this game has LLMs built into its DNA". Whether something somebody says does this or that is a question for
+   an AI, "like a JEV thing or whatever the latest version of Jev is", with questions made up on the fly.
+7. Tests have to push real behavior through the app, recorded or generated: "we can't have our tests just be structural".
+
+## Where a talk is held
+
+**A talk belongs to the place it begins in.** Every villager has a talk at their door (`talk`), and whoever has a room and
+is free has another one inside (`room`). Whoever is inside with somebody stays inside.
+
+- What somebody needs for their house is told at the door and waits there. Inside, the scenes are about what goes on
+  inside. In the café that is an order, and in the shop what is on the shelf.
+- Whoever has nothing more to show outside asks the learner in, as before.
+- Which scene a visit is about and where it is held is written down when it begins (`village_visits`). A talk goes on
+  where it was broken off, at the door or inside.
+- A goodbye that is still in the air stays outside when the learner goes through a door. Whoever has said goodbye in
+  the talk does not say it again in the village.
+
+**Whoever is stuck talks about being stuck.** The scenes of the thorns were written again: who is there, what holds them,
+how to help, what changes as the thorns let go. The other matters of the place come after that. What the learner
+says is answered first, and a beginner is now answered in up to twenty words instead of ten: in ten there was only room for
+the next question.
+
+## What is done by saying it
+
+| The learner says | What happens |
+| --- | --- |
+| Something that hands over what is in their bag: "¿Quieres este pan?", "Toma, un pan", "Un pan para ti" | It changes hands. 5 coins, and friendship as before |
+| Something about a thing in their bag: "Tengo pan" | They ask whether it is for them. A yes gives it, a no does not, and nobody asks twice |
+| That they want something in the shop, or what it costs | They hear the price, at the discount for asking. A yes buys it |
+| What they would like in the café | It stands on the counter in front of them, and is paid. Whoever has no coins left gets it all the same |
+| Goodbye, in any form | The talk ends by itself a moment after the answer. 5 coins, once for a visit with more than one reply |
+| Something that cannot be done: through the thorns, with nothing in the bag, for too few coins | They say so |
+
+- **An AI is asked what a message does**, before anybody answers it; see [below](#how-a-message-is-heard). So whoever answers
+  already knows what is happening, and it works for any wording in any language.
+- **It comes true with the answer**, so that they are the one to say so. A message that gets no answer has done nothing, and one
+  that is said differently does not do it twice.
+- **The part of the message that did it is marked** in the learner's own words.
+- **The answer to a question is an answer.** "Bread" is no present when they have asked what there should be to eat.
+- "Give something" on somebody's card, and "Ask" on the shelf, open the talk with the sentence ready. Pointing at the
+  shelf still buys at the full price, for whoever cannot say it yet.
+- "It is yours" is a yes to whether it is for them, and "not for you" hands nothing over.
+- Taking leave shows the words, what they are worth, and a button to stay after all. The cross still closes the talk without
+  a word, and without coins.
+
+## How a message is heard
+
+At every moment of a talk the app knows everything that can come of the next message: whom the learner talks with and where,
+what they have with them, what is to be had there and for how much, what waits for a yes, what they are to decide. **All of that
+is laid out as questions**, made for this moment, and a small decision model (Jev) picks one answer for each and says how likely
+every answer is. Nothing knows any language, and nothing is looked up.
+
+| Question | Answers |
+| --- | --- |
+| Are they taking leave? | no, yes |
+| What do they do with what was just said? | answer, answer and ask, only ask, they did not understand |
+| For each thing they have with them: do they give it away? | no, yes, they only show it |
+| For each thing that is to be had here: do they want it? | no, yes, they ask what it costs |
+| What waits for a yes: is it one? | neither, yes, no |
+| What they are to decide: which of these? | each option, none yet |
+| For each part of the message: what is it about? | taking leave, each of the things, none of it |
+
+From there on it is code, the same every time: what the message does (`outcome.rs`), what whoever answers is told about it, and what
+changes in the village. The conclusion is kept in the workspace before anybody is asked for an answer.
+
+- In the graph of a reply these are two operations before it: `hearing` asks, `telling` draws the conclusion and completes the
+  instructions. The assessment and the translations of the message run beside them, as before.
+- When the hearing fails, there is no answer either, and the learner can try again. Nothing is guessed.
+- It takes about half a second and costs $0.00005 to $0.0001. An answer costs ten times as much.
+- The app asks the newest version of Jev that the server knows (`decisions.models` of its protocol), or else 1.13. The server in this
+  branch knows 1.16 as well. **It is not deployed**; until then everybody gets 1.13.
+- Contacts outside the villages are not listened to in this way. Nothing they are told can happen.
+
+### How well it hears
+
+Measured with 215 made-up sentences in Spanish, Arabic, French, Mandarin and English, of which 209 can only be read in one way, and with 34 that the
+user really said in their own talks. All of them are the kind a list of phrases does not know: other words, slips, "I am not leaving yet".
+
+| | Made up, wrong of 209 | Really said, wrong of 34 |
+| --- | --- | --- |
+| Jev 1.16, the newest | 3 | 0 |
+| Jev 1.13, on the deployed server | 9 | 1 |
+| The list of phrases, over the first 198 of them | about 43, and 8 of 29 decisions | not measured |
+
+What was learned on the way, for whoever changes the questions:
+
+- One question for each thing. One question with all things as its answers was right for 125 of 198: the model then picks one of
+  them, whatever was said.
+- What does not count belongs into the "no", in words. "No time for coffee now" was a goodbye until the "no" said that it is none. That
+  sentence came from the user's own talk; no made-up one had shown it.
+- Names help in both languages, and an option needs to be named inside the question.
+- Whoever gives something away has to be sure (0.7). In doubt the villager asks whether it is for them.
+
+## The café
+
+Four guests sit at the tables, one more with every stage of the café. They are residents of other villages: two who speak
+the language of this one, and others who are learning it. Every three quarters of an hour somebody else comes. They say
+phrases from the first words to each other, with what they mean; whoever is walked up to greets the learner. Nothing they do
+uses AI, and the person behind the counter knows that they are there.
+
+## The press on the ground
+
+Reproduced with real mouse events: as long as the app takes a walking key to be down, every press on the ground is
+swallowed. That happens when the key is let go while the app is not listening: while another window or a dictation tool has the
+keyboard, together with Ctrl or Alt, or in a text field. Pressing the same key again ends it, which fits both that the arrow
+keys worked and that it went away by itself. **It could not be shown that this is what happened that morning.**
+
+Now a press on the ground counts for more than a key; letting a key go counts wherever the keyboard is by then; and all keys
+are let go when the window loses it.
+
+## Decisions taken on the way
+
+| Decision | Why | If it is wrong |
+| --- | --- | --- |
+| Heard by an AI, not by forms in the phrasebook. This replaces the first version, which did it the other way round | The user's decision, and it is wrong a tenth as often | Half a second more before an answer. Leaving it out for a message with nothing to give, buy or decide would save it there |
+| One conclusion in code, not left to whoever answers | What happens in the village is certain, and the answer cannot promise something else | `outcome.rs` |
+| No answer without a hearing | An answer that does not know what happened is worse than a second try | One line in the graph |
+| The assessment of a message stays on Jev 1.13 | Its thresholds were measured with it | Measured again before it moves |
+| Both of the shop's prices stay | Whoever cannot ask yet can still point | One line in the policy |
+| Asking uses up no understood replies any more | Saying it is the effort now | |
+| Nobody in the café goes without for want of coins | Being turned away for 3 coins teaches nothing | `hearing.rs` |
+| The guests are drawn from other villages by the clock, not saved | Nothing depends on who sits there | They would need a table of their own |
+| Presents are not on display in people's rooms | Not asked for | Their villager remembers them |
+
+## Where it lives
+
+| Part | Place |
+| --- | --- |
+| What can be asked about a message, and what follows | `native/src/world/hearing/`: `questions.rs`, `outcome.rs`, `record.rs` |
+| How it is asked | `content/prompts/conversation/hearing.yaml` |
+| The two operations | `native/src/conversations/execution/hearing_graph.rs`; requests to Jev in `native/src/ai/decisions.rs` |
+| Letting it come true | `native/src/world/deeds.rs`; formats 79 and 80 |
+| What a visit is about, and where | `native/src/world/scenes.rs`, `visits.rs` |
+| What whoever answers is told | `content/prompts/conversation/visit.yaml` (`deeds`, `facts`), `native/src/conversations/visit_prompt.rs`, `native/src/world/facts.rs` |
+| Phrases that are offered, scenes, menu, coins | `phrasebook.yaml` (`suggestions`), `stories.yaml` (`about` for what a decision is about), `village-templates.yaml` (`menu`), `behavioral-shaping.yaml` |
+| Lines to say, the bag, the goodbye, the marks | `ui/src/features/world/talk/`: `useTalk`, `TalkAside`, `Leaving`, `SaidWords` |
+| Guests | `ui/src/features/world/town/guests.ts`, `useOverheard.ts`; tables and seats in `ui/src/domain/world/interior.ts` |
+| Keys and presses | `ui/src/features/world/town/`: `engine.ts`, `useWalkingKeys.ts`, `Grounds.tsx` |
+
+## To be read by speakers
+
+Nobody who speaks them has read any of this: 6 new phrases in Mexican and Castilian Spanish, Levantine and Modern Standard Arabic; 26
+texts of the interface in seven languages; and the made-up sentences and talks in the tests. The 60 other forms of saying the same are gone.
+
+## Tests with real talks
+
+The native tests now play whole talks through the whole application, offline: five made-up ones, one of them said aloud, with
+everything a real AI answered to them, and 215 single sentences. A line goes in as it does from the screen, and what is looked at is what became
+of the village. How they are made, and how somebody plays their own again, is in
+[the guide](../../../tools/test-fixtures/village-talks/README.md); `npm run talks` plays them.
+
+The user's own nine talks of 24 and 25 December were taken out of their save, with 39 recordings of their voice, and played through this
+version as well. They stay on this computer. What they changed:
+
+- "No hay tiempo para esto" was heard as a goodbye. The question says now what a goodbye is not.
+- Asking Carmen for bread at her counter was answered with "¡Aquí no hay pan!". Now she names the price.
+- The app's own work for a message grew with every line; see
+  [the efficiency note](../ai-graph-efficiency-audit.md).
+
+What a message did is shown completely now: bread and coffee ordered in one sentence are two pieces of news, and a present that comes with a
+goodbye is one as well. An answer that has not come has buttons in the app's own look, and the line under the message says that it is being
+understood.
+
+## Verification
+
+Everything below ran on Windows on 2026-12-25.
+
+| Check | Result |
+| --- | --- |
+| Native tests; format; Clippy with warnings denied, also for the recording build and the programs | 1,163 passed, 11 ignored; passed |
+| Contracts, content, readiness, schemas, benchmark fixtures | Passed |
+| UI tests | 3,072 passed in 362 files |
+| Server tests | 625 passed, 8 skipped |
+| `check:fast`, `npm run build`, docs links and demos, tool checks | Passed |
+| What learners say, heard by a live Jev through the local server | See the table above |
+| Five talks with a live AI, through the local server | The café in Spanish and in Arabic, the shop, Diego stuck, and the square with a spoken voice. They are the recordings |
+| The user's own nine talks, with their voice | Played offline. What was heard comes from Jev's real answers to their sentences |
+| Eight more talks with a live AI, in the desktop app, in words no phrasebook has | "Pues que haya canciones y guitarras" is music for the square, "el color del cielo" a blue awning, "la que es como el carbón" a black cat, "متل لون السما" blue as well. "No me voy" is no goodbye, "ahí nos vemos" and "يلا باي" are. A cup "pensando en ti" is asked about first and then taken. 27 answers, the middle one after 2.4 s |
+| The desktop app, isolated, answered from the recordings in the time an AI takes | The café from the first word to the goodbye: at desktop size, as narrow as a phone, light and dark, in Spanish, and in Arabic with the interface from right to left. A hearing that fails, and a second try |
+
+**Not played with a live AI in this version:** the counters of the café and the shop beyond the recorded talks, the café's sign, the vane, the soup,
+the chair, the guide. Also not run: a phone, macOS, Linux, a screen reader.

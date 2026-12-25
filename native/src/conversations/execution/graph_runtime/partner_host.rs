@@ -17,6 +17,7 @@ pub type TextProvider = Arc<
 >;
 pub struct PartnerHost {
     pub reply: Arc<Executable>,
+    pub heard_reply: Arc<Executable>,
     pub opening: Arc<Executable>,
     pub written_opening: Arc<Executable>,
     pub playback: Arc<Executable>,
@@ -47,6 +48,7 @@ fn providers(
     lookup: &Arc<OnceLock<crate::speech::synthesis_graph::playback::Lookup>>,
 ) -> partner_graph::Providers {
     let reply = text.clone();
+    let hearing = text.clone();
     let translation = text.clone();
     let gloss = text.clone();
     let assessment = text.clone();
@@ -92,6 +94,7 @@ fn providers(
                 })
             })
         }),
+        hearing: Arc::new(move |context, _| complete(&hearing, context)),
         translation: Arc::new(move |context, _| complete(&translation, context)),
         gloss: Arc::new(move |context, _| complete(&gloss, context)),
         assessment: Arc::new(move |context, _| complete(&assessment, context)),
@@ -138,6 +141,13 @@ impl PartnerHost {
             reply: Arc::new(
                 partner_graph::compile(
                     context::Kind::Reply,
+                    providers(&text, &evidence, &speech, &lookup),
+                )
+                .map_err(error)?,
+            ),
+            heard_reply: Arc::new(
+                partner_graph::compile(
+                    context::Kind::HeardReply,
                     providers(&text, &evidence, &speech, &lookup),
                 )
                 .map_err(error)?,

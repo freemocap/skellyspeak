@@ -32,6 +32,7 @@ fn providers() -> partner_graph::Providers {
         audio_lookup: Arc::new(|_, _| {
             Box::pin(async { panic!("Speech is not requested by this fixture") })
         }),
+        hearing: Arc::new(|_, _| Box::pin(async { panic!("Nobody listens in this fixture") })),
         reply: Arc::new(|_, _| Box::pin(async { Ok("Hola.".into()) })),
         translation: Arc::new(|_, r| {
             Box::pin(async move {

@@ -396,7 +396,7 @@ pub(in crate::application) fn preview_conversation_prompt(
         &conversation.contact_id,
         &conversation_id,
         None,
-        true,
+        None,
     )?;
     let mut preview = crate::conversations::conversation_prompt::preview(
         &store.config,

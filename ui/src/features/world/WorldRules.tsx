@@ -28,6 +28,7 @@ export function WorldRules({ catalog, onClose }: { catalog: WorldCatalog; onClos
     <div className="rules-column"><RuleTable title={tr('Thorns')} rows={[
       [tr('A villager understands your reply'), patches(1)],
       [tr('A whole visit, whatever was understood, at least'), patches(thorns.whole_visit_at_least)],
+      [tr('Left for a talk with whoever is stuck there'), patches(thorns.left_for_their_own_talk)],
       ...catalog.templates.location_archetypes.filter(place => place.thorns > 0).map((place): Rule => [tr(tierOf(place, 1).name), patches(place.thorns)]),
     ]}>{tr('They let go around whoever you talk with, or around the next place once theirs is open.')}</RuleTable>
     <RuleTable title={tr('Earning coins')} rows={[
@@ -37,6 +38,8 @@ export function WorldRules({ catalog, onClose }: { catalog: WorldCatalog; onClos
       [tr('You look into what the AI did'), <Coins amount={pay.coins_per_inspection} />],
       [tr('You say something aloud in practice'), <Coins amount={pay.coins_per_practice} />],
       [tr('You decide something for somebody'), <Coins amount={pay.coins_per_wish} />],
+      [tr('You say goodbye yourself'), <Coins amount={pay.coins_per_goodbye} />],
+      [tr('You give a present'), <Coins amount={pay.coins_per_gift} />],
       [tr('You finish a visit'), <Coins amount={pay.coins_per_finished_visit} />],
       [tr('Extra on that for each level above {easiest}', { easiest: tr(difficultyLabel(DIFFICULTY_LEVELS[0])) }), <Coins amount={pay.coins_per_level_step} />],
       [tr('A friendship gains a heart'), <Coins amount={pay.coins_per_new_heart} />],
@@ -44,13 +47,14 @@ export function WorldRules({ catalog, onClose }: { catalog: WorldCatalog; onClos
     ]} /></div>
     <div className="rules-column"><RuleTable title={tr('Spending coins')} rows={[
       [tr('Asking for something in the language'), percent(-shop.target_language_discount_percent)],
-    ]}>{tr('Asking uses up one reply the shopkeeper understood.')}</RuleTable>
+      ...catalog.templates.menu.map((served): Rule => [tr(catalog.phrasebook.phrases.find(({ id }) => id === served.phrase)!.meaning), <Coins amount={served.price} />]),
+    ]}>{tr('In the shop and in the café you buy by saying so. In the café nobody goes without for want of coins.')}</RuleTable>
     <RuleTable title={tr('Visits')} rows={[
       [tr('Replies before a villager says goodbye'), tr.number(visits.replies)],
       [tr('At the welcome center'), tr.number(visits.guide_replies)],
       [tr('An unfinished visit waits for you'), tr.number(visits.resume_within_hours, { style: 'unit', unit: 'hour', unitDisplay: 'long' })],
       [tr('Visits with most replies understood before the next level is offered'), tr.number(visits.next_level_after)],
-    ]}>{tr('You can stay and talk after the goodbye.')}</RuleTable>
+    ]}>{tr('With somebody who is stuck, a visit goes on until they are free. Saying goodbye ends any visit, and you can always stay longer.')}</RuleTable>
     <RuleTable title={tr('Friendship')} rows={[
       [tr('A villager understands your reply'), points(growth.friendship_xp_per_understood_turn)],
       [tr('You finish a visit'), points(growth.friendship_xp_per_finished_visit)],

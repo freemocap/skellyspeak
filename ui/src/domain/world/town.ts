@@ -54,8 +54,10 @@ const { width: W, height: H } = TOWN_SIZE
 const cell = (x: number, y: number) => y * W + x
 const within = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H
 
-export const groundAt = (map: TownMap, x: number, y: number): Ground => within(x, y) ? map.ground[cell(x, y)] : 'grass'
-export const canStand = (map: TownMap, x: number, y: number): boolean => within(x, y) && map.blocked[cell(x, y)] === 0
+/** On any map, however large: a village, or a room in it. */
+const on = (map: TownMap, x: number, y: number) => x >= 0 && y >= 0 && x < map.width && y < map.height
+export const groundAt = (map: TownMap, x: number, y: number): Ground => on(map, x, y) ? map.ground[y * map.width + x] : 'grass'
+export const canStand = (map: TownMap, x: number, y: number): boolean => on(map, x, y) && map.blocked[y * map.width + x] === 0
 
 /** How much room each kind of place needs: half its width, and its depth behind the front. */
 const ROOM: Record<string, { half: number; depth: number }> = { plaza: { half: 0, depth: 0 }, garden: { half: 5, depth: 5 } }

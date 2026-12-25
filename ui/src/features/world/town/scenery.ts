@@ -52,6 +52,8 @@ export interface Scenery {
   road: readonly Tile[]
   /** Where whoever is stuck at a closed place is waiting, by the place. */
   stuck: ReadonlyMap<string, Tile>
+  /** Set for a room: where whoever it belongs to stands, and where to stand to talk with them. */
+  indoors?: { keeper: Tile; meet: Tile }
 }
 
 /** The part of a picture that has anything in it, measured from its foot. */

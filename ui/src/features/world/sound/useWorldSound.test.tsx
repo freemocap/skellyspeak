@@ -20,3 +20,15 @@ it('leaves only the wind in a village that is asleep, and has it sing again once
   expect(surroundings.birds).not.toBeNull()
   expect(surroundings.wind).toBeLessThan(wind)
 })
+
+it('shuts most of what there is to hear outside behind a door, but not the music', () => {
+  const went = vi.spyOn(sound, 'goToPlace')
+  const [village] = createWorldStandIn({ villages: ['andalusia-coast'] }).snapshot.villages
+  const { rerender } = renderHook((indoors: boolean) => useWorldSound({ active: true, catalog: worldCatalog, village, now: new Date('2026-06-21T12:00:00Z'), water: 0.8, talking: false, indoors }), { initialProps: false })
+  const outside = went.mock.lastCall![0]!
+  rerender(true)
+  const { tune, surroundings } = went.mock.lastCall![0]!
+  expect(tune).toBe(outside.tune)
+  expect(surroundings).toMatchObject({ water: 0, sea: 0, birds: null })
+  expect(surroundings.wind).toBeLessThan(outside.surroundings.wind)
+})

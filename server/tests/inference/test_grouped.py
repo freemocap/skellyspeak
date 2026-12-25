@@ -232,7 +232,7 @@ async def test_protocol_capabilities_are_authenticated_and_match_grouped_contrac
     value = response.json()
     assert value == {"protocol": "skellyspeak", "version": 1, "max_items": 8, "operations_versions": [3],
                                "chat_models": ["google/gemini-3-flash-preview", "google/gemini-2.5-flash-lite", "openai/gpt-oss-120b"],
-                               "accepts_other_text_models": True, "decisions": {"version": 1, "models": ["typesafe/jev-1.13"]}, "transcription_model": "whisper-large-v3",
+                               "accepts_other_text_models": True, "decisions": {"version": 1, "models": ["typesafe/jev-1.13", "typesafe/jev-1.16"]}, "transcription_model": "whisper-large-v3",
                                "audio": {"version": 3, "routing": {"version": 1, "available_models": ["whisper-large-v3", "whisper-large-v3-turbo"], "accepts_custom_transcription_models": True}, "speech_provider": "elevenlabs", "speech_model": "eleven_v4_turbo", "speech_stream_versions": [3], "speech_voices": sorted(VOICES), "speech_ready": False, "transcription_provider": "groq", "transcription_models": ["whisper-large-v3", "whisper-large-v3-turbo"]}}
 
 
@@ -312,7 +312,7 @@ async def test_jev_uses_decisions_endpoint_and_preserves_actual_billing(proxy, m
     response = await proxy.post("/v1/operations", json=request)
     events = [json.loads(line) for line in response.text.splitlines()]
     assert [event["type"] for event in events] == ["result", "complete"]
-    assert len(sent) == 1 and sent[0][0].endswith('/api/alpha/decisions')
+    assert len(sent) == 1 and sent[0][0].endswith('/api/v1/decisions')
     assert sent[0][1] == fixture()
     result = events[0]["response"]
     assert result["usage"]["cost"] == .0005

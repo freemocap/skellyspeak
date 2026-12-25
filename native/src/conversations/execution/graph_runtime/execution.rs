@@ -49,6 +49,14 @@ fn owner(
                 [authority.run],
             )?;
         }
+        CommitIntent::Adopt {
+            authority, values, ..
+        } if work.is_some_and(|w| w.operation == hearing_graph::telling_contract()) => {
+            // What the message does is settled before anybody is asked for an answer to it.
+            let turn = graph_authority::answered_turn(db, &request.next.stamp().engine, authority)?;
+            let heard = hearing_graph::heard(values).map_err(error)?;
+            crate::world::hearing::record::keep(db, &turn, &heard)?;
+        }
         CommitIntent::Adopt { .. }
             if work.is_some_and(|w| w.operation == written::operation_contract()) =>
         {
@@ -402,8 +410,7 @@ impl Runtime {
         let Some(engine) = self.engines.get_mut(engine_id) else {
             return Ok(());
         };
-        let (bytes, events) = engine.checkpoint_usage();
-        if bytes < limits().checkpoint.bytes / 4 && events < limits().checkpoint.events / 4 {
+        if !graph_store::history_is_due(engine) {
             return Ok(());
         }
         let mut adapter = TransactionStore::new(

@@ -57,6 +57,18 @@ impl Partition {
     }
 }
 
+/// How much may have happened in an engine before its history is put away. Every step writes down
+/// everything since then, so this decides how long a step takes in a long conversation; a message with all its
+/// help is about 200 KB. The limits of a checkpoint are far above that, for what a single step can bring.
+const HISTORY_BYTES: usize = 256 * 1024;
+const HISTORY_EVENTS: usize = 1024;
+
+/// Whether it is time to put the history of this engine away.
+pub fn history_is_due(engine: &DurableEngine) -> bool {
+    let (bytes, events) = engine.checkpoint_usage();
+    bytes > HISTORY_BYTES || events > HISTORY_EVENTS
+}
+
 /// Exact sorted artifact set, independent of registration order or app version.
 pub fn catalog_id<'a>(artifacts: impl IntoIterator<Item = &'a str>) -> Result<String> {
     let mut ids: Vec<_> = artifacts.into_iter().collect();

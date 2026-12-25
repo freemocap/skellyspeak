@@ -175,17 +175,20 @@ impl Engine {
     ) -> Result<Vec<Work>> {
         self.state.capacity = capacity;
         self.state.held.clear();
+        // One look at every run is enough. Giving a node an attempt makes no other node ready: whatever waits
+        // for it waits until that attempt is adopted. So nothing is missed, and what is no longer ready when its
+        // turn comes is noticed there.
         let mut candidates = Vec::new();
         for id in self.state.runs.keys() {
+            let mut records = StagedAccess {
+                base,
+                candidate: &self.state,
+                records,
+            };
             let owner = records.run(id)?;
-            for node in self.graphs[&owner.artifact]
-                .artifact
-                .definition
-                .nodes
-                .keys()
-            {
-                candidates.push((id.clone(), node.clone()));
-            }
+            let states = self.states_using(&mut records, &owner)?.into_iter();
+            let ready = states.filter(|(_, state)| *state == Disposition::Ready);
+            candidates.extend(ready.map(|(node, _)| (id.clone(), node)));
         }
         for (run, node) in candidates {
             self.schedule_node(&run, &node, capacity, base, records)?;

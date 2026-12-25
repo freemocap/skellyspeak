@@ -28,6 +28,8 @@ const DRAWINGS = {
   drop: ['...A...', '...A...', '..AAV..', '.AXAVV.', 'AAXAVVV', 'AAAVVVC', 'AAVVVCC', '.VVVCC.', '..CCC..'],
   // A curl of bramble with its thorns out.
   thorn: ['....H....', '.H.ttt.H.', '..tT.Tt..', '.HT...tH.', '..T.t.T..', '.Hh.TtT..', '..hh..H..', '.H.hhhh.H', '....H..hh'],
+  // What it turns into.
+  bloom: ['..pp.pp..', '.pqqpqqp.', '.pqyyyqp.', '..pyYyp..', '.pqyyyqp.', '.pqqpqqp.', '..pp.pp..', '....g.gg.', '....Ggg..'],
   heart: ['.qqq.qqq.', 'qpqqrqqrR', 'qpqrrrrrR', 'qqrrrrrrR', 'rrrrrrrRR', '.rrrrrRR.', '..rrrRR..', '...rRR...', '....R....'],
   // The place for one: hollow, with a soft edge of its own instead of the dark one.
   unfilled: ['.lll.lll.', 'lUUUlUUUl', 'lUuuuuuul', 'lUuuuuuul', 'luuuuuuul', '.luuuuul.', '..luuul..', '...lul...', '....l....'],

@@ -325,7 +325,11 @@ fn the_phrasebook_says_everything_in_every_variety_that_is_open() {
     );
     rejects(&|book| book.farewell = "so-long".into(), "unknown_phrase");
     rejects(&|book| book.welcome = "come-in".into(), "unknown_phrase");
-    rejects(&|book| book.thanks = "cheers".into(), "unknown_phrase");
+    rejects(&|book| book.offer = "here".into(), "unknown_phrase");
+    rejects(
+        &|book| book.suggestions.leaving.push("off-i-go".into()),
+        "unknown_phrase",
+    );
     rejects(
         &|book| {
             let spanish = book.languages.get_mut("spanish").unwrap();
@@ -335,10 +339,25 @@ fn the_phrasebook_says_everything_in_every_variety_that_is_open() {
         },
         "unknown_variety",
     );
-    // Whatever is said first has an answer that the learner has been given.
     rejects(
-        &|book| book.openers[0].answers = vec!["no-idea".into()],
+        &|book| book.suggestions.buying.push("pardon-me".into()),
+        "unknown_phrase",
+    );
+    rejects(
+        &|book| book.openers[1].id = book.openers[0].id.clone(),
         "invalid_opener",
+    );
+    // Whatever stands in a room has a name in every language.
+    rejects(
+        &|book| {
+            let spanish = book.languages.get_mut("spanish").unwrap();
+            spanish.things.remove("stove");
+        },
+        "missing_line",
+    );
+    rejects(
+        &|book| book.things[1].id = book.things[0].id.clone(),
+        "invalid_thing",
     );
     rejects(
         &|book| {

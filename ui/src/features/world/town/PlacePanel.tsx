@@ -18,8 +18,10 @@ import type { Covered } from '../covered'
 
 /** One part of the village that is open: who is there, what it sells, and what it could become. The
  * square's notice board lists the plans for everywhere else as well, and whoever is still stuck. */
-export function PlacePanel({ building, village, catalog, language, phrases, now, coins, busy, onTalk, onAsk, onPoint, onBuild, onVisit, onRules, onClose, onCover }: {
+export function PlacePanel({ building, inside, village, catalog, language, phrases, now, coins, busy, onTalk, onAsk, onPoint, onBuild, onVisit, onRules, onClose, onCover }: {
   building: VillageBuildingView
+  /** The learner has walked in. */
+  inside: boolean
   village: VillageView
   catalog: WorldCatalog
   language: LanguageInfo
@@ -51,7 +53,7 @@ export function PlacePanel({ building, village, catalog, language, phrases, now,
       <SpokenLine text={language.greeting.text} language={language.languageTag} direction={language.direction} voice={pitchOf(catalog, village, host)} onSpoken={spoken} />
       {language.greeting.romanized && <small>{language.greeting.romanized}</small>}
     </Room>}>
-    {here.map(npc => <ResidentRow key={npc.id} npc={npc} village={village} catalog={catalog} language={language} busy={busy} onTalk={() => onTalk(npc.id)} />)}
+    {here.map(npc => <ResidentRow key={npc.id} npc={npc} inside={inside} village={village} catalog={catalog} language={language} busy={busy} onTalk={() => onTalk(npc.id)} />)}
     {keeper && <Shelves catalog={catalog} tier={building.tier} keeper={keeper} language={language} goods={phrases?.goods ?? {}} coins={coins} busy={busy} onAsk={onAsk} onPoint={onPoint} />}
     <section className="scene-panel-part" aria-label={tr('Next improvement')}>
       <h3 className="part-title">{tr('Next improvement')}</h3>

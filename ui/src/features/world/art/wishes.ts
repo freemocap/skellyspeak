@@ -206,3 +206,5 @@ export function* wished(map: TownMap, wishes: Wishes, ridge: (plot: Plot) => num
 
 /** Each picture by itself, for looking at them side by side and for their tests. */
 export const pictures = { signboard, vane, tub, garland, gramophone }
+export const treat = (id: string): Sprite | null => TREATS[id] ? fromRows(TREATS[id].rows, TREATS[id].key) : null
+export const vaneShape = (id: string): Sprite | null => VANES[id] ? fromRows(VANES[id], { g: RAMPS.gold[4], y: RAMPS.gold[5], r: RAMPS.red[3], k: RAMPS.black[1] }) : null

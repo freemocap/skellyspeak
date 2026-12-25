@@ -60,6 +60,16 @@ it('reports concurrent nodes without inventing a model or start order', () => {
   } })
 })
 
+it('says that a message is being understood, ahead of the work beside it, for that is what the answer waits for', () => {
+  const heard = turn('t1', { assessment: 'Running', hearing: 'Running', translation: 'Running' })
+  const nodes = heard.nativeGraph!.artifact.definition.nodes
+  heard.nativeGraph!.artifact = { ...heard.nativeGraph!.artifact, definition: { ...heard.nativeGraph!.artifact.definition,
+    nodes: { ...nodes, hearing: { ...Object.values(nodes)[0], operation: '1:conversation.hear-message' } } } }
+  expect(aiStatus(input({ turns: [heard] }))).toEqual({ busy: true, line: {
+    id: 'hear:t1', tone: 'work', announce: true, kinds: ['hearing'], models: [], words: ['Classifying message intent…', 'Classifying intent…', 'Classifying…'],
+  } })
+})
+
 it('reads the newest turn that has running work', () => {
   expect(aiStatus(input({ turns: [turn('t2', { reply: 'Adopted' }), turn('t1', { gloss: 'Running' })] })).line?.kinds).toEqual(['gloss'])
 })

@@ -16,18 +16,8 @@
 .visit-back, .visit-hearts { flex: none; }
 .visit-back { white-space: nowrap; }
 .visit-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-body); }
-/* One mark for every reply there is on the way to a goodbye. */
-.visit-replies { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); }
-.visit-replies > span { display: inline-flex; }
-.visit-replies > [data-said] { animation: earned-hop var(--dur-slow) var(--ease-out) backwards; }
-.visit-errand { display: flex; align-items: center; gap: var(--space-5); min-width: 0; margin-inline-start: auto; }
-.visit-errand > span:not(.item-picture), .visit-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.visit-errand > .world-button { min-height: var(--control-height-sm); flex: none; }
-.visit-errand > .visit-line { flex: 0 1 auto; min-width: 0; }
-.visit-line > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.visit-hint { margin-inline-start: auto; color: var(--world-ink-soft); }
+.visit-hint { min-width: 0; margin-inline-start: auto; overflow: hidden; color: var(--world-ink-soft); text-overflow: ellipsis; white-space: nowrap; }
 .visit-words { flex: none; white-space: nowrap; }
-.visit-replies + .visit-words { margin-inline-start: auto; }
 
 /* Help to read while writing: it hangs from the row and leaves the recorder free. */
 .visit-drop { position: relative; z-index: var(--z-dropdown); flex: none; height: 0; font-family: var(--font-sans); }
@@ -36,20 +26,15 @@
 
 @container visit (max-width: 860px) {
   .visit-hint { display: none; }
-  .visit-replies + .visit-hint + .visit-words { margin-inline-start: auto; }
+  .visit-hint + .visit-words { margin-inline-start: auto; }
 }
 @container visit (max-width: 680px) {
   .visit-words > span, .visit-back:not(.primary) > span { display: none; }
   .visit-words, .visit-back:not(.primary) { width: var(--control-height); padding: 0; }
 }
-/* The name is right below on the chat's own bar, and once it is time for a goodbye the
-   button says so better than the marks. */
+/* The name is right below on the chat's own bar. */
 @container visit (max-width: 460px) {
-  .visit-name, .visit-hearts, .visit-back.primary ~ .visit-replies { display: none; }
+  .visit-name, .visit-hearts { display: none; }
 }
 
-@media (pointer: coarse) {
-  .visit-errand > .world-button { min-height: var(--touch-target); }
-}
-
-:where(:root[data-motion='reduced']) :is(.visit-strip, .visit-replies > span) { animation: none; }
+:where(:root[data-motion='reduced']) .visit-strip { animation: none; }

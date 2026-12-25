@@ -1,29 +1,27 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../components/localization/i18n'
-import { askingPrice } from '../../domain/world/economy'
-import { asking, hasGap, phrasesFor, toWrite } from '../../domain/world/phrasebook'
-import type { ShopItemArchetype, VillageNpcView, VillageView, WorldCatalog, WorldSnapshot } from '../../generated/contracts'
+import { hasGap, phrasesFor, toWrite } from '../../domain/world/phrasebook'
+import { talkIn } from '../../domain/world/talk'
+import type { VillageNpcView, VillageView, WorldCatalog } from '../../generated/contracts'
 import { languageFor } from '../../platform/ipc/tauri'
 import { useVisibleEffort } from '../../state/learning/EffortProgressContext'
 import { useNavigationStore } from '../../state/navigation/navigation'
-import { earningsAfter, lastEntry, useWorldStore, villagerBehind } from '../../state/world/world'
-import { Coins } from './Counters'
+import { useWorldStore, villagerBehind } from '../../state/world/world'
 import { FirstWords } from './FirstWords'
 import { Glyph } from './PixelArt'
 import { Portrait } from './Portrait'
 import { calledIn, goingOn } from './residents'
 import { ScenePanel } from './ScenePanel'
-import { Friendship, Replies } from './Signs'
-import { ItemPicture } from './town/Goods'
+import { Friendship, ThornsLeft } from './Signs'
 
 /** Puts a line into the message being written: all of what the learner will say, or
  * only the start of it. */
 type Write = (text: string, whole: boolean) => void
 
 /** The row over a conversation with somebody from a village, where it fills the page: the
- * way back there, who this is, how far the visit has got and what it has brought, and what
- * the learner came for. It shows whenever the partner is a villager, however the chat
- * was opened. In the village itself the same conversation is a window; see `talk/`. */
+ * way back there, who this is and what is going on with them. It shows whenever the partner is a
+ * villager, however the chat was opened. In the village itself the same conversation is a window,
+ * and what it is about can be seen around it; see `talk/`. */
 export function VisitStrip({ contactId, replies, active, onWrite }: {
   contactId: string | null
   /** How often they have answered in the open conversation. */
@@ -35,41 +33,36 @@ export function VisitStrip({ contactId, replies, active, onWrite }: {
   const snapshot = useWorldStore(state => state.snapshot)
   const met = villagerBehind(contactId, snapshot)
   if (!active || !catalog || !snapshot || !met) return null
-  return <Visit key={met.host.id} catalog={catalog} snapshot={snapshot} village={met.village} host={met.host} replies={replies} onWrite={onWrite} />
+  return <Visit key={met.host.id} catalog={catalog} village={met.village} host={met.host} replies={replies} onWrite={onWrite} />
 }
 
-function Visit({ catalog, snapshot, village, host, replies, onWrite }: { catalog: WorldCatalog; snapshot: WorldSnapshot; village: VillageView; host: VillageNpcView; replies: number; onWrite: Write }) {
+function Visit({ catalog, village, host, replies, onWrite }: { catalog: WorldCatalog; village: VillageView; host: VillageNpcView; replies: number; onWrite: Write }) {
   const tr = useI18n()
   const { visit, refresh, headTo, heard, endVisit } = useWorldStore()
   const effort = useVisibleEffort().value
   // What a reply brings is counted the next time the village is read, and so is a whole visit.
   useEffect(() => { void refresh() }, [refresh, replies, effort?.partnerUnderstood, effort?.revisionsSent])
-  const [opened] = useState(() => lastEntry(snapshot))
   const here = visit?.npcId === host.id ? visit : null
   useEffect(() => { if (here) heard(replies) }, [here, heard, replies])
-  const earned = earningsAfter(snapshot, here?.since ?? opened)
   const name = calledIn(village.languageId, host, tr.locale)
-  const [taken, setTaken] = useState<ShopItemArchetype | null>(null)
   const [helping, setHelping] = useState(false)
-  const errand = catalog.templates.shop_items.find(item => item.id === here?.errand)
   const language = languageFor(village.languageId, village.varietyId)
   const phrases = phrasesFor(catalog.phrasebook, village.languageId, village.varietyId)
   const back = tr('Back to {village}', { village: village.name })
-  const over = replies >= host.visitReplies
+  const inside = here?.inside ?? false
+  const going = talkIn(host, inside)
+  const over = going.replies !== null && replies >= going.replies
   return <>
     <aside className="visit-strip" aria-label={village.name}>
-      <button type="button" className={over ? 'world-button primary visit-back' : 'world-button visit-back'} aria-label={over ? tr('Say goodbye') : back} title={over ? back : undefined}
+      <button type="button" className={over ? 'world-button primary visit-back' : 'world-button visit-back'} aria-label={back}
         onClick={() => { if (over) endVisit(); headTo(village.id); useNavigationStore.getState().openWorld() }}>
-        <Glyph name="home" /><span>{over ? tr('Say goodbye') : back}</span>
+        <Glyph name="home" /><span>{back}</span>
       </button>
       <Portrait look={host.look} id={host.id} close scale={1} />
       <strong className="visit-name" lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</strong>
       <span className="visit-hearts"><Friendship npc={host} name={name} policy={catalog.behavioralShaping} /></span>
-      <Replies said={replies} whole={host.visitReplies} understood={host.visitUnderstood} earned={earned} name={name} policy={catalog.behavioralShaping} difficulty={village.difficulty} />
-      {errand ? <Errand item={errand} catalog={catalog} snapshot={snapshot} village={village} host={host} onWrite={onWrite} onTaken={() => setTaken(errand)} />
-        : taken ? <span className="visit-errand" role="status"><ItemPicture item={taken} scale={1} /><span>{tr('In your bag: {item}', { item: tr(taken.label) })}</span></span>
-          : over ? <span className="visit-hint">{tr('Or stay and talk as long as you like.')}</span>
-            : <span className="visit-hint">{goingOn(village, host, tr)}</span>}
+      {!host.free && <ThornsLeft village={village} npc={host} name={name} catalog={catalog} />}
+      <span className="visit-hint">{over ? tr('Stay as long as you like, and say goodbye when you go.') : goingOn(village, host, tr, inside)}</span>
       {phrases && language && <button type="button" className="world-button visit-words" aria-label={tr('First words')} aria-expanded={helping} onClick={() => setHelping(!helping)}><Glyph name="book" /><span>{tr('First words')}</span></button>}
     </aside>
     {helping && phrases && language && <div className="visit-drop">
@@ -81,30 +74,4 @@ function Visit({ catalog, snapshot, village, host, replies, onWrite }: { catalog
       </ScenePanel>
     </div>}
   </>
-}
-
-/** Something the learner came to ask for, with the sentence that does it. Being
- * understood is what makes it cheaper, so the price appears once that has happened. */
-function Errand({ item, catalog, snapshot, village, host, onWrite, onTaken }: {
-  item: ShopItemArchetype; catalog: WorldCatalog; snapshot: WorldSnapshot; village: VillageView; host: VillageNpcView; onWrite: Write; onTaken: () => void
-}) {
-  const tr = useI18n()
-  const { busy, buyItem } = useWorldStore()
-  const label = tr(item.label)
-  const price = askingPrice(catalog.behavioralShaping, item.base_cost)
-  const short = price - snapshot.coinBalance
-  const sentence = asking(catalog.phrasebook, village.languageId, village.varietyId, item.id)
-  const language = languageFor(village.languageId, village.varietyId)
-  const take = async () => { if (await buyItem(village.id, item.id, 'target_language')) onTaken() }
-  const wish = tr('Ask for it: {item}', { item: label })
-  return <span className="visit-errand">
-    <ItemPicture item={item} scale={1} />
-    {host.languageCredits === 0
-      ? sentence
-        ? <button type="button" className="world-button visit-line" aria-label={`${wish}: ${sentence.text}`} title={sentence.romanized ?? wish} onClick={() => onWrite(sentence.text, true)}><span lang={language?.languageTag} dir={language?.direction}>{sentence.text}</span></button>
-        : <span>{wish}</span>
-      : short > 0
-        ? <span>{tr('{count} more coins for: {place}', { count: short, place: label })}</span>
-        : <button type="button" className="world-button primary" disabled={busy} aria-label={tr('Buy it: {item}, {count} coins', { item: label, count: price })} onClick={() => void take()}>{tr('Buy')}<Coins amount={price} /></button>}
-  </span>
 }

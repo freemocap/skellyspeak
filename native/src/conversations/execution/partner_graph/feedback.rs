@@ -51,7 +51,7 @@ pub(super) fn capture(
         path: "feedback".into(),
     };
     match (reply.context.kind, captured) {
-        (context::Kind::Reply, Some(captured)) => {
+        (kind, Some(captured)) if kind.is_reply() => {
             if serde_json::to_value(&captured.context.messages).map_err(|_| invalid())?
                 != serde_json::to_value(&reply.context.messages).map_err(|_| invalid())?
             {
@@ -68,10 +68,7 @@ pub(super) fn capture(
             .map(|(name, value)| (format!("feedback_{name}"), value))
             .collect())
         }
-        (
-            context::Kind::Opening | context::Kind::SeededOpening | context::Kind::WrittenOpening,
-            None,
-        ) => Ok(BTreeMap::new()),
+        (kind, None) if !kind.is_reply() => Ok(BTreeMap::new()),
         _ => Err(invalid()),
     }
 }

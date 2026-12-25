@@ -1,5 +1,6 @@
 pub mod grouped;
 pub mod provider;
+pub mod servers;
 pub(super) mod transcription_provider;
 
 pub(super) mod service_audio;

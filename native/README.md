@@ -99,9 +99,9 @@ not another readiness model or permission to bypass dispatch/adoption validation
 | [src/partners/](src/partners/) | Persona definitions, prompts, generation request projection, and reactions |
 | [src/drill/](src/drill/) | Manual phrases, attempts/comparisons, sessions/visits, reference cache and recording retention; recording and AI execution stay shared |
 | [src/learning/](src/learning/) | Coaching, learner evidence/state, progression, rewards and reward settings |
-| [src/world/](src/world/) | Villages, villagers and their conversations, the coin ledger, shop, gifts and building; pays for understood turns already on record |
+| [src/world/](src/world/) | Villages, villagers and their conversations, the coin ledger and building; pays for understood turns already on record. `hearing/` lays out what a message to a villager can do as questions for a decision model and settles what follows from its answers; `deeds.rs` lets it come true with the reply |
 | [src/speech/](src/speech/) | Capture, recording commands, transcription receipts, audio inspection, fluency timing and one-time audio delivery |
-| [src/ai/](src/ai/) | Access, credentials, routing, admission, refusals, shared generation lifecycle and receipts, hosted connections and provider transports |
+| [src/ai/](src/ai/) | Access, credentials, routing, admission, refusals, shared generation lifecycle and receipts, hosted connections and provider transports. `decisions.rs` puts questions with named answers to a decision model; `transport/servers.rs` remembers for a while what a server says it can do |
 | [src/storage/](src/storage/) | Workspace ownership, database initialization and schemas, reset and workspace-copy export |
 | [src/language/](src/language/) | Language lookup, Unicode/emoji handling, existing linguistics code and its fixtures |
 | [src/configuration/](src/configuration/) | Configuration loading, validation, types, citations and schema checks |
@@ -651,7 +651,7 @@ revalidates their source before adoption. Schema 36 uses fresh development data.
 
 ### Workspace migrations
 
-Workspace format **78** upgrades supported files from baseline **45**. Format 78 turns the coin balance into dewdrops with one more ledger line. Format 77 adds village tables and an append-only coin ledger, without paying for earlier practice. Format 72 adds prospective daily streak storage without backfilling activity or altering XP. Runtime tracking is app-wide only; the original scope column remains for format compatibility. The format
+Workspace format **80** upgrades supported files from baseline **45**. Format 80 keeps what a message to a villager was heard to do. Format 79 adds where a talk with a villager is held and what is done in it, and format 78 dewdrops and decisions beside the coins; neither changes an existing line. Format 77 adds village tables and an append-only coin ledger, without paying for earlier practice. Format 72 adds prospective daily streak storage without backfilling activity or altering XP. Runtime tracking is app-wide only; the original scope column remains for format compatibility. The format
 covers SQL and persisted JSON; application release numbers are independent.
 `storage/store/migrations/` owns consecutive steps and frozen historical contracts.
 `storage/schemas/` owns the current schema, including settings and result tables

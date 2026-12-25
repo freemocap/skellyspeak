@@ -1,7 +1,8 @@
 # The village game: what is built, and what is next
 
-- **Status:** Implemented behavior and verification results, 2026-12-24. The stories, the two currencies and
-  the beginning are described in [07](07-babel-brambles-step-2.md).
+- **Status:** Implemented behavior and verification results, 2026-12-25. The two currencies and the
+  beginning are described in [07](07-babel-brambles-step-2.md), talks and rooms in
+  [08](08-talks-that-make-sense.md), and what is done by saying it in [09](09-say-it-and-it-happens.md).
 - **Replaces:** the staged roadmap in [03](03-agent-handoff-game-infrastructure.md) as the
   account of where things stand. [01](01-vision-and-behavioral-architecture.md) remains the vision.
 - **Open so far:** the Spanish and Arabic villages (Oaxaca, Andalusia, the Levant, the Maghreb).
@@ -42,34 +43,37 @@ screens replace it entirely; its durable parts (content, format 77, commands) we
    can be heard as well: music of its own, wind, water, birds or crickets, and every footstep.
 3. **Be received.** A new village is asleep: gray, silent and under thorns, except for its welcome
    center. Somebody new is walked straight up to the guide, who makes them welcome and
-   offers the language's first words (50 phrases, with how they sound) and a few things to know
+   offers the language's first words (75 phrases, with how they sound) and a few things to know
    about it. The same words open in any conversation; pressing one writes it into the message.
    People behind the thorns speak too, but only a jumble of letters comes through.
 4. **Wake it up.** Every reply that somebody understands is a dewdrop, and makes one patch of the thorns
-   around them flower and let go. The guide's talk clears three of the five on the square; whoever is
+   around them flower and let go. The guide's talk clears three of the seven on the square; whoever is
    stuck there is calling, and can be talked with over the rest. With the last patch color and music
-   come back, and that neighbor walks out.
+   come back, and that neighbor walks out. The last four around anybody wait for a talk with them.
 5. **Visit people.** A visit is the ordinary conversation, held in a window over the village. The
-   window grows out of the card it was opened from. At its top is the room the villager is in, with
-   whatever was asked for on the counter; beside it both stand in the village, and what is said
-   appears over their heads. They speak first and say goodbye after six replies (three with the
-   guide). Staying longer is always possible. Everybody is in the middle of something, which goes on
-   from visit to visit, and six of them leave a decision to the learner that can be seen afterwards.
+   window grows out of the card it was opened from; beside it both stand in the village, and what is
+   said appears over their heads. They speak first. Somebody who is stuck is talked with until they
+   are free; everybody else has had their say after five replies (three with the guide). Saying goodbye
+   ends the talk, whenever that is, and brings a few coins; staying longer is always possible. Everybody is in the middle of something, which goes on from visit to visit, and
+   six of them leave a decision to the learner that can be seen from then on.
 6. **Earn coins** for everything else that is practice: messages, correcting an own one, looking
-   things up, looking into what the AI did, practicing aloud, deciding something, finished visits and
-   new hearts. They fly from whoever paid them to the purse.
-7. **Spend them** on improving all seven places, and in the shop, whose goods are presents for
-   people. Asking for goods in the language costs half, and the shop offers the sentence. People say
-   thank you for presents in their own language. Thorns cannot be bought off.
+   things up, looking into what the AI did, practicing aloud, deciding something, giving a present, taking
+   leave, finished visits and new hearts. They fly from whoever paid them to the purse.
+7. **Spend them** on improving all seven places, in the café, and in the shop, whose goods are presents for
+   people. Buying, ordering and giving are done by saying so in a talk, with the sentence at hand; in the
+   shop that costs half of what pointing at the shelf does. Thorns cannot be bought off.
 8. **Always know what is next.** One line at the top of the village leads through the first steps,
    then takes turns: a talk that was begun, whoever is still stuck, and what the coins are enough for. It
    says what is going on with them, not only who they are.
 9. **Move between languages by moving.** Walking into a village makes its language, in the variety
    spoken there, the practised one.
+10. **Go inside.** Five of the seven buildings are rooms to walk about in. Everything in them has a
+    name in the language. A talk that begins inside stays there and is about what goes on there. Guests from other
+    villages sit in the café.
 
 The first conversation in a language starts at the easiest level, whoever it is with. There the
 villager's first line is written by hand (`openers` in the phrasebook), and the window offers what
-answers it. Translation, romanization and pronunciation stay off until something has been said;
+answers it and every line after it. Translation, romanization and pronunciation stay off until something has been said;
 each is one press away. The level the learner then chooses follows them to everybody else, and
 after three finished visits that went well the village offers the next one.
 
@@ -81,16 +85,18 @@ after three finished visits that went well the village offers the next one.
 | --- | --- |
 | Regions, looks, residents, layouts, prices, first words | `content/world/` ([guide](../../../content/world/WORLD_README.md)) |
 | What brings drops, discounts, tips, length of a visit | `content/policies/behavioral-shaping.yaml` |
-| What a villager is told about the visit | `content/prompts/conversation/visit.yaml`; the scene of each visit is in `stories.yaml` |
-| Durable state and rules | `native/src/world/`: `store` (villages), `villagers` (people and their chats), `visits` (where a visit begins and ends), `thorns` (what a reply clears), `wishes` (what was decided), `facts` (what everybody knows), `earnings` (coins for practice), `economy` (spending), `snapshot` (reading) |
-| Tables | Format 77, `native/src/storage/schemas/world_game.sql`; format 78, `village_dewdrops.sql` beside it |
+| What a villager is told about the visit | `content/prompts/conversation/visit.yaml`; the scenes, message by message, are in `stories.yaml` |
+| Durable state and rules | `native/src/world/`: `store` (villages), `villagers` (people and their chats), `visits` (where a visit begins and ends), `scenes` (what somebody says next), `thorns` (what a reply clears), `wishes` (what was decided), `hearing/` (what can be asked about a message, and what follows from the answers), `deeds` (what comes of it), `facts` (what everybody knows), `earnings` (coins for practice), `economy` (spending), `snapshot` (reading) |
+| Tables | Format 77, `native/src/storage/schemas/world_game.sql`; format 78, `village_dewdrops.sql`, format 79, `village_deeds.sql`, and format 80, `village_heard.sql`, beside it |
+| Talks that are played as tests | `tools/test-fixtures/village-talks/` ([guide](../../../tools/test-fixtures/village-talks/README.md)); `npm run talks` |
 | The beginning | `ui/src/features/world/beginning/` |
 | Thorns | `ui/src/domain/world/thorns.ts` says where they grow in a village and `overgrowth.ts` on the globe; `art/thorns.ts` draws them; `town/turning.ts` lets them go |
 | Layout, walking, coastline, sun, prices | `ui/src/domain/world/`: no drawing, no React |
 | Pixel art | `ui/src/features/world/art/`: functions that paint into arrays |
 | Scenes | `ui/src/features/world/globe/` and `town/`; `WorldPage` moves between them |
+| Buildings to walk into | `ui/src/domain/world/interior.ts` lays them out, `art/interiors.ts` draws them, `town/interior.ts` puts them on screen with the engine of the village, `town/RoomSigns.tsx` is what stands over them |
 | The conversation's window | `ui/src/features/world/talk/` (its top and foot), `app/shell/SurfaceHost` (puts the chat into it), `useVisitWindow` (growing and folding), `styles/features/world/talk.css` |
-| The rooms people are met in | `ui/src/features/world/art/rooms.ts`; `ui/tools/rooms-preview.html` shows all of them |
+| The rooms on the cards | `ui/src/features/world/art/rooms.ts`; `ui/tools/rooms-preview.html` shows all of them |
 | Music and sounds | `ui/src/platform/audio/world/` makes them; `ui/src/features/world/sound/` says which, where |
 | First lines, voices | `openers` in `phrasebook.yaml`; `voice` of each resident in `world-regions.yaml` |
 | Snapshot store | `ui/src/state/world/world.ts` |
@@ -123,8 +129,10 @@ after three finished visits that went well the village offers the next one.
 - **Nothing that is to be read lies outside.** Names and speech bubbles shift sideways at the edge
   of the view, or of a window over it, and only the tail stays with whoever is speaking
   (`town/pins.ts`). The suggestions share their row before one of them is cut off.
-- **Every small sign says what it is.** Hearts, marks, drops and how much of a village is open explain
+- **Every small sign says what it is.** Hearts, thorns and how much of a village is open explain
   themselves to whoever points at them (`features/world/Signs.tsx`), with the numbers in force.
+- **A talk is for talking.** Its top is one low band: a face, a name, what this is about, and the
+  thorns while there are any. Coins, hearts and progress are on the card and on the page of rules.
 - **The ground can be dragged,** whatever the drag begins on, and the wheel brings it closer. The
   view goes back to the learner as soon as they go somewhere.
 - **What is written already is said, not asked for.** A villager's first line goes into the
@@ -146,7 +154,9 @@ after three finished visits that went well the village offers the next one.
   counted from these lines, so nothing can disagree with what was understood.
 - **Asleep and awake are not stored.** A village is awake when its square is open, so every village
   founded before there were thorns is awake.
-- A whole visit clears at least three patches, also when no AI could judge the replies.
+- A whole visit clears at least three patches, also when no AI could judge the replies. Somebody
+  stuck is talked with for as long as it takes, and every five replies count as a whole visit.
+- The last four patches around somebody only let go in a talk with them.
 - `world::earnings::settle` pays for practice on record, whenever the world is read. The ledger
   accepts one entry per source and reason, so repeating it is safe.
 - Opening a conversation pays nothing. Nothing is paid for that was done before coins came from every
@@ -155,6 +165,7 @@ after three finished visits that went well the village offers the next one.
   stored, so it cannot disagree with the chat. One left alone for twelve hours is over. A hello
   nobody answered is no visit: after a quarter of an hour the villager greets afresh.
 - Rewording a message uses up no reply of the visit.
+- What the learner decides comes true with the answer to it, not before.
 - The language price uses up one understood turn with that village's shopkeeper.
 - A tip is computed from the turn's own identity, so it cannot be drawn again.
 

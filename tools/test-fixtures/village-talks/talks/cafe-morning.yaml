@@ -1,0 +1,27 @@
+about: >-
+  A learner orders in words of their own, asks what something costs without buying it, gives something away without
+  naming it, and takes leave in a way that no phrasebook has.
+region: oaxaca-valley
+with: barista
+inside: true
+level: beginner
+free: [plaza, cafe]
+bag: [warm-loaf]
+coins: 20
+lines:
+  - say: '¡Buenos días! ¿Me pones un cafecito, por favor?'
+    turn: answered
+    does: { order coffee: 'Me pones un cafecito' }
+  - say: 'Con leche. ¿Y cuánto cuesta el helado?'
+    turn: answered
+    # A small model has named the same skill twice, which the app does not take.
+    fails: [attribution]
+  - say: 'No, gracias, es mucho. Mira, traje un pan. Es para ti'
+    turn: done
+    does: { gift warm-loaf: 'traje un pan' }
+  - say: 'De nada. Me gusta mucho tu café'
+    turn: answered
+  - say: 'Bueno, me retiro. ¡Que te vaya bien!'
+    turn: leaving
+    does: { goodbye: 'Que te vaya bien' }
+after: { bag: [], open: false }

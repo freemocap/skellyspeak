@@ -127,19 +127,9 @@ fn a_villager_follows_the_village_until_the_first_words_are_said() {
         role(&met.snapshot.villages[0], "shopkeeper").display_name,
         "Carmen"
     );
-    // Two visits lie behind them, and this time a box has come that holds something from the shelves.
-    for nth in 0..2 {
-        let chat = talk(&workspace, &village.id, &keeper).conversation_id;
-        for reply in 0..6 {
-            answer(&workspace, &chat, &format!("visit-{nth}-{reply}"));
-        }
-    }
     let first = talk(&workspace, &village.id, &keeper);
-    assert_eq!(
-        role(&first.snapshot.villages[0], "shopkeeper").scene,
-        "{name} cannot decide on the shop window."
-    );
-    assert!(stock(&first.conversation_id).contains("Loaf of bread (15)"));
+    assert_eq!(first.conversation_id, met.conversation_id);
+    assert!(stock(&first.conversation_id).contains("Loaf of bread (8)"));
     assert!(!stock(&first.conversation_id).contains("Market basket"));
 
     workspace
@@ -152,7 +142,7 @@ fn a_villager_follows_the_village_until_the_first_words_are_said() {
     let again = talk(&workspace, &village.id, &keeper);
     assert_eq!(again.conversation_id, first.conversation_id);
     assert!(!again.started);
-    assert!(stock(&again.conversation_id).contains("Market basket (42)"));
+    assert!(stock(&again.conversation_id).contains("Market basket (21)"));
 
     greet(&workspace, &again.conversation_id, "spoken");
     workspace

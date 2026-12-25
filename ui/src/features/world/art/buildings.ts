@@ -120,8 +120,10 @@ export function building(kind: BuildingKind, tier: number, look: BuildingLook, s
     }
   } else if (kind === 'shop') {
     if (tier <= 1) {
-      counter(art, glow, CX - 23, BASE - 24, 46, 13, wood, seed)
-      awning(art, CX - 28, top + 2, 56, 8, accent)
+      entrance = 17
+      counter(art, glow, CX - 25, BASE - 24, 29, 13, wood, seed)
+      awning(art, CX - 28, top + 2, 35, 8, accent)
+      enter(CX + entrance)
       barrel(art, CX - half - 8, BASE - 11)
       crate(art, CX + half - 3, BASE - 10, RAMPS.leaf)
     } else {
@@ -137,12 +139,14 @@ export function building(kind: BuildingKind, tier: number, look: BuildingLook, s
       crate(art, CX + half - 13, BASE - 9, RAMPS.red)
       for (const side of [-1, 1]) lantern(art, glow, CX + side * (half - 1) - 2, floor + 17, RAMPS.gold)
     }
-    sign(art, CX + (tier <= 1 ? half - 6 : 16), top - (tier <= 1 ? 2 : -shape.upper + 1) + (tier <= 1 ? 0 : -12), 'shop', wood)
+    sign(art, CX + (tier <= 1 ? half - 4 : 16), top - (tier <= 1 ? 6 : -shape.upper + 1) + (tier <= 1 ? 0 : -12), 'shop', wood)
   } else if (kind === 'cafe') {
     vent(CX - Math.round(half * 0.5))
     if (tier <= 1) {
-      counter(art, glow, CX - 17, BASE - 24, 34, 13, wood, seed + 5)
-      awning(art, CX - 23, top + 2, 46, 8, accent)
+      entrance = 15
+      counter(art, glow, CX - 21, BASE - 24, 24, 13, wood, seed + 5)
+      awning(art, CX - 23, top + 2, 29, 8, accent)
+      enter(CX + entrance)
     } else {
       entrance = -Math.round(half * 0.56)
       enter(CX + entrance, 13, 23)

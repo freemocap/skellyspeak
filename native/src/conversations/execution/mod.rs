@@ -13,6 +13,7 @@ pub mod graph_authority;
 pub mod graph_publication;
 pub(crate) mod graph_runtime;
 pub mod graph_text_request;
+pub(crate) mod hearing_graph;
 mod holds;
 mod optional_help;
 pub use optional_help::MessageHelp;
@@ -37,6 +38,7 @@ pub use turns::accept_coach;
 pub(crate) use turns::accept_opening;
 pub(crate) use turns::accept_revision_send;
 pub(crate) use turns::capture_native_send;
+pub(crate) use turns::reply_kind;
 
 use crate::ai::audio::speech_input;
 

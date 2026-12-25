@@ -18,9 +18,9 @@ pub(super) fn next(
     let Some(next) = LEVELS.iter().skip_while(|known| *known != level).nth(1) else {
         return Ok(None);
     };
-    let went_well = db
+    let had = db
         .prepare(&format!(
-            "SELECT n.role,
+            "SELECT c.id,n.role,
                     (SELECT COUNT(*) FROM turns t WHERE t.conversation_id=c.id AND {}),
                     (SELECT COUNT(*) FROM effort_awards a
                      WHERE a.conversation_id=c.id AND a.dimension='partner_understood')
@@ -36,18 +36,20 @@ pub(super) fn next(
             |r| {
                 Ok((
                     r.get::<_, String>(0)?,
-                    r.get::<_, u32>(1)?,
+                    r.get::<_, String>(1)?,
                     r.get::<_, u32>(2)?,
+                    r.get::<_, u32>(3)?,
                 ))
             },
         )?
-        .collect::<rusqlite::Result<Vec<_>>>()?
-        .into_iter()
-        .filter(|(role, replies, understood)| {
-            let length = visits::length(config, role);
-            *replies >= length && understood * 2 > length
-        })
-        .count();
-    let enough = config.behavioral_shaping().visits.next_level_after as usize;
-    Ok((went_well >= enough).then(|| next.clone()))
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut well = 0;
+    for (conversation, role, replies, understood) in &had {
+        let mostly = understood * 2 > visits::length(config, role).min(*replies);
+        if mostly && visits::finished(db, config, conversation, role, *replies)? {
+            well += 1;
+        }
+    }
+    let enough = config.behavioral_shaping().visits.next_level_after;
+    Ok((well >= enough).then(|| next.clone()))
 }

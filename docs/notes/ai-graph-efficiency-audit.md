@@ -1492,3 +1492,45 @@ measurement; it is not relabeled as a measurement of these final two UI edits.
 Larger cold-load, streaming and payload changes are deferred until a concrete
 user-visible slowdown warrants a new investigation. Completion here refers to
 this performance cleanup, not a blanket whole-branch merge approval.
+
+## Steps that grew with every message — 2026-12-25
+
+**Implemented and verified on Windows.** Found while recorded talks were played through the whole application: its own work
+for one message grew with every message before it. A message to a villager has 13 executions and about 52 committed steps.
+Measured in an optimized build with one recorded talk of five lines, answers coming at once:
+
+| Own work for | Before | After |
+| --- | ---: | ---: |
+| line 1 | 0.71 s | 0.56 s |
+| line 3 | 1.04 s | 0.67 s |
+| line 5 | 1.65 s | 0.70 s |
+
+Single runs of the same recording. The line-by-line growth is what matters; the milliseconds belong to this computer.
+
+Two causes, both repaired without a change to what a step means:
+
+1. `Engine::advance` looked at every node of every run, and worked out the states of the whole run again for each of them, with record
+   reads from the store. Now it looks at every run once and goes through the nodes that are ready. Giving a node an attempt makes no other
+   node ready, because whatever waits for it waits until the attempt is adopted; `schedule_node` still checks for itself. A test counts the
+   reads.
+2. Every step writes down, encodes and checks everything since history was last put away. That was done at 8 MB, which is some forty
+   messages, and no save of a user had ever reached it. Both hosts now do it at 256 KB (`graph_store::history_is_due`), which
+   is every second message. What is put away stays readable: the recorded talks look at the attempt of the first answer after
+   the last line, and one of them closes and opens the application in between.
+
+### Asking a server what it can do — the same day
+
+Before every text request the application asked `GET /v1/protocol`: 48 times over a talk of five lines. That is a round trip before each request.
+It also counts as a diagnostic request on the hosted server, of which there are 30 a minute and 480 a day for one person, and 600 a day for everybody
+together. A server that turned the question away was taken for an old one without anybody being told: answers stopped arriving word by
+word, and the older Jev would have been asked. **That is how 5.0.0 behaves.**
+
+`native/src/ai/transport/servers.rs` now remembers for five minutes what a server has said, and forgets it as soon as a request fails. A refusal
+is not remembered. The recorded talks count the questions: at most a dozen over a talk, most of them after the one failure that is on record.
+The recording build still asks every time, because its recordings hold every request.
+
+A message to a villager has two operations more than before, for hearing what it does, so this mattered more than it had.
+
+In the finished desktop build, driven through its window with the recorded talk, the application's own share of the wait until an answer is asked for
+is about 0.4 s at the first line and 0.75 s at the fifth. **So something still grows**, by some 0.08 s a line. It is not the engine; the projections
+for the screen are the next place to look. Also not measured: a phone, and a workspace with years of talks.

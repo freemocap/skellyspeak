@@ -54,6 +54,31 @@ fn one_advance_reads_staged_producers_and_subscriptions_without_persisted_rows()
     assert_eq!(b.acquisition, Acquisition::Subscribed);
 }
 
+/// Every message of a conversation is a run of its own, with some forty nodes. Those that are done are still
+/// looked at in every round, so that has to stay cheap.
+#[test]
+fn a_round_looks_once_at_a_run_with_nothing_to_do() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = SqlStore::open(&dir.path().join("owner.db"));
+    let (mut host, attempt, _) = available_host(&mut store);
+    let mut observed = Observed {
+        store: &mut store,
+        reads: Vec::new(),
+        fail: None,
+        commits: 0,
+    };
+    host.apply(capacity(1), &mut observed).unwrap();
+    // The first node by its own attempt, and the second one by the attempt it waits for.
+    let own = [RecordKey::Run("a".into()), RecordKey::Attempt(attempt)];
+    let reads = observed.reads.iter().filter(|key| own.contains(key));
+    assert_eq!(
+        reads.collect::<Vec<_>>(),
+        vec![&own[0], &own[1], &own[1]],
+        "{:?}",
+        observed.reads
+    );
+}
+
 #[test]
 fn dependency_read_failure_rolls_back_the_entire_advance_including_earlier_allocations() {
     for failure in 0..4 {

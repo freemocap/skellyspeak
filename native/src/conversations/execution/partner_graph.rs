@@ -7,7 +7,7 @@ mod explanations;
 pub mod feedback;
 mod speech;
 pub mod support;
-use super::{context, prose, reply_reading_graph, written};
+use super::{context, hearing_graph, prose, reply_reading_graph, written};
 use crate::{
     ai::{connections::access::ResolvedTarget, graph::*},
     language::{gloss_graph, translation_graph},
@@ -17,6 +17,7 @@ use std::collections::BTreeMap;
 
 pub struct Providers {
     pub reply: prose::Provider,
+    pub(crate) hearing: hearing_graph::Provider,
     pub translation: translation_graph::Provider,
     pub gloss: gloss_graph::Provider,
     pub assessment: assessment_graph::Provider,
@@ -39,6 +40,9 @@ pub fn compile(kind: context::Kind, providers: Providers) -> Result<Executable> 
     if matches!(kind, context::Kind::WrittenOpening) {
         written::register(&mut registry)?;
     }
+    if matches!(kind, context::Kind::HeardReply) {
+        hearing_graph::register(&mut registry, providers.hearing)?;
+    }
     assessment_graph::register(&mut registry, providers.assessment)?;
     attribution_graph::register(&mut registry, providers.attribution)?;
     support_graph::register(&mut registry, providers.support)?;
@@ -49,12 +53,16 @@ pub fn compile(kind: context::Kind, providers: Providers) -> Result<Executable> 
     definition.contract = Contract::new(
         match kind {
             context::Kind::Reply => "conversation.partner-reply",
+            context::Kind::HeardReply => "conversation.partner-heard-reply",
             context::Kind::WrittenOpening => "conversation.partner-written-opening",
             context::Kind::Opening | context::Kind::SeededOpening => "conversation.partner-opening",
         },
         1,
     );
-    if matches!(kind, context::Kind::Reply) {
+    if matches!(kind, context::Kind::HeardReply) {
+        hearing_graph::extend(&mut definition.inputs, &mut definition.nodes);
+    }
+    if kind.is_reply() {
         let mut bindings = BTreeMap::new();
         for (name, port) in assessment_graph::inputs() {
             if name == "source" {
@@ -90,7 +98,7 @@ pub fn compile(kind: context::Kind, providers: Providers) -> Result<Executable> 
             },
         );
     }
-    if matches!(kind, context::Kind::Reply) {
+    if kind.is_reply() {
         attribution::extend(&mut definition);
         feedback::extend(&mut definition);
     }
@@ -131,8 +139,8 @@ pub fn capture(
     let feedback_values = feedback::capture(&reply, feedback)?;
     let install = reply.install_id.clone();
     let mut attribution_values = BTreeMap::new();
-    let values = match (&reply.context.kind, assessment) {
-        (context::Kind::Reply, Some(assessment)) => {
+    let values = match (reply.context.kind, assessment) {
+        (kind, Some(assessment)) if kind.is_reply() => {
             // Both branches must see the same captured exchange, not independently
             // reconstructed or differently truncated histories.
             if serde_json::to_value(&assessment.context.messages).map_err(|_| invalid())?
@@ -153,10 +161,7 @@ pub fn capture(
                 &reply.install_id,
             )?
         }
-        (
-            context::Kind::Opening | context::Kind::SeededOpening | context::Kind::WrittenOpening,
-            None,
-        ) => BTreeMap::new(),
+        (kind, None) if !kind.is_reply() => BTreeMap::new(),
         _ => return Err(invalid()),
     };
     let mut captured = reply_reading_graph::capture(reply)?;

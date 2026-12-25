@@ -1,0 +1,170 @@
+# yaml-language-server: $schema=../../rust-schemas/hearing-prompt.yaml
+# What a message to a villager does. The app lays out everything that can come of it at that moment: taking
+# leave, handing over each thing the learner has with them, asking for each thing that is to be had there, taking
+# something at its price, deciding what they have just been asked. For each of these there is one question, and
+# a small decision model (Jev) picks one of the answers that are named under `criteria` and says how likely
+# each of them is. Nothing is looked up in a list of phrases, so it works for any wording in any language. What
+# follows from the answers is decided by the app; see native/src/world/hearing.
+#
+# Three lessons, from asking about the sentences in tools/test-fixtures/village-talks. One question for each
+# thing works, and one question with all the things as its answers does not: the model then picks one of
+# them whatever was said. What does not count belongs into the answer that says no. And names help in the
+# learner's language next to the English ones, which the app adds by itself.
+#
+# After any change here, record the answers again and look at how many are still right; the README there says how.
+# The app fills in the braces: {villager} is a name, {living} what they do, {language} the learner's language with its
+# variety, {where} the place, {item} a thing, {about}, {options} and {option} what is to be decided, {part} some of the
+# message.
+setting: >-
+  {living}: that is {villager}. A learner of {language} is talking with them face to face, {where}. The learner is a
+  beginner: single words, wrong spellings, missing accents, words from other languages and words written in other letters all
+  count for what they are meant to be.
+# Where the two of them are.
+where:
+  inside: 'inside {place}'
+  outside: 'in front of {place}'
+  thorns: 'in front of {place}, with thorns between the two of them that nothing fits through'
+# Stands where the villager has not said anything yet, and where the learner has nothing with them.
+nothing: nothing
+leaving:
+  instructions: >-
+    `message` is what the learner says now. Are they taking leave with it?
+  criteria:
+    'no': >-
+      They are not. It is not taking leave to have no time for something that {villager} has brought up, to be in a hurry to help, or to talk
+      about a trip or a plan, about somebody else who left, about the word for goodbye, or about not going yet.
+    'yes': >-
+      The learner is parting from {villager} now. They say goodbye, or anything else that speakers of {language} part with; or that they
+      themselves have to go, or are off.
+turn:
+  instructions: >-
+    What does `message` do with what {villager} has just said, `villager_says`?
+  criteria:
+    answers: >-
+      It answers, or it says or does something of the learner's own, without a question that {villager} has to answer. Not knowing
+      the answer belongs here, and so does a wish that is put as a question, such as whether they can have something.
+    answers_and_asks: >-
+      It answers or tells something, and besides that it asks {villager} a question.
+    asks: >-
+      It only asks {villager} a question.
+    lost: >-
+      The learner has not understood {villager}: they say so, or want to hear it again, more slowly or in other words.
+# The villager has seen something that the learner has with them, and has asked whether it is for them.
+offered:
+  instructions: >-
+    {villager} has just asked whether this is for them: {item}. The learner has it with them. What does `message` say to
+    that?
+  criteria:
+    neither: Something else, such as a question.
+    gives: >-
+      {villager} can have it. A yes in whatever words, “it is yours”, “take it”, “eat it”, “enjoy it”.
+    keeps: >-
+      {villager} cannot have it. A no in whatever words, “it is mine”, “it is for somebody else”, “another time”.
+# The villager has said what something costs.
+priced:
+  instructions: >-
+    {villager} has just said what this costs and asked whether the learner takes it: {item}. What does `message` say to that?
+  criteria:
+    neither: Something else, such as a question.
+    takes: >-
+      The learner buys it: a yes in whatever words, an OK, that it is fine, that they take it, or handing over the money.
+    declines: >-
+      The learner does not buy it now: a no in whatever words, that it costs too much, that they will think about it or come back
+      another time, or that they would rather have something else.
+# Everything the learner has with them, one by one.
+held:
+  instructions: >-
+    The learner has this with them: {item}. Does `message` give or offer it to {villager}?
+  criteria:
+    'no': >-
+      No. The message is about something else; or it names this kind of thing as an order, as an answer or in general; or it says that it is
+      for somebody else.
+    gives: >-
+      Yes, this very thing. They say that it is for {villager}, ask whether {villager} wants it, tell them to take it, or say that they
+      brought it for them.
+    shows: >-
+      They only say that they have it with them or have bought it, and not whom it is for.
+# Everything the shops of a village can have that the learner has not got with them.
+missing:
+  instructions: >-
+    The learner does not have this with them: {item}. Does `message` give or offer it to {villager} all the same?
+  criteria:
+    'no': No. The message does not name it, or does not give it to {villager}.
+    gives: Yes. They say that it is for {villager}, tell them to take it, or want to give it to them.
+# Everything that is to be had here: eaten or drunk there and then, or bought. The second of each pair is for when
+# the villager has just asked what the learner would like, so that naming it is enough.
+served:
+  instructions: >-
+    {villager} serves this here: {item}. Does the learner order it with `message`?
+  criteria:
+    'no': >-
+      No. The message does not name it. Or they do not want it, give it to somebody, or only talk about it: whether they like it, when they had
+      it, what the word means, what others do with it.
+    price: They ask what this very thing costs.
+    wants: >-
+      Yes. The message names it, in any spelling, and they want to have it now. Where `villager_says` asks what they would like, naming it is
+      enough.
+served_when_asked:
+  instructions: >-
+    {villager} has just asked what the learner would like, and serves this: {item}. Does `message` ask for it?
+  criteria:
+    'no': >-
+      No. The message names something else or nothing. Or it does not want it, says what it thinks of it, asks what it is, tells about
+      somebody else, or gives it to {villager}.
+    price: It asks what this very thing costs.
+    wants: >-
+      Yes. It names it, in whatever words and in any spelling, and a single word is enough.
+sold:
+  instructions: >-
+    {villager} sells this here: {item}. Does the learner want to have it, going by `message`?
+  criteria:
+    'no': >-
+      No. The message does not name it. Or they do not want it, give it to somebody, or only talk about it: whether they like it, where else
+      they had it, what others do with it.
+    price: They ask what this very thing costs.
+    wants: >-
+      Yes. The message names it, in any spelling, and they want to have it now. Where `villager_says` asks what they are looking for, naming
+      it is enough.
+sold_when_asked:
+  instructions: >-
+    {villager} has just asked what the learner is looking for, and sells this: {item}. Does `message` ask for it?
+  criteria:
+    'no': >-
+      No. The message names something else or nothing. Or it does not want it, says what it thinks of it, asks what it is, tells about
+      somebody else, or gives it to {villager}.
+    price: It asks what this very thing costs.
+    wants: >-
+      Yes. It names it, in whatever words and in any spelling, and a single word is enough.
+# What the learner decides for somebody, as stories.yaml has it under `wishes`.
+choice:
+  instructions: >-
+    {villager} has asked the learner to decide {about}, and they can choose from these: {options}. Which of them does `message`
+    choose?
+  option: >-
+    This one: {option}. The message names it, in any spelling, and a single word is enough. Or it describes it so that nothing else can be
+    meant. If it chooses several, the first one counts.
+  none: >-
+    None of them yet. It asks, does not know, does not mind, talks about something else, or names something that is not among them.
+several:
+  instructions: >-
+    {villager} has asked the learner to decide {about}, and there is room for one of these only: {options}. Does `message` choose more than
+    one?
+  criteria:
+    'no': No. They choose one of them, or none, or ask which one.
+    'yes': Yes. They want to have two of them, or all.
+# Which of the words did it. They are marked in the learner's message.
+part:
+  instructions: >-
+    This is one part of `message`: “{part}”. What is this part about?
+  leaving: Taking leave.
+  item: 'This thing: {item}.'
+  none: None of these.
+# How likely an answer has to be for something to come of it. Where the villager has just asked, whether something is
+# for them, whether it is taken or what is chosen, the answer is mostly about that, and little speaks against it. Nobody
+# gives something away by mistake: where it is less sure than this, the villager asks whether it is for them. And whoever
+# hands something over in the same message is hardly ordering.
+enough:
+  settles: 0.3
+  hands_over: 0.7
+  wants: 0.4
+  wants_while_giving: 0.75

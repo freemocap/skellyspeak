@@ -4,12 +4,13 @@ import { Glyph } from './PixelArt'
 /** Beyond this many, hearts are counted rather than drawn. */
 const ROW = 5
 
-/** An amount of coins. */
-export function Coins({ amount }: { amount: number }) {
+/** An amount of coins. With a sign it is what comes or goes, and without one what something costs.
+ * `small` goes with small writing. */
+export function Coins({ amount, signed = false, small = false }: { amount: number; signed?: boolean; small?: boolean }) {
   const tr = useI18n()
   return <span className="world-coins">
-    <Glyph name="coin" />
-    <span>{tr.number(amount)}</span>
+    <Glyph name="coin" scale={small ? 1 : undefined} />
+    <span>{tr.number(amount, signed ? { signDisplay: 'always' } : undefined)}</span>
   </span>
 }
 

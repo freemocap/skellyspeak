@@ -1,6 +1,60 @@
 $schema: http://json-schema.org/draft-07/schema#
 additionalProperties: false
 definitions:
+  VisitDeeds:
+    additionalProperties: false
+    description: What the learner does by saying it, for whoever answers. The words in braces are filled in by `conversations::visit_prompt`.
+    properties:
+      carry:
+        description: Introduces what they were about to say, where one of these comes first.
+        type: string
+      empty_handed:
+        type: string
+      first_named:
+        description: Where the learner named more than one thing and there is room for one.
+        type: string
+      gift:
+        type: string
+      gift_through_thorns:
+        type: string
+      goodbye:
+        type: string
+      goodbye_stuck:
+        type: string
+      intro:
+        type: string
+      offer:
+        type: string
+      order:
+        type: string
+      price:
+        description: What something costs that they have only asked about.
+        type: string
+      purchase:
+        type: string
+      request:
+        type: string
+      short:
+        type: string
+      treat:
+        type: string
+    required:
+    - carry
+    - empty_handed
+    - first_named
+    - gift
+    - gift_through_thorns
+    - goodbye
+    - goodbye_stuck
+    - intro
+    - offer
+    - order
+    - price
+    - purchase
+    - request
+    - short
+    - treat
+    type: object
   VisitFacts:
     additionalProperties: false
     description: What is true in the village as somebody speaks, one line each. The words in braces are filled in by `world::facts`.
@@ -11,6 +65,14 @@ definitions:
         type: string
       freed:
         type: string
+      gifts:
+        type: string
+      guests:
+        description: Who else is in the café.
+        type: string
+      inside:
+        description: Where the two of them are, once nothing stands between them.
+        type: string
       intro:
         type: string
       let_go:
@@ -18,39 +80,54 @@ definitions:
       open:
         description: The village as a whole.
         type: string
+      outside:
+        type: string
       season:
+        type: string
+      served:
+        description: What stands in front of the learner, and what they have given the speaker.
         type: string
       stuck:
         description: 'The speaker''s own place: still under thorns, or free since a moment ago.'
         type: string
       time:
         type: string
-      undecided:
-        description: What the learner has not decided for the speaker yet.
-        type: string
     required:
     - all_open
     - closed
     - freed
+    - gifts
+    - guests
+    - inside
     - intro
     - let_go
     - open
+    - outside
     - season
+    - served
     - stuck
     - time
-    - undecided
     type: object
 description: How a villager behaves over one visit; see `world::visits`.
 properties:
   acquaintance:
     type: string
-  closing:
-    description: The reply before the last one, the last one, and any after that.
+  again:
     type: string
+  answer_first:
+    description: Said before what the message is for where the learner has asked something as well.
+    type: string
+  answers:
+    description: Introduces what the learner has at hand to answer with at the easiest.
+    type: string
+  asked:
+    type: string
+  deeds:
+    $ref: '#/definitions/VisitDeeds'
   facts:
     $ref: '#/definitions/VisitFacts'
   first_steps:
-    description: Stands in for the easiest level, above the phrases a newcomer has been given.
+    description: Stands in for the easiest level, and for the one after it.
     type: string
   friend:
     type: string
@@ -63,29 +140,51 @@ properties:
   interaction:
     description: 'Stands in for the messaging rules: the two are face to face.'
     type: string
+  next_steps:
+    type: string
+  now:
+    description: What the message is for. All but `again` and `staying` introduce what the story says.
+    type: string
   opening:
-    description: 'Stands in for the messaging opening: a visit starts with a greeting.'
+    description: Stands in for the messaging opening.
+    type: string
+  persona:
+    description: Introduces who the villager is.
     type: string
   remembered:
     description: Introduces what was said last time.
+    type: string
+  scene:
+    description: Introduces what is going on.
     type: string
   staying:
     type: string
   stranger:
     description: One of these three says how well they know each other.
     type: string
+  undecided:
+    type: string
 required:
 - acquaintance
-- closing
+- again
+- answer_first
+- answers
+- asked
+- deeds
 - facts
 - first_steps
 - friend
 - friend_from_hearts
 - goodbye
 - interaction
+- next_steps
+- now
 - opening
+- persona
 - remembered
+- scene
 - staying
 - stranger
+- undecided
 title: VisitPrompt
 type: object

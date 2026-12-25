@@ -1,8 +1,9 @@
 import { fractal2 } from '../../../domain/world/noise'
 import type { Heading, Point } from '../../../domain/world/walker'
-import { cssFrom, edgeOf, toCanvas } from '../art/canvas'
+import { css, cssFrom, edgeOf, toCanvas } from '../art/canvas'
 import { groundShadow } from '../art/furniture'
 import { coin, dewdrop } from '../art/icons'
+import { RAMPS } from '../art/palette'
 import { PERSON } from '../art/people'
 import { reflected, type Lens } from './camera'
 import { SHEET_ROW } from './folk'
@@ -82,7 +83,8 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
     if (!view || !light) return
     const { scenery, lens, eye, clock, still } = moment
     const { zoom } = lens
-    const dark = lampStrength(moment.sunDegrees)
+    const { indoors } = scenery
+    const dark = indoors ? 0 : lampStrength(moment.sunDegrees)
     const seen = { left: eye.x - 4, top: eye.y - 4, right: eye.x + lens.width + 4, bottom: eye.y + lens.height + 4 }
     const sx = (x: number) => Math.round((x - eye.x) * zoom)
     const sy = (y: number) => Math.round((y - eye.y) * zoom)
@@ -105,9 +107,16 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       }
       view.resetTransform()
     }
-    lay(moment.turn?.land ?? scenery.land, scenery.bare)
-    const wave = scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length]
-    lay(wave, wave)
+    if (indoors) {
+      // Around a room there is only the dark.
+      view.fillStyle = css(RAMPS.black[0])
+      view.fillRect(0, 0, canvas.width, canvas.height)
+      blit(scenery.land, 0, 0, scenery.land.width, scenery.land.height)
+    } else {
+      lay(moment.turn?.land ?? scenery.land, scenery.bare)
+      const wave = scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length]
+      lay(wave, wave)
+    }
 
     if (moment.mark) {
       const { x, y, age } = moment.mark
@@ -209,7 +218,7 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
     for (const mote of moment.motes) if (mote.kind !== 'firefly') scatter(mote)
     view.globalAlpha = 1
 
-    if (dark < 1 && !still) {
+    if (dark < 1 && !still && !indoors) {
       const tile = clouds()
       const size = tile.width * 2
       const drift = { x: clock * 7, y: clock * 2.2 }
@@ -220,7 +229,7 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
     }
 
     const tint = daylight(moment.sunDegrees)
-    if (tint[0] + tint[1] + tint[2] < 765) {
+    if (!indoors && tint[0] + tint[1] + tint[2] < 765) {
       const ox = Math.floor(eye.x)
       const oy = Math.floor(eye.y)
       const width = Math.ceil(lens.width) + 2

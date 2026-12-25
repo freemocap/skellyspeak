@@ -12,7 +12,7 @@ pub(super) fn extend(definition: &mut Definition, kind: context::Kind) {
         definition.inputs.insert(format!("gloss_{name}"), port);
     }
     let mut branches = vec![("reply_gloss", output("reply_source", "source"), vec![])];
-    if matches!(kind, context::Kind::Reply) {
+    if kind.is_reply() {
         branches.push((
             "learner_gloss",
             Source::Input("learner_source".into()),

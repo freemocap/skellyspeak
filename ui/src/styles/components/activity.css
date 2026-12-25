@@ -70,6 +70,9 @@
 .reply-unrevealed { visibility: hidden; }
 
 .msg[data-reply-state] .reply-received { margin-block-end: var(--space-3); color: var(--ink-2); }
+/* What can be done about an answer that has not come. */
+.reply-recovery { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.reply-recovery:empty { display: none; }
 
 .stream-caret {
   display: inline-block; width: 0.45em; height: 1em; margin-inline-start: var(--space-1);

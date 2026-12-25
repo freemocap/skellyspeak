@@ -4,6 +4,15 @@ Status: implemented Windows development capture and offline replay. Controlled
 application acceptance passed on 2026-10-10. Representative learner recordings
 and physical microphone/speaker acceptance remain to be performed.
 
+## Talks with villagers need no recorder
+
+An ordinary workspace keeps every request to the AI, every answer and what was said aloud (`ai_content_records`,
+`inference_blobs`). So whatever somebody has played in the normal application can be played again: `npm run talks -- take`
+copies the talks with villagers out of a save, and the native tests play them. See the
+[guide](../../tools/test-fixtures/village-talks/README.md). A request is recognized there by what it is for, so a recording
+survives a changed prompt. The recorder below matches every request exactly and is for whole workflows with their
+screens, clicks and timing.
+
 ## Record a workflow
 
 Run from the repository root with Node 24, installed dependencies and Rust:

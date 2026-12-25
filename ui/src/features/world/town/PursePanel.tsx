@@ -18,6 +18,8 @@ function EarningsTable({ catalog }: { catalog: WorldCatalog }) {
     [tr('You look into what the AI did'), pay.coins_per_inspection],
     [tr('You say something aloud in practice'), pay.coins_per_practice],
     [tr('You decide something for somebody'), pay.coins_per_wish],
+    [tr('You say goodbye yourself'), pay.coins_per_goodbye],
+    [tr('You give a present'), pay.coins_per_gift],
     [tr('You finish a visit'), pay.coins_per_finished_visit],
     [tr('A friendship gains a heart'), pay.coins_per_new_heart],
   ]

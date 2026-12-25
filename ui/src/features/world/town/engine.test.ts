@@ -138,6 +138,15 @@ describe('getting about', () => {
     }
   })
 
+  it('is waited for while a card that was open on the way there closes', () => {
+    const { town, events } = open()
+    pass(20)
+    town.approach(villager(keeper.id))
+    town.attend(null)
+    until(() => events.reached.mock.calls.length > 0)
+    expect(events.reached).toHaveBeenCalledExactlyOnceWith(villager(keeper.id))
+  })
+
   it('finds whoever has to stay where they are at their post, however long that takes', () => {
     const view = open({ cast: [{ ...everyone[0], stays: true }] })
     const post = () => places(view, everyone[0].id)[0]
@@ -202,6 +211,24 @@ describe('getting about', () => {
     view.town.walkTo((wanted.x - view.camera().x) * view.zoom(), (wanted.y - view.camera().y) * view.zoom())
     pass(4)
     expect(apart(learner(view), wanted)).toBeLessThan(TILE)
+  })
+
+  // Dictation, another window or a shortcut can take the keyboard away before a key is let go.
+  it('goes where the ground is pressed even while a key is taken to be down still', () => {
+    const view = open({ cast: [] })
+    const from = learner(view)
+    // Upward leads to a wall sooner or later, and there they stood, whatever was pressed.
+    view.town.press('up', true)
+    pass(20)
+    const against = learner(view)
+    expect(against.y).toBeLessThan(from.y)
+    view.town.walkTo(VIEW.width / 2, VIEW.height / 2 + 150)
+    pass(4)
+    expect(learner(view).y).toBeGreaterThan(against.y + TILE)
+    view.town.press('up', true)
+    view.town.approach(building(shop))
+    until(() => view.events.reached.mock.calls.length > 0)
+    expect(view.events.reached).toHaveBeenCalledExactlyOnceWith(building(shop))
   })
 
   it('never goes through a wall or into the water, however the keys are mashed', () => {
@@ -277,6 +304,17 @@ describe('a conversation', () => {
         expect(y).toBeGreaterThan(0); expect(y).toBeLessThan(VIEW.height - covered.bottom)
       }
     }
+  })
+
+  it('is not followed by a hello from whoever it was with', () => {
+    const { town, events } = open()
+    town.join(villager(keeper.id))
+    town.attend(villager(keeper.id))
+    pass(6)
+    events.greeting.mockClear()
+    town.attend(null)
+    pass(8)
+    expect(events.greeting).not.toHaveBeenCalledWith(keeper.id)
   })
 
   it('is not walked away from by a key meant for the message being written', () => {

@@ -1,0 +1,413 @@
+# What learners say to villagers, and what that does. Every sentence is made up. They are the
+# kind that a list of phrases does not know: other words for the same thing, slips, no marks, words that
+# only look like it. `sentences.answers.json` holds what the decision model really answered to them;
+# see README.md for how that is made again.
+#
+# A moment is what somebody has said to the learner, and what is within reach: what the learner has with
+# them, what is on the menu or on the shelf at which price, what waits for a yes (`offered`, `priced`), and
+# which wish of stories.yaml they are to decide. In `does` stands what a sentence brings about, in `turn`
+# how it takes up what was said (`answers` where nothing stands), and in `choice` what it decides.
+# `hard: true` marks what people could read in two ways as well: it is recorded, but nothing depends on it.
+moments:
+  - id: cafe-asked
+    speaks: [spanish, spanish-mexico]
+    villager: { id: barista, name: Diego }
+    place: inside
+    said: '¡Hola! Bienvenido al café. ¿Qué te gustaría: café, té o chocolate?'
+    asks_for_wares: true
+    bag: [warm-loaf]
+    menu: { coffee: 4, tea: 3, chocolate: 5, ice-cream: 6, bread: 3 }
+    sentences:
+      - { say: 'Un café, por favor', does: [order coffee] }
+      - { say: cafe, does: [order coffee] }
+      - { say: '¿Me pones un cafecito?', does: [order coffee] }
+      - { say: yo querer te, does: [order tea] }
+      - { say: Tomaré el té, does: [order tea] }
+      - { say: Un chocolate y un pan, does: [order chocolate, order bread] }
+      - { say: Para mí un helado de vainilla, does: [order ice-cream] }
+      - { say: Quiero tomar algo caliente }
+      - { say: '¿Cuánto cuesta el café?', does: [price coffee], turn: asks }
+      - { say: No me gusta el café }
+      - { say: 'No, gracias, no quiero nada' }
+      - { say: A mi amigo le gusta el café }
+      - { say: Ayer tomé un té en mi casa }
+      - { say: '¿Qué es chocolate?', turn: asks }
+      - { say: '¿Me das un vaso de agua?', turn: asks, hard: true }
+      - { say: '¿Cómo?', turn: lost }
+      - { say: 'Más despacio, por favor', turn: lost }
+      - { say: No entiendo la palabra té, turn: lost }
+      - { say: 'Nada, ya me voy', does: [goodbye] }
+      - { say: 'Hola Diego, buenos días. Soy Ana' }
+  - id: cafe-day
+    speaks: [spanish, spanish-mexico]
+    villager: { id: barista, name: Diego }
+    place: inside
+    earlier:
+      - { who: learner, text: Un café con leche }
+      - { who: villager, text: 'Aquí está tu café con leche. Cuesta cuatro monedas.' }
+      - { who: learner, text: Gracias }
+    said: '¡De nada! ¿Cómo ha estado tu día?'
+    bag: [warm-loaf]
+    menu: { coffee: 4, tea: 3, chocolate: 5, ice-cream: 6, bread: 3 }
+    sentences:
+      - { say: 'Muy bien, gracias. ¿Y el tuyo?', turn: answers_and_asks }
+      - { say: 'Otro café, por favor', does: [order coffee] }
+      - { say: El café está muy rico }
+      - { say: Me gusta mucho tu café }
+      - { say: '¿Me traes también un pan?', does: [order bread] }
+      - { say: 'Bien. Ahora quiero un helado', does: [order ice-cream] }
+      - { say: 'Tengo que irme, mi mamá me espera', does: [goodbye] }
+      - { say: 'Ya es tarde, nos vemos', does: [goodbye] }
+      - { say: 'Bueno, me retiro', does: [goodbye] }
+      - { say: chao, does: [goodbye] }
+      - { say: hasta mañana, does: [goodbye] }
+      - { say: Que te vaya bien, does: [goodbye] }
+      - { say: 'Fue un placer hablar contigo, cuídate', does: [goodbye] }
+      - { say: me voy a mi casa ahora, does: [goodbye] }
+      - { say: Mañana me voy a Madrid }
+      - { say: Mi hermano se fue ayer }
+      - { say: No me voy todavía }
+      - { say: '¿Cómo se dice goodbye en español?', turn: asks }
+      - { say: '¿Ya te vas?', turn: asks }
+      - { say: Mi abuela siempre dice adiós con la mano }
+      - { say: 'Te traje un regalo: este pan', does: [gift warm-loaf] }
+      - { say: Trabajé mucho y comí pan en mi casa }
+      - { say: '¿Qué dijiste?', turn: lost }
+  - id: square-music
+    speaks: [spanish, spanish-mexico]
+    villager: { id: greeter-neighbor, name: Mateo }
+    place: outside
+    said: 'Me gusta la música aquí en la plaza. ¿Y a ti, te gusta?'
+    bag: [warm-loaf, herbal-tea-tin]
+    sentences:
+      - { say: Sí }
+      - { say: 'Sí, me gusta mucho bailar' }
+      - { say: 'Mira lo que te traje, un pan', does: [gift warm-loaf] }
+      - { say: '¿Quieres pan?', does: [gift warm-loaf] }
+      - { say: Te regalo este té, does: [gift herbal-tea-tin] }
+      - { say: Un pan y un té para ti, does: [gift warm-loaf, gift herbal-tea-tin] }
+      - { say: 'Sí, me gusta mucho. Aquí tienes un pan', does: [gift warm-loaf] }
+      - { say: Tengo pan, does: [offer warm-loaf] }
+      - { say: Compré té en la tienda, does: [offer herbal-tea-tin] }
+      - { say: Este pan es para Rosario }
+      - { say: Me gusta comer pan con mantequilla, hard: true }
+      - { say: '¿Te gusta el té?', turn: asks, hard: true }
+      - { say: Toma una taza pintada, does: [none painted-mug] }
+      - { say: 'Quiero darte una canasta', does: [none woven-basket] }
+      - { say: '¿Quién toca la guitarra?', turn: asks }
+      - { say: 'No, prefiero el silencio. ¿Dónde está la tienda?', turn: answers_and_asks }
+      - { say: No entiendo, turn: lost }
+      - { say: 'Me tengo que ir. ¡Que tengas buena tarde!', does: [goodbye] }
+  - id: bread-for-me
+    speaks: [spanish, spanish-mexico]
+    villager: { id: greeter-neighbor, name: Mateo }
+    place: outside
+    earlier:
+      - { who: learner, text: Tengo pan }
+    said: '¡Qué rico pan! ¿Es para mí?'
+    bag: [warm-loaf]
+    offered: warm-loaf
+    sentences:
+      - { say: Sí, does: [gift warm-loaf] }
+      - { say: Claro que sí, does: [gift warm-loaf] }
+      - { say: 'Por supuesto, cómetelo', does: [gift warm-loaf] }
+      - { say: Es tuyo, does: [gift warm-loaf] }
+      - { say: 'Órale, tómalo', does: [gift warm-loaf] }
+      - { say: disfrutalo, does: [gift warm-loaf] }
+      - { say: No }
+      - { say: 'No, es para Rosario' }
+      - { say: 'Lo siento, es mío' }
+      - { say: Es para mi cena }
+      - { say: Otro día te doy uno }
+      - { say: '¿Te gusta el pan?', turn: asks }
+      - { say: '¿Qué?', turn: lost }
+  - id: shop-asked
+    speaks: [spanish, spanish-mexico]
+    villager: { id: shopkeeper, name: Carmen }
+    place: inside
+    said: 'Bienvenido a la tienda. ¿Qué buscas hoy?'
+    asks_for_wares: true
+    bag: []
+    shelf: { warm-loaf: 8, herbal-tea-tin: 10, painted-mug: 14, paper-lantern: 18 }
+    sentences:
+      - { say: Busco un regalo }
+      - { say: Una taza pintada, does: [request painted-mug] }
+      - { say: quiero comprar pan, does: [request warm-loaf] }
+      - { say: 'Se me antoja un pan', does: [request warm-loaf] }
+      - { say: Dame dos panes, does: [request warm-loaf] }
+      - { say: '¿Cuánto cuesta el farol?', does: [request paper-lantern], turn: asks }
+      - { say: '¿Qué precio tiene ese té?', does: [request herbal-tea-tin], turn: asks }
+      - { say: 'Me encanta esa taza, ¿me la das?', does: [request painted-mug] }
+      - { say: 'Esa lámpara de papel es bonita', hard: true }
+      - { say: Solo estoy mirando }
+      - { say: '¿Qué vendes?', turn: asks }
+      - { say: No tengo dinero }
+      - { say: Mi mamá hace pan en casa }
+      - { say: 'Nada, gracias. Hasta luego', does: [goodbye] }
+      - { say: '¿Puedes repetir?', turn: lost }
+  - id: bread-costs-eight
+    speaks: [spanish, spanish-mexico]
+    villager: { id: shopkeeper, name: Carmen }
+    place: inside
+    earlier:
+      - { who: learner, text: Quiero pan }
+    said: 'Sí, tengo pan. Cuesta ocho monedas. ¿Te lo llevas?'
+    bag: []
+    shelf: { warm-loaf: 8, herbal-tea-tin: 10, painted-mug: 14, paper-lantern: 18 }
+    priced: warm-loaf
+    sentences:
+      - { say: 'Sí, me lo llevo', does: [purchase warm-loaf] }
+      - { say: ok, does: [purchase warm-loaf] }
+      - { say: Va, does: [purchase warm-loaf] }
+      - { say: 'Perfecto, aquí está el dinero', does: [purchase warm-loaf] }
+      - { say: Démelo, does: [purchase warm-loaf] }
+      - { say: Lo compro, does: [purchase warm-loaf] }
+      - { say: 'Bueno, está bien', does: [purchase warm-loaf] }
+      - { say: 'No, es muy caro' }
+      - { say: Mejor no }
+      - { say: 'Uy, no tengo tanto' }
+      - { say: Lo voy a pensar }
+      - { say: '¿Está fresco?', turn: asks }
+      - { say: '¿Y cuánto cuesta la taza?', does: [request painted-mug], turn: asks }
+      - { say: Mejor la taza, does: [request painted-mug] }
+      - { say: 'Sí, y también la taza', does: [purchase warm-loaf, request painted-mug] }
+      - { say: '¿Me haces un descuento?', turn: asks }
+  - id: awning
+    speaks: [spanish, spanish-mexico]
+    villager: { id: shopkeeper, name: Carmen }
+    place: outside
+    said: 'Mi toldo está roto y necesito uno nuevo. ¿De qué color: rojo, azul o verde?'
+    bag: [painted-mug]
+    shelf: { warm-loaf: 8, herbal-tea-tin: 10, painted-mug: 14, paper-lantern: 18 }
+    decide: awning
+    sentences:
+      - { say: Azul, choice: blue }
+      - { say: El verde me gusta más, choice: green }
+      - { say: Como el cielo, choice: blue }
+      - { say: 'Rojo no, mejor verde', choice: green }
+      - { say: rogo, choice: red }
+      - { say: 'Azul, ¿te gusta?', choice: blue, turn: answers_and_asks }
+      - { say: 'Azul y rojo', choice: blue }
+      - { say: '¿Rojo o verde?', turn: asks }
+      - { say: No sé }
+      - { say: Me da igual }
+      - { say: Amarillo }
+      - { say: El que tú quieras }
+      - { say: '¿Qué es un toldo?', turn: asks }
+      - { say: 'No entiendo, ¿qué significa toldo?', turn: lost }
+      - { say: Mi casa es roja, hard: true }
+  - id: cafe-sign
+    speaks: [spanish, spanish-mexico]
+    villager: { id: barista, name: Diego }
+    place: outside
+    said: 'Estoy pintando un letrero nuevo para el café. ¿Qué pongo: café, chocolate o helado?'
+    bag: [warm-loaf]
+    menu: { coffee: 4, tea: 3, chocolate: 5, ice-cream: 6, bread: 3 }
+    decide: sign
+    sentences:
+      - { say: Café, choice: coffee }
+      - { say: 'Un helado, por favor', choice: ice-cream }
+      - { say: Pon una taza de chocolate caliente, choice: chocolate }
+      - { say: 'No sé, tú decides' }
+      - { say: '¿De qué color es el letrero?', turn: asks }
+  - id: cat
+    speaks: [spanish, spanish-spain]
+    villager: { id: home-neighbor, name: Rosario }
+    place: outside
+    said: 'Quiero un gato. Hay uno negro, uno blanco y uno naranja. ¿Cuál cojo?'
+    bag: []
+    decide: cat
+    sentences:
+      - { say: El negrito, choice: black }
+      - { say: la blanca, choice: white }
+      - { say: anaranjado, choice: orange }
+      - { say: 'El que es como la noche', choice: black }
+      - { say: '¿Son tranquilos?', turn: asks }
+      - { say: Me gustan más los perros }
+      - { say: 'Coge el primero que has dicho', choice: black }
+  - id: party-food
+    speaks: [spanish, spanish-mexico]
+    villager: { id: greeter-neighbor, name: Mateo }
+    place: outside
+    earlier:
+      - { who: villager, text: 'Voy a hacer una fiesta en la plaza. ¿Hoy o mañana?' }
+      - { who: learner, text: Hoy }
+    said: 'Bien, hoy. Lo escribo. ¿Qué comemos: pan, tomates o helado?'
+    bag: [warm-loaf]
+    sentences:
+      - { say: Pan }
+      - { say: Pan y helado }
+      - { say: 'Pan. Toma, tengo uno para ti', does: [gift warm-loaf] }
+      - { say: 'Yo llevo este pan a la fiesta', hard: true }
+      - { say: Tomates con queso }
+  - id: diego-stuck
+    speaks: [spanish, spanish-mexico]
+    villager: { id: barista, name: Diego }
+    place: thorns
+    said: 'Hola, estoy aquí en el café, no puedo salir. ¿Hay alguien ahí?'
+    bag: [warm-loaf]
+    sentences:
+      - { say: 'Sí, estoy aquí' }
+      - { say: Te ayudo }
+      - { say: Soy un esqueleto }
+      - { say: '¿Quién eres?', turn: asks }
+      - { say: '¿Qué pasó? ¿Estás bien?', turn: asks }
+      - { say: 'Te traje pan', does: [thorns warm-loaf] }
+      - { say: 'Ya me tengo que ir, perdón', does: [goodbye] }
+      - { say: 'Hola. ¿Me puedes hablar más lento?', turn: lost }
+      - { say: 'Un café, por favor' }
+  # Somebody who is stuck talks about coffee, and the learner has other things in mind.
+  - id: diego-offers
+    speaks: [spanish, spanish-mexico]
+    villager: { id: barista, name: Diego }
+    place: thorns
+    said: 'Tengo café caliente aquí. ¿Quieres café, té o chocolate?'
+    bag: []
+    sentences:
+      - { say: 'No hay tiempo para café, hay que sacarte de aquí' }
+      - { say: 'Ahora no tengo tiempo para eso. ¿Estás bien?', turn: answers_and_asks }
+      - { say: 'Después. Primero las espinas' }
+      - { say: 'Un café, pero cuando salgas' }
+      - { say: 'No tengo más tiempo hoy, me voy', does: [goodbye] }
+      - { say: 'Perdón, me tengo que ir al trabajo', does: [goodbye] }
+  - id: qahwe
+    speaks: [arabic, arabic-levantine]
+    villager: { id: barista, name: Samir }
+    place: inside
+    said: 'أهلا وسهلا! شو بتحب تشرب: قهوة، شاي ولا شوكولا؟'
+    asks_for_wares: true
+    bag: [warm-loaf]
+    menu: { coffee: 4, tea: 3, chocolate: 5, ice-cream: 6, bread: 3 }
+    sentences:
+      - { say: قهوة لو سمحت, does: [order coffee] }
+      - { say: بدي شاي, does: [order tea] }
+      - { say: اعطيني فنجان قهوة, does: [order coffee] }
+      - { say: شاي بالنعنع, does: [order tea] }
+      - { say: خبز وقهوة, does: [order bread, order coffee] }
+      - { say: bidde 2ahwe, does: [order coffee] }
+      - { say: 'ahwe law sama7t', does: [order coffee] }
+      - { say: 'قديش القهوة؟', does: [price coffee], turn: asks }
+      - { say: 'ما بدي شي، شكرا' }
+      - { say: ما بحب القهوة }
+      - { say: صاحبي بحب الشاي }
+      - { say: 'شو عندك كمان؟', turn: asks }
+      - { say: ما فهمت, turn: lost }
+      - { say: شوي شوي لو سمحت, turn: lost }
+      - { say: لازم روح هلق, does: [goodbye] }
+      - { say: يلا باي, does: [goodbye] }
+      - { say: بخاطرك, does: [goodbye] }
+      - { say: بشوفك بكرا, does: [goodbye] }
+      - { say: بكرا بدي روح عالبحر }
+      - { say: جبتلك خبز من الدكان, does: [gift warm-loaf] }
+  - id: khibez-ili
+    speaks: [arabic, arabic-levantine]
+    villager: { id: greeter-neighbor, name: Layla }
+    place: outside
+    earlier:
+      - { who: learner, text: معي خبز }
+    said: 'يا سلام، خبز! هاد إلي؟'
+    bag: [warm-loaf]
+    offered: warm-loaf
+    sentences:
+      - { say: إي, does: [gift warm-loaf] }
+      - { say: 'أكيد، تفضلي', does: [gift warm-loaf] }
+      - { say: صحتين, does: [gift warm-loaf] }
+      - { say: 'لا، هاد لأمي' }
+      - { say: 'لا، آسف' }
+      - { say: 'بتحبي الخبز؟', turn: asks }
+  - id: bi-tmaniye
+    speaks: [arabic, arabic-levantine]
+    villager: { id: shopkeeper, name: Nadia }
+    place: inside
+    earlier:
+      - { who: learner, text: بدي خبز }
+    said: 'إي، عندي خبز. بثمانية. بدك ياه؟'
+    bag: []
+    shelf: { warm-loaf: 8, herbal-tea-tin: 10, painted-mug: 14, paper-lantern: 18 }
+    priced: warm-loaf
+    sentences:
+      - { say: 'إي، باخده', does: [purchase warm-loaf] }
+      - { say: ماشي, does: [purchase warm-loaf] }
+      - { say: 'طيب، هي المصاري', does: [purchase warm-loaf] }
+      - { say: 'لا، غالي كتير' }
+      - { say: بكرا }
+      - { say: 'وقديش الفانوس؟', does: [request paper-lantern], turn: asks }
+      - { say: 'لا، بدي الكاسة', does: [request painted-mug] }
+  - id: loun
+    speaks: [arabic, arabic-levantine]
+    villager: { id: shopkeeper, name: Nadia }
+    place: outside
+    said: 'بدي شمسية جديدة للدكان. شو اللون: أحمر، أزرق ولا أخضر؟'
+    bag: []
+    shelf: { warm-loaf: 8, herbal-tea-tin: 10, painted-mug: 14, paper-lantern: 18 }
+    decide: awning
+    sentences:
+      - { say: أزرق, choice: blue }
+      - { say: الأخضر أحلى, choice: green }
+      - { say: متل السما, choice: blue }
+      - { say: azra2, choice: blue }
+      - { say: أحمر وأخضر, choice: red }
+      - { say: ما بعرف }
+      - { say: 'أحمر ولا أخضر؟', turn: asks }
+      - { say: 'شو يعني شمسية؟', turn: asks }
+  - id: maqha
+    speaks: [arabic, arabic-modern-standard]
+    villager: { id: barista, name: Samir }
+    place: inside
+    said: 'أهلًا بك في المقهى! ماذا تريد: قهوة أم شاي أم شوكولاتة؟'
+    asks_for_wares: true
+    bag: [warm-loaf]
+    menu: { coffee: 4, tea: 3, chocolate: 5, ice-cream: 6, bread: 3 }
+    sentences:
+      - { say: أريد قهوة من فضلك, does: [order coffee] }
+      - { say: أعطني كوبًا من الشاي, does: [order tea] }
+      - { say: 'كم ثمن الشاي؟', does: [price tea], turn: asks }
+      - { say: 'هذا الخبز لك', does: [gift warm-loaf] }
+      - { say: 'يجب أن أذهب الآن، إلى اللقاء', does: [goodbye] }
+      - { say: لم أفهم, turn: lost }
+      - { say: لا أشرب القهوة }
+  # The same in languages that no village speaks yet. Nothing in the app knows a phrase of them.
+  - id: le-cafe
+    speaks: [french, french-france]
+    villager: { id: barista, name: Camille }
+    place: inside
+    said: "Bonjour ! Qu'est-ce que vous voulez boire ?"
+    asks_for_wares: true
+    bag: [warm-loaf]
+    menu: { coffee: 4, tea: 3, chocolate: 5, ice-cream: 6, bread: 3 }
+    sentences:
+      - { say: Je vais prendre un café, does: [order coffee] }
+      - { say: 'Un thé, ça coûte combien ?', does: [price tea], turn: asks }
+      - { say: "J'ai du pain pour vous", does: [gift warm-loaf] }
+      - { say: 'Je dois filer, à la prochaine', does: [goodbye] }
+      - { say: "Je n'ai pas compris", turn: lost }
+  - id: kafei
+    speaks: [mandarin, mandarin-mainland-china]
+    villager: { id: barista, name: 小林 }
+    place: inside
+    said: 你好！你想喝什么？
+    asks_for_wares: true
+    bag: [warm-loaf]
+    menu: { coffee: 4, tea: 3, chocolate: 5, ice-cream: 6, bread: 3 }
+    sentences:
+      - { say: 我要一杯咖啡, does: [order coffee] }
+      - { say: 茶多少钱？, does: [price tea], turn: asks }
+      - { say: 这个面包送给你, does: [gift warm-loaf] }
+      - { say: 我得走了，再见, does: [goodbye] }
+      - { say: 请再说一遍, turn: lost }
+  - id: the-shop
+    speaks: [english, english-united-states]
+    villager: { id: shopkeeper, name: June }
+    place: inside
+    earlier:
+      - { who: learner, text: How much is the bread? }
+    said: "It's eight coins. Shall I wrap it up for you?"
+    bag: []
+    shelf: { warm-loaf: 8, herbal-tea-tin: 10, painted-mug: 14, paper-lantern: 18 }
+    priced: warm-loaf
+    sentences:
+      - { say: Yes please, does: [purchase warm-loaf] }
+      - { say: Go on then, does: [purchase warm-loaf] }
+      - { say: 'Hmm, too much for me' }
+      - { say: "I'd rather have the lantern", does: [request paper-lantern] }
+      - { say: Gotta run, does: [goodbye] }

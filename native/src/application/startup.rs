@@ -296,7 +296,6 @@ pub fn run() {
             crate::world::commands::create_village,
             crate::world::commands::set_active_village,
             crate::world::commands::purchase_shop_item,
-            crate::world::commands::give_item,
             crate::world::commands::upgrade_building,
             crate::world::commands::open_npc_conversation,
         ])

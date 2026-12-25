@@ -324,8 +324,7 @@ impl Runtime {
         mut owner: impl FnMut(&Connection, &CommitRequest<'_>) -> Result<()>,
     ) -> Result<Progress> {
         let (partition, engine) = self.engines.get_mut(catalog).ok_or_else(fault)?;
-        let (bytes, events) = engine.checkpoint_usage();
-        if bytes > limits().checkpoint.bytes / 4 || events > limits().checkpoint.events / 4 {
+        if graph_store::history_is_due(engine) {
             let mut adapter = TransactionStore::new(
                 db.transaction().map_err(storage)?,
                 partition.clone(),

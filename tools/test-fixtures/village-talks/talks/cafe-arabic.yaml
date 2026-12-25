@@ -1,0 +1,26 @@
+about: >-
+  The café in Levantine Arabic, by the same questions: an order, two things at once, a present, and a goodbye that only people
+  there say.
+region: levant-hills
+with: barista
+inside: true
+level: beginner
+free: [plaza, cafe]
+bag: [warm-loaf]
+coins: 30
+lines:
+  - say: 'صباح الخير! بدي قهوة وخبز لو سمحت'
+    turn: answered
+    does: { order bread: بدي قهوة وخبز لو سمحت, order coffee: بدي قهوة وخبز لو سمحت }
+  - say: 'ما فهمت، شوي شوي'
+    turn: lost
+  - say: 'جبتلك خبز من الدكان، تفضل'
+    turn: done
+    does: { gift warm-loaf: تفضل }
+  - say: 'القهوة طيبة كتير. كيفك اليوم؟'
+    another_day: true
+    turn: answered
+  - say: 'يلا، لازم روح. بشوفك بكرا'
+    turn: leaving
+    does: { goodbye: بشوفك بكرا }
+after: { bag: [], open: false }

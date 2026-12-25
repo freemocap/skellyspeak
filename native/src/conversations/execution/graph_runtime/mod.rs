@@ -1,6 +1,6 @@
 //! Application ownership of native conversation engines. The native artifact/reducer
 //! remains the sole topology and scheduling authority.
-use super::{coach_graph, graph_authority, graph_publication, prose, written};
+use super::{coach_graph, graph_authority, graph_publication, hearing_graph, prose, written};
 use crate::ai::{
     graph::*,
     graph_store::{self, Partition, TransactionStore},
@@ -126,6 +126,7 @@ impl Runtime {
         };
         runtime.register_artifact(runtime.graph.clone())?;
         runtime.register_artifact(runtime.partner.reply.clone())?;
+        runtime.register_artifact(runtime.partner.heard_reply.clone())?;
         runtime.register_artifact(runtime.partner.opening.clone())?;
         runtime.register_artifact(runtime.partner.written_opening.clone())?;
         runtime.register_artifact(runtime.partner.playback.clone())?;

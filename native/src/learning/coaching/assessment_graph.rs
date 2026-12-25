@@ -66,7 +66,10 @@ impl Request {
             &self.content.questions,
         )?;
         Ok(TextRequest {
-            decisions: Some(decisions),
+            decisions: Some(crate::ai::decisions::Payload {
+                body: decisions,
+                versions: &[assessment_adapter::MODEL],
+            }),
             temperature: self.temperature,
             credential: self.target.credential.clone().unwrap_or_default(),
             model: self.target.model.clone(),

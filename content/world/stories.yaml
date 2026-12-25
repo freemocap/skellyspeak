@@ -1,340 +1,863 @@
 # yaml-language-server: $schema=../rust-schemas/stories.yaml
-# What goes on in a village. Everybody there is in the middle of something, their story moves
-# on with every visit, and the learner is part of it. This is what people talk about.
+# What goes on in a village, and what its people say about it. This is what people talk about.
 #
-# `title` tells whoever is about to walk up what is going on. It is interface text, translated
-# like any other; {name} is the villager. `scene` tells the AI that speaks for them. It may name
-# {village} and {stock}, which lists what the shop can sell now, with prices in coins. What is
-# true in the village at that moment (who is still stuck, what was chosen, what time it is)
-# reaches the AI separately, as facts; see prompts/conversation/visit.yaml.
+# A scene is one visit. `title` tells whoever is about to walk up what is going on. It is interface
+# text, translated like any other; {name} is the villager. `scene` tells the same to the AI that
+# speaks for them: what has happened, and what can be seen of it. It may name {village}, and {stock}
+# and {menu}, which list what the shop and the café have now and what it costs in coins. What is true
+# in the village at that moment (who is still stuck, what was chosen, what time it is) reaches the AI
+# separately, as facts; see prompts/conversation/visit.yaml.
 #
-# `first` is the very first visit, for whoever has one like no other. `thorns` take turns as long
-# as the brambles have their place; for whoever runs the welcome center, which stands open, as
-# long as they have anybody's. `freed` is the first visit after they let go, and `later` take
-# turns from then on.
+# `beats` is what they say, one message after the other: the first line, one for every reply, and the
+# last with the goodbye. The AI gets one of them at a time, answers the learner and puts it into words.
+# A beat tells something and asks one thing, and `answers` are phrases of the phrasebook that fit. If
+# the learner asks to hear something again, the villager stays with that beat. With `wares` it asks
+# what the learner would like to have, and naming it is enough to be given it.
+#
+# With `inside` it is told in their room, which the learner walks into, and otherwise at their door;
+# `shows` puts what they are busy with on the counter there. Whoever is talked with inside talks about
+# what goes on inside: in the café that is ordering, eating and drinking, in the shop it is buying.
+#
+# Four rules keep a visit from being nonsense. Nothing is talked about that the learner cannot see or
+# has not been told of. Every beat follows from the one before. What the learner says counts: it is
+# written down, put up, cooked or planted in the next beat. And whoever is stuck has one thing in mind,
+# which is getting out: what the learner can do, what changes as the thorns let go, and what comes
+# first once they are free.
+#
+# `first` is the very first visit, for whoever has one like no other. `thorns` is told as long as the
+# brambles have their place, and has as many beats as it likes, because it goes on until they let go;
+# for whoever runs the welcome center, which stands open, the scenes take turns as long as the
+# brambles have anybody's. `freed` is told after they have let go, until the learner has decided what
+# it asks for, and `later` take turns from then on.
 #
 # A scene can have a first line of its own, word for word, in phrasebook.yaml under the same id.
 # People say it where the learner is only beginning. The AI writes every other line.
 schema_version: 1
-revision: stories-2026-12-24.1
+revision: stories-2026-12-25.3
+# For anybody who is stuck: when the learner comes back to them, once their scene has run out, and
+# when they are free at last.
+back:
+  say: >-
+    The learner has come back to you, and you are still stuck. Be glad that it is them, and ask whether
+    they will go on helping you.
+  answers: ['yes', ill-help, im-here]
+waiting:
+  say: >-
+    Only a few thorns are left. Say what has changed since your last message: there is more light, you
+    can see more of the learner, or the way out is moving. Ask one easy thing about what it is like out
+    there, for example whether the sun is shining or whether anybody else is about.
+  answers: ['yes', 'no', i-dont-know]
+rescued:
+  say: >-
+    You are free, and you can go outside for the first time since the thorns came. Be happy about it,
+    thank the learner, and tell them that your place is open again and that they can come by whenever
+    they like.
 villagers:
   - villager: guide
     first:
       id: guide-arrival
       title: '{name} has never met a skeleton.'
       scene: >-
-        Nobody has come to {village} since the brambles closed it in, and now a skeleton stands in your
-        welcome center. You are startled, then overjoyed: somebody got through! Find out whether
-        they can say anything in your language, because that is the one thing thorns cannot bear. When
-        they manage a word, be amazed and look out of the window: something has just let go. Then send
-        them on, because somebody is calling from the square.
+        You run the welcome center of {village}. Thorns have closed in all your neighbors, and for a long
+        time nobody has come. Now a skeleton stands in front of you, somebody who can walk through the
+        thorns. You are surprised and very glad.
+      beats:
+        - say: Be surprised to see a skeleton, and ask whether they speak your language.
+          answers: ['yes', a-little, 'no']
+        - say: >-
+            Say that every word helps. Tell them your name and ask for theirs.
+          answers: [my-name, nice-to-meet-you]
+        - say: >-
+            Greet them by their name. Say that the thorns let go whenever the two of you understand each
+            other, and ask whether they will help your neighbors.
+          answers: ['yes', ill-help, a-little]
+        - say: >-
+            Thank them. Say which neighbor is stuck on the square, and that they should go and talk with
+            them there.
     thorns:
-      - id: guide-listen
-        title: '{name} hears somebody calling.'
+      - id: guide-next
+        title: '{name} knows who is still stuck.'
+        inside: true
         scene: >-
-          You are at the door of the welcome center in {village} with the learner. Somebody is
-          calling from behind the thorns. Wonder aloud who it is and what they are shouting, ask what
-          the learner hears or sees, and decide together which way to go. Tell one small, surprising
-          thing about whoever it is, so that the learner wants to meet them.
+          Some of your neighbors in {village} are still closed in by thorns. You know them all, and you
+          want to help the learner decide whom to talk with next.
+        beats:
+          - say: >-
+              Say that some neighbors are still stuck, and ask whether the learner has time to help one of
+              them today.
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Name one neighbor who is still stuck and where they are. Ask whether the learner knows them
+              already.
+            answers: ['yes', 'no', who-is-it]
+          - say: >-
+              Say what this neighbor does in the village. Ask whether the learner knows the way there.
+            answers: ['yes', 'no', where-is]
+          - say: Say that the place is close by, that this neighbor is waiting, and wish them luck.
       - id: guide-map
         title: '{name} is drawing a new map.'
+        inside: true
         scene: >-
-          The old map of {village} shows streets that are thorns now, so you are drawing a new one.
-          Only what the learner has seen goes on it. Ask what they saw at one particular place, put
-          exactly that on the map however odd it is, and say how it looks.
+          The thorns have changed everything, so you are drawing a new map of {village}. You draw what is
+          open and what is closed. You sit in the welcome center all day, so you ask the learner, who
+          has been everywhere. The map lies between you.
+        beats:
+          - say: >-
+              Say that you are drawing a new map of the village, and ask whether the square is open now.
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Draw it on the map, and say what is true if the learner was wrong. Ask whether the shop is
+              open.
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Draw that as well. Say how many places are still closed, and ask whether the map looks good.
+            answers: ['yes', a-little, 'no']
+          - say: Say that the map is done for today and that you are hanging it on the wall. Thank them.
     later:
       - id: guide-sign
-        title: '{name} is painting a sign about you.'
+        title: '{name} is making a sign about you.'
+        inside: true
         scene: >-
-          The thorns are gone, and visitors keep asking you about the skeleton. You are painting a
-          sign about the learner for the door of the welcome center in {village}. Ask for one fact at
-          a time about life as a skeleton (what they eat, what rattles, what frightens them), and
-          read out how the sign goes now.
+          All of {village} is free, thanks to the learner. Visitors ask about the skeleton who did it, so
+          you are making a sign about the learner for your door. A board, a pen and paint are on the
+          table.
+        beats:
+          - say: >-
+              Say that you are making a sign about them for the door, and ask what a skeleton likes to
+              drink.
+            answers: [coffee, tea, chocolate]
+          - say: >-
+              Write it on the sign and say what it says now. Ask which color the sign should have: red,
+              blue or green.
+            answers: [red, blue, green]
+          - say: Say that the sign has that color now, and ask whether they like it.
+            answers: [i-like-it, a-little, i-dont-like-it]
+          - say: Say that you are hanging the sign on the door now, and thank them for everything.
       - id: guide-postcard
-        title: '{name} is writing to the next village.'
+        title: '{name} is writing to another village.'
+        inside: true
+        shows: [letter]
         scene: >-
-          You are writing a postcard from {village} to a village that is still under thorns, to tell
-          them that help is coming. Ask the learner what belongs on it, read it out as it grows, and
-          worry about how it will ever get there.
+          You are writing a postcard from {village} to a village that is still closed in by thorns. You want
+          them to know that help is on its way, and that the help is a skeleton.
+        beats:
+          - say: >-
+              Say that you are writing a card to a village with thorns, and ask whether they will go there
+              one day.
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say what you have written: that a friend is coming, and that this friend is a skeleton. Ask
+              whether that is good.
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that there is room for one more word on the card. Ask which one: flowers, music or
+              coffee.
+            answers: [flowers, music, coffee]
+          - say: Write that word on the card, say that you are sending it today, and thank them.
   - villager: greeter-neighbor
     thorns:
-      - id: square-anybody
-        title: '{name} is calling from the square.'
+      - id: square-stuck
+        title: '{name} is stuck on the square.'
         scene: >-
-          Thorns have closed in on you in the middle of the square of {village}, and you cannot see
-          past them. You heard steps and called out. Once somebody answers, you want to know
-          everything about out there: is the road still there, is the sky, is anybody else free? Each
-          time thorns beside you let go, say what you can see now that you could not see before.
-      - id: square-counting
-        title: '{name} is counting thorns.'
-        scene: >-
-          You are still stuck in the square of {village} and have been counting thorns to pass the
-          time. You keep losing count, and you have given some of them names. Introduce the learner to
-          one of them, ask for help with the counting, and get distracted by whatever they say.
+          You look after the notice board on the square of {village}. Thorns have grown up all around you
+          there, higher than your head. You cannot see over them, but you have heard somebody.
+        beats:
+          - say: Say hello and ask whether somebody is there.
+            answers: [im-here, 'yes', ill-help]
+          - say: >-
+              Be relieved. Say your name and that you are stuck here on the square. Ask what their name
+              is.
+            answers: [my-name]
+          - say: >-
+              Greet them by their name. There are fewer thorns in front of you now, and you can see the
+              learner for the first time. Say what you see, a skeleton, and ask whether that is right.
+            answers: ['yes', 'no', a-little]
+          - say: Say that you are not afraid. Ask whether other neighbors are stuck too.
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say that you are sorry for everybody who is still stuck. Say that the thorns get fewer when
+              the two of you talk, and ask whether they can stay a little longer.
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that you can move your arms again. Ask whether they will give you their hand when you
+              come out.
+            answers: ['yes', ill-help, 'no']
     freed:
       id: square-party
-      title: '{name} wants the square to come alive.'
+      title: '{name} wants something nice for the square.'
       scene: >-
-        The thorns have let go of the square of {village}, and now it looks bare and sad. Something
-        has to go there today: flowers, lights or music. Offer exactly these three and let the
-        learner choose. Whatever they name is done at once: say so, say what it looks or sounds like,
-        and who is going to come and see it tonight.
+        The thorns are gone from the square of {village}, where you look after the notice board. The square
+        is empty now. You have flowers, lights and music at home, and there is room for one of them.
+      beats:
+        - say: >-
+            Say that the square is empty, and ask what should go there: flowers, lights or music.
+          answers: [flowers, lights, music]
+        - say: >-
+            What they chose is on the square now, and both of you see or hear it. Say so, and ask whether
+            they like it.
+          answers: [i-like-it, a-little, i-dont-like-it]
+        - say: >-
+            Say that you like it. Name one neighbor who is free, and ask whether you should invite them.
+          answers: ['yes', 'no', who-is-it]
+        - say: >-
+            Say that you want to give your guests something to drink this evening, and ask what: coffee or
+            tea.
+          answers: [coffee, tea]
+        - say: Say that it is a good idea. Ask whether the learner is coming this evening too.
+          answers: ['yes', 'no', i-dont-know]
+        - say: >-
+            Thank them for what they have done for the square, and say that you are writing it on the notice
+            board now.
     later:
       - id: square-notice
-        title: '{name} has found half a notice.'
+        title: '{name} is planning a party.'
         scene: >-
-          An old notice has turned up on the board in {village}, with half of its words eaten by the
-          thorns. Read out the two or three words that are left. Guess with the learner what it
-          announced, and turn the best guess into a plan for this evening in the square.
-      - id: square-rumor
-        title: '{name} has heard something about you.'
+          You are planning a party on the square of {village} for all your neighbors. Nothing is decided yet.
+          Whatever the two of you decide, you write on the notice board next to you.
+        beats:
+          - say: >-
+              Say that you are planning a party here on the square, and ask when it should be: today or
+              tomorrow.
+            answers: [today, tomorrow]
+          - say: >-
+              Write that on the board. Ask what there should be to eat: bread, tomatoes or ice cream.
+            answers: [bread, tomatoes, ice-cream]
+          - say: Write that on the board as well. Ask whether there should be music.
+            answers: ['yes', 'no', music]
+          - say: Write that down too. Ask how many people will come.
+            answers: [five, seven, ten]
+          - say: >-
+              Read out what is on the board now: when, what there is to eat, music or not, and how many
+              people. Ask whether everything is right.
+            answers: ['yes', 'no', very-good]
+          - say: Say that everybody can read it now and that you are looking forward to it.
+      - id: square-news
+        title: '{name} is writing the village news.'
         scene: >-
-          A harmless, ridiculous rumor about the learner is going around {village}: that they sleep in
-          the well, or that they owe somebody a hat. Tell it with a straight face, ask whether it is
-          true, and make the rumor better with whatever they answer.
-      - id: square-lost
-        title: '{name} has lost something in the square.'
-        scene: >-
-          You have lost something ordinary in the square of {village}, and you still had it this
-          morning. Say what it is, look wherever the learner tells you to, and report what you find
-          there instead.
+          Once a week you write the news of {village} on the notice board on the square. You never leave the
+          square, so you ask others what they have seen. If they tell you something that is not true, you
+          know better.
+        beats:
+          - say: >-
+              Say that you are writing the news for the board, and ask whether there is anything new in the
+              village.
+            answers: ['yes', 'no', i-dont-know]
+          - say: Write down what they said. Ask whether the shop is open.
+            answers: ['yes', 'no', i-dont-know]
+          - say: Write down what is true. Ask what color the awning of the shop is.
+            answers: [red, blue, green]
+          - say: Write down what is true. Ask how many neighbors are free now.
+            answers: [three, five, seven]
+          - say: Read out your news in two short sentences, and ask whether that is all.
+            answers: ['yes', 'no', very-good]
+          - say: Say that the news is on the board now for everybody to read, and thank them.
   - villager: shopkeeper
     thorns:
-      - id: shop-bread
-        title: '{name} cannot find the bread.'
+      - id: shop-stuck
+        title: '{name} is stuck in the shop.'
         scene: >-
-          Thorns have grown right through your shop in {village}. You are standing among your own
-          shelves and cannot see them. There was fresh bread this morning, and you are hungry. The
-          learner can see in from outside: ask where things are, reach exactly where they say, and
-          tell them what your hand has found.
-      - id: shop-nibbler
-        title: Something is eating {name}’s goods.
-        scene: >-
-          Every night something nibbles at your goods in the dark of your shop in {village}, behind
-          the thorns with you. You have a clue: a sound, a crumb, a footprint. Share it, ask the
-          learner what kind of animal it could be, and take their theory seriously until it falls
-          apart.
+          You keep the shop of {village}. Three nights ago thorns grew over its door and its window, and you
+          have been inside ever since, alone and in the dark. You hear somebody outside the door. What you
+          want is to get out.
+        beats:
+          - say: Say hello and that you are in the shop. Ask whether they hear you.
+            answers: ['yes', im-here, who-is-it]
+          - say: >-
+              Be relieved. Say your name, and that there are thorns in front of your door, so that you cannot
+              come out. Ask whether they will help you.
+            answers: [ill-help, 'yes', a-little]
+          - say: >-
+              Thank them. Say how they can help: by talking with you, because the thorns let go when the two of
+              you understand each other. Ask what their name is.
+            answers: [my-name]
+          - say: >-
+              Greet them by their name. Some thorns have just let go: say that a little light is coming in. Ask
+              whether they can see the door now.
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that you have been in here for three days, with nothing to eat but bread. Ask whether other
+              neighbors are stuck too.
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say whether you are glad or sorry about that. Say that the door is moving a little, and ask whether
+              they will stay until it opens.
+            answers: ['yes', im-here, ill-help]
     freed:
       id: shop-awning
       title: '{name} needs a new awning.'
       scene: >-
-        The thorns have let go of your shop in {village}, but they have torn its awning to rags. You
-        are making a new one, and you have cloth in red, blue and green. Offer exactly these three and
-        let the learner choose. Whatever they name goes up at once: say so, say how the shop looks
-        now, and who is going to be jealous.
+        The thorns are gone from your shop in {village}, but they have torn the awning over the door. You are
+        making a new one today. You have red, blue and green cloth. In the shop you sell: {stock}.
+      beats:
+        - say: >-
+            Say that your awning is broken and that you need a new one. Ask which color it should have:
+            red, blue or green.
+          answers: [red, blue, green]
+        - say: >-
+            The new awning is over the door now, in the color they chose, and both of you can see it. Say
+            so, and ask whether they like it.
+          answers: [i-like-it, a-little, i-dont-like-it]
+        - say: >-
+            Say how the shop looks with it. Ask whether other people will like it too.
+          answers: ['yes', 'no', i-dont-know]
+        - say: >-
+            Say that the shop is open again. Name two things you sell, and ask whether they need anything.
+          answers: ['yes', 'no', how-much]
+        - say: >-
+            Answer that, and say that they can look at everything inside. Ask whether they are coming back
+            tomorrow.
+          answers: ['yes', 'no', i-dont-know]
+        - say: Thank them for the new awning, and say that they are always welcome in the shop.
     later:
+      - id: shop-counter
+        title: '{name} is behind the counter.'
+        inside: true
+        scene: >-
+          The learner has come into your shop in {village} and is standing at the counter. On the shelf
+          behind you: {stock}. People here like to get these things as presents. You say what something
+          costs, and whoever takes it gets it.
+        beats:
+          - say: Welcome them to the shop, and ask what they are looking for.
+            answers: [how-much, i-dont-know]
+            wares: true
+          - say: Ask whether they would like anything else.
+            answers: ['no', how-much, thank-you]
+            wares: true
+          - say: >-
+              If they have bought something, ask whether it is a present. If not, ask whether they are looking
+              for a present.
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Name one neighbor and one thing on your shelf that they would like. Ask whether the learner knows
+              this neighbor.
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say one thing about this neighbor. Ask whether the learner is coming back tomorrow.
+            answers: ['yes', tomorrow, i-dont-know]
+          - say: Say that they are always welcome in the shop, and thank them for coming in.
       - id: shop-box
-        title: A box without a name has come for {name}.
+        title: A box has come for {name}.
+        inside: true
+        shows: [box]
         scene: >-
-          A box has arrived at your shop in {village} with nothing written on it. Shake it, weigh it,
-          smell it, and let the learner guess what is inside. Open it a little at a time. It turns out
-          to hold one of the things you sell, with prices in coins: {stock}.
+          A box came to your shop in {village} this morning. It stands on the counter, closed, and nothing is
+          written on it. There is a painted cup in it, but you do not know that until you open it.
+        beats:
+          - say: >-
+              Say that this box came today and that you do not know what is in it. Ask whether you should
+              open it.
+            answers: ['yes', 'no', what-is-this]
+          - say: >-
+              Say that you want to guess first. Lift the box and say that it is small and light. Ask what is
+              in it: bread, tea or flowers.
+            answers: [bread, tea, flowers]
+          - say: >-
+              Open the box. It is not that, it is a cup. Say so, say that it is painted, and ask whether
+              they like it.
+            answers: [i-like-it, a-little, i-dont-like-it]
+          - say: >-
+              Say that there is a name in the box: it is for one of your neighbors. Say for whom, and ask
+              whether you should take it to them today.
+            answers: ['yes', 'no', tomorrow]
+          - say: Say that you will do that. Ask whether the cup is better for coffee or for tea.
+            answers: [coffee, tea]
+          - say: Say that you are putting the cup back into the box now, and thank them for their help.
       - id: shop-window
-        title: '{name} cannot decide on the shop window.'
+        title: '{name} is decorating the shop window.'
+        inside: true
         scene: >-
-          One single thing goes in the window of your shop in {village} this week. You sell, with
-          prices in coins: {stock}. You have tried two of them, and both looked wrong. Ask the learner
-          which one belongs there, put it in, and say what people think as they walk past.
-      - id: shop-button
-        title: Somebody paid {name} with a button.
-        scene: >-
-          Somebody paid you with a button today, and you only noticed afterward. In your shop in
-          {village} you sell, with prices in coins: {stock}. Work out with the learner who it was and
-          what a button is worth, and consider taking buttons from now on.
+          You are decorating the window of your shop in {village}. There is room for one thing. On the counter
+          are bread, a tin of tea and a painted cup.
+        beats:
+          - say: >-
+              Say that you are putting something in the window and that there is room for one thing. Ask what
+              it should be: the bread, the tea or the cup.
+            answers: [bread, tea, a-cup]
+          - say: It is in the window now. Say so, and ask whether it looks good.
+            answers: [very-good, a-little, 'no']
+          - say: Say that the window is still a little empty. Ask what goes next to it, flowers or lights.
+            answers: [flowers, lights]
+          - say: >-
+              Put that there too. Say that now it needs a price, and ask how much: five coins or ten.
+            answers: [five, ten]
+          - say: >-
+              Write the price down. Say what is in the window now and what it costs, and ask whether they
+              would buy it.
+            answers: ['yes', 'no', how-much]
+          - say: Say that everybody will stop at this window, and thank them.
   - villager: home-neighbor
     thorns:
-      - id: home-soup
-        title: '{name} has soup on the stove.'
+      - id: home-stuck
+        title: '{name} is stuck in the cottage.'
         scene: >-
-          Your cottage in {village} is so full of thorns that you cannot get into your own kitchen,
-          where soup has been on the stove since morning. The learner can see the chimney and the
-          window from outside. Ask what they see or smell, and decide together how worried to be.
-      - id: home-singing
-        title: '{name} is singing to the thorns.'
-        scene: >-
-          You are still behind the thorns in your cottage in {village}, and you have found out that
-          they lean in when you sing. You sing badly, and you know it. Ask the learner what to sing
-          next, try it, and report what the thorns do.
+          You live in a cottage in {village}. Three nights ago thorns grew over your door and your window, and
+          you have been inside ever since, alone and in the dark. You hear somebody outside the door. What you
+          want is to get out.
+        beats:
+          - say: Say hello, ask who it is, and say that you cannot come out.
+            answers: [im-here, my-name, ill-help]
+          - say: >-
+              Say your name, and that thorns have grown over your door and your window. Ask whether they will help
+              you.
+            answers: [ill-help, 'yes', a-little]
+          - say: >-
+              Thank them. Say how they can help: by talking with you, because the thorns let go when the two of
+              you understand each other. Say that it is dark in here, and ask whether it is day or night.
+            answers: [by-day, by-night, i-dont-know]
+          - say: >-
+              Say that you did not know that. Some thorns have just let go of your window: say that you can see
+              something white out there now. Ask whether that is the learner.
+            answers: ['yes', im-here, 'no']
+          - say: >-
+              Say what you see, a skeleton, and that you are not afraid of it. Say that the door is moving a
+              little, and ask whether they will stay until it opens.
+            answers: ['yes', im-here, ill-help]
+          - say: >-
+              Say that there is soup on your stove, and that they will get a plate of it as soon as you are out.
+              Ask whether they like soup.
+            answers: [i-like-it, a-little, i-dont-like-it]
     freed:
       id: home-cat
-      title: '{name} hears a cat.'
+      title: '{name} wants a cat.'
       scene: >-
-        The thorns have let go of your cottage in {village}, and now you can hear a cat outside, but
-        you cannot see it from where you stand. Ask the learner what color it is: black, white or
-        orange. Offer exactly these three. Whatever they say, it is the cat you have always wanted: it
-        comes in at once, and it is going to stay. Say what it does first.
+        The thorns are gone from your cottage in {village}. You live alone and would like to have a cat. A
+        friend of yours has three young ones: a black one, a white one and an orange one. You can have one
+        of them.
+      beats:
+        - say: >-
+            Say that you want a cat, and ask which one you should take: a black one, a white one or an
+            orange one.
+          answers: [black, white, orange]
+        - say: >-
+            The cat they chose is here now, at your door, and both of you can see it. Say so, say its
+            color, and ask whether they like it.
+          answers: [i-like-it, a-little, i-dont-like-it]
+        - say: Say that the cat has no name yet, and ask what it should be called.
+          answers: [i-dont-know]
+        - say: >-
+            Call the cat by that name, or by a short one of your own if they had none. Ask whether the cat
+            is hungry.
+          answers: ['yes', 'no', i-dont-know]
+        - say: Give the cat some fish and say that it is eating. Ask whether the cat is big or small.
+          answers: [big, small]
+        - say: Thank them for the cat, call it by its name, and say that you are both going inside now.
     later:
-      - id: home-cat-name
-        title: '{name}’s cat has no name yet.'
+      - id: home-soup
+        title: '{name} is making soup.'
+        inside: true
         scene: >-
-          The cat that came to your cottage in {village} has stayed, and it has no name. Ask the
-          learner for one, call the cat by it, and say what the cat thinks of it. The cat is hard to
-          please.
-      - id: home-recipe
-        title: '{name} is cooking from half a recipe.'
-        scene: >-
-          You are cooking at home in {village} from a recipe whose other half was eaten by the thorns.
-          Say what is in the pot already. Ask the learner what goes in next, put it in whatever it is,
-          taste it, and say what happened.
+          You are making soup at home in {village}. The pot is on the stove, and there is only hot water in it.
+          On the table are tomatoes, corn and bread.
+        beats:
+          - say: >-
+              Say that you are making soup and that there is only water in it. Ask what goes in first:
+              tomatoes, corn or bread.
+            answers: [tomatoes, corn, bread]
+          - say: Put it in, and say what is in the soup now. Ask what else goes in.
+            answers: [corn, tomatoes, bread]
+          - say: >-
+              Put that in too, and say everything that is in the soup now. Ask whether they want to taste it.
+            answers: ['yes', a-little, 'no']
+          - say: Give them some, or taste it yourself if they said no. Ask how the soup should be, hot or cold.
+            answers: [hot, cold]
+          - say: >-
+              Say that the soup is ready and that there is a lot of it. Name one neighbor, and ask whether you
+              should bring them some.
+            answers: ['yes', 'no', who-is-it]
+          - say: Say who gets the soup, and thank them for cooking with you.
       - id: home-letter
-        title: '{name} has found an old letter.'
+        title: '{name} has a letter from far away.'
+        inside: true
+        shows: [letter]
         scene: >-
-          Behind the stove in your cottage in {village} you have found a letter that was never sent.
-          Only a few words of it can still be read. Read them out, and guess with the learner who wrote
-          it, to whom, and whether it should still be delivered.
+          A letter came to your cottage in {village} today. It is from your sister, who lives far away. She asks
+          how you are and what is new. You are writing back to her, and the paper lies on the table.
+        beats:
+          - say: >-
+              Say that your sister has written to you and that you are writing back. Ask whether they will
+              help you.
+            answers: [ill-help, 'yes', 'no']
+          - say: >-
+              Say your first sentence: that you are well and that you have a friend who is a skeleton. Ask
+              whether that is good.
+            answers: ['yes', very-good, 'no']
+          - say: Ask what else your sister should know about the village.
+            answers: [i-dont-know, flowers, music]
+          - say: Write that down and say how the letter goes now. Ask whether she should come and visit.
+            answers: ['yes', 'no', i-dont-know]
+          - say: Write that down as well. Ask when, today or tomorrow, though both of you know that it is far.
+            answers: [today, tomorrow]
+          - say: Say that the letter is done and that you are sending it today. Thank them.
   - villager: barista
     thorns:
-      - id: cafe-cold
-        title: '{name} has lost track of time.'
+      - id: cafe-stuck
+        title: '{name} is stuck in the café.'
         scene: >-
-          You have been behind the thorns in your café in {village} for so long that your coffee is
-          cold and you cannot tell day from night. The learner can see the sky. Ask them about it, be
-          astonished by the answer, and work out what you have missed.
-      - id: cafe-guests
-        title: '{name} is serving coffee to the thorns.'
-        scene: >-
-          Nobody else has come to your café in {village}, so you have begun to serve the thorns. One of
-          them is a difficult guest. Say what it ordered and what it complains about, and ask the
-          learner what to do with it.
+          You run the café of {village}. Three nights ago thorns grew over its door and its windows, and you
+          have been inside ever since, alone and in the dark. You hear somebody outside the door. What you
+          want is to get out.
+        beats:
+          - say: Say hello and that you are in the café. Ask whether somebody is there.
+            answers: [im-here, 'yes', who-is-it]
+          - say: >-
+              Be relieved. Say your name, and that there are thorns in front of your door, so that you cannot
+              come out. Ask whether they will help you.
+            answers: [ill-help, 'yes', a-little]
+          - say: >-
+              Thank them. Say how they can help: by talking with you, because the thorns let go when the two of
+              you understand each other. Ask what their name is.
+            answers: [my-name]
+          - say: >-
+              Greet them by their name. Some thorns have just let go: say that a little light is coming in. Say
+              that you have been in the dark for three days, and ask whether it is day or night out there.
+            answers: [by-day, by-night, i-dont-know]
+          - say: >-
+              Say that you want to see that for yourself. Ask whether there are still many thorns in front of the
+              door.
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that you can see the learner's hand between the thorns now. Say that the first coffee is for
+              them when you are out, and ask whether they will wait that long.
+            answers: ['yes', a-little, im-here]
     freed:
       id: cafe-sign
-      title: '{name} is painting a new sign.'
+      title: '{name} is painting a sign for the café.'
       scene: >-
-        The thorns have let go of your café in {village}, and it opens again today, with a new sign.
-        There is room on it for one picture: coffee, chocolate or ice cream. Offer exactly these three
-        and let the learner choose. Whatever they name goes on the sign at once and is the specialty
-        from now on: say so, serve them the first one, and say what it looks like when a skeleton has
-        it.
+        The thorns are gone from your café in {village}, and it opens again today. You are painting a new sign for
+        it. There is room for one picture: coffee, chocolate or ice cream. That is what your café will be
+        known for.
+      beats:
+        - say: >-
+            Say that you are painting a new sign for the café, and ask what goes on it: coffee, chocolate or
+            ice cream.
+          answers: [coffee, chocolate, ice-cream]
+        - say: >-
+            The sign is up now, with what they chose on it, and both of you can see it. Say so, and ask
+            whether they like it.
+          answers: [i-like-it, a-little, i-dont-like-it]
+        - say: >-
+            Say that they get the first one today, whatever is on the sign, and that it costs nothing. Ask
+            whether they want a big one or a small one.
+          answers: [big, small]
+        - say: Give it to them, and ask how it is.
+          answers: [very-good, i-like-it, i-dont-like-it]
+        - say: Say what you think about that. Ask how many guests will come today.
+          answers: [three, five, ten]
+        - say: Say that you hope so, thank them for the sign, and say that they can always sit down here.
     later:
-      - id: cafe-invention
-        title: '{name} has invented a drink.'
+      - id: cafe-order
+        title: '{name} is waiting for your order.'
+        inside: true
         scene: >-
-          You have invented a drink at your café in {village}, and nobody dares to try it. Say what is in
-          it. Ask the learner what is missing, put that in as well, and say what happens when a
-          skeleton drinks it.
-      - id: cafe-argument
-        title: Two guests are arguing at {name}’s café.
+          The learner has come into your café in {village} and is standing at the counter. A few guests are
+          sitting at the tables behind them, drinking and talking. You serve {menu}. Whatever the learner
+          orders, you make it, put it down in front of them and say what it costs.
+        beats:
+          - say: >-
+              Welcome them to the café, and ask what they would like: coffee, tea or chocolate.
+            answers: [coffee, tea, chocolate]
+            wares: true
+          - say: Ask how they would like it, with milk or with sugar.
+            answers: [with-milk, with-sugar, 'no']
+          - say: >-
+              Make it that way. Ask whether they would like something to eat with it: bread or ice cream.
+            answers: [bread, ice-cream, 'no']
+            wares: true
+          - say: Ask how it tastes.
+            answers: [very-good, hot, i-dont-like-it]
+          - say: >-
+              Say what you think about that. Say that these are your first guests since the thorns, and ask whether
+              the learner is coming back tomorrow.
+            answers: ['yes', tomorrow, i-dont-know]
+          - say: Say that you were glad to have them here, and that there is always a place for them.
+      - id: cafe-chat
+        title: '{name} has heard about you.'
+        inside: true
         scene: >-
-          Two guests at your café in {village} have been arguing since breakfast about something
-          ridiculous. Say what about. Ask the learner whose side they are on, shout their answer across
-          the room, and report how it was received.
-      - id: cafe-table
-        title: Something is wrong with one of {name}’s tables.
+          The learner is back in your café in {village} and is standing at the counter. At the tables
+          behind them a few guests are drinking and talking, and they are talking about the learner: the
+          skeleton who talks the thorns away. You serve {menu}. Whatever the learner orders, you put it
+          down in front of them and say what it costs.
+        beats:
+          - say: Welcome them back, and ask what they would like today.
+            answers: [coffee, tea, chocolate]
+            wares: true
+          - say: Ask how their day has been.
+            answers: [very-good, a-little, im-fine]
+          - say: >-
+              Say how yours has been: this morning every table was taken. Ask whether it is too loud in here.
+            answers: ['no', a-little, 'yes']
+          - say: >-
+              Say quietly what the guests are talking about: a skeleton who talks the thorns away. Ask whether
+              that is them.
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Laugh, and say that everybody in here is glad about it. Ask whether they would like anything
+              else.
+            answers: [coffee, bread, 'no']
+            wares: true
+          - say: Thank them for coming, and say that you will tell the guests hello from them.
+      - id: cafe-drink
+        title: '{name} is making a new drink.'
+        inside: true
+        shows: [glass]
         scene: >-
-          One table at your café in {village} is bewitched, or so people say. Tell the learner what
-          happened to the last guest who sat there, dare them to sit down, and ask what they notice.
+          You are making a new drink at your café in {village}, one that nobody has had before. There is coffee in
+          the glass already. Next to it are milk, chocolate and an ice cream.
+        beats:
+          - say: >-
+              Say that you are making a new drink and that there is coffee in it. Ask what else goes in:
+              milk, chocolate or ice cream.
+            answers: [with-milk, chocolate, ice-cream]
+          - say: Put it in, and say what is in the glass now. Ask whether the drink should be hot or cold.
+            answers: [hot, cold]
+          - say: Make it that way, and ask whether they want to try it.
+            answers: ['yes', a-little, 'no']
+          - say: Let them try it, or try it yourself if they said no. Ask how it is.
+            answers: [very-good, i-like-it, i-dont-like-it]
+          - say: Say what you think. Say that the drink has no name yet, and ask for one.
+            answers: [i-dont-know]
+          - say: >-
+              Say the name of the drink, and that it is on the board of the café from today. Thank them.
   - villager: artisan
     thorns:
-      - id: workshop-plan
-        title: '{name} has a plan to get out.'
+      - id: workshop-stuck
+        title: '{name} is stuck in the workshop.'
         scene: >-
-          You are behind the thorns in your workshop in {village} with a great many tools and a plan to
-          get out. The plan needs the learner, and it gets more absurd with every step. Ask whether they
-          are strong, whether heights frighten them, whether they can hold a rope, one thing at a time,
-          and change the plan to fit whatever they answer.
-      - id: workshop-knocking
-        title: Something is knocking in {name}’s workshop.
-        scene: >-
-          Something is knocking inside a crate in your workshop in {village}, behind the thorns with
-          you, and you did not put anything in there. Ask the learner whether to open it, and do what
-          they say, one careful step at a time.
+          You have a workshop in {village}, where you make things out of wood. Three nights ago thorns grew over
+          its door, and you have been inside ever since. You have tried to cut them with your saw, but they are
+          too strong for it. You hear somebody outside the door. What you want is to get out.
+        beats:
+          - say: Say hello and that you cannot come out. Ask whether they will help you.
+            answers: [ill-help, 'yes', im-here]
+          - say: >-
+              Be relieved. Say your name, and that you have tried your saw on the thorns, but that they are too
+              strong for it. Ask what their name is.
+            answers: [my-name]
+          - say: >-
+              Greet them by their name. Some thorns have just let go, and you did not do anything: be surprised,
+              and ask whether that was the learner.
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say what you think it is: the thorns let go when the two of you understand each other, and that works
+              better than your saw. Ask whether they will go on talking with you.
+            answers: ['yes', ill-help, a-little]
+          - say: >-
+              Say that you can see their feet under the door now, and that they are very thin. Ask whether they are
+              a skeleton.
+            answers: ['yes', 'no', a-little]
+          - say: >-
+              Say that you are not afraid. Say that the door is moving and that you want to help the others once
+              you are out. Ask whether other neighbors are still stuck.
+            answers: ['yes', 'no', i-dont-know]
     freed:
       id: workshop-vane
       title: '{name} is making something for the roof.'
       scene: >-
-        The thorns have let go of your workshop in {village}. To celebrate, you are making a weathervane
-        for the roof: a rooster, a fish or a star. Offer exactly these three and let the learner choose.
-        Whatever they name goes up at once: say so, say how it turns in the wind, and what it sounds
-        like.
+        The thorns are gone from your workshop in {village}. You are making a weathervane, a figure that stands on
+        the roof and turns with the wind. It can be a rooster, a fish or a star.
+      beats:
+        - say: >-
+            Say that you are making a figure for your roof, and ask which one: a rooster, a fish or a star.
+          answers: [rooster, fish, star]
+        - say: >-
+            The figure they chose is on the roof now, and both of you can see it. Say so, and ask whether
+            they like it.
+          answers: [i-like-it, a-little, i-dont-like-it]
+        - say: Say that it turns with the wind. Ask whether the figure is big enough or too small.
+          answers: [very-good, small, big]
+        - say: >-
+            Say what you think about that. Name one neighbor who is free, and ask whether you should make
+            one for them too.
+          answers: ['yes', 'no', who-is-it]
+        - say: Ask which figure that one should be, a rooster, a fish or a star.
+          answers: [rooster, fish, star]
+        - say: Say that you are starting on it now, and thank them for the idea.
     later:
       - id: workshop-chair
-        title: '{name} has built a chair with five legs.'
+        title: '{name} has made a chair with five legs.'
+        inside: true
         scene: >-
-          You have finished a chair in your workshop in {village}, and it has five legs. You cannot say
-          how that happened. Ask the learner what to do about it, do it, and describe the chair now.
-      - id: workshop-machine
-        title: '{name}’s machine does what it likes.'
+          You have made a chair in your workshop in {village}, and it stands next to you. You did not count, and now
+          it has five legs instead of four.
+        beats:
+          - say: >-
+              Say that you have made a chair and that it has five legs, not four. Ask whether that is bad.
+            answers: ['yes', 'no', a-little]
+          - say: Say what you think about that. Ask whether you should take one leg off.
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Do what they said, and say how many legs the chair has now. Ask them to sit on it and to tell
+              you how it is.
+            answers: [very-good, i-like-it, i-dont-like-it]
+          - say: Say that it needs a color. Ask which one, red, blue or green.
+            answers: [red, blue, green]
+          - say: >-
+              Paint it, and say what the chair looks like now, legs and color. Ask whether they want to have
+              it.
+            answers: ['yes', 'no', how-much]
+          - say: Say what happens to the chair now, and that you will count the legs next time.
+      - id: workshop-hammer
+        title: '{name} cannot find the hammer.'
+        inside: true
         scene: >-
-          You have built a machine in your workshop in {village} that was meant to do one useful thing
-          and does another. Say what it does instead. Ask the learner which lever to pull, pull it, and
-          report.
-      - id: workshop-cloth
-        title: '{name} is hiding something under a cloth.'
-        scene: >-
-          Something stands under a cloth in your workshop in {village}, and it is a secret that you badly
-          want to tell. Let the learner guess, say whether they are getting closer, and let one detail
-          slip each time.
+          You cannot find your hammer in your workshop in {village}, and you need it today. It is in the pocket of
+          your own apron, but you do not know that until the end.
+        beats:
+          - say: Say that you cannot find your hammer, and ask whether they have seen it.
+            answers: ['yes', 'no', i-dont-know]
+          - say: Look on the table and say that it is not there. Ask whether it is by the door.
+            answers: ['yes', 'no', i-dont-know]
+          - say: Look by the door and say that it is not there either. Ask where else you should look.
+            answers: [over-there, i-dont-know, ill-help]
+          - say: >-
+              Look there too, and then find it at last: the hammer was in your own pocket. Say so and laugh.
+              Ask whether that happens to them too.
+            answers: ['yes', 'no', a-little]
+          - say: >-
+              Say that now you can finish a table for a neighbor. Ask whether it should be big or small.
+            answers: [big, small]
+          - say: Say that you are getting to work, and thank them for looking with you.
   - villager: gardener
     thorns:
-      - id: garden-voices
-        title: '{name} says the plants are talking.'
+      - id: garden-stuck
+        title: '{name} is stuck in the garden.'
         scene: >-
-          You have been alone among the thorns in your garden in {village} for so long that you
-          understand the plants, or think you do. Tell the learner what one of them has just said, ask
-          what they hear, and pass their answer on to the plant.
-      - id: garden-snails
-        title: '{name} is holding a snail race.'
-        scene: >-
-          Behind the thorns in your garden in {village} you are holding a snail race, because there is
-          nothing else to do. Two snails are waiting to start. Say what they are called, ask the learner
-          which one will win, and report on the race, which is slow.
+          You have a vegetable garden in {village}. Three nights ago thorns grew up all around it, and you have
+          been in the middle of them ever since, with your plants. The plants need water, but you cannot get to
+          the well. You hear somebody. What you want is to get out.
+        beats:
+          - say: Say hello and that you are in the garden. Ask whether they see you.
+            answers: ['yes', 'no', a-little]
+          - say: >-
+              Say your name, and that there are thorns all around you, so that you cannot get out. Ask what their
+              name is.
+            answers: [my-name]
+          - say: >-
+              Greet them by their name. Say that your plants need water, and that you cannot get to the well as long
+              as the thorns are there. Ask whether they will help you to get out.
+            answers: [ill-help, 'yes', a-little]
+          - say: >-
+              Thank them. Say how it works: the thorns let go when the two of you understand each other, and a few
+              have just done that. Ask whether they can see your plants now.
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that the plants have had no water for three days and look tired. Ask whether it has rained
+              anywhere near.
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say what that means for your plants. Say that you can see the well again, and ask whether they will
+              stay until you can get there.
+            answers: ['yes', im-here, ill-help]
     freed:
       id: garden-seeds
-      title: '{name} has saved some seeds.'
+      title: '{name} has seeds for one bed.'
       scene: >-
-        The thorns have let go of your garden in {village}. All this time you have had seeds in your
-        pocket: corn, tomatoes and flowers. There is room for one kind this season. Offer exactly these
-        three and let the learner choose. Whatever they name goes into the ground at once: say so, and
-        say what it will look like here when it has grown.
+        The thorns are gone from your garden in {village}. One bed is empty, and you have seeds for corn, tomatoes
+        and flowers. There is room for one of them.
+      beats:
+        - say: >-
+            Say that you have seeds and one empty bed. Ask what you should plant: corn, tomatoes or
+            flowers.
+          answers: [corn, tomatoes, flowers]
+        - say: >-
+            It is planted and has begun to grow, and both of you can see it. Say so, and ask whether they
+            like it.
+          answers: [i-like-it, a-little, i-dont-like-it]
+        - say: Say that the plants need water. Ask whether they will help you.
+          answers: [ill-help, 'yes', 'no']
+        - say: Water the plants. Say that you do that every day, and ask how many plants they can count.
+          answers: [five, eight, ten]
+        - say: >-
+            Say that you have counted as well, and whether you got the same. Ask whether they want some when
+            it is ready.
+          answers: ['yes', a-little, 'no']
+        - say: Thank them, and say that they should come back and see how it grows.
     later:
-      - id: garden-digger
-        title: Something is digging in {name}’s garden at night.
+      - id: garden-hole
+        title: Somebody has dug a hole in {name}’s garden.
         scene: >-
-          Something has been digging in your garden in {village} at night. Describe the hole. Ask the
-          learner what it could be, set a trap together out of whatever is at hand, and say what you find
-          in it.
-      - id: garden-giant
-        title: One of {name}’s plants will not stop growing.
+          Somebody dug a hole in your garden in {village} last night. It is next to your plants. It is small, and
+          there are the marks of small feet around it. It was a cat, but you do not know that yet.
+        beats:
+          - say: >-
+              Say that there is a hole in your garden and that it was not there yesterday. Ask whether they
+              know who did it.
+            answers: ['no', i-dont-know, 'yes']
+          - say: >-
+              Say that the hole is small and that there are marks of small feet. Ask whether it was a cat or
+              a dog.
+            answers: [a-cat, a-dog]
+          - say: >-
+              Look at the marks again and say that it was a cat. Ask what color the cat of the village is:
+              black, white or orange.
+            answers: [black, white, orange]
+          - say: >-
+              Say whose cat that is, or that you do not know one like that. Ask whether you should be angry
+              with it.
+            answers: ['yes', 'no', a-little]
+          - say: >-
+              Say that you are putting out some fish for the cat, away from the plants. Ask whether that is a
+              good idea.
+            answers: ['yes', very-good, 'no']
+          - say: Say that you are filling the hole now, and thank them.
+      - id: garden-harvest
+        title: '{name} is picking what has grown.'
         scene: >-
-          One plant in your garden in {village} will not stop growing, and it is as tall as a house now.
-          Ask the learner what to do about it, try exactly that, and report how tall it is afterward.
-      - id: garden-nose
-        title: '{name} can smell the weather.'
-        scene: >-
-          You can smell what the weather is going to do, and today your nose says that something
-          impossible is coming to {village}. Tell the learner what, ask what they would bring inside
-          first, and get ready for it together.
-# What the learner decides for somebody, by saying it in the scene that asks for it. The options
-# are phrases of the phrasebook, and any form of the word listed there counts. The village shows
-# what was chosen from then on, and `fact` is what everybody there knows about it.
+          What the learner chose for your garden in {village} has grown, and today you are picking it. The basket
+          stands next to you and is still empty.
+        beats:
+          - say: >-
+              Say what has grown and that you are picking it today. Ask whether they will help you.
+            answers: [ill-help, 'yes', 'no']
+          - say: Pick with them. Ask how many are in the basket now.
+            answers: [five, seven, ten]
+          - say: >-
+              Say the number again. Name two neighbors, and ask which of them should get some.
+            answers: [i-dont-know]
+          - say: Say that this neighbor will be glad. Ask whether they want some themselves.
+            answers: ['yes', a-little, 'no']
+          - say: Give them some, and ask how it is.
+            answers: [very-good, i-like-it, i-dont-like-it]
+          - say: Say that there will be more next time, and thank them for their work.
+# What the learner decides for somebody, by saying it in the scene that asks for it. `about` is what there is to
+# decide, and the options are phrases of the phrasebook; an AI finds out which of them somebody means (see
+# prompts/conversation/hearing.yaml). The village shows what was chosen from then on, and `fact` is what
+# everybody there knows about it.
 wishes:
   - id: square
     villager: greeter-neighbor
     scene: square-party
+    about: what goes on the empty square
     options: [flowers, lights, music]
     fact: 'There is something new in the square, and the learner chose it: {choice}.'
   - id: awning
     villager: shopkeeper
     scene: shop-awning
+    about: what color the new awning of the shop has
     options: [red, blue, green]
     fact: 'The shop has a new awning, in the color the learner chose: {choice}.'
   - id: cat
     villager: home-neighbor
     scene: home-cat
+    about: which of the young cats comes to the cottage, by its color
     options: [black, white, orange]
-    fact: 'A cat lives at the cottage now. The learner saw it first. Its color is {choice}.'
+    fact: 'A cat lives at the cottage now, the one the learner chose. Its color is {choice}.'
   - id: sign
     villager: barista
     scene: cafe-sign
+    about: what the new sign of the café shows
     options: [coffee, chocolate, ice-cream]
-    fact: 'The café has a new sign and a specialty, which the learner chose: {choice}.'
+    fact: 'The café has a new sign and is known for what the learner chose: {choice}.'
   - id: vane
     villager: artisan
     scene: workshop-vane
+    about: which figure goes on the roof of the workshop
     options: [rooster, fish, star]
     fact: 'On the roof of the workshop there is a weathervane in the shape the learner chose: {choice}.'
   - id: bed
     villager: gardener
     scene: garden-seeds
+    about: what is planted in the empty bed of the garden
     options: [corn, tomatoes, flowers]
     fact: 'What the learner chose is growing in the garden: {choice}.'

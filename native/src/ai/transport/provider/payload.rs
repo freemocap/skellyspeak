@@ -170,7 +170,7 @@ pub fn dispatch_payload(
     output: RequestOutput<'_>,
 ) -> Result<serde_json::Value> {
     if let Some(decisions) = &dispatch.decisions {
-        return Ok(decisions.clone());
+        return Ok(decisions.body.clone());
     }
     let mut body =
         payload_with_output(&dispatch.model, &dispatch.messages, dispatch.route, output)?;

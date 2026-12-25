@@ -1,18 +1,21 @@
 //! What a villager knows as they speak: how things stand in the village at that moment. It is what
 //! keeps a conversation about this place, whatever the learner has made of it so far.
-use super::thorns::{self, Place};
-use super::wishes;
-use crate::configuration::{Registry, VisitFacts, stories::Wish};
+use super::here::Here;
+use super::thorns::Place;
+use crate::configuration::{Registry, VisitFacts, stories::Wish, world::LocationRole};
 use crate::model::Result;
-use rusqlite::Connection;
+use rusqlite::{Connection, params};
 
 /// Who is speaking, and in which conversation.
 pub(super) struct Speaker<'a> {
-    pub village: &'a str,
-    /// Which of the village's people they are, and where they belong.
-    pub villager: &'a str,
+    /// Where they belong.
     pub home: &'a str,
+    pub contact: &'a str,
     pub conversation: &'a str,
+    /// It is held inside their place.
+    pub inside: bool,
+    /// What the learner has decided in it, maybe before the village shows it.
+    pub chosen: Option<(&'a Wish, String)>,
 }
 
 fn lower_first(text: &str) -> String {
@@ -22,13 +25,21 @@ fn lower_first(text: &str) -> String {
     })
 }
 
-/// "a, b or c", for the AI.
-fn either(options: &[String]) -> String {
-    match options {
-        [] => String::new(),
-        [only] => only.clone(),
-        [first @ .., last] => format!("{} or {last}", first.join(", ")),
-    }
+pub(super) fn called(place: &Place) -> String {
+    format!("the {}", lower_first(&place.name))
+}
+
+/// What a thing is, by its label in the shop or by the phrase that orders it.
+pub(super) fn thing(config: &Registry, item: &str) -> String {
+    let label = match config.village_templates().shop_item(item) {
+        Some(good) => good.label.as_str(),
+        None => {
+            let mut phrases = config.phrasebook().phrases.iter();
+            let phrase = phrases.find(|phrase| phrase.id == item);
+            phrase.map_or(item, |phrase| phrase.meaning.as_str())
+        }
+    };
+    lower_first(label)
 }
 
 /// The time of day by the sun, which is also what lights the village on screen, and the season
@@ -67,25 +78,25 @@ fn moment(
 pub(super) fn known(
     db: &Connection,
     config: &Registry,
+    here: &Here,
     speaker: &Speaker<'_>,
 ) -> Result<Vec<String>> {
     let words: &VisitFacts = &config.conversation_prompt().visit.facts;
-    let places = thorns::places(db, config, speaker.village)?;
+    let places = &here.places;
     let (name, latitude, longitude, hour, month): (String, f64, f64, f64, u32) = db.query_row(
         "SELECT name,globe_lat,globe_lon,
                 CAST(strftime('%H','now') AS REAL)+CAST(strftime('%M','now') AS REAL)/60.0,
                 CAST(strftime('%m','now') AS INTEGER)
          FROM villages WHERE id=?1",
-        [speaker.village],
+        [&here.village],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
     )?;
     let people = db
         .prepare("SELECT slot_id,display_name FROM village_npcs WHERE village_id=?1")?
-        .query_map([speaker.village], |r| {
+        .query_map([&here.village], |r| {
             Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    let called = |place: &Place| format!("the {}", lower_first(&place.name));
     let with = |place: &Place| match people.iter().find(|(slot, _)| *slot == place.slot) {
         Some((_, person)) => format!("{} ({person})", called(place)),
         None => called(place),
@@ -122,9 +133,42 @@ pub(super) fn known(
                     .replace("{gone}", &own.gone.to_string())
                     .replace("{all}", &own.all.to_string()),
             );
-        } else if begun.is_some() && own.opened > begun {
-            facts.push(words.freed.replace("{place}", &called(own)));
+        } else {
+            let where_they_are = if speaker.inside {
+                &words.inside
+            } else {
+                &words.outside
+            };
+            facts.push(where_they_are.replace("{place}", &called(own)));
+            if speaker.inside && own.role == LocationRole::Cafe {
+                facts.push(words.guests.clone());
+            }
+            if begun.is_some() && own.opened > begun {
+                facts.push(words.freed.replace("{place}", &called(own)));
+            }
         }
+    }
+    let had = |kind: &str, same: &str, from: &str| -> Result<Vec<String>> {
+        let items = db
+            .prepare(&format!(
+                "SELECT item_id FROM village_deeds d
+                 WHERE d.kind=?1 AND d.done_at IS NOT NULL AND {same} ORDER BY d.sequence DESC LIMIT 4"
+            ))?
+            .query_map(params![kind, from], |r| r.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(items.iter().rev().map(|item| thing(config, item)).collect())
+    };
+    let served = had("order", "d.conversation_id=?2", speaker.conversation)?;
+    if !served.is_empty() {
+        facts.push(words.served.replace("{items}", &served.join(", ")));
+    }
+    let gifts = had(
+        "gift",
+        "d.npc_id=(SELECT id FROM village_npcs WHERE contact_id=?2)",
+        speaker.contact,
+    )?;
+    if !gifts.is_empty() {
+        facts.push(words.gifts.replace("{items}", &gifts.join(", ")));
     }
     let cleared = db
         .prepare(
@@ -158,40 +202,33 @@ pub(super) fn known(
     } else if places.iter().all(|place| !place.closed()) {
         facts.push(words.all_open.clone());
     }
-    facts.extend(chosen(db, config, speaker, &places)?);
+    facts.extend(chosen(config, here, speaker));
     Ok(facts)
 }
 
-/// What the learner has decided for people here, and what the speaker still wants decided.
-fn chosen(
-    db: &Connection,
-    config: &Registry,
-    speaker: &Speaker<'_>,
-    places: &[Place],
-) -> Result<Vec<String>> {
-    let meaning = |option: &str| {
-        let phrase = config.phrasebook().phrases.iter().find(|p| p.id == option);
-        phrase.map_or_else(|| option.to_owned(), |phrase| lower_first(&phrase.meaning))
-    };
+/// What the learner has decided for people here, a moment ago or before.
+fn chosen(config: &Registry, here: &Here, speaker: &Speaker<'_>) -> Vec<String> {
     let stories = config.stories();
-    let decided = wishes::decided(db, speaker.village)?;
-    let mut facts: Vec<String> = decided
+    let mut facts: Vec<String> = here
+        .decided
         .iter()
-        .filter_map(|(wish, option)| {
-            let wish = stories.wishes.iter().find(|known| known.id == *wish)?;
-            Some(wish.fact.replace("{choice}", &meaning(option)))
+        .filter_map(|decision| {
+            let wish = stories
+                .wishes
+                .iter()
+                .find(|wish| wish.id == decision.wish)?;
+            Some(
+                wish.fact
+                    .replace("{choice}", &thing(config, &decision.option)),
+            )
         })
         .collect();
-    let free = places
-        .iter()
-        .any(|place| place.slot == speaker.home && !place.closed());
-    let undecided = |wish: &&Wish| free && decided.iter().all(|(id, _)| *id != wish.id);
-    if let Some(wish) = stories.wish_of(speaker.villager).filter(undecided) {
-        let options: Vec<String> = wish.options.iter().map(|option| meaning(option)).collect();
-        let words = &config.conversation_prompt().visit.facts;
-        facts.push(words.undecided.replace("{options}", &either(&options)));
+    if let Some((wish, option)) = &speaker.chosen
+        && here.decision(&wish.id).is_none()
+    {
+        facts.push(wish.fact.replace("{choice}", &thing(config, option)));
     }
-    Ok(facts)
+    facts
 }
 
 #[cfg(test)]
@@ -223,12 +260,5 @@ mod tests {
         assert_eq!(moment(-40.0, 0.0, 12.0, 1).1, Some("summer"));
         assert_eq!(moment(-40.0, 0.0, 12.0, 6).1, Some("winter"));
         assert_eq!(moment(17.0, 0.0, 12.0, 1).1, None);
-    }
-
-    #[test]
-    fn choices_read_like_a_question() {
-        let options = ["red", "blue", "green"].map(str::to_owned);
-        assert_eq!(either(&options), "red, blue or green");
-        assert_eq!(either(&options[..2]), "red or blue");
     }
 }

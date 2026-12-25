@@ -6,13 +6,15 @@ import { messageKey } from '../localization/messages'
 export type StatusWords = readonly [string, string, string]
 
 /// Steps the recorded operations do not name: the recording, the send, the
-/// queue, a prose reply's request and its token stream, and the connection.
+/// queue, finding out what a message to a villager does, a prose reply's request
+/// and its token stream, and the connection.
 /// Every wording names the machinery at work, so the line teaches how a turn
 /// is made to anyone who glances at it.
 export const STEP_WORDS = {
   transcribe: [messageKey('Transcribing recorded audio…'), messageKey('Transcribing audio…'), messageKey('Transcribing…')],
   schedule: [messageKey('Scheduling reply turn…'), messageKey('Scheduling turn…'), messageKey('Scheduling…')],
   dispatch: [messageKey('Awaiting request dispatch…'), messageKey('Awaiting dispatch…'), messageKey('Queued…')],
+  hearing: [messageKey('Classifying message intent…'), messageKey('Classifying intent…'), messageKey('Classifying…')],
   replyRequest: [messageKey('Generating partner reply…'), messageKey('Generating reply…'), messageKey('Generating…')],
   replyStream: [messageKey('Streaming reply tokens…'), messageKey('Receiving reply…'), messageKey('Streaming…')],
   coachRequest: [messageKey('Generating coach reply…'), messageKey('Generating reply…'), messageKey('Generating…')],
@@ -26,6 +28,9 @@ export const STEP_WORDS = {
 
 const SPEECH: StatusWords = [messageKey('Synthesizing partner voice…'), messageKey('Synthesizing voice…'), messageKey('Synthesizing…')]
 const BUFFERING: StatusWords = [messageKey('Buffering partner voice…'), messageKey('Buffering voice…'), messageKey('Buffering…')]
+
+/// The operation an answer waits for first; everything else beside it is help with the message.
+const HEARING = 'conversation.hear-message'
 
 /// What one recording surface is doing. Chat supplies its turns; Practice has
 /// none and reports its attempts' transcription and its cards' audio.
@@ -78,6 +83,8 @@ function runningWork(turns: AiStatusInput['turns']): AiStatusLine | null {
       const words = streamed ? (coach ? STEP_WORDS.coachStream : STEP_WORDS.replyStream) : (coach ? STEP_WORDS.coachRequest : STEP_WORDS.replyRequest)
       return line(`${streamed ? 'stream' : 'request'}:${turn.id}:${reply}`, words, { kinds: [reply], announce: !streamed })
     }
+    const hearing = running.find(node => graph.artifact.definition.nodes[node]?.operation.endsWith(`:${HEARING}`))
+    if (hearing) return line(`hear:${turn.id}`, STEP_WORDS.hearing, { kinds: [hearing], announce: true })
     return line(`run:${turn.id}:${running.join(':')}`, null, { kinds: running })
   }
   return null

@@ -18,7 +18,25 @@ def test_decisions_reserve_repeated_state_and_adapt_usage_without_losing_origina
     validated = decisions.request(request)
     assert validated.payload == request
     assert validated.reserve_micros > 0
-    assert decisions.endpoint('https://openrouter.ai/api/v1') == 'https://openrouter.ai/api/alpha/decisions'
+    assert decisions.endpoint('https://openrouter.ai/api/v1') == 'https://openrouter.ai/api/v1/decisions'
+
+
+@pytest.mark.parametrize('model', ['typesafe/jev-1.13', 'typesafe/jev-1.16'])
+def test_every_reviewed_version_is_carried_as_it_was_asked_for(model):
+    body = fixture() | {'model': model}
+    assert decisions.request(body).payload['model'] == model
+
+
+@pytest.mark.parametrize('model', ['typesafe/jev-latest', '~typesafe/jev-latest', 'typesafe/jev-1.14', '', None, 1])
+def test_versions_nobody_has_reviewed_are_refused(model):
+    with pytest.raises(HTTPException):
+        decisions.request(fixture() | {'model': model})
+
+
+def test_an_endpoint_needs_the_api_base():
+    for base in ['https://openrouter.ai', 'https://openrouter.ai/api/v1/chat']:
+        with pytest.raises(ValueError):
+            decisions.endpoint(base)
 
 
 
@@ -39,7 +57,7 @@ def test_invalid_requests_rejected_before_admission(change):
 def test_grouped_decisions_do_not_accept_streaming_deltas():
     body = {'version': 3, 'items': [{'operation_id': 'a' * 32, 'attempt_id': '1234567890-' + 'b' * 32, 'request': fixture()}]}
     parsed = grouped.parse(body, max_tokens=2048)
-    assert parsed[0].contract.payload['model'] == decisions.MODEL
+    assert parsed[0].contract.payload['model'] in decisions.MODELS
     body['items'][0]['deltas'] = True
     with pytest.raises(HTTPException):
         grouped.parse(body, max_tokens=2048)

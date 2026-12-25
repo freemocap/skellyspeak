@@ -82,11 +82,11 @@ async fn native_assessment_preserves_distributions_and_source_without_publishing
                     .unwrap();
                 assert_eq!(wire.model, assessment_adapter::MODEL);
                 assert_eq!(
-                    wire.decisions.as_ref().unwrap()["state"]["currentLearnerMessage"],
+                    wire.decisions.as_ref().unwrap().body["state"]["currentLearnerMessage"],
                     "Exact learner source"
                 );
                 assert_eq!(
-                    wire.decisions.as_ref().unwrap()["questions"]
+                    wire.decisions.as_ref().unwrap().body["questions"]
                         .as_object()
                         .unwrap()
                         .len(),

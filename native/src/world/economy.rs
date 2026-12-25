@@ -1,8 +1,9 @@
-//! Spending: shop purchases, gifts and building upgrades. Each runs inside the
-//! caller's transaction, after earnings have been settled.
+//! Spending with a press: pointing at something on the shop's shelf, and building. Each runs inside
+//! the caller's transaction, after earnings have been settled. Whatever is bought or given by saying
+//! so is in `deeds`.
 use super::{
-    GiveItemInput, GiveItemResult, PurchaseMode, PurchaseShopItemInput, PurchaseShopItemResult,
-    UpgradeBuildingInput, UpgradeBuildingResult, earnings, snapshot, store,
+    PurchaseMode, PurchaseShopItemInput, PurchaseShopItemResult, UpgradeBuildingInput,
+    UpgradeBuildingResult, earnings, snapshot, store,
 };
 use crate::configuration::Registry;
 use crate::model::{AppError, ErrorCode, Result};
@@ -30,9 +31,8 @@ fn afford(db: &Connection, learner: &str, cost: u32) -> Result<()> {
     Ok(())
 }
 
-/// Buys one item from a village's shop. Pointing at it costs the full price; the
-/// language price uses up one understood turn with the shopkeeper, which is also
-/// what the ledger records as the reason the lower price applied.
+/// Buys one item from a village's shop by pointing at it, which costs the full price. The lower one
+/// is for whoever asks for it in a talk; see `deeds`.
 pub fn purchase_shop_item(
     db: &Connection,
     session_id: &str,
@@ -65,57 +65,36 @@ pub fn purchase_shop_item(
             item.required_shop_tier, item.label
         )));
     }
-    let (source_kind, source, friendship) = match input.purchase_mode {
-        PurchaseMode::TargetLanguage => (
-            "turn",
-            earnings::unspent_turn(db, &learner, &shopkeeper)?
-                .ok_or_else(|| refuse("Ask the shopkeeper for it first."))?,
-            policy.shop_pricing.target_language_friendship_bonus,
-        ),
-        PurchaseMode::GestureAssisted if policy.shop_pricing.gesture_assisted_allowed => (
-            "transaction",
-            input.action_id.clone(),
-            policy.shop_pricing.gesture_friendship_bonus,
-        ),
+    match input.purchase_mode {
+        PurchaseMode::GestureAssisted if policy.shop_pricing.gesture_assisted_allowed => {}
         PurchaseMode::GestureAssisted => {
             return Err(refuse("This shop only sells to people who ask."));
         }
+        PurchaseMode::TargetLanguage => return Err(refuse("Ask the shopkeeper for it.")),
         PurchaseMode::RewardDrop | PurchaseMode::Gift => {
             return Err(refuse("The shop does not hand out rewards or gifts."));
         }
-    };
-    let via_language = input.purchase_mode == PurchaseMode::TargetLanguage;
-    let price = policy.effective_shop_price(item.base_cost, via_language);
-    afford(db, &learner, price)?;
-    let repeated: bool = db.query_row(
-        "SELECT EXISTS(SELECT 1 FROM currency_ledger
-         WHERE learner_id=?1 AND reason='shop_purchase' AND json_extract(metadata_json,'$.actionId')=?2)",
-        params![learner, input.action_id],
-        |r| r.get(0),
-    )?;
-    let entry = if repeated {
-        None
-    } else {
-        earnings::record(
-            db,
-            &learner,
-            config,
-            earnings::Entry {
-                village: Some(&input.village_id),
-                delta: -i64::from(price),
-                reason: "shop_purchase",
-                source_kind,
-                source: &source,
-                details: serde_json::json!({
-                    "actionId": input.action_id,
-                    "itemId": item.id,
-                    "purchaseMode": input.purchase_mode.as_str(),
-                    "baseCost": item.base_cost,
-                    "effectiveCost": price,
-                }),
-            },
-        )?
     }
+    let friendship = policy.shop_pricing.gesture_friendship_bonus;
+    let price = item.base_cost;
+    afford(db, &learner, price)?;
+    let entry = earnings::record(
+        db,
+        &learner,
+        config,
+        earnings::Entry {
+            village: Some(&input.village_id),
+            delta: -i64::from(price),
+            reason: "shop_purchase",
+            source_kind: "transaction",
+            source: &input.action_id,
+            details: serde_json::json!({
+                "kind": "goods",
+                "itemId": item.id,
+                "purchaseMode": input.purchase_mode.as_str(),
+            }),
+        },
+    )?
     .ok_or_else(|| {
         AppError::new(
             ErrorCode::Conflict,
@@ -142,89 +121,13 @@ pub fn purchase_shop_item(
         &shopkeeper,
         friendship,
     )?;
-    store::advance_onboarding(
-        db,
-        &learner,
-        &[
-            "visit_welcome_center",
-            "greet_neighbor",
-            "visit_shop_and_buy",
-        ],
-        "completed",
-    )?;
+    store::shopped(db, &learner)?;
     Ok(PurchaseShopItemResult {
         snapshot: snapshot::read_world_snapshot(db, session_id, config)?,
         item_id: item.id.clone(),
         coins_spent: price,
-        discount_saved: item.base_cost - price,
         friendship_gained: friendship,
         purchase_mode: input.purchase_mode,
-    })
-}
-
-/// Hands an item from the bag to a villager. It leaves the bag for good; the
-/// ledger keeps the record of having bought it.
-pub fn give_item(
-    db: &Connection,
-    session_id: &str,
-    config: &Registry,
-    input: GiveItemInput,
-) -> Result<GiveItemResult> {
-    let learner = store::learner_id(db)?;
-    store::village_exists(db, &learner, &input.village_id)?;
-    earnings::settle(db, &learner, config)?;
-    let lives_here: bool = db.query_row(
-        "SELECT EXISTS(SELECT 1 FROM village_npcs WHERE id=?1 AND village_id=?2)",
-        params![input.npc_id, input.village_id],
-        |r| r.get(0),
-    )?;
-    if !lives_here {
-        return Err(AppError::new(
-            ErrorCode::NotFound,
-            "That villager could not be found.",
-        ));
-    }
-    let item_id: String = db
-        .query_row(
-            "SELECT item_id FROM village_inventory WHERE id=?1 AND learner_id=?2",
-            params![input.inventory_id, learner],
-            |r| r.get(0),
-        )
-        .optional()?
-        .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That item is no longer in your bag."))?;
-    let item = config
-        .village_templates()
-        .shop_item(&item_id)
-        .ok_or_else(|| {
-            AppError::new(
-                ErrorCode::Storage,
-                format!("Unknown shop item '{item_id}'."),
-            )
-        })?;
-    if db.execute(
-        "DELETE FROM village_inventory WHERE id=?1 AND quantity=1",
-        [&input.inventory_id],
-    )? == 0
-    {
-        db.execute(
-            "UPDATE village_inventory SET quantity=quantity-1 WHERE id=?1",
-            [&input.inventory_id],
-        )?;
-    }
-    let new_heart = earnings::befriend(
-        db,
-        &learner,
-        config,
-        &input.village_id,
-        &input.npc_id,
-        item.npc_gift_bonus,
-    )?;
-    Ok(GiveItemResult {
-        snapshot: snapshot::read_world_snapshot(db, session_id, config)?,
-        npc_id: input.npc_id,
-        item_id,
-        friendship_gained: item.npc_gift_bonus,
-        new_heart,
     })
 }
 

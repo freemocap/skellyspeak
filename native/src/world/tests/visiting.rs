@@ -1,20 +1,7 @@
 //! A visit: how long it lasts, how it ends, and what the next one remembers.
 use super::*;
-use crate::conversations::conversation_prompt::{Visit, VisitStage};
+use crate::conversations::visit_prompt::Cue;
 use crate::model::{Difficulty, HelpAmount, PracticeSettings};
-
-fn coming(workspace: &Store, chat: &OpenNpcConversationResult, replaced: Option<&str>) -> Visit {
-    visits::for_turn(
-        &workspace.connection,
-        &workspace.config,
-        &chat.contact_id,
-        &chat.conversation_id,
-        replaced,
-        false,
-    )
-    .unwrap()
-    .unwrap()
-}
 
 fn settings(workspace: &Store, conversation: &str) -> PracticeSettings {
     let raw: String = workspace
@@ -55,28 +42,39 @@ fn a_visit_ends_in_a_goodbye_and_the_next_one_remembers_it() {
     let (_dir, workspace) = world();
     let village = found(&workspace, "oaxaca-valley", None);
     let neighbor = role(&village, "greeter-neighbor");
-    assert_eq!((neighbor.visits, neighbor.visit_replies), (0, 6));
+    assert_eq!((neighbor.visits, neighbor.talk.replies), (0, Some(5)));
     let first = talk(&workspace, &village.id, &neighbor.id);
-    let mut stages = Vec::new();
-    for said in 0..7 {
-        stages.push(coming(&workspace, &first, None).stage);
-        if said < 6 {
+    let mut ends = Vec::new();
+    for said in 0..6 {
+        // Whoever has said what they want there is told about it.
+        let (text, does) = if said == 0 {
+            ("Flores".to_owned(), "choose flowers")
+        } else {
+            (format!("user in turn-{said}"), "")
+        };
+        ends.push(match coming(&workspace, &first, &text, does).cue {
+            Cue::Say(_) => "goes on",
+            Cue::Goodbye(Some(_)) => "goodbye",
+            Cue::Staying => "stays",
+            other => panic!("{other:?}"),
+        });
+        if said < 5 {
             // The visit is still going, so walking up again carries on with it.
             let again = talk(&workspace, &village.id, &neighbor.id);
             assert_eq!(again.conversation_id, first.conversation_id);
-            answer(&workspace, &first.conversation_id, &format!("turn-{said}"));
+            let turn = format!("turn-{said}");
+            exchange(&workspace, &first, &turn, &text, does);
         }
     }
-    use VisitStage::*;
     assert_eq!(
-        stages,
+        ends,
         [
-            Talking, Talking, Talking, Talking, Closing, Goodbye, Staying
+            "goes on", "goes on", "goes on", "goes on", "goodbye", "stays"
         ]
     );
     let met = look_around(&workspace);
     let met = role(&met.villages[0], "greeter-neighbor");
-    assert_eq!((met.visits, met.visit_open), (1, false));
+    assert_eq!((met.visits, met.talk.open), (1, false));
 
     let second = talk(&workspace, &village.id, &neighbor.id);
     assert_ne!(second.conversation_id, first.conversation_id);
@@ -95,16 +93,16 @@ fn a_visit_ends_in_a_goodbye_and_the_next_one_remembers_it() {
         topic(&first.conversation_id),
         topic(&second.conversation_id)
     );
-    let visit = coming(&workspace, &second, None);
-    assert_eq!((visit.stage, visit.earlier), (Talking, 1));
+    let visit = beginning(&workspace, &second);
+    assert_eq!(visit.earlier, 1);
     let remembered: Vec<_> = visit
         .remembered
         .iter()
         .map(|message| message.content.as_str())
         .collect();
     assert_eq!(remembered.len(), 6);
-    assert_eq!(remembered[0], "user in turn-3");
-    assert_eq!(remembered[5], "assistant in turn-5");
+    assert_eq!(remembered[0], "user in turn-2");
+    assert_eq!(remembered[5], "assistant in turn-4");
 }
 
 #[test]
@@ -126,10 +124,10 @@ fn a_visit_left_alone_for_long_enough_is_over() {
     answer(&workspace, &first.conversation_id, "hello");
     let sooner = said(11);
     assert_eq!(sooner.conversation_id, first.conversation_id);
-    assert!(role(&sooner.snapshot.villages[0], "shopkeeper").visit_open);
+    assert!(role(&sooner.snapshot.villages[0], "shopkeeper").talk.open);
     let later = said(13);
     assert_ne!(later.conversation_id, first.conversation_id);
-    assert!(!role(&later.snapshot.villages[0], "shopkeeper").visit_open);
+    assert!(!role(&later.snapshot.villages[0], "shopkeeper").talk.open);
     // Nobody has said anything in the new one yet, so it waits as it is.
     assert_eq!(said(200).conversation_id, later.conversation_id);
 }
@@ -163,7 +161,7 @@ fn a_hello_nobody_answered_is_said_again() {
     let later = come_by();
     assert_ne!(later.conversation_id, second);
     let villager = role(&later.snapshot.villages[0], "greeter-neighbor");
-    assert_eq!((villager.visits, villager.visit_open), (0, false));
+    assert_eq!((villager.visits, villager.talk.open), (0, false));
 }
 
 #[test]
@@ -171,15 +169,20 @@ fn saying_something_differently_does_not_use_up_a_reply() {
     let (_dir, workspace) = world();
     let village = found(&workspace, "oaxaca-valley", None);
     let guide = role(&village, "guide");
-    assert_eq!(guide.visit_replies, 3);
+    assert_eq!(guide.talk.replies, Some(3));
     let chat = talk(&workspace, &village.id, &guide.id);
     answer(&workspace, &chat.conversation_id, "one");
     answer(&workspace, &chat.conversation_id, "two");
-    assert_eq!(coming(&workspace, &chat, None).stage, VisitStage::Goodbye);
-    assert_eq!(
-        coming(&workspace, &chat, Some("two")).stage,
-        VisitStage::Closing
-    );
+    let next = |replaced: Option<&str>| {
+        listened(
+            visit(&workspace, &chat, replaced, Some("Sí")),
+            &workspace,
+            "",
+        )
+        .cue
+    };
+    assert!(matches!(next(None), Cue::Goodbye(_)));
+    assert!(matches!(next(Some("two")), Cue::Say(_)));
 }
 
 #[test]
@@ -196,7 +199,7 @@ fn a_finished_visit_pays_once() {
         let world = look_around(&workspace);
         let paid = finished(&world);
         assert_eq!((paid.len(), paid[0].delta), (1, 10));
-        assert_eq!(role(&world.villages[0], "guide").friendship_xp, 7);
+        assert_eq!(role(&world.villages[0], "guide").friendship_xp, 10);
         answer(&workspace, &chat.conversation_id, extra);
     }
 }
@@ -330,7 +333,7 @@ fn partners_who_do_not_live_in_a_village_are_not_on_a_visit() {
             "somebody-else",
             "chat",
             None,
-            true
+            None
         )
         .unwrap()
         .is_none()

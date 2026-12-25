@@ -1,8 +1,6 @@
 import type {
   CreateVillageInput,
   Difficulty,
-  GiveItemInput,
-  GiveItemResult,
   OpenNpcConversationResult,
   PurchaseShopItemInput,
   PurchaseShopItemResult,
@@ -26,12 +24,10 @@ export const setActiveVillage = (sessionId: string, villageId: string) =>
 export const purchaseShopItem = (sessionId: string, input: PurchaseShopItemInput) =>
   invoke<PurchaseShopItemResult>('purchase_shop_item', { sessionId, input })
 
-export const giveItem = (sessionId: string, input: GiveItemInput) =>
-  invoke<GiveItemResult>('give_item', { sessionId, input })
-
 export const upgradeBuilding = (sessionId: string, input: UpgradeBuildingInput) =>
   invoke<UpgradeBuildingResult>('upgrade_building', { sessionId, input })
 
-/** `difficulty` is the level the learner asks to talk at, or null for the one they are at. */
-export const openNpcConversation = (sessionId: string, villageId: string, npcId: string, difficulty: Difficulty | null) =>
-  invoke<OpenNpcConversationResult>('open_npc_conversation', { sessionId, villageId, npcId, difficulty })
+/** `inside` is whether the learner is in that villager's room, and `difficulty` the level they ask to
+ * talk at, or null for the one they are at. */
+export const openNpcConversation = (sessionId: string, villageId: string, npcId: string, inside: boolean, difficulty: Difficulty | null) =>
+  invoke<OpenNpcConversationResult>('open_npc_conversation', { sessionId, villageId, npcId, inside, difficulty })

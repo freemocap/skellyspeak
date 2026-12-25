@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react
 import { useI18n } from '../../components/localization/i18n'
 import { languageLabel } from '../../domain/language/language-label'
 import { darkness, sunHeight } from '../../domain/world/sun'
-import type { CreateVillageInput, Difficulty, VillageView } from '../../generated/contracts'
+import type { CreateVillageInput, VillageView } from '../../generated/contracts'
 import { languageFor } from '../../platform/ipc/tauri'
 import { useVisibleEffort } from '../../state/learning/EffortProgressContext'
 import { practise } from '../../state/settings/practised-language'
 import { useSettingsStore } from '../../state/settings/settings'
 import { useNavigationStore } from '../../state/navigation/navigation'
-import { useWorldStore } from '../../state/world/world'
+import { useWorldStore, type Coming } from '../../state/world/world'
 import { GlobeScene, type GlobeHandle } from './globe/GlobeScene'
 import { Passage, type Heading, type PassageHandle } from './Passage'
 import { whereSpoken } from './residents'
@@ -152,8 +152,8 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     else if (scene.kind === 'globe') setScene({ ...scene, showing: place.id })
   })
 
-  async function talk(villageId: string, npcId: string, errand: string | null, difficulty: Difficulty | null): Promise<boolean> {
-    const opened = await talkTo(villageId, npcId, errand, difficulty)
+  async function talk(villageId: string, npcId: string, coming: Coming): Promise<boolean> {
+    const opened = await talkTo(villageId, npcId, coming)
     if (!opened) return false
     try {
       await onTalk(opened.conversationId)
@@ -166,7 +166,9 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   }
 
   const [water, setWater] = useState(0)
-  useWorldSound({ active, catalog, village: village ?? null, now, water, talking: held !== null })
+  /** The turn at which the learner went into a building, as long as they are in there. */
+  const [indoors, setIndoors] = useState<number | null>(null)
+  useWorldSound({ active, catalog, village: village ?? null, now, water, talking: held !== null, indoors: indoors !== null && indoors === scene?.turn })
 
   const failed = useCallback((reason: unknown) => setBroken({ error: reason }), [])
   const hold = useCallback((handle: GlobeHandle | null) => { globe.current = handle }, [])
@@ -176,7 +178,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     {catalog && snapshot && scene?.kind === 'globe' && <GlobeScene key={scene.turn} catalog={catalog} snapshot={snapshot} busy={busy} active={active} now={now} language={practising}
       arriving={scene.from} showing={scene.showing ?? null} onReady={ready} onFailed={failed} onVisit={enter} onFound={input => void found(input)} onLearn={learn} onRules={() => setRules(true)} handle={hold} />}
     {catalog && snapshot && village && <TownScene key={scene!.turn} catalog={catalog} snapshot={snapshot} village={village} active={active} now={now} talk={held}
-      onReady={ready} onFailed={failed} onLeave={() => leave(village)} onRules={() => setRules(true)} onTalk={(npcId, errand, difficulty) => talk(village.id, npcId, errand, difficulty)} onWater={setWater} />}
+      onReady={ready} onFailed={failed} onLeave={() => leave(village)} onRules={() => setRules(true)} onTalk={(npcId, coming) => talk(village.id, npcId, coming)} onWater={setWater} onIndoors={inside => setIndoors(inside ? scene!.turn : null)} />}
     <Passage ref={passage} first={home && headingFor(home)} />
     {rules && catalog && snapshot && <><div className="world-dim" /><WorldRules catalog={catalog} onClose={() => setRules(false)} /></>}
     {error && <Trouble {...snapshot ? { onDismiss: dismissError } : { onRetry: () => void load() }}>{error}</Trouble>}
