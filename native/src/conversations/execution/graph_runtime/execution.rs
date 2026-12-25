@@ -410,8 +410,7 @@ impl Runtime {
         let Some(engine) = self.engines.get_mut(engine_id) else {
             return Ok(());
         };
-        let (bytes, events) = engine.checkpoint_usage();
-        if bytes < limits().checkpoint.bytes / 4 && events < limits().checkpoint.events / 4 {
+        if !graph_store::history_is_due(engine) {
             return Ok(());
         }
         let mut adapter = TransactionStore::new(
