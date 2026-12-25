@@ -69,6 +69,8 @@ export function recordCanvases() {
     }
   })
   return {
+    /** Everything that has been drawn on a canvas. */
+    on: (canvas: HTMLCanvasElement): readonly Stroke[] => contextOf(canvas).strokes,
     /** What was drawn on a canvas while something ran. */
     during(canvas: HTMLCanvasElement, run: () => void): Stroke[] {
       const context = contextOf(canvas)

@@ -10,11 +10,13 @@ import { SHEET_ROW } from './folk'
 import { cloudShade, daylight, lampPool, lampStrength } from './light'
 import { picture, type Mote } from './motes'
 import type { Scenery, Thing } from './scenery'
+import type { Layer } from './wilds'
 import { FLOWERING, SINKING, type Turn, type Turning } from './turning'
 
 /** Puts one moment of a village on the canvas. It draws at the screen's own
- * resolution with every art pixel a whole number of screen pixels, so people move
- * smoothly while the art stays sharp. */
+ * resolution. At rest every art pixel is a whole number of screen pixels, so people move
+ * smoothly while the art stays sharp. On its way from one closeness to another every picture still
+ * begins and ends on a whole screen pixel, so that nothing shows between two that belong together. */
 
 export interface Figure extends Point {
   id: string
@@ -61,6 +63,9 @@ export interface TownView {
 }
 
 const FLUTTER = 7
+/** How much of the ground at the edge of a village goes on past it, in world pixels: under the first thorns only so much
+ * that a road or a river does not end in a line, and more of the open sea. */
+const EDGE = { thorns: 40, sea: 64 }
 const once = <T,>(make: () => T) => { let made: T | null = null; return () => (made ??= make()) }
 const clouds = once(() => toCanvas(cloudShade(256, (x, y) => fractal2(x / 52, y / 38, 91, 3))))
 const footShade = once(() => toCanvas(groundShadow(13, 5)))
@@ -92,18 +97,23 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
     const seen = { left: eye.x - 4, top: eye.y - 4, right: eye.x + lens.width + 4, bottom: eye.y + lens.height + 4 }
     const sx = (x: number) => Math.round((x - eye.x) * zoom)
     const sy = (y: number) => Math.round((y - eye.y) * zoom)
-    const blit = (art: CanvasImageSource, x: number, y: number, width: number, height: number) => view.drawImage(art, sx(x), sy(y), width * zoom, height * zoom)
+    const blit = (art: CanvasImageSource, x: number, y: number, width: number, height: number) => { const [left, top] = [sx(x), sy(y)]; view.drawImage(art, left, top, sx(x + width) - left, sy(y + height) - top) }
 
     view.imageSmoothingEnabled = false
     view.globalAlpha = 1
     view.globalCompositeOperation = 'source-over'
 
-    // Beside a panel the view can run past the edge of the village. The ground goes on
-    // there as its own mirror image, so neither a road nor a river ends in a line.
-    // Nothing stands out there, so the picture that goes on has no shade in it.
+    // The view runs past the edge of the village. The ground goes on there as its own mirror
+    // image, so neither a road nor a river ends in a line, until there is nothing but thorns.
+    // No house stands out there, so the picture that goes on has no shade in it.
+    const { wilds } = scenery
+    const ground = {
+      left: Math.max(Math.floor(eye.x), wilds && !wilds.hem ? wilds.whole.left : -Infinity), right: Math.min(Math.ceil(eye.x + lens.width) + 1, wilds && !wilds.hem ? wilds.whole.right : Infinity),
+      top: Math.max(Math.floor(eye.y), wilds ? wilds.whole.top : -Infinity), bottom: Math.min(Math.ceil(eye.y + lens.height) + 1, wilds && !wilds.hem ? wilds.whole.bottom : Infinity),
+    }
     const lay = (art: HTMLCanvasElement, beyond: HTMLCanvasElement, clip?: { left: number; top: number; width: number; height: number } | null) => {
-      const rows = reflected(Math.floor(eye.y), Math.ceil(lens.height) + 2, art.height)
-      const cols = reflected(Math.floor(eye.x), Math.ceil(lens.width) + 2, art.width)
+      const rows = reflected(ground.top, ground.bottom - ground.top, art.height, wilds && !wilds.hem ? EDGE.thorns : EDGE.sea)
+      const cols = reflected(ground.left, ground.right - ground.left, art.width, wilds && !wilds.hem ? EDGE.thorns : art.width)
       for (const across of cols) {
         let aAt = across.at
         let aLen = across.length
@@ -117,7 +127,7 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
           aAt = cLeft
           aLen = cRight - cLeft
         }
-        const width = aLen * zoom
+        const width = sx(aStart + aLen) - sx(aStart)
         for (const down of rows) {
           let dAt = down.at
           let dLen = down.length
@@ -131,13 +141,22 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
             dAt = cTop
             dLen = cBottom - cTop
           }
-          const height = dLen * zoom
+          const height = sy(dStart + dLen) - sy(dStart)
           view.setTransform(across.flipped ? -1 : 1, 0, 0, down.flipped ? -1 : 1, sx(aStart) + (across.flipped ? width : 0), sy(dStart) + (down.flipped ? height : 0))
           view.drawImage(across.flipped || down.flipped ? beyond : art, aAt, dAt, aLen, dLen, 0, 0, width, height)
         }
       }
       view.resetTransform()
     }
+    /** Fills an area out there with one piece of the thorns after the other. */
+    const overgrow = (piece: HTMLCanvasElement, left: number, top: number, right: number, bottom: number, from = 0) => {
+      const [x1, y1, x2, y2] = [Math.max(left, Math.floor(eye.x)), Math.max(top, Math.floor(eye.y)), Math.min(right, Math.ceil(eye.x + lens.width) + 1), Math.min(bottom, Math.ceil(eye.y + lens.height) + 1)]
+      for (let y = from + Math.floor((y1 - from) / piece.height) * piece.height; y < y2; y += piece.height) for (let x = Math.floor(x1 / piece.width) * piece.width; x < x2; x += piece.width) {
+        const [l, t, r, b] = [Math.max(x, x1), Math.max(y, y1), Math.min(x + piece.width, x2), Math.min(y + piece.height, y2)]
+        if (r > l && b > t) view.drawImage(piece, l - x, t - y, r - l, b - t, sx(l), sy(t), sx(r) - sx(l), sy(b) - sy(t))
+      }
+    }
+    const grow = ({ art, x, y }: Layer) => { if (x < seen.right && y < seen.bottom && x + art.width > seen.left && y + art.height > seen.top) blit(art, x, y, art.width, art.height) }
     if (indoors) {
       // Around a room there is only the dark.
       view.fillStyle = css(RAMPS.black[0])
@@ -148,6 +167,16 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       if (scenery.waterBounds) {
         const wave = scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length]
         lay(wave, wave, scenery.waterBounds)
+      }
+      if (wilds) {
+        const { piece, whole, hem, behind } = wilds
+        overgrow(piece, -Infinity, -Infinity, Infinity, whole.top)
+        const down = hem ? hem.y : Infinity
+        overgrow(piece, -Infinity, whole.top, whole.left, down)
+        overgrow(piece, whole.right, whole.top, Infinity, down)
+        if (!hem) overgrow(piece, whole.left, whole.bottom, whole.right, Infinity)
+        else for (const [left, right] of [[-Infinity, whole.left], [whole.right, Infinity]]) overgrow(hem.art, left, hem.y, right, hem.y + hem.art.height, hem.y)
+        grow(behind)
       }
     }
 
@@ -174,7 +203,8 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       const left = thing.x - thing.anchor.x
       const top = thing.y - thing.anchor.y
       if (left > seen.right || left + art.width < seen.left || top > seen.bottom || top + art.height < seen.top) return
-      const wide = art.width * zoom
+      const wide = Math.round(art.width * zoom)
+      const high = (rows: number) => Math.round(rows * zoom)
       const x = sx(left)
       const y = sy(top) + (thing.bobbing && !still ? Math.round(Math.sin(clock * 1.5 + thing.x) * zoom * 0.9) : 0)
       const jolt = moment.jolt && moment.jolt.slotId === thing.slotId ? moment.jolt : null
@@ -193,17 +223,17 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
           const gust = 0.35 + 0.65 * Math.max(0, Math.sin(clock * 0.55 - thing.x * 0.008 + thing.y * 0.003))
           const bend = Math.sin(clock * 1.9 + thing.x * 0.31) * gust * thing.sway * zoom * 0.55 + Math.sin(clock * 21) * stir * zoom * 0.7
           const cut = [Math.round(art.height * 0.34), Math.round(art.height * 0.62)]
-          const band = (from: number, to: number, share: number) => view.drawImage(art, 0, from, art.width, to - from, x + Math.round(bend * share), y + from * zoom, wide, (to - from) * zoom)
+          const band = (from: number, to: number, share: number) => view.drawImage(art, 0, from, art.width, to - from, x + Math.round(bend * share), y + high(from), wide, high(to) - high(from))
           band(cut[1], art.height, 0)
           band(cut[0], cut[1], 0.5)
           band(0, cut[0], 1)
         } else {
-          if (thing.sign && moment.picked === thing.slotId) outlined(art, (edge, dx, dy) => view.drawImage(edge, x + dx, y + dy, wide, art.height * zoom))
-          view.drawImage(art, x, y, wide, art.height * zoom)
+          if (thing.sign && moment.picked === thing.slotId) outlined(art, (edge, dx, dy) => view.drawImage(edge, x + dx, y + dy, wide, high(art.height)))
+          view.drawImage(art, x, y, wide, high(art.height))
         }
         if (thing.glow && dark > 0) {
           view.globalAlpha = dark * veil
-          view.drawImage(thing.glow, x, y, wide, art.height * zoom)
+          view.drawImage(thing.glow, x, y, wide, high(art.height))
         }
       }
       view.globalAlpha = 1
@@ -214,7 +244,7 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       if (figure.x + width < seen.left || figure.x - width > seen.right || figure.y < seen.top || figure.y - height > seen.bottom) return
       const x = sx(figure.x - anchorX)
       const y = sy(figure.y - anchorY - figure.lift)
-      const paint = (source: HTMLCanvasElement, dx: number, dy: number) => view.drawImage(source, figure.frame * width, SHEET_ROW[figure.heading] * height, width, height, x + dx, y + dy, width * zoom, height * zoom)
+      const paint = (source: HTMLCanvasElement, dx: number, dy: number) => view.drawImage(source, figure.frame * width, SHEET_ROW[figure.heading] * height, width, height, x + dx, y + dy, Math.round(width * zoom), Math.round(height * zoom))
       blit(footShade(), figure.x - 6, figure.y - 3, 13, 5)
       if (moment.picked === figure.id) outlined(figure.sheet, paint)
       paint(figure.sheet, 0, 0)
@@ -241,6 +271,7 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       if (turn) change(thing as Turning, turn.age); else stand(thing as Thing)
     }
     while (next < moment.figures.length) appear(moment.figures[next++])
+    if (wilds?.before) grow(wilds.before)
 
     const scatter = (mote: Mote) => {
       const { art, alpha } = picture(mote)
@@ -304,7 +335,7 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
         }
       }
       view.globalCompositeOperation = 'multiply'
-      view.drawImage(shade, sx(ox), sy(oy), width * zoom, height * zoom)
+      blit(shade, ox, oy, width, height)
       view.globalCompositeOperation = 'source-over'
     }
     for (const mote of moment.motes) if (mote.kind === 'firefly') scatter(mote)

@@ -345,6 +345,20 @@ describe('a conversation', () => {
 describe('the camera', () => {
   /** Where something in the village is on the screen, in CSS pixels. */
   const onScreen = (view: Opened, at: Point) => ({ x: (at.x - view.camera().x) * view.zoom(), y: (at.y - view.camera().y) * view.zoom() })
+  const middle = { x: VIEW.width / 2, y: VIEW.height / 2 }
+
+  it('has the learner in the middle of the screen, also at the edge of the village', () => {
+    const view = open({ cast: [] })
+    pass(1)
+    expect(apart(onScreen(view, learner(view)), middle)).toBeLessThan(14 * view.zoom())
+    const { x, y } = scenery.map.arrival
+    const edge = standAt({ x, y })
+    expect(edge.y).toBeGreaterThan(scenery.map.height * TILE - 2 * TILE)
+    view.town.walkTo((edge.x - view.camera().x) * view.zoom(), (edge.y - view.camera().y) * view.zoom())
+    pass(9)
+    expect(apart(learner(view), edge)).toBeLessThan(TILE)
+    expect(apart(onScreen(view, learner(view)), middle)).toBeLessThan(14 * view.zoom())
+  })
   const door = (slotId: string) => standAt(scenery.map.plots.find(plot => plot.slotId === slotId)!.stop)
 
   it.each([
@@ -394,6 +408,18 @@ describe('looking around', () => {
     for (let turn = 0; turn < 40; turn += 1) view.town.drag(-80, -80)
     pass(0.2)
   }
+  it('can have any corner of the village in the middle of the screen, and nothing past it', () => {
+    const view = open({ cast: [] })
+    pass(1)
+    const centre = () => ({ x: view.camera().x + VIEW.width / 2 / view.zoom(), y: view.camera().y + VIEW.height / 2 / view.zoom() })
+    const [width, height] = [scenery.map.width * TILE, scenery.map.height * TILE]
+    for (const [across, down, x, y] of [[-1, -1, width, height], [1, 1, 0, 0], [-1, 1, width, 0], [1, -1, 0, height]]) {
+      for (let turn = 0; turn < 60; turn += 1) view.town.drag(across * 80, down * 80)
+      pass(0.1)
+      expect(apart(centre(), { x, y })).toBeLessThan(1)
+    }
+  })
+
   it('moves the view with the hand and leaves the learner where they are', () => {
     const view = open({ cast: [] })
     pass(1)
@@ -412,9 +438,6 @@ describe('looking around', () => {
     const view = open({ cast: [] })
     elsewhere(view)
     expect(view.events.away).toHaveBeenLastCalledWith(true)
-    // Never past the village by more than its edge.
-    const shown = { width: VIEW.width / view.zoom(), height: VIEW.height / view.zoom() }
-    expect(view.camera().x + shown.width).toBeLessThan(scenery.map.width * TILE + 40)
     view.town.lookBack()
     pass(3)
     expect(view.events.away).toHaveBeenLastCalledWith(false)
@@ -437,16 +460,93 @@ describe('looking around', () => {
     const under = () => ({ x: view.camera().x + 300 / view.zoom(), y: view.camera().y + 200 / view.zoom() })
     const before = under()
     view.town.zoom(true, 300, 200)
-    pass(0.1)
+    // It gets there in a moment, without a jump.
+    pass(0.05)
+    expect(view.zoom()).toBeGreaterThan(far)
+    expect(view.zoom()).toBeLessThan(far + 1)
+    expect(apart(under(), before)).toBeLessThan(2)
+    pass(1)
     expect(view.zoom()).toBe(far + 1)
     expect(apart(under(), before)).toBeLessThan(2)
     for (let turn = 0; turn < 9; turn += 1) view.town.zoom(true, 300, 200)
-    pass(0.1)
-    expect(Number.isInteger(view.zoom())).toBe(true)
-    expect(view.zoom()).toBeLessThanOrEqual(far + 3)
-    for (let turn = 0; turn < 9; turn += 1) view.town.zoom(false, 300, 200)
-    pass(0.1)
+    pass(1)
+    expect(view.zoom()).toBe(far + 3)
+    for (let turn = 0; turn < 3; turn += 1) view.town.zoom(false, 300, 200)
+    pass(1)
     expect(view.zoom()).toBe(far)
+    // And farther off than usual, for a look at all of it.
+    for (let turn = 0; turn < 9; turn += 1) view.town.zoom(false, 300, 200)
+    pass(1)
+    expect(view.zoom()).toBeLessThan(far)
+    expect(Number.isInteger(view.zoom())).toBe(true)
+    expect(VIEW.width / view.zoom()).toBeGreaterThan(scenery.map.width * TILE)
+  })
+
+  it('follows two fingers by any amount, and rests on whole pixels when they let go', () => {
+    const view = open({ cast: [] })
+    pass(1)
+    const usual = view.zoom()
+    const under = () => ({ x: view.camera().x + 500 / view.zoom(), y: view.camera().y + 250 / view.zoom() })
+    const before = under()
+    for (let move = 0; move < 10; move += 1) { view.town.pinch(1.035, 500, 250); pass(1 / 60) }
+    expect(view.zoom()).toBeCloseTo(usual * 1.035 ** 10, 3)
+    expect(apart(under(), before)).toBeLessThan(1)
+    pass(1)
+    expect(view.zoom()).toBeCloseTo(usual * 1.035 ** 10, 3)
+    view.town.letGo()
+    pass(1)
+    expect(view.zoom()).toBe(Math.round(usual * 1.035 ** 10))
+    // They can stretch it past the closest and the farthest, and it comes back.
+    for (const [by, least, most] of [[1.2, usual + 3, usual + 4], [0.8, 0, usual]]) {
+      for (let move = 0; move < 30; move += 1) view.town.pinch(by, 500, 250)
+      pass(0.1)
+      expect(view.zoom()).toBeGreaterThan(least)
+      expect(view.zoom()).toBeLessThan(most)
+      view.town.letGo()
+      pass(1)
+      expect(Number.isInteger(view.zoom())).toBe(true)
+    }
+  })
+
+  it('runs on a little when it is let go of in the middle of a move', () => {
+    const view = open({ cast: [] })
+    pass(1)
+    view.town.drag(-10, 0)
+    pass(0.02)
+    const { x, y } = view.camera()
+    view.town.fling(-600, 0)
+    pass(0.1)
+    const soon = view.camera().x
+    expect(soon).toBeGreaterThan(x + 10)
+    pass(2)
+    const there = view.camera().x
+    expect(there).toBeGreaterThan(soon)
+    expect(there - x).toBeLessThan(600 / view.zoom() / 3)
+    expect(view.camera().y).toBeCloseTo(y, 1)
+    pass(1)
+    expect(view.camera().x).toBe(there)
+    // Taking hold of it again stops it at once.
+    view.town.fling(-600, 0)
+    pass(0.05)
+    view.town.drag(0, 0)
+    const held = view.camera().x
+    pass(1)
+    expect(view.camera().x).toBeCloseTo(held, 0)
+  })
+
+  it('goes nowhere by itself when motion is reduced', () => {
+    const view = open({ cast: [], still: true })
+    pass(0.1)
+    view.town.drag(-10, 0)
+    view.town.fling(-600, 0)
+    pass(0.1)
+    const there = view.camera()
+    pass(1)
+    expect(view.camera()).toEqual(there)
+    const usual = view.zoom()
+    view.town.zoom(true, 300, 200)
+    view.frame()
+    expect(view.zoom()).toBe(usual + 1)
   })
 })
 

@@ -13,6 +13,7 @@ import { CLEAR } from '../art/palette'
 import { glaze, type Sprite } from '../art/pixels'
 import { dressingStage, underBrambles, type StageItem } from '../art/stage'
 import { HUSHED, hush } from '../art/thorns'
+import { growWilds, type Wilds } from './wilds'
 
 /** A village drawn and ready to be put on screen. */
 
@@ -61,6 +62,8 @@ export interface Scenery {
   road: readonly Tile[]
   /** Where whoever is stuck at a closed place is waiting, by the place. */
   stuck: ReadonlyMap<string, Tile>
+  /** What lies around it. Around a room there is only the dark. */
+  wilds: Wilds | null
   /** Set for a room: where whoever it belongs to stands, and where to stand to talk with them. */
   indoors?: { keeper: Tile; meet: Tile }
 }
@@ -196,6 +199,8 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
     }
   }
   const waterBounds = wRight < 0 ? null : { left: wLeft, top: wTop, width: wRight - wLeft + 1, height: wBottom - wTop + 1 }
+  await breathe()
+  const wilds = growWilds(map)
   const signs = areas(map, things, thing => thing.sign)
   // Nobody visits a closed place. They talk with whoever is stuck there.
   for (const { slotId, thorns } of map.plots) if (thorns) signs.delete(slotId)
@@ -204,5 +209,5 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
   const out: Plot[] = hemmed && beyond ? [{ slotId: ROAD, archetypeId: ROAD, x: 0, y: 0, tier: 1, door: hemmed.edge, stop: hemmed.edge, foot: standAt(beyond) }] : []
   if (hemmed) signs.set(ROAD, { ...standAt(hemmed.edge), box: { left: -26, top: -30, width: 52, height: 40 } })
   const sites = areas(map, things, thing => CENTREPIECES.some(kind => thing.key.startsWith(kind)))
-  return { road: hemmed?.road ?? [], map: out.length > 0 ? { ...map, plots: [...map.plots, ...out] } : map, signs, sites: new Map([...signs, ...sites]), land: toCanvas(land), bare, waves: ground.waves.map(toCanvas), waterBounds, things, ...pickedOut(things), air, overgrown: tiles, entry, stuck }
+  return { road: hemmed?.road ?? [], map: out.length > 0 ? { ...map, plots: [...map.plots, ...out] } : map, signs, sites: new Map([...signs, ...sites]), land: toCanvas(land), bare, waves: ground.waves.map(toCanvas), waterBounds, things, ...pickedOut(things), air, overgrown: tiles, entry, stuck, wilds }
 }

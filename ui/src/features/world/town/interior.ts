@@ -50,6 +50,6 @@ export function raiseRoom(plan: RoomPlan, village: VillageView, catalog: WorldCa
   const land = toCanvas(drawn.land)
   return {
     map: laid.map, land, bare: land, waves: [], waterBounds: null, things, ...pickedOut(things), signs, sites: signs, air: { snowy: false, petals: false, leaves: false, creatures: false },
-    overgrown: new Uint8Array(laid.map.width * laid.map.height), entry: laid.entry, road: [], stuck: new Map(), indoors: { keeper: laid.keeper, meet: laid.meet },
+    overgrown: new Uint8Array(laid.map.width * laid.map.height), entry: laid.entry, road: [], stuck: new Map(), wilds: null, indoors: { keeper: laid.keeper, meet: laid.meet },
   }
 }
