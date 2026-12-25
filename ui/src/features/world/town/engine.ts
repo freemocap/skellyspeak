@@ -12,7 +12,7 @@ import { NOTHING_COVERED, type Covered } from '../covered'
 import { COMPANY, aim, aimRoom, fitLens, fitRoom, glide, within, type Lens } from './camera'
 import { AGAIN, arrivingFolk, figureSheet, live, settledFolk, type Folk } from './folk'
 import { lampStrength } from './light'
-import { drift, stayAround, type Mote, type MoteKind } from './motes'
+import { driftInPlace, stayAround, type Mote, type MoteKind } from './motes'
 import { createPins } from './pins'
 import type { Scenery } from './scenery'
 import { carryOn, turnFrom, type Turn } from './turning'
@@ -109,6 +109,9 @@ const AT_DOOR = 20
 const CLOSEST = 3
 /** How far running water carries, in tiles. */
 const EARSHOT = 9
+const EARSHOT_SQ = EARSHOT * EARSHOT
+/** Cap frame rate at ~60fps so 120-240Hz monitors do not multiply 2D canvas work. */
+const MIN_FRAME_MS = 15
 const keyOf = (target: Target) => `${target.kind}:${target.id}`
 
 export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvasElement; layer: HTMLElement; events: TownEvents }): TownEngine {
@@ -148,12 +151,17 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   let sunDegrees = 45
   let still = false
   let active = false
+  let focused = true
   let request = 0
   let before = 0
+  let lastDraw = 0
   let puffDue = 0
   let lookDue = 0
   let stride = 0
   let waterNear = 0
+  let lastWaterScenery: Scenery | null = null
+  let lastWaterX = Number.NaN
+  let lastWaterY = Number.NaN
   /** Where the view was dragged to, by its top left corner, and how much closer than usual. */
   let looked: Point | null = null
   let closer = 0
@@ -299,29 +307,51 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
 
     if (!still && (puffDue -= seconds) <= 0) {
       puffDue = 0.62
-      for (const thing of scenery.things) if (thing.smoke) toss('smoke', { x: thing.x + thing.smoke.x, y: thing.y + thing.smoke.y }, { x: 3 + random() * 3, y: -9 - random() * 4 }, 3.4)
+      for (const thing of scenery.smokes) toss('smoke', { x: thing.x + thing.smoke!.x, y: thing.y + thing.smoke!.y }, { x: 3 + random() * 3, y: -9 - random() * 4 }, 3.4)
     }
-    motes = drift(motes, seconds)
-    weather = drift(weather, seconds)
-    const looking = { x: camera.x, y: camera.y, width: lens.width, height: lens.height }
-    for (const mote of weather) stayAround(mote, looking)
+    if (motes.length > 0) driftInPlace(motes, seconds)
+    if (weather.length > 0) {
+      driftInPlace(weather, seconds)
+      const looking = { x: camera.x, y: camera.y, width: lens.width, height: lens.height }
+      for (const mote of weather) stayAround(mote, looking)
+    }
 
-    flights = flights.filter(flight => {
-      flight.age += seconds
-      if (flight.age < flight.wait + flight.span) return true
-      flight.landed()
-      return false
-    })
+    if (flights.length > 0) {
+      let kept = 0
+      for (let index = 0; index < flights.length; index += 1) {
+        const flight = flights[index]
+        flight.age += seconds
+        if (flight.age < flight.wait + flight.span) {
+          if (kept !== index) flights[kept] = flight
+          kept += 1
+        } else {
+          flight.landed()
+        }
+      }
+      flights.length = kept
+    }
   }
 
   /** What there is to hear of a river, the sea or a fountain from here, in ten steps. */
   function listen(): void {
     if (!scenery) return
-    const { map } = scenery
     const at = tileAt(hero)
-    let least = EARSHOT
-    for (let y = -EARSHOT; y <= EARSHOT; y += 1) for (let x = -EARSHOT; x <= EARSHOT; x += 1) if (Math.hypot(x, y) < least && groundAt(map, at.x + x, at.y + y) === 'water') least = Math.hypot(x, y)
-    for (const thing of scenery.things) if (thing.key.startsWith('fountain')) least = Math.min(least, Math.hypot(thing.x - hero.x, thing.y - hero.y) / TILE)
+    if (scenery === lastWaterScenery && at.x === lastWaterX && at.y === lastWaterY) return
+    lastWaterScenery = scenery
+    lastWaterX = at.x
+    lastWaterY = at.y
+    const { map } = scenery
+    let leastSq = EARSHOT_SQ
+    for (let y = -EARSHOT; y <= EARSHOT; y += 1) {
+      const yy = y * y
+      if (yy >= leastSq) continue
+      for (let x = -EARSHOT; x <= EARSHOT; x += 1) {
+        const distSq = x * x + yy
+        if (distSq < leastSq && groundAt(map, at.x + x, at.y + y) === 'water') leastSq = distSq
+      }
+    }
+    let least = Math.sqrt(leastSq)
+    for (const thing of scenery.fountains) least = Math.min(least, Math.hypot(thing.x - hero.x, thing.y - hero.y) / TILE)
     const near = Math.round((1 - least / EARSHOT) ** 1.6 * 10) / 10
     if (near !== waterNear) { waterNear = near; events.water(near) }
   }
@@ -331,12 +361,16 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     if (!scenery) return
     listen()
     const moving = hero.walked > 0
-    for (const thing of scenery.things) {
-      if (moving && !still && thing.sway > 0 && thing.box.height < 26 && Math.abs(thing.x - hero.x) < 9 && Math.abs(thing.y - hero.y) < 8) stirs.set(thing.key, 1)
+    if (moving && !still) {
+      for (const thing of scenery.swayers) {
+        if (Math.abs(thing.x - hero.x) < 9 && Math.abs(thing.y - hero.y) < 8) stirs.set(thing.key, 1)
+      }
+    }
+    for (const thing of scenery.veilers) {
       const middle = thing.x + thing.box.left + thing.box.width / 2
       // Thorns are everywhere, so they let the learner be seen as soon as they touch them.
-      const [tall, wide, before] = thing.flowering ? [20, 5, 0] : [34, -1, 1]
-      const behind = thing.box.height > tall && hero.y <= thing.y - before && hero.y > thing.y + thing.box.top + 12 && Math.abs(hero.x - middle) < thing.box.width / 2 + wide
+      const [wide, before] = thing.flowering ? [5, 0] : [-1, 1]
+      const behind = hero.y <= thing.y - before && hero.y > thing.y + thing.box.top + 12 && Math.abs(hero.x - middle) < thing.box.width / 2 + wide
       const now = veils.get(thing.key) ?? 1
       const wanted = behind ? 0.42 : 1
       if (now === wanted) continue
@@ -450,27 +484,33 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     figures.push({ id: HERO, x: hero.x, y: hero.y, heading: hero.heading, frame: strideFrame(hero), sheet: heroSheet, lift: lift(HERO) })
     figures.sort((a, b) => a.y - b.y)
     const picked = company ? null : pointed ?? nearby
-    view.draw({ scenery, lens, eye, clock, sunDegrees, still, figures, motes: [...motes, ...weather], picked: picked?.id ?? null, hero, veils, stirs, jolt, mark, flights, turn })
+    view.draw({ scenery, lens, eye, clock, sunDegrees, still, figures, motes, weather, picked: picked?.id ?? null, hero, veils, stirs, jolt, mark, flights, turn })
     const hides = covered()
     pins.place(eye, { left: eye.x + hides.left, right: eye.x + lens.width - hides.right })
   }
 
   function tick(now: number): void {
     request = requestAnimationFrame(tick)
+    if (lastDraw > 0 && now - lastDraw < MIN_FRAME_MS) return
     // A slow frame must not send anybody through a wall, and the first one can be
     // stamped a little before the loop was started.
     const seconds = Math.max(0, Math.min(0.05, (now - before) / 1000))
     before = now
+    lastDraw = now
     step(seconds)
     render()
   }
 
   function run(): void {
-    const running = active && scenery !== null && !document.hidden
-    if (running && request === 0) { before = performance.now(); request = requestAnimationFrame(tick) }
+    const running = active && scenery !== null && !document.hidden && focused
+    if (running && request === 0) { before = performance.now(); lastDraw = 0; request = requestAnimationFrame(tick) }
     if (!running && request !== 0) { cancelAnimationFrame(request); request = 0 }
   }
+  const onBlur = () => { focused = false; held.clear(); run() }
+  const onFocus = () => { focused = true; run() }
   document.addEventListener('visibilitychange', run)
+  window.addEventListener('blur', onBlur)
+  window.addEventListener('focus', onFocus)
 
   const settle = (point: Tile): Tile => canStand(scenery!.map, point.x, point.y) ? point : nearestStand(scenery!.map, point) ?? scenery!.entry
 
@@ -687,6 +727,8 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       active = false
       run()
       document.removeEventListener('visibilitychange', run)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('focus', onFocus)
       pins.clear()
     },
   }

@@ -55,7 +55,7 @@ pub(super) async fn scheduler(state: Arc<Application>, _app: tauri::AppHandle) {
         }
         awakened = tokio::select! {
             _ = changed => true,
-            _ = tokio::time::sleep(Duration::from_millis(100)) => false,
+            _ = tokio::time::sleep(Duration::from_secs(2)) => false,
         };
     }
 }

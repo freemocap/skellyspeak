@@ -40,10 +40,17 @@ let nextStart = 0
 const voices = new Set<OscillatorNode>()
 const flashes = new Set<Animation>()
 
+function suspendIdleContext(): void {
+  if (context?.state === 'running' && typeof context.suspend === 'function') {
+    void context.suspend().catch(() => {})
+  }
+}
+
 export function setRewardVolume(value: number): void {
   if (!Number.isFinite(value) || value < 0 || value > 1) throw new Error('Effects volume must be between 0 and 1.')
   volume = value
   if (output) output.gain.value = volume
+  if (volume === 0) suspendIdleContext()
 }
 
 export function stopRewardSounds(): void {
@@ -55,11 +62,11 @@ export function stopRewardSounds(): void {
 }
 export function configureRewardSounds(mode: RewardSoundMode, readAloud: boolean): void {
   enabled = soundEnabled(mode, readAloud)
-  if (!enabled) stopRewardSounds()
+  if (!enabled) { stopRewardSounds(); suspendIdleContext() }
 }
 export function setRewardPlaybackAllowed(value: boolean): void {
   allowed = value
-  if (!allowed) stopRewardSounds()
+  if (!allowed) { stopRewardSounds(); suspendIdleContext() }
 }
 export function unlockRewardAudio(): void {
   if (!enabled || !allowed || document.visibilityState === 'hidden') return

@@ -19,15 +19,20 @@ pub(in crate::application) fn save_models(
     assessment_adapter: AssessmentAdapter,
 ) -> Result<ConnectionConfig> {
     available_assessment(assessment_adapter)?;
-    let mut store = state.lock()?;
-    store.set_models(
-        expected_revision,
-        standard_model.trim(),
-        fast_model.trim(),
-        &audio,
-        assessment_adapter,
-    )?;
-    store.connection_config()
+    let config = {
+        let mut store = state.lock()?;
+        store.set_models(
+            expected_revision,
+            standard_model.trim(),
+            fast_model.trim(),
+            &audio,
+            assessment_adapter,
+        )?;
+        store.connection_config()?
+    };
+    state.scheduler_wake.notify_waiters();
+    state.conversation_changed.notify_waiters();
+    Ok(config)
 }
 
 #[tauri::command]
@@ -36,9 +41,14 @@ pub(in crate::application) fn select_route(
     expected_revision: i32,
     route: ConnectionRoute,
 ) -> Result<ConnectionConfig> {
-    let mut store = state.lock()?;
-    store.select_route(expected_revision, route)?;
-    store.connection_config()
+    let config = {
+        let mut store = state.lock()?;
+        store.select_route(expected_revision, route)?;
+        store.connection_config()?
+    };
+    state.scheduler_wake.notify_waiters();
+    state.conversation_changed.notify_waiters();
+    Ok(config)
 }
 
 // Presence assessment has one supported strategy.

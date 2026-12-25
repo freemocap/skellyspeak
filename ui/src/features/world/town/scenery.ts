@@ -36,8 +36,17 @@ export interface Scenery {
   /** The same ground before anything stood on it: no shade, for where nothing casts any. */
   bare: HTMLCanvasElement
   waves: readonly HTMLCanvasElement[]
+  /** Tight world-pixel bounds of animated water pixels, or null when no waves exist. */
+  waterBounds: Box | null
   /** Farthest from the viewer first. */
   things: readonly Thing[]
+  /** Pre-filtered subsets so per-frame and 120ms scans skip irrelevant props. */
+  lights: readonly Thing[]
+  glows: readonly Thing[]
+  smokes: readonly Thing[]
+  fountains: readonly Thing[]
+  swayers: readonly Thing[]
+  veilers: readonly Thing[]
   /** What can be pressed to visit each plot. */
   signs: ReadonlyMap<string, Site>
   /** Where the work happens when a plot is improved. */
@@ -136,6 +145,17 @@ function* fading(pictures: readonly Sprite[], held: (x: number, y: number) => nu
   }
 }
 
+/** What is looked through many times a second, picked out once. */
+export const pickedOut = (things: readonly Thing[]): Pick<Scenery, 'lights' | 'glows' | 'smokes' | 'fountains' | 'swayers' | 'veilers'> => ({
+  lights: things.filter(thing => thing.light > 0),
+  glows: things.filter(thing => thing.glow !== null),
+  smokes: things.filter(thing => thing.smoke !== null),
+  fountains: things.filter(thing => thing.key.startsWith('fountain')),
+  swayers: things.filter(thing => thing.sway > 0 && thing.box.height < 26),
+  // Thorns are everywhere, so lower ones than anything else let the learner be seen.
+  veilers: things.filter(thing => thing.box.height > (thing.flowering ? 20 : 34)),
+})
+
 export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<void>): Promise<Scenery> {
   const { look, seed, snowy } = plan
   const laid = layTown(plan)
@@ -161,6 +181,21 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
   const asleep = map.plots.some(plot => plot.archetypeId === 'plaza' && plot.thorns)
   const air = { snowy, petals: !asleep && look.trees.includes('blossom'), leaves: !asleep && look.trees.includes('maple'), creatures: !asleep }
   const { land } = ground
+  let [wLeft, wTop, wRight, wBottom] = [land.width, land.height, -1, -1]
+  for (const frame of ground.waves) {
+    const { width, height, data } = frame
+    for (let y = 0; y < height; y += 1) {
+      const row = y * width
+      for (let x = 0; x < width; x += 1) {
+        if (data[row + x] === CLEAR) continue
+        if (x < wLeft) wLeft = x
+        if (x > wRight) wRight = x
+        if (y < wTop) wTop = y
+        if (y > wBottom) wBottom = y
+      }
+    }
+  }
+  const waterBounds = wRight < 0 ? null : { left: wLeft, top: wTop, width: wRight - wLeft + 1, height: wBottom - wTop + 1 }
   const signs = areas(map, things, thing => thing.sign)
   // Nobody visits a closed place. They talk with whoever is stuck there.
   for (const { slotId, thorns } of map.plots) if (thorns) signs.delete(slotId)
@@ -169,5 +204,5 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
   const out: Plot[] = hemmed && beyond ? [{ slotId: ROAD, archetypeId: ROAD, x: 0, y: 0, tier: 1, door: hemmed.edge, stop: hemmed.edge, foot: standAt(beyond) }] : []
   if (hemmed) signs.set(ROAD, { ...standAt(hemmed.edge), box: { left: -26, top: -30, width: 52, height: 40 } })
   const sites = areas(map, things, thing => CENTREPIECES.some(kind => thing.key.startsWith(kind)))
-  return { road: hemmed?.road ?? [], map: out.length > 0 ? { ...map, plots: [...map.plots, ...out] } : map, signs, sites: new Map([...signs, ...sites]), land: toCanvas(land), bare, waves: ground.waves.map(toCanvas), things, air, overgrown: tiles, entry, stuck }
+  return { road: hemmed?.road ?? [], map: out.length > 0 ? { ...map, plots: [...map.plots, ...out] } : map, signs, sites: new Map([...signs, ...sites]), land: toCanvas(land), bare, waves: ground.waves.map(toCanvas), waterBounds, things, ...pickedOut(things), air, overgrown: tiles, entry, stuck }
 }

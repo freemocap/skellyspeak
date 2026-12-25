@@ -268,3 +268,35 @@ it('ignores a delayed refresh after switching conversations', async () => {
   expect(hook.result.current.snapshot?.messages).toHaveLength(2)
   expect(hook.result.current.readError).toBeNull()
 })
+
+it('does not watch on a cold inactive mount, and stops watching after the settle grace window expires', async () => {
+  vi.useFakeTimers()
+  try {
+    watch.mockResolvedValueOnce(page(1, 2, 1))
+    const hook = renderHook(({ active }) => useConversationSnapshot('chat', active), { initialProps: { active: false } })
+    expect(watch).not.toHaveBeenCalled()
+
+    // Activating loads and starts watching.
+    const settled = page(1, 2, 1)
+    watch.mockReset()
+    watch.mockResolvedValueOnce(settled).mockImplementation(() => new Promise(() => {}))
+    hook.rerender({ active: true })
+    await act(async () => { await Promise.resolve(); await Promise.resolve() })
+    expect(hook.result.current.snapshot?.revision).toBe(1)
+    expect(watch).toHaveBeenCalledTimes(2)
+
+    // Deactivating keeps one trailing watch during the grace window so late assessments land,
+    // then stops re-arming once the grace window elapses with no pending work.
+    const trailing = deferred<ConversationSnapshot>()
+    watch.mockReset()
+    watch.mockImplementationOnce(() => trailing.promise)
+    hook.rerender({ active: false })
+    expect(watch).toHaveBeenCalledTimes(1)
+    expect(watch).toHaveBeenLastCalledWith('chat', 1)
+    act(() => { vi.advanceTimersByTime(11_000) })
+    await act(async () => { trailing.resolve(page(1, 2, 2)); await Promise.resolve() })
+    expect(watch).toHaveBeenCalledTimes(1)
+  } finally {
+    vi.useRealTimers()
+  }
+})

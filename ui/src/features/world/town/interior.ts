@@ -10,7 +10,7 @@ import { interior } from '../art/interiors'
 import { awningCloth } from '../art/wishes'
 import { regionOf } from '../residents'
 import { guestsAt } from './guests'
-import { extent, type Scenery, type Site, type Thing } from './scenery'
+import { extent, pickedOut, type Scenery, type Site, type Thing } from './scenery'
 
 /** What there is to see inside a building of a village at this moment. */
 export interface RoomPlan { role: RoomRole; slotId: string; seed: number; night: boolean; goods: readonly string[]; props: readonly Fitting[]; cat: string | null; cloth: string | undefined; served: readonly string[]; guests: readonly PersonLook[] }
@@ -49,7 +49,7 @@ export function raiseRoom(plan: RoomPlan, village: VillageView, catalog: WorldCa
   signs.set(DOORWAY, { x: out.x * TILE + TILE / 2, y: (out.y + 1) * TILE, box: { left: -16, top: -20, width: 32, height: 20 } })
   const land = toCanvas(drawn.land)
   return {
-    map: laid.map, land, bare: land, waves: [], things, signs, sites: signs, air: { snowy: false, petals: false, leaves: false, creatures: false },
+    map: laid.map, land, bare: land, waves: [], waterBounds: null, things, ...pickedOut(things), signs, sites: signs, air: { snowy: false, petals: false, leaves: false, creatures: false },
     overgrown: new Uint8Array(laid.map.width * laid.map.height), entry: laid.entry, road: [], stuck: new Map(), indoors: { keeper: laid.keeper, meet: laid.meet },
   }
 }
