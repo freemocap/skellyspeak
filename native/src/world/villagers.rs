@@ -72,12 +72,22 @@ fn resident<'a>(
 /// they are. Only the welcome center starts out open; whoever belongs elsewhere is stuck there
 /// until the thorns let go.
 pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
+    use std::collections::HashMap;
     for village in villages(db, learner)? {
         let template = config
             .village_templates()
             .template(&village.template_id)
             .ok_or_else(|| missing_content("village layout", &village.template_id))?;
+        let mut building_tiers: HashMap<String, u32> = db
+            .prepare("SELECT slot_id,tier FROM village_buildings WHERE village_id=?1")?
+            .query_map([&village.id], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, u32>(1)?))
+            })?
+            .collect::<rusqlite::Result<HashMap<_, _>>>()?;
         for slot in &template.layout_slots {
+            if building_tiers.contains_key(&slot.slot_id) {
+                continue;
+            }
             let place = config.village_templates().archetype(&slot.archetype_id);
             let open = place.is_some_and(|place| place.role == LocationRole::Welcome);
             db.execute(
@@ -85,15 +95,57 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
                  VALUES(?1,?2,?3,?4) ON CONFLICT(village_id,slot_id) DO NOTHING",
                 params![village.id, slot.slot_id, slot.archetype_id, u32::from(open)],
             )?;
+            building_tiers.insert(slot.slot_id.clone(), u32::from(open));
         }
+        let existing_npcs: HashMap<String, (String, String, String)> = db
+            .prepare(
+                "SELECT template_npc_id,role,display_name,personality_seed
+                 FROM village_npcs WHERE village_id=?1",
+            )?
+            .query_map([&village.id], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    (
+                        r.get::<_, String>(1)?,
+                        r.get::<_, String>(2)?,
+                        r.get::<_, String>(3)?,
+                    ),
+                ))
+            })?
+            .collect::<rusqlite::Result<HashMap<_, _>>>()?;
         for npc in &template.starter_npcs {
             let resident = resident(config, &village, &npc.id)?;
             let villager = config
                 .village_templates()
                 .villager(&npc.id)
                 .ok_or_else(|| missing_content("villager role", &npc.id))?;
+            if let Some((role, display_name, personality_seed)) = existing_npcs.get(&npc.id) {
+                if role == &villager.role
+                    && display_name == &resident.name
+                    && personality_seed == &npc.personality_seed
+                {
+                    continue;
+                }
+                db.execute(
+                    "UPDATE village_npcs SET role=?1,display_name=?2,personality_seed=?3
+                     WHERE village_id=?4 AND template_npc_id=?5
+                       AND (role<>?1 OR display_name<>?2 OR personality_seed<>?3)
+                       AND NOT EXISTS(
+                         SELECT 1 FROM conversations c WHERE c.contact_id=village_npcs.contact_id
+                           AND (EXISTS(SELECT 1 FROM turns WHERE conversation_id=c.id)
+                             OR EXISTS(SELECT 1 FROM conversation_openings WHERE conversation_id=c.id)))",
+                    params![
+                        villager.role,
+                        resident.name,
+                        npc.personality_seed,
+                        village.id,
+                        npc.id,
+                    ],
+                )?;
+                continue;
+            }
             let id = Uuid::new_v4().to_string();
-            let moved_in = db.execute(
+            let _ = db.execute(
                 "INSERT INTO village_npcs(id,village_id,slot_id,template_npc_id,role,display_name,personality_seed)
                  VALUES(?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(village_id,template_npc_id) DO NOTHING",
                 params![
@@ -104,25 +156,6 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
                     villager.role,
                     resident.name,
                     npc.personality_seed,
-                ],
-            )?;
-            if moved_in == 1 {
-                continue;
-            }
-            db.execute(
-                "UPDATE village_npcs SET role=?1,display_name=?2,personality_seed=?3
-                 WHERE village_id=?4 AND template_npc_id=?5
-                   AND (role<>?1 OR display_name<>?2 OR personality_seed<>?3)
-                   AND NOT EXISTS(
-                     SELECT 1 FROM conversations c WHERE c.contact_id=village_npcs.contact_id
-                       AND (EXISTS(SELECT 1 FROM turns WHERE conversation_id=c.id)
-                         OR EXISTS(SELECT 1 FROM conversation_openings WHERE conversation_id=c.id)))",
-                params![
-                    villager.role,
-                    resident.name,
-                    npc.personality_seed,
-                    village.id,
-                    npc.id,
                 ],
             )?;
         }

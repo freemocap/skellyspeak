@@ -562,7 +562,7 @@ describe('what is drawn', () => {
     expect(picture()).toEqual(first)
   })
 
-  it('asks for no frames while it is off screen, hidden or gone', () => {
+  it('asks for no frames while it is off screen, hidden, unfocused or gone', () => {
     const view = open()
     pass(1)
     view.town.setActive(false)
@@ -574,6 +574,10 @@ describe('what is drawn', () => {
     expect(vi.getTimerCount()).toBe(0)
     hidden.mockReturnValue(false)
     document.dispatchEvent(new Event('visibilitychange'))
+    expect(vi.getTimerCount()).toBe(1)
+    window.dispatchEvent(new Event('blur'))
+    expect(vi.getTimerCount()).toBe(0)
+    window.dispatchEvent(new Event('focus'))
     expect(vi.getTimerCount()).toBe(1)
     view.town.dispose()
     expect(vi.getTimerCount()).toBe(0)

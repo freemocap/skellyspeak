@@ -1,4 +1,4 @@
-import { unlockSpeechAudio } from './speech-context'
+import { suspendSpeechAudio, unlockSpeechAudio } from './speech-context'
 import { setPlaybackAllowed } from './speech'
 import { setRewardPlaybackAllowed, unlockRewardAudio } from './reward-sounds'
 import { setWorldSoundAllowed, unlockWorldSound } from './world/world-sound'
@@ -19,6 +19,7 @@ export function installPlaybackLifecycle(): PlaybackLifecycle {
     // Visible focus loss stops speakers, not an explicitly started microphone.
     const stopCapture = document.visibilityState === 'hidden' || [...blocked].some(reason => reason !== 'focus')
     setPlaybackAllowed(allowed, stopCapture)
+    if (!allowed) suspendSpeechAudio()
     setRewardPlaybackAllowed(allowed)
     setWorldSoundAllowed(allowed)
   }

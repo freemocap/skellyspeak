@@ -26,6 +26,7 @@ interface Studio {
   doing: GainNode
   /** Turned down for voices, whatever the volumes are. */
   all: GainNode
+  setReverb: (on: boolean) => void
   band: Playing
   outdoors: Outdoors
   play: (effect: Effect) => void
@@ -34,6 +35,8 @@ interface Studio {
 const REST_MS = 21_000
 const AHEAD = 0.7
 const TICK_MS = 140
+const SUSPEND_AFTER_MS = 450
+const REVERB_TAIL_MS = 1400
 
 let studio: Studio | null = null
 let allowed = true
@@ -45,9 +48,11 @@ let place: Place | null = null
 /** Somebody is being talked with. */
 let inside = false
 let timer: ReturnType<typeof setInterval> | null = null
+let suspendTimer: ReturnType<typeof setTimeout> | null = null
 let next = { bar: 0, pass: 0, at: 0 }
 
 const loudness = () => !allowed || voices === 'recording' ? 0 : voices === 'speaking' ? 0.35 : 1
+const musicWanted = () => allowed && place?.tune !== null && place?.tune !== undefined && !inside && volumes.music > 0 && loudness() > 0
 
 function settle(): void {
   if (!studio) return
@@ -60,6 +65,7 @@ function settle(): void {
   ease(music, inside ? 0 : volumes.music * (place?.night ? 0.8 : 1), volumes.music ? (inside ? 0.7 : 1.2) : 0.05)
   ease(around, volumes.effects * (inside ? 0.3 : 1), volumes.effects ? 0.9 : 0.05)
   ease(doing, volumes.effects, 0.05)
+  studio.setReverb(musicWanted())
 }
 
 /** An echo as short as a courtyard's. */
@@ -76,7 +82,7 @@ function echo(context: AudioContext): ConvolverNode {
 }
 
 function build(): Studio {
-  const context = new AudioContext({ latencyHint: 'interactive' })
+  const context = new AudioContext({ latencyHint: 'playback' })
   const gain = (into: AudioNode, level = 0) => { const node = context.createGain(); node.gain.value = level; node.connect(into); return node }
   // However much sounds at once, it never distorts.
   const limit = context.createDynamicsCompressor()
@@ -84,21 +90,43 @@ function build(): Studio {
   limit.connect(context.destination)
   const all = gain(limit)
   const [music, around, doing] = [gain(all), gain(all), gain(all)]
-  const room = echo(context)
-  room.connect(gain(music, 0.16))
+  const wet = gain(music, 0.16)
   const score = context.createGain()
-  score.connect(music); score.connect(room)
+  score.connect(music)
+  let room: ConvolverNode | null = null
+  let reverbOn = false
+  let reverbDrop: ReturnType<typeof setTimeout> | null = null
+  const setReverb = (on: boolean) => {
+    if (on) {
+      if (reverbDrop !== null) { clearTimeout(reverbDrop); reverbDrop = null }
+      if (!reverbOn) {
+        room ??= echo(context)
+        score.connect(room)
+        room.connect(wet)
+        reverbOn = true
+      }
+      return
+    }
+    if (!reverbOn || reverbDrop !== null) return
+    reverbDrop = setTimeout(() => {
+      reverbDrop = null
+      if (!reverbOn || !room) return
+      try { score.disconnect(room) } catch { /* mock or already disconnected */ }
+      room.disconnect()
+      reverbOn = false
+    }, REVERB_TAIL_MS)
+  }
   const band = createBand(context, score)
-  return { context, music, around, doing, all, band, outdoors: createOutdoors(context, around, band.instruments), play: createEffects(context, doing, band.instruments) }
+  return { context, music, around, doing, all, setReverb, band, outdoors: createOutdoors(context, around, band.instruments), play: createEffects(context, doing, band.instruments) }
 }
 
 /** Writes the next bars down before they are due. */
 function tend(): void {
-  if (!studio || studio.context.state !== 'running') return
+  if (!studio || studio.context.state !== 'running' || loudness() === 0) return
   const { context, band, outdoors } = studio
-  outdoors.tend()
+  if (volumes.effects > 0) outdoors.tend()
   const tune = place?.tune
-  if (!tune) return
+  if (!tune || inside || volumes.music === 0) return
   const now = context.currentTime
   // After a pause of any kind it picks up from here, never in a rush.
   if (next.at < now) next.at = now + 0.12
@@ -113,7 +141,8 @@ function tend(): void {
 
 /** Runs only while there is somebody to hear it. */
 function run(): void {
-  const wanted = allowed && place !== null && touched && !broken && typeof AudioContext !== 'undefined'
+  const audible = volumes.music > 0 || volumes.effects > 0
+  const wanted = allowed && place !== null && touched && !broken && audible && loudness() > 0 && typeof AudioContext !== 'undefined'
   if (wanted && !studio) {
     try { studio = build(); studio.outdoors.set(place!.surroundings) }
     catch (error) { broken = true; reportFault('Village sound', mediaError(error, 'Creating the village audio context')); return }
@@ -121,12 +150,23 @@ function run(): void {
   if (!studio) return
   settle()
   const { context } = studio
-  if (wanted && context.state !== 'running' && context.state !== 'closed') void context.resume().catch((error: unknown) => reportFault('Village sound', mediaError(error, 'Resuming the village audio context')))
-  if (wanted && timer === null) timer = setInterval(tend, TICK_MS)
-  if (!wanted && timer !== null) { clearInterval(timer); timer = null }
+  if (wanted) {
+    if (suspendTimer !== null) { clearTimeout(suspendTimer); suspendTimer = null }
+    if (context.state !== 'running' && context.state !== 'closed') void context.resume().catch((error: unknown) => reportFault('Village sound', mediaError(error, 'Resuming the village audio context')))
+    if (timer === null) timer = setInterval(tend, TICK_MS)
+  } else {
+    if (timer !== null) { clearInterval(timer); timer = null }
+    if (suspendTimer === null && context.state === 'running' && typeof context.suspend === 'function') {
+      const wait = audible ? (voices === 'recording' ? 200 : SUSPEND_AFTER_MS) : 0
+      suspendTimer = setTimeout(() => {
+        suspendTimer = null
+        if (studio && studio.context.state === 'running') void studio.context.suspend().catch(() => {})
+      }, wait)
+    }
+  }
 }
 
-onVoices(now => { voices = now; settle() })
+onVoices(now => { voices = now; run() })
 
 /** From a touch or a key press: from here on there can be sound. */
 export function unlockWorldSound(): void { touched = true; run() }
@@ -139,7 +179,7 @@ export function setWorldSoundAllowed(value: boolean): void {
   if (!value) studio?.band.hush()
 }
 
-export function setWorldVolumes(next: { music: number; effects: number }): void { volumes = next; settle() }
+export function setWorldVolumes(next: { music: number; effects: number }): void { volumes = next; run() }
 
 /** Where the learner is, or null where the world is not on screen. */
 export function goToPlace(to: Place | null): void {

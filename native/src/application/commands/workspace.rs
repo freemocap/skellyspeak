@@ -345,9 +345,10 @@ pub(in crate::application) async fn watch_conversation(
         {
             return Ok(snapshot.response());
         }
+        let next_check = (tokio::time::Instant::now() + Duration::from_secs(2)).min(deadline);
         tokio::select! {
             _ = changed => {},
-            _ = tokio::time::sleep(Duration::from_millis(150)) => {},
+            _ = tokio::time::sleep_until(next_check) => {},
         }
     }
 }

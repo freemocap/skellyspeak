@@ -246,6 +246,7 @@ export default function ConversationPage({
     settings,
     setHistoryOpen,
     resetView,
+    active,
   })
 
   useEffect(() => {
