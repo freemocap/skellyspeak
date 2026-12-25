@@ -25,8 +25,8 @@ definitions:
         type: string
     required:
     - scope
-    - sources
     - text
+    - sources
     type: object
   GuidanceScope:
     enum:
@@ -48,8 +48,8 @@ definitions:
       script:
         type: string
     required:
-    - guidance
     - script
+    - guidance
     type: object
   ReviewStatus:
     enum:
@@ -74,11 +74,11 @@ definitions:
           type: string
         type: array
     required:
-    - examples
-    - instructions
     - label
-    - review
+    - instructions
+    - examples
     - sources
+    - review
     type: object
   RomanizationExample:
     additionalProperties: false
@@ -110,13 +110,13 @@ definitions:
       word_spacing:
         type: boolean
     required:
-    - cursive
-    - direction
-    - font_scale
-    - has_case
     - id
+    - direction
+    - cursive
     - shaping
+    - has_case
     - word_spacing
+    - font_scale
     type: object
   TraitDefinition:
     additionalProperties: false
@@ -151,10 +151,10 @@ properties:
       $ref: '#/definitions/TraitDefinition'
     type: array
 required:
+- scripts
 - families
+- traits
 - orthographies
 - romanization_schemes
-- scripts
-- traits
 title: Foundations
 type: object

@@ -6,8 +6,7 @@ definitions:
     - additionalProperties: false
       properties:
         disposition:
-          enum:
-          - use_core
+          const: use_core
           type: string
         provenance:
           $ref: '#/definitions/Provenance'
@@ -18,8 +17,7 @@ definitions:
     - additionalProperties: false
       properties:
         disposition:
-          enum:
-          - supplement
+          const: supplement
           type: string
         provenance:
           $ref: '#/definitions/Provenance'
@@ -27,8 +25,8 @@ definitions:
           type: string
       required:
       - disposition
-      - provenance
       - text
+      - provenance
       type: object
   Generation:
     additionalProperties: false
@@ -71,11 +69,11 @@ definitions:
           type: string
         type: array
     required:
-    - authorship
-    - generation
     - origin
-    - review
+    - authorship
     - sources
+    - generation
+    - review
     type: object
   Review:
     additionalProperties: false
@@ -87,9 +85,9 @@ definitions:
       status:
         $ref: '#/definitions/ReviewStatus'
     required:
+    - status
     - revision
     - scope
-    - status
     type: object
   ReviewStatus:
     enum:
@@ -107,7 +105,7 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   skill_id:
     type: string
@@ -116,12 +114,12 @@ properties:
       $ref: '#/definitions/Disposition'
     type: object
 required:
-- guidance
-- language
-- provenance
-- revision
 - schema_version
+- revision
+- language
 - skill_id
+- guidance
 - varieties
+- provenance
 title: Assessment
 type: object

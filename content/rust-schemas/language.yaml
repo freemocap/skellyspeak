@@ -12,19 +12,22 @@ definitions:
     - default_partner
     - greeting
     type: object
+  DefinitionId:
+    pattern: ^[a-z][a-z0-9]*(-[a-z0-9]+)*$
+    type: string
   DefinitionRef:
     anyOf:
     - additionalProperties: false
       properties:
         local:
-          type: string
+          $ref: '#/definitions/DefinitionId'
       required:
       - local
       type: object
     - additionalProperties: false
       properties:
         shared:
-          type: string
+          $ref: '#/definitions/DefinitionId'
       required:
       - shared
       type: object
@@ -45,7 +48,9 @@ definitions:
     type: object
   GreetingContent:
     additionalProperties: false
-    description: The greeting the start surface offers as a first thing to say. Display content with one canonical wording.
+    description: |-
+      The greeting the start surface offers as a first thing to say. Display
+      content with one canonical wording.
     properties:
       romanizations:
         additionalProperties:
@@ -55,8 +60,8 @@ definitions:
       text:
         type: string
     required:
-    - romanizations
     - text
+    - romanizations
     type: object
   Guidance:
     additionalProperties: false
@@ -71,8 +76,8 @@ definitions:
         type: string
     required:
     - scope
-    - sources
     - text
+    - sources
     type: object
   GuidanceScope:
     enum:
@@ -115,21 +120,24 @@ definitions:
           $ref: '#/definitions/DefinitionRef'
         type: array
       variety:
-        type: string
+        $ref: '#/definitions/VarietyId'
     required:
-    - orthography
-    - romanization
-    - scalars
-    - supported_romanizations
     - variety
+    - orthography
+    - scalars
+    - romanization
+    - supported_romanizations
     type: object
+  LanguageId:
+    pattern: ^[a-z][a-z0-9]*(-[a-z0-9]+)*$
+    type: string
   LanguageIdentity:
     additionalProperties: false
     properties:
       family:
         type: string
       id:
-        type: string
+        $ref: '#/definitions/LanguageId'
       name:
         type: string
       native_name:
@@ -137,10 +145,10 @@ definitions:
       review:
         $ref: '#/definitions/ReviewStatus'
     required:
-    - family
     - id
     - name
     - native_name
+    - family
     - review
     type: object
   OrthographyDefinition:
@@ -153,8 +161,8 @@ definitions:
       script:
         type: string
     required:
-    - guidance
     - script
+    - guidance
     type: object
   PersonaDetails:
     additionalProperties: false
@@ -162,7 +170,8 @@ definitions:
       age:
         description: Left blank until someone chooses one.
         format: uint8
-        minimum: 0.0
+        maximum: 255
+        minimum: 0
         type:
         - integer
         - 'null'
@@ -203,7 +212,9 @@ definitions:
           type: string
         type: array
       romanizedName:
-        description: The name in Latin letters, present exactly when the persona's language has a romanization system.
+        description: |-
+          The name in Latin letters, present exactly when the persona's language has
+          a romanization system.
         type:
         - string
         - 'null'
@@ -212,17 +223,17 @@ definitions:
           type: string
         type: array
     required:
+    - name
+    - location
+    - occupation
     - background
     - currentSituation
+    - interests
+    - opinions
+    - interestingFacts
     - favoriteBooks
     - favoriteMovies
-    - interestingFacts
-    - interests
-    - location
     - manner
-    - name
-    - occupation
-    - opinions
     - quirks
     - vibe
     type: object
@@ -267,11 +278,11 @@ definitions:
         type: array
     required:
     - absolute_zero
-    - advanced
     - beginner
-    - idiomatic
     - intermediate
+    - advanced
     - social
+    - idiomatic
     type: object
   PracticeContent:
     additionalProperties: false
@@ -329,11 +340,11 @@ definitions:
           type: string
         type: array
     required:
-    - examples
-    - instructions
     - label
-    - review
+    - instructions
+    - examples
     - sources
+    - review
     type: object
   RomanizationExample:
     additionalProperties: false
@@ -351,8 +362,7 @@ definitions:
     - additionalProperties: false
       properties:
         mode:
-          enum:
-          - disabled
+          const: disabled
           type: string
       required:
       - mode
@@ -360,8 +370,7 @@ definitions:
     - additionalProperties: false
       properties:
         mode:
-          enum:
-          - scheme
+          const: scheme
           type: string
         scheme:
           $ref: '#/definitions/DefinitionRef'
@@ -396,7 +405,7 @@ definitions:
           $ref: '#/definitions/Guidance'
         type: array
       id:
-        type: string
+        $ref: '#/definitions/VarietyId'
       name:
         type: string
       overrides:
@@ -408,14 +417,17 @@ definitions:
           type: string
         type: array
     required:
-    - description
-    - guidance
     - id
     - name
-    - overrides
+    - description
     - review
     - sources
+    - overrides
+    - guidance
     type: object
+  VarietyId:
+    pattern: ^[a-z][a-z0-9]*(-[a-z0-9]+)*$
+    type: string
   VarietyOverrides:
     additionalProperties: false
     properties:
@@ -471,7 +483,7 @@ properties:
     $ref: '#/definitions/PracticeContent'
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   traits:
     items:
@@ -482,15 +494,15 @@ properties:
       $ref: '#/definitions/VarietyDocument'
     type: array
 required:
-- conversation
-- defaults
-- definitions
-- guidance
+- schema_version
 - identity
 - integrations
-- practice
-- schema_version
+- definitions
+- defaults
 - traits
 - varieties
+- guidance
+- conversation
+- practice
 title: Language
 type: object

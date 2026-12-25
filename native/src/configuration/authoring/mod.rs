@@ -139,13 +139,18 @@ pub struct Language {
     pub practice: super::practice::PracticeContent,
 }
 
+/// Written as draft 7, the form that YAML editors understand in full.
+fn schema_of<T: JsonSchema>() -> serde_json::Value {
+    schemars::generate::SchemaSettings::draft07()
+        .into_generator()
+        .into_root_schema_for::<T>()
+        .to_value()
+}
+
 pub fn schemas() -> BTreeMap<String, serde_json::Value> {
     macro_rules! schema {
         ($name:literal, $ty:ty) => {
-            (
-                $name.into(),
-                serde_json::to_value(schemars::schema_for!($ty)).unwrap(),
-            )
+            ($name.into(), schema_of::<$ty>())
         };
     }
     BTreeMap::from([

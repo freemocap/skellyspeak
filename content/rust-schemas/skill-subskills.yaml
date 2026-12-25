@@ -3,13 +3,13 @@ additionalProperties: false
 definitions:
   EvidenceContext:
     oneOf:
-    - description: The current contribution can establish the function. Read available context to disambiguate it; this does not mean previous contributions are ignored.
-      enum:
-      - contribution
+    - const: contribution
+      description: |-
+        The current contribution can establish the function. Read available context
+        to disambiguate it; this does not mean previous contributions are ignored.
       type: string
-    - description: A preceding contribution or shared proposal must be available to judge it.
-      enum:
-      - exchange
+    - const: exchange
+      description: A preceding contribution or shared proposal must be available to judge it.
       type: string
   Generation:
     additionalProperties: false
@@ -52,11 +52,11 @@ definitions:
           type: string
         type: array
     required:
-    - authorship
-    - generation
     - origin
-    - review
+    - authorship
     - sources
+    - generation
+    - review
     type: object
   Review:
     additionalProperties: false
@@ -68,9 +68,9 @@ definitions:
       status:
         $ref: '#/definitions/ReviewStatus'
     required:
+    - status
     - revision
     - scope
-    - status
     type: object
   ReviewStatus:
     enum:
@@ -99,14 +99,14 @@ definitions:
       purpose:
         type: string
     required:
-    - boundary
-    - context
-    - counterexample
     - id
     - name
-    - neighbors
-    - positive_evidence
     - purpose
+    - positive_evidence
+    - counterexample
+    - context
+    - boundary
+    - neighbors
     type: object
 properties:
   provenance:
@@ -115,7 +115,7 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   skill_id:
     type: string
@@ -124,10 +124,10 @@ properties:
       $ref: '#/definitions/Subskill'
     type: array
 required:
-- provenance
-- revision
 - schema_version
+- revision
 - skill_id
 - subskills
+- provenance
 title: Subskills
 type: object

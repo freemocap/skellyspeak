@@ -1,5 +1,6 @@
 {
   "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["node"] },
   "include": ["*.tsx", "*.ts", "../src/vite-env.d.ts"],
   "exclude": ["*.test.ts"]
 }

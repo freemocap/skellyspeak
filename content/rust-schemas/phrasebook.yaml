@@ -41,11 +41,11 @@ definitions:
         description: Only what a variety says differently.
         type: object
     required:
-    - goods
-    - lines
-    - notes
-    - openers
     - review
+    - notes
+    - lines
+    - goods
+    - openers
     type: object
   PhrasebookLine:
     additionalProperties: false
@@ -86,9 +86,9 @@ definitions:
         - string
         - 'null'
     required:
-    - answers
     - id
     - meaning
+    - answers
     type: object
   PhrasebookPhrase:
     additionalProperties: false
@@ -101,8 +101,8 @@ definitions:
         description: Interface text; … marks where the learner's own word goes.
         type: string
     required:
-    - group
     - id
+    - group
     - meaning
     type: object
   PhrasebookVariety:
@@ -163,7 +163,7 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   thanks:
     description: The phrase villagers say when they are given something.
@@ -172,15 +172,15 @@ properties:
     description: The phrase that makes somebody new welcome.
     type: string
 required:
-- farewell
-- groups
-- languages
-- openers
-- phrases
-- request
-- revision
 - schema_version
-- thanks
+- revision
+- request
 - welcome
+- farewell
+- thanks
+- groups
+- phrases
+- openers
+- languages
 title: Phrasebook
 type: object

@@ -1,8 +1,9 @@
 import { checkUiSource, missingCatalogMessages } from '../ui/tools/localization/source-check.ts'
 import fs from 'node:fs'
 import path from 'node:path'
-import ts from 'typescript'
+import * as ts from 'typescript/ast'
 import { parseArgs } from 'node:util'
+import { withSource } from './read-source.ts'
 import { validateLocales } from '../ui/src/domain/localization/messages.ts'
 import type { Dict } from '../ui/src/domain/localization/dict.ts'
 
@@ -14,20 +15,21 @@ const errors: string[] = []
 for (const file of fs.readdirSync(localeDir).sort()) {
   if (!file.endsWith('.json')) throw new Error(`Unexpected locale file: ${file}. Use a JSON dictionary.`)
   const text = fs.readFileSync(path.join(localeDir, file), 'utf8')
-  const source = ts.parseJsonText(file, text)
-  function checkDuplicates(node: ts.Node) {
-    if (ts.isObjectLiteralExpression(node)) {
-      const seen = new Set<string>()
-      for (const property of node.properties) {
-        if (!ts.isPropertyAssignment(property)) continue
-        const name = ts.isStringLiteral(property.name) ? property.name.text : property.name.getText(source)
-        if (seen.has(name)) errors.push(`${file}: duplicate message/property ${name}`)
-        seen.add(name)
+  withSource(file, text, source => {
+    function checkDuplicates(node: ts.Node) {
+      if (ts.isObjectLiteralExpression(node)) {
+        const seen = new Set<string>()
+        for (const property of node.properties) {
+          if (!ts.isPropertyAssignment(property)) continue
+          const name = ts.isStringLiteral(property.name) ? property.name.text : property.name.getText(source)
+          if (seen.has(name)) errors.push(`${file}: duplicate message/property ${name}`)
+          seen.add(name)
+        }
       }
+      node.forEachChild(checkDuplicates)
     }
-    ts.forEachChild(node, checkDuplicates)
-  }
-  checkDuplicates(source)
+    checkDuplicates(source)
+  })
   locales[file.slice(0, -5)] = JSON.parse(text) as Dict
 }
 validateLocales(locales)

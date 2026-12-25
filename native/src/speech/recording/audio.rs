@@ -17,7 +17,7 @@ use std::sync::{Arc, Mutex};
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, Sample};
-use log::info;
+use log::{info, warn};
 
 /// Keep every Nth sample for the waveform. The UI draws a scrolling
 /// oscilloscope at ~60fps and cannot use 48,000 points a second; one in 64 is
@@ -90,6 +90,23 @@ fn meant(wanted: &str, connected: &[String]) -> Option<usize> {
         })
 }
 
+/// What a microphone goes by in the list, in the saved setting and in messages. On Linux
+/// several entries of one sound card share a description, so there it is the entry's own id.
+fn name_of(device: &cpal::Device) -> Result<String, cpal::Error> {
+    Ok(if cfg!(target_os = "linux") {
+        device.id()?.id().to_owned()
+    } else {
+        device.description()?.name().to_owned()
+    })
+}
+
+/// Whether the recording goes on after this: a moment of sound was lost, the system moved on
+/// to another default microphone, or the recording thread was refused priority.
+fn passing(kind: cpal::ErrorKind) -> bool {
+    use cpal::ErrorKind::{DeviceChanged, RealtimeDenied, Xrun};
+    matches!(kind, Xrun | DeviceChanged | RealtimeDenied)
+}
+
 fn open(name: Option<&str>) -> Result<cpal::Device, String> {
     let host = cpal::default_host();
     match name {
@@ -97,7 +114,7 @@ fn open(name: Option<&str>) -> Result<cpal::Device, String> {
             let (names, mut devices): (Vec<String>, Vec<cpal::Device>) = host
                 .input_devices()
                 .map_err(|e| format!("The system would not list microphones: {e}"))?
-                .filter_map(|device| Some((device.name().ok()?, device)))
+                .filter_map(|device| Some((name_of(&device).ok()?, device)))
                 .unzip();
             meant(wanted, &names)
                 .map(|index| devices.swap_remove(index))
@@ -144,17 +161,15 @@ pub(super) fn push(buffers: &Arc<Mutex<Buffers>>, mono: &[f32], limit: usize) {
 /// id is the name, because [`open`] finds devices by name.
 pub(super) fn input_devices() -> Result<Vec<super::microphone::MicrophoneDevice>, String> {
     let host = cpal::default_host();
-    let default = host.default_input_device().and_then(|d| d.name().ok());
+    let default = host.default_input_device().and_then(|d| name_of(&d).ok());
     let mut listed = Vec::new();
     for device in host
         .input_devices()
         .map_err(|e| format!("The system would not list microphones: {e}"))?
     {
-        let name = device
-            .name()
-            .map_err(|e| format!("Could not identify a microphone: {e}"))?;
+        let name = name_of(&device).map_err(|e| format!("Could not identify a microphone: {e}"))?;
         let (channels, sample_rate, unavailable) = match device.default_input_config() {
-            Ok(config) => (Some(config.channels()), Some(config.sample_rate().0), None),
+            Ok(config) => (Some(config.channels()), Some(config.sample_rate()), None),
             Err(e) => (None, None, Some(e.to_string())),
         };
         listed.push(super::microphone::MicrophoneDevice {
@@ -172,11 +187,11 @@ pub(super) fn input_devices() -> Result<Vec<super::microphone::MicrophoneDevice>
 /// Build the input stream for one sample format.
 fn stream_for<T>(
     device: &cpal::Device,
-    config: &cpal::StreamConfig,
+    config: cpal::StreamConfig,
     buffers: Arc<Mutex<Buffers>>,
     limit: usize,
     #[cfg(feature = "workflow-capture")] sink: Option<super::workflow::Sink>,
-) -> Result<cpal::Stream, cpal::BuildStreamError>
+) -> Result<cpal::Stream, cpal::Error>
 where
     T: cpal::SizedSample + 'static,
     f32: FromSample<T>,
@@ -201,6 +216,10 @@ where
             }
         },
         move |e| {
+            if passing(e.kind()) {
+                warn!("[mic] the recording goes on: {e}");
+                return;
+            }
             errors.lock().expect("audio buffers").error =
                 Some(format!("Microphone stream failed: {e}"));
         },
@@ -237,41 +256,40 @@ pub(super) fn start_live(
     let thread = std::thread::spawn(move || {
         let built = (|| -> Result<(cpal::Stream, u32, String), String> {
             let device = open(wanted.as_deref())?;
-            let label = device
-                .name()
-                .map_err(|e| format!("Could not identify microphone: {e}"))?;
+            let label =
+                name_of(&device).map_err(|e| format!("Could not identify microphone: {e}"))?;
             let supported = device
                 .default_input_config()
                 .map_err(|e| format!("The microphone \"{label}\" would not open: {e}"))?;
-            let sample_rate = supported.sample_rate().0;
+            let sample_rate = supported.sample_rate();
             let format = supported.sample_format();
             let config: cpal::StreamConfig = supported.into();
             let limit = (sample_rate * MAX_SECONDS) as usize;
+            macro_rules! stream_of {
+                ($sample:ty) => {
+                    stream_for::<$sample>(
+                        &device,
+                        config,
+                        thread_buffers,
+                        limit,
+                        #[cfg(feature = "workflow-capture")]
+                        sink,
+                    )
+                };
+            }
             let stream = match format {
-                cpal::SampleFormat::F32 => stream_for::<f32>(
-                    &device,
-                    &config,
-                    thread_buffers,
-                    limit,
-                    #[cfg(feature = "workflow-capture")]
-                    sink,
-                ),
-                cpal::SampleFormat::I16 => stream_for::<i16>(
-                    &device,
-                    &config,
-                    thread_buffers,
-                    limit,
-                    #[cfg(feature = "workflow-capture")]
-                    sink,
-                ),
-                cpal::SampleFormat::U16 => stream_for::<u16>(
-                    &device,
-                    &config,
-                    thread_buffers,
-                    limit,
-                    #[cfg(feature = "workflow-capture")]
-                    sink,
-                ),
+                cpal::SampleFormat::F32 => stream_of!(f32),
+                cpal::SampleFormat::F64 => stream_of!(f64),
+                cpal::SampleFormat::I8 => stream_of!(i8),
+                cpal::SampleFormat::I16 => stream_of!(i16),
+                cpal::SampleFormat::I24 => stream_of!(cpal::I24),
+                cpal::SampleFormat::I32 => stream_of!(i32),
+                cpal::SampleFormat::I64 => stream_of!(i64),
+                cpal::SampleFormat::U8 => stream_of!(u8),
+                cpal::SampleFormat::U16 => stream_of!(u16),
+                cpal::SampleFormat::U24 => stream_of!(cpal::U24),
+                cpal::SampleFormat::U32 => stream_of!(u32),
+                cpal::SampleFormat::U64 => stream_of!(u64),
                 other => {
                     return Err(format!(
                         "The microphone \"{label}\" records in a format this app cannot \
@@ -519,6 +537,22 @@ mod tests {
             "Mic (- x)",
         ] {
             assert_eq!(without_port_number(name), name);
+        }
+    }
+    #[test]
+    fn a_lost_moment_does_not_end_a_recording_but_a_lost_microphone_does() {
+        use cpal::ErrorKind::*;
+        for kind in [Xrun, DeviceChanged, RealtimeDenied] {
+            assert!(passing(kind), "{kind:?}");
+        }
+        for kind in [
+            DeviceNotAvailable,
+            StreamInvalidated,
+            PermissionDenied,
+            BackendError,
+            Other,
+        ] {
+            assert!(!passing(kind), "{kind:?}");
         }
     }
     #[test]

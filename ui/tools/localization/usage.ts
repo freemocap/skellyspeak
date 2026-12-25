@@ -1,7 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import ts from 'typescript'
+import * as ts from 'typescript/ast'
 import { parseArgs } from 'node:util'
+import { isQuotedText, withSource } from '../../../tools/read-source.ts'
 
 export interface MessageUsage { key: string; direct: string[]; references: string[] }
 
@@ -14,42 +15,36 @@ export function auditMessages(keys: string[], files: { path: string; text: strin
   const byKey = new Map(usages.map(usage => [usage.key, usage]))
   for (const file of files) {
     const typescript = /\.tsx?$/.test(file.path)
-    const source = typescript ? ts.createSourceFile(file.path, file.text, ts.ScriptTarget.Latest, true) : undefined
     const literals = new Set<string>()
+    const translated = new Set<string>()
     function collect(value: unknown): void {
       if (typeof value === 'string') literals.add(value)
       else if (Array.isArray(value)) value.forEach(collect)
       else if (value && typeof value === 'object') Object.values(value).forEach(collect)
     }
-    if (source) {
-      function collectLiterals(node: ts.Node) {
-        if (ts.isStringLiteralLike(node)) literals.add(node.text)
-        ts.forEachChild(node, collectLiterals)
+    if (typescript) withSource(file.path, file.text, source => {
+      function visit(node: ts.Node) {
+        if (isQuotedText(node)) literals.add(node.text)
+        if (ts.isCallExpression(node)) {
+          const name = node.expression.getText(source)
+          if (['tr', 'tr.rich', 't', 'messageKey'].includes(name)) {
+            const argument = node.arguments[name === 't' ? 1 : 0]
+            if (argument && isQuotedText(argument)) translated.add(argument.text)
+          }
+        }
+        node.forEachChild(visit)
       }
-      collectLiterals(source)
-    } else if (file.path.endsWith('.json')) collect(JSON.parse(file.text))
+      visit(source)
+    })
+    else if (file.path.endsWith('.json')) collect(JSON.parse(file.text))
     for (const usage of usages) {
       // Native/YAML references remain conservative textual evidence. Their
       // parsers and validation belong to Rust, not this UI audit.
-      const referenced = source || file.path.endsWith('.json') ? literals.has(usage.key)
+      const referenced = typescript || file.path.endsWith('.json') ? literals.has(usage.key)
         : file.text.includes(usage.key) || file.text.includes(JSON.stringify(usage.key).slice(1, -1))
       if (referenced) usage.references.push(file.path)
     }
-    if (!source) continue
-    function visit(node: ts.Node) {
-      if (ts.isCallExpression(node)) {
-        const name = node.expression.getText(source)
-        if (['tr', 'tr.rich', 't', 'messageKey'].includes(name)) {
-          const argument = node.arguments[name === 't' ? 1 : 0]
-          if (argument && ts.isStringLiteralLike(argument)) {
-            const usage = byKey.get(argument.text)
-            if (usage && !usage.direct.includes(file.path)) usage.direct.push(file.path)
-          }
-        }
-      }
-      ts.forEachChild(node, visit)
-    }
-    visit(source)
+    for (const key of translated) byKey.get(key)?.direct.push(file.path)
   }
   return usages
 }

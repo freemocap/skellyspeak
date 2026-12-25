@@ -14,7 +14,7 @@ properties:
     type: string
   friend_from_hearts:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   goodbye:
     type: string
@@ -33,16 +33,16 @@ properties:
     description: One of these three says how well they know each other.
     type: string
 required:
-- acquaintance
-- closing
-- first_steps
-- friend
-- friend_from_hearts
-- goodbye
 - interaction
 - opening
-- remembered
-- staying
+- first_steps
 - stranger
+- acquaintance
+- friend
+- friend_from_hearts
+- remembered
+- closing
+- goodbye
+- staying
 title: VisitPrompt
 type: object

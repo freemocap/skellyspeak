@@ -74,7 +74,7 @@ pub fn base64(error: &base64::DecodeError, stage: &str, failure: AppError) -> Ap
         base64::DecodeError::InvalidLength(length) => {
             json!({"reason":"invalid_base64_length","length":length})
         }
-        base64::DecodeError::InvalidLastSymbol(offset, _) => {
+        base64::DecodeError::InvalidLastSymbol { offset, .. } => {
             json!({"reason":"invalid_base64_last_symbol","offset":offset})
         }
         base64::DecodeError::InvalidPadding => json!({"reason":"invalid_base64_padding"}),
