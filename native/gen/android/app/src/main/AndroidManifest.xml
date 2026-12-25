@@ -19,8 +19,8 @@
         android:label="${appLabel}"
         android:theme="@style/Theme.skellyspeak"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
-        <!-- Software rendering avoids the observed Vulkan device-loss loop during
-             recording. Review device performance before restoring acceleration. -->
+        <!-- A window that is not accelerated here can still ask for it, but not the other way round.
+             MainActivity asks for it, unless the graphics chip has failed on this phone: see Drawing.kt. -->
         <activity
             android:hardwareAccelerated="false"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"

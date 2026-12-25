@@ -4,6 +4,10 @@ Initial investigation: observed device failure; underlying trigger unresolved.
 The implementation follow-up below records the subsequently authorized mitigation,
 log sharing and device verification.
 
+**Superseded on 2026-12-25:** the app is drawn by the graphics chip again, because WebView
+squashes pictures without it, and goes without the chip only where it has failed. See
+[squashed pictures on Android](android-squashed-pictures-2026-12-25.md).
+
 ## Observations
 
 Read Android system logs over USB from the attached Pixel 9 Pro XL. Installed

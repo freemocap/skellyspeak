@@ -72,7 +72,7 @@ class DiagnosticSharePlugin(private val activity: Activity) : Plugin(activity) {
                     .put("androidVersion", Build.VERSION.RELEASE)
                     .put("deviceModel", Build.MODEL)
                     .put("webViewVersion", if (Build.VERSION.SDK_INT >= 26) WebView.getCurrentWebViewPackage()?.versionName else JSONObject.NULL)
-                    .put("rendering", "software_activity")
+                    .put("rendering", if (activity.window.decorView.isHardwareAccelerated) "graphics_chip" else "software_activity")
                     .put("logFileCount", logs.size)
                     .put("content", "Structured app diagnostics and redacted execution history; no conversation database, audio, credentials or raw system log.")
                     .put("snapshot", "All retained diagnostic runs. Active files may end with an incomplete final record.")
