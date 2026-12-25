@@ -190,11 +190,12 @@ fn a_finished_visit_pays_once() {
     let chat = talk(&workspace, &village.id, &guide);
     answer(&workspace, &chat.conversation_id, "one");
     answer(&workspace, &chat.conversation_id, "two");
-    assert_eq!(look_around(&workspace).coin_balance, 20);
+    assert!(finished(&look_around(&workspace)).is_empty());
     answer(&workspace, &chat.conversation_id, "three");
     for extra in ["four", "five"] {
         let world = look_around(&workspace);
-        assert_eq!(world.coin_balance, 30);
+        let paid = finished(&world);
+        assert_eq!((paid.len(), paid[0].delta), (1, 10));
         assert_eq!(role(&world.villages[0], "guide").friendship_xp, 7);
         answer(&workspace, &chat.conversation_id, extra);
     }

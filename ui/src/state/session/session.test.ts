@@ -54,6 +54,23 @@ it('runs one sign-in at a time', async () => {
   expect(useSessionStore.getState().signingIn).toBe(false)
 })
 
+it('says nothing about a sign-in that was given up on', async () => {
+  let fail: (reason: Error) => void = () => { throw new Error('No request') }
+  native.invoke.mockImplementation((command: string) => command === 'hosted_sign_in' ? new Promise((_, failed) => { fail = failed }) : Promise.resolve(connection()))
+  const waiting = useSessionStore.getState().startHostedSignIn()
+  await vi.waitFor(() => expect(native.invoke).toHaveBeenCalledWith('hosted_sign_in'))
+  await useSessionStore.getState().cancelHostedSignIn()
+  expect(native.invoke).toHaveBeenCalledWith('cancel_sign_in')
+  fail(new Error('Sign-in cancelled.'))
+  await waiting
+  expect(reportFault).not.toHaveBeenCalled()
+  expect(useSessionStore.getState().signingIn).toBe(false)
+  // Nothing is in flight any more, so there is nothing to give up on.
+  native.invoke.mockClear()
+  await useSessionStore.getState().cancelHostedSignIn()
+  expect(native.invoke).not.toHaveBeenCalled()
+})
+
 it('reports a failed sign-in, and stays ready to try again', async () => {
   native.invoke.mockRejectedValue(new Error('no network'))
   await useSessionStore.getState().startHostedSignIn()

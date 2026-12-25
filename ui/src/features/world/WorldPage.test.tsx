@@ -9,6 +9,7 @@ import { I18nProvider } from '../../components/localization/i18n'
 import type { EffortProgress } from '../../generated/contracts'
 import { loadLanguages } from '../../platform/ipc/tauri'
 import { EffortProgressContext } from '../../state/learning/EffortProgressContext'
+import { useNavigationStore } from '../../state/navigation/navigation'
 import { useSettingsStore } from '../../state/settings/settings'
 import { useWorldStore } from '../../state/world/world'
 import type { Settings } from '../../types'
@@ -21,7 +22,7 @@ vi.setConfig({ testTimeout: 30_000 })
 vi.mock('./globe/studio', async () => {
   const { buildAtlas } = await import('../../domain/world/atlas')
   const atlas = buildAtlas(180, 90)
-  return { drawPlanet: async () => ({ atlas, planet: { paint() {} } }) }
+  return { drawPlanet: async () => ({ atlas, planet: { paint() {}, overgrow: () => () => false, overrun: () => () => () => false } }) }
 })
 
 const NOON = new Date('2026-06-21T18:00:00Z')
@@ -67,7 +68,7 @@ describe('the first village', () => {
     await open()
     await until(() => screen.getByRole('heading', { name: 'Choose a place for your first village' }))
     for (const { id, label } of worldCatalog.regions.regions) expect(placeOnMap(id)).toHaveTextContent(label)
-    expect(within(map()).queryByText('Coins')).not.toBeInTheDocument()
+    expect(within(map()).queryByText('Dewdrops')).not.toBeInTheDocument()
   })
 
   it('is settled with one press, and its people speak its language', async () => {
@@ -83,13 +84,19 @@ describe('the first village', () => {
     expect(screen.queryByRole('region', { name: 'World map' })).not.toBeInTheDocument()
   })
 
-  it('cannot be settled where the villages are still being made', async () => {
+  it('cannot be settled where the villages are still being made, though the language there can be learned', async () => {
     await open()
     await until(map)
     expect(placeOnMap('kyoto-lanes')).toHaveTextContent('Coming soon')
     fireEvent.click(placeOnMap('kyoto-lanes'))
-    await pass(1)
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    const soon = screen.getByRole('dialog', { name: 'Cedar Lanes' })
+    expect(soon).toHaveTextContent('The village here is still being made.')
+    expect(soon).toHaveTextContent(greetingOf('japanese'))
+    expect(within(soon).queryByRole('button', { name: 'Settle here' })).not.toBeInTheDocument()
+    useNavigationStore.getState().openWorld()
+    press('Learn Japanese', soon)
+    await until(() => expect(useNavigationStore.getState().page).toBe('guided'))
+    expect(native.asked('create_village')).toEqual([])
     fireEvent.click(placeOnMap('oaxaca-valley'))
     // Nor can one of those languages be moved to a place that is open.
     const offered = within(within(screen.getByRole('dialog', { name: 'Oaxaca Valley' })).getByRole('combobox', { name: 'Language' })).getAllByRole('option').map(option => (option as HTMLOptionElement).value)
@@ -294,7 +301,7 @@ describe('talking to somebody', () => {
     comeBack()
     expect(useWorldStore.getState().visit).toMatchObject({ npcId: KEEPER })
     const total = stand.snapshot.coinBalance
-    expect(total).toBe(worldCatalog.behavioralShaping.onboarding.starting_coins + pay.coins_per_understood_turn + pay.coins_per_first_meeting)
+    expect(total).toBe(worldCatalog.behavioralShaping.onboarding.starting_coins + pay.coins_per_message)
     await until(() => screen.getByRole('button', { name: `Bag and coins: ${total} coins` }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })

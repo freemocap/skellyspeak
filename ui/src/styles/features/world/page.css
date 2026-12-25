@@ -26,9 +26,15 @@
 /* ── Somebody where they spend the day ──────────────────────────────────── */
 .room { position: relative; flex: none; height: calc(76 * var(--room-unit)); overflow: clip; background: var(--world-paper-worn); box-shadow: 0 var(--world-pixel) var(--world-wood); }
 .room-picture { position: absolute; top: 0; left: 50%; width: calc(330 * var(--room-unit)); transform: translateX(-50%); }
-.room-picture > * { position: absolute; top: 0; left: 0; }
+.room-picture > * { position: absolute; top: 0; left: 0; transition: filter var(--dur-deliberate) var(--ease-out); }
 .room-picture > .portrait { left: calc(85 * var(--room-unit)); margin: 0; box-shadow: none; }
 .room-picture > .room-wanted { left: calc(187 * var(--room-unit)); top: calc(41 * var(--room-unit)); animation: put-down var(--dur-deliberate) var(--ease-out) backwards; }
+.room-picture > .room-pet { left: calc(205 * var(--room-unit)); top: calc(46 * var(--room-unit)); animation: put-down var(--dur-deliberate) var(--ease-out) backwards; }
+/* Whoever is stuck: their place is grown over, dark and pale, and a clump of thorns stands in front
+   of it for every patch that is left. One that lets go flowers first and then sinks away. */
+.room[data-stuck] .room-picture > :not(.room-thorn) { filter: saturate(.5) brightness(.78); }
+.room-picture > .room-thorn { top: calc(var(--thorn-top) * var(--room-unit)); left: calc(var(--thorn-left) * var(--room-unit)); transform-origin: 50% 100%; }
+.room-thorn.letting-go { animation: thorn-lets-go calc(4 * var(--dur-deliberate)) steps(24) forwards; }
 /* What they are saying, beside them. */
 .room-said { position: absolute; top: var(--space-7); left: calc(50% - 10 * var(--room-unit)); right: calc(var(--control-height-xs) + 2 * var(--space-6)); display: grid; gap: var(--space-1); justify-self: start; width: fit-content; padding: var(--space-4) var(--space-7); color: var(--world-ink); background: var(--world-paper-lit); box-shadow: 0 calc(-1 * var(--world-pixel-fine)) var(--world-edge), 0 var(--world-pixel-fine) var(--world-edge), calc(-1 * var(--world-pixel-fine)) 0 var(--world-edge), var(--world-pixel-fine) 0 var(--world-edge); animation: panel-rise var(--dur-slow) var(--ease-out); }
 .room-said::before { content: ''; position: absolute; top: var(--space-8); right: 100%; border: var(--space-4) solid transparent; border-inline-end-color: var(--world-edge); border-left: 0; }
@@ -70,6 +76,7 @@ button.phrase:focus-visible { outline: var(--focus-width) solid var(--focus-ring
 
 .rules-column { display: flex; flex-direction: column; gap: var(--space-11); }
 .rules-part { display: flex; flex-direction: column; gap: var(--space-4); }
+.rules-story { grid-column: 1 / -1; padding-bottom: var(--space-9); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
 .rules-foot { grid-column: 1 / -1; padding-top: var(--space-8); border-top: var(--border-width-strong) solid var(--world-paper-worn); }
 
 /* ── Clouds over a journey ──────────────────────────────────────────────── */
@@ -113,5 +120,5 @@ button.phrase:focus-visible { outline: var(--focus-width) solid var(--focus-ring
   .sheet > .scene-panel-body { grid-template-columns: 1fr; }
 }
 
-:where(:root[data-motion='reduced']) :is(.scene-panel, .world-dim, .world-alert, .cloud-bank > canvas, .room-wanted, .room-said) { animation: none; }
+:where(:root[data-motion='reduced']) :is(.scene-panel, .world-dim, .world-alert, .cloud-bank > canvas, .room-wanted, .room-pet, .room-said, .room-thorn) { animation: none; }
 :where(:root[data-motion='reduced']) .passage-name { transition: none; }

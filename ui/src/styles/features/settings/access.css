@@ -2,14 +2,24 @@
 
 .access-start {
   display: grid; justify-items: center; gap: var(--space-6);
-  width: min(100%, 280px); margin: var(--space-13) auto; padding: var(--space-8);
+  margin: var(--space-13) auto; padding: var(--space-9) var(--space-10) var(--space-7);
   border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-lg); background: var(--chrome);
   color: var(--ink-2); text-align: center;
 }
 
-.access-start p { margin: 0; font: var(--type-ui)/1.4 var(--font-sans); }
-
+/* Narrower than what is said there. */
+.chat .stream > .access-start { max-width: 26rem; }
+.access-start :is(h2, p) { margin: 0; font-family: var(--font-sans); text-wrap: pretty; }
+.access-start h2 { color: var(--ink); font-size: var(--type-title); line-height: var(--leading-snug); }
+.access-start p { font-size: var(--type-ui); line-height: var(--leading-normal); }
 .access-start .btn { min-height: var(--control-height-lg); padding-inline: var(--space-10); }
+/* What signing in costs, for whoever wants to know before they do. */
+.access-start > details { justify-self: stretch; font-family: var(--font-sans); font-size: var(--type-ui); }
+.access-start > details[open] { text-align: start; }
+.access-start > details > summary { min-height: var(--control-height-sm); align-content: center; text-align: center; cursor: pointer; }
+.access-start > details > p + p { margin-top: var(--space-4); }
+/* Under what somebody in a village is about to say. */
+.visit-conversation .access-start { margin: auto auto var(--space-6); }
 .access-alternative { min-height: var(--control-height-lg); padding: var(--space-2); border: 0; background: transparent; color: var(--interaction-ink); font: var(--type-ui) var(--font-sans); text-decoration: underline; cursor: pointer; }
 .access-alternative:hover { color: var(--ink); }
 .access-tabs {

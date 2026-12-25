@@ -10,7 +10,7 @@ import { PostcardStrip, type Destination } from './PostcardStrip'
 
 vi.mock('./postcards', async importOriginal => ({ ...await importOriginal<typeof import('./postcards')>(), drawPostcard: () => new Promise(() => {}) }))
 
-const { villages } = createWorldStandIn({ villages: ['kyoto-lanes'] }).snapshot
+const villages = [...createWorldStandIn({ villages: ['kyoto-lanes'] }).snapshot.villages, ...createWorldStandIn({ villages: ['levant-hills'], asleep: true }).snapshot.villages]
 let destinations: Destination[]
 beforeAll(async () => {
   answerNative(() => ({ languages: bundledLanguages }))
@@ -44,10 +44,11 @@ function open(chosen: string | null = null) {
 const step = (name: 'Earlier places' | 'More places') => screen.getByRole('button', { name })
 const card = (id: string) => screen.getByRole('list').querySelector<HTMLElement>(`[data-region="${id}"]`)!
 
-it('names every place, what is spoken there, and the level of a village that is', () => {
+it('names every place, what is spoken there, and how much of a village is open', () => {
   open()
   expect(card('oaxaca-valley')).toHaveTextContent('Oaxaca ValleySpanish')
-  expect(card('kyoto-lanes')).toHaveTextContent('Cedar LanesJapanese · Level 1')
+  expect(card('kyoto-lanes')).toHaveTextContent('Cedar LanesJapanese · 4 of 7 places open')
+  expect(card('levant-hills')).toHaveTextContent('Arabic · Asleep')
 })
 
 it('says which places are still being made, and leaves out no village that already stands', () => {
@@ -56,7 +57,7 @@ it('says which places are still being made, and leaves out no village that alrea
   expect(closed).toContain('provence-village')
   for (const { region } of destinations) {
     const soon = closed.includes(region.id)
-    expect(card(region.id).hasAttribute('aria-disabled'), region.id).toBe(soon)
+    expect(card(region.id).hasAttribute('data-closed'), region.id).toBe(soon)
     expect(/Coming soon/.test(card(region.id).textContent), region.id).toBe(soon)
   }
   fireEvent.click(card('provence-village'))

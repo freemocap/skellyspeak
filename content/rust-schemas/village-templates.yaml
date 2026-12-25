@@ -24,14 +24,8 @@ definitions:
     properties:
       archetype_id:
         type: string
-      initial_tier:
-        format: uint32
-        minimum: 0.0
-        type: integer
       slot_id:
         type: string
-      unlocked_by_default:
-        type: boolean
       x:
         format: double
         type: number
@@ -40,9 +34,7 @@ definitions:
         type: number
     required:
     - archetype_id
-    - initial_tier
     - slot_id
-    - unlocked_by_default
     - x
     - y
     type: object
@@ -57,21 +49,22 @@ definitions:
         type: string
       role:
         $ref: '#/definitions/LocationRole'
+      thorns:
+        description: Patches of brambles that have to let go before the place is open.
+        format: uint32
+        minimum: 0.0
+        type: integer
       tiers:
         items:
           $ref: '#/definitions/BuildingTier'
         type: array
-      unlock_town_level:
-        format: uint32
-        minimum: 0.0
-        type: integer
     required:
     - conversation_focus
     - id
     - label
     - role
+    - thorns
     - tiers
-    - unlock_town_level
     type: object
   LocationRole:
     enum:
@@ -130,7 +123,7 @@ definitions:
       personality_seed:
         type: string
       slot_id:
-        description: The building they spend the day at, and move in with.
+        description: The place they belong to, and are stuck in until it is open.
         type: string
     required:
     - id
@@ -185,17 +178,9 @@ definitions:
     properties:
       id:
         type: string
-      later_scenes:
-        description: What is going on at the visits after it, in turn.
-        items:
-          type: string
-        type: array
       occupation:
         type: string
       role:
-        type: string
-      scene:
-        description: What is going on at the first visit; may name {village} and {stock}.
         type: string
       vibe:
         items:
@@ -203,10 +188,8 @@ definitions:
         type: array
     required:
     - id
-    - later_scenes
     - occupation
     - role
-    - scene
     - vibe
     type: object
 properties:

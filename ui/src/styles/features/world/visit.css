@@ -13,7 +13,7 @@
 }
 .visit-strip [lang] { font-family: var(--font-sans); }
 .visit-strip > .portrait { align-self: center; margin-inline-start: var(--space-2); }
-.visit-back, .visit-hearts, .visit-earned { flex: none; }
+.visit-back, .visit-hearts { flex: none; }
 .visit-back { white-space: nowrap; }
 .visit-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-body); }
 /* One mark for every reply there is on the way to a goodbye. */
@@ -26,8 +26,6 @@
 .visit-errand > .visit-line { flex: 0 1 auto; min-width: 0; }
 .visit-line > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .visit-hint { margin-inline-start: auto; color: var(--world-ink-soft); }
-.visit-earned { margin-inline-start: auto; padding: 0 var(--space-2); animation: earned-hop var(--dur-slow) steps(4) backwards; }
-.visit-errand + .visit-earned { margin-inline-start: 0; }
 .visit-words { flex: none; white-space: nowrap; }
 .visit-replies + .visit-words { margin-inline-start: auto; }
 
@@ -54,4 +52,4 @@
   .visit-errand > .world-button { min-height: var(--touch-target); }
 }
 
-:where(:root[data-motion='reduced']) :is(.visit-strip, .visit-earned, .visit-replies > span) { animation: none; }
+:where(:root[data-motion='reduced']) :is(.visit-strip, .visit-replies > span) { animation: none; }

@@ -651,7 +651,7 @@ revalidates their source before adoption. Schema 36 uses fresh development data.
 
 ### Workspace migrations
 
-Workspace format **77** upgrades supported files from baseline **45**. Format 77 adds village tables and an append-only coin ledger, without paying for earlier practice. Format 72 adds prospective daily streak storage without backfilling activity or altering XP. Runtime tracking is app-wide only; the original scope column remains for format compatibility. The format
+Workspace format **78** upgrades supported files from baseline **45**. Format 78 turns the coin balance into dewdrops with one more ledger line. Format 77 adds village tables and an append-only coin ledger, without paying for earlier practice. Format 72 adds prospective daily streak storage without backfilling activity or altering XP. Runtime tracking is app-wide only; the original scope column remains for format compatibility. The format
 covers SQL and persisted JSON; application release numbers are independent.
 `storage/store/migrations/` owns consecutive steps and frozen historical contracts.
 `storage/schemas/` owns the current schema, including settings and result tables

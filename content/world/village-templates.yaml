@@ -1,12 +1,15 @@
 # yaml-language-server: $schema=../rust-schemas/village-templates.yaml
 schema_version: 1
-revision: village-templates-2026-12-24.3
+revision: village-templates-2026-12-24.5
+# `thorns` is how many patches of brambles have a place before it is open. Every reply that was
+# understood there makes one of them let go; see "thorns" in policies/behavioral-shaping.yaml. The
+# place then stands as its first tier. Later tiers are built, and paid for in coins.
 location_archetypes:
   - id: welcome
     role: welcome
     label: Welcome center
     conversation_focus: Saying hello, names, how somebody is, and finding the way around the village.
-    unlock_town_level: 0
+    thorns: 0
     tiers:
       - tier: 1
         name: Welcome center
@@ -21,7 +24,7 @@ location_archetypes:
     role: plaza
     label: Square
     conversation_focus: Casual greetings, local news, weather, town events, and neighborly small talk.
-    unlock_town_level: 0
+    thorns: 5
     tiers:
       - tier: 1
         name: Village square
@@ -36,7 +39,7 @@ location_archetypes:
     role: shop
     label: Shop
     conversation_focus: Browsing shelves, asking prices and quantities, requesting specific items, and completing purchases.
-    unlock_town_level: 0
+    thorns: 6
     tiers:
       - tier: 1
         name: Market stall
@@ -51,7 +54,7 @@ location_archetypes:
     role: home
     label: Home
     conversation_focus: Hospitality, family routines, cooking, favorite memories, and personal favors.
-    unlock_town_level: 0
+    thorns: 6
     tiers:
       - tier: 1
         name: Cottage
@@ -66,11 +69,11 @@ location_archetypes:
     role: cafe
     label: Café
     conversation_focus: Ordering drinks and pastries, sharing opinions, talking about hobbies, and unwinding after a walk.
-    unlock_town_level: 1
+    thorns: 8
     tiers:
       - tier: 1
         name: Coffee counter
-        upgrade_cost: 90
+        upgrade_cost: 0
       - tier: 2
         name: Café
         upgrade_cost: 130
@@ -81,11 +84,11 @@ location_archetypes:
     role: workshop
     label: Workshop
     conversation_focus: Describing materials, steps, repairs, tools, and commissioning town improvements.
-    unlock_town_level: 2
+    thorns: 10
     tiers:
       - tier: 1
         name: Repair bench
-        upgrade_cost: 110
+        upgrade_cost: 0
       - tier: 2
         name: Workshop
         upgrade_cost: 140
@@ -96,11 +99,11 @@ location_archetypes:
     role: garden
     label: Garden
     conversation_focus: Seasons, plants, ingredients, patience, and sharing harvests with neighbors.
-    unlock_town_level: 3
+    thorns: 12
     tiers:
       - tier: 1
         name: Vegetable beds
-        upgrade_cost: 100
+        upgrade_cost: 0
       - tier: 2
         name: Orchard
         upgrade_cost: 135
@@ -164,138 +167,40 @@ shop_items:
     required_shop_tier: 3
     npc_gift_bonus: 24
 
-# Who a village is made of. Each region names a resident for every role here, and
-# each template says where that person spends the day. A villager moves in when
-# the building they belong to is first built.
-#
-# `scene` opens the first visit with them, and `later_scenes` take turns after that, so
-# no two visits running start the same way. {village} is the village's name and {stock}
-# lists what the shop can sell at its current tier, with prices.
+# Who a village is made of. Each region names a resident for every role here, and each template
+# says where that person belongs. What goes on with them is in stories.yaml.
 villagers:
   - id: guide
     role: guide
     occupation: Runs the village's welcome center
-    scene: >-
-      The learner has just arrived in {village} and come into the welcome center, which you run.
-      They may know none of the language yet. Welcome them to the village and ask one very easy
-      thing, such as their name or how they are.
-    later_scenes:
-      - >-
-        The learner is back in the welcome center you run in {village}. Ask who they have met in the
-        village so far, and be pleased with a one-word answer.
-      - >-
-        The learner is back in the welcome center you run in {village}. You are putting up a map of
-        the village. Name one place on it, say who can be found there, and ask whether they have been.
-      - >-
-        The learner is back in the welcome center you run in {village}. Say one small thing you like
-        about the village, and ask what they like.
     vibe: [🧭, 📍, 👋]
   - id: shopkeeper
     role: shopkeeper
     occupation: Runs the village's general shop
-    scene: >-
-      The learner has just walked into the shop you run in {village}. On your shelves today, with
-      prices in coins: {stock}. Make them welcome, ask what they are looking for, and let them ask
-      for it in their own words.
-    later_scenes:
-      - >-
-        The learner is back in the shop you run in {village}. On your shelves, with prices in coins:
-        {stock}. A delivery has just come and you are unpacking it. Say what is in it, and ask what
-        they need today.
-      - >-
-        The learner is back in the shop you run in {village}. On your shelves, with prices in coins:
-        {stock}. You cannot decide what belongs in the window. Ask which of these they would put
-        there, and whether they are shopping for somebody.
-      - >-
-        The learner is back in the shop you run in {village}. On your shelves, with prices in coins:
-        {stock}. Say who was in earlier and what they bought, and ask what the learner is looking for.
     vibe: [🧺, 🥖, 🪙]
   - id: greeter-neighbor
     role: neighbor
     occupation: Looks after the notice board in the village square
-    scene: >-
-      The learner is new in {village} and has stopped beside you in the square. Mention one small
-      thing happening in the village today and ask how their day is going.
-    later_scenes:
-      - >-
-        You and the learner meet in the square in {village}. You are pinning up a notice about
-        something small happening this week. Say what it is and ask whether they will come.
-      - >-
-        You and the learner meet in the square in {village}. You have lost something ordinary and are
-        looking for it. Say what it is and ask the learner where they would look.
-      - >-
-        You and the learner meet in the square in {village}. The weather has changed since this
-        morning. Say what it has done to your plans and ask about theirs.
     vibe: [⛲, 📌, 👋]
   - id: home-neighbor
     role: neighbor
     occupation: Lives in the cottage near the square
-    scene: >-
-      The learner has knocked at your door in {village} while you are in the middle of something
-      ordinary at home. Say what you are doing and ask about their own home.
-    later_scenes:
-      - >-
-        The learner has come by your home in {village} and something is cooking. Say what it is and
-        what is still missing from it, and ask what they like to eat.
-      - >-
-        The learner has come by your home in {village} while you are looking at old photographs. Say
-        who is in one of them, and ask about somebody in their family or a friend.
-      - >-
-        The learner has come by your home in {village} just as you need a small favor. Ask for it, say
-        why, and offer something in return.
     vibe: [🏡, 🍲, 🧶]
   - id: barista
     role: barista
     occupation: Runs the village cafe
-    scene: >-
-      The learner has sat down at your cafe in {village}, which has just opened. Ask what they would
-      like to drink or eat, and say what you would choose.
-    later_scenes:
-      - >-
-        The learner is back at your cafe in {village}. You are trying out something new for the menu.
-        Say what it is, and ask whether they would like to taste it or prefer something they know.
-      - >-
-        The learner is back at your cafe in {village}, and somebody is playing music outside. Say
-        whether you like it, and ask what they listen to.
-      - >-
-        The learner is back at your cafe in {village}. Two regulars have just argued about something
-        harmless. Say what it was about, and ask which side the learner takes.
     vibe: [☕, 🥐, 🎶]
   - id: artisan
     role: artisan
     occupation: Builds and repairs things in the village workshop
-    scene: >-
-      The learner has come into your workshop in {village} while you are making something. Say what
-      it is and what it is made of, and ask whether anything of theirs needs fixing.
-    later_scenes:
-      - >-
-        The learner is back in your workshop in {village}. Something you were repairing has come out
-        wrong. Say what happened, and ask what they would do with it now.
-      - >-
-        The learner is back in your workshop in {village}, and you need a second pair of hands. Ask
-        them to help with one small thing, and say what it is for.
-      - >-
-        The learner is back in your workshop in {village}. You are choosing between two materials for
-        something the village needs. Name both, and ask which they would choose.
     vibe: [🔨, 🪵, 📐]
   - id: gardener
     role: gardener
     occupation: Keeps the village garden
-    scene: >-
-      The learner has come to the garden in {village} while you are working. Say what is growing at
-      the moment and ask what they would plant.
-    later_scenes:
-      - >-
-        The learner is back in the garden in {village}, and something is ready to pick. Say what it
-        is, and ask what they would make with it.
-      - >-
-        The learner is back in the garden in {village}. An animal has been eating the plants. Say what
-        it ate, and ask what they would do about it.
-      - >-
-        The learner is back in the garden in {village}, where you are planning next season. Say what
-        you will not plant again, and ask what they would like to see growing here.
     vibe: [🌱, 🍅, 🐝]
 
+# Only the welcome center stands open from the start. Thorns let go of the other places in the order
+# they are listed in here, unless somebody who is stuck in one of them is being talked with.
 templates:
   - id: cozy-crossroads
     label: Crossroads
@@ -312,66 +217,52 @@ templates:
         archetype_id: welcome
         x: 0.70
         y: 0.93
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: central-plaza
         archetype_id: plaza
         x: 0.50
         y: 0.53
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: corner-shop
         archetype_id: shop
         x: 0.25
         y: 0.40
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: neighbor-home
         archetype_id: home
         x: 0.75
         y: 0.37
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: south-cafe
         archetype_id: cafe
         x: 0.25
         y: 0.80
-        initial_tier: 0
-        unlocked_by_default: false
       - slot_id: east-workshop
         archetype_id: workshop
         x: 0.75
         y: 0.77
-        initial_tier: 0
-        unlocked_by_default: false
       - slot_id: north-garden
         archetype_id: garden
         x: 0.50
         y: 0.27
-        initial_tier: 0
-        unlocked_by_default: false
     starter_npcs:
       - id: guide
         slot_id: road-welcome
-        personality_seed: Patient and cheerful. Has taught half the village's visitors their first words and never tires of hearing them.
+        personality_seed: "Has waited years for a visitor and gets carried away. Writes every first down in a little book: first word, first joke, first skeleton."
       - id: shopkeeper
         slot_id: corner-shop
-        personality_seed: Warm, patient shopkeeper who enjoys helping newcomers browse, name items, and practice polite requests.
+        personality_seed: "Haggles over everything, even when nobody asked, and is generous five seconds later. Distrusts anything that comes in a box."
       - id: greeter-neighbor
         slot_id: central-plaza
-        personality_seed: Cheerful longtime resident who greets arrivals in the square and points them toward useful spots in town.
+        personality_seed: "Knows all the news and gets half of it wrong. Talks fast, laughs at their own stories, and cannot keep a secret until evening."
       - id: home-neighbor
         slot_id: neighbor-home
-        personality_seed: Hospitable neighbor who loves sharing daily routines, home cooking, and neighborhood stories.
+        personality_seed: "Speaks bluntly and feeds everybody. Has an opinion on every chimney in the village, and a feud with one particular chair."
       - id: barista
         slot_id: south-cafe
-        personality_seed: Quick with a joke and quicker with a coffee. Remembers what everyone ordered last time and asks about it.
+        personality_seed: "Dramatic about small things and calm about large ones. Gives every drink a name, and remembers what each guest once said by mistake."
       - id: artisan
         slot_id: east-workshop
-        personality_seed: Precise and curious, happy to explain any tool twice. Thinks almost everything can be mended.
+        personality_seed: "Plans aloud, changes the plan while saying it, and is never embarrassed when it falls over. Measures twice and cuts wrong anyway."
       - id: gardener
         slot_id: north-garden
-        personality_seed: Unhurried and observant. Measures the year by what is ready to pick and always sends people home with something.
+        personality_seed: "Takes the side of the plants in every argument. Says little; what there is of it is usually strange and usually right."
   - id: harbor-market
     label: Harbor
     setting: harbor
@@ -387,66 +278,52 @@ templates:
         archetype_id: welcome
         x: 0.08
         y: 0.63
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: quay-plaza
         archetype_id: plaza
         x: 0.50
         y: 0.57
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: pier-shop
         archetype_id: shop
         x: 0.22
         y: 0.50
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: harbor-cottage
         archetype_id: home
         x: 0.78
         y: 0.43
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: waterfront-cafe
         archetype_id: cafe
         x: 0.27
         y: 0.24
-        initial_tier: 0
-        unlocked_by_default: false
       - slot_id: boat-workshop
         archetype_id: workshop
         x: 0.72
         y: 0.73
-        initial_tier: 0
-        unlocked_by_default: false
       - slot_id: terrace-garden
         archetype_id: garden
         x: 0.72
         y: 0.22
-        initial_tier: 0
-        unlocked_by_default: false
     starter_npcs:
       - id: guide
         slot_id: landing-welcome
-        personality_seed: Meets every boat. Speaks slowly without being asked and remembers who arrived when.
+        personality_seed: "Meets every boat, including the ones that never come. Speaks of the sea as if it were a difficult relative."
       - id: shopkeeper
         slot_id: pier-shop
-        personality_seed: Energetic harbor grocer who knows every morning boat delivery and encourages clear everyday requests.
+        personality_seed: "Sells fast and regrets it at once. Guesses what people want before they say it, and is proud of that whether it is right or not."
       - id: greeter-neighbor
         slot_id: quay-plaza
-        personality_seed: Easygoing local who watches the tide, chats about weather and plans, and welcomes visitors warmly.
+        personality_seed: "Unhurried to the point of scandal. Has a theory about the tide that explains everything, skeletons included."
       - id: home-neighbor
         slot_id: harbor-cottage
-        personality_seed: Thoughtful neighbor who cooks coastal dishes and enjoys calm conversations about daily life.
+        personality_seed: "Keeps whatever the sea washes up, each piece with a story that changes every time. Superstitious about shoes and spoons."
       - id: barista
         slot_id: waterfront-cafe
-        personality_seed: Opens before the boats go out and closes when the last one is back. Loves hearing where people have come from.
+        personality_seed: "Opens before the boats go out and complains about it beautifully. Collects the worst jokes of sailors and tells them to anybody."
       - id: artisan
         slot_id: boat-workshop
-        personality_seed: Builds and patches boats, and talks through each step aloud. Dry sense of humour about leaks.
+        personality_seed: "Mends boats and gives them advice. Dry, proud, and secretly afraid of water."
       - id: gardener
         slot_id: terrace-garden
-        personality_seed: Grows whatever survives the sea wind and is proud of every tomato. Trades seedlings for stories.
+        personality_seed: "Grows what the sea wind allows, and argues with the wind in person. Very proud of one particular tomato."
   - id: hillside-hamlet
     label: Hillside
     setting: hillside
@@ -462,63 +339,49 @@ templates:
         archetype_id: welcome
         x: 0.80
         y: 0.93
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: terrace-plaza
         archetype_id: plaza
         x: 0.52
         y: 0.57
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: terrace-shop
         archetype_id: shop
         x: 0.24
         y: 0.67
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: ridge-cottage
         archetype_id: home
         x: 0.76
         y: 0.27
-        initial_tier: 1
-        unlocked_by_default: true
       - slot_id: overlook-cafe
         archetype_id: cafe
         x: 0.27
         y: 0.26
-        initial_tier: 0
-        unlocked_by_default: false
       - slot_id: stone-workshop
         archetype_id: workshop
         x: 0.77
         y: 0.67
-        initial_tier: 0
-        unlocked_by_default: false
       - slot_id: orchard-garden
         archetype_id: garden
         x: 0.50
         y: 0.93
-        initial_tier: 0
-        unlocked_by_default: false
     starter_npcs:
       - id: guide
         slot_id: gate-welcome
-        personality_seed: Calm and clear. Walks newcomers around the terraces and is delighted by every word they try.
+        personality_seed: "Calm on the outside and thrilled underneath. Leads everybody the long way round for the view and swears that it is the short one."
       - id: shopkeeper
         slot_id: terrace-shop
-        personality_seed: Observant merchant who stocks fresh hill produce and tea and celebrates learners trying local phrases.
+        personality_seed: "Weighs everything, words included. Has a story about every jar on the shelf, and half of the jars are empty."
       - id: greeter-neighbor
         slot_id: terrace-plaza
-        personality_seed: Friendly storyteller who knows the village paths and starts conversations with approachable questions.
+        personality_seed: "Tells the legends of the village as if they had happened last week, and puts whoever is listening into them."
       - id: home-neighbor
         slot_id: ridge-cottage
-        personality_seed: Calm, welcoming host who talks about gardens, family meals, and the rhythm of the seasons.
+        personality_seed: "A gentle voice with iron opinions. Lets nobody leave without something to eat and something to think about."
       - id: barista
         slot_id: overlook-cafe
-        personality_seed: Chose the spot for the view and will point out every hill by name. Patient with people who cannot decide.
+        personality_seed: "Chose the spot for the view and has quarreled with the mountain ever since. Cannot decide anything quickly, and admires whoever can."
       - id: artisan
         slot_id: stone-workshop
-        personality_seed: Works in stone and wood and is particular about both. Asks good questions and listens to the whole answer.
+        personality_seed: "Precise, curious, and impatient with whatever is merely fine. Talks to stones and swears that two of them answer."
       - id: gardener
         slot_id: orchard-garden
-        personality_seed: Keeps an old orchard going and knows which tree belongs to which family. Speaks slowly and means it.
+        personality_seed: "Names the trees after the people they look like. Speaks slowly, means every word, and laughs without a sound."

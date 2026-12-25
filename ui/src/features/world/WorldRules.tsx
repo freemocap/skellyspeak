@@ -1,18 +1,21 @@
 import type { ReactNode } from 'react'
 import { difficultyLabel } from '../../components/controls/DifficultySelect'
 import { useI18n } from '../../components/localization/i18n'
-import { DIFFICULTY_LEVELS, type WorldCatalog, type WorldSnapshot } from '../../generated/contracts'
+import { DIFFICULTY_LEVELS, type WorldCatalog } from '../../generated/contracts'
 import { Coins } from './Counters'
+import { tierOf } from './residents'
 import { ScenePanel } from './ScenePanel'
+import { Story } from './Story'
 
 type Rule = [label: string, value: ReactNode]
 
 /** Every number the village uses to keep somebody practising, as it applies them.
  * A rule that is only planned stays off this page until it does something. */
-export function WorldRules({ catalog, snapshot, onClose }: { catalog: WorldCatalog; snapshot: WorldSnapshot; onClose: () => void }) {
+export function WorldRules({ catalog, onClose }: { catalog: WorldCatalog; onClose: () => void }) {
   const tr = useI18n()
-  const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, onboarding, visits, policy_id } = catalog.behavioralShaping
+  const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, thorns, visits, policy_id } = catalog.behavioralShaping
   const percent = (share: number, sign: 'always' | 'auto' = 'auto') => tr.number(share / 100, { style: 'percent', signDisplay: sign })
+  const patches = (count: number) => tr('{count} patches', { count })
   const points = (count: number) => tr.number(count, { signDisplay: 'always' })
   const gifts = catalog.templates.shop_items.map(item => item.npc_gift_bonus)
   const [least, most] = [Math.min(...gifts), Math.max(...gifts)]
@@ -21,21 +24,28 @@ export function WorldRules({ catalog, snapshot, onClose }: { catalog: WorldCatal
     <h2 className="world-heading">{tr('How the village works')}</h2>
     <p className="world-note">{tr('Every reward and chance in the village is listed here. Prices are on the shelves and in the plans.')}</p>
   </>}>
-    <div className="rules-column"><RuleTable title={tr('Earning coins')} rows={[
-      [tr('A villager understands your reply'), <Coins amount={pay.coins_per_understood_turn} />],
-      [tr('Extra on that for each day of your streak, up to {most}', { most: percent(pay.streak_multiplier_cap_percent) }), percent(pay.streak_multiplier_per_day_percent, 'always')],
+    <section className="rules-part rules-story" aria-label={tr('Babel Brambles')}><h3 className="part-title">{tr('Babel Brambles')}</h3><Story /></section>
+    <div className="rules-column"><RuleTable title={tr('Thorns')} rows={[
+      [tr('A villager understands your reply'), patches(1)],
+      [tr('A whole visit, whatever was understood, at least'), patches(thorns.whole_visit_at_least)],
+      ...catalog.templates.location_archetypes.filter(place => place.thorns > 0).map((place): Rule => [tr(tierOf(place, 1).name), patches(place.thorns)]),
+    ]}>{tr('They let go around whoever you talk with, or around the next place once theirs is open.')}</RuleTable>
+    <RuleTable title={tr('Earning coins')} rows={[
+      [tr('A message gets an answer'), <Coins amount={pay.coins_per_message} />],
       [tr('You correct your own message'), <Coins amount={pay.coins_per_self_repair} />],
+      [tr('You look something up'), <Coins amount={pay.coins_per_lookup} />],
+      [tr('You look into what the AI did'), <Coins amount={pay.coins_per_inspection} />],
+      [tr('You say something aloud in practice'), <Coins amount={pay.coins_per_practice} />],
+      [tr('You decide something for somebody'), <Coins amount={pay.coins_per_wish} />],
       [tr('You finish a visit'), <Coins amount={pay.coins_per_finished_visit} />],
       [tr('Extra on that for each level above {easiest}', { easiest: tr(difficultyLabel(DIFFICULTY_LEVELS[0])) }), <Coins amount={pay.coins_per_level_step} />],
-      [tr('You meet somebody new'), <Coins amount={pay.coins_per_first_meeting} />],
       [tr('A friendship gains a heart'), <Coins amount={pay.coins_per_new_heart} />],
-      ...(tips.enabled ? tips.drop_table.map((tip): Rule => [tr('{tip}: comes with {share} of understood replies', { tip: tr(tip.label), share: percent(tip.probability * 100) }), <Coins amount={tip.coin_amount} />]) : []),
-    ]} />
-    <RuleTable title={tr('Spending coins')} rows={[
+      ...(tips.enabled ? tips.drop_table.map((tip): Rule => [tr('{tip}: comes with {share} of messages to villagers', { tip: tr(tip.label), share: percent(tip.probability * 100) }), <Coins amount={tip.coin_amount} />]) : []),
+    ]} /></div>
+    <div className="rules-column"><RuleTable title={tr('Spending coins')} rows={[
       [tr('Asking for something in the language'), percent(-shop.target_language_discount_percent)],
-      [snapshot.upgradeDiscount > 0 ? tr('Off your first improvement') : tr('Off your first improvement (used)'), <Coins amount={onboarding.first_upgrade_discount_coins} />],
-    ]}>{tr('Asking uses up one reply the shopkeeper understood.')}</RuleTable></div>
-    <div className="rules-column"><RuleTable title={tr('Visits')} rows={[
+    ]}>{tr('Asking uses up one reply the shopkeeper understood.')}</RuleTable>
+    <RuleTable title={tr('Visits')} rows={[
       [tr('Replies before a villager says goodbye'), tr.number(visits.replies)],
       [tr('At the welcome center'), tr.number(visits.guide_replies)],
       [tr('An unfinished visit waits for you'), tr.number(visits.resume_within_hours, { style: 'unit', unit: 'hour', unitDisplay: 'long' })],
@@ -49,12 +59,7 @@ export function WorldRules({ catalog, snapshot, onClose }: { catalog: WorldCatal
       [tr('You give a present'), least === most ? points(most) : tr('{least} to {most}', { least: points(least), most: points(most) })],
       [tr('Points for one heart'), tr.number(growth.friendship_xp_per_heart)],
     ]} />
-    <RuleTable title={tr('Village level')} rows={[
-      [tr('A villager understands your reply'), points(growth.town_xp_per_understood_turn)],
-      [tr('You buy something'), points(growth.town_xp_per_purchase)],
-      [tr('You improve a place'), points(growth.town_xp_per_upgrade)],
-      [tr('Points for one level'), tr.number(growth.town_xp_per_level)],
-    ]}>{tr('Some places can only be built from a certain level.')}</RuleTable></div>
+    </div>
     <p className="world-note rules-foot">{tr('The village points out an improvement once you are within {share} of its price.', { share: percent(nearMiss.surface_when_within_percent) })}<br />{tr('Rules in force: {id}', { id: policy_id })}</p>
   </ScenePanel>
 }

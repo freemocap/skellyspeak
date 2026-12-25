@@ -1,16 +1,19 @@
-//! Pays for practice that is already on record. Effort awards say which turns a
-//! villager understood; this turns each one into coins, friendship and town growth.
-//! A visit that reached its goodbye pays too. The ledger allows one entry per source
-//! and reason, so settling is safe to repeat and does not depend on which screen was
-//! open when an assessment finished.
-use super::visits;
+//! Pays coins for practice that is already on record: every message that got an answer, better
+//! wording, looking things up, looking into what the AI did, practicing aloud, and visits that
+//! reached their goodbye. What was understood is not paid for here; it clears thorns instead.
+//!
+//! The ledger allows one entry per source and reason, so settling is safe to repeat and does not
+//! depend on which screen was open. Its `reason` is one of a few broad words that the workspace
+//! format fixes; `kind` in the details says exactly what an entry was for.
+use super::{thorns, visits, wishes};
 use crate::configuration::Registry;
 use crate::model::{Difficulty, Result};
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
 
 pub(super) struct Entry<'a> {
-    pub village: &'a str,
+    /// Where it happened; practice outside any village belongs to none.
+    pub village: Option<&'a str>,
     pub delta: i64,
     pub reason: &'static str,
     pub source_kind: &'static str,
@@ -53,24 +56,6 @@ pub(super) fn balance(db: &Connection, learner: &str) -> Result<i64> {
     )?)
 }
 
-pub(super) fn grow_town(db: &Connection, config: &Registry, village: &str, xp: u32) -> Result<()> {
-    db.execute(
-        "UPDATE villages
-         SET town_xp=town_xp+?1,
-             town_level=1+(town_xp+?1)/?2,
-             local_momentum=local_momentum+1,
-             last_visited_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),
-             revision=revision+1
-         WHERE id=?3",
-        params![
-            xp,
-            config.behavioral_shaping().growth.town_xp_per_level,
-            village
-        ],
-    )?;
-    Ok(())
-}
-
 /// Adds friendship. Each new heart comes with a thank-you, once per heart.
 pub(super) fn befriend(
     db: &Connection,
@@ -102,7 +87,7 @@ pub(super) fn befriend(
                 learner,
                 config,
                 Entry {
-                    village,
+                    village: Some(village),
                     delta: i64::from(policy.economy_rewards.coins_per_new_heart),
                     reason: "favor_completed",
                     source_kind: "bonus_drop",
@@ -115,19 +100,24 @@ pub(super) fn befriend(
     Ok(new_heart)
 }
 
-struct Unpaid {
-    revision: bool,
-    turn: String,
-    npc: String,
-    village: String,
-    role: String,
-}
-
-/// Pays for everything in villagers' conversations that has not been paid for yet.
-/// Conversations with other partners are not part of the game.
+/// Brings the villages up to date with everything on record that has not counted yet.
 pub(super) fn settle(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
-    settle_turns(db, learner, config)?;
-    settle_visits(db, learner, config)
+    let from: Option<String> = db
+        .query_row(
+            "SELECT counted_from FROM practice_coins WHERE learner_id=?1",
+            [learner],
+            |r| r.get(0),
+        )
+        .optional()?;
+    // Nothing counts before there is a village to spend it in.
+    let Some(from) = from else {
+        return Ok(());
+    };
+    thorns::settle(db, learner, config)?;
+    settle_messages(db, learner, config, &from)?;
+    settle_practice(db, learner, config, &from)?;
+    settle_visits(db, learner, config)?;
+    wishes::settle(db, learner, config)
 }
 
 fn settle_visits(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
@@ -169,7 +159,7 @@ fn settle_visits(db: &Connection, learner: &str, config: &Registry) -> Result<()
             learner,
             config,
             Entry {
-                village,
+                village: Some(village),
                 delta: i64::from(policy.finished_visit_coins(&level)),
                 reason: "favor_completed",
                 source_kind: "bonus_drop",
@@ -193,116 +183,80 @@ fn settle_visits(db: &Connection, learner: &str, config: &Registry) -> Result<()
     Ok(())
 }
 
-/// Every understood turn and sent revision.
-fn settle_turns(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
-    let unpaid = db
-        .prepare(
-            "SELECT a.dimension='revisions_sent',a.source_id,n.id,n.village_id,n.role
-             FROM effort_awards a
-             JOIN conversations c ON c.id=a.conversation_id
-             JOIN village_npcs n ON n.contact_id=c.contact_id
-             JOIN villages v ON v.id=n.village_id AND v.learner_id=?1
-             WHERE a.dimension IN ('partner_understood','revisions_sent')
+struct Message {
+    turn: String,
+    /// Who answered and where they live, unless it was a partner outside the villages.
+    villager: Option<(String, String, String)>,
+}
+
+/// Every message that got an answer, whoever it was to. A villager may add a tip.
+fn settle_messages(db: &Connection, learner: &str, config: &Registry, from: &str) -> Result<()> {
+    let messages = db
+        .prepare(&format!(
+            "SELECT t.id,n.id,n.village_id,n.role
+             FROM turns t
+             JOIN conversations c ON c.id=t.conversation_id
+             LEFT JOIN village_npcs n ON n.contact_id=c.contact_id
+             WHERE t.created_at>=?2 AND {}
+               AND EXISTS(SELECT 1 FROM messages m WHERE m.turn_id=t.id AND m.role='user')
                AND NOT EXISTS(
                  SELECT 1 FROM currency_ledger l
-                 WHERE l.learner_id=?1 AND l.source_kind='turn' AND l.source_id=a.source_id
-                   AND l.reason=CASE a.dimension WHEN 'revisions_sent' THEN 'self_repair' ELSE 'turn_understood' END)
-             ORDER BY a.rowid",
-        )?
-        .query_map([learner], |r| {
-            Ok(Unpaid {
-                revision: r.get(0)?,
-                turn: r.get(1)?,
-                npc: r.get(2)?,
-                village: r.get(3)?,
-                role: r.get(4)?,
+                 WHERE l.learner_id=?1 AND l.source_kind='turn' AND l.source_id=t.id AND l.reason='favor_completed')
+             ORDER BY t.rowid",
+            visits::ANSWERED
+        ))?
+        .query_map(params![learner, from], |r| {
+            let npc: Option<String> = r.get(1)?;
+            Ok(Message {
+                turn: r.get(0)?,
+                villager: match npc {
+                    Some(npc) => Some((npc, r.get(2)?, r.get(3)?)),
+                    None => None,
+                },
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    if unpaid.is_empty() {
-        return Ok(());
-    }
     let policy = config.behavioral_shaping();
-    let rewards = &policy.economy_rewards;
-    let streak = crate::learning::streaks::current_run(db)?;
+    let coins = policy.economy_rewards.coins_per_message;
     let (mut met_guide, mut met_neighbor) = (false, false);
-    for Unpaid {
-        revision,
-        turn,
-        npc,
-        village,
-        role,
-    } in &unpaid
-    {
-        let pay = |delta: u32, reason, source_kind, source: &str, details| {
-            if delta == 0 {
-                return Ok(None);
-            }
+    for Message { turn, villager } in &messages {
+        let npc = villager.as_ref().map(|(npc, ..)| npc);
+        let village = villager.as_ref().map(|(_, village, _)| village.as_str());
+        if coins > 0 {
             record(
                 db,
                 learner,
                 config,
                 Entry {
                     village,
-                    delta: i64::from(delta),
-                    reason,
-                    source_kind,
-                    source,
-                    details,
+                    delta: i64::from(coins),
+                    reason: "favor_completed",
+                    source_kind: "turn",
+                    source: turn,
+                    details: serde_json::json!({ "kind": "message", "npcId": npc }),
                 },
-            )
-        };
-        let about = serde_json::json!({ "npcId": npc });
-        if *revision {
-            pay(
-                rewards.coins_per_self_repair,
-                "self_repair",
-                "turn",
-                turn,
-                about,
             )?;
+        }
+        let Some((npc, _, role)) = villager else {
             continue;
-        }
-        pay(
-            policy.understood_turn_coins(streak),
-            "turn_understood",
-            "turn",
-            turn,
-            serde_json::json!({ "npcId": npc, "streakDays": streak }),
-        )?;
-        let met = pay(
-            rewards.coins_per_first_meeting,
-            "favor_completed",
-            "village_arrival",
-            &format!("met:{npc}"),
-            serde_json::json!({ "kind": "firstMeeting", "npcId": npc }),
-        )?
-        .is_some();
-        met_guide |= met && role == visits::GUIDE;
-        met_neighbor |= met && role != visits::GUIDE;
+        };
+        met_guide |= role == visits::GUIDE;
+        met_neighbor |= role != visits::GUIDE;
         if let Some(bonus) = policy.bonus_for_turn(turn) {
-            pay(
-                bonus.coin_amount,
-                "variable_bonus",
-                "bonus_drop",
-                turn,
-                serde_json::json!({ "npcId": npc, "dropId": bonus.id }),
+            record(
+                db,
+                learner,
+                config,
+                Entry {
+                    village,
+                    delta: i64::from(bonus.coin_amount),
+                    reason: "variable_bonus",
+                    source_kind: "bonus_drop",
+                    source: turn,
+                    details: serde_json::json!({ "npcId": npc, "dropId": bonus.id }),
+                },
             )?;
         }
-        befriend(
-            db,
-            learner,
-            config,
-            village,
-            npc,
-            policy.growth.friendship_xp_per_understood_turn,
-        )?;
-        grow_town(
-            db,
-            config,
-            village,
-            policy.growth.town_xp_per_understood_turn,
-        )?;
     }
     let welcomed = "visit_welcome_center";
     let greeted = "greet_neighbor";
@@ -315,9 +269,72 @@ fn settle_turns(db: &Connection, learner: &str, config: &Registry) -> Result<()>
     Ok(())
 }
 
+/// Everything that is practice without being a message, wherever it was done.
+fn settle_practice(db: &Connection, learner: &str, config: &Registry, from: &str) -> Result<()> {
+    let done = db
+        .prepare(
+            "SELECT a.dimension,a.source_id,n.id,n.village_id
+             FROM effort_awards a
+             LEFT JOIN conversations c ON c.id=a.conversation_id
+             LEFT JOIN village_npcs n ON n.contact_id=c.contact_id
+             WHERE a.created_at>=?2
+               AND (a.dimension IN ('revisions_sent','explorations','practice_attempts')
+                    OR (a.dimension='bot' AND a.source_id LIKE 'inspection:%'))
+               AND NOT EXISTS(
+                 SELECT 1 FROM currency_ledger l
+                 WHERE l.learner_id=?1 AND l.source_kind=CASE a.dimension WHEN 'revisions_sent' THEN 'turn' ELSE 'observation' END
+                   AND l.source_id=CASE a.dimension WHEN 'revisions_sent' THEN a.source_id ELSE a.dimension||':'||a.source_id END
+                   AND l.reason=CASE a.dimension WHEN 'revisions_sent' THEN 'self_repair' ELSE 'favor_completed' END)
+             ORDER BY a.rowid",
+        )?
+        .query_map(params![learner, from], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, Option<String>>(2)?,
+                r.get::<_, Option<String>>(3)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let rewards = &config.behavioral_shaping().economy_rewards;
+    for (dimension, source, npc, village) in &done {
+        let (coins, kind) = match dimension.as_str() {
+            "revisions_sent" => (rewards.coins_per_self_repair, "ownCorrection"),
+            "explorations" => (rewards.coins_per_lookup, "lookup"),
+            "practice_attempts" => (rewards.coins_per_practice, "practice"),
+            _ => (rewards.coins_per_inspection, "inspection"),
+        };
+        if coins == 0 {
+            continue;
+        }
+        let repair = dimension == "revisions_sent";
+        record(
+            db,
+            learner,
+            config,
+            Entry {
+                village: village.as_deref(),
+                delta: i64::from(coins),
+                reason: if repair {
+                    "self_repair"
+                } else {
+                    "favor_completed"
+                },
+                source_kind: if repair { "turn" } else { "observation" },
+                source: &if repair {
+                    source.clone()
+                } else {
+                    format!("{dimension}:{source}")
+                },
+                details: serde_json::json!({ "kind": kind, "npcId": npc }),
+            },
+        )?;
+    }
+    Ok(())
+}
+
 /// The oldest understood turn with this villager that has not bought anything yet.
 pub(super) fn unspent_turn(db: &Connection, learner: &str, npc: &str) -> Result<Option<String>> {
-    use rusqlite::OptionalExtension;
     Ok(db
         .query_row(
             &format!("SELECT a.source_id {UNSPENT} ORDER BY a.rowid LIMIT 1"),

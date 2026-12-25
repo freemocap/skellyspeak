@@ -28,7 +28,7 @@ fn bundled_world_and_behavioral_shaping_content_loads_and_validates() {
         registry
             .behavioral_shaping()
             .effective_shop_price(100, true),
-        70
+        50
     );
 }
 
@@ -204,61 +204,32 @@ fn a_language_spoken_away_from_home_borrows_residents_who_speak_it() {
 }
 
 #[test]
-fn scenes_only_use_placeholders_the_village_can_fill() {
-    let registry = Registry::bundled().unwrap();
-    let mut templates = registry.village_templates().clone();
-    templates.villagers[0].scene = "Welcome to {town}.".into();
-    assert_eq!(
-        templates.validate().unwrap_err().code,
-        "unknown_placeholder"
-    );
-    templates.villagers[0].scene = "word ".repeat(200);
-    assert_eq!(templates.validate().unwrap_err().code, "invalid_scene");
-}
-
-#[test]
-fn a_villager_opens_on_the_first_scene_once_and_then_takes_the_others_in_turn() {
-    let registry = Registry::bundled().unwrap();
-    let mut templates = registry.village_templates().clone();
-    let keeper = templates.villager("shopkeeper").unwrap().clone();
-    let scene = |earlier| templates.scene(&keeper, "Here", 1, earlier);
-    let mut seen: Vec<_> = (0..=keeper.later_scenes.len()).map(scene).collect();
-    assert!(
-        seen.iter()
-            .all(|scene| scene.contains("Here") && scene.contains("Loaf of bread (15)"))
-    );
-    assert_eq!(scene(keeper.later_scenes.len() + 1), seen[1]);
-    seen.sort();
-    seen.dedup();
-    assert_eq!(seen.len(), keeper.later_scenes.len() + 1);
-
-    templates.villagers[0].later_scenes[0] = "Back in {town}.".into();
-    assert_eq!(
-        templates.validate().unwrap_err().code,
-        "unknown_placeholder"
-    );
-    templates.villagers[0].later_scenes.clear();
-    assert_eq!(
-        templates.validate().unwrap_err().code,
-        "missing_later_scenes"
-    );
-}
-
-#[test]
 fn a_village_opens_with_a_welcome_center_and_only_in_languages_that_exist() {
     let registry = Registry::bundled().unwrap();
-    let mut templates = registry.village_templates().clone();
-    let welcome = templates.templates[0]
-        .layout_slots
-        .iter_mut()
-        .find(|slot| slot.archetype_id == "welcome")
-        .unwrap();
-    welcome.unlocked_by_default = false;
-    welcome.initial_tier = 0;
-    assert_eq!(
-        templates.validate().unwrap_err().code,
-        "missing_starter_locations"
-    );
+    let refused = |change: &dyn Fn(&mut world::VillageTemplates)| {
+        let mut templates = registry.village_templates().clone();
+        change(&mut templates);
+        templates.validate().unwrap_err().code
+    };
+    let without = |place: &'static str| {
+        refused(&move |templates: &mut world::VillageTemplates| {
+            let slots = &mut templates.templates[0].layout_slots;
+            slots.retain(|slot| slot.archetype_id != place);
+        })
+    };
+    for place in ["welcome", "plaza", "shop"] {
+        assert_eq!(without(place), "missing_starter_locations", "{place}");
+    }
+    // Thorns let go of the square before anything that stands around it.
+    let shop_first = refused(&|templates| templates.templates[0].layout_slots.swap(1, 2));
+    assert_eq!(shop_first, "missing_starter_locations");
+    for archetype in [0, 1] {
+        let turned = refused(&move |templates| {
+            let place = &mut templates.location_archetypes[archetype];
+            place.thorns = if place.thorns == 0 { 5 } else { 0 };
+        });
+        assert_eq!(turned, "invalid_thorns");
+    }
     for (open, code) in [
         (vec![], "nothing_open"),
         (vec!["klingon".to_owned()], "unknown_language"),
@@ -303,36 +274,6 @@ fn everybody_in_an_open_language_has_a_voice_the_app_can_speak_in() {
             assert_eq!(first.len(), 4, "{}", region.id);
         }
     }
-}
-
-#[test]
-fn first_lines_belong_to_a_role_and_take_turns() {
-    let registry = Registry::bundled().unwrap();
-    let said = |variety, role, earlier| {
-        registry
-            .phrasebook()
-            .opener("arabic", variety, role, earlier)
-            .map(|(opener, line)| (opener.id.as_str(), line.text.as_str()))
-            .unwrap()
-    };
-    let levantine = "arabic-levantine";
-    assert_eq!(said(levantine, "neighbor", 0).0, "meet");
-    assert_eq!(said(levantine, "shopkeeper", 0).0, "meet-keeper");
-    assert_eq!(said(levantine, "shopkeeper", 3).0, "keeper-again");
-    let later: Vec<_> = (1..5)
-        .map(|earlier| said(levantine, "neighbor", earlier).0)
-        .collect();
-    assert_eq!(later, ["how-are-you", "coffee", "how-are-you", "coffee"]);
-    assert_ne!(
-        said(levantine, "neighbor", 0).1,
-        said("arabic-modern-standard", "neighbor", 0).1
-    );
-    assert!(
-        registry
-            .phrasebook()
-            .opener("thai", "thai-thailand", "neighbor", 0)
-            .is_none()
-    );
 }
 
 #[test]
@@ -394,11 +335,7 @@ fn the_phrasebook_says_everything_in_every_variety_that_is_open() {
         },
         "unknown_variety",
     );
-    // Everybody has something to say first, which the learner has been given an answer to.
-    rejects(
-        &|book| book.openers.retain(|opener| opener.again),
-        "missing_opener",
-    );
+    // Whatever is said first has an answer that the learner has been given.
     rejects(
         &|book| book.openers[0].answers = vec!["no-idea".into()],
         "invalid_opener",
@@ -406,7 +343,7 @@ fn the_phrasebook_says_everything_in_every_variety_that_is_open() {
     rejects(
         &|book| {
             let arabic = book.languages.get_mut("arabic").unwrap();
-            arabic.openers.remove("coffee");
+            arabic.openers.remove("home-cat");
         },
         "missing_line",
     );
@@ -452,13 +389,9 @@ fn a_visit_pays_more_the_harder_it_was() {
 }
 
 #[test]
-fn coins_follow_the_published_streak_and_bonus_rules() {
+fn tips_come_as_often_as_the_policy_says() {
     let registry = Registry::bundled().unwrap();
     let policy = registry.behavioral_shaping();
-    assert_eq!(policy.understood_turn_coins(0), 8);
-    assert_eq!(policy.understood_turn_coins(5), 10);
-    assert_eq!(policy.understood_turn_coins(10), 12);
-    assert_eq!(policy.understood_turn_coins(400), 12, "the bonus is capped");
     let drawn = (0..20_000)
         .filter(|turn| policy.bonus_for_turn(&format!("turn-{turn}")).is_some())
         .count() as f64
@@ -473,4 +406,22 @@ fn coins_follow_the_published_streak_and_bonus_rules() {
         (drawn - promised).abs() < 0.015,
         "{drawn} against {promised}"
     );
+}
+
+#[test]
+fn a_variety_says_a_first_line_its_own_way_where_it_has_one() {
+    let registry = Registry::bundled().unwrap();
+    let said = |language, variety, scene| {
+        let line = registry.phrasebook().opener(language, variety, scene);
+        line.map(|line| line.text.as_str())
+    };
+    let seeds = |variety| said("spanish", variety, "garden-seeds").unwrap();
+    assert!(seeds("spanish-mexico").contains("jitomates"));
+    assert!(seeds("spanish-spain").contains("tomates") && !seeds("spanish-spain").contains("jit"));
+    assert_ne!(
+        said("arabic", "arabic-levantine", "guide-arrival"),
+        said("arabic", "arabic-modern-standard", "guide-arrival")
+    );
+    assert_eq!(said("spanish", "spanish-mexico", "shop-box"), None);
+    assert_eq!(said("thai", "thai-thailand", "guide-arrival"), None);
 }

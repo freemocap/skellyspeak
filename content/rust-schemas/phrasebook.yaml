@@ -50,6 +50,12 @@ definitions:
   PhrasebookLine:
     additionalProperties: false
     properties:
+      also:
+        default: []
+        description: Other forms of the word that mean the same choice.
+        items:
+          type: string
+        type: array
       romanized:
         default: null
         description: Present exactly when the variety that says it is shown with a romanization.
@@ -63,28 +69,19 @@ definitions:
     type: object
   PhrasebookOpener:
     additionalProperties: false
-    description: Something villagers say first to somebody who is only beginning.
+    description: Something a villager says first to somebody who is only beginning.
     properties:
-      again:
-        default: false
-        description: Whether it is for somebody they have talked with before.
-        type: boolean
       answers:
         description: The phrases that answer it, the likeliest first.
         items:
           type: string
         type: array
       id:
+        description: The scene of the stories that begins with it.
         type: string
       meaning:
-        description: Interface text; {name} is the villager's own name, here and in the lines.
+        description: What it means, for whoever writes or reviews it.
         type: string
-      role:
-        default: null
-        description: The villager role it belongs to; without one, it is for whoever has none of their own.
-        type:
-        - string
-        - 'null'
     required:
     - answers
     - id

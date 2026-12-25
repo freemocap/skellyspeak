@@ -12,37 +12,32 @@ export function askingPrice(policy: BehavioralShapingPolicy, baseCost: number): 
 export interface Upgrade {
   tier: BuildingTier
   cost: number
-  /** What the welcome discount takes off, already subtracted from `cost`. */
-  saved: number
-  /** The village level this needs first, or null when it can be built now. */
-  needsLevel: number | null
 }
 
-/** The next step for one building, or null when it is finished. */
-export function nextUpgrade(building: VillageBuildingView, archetype: LocationArchetype, townLevel: number, discount: number): Upgrade | null {
-  const tier = archetype.tiers.find(step => step.tier === building.tier + 1)
-  if (!tier) return null
-  const saved = Math.min(discount, tier.upgrade_cost)
-  const locked = building.tier === 0 && townLevel < archetype.unlock_town_level
-  return { tier, cost: tier.upgrade_cost - saved, saved, needsLevel: locked ? archetype.unlock_town_level : null }
+/** The next step for one building, or null when it is finished. What thorns still have cannot be
+ * bought from them. */
+export function nextUpgrade(building: VillageBuildingView, archetype: LocationArchetype): Upgrade | null {
+  const tier = building.tier < 1 ? undefined : archetype.tiers.find(step => step.tier === building.tier + 1)
+  return tier ? { tier, cost: tier.upgrade_cost } : null
 }
 
 export interface Goal { slotId: string; archetypeId: string; tierName: string; cost: number; short: number }
 
-/** The upgrade to aim for: the cheapest one that can be afforded, otherwise the one
- * fewest coins away. Null when everything open to the village is finished. */
-export function nextGoal(village: VillageView, catalog: WorldCatalog, coins: number, discount: number): Goal | null {
+/** The improvement to aim for: the cheapest one that can be afforded, otherwise the one fewest coins
+ * away. Null while there is nothing to build on, or nothing left to build. */
+export function nextGoal(village: VillageView, catalog: WorldCatalog, coins: number): Goal | null {
   let best: Goal | null = null
+  if (!village.awake) return best
   for (const building of village.buildings) {
     const archetype = catalog.templates.location_archetypes.find(entry => entry.id === building.archetypeId)
-    const upgrade = archetype && nextUpgrade(building, archetype, village.townLevel, discount)
-    if (!archetype || !upgrade || upgrade.needsLevel !== null) continue
+    const upgrade = archetype && nextUpgrade(building, archetype)
+    if (!archetype || !upgrade) continue
     const goal: Goal = { slotId: building.slotId, archetypeId: archetype.id, tierName: upgrade.tier.name, cost: upgrade.cost, short: Math.max(0, upgrade.cost - coins) }
     if (!best || goal.short < best.short || (goal.short === best.short && goal.cost < best.cost)) best = goal
   }
   return best
 }
 
-/** How far a village is through its current level, from 0 to 1. */
-export const levelProgress = (village: Pick<VillageView, 'townXp'>, policy: BehavioralShapingPolicy): number =>
-  (village.townXp % policy.growth.town_xp_per_level) / policy.growth.town_xp_per_level
+/** How much of a village has been opened. */
+export const openPlaces = ({ buildings }: Pick<VillageView, 'buildings'>): { open: number; all: number } =>
+  ({ open: buildings.filter(({ tier }) => tier > 0).length, all: buildings.length })

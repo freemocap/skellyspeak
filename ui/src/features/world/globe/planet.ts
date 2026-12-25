@@ -1,6 +1,7 @@
-import { LAND_KINDS, type Atlas } from '../../../domain/world/atlas'
+import { LAND_KINDS, cellFor, type Atlas } from '../../../domain/world/atlas'
 import { hash2, noise3, sequence } from '../../../domain/world/noise'
-import { GLOBE, color, mix, type Color } from '../art/palette'
+import { GROWN, overgrowth, overrun, type Clearing } from '../../../domain/world/overgrowth'
+import { GLOBE, RAMPS, color, mix, type Color } from '../art/palette'
 import type { Sprite } from '../art/pixels'
 
 /** Paints the planet pixel by pixel into a small buffer: ground, sea, weather,
@@ -22,8 +23,11 @@ export interface Weather { width: number; height: number; cover: Uint8Array }
 const RAD = Math.PI / 180
 const TAU = Math.PI * 2
 const OCEAN = 6
-/** Tones the ground is looked up in: every ocean depth, then three per land kind. */
-const TONES: readonly Color[] = [...GLOBE.ocean, ...LAND_KINDS.flatMap(kind => GLOBE.land[kind].map(tone => color(tone)))]
+/** What the brambles look like from orbit, in the order of what is on the land. */
+const OVERGROWN: readonly Color[] = [RAMPS.bramble[0], RAMPS.bramble[1], RAMPS.bramble[3], RAMPS.leaf[3], RAMPS.pink[4]]
+/** Tones the ground is looked up in: every ocean depth, three per land kind, and the brambles. */
+const TONES: readonly Color[] = [...GLOBE.ocean, ...LAND_KINDS.flatMap(kind => GLOBE.land[kind].map(tone => color(tone))), ...OVERGROWN]
+const BRAMBLE = OCEAN + LAND_KINDS.length * 3
 const NIGHT = color('0f1746')
 const DUSK = color('d9715a')
 
@@ -127,13 +131,27 @@ const rowTable = (rows: number) => Int32Array.from({ length: ROWS + 1 }, (_, ste
 
 export interface Planet {
   paint: (target: Sprite, view: PlanetView, sun: { lat: number; lon: number }, seconds: number) => void
+  /** Leaves the brambles all of the land but these clearings, and tells whether they have a place. */
+  overgrow: (clearings: readonly Clearing[]) => (lat: number, lon: number) => boolean
+  /** Has them come from one place, as far as they have got by any share of the time it took. */
+  overrun: (from: { lat: number; lon: number }) => (share: number) => (lat: number, lon: number) => boolean
 }
 
 export function createPlanet(atlas: Atlas, weather: Weather): Planet {
   const lights = lightCities(atlas)
   const rows = rowTable(atlas.height)
   const skyRows = rowTable(weather.height)
+  let grown: Uint8Array = new Uint8Array(atlas.width * atlas.height)
+  const grow = (kinds: Uint8Array) => {
+    grown = kinds
+    return (lat: number, lon: number) => { const kind = kinds[cellFor(atlas, lat, lon)]; return kind > GROWN.free && kind <= GROWN.lit }
+  }
   return {
+    overgrow: clearings => grow(overgrowth(atlas, clearings)),
+    overrun(from) {
+      const by = overrun(atlas, from)
+      return share => grow(by(share))
+    },
     paint(target, view, sun, seconds) {
       const { radius, cx, cy } = view
       const { data, width, height } = target
@@ -177,8 +195,10 @@ export function createPlanet(atlas: Atlas, weather: Weather): Planet {
           const day = x * light.x + y * light.y + z * light.z
           const step = Math.max(0, Math.min(LIGHT_STEPS - 1, Math.floor(day * 5.2 + 2.1 + dither * 0.5)))
           const ground = atlas.ground[cell]
+          const held = grown[cell]
           let tone: number
-          if (ground) {
+          if (held) tone = BRAMBLE + held - 1
+          else if (ground) {
             // High slopes facing the sun catch it; plains drift slowly between tones.
             const high = atlas.relief[cell]
             const slope = (high - atlas.relief[cell + 1 < atlas.relief.length ? cell + 1 : cell]) * (light.x > 0 ? 1 : -1)
@@ -200,7 +220,8 @@ export function createPlanet(atlas: Atlas, weather: Weather): Planet {
           else {
             const cast = weather.cover[Math.max(0, skyRow - 2) * weather.width + ((skyColumn + 3) % weather.width)] > 1
             data[index] = LIT[cast ? Math.max(0, step - 1) : step][tone]
-            if (step < 2 && lights[cell]) data[index] = lights[cell] === 2 || dither > 0 ? GLOBE.cityLight : mix(GLOBE.cityLight, NIGHT, 0.45)
+            // Under the brambles no city is lit.
+            if (step < 2 && lights[cell] && !held) data[index] = lights[cell] === 2 || dither > 0 ? GLOBE.cityLight : mix(GLOBE.cityLight, NIGHT, 0.45)
           }
           // Haze gathers towards the edge of the disc.
           if (z < 0.34) {

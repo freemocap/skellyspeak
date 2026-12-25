@@ -1,4 +1,5 @@
-import type { BuildingTier, LocationArchetype, Resident, ShopItemArchetype, VillageNpcView, VillageView, WorldCatalog, WorldRegion } from '../../generated/contracts'
+import type { useI18n } from '../../components/localization/i18n'
+import type { BuildingTier, LocationArchetype, ShopItemArchetype, VillageBuildingView, VillageNpcView, VillageView, WorldCatalog, WorldRegion } from '../../generated/contracts'
 
 /** Who and what belongs to each part of a village, read from the bundled content. */
 
@@ -41,12 +42,14 @@ export function homeOf(catalog: WorldCatalog, regionId: string, languageId: stri
   return regions.find(region => region.id === regionId && region.default_language === languageId) ?? whereSpoken(regions, languageId, varietyId)
 }
 
-/** Who will move in when this plot is first built on. */
-export function newcomer(catalog: WorldCatalog, village: VillageView, slotId: string): Resident | undefined {
-  const starter = catalog.templates.templates.find(entry => entry.id === village.templateId)?.starter_npcs.find(entry => entry.slot_id === slotId)
-  if (!starter || village.npcs.some(npc => npc.templateNpcId === starter.id)) return undefined
-  return homeOf(catalog, village.regionId, village.languageId, village.varietyId)?.residents.find(person => person.villager === starter.id)
-}
+/** Whoever is still behind the thorns. */
+export const stuckIn = (village: VillageView): VillageNpcView[] => village.npcs.filter(npc => !npc.free)
+
+/** The place somebody belongs to. */
+export const placeOf = (village: VillageView, npc: Pick<VillageNpcView, 'slotId'>): VillageBuildingView | undefined => village.buildings.find(({ slotId }) => slotId === npc.slotId)
+
+/** What is going on with somebody, in the words of the interface. */
+export const goingOn = (village: VillageView, npc: VillageNpcView, tr: ReturnType<typeof useI18n>): string => tr(npc.scene, { name: calledIn(village.languageId, npc, tr.locale) })
 
 /** What a shop of exactly this tier adds to the shelves. */
 export const stockAdded = (catalog: WorldCatalog, tier: number): ShopItemArchetype[] => catalog.templates.shop_items.filter(item => item.required_shop_tier === tier)

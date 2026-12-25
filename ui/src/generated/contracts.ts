@@ -120,28 +120,24 @@ export type WorldRegions = { schema_version: number, revision: string,
 open_languages: Array<string>, regions: Array<WorldRegion>, };
 export type LocationRole = "welcome" | "plaza" | "shop" | "home" | "cafe" | "workshop" | "garden";
 export type BuildingTier = { tier: number, name: string, upgrade_cost: number, };
-export type LocationArchetype = { id: string, role: LocationRole, label: string, conversation_focus: string, unlock_town_level: number, tiers: Array<BuildingTier>, };
+export type LocationArchetype = { id: string, role: LocationRole, label: string, conversation_focus: string,
+/**
+ * Patches of brambles that have to let go before the place is open.
+ */
+thorns: number, tiers: Array<BuildingTier>, };
 export type ShopItemCategory = "food" | "craft" | "decor" | "tool" | "gift" | "key_item";
 export type ShopItemArchetype = { id: string, category: ShopItemCategory, label: string, base_cost: number, required_shop_tier: number, npc_gift_bonus: number, };
-export type LayoutSlot = { slot_id: string, archetype_id: string, x: number, y: number, initial_tier: number, unlocked_by_default: boolean, };
+export type LayoutSlot = { slot_id: string, archetype_id: string, x: number, y: number, };
 export type StarterNpcTemplate = {
 /**
  * The villager role this person fills.
  */
 id: string,
 /**
- * The building they spend the day at, and move in with.
+ * The place they belong to, and are stuck in until it is open.
  */
 slot_id: string, personality_seed: string, };
-export type Villager = { id: string, role: string, occupation: string,
-/**
- * What is going on at the first visit; may name {village} and {stock}.
- */
-scene: string,
-/**
- * What is going on at the visits after it, in turn.
- */
-later_scenes: Array<string>, vibe: Array<string>, };
+export type Villager = { id: string, role: string, occupation: string, vibe: Array<string>, };
 export type TownSetting = "crossroads" | "harbor" | "hillside";
 export type VillageTemplate = { id: string, label: string, setting: TownSetting, summary: string, ai_flavor_prompt_seed: string, starting_shop_items: Array<string>, layout_slots: Array<LayoutSlot>, starter_npcs: Array<StarterNpcTemplate>, };
 export type VillageTemplates = { schema_version: number, revision: string, location_archetypes: Array<LocationArchetype>, shop_items: Array<ShopItemArchetype>, villagers: Array<Villager>, templates: Array<VillageTemplate>, };
@@ -152,17 +148,13 @@ export type PhrasebookPhrase = { id: string, group: string,
  * Interface text; … marks where the learner's own word goes.
  */
 meaning: string, };
-export type PhrasebookOpener = { id: string,
+export type PhrasebookOpener = {
 /**
- * The villager role it belongs to; without one, it is for whoever has none of their own.
+ * The scene of the stories that begins with it.
  */
-role: string | null,
+id: string,
 /**
- * Whether it is for somebody they have talked with before.
- */
-again: boolean,
-/**
- * Interface text; {name} is the villager's own name, here and in the lines.
+ * What it means, for whoever writes or reviews it.
  */
 meaning: string,
 /**
@@ -173,7 +165,11 @@ export type PhrasebookLine = { text: string,
 /**
  * Present exactly when the variety that says it is shown with a romanization.
  */
-romanized: string | null, };
+romanized: string | null,
+/**
+ * Other forms of the word that mean the same choice.
+ */
+also: Array<string>, };
 export type PhrasebookVariety = {
 /**
  * Told after what is true of the whole language.
@@ -211,7 +207,7 @@ export type SessionArcBand = { min_turn: number, max_turn: number | null, target
 export type RescueTriggers = { consecutive_struggle_turns: number, discarded_recordings_in_turn: number, hints_used_in_turn: number, };
 export type StepUpTriggers = { consecutive_independent_turns: number, };
 export type DifficultyPacingPolicy = { session_arc: Array<SessionArcBand>, rescue_triggers: RescueTriggers, step_up_triggers: StepUpTriggers, post_repair_payoff_window_turns: number, };
-export type OnboardingPolicy = { scripted_arrival_enabled: boolean, starting_coins: number, first_upgrade_discount_coins: number, arrival_steps: Array<string>, };
+export type OnboardingPolicy = { scripted_arrival_enabled: boolean, starting_coins: number, arrival_steps: Array<string>, };
 export type VisitPolicy = { replies: number,
 /**
  * For whoever runs the welcome center.
@@ -227,33 +223,86 @@ resume_within_hours: number,
 next_level_after: number, };
 export type SoftReentryPolicy = { gap_days_for_warmup: number, friction_sessions_for_warmup: number, warmup_turns: number, warmup_target_band: TurnChallengeBand, async_event_min_hours_away: number, };
 export type ShopPricingPolicy = { gesture_assisted_allowed: boolean, target_language_discount_percent: number, target_language_friendship_bonus: number, gesture_friendship_bonus: number, };
-export type EconomyRewardsPolicy = { coins_per_understood_turn: number,
+export type ThornsPolicy = {
+/**
+ * Patches of thorns that a finished visit lets go of, whatever was judged of its replies.
+ */
+whole_visit_at_least: number, };
+export type EconomyRewardsPolicy = {
+/**
+ * A message that got an answer, whoever it was from.
+ */
+coins_per_message: number,
 /**
  * Sending a changed version of an earlier message.
  */
 coins_per_self_repair: number,
 /**
- * The first understood turn with each villager.
+ * Asking what something means, how it works or how to say it.
  */
-coins_per_first_meeting: number, coins_per_new_heart: number, coins_per_finished_visit: number,
+coins_per_lookup: number,
+/**
+ * Looking into what the AI did.
+ */
+coins_per_inspection: number,
+/**
+ * Saying something aloud in practice.
+ */
+coins_per_practice: number,
+/**
+ * Deciding something for a villager by saying it.
+ */
+coins_per_wish: number, coins_per_new_heart: number, coins_per_finished_visit: number,
 /**
  * Added to a finished visit for each level above the easiest.
  */
-coins_per_level_step: number, streak_multiplier_per_day_percent: number, streak_multiplier_cap_percent: number, };
-export type GrowthPolicy = { town_xp_per_level: number, town_xp_per_understood_turn: number, town_xp_per_purchase: number, town_xp_per_upgrade: number, friendship_xp_per_heart: number, friendship_xp_per_understood_turn: number, friendship_xp_per_finished_visit: number, };
+coins_per_level_step: number, };
+export type GrowthPolicy = { friendship_xp_per_heart: number, friendship_xp_per_understood_turn: number, friendship_xp_per_finished_visit: number, };
 export type NearMissPolicy = { surface_when_within_percent: number, };
 export type VariableRewardDrop = { id: string, label: string, probability: number, coin_amount: number, };
 export type VariableRewardsPolicy = { enabled: boolean, drop_table: Array<VariableRewardDrop>, };
 export type QuietModePolicy = { enabled: boolean, allow_text_and_listening_checkin: boolean, counts_toward_streak: boolean, };
-export type BehavioralShapingPolicy = { schema_version: number, revision: string, policy_id: string, transparency: TransparencyCommitment, difficulty_pacing: DifficultyPacingPolicy, onboarding: OnboardingPolicy, visits: VisitPolicy, soft_reentry: SoftReentryPolicy, shop_pricing: ShopPricingPolicy, economy_rewards: EconomyRewardsPolicy, growth: GrowthPolicy, near_miss: NearMissPolicy, variable_rewards: VariableRewardsPolicy, quiet_mode: QuietModePolicy, };
+export type BehavioralShapingPolicy = { schema_version: number, revision: string, policy_id: string, transparency: TransparencyCommitment, difficulty_pacing: DifficultyPacingPolicy, onboarding: OnboardingPolicy, visits: VisitPolicy, soft_reentry: SoftReentryPolicy, shop_pricing: ShopPricingPolicy, thorns: ThornsPolicy, economy_rewards: EconomyRewardsPolicy, growth: GrowthPolicy, near_miss: NearMissPolicy, variable_rewards: VariableRewardsPolicy, quiet_mode: QuietModePolicy, };
 export type PurchaseMode = "target_language" | "gesture_assisted" | "reward_drop" | "gift";
 export type WorldCatalog = { regions: WorldRegions, templates: VillageTemplates, phrasebook: Phrasebook, behavioralShaping: BehavioralShapingPolicy, policyHash: string, };
-export type VillageBuildingView = { slotId: string, archetypeId: string, tier: number, customName: string | null, updatedAt: string, };
+export type VillageBuildingView = { slotId: string, archetypeId: string,
+/**
+ * 0 while thorns have it.
+ */
+tier: number,
+/**
+ * Patches of thorns that have let go, and how many it had.
+ */
+cleared: number, thorns: number, customName: string | null, updatedAt: string, };
 export type VillageNpcView = { id: string, slotId: string, templateNpcId: string, role: string, displayName: string, romanizedName: string | null, look: PersonLook, personalitySeed: string, contactId: string | null, friendshipXp: number,
 /**
  * Whole hearts this friendship has filled; somebody new has none.
  */
-hearts: number, storyHooks: Array<string>, lastVisitedAt: string | null,
+hearts: number,
+/**
+ * Thorns do not have their place, so they can come and go.
+ */
+free: boolean,
+/**
+ * They can be talked with, over the thorns if need be.
+ */
+withinReach: boolean,
+/**
+ * What is going on with them. Interface text; {name} is what they are called.
+ */
+scene: string,
+/**
+ * What they are about to say first, where that is written already and no AI is asked for it.
+ */
+firstLine: string | null,
+/**
+ * They want the learner to decide something, and nobody else will.
+ */
+asks: boolean,
+/**
+ * The place where thorns let go next when they understand something. None are left without one.
+ */
+clears: string | null, storyHooks: Array<string>, lastVisitedAt: string | null,
 /**
  * Understood turns with this person that have not been used for a purchase.
  */
@@ -269,8 +318,17 @@ visitOpen: boolean,
 /**
  * How many replies a visit with them has, the goodbye included.
  */
-visitReplies: number, };
-export type VillageView = { id: string, regionId: string, templateId: string, name: string, languageId: string, varietyId: string, globeLat: number, globeLon: number, townLevel: number, townXp: number,
+visitReplies: number,
+/**
+ * Replies understood at the visit that is open, or was last.
+ */
+visitUnderstood: number, };
+export type WishView = { id: string,
+/**
+ * A phrase of the phrasebook.
+ */
+option: string, };
+export type VillageView = { id: string, regionId: string, templateId: string, name: string, languageId: string, varietyId: string, globeLat: number, globeLon: number,
 /**
  * The level somebody met here now would talk at.
  */
@@ -278,26 +336,26 @@ difficulty: Difficulty,
 /**
  * The one after it, once visits have gone well enough to offer it.
  */
-nextDifficulty: Difficulty | null, localMomentum: number, flavor: Record<string, unknown>, createdAt: string, lastVisitedAt: string, revision: number, buildings: Array<VillageBuildingView>, npcs: Array<VillageNpcView>, };
+nextDifficulty: Difficulty | null, flavor: Record<string, unknown>, createdAt: string, lastVisitedAt: string, revision: number,
+/**
+ * Its square is open. Until then everything but the welcome center lies behind thorns.
+ */
+awake: boolean,
+/**
+ * What the learner has decided for people here by saying it.
+ */
+wishes: Array<WishView>, buildings: Array<VillageBuildingView>, npcs: Array<VillageNpcView>, };
 export type InventoryItemView = { id: string, villageId: string | null, itemId: string, quantity: number, purchaseMode: PurchaseMode, ledgerEntryId: string | null, acquiredAt: string, };
 export type CurrencyLedgerEntry = { sequence: number, id: string, villageId: string | null, currencyKind: string, delta: number, reason: string, sourceKind: string, sourceId: string, policyId: string, metadata: Record<string, unknown>, createdAt: string, };
 export type BehavioralStateView = { policyId: string, activeVillageId: string | null, quietModeEnabled: boolean, onboardingStep: string, onboardingCompleted: boolean, consecutiveStruggleTurns: number, consecutiveIndependentTurns: number, recentFrictionSessions: number, lastActiveAt: string | null, lastRepairedConstructId: string | null, repairPayoffTurnsRemaining: number, updatedAt: string, };
-export type WorldSnapshot = { sessionId: string, coinBalance: number,
-/**
- * Coins the welcome still takes off the next upgrade; 0 once it is used.
- */
-upgradeDiscount: number, activeVillageId: string | null, villages: Array<VillageView>, inventory: Array<InventoryItemView>, recentLedger: Array<CurrencyLedgerEntry>, behavioralState: BehavioralStateView, };
+export type WorldSnapshot = { sessionId: string, coinBalance: number, activeVillageId: string | null, villages: Array<VillageView>, inventory: Array<InventoryItemView>, recentLedger: Array<CurrencyLedgerEntry>, behavioralState: BehavioralStateView, };
 export type CreateVillageInput = { regionId: string, templateId: string | null, name: string | null, languageId: string | null, varietyId: string | null, flavor: Record<string, unknown> | null, };
 export type PurchaseShopItemInput = { villageId: string, itemId: string, purchaseMode: PurchaseMode, actionId: string, };
 export type PurchaseShopItemResult = { snapshot: WorldSnapshot, itemId: string, coinsSpent: number, discountSaved: number, friendshipGained: number, purchaseMode: PurchaseMode, };
 export type GiveItemInput = { villageId: string, npcId: string, inventoryId: string, };
 export type GiveItemResult = { snapshot: WorldSnapshot, npcId: string, itemId: string, friendshipGained: number, newHeart: boolean, };
 export type UpgradeBuildingInput = { villageId: string, slotId: string, actionId: string, };
-export type UpgradeBuildingResult = { snapshot: WorldSnapshot, slotId: string, newTier: number, coinsSpent: number, firstUpgradeDiscount: number,
-/**
- * Villagers who moved in with the new building.
- */
-arrived: Array<string>, };
+export type UpgradeBuildingResult = { snapshot: WorldSnapshot, slotId: string, newTier: number, coinsSpent: number, };
 export type OpenNpcConversationResult = { snapshot: WorldSnapshot, conversationId: string, contactId: string, npcId: string, languageId: string, varietyId: string,
 /**
  * Whether anything has been said yet; an unstarted one opens on its scene.

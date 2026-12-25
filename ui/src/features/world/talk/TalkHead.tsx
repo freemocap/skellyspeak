@@ -7,9 +7,9 @@ import { FirstWords } from '../FirstWords'
 import { Glyph } from '../PixelArt'
 import { Portrait } from '../Portrait'
 import { Room } from '../Room'
-import { calledIn } from '../residents'
+import { calledIn, goingOn } from '../residents'
 import { ScenePanel } from '../ScenePanel'
-import { Earned, Friendship, Replies } from '../Signs'
+import { Friendship, Replies, ThornsLeft } from '../Signs'
 import { useTalk } from './useTalk'
 
 /** The top of a conversation held in the village: the room it is held in, with whatever
@@ -34,7 +34,7 @@ export function TalkHead({ replies, moment, tools, whole, expanded, onExpand, on
   const { heard, refresh } = useWorldStore()
   const [now] = useState(() => new Date())
   const [helping, setHelping] = useState(false)
-  // A reply that was understood is paid the next time the village is read, and so is a whole visit.
+  // What a reply brings is counted the next time the village is read, and so is a whole visit.
   useEffect(() => { heard(replies); void refresh() }, [heard, refresh, replies])
   if (!talk) return null
   const { catalog, snapshot, visit, village, host, language, phrases, over, errand } = talk
@@ -47,13 +47,14 @@ export function TalkHead({ replies, moment, tools, whole, expanded, onExpand, on
       <div className="talk-name">
         <strong><span lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</span>{host.romanizedName && <small>{host.romanizedName}</small>}</strong>
         <Friendship npc={host} name={name} policy={policy} />
-        <Replies said={replies} whole={host.visitReplies} name={name} policy={policy} difficulty={village.difficulty} />
-        <Earned entries={earningsAfter(snapshot, visit.since)} />
+        <Replies said={replies} whole={host.visitReplies} understood={host.visitUnderstood} earned={earningsAfter(snapshot, visit.since)} name={name} policy={policy} difficulty={village.difficulty} />
+        <p className="talk-scene">{goingOn(village, host, tr)}</p>
       </div>
       <div className="talk-tools">
         {phrases && language && <button type="button" className="world-button icon talk-words" aria-label={tr('First words')} title={tr('First words')} aria-expanded={helping} onClick={() => setHelping(!helping)}><Glyph name="book" /></button>}
         {tools}
       </div>
+      <div className="talk-hedge"><ThornsLeft village={village} npc={host} name={name} catalog={catalog} hedge /></div>
     </div>
     {!whole && <button type="button" className="world-button icon talk-expand" aria-pressed={expanded} aria-label={tr('Expand the conversation')} title={expanded ? tr('Make it smaller') : tr('Make it larger')} onClick={onExpand}><Glyph name={expanded ? 'shrink' : 'grow'} /></button>}
     <button type="button" className="world-button icon scene-panel-close" aria-label={over ? tr('Say goodbye') : tr('Back to {village}', { village: village.name })} title={tr('Back to {village}', { village: village.name })} onClick={onLeave}><Glyph name="cross" /></button>

@@ -13,6 +13,7 @@ pub(super) fn require_files(files: &BTreeMap<String, String>) -> Result<()> {
         "world/world-regions.yaml",
         "world/village-templates.yaml",
         "world/phrasebook.yaml",
+        "world/stories.yaml",
         "prompts/skills/guide-translation.md",
         "prompts/skills/coach-guide.md",
         "speech/speech-routing.yaml",
@@ -93,6 +94,9 @@ pub(super) fn validate_file(files: &BTreeMap<String, String>, path: &str) -> Res
         }
         "world/phrasebook.yaml" => {
             let _: crate::configuration::phrasebook::Phrasebook = parse(files, path)?;
+        }
+        "world/stories.yaml" => {
+            let _: crate::configuration::stories::Stories = parse(files, path)?;
         }
         "speech/speech-routing.yaml" => {
             let d: crate::configuration::speech::Catalog = parse(files, path)?;

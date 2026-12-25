@@ -35,6 +35,7 @@ mod v74_content;
 mod v75_blob_references;
 mod v76_standard_model_default;
 mod v77_world_game;
+mod v78_dewdrops;
 
 const MIN_VERSION: i32 = 45;
 const BASELINE: &str = include_str!("v45.sql");
@@ -206,6 +207,11 @@ const STEPS: &[Step] = &[
         from: 76,
         apply: v77_world_game::apply,
         validate: v77_world_game::validate,
+    },
+    Step {
+        from: 77,
+        apply: v78_dewdrops::apply,
+        validate: v78_dewdrops::validate,
     },
 ];
 

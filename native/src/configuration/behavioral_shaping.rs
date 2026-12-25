@@ -63,7 +63,6 @@ pub struct DifficultyPacingPolicy {
 pub struct OnboardingPolicy {
     pub scripted_arrival_enabled: bool,
     pub starting_coins: u32,
-    pub first_upgrade_discount_coins: u32,
     pub arrival_steps: Vec<String>,
 }
 
@@ -99,30 +98,40 @@ pub struct ShopPricingPolicy {
     pub gesture_friendship_bonus: u32,
 }
 
+/// What being understood is worth. It never becomes coins.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct ThornsPolicy {
+    /// Patches of thorns that a finished visit lets go of, whatever was judged of its replies.
+    pub whole_visit_at_least: u32,
+}
+
+/// Coins, for everything else that is practice.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct EconomyRewardsPolicy {
-    pub coins_per_understood_turn: u32,
+    /// A message that got an answer, whoever it was from.
+    pub coins_per_message: u32,
     /// Sending a changed version of an earlier message.
     pub coins_per_self_repair: u32,
-    /// The first understood turn with each villager.
-    pub coins_per_first_meeting: u32,
+    /// Asking what something means, how it works or how to say it.
+    pub coins_per_lookup: u32,
+    /// Looking into what the AI did.
+    pub coins_per_inspection: u32,
+    /// Saying something aloud in practice.
+    pub coins_per_practice: u32,
+    /// Deciding something for a villager by saying it.
+    pub coins_per_wish: u32,
     pub coins_per_new_heart: u32,
     pub coins_per_finished_visit: u32,
     /// Added to a finished visit for each level above the easiest.
     pub coins_per_level_step: u32,
-    pub streak_multiplier_per_day_percent: u32,
-    pub streak_multiplier_cap_percent: u32,
 }
 
-/// How quickly towns and friendships grow.
+/// How quickly friendships grow.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct GrowthPolicy {
-    pub town_xp_per_level: u32,
-    pub town_xp_per_understood_turn: u32,
-    pub town_xp_per_purchase: u32,
-    pub town_xp_per_upgrade: u32,
     pub friendship_xp_per_heart: u32,
     pub friendship_xp_per_understood_turn: u32,
     pub friendship_xp_per_finished_visit: u32,
@@ -134,7 +143,7 @@ pub struct NearMissPolicy {
     pub surface_when_within_percent: u32,
 }
 
-/// A chance of extra coins on an understood turn.
+/// A chance of extra coins for a message to a villager.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct VariableRewardDrop {
@@ -144,7 +153,7 @@ pub struct VariableRewardDrop {
     pub coin_amount: u32,
 }
 
-/// Each understood turn draws once.
+/// Each message to a villager draws once.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct VariableRewardsPolicy {
@@ -172,6 +181,7 @@ pub struct BehavioralShapingPolicy {
     pub visits: VisitPolicy,
     pub soft_reentry: SoftReentryPolicy,
     pub shop_pricing: ShopPricingPolicy,
+    pub thorns: ThornsPolicy,
     pub economy_rewards: EconomyRewardsPolicy,
     pub growth: GrowthPolicy,
     pub near_miss: NearMissPolicy,
@@ -314,11 +324,11 @@ impl BehavioralShapingPolicy {
                 "target_language_discount_percent must be between 0 and 100.",
             ));
         }
-        if self.growth.town_xp_per_level == 0 || self.growth.friendship_xp_per_heart == 0 {
+        if self.growth.friendship_xp_per_heart == 0 {
             return Err(error(
                 base,
                 "invalid_growth",
-                "town_xp_per_level and friendship_xp_per_heart must be positive.",
+                "friendship_xp_per_heart must be positive.",
             ));
         }
         if self.near_miss.surface_when_within_percent > 100 {
@@ -368,15 +378,6 @@ impl BehavioralShapingPolicy {
         Ok(())
     }
 
-    /// Coins for one understood turn on the given day of a practice streak.
-    pub fn understood_turn_coins(&self, streak_days: u32) -> u32 {
-        let rewards = &self.economy_rewards;
-        let bonus = streak_days
-            .saturating_mul(rewards.streak_multiplier_per_day_percent)
-            .min(rewards.streak_multiplier_cap_percent);
-        (rewards.coins_per_understood_turn * (100 + bonus) + 50) / 100
-    }
-
     /// What a visit at this level pays once it has got as far as its goodbye.
     pub fn finished_visit_coins(&self, level: &Difficulty) -> u32 {
         let rewards = &self.economy_rewards;
@@ -385,7 +386,7 @@ impl BehavioralShapingPolicy {
             + rewards.coins_per_level_step * u32::try_from(steps).unwrap_or(u32::MAX)
     }
 
-    /// The bonus an understood turn earns, if any. The turn's own identity decides,
+    /// The bonus a message earns, if any. The turn's own identity decides,
     /// so settling twice or on another screen cannot reroll it.
     pub fn bonus_for_turn(&self, turn_id: &str) -> Option<&VariableRewardDrop> {
         if !self.variable_rewards.enabled {

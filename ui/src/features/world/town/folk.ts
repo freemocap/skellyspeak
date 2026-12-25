@@ -1,5 +1,5 @@
 import type { Tile } from '../../../domain/world/route'
-import { canStand, type Plot, type TownMap } from '../../../domain/world/town'
+import { canStand, type TownMap } from '../../../domain/world/town'
 import { advance, lookAt, nearestStand, newWalker, sendTo, standAt, tileAt, type Heading, type Point, type Walker } from '../../../domain/world/walker'
 import { PERSON, WALK_FRAMES, type Facing } from '../art/people'
 import { sprite, stamp, type Sprite } from '../art/pixels'
@@ -23,29 +23,23 @@ const PACE = 27
 const HURRY = 62
 /** How far from their post they wander, in tiles. */
 const ROAM = 4
-/** How far a fully built house rises above its door, in tiles. */
-const TALLEST = 7
 /** How close somebody has to come to be noticed, in world pixels. */
 export const NOTICE = 46
-
-/** Somewhere to stand beside a building's door, or in front of the square's well.
- * They pick the side where no house further down the hill hides them. */
-export function postFor(map: TownMap, plot: Plot): Tile {
-  const [dx, dy] = plot.archetypeId === 'plaza' ? [-2, 3] : [2, 1]
-  const sides = [dx, -dx].map(side => nearestStand(map, { x: plot.door.x + side, y: plot.door.y + dy })).filter(tile => tile !== null)
-  const hidden = (tile: Tile) => map.plots.some(({ archetypeId, door }) => archetypeId !== 'plaza' && archetypeId !== 'garden'
-    && Math.abs(tile.x - door.x) < 4 && door.y > tile.y && door.y - tile.y < TALLEST)
-  return sides.find(tile => !hidden(tile)) ?? sides[0] ?? map.plaza
-}
 
 export function settledFolk(id: string, post: Tile, random: () => number): Folk {
   return { id, walker: newWalker(post, PACE), post, rest: 1.5 + random() * 5, shy: 0, mood: 'about' }
 }
 
-/** Somebody moving in: they walk up from the road to meet the learner first. */
-export function arrivingFolk(map: TownMap, id: string, post: Tile, towards: Point): Folk {
-  const folk: Folk = { id, walker: newWalker(map.arrival, HURRY, 'up'), post, rest: 0, shy: 0, mood: 'arriving' }
-  const beside = nearestStand(map, { x: tileAt(towards).x + 1, y: tileAt(towards).y })
+/** Where those who come over stand, counted in tiles from the learner, whom nobody covers. */
+const GATHERED = [[1, 0], [-1, 0], [2, 1], [-2, 1], [0, 2]] as const
+
+/** Somebody the thorns have just let go of: before anything else they walk up to the learner,
+ * each to a place of their own when they are the `nth` to do so. */
+export function arrivingFolk(map: TownMap, id: string, post: Tile, towards: Point, nth = 0): Folk {
+  const folk: Folk = { id, walker: newWalker(post, HURRY), post, rest: 0, shy: 0, mood: 'arriving' }
+  const [across, down] = GATHERED[nth % GATHERED.length]
+  const at = tileAt(towards)
+  const beside = nearestStand(map, { x: at.x + across, y: at.y + down })
   if (!beside || !sendTo(map, folk.walker, beside)) sendTo(map, folk.walker, post)
   return folk
 }

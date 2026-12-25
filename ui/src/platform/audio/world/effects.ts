@@ -4,7 +4,9 @@ import type { Instruments } from './instruments'
 export type Ground = 'grass' | 'stone' | 'sand' | 'wood' | 'snow'
 export type Effect =
   | { kind: 'step'; on: Ground }
-  | { kind: 'press' | 'open' | 'close' | 'clouds' | 'hammer' | 'bought' }
+  | { kind: 'press' | 'open' | 'close' | 'clouds' | 'hammer' | 'bought' | 'drip' | 'bloom' }
+  /** Brambles growing over everything, for as long as they take. */
+  | { kind: 'brambles'; seconds: number }
   /** One syllable of somebody's voice, at their pitch in Hz. */
   | { kind: 'syllable'; voice: number }
 
@@ -88,6 +90,24 @@ export function createEffects(context: BaseAudioContext, out: AudioNode, instrum
       case 'close': plucked('marimba', 71, now, 0.1); plucked('marimba', 64, now + 0.06, 0.1); return
       case 'clouds': puff({ type: 'bandpass', tone: 380, sharp: 0.6, long: 1.1, loud: 0.3, rise: 0.45, to: 900 }, now); return
       case 'hammer': tone(190, now, 0.09, 0.32, 'triangle', 120); puff({ type: 'bandpass', tone: 2600, sharp: 2, long: 0.03, loud: 0.3 }, now); return
+      case 'drip': tone(1150 * (0.9 + Math.random() * 0.2), now, 0.07, 0.2, 'sine', 2100); return
+      // Leaves turning over, and bells going up as each bramble flowers.
+      case 'bloom':
+        puff({ type: 'bandpass', tone: 1400, sharp: 0.5, long: 1.6, loud: 0.26, rise: 0.5, to: 3200 }, now)
+        for (const [index, pitch] of [64, 67, 71, 74, 76, 79, 83].entries()) plucked('bell', pitch, now + 0.1 + index * 0.13, 0.1)
+        return
+      // The ground stirs, and stems creak and snap: one here and there at first, and then all of them.
+      case 'brambles': {
+        const { seconds } = effect
+        puff({ type: 'lowpass', tone: 85, sharp: 0.7, long: seconds * 0.7, loud: 0.9, rise: seconds * 0.5, to: 170 }, now)
+        for (let share = 0.02; share < 0.95; share += (0.055 - share * 0.045) * (0.5 + Math.random())) {
+          const at = now + share * seconds
+          const low = 55 + Math.random() * 60
+          tone(low, at, 0.16 + Math.random() * 0.2, 0.05 + share * 0.05, 'sawtooth', low * (0.7 + Math.random() * 0.7))
+          if (Math.random() > 0.45) puff({ type: 'bandpass', tone: 1500 + Math.random() * 1600, sharp: 2.5, long: 0.03, loud: 0.1 + share * 0.16 }, at + Math.random() * 0.1)
+        }
+        return
+      }
       case 'bought': for (const [index, pitch] of [72, 76, 79, 84].entries()) plucked('bell', pitch, now + index * 0.075, 0.12); return
     }
   }

@@ -40,7 +40,7 @@ fn world_game_migration_rolls_back_on_validation_failure_and_matches_schema() {
     .unwrap();
     let before = rows(&db, "effort_awards");
     assert!(
-        run_chain(&mut db, 76, 77, STEPS, |_| Err(AppError::new(
+        run_chain(&mut db, 76, 77, &STEPS[..32], |_| Err(AppError::new(
             ErrorCode::Storage,
             "Injected validation failure."
         )))
@@ -50,7 +50,7 @@ fn world_game_migration_rolls_back_on_validation_failure_and_matches_schema() {
     assert!(db.prepare("SELECT * FROM villages").is_err());
     assert_eq!(rows(&db, "effort_awards"), before);
 
-    run_chain(&mut db, 76, 77, STEPS, v77_world_game::validate).unwrap();
+    run_chain(&mut db, 76, 77, &STEPS[..32], v77_world_game::validate).unwrap();
     assert_eq!(version(&db), 77);
     assert!(rows(&db, "villages").is_empty());
     assert_eq!(rows(&db, "effort_awards"), before);
@@ -94,4 +94,114 @@ fn currency_ledger_is_append_only_and_enforces_one_time_credit() {
             .execute("UPDATE currency_ledger SET delta=999 WHERE id='l1'", [])
             .is_err()
     );
+}
+
+/// A workspace of format 77 whose learner has this many coins, earned in two lines.
+fn with_coins(path: &Path, coins: i64) -> Connection {
+    let mut db = baseline(path, true);
+    run_chain(&mut db, 45, 77, &STEPS[..32], v77_world_game::validate).unwrap();
+    for (line, delta) in [("a", coins + 5), ("b", -5)] {
+        db.execute(
+            "INSERT INTO currency_ledger(id,learner_id,delta,reason,source_kind,source_id,policy_id)
+             SELECT ?1,id,?2,'adjustment','transaction',?1,'open-book-town-v4' FROM learner",
+            rusqlite::params![line, delta],
+        )
+        .unwrap();
+    }
+    db.execute(
+        "INSERT INTO behavioral_state(learner_id,policy_id,onboarding_step) SELECT id,'open-book-town-v4','complete_first_upgrade' FROM learner",
+        [],
+    )
+    .unwrap();
+    db
+}
+
+#[test]
+fn coins_and_what_they_built_stay_and_only_new_practice_counts() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = with_coins(&dir.path().join("source"), 67);
+    db.execute_batch(
+        "INSERT INTO villages(id,learner_id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon,created_at)
+         SELECT 'home',id,'oaxaca-valley','cozy-crossroads','Home','spanish','spanish-mexico',17,-96,'2026-01-01T00:00:00.000Z' FROM learner;
+         INSERT INTO village_buildings(village_id,slot_id,archetype_id,tier) VALUES('home','corner-shop','shop',2);",
+    )
+    .unwrap();
+    let kept = [
+        "currency_ledger",
+        "villages",
+        "village_buildings",
+        "effort_awards",
+    ];
+    let before = kept.map(|table| rows(&db, table));
+    run_chain(&mut db, 77, 78, STEPS, v78_dewdrops::validate).unwrap();
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+    let (from, now): (String, String) = db
+        .query_row(
+            "SELECT counted_from,strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM practice_coins",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    assert!(from.as_str() > "2026-01-01T00:00:00.000Z" && from <= now);
+    let step: String = db
+        .query_row("SELECT onboarding_step FROM behavioral_state", [], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    assert_eq!(step, "completed");
+    assert!(rows(&db, "village_dewdrops").is_empty());
+}
+
+/// Whoever has no village yet starts counting with the first one.
+#[test]
+fn a_learner_without_a_village_has_nothing_counted_yet() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = with_coins(&dir.path().join("source"), 0);
+    run_chain(&mut db, 77, 78, STEPS, v78_dewdrops::validate).unwrap();
+    assert!(rows(&db, "practice_coins").is_empty());
+}
+
+#[test]
+fn a_failed_upgrade_leaves_everything_as_it_was() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = with_coins(&dir.path().join("source"), 67);
+    let before = rows(&db, "currency_ledger");
+    assert!(
+        run_chain(&mut db, 77, 78, STEPS, |_| Err(AppError::new(
+            ErrorCode::Storage,
+            "Injected validation failure."
+        )))
+        .is_err()
+    );
+    assert_eq!((version(&db), rows(&db, "currency_ledger")), (77, before));
+    assert!(db.prepare("SELECT * FROM village_dewdrops").is_err());
+}
+
+#[test]
+fn dewdrops_are_never_changed_and_new_workspaces_have_the_same_tables() {
+    assert_eq!(
+        include_str!("v78_dewdrops.sql").replace("\r\n", "\n"),
+        include_str!("../../schemas/village_dewdrops.sql").replace("\r\n", "\n")
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(&dir.path().join("workspace")).unwrap();
+    store
+        .connection
+        .execute_batch(
+            "INSERT INTO villages(id,learner_id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon)
+             SELECT 'home',id,'oaxaca-valley','cozy-crossroads','Home','spanish','spanish-mexico',17,-96 FROM learner;
+             INSERT INTO village_npcs(id,village_id,slot_id,template_npc_id,role,display_name,personality_seed)
+             VALUES('guide','home','road-welcome','guide','guide','Itzel','');
+             INSERT INTO village_dewdrops(learner_id,village_id,npc_id,conversation_id,source_kind,source_id,slot_id,policy_id)
+             SELECT id,'home','guide','chat','understood','turn','central-plaza','policy' FROM learner;",
+        )
+        .unwrap();
+    for change in [
+        "UPDATE village_dewdrops SET slot_id='corner-shop'",
+        // One reply is one drop.
+        "INSERT INTO village_dewdrops(learner_id,village_id,npc_id,conversation_id,source_kind,source_id,slot_id,policy_id)
+         SELECT learner_id,village_id,npc_id,conversation_id,source_kind,source_id,slot_id,policy_id FROM village_dewdrops",
+    ] {
+        assert!(store.connection.execute(change, []).is_err(), "{change}");
+    }
 }

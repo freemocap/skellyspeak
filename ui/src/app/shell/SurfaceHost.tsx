@@ -68,6 +68,7 @@ export function SurfaceHost() {
   // The conversation held in the village, from when it can be shown until its goodbye.
   const visit = useWorldStore(state => state.visit)
   const endVisit = useWorldStore(state => state.endVisit)
+  const overture = useWorldStore(({ snapshot, visit }) => snapshot?.villages.find(village => village.id === visit?.villageId)?.npcs.find(npc => npc.id === visit?.npcId)?.firstLine ?? null)
   const [ready, setReady] = useState<string | null>(null)
   const [moment, setMoment] = useState<TalkMoment>(QUIET)
   const stage = useRef<HTMLDivElement>(null)
@@ -144,6 +145,7 @@ export function SurfaceHost() {
             <ActiveSurfaceContext value={conversing || visiting}><SkillEvidenceContext value={evidence}><ConversationPage active={conversing || visiting} mobileSurface={mobileSurface}
               layout={windowed ? roomy ? 'visit-roomy' : 'visit' : 'page'}
               head={tools => <TalkHead replies={partner.replies} moment={moment} tools={tools} whole={!movable} expanded={expanded} onExpand={toggle} onWrite={write} onLeave={endVisit} />}
+              overture={overture}
               aside={<TalkAside replies={partner.replies} moment={moment} onWrite={write} onLeave={endVisit} />}
               onMoment={setMoment}
               nativePicker={<NativePicker />}

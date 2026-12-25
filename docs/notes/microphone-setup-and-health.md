@@ -117,7 +117,8 @@ stream, so recording continues and later sound clears it.
   missing), a Silent take switch (also set by stopping in the quiet scene) and
   the check in Recording settings; the desktop control row measured one 28 px
   line: settings, lamp, picker, Type, Auto-send.
-- `onboarding-live-preview.html` answers the microphone commands with a sample
+- (The setup page and this preview of it were removed on 2026-12-24 with the new beginning.)
+  `onboarding-live-preview.html` answers the microphone commands with a sample
   device and signal, so step 2's block and its check can be reviewed there; its
   missing `execution` preference was added while editing it. `previews:check`
   still reports two pre-existing type errors in other preview fixtures

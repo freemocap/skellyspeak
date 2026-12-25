@@ -4,7 +4,7 @@
  * somebody, through a short conversation and home again. Partners say fixed lines and
  * understand everything. Nothing persists and nothing calls AI.
  *
- * Query: villages=a,b, tiers=cafe:1,shop:2, coins, language, locale, palette=cool, dark, still, pace=ms
+ * Query: beginning, signedout, villages=a,b, tiers=cafe:1,shop:2, cleared=cafe:3, wishes=cat:black, asleep, coins, language, locale, palette=cool, dark, still, pace=ms
  */
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks'
 import { DEFAULT_APPEARANCE, type AppearancePreferences } from '../src/generated/contracts'
@@ -15,14 +15,16 @@ import { createWorldStandIn } from '../tests/fixtures/world'
 
 const query = new URLSearchParams(location.search)
 const list = (name: string) => (query.get(name) ?? '').split(',').filter(Boolean)
+const numbers = (name: string) => Object.fromEntries(list(name).map(pair => pair.split(':')).map(([key, count]) => [key, Number(count)]))
 const world = createWorldStandIn({
-  villages: list('villages'), tiers: Object.fromEntries(list('tiers').map(pair => pair.split(':')).map(([key, tier]) => [key, Number(tier)])),
+  villages: list('villages'), tiers: numbers('tiers'), cleared: numbers('cleared'), wishes: Object.fromEntries(list('wishes').map(pair => pair.split(':'))), asleep: query.has('asleep'),
   ...(query.has('coins') ? { coins: Number(query.get('coins')) } : {}),
 })
 const workspace = createWorkspaceStandIn({
-  world, pace: Number(query.get('pace') ?? 900), language: query.get('language') ?? 'spanish',
+  world, signedOut: query.has('signedout'), pace: Number(query.get('pace') ?? 900), language: query.get('language') ?? 'spanish',
   preferences: {
-    theme: query.has('dark') ? 'dark' : 'light', interfaceLocale: query.get('locale') ?? 'english',
+    theme: query.has('dark') ? 'dark' : 'light', interfaceLocale: query.get('locale') ?? 'english', explanationLanguage: query.get('locale') ?? 'english',
+    ...(query.has('beginning') ? { onboarding: 'not_started' as const, onboardingRequired: true, myLanguages: [] } : {}),
     appearance: { palette: (query.get('palette') ?? DEFAULT_APPEARANCE.palette) as AppearancePreferences['palette'], motion: query.has('still') ? 'reduced' : 'full' },
   },
 })

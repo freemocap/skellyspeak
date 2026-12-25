@@ -11,6 +11,7 @@ import { TranscriptionInspector } from './speech/TranscriptionInspector'
 import { ConversationExport } from './session/ConversationExport'
 import { PracticeDivider } from './messages/PracticeDivider'
 import { LiveCoachReview } from './coaching/LiveCoachReview'
+import { AccessOffer } from './session/AccessOffer'
 import { OpeningStatus } from './session/OpeningStatus'
 import { useNavigationStore } from '../../state/navigation/navigation'
 import { ConversationStart } from './session/ConversationStart'
@@ -25,6 +26,7 @@ import { useConversationDetails } from './session/useConversationDetails'
 import { ComposerInput } from './composer/ComposerInput'
 import { ErrorDetails } from '../../components/feedback/ErrorDetails'
 import { RequestFailure } from './messages/RequestFailure'
+import { ReceivedText } from './messages/PendingBubble'
 import { PendingTurn } from './messages/PendingTurn'
 import { useTurnDisplayKeys } from './messages/useTurnDisplayKeys'
 import { usePartnerFirst } from './session/usePartnerFirst'
@@ -109,16 +111,19 @@ export default function ConversationPage({
   layout = 'page',
   head,
   aside,
+  overture,
   onMoment,
 }: {
   active: boolean
   /// `visit` is the window a conversation with a villager is held in, over their village:
   /// only the conversation and the recorder, with `head` above them, which finds a place for
-  /// the chat's own tools, and `aside`, what the
-  /// learner could say next, between them.
+  /// the chat's own tools, and `aside`, what the learner could say next, between them.
+  /// `overture` is what they are about to say, where that is written already: it can be read
+  /// before there is any AI to talk with.
   layout?: 'page' | 'visit' | 'visit-roomy'
   head?: (tools: ReactNode) => ReactNode
   aside?: ReactNode
+  overture?: string | null
   /// What was said last and who is doing what, for the village to show.
   onMoment?: (moment: TalkMoment) => void
   /// The explanation-language picker, kept in the conversation settings panel.
@@ -476,10 +481,14 @@ export default function ConversationPage({
   }
   const submitRef = useRef(submitText)
   submitRef.current = submitText
+  // Nobody can answer anything before there is AI access.
+  const unanswerable = turns.length === 0 && !error && !sending && connection?.configured === false
+  const foretold = visiting && unanswerable ? overture ?? null : null
   const { greet, arriving } = usePartnerFirst({
     chatId: currentChatId,
     begun: snapshot && startConfiguration ? snapshot.opening !== null || turns.length > 0 || pendingMessage !== null : null,
     start: startConfiguration && connection?.configured !== false ? () => startConversation(startConfiguration) : null,
+    waits: visiting,
   })
   // The learner's line counts from the moment it is sent, theirs from its first word.
   const saidTurns = turns.filter(turn => !turn.replacedBy)
@@ -679,10 +688,10 @@ export default function ConversationPage({
   const takeFailed = take?.state === 'failed' ? take : null
   const speech = useMessageSpeech(snapshot, currentChatId, Boolean(settings?.auto_speak), active, settings?.tts_rate ?? 1, (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000, mic.recording || mic.transcribing)
   stopSpeechRef.current = () => { speech.stop(); interruptSpeech() }
-  const doing = mic.recording ? 'recording' : speech.phase === 'playing' ? 'speaking' : occupied || pendingReply || mic.transcribing ? 'thinking' : null
+  const doing = mic.recording ? 'recording' : speech.phase === 'playing' ? 'speaking' : unanswerable ? null : occupied || pendingReply || mic.transcribing ? 'thinking' : null
   useEffect(() => {
-    onMoment?.({ theirs: theirText === null ? null : { turn: theirTurn, text: theirText }, mine: myText === null ? null : { turn: myTurn, text: myText }, doing })
-  }, [onMoment, theirTurn, theirText, myTurn, myText, doing])
+    onMoment?.({ theirs: foretold ? { turn: 0, text: foretold } : theirText === null ? null : { turn: theirTurn, text: theirText }, mine: myText === null ? null : { turn: myTurn, text: myText }, doing })
+  }, [onMoment, foretold, theirTurn, theirText, myTurn, myText, doing])
   const toggleMic = () => { stopSpeechRef.current(); void mic.toggleMic() }
   // Tap or Hold: in Hold the microphone records while the pad is held down.
   const [voiceMode, setVoiceMode] = useState<'tap' | 'hold'>('tap')
@@ -937,17 +946,11 @@ export default function ConversationPage({
           {readError && <ErrorNotice as="div" error={readError}><p>{tr("Conversation updates stopped.")} {readError}</p><button type="button" onClick={retryRead}>{tr("Retry reading conversation")}</button></ErrorNotice>}
           {snapshot?.hasOlder && <button type="button" disabled={loadingOlder} onClick={() => void loadOlder()}>{loadingOlder ? tr("Loading older messages…") : tr("Load older messages")}</button>}
           {olderError && <ErrorNotice as="p" error={olderError}>{olderError}</ErrorNotice>}
-          {turns.length === 0 && !error && !sending && connection?.configured === false ? (
-            <div className="access-start">
-              <p>{tr("Choose how to connect to AI.")}</p>
-              <button type="button" className="btn primary" disabled={signingIn} onClick={() => void startHostedSignIn()}>
-                {signingIn && <span className="activity-spinner" aria-hidden="true" />}{signingIn ? tr("Signing in…") : tr("Sign in with Google")}
-              </button>
-              <button type="button" className="access-alternative" onClick={onOpenSettings ?? (() => useNavigationStore.getState().showOverlay('settings'))}>
-                {tr("Or set up AI access in another way")}
-              </button>
-            </div>
-          ) : turns.length === 0 && !readError && !error && !pendingMessage && (
+          {unanswerable ? <>
+            {foretold && <div className="partner-turn"><span className="partner-reaction-slot" aria-hidden="true" /><div className="msg chat-message bot"><ReceivedText text={foretold} streaming={false} rtl={rtl} /></div></div>}
+            <AccessOffer title={visiting && details.persona ? tr('Sign in to answer {name}', { name: personaName(details.persona.details) }) : tr('Choose how to connect to AI.')}
+              onOther={onOpenSettings ?? (() => useNavigationStore.getState().showOverlay('settings'))} />
+          </> : turns.length === 0 && !readError && !error && !pendingMessage && (
             snapshot && (snapshot.opening || arriving ? <OpeningStatus snapshot={snapshot} starting={arriving} onActivity={() => useNavigationStore.getState().showOverlay('activity')} /> : startConfiguration && <ConversationStart conversationId={snapshot.conversationId} value={startConfiguration} onChange={value => setStartDraft({ id: snapshot.conversationId, value })} partnerSymbol={contactChoices.find(choice => choice.id === activeContactId)?.symbol} partnerName={details.persona ? personaName(details.persona.details) : undefined} key={snapshot.conversationId} topics={snapshot.topicChoices} busy={sending || pendingReply} onStart={startConversation} targetTag={targetLanguage?.languageTag ?? undefined} targetDir={rtl ? 'rtl' : 'ltr'} recording={mic.recording} transcribing={mic.transcribing} canPartnerStart={!input.trim() && !mic.recording && !mic.transcribing} onChangePartner={() => setPartnerMenuOpen(true)} onAboutPartner={details.persona ? () => setEditingPersonaId(details.persona!.id) : undefined} />)
           )}
           {snapshot?.phraseSeed && !visiting && <details><summary>{tr('Starting phrase')}</summary><p dir="auto">{snapshot.phraseSeed}</p></details>}
@@ -958,12 +961,12 @@ export default function ConversationPage({
           {error && <RequestFailure error={error} onOpenSettings={onOpenSettings} />}
         </div>
 
-        {!isMobile && <>{visiting && aside}{chatComposer}</>}
+        {!isMobile && !(visiting && unanswerable) && <>{visiting && aside}{chatComposer}</>}
       </section>
 
       {!isMobile && breakOpen && <PracticeDivider workspace={workspace} />}
 
-      {isMobile && <div className="chat mobile-composer">{aside}{chatComposer}</div>}
+      {isMobile && !(visiting && unanswerable) && <div className="chat mobile-composer">{aside}{chatComposer}</div>}
       {coachCovers && <div className="coach-scrim" aria-hidden="true" onClick={closeCoach} />}
 
       {coachPanel}

@@ -7,14 +7,15 @@ import { languageFor } from '../../platform/ipc/tauri'
 import { useVisibleEffort } from '../../state/learning/EffortProgressContext'
 import { practise } from '../../state/settings/practised-language'
 import { useSettingsStore } from '../../state/settings/settings'
+import { useNavigationStore } from '../../state/navigation/navigation'
 import { useWorldStore } from '../../state/world/world'
 import { GlobeScene, type GlobeHandle } from './globe/GlobeScene'
 import { Passage, type Heading, type PassageHandle } from './Passage'
-import { Glyph } from './PixelArt'
 import { whereSpoken } from './residents'
 import { playEffect } from '../../platform/audio/world/world-sound'
 import { useWorldSound } from './sound/useWorldSound'
 import { TownScene, type HeldTalk } from './town/TownScene'
+import { Trouble } from './Trouble'
 import { useLanguageChoice } from './useLanguageChoice'
 import { WorldRules } from './WorldRules'
 
@@ -121,6 +122,8 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     const village = await foundVillage(input)
     if (village) enter(village.id)
   }, [foundVillage, enter])
+  /** Where there is no village yet, its language can be learned all the same. */
+  const learn = useCallback((language: string, variety: string) => void practise(language, variety).then(() => useNavigationStore.getState().openConversation('chat')), [])
   /** Up to the map, over the village or over somewhere else to settle. */
   const leave = useCallback((village: VillageView, showing?: string) => {
     void travel({ ...headingFor(village), name: tr('World map'), language: null }, async () => ({ kind: 'globe', from: showing ?? village.regionId, showing }))
@@ -171,17 +174,12 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   const pressed = (event: MouseEvent) => { if ((event.target as Element).closest('.world-button, .town-pin > button')) playEffect({ kind: 'press' }) }
   return <div className="world-page" onClickCapture={pressed}>
     {catalog && snapshot && scene?.kind === 'globe' && <GlobeScene key={scene.turn} catalog={catalog} snapshot={snapshot} busy={busy} active={active} now={now} language={practising}
-      arriving={scene.from} showing={scene.showing ?? null} onReady={ready} onFailed={failed} onVisit={enter} onFound={input => void found(input)} onRules={() => setRules(true)} handle={hold} />}
+      arriving={scene.from} showing={scene.showing ?? null} onReady={ready} onFailed={failed} onVisit={enter} onFound={input => void found(input)} onLearn={learn} onRules={() => setRules(true)} handle={hold} />}
     {catalog && snapshot && village && <TownScene key={scene!.turn} catalog={catalog} snapshot={snapshot} village={village} active={active} now={now} talk={held}
       onReady={ready} onFailed={failed} onLeave={() => leave(village)} onRules={() => setRules(true)} onTalk={(npcId, errand, difficulty) => talk(village.id, npcId, errand, difficulty)} onWater={setWater} />}
     <Passage ref={passage} first={home && headingFor(home)} />
-    {rules && catalog && snapshot && <><div className="world-dim" /><WorldRules catalog={catalog} snapshot={snapshot} onClose={() => setRules(false)} /></>}
-    {error && <div className="world-alert world-frame" role="alert">
-      <p>{error}</p>
-      {snapshot
-        ? <button type="button" className="world-button icon" aria-label={tr('Dismiss')} onClick={dismissError}><Glyph name="cross" /></button>
-        : <button type="button" className="world-button" onClick={() => void load()}>{tr('Try again')}</button>}
-    </div>}
+    {rules && catalog && snapshot && <><div className="world-dim" /><WorldRules catalog={catalog} onClose={() => setRules(false)} /></>}
+    {error && <Trouble {...snapshot ? { onDismiss: dismissError } : { onRetry: () => void load() }}>{error}</Trouble>}
     {!scene && !error && <p className="sr-only" role="status">{tr('Loading…')}</p>}
   </div>
 }

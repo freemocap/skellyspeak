@@ -300,7 +300,7 @@ export function SettingsModal({
   // fallbacks double as the search index).
   const rows: Record<string, RowDef> = {
     conversation_help: {
-      section: 'languages', label: tr('Restart onboarding'), kw: 'onboarding tutorial help guide',
+      section: 'languages', label: tr('See the beginning again'), kw: 'onboarding tutorial help guide story introduction',
       node: <ShowHelp onShown={onClose} />,
     },
     models: {

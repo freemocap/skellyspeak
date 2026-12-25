@@ -7,20 +7,24 @@ import { deviceLanguages, updateOnboarding } from '../../platform/ipc/onboarding
 import { getSettings, languages } from '../../platform/ipc/tauri'
 import { useSettingsStore } from './settings'
 
-// Temporarily disabled while the guided tour is revised. Language/access setup stays enabled.
+// Temporarily disabled while the guided tour is revised.
 export const TOUR_ENABLED = false
 
 interface OnboardingState {
   preferences: Preferences | null
   busy: boolean
   initialize: () => Promise<void>
-  /** `chosen` becomes My languages; `start` is the one the first conversation uses. */
-  saveLanguages: (chosen: string[], start: string, varieties: Record<string, string>, explanation: string, locale: string) => Promise<void>
-  back: () => Promise<void>
-  finish: (skip: boolean) => Promise<void>
+  /** Puts the app in another language, which is the one it explains things in as well. */
+  speak: (locale: string) => Promise<void>
+  /** The beginning has been told, or skipped. Nobody starts out practising the language they read the
+   * app in: somebody new who would, practises `instead`. */
+  finish: (instead: { language: string; variety: string }) => Promise<void>
   showHelp: (show: boolean) => Promise<void>
-  reviewSetup: () => Promise<void>
+  /** Shows the beginning once more. It changes nothing about the learner. */
+  tellAgain: () => Promise<void>
 }
+
+const isNew = (preferences: Preferences) => preferences.onboarding === 'not_started' || preferences.onboarding === 'in_progress'
 
 export const useOnboardingStore = create<OnboardingState>((set, get) => {
   async function write(change: (preferences: Preferences) => Preferences) {
@@ -28,6 +32,16 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => {
     set({ busy: true })
     try { set({ preferences: await updateOnboarding(change) }) }
     finally { set({ busy: false }) }
+  }
+  const explainedIn = (locale: string) => {
+    const language = languages().find(item => item.code === locale)
+    if (!language) throw new Error('The interface language is unavailable for explanations.')
+    return { interfaceLocale: locale, explanationLanguage: language.code, explanationVarietyId: language.defaultVariety }
+  }
+  /** The conversation that is open explains things in the learner's language too. */
+  async function explain({ explanationLanguage, explanationVarietyId }: Preferences) {
+    const current = await getSettings()
+    await useSettingsStore.getState().save({ ...current, native_language: explanationLanguage, native_variety: explanationVarietyId }, current)
   }
   return {
     preferences: null, busy: false,
@@ -37,59 +51,36 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => {
       // Only the untouched, explicitly marked new learner gets device defaults.
       // The revision guard also preserves the choice across interrupted launches.
       if (!snapshot.learner.preferences.onboardingRequired || snapshot.learner.revision !== 1) return
-      const locale = preferredUiLocale(await deviceLanguages())
-      const language = languages().find(item => item.code === locale)
-      if (!language) throw new Error('The interface language is unavailable for explanations.')
-      await write(preferences => ({ ...preferences, interfaceLocale: locale,
-        explanationLanguage: language.code, explanationVarietyId: language.defaultVariety }))
+      const chosen = explainedIn(preferredUiLocale(await deviceLanguages()))
+      await write(preferences => ({ ...preferences, ...chosen }))
     },
-    saveLanguages: async (chosen, start, varieties, explanation, locale) => {
-      const catalog = languages()
-      if (!chosen.includes(start)) throw new Error('The starting language must be one of the chosen languages.')
-      for (const code of chosen) {
-        const target = catalog.find(item => item.code === code)
-        if (!target?.varieties.some(item => item.id === varieties[code])) throw new Error('Choose an available language and variety.')
-      }
-      const native = catalog.find(item => item.code === explanation)
-      if (!native) throw new Error('Choose an available explanation language.')
-      await write(preferences => ({ ...preferences,
-        interfaceLocale: locale, explanationLanguage: explanation, explanationVarietyId: native.defaultVariety,
-        myLanguages: chosen,
-        targetVarieties: { ...preferences.targetVarieties, ...Object.fromEntries(chosen.map(code => [code, varieties[code]!])) },
-        onboardingLanguage: start, onboarding: 'in_progress',
-      }))
-      await useSettingsStore.getState().refresh()
+    speak: async locale => {
+      const chosen = explainedIn(locale)
+      await write(preferences => ({ ...preferences, ...chosen }))
+      const { preferences } = get()
+      if (preferences && !isNew(preferences)) await explain(preferences)
     },
-    back: async () => { await write(preferences => ({ ...preferences, onboarding: 'not_started' })) },
-    finish: async skip => {
-      if (get().busy) return
-      const preferences = get().preferences
-      const language = preferences?.onboardingLanguage
-      if (!preferences || !language) throw new Error('Choose a language before continuing.')
+    finish: async instead => {
+      const { preferences, busy } = get()
+      if (busy) return
+      if (!preferences) throw new Error('The learner has not been read yet.')
       set({ busy: true })
       try {
-        // Select a local conversation only when leaving setup. This does not generate.
-        await useSettingsStore.getState().selectLanguageVariety(language, preferences.targetVarieties[language]!)
-        const current = await getSettings()
-        await useSettingsStore.getState().save({ ...current,
-          native_language: preferences.explanationLanguage, native_variety: preferences.explanationVarietyId,
-        }, current)
-        const saved = await updateOnboarding(fresh => ({ ...fresh, onboardingRequired: false,
-          onboardingLanguage: null, onboarding: skip ? 'skipped' : 'completed', onboardingHelp: false }))
-        // Setup ends at home, the map. Choosing chat first forgets an open Practice.
+        if (isNew(preferences)) {
+          // One that an earlier version of the app asked for still counts.
+          const chosen = preferences.onboardingLanguage
+          const next = chosen ? { language: chosen, variety: preferences.targetVarieties[chosen]! } : (await getSettings()).target_language === preferences.explanationLanguage ? instead : null
+          if (next) await useSettingsStore.getState().selectLanguageVariety(next.language, next.variety)
+          await explain(preferences)
+        }
+        const saved = await updateOnboarding(fresh => ({ ...fresh, onboardingRequired: false, onboardingLanguage: null, onboarding: 'completed', onboardingHelp: false }))
+        // It ends at home, the map. Choosing chat first forgets an open Practice.
         useNavigationStore.getState().setPracticeView('chat')
         useNavigationStore.getState().openWorld()
         set({ preferences: saved })
       } finally { set({ busy: false }) }
     },
     showHelp: async show => { await write(preferences => ({ ...preferences, onboardingHelp: show })) },
-    reviewSetup: async () => {
-      const settings = await getSettings()
-      await write(preferences => ({ ...preferences, onboardingRequired: true, onboarding: 'not_started',
-        onboardingLanguage: settings.target_language,
-        myLanguages: [...new Set([...preferences.myLanguages, settings.target_language])],
-        targetVarieties: { ...preferences.targetVarieties, [settings.target_language]: settings.target_variety },
-      }))
-    },
+    tellAgain: async () => { await write(preferences => ({ ...preferences, onboardingRequired: true })) },
   }
 })

@@ -5,7 +5,7 @@ use crate::{
     configuration::{ConversationPromptContent, LanguageContext, Registry, VisitPrompt},
     model::*,
 };
-pub(crate) const VERSION: &str = "conversation-44-first-lines";
+pub(crate) const VERSION: &str = "conversation-45-village-stories";
 
 /// Where the message about to be written falls in a visit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,6 +28,8 @@ pub(crate) struct Visit {
     pub remembered: Vec<PromptMessage>,
     /// The phrases newcomers are given, each with what it means.
     pub phrases: Vec<(String, String)>,
+    /// How things stand in the village as this message is written.
+    pub facts: Vec<String>,
 }
 
 impl Visit {
@@ -55,6 +57,13 @@ impl Visit {
             ));
         }
         parts
+    }
+
+    /// What both of them can see around them.
+    fn surroundings(&self, content: &VisitPrompt) -> Option<String> {
+        let facts = self.facts.iter().map(|fact| format!("\n> {fact}"));
+        (!self.facts.is_empty())
+            .then(|| format!("{}{}", content.facts.intro, facts.collect::<String>()))
     }
 
     /// What the easiest level asks for here, with everything the learner can be expected
@@ -138,6 +147,7 @@ fn render(
         parts.push(format!("Opening situation (data): {angle}"));
     }
     if let Some(visit) = moment.visit {
+        parts.extend(visit.surroundings(&content.visit));
         parts.extend(visit.acquaintance(&content.visit));
     }
     match settings.direction.time_reference {
@@ -505,6 +515,7 @@ mod tests {
                     ]
                 },
                 phrases: vec![("Me llamo …".into(), "My name is …".into())],
+                facts: vec!["The shop is open.".into(), "It is evening.".into()],
             };
             system(&r, &ctx, &settings, &persona, opening, "one", Some(&visit)).unwrap()
         };
@@ -523,6 +534,10 @@ mod tests {
         assert!(!hello.contains("Something from another day"));
         assert!(!hello.contains("not physically together"));
         assert!(!hello.contains(&words.remembered));
+        assert!(hello.contains(&format!(
+            "{}\n> The shop is open.\n> It is evening.",
+            words.facts.intro
+        )));
 
         let back = prompt(VisitStage::Talking, 1, 1, false);
         assert!(back.contains(&words.acquaintance) && !back.contains(&words.stranger));
@@ -567,6 +582,7 @@ mod tests {
                 .into_iter()
                 .map(|(text, meaning)| (text.to_owned(), meaning.to_owned()))
                 .collect(),
+            facts: vec![],
         };
         let mut prompt = |level, visit: Option<&Visit>| {
             settings.difficulty = level;

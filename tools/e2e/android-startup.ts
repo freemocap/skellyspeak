@@ -35,7 +35,7 @@ async function main() {
   const { values } = parseArgs({ options: {
     package: { type: 'string', default: 'com.freemocap.skellyspeak' },
     activity: { type: 'string', default: 'com.freemocap.skellyspeak.MainActivity' },
-    expect: { type: 'string', default: 'Welcome to SkellySpeak' },
+    expect: { type: 'string', default: 'Begin' },
     runs: { type: 'string', default: '5' },
     mode: { type: 'string', default: 'cold' },
     'timeout-ms': { type: 'string', default: '15000' },

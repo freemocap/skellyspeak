@@ -22,10 +22,8 @@ pub(super) fn next(
         .prepare(&format!(
             "SELECT n.role,
                     (SELECT COUNT(*) FROM turns t WHERE t.conversation_id=c.id AND {}),
-                    (SELECT COUNT(*) FROM turns t
-                     JOIN currency_ledger l ON l.source_id=t.id AND l.source_kind='turn'
-                       AND l.reason='turn_understood' AND l.learner_id=?1
-                     WHERE t.conversation_id=c.id)
+                    (SELECT COUNT(*) FROM effort_awards a
+                     WHERE a.conversation_id=c.id AND a.dimension='partner_understood')
              FROM village_npcs n
              JOIN villages v ON v.id=n.village_id AND v.learner_id=?1
              JOIN conversations c ON c.contact_id=n.contact_id

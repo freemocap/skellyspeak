@@ -1,5 +1,9 @@
 # Stage 1 — first run to first conversation
 
+> **1a and 1b are obsolete since 2026-12-24.** There is no language screen and no sign-in screen any more:
+> the app begins with a story, and asks for a sign-in where somebody waits for an answer. See
+> [the note on it](../town-game-transition/07-babel-brambles-step-2.md).
+
 Status: **settled after seven reviews, 2026-09-27. 1c implemented 2026-09-28
 (build step 6, ahead of step 5 at Jon's request; see
 [Implemented](#implemented-build-step-6)); 1a and 1b not implemented.** Steps 5

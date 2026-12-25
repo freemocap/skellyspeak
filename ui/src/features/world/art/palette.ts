@@ -61,6 +61,9 @@ export const RAMPS = {
   olive: ramp('2b3a35 455942 677b51 8a9c67 afbe88 d2dbb1'),
   palm: ramp('123c36 1b5e42 2f864a 59aa50 92ca5c c8e47d'),
   bamboo: ramp('1f4433 336b3c 559147 80b456 aed06b d7e892'),
+  // The brambles, and what makes them let go
+  bramble: ramp('1a0f2e 2f1c49 4a2f69 6b4788 9068aa c39fd0'),
+  dew: ramp('1d4a78 2f7fb6 57b4dc 93dcee c9f4f8 ffffff'),
   // Cloth, hair and light
   red: ramp('4a1530 7d2238 b23542 d95a50 ef8a6d fabb97'),
   orange: ramp('5a2424 91402a c9662e ea9038 f8b858 fddc8f'),

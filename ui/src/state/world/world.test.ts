@@ -38,7 +38,7 @@ describe('reading the world', () => {
     await world().load()
     stand.understand(KEEPER)
     await world().refresh()
-    expect(world().snapshot?.coinBalance).toBe(100 + pay.coins_per_understood_turn + pay.coins_per_first_meeting)
+    expect(world().snapshot?.coinBalance).toBe(100 + pay.coins_per_message)
   })
 })
 
@@ -131,7 +131,7 @@ describe('visiting somebody', () => {
     await world().refresh()
     await world().buyItem('village-1', 'warm-loaf', 'target_language')
     // What was spent is not taken off what was earned.
-    expect(earnedAfter(world().snapshot!, world().visit!.since)).toBe(pay.coins_per_understood_turn)
+    expect(earnedAfter(world().snapshot!, world().visit!.since)).toBe(pay.coins_per_message)
   })
 
   it('crosses the errand off once that very thing is bought', async () => {

@@ -3,17 +3,22 @@ use super::*;
 use crate::ai::graph::*;
 use crate::conversations::direction::ConversationStartConfig;
 use crate::model::Difficulty;
-use crate::world::{CreateVillageInput, store as world, villagers};
+use crate::world::{CreateVillageInput, store as world, thorns, villagers};
 
 /// Walks up to a villager at a level and has them speak first. Returns the chat and its
 /// opening turn.
 fn greeted(store: &mut Store, region: &str, villager: &str, level: Difficulty) -> (String, String) {
-    let village = world::open_world(&store.connection, &store.session_id, &store.config)
-        .unwrap()
-        .villages
-        .into_iter()
-        .find(|village| village.region_id == region)
-        .unwrap_or_else(|| {
+    let find = |snapshot: crate::world::WorldSnapshot| {
+        snapshot
+            .villages
+            .into_iter()
+            .find(|village| village.region_id == region)
+    };
+    let look = |store: &Store| {
+        find(world::open_world(&store.connection, &store.session_id, &store.config).unwrap())
+    };
+    let founded = look(store).unwrap_or_else(|| {
+        find(
             world::create_village(
                 &store.connection,
                 &store.session_id,
@@ -27,12 +32,13 @@ fn greeted(store: &mut Store, region: &str, villager: &str, level: Difficulty) -
                     flavor: None,
                 },
             )
-            .unwrap()
-            .villages
-            .into_iter()
-            .find(|village| village.region_id == region)
-            .unwrap()
-        });
+            .unwrap(),
+        )
+        .unwrap()
+    });
+    // Everybody can be talked with once the square is free.
+    thorns::clear(&store.connection, &founded.id, &["plaza"]);
+    let village = look(store).unwrap();
     let npc = village
         .npcs
         .iter()
@@ -87,7 +93,7 @@ fn captured(store: &Store, turn: &str) -> serde_json::Value {
 #[test]
 fn somebody_who_is_only_beginning_hears_a_line_that_was_written_down() {
     let (_dir, mut store, _) = setup();
-    let hello = "مَرْحَبًا! أَنَا ليلى. شُو اِسْمَك؟";
+    let hello = "السَّاحَة حَزِينِة! وَرْد، أَضْوِيِة، وَلَّا مُوسِيقَى؟";
     let (_, turn) = greeted(
         &mut store,
         "levant-hills",
@@ -97,7 +103,7 @@ fn somebody_who_is_only_beginning_hears_a_line_that_was_written_down() {
     let context = captured(&store, &turn);
     assert_eq!(
         context["writtenLine"],
-        serde_json::json!({ "source": "meet", "text": hello })
+        serde_json::json!({ "source": "square-party", "text": hello })
     );
     // Whoever helps with an answer still knows who is speaking and where.
     assert_eq!(context["messages"].as_array().unwrap().len(), 1);
@@ -141,7 +147,7 @@ async fn a_line_that_was_written_down_is_said_without_asking_anybody() {
     }
     let said = store.conversation_snapshot(&chat, None).unwrap().messages;
     assert_eq!(said.len(), 1);
-    assert_eq!(said[0].text, "¡Hola! Soy Itzel. ¿Cómo te llamas?");
+    assert_eq!(said[0].text, "¡Ay, un esqueleto! ¿Hablas español?");
     let graph = store
         .graph_runtime
         .inspection(&store.connection, &chat, &turn)
@@ -168,11 +174,11 @@ fn who_speaks_and_how_far_along_the_learner_is_decide_the_first_line() {
     };
     assert_eq!(
         line("shopkeeper", Difficulty::AbsoluteZero).as_deref(),
-        Some("¡Hola! Soy Carmen. ¿Qué quieres comprar?")
+        Some("¡Mi pan! ¿Ves mi pan?")
     );
     assert_eq!(
         line("greeter-neighbor", Difficulty::Beginner).as_deref(),
-        Some("¡Hola! Soy Mateo. ¿Cómo te llamas?")
+        Some("La plaza está triste. ¿Flores, luces o música?")
     );
     // From the third level on they find their own words.
     assert_eq!(line("home-neighbor", Difficulty::Intermediate), None);

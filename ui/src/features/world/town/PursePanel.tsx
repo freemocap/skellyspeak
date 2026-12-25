@@ -12,10 +12,13 @@ function EarningsTable({ catalog }: { catalog: WorldCatalog }) {
   const tr = useI18n()
   const { economy_rewards: pay } = catalog.behavioralShaping
   const rows: [string, number][] = [
-    [tr('A villager understands your reply'), pay.coins_per_understood_turn],
+    [tr('A message gets an answer'), pay.coins_per_message],
     [tr('You correct your own message'), pay.coins_per_self_repair],
+    [tr('You look something up'), pay.coins_per_lookup],
+    [tr('You look into what the AI did'), pay.coins_per_inspection],
+    [tr('You say something aloud in practice'), pay.coins_per_practice],
+    [tr('You decide something for somebody'), pay.coins_per_wish],
     [tr('You finish a visit'), pay.coins_per_finished_visit],
-    [tr('You meet somebody new'), pay.coins_per_first_meeting],
     [tr('A friendship gains a heart'), pay.coins_per_new_heart],
   ]
   return <table className="world-table"><tbody>{rows.map(([label, amount]) => <tr key={label}><th scope="row">{label}</th><td><Coins amount={amount} /></td></tr>)}</tbody></table>

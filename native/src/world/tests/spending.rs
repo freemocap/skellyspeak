@@ -9,6 +9,7 @@ fn the_language_price_costs_one_understood_turn_with_the_shopkeeper() {
     let neighbor = role(&village, "greeter-neighbor").id.clone();
     let mut plain = turn(&workspace, false);
 
+    save_up(&workspace, 60);
     // Pointing always works, at the full price.
     let pointed = buy(
         &workspace,
@@ -58,7 +59,7 @@ fn the_language_price_costs_one_understood_turn_with_the_shopkeeper() {
         "b",
     )
     .unwrap();
-    assert_eq!((asked.coins_spent, asked.discount_saved), (11, 4));
+    assert_eq!((asked.coins_spent, asked.discount_saved), (8, 7));
     assert_eq!(asked.friendship_gained, 5);
     assert_eq!(asked.snapshot.inventory.len(), 2);
     assert_eq!(
@@ -89,53 +90,35 @@ fn the_language_price_costs_one_understood_turn_with_the_shopkeeper() {
 }
 
 #[test]
-fn building_on_an_empty_plot_moves_somebody_in() {
+fn coins_build_but_they_never_open_what_thorns_have() {
     let (_dir, workspace) = world();
     let village = found(&workspace, "levant-hills", None);
-    save_up(&workspace, 60);
-    // 90 for the cafe, less the first-upgrade discount of 15, out of 20 and 60.
-    let built = build(&workspace, &village, "cafe", "one").unwrap();
+    save_up(&workspace, 230);
+    let refused = build(&workspace, &village, "cafe", "bribe").unwrap_err();
+    assert_eq!(refused.message, "Thorns still have that place.");
+    let built = build(&workspace, &village, "home", "one").unwrap();
+    assert_eq!((built.new_tier, built.coins_spent), (2, 120));
+    assert_eq!(built.snapshot.coin_balance, 110);
+    let refused = build(&workspace, &village, "home", "two").unwrap_err();
     assert_eq!(
-        (
-            built.new_tier,
-            built.coins_spent,
-            built.first_upgrade_discount
-        ),
-        (1, 75, 15)
-    );
-    assert_eq!(built.snapshot.coin_balance, 5);
-    assert_eq!(built.snapshot.upgrade_discount, 0);
-    assert_eq!(built.arrived.len(), 1);
-    let barista = role(&built.snapshot.villages[0], "barista");
-    assert_eq!(barista.id, built.arrived[0]);
-    assert_eq!(barista.display_name, "كريم");
-    assert!(
-        build(&workspace, &village, "cafe", "two").is_err(),
-        "not enough coins"
+        refused.message,
+        "Not enough coins: need 165, currently have 110."
     );
 }
 
 #[test]
-fn a_place_opens_at_the_village_level_it_asks_for() {
+fn nobody_sells_anything_from_behind_the_thorns() {
     let (_dir, workspace) = world();
-    let village = found(&workspace, "levant-hills", None);
-    let neighbor = role(&village, "greeter-neighbor");
-    let conversation = talk(&workspace, &village.id, &neighbor.id).conversation_id;
-    let mut turn = turn(&workspace, false);
-    let mut understood = || effort(&workspace, &conversation, "partner_understood", &turn());
-    // Nine replies are worth 45 of the 50 a level takes.
-    (0..9).for_each(|_| understood());
-    let before = look_around(&workspace);
-    assert_eq!(before.villages[0].town_level, 1);
-    let refused = build(&workspace, &village, "workshop", "early").unwrap_err();
-    assert_eq!(refused.message, "Reach town level 2 to unlock Workshop.");
-    assert_eq!(look_around(&workspace).coin_balance, before.coin_balance);
-    understood();
-    let built = build(&workspace, &village, "workshop", "on time").unwrap();
-    assert_eq!((built.new_tier, built.arrived.len()), (1, 1));
-    assert_eq!(built.snapshot.villages[0].town_level, 2);
-    let refused = build(&workspace, &village, "garden", "early too").unwrap_err();
-    assert_eq!(refused.message, "Reach town level 3 to unlock Garden.");
+    let village = found_asleep(&workspace, "levant-hills", None);
+    save_up(&workspace, 100);
+    let refused = buy(
+        &workspace,
+        &village.id,
+        "warm-loaf",
+        PurchaseMode::GestureAssisted,
+        "a",
+    );
+    assert_eq!(refused.unwrap_err().message, "Thorns still have the shop.");
 }
 
 #[test]
@@ -143,6 +126,7 @@ fn gifts_leave_the_bag_and_new_hearts_say_thank_you_once() {
     let (_dir, workspace) = world();
     let village = found(&workspace, "oaxaca-valley", None);
     let home = role(&village, "home-neighbor").id.clone();
+    save_up(&workspace, 15);
     buy(
         &workspace,
         &village.id,
@@ -174,7 +158,7 @@ fn gifts_leave_the_bag_and_new_hearts_say_thank_you_once() {
     let given = give(&bag[0].id).unwrap();
     assert_eq!((given.friendship_gained, given.new_heart), (6, true));
     assert_eq!(given.snapshot.inventory.len(), 0);
-    assert_eq!(given.snapshot.coin_balance, 5 + 25);
+    assert_eq!(given.snapshot.coin_balance, 25);
     let hearts = |id: &str| role(&given.snapshot.villages[0], id).hearts;
     assert_eq!(
         (hearts("home-neighbor"), hearts("greeter-neighbor")),

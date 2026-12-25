@@ -24,6 +24,10 @@
 .globe-title { margin: 0; font-size: var(--type-ui); line-height: var(--leading-tight); text-wrap: balance; }
 .globe-rules { margin-inline-start: auto; }
 
+/* What this world is about. */
+.story { display: grid; gap: var(--space-7); }
+.story > p { margin: 0; font-size: var(--type-ui); line-height: var(--leading-snug); text-wrap: pretty; }
+
 /* Postcards */
 .postcard-strip { position: absolute; inset: auto 0 0; display: flex; align-items: center; padding: 0 var(--space-6) var(--space-7); }
 /* A panel beside the map takes that end of the row. */
@@ -54,9 +58,8 @@
 .postcard[data-settled]:is(:hover, :focus-visible) { background: var(--world-gold-lit); }
 .postcard[data-settled] > .postcard-note { color: var(--world-gold-ink); }
 /* A place whose village is still being made. */
-.postcard[aria-disabled] { position: relative; color: var(--world-ink-soft); background: var(--world-paper-worn); cursor: default; }
-.postcard[aria-disabled]:is(:hover, :focus-visible) { transform: none; background: var(--world-paper-worn); }
-.postcard[aria-disabled] > .postcard-picture { filter: grayscale(0.75) contrast(0.8); }
+.postcard[data-closed] { position: relative; color: var(--world-ink-soft); background: var(--world-paper-worn); }
+.postcard[data-closed] > .postcard-picture { filter: grayscale(0.75) contrast(0.8); }
 .postcard-soon { position: absolute; top: var(--space-6); inset-inline-start: var(--space-4); padding: var(--space-1) var(--space-4); color: var(--world-on-scene); background: var(--world-veil); font-size: var(--type-meta); font-weight: var(--weight-semibold); }
 .postcard[aria-current] { transform: translateY(calc(-2 * var(--world-pixel-fine))); outline: var(--world-pixel-fine) solid var(--world-focus); outline-offset: var(--world-pixel-fine); }
 

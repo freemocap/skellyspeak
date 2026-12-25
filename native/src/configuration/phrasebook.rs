@@ -29,20 +29,18 @@ pub struct PhrasebookLine {
     /// Present exactly when the variety that says it is shown with a romanization.
     #[serde(default)]
     pub romanized: Option<String>,
+    /// Other forms of the word that mean the same choice.
+    #[serde(default)]
+    pub also: Vec<String>,
 }
 
-/// Something villagers say first to somebody who is only beginning.
+/// Something a villager says first to somebody who is only beginning.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct PhrasebookOpener {
+    /// The scene of the stories that begins with it.
     pub id: String,
-    /// The villager role it belongs to; without one, it is for whoever has none of their own.
-    #[serde(default)]
-    pub role: Option<String>,
-    /// Whether it is for somebody they have talked with before.
-    #[serde(default)]
-    pub again: bool,
-    /// Interface text; {name} is the villager's own name, here and in the lines.
+    /// What it means, for whoever writes or reviews it.
     pub meaning: String,
     /// The phrases that answer it, the likeliest first.
     pub answers: Vec<String>,
@@ -138,32 +136,34 @@ fn complete(
 }
 
 impl Phrasebook {
-    /// What somebody in this role says first, `earlier` visits in. Theirs come before the
-    /// ones for everybody, and those for later visits take turns.
-    pub fn opener(
-        &self,
-        language: &str,
-        variety: &str,
-        role: &str,
-        earlier: u32,
-    ) -> Option<(&PhrasebookOpener, &PhrasebookLine)> {
+    /// The line a scene begins with, as this variety puts it, if one was written.
+    pub fn opener(&self, language: &str, variety: &str, scene: &str) -> Option<&PhrasebookLine> {
         let spoken = self.languages.get(language)?;
-        let fitting = |role: Option<&str>| {
-            self.openers
-                .iter()
-                .filter(|opener| opener.again == (earlier > 0) && opener.role.as_deref() == role)
-                .collect::<Vec<_>>()
-        };
-        let own = fitting(Some(role));
-        let said = if own.is_empty() { fitting(None) } else { own };
-        let turn = usize::try_from(earlier.saturating_sub(1)).ok()?;
-        let opener = said.get(turn % said.len().max(1))?;
-        let line = spoken
+        spoken
             .varieties
             .get(variety)
-            .and_then(|own| own.openers.get(&opener.id))
-            .or_else(|| spoken.openers.get(&opener.id))?;
-        Some((opener, line))
+            .and_then(|own| own.openers.get(scene))
+            .or_else(|| spoken.openers.get(scene))
+    }
+
+    /// Every way to say a phrase that counts as having said it here: as this variety and as
+    /// the whole language put it, with their other forms, in either writing.
+    pub fn forms(&self, language: &str, variety: &str, phrase: &str) -> Vec<&str> {
+        let Some(spoken) = self.languages.get(language) else {
+            return vec![];
+        };
+        let own = spoken
+            .varieties
+            .get(variety)
+            .and_then(|own| own.lines.get(phrase));
+        own.into_iter()
+            .chain(spoken.lines.get(phrase))
+            .flat_map(|line| {
+                std::iter::once(line.text.as_str())
+                    .chain(line.romanized.as_deref())
+                    .chain(line.also.iter().map(String::as_str))
+            })
+            .collect()
     }
 
     /// Every phrase a newcomer is given, as this variety puts it, with what it means.
@@ -184,8 +184,7 @@ impl Phrasebook {
             .collect()
     }
 
-    /// Everybody has something to say first, to strangers and to people they know, and
-    /// every phrase that answers it is one the learner has been given.
+    /// Every phrase that answers a first line is one the learner has been given.
     fn validate_openers(&self, phrases: &BTreeSet<&str>) -> Result<()> {
         let mut ids = BTreeSet::new();
         for opener in &self.openers {
@@ -201,19 +200,6 @@ impl Phrasebook {
                     format!("{FILE}#openers.{}", opener.id),
                     "invalid_opener",
                     "First lines need distinct ids, a meaning and listed phrases that answer them.",
-                ));
-            }
-        }
-        for again in [false, true] {
-            if !self
-                .openers
-                .iter()
-                .any(|opener| opener.role.is_none() && opener.again == again)
-            {
-                return Err(error(
-                    FILE,
-                    "missing_opener",
-                    "Write a first line for everybody, for a first meeting and for a later one.",
                 ));
             }
         }

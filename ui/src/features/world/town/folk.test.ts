@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { layouts, planAt, walkableFrom } from '../../../../tests/fixtures/town'
 import { sequence } from '../../../domain/world/noise'
+import { postFor } from '../../../domain/world/post'
 import { canStand, layTown } from '../../../domain/world/town'
 import { newWalker, standAt, tileAt } from '../../../domain/world/walker'
-import { arrivingFolk, live, NOTICE, postFor, settledFolk } from './folk'
+import { arrivingFolk, live, NOTICE, settledFolk } from './folk'
 
 const map = layTown({
   setting: 'crossroads', seed: 11,
@@ -71,16 +72,25 @@ describe('villagers', () => {
     expect(folk.walker.walked).toBe(0)
   })
 
-  it('walk in from the road, greet the learner, then go about their day', () => {
+  it('walk up to the learner once the thorns let go of them, greet them, then go about their day', () => {
     const random = sequence(3)
     const learner = standAt(map.plaza)
     const folk = arrivingFolk(map, 'new', postFor(map, map.plots[1]), learner)
-    expect(tileAt(folk.walker)).toEqual(map.arrival)
+    expect(tileAt(folk.walker)).toEqual(folk.post)
     let greeted = false
     for (let frame = 0; frame < 60 * 30 && !greeted; frame += 1) greeted = live(map, folk, learner, 1 / 60, random)
     expect(greeted).toBe(true)
     expect(Math.hypot(folk.walker.x - learner.x, folk.walker.y - learner.y)).toBeLessThan(48)
     expect(folk.mood).toBe('about')
+  })
+
+  it('gather around the learner, each in a place of their own, when many are let go at once', () => {
+    const here = { x: map.plaza.x, y: map.plaza.y + 3 }
+    const learner = standAt(here)
+    const come = [0, 1, 2].map(nth => arrivingFolk(map, `new-${nth}`, postFor(map, map.plots[nth % 2]), learner, nth))
+    const ends = come.map(({ walker }) => walker.route.at(-1)!)
+    expect(new Set(ends.map(({ x, y }) => `${x} ${y}`)).size).toBe(3)
+    for (const end of ends) expect(Math.hypot(end.x - here.x, end.y - here.y)).toBeLessThan(3)
   })
 
   it('wait without greeting again once they have been spoken to', () => {

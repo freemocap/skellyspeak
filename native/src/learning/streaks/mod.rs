@@ -46,8 +46,3 @@ pub(crate) fn record(db: &Connection, session: &str, clock: Clock) -> Result<()>
     }
     Ok(())
 }
-
-/// Days practised in a row, counting today. Shown and used as the same number.
-pub(crate) fn current_run(db: &Connection) -> Result<u32> {
-    Ok(current(last(db)?, Clock::now(db)?.day))
-}

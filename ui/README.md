@@ -76,8 +76,8 @@ components is separate work. `src/vite-env.d.ts` provides frontend type declarat
 
 ## Globe and village
 
-`domain/world/` decides where things stand, how people walk, where the coast and
-the sun are, and what a price is. `features/world/art/` paints sprites into plain
+`domain/world/` decides where things stand and where thorns grow, how people walk,
+where the coast and the sun are, and what a price is. `features/world/art/` paints sprites into plain
 arrays from a region's authored look; it touches no canvas, so it is tested
 directly. `globe/engine.ts` and `town/engine.ts` own their canvas and animation
 frame and stop while the page is hidden. React owns everything that is text or a

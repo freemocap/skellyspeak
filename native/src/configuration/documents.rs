@@ -180,10 +180,32 @@ pub struct VisitPrompt {
     pub closing: String,
     pub goodbye: String,
     pub staying: String,
+    pub facts: VisitFacts,
+}
+
+/// What is true in the village as somebody speaks, one line each. The words in braces are
+/// filled in by `world::facts`.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct VisitFacts {
+    pub intro: String,
+    pub time: String,
+    pub season: String,
+    /// The speaker's own place: still under thorns, or free since a moment ago.
+    pub stuck: String,
+    pub freed: String,
+    pub let_go: String,
+    /// The village as a whole.
+    pub open: String,
+    pub closed: String,
+    pub all_open: String,
+    /// What the learner has not decided for the speaker yet.
+    pub undecided: String,
 }
 
 impl VisitPrompt {
-    pub(super) fn parts(&self) -> [&str; 10] {
+    pub(super) fn parts(&self) -> [&str; 20] {
+        let facts = &self.facts;
         [
             &self.interaction,
             &self.opening,
@@ -195,6 +217,16 @@ impl VisitPrompt {
             &self.closing,
             &self.goodbye,
             &self.staying,
+            &facts.intro,
+            &facts.time,
+            &facts.season,
+            &facts.stuck,
+            &facts.freed,
+            &facts.let_go,
+            &facts.open,
+            &facts.closed,
+            &facts.all_open,
+            &facts.undecided,
         ]
     }
 }

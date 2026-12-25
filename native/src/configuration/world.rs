@@ -82,7 +82,8 @@ pub struct LocationArchetype {
     pub role: LocationRole,
     pub label: String,
     pub conversation_focus: String,
-    pub unlock_town_level: u32,
+    /// Patches of brambles that have to let go before the place is open.
+    pub thorns: u32,
     pub tiers: Vec<BuildingTier>,
 }
 
@@ -115,8 +116,6 @@ pub struct LayoutSlot {
     pub archetype_id: String,
     pub x: f64,
     pub y: f64,
-    pub initial_tier: u32,
-    pub unlocked_by_default: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
@@ -124,7 +123,7 @@ pub struct LayoutSlot {
 pub struct StarterNpcTemplate {
     /// The villager role this person fills.
     pub id: String,
-    /// The building they spend the day at, and move in with.
+    /// The place they belong to, and are stuck in until it is open.
     pub slot_id: String,
     pub personality_seed: String,
 }
@@ -136,10 +135,6 @@ pub struct Villager {
     pub id: String,
     pub role: String,
     pub occupation: String,
-    /// What is going on at the first visit; may name {village} and {stock}.
-    pub scene: String,
-    /// What is going on at the visits after it, in turn.
-    pub later_scenes: Vec<String>,
     pub vibe: Vec<String>,
 }
 
@@ -180,33 +175,6 @@ pub struct VillageTemplates {
 pub const VILLAGE_NAME_MAX: usize = 80;
 
 impl VillageTemplates {
-    /// What is happening as the learner walks up to this villager, having visited
-    /// them `earlier` times before.
-    pub fn scene(
-        &self,
-        villager: &Villager,
-        village: &str,
-        shop_tier: u32,
-        earlier: usize,
-    ) -> String {
-        let scene = match earlier.checked_sub(1) {
-            Some(turn) if !villager.later_scenes.is_empty() => {
-                &villager.later_scenes[turn % villager.later_scenes.len()]
-            }
-            _ => &villager.scene,
-        };
-        let stock = self
-            .shop_items
-            .iter()
-            .filter(|item| item.required_shop_tier <= shop_tier)
-            .map(|item| format!("{} ({})", item.label, item.base_cost))
-            .collect::<Vec<_>>()
-            .join(", ");
-        scene
-            .replace("{stock}", &stock)
-            .replace("{village}", village)
-    }
-
     pub fn villager(&self, id: &str) -> Option<&Villager> {
         self.villagers.iter().find(|v| v.id == id)
     }

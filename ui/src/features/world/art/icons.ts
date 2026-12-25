@@ -1,5 +1,5 @@
 import { ACCENTS, RAMPS, type Ramp } from './palette'
-import { disc, line, outline, put, rect, shade, sprite, type Sprite } from './pixels'
+import { disc, fromRows, line, outline, put, rect, shade, sprite, type Sprite } from './pixels'
 
 /** Small pictures for the shop, the bag and the counters. Shop items are drawn by
  * id; anything new falls back to its category, so content can grow first. */
@@ -123,4 +123,13 @@ export function coin(frame: number): Sprite {
   disc(art, 7.5, 7.5, Math.max(0.6, width - 0.8), 5.2, RAMPS.gold[3])
   if (width > 2) { disc(art, 7.5 - width * 0.2, 6.6, width * 0.6, 3.6, RAMPS.gold[4]); rect(art, 7, 5, 1, 5, RAMPS.gold[2]); put(art, Math.round(7.5 - width * 0.5), 4, RAMPS.gold[5]); put(art, Math.round(7.5 - width * 0.5), 5, RAMPS.gold[5]) }
   return finish(art)
+}
+
+/** A drop of dew, from full to a glint as it turns in the light. */
+export function dewdrop(frame: number): Sprite {
+  const art = fromRows(['....o....', '...oAo...', '...oAo...', '..oAABo..', '.oAWABBo.', '.oAWABBo.', '.oAABBCo.', '..oBCCo..', '...ooo...'], {
+    o: RAMPS.dew[0], A: RAMPS.dew[3], B: RAMPS.dew[2], C: RAMPS.dew[1], W: RAMPS.dew[5],
+  })
+  if (frame % 6 > 3) put(art, 5, 3, RAMPS.dew[5])
+  return art
 }

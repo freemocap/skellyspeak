@@ -9,6 +9,7 @@ import type { Covered } from '../covered'
 import { PixelArt } from '../PixelArt'
 import { homeOf } from '../residents'
 import { ScenePanel } from '../ScenePanel'
+import { Greeting } from './Greeting'
 import { Postcard } from './Postcard'
 import type { Destination } from './PostcardStrip'
 
@@ -37,16 +38,12 @@ export function FoundVillage({ destination, catalog, now, busy, onFound, onClose
   const language = languageFor(languageId, varietyId)
   const people = homeOf(catalog, region.id, languageId, varietyId)
   if (!language || !people) throw new Error(`Nobody in the bundled regions speaks ${languageId}.`)
-  const variety = language.varieties.find(entry => entry.id === varietyId)
 
   return <ScenePanel label={label} onClose={onClose} onCover={onCover} heading={<h2 className="world-heading">{label}</h2>}
     footer={<button type="button" className="world-button primary" disabled={busy || name.trim() === ''}
       onClick={() => onFound({ regionId: region.id, templateId, name: name.trim(), languageId, varietyId, flavor: null })}>{tr('Settle here')}</button>}>
     <Postcard region={region} people={people} catalog={catalog} now={now} framing="group" />
-    <div className="place-speech">
-      <p className="greeting"><span lang={language.languageTag} dir={language.direction}>{language.greeting.text}</span></p>
-      <p className="world-note">{language.greeting.romanized && <>{language.greeting.romanized}<br /></>}{translatedName(tr.locale, language.name)}{variety && ` · ${translatedName(tr.locale, variety.label)}`}</p>
-    </div>
+    <Greeting language={language} varietyId={varietyId} />
     <fieldset className="layouts">
       <legend className="part-title">{tr('Layout')}</legend>
       {layouts.map(({ template, art }) => <label key={template.id}>

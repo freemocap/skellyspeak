@@ -20,8 +20,8 @@ pub(super) fn learner_id(db: &Connection) -> Result<String> {
         .map_err(Into::into)
 }
 
-/// Brings the game up to date with what has happened since it was last looked at:
-/// pays for new practice, and moves in anyone whose building now stands.
+/// Brings the game up to date with what has happened since it was last looked at: lets thorns go
+/// for what was understood, and pays for everything else that was practice.
 pub fn open_world(db: &Connection, session_id: &str, config: &Registry) -> Result<WorldSnapshot> {
     let learner = learner_id(db)?;
     villagers::settle_in(db, &learner, config)?;
@@ -192,6 +192,12 @@ pub fn create_village(
     )?;
     villagers::settle_in(db, &learner, config)?;
     activate_village(db, &learner, config, &village_id)?;
+    // Practice pays from the first village on.
+    db.execute(
+        "INSERT INTO practice_coins(learner_id,counted_from) VALUES(?1,strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+         ON CONFLICT(learner_id) DO NOTHING",
+        [&learner],
+    )?;
     let onboarding = &config.behavioral_shaping().onboarding;
     if onboarding.scripted_arrival_enabled && onboarding.starting_coins > 0 {
         // Once per learner, however many villages they start.
@@ -200,7 +206,7 @@ pub fn create_village(
             &learner,
             config,
             earnings::Entry {
-                village: &village_id,
+                village: Some(&village_id),
                 delta: i64::from(onboarding.starting_coins),
                 reason: "onboarding_stipend",
                 source_kind: "village_arrival",

@@ -36,8 +36,8 @@ launcher intent, rejects visible error/reload screens, and requires two consecut
 healthy screen observations. `--mode resume` tests returning from Home; the default
 `cold` mode force-stops
 the selected app but never clears its data, reloads its WebView, backgrounds it
-to recover, or makes provider calls. The default expected surface is the English
-welcome screen; pass `--expect 'Settings'` (or another exact visible app label)
+to recover, or makes provider calls. The default expected surface is the title
+screen in English; pass `--expect 'Settings'` (or another exact visible app label)
 for a configured workspace. Use `--package` and `--activity` for an isolated test
 installation and `ANDROID_SERIAL` when multiple devices are connected. Run once
 immediately after a fresh test-package install, then repeat against its retained
@@ -49,8 +49,8 @@ slow; timings include that observer overhead. `npm run e2e:check` checks its typ
 and hierarchy assertions.
 
 The iOS XCTest suite under `tools/e2e/ios-startup/` asserts five cold launches and
-three Home/activate transitions against an installed, fresh-onboarding simulator
-build. It rejects error/reload screens and checks the first render stays visible.
+three Home/activate transitions against an installed simulator build that still shows
+the beginning. It rejects error/reload screens and checks the first render stays visible.
 It never clears app data or clicks Retry/Reload. Build with
 `npm run tauri -- ios build --target aarch64-sim --no-sign --ci`, install the resulting
 `native/gen/apple/build/arm64-sim/SkellySpeak.app` with `xcrun simctl install`, copy

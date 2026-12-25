@@ -58,6 +58,7 @@
 .visiting[data-fixed] .talk-name > strong { flex: 1 1 calc(100% - 5rem); font-size: var(--type-title); line-height: var(--control-height-xs); }
 .visiting[data-fixed] .talk-name > :has(.world-hearts) { display: block; order: 1; }
 .visiting[data-fixed] .talk-name > :has(.visit-replies) { order: 1; }
+.visiting[data-fixed] .talk-hedge { grid-column: 1 / -1; }
 .visiting[data-fixed] .talk-tools { align-self: end; padding-block-start: calc(var(--control-height-xs) + var(--space-4)); }
 /* Its paper unfolds from the card and the face goes ahead; what is written follows. */
 .visiting[data-fixed][data-arriving] :is(.talk-name, .talk-tools, .stream, .talk-aside, .composer) { animation: arrive-words var(--dur-deliberate) var(--ease-out) backwards; animation-delay: var(--dur-base); }
@@ -68,9 +69,19 @@
 /* The room is a little lower here: what is said needs the height more. */
 .talk-top > .room { height: calc(64 * var(--room-unit)); }
 .talk-top > .room > .room-picture { top: calc(-5 * var(--room-unit)); }
-.talk-who { display: flex; align-items: center; gap: var(--space-7); min-width: 0; padding: calc(var(--space-4) + var(--world-pixel)) var(--space-8) var(--space-4); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
-.talk-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-8); min-width: 0; }
+.talk-who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-7); min-width: 0; padding: calc(var(--space-4) + var(--world-pixel)) var(--space-8) var(--space-4); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
+.talk-name { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-8); min-width: 0; }
 .talk-name > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-body); line-height: var(--leading-snug); }
+.talk-scene { flex: 1 1 100%; margin: 0; overflow: hidden; color: var(--world-ink-soft); font-size: var(--type-ui); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
+/* What is in the way: a clump for every patch, and flowers where it has let go already. They
+   share the row, closer together the more there are. */
+.talk-hedge { flex: 1 1 100%; min-width: 0; }
+.talk-hedge:empty { display: none; }
+.talk-hedge > :is(span, button), .talk-hedge > span > button { display: block; width: 100%; }
+.visit-hedge { display: flex; align-items: flex-end; }
+.visit-hedge > span { flex: 1 1 0; display: flex; justify-content: center; min-width: 0; max-width: calc(10 * var(--world-pixel)); }
+.visit-hedge canvas { flex: none; }
+.visit-hedge .let-go { animation: earned-hop var(--dur-slow) var(--ease-out); }
 .talk-who small { margin-inline-start: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-regular); }
 .talk-who > .portrait { flex: none; display: none; }
 .talk-tools { flex: none; display: flex; align-items: center; gap: var(--space-5); margin-inline-start: auto; }
@@ -84,8 +95,10 @@
   .talk-top { display: grid; grid-template-columns: minmax(0, calc(190 * var(--room-unit))) minmax(0, 1fr); align-items: stretch; border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
   .talk-top:has(> .talk-drop) { grid-template-rows: auto minmax(0, 1fr); }
   .talk-top > .talk-drop { grid-column: 1 / -1; }
-  .talk-who { flex-direction: column; align-items: stretch; justify-content: space-between; gap: var(--space-3); padding: var(--space-7) var(--space-8) var(--space-6) var(--space-9); border-bottom: 0; }
-  .talk-name { row-gap: var(--space-7); }
+  .talk-who { display: grid; grid-template: 'name name' 1fr 'hedge tools' auto / minmax(0, 1fr) auto; align-items: end; gap: var(--space-3) var(--space-8); padding: var(--space-7) var(--space-8) var(--space-6) var(--space-9); border-bottom: 0; }
+  .talk-name { grid-area: name; align-self: start; row-gap: var(--space-7); }
+  .talk-tools { grid-area: tools; }
+  .talk-hedge { grid-area: hedge; }
   .talk-name > strong { flex: 1 1 100%; padding-inline-end: calc(2 * var(--control-height-xs) + 2 * var(--space-6)); font-size: var(--type-title); }
 }
 

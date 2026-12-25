@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
 import { translatedName } from '../../../domain/localization'
+import { openPlaces } from '../../../domain/world/economy'
 import type { VillageView, WorldCatalog, WorldRegion } from '../../../generated/contracts'
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
 import { useReducedMotion } from '../../../platform/appearance/motion'
@@ -49,13 +50,13 @@ export function PostcardStrip({ destinations, catalog, now, chosen, onPoint, onP
         const { region, language, village, open } = destination
         const spoken = translatedName(tr.locale, language.name)
         return <li key={region.id}>
-          <button type="button" className="postcard" data-region={region.id} data-settled={village ? '' : undefined} aria-disabled={!open || undefined} aria-current={chosen === region.id || undefined}
+          <button type="button" className="postcard" data-region={region.id} data-settled={village ? '' : undefined} data-closed={open ? undefined : ''} aria-current={chosen === region.id || undefined}
             onClick={() => onPick(destination)} onPointerEnter={() => onPoint(region.id)} onPointerLeave={() => onPoint(null)}
             onFocus={event => { if (event.currentTarget.matches(':focus-visible')) onPoint(region.id) }} onBlur={() => onPoint(null)}>
             <Postcard region={region} catalog={catalog} now={now} framing="close" />
             {!open && <span className="postcard-soon">{tr('Coming soon')}</span>}
             <strong dir="auto">{village?.name ?? translatedName(tr.locale, region.label)}</strong>
-            <span className="postcard-note">{village ? `${spoken} · ${tr('Level {level}', { level: village.townLevel })}` : spoken}</span>
+            <span className="postcard-note">{village ? `${spoken} · ${village.awake ? tr('{open} of {all} places open', openPlaces(village)) : tr('Asleep')}` : spoken}</span>
           </button>
         </li>
       })}

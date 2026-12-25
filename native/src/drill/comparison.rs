@@ -109,6 +109,11 @@ fn normalize(text: &str) -> (String, Vec<&'static str>) {
     (collapsed, applied)
 }
 
+/// The same view for whoever else compares words, such as a villager who offers a choice.
+pub(crate) fn matching_view(text: &str) -> String {
+    normalize(text).0
+}
+
 fn graphemes(text: &str) -> Vec<&str> {
     text.graphemes(true).collect()
 }

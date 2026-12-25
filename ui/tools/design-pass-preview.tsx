@@ -211,7 +211,7 @@ function Preview() {
       <Workspace tier={tier} initial="chat" chatStage="conversation" />
     </Section>
 
-    <Section id="1a" index="1a" title="Choose a language" current="/tools/onboarding-live-preview.html" width={width}
+    <Section id="1a" index="1a" title="Choose a language" current="/tools/app-preview.html?beginning" width={width}
       notes={[
         ['Nothing important scrolls away', 'The title stays at the top, the language list scrolls in its own recessed well, and the action bar stays at the bottom. Continue is always on screen and never moves.'],
         ['One row, always', 'The bar has four fixed slots: the language, its variety, the explanation language and Continue. A language with one variety shows its name instead of a menu, so the row never changes shape.'],
@@ -222,7 +222,7 @@ function Preview() {
       <LanguageScreen />
     </Section>
 
-    <Section id="1b" index="1b" title="Sign in" current="/tools/onboarding-live-preview.html" width={width}
+    <Section id="1b" index="1b" title="Sign in" current="/tools/app-preview.html?beginning" width={width}
       notes={[
         ['One primary action', 'Sign in with Google. The route tabs and the “SkellySpeak account” row are settings layout, not first-run layout.'],
         ['Details one click away', 'Your own server and the cost and free-software notes are collapsed, with the existing copy.'],

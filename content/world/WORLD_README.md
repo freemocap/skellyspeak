@@ -6,10 +6,11 @@ game reads these files directly, so a new place is data: no code and no artwork.
 | File | Contents |
 | --- | --- |
 | `world-regions.yaml` | Places on the globe: language and variety, layout, look and residents |
-| `village-templates.yaml` | Places to build and their prices, shop items, the seven villagers, and three layouts |
+| `village-templates.yaml` | Places to build and their prices, how many patches of thorns each has, shop items, the seven villagers, and three layouts |
+| `stories.yaml` | What is going on with each villager, visit by visit, and what they want the learner to decide |
 | `phrasebook.yaml` | A language's first words, what villagers say first to a beginner, and what the shop's goods are called |
 
-What practice earns, discounts and level sizes are in
+What earns drops and coins, and the discounts, are in
 [`../policies/behavioral-shaping.yaml`](../policies/behavioral-shaping.yaml).
 
 ## Open a language
@@ -34,6 +35,21 @@ of its regions also needs a `voice` that suits them, different from their neighb
 5. Run `npm run content:check`, then look at it in the browser:
    `/tools/world-preview.html?region=<id>` on the UI development server.
 
+## Write a story
+
+Every villager has a story in `stories.yaml`: scenes that take turns, one for each visit.
+
+- `thorns` are for as long as they are stuck, `freed` is the first visit after that, and `later` go
+  round from then on. Only the guide has a `first` one, because nobody else can be met without them.
+- `title` is what the learner reads about it before they walk up: interface text, so it needs a
+  translation in every catalog. `{name}` is what the villager is called.
+- `scene` is what the villager is told, in English. Give them something that is happening right now, that
+  the learner's answer can change. "They want to get to know you" is an interview, not a scene.
+- A scene that somebody can meet at the very beginning needs a first line under `openers` in
+  `phrasebook.yaml`, with the same id and at least two phrases that answer it.
+- A `wish` is a decision that stays: three phrases of the phrasebook, and what is true once one of them has
+  been said. What it looks like is drawn in `ui/src/features/world/art/wishes.ts`.
+
 ## Rules the loader enforces
 
 - Every language the app offers needs at least one region, because villagers are named by a
@@ -50,9 +66,11 @@ of its regions also needs a `voice` that suits them, different from their neighb
 - `coordinates` decide where the sun stands, and so how dark a village is. `time_zone` is what
   its clock says. Use an IANA name that iOS 15 already knew; a test asks the browser about each.
 - `architecture_seed` and `local_flavor_tags` become part of the villagers' background in
-  conversation. `scene` in `village-templates.yaml` is what is going on as the learner walks up
-  for the first time; `later_scenes` take turns on the visits after that.
-- `unlock_town_level` is the village level a place needs before it can be built.
+  conversation, and `personality_seed` of a villager says how they are.
+- `thorns` of a place is how many understood replies it takes to open it, one patch for each. The
+  square's wake the village. Only the welcome center has none.
+- `upgrade_cost` is what a stage of a place costs, in coins. The first one costs nothing: it is what is
+  found under the thorns.
 - `climate_biome`, `conversation_focus` and `ai_flavor_prompt_seed` are checked but not read
   yet. The last is kept for AI-written village details, which are not built.
 

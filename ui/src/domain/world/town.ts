@@ -15,7 +15,12 @@ export type PropKind =
   | 'flag' | 'table' | 'woodpile' | 'haystack' | 'fence' | 'post' | 'crop' | 'trellis' | 'greenhouse' | 'fruit'
   | 'boat' | 'sailboat' | 'landmark'
 
-export interface Slot { slotId: string; archetypeId: string; x: number; y: number; tier: number }
+/** What the brambles have of a place: this many patches have let go, out of so many. */
+export interface Patches { gone: number; all: number }
+
+/** A place has `thorns` for as long as nobody can get in; see `thorns.ts`. What stands there is
+ * laid out all the same. */
+export interface Slot { slotId: string; archetypeId: string; x: number; y: number; tier: number; thorns?: Patches }
 
 export interface Plot extends Slot {
   /** The tile in front of the entrance; the middle of the square for the plaza. */

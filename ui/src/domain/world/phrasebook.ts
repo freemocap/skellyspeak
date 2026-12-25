@@ -11,8 +11,7 @@ export interface LocalPhrases {
   farewell: PhrasebookLine
   /** What they say when they are given something. */
   thanks: Phrase
-  /** What villagers say first to somebody who is only beginning, with what answers it.
-   * {name} stands for their own name. */
+  /** What villagers say first to somebody who is only beginning, with what answers it. */
   openers: readonly { id: string; text: string; answers: readonly Phrase[] }[]
   /** For when somebody cannot follow. */
   lost: readonly Phrase[]
@@ -31,9 +30,21 @@ const LOST = ['dont-understand', 'say-again', 'slowly']
  * differently without anything else having been said. */
 const letters = (text: string): string => text.normalize('NFD').replace(/[\p{M}\p{P}\p{White_Space}]/gu, '').toLowerCase()
 
-/** The first line this is, if it was written for somebody called `name` to say. */
-export const openerSaid = (phrases: LocalPhrases, name: string, said: string): LocalPhrases['openers'][number] | null =>
-  phrases.openers.find(opener => letters(opener.text.replace('{name}', name)) === letters(said)) ?? null
+const OFFERS = 'choosing'
+
+/** What could be said to a line: the answers written for it where it is a first line, or else the
+ * choices it names, when it names more than one. Null when neither is known. */
+export function answersTo(phrases: LocalPhrases, said: string): readonly Phrase[] | null {
+  const heard = letters(said)
+  const written = phrases.openers.find(opener => letters(opener.text) === heard)
+  if (written) return written.answers
+  const words = said.split(/\s+/).map(letters)
+  const offered = phrases.groups.find(({ id }) => id === OFFERS)?.phrases.filter(phrase => [phrase.text, ...phrase.also].some(form => {
+    const parts = form.split(/\s+/).map(letters)
+    return words.some((_, at) => parts.every((part, next) => words[at + next] === part))
+  })) ?? []
+  return offered.length > 1 ? offered : null
+}
 
 /** Null for a language nobody has written the first words of yet. */
 export function phrasesFor(book: Phrasebook, languageId: string, varietyId: string): LocalPhrases | null {
@@ -65,6 +76,7 @@ export function asking(book: Phrasebook, languageId: string, varietyId: string, 
   return {
     text: request.text.replace(GAP, wanted.text),
     romanized: request.romanized && wanted.romanized ? request.romanized.replace(GAP, wanted.romanized) : null,
+    also: [],
   }
 }
 

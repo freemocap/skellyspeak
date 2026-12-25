@@ -6,15 +6,15 @@ import type { Difficulty, InventoryItemView, VillageNpcView, VillageView, WorldC
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
 import { Glyph } from '../PixelArt'
 import { Goods } from './Goods'
-import { calledIn, occupationOf } from '../residents'
+import { calledIn, goingOn, occupationOf } from '../residents'
 import { Room } from '../Room'
 import { ScenePanel } from '../ScenePanel'
-import { Friendship } from '../Signs'
+import { Friendship, ThornsLeft } from '../Signs'
 import { pitchOf } from '../sound/voices'
 import { SpokenLine } from '../SpokenLine'
 import type { Covered } from '../covered'
 
-/** Standing in front of somebody: who they are, their hello, and what to do next.
+/** Standing in front of somebody: who they are, what is going on with them, and what to do next.
  * The conversation itself opens from here; nothing on this card is made up by AI. */
 export function Dialogue({ npc, village, now, language, welcome, thanks, harder, catalog, bag, busy, onTalk, onShelves, onWords, onGive, onClose, onCover }: {
   npc: VillageNpcView
@@ -70,26 +70,27 @@ export function Dialogue({ npc, village, now, language, welcome, thanks, harder,
         <p className="world-note">{tr(occupationOf(catalog, npc))}</p>
         <Friendship npc={npc} name={calledIn(language.code, npc, tr.locale)} policy={catalog.behavioralShaping} />
       </header>
+      {!giving && !thankful && <div className="dialogue-scene">
+        <p>{goingOn(village, npc, tr)}</p>
+        {!npc.free && <ThornsLeft village={village} npc={npc} name={calledIn(language.code, npc, tr.locale)} catalog={catalog} />}
+      </div>}
       {giving && <Goods items={bag} catalog={catalog} busy={busy} label={tr('Give something')} empty={tr('Your bag is empty. The shop sells things to give.')} onPick={item => void hand(item.id)} />}
-      {welcome && !giving && !thankful && <>
-        <p>{tr('You are new in {village}, and I am here to help. Shall we start with your first words?', { village: village.name })}</p>
-        {/* What there is to do here, for somebody who has never been in a village. */}
-        <ol className="how-here">
-          <li><Glyph name="said" /><span>{tr('Talk with people. Every reply they understand earns {coins} coins.', { coins: catalog.behavioralShaping.economy_rewards.coins_per_understood_turn })}</span></li>
-          <li><Glyph name="hammer" /><span>{tr('Spend coins in the shop, or build and improve places.')}</span></li>
-          <li><Glyph name="home" /><span>{tr('All of it raises the village level. Each level opens new places, and new people move in.')}</span></li>
-        </ol>
-      </>}
+      {/* What there is to do here, for somebody who has never been in a village. */}
+      {welcome && !giving && !thankful && <ol className="how-here">
+        <li><Glyph name="drop" /><span>{tr('Talk with people. Every reply they understand makes a patch of thorns let go.')}</span></li>
+        <li><Glyph name="call" /><span>{tr('Behind the thorns, everybody is in the middle of something. What you say decides how it goes on.')}</span></li>
+        <li><Glyph name="coin" /><span>{tr('Messages, looking things up and practice pay coins, for presents and better buildings.')}</span></li>
+      </ol>}
       <div className="dialogue-choices">
         {giving
           ? <button type="button" className="world-button" onClick={() => setGiving(false)}>{tr('Back')}</button>
           : <>
-              {welcome && onWords && <button type="button" className="world-button primary" onClick={onWords}>{tr('First words')}</button>}
-              <button type="button" className={welcome ? 'world-button' : 'world-button primary'} disabled={busy} onClick={() => onTalk(null)}>{npc.visitOpen ? tr('Keep talking') : tr('Talk')}</button>
+              <button type="button" className="world-button primary" disabled={busy} onClick={() => onTalk(null)}>{npc.visitOpen ? tr('Keep talking') : tr('Talk')}</button>
               {harder && !npc.visitOpen && <button type="button" className="world-button" disabled={busy} onClick={() => onTalk(harder)}>{tr('Next level: {level}', { level: tr(difficultyLabel(harder)) })}</button>}
-              {onWords && !welcome && <button type="button" className="world-button" onClick={onWords}>{tr('First words')}</button>}
+              {onWords && <button type="button" className="world-button" onClick={onWords}>{tr('First words')}</button>}
               {onShelves && <button type="button" className="world-button" onClick={onShelves}>{tr('See the shelves')}</button>}
-              <button type="button" className="world-button" onClick={() => setGiving(true)}>{tr('Give something')}</button>
+              {/* Nothing can be handed over thorns. */}
+              {npc.free && !welcome && <button type="button" className="world-button" onClick={() => setGiving(true)}>{tr('Give something')}</button>}
             </>}
       </div>
     </div>

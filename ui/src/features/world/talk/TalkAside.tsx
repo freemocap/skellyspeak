@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
-import { hasGap, openerSaid, toWrite, type Phrase } from '../../../domain/world/phrasebook'
+import { answersTo, hasGap, toWrite, type Phrase } from '../../../domain/world/phrasebook'
 import { overhead, type TalkMoment } from '../../../domain/world/talk'
 import type { ShopItemArchetype } from '../../../generated/contracts'
 import { playEffect } from '../../../platform/audio/world/world-sound'
@@ -23,7 +23,7 @@ export function TalkAside({ replies, moment, onWrite, onLeave }: {
   const [taken, setTaken] = useState<{ item: ShopItemArchetype; conversationId: string } | null>(null)
   const talk = useTalk(replies)
   if (!talk) return null
-  const { snapshot, visit, village, host, language, phrases, over, errand } = talk
+  const { snapshot, visit, village, language, phrases, over, errand } = talk
   if (errand?.understood) {
     const { item, price } = errand
     const label = tr(item.label)
@@ -44,8 +44,7 @@ export function TalkAside({ replies, moment, onWrite, onLeave }: {
   if (!phrases || !language || !['absolute_zero', 'beginner'].includes(village.difficulty)) return null
 
   const said = overhead(moment).theirs
-  const opener = said === null ? null : openerSaid(phrases, host.displayName, said)
-  const fitting: readonly Phrase[] = opener?.answers ?? phrases.lost
+  const fitting: readonly Phrase[] = (said === null ? null : answersTo(phrases, said)) ?? phrases.lost
   const lines = [
     ...errand?.sentence ? [{ ...errand.sentence, id: 'request', sense: tr('Ask for it: {item}', { item: tr(errand.item.label) }) }] : [],
     // With the whole sentence at hand, its beginning is no help.

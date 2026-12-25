@@ -14,7 +14,7 @@ export function ShowHelp({ onShown }: { onShown: () => void }) {
   }}>{tr('Show app tour')}</button>}
     <button className="btn" disabled={busy} onClick={() => {
       setError('')
-      void useOnboardingStore.getState().reviewSetup().then(onShown).catch(reason => setError(nativeError(reason)))
-    }}>{tr('Restart onboarding')}</button>
+      void useOnboardingStore.getState().tellAgain().then(onShown).catch(reason => setError(nativeError(reason)))
+    }}>{tr('See the beginning again')}</button>
     {error && <ErrorNotice as="p" error={error}>{error}</ErrorNotice>}</div>
 }

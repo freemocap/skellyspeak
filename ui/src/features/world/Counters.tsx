@@ -4,15 +4,20 @@ import { Glyph } from './PixelArt'
 /** Beyond this many, hearts are counted rather than drawn. */
 const ROW = 5
 
-/** An amount of coins. `was` shows the price before a discount, struck through;
- * `gained` writes it as an addition. */
-export function Coins({ amount, was, gained = false }: { amount: number; was?: number; gained?: boolean }) {
+/** An amount of coins. */
+export function Coins({ amount }: { amount: number }) {
   const tr = useI18n()
   return <span className="world-coins">
     <Glyph name="coin" />
-    {was !== undefined && was !== amount && <s>{tr.number(was)}</s>}
-    <span>{tr.number(amount, gained ? { signDisplay: 'always' } : undefined)}</span>
+    <span>{tr.number(amount)}</span>
   </span>
+}
+
+/** How far the thorns have let go of a place: as many patches as did, out of so many.
+ * What holds them says so in words. */
+export function Patches({ gone, all }: { gone: number; all: number }) {
+  const tr = useI18n()
+  return <span className="world-patches" aria-hidden="true"><Glyph name="thorn" /><span>{tr.number(gone)}/{tr.number(all)}</span></span>
 }
 
 /** Hearts, as many as friendship has gained. What holds them says so in words. */

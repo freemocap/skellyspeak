@@ -6,9 +6,10 @@ import {desktopActions} from './desktop-actions.ts'
 
 const session=await recordingSession()
 try{
-  const {wait}=desktopActions(session.connection)
-  await wait(`!!document.querySelector('.language-choice-start')`)
-  const measure=()=>session.connection.evaluate<number[]>(`(async()=>{const samples=[];const buttons=document.querySelectorAll('.language-choice-start');for(let i=0;i<40;i++){await new Promise(requestAnimationFrame);const before=performance.now();buttons[i%2].click();samples.push((performance.now()-before)*1000);await new Promise(requestAnimationFrame)}return samples})()`)
+  const {wait,skipBeginning}=desktopActions(session.connection)
+  await skipBeginning()
+  await wait(`!!document.querySelector('.world-sound')`)
+  const measure=()=>session.connection.evaluate<number[]>(`(async()=>{const samples=[];const button=document.querySelector('.world-sound');for(let i=0;i<40;i++){await new Promise(requestAnimationFrame);const before=performance.now();button.click();samples.push((performance.now()-before)*1000);await new Promise(requestAnimationFrame)}return samples})()`)
   const off=await measure()
   await session.connection.evaluate(`document.querySelector('#workflow-recorder button').click()`)
   await wait(`document.querySelector('#workflow-recorder span')?.textContent==='Workflow recording: recording'`)

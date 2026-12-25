@@ -90,11 +90,12 @@
 @import './features/world/page.css';
 @import './features/world/town.css';
 @import './features/world/globe.css';
+@import './features/world/beginning.css';
 @import './features/world/visit.css';
 @import './features/world/talk.css';
 
 @import './foundations/motion.css';
 
-@import './features/settings/onboarding.css';
+@import './features/settings/tour.css';
 
 @import './features/admin.css';

@@ -1,15 +1,15 @@
 import { useState, type Ref } from 'react'
-import { levelProgress } from '../../../domain/world/economy'
+import { openPlaces } from '../../../domain/world/economy'
 import { useI18n } from '../../../components/localization/i18n'
 import type { VillageView, WorldCatalog } from '../../../generated/contracts'
-import { Coins, Meter } from '../Counters'
+import { Coins } from '../Counters'
 import { Glyph } from '../PixelArt'
-import { VillageLevel } from '../Signs'
+import { VillageOpen } from '../Signs'
 import { SoundButton } from '../SoundButton'
 
 /** The row over a village: the way back to the map, where this is and what time it
- * is there, and what the learner is carrying. One row at every width; the time and
- * then the level give way first. */
+ * is there, how much of it is open, and what the learner is carrying. One row at every
+ * width; the time and then the open places give way first. */
 export function TownHud({ village, catalog, now, timeZone, night, coins, bagCount, purseOpen, busy, counterRef, onMap, onPurse }: {
   village: VillageView
   catalog: WorldCatalog
@@ -26,15 +26,15 @@ export function TownHud({ village, catalog, now, timeZone, night, coins, bagCoun
   onPurse: () => void
 }) {
   const tr = useI18n()
-  const [arrivedAt] = useState(village.townLevel)
+  const { open, all } = openPlaces(village)
+  const [arrivedAt] = useState(open)
   const time = tr.date(now, { hour: 'numeric', minute: '2-digit', timeZone })
   return <header className="town-hud">
     <button type="button" className="world-button icon town-map" disabled={busy} aria-label={tr('World map')} onClick={onMap}><Glyph name="map" /></button>
     <div className="world-chip town-plate">
       <strong dir="auto">{village.name}</strong>
-      <VillageLevel village={village} catalog={catalog} sign={<span key={village.townLevel} className="town-level" data-raised={village.townLevel > arrivedAt ? '' : undefined}>
-        <span className="level-long">{tr('Village level {level}', { level: village.townLevel })}</span><span className="level-short">{tr('Level {level}', { level: village.townLevel })}</span>
-        <Meter share={levelProgress(village, catalog.behavioralShaping)} /></span>} />
+      <VillageOpen village={village} catalog={catalog} sign={<span key={open} className="town-open" data-raised={open > arrivedAt ? '' : undefined}>
+        <span className="open-long">{tr('{open} of {all} places open', { open, all })}</span><span className="open-short" aria-hidden="true">{tr.number(open)}/{tr.number(all)}</span></span>} />
       <span className="town-time"><Glyph name={night ? 'moon' : 'sun'} />{time}</span>
     </div>
     <SoundButton />

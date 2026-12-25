@@ -11,6 +11,8 @@ const KEY: Record<string, Color> = {
   s: RAMPS.silver[4], S: RAMPS.silver[2], z: RAMPS.silver[1], k: RAMPS.black[1],
   // A hollow: whatever it is drawn on, seen a little darker.
   u: color('1b1f45', 22), U: color('1b1f45', 58),
+  A: RAMPS.dew[3], V: RAMPS.dew[2], C: RAMPS.dew[1], X: RAMPS.dew[5],
+  t: RAMPS.bramble[4], T: RAMPS.bramble[3], h: RAMPS.bramble[2], H: RAMPS.bramble[5],
   r: RAMPS.red[3], R: RAMPS.red[2], q: RAMPS.red[4], p: RAMPS.red[5], e: RAMPS.shingle[3], E: RAMPS.shingle[2],
 }
 
@@ -23,6 +25,9 @@ const DRAWINGS = {
   call: ['.yyy.', '.yYo.', '.yYo.', '.yYo.', '..o..', '.....', '.yo..', '.Yo..'],
   cross: ['rr...rr', 'rrr.rrr', '.rrrrr.', '..rrr..', '.rrrrr.', 'RRR.RRR', 'RR...RR'],
   coin: ['..YYYYo..', '.YyyyyYo.', 'YyyYYYyYo', 'YyYYoYYYo', 'YyYYoYYYo', 'YyYYoYYYo', 'YYYYYYYYo', '.YYYYYYo.', '..ooooo..'],
+  drop: ['...A...', '...A...', '..AAV..', '.AXAVV.', 'AAXAVVV', 'AAAVVVC', 'AAVVVCC', '.VVVCC.', '..CCC..'],
+  // A curl of bramble with its thorns out.
+  thorn: ['....H....', '.H.ttt.H.', '..tT.Tt..', '.HT...tH.', '..T.t.T..', '.Hh.TtT..', '..hh..H..', '.H.hhhh.H', '....H..hh'],
   heart: ['.qqq.qqq.', 'qpqqrqqrR', 'qpqrrrrrR', 'qqrrrrrrR', 'rrrrrrrRR', '.rrrrrRR.', '..rrrRR..', '...rRR...', '....R....'],
   // The place for one: hollow, with a soft edge of its own instead of the dark one.
   unfilled: ['.lll.lll.', 'lUUUlUUUl', 'lUuuuuuul', 'lUuuuuuul', 'luuuuuuul', '.luuuuul.', '..luuul..', '...lul...', '....l....'],

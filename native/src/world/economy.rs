@@ -2,7 +2,7 @@
 //! caller's transaction, after earnings have been settled.
 use super::{
     GiveItemInput, GiveItemResult, PurchaseMode, PurchaseShopItemInput, PurchaseShopItemResult,
-    UpgradeBuildingInput, UpgradeBuildingResult, earnings, snapshot, store, villagers,
+    UpgradeBuildingInput, UpgradeBuildingResult, earnings, snapshot, store,
 };
 use crate::configuration::Registry;
 use crate::model::{AppError, ErrorCode, Result};
@@ -56,6 +56,9 @@ pub fn purchase_shop_item(
     )?;
     let shopkeeper = shopkeeper
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "This village has no shopkeeper."))?;
+    if shop_tier == 0 {
+        return Err(refuse("Thorns still have the shop."));
+    }
     if shop_tier < item.required_shop_tier {
         return Err(refuse(format!(
             "Upgrade the shop to tier {} to unlock {}.",
@@ -98,7 +101,7 @@ pub fn purchase_shop_item(
             &learner,
             config,
             earnings::Entry {
-                village: &input.village_id,
+                village: Some(&input.village_id),
                 delta: -i64::from(price),
                 reason: "shop_purchase",
                 source_kind,
@@ -139,13 +142,6 @@ pub fn purchase_shop_item(
         &shopkeeper,
         friendship,
     )?;
-    earnings::grow_town(
-        db,
-        config,
-        &input.village_id,
-        policy.growth.town_xp_per_purchase,
-    )?;
-    let built_before = upgrade_discount(db, &learner, config)? == 0;
     store::advance_onboarding(
         db,
         &learner,
@@ -154,11 +150,7 @@ pub fn purchase_shop_item(
             "greet_neighbor",
             "visit_shop_and_buy",
         ],
-        if built_before {
-            "completed"
-        } else {
-            "complete_first_upgrade"
-        },
+        "completed",
     )?;
     Ok(PurchaseShopItemResult {
         snapshot: snapshot::read_world_snapshot(db, session_id, config)?,
@@ -236,23 +228,7 @@ pub fn give_item(
     })
 }
 
-/// What the welcome takes off the learner's next upgrade: only their first one.
-pub(super) fn upgrade_discount(db: &Connection, learner: &str, config: &Registry) -> Result<u32> {
-    let onboarding = &config.behavioral_shaping().onboarding;
-    let upgraded_before: bool = db.query_row(
-        "SELECT EXISTS(SELECT 1 FROM currency_ledger WHERE learner_id=?1 AND reason='building_upgrade')",
-        [learner],
-        |r| r.get(0),
-    )?;
-    Ok(if upgraded_before || !onboarding.scripted_arrival_enabled {
-        0
-    } else {
-        onboarding.first_upgrade_discount_coins
-    })
-}
-
-/// Improves a building by one tier. Building on an empty plot also moves in the
-/// villager who belongs there.
+/// Improves a place by one tier. The first one is never for sale: thorns have to let go of it.
 pub fn upgrade_building(
     db: &Connection,
     session_id: &str,
@@ -263,13 +239,11 @@ pub fn upgrade_building(
     let learner = store::learner_id(db)?;
     store::village_exists(db, &learner, &input.village_id)?;
     earnings::settle(db, &learner, config)?;
-    let (archetype_id, tier, town_level): (String, u32, u32) = db
+    let (archetype_id, tier): (String, u32) = db
         .query_row(
-            "SELECT b.archetype_id,b.tier,v.town_level
-             FROM village_buildings b JOIN villages v ON v.id=b.village_id
-             WHERE b.village_id=?1 AND b.slot_id=?2",
+            "SELECT archetype_id,tier FROM village_buildings WHERE village_id=?1 AND slot_id=?2",
             params![input.village_id, input.slot_id],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .optional()?
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That building could not be found."))?;
@@ -282,11 +256,8 @@ pub fn upgrade_building(
                 format!("Unknown location archetype '{archetype_id}'."),
             )
         })?;
-    if tier == 0 && town_level < archetype.unlock_town_level {
-        return Err(refuse(format!(
-            "Reach town level {} to unlock {}.",
-            archetype.unlock_town_level, archetype.label
-        )));
+    if tier == 0 {
+        return Err(refuse("Thorns still have that place."));
     }
     let next = archetype
         .tiers
@@ -298,8 +269,7 @@ pub fn upgrade_building(
                 archetype.label
             ))
         })?;
-    let discount = upgrade_discount(db, &learner, config)?.min(next.upgrade_cost);
-    let cost = next.upgrade_cost - discount;
+    let cost = next.upgrade_cost;
     afford(db, &learner, cost)?;
     if cost > 0 {
         earnings::record(
@@ -307,7 +277,7 @@ pub fn upgrade_building(
             &learner,
             config,
             earnings::Entry {
-                village: &input.village_id,
+                village: Some(&input.village_id),
                 delta: -i64::from(cost),
                 reason: "building_upgrade",
                 source_kind: "upgrade",
@@ -317,8 +287,6 @@ pub fn upgrade_building(
                     "archetypeId": archetype_id,
                     "fromTier": tier,
                     "toTier": next.tier,
-                    "baseCost": next.upgrade_cost,
-                    "firstUpgradeDiscount": discount,
                 }),
             },
         )?
@@ -335,20 +303,10 @@ pub fn upgrade_building(
          WHERE village_id=?2 AND slot_id=?3",
         params![next.tier, input.village_id, input.slot_id],
     )?;
-    earnings::grow_town(
-        db,
-        config,
-        &input.village_id,
-        config.behavioral_shaping().growth.town_xp_per_upgrade,
-    )?;
-    store::advance_onboarding(db, &learner, &["complete_first_upgrade"], "completed")?;
-    let arrived = villagers::settle_in(db, &learner, config)?;
     Ok(UpgradeBuildingResult {
         snapshot: snapshot::read_world_snapshot(db, session_id, config)?,
         slot_id: input.slot_id,
         new_tier: next.tier,
         coins_spent: cost,
-        first_upgrade_discount: discount,
-        arrived,
     })
 }

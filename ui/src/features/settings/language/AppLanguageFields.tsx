@@ -7,9 +7,7 @@ import { VarietyField } from './VarietyField'
 type LanguageChoice = { interface_locale: string; native_language: string; native_variety: string }
 
 /** The primary choice changes both languages; an explicit secondary choice can differ. */
-export function AppLanguageFields({ value, onChange, showVariety = true }: {
-  value: LanguageChoice; onChange: (choice: LanguageChoice) => void; showVariety?: boolean
-}) {
+export function AppLanguageFields({ value, onChange }: { value: LanguageChoice; onChange: (choice: LanguageChoice) => void }) {
   const tr = useI18n()
   const catalog = languages()
   const explanation = catalog.find(language => language.code === value.native_language)
@@ -28,8 +26,8 @@ export function AppLanguageFields({ value, onChange, showVariety = true }: {
       <div className="form-row"><label>{tr('Explain in')}<select value={value.native_language} onChange={event => choose(event.target.value, false)}>
         {catalog.map(language => <option key={language.code} value={language.code}>{languageLabel(language, tr.locale)}</option>)}
       </select></label></div>
-      {showVariety && <div className="form-row"><label>{tr('Explanation variety')}</label><VarietyField label={tr('Explanation variety')}
-        presets={explanation?.varieties ?? []} value={value.native_variety} onChange={native_variety => onChange({ ...value, native_variety })} /></div>}
+      <div className="form-row"><label>{tr('Explanation variety')}</label><VarietyField label={tr('Explanation variety')}
+        presets={explanation?.varieties ?? []} value={value.native_variety} onChange={native_variety => onChange({ ...value, native_variety })} /></div>
     </details>
   </>
 }

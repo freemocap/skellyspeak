@@ -12,10 +12,10 @@ try {
       await new Promise(yes => setTimeout(yes, 50))
     }
   }
-  await wait(`!!document.querySelector('.language-choice-start')`)
+  await wait(`!!document.querySelector('.opening-begin:not(:disabled)')`)
   await session.connection.evaluate(`document.querySelector('#workflow-recorder button').click()`)
   await wait(`document.querySelector('#workflow-recorder span')?.textContent==='Workflow recording: recording'`)
-  await session.connection.evaluate(`document.querySelector('.language-choice-start').click()`)
+  await session.connection.evaluate(`document.querySelector('.opening-begin:not(:disabled)').click()`)
   await wait(`Array.from(document.querySelectorAll('#root button')).some(e=>e.textContent==='Continue'&&!e.disabled)`)
   const before = await session.connection.evaluate<string>(`document.getElementById('root').innerText`)
   await session.connection.evaluate(`Array.from(document.querySelectorAll('#root button')).find(e=>e.textContent==='Continue'&&!e.disabled).click()`)

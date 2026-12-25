@@ -3,7 +3,10 @@ use crate::storage::store::Store;
 use rusqlite::params;
 use tempfile::TempDir;
 
+mod choosing;
+mod clearing;
 mod earning;
+mod knowing;
 mod levels;
 mod spending;
 mod villages;
@@ -15,7 +18,22 @@ fn world() -> (TempDir, Store) {
     (dir, workspace)
 }
 
+/// A village whose square, shop and cottage are free of thorns, as most of these tests need it.
 fn found(workspace: &Store, region: &str, language: Option<(&str, &str)>) -> VillageView {
+    let village = found_asleep(workspace, region, language);
+    thorns::clear(
+        &workspace.connection,
+        &village.id,
+        &["plaza", "shop", "home"],
+    );
+    look_around(workspace)
+        .villages
+        .into_iter()
+        .find(|other| other.id == village.id)
+        .unwrap()
+}
+
+fn found_asleep(workspace: &Store, region: &str, language: Option<(&str, &str)>) -> VillageView {
     let snapshot = store::create_village(
         &workspace.connection,
         &workspace.session_id,
@@ -56,6 +74,14 @@ fn look_around(workspace: &Store) -> WorldSnapshot {
         &workspace.config,
     )
     .unwrap()
+}
+
+/// What the visits that got as far as a goodbye have paid.
+fn finished(world: &WorldSnapshot) -> Vec<&CurrencyLedgerEntry> {
+    let entries = world.recent_ledger.iter();
+    entries
+        .filter(|entry| entry.metadata["kind"] == "visitFinished")
+        .collect()
 }
 
 fn role<'a>(village: &'a VillageView, id: &str) -> &'a VillageNpcView {
@@ -126,6 +152,10 @@ fn greet(workspace: &Store, conversation: &str, turn: &str) {
 
 /// One exchange: what the learner said, and what the villager said back.
 fn answer(workspace: &Store, conversation: &str, turn: &str) {
+    answer_with(workspace, conversation, turn, &format!("user in {turn}"));
+}
+
+fn answer_with(workspace: &Store, conversation: &str, turn: &str, text: &str) {
     say(workspace, conversation, turn);
     workspace
         .connection
@@ -134,7 +164,8 @@ fn answer(workspace: &Store, conversation: &str, turn: &str) {
             [turn],
         )
         .unwrap();
-    for speaker in ["user", "assistant"] {
+    let reply = format!("assistant in {turn}");
+    for (speaker, said) in [("user", text), ("assistant", &reply)] {
         workspace
             .connection
             .execute(
@@ -145,7 +176,7 @@ fn answer(workspace: &Store, conversation: &str, turn: &str) {
                     conversation,
                     turn,
                     speaker,
-                    format!("{speaker} in {turn}")
+                    said
                 ],
             )
             .unwrap();

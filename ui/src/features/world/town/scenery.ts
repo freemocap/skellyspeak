@@ -1,4 +1,9 @@
-import { layTown, type TownMap, type TownPlan } from '../../../domain/world/town'
+import { noise2 } from '../../../domain/world/noise'
+import type { Tile } from '../../../domain/world/route'
+import { postFor } from '../../../domain/world/post'
+import { hemIn, overgrow } from '../../../domain/world/thorns'
+import { TILE, layTown, type Plot, type TownMap, type TownPlan } from '../../../domain/world/town'
+import { standAt } from '../../../domain/world/walker'
 import { paced } from '../../../domain/world/work'
 import type { RegionLook } from '../../../generated/contracts'
 import { toCanvas } from '../art/canvas'
@@ -6,15 +11,18 @@ import { groundShadow } from '../art/furniture'
 import { paintingGround } from '../art/ground'
 import { CLEAR } from '../art/palette'
 import { glaze, type Sprite } from '../art/pixels'
-import { dressingStage, type StageItem } from '../art/stage'
+import { dressingStage, underBrambles, type StageItem } from '../art/stage'
+import { HUSHED, hush } from '../art/thorns'
 
 /** A village drawn and ready to be put on screen. */
 
 export interface Box { left: number; top: number; width: number; height: number }
 
-export interface Thing extends Omit<StageItem, 'frames' | 'glow'> {
+export interface Thing extends Omit<StageItem, 'frames' | 'glow' | 'flowering'> {
   frames: readonly HTMLCanvasElement[]
   glow: HTMLCanvasElement | null
+  /** What a bramble turns into before it lets go; null for everything else. */
+  flowering: HTMLCanvasElement | null
   /** What its picture covers, relative to where it stands. */
   box: Box
 }
@@ -35,7 +43,15 @@ export interface Scenery {
   /** Where the work happens when a plot is improved. */
   sites: ReadonlyMap<string, Site>
   /** What is in the air here. */
-  air: { snowy: boolean; petals: boolean; leaves: boolean }
+  air: { snowy: boolean; petals: boolean; leaves: boolean; creatures: boolean }
+  /** 1 on every tile the brambles have. */
+  overgrown: Uint8Array
+  /** Where somebody who walks in is headed. */
+  entry: Tile
+  /** Where the road goes on under the thorns, in the learner's own village. */
+  road: readonly Tile[]
+  /** Where whoever is stuck at a closed place is waiting, by the place. */
+  stuck: ReadonlyMap<string, Tile>
 }
 
 /** The part of a picture that has anything in it, measured from its foot. */
@@ -80,26 +96,76 @@ function areas(map: TownMap, things: readonly Thing[], belongs: (thing: Thing) =
 
 const CENTREPIECES = ['well', 'fountain', 'plot']
 
-export interface SceneryPlan extends TownPlan { look: RegionLook; snowy: boolean }
+/** `wishes` is what the learner has decided for people here, as phrases of the phrasebook. */
+export interface SceneryPlan extends TownPlan {
+  look: RegionLook
+  snowy: boolean
+  wishes: Readonly<Record<string, string>>
+  /** The learner's own village: everybody is free, and thorns are all around it. */
+  hemmed?: boolean
+}
+/** What the road out of that village goes by, among its places. */
+export const ROAD = 'road'
+
+/** How far the brambles have the land at a pixel, from 0 to 1, with a ragged edge. */
+function hold(tiles: Uint8Array, { width, height }: TownMap): (x: number, y: number) => number {
+  const has = (x: number, y: number) => tiles[Math.max(0, Math.min(height - 1, y)) * width + Math.max(0, Math.min(width - 1, x))]
+  return (x, y) => {
+    const u = x / TILE - 0.5 + (noise2(x / 9, y / 9, 71) - 0.5) * 1.4
+    const v = y / TILE - 0.5 + (noise2(x / 9, y / 9, 72) - 0.5) * 1.4
+    const [left, top] = [Math.floor(u), Math.floor(v)]
+    const [across, down] = [u - left, v - top]
+    const upper = has(left, top) * (1 - across) + has(left + 1, top) * across
+    const lower = has(left, top + 1) * (1 - across) + has(left + 1, top + 1) * across
+    return Math.max(0, Math.min(1, (upper * (1 - down) + lower * down - 0.25) / 0.5))
+  }
+}
+
+const ROWS = 24
+/** The color goes out of the ground wherever they have it. */
+function* fading(pictures: readonly Sprite[], held: (x: number, y: number) => number): Generator<void, void, void> {
+  const [{ width, height }] = pictures
+  for (let y = 0; y < height; y += 1) {
+    if (y % ROWS === 0) yield
+    for (let x = 0; x < width; x += 1) {
+      const amount = held(x, y) * HUSHED
+      if (amount > 0) for (const { data } of pictures) data[y * width + x] = hush(data[y * width + x], amount)
+    }
+  }
+}
 
 export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<void>): Promise<Scenery> {
   const { look, seed, snowy } = plan
-  const map = layTown(plan)
+  const laid = layTown(plan)
+  const stuck = new Map(laid.plots.flatMap(plot => plot.thorns ? [[plot.slotId, postFor(laid, plot)] as const] : []))
+  const hemmed = plan.hemmed ? hemIn(laid, seed) : null
+  const { map, thickets, tiles, entry } = hemmed ?? overgrow(laid, seed, stuck)
   await breathe()
   const ground = await paced(paintingGround(map, look, seed, snowy), breathe)
-  const items = await paced(dressingStage(map, look, seed, snowy), breathe)
-  const bare = toCanvas(ground.land)
+  const has = (x: number, y: number) => tiles[Math.max(0, Math.min(map.height - 1, Math.floor(y / TILE))) * map.width + Math.max(0, Math.min(map.width - 1, Math.floor(x / TILE)))] === 1
+  const dressed = await paced(dressingStage(map, look, seed, snowy, plan.wishes), breathe)
+  const items = thickets.length > 0 ? await paced(underBrambles(dressed, thickets, look, has), breathe) : dressed
+  const open: Sprite = { ...ground.land, data: ground.land.data.slice() }
   for (const item of items) if (item.shade > 0) castShade(ground.land, item)
+  if (thickets.length > 0) await paced(fading([ground.land, open, ...ground.waves], hold(tiles, map)), breathe)
+  const bare = toCanvas(open)
   await breathe()
   const measured = new Map<Sprite, Box>()
   const things = items.map((item): Thing => {
     const box = measured.get(item.frames[0]) ?? extent(item.frames[0], item.anchor)
     measured.set(item.frames[0], box)
-    return { ...item, frames: item.frames.map(toCanvas), glow: item.glow && toCanvas(item.glow), box }
+    return { ...item, frames: item.frames.map(toCanvas), glow: item.glow && toCanvas(item.glow), flowering: item.flowering && toCanvas(item.flowering), box }
   })
-  const air = { snowy, petals: look.trees.includes('blossom'), leaves: look.trees.includes('maple') }
+  const asleep = map.plots.some(plot => plot.archetypeId === 'plaza' && plot.thorns)
+  const air = { snowy, petals: !asleep && look.trees.includes('blossom'), leaves: !asleep && look.trees.includes('maple'), creatures: !asleep }
   const { land } = ground
   const signs = areas(map, things, thing => thing.sign)
+  // Nobody visits a closed place. They talk with whoever is stuck there.
+  for (const { slotId, thorns } of map.plots) if (thorns) signs.delete(slotId)
+  // The road out can be walked up to like any other place.
+  const beyond = hemmed?.road[Math.min(3, hemmed.road.length - 1)]
+  const out: Plot[] = hemmed && beyond ? [{ slotId: ROAD, archetypeId: ROAD, x: 0, y: 0, tier: 1, door: hemmed.edge, stop: hemmed.edge, foot: standAt(beyond) }] : []
+  if (hemmed) signs.set(ROAD, { ...standAt(hemmed.edge), box: { left: -26, top: -30, width: 52, height: 40 } })
   const sites = areas(map, things, thing => CENTREPIECES.some(kind => thing.key.startsWith(kind)))
-  return { map, signs, sites: new Map([...signs, ...sites]), land: toCanvas(land), bare, waves: ground.waves.map(toCanvas), things, air }
+  return { road: hemmed?.road ?? [], map: out.length > 0 ? { ...map, plots: [...map.plots, ...out] } : map, signs, sites: new Map([...signs, ...sites]), land: toCanvas(land), bare, waves: ground.waves.map(toCanvas), things, air, overgrown: tiles, entry, stuck }
 }

@@ -1,8 +1,7 @@
 //! What the loader refuses in `content/world/`. Each check names the entry at fault,
 //! so a mistake in the content stops startup with its place and reason.
 use super::world::{
-    LocationArchetype, LocationRole, VILLAGE_NAME_MAX, VillageTemplate, VillageTemplates,
-    WorldRegions,
+    LocationArchetype, LocationRole, VillageTemplate, VillageTemplates, WorldRegions,
 };
 use super::world_look::validate_residents;
 use super::{Language, Result, error};
@@ -81,6 +80,14 @@ impl VillageTemplates {
             if archetypes.insert(&archetype.id, archetype).is_some() {
                 return Err(error(&path, "duplicate_id", "Duplicate archetype id."));
             }
+            // Whoever arrives has to have somewhere to arrive at, and somebody to free.
+            if (archetype.role == LocationRole::Welcome) != (archetype.thorns == 0) {
+                return Err(error(
+                    &path,
+                    "invalid_thorns",
+                    "The welcome center stands open; thorns have every other place.",
+                ));
+            }
             if archetype.tiers.is_empty() {
                 return Err(error(&path, "empty_tiers", "Define at least one tier."));
             }
@@ -150,27 +157,6 @@ impl VillageTemplates {
             if !ids.insert(villager.id.as_str()) {
                 return Err(error(&path, "duplicate_id", "Duplicate villager id."));
             }
-            if villager.later_scenes.is_empty() {
-                return Err(error(
-                    &path,
-                    "missing_later_scenes",
-                    "Say what is going on when the learner comes back.",
-                ));
-            }
-            for visit in 0..=villager.later_scenes.len() {
-                // The longest scene a learner can reach: every shelf full, in a village
-                // with the longest name. It becomes the conversation's topic.
-                let longest = self.scene(villager, &"m".repeat(VILLAGE_NAME_MAX), u32::MAX, visit);
-                if longest.contains(['{', '}']) {
-                    return Err(error(
-                        &path,
-                        "unknown_placeholder",
-                        "A scene may only name {village} and {stock}.",
-                    ));
-                }
-                crate::conversations::direction::validate_text(&longest)
-                    .map_err(|reason| error(&path, "invalid_scene", reason.message))?;
-            }
         }
         if ids.is_empty() {
             return Err(error(
@@ -204,10 +190,10 @@ impl VillageTemplate {
         Ok(())
     }
 
-    /// A village opens with somewhere to start, somewhere to shop and somewhere to meet.
+    /// A village has somewhere to start, somewhere to meet and somewhere to shop.
     fn validate_slots(&self, path: &str, places: &Places) -> Result<Ids<'_>> {
         let mut slot_ids = Ids::new();
-        let mut open_places = Vec::new();
+        let mut standing = Vec::new();
         for slot in &self.layout_slots {
             let slot_path = format!("{path}.layout_slots.{}", slot.slot_id);
             require_nonempty(&slot_path, &slot.slot_id, "empty_slot_id")?;
@@ -232,34 +218,19 @@ impl VillageTemplate {
                     "Normalized slot coordinates must be finite values in 0.0..=1.0.",
                 ));
             }
-            if slot.initial_tier > archetype.tiers.len() as u32 {
-                return Err(error(
-                    &slot_path,
-                    "invalid_initial_tier",
-                    "Initial tier exceeds archetype tier count.",
-                ));
-            }
-            if slot.unlocked_by_default && slot.initial_tier == 0 {
-                return Err(error(
-                    &slot_path,
-                    "unlocked_zero_tier",
-                    "Unlocked default slots must start at tier 1 or higher.",
-                ));
-            }
-            if slot.unlocked_by_default {
-                open_places.push(archetype.role);
-            }
+            standing.push(archetype.role);
         }
-        let starts_with = [
-            LocationRole::Welcome,
-            LocationRole::Shop,
-            LocationRole::Plaza,
-        ];
-        if !starts_with.iter().all(|role| open_places.contains(role)) {
+        let once = |role| standing.iter().filter(|other| **other == role).count() == 1;
+        // Thorns let go of the square first; whatever else there is stands around it.
+        let square_first = standing
+            .iter()
+            .find(|role| **role != LocationRole::Welcome)
+            .is_some_and(|role| *role == LocationRole::Plaza);
+        if !once(LocationRole::Welcome) || !once(LocationRole::Shop) || !square_first {
             return Err(error(
                 path,
                 "missing_starter_locations",
-                "Every template opens with a welcome center, a shop and a plaza.",
+                "Every village has one welcome center, one shop, and a square that comes before all other places.",
             ));
         }
         Ok(slot_ids)

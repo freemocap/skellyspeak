@@ -4,21 +4,21 @@ import { useI18n } from '../../../components/localization/i18n'
 import type { LocalPhrases } from '../../../domain/world/phrasebook'
 import type { VillageBuildingView, VillageView, WorldCatalog } from '../../../generated/contracts'
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
-import { Coins } from '../Counters'
-import { Glyph } from '../PixelArt'
+import { Coins, Patches } from '../Counters'
 import { BuildPlan } from './BuildPlan'
-import { archetypeOf, tierOf } from '../residents'
+import { archetypeOf, calledIn, tierOf } from '../residents'
 import { ResidentRow } from './ResidentRow'
 import { Room } from '../Room'
 import { ScenePanel } from '../ScenePanel'
 import { pitchOf } from '../sound/voices'
 import { SpokenLine } from '../SpokenLine'
 import { Shelves } from './Shelves'
+import type { Target } from './engine'
 import type { Covered } from '../covered'
 
-/** One part of the village: who is there, what it sells, and what it could become.
- * The square's notice board lists the plans for everywhere else as well. */
-export function PlacePanel({ building, village, catalog, language, phrases, now, coins, discount, busy, onTalk, onAsk, onPoint, onBuild, onVisit, onRules, onClose, onCover }: {
+/** One part of the village that is open: who is there, what it sells, and what it could become. The
+ * square's notice board lists the plans for everywhere else as well, and whoever is still stuck. */
+export function PlacePanel({ building, village, catalog, language, phrases, now, coins, busy, onTalk, onAsk, onPoint, onBuild, onVisit, onRules, onClose, onCover }: {
   building: VillageBuildingView
   village: VillageView
   catalog: WorldCatalog
@@ -27,21 +27,19 @@ export function PlacePanel({ building, village, catalog, language, phrases, now,
   phrases: LocalPhrases | null
   now: Date
   coins: number
-  discount: number
   busy: boolean
   onTalk: (npcId: string) => void
   onAsk: (itemId: string) => void
   onPoint: (itemId: string) => void
   onBuild: () => void
-  onVisit: (slotId: string) => void
+  onVisit: (target: Target) => void
   onRules: () => void
   onClose: () => void
   onCover: (covered: Covered) => void
 }) {
   const tr = useI18n()
   const archetype = archetypeOf(catalog, building.archetypeId)
-  const built = building.tier > 0
-  const title = built ? tr(tierOf(archetype, building.tier).name) : tr('Empty plot')
+  const title = tr(tierOf(archetype, building.tier).name)
   const here = village.npcs.filter(npc => npc.slotId === building.slotId)
   const keeper = here.find(npc => npc.role === 'shopkeeper')
   const [host] = here
@@ -53,27 +51,36 @@ export function PlacePanel({ building, village, catalog, language, phrases, now,
       <SpokenLine text={language.greeting.text} language={language.languageTag} direction={language.direction} voice={pitchOf(catalog, village, host)} onSpoken={spoken} />
       {language.greeting.romanized && <small>{language.greeting.romanized}</small>}
     </Room>}>
-    {here.map(npc => <ResidentRow key={npc.id} npc={npc} catalog={catalog} language={language} busy={busy} onTalk={() => onTalk(npc.id)} />)}
+    {here.map(npc => <ResidentRow key={npc.id} npc={npc} village={village} catalog={catalog} language={language} busy={busy} onTalk={() => onTalk(npc.id)} />)}
     {keeper && <Shelves catalog={catalog} tier={building.tier} keeper={keeper} language={language} goods={phrases?.goods ?? {}} coins={coins} busy={busy} onAsk={onAsk} onPoint={onPoint} />}
     <section className="scene-panel-part" aria-label={tr('Next improvement')}>
-      <h3 className="part-title">{built ? tr('Next improvement') : tr('Could be built here')}</h3>
-      <BuildPlan key={`${building.slotId}:${building.tier}`} building={building} village={village} catalog={catalog} now={now} coins={coins} discount={discount} busy={busy} onBuild={onBuild} />
+      <h3 className="part-title">{tr('Next improvement')}</h3>
+      <BuildPlan key={`${building.slotId}:${building.tier}`} building={building} village={village} catalog={catalog} now={now} coins={coins} busy={busy} onBuild={onBuild} />
     </section>
     {elsewhere.length > 0 && <section className="scene-panel-part" aria-label={tr('Plans for the village')}>
       <h3 className="part-title">{tr('Plans for the village')}</h3>
-      <ul className="plans">{elsewhere.map(entry => <PlanRow key={entry.slotId} building={entry} village={village} catalog={catalog} coins={coins} discount={discount} onVisit={() => onVisit(entry.slotId)} />)}</ul>
+      <ul className="plans">{elsewhere.map(entry => <PlanRow key={entry.slotId} building={entry} village={village} catalog={catalog} coins={coins} onVisit={onVisit} />)}</ul>
       <button type="button" className="world-link" onClick={onRules}>{tr('How the village works')}</button>
     </section>}
   </ScenePanel>
 }
 
-function PlanRow({ building, village, catalog, coins, discount, onVisit }: { building: VillageBuildingView; village: VillageView; catalog: WorldCatalog; coins: number; discount: number; onVisit: () => void }) {
+function PlanRow({ building, village, catalog, coins, onVisit }: { building: VillageBuildingView; village: VillageView; catalog: WorldCatalog; coins: number; onVisit: (target: Target) => void }) {
   const tr = useI18n()
   const archetype = archetypeOf(catalog, building.archetypeId)
-  const upgrade = nextUpgrade(building, archetype, village.townLevel, discount)
-  if (!upgrade) return <li className="plan-done"><span>{tr(tierOf(archetype, building.tier).name)}</span><span className="world-note">{tr('Finished')}</span></li>
-  return <li><button type="button" className="world-button plan-row" data-ready={upgrade.needsLevel === null && coins >= upgrade.cost ? '' : undefined} onClick={onVisit}>
+  const name = tr(tierOf(archetype, building.tier).name)
+  const stuck = village.npcs.find(npc => !npc.free && npc.slotId === building.slotId)
+  if (stuck) {
+    const { cleared: gone, thorns: all } = building
+    return <li><button type="button" className="world-button plan-row" onClick={() => onVisit({ kind: 'villager', id: stuck.id })}>
+      <span>{tr('{place}, with {name} behind thorns', { place: name, name: calledIn(village.languageId, stuck, tr.locale) })}</span>
+      <span className="sr-only">{tr('Thorns: {gone} of {all} patches gone', { gone, all })}</span><Patches gone={gone} all={all} />
+    </button></li>
+  }
+  const upgrade = nextUpgrade(building, archetype)
+  if (!upgrade) return <li className="plan-done"><span>{name}</span><span className="world-note">{tr('Finished')}</span></li>
+  return <li><button type="button" className="world-button plan-row" data-ready={coins >= upgrade.cost ? '' : undefined} onClick={() => onVisit({ kind: 'building', id: building.slotId })}>
     <span>{tr(upgrade.tier.name)}</span>
-    {upgrade.needsLevel !== null ? <span className="world-note plan-locked"><Glyph name="lock" />{tr('Village level {level}', { level: upgrade.needsLevel })}</span> : <Coins amount={upgrade.cost} was={upgrade.cost + upgrade.saved} />}
+    <Coins amount={upgrade.cost} />
   </button></li>
 }

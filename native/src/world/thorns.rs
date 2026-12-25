@@ -1,0 +1,303 @@
+//! The brambles. A reply that was understood is a dewdrop, and every drop makes one patch of thorns
+//! let go, there and then. A place is open once all of its patches have. Nobody pours anything or
+//! saves anything up: what is understood is what clears the way.
+use super::{earnings, visits};
+use crate::configuration::{Registry, world::LocationRole};
+use crate::model::{AppError, ErrorCode, Result};
+use rusqlite::{Connection, params};
+
+/// One place of a village, as far as the brambles are concerned.
+pub(super) struct Place {
+    pub slot: String,
+    pub role: LocationRole,
+    pub tier: u32,
+    /// What it is called as it stands, or will be once it is open.
+    pub name: String,
+    /// Patches that have let go, and how many there were.
+    pub gone: u32,
+    pub all: u32,
+    /// When the last of them did; nothing for what has always stood open.
+    pub opened: Option<String>,
+}
+
+impl Place {
+    pub fn closed(&self) -> bool {
+        self.tier == 0
+    }
+}
+
+fn missing(kind: &str, id: &str) -> AppError {
+    AppError::new(
+        ErrorCode::Storage,
+        format!("The bundled content no longer includes {kind} '{id}'."),
+    )
+}
+
+/// The places of a village in the order in which the brambles let go of them.
+pub(super) fn places(db: &Connection, config: &Registry, village: &str) -> Result<Vec<Place>> {
+    let templates = config.village_templates();
+    let layout: String = db.query_row(
+        "SELECT template_id FROM villages WHERE id=?1",
+        [village],
+        |r| r.get(0),
+    )?;
+    let layout = templates
+        .template(&layout)
+        .ok_or_else(|| missing("village layout", &layout))?;
+    let mut places = db
+        .prepare(
+            "SELECT b.slot_id,b.archetype_id,b.tier,
+                    (SELECT COUNT(*) FROM village_dewdrops d WHERE d.village_id=b.village_id AND d.slot_id=b.slot_id),
+                    (SELECT MAX(d.created_at) FROM village_dewdrops d WHERE d.village_id=b.village_id AND d.slot_id=b.slot_id)
+             FROM village_buildings b WHERE b.village_id=?1 ORDER BY b.slot_id",
+        )?
+        .query_map([village], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, u32>(2)?,
+                r.get::<_, u32>(3)?,
+                r.get::<_, Option<String>>(4)?,
+            ))
+        })?
+        .map(|row| {
+            let (slot, archetype, tier, gone, opened) = row?;
+            let archetype = templates
+                .archetype(&archetype)
+                .ok_or_else(|| missing("kind of place", &archetype))?;
+            let stands = archetype
+                .tiers
+                .iter()
+                .find(|known| known.tier == tier.max(1))
+                .or_else(|| archetype.tiers.last());
+            Ok(Place {
+                slot,
+                role: archetype.role,
+                tier,
+                name: stands.map_or_else(|| archetype.label.clone(), |tier| tier.name.clone()),
+                gone,
+                all: archetype.thorns,
+                opened: opened.filter(|_| tier > 0),
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let turn = |place: &Place| {
+        layout
+            .layout_slots
+            .iter()
+            .position(|slot| slot.slot_id == place.slot)
+            .unwrap_or(usize::MAX)
+    };
+    places.sort_by_key(turn);
+    Ok(places)
+}
+
+/// Whether the square is open. Until then there is only the welcome center to stand in.
+pub(super) fn awake(places: &[Place]) -> bool {
+    places
+        .iter()
+        .any(|place| place.role == LocationRole::Plaza && !place.closed())
+}
+
+/// Whether whoever belongs to a place can be talked with. Voices carry over the thorns of one
+/// place, not of two: everything else lies behind the square.
+pub(super) fn within_reach(places: &[Place], slot: &str) -> bool {
+    places
+        .iter()
+        .find(|place| place.slot == slot)
+        .is_some_and(|place| !place.closed() || place.role == LocationRole::Plaza || awake(places))
+}
+
+/// Where the next drop goes when somebody who belongs to `slot` understands the learner: to the
+/// thorns around themselves, or else to those that are next.
+pub(super) fn next<'a>(places: &'a [Place], slot: &str) -> Option<&'a Place> {
+    let mut closed = places.iter().filter(|place| place.closed());
+    closed
+        .clone()
+        .find(|place| place.slot == slot)
+        .or_else(|| closed.next())
+}
+
+struct Drop<'a> {
+    learner: &'a str,
+    village: &'a str,
+    npc: &'a str,
+    /// Where whoever understood belongs.
+    home: &'a str,
+    conversation: &'a str,
+    kind: &'static str,
+    source: &'a str,
+}
+
+/// Files one drop and lets go of a patch of thorns, unless it `clears` nothing.
+fn let_go(db: &Connection, config: &Registry, drop: &Drop<'_>, clears: bool) -> Result<()> {
+    let places = places(db, config, drop.village)?;
+    let place = next(&places, drop.home).filter(|_| clears);
+    db.execute(
+        "INSERT INTO village_dewdrops(learner_id,village_id,npc_id,conversation_id,source_kind,source_id,slot_id,policy_id)
+         VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",
+        params![
+            drop.learner,
+            drop.village,
+            drop.npc,
+            drop.conversation,
+            drop.kind,
+            drop.source,
+            place.map(|place| place.slot.as_str()),
+            config.behavioral_shaping().policy_id,
+        ],
+    )?;
+    if let Some(place) = place
+        && place.gone + 1 >= place.all
+    {
+        db.execute(
+            "UPDATE village_buildings SET tier=1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+             WHERE village_id=?1 AND slot_id=?2 AND tier=0",
+            params![drop.village, place.slot],
+        )?;
+    }
+    Ok(())
+}
+
+struct Heard {
+    conversation: String,
+    npc: String,
+    village: String,
+    home: String,
+}
+
+/// Lets thorns go for everything that has been understood since the village was last looked at.
+/// Every reply counts once, and nothing is counted that was paid for in coins before.
+pub(super) fn settle(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
+    settle_replies(db, learner, config)?;
+    settle_whole_visits(db, learner, config)
+}
+
+fn settle_replies(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
+    let understood = db
+        .prepare(
+            "SELECT a.source_id,c.id,n.id,n.village_id,n.slot_id,
+                    -- A verdict can come in after the visit it belongs to was over and had already
+                    -- brought more than was known to be understood.
+                    (SELECT COUNT(*) FROM village_dewdrops d
+                     WHERE d.conversation_id=c.id AND d.source_kind='whole_visit'
+                       AND d.created_at>=(SELECT t.created_at FROM turns t WHERE t.id=a.source_id))
+                     >(SELECT COUNT(*) FROM village_dewdrops d
+                       WHERE d.conversation_id=c.id AND d.source_kind='understood' AND d.slot_id IS NULL)
+             FROM effort_awards a
+             JOIN conversations c ON c.id=a.conversation_id
+             JOIN village_npcs n ON n.contact_id=c.contact_id
+             JOIN villages v ON v.id=n.village_id AND v.learner_id=?1
+             WHERE a.dimension='partner_understood'
+               AND NOT EXISTS(
+                 SELECT 1 FROM village_dewdrops d
+                 WHERE d.learner_id=?1 AND d.source_kind='understood' AND d.source_id=a.source_id)
+               AND NOT EXISTS(
+                 SELECT 1 FROM currency_ledger l
+                 WHERE l.learner_id=?1 AND l.source_kind='turn' AND l.source_id=a.source_id AND l.reason='turn_understood')
+             ORDER BY a.rowid",
+        )?
+        .query_map([learner], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                Heard {
+                    conversation: r.get(1)?,
+                    npc: r.get(2)?,
+                    village: r.get(3)?,
+                    home: r.get(4)?,
+                },
+                r.get::<_, bool>(5)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for (turn, heard, brought) in &understood {
+        let drop = Drop {
+            learner,
+            village: &heard.village,
+            npc: &heard.npc,
+            home: &heard.home,
+            conversation: &heard.conversation,
+            kind: "understood",
+            source: turn,
+        };
+        let_go(db, config, &drop, !brought)?;
+        earnings::befriend(
+            db,
+            learner,
+            config,
+            &heard.village,
+            &heard.npc,
+            config
+                .behavioral_shaping()
+                .growth
+                .friendship_xp_per_understood_turn,
+        )?;
+    }
+    Ok(())
+}
+
+/// Whether a reply was understood is judged by an AI, which can be off or out of reach. Somebody
+/// who talked to the end gets through all the same.
+fn settle_whole_visits(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
+    let least = config.behavioral_shaping().thorns.whole_visit_at_least;
+    let visits = db
+        .prepare(&format!(
+            "SELECT c.id,n.id,n.village_id,n.slot_id,n.role,
+                    (SELECT COUNT(*) FROM turns t
+                     WHERE t.conversation_id=c.id AND t.created_at>=p.counted_from AND {}),
+                    (SELECT COUNT(*) FROM village_dewdrops d WHERE d.conversation_id=c.id)
+             FROM conversations c
+             JOIN village_npcs n ON n.contact_id=c.contact_id
+             JOIN villages v ON v.id=n.village_id AND v.learner_id=?1
+             JOIN practice_coins p ON p.learner_id=v.learner_id
+             ORDER BY c.rowid",
+            visits::ANSWERED
+        ))?
+        .query_map([learner], |r| {
+            Ok((
+                Heard {
+                    conversation: r.get(0)?,
+                    npc: r.get(1)?,
+                    village: r.get(2)?,
+                    home: r.get(3)?,
+                },
+                r.get::<_, String>(4)?,
+                r.get::<_, u32>(5)?,
+                r.get::<_, u32>(6)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for (heard, role, replies, brought) in &visits {
+        if *replies < visits::length(config, role) {
+            continue;
+        }
+        for nth in *brought..least {
+            if next(&places(db, config, &heard.village)?, &heard.home).is_none() {
+                break;
+            }
+            let drop = Drop {
+                learner,
+                village: &heard.village,
+                npc: &heard.npc,
+                home: &heard.home,
+                conversation: &heard.conversation,
+                kind: "whole_visit",
+                source: &format!("{}:{}", heard.conversation, nth + 1),
+            };
+            let_go(db, config, &drop, true)?;
+        }
+    }
+    Ok(())
+}
+
+/// Lets go of everything, or of some places only, for tests about what comes after.
+#[cfg(test)]
+pub(crate) fn clear(db: &Connection, village: &str, archetypes: &[&str]) {
+    for archetype in archetypes {
+        db.execute(
+            "UPDATE village_buildings SET tier=1 WHERE village_id=?1 AND archetype_id=?2 AND tier=0",
+            params![village, archetype],
+        )
+        .unwrap();
+    }
+}

@@ -269,6 +269,11 @@
   --label-room: 100vw;
   /* And of one pixel of the room somebody is met in. */
   --room-unit: 2px;
+  /* Where a clump of thorns stands in it, in those pixels, written by features/world/Room.tsx. */
+  --thorn-left: 0;
+  --thorn-top: 0;
+  /* Whose turn it is to be heard from behind the thorns, counted from 0 by TownScene. */
+  --label-turn: 0;
 
   /* ══ Depth ═══════════════════════════════════════════════════════════════
      Built from hard-edged lines, never blur, so a control or a dialog has the

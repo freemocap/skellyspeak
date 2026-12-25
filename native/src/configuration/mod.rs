@@ -19,10 +19,11 @@ mod skill_conversation;
 mod skill_navigation;
 pub mod skills;
 pub mod speech;
+pub mod stories;
 pub mod world;
 pub mod world_look;
 mod world_validation;
-pub(crate) use documents::{ConversationPromptContent, VisitPrompt};
+pub(crate) use documents::{ConversationPromptContent, VisitFacts, VisitPrompt};
 pub(crate) mod identity;
 mod inspection;
 mod linking;
@@ -82,6 +83,7 @@ pub struct Registry {
     world_regions: world::WorldRegions,
     village_templates: world::VillageTemplates,
     phrasebook: phrasebook::Phrasebook,
+    stories: stories::Stories,
     behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy,
     topics: Vec<documents::ConversationTopic>,
     conversation_prompt: documents::ConversationPromptContent,
@@ -135,6 +137,9 @@ impl Registry {
     }
     pub fn phrasebook(&self) -> &phrasebook::Phrasebook {
         &self.phrasebook
+    }
+    pub fn stories(&self) -> &stories::Stories {
+        &self.stories
     }
     pub fn behavioral_shaping(&self) -> &behavioral_shaping::BehavioralShapingPolicy {
         &self.behavioral_shaping
@@ -541,5 +546,7 @@ mod guides_tests;
 #[cfg(test)]
 mod guide_grid_tests;
 
+#[cfg(test)]
+mod stories_tests;
 #[cfg(test)]
 mod world_tests;

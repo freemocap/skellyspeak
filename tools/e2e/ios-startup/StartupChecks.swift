@@ -21,17 +21,18 @@ final class StartupChecks: XCTestCase {
             "label IN %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@",
             ["Retry startup", "Reload app", "Reload view", "Configuration could not be loaded"],
             "Could not open SkellySpeak:", "This view crashed:")).firstMatch
-        let welcome = app.staticTexts["Welcome to SkellySpeak"].firstMatch
+        // It can be pressed once the world behind it has been drawn.
+        let begin = app.buttons["Begin"].firstMatch
         let readyOrFailed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            welcome.exists || failure.exists
+            (begin.exists && begin.isEnabled) || failure.exists
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [readyOrFailed], timeout: 30), .completed, stage)
         XCTAssertFalse(failure.exists, "Error screen at \(stage); no retry/reload attempted")
-        XCTAssertTrue(welcome.exists, "Onboarding absent at \(stage)")
+        XCTAssertTrue(begin.exists, "The beginning is absent at \(stage)")
         // Verify the first render stays healthy, not just that a label flashed.
         Thread.sleep(forTimeInterval: 2)
         XCTAssertFalse(failure.exists, "Error after first render at \(stage)")
-        XCTAssertTrue(welcome.exists, "Onboarding disappeared at \(stage)")
+        XCTAssertTrue(begin.exists, "The beginning disappeared at \(stage)")
         print("PASS \(stage)")
     }
 }

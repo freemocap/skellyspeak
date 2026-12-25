@@ -3,10 +3,11 @@ import type {
   Action, ChatMessage, Command, ConnectionConfig, Conversation, ConversationSnapshot, EffortAward, EffortProgress, LanguageTotals, OpenNpcConversationResult, Opening,
   PersonaDetails, Preferences, Receipt, Snapshot, TurnView,
 } from '../../src/generated/contracts'
+import { UI_LOCALE_METADATA } from '../../src/domain/localization'
 import { phrasesFor } from '../../src/domain/world/phrasebook'
 import { skillDemo } from '../../src/domain/learning/catalog/skillDemo'
 import { bundledLanguages } from './languages'
-import { createWorldStandIn, worldCatalog, type WorldStandIn } from './world'
+import { createWorldStandIn, stories, worldCatalog, type WorldStandIn } from './world'
 
 /// Test and preview fixtures only: one learner's conversations in memory, answering
 /// the calls the shell, the chat and the village make, so the whole app can be walked
@@ -15,8 +16,8 @@ import { createWorldStandIn, worldCatalog, type WorldStandIn } from './world'
 
 const NOW = '2026-12-23T18:00:00.000Z'
 const LINES: Record<string, string[]> = {
-  spanish: ['¡Buenos días! Pase, pase. ¿Qué busca hoy?', '¡Claro que sí! El pan salió del horno hace diez minutos.', 'Muy bien. ¿Algo más?', '¡Que tenga buen día! Vuelva pronto.'],
-  arabic: ['أَهْلًا!', 'تْشَرَّفْنَا! كِيف الحَال؟', 'مْنِيح! بِدَّك قَهْوِة؟', 'يِسْلَمُوا! مَعَ السَّلَامَة!'],
+  spanish: ['¿Dónde? ¿Aquí?', 'Toco algo… ¡Un zapato! ¿Es tuyo?', '¡Las espinas se mueven! ¿Lo ves?', 'Un poco más. ¡Huele a pan!', '¡Lo tengo! ¡Está caliente!', '¡Qué hambre! Voy a comer. ¡Hasta luego!'],
+  arabic: ['وَيْن؟ هُون؟', 'فِي شِي هُون… صُبَّاط! إِلَك؟', 'الشَّوْك عَمْ يِتْحَرَّك! شَايِف؟', 'شْوَي كَمَان! رِيحِة خُبْز!', 'لَقَيْتُه! سُخْن!', 'جُعْت! رَح آكُل. مَعَ السَّلَامَة!'],
 }
 const CONNECTION: ConnectionConfig = {
   assessmentAdapter: 'jev_choice', route: 'hosted', signedIn: true, email: '', revision: 1, configured: true, standardModel: 'fixture/standard', fastModel: 'fixture/fast',
@@ -39,11 +40,15 @@ export interface WorkspaceOptions {
   preferences?: Partial<Preferences>
   /** How long a partner takes to answer. */
   pace?: number
+  /** Nobody has signed in yet, so nobody can answer. */
+  signedOut?: boolean
 }
 
-export function createWorkspaceStandIn({ world = createWorldStandIn(), language: firstLanguage = 'spanish', preferences, pace = 0 }: WorkspaceOptions = {}): WorkspaceStandIn {
+export function createWorkspaceStandIn({ world = createWorldStandIn(), language: firstLanguage = 'spanish', preferences, pace = 0, signedOut = false }: WorkspaceOptions = {}): WorkspaceStandIn {
   let count = 0
   const fresh = (kind: string) => `${kind}-${++count}`
+  let connection: ConnectionConfig = signedOut ? { ...CONNECTION, signedIn: false, configured: false } : CONNECTION
+  let giveUp: (() => void) | null = null
   const languageOf = (id: string) => bundledLanguages.find(language => language.id === id) ?? refuse(`Unknown language ${id}.`)
 
   let snapshot: Snapshot = {
@@ -85,10 +90,11 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     const { languageId, contactId, settings: { varietyId } } = snapshot.conversations.find(entry => entry.id === id)!
     const said = chat(id).messages.filter(message => message.role === 'assistant').length
     const villager = villagerOf(contactId)
-    const opener = said === 0 && villager && phrasesFor(worldCatalog.phrasebook, languageId, varietyId)?.openers.find(entry => entry.id === (villager.role === 'shopkeeper' ? 'meet-keeper' : 'meet'))
-    if (opener) return opener.text.replace('{name}', villager.displayName)
-    const lines = LINES[languageId] ?? [languageOf(languageId).greeting.text]
-    return lines[Math.min(lines.length - 1, said)]
+    const scene = stories.villagers.flatMap(({ first, thorns, freed, later }) => [first, ...thorns, freed, ...later]).find(entry => entry?.title === villager?.scene)
+    const opener = said === 0 && villager && phrasesFor(worldCatalog.phrasebook, languageId, varietyId)?.openers.find(entry => entry.id === scene?.id)
+    if (opener) return opener.text
+    const lines = villager ? LINES[languageId] : undefined
+    return lines ? lines[Math.min(lines.length - 1, Math.max(0, said - 1))] : languageOf(languageId).greeting.text
   }
 
   function meet(contactId: string, languageId: string, varietyId: string, details: PersonaDetails, title: string, conversationId = fresh('conversation')): string {
@@ -145,7 +151,15 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     const { contactId, languageId, settings } = snapshot.conversations.find(entry => entry.id === id)!
     awards.unshift({ id: fresh('award'), dimension: 'partner_understood', sourceId: turnId, language: languageId, variety: settings.varietyId, conversationId: id, policy: 'fixture', createdAt: NOW, claimed: false })
     const villager = villagerOf(contactId)
-    if (villager) world.understand(villager.id)
+    if (villager) {
+      const wish = villager.asks && stories.wishes.find(entry => entry.villager === villager.templateNpcId)
+      const said = chat(id).messages.find(message => message.turnId === turnId && message.role === 'user')?.text ?? ''
+      const spoken = said.toLowerCase().split(/[^\p{L}\p{M}]+/u)
+      const phrases = phrasesFor(worldCatalog.phrasebook, languageId, settings.varietyId)?.groups.flatMap(group => group.phrases) ?? []
+      const chosen = wish ? wish.options.filter(option => phrases.some(phrase => phrase.id === option && [phrase.text, ...phrase.also].some(form => spoken.includes(form.toLowerCase())))) : []
+      world.understand(villager.id)
+      if (chosen.length === 1) world.decide(villager.id, chosen[0])
+    }
     publish(id, {})
   }
 
@@ -198,10 +212,9 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
 
   const constant: Record<string, unknown> = {
     get_startup_state: { refusal: null, cleanup: null, credentialCleanup: null },
-    get_connection: CONNECTION,
     get_access_settings: { customUrlIsUnsavedDefault: true, revision: 1, customKeyConfigured: false, custom: { baseUrl: '', bearerAuth: false } },
     get_reward_settings: { revision: 1, fastMode: true, effectsEnabled: true, rewardSounds: 'off', masterVolume: 100, voiceVolume: 100, effectsVolume: 100 },
-    preferred_languages: ['en-US'], get_playback_rate: 1, get_microphone: null, list_microphones: { source: 'native', devices: [{ id: 'built-in', label: 'Built-in microphone', isDefault: true, channels: 1, sampleRate: 48_000, unavailable: null }] },
+    preferred_languages: [UI_LOCALE_METADATA[snapshot.learner.preferences.interfaceLocale].tag], get_playback_rate: 1, get_microphone: null, list_microphones: { source: 'native', devices: [{ id: 'built-in', label: 'Built-in microphone', isDefault: true, channels: 1, sampleRate: 48_000, unavailable: null }] },
     get_update_channel: 'development', ai_window_state: { supported: false, open: false }, set_ai_view_selection: null, get_ai_view_selection: null,
     initialize_skill_level_events: [], claim_skill_level_events: [], claim_reward_events: [], set_practice_view: null, record_frontend_diagnostic: null,
     refresh_streaks: { sessionId: snapshot.sessionId, today: 20810, app: { count: 0, day: null, celebration: null } },
@@ -215,6 +228,12 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
       const input = (args ?? {}) as { command: Command; target: string; conversation?: string | null; ids: string[]; conversationId: string; afterRevision: number }
       switch (command) {
         case 'get_snapshot': return snapshot
+        case 'get_connection': return connection
+        case 'hosted_sign_in': return new Promise((done, failed) => {
+          giveUp = () => failed({ code: 'cancelled', message: 'Sign-in cancelled.', retryable: true })
+          setTimeout(() => { connection = { ...connection, signedIn: true, configured: true, revision: connection.revision + 1 }; done(null) }, pace)
+        })
+        case 'cancel_sign_in': giveUp?.(); return null
         case 'watch_conversation': return watch(input)
         case 'execute_command': return { actionId: input.command.actionId, entityId: execute(input.command.action), revision: snapshot.revision } satisfies Receipt
         case 'open_npc_conversation': return visit(args)

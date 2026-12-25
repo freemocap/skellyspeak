@@ -78,8 +78,7 @@
 .world-key { display: inline-grid; place-items: center; min-width: var(--space-10); padding: 0 var(--space-3); color: var(--world-gold-lit); background: var(--world-edge); font: var(--weight-bold) var(--type-meta) var(--font-sans); }
 @media (hover: none) { .world-key { display: none; } }
 
-.world-coins { display: inline-flex; align-items: center; gap: var(--space-3); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.world-coins s { color: var(--world-ink-soft); font-weight: var(--weight-regular); }
+:is(.world-coins, .world-patches) { display: inline-flex; align-items: center; gap: var(--space-3); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .world-meter { display: block; height: calc(3 * var(--world-pixel-fine)); background: var(--world-paper-worn); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); overflow: hidden; }
 .world-meter > span { display: block; height: 100%; background: linear-gradient(var(--world-gold-lit) 0 34%, var(--world-gold) 34%); transition: width var(--dur-deliberate) var(--ease-out); }

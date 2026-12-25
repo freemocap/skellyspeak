@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { worldCatalog } from '../../../tests/fixtures/world'
-import { aloud, asking, hasGap, openerSaid, phrasesFor, toWrite } from './phrasebook'
+import { aloud, answersTo, asking, hasGap, phrasesFor, toWrite } from './phrasebook'
 
 const { phrasebook: book, regions, templates } = worldCatalog
 const goods = templates.shop_items.map(item => item.id)
@@ -33,16 +33,25 @@ describe('the first words of a village', () => {
 describe('what somebody says first', () => {
   const [spanish, arabic] = [phrasesFor(book, 'spanish', 'spanish-mexico')!, phrasesFor(book, 'arabic', 'arabic-levantine')!]
 
-  it('is recognised however it was punctuated or marked, and by whom', () => {
-    const meet = (phrases: typeof spanish) => phrases.openers.find(opener => opener.id === 'meet')!
-    const hello = meet(spanish).text.replace('{name}', 'Carmen')
-    expect(openerSaid(spanish, 'Carmen', hello)?.id).toBe('meet')
-    expect(openerSaid(spanish, 'Carmen', hello.replace(/[¡!¿?.]/g, '').toLowerCase())?.id).toBe('meet')
-    expect(openerSaid(spanish, 'Rosario', hello)).toBeNull()
-    const marhaba = meet(arabic).text.replace('{name}', 'طارق')
+  const ids = (phrases: typeof spanish, said: string) => answersTo(phrases, said)?.map(phrase => phrase.id) ?? null
+
+  it('is recognised however it was punctuated or marked', () => {
+    const bread = spanish.openers.find(opener => opener.id === 'shop-bread')!
+    expect(ids(spanish, bread.text)).toEqual(['yes', 'over-there', 'no'])
+    expect(ids(spanish, bread.text.replace(/[¡!¿?.]/g, '').toLowerCase())).toEqual(['yes', 'over-there', 'no'])
+    const awning = arabic.openers.find(opener => opener.id === 'shop-awning')!
     // Vowel marks are for reading; leaving them out says the same thing.
-    expect(openerSaid(arabic, 'طارق', marhaba.normalize('NFD').replace(/\p{M}/gu, ''))?.id).toBe('meet')
-    expect(openerSaid(spanish, 'Carmen', 'Hoy hace sol.')).toBeNull()
+    expect(ids(arabic, awning.text.normalize('NFD').replace(/\p{M}/gu, ''))).toEqual(['red', 'blue', 'green'])
+  })
+
+  it('is answered with one of the choices it names, whoever wrote it', () => {
+    expect(ids(spanish, '¡Qué colores! ¿Lo quieres azul, o tal vez verde?')).toEqual(['blue', 'green'])
+    expect(ids(spanish, 'Hay una estrella y un pez.')).toEqual(['fish', 'star'])
+    expect(ids(arabic, 'بدك ديك ولا سمكة؟')).toEqual(['rooster', 'fish'])
+    // One of them is no choice, and part of a word is not the word.
+    expect(ids(spanish, 'El toldo es azul.')).toBeNull()
+    expect(ids(spanish, 'Un azulejo y una verdura.')).toBeNull()
+    expect(ids(spanish, 'Hoy hace sol.')).toBeNull()
   })
 
   it('comes with something to answer it, and so does not following at all', () => {
@@ -55,9 +64,9 @@ describe('what somebody says first', () => {
 
 describe('asking for something', () => {
   it('puts its name into the request', () => {
-    expect(asking(book, 'spanish', 'spanish-mexico', 'warm-loaf')).toEqual({ text: 'Quisiera un pan', romanized: null })
-    expect(asking(book, 'spanish', 'spanish-spain', 'warm-loaf')).toEqual({ text: 'Quisiera una barra de pan', romanized: null })
-    expect(asking(book, 'arabic', 'arabic-levantine', 'warm-loaf')).toEqual({ text: 'بِدِّي رَغِيف خُبْز', romanized: 'biddī raghīf khubz' })
+    expect(asking(book, 'spanish', 'spanish-mexico', 'warm-loaf')).toMatchObject({ text: 'Quisiera un pan', romanized: null })
+    expect(asking(book, 'spanish', 'spanish-spain', 'warm-loaf')).toMatchObject({ text: 'Quisiera una barra de pan', romanized: null })
+    expect(asking(book, 'arabic', 'arabic-levantine', 'warm-loaf')).toMatchObject({ text: 'بِدِّي رَغِيف خُبْز', romanized: 'biddī raghīf khubz' })
   })
 
   it('has no sentence for something the shop does not know', () => {

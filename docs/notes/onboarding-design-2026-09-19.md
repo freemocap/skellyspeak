@@ -1,5 +1,8 @@
 # Onboarding flow proposal
 
+> **Superseded on 2026-12-24** by [a beginning instead of a setup](town-game-transition/07-babel-brambles-step-2.md).
+> The two setup screens described here are gone.
+
 Status: **initial implementation complete in source; native walkthrough pending**.
 The original proposal below remains the design rationale. The implementation
 checkpoint at the end records actual behavior and limitations separately.

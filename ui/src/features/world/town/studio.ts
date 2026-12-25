@@ -10,19 +10,24 @@ export function sceneryPlan(village: VillageView, catalog: WorldCatalog, now: Da
   const { look } = regionOf(catalog, village)
   const template = catalog.templates.templates.find(entry => entry.id === village.templateId)
   if (!template) throw new Error(`The village ${village.name} was laid out from a template that is no longer bundled: ${village.templateId}`)
-  const tiers = new Map(village.buildings.map(building => [building.slotId, building.tier]))
-  if (planned) tiers.set(planned.slotId, planned.tier)
+  const standing = new Map(village.buildings.map(building => [building.slotId, building]))
   return {
     setting: template.setting,
     seed: seedFrom(village.id) % 100000,
     look,
     snowy: look.snowy_winter && isWinter(village.globeLat, now),
-    slots: template.layout_slots.map(slot => ({ slotId: slot.slot_id, archetypeId: slot.archetype_id, x: slot.x, y: slot.y, tier: tiers.get(slot.slot_id) ?? slot.initial_tier })),
+    wishes: Object.fromEntries(village.wishes.map(({ id, option }) => [id, option])),
+    slots: template.layout_slots.map(slot => {
+      const { tier = 0, cleared: gone = 0, thorns: all = 1 } = standing.get(slot.slot_id) ?? {}
+      const closed = tier < 1 && planned?.slotId !== slot.slot_id
+      // Under the brambles a house stands as it will be found.
+      return { slotId: slot.slot_id, archetypeId: slot.archetype_id, x: slot.x, y: slot.y, tier: planned?.slotId === slot.slot_id ? planned.tier : Math.max(1, tier), ...closed ? { thorns: { gone, all } } : {} }
+    }),
   }
 }
 
 /** Everything the drawing depends on, so no village is ever shown another one's. */
-export const planKey = (plan: SceneryPlan): string => JSON.stringify([plan.seed, plan.setting, plan.snowy, plan.look, plan.slots])
+export const planKey = (plan: SceneryPlan): string => JSON.stringify([plan.seed, plan.setting, plan.snowy, plan.look, plan.wishes, plan.slots])
 
 const KEPT = 4
 const drawn = new Map<string, Promise<Scenery>>()

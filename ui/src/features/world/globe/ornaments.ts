@@ -12,6 +12,7 @@ const KEY: Record<string, Color> = {
   k: RAMPS.black[1], w: ACCENTS.white, W: RAMPS.snow[2], s: RAMPS.stone[3], S: RAMPS.stone[2], d: RAMPS.stone[1],
   g: RAMPS.oak[4], G: RAMPS.oak[3], h: RAMPS.oak[2], p: RAMPS.pine[4], P: RAMPS.pine[3], q: RAMPS.pine[2],
   b: RAMPS.wood[3], B: RAMPS.wood[2], l: RAMPS.palm[4], L: RAMPS.palm[3], c: RAMPS.leaf[3], C: RAMPS.leaf[2],
+  t: RAMPS.bramble[4], T: RAMPS.bramble[3], u: RAMPS.bramble[2],
   y: RAMPS.sand[4], Y: RAMPS.sand[2], r: RAMPS.red[3], R: RAMPS.red[2], i: RAMPS.water[5], I: RAMPS.water[4], n: RAMPS.indigo[3], N: RAMPS.indigo[2],
 }
 
@@ -21,16 +22,20 @@ const DRAWINGS = {
   pine: ['..p..', '.pPq.', '..P..', '.pPq.', 'pPPqq', '..b..'],
   tree: ['.ggG.', 'ggGGh', 'gGGhh', '.Ghh.', '..b..', '..b..'],
   palm: ['.ll.lL.', 'l.lLL.L', '.lLbL..', '...b...', '..b....', '..b....'],
+  bramble: ['..tTT....', '.t...T...', 't..tT.T..', 't.t..TuT.', 'Tt.T..T.u', 'T..uT.Tu.', 'uT..uT..u'],
   cactus: ['..c..', 'c.cC.', 'c.cC.C', 'cccCCC', '..cC..', '..cC..'],
   berg: ['...w...', '..wwi..', '.wwwiI.', 'wwwiiII'],
   boat: ['...wr...', '..wwrr..', '.wwwrrr.', 'bbbbbbbb', '.BBBBBB.'],
   whale: ['..i.i....', '...i.....', '.nnnnn..n', 'nnnnnnnnn', 'nNwwNNNN.'],
 } as const
 
-type OrnamentKind = keyof typeof DRAWINGS
+export type OrnamentKind = keyof typeof DRAWINGS
 const GROWS: Partial<Record<LandKind, readonly OrnamentKind[]>> = {
   taiga: ['pine'], temperate: ['tree', 'tree', 'pine'], jungle: ['palm', 'tree'], savanna: ['tree'], desert: ['cactus'],
 }
+
+/** What stands on the land and grows, so that the brambles can have it. */
+export const GROWING: ReadonlySet<OrnamentKind> = new Set(Object.values(GROWS).flat())
 
 export interface Ornament { lat: number; lon: number; kind: OrnamentKind }
 

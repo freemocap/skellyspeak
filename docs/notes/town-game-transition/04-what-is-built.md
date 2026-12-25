@@ -1,6 +1,7 @@
 # The village game: what is built, and what is next
 
-- **Status:** Implemented behavior and verification results, 2026-12-24.
+- **Status:** Implemented behavior and verification results, 2026-12-24. The stories, the two currencies and
+  the beginning are described in [07](07-babel-brambles-step-2.md).
 - **Replaces:** the staged roadmap in [03](03-agent-handoff-game-infrastructure.md) as the
   account of where things stand. [01](01-vision-and-behavioral-architecture.md) remains the vision.
 - **Open so far:** the Spanish and Arabic villages (Oaxaca, Andalusia, the Levant, the Maghreb).
@@ -33,29 +34,37 @@ screens replace it entirely; its durable parts (content, format 77, commands) we
 
 ## What a learner can do
 
-1. **Turn a globe** with the real time of day on it, pick an open region, and found a village
-   there. Setup ends here.
+1. **Be told how it began,** and learn to walk, talk and pour in their own village, which speaks their own
+   language. The way out is through the thorns, onto a **globe** with the real time of day on it. There
+   they pick an open region and found a village. All land is overgrown by Babel brambles.
 2. **Walk into the village.** Three layouts (crossroads, harbor, hillside) are drawn from the
    region's own materials, plants, people and season. Its sun and its clock are the real ones. It
    can be heard as well: music of its own, wind, water, birds or crickets, and every footstep.
-3. **Be received.** Somebody new is walked straight up to the guide, who makes them welcome and
-   offers the language's first words (26 phrases, with how they sound) and a few things to know
+3. **Be received.** A new village is asleep: gray, silent and under thorns, except for its welcome
+   center. Somebody new is walked straight up to the guide, who makes them welcome and
+   offers the language's first words (50 phrases, with how they sound) and a few things to know
    about it. The same words open in any conversation; pressing one writes it into the message.
-4. **Visit people.** A visit is the ordinary conversation, held in a window over the village. The
+   People behind the thorns speak too, but only a jumble of letters comes through.
+4. **Wake it up.** Every reply that somebody understands is a dewdrop, and makes one patch of the thorns
+   around them flower and let go. The guide's talk clears three of the five on the square; whoever is
+   stuck there is calling, and can be talked with over the rest. With the last patch color and music
+   come back, and that neighbor walks out.
+5. **Visit people.** A visit is the ordinary conversation, held in a window over the village. The
    window grows out of the card it was opened from. At its top is the room the villager is in, with
    whatever was asked for on the counter; beside it both stand in the village, and what is said
    appears over their heads. They speak first and say goodbye after six replies (three with the
-   guide). Staying longer is always possible. Next time they start from something else.
-5. **Earn coins** for replies the villager understood, for correcting an own message, for meeting
-   somebody, for a finished visit and for a new heart. The window counts them, and they fly from
-   that villager to the purse.
-6. **Spend them** in the shop, whose goods are presents for people, and on seven places to build and
-   improve. Asking for goods in the language costs less, and the shop offers the sentence. Workshop and garden open at
-   village levels 2 and 3. People say thank you for presents in their own language.
-7. **Always know what is next.** One line at the top of the village leads through the first steps,
-   then takes turns: what the coins are enough for, then whoever has just moved in, and otherwise
-   whoever knows the learner least. One visit pays for about one step of building.
-8. **Move between languages by moving.** Walking into a village makes its language, in the variety
+   guide). Staying longer is always possible. Everybody is in the middle of something, which goes on
+   from visit to visit, and six of them leave a decision to the learner that can be seen afterwards.
+6. **Earn coins** for everything else that is practice: messages, correcting an own one, looking
+   things up, looking into what the AI did, practicing aloud, deciding something, finished visits and
+   new hearts. They fly from whoever paid them to the purse.
+7. **Spend them** on improving all seven places, and in the shop, whose goods are presents for
+   people. Asking for goods in the language costs half, and the shop offers the sentence. People say
+   thank you for presents in their own language. Thorns cannot be bought off.
+8. **Always know what is next.** One line at the top of the village leads through the first steps,
+   then takes turns: a talk that was begun, whoever is still stuck, and what the coins are enough for. It
+   says what is going on with them, not only who they are.
+9. **Move between languages by moving.** Walking into a village makes its language, in the variety
    spoken there, the practised one.
 
 The first conversation in a language starts at the easiest level, whoever it is with. There the
@@ -71,10 +80,12 @@ after three finished visits that went well the village offers the next one.
 | Part | Place |
 | --- | --- |
 | Regions, looks, residents, layouts, prices, first words | `content/world/` ([guide](../../../content/world/WORLD_README.md)) |
-| Coins, discounts, levels, tips, length of a visit | `content/policies/behavioral-shaping.yaml` |
-| What a villager is told about the visit | `content/prompts/conversation/visit.yaml`; the scene of each visit is in `village-templates.yaml` |
-| Durable state and rules | `native/src/world/`: `store` (villages), `villagers` (people and their chats), `visits` (where a visit begins and ends), `earnings` (paying for practice), `economy` (spending), `snapshot` (reading) |
-| Tables | Format 77, `native/src/storage/schemas/world_game.sql` |
+| What brings drops, discounts, tips, length of a visit | `content/policies/behavioral-shaping.yaml` |
+| What a villager is told about the visit | `content/prompts/conversation/visit.yaml`; the scene of each visit is in `stories.yaml` |
+| Durable state and rules | `native/src/world/`: `store` (villages), `villagers` (people and their chats), `visits` (where a visit begins and ends), `thorns` (what a reply clears), `wishes` (what was decided), `facts` (what everybody knows), `earnings` (coins for practice), `economy` (spending), `snapshot` (reading) |
+| Tables | Format 77, `native/src/storage/schemas/world_game.sql`; format 78, `village_dewdrops.sql` beside it |
+| The beginning | `ui/src/features/world/beginning/` |
+| Thorns | `ui/src/domain/world/thorns.ts` says where they grow in a village and `overgrowth.ts` on the globe; `art/thorns.ts` draws them; `town/turning.ts` lets them go |
 | Layout, walking, coastline, sun, prices | `ui/src/domain/world/`: no drawing, no React |
 | Pixel art | `ui/src/features/world/art/`: functions that paint into arrays |
 | Scenes | `ui/src/features/world/globe/` and `town/`; `WorldPage` moves between them |
@@ -112,7 +123,7 @@ after three finished visits that went well the village offers the next one.
 - **Nothing that is to be read lies outside.** Names and speech bubbles shift sideways at the edge
   of the view, or of a window over it, and only the tail stays with whoever is speaking
   (`town/pins.ts`). The suggestions share their row before one of them is cut off.
-- **Every small sign says what it is.** Hearts, marks, coins and the village level explain
+- **Every small sign says what it is.** Hearts, marks, drops and how much of a village is open explain
   themselves to whoever points at them (`features/world/Signs.tsx`), with the numbers in force.
 - **The ground can be dragged,** whatever the drag begins on, and the wheel brings it closer. The
   view goes back to the learner as soon as they go somewhere.
@@ -126,14 +137,20 @@ after three finished visits that went well the village offers the next one.
   what is done in the world itself does it. A chat somebody was in the middle of stays put.
 - **Behind another page is not small.** Pages stay mounted and then measure zero by zero. A scene
   keeps the size it had until it is shown again.
-- **Movement has a cause.** People walk routes to places, smoke rises from chimneys, coins fly from
-  whoever paid them. Reduced motion keeps every outcome and drops the travel.
+- **Movement has a cause.** People walk routes to places, smoke rises from chimneys, drops fly from
+  whoever gave them, and thorns let go from where they were poured. Reduced motion keeps every outcome and drops the travel.
 
-### How coins stay honest
+### How drops and coins stay honest
 
-- `world::earnings::settle` pays for understood turns on record, whenever the world is read. The
-  ledger accepts one entry per turn and reason, so repeating it is safe.
-- Opening a conversation pays nothing. Chats with partners who are not villagers pay nothing.
+- A drop is one line for one understood reply, with the place it cleared. How far a place is open is
+  counted from these lines, so nothing can disagree with what was understood.
+- **Asleep and awake are not stored.** A village is awake when its square is open, so every village
+  founded before there were thorns is awake.
+- A whole visit clears at least three patches, also when no AI could judge the replies.
+- `world::earnings::settle` pays for practice on record, whenever the world is read. The ledger
+  accepts one entry per source and reason, so repeating it is safe.
+- Opening a conversation pays nothing. Nothing is paid for that was done before coins came from every
+  kind of practice.
 - A visit is a conversation, and how far it has got is counted from its replies. Nothing extra is
   stored, so it cannot disagree with the chat. One left alone for twelve hours is over. A hello
   nobody answered is no visit: after a quarter of an hour the villager greets afresh.
@@ -151,6 +168,30 @@ looks and residents for the other languages are already there, and drafts of the
 
 **Every line in the phrasebook, Spanish and Arabic included, was drafted without a speaker, and the
 music was written without a musician from the place. Have both looked at before anybody relies on them.**
+
+## Thorns, waking and dewdrops, 2026-12-24
+
+**The currency of this step is gone again;** [07](07-babel-brambles-step-2.md) says what replaced it, and how it
+was checked. This is the record of step 1.
+
+Step 1 of [the design](05-babel-brambles.md), built as [planned](06-babel-brambles-step-1-plan.md) on
+top of version 5.0.0.
+
+| Check | Result |
+| --- | --- |
+| Native tests; format; Clippy; contracts and schemas | 1,069 passed, 5 ignored; all passed |
+| UI tests | 2,961 passed in 353 files |
+| `check:fast`, `npm run build` | Passed |
+| Desktop app, isolated, scripted AI | From the story to a village that is awake, in Oaxaca, Andalusia, the Levant and the Maghreb, and once at phone size; started again; on to a second village |
+| Frame pacing while a village wakes | About 375 frames each time, none slower than 34 ms |
+| A copy of a real save | Its three villages are awake; 152 coins became 19 drops |
+| All 25 regions, asleep in winter and awake in summer | Looked at; each village draws in 0.3 to 0.6 seconds |
+
+Playing it found two faults that the tests had not: on the coast people were drawn under all thorns,
+and the purse showed the change to drops as a loss of 133. Both are fixed and have a test.
+
+Not run: a live AI, a phone, macOS, Linux, a screen reader. The new texts in seven languages are
+drafts that no speaker has read.
 
 ## Not built
 
@@ -207,8 +248,6 @@ nobody has judged the music by ear.
 
 - Villagers show their portrait in the village and an emoji avatar in chat. The chat uses the
   avatar every partner has.
-- Region names and authored labels are translated in the interface; language names follow the
-  app's existing behavior and stay in English in some places.
 - `npm run previews:check` reports 23 errors in nine older previews, and `npm run design-system:check`
   cannot bundle `recording-worklet.ts?worker&url`. Both fail identically at commit `a0825d25`,
   before this work.

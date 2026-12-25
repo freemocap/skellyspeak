@@ -1,10 +1,11 @@
 import type { Atlas } from '../../../domain/world/atlas'
 import { darkness, sunHeight, sunOverhead, type SunPosition } from '../../../domain/world/sun'
 import { edgeOf, toCanvas } from '../art/canvas'
+import { WALK_FRAMES } from '../art/people'
 import type { RampName } from '../art/palette'
 import { NOTHING_COVERED, type Covered } from '../covered'
 import { LEAN, REST, approach, fitStage, nearestTurn, newOrbit, over, steady, type Orbit, type Stage } from './orbit'
-import { FLAG_FRAMES, flag, hamlet, ornamentArt, placeOrnaments, project, type Ornament } from './ornaments'
+import { FLAG_FRAMES, GROWING, flag, hamlet, ornamentArt, placeOrnaments, project, type Ornament } from './ornaments'
 import type { Planet, PlanetView } from './planet'
 import { HORIZON, createGlobeView, type Standing } from './view'
 
@@ -20,6 +21,8 @@ export interface Place {
   open: boolean
   /** Set once the learner has a village here. */
   settled: { level: number; wall: RampName; roof: RampName } | null
+  /** How far around it the brambles have let go, in degrees; 0 where they have not. */
+  clearing: number
 }
 
 export interface GlobeEvents {
@@ -45,6 +48,11 @@ export interface GlobeEngine {
   point: (id: string | null) => void
   /** Fall towards a place; whatever covers the view hides the landing. */
   dive: (id: string) => void
+  /** The world before there were any brambles, seen low over its edge, with somebody walking along
+   * it. `from` is where they will come from. */
+  remember: (from: { lat: number; lon: number }, wanderer: HTMLCanvasElement) => void
+  /** They come, over all of it within so many seconds, while the view rises. `done` once they have it. */
+  overrun: (seconds: number, done: () => void) => void
   turn: (east: number, north: number) => void
   lean: (factor: number) => void
   pin: (id: string, element: HTMLElement | null) => void
@@ -52,13 +60,16 @@ export interface GlobeEngine {
 }
 
 interface Tag { element: HTMLElement; width: number; height: number; shown: boolean }
-interface Ship extends Ornament { art: readonly HTMLCanvasElement[]; shade: number }
+interface Ship extends Ornament { art: readonly HTMLCanvasElement[]; shade: number; /** The brambles have it. */ wild: boolean }
 
 const DEGREES = 180 / Math.PI
 const REACH = 30
 const TAP = 6
 /** How long the globe is left alone before it starts to turn by itself. */
 const IDLE = 2.2
+/** The world before the brambles: how close it is, how far down the scene its edge lies, how fast it
+ * turns in degrees a second, and how many steps a second somebody takes on it. */
+const BEFORE = { close: 1.7, edge: 0.46, turn: 4, steps: 5 }
 
 export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
   canvas: HTMLCanvasElement
@@ -86,6 +97,9 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
   let places: readonly Place[] = []
   let dark = new Map<string, boolean>()
   let ships: Ship[] = []
+  let brambles: readonly HTMLCanvasElement[] = []
+  /** The clearings the planet was last painted with. */
+  let cleared = ''
   let sun: SunPosition = { lat: 0, lon: 0 }
   let at = new Date(0)
   let chosen: { id: string; since: number } | null = null
@@ -106,6 +120,9 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
   let movedAt = 0
   let spread = 0
   let stale = true
+  /** How far the brambles have come. Until they set off there is no telling how long they take. */
+  let coming: { grow: (share: number) => (lat: number, lon: number) => boolean; from: { lat: number; lon: number }; share: number; painted: number; seconds: number | null; done: () => void } | null = null
+  let wanderer: HTMLCanvasElement | null = null
 
   const css = () => stage.zoom / ratio
   const planetView = (): PlanetView => ({ lat: orbit.lat, lon: orbit.lon, radius: stage.radius * orbit.close, cx: stage.cx + orbit.dx, cy: stage.cy + orbit.dy })
@@ -133,6 +150,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
 
   function step(seconds: number): void {
     clock += seconds
+    if (coming?.seconds === null) { if (!still) orbit.lon += seconds * BEFORE.turn } else if (coming) comeOver(coming, coming.seconds, seconds)
     const free = pointers.size === 0
     if (goal && free) {
       if (still) { Object.assign(orbit, goal); goal = null; stale = true } else if (!approach(orbit, speed, goal, rate, seconds)) goal = null
@@ -161,16 +179,35 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
     if ((sortDue -= seconds) <= 0) { sortDue = 0.12; arrange() }
   }
 
+  function takeOver(has: (lat: number, lon: number) => boolean): void {
+    for (const ship of ships) ship.wild = GROWING.has(ship.kind) && has(ship.lat, ship.lon)
+    stale = true
+  }
+
+  function comeOver(now: NonNullable<typeof coming>, takes: number, seconds: number): void {
+    now.share = still ? 1 : Math.min(1, now.share + seconds / takes)
+    // Often enough to look like growing, and seldom enough to cost nothing.
+    if (now.share < 1 && now.share - now.painted < 0.012) return
+    now.painted = now.share
+    // Slow at first, and then everywhere at once.
+    takeOver(now.grow(now.share ** 1.5))
+    if (now.share === 1) { coming = null; now.done() }
+  }
+
+  /** Where the middle of the planet has to be for its edge to lie low in the scene. */
+  const lowered = () => stage.height * BEFORE.edge + stage.radius * BEFORE.close - stage.cy
+
   function render(): void {
     const seen = planetView()
     const wave = still ? 0 : Math.floor(clock * 6)
     const picked = pointed ?? hovered
     const standing: Standing[] = ships.map((ship, index) => {
       const afloat = ship.kind === 'boat' || ship.kind === 'whale' || ship.kind === 'berg'
-      return { lat: ship.lat, lon: ship.lon, art: ship.art[ship.shade], lift: afloat && !still ? Math.sin(clock * 1.4 + index) * 0.7 - 0.7 : 0 }
+      return { lat: ship.lat, lon: ship.lon, art: (ship.wild ? brambles : ship.art)[ship.shade], lift: afloat && !still ? Math.sin(clock * 1.4 + index) * 0.7 - 0.7 : 0 }
     })
     for (const [index, place] of places.entries()) standing.push({ lat: place.lat, lon: place.lon, art: artOf(place, wave + index), picked: place.id === picked || place.id === chosen?.id, chosen: place.id === chosen?.id ? chosen.since : null })
-    view.draw({ stage, view: seen, sun, clock, turned: orbit.lon - started, still, standing })
+    const setOut = coming?.seconds === null && !still
+    view.draw({ stage, view: seen, sun, clock, turned: orbit.lon - started, still, standing, wanderer: wanderer && { sheet: wanderer, heading: setOut ? 'right' : 'down', frame: setOut ? Math.floor(clock * BEFORE.steps) % WALK_FRAMES : 0 } })
     for (const [id, tag] of tags) {
       const place = find(id)
       if (!tag.shown || !place) continue
@@ -311,6 +348,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       // On its way there it keeps going, to where the place is now. At rest it holds on to it.
       if (place && goal) goal = aimAt(place, goal.close)
       else if (place) orbit = aimAt(place, orbit.close)
+      if (coming?.seconds === null) orbit.dy = lowered()
       arrange()
       // Resizing clears the canvas, so fill it again before anybody sees.
       if (ships.length > 0) render()
@@ -322,7 +360,14 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       places = next
       if (ships.length === 0) {
         const art = ornamentArt()
-        ships = placeOrnaments(atlas, next).map(ornament => ({ ...ornament, art: art[ornament.kind].map(toCanvas), shade: 0 }))
+        ships = placeOrnaments(atlas, next).map(ornament => ({ ...ornament, art: art[ornament.kind].map(toCanvas), shade: 0, wild: false }))
+        brambles = art.bramble.map(toCanvas)
+      }
+      const clearings = next.filter(({ clearing }) => clearing > 0).map(({ lat, lon, clearing }) => ({ lat, lon, reach: clearing }))
+      const key = JSON.stringify(clearings)
+      if (key !== cleared) {
+        cleared = key
+        takeOver(planet.overgrow(clearings))
       }
       // Outlines are made ahead of time, so the first hover does not hitch.
       for (const place of next) edgeOf(artOf(place, 0))
@@ -374,6 +419,26 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       rate = 4.6
       goal = still ? null : { ...newOrbit(steady(place.lat), nearestTurn(orbit.lon, place.lon), LEAN.landing) }
       arrange()
+    },
+    remember(from, somebody) {
+      const grow = planet.overrun(from)
+      coming = { grow, from, share: 0, painted: 0, seconds: null, done() {} }
+      takeOver(grow(0))
+      cleared = ''
+      wanderer = somebody
+      orbit = { ...newOrbit(steady(from.lat - 8), from.lon - 32, BEFORE.close), dy: lowered() }
+      started = orbit.lon
+      goal = null
+      home = null
+    },
+    overrun(seconds, done) {
+      if (!coming) return
+      Object.assign(coming, { seconds, done })
+      const { lat, lon } = coming.from
+      home = nearestTurn(orbit.lon, lon - 16)
+      goal = newOrbit(steady(lat - 8), home)
+      // As long as they take, so that nothing has come to rest before they have it all.
+      rate = 5 / seconds
     },
     turn(east, north) {
       goal = { ...(goal ?? orbit), lon: (goal ?? orbit).lon + east / orbit.close, lat: steady((goal ?? orbit).lat + north / orbit.close) }

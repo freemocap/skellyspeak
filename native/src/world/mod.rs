@@ -4,13 +4,16 @@
 pub(crate) mod commands;
 mod earnings;
 pub mod economy;
+mod facts;
 mod levels;
 pub mod snapshot;
 pub mod store;
 #[cfg(test)]
 mod tests;
+pub(crate) mod thorns;
 pub mod villagers;
 pub(crate) mod visits;
+mod wishes;
 
 use crate::configuration::{
     behavioral_shaping::BehavioralShapingPolicy,
@@ -67,7 +70,11 @@ pub struct WorldCatalog {
 pub struct VillageBuildingView {
     pub slot_id: String,
     pub archetype_id: String,
+    /// 0 while thorns have it.
     pub tier: u32,
+    /// Patches of thorns that have let go, and how many it had.
+    pub cleared: u32,
+    pub thorns: u32,
     pub custom_name: Option<String>,
     pub updated_at: String,
 }
@@ -87,6 +94,18 @@ pub struct VillageNpcView {
     pub friendship_xp: u32,
     /// Whole hearts this friendship has filled; somebody new has none.
     pub hearts: u32,
+    /// Thorns do not have their place, so they can come and go.
+    pub free: bool,
+    /// They can be talked with, over the thorns if need be.
+    pub within_reach: bool,
+    /// What is going on with them. Interface text; {name} is what they are called.
+    pub scene: String,
+    /// What they are about to say first, where that is written already and no AI is asked for it.
+    pub first_line: Option<String>,
+    /// They want the learner to decide something, and nobody else will.
+    pub asks: bool,
+    /// The place where thorns let go next when they understand something. None are left without one.
+    pub clears: Option<String>,
     pub story_hooks: Vec<String>,
     pub last_visited_at: Option<String>,
     /// Understood turns with this person that have not been used for a purchase.
@@ -97,6 +116,17 @@ pub struct VillageNpcView {
     pub visit_open: bool,
     /// How many replies a visit with them has, the goodbye included.
     pub visit_replies: u32,
+    /// Replies understood at the visit that is open, or was last.
+    pub visit_understood: u32,
+}
+
+/// One thing that was decided, and that can be seen in the village.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct WishView {
+    pub id: String,
+    /// A phrase of the phrasebook.
+    pub option: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -110,18 +140,19 @@ pub struct VillageView {
     pub variety_id: String,
     pub globe_lat: f64,
     pub globe_lon: f64,
-    pub town_level: u32,
-    pub town_xp: u32,
     /// The level somebody met here now would talk at.
     pub difficulty: Difficulty,
     /// The one after it, once visits have gone well enough to offer it.
     pub next_difficulty: Option<Difficulty>,
-    pub local_momentum: u32,
     #[ts(type = "Record<string, unknown>")]
     pub flavor: serde_json::Value,
     pub created_at: String,
     pub last_visited_at: String,
     pub revision: i32,
+    /// Its square is open. Until then everything but the welcome center lies behind thorns.
+    pub awake: bool,
+    /// What the learner has decided for people here by saying it.
+    pub wishes: Vec<WishView>,
     pub buildings: Vec<VillageBuildingView>,
     pub npcs: Vec<VillageNpcView>,
 }
@@ -178,8 +209,6 @@ pub struct WorldSnapshot {
     pub session_id: String,
     #[ts(type = "number")]
     pub coin_balance: i64,
-    /// Coins the welcome still takes off the next upgrade; 0 once it is used.
-    pub upgrade_discount: u32,
     pub active_village_id: Option<String>,
     pub villages: Vec<VillageView>,
     pub inventory: Vec<InventoryItemView>,
@@ -235,9 +264,6 @@ pub struct UpgradeBuildingResult {
     pub slot_id: String,
     pub new_tier: u32,
     pub coins_spent: u32,
-    pub first_upgrade_discount: u32,
-    /// Villagers who moved in with the new building.
-    pub arrived: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

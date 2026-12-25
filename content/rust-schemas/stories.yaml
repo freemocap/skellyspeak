@@ -1,0 +1,99 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  StoryScene:
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+      scene:
+        description: The same for the AI that speaks for them. May name {village} and {stock}.
+        type: string
+      title:
+        description: What is going on, for whoever is about to walk up. Interface text; {name} is the villager.
+        type: string
+    required:
+    - id
+    - scene
+    - title
+    type: object
+  VillagerStory:
+    additionalProperties: false
+    properties:
+      first:
+        anyOf:
+        - $ref: '#/definitions/StoryScene'
+        - type: 'null'
+        default: null
+        description: The very first visit, for whoever has one like no other.
+      freed:
+        anyOf:
+        - $ref: '#/definitions/StoryScene'
+        - type: 'null'
+        default: null
+        description: The first visit after the brambles let go of their place.
+      later:
+        description: After that, in turn.
+        items:
+          $ref: '#/definitions/StoryScene'
+        type: array
+      thorns:
+        description: While the brambles have their place, in turn. For whoever never lost theirs, while the brambles have anybody's.
+        items:
+          $ref: '#/definitions/StoryScene'
+        type: array
+      villager:
+        type: string
+    required:
+    - later
+    - thorns
+    - villager
+    type: object
+  Wish:
+    additionalProperties: false
+    description: Something the learner decides for a villager by saying it. The village shows it from then on.
+    properties:
+      fact:
+        description: What the AI knows about it afterward; {choice} is what the chosen phrase means.
+        type: string
+      id:
+        type: string
+      options:
+        description: Phrases of the phrasebook.
+        items:
+          type: string
+        type: array
+      scene:
+        description: The scene that asks for it.
+        type: string
+      villager:
+        type: string
+    required:
+    - fact
+    - id
+    - options
+    - scene
+    - villager
+    type: object
+properties:
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0.0
+    type: integer
+  villagers:
+    items:
+      $ref: '#/definitions/VillagerStory'
+    type: array
+  wishes:
+    items:
+      $ref: '#/definitions/Wish'
+    type: array
+required:
+- revision
+- schema_version
+- villagers
+- wishes
+title: Stories
+type: object

@@ -13,10 +13,10 @@ try {
       await new Promise(resolve => setTimeout(resolve, 50))
     }
   }
-  await wait(`!!document.querySelector('.language-choice-start')`)
+  await wait(`!!document.querySelector('.opening-begin:not(:disabled)')`)
   await session.connection.evaluate(`document.querySelector('#workflow-recorder button').click()`)
   await wait(`document.querySelector('#workflow-recorder span')?.textContent==='Workflow recording: recording'`)
-  await session.connection.evaluate(`document.querySelector('.language-choice-start').click()`)
+  await session.connection.evaluate(`document.querySelector('.opening-begin:not(:disabled)').click()`)
   await wait(`Array.from(document.querySelectorAll('#root button')).some(e=>e.textContent==='Continue'&&!e.disabled)`)
   await session.connection.evaluate(`window.dispatchEvent(new ErrorEvent('error',{message:'Injected checkpoint failure'}));document.querySelectorAll('#workflow-recorder button')[1].click()`)
   await assert.rejects(session.waitForCompletion(), /Unhandled browser error/)

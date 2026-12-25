@@ -61,7 +61,7 @@ describe('a conversation in the village', () => {
       await reply()
       expect(marks()).toHaveAccessibleName(`Replies on this visit: ${said} of ${whole}`)
     }
-    expect(screen.getByRole('button', { name: /^Earned on this visit: \d+ coins$/ })).toBeInTheDocument()
+    expect(screen.getByRole('banner').querySelectorAll('[data-mark=drop]')).toHaveLength(whole)
     fireEvent.click(goodbye()!)
     expect(onLeave).toHaveBeenCalledOnce()
   })
@@ -94,12 +94,12 @@ describe('what the learner could say', () => {
     const { hears, onWrite } = await talk(GUIDE)
     // It keeps its place until then, so that nothing jumps.
     expect(lines()!.closest('[data-waiting]')).not.toBeNull()
-    const meet = phrases.openers.find(opener => opener.id === 'meet')!
-    hears(meet.text.replace('{name}', nameOf('guide')))
+    const meet = phrases.openers.find(opener => opener.id === 'guide-arrival')!
+    hears(meet.text)
     expect(lines()!.closest('[data-waiting]')).toBeNull()
     expect(within(lines()!).getAllByRole('button').map(button => button.textContent)).toEqual(meet.answers.map(({ text, meaning }) => text + meaning))
     fireEvent.click(within(lines()!).getAllByRole('button')[0])
-    expect(onWrite).toHaveBeenCalledExactlyOnceWith('Me llamo ', false)
+    expect(onWrite).toHaveBeenCalledExactlyOnceWith('Sí', true)
   })
 
   it('is a way of saying so when they cannot follow anything else', async () => {
@@ -112,6 +112,30 @@ describe('what the learner could say', () => {
     const { hears } = await talk(GUIDE, { difficulty: 'intermediate' })
     hears('La plaza está llena de gente hoy.')
     expect(lines()).not.toBeInTheDocument()
+  })
+})
+
+describe('over the thorns', () => {
+  const nth = (villager: string) => `village-1:${villager}`
+  const thorns = () => document.querySelectorAll('.room-thorn:not(.letting-go)').length
+
+  it('one clump goes with every reply they understand, and the sign counts along', async () => {
+    const { reply } = await talk(nth('barista'), { cleared: { cafe: 5 } })
+    expect(screen.getByRole('banner')).toHaveTextContent(`${nameOf('barista')} has lost track of time.`)
+    expect(screen.getByRole('button', { name: 'Thorns: 5 of 8 patches gone' })).toBeInTheDocument()
+    expect(thorns()).toBe(3)
+    await reply()
+    expect(thorns()).toBe(2)
+    expect(document.querySelectorAll('.room-thorn.letting-go')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Thorns: 6 of 8 patches gone' })).toBeInTheDocument()
+  })
+
+  it('whoever is free clears them somewhere else', async () => {
+    const { reply } = await talk(GUIDE)
+    expect(thorns()).toBe(0)
+    expect(screen.getByRole('button', { name: 'Thorns: 0 of 8 patches gone' })).toBeInTheDocument()
+    await reply()
+    expect(screen.getByRole('button', { name: 'Thorns: 1 of 8 patches gone' })).toBeInTheDocument()
   })
 })
 
@@ -133,6 +157,6 @@ describe('coming for something in the shop', () => {
     const { reply } = await talk(KEEPER, { errand: dearest.id, coins: 0 })
     await reply()
     expect(screen.queryByRole('button', { name: /^Buy it/ })).not.toBeInTheDocument()
-    expect(screen.getByText(new RegExp(`more coins for: ${dearest.label}$`))).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(`more coins? for: ${dearest.label}$`))).toBeInTheDocument()
   })
 })

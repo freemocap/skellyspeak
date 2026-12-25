@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
 import { translatedName } from '../../../domain/localization'
+import { openPlaces } from '../../../domain/world/economy'
 import type { CreateVillageInput, WorldCatalog, WorldSnapshot } from '../../../generated/contracts'
 import { useReducedMotion } from '../../../platform/appearance/motion'
 import { unlockRewardAudio } from '../../../platform/audio/reward-sounds'
@@ -9,6 +10,7 @@ import { Coins } from '../Counters'
 import type { Covered } from '../covered'
 import { Glyph } from '../PixelArt'
 import { SoundButton } from '../SoundButton'
+import { ClosedPlace } from './ClosedPlace'
 import { createGlobeEngine, type GlobeEngine, type GlobeEvents } from './engine'
 import { FoundVillage } from './FoundVillage'
 import { PostcardStrip, type Destination } from './PostcardStrip'
@@ -20,8 +22,9 @@ export interface GlobeHandle { dive: (regionId: string) => void }
 const TURN = { ArrowLeft: [-14, 0], ArrowRight: [14, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] } as const
 
 /** The planet with every place on it. Pressing one the learner has settled goes
- * there; pressing any other opens what a village there would be like. */
-export function GlobeScene({ catalog, snapshot, busy, active, now, language: practising, arriving, showing, onReady, onFailed, onVisit, onFound, onRules, handle }: {
+ * there; pressing any other opens what a village there would be like, or what can be
+ * done until there is one. */
+export function GlobeScene({ catalog, snapshot, busy, active, now, language: practising, arriving, showing, onReady, onFailed, onVisit, onFound, onLearn, onRules, handle }: {
   catalog: WorldCatalog
   snapshot: WorldSnapshot
   busy: boolean
@@ -37,6 +40,8 @@ export function GlobeScene({ catalog, snapshot, busy, active, now, language: pra
   onFailed: (error: unknown) => void
   onVisit: (villageId: string) => void
   onFound: (input: CreateVillageInput) => void
+  /** Goes to talk in a language that has no village yet. */
+  onLearn: (language: string, variety: string) => void
   onRules: () => void
   handle: (globe: GlobeHandle | null) => void
 }) {
@@ -64,17 +69,17 @@ export function GlobeScene({ catalog, snapshot, busy, active, now, language: pra
   }, [catalog, villages, activeVillageId, practising, tr])
   const places = useMemo(() => destinations.map(({ region, village, open }) => ({
     id: region.id, lat: region.coordinates.lat, lon: region.coordinates.lon, open, cloth: open ? region.look.accents[0] : 'grey' as const,
-    settled: village ? { level: village.townLevel, wall: region.look.paints[0], roof: region.look.roof_paint } : null,
+    settled: village ? { level: Math.max(1, openPlaces(village).open - 3), wall: region.look.paints[0], roof: region.look.roof_paint } : null,
+    // A village that is asleep has little more than its welcome center.
+    clearing: !village ? 0 : village.awake ? 5 + openPlaces(village).open : 3,
   })), [destinations])
   const active_ = villages.find(village => village.id === activeVillageId) ?? null
 
   const go = useCallback((destination: Destination) => {
     unlockRewardAudio()
     if (destination.village) onVisit(destination.village.id)
-    else if (destination.open) setChosen(destination.region.id)
-    // Nobody lives there yet: its name says so, and that is all there is.
-    else engine?.point(destination.region.id)
-  }, [engine, onVisit])
+    else setChosen(destination.region.id)
+  }, [onVisit])
 
   const events = useRef<GlobeEvents>({ over() {}, pressed() {} })
   events.current = {
@@ -132,7 +137,7 @@ export function GlobeScene({ catalog, snapshot, busy, active, now, language: pra
     return () => window.removeEventListener('keydown', press)
   }, [active, engine])
 
-  const founding = destinations.find(entry => entry.region.id === chosen && !entry.village)
+  const looked = destinations.find(entry => entry.region.id === chosen && !entry.village)
   return <section ref={scene} className="world-scene globe" aria-label={tr('World map')}>
     <canvas ref={canvas} className="globe-canvas" aria-hidden="true" />
     {engine && <div className="globe-tags" aria-hidden="true">
@@ -148,6 +153,8 @@ export function GlobeScene({ catalog, snapshot, busy, active, now, language: pra
       {villages.length > 0 && <span className="world-chip"><span className="sr-only">{tr('Coins')}</span><Coins amount={snapshot.coinBalance} /></span>}
     </header>
     <PostcardStrip destinations={destinations} catalog={catalog} now={now} chosen={chosen} onPoint={id => engine?.point(id)} onPick={go} />
-    {founding && <FoundVillage key={founding.region.id} destination={founding} catalog={catalog} now={now} busy={busy} onFound={onFound} onClose={close} onCover={cover} />}
+    {looked && (looked.open
+      ? <FoundVillage key={looked.region.id} destination={looked} catalog={catalog} now={now} busy={busy} onFound={onFound} onClose={close} onCover={cover} />
+      : <ClosedPlace key={looked.region.id} destination={looked} catalog={catalog} now={now} onLearn={onLearn} onClose={close} onCover={cover} />)}
   </section>
 }

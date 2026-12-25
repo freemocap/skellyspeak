@@ -8,11 +8,12 @@ import { bundledLanguages } from '../../tests/fixtures/languages'
 import { createWorkspaceStandIn, type WorkspaceOptions, type WorkspaceStandIn } from '../../tests/fixtures/workspace'
 import { createWorldStandIn, worldCatalog } from '../../tests/fixtures/world'
 import { phrasesFor } from '../domain/world/phrasebook'
-import type { Command, EffortAward } from '../generated/contracts'
+import type { Command, EffortAward, Preferences } from '../generated/contracts'
 import { bindRewardOrigin, publishEffortAwards } from '../platform/ipc/reward-origin'
 import { loadLanguages } from '../platform/ipc/tauri'
 import { initStores } from '../state/init'
 import { useNavigationStore } from '../state/navigation/navigation'
+import { useOnboardingStore } from '../state/settings/onboarding'
 import { useSettingsStore } from '../state/settings/settings'
 import { useWorldStore } from '../state/world/world'
 import App from './App'
@@ -26,7 +27,7 @@ vi.setConfig({ testTimeout: 60_000 })
 vi.mock('../features/world/globe/studio', async () => {
   const { buildAtlas } = await import('../domain/world/atlas')
   const atlas = buildAtlas(180, 90)
-  return { drawPlanet: async () => ({ atlas, planet: { paint() {} } }) }
+  return { drawPlanet: async () => ({ atlas, planet: { paint() {}, overgrow: () => () => false, overrun: () => () => () => false } }) }
 })
 
 const KEEPER = 'village-1:shopkeeper'
@@ -87,17 +88,15 @@ it('goes from the village into a conversation, and home with what it earned', as
   expect(chat()).toHaveTextContent(name)
   await until(() => expect(said()).toHaveLength(1))
   await until(() => expect(chat()).toHaveTextContent(said()[0]))
-  expect(said()[0]).toContain(name)
   await until(() => expect(overhead()).toBe(said()[0]))
 
   // One reply that was understood pays, and says so where it was earned.
   say('Hola, busco pan.')
   await until(() => expect(said()).toHaveLength(3))
   await until(() => expect(overhead()).toBe(said()[2]))
-  const earned = pay.coins_per_understood_turn + pay.coins_per_first_meeting
-  await until(() => within(chat()).getByRole('button', { name: `Earned on this visit: ${earned} coins` }))
+  await until(() => expect(chat().querySelectorAll('[data-mark=drop]')).toHaveLength(1))
   // The coins are counted into the purse right there.
-  await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${onboarding.starting_coins + earned} coins` }))
+  await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${onboarding.starting_coins + pay.coins_per_message} coins` }))
 
   fireEvent.click(within(chat()).getByRole('button', { name: 'Back to Oaxaca Valley' }))
   await until(() => expect(town()).not.toHaveAttribute('data-talking'))
@@ -115,7 +114,7 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
   await start({ world: createWorldStandIn({ villages: ['oaxaca-valley'] }) })
   const guide = named('guide')
   const first = 'conversation-village-1:guide'
-  await until(() => within(town()).getByRole('button', { name: `Say hello to ${guide} at the welcome center` }))
+  await until(() => within(town()).getByRole('button', { name: `${guide} has never met a skeleton.` }))
   await talkTo(guide)
   await until(() => expect(said(first)).toHaveLength(1))
 
@@ -125,8 +124,8 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
   expect(draft()).toHaveValue('Me llamo ')
   // So does an answer to what was just asked.
   fireEvent.change(draft()!, { target: { value: '' } })
-  fireEvent.click(within(chat()).getByRole('button', { name: /^Me llamo …/ }))
-  expect(draft()).toHaveValue('Me llamo ')
+  fireEvent.click(within(chat()).getByRole('button', { name: /^Un poco/ }))
+  expect(draft()).toHaveValue('Un poco')
 
   for (let reply = 1; reply <= visits.guide_replies; reply += 1) {
     expect(within(chat()).queryByRole('button', { name: 'Say goodbye' })).not.toBeInTheDocument()
@@ -135,12 +134,12 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
   }
   fireEvent.click(within(chat()).getAllByRole('button', { name: 'Say goodbye' })[0])
 
-  // They say goodbye as people here do, and the village sends the learner to a neighbor.
+  // They say goodbye as people here do, and the village sends the learner to whoever needs them.
   const { farewell } = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!
   await until(() => within(town()).getByText(farewell.text))
   await until(() => within(town()).getByText(`You finished a visit with ${guide}.`))
-  await until(() => within(town()).getByRole('button', { name: `Say hello to ${named('greeter-neighbor')}` }))
-  const earned = visits.guide_replies * pay.coins_per_understood_turn + pay.coins_per_first_meeting + pay.coins_per_finished_visit
+  await until(() => within(town()).getByRole('button', { name: `${named('shopkeeper')} needs a new awning.` }))
+  const earned = visits.guide_replies * pay.coins_per_message + pay.coins_per_finished_visit
   await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${onboarding.starting_coins + earned} coins` }))
 
   // Another visit is another conversation, and it begins with a hello.
@@ -206,23 +205,78 @@ it('practises the language of the village it is in, and goes where a chosen one 
   expect(chat()).toHaveAttribute('aria-hidden', 'true')
 })
 
-it('takes a new learner from setup to the map, and on to the way their village speaks', async () => {
-  await start({ preferences: { onboarding: 'not_started', onboardingRequired: true, myLanguages: [] } })
-  fireEvent.click(await until(() => screen.getByRole('checkbox', { name: 'Learn Español (Spanish)' })))
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
-  fireEvent.click(await until(() => screen.getByRole('button', { name: 'Set up later' })))
+const NEW: Partial<Preferences> = { onboarding: 'not_started', onboardingRequired: true, myLanguages: [] }
+/** Press a button once it can be pressed. */
+const press = async (name: string | RegExp) => { fireEvent.click(await until(() => { const button = screen.getByRole('button', { name }); expect(button).toBeEnabled(); return button })) }
+
+it('takes a new learner through the beginning to the map, and asks for a sign-in when somebody waits for an answer', async () => {
+  await start({ preferences: NEW, signedOut: true })
+  await press('Begin')
+  expect(screen.getByText('One night, people stopped understanding each other.')).toBeVisible()
+  await press('Continue')
+  expect(screen.getByText(/By morning they had the whole world/)).toBeVisible()
+  await press('Continue')
+
+  // Where they come from everybody speaks their language, so nothing lets go.
+  await until(() => screen.getByRole('region', { name: 'Maple Harbor' }))
+  await press('See what June has found')
+  const june = await until(() => screen.getByRole('dialog', { name: 'June' }))
+  expect(june).toHaveTextContent('The road is gone.')
+  await press('Continue')
+  await press('Pour the dew')
+  await until(() => expect(june).toHaveTextContent('Nothing. They only let go where somebody is understood'))
+  await press('Continue')
+  await press('Continue')
+  await press('Walk into the thorns')
+
   const map = await until(() => screen.getByRole('region', { name: 'World map' }))
   await until(() => expect(map).toBeVisible())
   expect(chat()).toHaveAttribute('aria-hidden', 'true')
-  const picker = screen.getByRole('button', { name: 'Target language' })
-  expect(useSettingsStore.getState().settings).toMatchObject({ target_language: 'spanish', target_variety: 'spanish-spain' })
-  expect(picker).toHaveTextContent('Spain')
-
-  // Setup left an empty chat behind. Nothing in it speaks for Spain.
-  fireEvent.click(await until(() => within(map).getByRole('button', { name: /^Oaxaca Valley/ })))
   await until(() => expect(document.querySelector('.passage')).toHaveAttribute('data-state', 'open'))
-  fireEvent.click(await until(() => screen.getByRole('button', { name: 'Settle here' })))
+
+  // An empty chat was there already. Nothing in it speaks for Spain.
+  const picker = screen.getByRole('button', { name: 'Target language' })
+  fireEvent.click(await until(() => within(map).getByRole('button', { name: /^Oaxaca Valley/ })))
+  await press('Settle here')
   await until(town)
   await until(() => expect(picker).toHaveTextContent('Mexico'))
   expect(useSettingsStore.getState().settings).toMatchObject({ target_language: 'spanish', target_variety: 'spanish-mexico' })
+
+  // The guide comes to meet them, and what they say first can be read before there is any AI.
+  const guide = named('guide')
+  fireEvent.click(within(await until(() => screen.getByRole('dialog', { name: guide }))).getByRole('button', { name: 'Talk' }))
+  const offer = await until(() => screen.getByRole('region', { name: `Sign in to answer ${guide}` }))
+  heldInTown()
+  const hello = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!.openers.find(opener => opener.id === 'guide-arrival')!.text
+  expect(chat()).toHaveTextContent(hello)
+  await until(() => expect(overhead()).toBe(hello))
+  expect(chat().querySelector('.composer')).toBeNull()
+  expect(starts()).toHaveLength(0)
+  // Signing in is all it takes: then they really say it, and can be answered.
+  fireEvent.click(within(offer).getByRole('button', { name: 'Sign in with Google' }))
+  await until(() => expect(said('conversation-village-1:guide')).toEqual([hello]))
+  expect(chat().querySelector('.composer')).not.toBeNull()
+  expect(starts()).toHaveLength(1)
+})
+
+it('skips the beginning on request, and has nobody start out practising their own language', async () => {
+  await start({ preferences: { ...NEW, interfaceLocale: 'spanish', explanationLanguage: 'spanish' } })
+  await press('Empezar')
+  await press('Saltar')
+  await until(() => expect(screen.getByRole('region', { name: 'Mapa del mundo' })).toBeVisible())
+  expect(useSettingsStore.getState().settings).toMatchObject({ target_language: 'arabic', native_language: 'spanish', interface_locale: 'spanish' })
+  // Whoever speaks something new to them comes first.
+  expect(document.querySelector('.postcards .postcard')).toHaveTextContent('Árabe')
+})
+
+it('tells the beginning again without touching anything, in whatever language is chosen there', async () => {
+  await start({ world: createWorldStandIn({ villages: ['oaxaca-valley'] }) })
+  await until(town)
+  await act(async () => { await useOnboardingStore.getState().tellAgain() })
+  fireEvent.change(await until(() => screen.getByRole('combobox', { name: 'App language' })), { target: { value: 'german' } })
+  await press('Anfangen')
+  await press('Überspringen')
+  await until(() => expect(town()).toBeVisible())
+  expect(useSettingsStore.getState().settings).toMatchObject({ target_language: 'spanish', native_language: 'german', interface_locale: 'german' })
+  expect(useWorldStore.getState().snapshot?.villages).toHaveLength(1)
 })

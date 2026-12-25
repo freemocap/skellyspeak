@@ -4,7 +4,7 @@ Status: implemented; verification results below. Approved direction: preserve
 workspace history through consecutive upgrades beginning at format 45. This
 supersedes the previous development reset policy for supported workspaces.
 
-Current format: **77**; see [format 77](#format-77-villages-and-coins) for the latest step. Format 72 → 73 marks compatibility for the learner-owned Appearance motion preference. Existing JSON remains unchanged; an absent motion value means Follow system. The marker prevents older builds from opening a workspace after the new field is saved. Format 71 → 72 adds workspace-owned daily streak facts and presentation claims. It starts empty, retains activity after source-message deletion, and changes no existing XP or evidence. Format 70 → 71 makes cache payload ownership graph-only. Format 69 → 70 gives native assessment receipts explicit producer engine/run ownership. Format 68 → 69 adds message-owned native helper requests for explicit regeneration. Format 67 → 68 adds workspace-owned native engines and bounded reading projections. Format 66 → 67 adds message-owned native playback requests and a read-only union of conversation run owners. Format 65 → 66 is a no-op compatibility marker retained for development workspaces that may already have opened at 66. It changes no data, checkpoint contracts or SQL ownership. Format 64 → 65 adds native consumer-owned audio delivery
+Current format: **78**; see [format 78](#format-78-dewdrops-beside-coins) for the latest step. Format 72 → 73 marks compatibility for the learner-owned Appearance motion preference. Existing JSON remains unchanged; an absent motion value means Follow system. The marker prevents older builds from opening a workspace after the new field is saved. Format 71 → 72 adds workspace-owned daily streak facts and presentation claims. It starts empty, retains activity after source-message deletion, and changes no existing XP or evidence. Format 70 → 71 makes cache payload ownership graph-only. Format 69 → 70 gives native assessment receipts explicit producer engine/run ownership. Format 68 → 69 adds message-owned native helper requests for explicit regeneration. Format 67 → 68 adds workspace-owned native engines and bounded reading projections. Format 66 → 67 adds message-owned native playback requests and a read-only union of conversation run owners. Format 65 → 66 is a no-op compatibility marker retained for development workspaces that may already have opened at 66. It changes no data, checkpoint contracts or SQL ownership. Format 64 → 65 adds native consumer-owned audio delivery
 evidence: the delivered audio digest, exact source message, adopted attempt and
 receipt. It adds no permanent audio copy and preserves all historical rows.
 Delivery records follow native engine, turn, message and receipt deletion; cache
@@ -445,3 +445,24 @@ Verification: `world_game_tests.rs` covers every supported starting format,
 rollback after a failed validation, equality with a new workspace, refused changes
 to the ledger and one payment per source. The older preservation test in
 `tests.rs` now removes these tables when it rebuilds a format-45 workspace.
+
+## Format 78: dewdrops beside coins
+
+Implementation: the consecutive 77-to-78 step adds three tables and changes no existing line, table,
+evidence or award. An arrival that was waiting for its first building counts as completed, because that
+step no longer exists.
+
+- `village_dewdrops`: one line for each understood reply, with the place whose thorns it cleared. The
+  reply is its key, so it can never count twice. How far a place is open follows from these lines.
+- `village_wishes`: what the learner has decided for somebody by saying it. The first answer stays.
+- `practice_coins`: from when on looking something up, repeating a message, practicing aloud and looking
+  into the AI's work bring coins. It is set as the step runs, so nothing done before is paid for later.
+
+Coins and their ledger stay as they are, balances included. A village founded before there were thorns
+keeps every place it had: a place with a stage above 0 is open and has none.
+
+The step was written twice before it was released. The first draft turned coins into dewdrops; only a
+test build ever had it, under an identity of its own. A save from that build is refused.
+
+Verification: `native/src/world/tests/` and the migration tests cover every supported starting format,
+rollback after a failed validation, equality with a new workspace, and lines that refuse to be changed.

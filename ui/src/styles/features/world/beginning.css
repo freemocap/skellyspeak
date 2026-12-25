@@ -1,0 +1,31 @@
+/* What somebody new sees before the map: the world as it was, how the brambles came, and the
+   village they set out from. */
+
+.opening { display: grid; grid-template-rows: auto 1fr auto; padding: var(--space-8); pointer-events: none; }
+.opening > :not(canvas) { z-index: var(--z-raised); pointer-events: auto; }
+.opening-head { display: flex; justify-content: flex-end; gap: var(--space-8); }
+.opening-locale { padding-inline-end: var(--space-3); }
+.opening-locale > select { min-height: var(--control-height-sm); border: 0; border-radius: 0; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+.opening-locale > select:focus-visible { outline: var(--focus-width) solid var(--focus-ring); }
+
+/* The name stands in the sky above the world, drawn as large as whole pixels allow. */
+.opening-title { position: absolute; inset: 0 0 auto; height: 46%; display: grid; place-content: center; margin: 0; padding-bottom: calc(18 * var(--world-pixel)); pointer-events: none; transition: opacity var(--dur-deliberate) var(--ease-out); }
+/* The drawing is 117 pixels wide. */
+.opening-title > canvas { width: calc(117 * var(--world-pixel)); height: auto; }
+@container world (min-width: 560px) { .opening-title > canvas { width: calc(117 * 2 * var(--world-pixel-fine)); } }
+@container world (min-width: 900px) and (min-height: 560px) { .opening-title > canvas { width: calc(117 * 2 * var(--world-pixel)); } }
+.opening[data-telling] > .opening-title { opacity: 0; }
+.opening-begin { grid-row: 3; justify-self: center; min-width: calc(4 * var(--touch-target)); min-height: var(--control-height-lg); margin-bottom: 8cqb; font-size: var(--type-title); }
+.opening-story { grid-row: 3; justify-self: center; display: flex; align-items: center; gap: var(--space-11); width: fit-content; max-width: min(640px, 100% - 2 * var(--space-6)); margin-bottom: max(var(--space-8), 5cqb); padding: var(--space-9) var(--space-10); animation: panel-rise var(--dur-slow) var(--ease-out); }
+.opening-story > p { margin: 0; font-size: var(--type-title); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-wrap: pretty; }
+.opening-story > button { flex: none; }
+
+.home-skip { flex: none; }
+.dialogue > .home-says { font-size: var(--type-body); }
+
+@container world (max-width: 560px) {
+  .opening-story { flex-direction: column; align-items: stretch; gap: var(--space-8); }
+}
+
+:where(:root[data-motion='reduced']) .opening-story { animation: none; }
+:where(:root[data-motion='reduced']) .opening-title { transition: none; }

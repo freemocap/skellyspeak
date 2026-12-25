@@ -69,19 +69,27 @@ fn read_behavioral_state(
     }))
 }
 
-fn read_buildings(db: &Connection, village: &str) -> Result<Vec<VillageBuildingView>> {
+fn read_buildings(
+    db: &Connection,
+    village: &str,
+    places: &[thorns::Place],
+) -> Result<Vec<VillageBuildingView>> {
     Ok(db
         .prepare(
             "SELECT slot_id,archetype_id,tier,custom_name,updated_at
              FROM village_buildings WHERE village_id=?1 ORDER BY slot_id",
         )?
         .query_map([village], |r| {
+            let slot_id: String = r.get(0)?;
+            let place = places.iter().find(|place| place.slot == slot_id);
             Ok(VillageBuildingView {
-                slot_id: r.get(0)?,
                 archetype_id: r.get(1)?,
                 tier: r.get(2)?,
+                cleared: place.map_or(0, |place| place.gone),
+                thorns: place.map_or(0, |place| place.all),
                 custom_name: r.get(3)?,
                 updated_at: r.get(4)?,
+                slot_id,
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?)
@@ -92,6 +100,7 @@ fn read_npcs(
     learner: &str,
     config: &Registry,
     village: &VillageView,
+    places: &[thorns::Place],
 ) -> Result<Vec<VillageNpcView>> {
     let resident = |villager: &str| {
         config
@@ -122,15 +131,41 @@ fn read_npcs(
     for (id, template_npc_id) in ids {
         let person = resident(&template_npc_id)?;
         let language_credits = earnings::unspent_turns(db, learner, &id)?;
-        let (role, contact): (String, Option<String>) = db.query_row(
-            "SELECT role,contact_id FROM village_npcs WHERE id=?1",
+        let (role, contact, home): (String, Option<String>, String) = db.query_row(
+            "SELECT role,contact_id,slot_id FROM village_npcs WHERE id=?1",
             [&id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
         )?;
         let visits = contact.as_deref().map_or_else(
             || Ok(Vec::new()),
             |contact| visits::recorded(db, config, contact, &role),
         )?;
+        let scene = visits::scene(config, places, &template_npc_id, &home, &visits)?;
+        let current = visits::current(&visits);
+        let visit_open = current.is_some_and(|visit| visit.started);
+        let besides = current.map(|visit| visit.conversation.as_str());
+        let first_line = visits::written(
+            config,
+            (&village.language_id, &village.variety_id),
+            &village.difficulty,
+            visits::had(&visits, besides) == 0,
+            &scene.id,
+        )
+        .filter(|_| !visit_open);
+        let own = places.iter().find(|place| place.slot == home);
+        let free = own.is_some_and(|place| !place.closed());
+        let undecided = config
+            .stories()
+            .wish_of(&template_npc_id)
+            .is_some_and(|wish| village.wishes.iter().all(|known| known.id != wish.id));
+        let last = current.or_else(|| visits.first());
+        let visit_understood = last.map_or(Ok(0), |visit| {
+            db.query_row(
+                "SELECT COUNT(*) FROM effort_awards WHERE conversation_id=?1 AND dimension='partner_understood'",
+                [&visit.conversation],
+                |r| r.get(0),
+            )
+        })?;
         npcs.push(db.query_row(
             "SELECT slot_id,role,display_name,personality_seed,contact_id,
                     friendship_xp,story_hooks_json,last_visited_at
@@ -150,12 +185,19 @@ fn read_npcs(
                     contact_id: r.get(4)?,
                     hearts: friendship_xp / per_heart,
                     friendship_xp,
+                    free,
+                    asks: free && undecided,
+                    within_reach: thorns::within_reach(places, &home),
+                    scene: scene.title.clone(),
+                    first_line: first_line.map(str::to_owned),
+                    clears: thorns::next(places, &home).map(|place| place.slot.clone()),
+                    visit_understood,
                     story_hooks: json(r, 6)?,
                     last_visited_at: r.get(7)?,
                     look: person.look.clone(),
                     language_credits,
                     visits: visits::had(&visits, None),
-                    visit_open: visits::current(&visits).is_some_and(|visit| visit.started),
+                    visit_open,
                     visit_replies: visits::length(config, &role),
                     id: id.clone(),
                     template_npc_id: template_npc_id.clone(),
@@ -171,7 +213,7 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
     let mut villages = db
         .prepare(
             "SELECT id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon,
-                    town_level,town_xp,local_momentum,flavor_json,created_at,last_visited_at,revision
+                    flavor_json,created_at,last_visited_at,revision
              FROM villages WHERE learner_id=?1 AND archived=0
              ORDER BY last_visited_at DESC, id ASC",
         )?
@@ -185,24 +227,29 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
                 variety_id: r.get(5)?,
                 globe_lat: r.get(6)?,
                 globe_lon: r.get(7)?,
-                town_level: r.get(8)?,
-                town_xp: r.get(9)?,
-                // Both read below, from the visits so far.
+                // These are read below, from the visits so far and from what stands open.
                 difficulty: Difficulty::AbsoluteZero,
                 next_difficulty: None,
-                local_momentum: r.get(10)?,
-                flavor: json(r, 11)?,
-                created_at: r.get(12)?,
-                last_visited_at: r.get(13)?,
-                revision: r.get(14)?,
+                flavor: json(r, 8)?,
+                created_at: r.get(9)?,
+                last_visited_at: r.get(10)?,
+                revision: r.get(11)?,
+                awake: false,
+                wishes: Vec::new(),
                 buildings: Vec::new(),
                 npcs: Vec::new(),
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     for village in &mut villages {
-        village.buildings = read_buildings(db, &village.id)?;
-        village.npcs = read_npcs(db, learner, config, village)?;
+        let places = thorns::places(db, config, &village.id)?;
+        village.buildings = read_buildings(db, &village.id, &places)?;
+        village.awake = thorns::awake(&places);
+        village.wishes = wishes::decided(db, &village.id)?
+            .into_iter()
+            .map(|(id, option)| WishView { id, option })
+            .collect();
+        village.npcs = read_npcs(db, learner, config, village, &places)?;
         let language = &village.language_id;
         village.difficulty = villagers::level(db, config, learner, language)?;
         village.next_difficulty = levels::next(db, config, learner, language, &village.difficulty)?;
@@ -278,7 +325,6 @@ pub fn read_world_snapshot(
     Ok(WorldSnapshot {
         session_id: session_id.to_string(),
         coin_balance: earnings::balance(db, &learner)?,
-        upgrade_discount: economy::upgrade_discount(db, &learner, config)?,
         active_village_id: behavioral_state.active_village_id.clone(),
         villages: read_villages(db, &learner, config)?,
         inventory: read_inventory(db, &learner)?,

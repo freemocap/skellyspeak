@@ -14,5 +14,12 @@ export function desktopActions(connection:DesktopConnection) {
     await connection.command('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',buttons:1,clickCount:1})
     await connection.command('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',buttons:0,clickCount:1})
   }
-  return{wait,click}
+  /** Somebody new is shown the beginning first. This goes straight on to the map. */
+  const skipBeginning=async()=>{
+    for(const selector of ['.opening-begin:not(:disabled)','.opening-head > button']){
+      await wait(`!!document.querySelector(${JSON.stringify(selector)})`)
+      await connection.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`)
+    }
+  }
+  return{wait,click,skipBeginning}
 }

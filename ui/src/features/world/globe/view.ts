@@ -1,7 +1,9 @@
 import { hash2 } from '../../../domain/world/noise'
 import type { SunPosition } from '../../../domain/world/sun'
 import { edgeOf, toCanvas } from '../art/canvas'
+import { PERSON } from '../art/people'
 import { sprite, type Sprite } from '../art/pixels'
+import { SHEET_ROW } from '../town/folk'
 import type { Stage } from './orbit'
 import { project } from './ornaments'
 import { paintSpace, type Planet, type PlanetView } from './planet'
@@ -23,6 +25,9 @@ export interface Standing {
   chosen?: number | null
 }
 
+/** Somebody up on the very edge of the planet: every pose of theirs, and the one to show. */
+export interface Wanderer { sheet: HTMLCanvasElement; heading: keyof typeof SHEET_ROW; frame: number }
+
 export interface GlobeMoment {
   stage: Stage
   view: PlanetView
@@ -33,6 +38,7 @@ export interface GlobeMoment {
   turned: number
   still: boolean
   standing: readonly Standing[]
+  wanderer: Wanderer | null
 }
 
 /** Things this near the edge of the disc are already going over it. */
@@ -100,6 +106,13 @@ export function createGlobeView(canvas: HTMLCanvasElement, planet: Planet): Glob
     }
   }
 
+  function wander({ stage: { zoom }, view: { cx, cy, radius }, wanderer }: GlobeMoment): void {
+    if (!view || !wanderer) return
+    const { width, height, anchorX, anchorY } = PERSON
+    const { sheet, heading, frame } = wanderer
+    view.drawImage(sheet, frame * width, SHEET_ROW[heading] * height, width, height, Math.round((cx - anchorX) * zoom), Math.round((cy - radius - anchorY + 1) * zoom), width * zoom, height * zoom)
+  }
+
   return {
     resize(stage, width, height) {
       if (canvas.width !== width) canvas.width = width
@@ -126,6 +139,7 @@ export function createGlobeView(canvas: HTMLCanvasElement, planet: Planet): Glob
       sky(moment)
       view.drawImage(sheet, 0, 0, stage.width * stage.zoom, stage.height * stage.zoom)
       stand(moment)
+      wander(moment)
     },
   }
 }

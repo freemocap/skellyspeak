@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { hasStartupSurface } from './android-startup.ts'
 
 const pkg = 'com.freemocap.skellyspeak'
-const label = 'Welcome to SkellySpeak'
+const label = 'Begin'
 const node = (attributes: string) => `<hierarchy><node ${attributes} /></hierarchy>`
 
 test('cold startup requires actual app content, not the empty WebView shell', () => {

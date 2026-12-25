@@ -2,7 +2,7 @@ use super::*;
 
 /// Workspace format, including persisted JSON; every bump requires a migration.
 /// Bump when required stored fields or their meaning change, not only for SQL DDL.
-pub(crate) const SCHEMA_VERSION: i32 = 77;
+pub(crate) const SCHEMA_VERSION: i32 = 78;
 pub(super) const GENERATION_SCHEMA: &str = include_str!("../schemas/generation_schema.sql");
 
 pub(crate) fn validate_database(connection: &Connection) -> Result<()> {
@@ -60,6 +60,7 @@ pub(super) fn create_extensions(connection: &Connection) -> Result<()> {
         include_str!("../schemas/ai_content.sql"),
         include_str!("../schemas/inference_blob_references.sql"),
         include_str!("../schemas/world_game.sql"),
+        include_str!("../schemas/village_dewdrops.sql"),
     ] {
         connection.execute_batch(sql)?;
     }

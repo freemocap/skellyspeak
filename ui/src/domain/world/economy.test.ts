@@ -1,47 +1,40 @@
 import { describe, expect, it } from 'vitest'
-import type { BehavioralShapingPolicy, LocationArchetype, VillageBuildingView, VillageView, WorldCatalog } from '../../generated/contracts'
-import { askingPrice, levelProgress, nextGoal, nextUpgrade } from './economy'
+import { createWorldStandIn, worldCatalog } from '../../../tests/fixtures/world'
+import { askingPrice, nextGoal, nextUpgrade, openPlaces } from './economy'
 
-const policy = {
-  shop_pricing: { gesture_assisted_allowed: true, target_language_discount_percent: 30, target_language_friendship_bonus: 5, gesture_friendship_bonus: 1 },
-  growth: { town_xp_per_level: 50 },
-} as BehavioralShapingPolicy
-const tier = (step: number, cost: number) => ({ tier: step, name: `Tier ${step}`, upgrade_cost: cost })
-const place = (id: 'shop' | 'cafe' | 'workshop', unlock: number, ...costs: number[]): LocationArchetype =>
-  ({ id, role: id, label: id, conversation_focus: '', unlock_town_level: unlock, tiers: costs.map((cost, index) => tier(index + 1, cost)) })
-const catalog = { templates: { location_archetypes: [place('shop', 0, 0, 35, 110), place('cafe', 1, 30, 60), place('workshop', 2, 40, 90)] } } as WorldCatalog
-const building = (archetypeId: string, step: number): VillageBuildingView => ({ slotId: `${archetypeId}-slot`, archetypeId, tier: step, customName: null, updatedAt: '' })
-const village = (level: number, ...buildings: VillageBuildingView[]) => ({ townLevel: level, townXp: 0, buildings }) as VillageView
+const { behavioralShaping: policy, templates } = worldCatalog
+const archetype = (id: string) => templates.location_archetypes.find(entry => entry.id === id)!
+const village = (tiers: Record<string, number>, asleep = false) => createWorldStandIn({ regionId: 'oaxaca-valley', tiers, asleep }).snapshot.villages[0]
 
-describe('village prices and goals', () => {
-  it('rounds the language price up, the way Rust charges it, and never gives anything away', () => {
-    expect(askingPrice(policy, 15)).toBe(11)
-    expect(askingPrice(policy, 20)).toBe(14)
+describe('prices', () => {
+  it('are lower for whoever asks, and never nothing', () => {
+    expect(askingPrice(policy, 15)).toBe(8)
     expect(askingPrice(policy, 1)).toBe(1)
   })
 
-  it('takes the welcome discount off the price but never below nothing', () => {
-    const shop = catalog.templates.location_archetypes[0]
-    expect(nextUpgrade(building('shop', 1), shop, 1, 15)).toMatchObject({ cost: 20, saved: 15, needsLevel: null })
-    expect(nextUpgrade(building('shop', 0), shop, 1, 15)).toMatchObject({ cost: 0, saved: 0 })
-    expect(nextUpgrade(building('shop', 3), shop, 1, 0)).toBeNull()
+  it('come one stage at a time, and only for what no thorns have', () => {
+    const place = (tier: number) => ({ slotId: 'here', archetypeId: 'shop', tier, cleared: 0, thorns: 6, customName: null, updatedAt: '' })
+    expect(nextUpgrade(place(0), archetype('shop'))).toBeNull()
+    expect(nextUpgrade(place(1), archetype('shop'))).toMatchObject({ cost: 125 })
+    expect(nextUpgrade(place(3), archetype('shop'))).toBeNull()
+  })
+})
+
+describe('the improvement to aim for', () => {
+  it('is the cheapest that can be paid for, or else the nearest', () => {
+    const built = village({ plaza: 2, shop: 2, home: 1, welcome: 2 })
+    expect(nextGoal(built, worldCatalog, 130)).toMatchObject({ archetypeId: 'home', short: 0 })
+    expect(nextGoal(built, worldCatalog, 20)).toMatchObject({ archetypeId: 'home', short: 100 })
   })
 
-  it('locks only empty plots behind a village level', () => {
-    const workshop = catalog.templates.location_archetypes[2]
-    expect(nextUpgrade(building('workshop', 0), workshop, 1, 0)).toMatchObject({ needsLevel: 2 })
-    expect(nextUpgrade(building('workshop', 1), workshop, 1, 0)).toMatchObject({ needsLevel: null })
+  it('waits until the square is open, and never names a place that thorns have', () => {
+    expect(nextGoal(village({}, true), worldCatalog, 900)).toBeNull()
+    const goal = nextGoal(village({ plaza: 3, shop: 3, home: 3, welcome: 3 }), worldCatalog, 900)
+    expect(goal).toBeNull()
   })
+})
 
-  it('aims for the cheapest thing in reach, then for whatever is closest', () => {
-    const town = village(1, building('shop', 1), building('cafe', 0), building('workshop', 0))
-    expect(nextGoal(town, catalog, 40, 0)).toMatchObject({ slotId: 'cafe-slot', cost: 30, short: 0 })
-    expect(nextGoal(town, catalog, 4, 0)).toMatchObject({ slotId: 'cafe-slot', short: 26 })
-    expect(nextGoal(village(1, building('shop', 3), building('workshop', 0)), catalog, 500, 0)).toBeNull()
-  })
-
-  it('reports progress through the current level only', () => {
-    expect(levelProgress({ townXp: 10 }, policy)).toBeCloseTo(0.2)
-    expect(levelProgress({ townXp: 110 }, policy)).toBeCloseTo(0.2)
-  })
+it('counts the places that are open', () => {
+  expect(openPlaces(village({}, true))).toEqual({ open: 1, all: 7 })
+  expect(openPlaces(village({}))).toEqual({ open: 4, all: 7 })
 })

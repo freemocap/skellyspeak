@@ -24,13 +24,14 @@ definitions:
     type: object
   EconomyRewardsPolicy:
     additionalProperties: false
+    description: Coins, for everything else that is practice.
     properties:
       coins_per_finished_visit:
         format: uint32
         minimum: 0.0
         type: integer
-      coins_per_first_meeting:
-        description: The first understood turn with each villager.
+      coins_per_inspection:
+        description: Looking into what the AI did.
         format: uint32
         minimum: 0.0
         type: integer
@@ -39,7 +40,22 @@ definitions:
         format: uint32
         minimum: 0.0
         type: integer
+      coins_per_lookup:
+        description: Asking what something means, how it works or how to say it.
+        format: uint32
+        minimum: 0.0
+        type: integer
+      coins_per_message:
+        description: A message that got an answer, whoever it was from.
+        format: uint32
+        minimum: 0.0
+        type: integer
       coins_per_new_heart:
+        format: uint32
+        minimum: 0.0
+        type: integer
+      coins_per_practice:
+        description: Saying something aloud in practice.
         format: uint32
         minimum: 0.0
         type: integer
@@ -48,31 +64,25 @@ definitions:
         format: uint32
         minimum: 0.0
         type: integer
-      coins_per_understood_turn:
-        format: uint32
-        minimum: 0.0
-        type: integer
-      streak_multiplier_cap_percent:
-        format: uint32
-        minimum: 0.0
-        type: integer
-      streak_multiplier_per_day_percent:
+      coins_per_wish:
+        description: Deciding something for a villager by saying it.
         format: uint32
         minimum: 0.0
         type: integer
     required:
     - coins_per_finished_visit
-    - coins_per_first_meeting
+    - coins_per_inspection
     - coins_per_level_step
+    - coins_per_lookup
+    - coins_per_message
     - coins_per_new_heart
+    - coins_per_practice
     - coins_per_self_repair
-    - coins_per_understood_turn
-    - streak_multiplier_cap_percent
-    - streak_multiplier_per_day_percent
+    - coins_per_wish
     type: object
   GrowthPolicy:
     additionalProperties: false
-    description: How quickly towns and friendships grow.
+    description: How quickly friendships grow.
     properties:
       friendship_xp_per_finished_visit:
         format: uint32
@@ -86,30 +96,10 @@ definitions:
         format: uint32
         minimum: 0.0
         type: integer
-      town_xp_per_level:
-        format: uint32
-        minimum: 0.0
-        type: integer
-      town_xp_per_purchase:
-        format: uint32
-        minimum: 0.0
-        type: integer
-      town_xp_per_understood_turn:
-        format: uint32
-        minimum: 0.0
-        type: integer
-      town_xp_per_upgrade:
-        format: uint32
-        minimum: 0.0
-        type: integer
     required:
     - friendship_xp_per_finished_visit
     - friendship_xp_per_heart
     - friendship_xp_per_understood_turn
-    - town_xp_per_level
-    - town_xp_per_purchase
-    - town_xp_per_understood_turn
-    - town_xp_per_upgrade
     type: object
   NearMissPolicy:
     additionalProperties: false
@@ -128,10 +118,6 @@ definitions:
         items:
           type: string
         type: array
-      first_upgrade_discount_coins:
-        format: uint32
-        minimum: 0.0
-        type: integer
       scripted_arrival_enabled:
         type: boolean
       starting_coins:
@@ -140,7 +126,6 @@ definitions:
         type: integer
     required:
     - arrival_steps
-    - first_upgrade_discount_coins
     - scripted_arrival_enabled
     - starting_coins
     type: object
@@ -258,6 +243,18 @@ definitions:
     required:
     - consecutive_independent_turns
     type: object
+  ThornsPolicy:
+    additionalProperties: false
+    description: What being understood is worth. It never becomes coins.
+    properties:
+      whole_visit_at_least:
+        description: Patches of thorns that a finished visit lets go of, whatever was judged of its replies.
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - whole_visit_at_least
+    type: object
   TransparencyCommitment:
     additionalProperties: false
     properties:
@@ -284,7 +281,7 @@ definitions:
     type: string
   VariableRewardDrop:
     additionalProperties: false
-    description: A chance of extra coins on an understood turn.
+    description: A chance of extra coins for a message to a villager.
     properties:
       coin_amount:
         format: uint32
@@ -305,7 +302,7 @@ definitions:
     type: object
   VariableRewardsPolicy:
     additionalProperties: false
-    description: Each understood turn draws once.
+    description: Each message to a villager draws once.
     properties:
       drop_table:
         items:
@@ -371,6 +368,8 @@ properties:
     $ref: '#/definitions/ShopPricingPolicy'
   soft_reentry:
     $ref: '#/definitions/SoftReentryPolicy'
+  thorns:
+    $ref: '#/definitions/ThornsPolicy'
   transparency:
     $ref: '#/definitions/TransparencyCommitment'
   variable_rewards:
@@ -389,6 +388,7 @@ required:
 - schema_version
 - shop_pricing
 - soft_reentry
+- thorns
 - transparency
 - variable_rewards
 - visits

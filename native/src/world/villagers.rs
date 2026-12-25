@@ -1,7 +1,7 @@
 //! The people of a village: who has moved in, what they are called, and the
 //! ordinary conversation partner behind each of them.
-use super::{OpenNpcConversationResult, snapshot, visits};
-use crate::configuration::{Registry, SPEECH_VOICE, world_look::Resident};
+use super::{OpenNpcConversationResult, snapshot, thorns, visits};
+use crate::configuration::{Registry, SPEECH_VOICE, world::LocationRole, world_look::Resident};
 use crate::conversations::direction::{ConversationDirection, TimeReference, TopicChoice};
 use crate::model::{
     AppError, Difficulty, ErrorCode, HelpAmount, PersonaDetails, PracticeSettings, Preferences,
@@ -65,39 +65,26 @@ fn resident<'a>(
         .ok_or_else(|| missing_content("anyone to play", template_npc_id))
 }
 
-/// Lays out every place the village's layout has, moves in everyone whose building
-/// stands, and keeps people nobody has talked with in step with the authored content.
-/// A conversation fixes who they are. Returns the villagers who just arrived.
-pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Result<Vec<String>> {
-    let mut arrived = Vec::new();
+/// Lays out every place the village's layout has, puts everybody where they belong, and keeps
+/// people nobody has talked with in step with the authored content. A conversation fixes who
+/// they are. Only the welcome center starts out open; whoever belongs elsewhere is stuck there
+/// until the thorns let go.
+pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
     for village in villages(db, learner)? {
         let template = config
             .village_templates()
             .template(&village.template_id)
             .ok_or_else(|| missing_content("village layout", &village.template_id))?;
         for slot in &template.layout_slots {
+            let place = config.village_templates().archetype(&slot.archetype_id);
+            let open = place.is_some_and(|place| place.role == LocationRole::Welcome);
             db.execute(
                 "INSERT INTO village_buildings(village_id,slot_id,archetype_id,tier)
                  VALUES(?1,?2,?3,?4) ON CONFLICT(village_id,slot_id) DO NOTHING",
-                params![
-                    village.id,
-                    slot.slot_id,
-                    slot.archetype_id,
-                    slot.initial_tier
-                ],
+                params![village.id, slot.slot_id, slot.archetype_id, u32::from(open)],
             )?;
         }
         for npc in &template.starter_npcs {
-            let tier: Option<u32> = db
-                .query_row(
-                    "SELECT tier FROM village_buildings WHERE village_id=?1 AND slot_id=?2",
-                    params![village.id, npc.slot_id],
-                    |r| r.get(0),
-                )
-                .optional()?;
-            if tier.unwrap_or(0) == 0 {
-                continue;
-            }
             let resident = resident(config, &village, &npc.id)?;
             let villager = config
                 .village_templates()
@@ -118,7 +105,6 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
                 ],
             )?;
             if moved_in == 1 {
-                arrived.push(id);
                 continue;
             }
             db.execute(
@@ -139,7 +125,7 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
             )?;
         }
     }
-    Ok(arrived)
+    Ok(())
 }
 
 fn preferences(db: &Connection, learner: &str) -> Result<Preferences> {
@@ -296,24 +282,26 @@ fn lower_first(text: &str) -> String {
     })
 }
 
-/// What is going on as the learner walks up, `earlier` visits in.
+/// What is going on as the learner walks up, as the AI that speaks for them is told.
 fn scene(
-    db: &Connection,
     config: &Registry,
     village: &Village,
+    places: &[thorns::Place],
     template_npc_id: &str,
-    earlier: u32,
+    home: &str,
+    visits: &[visits::Recorded],
 ) -> Result<String> {
-    let templates = config.village_templates();
-    let villager = templates
-        .villager(template_npc_id)
-        .ok_or_else(|| missing_content("villager role", template_npc_id))?;
-    let shop_tier: u32 = db.query_row(
-        "SELECT COALESCE(MAX(tier),0) FROM village_buildings WHERE village_id=?1 AND archetype_id='shop'",
-        [&village.id],
-        |r| r.get(0),
-    )?;
-    Ok(templates.scene(villager, &village.name, shop_tier, earlier as usize))
+    let shop = places
+        .iter()
+        .find(|place| place.role == LocationRole::Shop)
+        .map_or(0, |place| place.tier);
+    Ok(
+        visits::scene(config, places, template_npc_id, home, visits)?.told(
+            config.village_templates(),
+            &village.name,
+            shop,
+        ),
+    )
 }
 
 fn direction(scene: &str) -> ConversationDirection {
@@ -357,7 +345,8 @@ pub fn open_npc_conversation(
         .into_iter()
         .find(|village| village.id == village_id)
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That village could not be found."))?;
-    let (template_npc_id, role, name, personality, contact): (
+    let (template_npc_id, role, name, personality, home, contact): (
+        String,
         String,
         String,
         String,
@@ -365,14 +354,30 @@ pub fn open_npc_conversation(
         Option<String>,
     ) = db
         .query_row(
-            "SELECT template_npc_id,role,display_name,personality_seed,
+            "SELECT template_npc_id,role,display_name,personality_seed,slot_id,
                     (SELECT id FROM contacts WHERE id=village_npcs.contact_id AND archived=0)
              FROM village_npcs WHERE id=?1 AND village_id=?2",
             params![npc_id, village_id],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+            |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get(5)?,
+                ))
+            },
         )
         .optional()?
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That villager could not be found."))?;
+    let places = thorns::places(db, config, village_id)?;
+    if !thorns::within_reach(&places, &home) {
+        return Err(AppError::new(
+            ErrorCode::Validation,
+            "There are too many thorns between you.",
+        ));
+    }
     let details = details(config, &village, &template_npc_id, &name, &personality)?;
     let voice = resident(config, &village, &template_npc_id)?
         .voice
@@ -398,7 +403,7 @@ pub fn open_npc_conversation(
     let visits = visits::recorded(db, config, &contact_id, &role)?;
     let current = visits::current(&visits);
     let earlier = visits::had(&visits, current.map(|visit| visit.conversation.as_str()));
-    let scene = scene(db, config, &village, &template_npc_id, earlier)?;
+    let scene = scene(config, &village, &places, &template_npc_id, &home, &visits)?;
     let title = title(&name, &village.name, earlier);
     let difficulty = match difficulty {
         Some(chosen) => chosen,

@@ -6,7 +6,7 @@ import { useEffortProgress } from '../state/learning/useEffortProgress'
 import { useStreakProgress } from '../state/learning/useStreakProgress'
 import { StreakProgressContext } from '../state/learning/StreakProgressContext'
 import { onReadingQuestion } from '../platform/ipc/window'
-import { OnboardingSetup } from '../features/settings/onboarding/OnboardingSetup'
+import { Beginning } from '../features/world/beginning/Beginning'
 import { Tour } from './tour/Tour'
 import { TOUR_ENABLED, useOnboardingStore } from '../state/settings/onboarding'
 import { LanguageBrowser } from '../features/languages/LanguageBrowser'
@@ -31,6 +31,7 @@ import { SettingsModal } from '../features/settings/SettingsModal'
 import { UpdateBanner } from './shell/UpdateBanner'
 import { FaultBar } from './shell/FaultBar'
 import { MoreDialog } from './shell/MoreDialog'
+import { PageBoundary } from './shell/PageBoundary'
 import { SurfaceHost } from './shell/SurfaceHost'
 import { TopBar } from './shell/TopBar'
 import { useConnectionHealthChecks } from './useConnectionHealthChecks'
@@ -98,7 +99,9 @@ export function AppShell() {
   }, [])
 
 
-  if (onboarding?.onboardingRequired) return <I18nProvider locale={onboarding.interfaceLocale}><ReadingTools settings={settings} onAsk={null} defaultScope={{ language: onboarding.onboardingLanguage ?? 'english', variety: null, explanation: onboarding.explanationLanguage, explanationVariety: onboarding.explanationVarietyId }}><OnboardingSetup /></ReadingTools></I18nProvider>
+  if (onboarding?.onboardingRequired) return <I18nProvider locale={onboarding.interfaceLocale}>
+    <div className="app" data-place="world"><FaultBar /><PageBoundary><Beginning /></PageBoundary></div>
+  </I18nProvider>
 
   return (
     <I18nProvider locale={settings?.interface_locale ?? 'english'}><ReadingTools settings={settings}><EffortProgressContext value={effort}><div className="app" data-place={place}>

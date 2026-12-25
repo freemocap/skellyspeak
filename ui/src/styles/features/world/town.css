@@ -24,7 +24,8 @@
 .place .name-tag { bottom: auto; top: calc(-1 * var(--space-6)); }
 .town-pin:is([data-near], :has(> button:hover), :has(> button:focus-visible)) .name-tag { opacity: 1; transform: translate(var(--label-lean), 0); }
 .town-pin > button:focus-visible .name-tag { background: var(--world-focus); color: var(--world-gold-ink); }
-.town-pin:has(.speech) .name-tag { opacity: 0; }
+.town-pin:has(.speech):not(.stuck) .name-tag { opacity: 0; }
+.name-tag > .world-patches { margin-inline-start: var(--space-5); }
 .name-tag > small { margin-inline-start: var(--space-3); color: var(--world-ink-soft); font-size: var(--type-meta); font-weight: var(--weight-medium); }
 .town-pin > button:focus-visible .name-tag > small { color: inherit; }
 
@@ -39,6 +40,10 @@
 :is(.speech > [lang], .spoken-line)::first-letter { text-transform: uppercase; }
 .speech > small { display: block; color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-medium); text-align: center; }
 .speech::after { content: ''; position: absolute; left: calc(-1 * var(--label-lean) - 3px); top: 100%; width: 6px; height: 4px; background: var(--world-paper-lit); box-shadow: calc(-1 * var(--world-pixel-fine)) var(--world-pixel-fine) var(--world-edge), var(--world-pixel-fine) var(--world-pixel-fine) var(--world-edge), 0 calc(2 * var(--world-pixel-fine)) var(--world-edge); clip-path: inset(0 -4px -8px); }
+
+/* From behind the thorns only a jumble of letters comes through, from one of them at a time. */
+.town-pin.stuck > .speech { opacity: 0; animation: mutter calc(6 * var(--dur-loop)) calc((2 * var(--label-turn) + 1) * var(--dur-loop)) steps(1) infinite; }
+.town-pin.stuck:is([data-near], :has(> button:hover), :has(> button:focus-visible)) > .speech { visibility: hidden; }
 
 /* A conversation as it is seen from the village: the last line stands over whoever said it,
    and while an answer is on its way, dots do. */
@@ -64,13 +69,12 @@
 .town-hud > * { pointer-events: auto; }
 .town-plate { min-width: 0; gap: var(--space-8); overflow: clip; }
 .town-plate > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.town-level, .town-time, .town-bag { display: inline-flex; align-items: center; gap: var(--space-4); flex: none; white-space: nowrap; }
-.town-level, .town-time { color: var(--world-ink-soft); font-weight: var(--weight-medium); }
-.town-level .world-meter { width: 56px; margin-inline-start: var(--space-2); }
+.town-open, .town-time, .town-bag { display: inline-flex; align-items: center; gap: var(--space-4); flex: none; white-space: nowrap; }
+.town-open, .town-time { color: var(--world-ink-soft); font-weight: var(--weight-medium); }
 /* Reaching a level while the learner is here. */
-.town-level[data-raised] { animation: earned-hop var(--dur-slow) var(--ease-out); }
+.town-open[data-raised] { animation: earned-hop var(--dur-slow) var(--ease-out); }
 .town-hud > .sound-control { margin-inline-start: auto; }
-.level-short { display: none; }
+.open-short { display: none; }
 .sound-control { position: relative; flex: none; }
 .sound-panel { position: absolute; z-index: var(--z-dropdown); top: calc(100% + var(--space-7)); inset-inline-end: 0; display: grid; gap: var(--space-8); width: min(280px, 100vw - 2 * var(--space-10)); padding: var(--space-9) var(--space-10); font-size: var(--type-ui); animation: panel-rise var(--dur-base) var(--ease-out); }
 .sound-panel[data-muted] > .world-volume { opacity: .5; }
@@ -100,6 +104,10 @@
 .dialogue > p { margin: 0; font-size: var(--type-ui); line-height: var(--leading-snug); text-wrap: pretty; }
 .dialogue-who { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-1) var(--space-6); }
 .dialogue-who > .world-note { grid-column: 1; }
+/* What is going on with them, which is why anybody would talk to them. */
+.dialogue-scene { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.dialogue-scene > p { margin: 0; font-size: var(--type-body); font-weight: var(--weight-semibold); line-height: var(--leading-snug); text-wrap: pretty; }
+.dialogue-scene > :not(p) { flex: none; }
 .dialogue-who > .world-hearts { grid-area: 1 / 2 / span 2; }
 .dialogue-who small { margin-inline-start: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-regular); }
 /* Their own words read in their own direction, from the side the rest of the card starts on. */
@@ -141,8 +149,6 @@
 .how-here { display: grid; gap: var(--space-5); margin: 0; padding: var(--space-7) var(--space-8); background: var(--world-paper-worn); list-style: none; font-size: var(--type-ui); line-height: var(--leading-snug); }
 .how-here > li { display: grid; grid-template-columns: var(--space-11) minmax(0, 1fr); align-items: start; gap: var(--space-5); }
 .build-short { display: grid; gap: var(--space-4); }
-.plan-locked { display: inline-flex; align-items: center; gap: var(--space-3); }
-.build-locked { margin: 0; display: flex; align-items: center; gap: var(--space-4); font-size: var(--type-ui); font-weight: var(--weight-semibold); }
 .plans { display: grid; gap: var(--space-7); }
 .plan-row { width: 100%; justify-content: space-between; text-align: start; font-weight: var(--weight-medium); }
 .plan-row[data-ready] { font-weight: var(--weight-bold); }
@@ -150,8 +156,8 @@
 
 /* In narrow windows the header keeps the name and the coins. */
 @container world (max-width: 720px) {
-  .level-long { display: none; }
-  .level-short { display: inline; }
+  .open-long { display: none; }
+  .open-short { display: inline; }
   .town-prompt { bottom: var(--space-10); }
   .town[data-talking] .town-plate { visibility: hidden; }
 }
@@ -160,10 +166,9 @@
   .sound-control { position: static; }
   .sound-panel { inset-inline: var(--space-8); top: 100%; width: auto; }
   .town-hud { gap: var(--space-7); padding: var(--space-7); }
-  .town-level .world-meter { display: none; }
   .town-plate { padding-inline: var(--space-5); gap: var(--space-5); }
 }
-@container world (max-width: 340px) { .town-level { display: none; } }
+@container world (max-width: 340px) { .town-open { display: none; } }
 
-:where(:root[data-motion='reduced']) :is(.speech, .pondering > i, .town-cue, .town-goal, .town-level, .town-notice > span, .town-prompt > *) { animation: none; }
+:where(:root[data-motion='reduced']) :is(.speech, .pondering > i, .town-cue, .town-goal, .town-open, .town-notice > span, .town-prompt > *) { animation: none; }
 :where(:root[data-motion='reduced']) :is(.name-tag, .plot-picture) { transition: none; }

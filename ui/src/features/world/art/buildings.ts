@@ -33,6 +33,8 @@ export interface Building {
   door: number
   smoke: { x: number; y: number } | null
   half: number
+  /** How far the ridge of the roof is above the ground. */
+  ridge: number
 }
 
 const WIDTH = 164
@@ -193,7 +195,7 @@ export function building(kind: BuildingKind, tier: number, look: BuildingLook, s
   // Light the ground stays dark for: keep the glow inside the finished silhouette.
   for (let index = 0; index < glow.data.length; index += 1) if (art.data[index] === CLEAR) glow.data[index] = CLEAR
   keepVisibleGlow(art, glow)
-  return { art, glow, anchor: { x: CX, y: BASE }, door: entrance, smoke, half }
+  return { art, glow, anchor: { x: CX, y: BASE }, door: entrance, smoke, half, ridge: BASE - peak }
 }
 
 /** Glass can end up behind an awning or a sign; those pixels must not shine. */
@@ -276,5 +278,5 @@ export function vacantLot(seed: number, wood: Ramp): Building {
     line(art, x, y, x + Math.round((hash2(index, 7, seed) - 0.5) * 5), y - tall, RAMPS.leaf[1 + (index % 4)])
     if (index % 7 === 0) { put(art, x, y - tall - 1, RAMPS.gold[4]); put(art, x + 1, y - tall, RAMPS.gold[3]) }
   }
-  return { art, glow: sprite(WIDTH, HEIGHT), anchor: { x: CX, y: BASE }, door: 0, smoke: null, half: 40 }
+  return { art, glow: sprite(WIDTH, HEIGHT), anchor: { x: CX, y: BASE }, door: 0, smoke: null, half: 40, ridge: 0 }
 }

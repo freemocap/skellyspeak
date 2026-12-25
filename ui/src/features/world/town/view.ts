@@ -2,13 +2,14 @@ import { fractal2 } from '../../../domain/world/noise'
 import type { Heading, Point } from '../../../domain/world/walker'
 import { cssFrom, edgeOf, toCanvas } from '../art/canvas'
 import { groundShadow } from '../art/furniture'
-import { coin } from '../art/icons'
+import { coin, dewdrop } from '../art/icons'
 import { PERSON } from '../art/people'
 import { reflected, type Lens } from './camera'
 import { SHEET_ROW } from './folk'
 import { cloudShade, daylight, lampPool, lampStrength } from './light'
 import { picture, type Mote } from './motes'
 import type { Scenery, Thing } from './scenery'
+import { FLOWERING, SINKING, type Turn, type Turning } from './turning'
 
 /** Puts one moment of a village on the canvas. It draws at the screen's own
  * resolution with every art pixel a whole number of screen pixels, so people move
@@ -23,9 +24,9 @@ export interface Figure extends Point {
   lift: number
 }
 
-/** A coin on its way out of the village: it starts in the world, wherever the camera
- * is by then, and ends at a place on the screen, in screen pixels. */
-export interface Flight { from: Point; over: Point; to: Point; wait: number; age: number; span: number }
+/** A coin on its way out of the village, or a dewdrop on its way to the thorns: it starts in the
+ * world, wherever the camera is by then. A coin ends at a place on the screen, in screen pixels. */
+export interface Flight { kind: 'coin' | 'drop'; from: Point; over: Point; to: Point; wait: number; age: number; span: number; /** It ends at a place in the village. */ poured?: boolean }
 
 export interface Moment {
   scenery: Scenery
@@ -48,6 +49,8 @@ export interface Moment {
   jolt: { slotId: string; kind: 'work' | 'rise'; age: number } | null
   mark: (Point & { age: number }) | null
   flights: readonly Flight[]
+  /** The village is changing into `scenery`. */
+  turn: Turn | null
 }
 
 export interface TownView {
@@ -59,6 +62,7 @@ const FLUTTER = 7
 const once = <T,>(make: () => T) => { let made: T | null = null; return () => (made ??= make()) }
 const clouds = once(() => toCanvas(cloudShade(256, (x, y) => fractal2(x / 52, y / 38, 91, 3))))
 const footShade = once(() => toCanvas(groundShadow(13, 5)))
+const drops = once(() => Array.from({ length: 6 }, (_, frame) => toCanvas(dewdrop(frame))))
 const coins = once(() => Array.from({ length: 6 }, (_, frame) => toCanvas(coin(frame))))
 const pools = new Map<number, HTMLCanvasElement>()
 const pool = (radius: number) => { const made = pools.get(radius) ?? toCanvas(lampPool(radius)); pools.set(radius, made); return made }
@@ -101,7 +105,7 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       }
       view.resetTransform()
     }
-    lay(scenery.land, scenery.bare)
+    lay(moment.turn?.land ?? scenery.land, scenery.bare)
     const wave = scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length]
     lay(wave, wave)
 
@@ -174,10 +178,25 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       paint(figure.sheet, 0, 0)
     }
 
+    /** Something springing up from its foot, or sinking into the ground: `left` of it still shows. */
+    const rise = (thing: Thing, art: HTMLCanvasElement, tall: number, left = 1) => {
+      const rows = Math.max(0, Math.round(thing.anchor.y * left))
+      if (rows > 0) view.drawImage(art, 0, 0, art.width, rows, sx(thing.x - thing.anchor.x), Math.round(sy(thing.y) - rows * zoom * tall), art.width * zoom, Math.round(rows * zoom * tall))
+    }
+    const change = ({ was, is, at }: Turning, age: number) => {
+      const since = age - at
+      if (since < 0) { if (was) stand(was); return }
+      if (was?.flowering && (!is || !is.flowering)) {
+        if (since < FLOWERING + SINKING) rise(was, was.flowering, spring(since).tall, since < FLOWERING ? 1 : 1 - ((since - FLOWERING) / SINKING) ** 1.6)
+      } else if (is && !was) { if (since < 0.6) rise(is, is.frames[0], spring(since).tall); else stand(is) }
+      else if (is) stand(is)
+    }
+
     let next = 0
-    for (const thing of scenery.things) {
-      while (next < moment.figures.length && moment.figures[next].y <= thing.y) appear(moment.figures[next++])
-      stand(thing)
+    const { turn } = moment
+    for (const thing of turn ? turn.things : scenery.things) {
+      while (next < moment.figures.length && moment.figures[next].y <= thing.depth) appear(moment.figures[next++])
+      if (turn) change(thing as Turning, turn.age); else stand(thing as Thing)
     }
     while (next < moment.figures.length) appear(moment.figures[next++])
 
@@ -245,12 +264,13 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       const out = Math.min(1, t / 0.4)
       const home = Math.max(0, (t - 0.34) / 0.66) ** 2.4
       const easeOut = 1 - (1 - out) ** 3
-      const art = coins()[Math.floor(flight.age * 14) % 6]
+      const art = (flight.kind === 'coin' ? coins() : drops())[Math.floor(flight.age * 14) % 6]
       const [startX, startY] = [sx(flight.from.x), sy(flight.from.y)]
       // Paid by somebody at the top of the screen, they still scatter in sight.
       const [overX, overY] = [sx(flight.over.x), Math.max(art.height * scale, sy(flight.over.y))]
-      const x = startX + (overX - startX) * easeOut + (flight.to.x - overX) * home
-      const y = startY + (overY - startY) * easeOut + (flight.to.y - overY) * home
+      const end = flight.poured ? { x: sx(flight.to.x), y: sy(flight.to.y) } : flight.to
+      const x = startX + (overX - startX) * easeOut + (end.x - overX) * home
+      const y = startY + (overY - startY) * easeOut + (end.y - overY) * home
       view.drawImage(art, Math.round(x - (art.width * scale) / 2), Math.round(y - (art.height * scale) / 2), art.width * scale, art.height * scale)
     }
   }

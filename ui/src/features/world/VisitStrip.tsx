@@ -11,9 +11,9 @@ import { Coins } from './Counters'
 import { FirstWords } from './FirstWords'
 import { Glyph } from './PixelArt'
 import { Portrait } from './Portrait'
-import { calledIn } from './residents'
+import { calledIn, goingOn } from './residents'
 import { ScenePanel } from './ScenePanel'
-import { Earned, Friendship, Replies } from './Signs'
+import { Friendship, Replies } from './Signs'
 import { ItemPicture } from './town/Goods'
 
 /** Puts a line into the message being written: all of what the learner will say, or
@@ -21,8 +21,8 @@ import { ItemPicture } from './town/Goods'
 type Write = (text: string, whole: boolean) => void
 
 /** The row over a conversation with somebody from a village, where it fills the page: the
- * way back there, who this is, how far the visit has got, what the learner came for, and
- * the coins it has earned. It shows whenever the partner is a villager, however the chat
+ * way back there, who this is, how far the visit has got and what it has brought, and what
+ * the learner came for. It shows whenever the partner is a villager, however the chat
  * was opened. In the village itself the same conversation is a window; see `talk/`. */
 export function VisitStrip({ contactId, replies, active, onWrite }: {
   contactId: string | null
@@ -42,7 +42,7 @@ function Visit({ catalog, snapshot, village, host, replies, onWrite }: { catalog
   const tr = useI18n()
   const { visit, refresh, headTo, heard, endVisit } = useWorldStore()
   const effort = useVisibleEffort().value
-  // A reply that was understood is paid the next time the village is read, and so is a whole visit.
+  // What a reply brings is counted the next time the village is read, and so is a whole visit.
   useEffect(() => { void refresh() }, [refresh, replies, effort?.partnerUnderstood, effort?.revisionsSent])
   const [opened] = useState(() => lastEntry(snapshot))
   const here = visit?.npcId === host.id ? visit : null
@@ -65,12 +65,11 @@ function Visit({ catalog, snapshot, village, host, replies, onWrite }: { catalog
       <Portrait look={host.look} id={host.id} close scale={1} />
       <strong className="visit-name" lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</strong>
       <span className="visit-hearts"><Friendship npc={host} name={name} policy={catalog.behavioralShaping} /></span>
-      <Replies said={replies} whole={host.visitReplies} name={name} policy={catalog.behavioralShaping} difficulty={village.difficulty} />
+      <Replies said={replies} whole={host.visitReplies} understood={host.visitUnderstood} earned={earned} name={name} policy={catalog.behavioralShaping} difficulty={village.difficulty} />
       {errand ? <Errand item={errand} catalog={catalog} snapshot={snapshot} village={village} host={host} onWrite={onWrite} onTaken={() => setTaken(errand)} />
         : taken ? <span className="visit-errand" role="status"><ItemPicture item={taken} scale={1} /><span>{tr('In your bag: {item}', { item: tr(taken.label) })}</span></span>
           : over ? <span className="visit-hint">{tr('Or stay and talk as long as you like.')}</span>
-            : earned.length === 0 && <span className="visit-hint">{tr('Every reply {name} understands earns coins.', { name })}</span>}
-      <Earned entries={earned} />
+            : <span className="visit-hint">{goingOn(village, host, tr)}</span>}
       {phrases && language && <button type="button" className="world-button visit-words" aria-label={tr('First words')} aria-expanded={helping} onClick={() => setHelping(!helping)}><Glyph name="book" /><span>{tr('First words')}</span></button>}
     </aside>
     {helping && phrases && language && <div className="visit-drop">

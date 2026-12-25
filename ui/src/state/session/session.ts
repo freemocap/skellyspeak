@@ -15,6 +15,8 @@ interface SessionState {
   /// Re-read the route projection. Fails loudly; the caller reports.
   refresh: () => Promise<void>
   startHostedSignIn: () => Promise<void>
+  /// Gives up on the sign-in that is in flight. That is no failure, so none is reported.
+  cancelHostedSignIn: () => Promise<void>
 }
 
 const initialState = {
@@ -22,6 +24,8 @@ const initialState = {
   readRequest: null as object | null,
   signingIn: false,
 }
+/// The sign-in in flight has been given up on.
+let givenUp = false
 
 export const useSessionStore = create<SessionState>((set, get) => ({
   ...initialState,
@@ -40,6 +44,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   startHostedSignIn: async () => {
     if (get().signingIn) return
     set({ signingIn: true })
+    givenUp = false
     try {
       let current = await invoke<ConnectionConfig>('get_connection')
       if (current.route !== 'hosted') {
@@ -51,9 +56,16 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       await invoke('hosted_sign_in')
       await get().refresh()
     } catch (error) {
-      reportFault('Signing in with Google', error)
+      if (!givenUp) reportFault('Signing in with Google', error)
     } finally {
       set({ signingIn: false })
     }
+  },
+
+  cancelHostedSignIn: async () => {
+    if (!get().signingIn) return
+    givenUp = true
+    try { await invoke('cancel_sign_in') }
+    catch (error) { reportFault('Cancelling sign-in', error) }
   },
 }))

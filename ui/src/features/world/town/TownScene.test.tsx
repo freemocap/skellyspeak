@@ -27,6 +27,8 @@ const LOAF = templates.shop_items.find(item => item.id === 'warm-loaf')!
 const KEEPER = 'village-1:shopkeeper'
 const FRIEND = 'village-1:greeter-neighbor'
 const GUIDE = 'village-1:guide'
+/** Nobody has anything left that they want decided. */
+const DECIDED = { square: 'lights', awning: 'red', cat: 'black', sign: 'coffee', vane: 'fish', bed: 'corn' }
 
 let stand: WorldStandIn
 let native: NativeStandIn
@@ -56,7 +58,15 @@ const button = (name: string | RegExp, among: HTMLElement = document.body) => wi
 const press = (name: string | RegExp, among?: HTMLElement) => fireEvent.click(button(name, among))
 /** The names that hang over the village itself, apart from anything around it. */
 const inTown = () => document.querySelector<HTMLElement>('.town-layer')!
-const emptyPlots = () => within(inTown()).queryAllByRole('button', { name: 'Look at: Empty plot' })
+/** Whoever can be talked with over the thorns shows how far those are gone. */
+const stuck = () => [...inTown().querySelectorAll('.town-pin.person')].filter(pin => pin.querySelector('.world-patches')).map(pin => pin.querySelector('button')!)
+const npcOf = (villager: string) => stand.snapshot.villages[0].npcs.find(npc => npc.templateNpcId === villager)!
+/** What is going on with somebody, as the village says it. */
+const goingOn = (villager: string) => npcOf(villager).scene.replace('{name}', named(villager))
+const refresh = () => act(async () => { await useWorldStore.getState().refresh() })
+/** A whole visit in which everything was understood. */
+const visit = (villager: string) => { const { id, visitReplies } = npcOf(villager); for (let said = 0; said < visitReplies; said += 1) stand.understand(id) }
+const chip = () => document.querySelector<HTMLElement>('.town-goal')
 /** Walk up to somebody or something and wait for what opens there. */
 const goTo = async (what: HTMLElement, title: string) => { fireEvent.click(what); return await until(() => screen.getByRole('dialog', { name: title })) }
 const meet = (villager: string) => goTo(button(`Talk to ${named(villager)}`, inTown()), named(villager))
@@ -64,12 +74,13 @@ const counter = () => button(/^Bag and coins: /)
 const say = (text: string) => until(() => { expect(screen.getAllByRole('status').some(status => status.textContent === text), text).toBe(true) })
 
 describe('arriving in a village for the first time', () => {
-  it('is received at the welcome center, with the first words before the first conversation', async () => {
+  it('is received at the welcome center, by somebody in the middle of something', async () => {
     const { onTalk } = await open()
     // Nothing has been pressed.
     const guide = await until(() => screen.getByRole('dialog', { name: named('guide') }))
     expect(guide).toHaveTextContent(phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!.welcome.text)
-    expect(guide.querySelector('.world-button.primary')).toHaveTextContent('First words')
+    expect(guide).toHaveTextContent(`${named('guide')} has never met a skeleton.`)
+    expect(guide.querySelector('.world-button.primary')).toHaveTextContent('Talk')
     expect(onTalk).not.toHaveBeenCalled()
   })
 
@@ -88,23 +99,24 @@ describe('arriving in a village for the first time', () => {
 })
 
 describe('the first steps', () => {
-  const chip = () => document.querySelector<HTMLElement>('.town-goal')
-  const refresh = () => act(async () => { await useWorldStore.getState().refresh() })
-
-  it('lead from the welcome center to a neighbor, the shop and the first improvement', async () => {
-    await open({ coins: 200 })
-    press(`Say hello to ${named('guide')} at the welcome center`)
+  it('lead from the guide to whoever wants something decided, the shop and an improvement', async () => {
+    // The café and the workshop will be free along the way; nobody there wants anything.
+    await open({ coins: 200, wishes: { sign: 'coffee', vane: 'fish', bed: 'corn' } })
+    press(goingOn('guide'))
     const guide = await until(() => screen.getByRole('dialog', { name: named('guide') }))
     expect(chip()).not.toBeInTheDocument()
     press(`Close ${named('guide')}`, guide)
-    stand.understand(GUIDE)
-    await refresh()
-
-    press(`Say hello to ${named('greeter-neighbor')}`)
-    press(`Close ${named('greeter-neighbor')}`, await until(() => screen.getByRole('dialog', { name: named('greeter-neighbor') })))
-    stand.understand(FRIEND)
-    await refresh()
-
+    // A visit that has begun comes before everything else.
+    stand.understand(GUIDE); await refresh()
+    expect(chip()).toHaveTextContent(goingOn('guide'))
+    visit('guide'); await refresh()
+    for (const [villager, choice] of [['shopkeeper', 'red'], ['greeter-neighbor', 'lights'], ['home-neighbor', 'black']]) {
+      await until(() => expect(chip()).toHaveTextContent(goingOn(villager)))
+      expect(chip()).toHaveAttribute('data-ready')
+      visit(villager); stand.decide(npcOf(villager).id, choice); await refresh()
+    }
+    // There is a good deal to be told first: three visits, and that the next level is open.
+    await pass(20)
     press('Ask for something at the shop')
     press(`Buy it: ${LOAF.label}, ${LOAF.base_cost} coins`, await until(() => screen.getByRole('dialog', { name: tiersOf('shop')[0].name })))
     await say(`In your bag: ${LOAF.label}`)
@@ -112,17 +124,11 @@ describe('the first steps', () => {
     await until(() => button(/^You can build: /))
   })
 
-  it('go on to the neighbors once the guide has been met', async () => {
-    await open({ coins: 0 }, () => { stand.understand(GUIDE) })
-    expect(chip()).toHaveTextContent(`Say hello to ${named('greeter-neighbor')}`)
-  })
-
-  it('leave somebody to talk to when everybody has been met and everything is built', async () => {
-    await open({ upgradeDiscount: 0, tiers: Object.fromEntries(templates.location_archetypes.map(({ id }) => [id, 3])) }, () => {
-      for (const { id } of stand.snapshot.villages[0].npcs) stand.understand(id)
+  it('leave somebody to talk to when everybody is free, everything is decided and everything is built', async () => {
+    await open({ coins: 900, tiers: Object.fromEntries(templates.location_archetypes.map(({ id }) => [id, 3])), wishes: DECIDED }, () => {
+      for (const { templateNpcId } of stand.snapshot.villages[0].npcs) visit(templateNpcId)
       stand.answer('purchase_shop_item', { input: { villageId: 'village-1', itemId: LOAF.id, purchaseMode: 'gesture_assisted', actionId: 'a' } })
     })
-    expect(chip()).toHaveTextContent(/^Talk to /)
     expect(chip()).not.toHaveAttribute('data-ready')
     fireEvent.click(chip()!)
     await until(() => screen.getByRole('dialog'))
@@ -133,7 +139,7 @@ describe('the welcome center', () => {
   const CENTER = tiersOf('welcome')[0].name
   const { notes, groups } = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!
 
-  it('has the first words, what the language is like, and who lives there', async () => {
+  it('has the first words and what the language is like', async () => {
     const { onTalk } = await open()
     press('First words', await meet('guide'))
     const center = await until(() => screen.getByRole('dialog', { name: CENTER }))
@@ -156,7 +162,7 @@ describe('the welcome center', () => {
     press(`Keep talking with ${named('guide')}`, center)
     await until(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     const again = await goTo(button(`Look at: ${CENTER}`, inTown()), CENTER)
-    press(new RegExp(`^${named('home-neighbor')}`), within(again).getByRole('region', { name: 'Who lives here' }))
+    press(new RegExp(`^${named('home-neighbor')}`), within(again).getByRole('region', { name: 'What is going on' }))
     await until(() => screen.getByRole('dialog', { name: named('home-neighbor') }))
   })
 
@@ -164,7 +170,7 @@ describe('the welcome center', () => {
     await open({ villages: ['levant-hills'] })
     const { residents: people } = worldCatalog.regions.regions.find(region => region.id === 'levant-hills')!
     const guide = people.find(person => person.villager === 'guide')!
-    press(`Say hello to ${guide.romanized_name} at the welcome center`)
+    press(`${guide.romanized_name} has never met a skeleton.`)
     const card = await until(() => screen.getByRole('dialog', { name: guide.romanized_name! }))
     expect(card).toHaveTextContent(`${guide.name}${guide.romanized_name}`)
     press('First words', card)
@@ -200,7 +206,7 @@ describe('coming back from somebody', () => {
 })
 
 describe('the next level', () => {
-  /** A whole visit in which everything was understood. */
+  /** The same, by way of the talk itself. */
   const visit = async (npcId: string) => {
     await act(async () => { await useWorldStore.getState().talkTo('village-1', npcId) })
     const { visitReplies } = stand.snapshot.villages[0].npcs.find(npc => npc.id === npcId)!
@@ -315,7 +321,7 @@ describe('the shop', () => {
   })
 
   it('keeps out of reach what costs more than there is, except for asking about it', async () => {
-    await open({ coins: 5 })
+    await open({ coins: LOAF.base_cost - 1 })
     press('See the shelves', await meet('shopkeeper'))
     expect(button(`Buy it: ${LOAF.label}, ${LOAF.base_cost} coins`)).toBeDisabled()
     expect(button(new RegExp(`^Ask for it: ${LOAF.label}`))).toBeEnabled()
@@ -327,7 +333,7 @@ describe('making friends', () => {
   it('gives away what is in the bag, and says when a heart is won', async () => {
     const gift = templates.shop_items.reduce((best, item) => item.required_shop_tier === 1 && item.npc_gift_bonus > best.npc_gift_bonus ? item : best, LOAF)
     const enough = Math.ceil(policy.growth.friendship_xp_per_heart / gift.npc_gift_bonus)
-    await open({ coins: 500 }, () => { for (let count = 0; count < enough; count += 1) stand.answer('purchase_shop_item', { input: { villageId: 'village-1', itemId: gift.id, purchaseMode: 'gesture_assisted', actionId: `a-${count}` } }) })
+    await open({ coins: 900 }, () => { for (let count = 0; count < enough; count += 1) stand.answer('purchase_shop_item', { input: { villageId: 'village-1', itemId: gift.id, purchaseMode: 'gesture_assisted', actionId: `a-${count}` } }) })
     const { thanks } = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!
     const friend = await meet('greeter-neighbor')
     expect(friend).not.toHaveTextContent(thanks.text)
@@ -348,87 +354,113 @@ describe('making friends', () => {
   })
 })
 
-describe('building', () => {
-  const cafe = tiersOf('cafe')[0]
+describe('a village that thorns have', () => {
+  const people = () => within(inTown()).getAllByRole('button', { name: /^Talk to / }).map(person => person.getAttribute('aria-label'))
+  const understood = async (npcId: string) => { stand.understand(npcId); await refresh() }
 
-  it('puts up a building, and somebody moves in', async () => {
-    await open({ coins: 200 })
-    const slotId = stand.snapshot.villages[0].buildings.find(entry => entry.archetypeId === 'cafe')!.slotId
-    const plot = await goTo(emptyPlots()[0], 'Empty plot')
-    expect(plot).toHaveTextContent(`${named('barista')} moves in when it is built.`)
-    press(/^Build/, plot)
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    await say(`${named('barista')} has moved in.`)
-    expect(native.asked('upgrade_building')).toMatchObject([{ input: { villageId: 'village-1', slotId } }])
-    await until(() => { button(`Look at: ${cafe.name}`, inTown()); button(`Talk to ${named('barista')}`, inTown()) })
+  it('has the guide, one voice from the square, and a jumble from everywhere behind it', async () => {
+    await open({ asleep: true, coins: 50 })
+    expect(within(inTown()).getAllByRole('button', { name: /^Look at: / }).map(place => place.getAttribute('aria-label'))).toEqual([`Look at: ${tiersOf('welcome')[0].name}`])
+    expect(people()).toEqual([`Talk to ${named('guide')}`, `Talk to ${named('greeter-neighbor')}`])
+    expect(inTown().querySelectorAll('.town-pin.stuck')).toHaveLength(5)
+    expect(chip()).toHaveTextContent(goingOn('guide'))
   })
 
-  it('stops the hammering when it turns out not to be possible', async () => {
+  it('lets whoever is stuck be talked with over them, and handed nothing', async () => {
+    const { onTalk } = await open({ asleep: true, cleared: { plaza: 3 } })
+    const card = await meet('greeter-neighbor')
+    expect(card).toHaveTextContent(`${named('greeter-neighbor')} is calling from the square.`)
+    expect(within(card).getByRole('button', { name: 'Thorns: 3 of 5 patches gone' })).toBeInTheDocument()
+    expect(within(card).queryByRole('button', { name: 'Give something' })).not.toBeInTheDocument()
+    expect(card.querySelectorAll('.room-thorn')).toHaveLength(2)
+    press('Talk', card)
+    await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(FRIEND, null, null))
+  })
+
+  it('lets go one patch at a time, and of the whole square with the last', async () => {
+    await open({ asleep: true, cleared: { plaza: 3 } })
+    hold({ npcId: FRIEND, moment: { theirs: null, mine: null, doing: null }, covered: { left: 0, right: 400, bottom: 0 } })
+    await understood(FRIEND)
+    expect(stuck()).toHaveLength(1)
+    expect(stuck()[0]).toHaveTextContent('4/5')
+    await pass(3)
+    expect(screen.queryByText('Oaxaca Valley is awake.')).not.toBeInTheDocument()
+    await understood(FRIEND)
+    await say('Oaxaca Valley is awake.')
+    await say(`The thorns let go of ${named('greeter-neighbor')}.`)
+    hold(null)
+    // Everybody else is within earshot now, and whoever is free has a wish.
+    await until(() => expect(people()).toHaveLength(7))
+    expect(stuck()).toHaveLength(5)
+    await until(() => expect(chip()).toHaveTextContent(goingOn('greeter-neighbor')))
+  })
+
+  it('shows thorns that let go behind the learner once the talk is over', async () => {
+    await open({ asleep: true })
+    const moment = { theirs: null, mine: null, doing: null }
+    hold({ npcId: GUIDE, moment, covered: { left: 0, right: 400, bottom: 0 } })
+    await understood(GUIDE)
+    await pass(3)
+    hold(null)
+    await say(`${tiersOf('plaza')[0].name}: 4 patches of thorns left`)
+  })
+})
+
+describe('building', () => {
+  const [cottage, house] = tiersOf('home')
+
+  it('makes a place better, for coins', async () => {
+    await open({ coins: 200 })
+    press(/^Build/, await goTo(button(`Look at: ${cottage.name}`, inTown()), cottage.name))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await until(() => button(`Look at: ${house.name}`, inTown()))
+    expect(native.asked('upgrade_building')).toMatchObject([{ input: { villageId: 'village-1', slotId: 'neighbor-home' } }])
+    expect(counter()).toHaveAccessibleName(`Bag and coins: ${200 - house.upgrade_cost} coins`)
+  })
+
+  it('gives up when it turns out not to be possible', async () => {
     await open({ coins: 200 })
     native.refuse('upgrade_building', 'Not enough coins.')
-    const before = emptyPlots().length
-    press(/^Build/, await goTo(emptyPlots()[0], 'Empty plot'))
+    press(/^Build/, await goTo(button(`Look at: ${cottage.name}`, inTown()), cottage.name))
     await until(() => expect(useWorldStore.getState().error).toBe('Not enough coins.'))
     await pass(4)
-    expect(screen.queryByText(/has moved in/)).not.toBeInTheDocument()
-    expect(emptyPlots()).toHaveLength(before)
+    button(`Look at: ${cottage.name}`, inTown())
   })
 
-  it('names the level a plot is waiting for instead of a price', async () => {
-    const locked = templates.location_archetypes.find(entry => entry.unlock_town_level > 1)!
-    await open({ coins: 500 })
-    // The notice board on the square lists every plan in the village.
+  it('is out of the question where thorns are: the board and the sign say who is stuck and how far they are gone', async () => {
+    await open({ cleared: { cafe: 3 } })
     const square = tiersOf('plaza')[0].name
     const board = await goTo(button(`Look at: ${square}`, inTown()), square)
     const plans = within(board).getByRole('region', { name: 'Plans for the village' })
-    expect(within(plans).getByRole('button', { name: new RegExp(locked.tiers[0].name) })).toHaveTextContent(`Village level ${locked.unlock_town_level}`)
-    press(new RegExp(locked.tiers[0].name), plans)
-    const plot = await until(() => screen.getByRole('dialog', { name: 'Empty plot' }))
-    expect(plot).toHaveTextContent(`Opens at village level ${locked.unlock_town_level}`)
-    // How far off that is, and what brings it closer.
-    expect(plot).toHaveTextContent(`with 0 of the ${(locked.unlock_town_level - 1) * policy.growth.town_xp_per_level} points it takes`)
-    expect(plot).toHaveTextContent('Talking, buying and building all raise the village level.')
-    expect(within(plot).queryByRole('button', { name: /^Build/ })).not.toBeInTheDocument()
-  })
-
-  it('explains the village level to whoever points at it', async () => {
-    await open()
-    const sign = screen.getByRole('button', { name: 'Village level 1' })
+    const row = button(new RegExp(`^${tiersOf('cafe')[0].name}, with ${named('barista')} behind thorns`), plans)
+    expect(row).toHaveTextContent('3/8')
+    const sign = screen.getByRole('button', { name: '4 of 7 places open' })
     fireEvent.mouseEnter(sign.parentElement!)
     const said = document.getElementById(sign.getAttribute('aria-describedby')!)!
-    expect(said).toHaveTextContent(`of ${policy.growth.town_xp_per_level} points to level 2`)
-    for (const { unlock_town_level: level, tiers } of templates.location_archetypes.filter(entry => entry.unlock_town_level > 1)) expect(said).toHaveTextContent(`Level ${level} opens${tiers[0].name}`)
+    for (const [kind, gone] of [['cafe', '3/8'], ['workshop', '0/10'], ['garden', '0/12']]) expect(said).toHaveTextContent(new RegExp(`${tiersOf(kind)[0].name}.*${gone}`))
+    fireEvent.click(row)
+    await until(() => screen.getByRole('dialog', { name: named('barista') }))
   })
 
-  it('says when talking has raised the village a level, and what that opened', async () => {
-    await open()
-    const workshop = templates.location_archetypes.find(entry => entry.unlock_town_level === 2)!
-    const turns = Math.ceil(policy.growth.town_xp_per_level / policy.growth.town_xp_per_understood_turn)
-    const plate = () => document.querySelector('.town-level')
+  it('counts a place as soon as it is open', async () => {
+    await open({ cleared: { cafe: 7 } })
+    const plate = () => document.querySelector('.town-open')
     expect(plate()).not.toHaveAttribute('data-raised')
-    for (let turn = 0; turn < turns; turn += 1) stand.understand(KEEPER)
-    await act(async () => { await useWorldStore.getState().refresh() })
-    await say(`Oaxaca Valley is now level 2. New in the plans: ${workshop.tiers[0].name}`)
-    expect(plate()).toHaveTextContent('Level 2')
+    stand.understand(npcOf('barista').id); await refresh()
+    await until(() => expect(plate()).toHaveTextContent('5 of 7 places open'))
     expect(plate()).toHaveAttribute('data-raised')
   })
 
-  it('tells one piece of news after the other', async () => {
-    await open({ coins: 200 }, () => {
-      // One building away from the next level.
-      const missing = policy.growth.town_xp_per_level - policy.growth.town_xp_per_upgrade
-      for (let xp = 0; xp < missing; xp += policy.growth.town_xp_per_understood_turn) stand.understand(KEEPER)
-    })
-    press(/^Build/, await goTo(emptyPlots()[0], 'Empty plot'))
-    await say(`${named('barista')} has moved in.`)
-    await say(`Oaxaca Valley is now level 2. New in the plans: ${templates.location_archetypes.find(entry => entry.unlock_town_level === 2)!.tiers[0].name}`)
-    await pass(5)
-    expect(screen.queryByText(/is now level/)).not.toBeInTheDocument()
+  it('says so when nothing is left under the thorns', async () => {
+    await open({ tiers: Object.fromEntries(templates.location_archetypes.map(({ id }) => [id, 1])) })
+    const sign = screen.getByRole('button', { name: '7 of 7 places open' })
+    fireEvent.mouseEnter(sign.parentElement!)
+    expect(document.getElementById(sign.getAttribute('aria-describedby')!)).toHaveTextContent('Everything here is open.')
   })
 
-  it('points at what is within reach once the first steps are done, and leads there', async () => {
-    await open({ coins: 200, upgradeDiscount: 0 }, () => {
-      stand.understand(GUIDE)
+  it('is pointed at once there are coins for it, and leads there', async () => {
+    await open({ coins: 200, wishes: DECIDED }, () => {
+      visit('guide')
       stand.answer('purchase_shop_item', { input: { villageId: 'village-1', itemId: LOAF.id, purchaseMode: 'gesture_assisted', actionId: 'a' } })
     })
     press(/^You can build: /)
@@ -457,7 +489,7 @@ describe('the bag', () => {
     const bag = screen.getByRole('dialog', { name: 'Bag and coins' })
     expect(within(bag).getByRole('list', { name: 'In your bag' })).toHaveTextContent(LOAF.label)
     const rows = within(within(bag).getByRole('region', { name: 'Latest' })).getAllByRole('row').map(row => row.textContent)
-    expect(rows).toEqual([`Shopping-${LOAF.base_cost}`, `New friend+${policy.economy_rewards.coins_per_first_meeting}`, `Understood+${policy.economy_rewards.coins_per_understood_turn}`, `Welcome gift+${policy.onboarding.starting_coins}`])
+    expect(rows).toEqual([`Shopping-${LOAF.base_cost}`, `Message+${policy.economy_rewards.coins_per_message}`])
     press('How the village works', bag)
     expect(onRules).toHaveBeenCalledOnce()
   })

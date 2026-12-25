@@ -7,7 +7,7 @@ import type { BuildingKind } from './buildings'
 import { cloudFront } from './clouds'
 import { glyph, type GlyphName } from './glyphs'
 import { WATER_FRAMES, paintingGround } from './ground'
-import { coin, itemIcon } from './icons'
+import { dewdrop, itemIcon } from './icons'
 import { minimap } from './minimap'
 import { CLEAR, RAMPS } from './palette'
 import { WALK_FRAMES, person, skelly, type Facing } from './people'
@@ -141,7 +141,7 @@ describe('small things', () => {
   })
 
   it('draws every sign the interface uses, inside its own outline', () => {
-    const names: GlyphName[] = ['coin', 'heart', 'unfilled', 'lock', 'onward', 'home', 'book', 'voice', 'cross', 'call', 'hammer', 'map', 'bag', 'sun', 'moon']
+    const names: GlyphName[] = ['drop', 'heart', 'unfilled', 'lock', 'onward', 'home', 'book', 'voice', 'cross', 'call', 'hammer', 'map', 'bag', 'sun', 'moon']
     for (const name of names) {
       const art = glyph(name)
       expect(inked(art), name).toBeGreaterThan(12)
@@ -149,10 +149,10 @@ describe('small things', () => {
     }
   })
 
-  it('turns a coin all the way round', () => {
-    const turn = Array.from({ length: 6 }, (_, frame) => coin(frame))
-    expect(inked(turn[3])).toBeLessThan(inked(turn[0]) / 2)
-    expect(same(turn[0], coin(6))).toBe(true)
+  it('makes a drop glint as it turns', () => {
+    const turn = Array.from({ length: 6 }, (_, frame) => dewdrop(frame))
+    expect(new Set(turn.map(({ data }) => data.join())).size).toBe(2)
+    expect(same(turn[0], dewdrop(6))).toBe(true)
   })
 
   it('walks the learner’s own figure every way', () => {

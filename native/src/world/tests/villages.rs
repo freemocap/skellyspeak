@@ -2,7 +2,7 @@
 use super::*;
 
 #[test]
-fn a_new_village_is_home_to_named_people_and_pays_the_stipend_once() {
+fn a_new_village_is_home_to_named_people_and_starts_with_nothing() {
     let (_dir, workspace) = world();
     let oaxaca = found(&workspace, "oaxaca-valley", None);
     assert_eq!(
@@ -15,11 +15,13 @@ fn a_new_village_is_home_to_named_people_and_pays_the_stipend_once() {
         .iter()
         .map(|npc| npc.display_name.as_str())
         .collect();
-    assert_eq!(names.len(), 4, "only people whose building stands");
-    for name in ["Itzel", "Carmen", "Mateo", "Rosario"] {
+    assert_eq!(names.len(), 7, "everybody, stuck or not");
+    for name in [
+        "Itzel", "Carmen", "Mateo", "Rosario", "Diego", "Xóchitl", "Aurelio",
+    ] {
         assert!(names.contains(&name), "{name}");
     }
-    assert_eq!(look_around(&workspace).coin_balance, 20);
+    assert_eq!(look_around(&workspace).coin_balance, 0);
 
     // Another open language can be spoken there, and its people are named in it.
     let coast = found(
@@ -35,7 +37,6 @@ fn a_new_village_is_home_to_named_people_and_pays_the_stipend_once() {
         ),
         ("سامي", Some("Sāmī"))
     );
-    assert_eq!(look_around(&workspace).coin_balance, 20);
 }
 
 #[test]
@@ -49,7 +50,7 @@ fn villages_survive_reopening_the_workspace() {
         snapshot.active_village_id.as_deref(),
         Some(village.id.as_str())
     );
-    assert_eq!(snapshot.villages[0].npcs.len(), 4);
+    assert_eq!(snapshot.villages[0].npcs.len(), 7);
 }
 
 #[test]
@@ -121,10 +122,22 @@ fn a_villager_follows_the_village_until_the_first_words_are_said() {
             [&keeper],
         )
         .unwrap();
+    let met = talk(&workspace, &village.id, &keeper);
+    assert_eq!(
+        role(&met.snapshot.villages[0], "shopkeeper").display_name,
+        "Carmen"
+    );
+    // Two visits lie behind them, and this time a box has come that holds something from the shelves.
+    for nth in 0..2 {
+        let chat = talk(&workspace, &village.id, &keeper).conversation_id;
+        for reply in 0..6 {
+            answer(&workspace, &chat, &format!("visit-{nth}-{reply}"));
+        }
+    }
     let first = talk(&workspace, &village.id, &keeper);
     assert_eq!(
-        role(&first.snapshot.villages[0], "shopkeeper").display_name,
-        "Carmen"
+        role(&first.snapshot.villages[0], "shopkeeper").scene,
+        "{name} cannot decide on the shop window."
     );
     assert!(stock(&first.conversation_id).contains("Loaf of bread (15)"));
     assert!(!stock(&first.conversation_id).contains("Market basket"));
@@ -230,7 +243,7 @@ fn every_open_place_has_villagers_who_open_on_a_valid_scene() {
     assert_eq!(open.len(), 4);
     for region in open {
         let village = found(&workspace, &region.id, None);
-        assert_eq!(village.npcs.len(), 4);
+        assert_eq!(village.npcs.len(), 7);
         for npc in &village.npcs {
             let opened = talk(&workspace, &village.id, &npc.id);
             assert_eq!(opened.language_id, region.default_language);

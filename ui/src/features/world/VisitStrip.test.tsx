@@ -21,8 +21,7 @@ const { behavioralShaping: policy, templates } = worldCatalog
 const [LOAF] = templates.shop_items
 const name = worldCatalog.regions.regions.find(region => region.id === 'oaxaca-valley')!.residents.find(person => person.villager === 'shopkeeper')!.name
 const price = askingPrice(policy, LOAF.base_cost)
-const understoodPay = policy.economy_rewards.coins_per_understood_turn
-const meetingPay = policy.economy_rewards.coins_per_first_meeting
+const messagePay = policy.economy_rewards.coins_per_message
 const finishPay = policy.economy_rewards.coins_per_finished_visit
 const { replies: WHOLE } = policy.visits
 
@@ -45,9 +44,16 @@ function show(contactId: string | null = `contact-${KEEPER}`, active = true) {
   </I18nProvider>
   const view = render(strip(0))
   let replies = 0
-  return { ...view, onWrite, reply: async () => { stand.understand(KEEPER); view.rerender(strip(++replies)); await waitFor(() => expect(useWorldStore.getState().snapshot).toEqual(stand.snapshot)) } }
+  return { ...view, onWrite, rerenderWith: (said: number) => view.rerender(strip(said)), reply: async () => { stand.understand(KEEPER); view.rerender(strip(++replies)); await waitFor(() => expect(useWorldStore.getState().snapshot).toEqual(stand.snapshot)) } }
 }
 const strip = () => screen.queryByRole('complementary', { name: 'Oaxaca Valley' })
+const drops = () => strip()!.querySelectorAll('[data-mark=drop]').length
+/** What the marks say about themselves. */
+const account = () => {
+  const sign = screen.getByRole('button', { name: /^Replies on this visit/ })
+  fireEvent.mouseEnter(sign.parentElement!)
+  return document.getElementById(sign.getAttribute('aria-describedby')!)!
+}
 
 describe('over a chat', () => {
   it('shows for somebody from a village, and for nobody else', async () => {
@@ -63,16 +69,15 @@ describe('over a chat', () => {
   })
 
   it('counts what this visit earned, from the first reply on', async () => {
-    stand.understand(KEEPER)
-    await useWorldStore.getState().refresh()
     await useWorldStore.getState().talkTo('village-1', KEEPER)
     const { reply } = show()
-    expect(strip()).toHaveTextContent(`Every reply ${name} understands earns coins.`)
+    expect(strip()).toHaveTextContent(`${name} needs a new awning.`)
+    expect(drops()).toBe(0)
     await reply()
-    expect(screen.getByRole('button', { name: `Earned on this visit: ${understoodPay} coins` })).toBeInTheDocument()
-    expect(strip()).not.toHaveTextContent('earns coins.')
+    expect(drops()).toBe(1)
     await reply()
-    expect(screen.getByRole('button', { name: `Earned on this visit: ${2 * understoodPay} coins` })).toBeInTheDocument()
+    expect(drops()).toBe(2)
+    expect(account()).toHaveTextContent(`Message × 2${2 * messagePay}`)
   })
 
   it('also counts for a chat that was opened without walking there', async () => {
@@ -80,7 +85,15 @@ describe('over a chat', () => {
     useWorldStore.getState().endVisit()
     const { reply } = show()
     await reply()
-    expect(screen.getByRole('button', { name: `Earned on this visit: ${understoodPay + meetingPay} coins` })).toBeInTheDocument()
+    expect(drops()).toBe(1)
+  })
+
+  it('marks a reply that was not understood as said, but not as a drop', async () => {
+    await useWorldStore.getState().talkTo('village-1', KEEPER)
+    const { rerenderWith } = show()
+    rerenderWith(2)
+    expect(strip()!.querySelectorAll('[data-mark=said]')).toHaveLength(2)
+    expect(drops()).toBe(0)
   })
 
   it('leads back to the village they live in', async () => {
@@ -106,7 +119,8 @@ describe('a visit', () => {
     await reply()
     expect(marks().querySelectorAll('[data-said]')).toHaveLength(WHOLE)
     expect(strip()).toHaveTextContent('Or stay and talk as long as you like.')
-    expect(screen.getByRole('button', { name: `Earned on this visit: ${WHOLE * understoodPay + meetingPay + finishPay} coins` })).toBeInTheDocument()
+    expect(drops()).toBe(WHOLE)
+    expect(account()).toHaveTextContent(`Finished visit${finishPay}`)
     // Staying is fine, and never asks for more than the visit had.
     await reply()
     expect(marks()).toHaveAccessibleName(`Replies on this visit: ${WHOLE} of ${WHOLE}`)
@@ -134,7 +148,11 @@ describe('a visit', () => {
 })
 
 describe('with something to ask for', () => {
-  beforeEach(async () => { await useWorldStore.getState().talkTo('village-1', KEEPER, LOAF.id) })
+  beforeEach(async () => {
+    stand = createWorldStandIn({ villages: ['oaxaca-valley'], coins: 20 })
+    await useWorldStore.getState().refresh()
+    await useWorldStore.getState().talkTo('village-1', KEEPER, LOAF.id)
+  })
   const buy = () => screen.queryByRole('button', { name: `Buy it: ${LOAF.label}, ${price} coins` })
 
   it('offers it once the shopkeeper has understood, at the lower price', async () => {
@@ -148,15 +166,17 @@ describe('with something to ask for', () => {
     expect(await screen.findByText(`In your bag: ${LOAF.label}`)).toBeInTheDocument()
     expect(buy()).not.toBeInTheDocument()
     expect(native.asked('purchase_shop_item')).toMatchObject([{ input: { villageId: 'village-1', itemId: LOAF.id, purchaseMode: 'target_language' } }])
-    expect(stand.snapshot.coinBalance).toBe(understoodPay + meetingPay - price)
-    // Paying for it takes nothing off what the visit earned.
-    expect(screen.getByRole('button', { name: `Earned on this visit: ${understoodPay + meetingPay} coins` })).toBeInTheDocument()
+    expect(stand.snapshot.coinBalance).toBe(20 + messagePay - price)
+    // Paying for it takes nothing off what the visit brought.
+    expect(drops()).toBe(1)
   })
 
   it('says how much is missing while there is too little', async () => {
     const dear = templates.shop_items.filter(item => item.required_shop_tier === 1).at(-1)!
+    stand = createWorldStandIn({ villages: ['oaxaca-valley'], coins: 0 })
+    await useWorldStore.getState().refresh()
     await useWorldStore.getState().talkTo('village-1', KEEPER, dear.id)
-    const missing = askingPrice(policy, dear.base_cost) - understoodPay - meetingPay
+    const missing = askingPrice(policy, dear.base_cost) - messagePay
     expect(missing).toBeGreaterThan(0)
     const { reply } = show()
     await reply()

@@ -1,5 +1,45 @@
 $schema: http://json-schema.org/draft-07/schema#
 additionalProperties: false
+definitions:
+  VisitFacts:
+    additionalProperties: false
+    description: What is true in the village as somebody speaks, one line each. The words in braces are filled in by `world::facts`.
+    properties:
+      all_open:
+        type: string
+      closed:
+        type: string
+      freed:
+        type: string
+      intro:
+        type: string
+      let_go:
+        type: string
+      open:
+        description: The village as a whole.
+        type: string
+      season:
+        type: string
+      stuck:
+        description: 'The speaker''s own place: still under thorns, or free since a moment ago.'
+        type: string
+      time:
+        type: string
+      undecided:
+        description: What the learner has not decided for the speaker yet.
+        type: string
+    required:
+    - all_open
+    - closed
+    - freed
+    - intro
+    - let_go
+    - open
+    - season
+    - stuck
+    - time
+    - undecided
+    type: object
 description: How a villager behaves over one visit; see `world::visits`.
 properties:
   acquaintance:
@@ -7,6 +47,8 @@ properties:
   closing:
     description: The reply before the last one, the last one, and any after that.
     type: string
+  facts:
+    $ref: '#/definitions/VisitFacts'
   first_steps:
     description: Stands in for the easiest level, above the phrases a newcomer has been given.
     type: string
@@ -35,6 +77,7 @@ properties:
 required:
 - acquaintance
 - closing
+- facts
 - first_steps
 - friend
 - friend_from_hearts

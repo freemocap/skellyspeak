@@ -11,6 +11,8 @@ vi.mock('../../platform/ipc/tauri', () => ({
   languages: () => ['english', 'spanish'].map(code => ({ code, defaultVariety: `${code}-default`, varieties: [{ id: `${code}-default` }] })),
 }))
 vi.mock('./settings', () => ({ useSettingsStore: { getState: () => ({ refresh: mocks.refresh, selectLanguageVariety: mocks.select, save: mocks.save }) } }))
+/** What somebody practises who would otherwise practise their own language. */
+const INSTEAD = { language: 'arabic', variety: 'arabic-default' }
 let preferences: Preferences
 beforeEach(() => {
   vi.clearAllMocks()
@@ -40,57 +42,62 @@ it('preserves confirmed preferences after an interrupted launch', async () => {
   await useOnboardingStore.getState().initialize()
   expect(mocks.update).not.toHaveBeenCalled()
 })
-it('saves language choices without opening a conversation and resumes at access', async () => {
-  await useOnboardingStore.getState().saveLanguages(['spanish'], 'spanish', { spanish: 'spanish-default' }, 'english', 'english')
-  expect(preferences.onboarding).toBe('in_progress')
-  expect(preferences.myLanguages).toEqual(['spanish'])
-  expect(preferences.targetVarieties.spanish).toBe('spanish-default')
+it('puts the app and its explanations in another language, and leaves what is being learned alone', async () => {
+  await useOnboardingStore.getState().initialize()
+  await useOnboardingStore.getState().speak('english')
+  expect(preferences).toMatchObject({ interfaceLocale: 'english', explanationLanguage: 'english', explanationVarietyId: 'english-default', myLanguages: [], onboardingRequired: true })
   expect(mocks.select).not.toHaveBeenCalled()
-  await useOnboardingStore.getState().back()
-  expect(preferences.onboardingLanguage).toBe('spanish')
+  // Nothing is written into a conversation before the learner has got that far.
+  expect(mocks.save).not.toHaveBeenCalled()
+  await expect(useOnboardingStore.getState().speak('klingon')).rejects.toThrow('unavailable')
 })
-it('saves every chosen language and starts in the chosen one', async () => {
-  await useOnboardingStore.getState().saveLanguages(['english', 'spanish'], 'spanish', { english: 'english-default', spanish: 'spanish-default' }, 'english', 'english')
-  expect(preferences.myLanguages).toEqual(['english', 'spanish'])
-  expect(preferences.onboardingLanguage).toBe('spanish')
-  expect(preferences.targetVarieties).toMatchObject({ english: 'english-default', spanish: 'spanish-default' })
-})
-it('refuses a starting language outside the chosen ones', async () => {
-  await expect(useOnboardingStore.getState().saveLanguages(['english'], 'spanish', { english: 'english-default', spanish: 'spanish-default' }, 'english', 'english')).rejects.toThrow('starting language')
-})
-it('leaves setup resumable if selecting the first conversation fails', async () => {
-  await useOnboardingStore.getState().saveLanguages(['spanish'], 'spanish', { spanish: 'spanish-default' }, 'english', 'english')
-  mocks.select.mockRejectedValueOnce(new Error('Save failed'))
-  await expect(useOnboardingStore.getState().finish(true)).rejects.toThrow('Save failed')
-  expect(preferences.onboardingRequired).toBe(true)
-  expect(useOnboardingStore.getState().busy).toBe(false)
-})
-it('records skipping separately from optional help, and preserves unrelated preferences', async () => {
-  await useOnboardingStore.getState().saveLanguages(['spanish'], 'spanish', { spanish: 'spanish-default' }, 'english', 'english')
-  await useOnboardingStore.getState().finish(true)
-  expect(preferences.onboardingRequired).toBe(false)
-  expect(preferences.onboardingLanguage).toBe(null)
-  expect(preferences.onboarding).toBe('skipped')
+it('ends on the map, with the first conversation explained in the learner\'s language', async () => {
+  await useOnboardingStore.getState().initialize()
+  mocks.settings.mockResolvedValue({ target_language: 'arabic', native_language: 'english' })
+  await useOnboardingStore.getState().finish(INSTEAD)
+  expect(preferences).toMatchObject({ onboardingRequired: false, onboarding: 'completed', onboardingLanguage: null, onboardingHelp: false })
+  expect(mocks.select).not.toHaveBeenCalled()
+  expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({ target_language: 'arabic', native_language: 'spanish', native_variety: 'spanish-default' }), expect.objectContaining({ native_language: 'english' }))
   expect(mocks.practice).toHaveBeenCalledWith('chat')
   // Choosing a practice view shows it, so going home has to come last.
   expect(mocks.world.mock.invocationCallOrder[0]).toBeGreaterThan(mocks.practice.mock.invocationCallOrder[0])
-  expect(preferences.onboardingHelp).toBe(false)
-  await useOnboardingStore.getState().showHelp(false)
-  expect(preferences.onboardingHelp).toBe(false)
-  expect(preferences.myLanguages).toEqual(['spanish'])
 })
-
-it('restarts setup with existing languages and preferences intact', async () => {
-  preferences.onboardingRequired = false
-  preferences.onboarding = 'completed'
-  preferences.myLanguages = ['english']
-  preferences.targetVarieties = { english:'english-default' }
-  mocks.settings.mockResolvedValue({target_language:'spanish',target_variety:'spanish-default'})
-  await useOnboardingStore.getState().reviewSetup()
-  expect(preferences).toMatchObject({
-    onboardingRequired:true, onboarding:'not_started', onboardingLanguage:'spanish',
-    myLanguages:['english','spanish'],
-    targetVarieties:{english:'english-default',spanish:'spanish-default'},textSize:85,
-  })
+it('has nobody start out practising the language they read the app in', async () => {
+  await useOnboardingStore.getState().initialize()
+  await useOnboardingStore.getState().finish(INSTEAD)
+  expect(mocks.select).toHaveBeenCalledWith('arabic', 'arabic-default')
+})
+it('still honours a language that an earlier version asked for and never got to use', async () => {
+  Object.assign(preferences, { onboarding: 'in_progress', onboardingLanguage: 'spanish', targetVarieties: { spanish: 'spanish-mexico' } })
+  mocks.read.mockResolvedValue({ learner: { revision: 3, preferences } })
+  await useOnboardingStore.getState().initialize()
+  await useOnboardingStore.getState().finish(INSTEAD)
+  expect(mocks.select).toHaveBeenCalledWith('spanish', 'spanish-mexico')
+  expect(preferences).toMatchObject({ onboardingRequired: false, onboardingLanguage: null })
+})
+it('can be finished again when it could not be saved', async () => {
+  await useOnboardingStore.getState().initialize()
+  mocks.select.mockRejectedValueOnce(new Error('Save failed'))
+  await expect(useOnboardingStore.getState().finish(INSTEAD)).rejects.toThrow('Save failed')
+  expect(preferences.onboardingRequired).toBe(true)
+  expect(useOnboardingStore.getState().busy).toBe(false)
+  await useOnboardingStore.getState().finish(INSTEAD)
+  expect(preferences.onboardingRequired).toBe(false)
+})
+it('tells the beginning once more without changing anything about the learner', async () => {
+  Object.assign(preferences, { onboardingRequired: false, onboarding: 'completed', myLanguages: ['english'], targetVarieties: { english: 'english-default' } })
+  const before = { ...preferences }
+  await useOnboardingStore.getState().initialize()
+  await useOnboardingStore.getState().tellAgain()
+  expect(preferences).toEqual({ ...before, onboardingRequired: true })
+  await useOnboardingStore.getState().finish(INSTEAD)
+  expect(preferences).toEqual(before)
   expect(mocks.select).not.toHaveBeenCalled()
+  expect(mocks.save).not.toHaveBeenCalled()
+})
+it('has the open conversation follow when an old hand changes the language there', async () => {
+  Object.assign(preferences, { onboardingRequired: true, onboarding: 'completed' })
+  await useOnboardingStore.getState().initialize()
+  await useOnboardingStore.getState().speak('spanish')
+  expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({ native_language: 'spanish', native_variety: 'spanish-default' }), expect.anything())
 })

@@ -5,8 +5,11 @@ import { building, vacantLot, type Building, type BuildingKind, type BuildingLoo
 import { plant, type PlantKind } from './flora'
 import * as furniture from './furniture'
 import type { Prop } from './furniture'
+import type { Thicket } from '../../../domain/world/thorns'
 import { CLEAR, RAMPS } from './palette'
 import { at, put, shade, type Sprite } from './pixels'
+import { climbers, creeper, hushed, overlay, thicket } from './thorns'
+import { awningCloth, chosenCrop, wished, type Wishes } from './wishes'
 
 /** One thing standing on the ground, ready to be drawn in order of `y`. */
 export interface StageItem {
@@ -15,6 +18,8 @@ export interface StageItem {
   glow: Sprite | null
   x: number
   y: number
+  /** Where it comes in the order of drawing, farthest from the viewer first: usually its foot. */
+  depth: number
   anchor: { x: number; y: number }
   /** How far the top bends in the wind, in pixels. */
   sway: number
@@ -30,6 +35,8 @@ export interface StageItem {
    * board of the square, the fence and gate of the garden. */
   sign: boolean
   smoke: { x: number; y: number } | null
+  /** For a bramble: the flowering hedge it turns into before it lets go. */
+  flowering: Sprite | null
 }
 
 const PLACES: Record<string, BuildingKind> = { shop: 'shop', home: 'home', cafe: 'cafe', workshop: 'workshop', welcome: 'welcome' }
@@ -61,11 +68,12 @@ export function snowed(source: Sprite, seed: number, depth: number): Sprite {
 }
 
 /** The picture for one building plot at one tier; also used for the upgrade panel. */
-export function plotBuilding(plot: Pick<Plot, 'archetypeId'>, tier: number, look: RegionLook, order: number, seed: number, snowy: boolean): Building | null {
+export function plotBuilding(plot: Pick<Plot, 'archetypeId'>, tier: number, look: RegionLook, order: number, seed: number, snowy: boolean, wishes: Wishes = {}): Building | null {
   const kind = PLACES[plot.archetypeId]
   if (tier < 1) return vacantLot(seed + order, RAMPS[look.frame])
   if (!kind) return null
-  const drawn = building(kind, tier, buildingLook(look, plot.archetypeId, order), seed + order)
+  const cloth = kind === 'shop' ? awningCloth(wishes) : undefined
+  const drawn = building(kind, tier, { ...buildingLook(look, plot.archetypeId, order), ...cloth ? { accent: cloth } : {} }, seed + order)
   return snowy ? { ...drawn, art: snowed(drawn.art, seed + order, 9) } : drawn
 }
 
@@ -76,7 +84,7 @@ const GARDEN_SIGNS: ReadonlySet<Placed['kind']> = new Set(['fence', 'post', 'tre
 const VARIETY = 9
 
 /** Stands everything up, one thing at a time, nearest the viewer last. */
-export function* dressingStage(map: TownMap, look: RegionLook, seed: number, snowy: boolean): Generator<void, StageItem[], void> {
+export function* dressingStage(map: TownMap, look: RegionLook, seed: number, snowy: boolean, wishes: Wishes = {}): Generator<void, StageItem[], void> {
   const cache = new Map<string, Prop>()
   const cached = (key: string, draw: () => Prop): Prop => {
     const known = cache.get(key)
@@ -92,8 +100,8 @@ export function* dressingStage(map: TownMap, look: RegionLook, seed: number, sno
   const items: StageItem[] = []
   const garden = map.plots.find(plot => plot.archetypeId === 'garden')?.slotId ?? null
   const add = (prop: Placed, art: Prop, extra: Partial<StageItem> = {}) => items.push({
-    key: `${prop.kind}-${prop.x}-${prop.y}`, frames: [art.art], glow: art.glow, x: prop.x, y: prop.y, anchor: art.anchor,
-    sway: 0, shade: 0, light: 0, lightRise: 0, bobbing: false, slotId: prop.slotId, smoke: null,
+    key: `${prop.kind}-${prop.x}-${prop.y}`, frames: [art.art], glow: art.glow, x: prop.x, y: prop.y, depth: prop.y, anchor: art.anchor,
+    sway: 0, shade: 0, light: 0, lightRise: 0, bobbing: false, slotId: prop.slotId, smoke: null, flowering: null,
     sign: prop.kind === 'board' || (prop.slotId === garden && GARDEN_SIGNS.has(prop.kind)), ...extra,
   })
   const accent = RAMPS[look.accents[0]]
@@ -134,7 +142,7 @@ export function* dressingStage(map: TownMap, look: RegionLook, seed: number, sno
       case 'haystack': add(prop, cached('haystack', furniture.haystack), { shade: 24 }); break
       case 'fence': add(prop, cached('fence', () => furniture.fence(false)), {}); break
       case 'post': add(prop, cached('post', () => furniture.fence(true)), {}); break
-      case 'crop': add(prop, cached(`crop-${prop.variant}`, () => furniture.crop(prop.variant >> 2, snowy ? 0 : prop.variant & 3)), { sway: 0.6 }); break
+      case 'crop': add(prop, cached(`crop-${prop.variant}`, () => { const stage = snowy ? 0 : prop.variant & 3; return chosenCrop(wishes, prop.variant >> 2, stage) ?? furniture.crop(prop.variant >> 2, stage) }), { sway: 0.6 }); break
       case 'trellis': add(prop, cached('trellis', () => furniture.trellis(RAMPS.pink)), {}); break
       case 'greenhouse': add(prop, cached('greenhouse', () => furniture.greenhouse(RAMPS.white)), { shade: 90, light: 60, lightRise: 24 }); break
       case 'boat': add(prop, cached(`boat-${prop.variant}`, () => furniture.boat(prop.variant % 2 ? accent : second, false)), { bobbing: true }); break
@@ -154,14 +162,52 @@ export function* dressingStage(map: TownMap, look: RegionLook, seed: number, sno
       }
     }
   }
+  const ridges = new Map<Plot, number>()
   for (const [order, plot] of map.plots.entries()) {
     yield
-    const drawn = plotBuilding(plot, plot.tier, look, order, seed, snowy)
+    const drawn = plotBuilding(plot, plot.tier, look, order, seed, snowy, plot.thorns ? {} : wishes)
     if (!drawn) continue
+    ridges.set(plot, drawn.ridge)
     items.push({
-      key: `plot-${plot.slotId}`, frames: [drawn.art], glow: drawn.glow, x: plot.foot.x, y: plot.foot.y, anchor: drawn.anchor,
-      sway: 0, shade: plot.tier < 1 ? 0 : drawn.half * 2 + 10, light: plot.tier < 1 ? 0 : 58, lightRise: 12, bobbing: false, slotId: plot.slotId, sign: true, smoke: drawn.smoke,
+      key: `plot-${plot.slotId}`, frames: [drawn.art], glow: drawn.glow, x: plot.foot.x, y: plot.foot.y, depth: plot.foot.y, anchor: drawn.anchor,
+      sway: 0, shade: plot.tier < 1 ? 0 : drawn.half * 2 + 10, light: plot.tier < 1 ? 0 : 58, lightRise: 12, bobbing: false, slotId: plot.slotId, sign: true, smoke: drawn.smoke, flowering: null,
     })
   }
-  return items.sort((a, b) => a.y - b.y || a.x - b.x)
+  for (const item of wished(map, wishes, plot => ridges.get(plot) ?? 0)) { yield; items.push(item) }
+  return items.sort((a, b) => a.depth - b.depth || a.y - b.y || a.x - b.x)
+}
+
+/** Flowers of the region's own colors, where it has any that flowers come in. */
+const FLOWERS: ReadonlySet<string> = new Set(['red', 'orange', 'gold', 'violet', 'pink', 'white', 'rose', 'cream'])
+export const petalsOf = (look: RegionLook) => [...new Set([...look.accents.filter(name => FLOWERS.has(name)), 'pink', 'gold', 'white'] as const)].slice(0, 3).map(name => RAMPS[name])
+
+/** Everything as it looks under the brambles, with them standing among it. `has` says whether
+ * they have the land at a point. A house in there is grown over, dark and cold. */
+export function* underBrambles(items: readonly StageItem[], thickets: readonly Thicket[], look: RegionLook, has: (x: number, y: number) => boolean): Generator<void, StageItem[], void> {
+  const pale = new Map<Sprite, Sprite>()
+  const dulled = (art: Sprite) => { const known = pale.get(art) ?? hushed(art); pale.set(art, known); return known }
+  const known = new Map<string, Prop>()
+  const drawn = (key: string, draw: () => Prop) => { const made = known.get(key) ?? draw(); known.set(key, made); return made }
+  const petals = petalsOf(look)
+  const all: StageItem[] = []
+  for (const item of items) {
+    yield
+    if (!has(item.x, item.y - 2)) { all.push(item); continue }
+    const house = item.key.startsWith('plot-') && item.light > 0
+    all.push({ ...item, frames: item.frames.map(art => house ? overlay(dulled(art), climbers(art, item.x)) : dulled(art)), glow: null, light: 0, smoke: null, sway: 0, sign: item.sign && !house })
+  }
+  for (const { kind, x, y, variant, flowering } of thickets) {
+    yield
+    const turn = variant % VARIETY
+    const tint = variant % petals.length
+    const hedge = () => drawn(`${kind}-${turn}-${tint}`, () => thicket(kind === 'low' ? 'low' : 'high', turn, petals[tint]))
+    const bare = kind === 'creeper' ? drawn(`creeper-${turn}`, () => creeper(turn)) : drawn(`${kind}-${turn}`, () => thicket(kind, turn))
+    const shown = flowering ? hedge() : bare
+    all.push({
+      // A creeper lies on the ground, under whatever stands on it.
+      key: `bramble-${x}-${y}`, frames: [shown.art], glow: null, x, y, depth: kind === 'creeper' ? 0 : y, anchor: shown.anchor, sway: 0, shade: kind === 'creeper' ? 0 : Math.round(shown.art.width * 0.7),
+      light: 0, lightRise: 0, bobbing: false, slotId: null, sign: false, smoke: null, flowering: kind === 'creeper' ? bare.art : hedge().art,
+    })
+  }
+  return all.sort((a, b) => a.depth - b.depth || a.y - b.y || a.x - b.x)
 }

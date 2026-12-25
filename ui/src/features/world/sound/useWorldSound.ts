@@ -15,8 +15,9 @@ const byEar = (percent: number) => (percent / 100) ** (5 / 3)
 const UNDERFOOT = 0.87
 
 /** Everything there is to hear in the world while it is on screen: the music of the place,
- * and by day and by night what lives there. `water` is how near the learner is to some. */
-export function useWorldSound({ active, catalog, village, now, water, talking }: {
+ * and by day and by night what lives there. `water` is how near the learner is to some, and
+ * where it is `quiet` there is only the wind. */
+export function useWorldSound({ active, catalog, village, now, water, talking, quiet = false }: {
   active: boolean
   catalog: WorldCatalog | null
   /** Null on the map. */
@@ -24,6 +25,7 @@ export function useWorldSound({ active, catalog, village, now, water, talking }:
   now: Date
   water: number
   talking: boolean
+  quiet?: boolean
 }): void {
   const settings = useSettingsStore(state => state.settings)
   const { music, muted } = useWorldSoundStore()
@@ -35,16 +37,18 @@ export function useWorldSound({ active, catalog, village, now, water, talking }:
   }, [master, music, effects, muted])
 
   const night = village !== null && darkness(sunHeight(village.globeLat, village.globeLon, now)) > 0.6
+  const awake = village?.awake ?? true
   const place = useMemo((): Place | null => {
     if (!active || !catalog) return null
-    if (!village) return { tune: TUNES.map, night: false, surroundings: { wind: 0.8, water: 0, sea: 0, crickets: 0, birds: null } }
+    if (!village) return { tune: quiet ? null : TUNES.map, night: false, surroundings: { wind: 0.8, water: 0, sea: 0, crickets: 0, birds: null } }
     const { look } = regionOf(catalog, village)
     const harbor = catalog.templates.templates.find(entry => entry.id === village.templateId)?.setting === 'harbor'
+    // While a village sleeps there is only the wind.
     return {
-      tune: tuneOf(village.regionId), night,
-      surroundings: { wind: 0.45, water, sea: harbor ? 0.55 : 0, crickets: night ? 1 : 0, birds: night ? null : look.roof === 'flat' || look.wall === 'stone' ? 'doves' : 'song' },
+      tune: awake ? tuneOf(village.regionId) : null, night,
+      surroundings: { wind: awake ? 0.45 : 0.9, water, sea: harbor ? 0.55 : 0, crickets: night ? 1 : 0, birds: night || !awake ? null : look.roof === 'flat' || look.wall === 'stone' ? 'doves' : 'song' },
     }
-  }, [active, catalog, village?.id, village?.regionId, village?.templateId, night, water])
+  }, [active, catalog, village?.id, village?.regionId, village?.templateId, awake, night, water, quiet])
   useEffect(() => { goToPlace(place) }, [place])
   useEffect(() => () => goToPlace(null), [])
   useEffect(() => { setInside(talking) }, [talking])

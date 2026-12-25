@@ -1,8 +1,13 @@
 # Babel Brambles: a story and a structure for the village game
 
-- **Status:** Proposal, 2026-12-24. Nothing is built, and the pictures are concept art. The user has
-  decided one part so far: [thorns that grow back](#thorns-that-grow-back).
+- **Status:** Design, 2026-12-24. The first two steps of the [order](#order) are built. The rest is a
+  proposal, except for [thorns that grow back](#thorns-that-grow-back), which the user decided. The
+  pictures here are concept art.
+- **Changed by the user the same evening:** drops and coins are two things, and conversations have to be
+  about something. [07](07-babel-brambles-step-2.md) replaces "What you collect" and the numbers here.
 - **Pictures:** [storyboard.html](babel-brambles/storyboard.html) shows all of them in order.
+- **Step 1:** [04](04-what-is-built.md) says what it does, [06](06-babel-brambles-step-1-plan.md) how it was planned. Its
+  numbers replace the drafts here: meeting somebody pays nothing extra, and a finished visit pays 3.
 - **Related:** [04-what-is-built.md](04-what-is-built.md) is what exists. [01](01-vision-and-behavioral-architecture.md) is the original vision.
 
 ![The world, mostly overgrown](babel-brambles/globe.png)
@@ -68,6 +73,11 @@ for every place that opens.
   been. When it is clear, the story is complete.
 
 ## What you collect
+
+**Replaced.** The user turned one currency for everything down after playing it: a shop that charges
+dewdrops makes no sense, and three drops must not open a village. Understanding brings drops, which only
+clear thorns. Everything else brings coins, which only buy things. See [07](07-babel-brambles-step-2.md).
+
 
 | You do | You get | It does |
 | --- | --- | --- |
@@ -187,7 +197,7 @@ Checked on 2026-12-24 in the working copy.
 | Fine | All 1,783 interface messages exist in eight languages, chosen from the device at first start. Explanations have a setting of their own |
 | Fine | The village's phrases and notes are translated into all eight. The guides to seven languages, English among them, can each be read in seven; the guides to the others, in English and Cantonese |
 | **Blocked** | Only Spanish and Arabic villages are open. Somebody who wants to learn English has no village to go to |
-| Gap | All 25 place names are English, whatever the interface language |
+| Closed since | All 25 place names, and 27 languages and countries, are translated into all eight |
 | Gap | No guide is written in German, although the app speaks German. It is translated by AI on demand |
 
 Maple Harbor and Meadow Green already exist, drawn and with seven residents each. Opening them takes
@@ -224,12 +234,14 @@ that a few hundred of them cost no frames.
 
 ## Order
 
-1. **Thorns, waking up, drops.** Changes the first five minutes, and reuses the most.
-2. **Growing back**, with its setting. The same drawings and most of the same rules.
-3. **The welcome center as a room**, with the books.
-4. **The gym as a room.** Practice moves in; strength; holding the thorns for a day.
-5. **English villages, and home.** The words can be written at any time.
-6. **The long talk, and visitors at home.**
+1. **Thorns, waking up, drops.** Changes the first five minutes, and reuses the most. Built.
+2. **Stories, two currencies, and the beginning at home.** Asked for after playing step 1. Built;
+   see [07](07-babel-brambles-step-2.md).
+3. **Growing back**, with its setting. The same drawings and most of the same rules.
+4. **The welcome center as a room**, with the books.
+5. **The gym as a room.** Practice moves in; strength; holding the thorns for a day.
+6. **English villages.** The words can be written at any time.
+7. **The long talk, and visitors at home.**
 
 ## Open
 

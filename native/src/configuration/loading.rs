@@ -89,6 +89,7 @@ impl Registry {
         let village_templates: world::VillageTemplates =
             parse(&files, "world/village-templates.yaml")?;
         let phrasebook: phrasebook::Phrasebook = parse(&files, "world/phrasebook.yaml")?;
+        let stories: stories::Stories = parse(&files, "world/stories.yaml")?;
         let behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy =
             parse(&files, "policies/behavioral-shaping.yaml")?;
         let topics: Vec<ConversationTopic> =
@@ -159,6 +160,7 @@ impl Registry {
             world_regions,
             village_templates,
             phrasebook,
+            stories,
             behavioral_shaping,
             topics,
             conversation_prompt: conversation_prompt(&files)?,
@@ -193,6 +195,9 @@ impl Registry {
             &registry.world_regions.open_languages,
             &registry.village_templates.shop_items,
         )?;
+        registry
+            .stories
+            .validate(&registry.village_templates, &registry.phrasebook)?;
         registry.behavioral_shaping.validate()?;
         registry.validate(&bib).map_err(|mut e| {
             if let Some(path) = registry.entity_source(&e.path) {

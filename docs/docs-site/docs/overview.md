@@ -5,26 +5,29 @@ sidebar_position: 1
 
 # Start using SkellySpeak
 
-SkellySpeak is a language practice app with three main places: **Chat** for conversations, **Practice** for repeating short phrases aloud, and **Progress** for inspecting your recorded activity and language skills.
+SkellySpeak is a language practice app. Its home is a **map** of the world with villages to walk around in, where people speak the language you are learning. Beside it are **Chat** for conversations of any kind, **Practice** for repeating short phrases aloud, and **Progress** for inspecting your recorded activity and language skills.
 
 These guides describe the current app. Interactive examples use sample data: they do not connect to your account, record your microphone, or save learning progress.
 
 Your installed release may have different controls. Check **Settings → Updates**
 for your app version and available updates if a step does not match your screen.
 
-## Set up the app
+## Begin
 
 1. [Download and install SkellySpeak](/download).
-2. On the language screen, choose the languages you want to practise and the language to **Start in**. Choose a variety when offered.
-3. Set the language used for explanations and the interface language. These are separate choices from the language you are learning.
-4. Continue to **AI access**. Sign in to the hosted service, or configure a self-hosted SkellySpeak server. The account display shows your current allowance and usage.
-5. Test your microphone if you plan to speak. You can also type. **Set up later** lets you finish setup without a connection; generating conversations, feedback and speech still needs working AI access.
+2. The first screen starts in the language of your device. Another one can be chosen in its corner; the app explains things in that language too.
+3. Press **Begin**. A short story and a walk through your home village show how to get around and what you are there for. **Skip** goes straight to the map.
+4. On the map, choose a place and press **Settle here**. So far there are villages that speak Spanish and Arabic. Every other place offers to **learn** its language, which opens a chat in it.
 
-You can change these choices later in **Settings**. On a narrow screen, open **More → Settings**.
+You can change your languages later in **Settings**, and see the beginning again from there. On a narrow screen, open **More → Settings**.
 
 ## Try a first conversation
 
-Open Chat using the **SkellySpeak name or logo**. Open **Options** to choose the conversation difficulty and other starting preferences. Let the partner begin, choose a topic, or write your own first message.
+The guide of your new village comes to meet you. Press **Talk**. What they say first can be read right away. To answer, the app needs an AI to talk with: sign in to the hosted service there, which includes a free daily allowance, or configure a self-hosted SkellySpeak server. What it costs is written in the same place.
+
+Every reply that somebody understands makes some of the thorns around the village let go. The book on the map, **How the village works**, lists every rule and number.
+
+For a conversation about anything else, open **Chat** in the top bar. Let the partner begin, choose a topic, or write your own first message.
 
 Read the reply, tap a word for its meaning, and answer. Use **Suggest a reply** when you need a starting point; inserting a suggestion puts it in your draft so you can edit it before sending.
 

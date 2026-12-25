@@ -73,6 +73,24 @@ it('does nothing without access to a partner that can speak', async () => {
   expect(start).not.toHaveBeenCalled()
 })
 
+it('waits for access as long as the two of them stand there, and then speaks', async () => {
+  const chat = open({ chatId: 'keeper', begun: false, start: null, waits: true })
+  chat.greet('keeper')
+  await chat.turnTo({})
+  expect(chat.arriving()).toBe(true)
+  await chat.turnTo({ start })
+  expect(start).toHaveBeenCalledOnce()
+})
+
+it('is over when the learner walks away before there is any', async () => {
+  const chat = open({ chatId: 'keeper', begun: false, start: null, waits: true })
+  chat.greet('keeper')
+  await chat.turnTo({ waits: false })
+  expect(chat.arriving()).toBe(false)
+  await chat.turnTo({ start, waits: true })
+  expect(start).not.toHaveBeenCalled()
+})
+
 it('forgets about it when the learner turns to somebody else first', async () => {
   const chat = open({ chatId: 'keeper', begun: null })
   chat.greet('keeper')

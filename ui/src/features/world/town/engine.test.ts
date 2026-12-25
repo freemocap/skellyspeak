@@ -7,9 +7,10 @@ import { TILE, canStand } from '../../../domain/world/town'
 import { standAt, tileAt, type Point } from '../../../domain/world/walker'
 import { PERSON } from '../art/people'
 import { NOTHING_COVERED } from '../covered'
-import { createTownEngine, type Cast, type Direction, type Target, type TownEngine } from './engine'
+import { createTownEngine, type Cast, type Direction, type Stuck, type Target, type TownEngine } from './engine'
 import { raiseScenery, type Scenery } from './scenery'
 import { sceneryPlan } from './studio'
+import { FLOWERING, SINKING, turnFrom, carryOn } from './turning'
 
 const VIEW = { width: 900, height: 600 }
 const [NOON, MIDNIGHT] = [60, -40]
@@ -65,6 +66,18 @@ function open({ still = false, from = 'square', cast = everyone, sun = NOON }: {
 }
 type Opened = ReturnType<typeof open>
 const learner = (view: Opened): Point => { const all = view.figures(); expect(all).toHaveLength(1); return all[0] }
+/** Where somebody stands, and the learner: their names are pinned to the two of them. */
+function places({ town, frame, zoom }: Opened, id: string): [Point, Point] {
+  const pins = [layOut(document.createElement('div'), PIN), layOut(document.createElement('div'), PIN)]
+  town.pin(villager(id), pins[0])
+  town.pinHero(pins[1])
+  frame()
+  const at = pins.map(pin => { const [x, y] = [...pin.style.transform.matchAll(/(-?[\d.e-]+)px/g)].map(([, value]) => Number(value) / zoom()); return { x, y } })
+  town.pin(villager(id), null)
+  town.pinHero(null)
+  return [at[0], at[1]]
+}
+const PIN = { width: 20, height: 20 }
 const apart = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 
 describe('arriving in a village', () => {
@@ -113,6 +126,24 @@ describe('getting about', () => {
     pass(1)
     expect(events.reached.mock.calls).toEqual([[villager(keeper.id)]])
     expect(events.near).toHaveBeenLastCalledWith(villager(keeper.id))
+  })
+
+  it('stands beside whoever is walked up to rather than behind them, where only a head would show', () => {
+    for (const { id } of village.npcs) {
+      const view = open()
+      view.town.approach(villager(id))
+      until(() => view.events.reached.mock.calls.length > 0)
+      const [person, hero] = places(view, id)
+      expect(hero.y, id).toBeGreaterThan(person.y - TILE / 2)
+    }
+  })
+
+  it('finds whoever has to stay where they are at their post, however long that takes', () => {
+    const view = open({ cast: [{ ...everyone[0], stays: true }] })
+    const post = () => places(view, everyone[0].id)[0]
+    const before = post()
+    pass(40)
+    expect(apart(post(), before)).toBeLessThan(1)
   })
 
   it('walks up to a door', () => {
@@ -508,5 +539,153 @@ describe('what is drawn', () => {
     expect(vi.getTimerCount()).toBe(1)
     view.town.dispose()
     expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
+describe('thorns', () => {
+  const sleeping = createWorldStandIn({ villages: ['oaxaca-valley'], tiers: { plaza: 0, shop: 0, home: 0 } }).snapshot.villages[0]
+  const at = new Date('2026-07-01T12:00:00Z')
+  let asleep: Scenery
+  beforeAll(async () => { asleep = await raiseScenery(sceneryPlan(sleeping, worldCatalog, at), async () => {}) })
+  const guide = village.npcs.find(npc => npc.role === 'guide')!
+  const greeter = village.npcs.find(npc => npc.slotId === square)!
+  const calling: Stuck = { id: greeter.id, slotId: square, look: greeter.look, near: true }
+  const somebody: Stuck = { id: keeper.id, slotId: shop, look: keeper.look, near: false }
+  /** A sleeping village with its guide, somebody calling from the square, and the shopkeeper behind that. */
+  const enter = (still = false) => {
+    const view = open({ cast: [], still })
+    view.town.enter(asleep, [{ id: guide.id, slotId: guide.slotId, look: guide.look }], 'square')
+    view.town.setStuck([calling, somebody])
+    pass(0.1)
+    return view
+  }
+
+  it('let nobody further in than their edge, from where whoever is stuck can be talked with', () => {
+    const { events, town } = enter()
+    expect(asleep.map.blocked[asleep.map.plaza.y * asleep.map.width + asleep.map.plaza.x]).toBe(1)
+    town.approach(villager(greeter.id))
+    until(() => events.reached.mock.calls.length > 0)
+    expect(events.reached).toHaveBeenCalledExactlyOnceWith(villager(greeter.id))
+    expect(events.near).toHaveBeenLastCalledWith(villager(greeter.id))
+    // Whoever lies behind the thorns of two places is out of earshot.
+    town.approach(villager(keeper.id))
+    pass(6)
+    expect(events.reached).toHaveBeenCalledOnce()
+  })
+
+  it('leave houses standing and recognizable, but dark', () => {
+    const house = asleep.things.find(thing => thing.key === `plot-${shop}`)!
+    expect([house.glow, house.light, house.smoke]).toEqual([null, 0, null])
+    expect(asleep.things.some(thing => thing.flowering !== null)).toBe(true)
+    expect(scenery.things.find(thing => thing.key === `plot-${shop}`)!.light).toBeGreaterThan(0)
+  })
+
+  it('are behind whoever stands in front of them, wherever stems lie across the way', async () => {
+    // On the coast some lie across the pier, nearer to the viewer than anybody can stand.
+    const coast = createWorldStandIn({ villages: ['andalusia-coast'], asleep: true }).snapshot.villages[0]
+    const quay = await raiseScenery(sceneryPlan(coast, worldCatalog, at), async () => {})
+    expect(quay.things.some(thing => thing.anchor.y === 26 && thing.flowering)).toBe(true)
+    const view = open({ cast: [] })
+    view.town.enter(quay, [], 'square')
+    const host = coast.npcs.find(npc => npc.templateNpcId === 'greeter-neighbor')!
+    view.town.setStuck([{ id: host.id, slotId: host.slotId, look: host.look, near: true }])
+    view.town.approach(villager(host.id))
+    until(() => view.events.reached.mock.calls.length > 0)
+    view.town.setStuck([])
+    pass(1)
+    const me = learner(view)
+    const strokes = view.frame()
+    const [eye, zoom] = [view.camera(), view.zoom()]
+    const mine = strokes.findIndex(({ kind, part }) => kind === 'image' && part.width === PERSON.width && part.height === PERSON.height)
+    const beside = quay.things.filter(thing => thing.y < me.y && thing.y > me.y - 60 && Math.abs(thing.x - me.x) < 60 && thing.box.height > 0)
+    expect(beside.length).toBeGreaterThan(1)
+    for (const thing of beside) {
+      const drawn = strokes.findIndex(stroke => stroke.art === thing.frames[0] && Math.abs(stroke.x - (thing.x - thing.anchor.x - eye.x) * zoom) < zoom && Math.abs(stroke.y - (thing.y - thing.anchor.y - eye.y) * zoom) < zoom)
+      expect(drawn, thing.key).toBeLessThan(mine)
+    }
+  })
+
+  it('let the learner be seen through whichever of them they stand behind', () => {
+    // Open ground with a bramble right in front of it, near enough to see from where they come in.
+    const spots = asleep.things.flatMap(thing => {
+      if (!thing.flowering || thing.anchor.y === 26) return []
+      const foot = tileAt({ x: thing.x, y: thing.y - 1 })
+      return [[0, -1], [-1, -1], [1, -1], [-1, 0], [1, 0]].map(([x, y]) => ({ x: foot.x + x, y: foot.y + y })).filter(({ x, y }) => canStand(asleep.map, x, y))
+        .map(tile => ({ thing, at: standAt(tile) })).filter(({ at }) => thing.y >= at.y && apart(at, standAt(asleep.entry)) < 130).slice(0, 1)
+    }).slice(0, 4)
+    expect(spots.length).toBeGreaterThan(0)
+    for (const { thing, at } of spots) {
+      const view = open({ cast: [] })
+      view.town.enter(asleep, [], 'square')
+      pass(0.5)
+      view.town.walkTo((at.x - view.camera().x) * view.zoom(), (at.y - view.camera().y) * view.zoom())
+      pass(8)
+      expect(apart(learner(view), at)).toBeLessThan(3)
+      const left = (thing.x - thing.anchor.x - view.camera().x) * view.zoom()
+      const drawn = view.frame().find(stroke => stroke.art === thing.frames[0] && Math.abs(stroke.x - left) < view.zoom())
+      expect(drawn!.alpha, `behind the one at ${thing.x} ${thing.y}`).toBeLessThan(0.6)
+    }
+  })
+
+  it('take a drop from whoever understood, and say when it has landed', () => {
+    const { town } = enter()
+    const landed = vi.fn()
+    town.pour(square, villager(guide.id), landed)
+    pass(0.7)
+    expect(landed).not.toHaveBeenCalled()
+    pass(0.5)
+    expect(landed).toHaveBeenCalledOnce()
+    const still = vi.fn()
+    enter(true).town.pour(square, 'hero', still)
+    expect(still).toHaveBeenCalledOnce()
+  })
+
+  it('let go of one patch and keep the rest, with whoever is stuck still in them', async () => {
+    const further = await raiseScenery(sceneryPlan({ ...sleeping, buildings: sleeping.buildings.map(place => place.slotId === square ? { ...place, cleared: 3 } : place) }, worldCatalog, at), async () => {})
+    const view = enter()
+    const before = view.figures().length
+    const brambles = (from: Scenery) => from.things.filter(thing => thing.flowering).length
+    expect(brambles(further)).toBeLessThan(brambles(asleep))
+    view.town.open(further, square)
+    view.town.setStuck([calling, somebody])
+    pass(6)
+    expect(view.figures()).toHaveLength(before)
+    view.town.approach(villager(greeter.id))
+    until(() => view.events.reached.mock.calls.length > 0)
+    expect(view.events.reached).toHaveBeenCalledExactlyOnceWith(villager(greeter.id))
+  })
+
+  it('flower where the drops fell first, let go, and are gone at the end', () => {
+    const from = standAt(asleep.map.plots.find(plot => plot.slotId === square)!.stop)
+    const turn = turnFrom(asleep, scenery, from)
+    const gone = turn.things.filter(({ was, is }) => was?.flowering && !is)
+    expect(gone.length).toBeGreaterThan(30)
+    const [first, last] = [gone.reduce((a, b) => a.at < b.at ? a : b), gone.reduce((a, b) => a.at > b.at ? a : b)]
+    expect(apart(first, from)).toBeLessThan(apart(last, from))
+    expect(turn.ends).toBeGreaterThanOrEqual(last.at + FLOWERING + SINKING)
+    const reached = new Set<unknown>()
+    for (let steps = 0; steps * 0.05 < turn.ends + 0.1; steps += 1) for (const one of carryOn(turn, 0.05)) { expect(reached.has(one)).toBe(false); reached.add(one) }
+    expect(reached.size).toBe(turn.things.length)
+  })
+
+  it('hold on to whoever is behind them until they are reached', () => {
+    const view = enter()
+    const before = view.figures().length
+    view.town.open(scenery, square)
+    view.town.setCast([{ id: guide.id, slotId: guide.slotId, look: guide.look }, { id: keeper.id, slotId: shop, look: keeper.look }], [])
+    pass(0.05)
+    // Seen once, not twice: behind the thorns until the change has reached them.
+    expect(view.figures().length).toBeLessThanOrEqual(before)
+    pass(6)
+    view.town.approach(villager(keeper.id))
+    until(() => view.events.reached.mock.calls.length > 0)
+    expect(view.events.reached).toHaveBeenLastCalledWith(villager(keeper.id))
+  })
+
+  it('are simply gone when motion is reduced', () => {
+    const view = enter(true)
+    view.town.open(scenery, square)
+    view.town.setCast(everyone, [])
+    expect(view.figures().length).toBeGreaterThan(1)
   })
 })

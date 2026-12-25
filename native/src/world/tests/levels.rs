@@ -102,7 +102,8 @@ fn a_harder_visit_pays_more_when_it_is_finished() {
     talk_at(&workspace, &village.id, &guide, Some(Difficulty::Advanced));
     visit(&workspace, &village, "guide", 0);
     let world = look_around(&workspace);
-    // Three levels above the easiest: 10 and three times 5, on top of the 20 to start with.
-    assert_eq!(world.coin_balance, 45);
-    assert_eq!(world.recent_ledger[0].metadata["difficulty"], "advanced");
+    let paid = finished(&world);
+    // Three levels above the easiest: 10, and 5 more for each of them.
+    assert_eq!((paid.len(), paid[0].delta), (1, 25));
+    assert_eq!(paid[0].metadata["difficulty"], "advanced");
 }

@@ -3,7 +3,9 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { layOut, recordCanvases } from '../../../../tests/fixtures/canvas'
 import { worldCatalog } from '../../../../tests/fixtures/world'
 import { buildAtlas, type Atlas } from '../../../domain/world/atlas'
+import { PERSON, WALK_FRAMES } from '../art/people'
 import { NOTHING_COVERED } from '../covered'
+import { SHEET_ROW } from '../town/folk'
 import { createGlobeEngine, type GlobeEngine, type Place } from './engine'
 import { brewWeather, createPlanet, type Planet } from './planet'
 
@@ -11,7 +13,7 @@ const VIEW = { width: 1200, height: 760 }
 const BARS = { head: 60, foot: 170 }
 const TAG = { width: 130, height: 34 }
 const NOON = new Date('2026-06-21T12:00:00Z')
-const places: Place[] = worldCatalog.regions.regions.map(region => ({ id: region.id, lat: region.coordinates.lat, lon: region.coordinates.lon, cloth: region.look.accents[0], open: false, settled: null }))
+const places: Place[] = worldCatalog.regions.regions.map(region => ({ id: region.id, lat: region.coordinates.lat, lon: region.coordinates.lon, cloth: region.look.accents[0], open: false, settled: null, clearing: 0 }))
 const placeOf = (id: string) => places.find(place => place.id === id)!
 /** The learner can go to these, and has been to none of them. */
 const opened = (...ids: string[]): Place[] => places.map(place => ({ ...place, open: ids.includes(place.id) }))
@@ -19,7 +21,7 @@ const settled = (id: string, among = places): Place[] => among.map(place => plac
 
 let atlas: Atlas
 /** Painting the ground takes a while, and where things are does not depend on it. */
-const blank: Planet = { paint() {} }
+const blank: Planet = { paint() {}, overgrow: () => () => false, overrun: () => () => () => false }
 let canvases: ReturnType<typeof recordCanvases>
 const running: GlobeEngine[] = []
 beforeAll(() => { atlas = buildAtlas(180, 90) })
@@ -41,7 +43,7 @@ function open({ still = false, known = places, at = 'oaxaca-valley', from = 'orb
   globe.setStill(still)
   globe.setClock(NOON)
   globe.setPlaces(known)
-  globe.start(placeOf(at), from, settle)
+  if (known.length > 0) globe.start(placeOf(at), from, settle)
   for (const [id, tag] of tags) globe.pin(id, tag)
   globe.resize()
   globe.setActive(true)
@@ -344,6 +346,17 @@ describe('left to itself', () => {
     expect(view.strokes(() => { view.globe.point('oaxaca-valley'); pass(0.1) }).length).toBeGreaterThan(0)
   })
 
+  it('leaves the brambles everything but the land around the villages, and asks again only when that changes', () => {
+    const overgrow = vi.fn(() => () => true)
+    const { globe } = open({ planet: { ...blank, overgrow } })
+    expect(overgrow).toHaveBeenLastCalledWith([])
+    const home = settled('oaxaca-valley').map(place => ({ ...place, clearing: place.settled ? 9 : 0 }))
+    globe.setPlaces(home)
+    globe.setPlaces([...home])
+    expect(overgrow).toHaveBeenCalledTimes(2)
+    expect(overgrow).toHaveBeenLastCalledWith([{ lat: placeOf('oaxaca-valley').lat, lon: placeOf('oaxaca-valley').lon, reach: 9 }])
+  })
+
   it('asks for no frames while it is off screen or gone', () => {
     const { globe } = open()
     pass(0.5)
@@ -353,6 +366,63 @@ describe('left to itself', () => {
     expect(vi.getTimerCount()).toBe(1)
     globe.dispose()
     expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
+describe('before there were any brambles', () => {
+  const BABEL = { lat: 32.5, lon: 44.4 }
+  /** The world as it was, on a planet that writes down how far the brambles are. */
+  function before(still = false) {
+    const shares: number[] = []
+    const view = open({ still, known: [], planet: { ...blank, overrun: () => share => { shares.push(share); return () => share === 1 } } })
+    const sheet = document.createElement('canvas')
+    sheet.width = PERSON.width * WALK_FRAMES; sheet.height = PERSON.height * 4
+    view.globe.remember(BABEL, sheet)
+    /** Where somebody stands on it, and which pose of theirs is shown. */
+    const wanderer = () => {
+      const seen = view.strokes(() => vi.advanceTimersToNextFrame()).filter(stroke => stroke.art === sheet)
+      expect(seen).toHaveLength(1)
+      return { y: seen[0].y, frame: seen[0].part.x / PERSON.width, heading: seen[0].part.y / PERSON.height }
+    }
+    return { ...view, shares, wanderer }
+  }
+
+  it('shows the edge of the world, with somebody walking along it', () => {
+    const { shares, wanderer } = before()
+    const frames = new Set<number>()
+    for (let turn = 0; turn < 12; turn += 1) { frames.add(wanderer().frame); pass(0.1) }
+    expect(frames.size).toBe(WALK_FRAMES)
+    expect(wanderer().heading).toBe(SHEET_ROW.right)
+    expect(wanderer().y).toBeGreaterThan(VIEW.height * 0.2)
+    expect(shares).toEqual([0])
+  })
+
+  it('has them stop and look up while the brambles come over it and the view rises', () => {
+    const { globe, shares, wanderer } = before()
+    pass(1)
+    const low = wanderer().y
+    const done = vi.fn()
+    globe.overrun(3, done)
+    pass(1.5)
+    expect(wanderer()).toMatchObject({ frame: 0, heading: SHEET_ROW.down })
+    expect(done).not.toHaveBeenCalled()
+    pass(3)
+    expect(done).toHaveBeenCalledOnce()
+    expect(shares.at(-1)).toBe(1)
+    expect([...shares].sort((a, b) => a - b)).toEqual(shares)
+    pass(4)
+    expect(wanderer().y).toBeLessThan(low - 40)
+    expect(shares.at(-1)).toBe(1)
+  })
+
+  it('has them everywhere at once when motion is reduced, with somebody standing there', () => {
+    const { globe, shares, wanderer } = before(true)
+    expect(wanderer()).toMatchObject({ frame: 0, heading: SHEET_ROW.down })
+    const done = vi.fn()
+    globe.overrun(3, done)
+    pass(0.1)
+    expect(done).toHaveBeenCalledOnce()
+    expect(shares).toEqual([0, 1])
   })
 })
 
