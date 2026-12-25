@@ -106,9 +106,13 @@ async fn talks_of_ones_own() {
         .filter(|path| path.extension().is_some_and(|kind| kind == "yaml"))
         .collect();
     paths.sort();
+    // A program reads 32 keys at the same time at most, and every app here wants five for one message.
+    let seats = Arc::new(tokio::sync::Semaphore::new(6));
     let mut playing = tokio::task::JoinSet::new();
     for path in paths {
+        let seats = seats.clone();
         playing.spawn(async move {
+            let _seat = seats.acquire().await.unwrap();
             stage::play(&path, server::Mode::Replay).await;
             println!("{}", path.display());
         });
