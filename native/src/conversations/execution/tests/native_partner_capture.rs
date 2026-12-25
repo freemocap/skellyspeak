@@ -34,17 +34,32 @@ fn finalized_turn_projects_exact_sources_prompts_routes_and_activation_into_nati
             },
         )
         .unwrap();
-    let values = partner_graph::captured_turn::inputs(
-        context::Kind::Reply,
-        &captured,
-        Some(source.clone()),
-        "reserved-partner-source".into(),
-        install,
-    )
-    .unwrap();
+    let inputs = |captured: &serde_json::Value| {
+        partner_graph::captured_turn::inputs(
+            context::Kind::Reply,
+            captured,
+            Some(source.clone()),
+            "reserved-partner-source".into(),
+            install.clone(),
+        )
+        .unwrap()
+    };
+    let values = inputs(&captured);
     assert_eq!(values["reply_source_id"], "reserved-partner-source");
     for prefix in ["", "reading_", "brief_", "attribution_"] {
         assert_eq!(values[&format!("{prefix}target")]["model"], "captured-fast");
+    }
+    // Who writes the reply was decided with the turn. Older ones say nothing about it.
+    assert_eq!(captured["replyRole"], "fast");
+    for (role, model) in [
+        (serde_json::json!("standard"), "captured-standard"),
+        (serde_json::Value::Null, "captured-fast"),
+    ] {
+        let mut other = captured.clone();
+        other["replyRole"] = role;
+        let other = inputs(&other);
+        assert_eq!(other["target"]["model"], model);
+        assert_eq!(other["reading_target"]["model"], "captured-fast");
     }
     for prefix in ["gloss_", "assistance_", "feedback_"] {
         assert_eq!(

@@ -44,11 +44,7 @@ impl Handlers<'_> {
         } else {
             None
         };
-        let kind = match (&learner_message, &line) {
-            (Some(_), _) => crate::conversations::execution::context::Kind::Reply,
-            (None, Some(_)) => crate::conversations::execution::context::Kind::WrittenOpening,
-            (None, None) => crate::conversations::execution::context::Kind::Opening,
-        };
+        let replies = learner_message.is_some();
         let id = crate::conversations::openers::accept_native(
             self.tx,
             self.snapshot,
@@ -57,9 +53,14 @@ impl Handlers<'_> {
             configuration,
             learner_message,
         )?;
-        if let Some((opener, line)) = line {
-            crate::conversations::execution::written::assign(self.tx, &id, &opener, &line)?;
-        }
+        let kind = match line {
+            _ if replies => crate::conversations::execution::reply_kind(self.tx, &id)?,
+            Some((opener, line)) => {
+                crate::conversations::execution::written::assign(self.tx, &id, &opener, &line)?;
+                crate::conversations::execution::context::Kind::WrittenOpening
+            }
+            None => crate::conversations::execution::context::Kind::Opening,
+        };
         self.conversation_scope = Some(conversation_id);
         self.graph_admission = Some((
             id.clone(),
@@ -90,7 +91,7 @@ impl Handlers<'_> {
         self.graph_admission = Some((
             result.clone(),
             crate::conversations::execution::graph_runtime::Admission::Partner(
-                crate::conversations::execution::context::Kind::Reply,
+                crate::conversations::execution::reply_kind(self.tx, &result)?,
             ),
         ));
         Ok(result)
@@ -130,7 +131,7 @@ impl Handlers<'_> {
         self.graph_admission = Some((
             turn_id.clone(),
             crate::conversations::execution::graph_runtime::Admission::Partner(
-                crate::conversations::execution::context::Kind::Reply,
+                crate::conversations::execution::reply_kind(self.tx, &turn_id)?,
             ),
         ));
         Ok(turn_id)

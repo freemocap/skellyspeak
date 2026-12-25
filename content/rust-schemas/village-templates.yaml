@@ -76,6 +76,21 @@ definitions:
     - workshop
     - garden
     type: string
+  MenuItem:
+    additionalProperties: false
+    description: Something the café serves.
+    properties:
+      phrase:
+        description: The phrase of the phrasebook that names it.
+        type: string
+      price:
+        format: uint32
+        minimum: 0.0
+        type: integer
+    required:
+    - phrase
+    - price
+    type: object
   ShopItemArchetype:
     additionalProperties: false
     properties:
@@ -197,6 +212,10 @@ properties:
     items:
       $ref: '#/definitions/LocationArchetype'
     type: array
+  menu:
+    items:
+      $ref: '#/definitions/MenuItem'
+    type: array
   revision:
     type: string
   schema_version:
@@ -217,6 +236,7 @@ properties:
     type: array
 required:
 - location_archetypes
+- menu
 - revision
 - schema_version
 - shop_items

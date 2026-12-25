@@ -1,0 +1,143 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  HearingChoice:
+    additionalProperties: false
+    description: What the learner decides for a villager, which has the options as its answers.
+    properties:
+      instructions:
+        type: string
+      none:
+        type: string
+      option:
+        type: string
+    required:
+    - instructions
+    - none
+    - option
+    type: object
+  HearingEnough:
+    additionalProperties: false
+    description: How likely an answer has to be for something to come of it.
+    properties:
+      hands_over:
+        format: double
+        type: number
+      settles:
+        description: 'A yes to what was just asked: whether something is for them, whether it is taken, or which of several things it is.'
+        format: double
+        type: number
+      wants:
+        format: double
+        type: number
+      wants_while_giving:
+        format: double
+        type: number
+    required:
+    - hands_over
+    - settles
+    - wants
+    - wants_while_giving
+    type: object
+  HearingPart:
+    additionalProperties: false
+    description: What some of the words of a message are about, which has everything as its answers that a message can be about at that moment.
+    properties:
+      instructions:
+        type: string
+      item:
+        type: string
+      leaving:
+        type: string
+      none:
+        type: string
+    required:
+    - instructions
+    - item
+    - leaving
+    - none
+    type: object
+  HearingPlace:
+    additionalProperties: false
+    description: Where the two of them are.
+    properties:
+      inside:
+        type: string
+      outside:
+        type: string
+      thorns:
+        type: string
+    required:
+    - inside
+    - outside
+    - thorns
+    type: object
+  HearingQuestion:
+    additionalProperties: false
+    properties:
+      criteria:
+        additionalProperties:
+          type: string
+        type: object
+      instructions:
+        type: string
+    required:
+    - criteria
+    - instructions
+    type: object
+properties:
+  choice:
+    $ref: '#/definitions/HearingChoice'
+  enough:
+    $ref: '#/definitions/HearingEnough'
+  held:
+    $ref: '#/definitions/HearingQuestion'
+  leaving:
+    $ref: '#/definitions/HearingQuestion'
+  missing:
+    $ref: '#/definitions/HearingQuestion'
+  nothing:
+    type: string
+  offered:
+    $ref: '#/definitions/HearingQuestion'
+  part:
+    $ref: '#/definitions/HearingPart'
+  priced:
+    $ref: '#/definitions/HearingQuestion'
+  served:
+    $ref: '#/definitions/HearingQuestion'
+  served_when_asked:
+    $ref: '#/definitions/HearingQuestion'
+  setting:
+    description: Who talks with whom, and where.
+    type: string
+  several:
+    $ref: '#/definitions/HearingQuestion'
+  sold:
+    $ref: '#/definitions/HearingQuestion'
+  sold_when_asked:
+    $ref: '#/definitions/HearingQuestion'
+  turn:
+    $ref: '#/definitions/HearingQuestion'
+  where:
+    $ref: '#/definitions/HearingPlace'
+required:
+- choice
+- enough
+- held
+- leaving
+- missing
+- nothing
+- offered
+- part
+- priced
+- served
+- served_when_asked
+- setting
+- several
+- sold
+- sold_when_asked
+- turn
+- where
+title: HearingPrompt
+type: object

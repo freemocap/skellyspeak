@@ -109,13 +109,14 @@ pub(super) fn within_reach(places: &[Place], slot: &str) -> bool {
 }
 
 /// Where the next drop goes when somebody who belongs to `slot` understands the learner: to the
-/// thorns around themselves, or else to those that are next.
-pub(super) fn next<'a>(places: &'a [Place], slot: &str) -> Option<&'a Place> {
+/// thorns around themselves, or else to the next ones that do not wait for a talk with somebody.
+pub(super) fn next<'a>(config: &Registry, places: &'a [Place], slot: &str) -> Option<&'a Place> {
+    let kept = config.behavioral_shaping().thorns.left_for_their_own_talk;
     let mut closed = places.iter().filter(|place| place.closed());
     closed
         .clone()
         .find(|place| place.slot == slot)
-        .or_else(|| closed.next())
+        .or_else(|| closed.find(|place| place.all.saturating_sub(place.gone) > kept))
 }
 
 struct Drop<'a> {
@@ -132,7 +133,7 @@ struct Drop<'a> {
 /// Files one drop and lets go of a patch of thorns, unless it `clears` nothing.
 fn let_go(db: &Connection, config: &Registry, drop: &Drop<'_>, clears: bool) -> Result<()> {
     let places = places(db, config, drop.village)?;
-    let place = next(&places, drop.home).filter(|_| clears);
+    let place = next(config, &places, drop.home).filter(|_| clears);
     db.execute(
         "INSERT INTO village_dewdrops(learner_id,village_id,npc_id,conversation_id,source_kind,source_id,slot_id,policy_id)
          VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",
@@ -150,12 +151,17 @@ fn let_go(db: &Connection, config: &Registry, drop: &Drop<'_>, clears: bool) -> 
     if let Some(place) = place
         && place.gone + 1 >= place.all
     {
-        db.execute(
-            "UPDATE village_buildings SET tier=1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
-             WHERE village_id=?1 AND slot_id=?2 AND tier=0",
-            params![drop.village, place.slot],
-        )?;
+        open(db, drop.village, &place.slot)?;
     }
+    Ok(())
+}
+
+fn open(db: &Connection, village: &str, slot: &str) -> Result<()> {
+    db.execute(
+        "UPDATE village_buildings SET tier=1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+         WHERE village_id=?1 AND slot_id=?2 AND tier=0",
+        params![village, slot],
+    )?;
     Ok(())
 }
 
@@ -169,8 +175,25 @@ struct Heard {
 /// Lets thorns go for everything that has been understood since the village was last looked at.
 /// Every reply counts once, and nothing is counted that was paid for in coins before.
 pub(super) fn settle(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
+    settle_places(db, learner, config)?;
     settle_replies(db, learner, config)?;
     settle_whole_visits(db, learner, config)
+}
+
+/// Opens whatever has no patches left because it has come to need fewer than it did.
+fn settle_places(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
+    let villages = db
+        .prepare("SELECT id FROM villages WHERE learner_id=?1 AND archived=0")?
+        .query_map([learner], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for village in &villages {
+        for place in places(db, config, village)? {
+            if place.closed() && place.gone >= place.all {
+                open(db, village, &place.slot)?;
+            }
+        }
+    }
+    Ok(())
 }
 
 fn settle_replies(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
@@ -268,11 +291,17 @@ fn settle_whole_visits(db: &Connection, learner: &str, config: &Registry) -> Res
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     for (heard, role, replies, brought) in &visits {
-        if *replies < visits::length(config, role) {
+        let usual = visits::length(config, role);
+        if *replies < usual {
             continue;
         }
-        for nth in *brought..least {
-            if next(&places(db, config, &heard.village)?, &heard.home).is_none() {
+        // Only a visit with somebody who is stuck goes on for as long as it takes.
+        let stuck = places(db, config, &heard.village)?
+            .iter()
+            .any(|place| place.slot == heard.home && place.closed());
+        let whole = if stuck { replies / usual } else { 1 };
+        for nth in *brought..least * whole {
+            if next(config, &places(db, config, &heard.village)?, &heard.home).is_none() {
                 break;
             }
             let drop = Drop {

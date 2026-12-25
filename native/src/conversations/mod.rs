@@ -13,3 +13,4 @@ mod reply_contract;
 pub(crate) mod revision;
 pub(crate) mod saved_reading;
 pub(crate) mod saved_topics;
+pub(crate) mod visit_prompt;

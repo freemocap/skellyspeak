@@ -144,13 +144,13 @@ pub(in crate::ai::transport) async fn protocol(
     client: &reqwest::Client,
     key: &str,
     dispatch: &TextRequest,
-) -> Result<bool> {
+) -> Result<grouped::Protocol> {
     let Some(call) = begin(
         "protocol",
         semantic(dispatch, provider::RequestOutput::Prose)?,
     )?
     else {
-        return grouped::supports_deltas_live(client, key, dispatch).await;
+        return grouped::protocol_live(client, key, dispatch).await;
     };
     if let Some(frames) = call.recorded() {
         if call.cancelled().is_some() {
@@ -164,12 +164,12 @@ pub(in crate::ai::transport) async fn protocol(
         }
         let mut previous = 0;
         call.wait(&mut previous, frames[0].0).await?;
-        let result: Result<bool> =
+        let result: Result<grouped::Protocol> =
             serde_json::from_value(frames[0].1.clone()).map_err(|_| error())?;
         call.finish()?;
         return result;
     }
-    let result = grouped::supports_deltas_live(client, key, dispatch).await;
+    let result = grouped::protocol_live(client, key, dispatch).await;
     call.push(super::without_secret(serde_json::to_value(&result)?, key))?;
     call.finish()?;
     result

@@ -55,23 +55,28 @@ async fn provide_text(
                 .graph_runtime
                 .authorize_text(&store.connection, invocation.identity())
         };
-        let prepared = authorize()?;
+        let mut prepared = authorize()?;
         model = Some(prepared.request.model.clone());
         private_content.extend(prepared.request.messages.iter().map(|m| m.content.clone()));
         if let Some(credential) = &prepared.request.target.credential {
             key = read_secret(credential.clone()).await?;
         }
         authorize()?;
-        let request = &prepared.request;
-        let deltas = grouped::supports_deltas(&client, &key, request).await?;
+        let server = state
+            .servers
+            .protocol(&client, &key, &prepared.request)
+            .await?;
         authorize()?;
+        prepared.request.settle(&server.decisions);
+        model = Some(prepared.request.model.clone());
+        let request = &prepared.request;
         let transport = graph_request::execute(
             &client,
             &key,
             request,
             prepared.output(),
             &invocation,
-            deltas,
+            server.deltas,
         );
         let transport = crate::ai::content::capture::scope(
             state.content_writer(invocation.identity())?,
@@ -120,6 +125,7 @@ async fn provide_text(
     }
     .await;
     result.map_err(|error| {
+        state.servers.forget();
         let mut private: Vec<&str> = private_content.iter().map(String::as_str).collect();
         private.push(&key);
         // Includes failures before HTTP; no requested model is invented if the

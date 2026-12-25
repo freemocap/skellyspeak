@@ -49,6 +49,14 @@ fn owner(
                 [authority.run],
             )?;
         }
+        CommitIntent::Adopt {
+            authority, values, ..
+        } if work.is_some_and(|w| w.operation == hearing_graph::telling_contract()) => {
+            // What the message does is settled before anybody is asked for an answer to it.
+            let turn = graph_authority::answered_turn(db, &request.next.stamp().engine, authority)?;
+            let heard = hearing_graph::heard(values).map_err(error)?;
+            crate::world::hearing::record::keep(db, &turn, &heard)?;
+        }
         CommitIntent::Adopt { .. }
             if work.is_some_and(|w| w.operation == written::operation_contract()) =>
         {

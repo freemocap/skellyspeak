@@ -43,6 +43,7 @@ pub(super) fn require_files(files: &BTreeMap<String, String>) -> Result<()> {
         "prompts/conversation/difficulty.yaml",
         "prompts/conversation/opening-angles.yaml",
         "prompts/conversation/visit.yaml",
+        crate::configuration::hearing::PATH,
     ] {
         if !files.contains_key(path) {
             return Err(error(path, "missing", "Required content file is missing."));
@@ -139,6 +140,10 @@ pub(super) fn validate_file(files: &BTreeMap<String, String>, path: &str) -> Res
             for part in visit.parts() {
                 text(path, part)?;
             }
+        }
+        crate::configuration::hearing::PATH => {
+            let hearing: crate::configuration::hearing::HearingPrompt = parse(files, path)?;
+            hearing.validate()?;
         }
         _ => return Err(error(path, "unknown_file", "Unknown content file.")),
     }

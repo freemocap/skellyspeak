@@ -88,7 +88,10 @@ pub(super) async fn provide(
         }
         authorize()?;
         let client = provider::client()?;
-        let deltas = grouped::supports_deltas(&client, &key, &prepared.request).await?;
+        let server = state
+            .servers
+            .protocol(&client, &key, &prepared.request)
+            .await?;
         authorize()?;
         if let Some(request) = &proposal {
             let mut store = state.lock()?;
@@ -102,7 +105,7 @@ pub(super) async fn provide(
             &prepared.request,
             prepared.output(),
             &invocation,
-            deltas,
+            server.deltas,
         );
         let output = crate::ai::content::capture::scope(
             state.content_writer(invocation.identity())?,
@@ -125,6 +128,7 @@ pub(super) async fn provide(
     }
     .await;
     result.map_err(|error| {
+        state.servers.forget();
         let mut secrets: Vec<&str> = private.iter().map(String::as_str).collect();
         secrets.push(&key);
         invocation

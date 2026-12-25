@@ -1,9 +1,11 @@
 # yaml-language-server: $schema=../rust-schemas/village-templates.yaml
 schema_version: 1
-revision: village-templates-2026-12-24.5
+revision: village-templates-2026-12-25.8
 # `thorns` is how many patches of brambles have a place before it is open. Every reply that was
-# understood there makes one of them let go; see "thorns" in policies/behavioral-shaping.yaml. The
-# place then stands as its first tier. Later tiers are built, and paid for in coins.
+# understood there makes one of them let go; see "thorns" in policies/behavioral-shaping.yaml. That
+# is one visit, a little longer from place to place, because a visit with somebody who is stuck goes
+# on until they are free. The place then stands as its first tier. Later tiers are built, and paid
+# for in coins.
 location_archetypes:
   - id: welcome
     role: welcome
@@ -24,7 +26,8 @@ location_archetypes:
     role: plaza
     label: Square
     conversation_focus: Casual greetings, local news, weather, town events, and neighborly small talk.
-    thorns: 5
+    # The first talk with the guide lets go of three of them.
+    thorns: 7
     tiers:
       - tier: 1
         name: Village square
@@ -39,10 +42,10 @@ location_archetypes:
     role: shop
     label: Shop
     conversation_focus: Browsing shelves, asking prices and quantities, requesting specific items, and completing purchases.
-    thorns: 6
+    thorns: 5
     tiers:
       - tier: 1
-        name: Market stall
+        name: Small shop
         upgrade_cost: 0
       - tier: 2
         name: Shopfront
@@ -54,7 +57,7 @@ location_archetypes:
     role: home
     label: Home
     conversation_focus: Hospitality, family routines, cooking, favorite memories, and personal favors.
-    thorns: 6
+    thorns: 5
     tiers:
       - tier: 1
         name: Cottage
@@ -69,10 +72,10 @@ location_archetypes:
     role: cafe
     label: Café
     conversation_focus: Ordering drinks and pastries, sharing opinions, talking about hobbies, and unwinding after a walk.
-    thorns: 8
+    thorns: 6
     tiers:
       - tier: 1
-        name: Coffee counter
+        name: Small café
         upgrade_cost: 0
       - tier: 2
         name: Café
@@ -84,10 +87,10 @@ location_archetypes:
     role: workshop
     label: Workshop
     conversation_focus: Describing materials, steps, repairs, tools, and commissioning town improvements.
-    thorns: 10
+    thorns: 6
     tiers:
       - tier: 1
-        name: Repair bench
+        name: Small workshop
         upgrade_cost: 0
       - tier: 2
         name: Workshop
@@ -99,7 +102,7 @@ location_archetypes:
     role: garden
     label: Garden
     conversation_focus: Seasons, plants, ingredients, patience, and sharing harvests with neighbors.
-    thorns: 12
+    thorns: 7
     tiers:
       - tier: 1
         name: Vegetable beds
@@ -166,6 +169,15 @@ shop_items:
     base_cost: 90
     required_shop_tier: 3
     npc_gift_bonus: 24
+
+# What the café serves, by the phrase of phrasebook.yaml that names it, and what it costs. It is
+# asked for in the café by saying so, stands in front of the learner there, and is gone with the visit.
+menu:
+  - { phrase: coffee, price: 4 }
+  - { phrase: tea, price: 3 }
+  - { phrase: chocolate, price: 5 }
+  - { phrase: ice-cream, price: 6 }
+  - { phrase: bread, price: 3 }
 
 # Who a village is made of. Each region names a resident for every role here, and each template
 # says where that person belongs. What goes on with them is in stories.yaml.
@@ -244,25 +256,25 @@ templates:
     starter_npcs:
       - id: guide
         slot_id: road-welcome
-        personality_seed: "Has waited years for a visitor and gets carried away. Writes every first down in a little book: first word, first joke, first skeleton."
+        personality_seed: "Warm and easily delighted. Explains things patiently."
       - id: shopkeeper
         slot_id: corner-shop
-        personality_seed: "Haggles over everything, even when nobody asked, and is generous five seconds later. Distrusts anything that comes in a box."
+        personality_seed: "Practical and quick, with a dry sense of humor. More generous than it first seems."
       - id: greeter-neighbor
         slot_id: central-plaza
-        personality_seed: "Knows all the news and gets half of it wrong. Talks fast, laughs at their own stories, and cannot keep a secret until evening."
+        personality_seed: "Cheerful and talkative. Likes to have people around."
       - id: home-neighbor
         slot_id: neighbor-home
-        personality_seed: "Speaks bluntly and feeds everybody. Has an opinion on every chimney in the village, and a feud with one particular chair."
+        personality_seed: "Blunt and kind. Would like everybody to eat something."
       - id: barista
         slot_id: south-cafe
-        personality_seed: "Dramatic about small things and calm about large ones. Gives every drink a name, and remembers what each guest once said by mistake."
+        personality_seed: "Relaxed and attentive. Likes to make people comfortable."
       - id: artisan
         slot_id: east-workshop
-        personality_seed: "Plans aloud, changes the plan while saying it, and is never embarrassed when it falls over. Measures twice and cuts wrong anyway."
+        personality_seed: "Proud of good work, and laughs about mistakes."
       - id: gardener
         slot_id: north-garden
-        personality_seed: "Takes the side of the plants in every argument. Says little; what there is of it is usually strange and usually right."
+        personality_seed: "Quiet and patient. Says little, and means it."
   - id: harbor-market
     label: Harbor
     setting: harbor
@@ -305,25 +317,25 @@ templates:
     starter_npcs:
       - id: guide
         slot_id: landing-welcome
-        personality_seed: "Meets every boat, including the ones that never come. Speaks of the sea as if it were a difficult relative."
+        personality_seed: "Friendly and unhurried. Glad about every visitor."
       - id: shopkeeper
         slot_id: pier-shop
-        personality_seed: "Sells fast and regrets it at once. Guesses what people want before they say it, and is proud of that whether it is right or not."
+        personality_seed: "Lively and direct. Likes a good bargain, for both sides."
       - id: greeter-neighbor
         slot_id: quay-plaza
-        personality_seed: "Unhurried to the point of scandal. Has a theory about the tide that explains everything, skeletons included."
+        personality_seed: "Never in a hurry. Curious about everybody."
       - id: home-neighbor
         slot_id: harbor-cottage
-        personality_seed: "Keeps whatever the sea washes up, each piece with a story that changes every time. Superstitious about shoes and spoons."
+        personality_seed: "Hospitable, and a little nosy."
       - id: barista
         slot_id: waterfront-cafe
-        personality_seed: "Opens before the boats go out and complains about it beautifully. Collects the worst jokes of sailors and tells them to anybody."
+        personality_seed: "In a good mood from early morning. Teases gently."
       - id: artisan
         slot_id: boat-workshop
-        personality_seed: "Mends boats and gives them advice. Dry, proud, and secretly afraid of water."
+        personality_seed: "Dry and proud, and more helpful than it sounds."
       - id: gardener
         slot_id: terrace-garden
-        personality_seed: "Grows what the sea wind allows, and argues with the wind in person. Very proud of one particular tomato."
+        personality_seed: "Patient and proud of the plants."
   - id: hillside-hamlet
     label: Hillside
     setting: hillside
@@ -366,22 +378,22 @@ templates:
     starter_npcs:
       - id: guide
         slot_id: gate-welcome
-        personality_seed: "Calm on the outside and thrilled underneath. Leads everybody the long way round for the view and swears that it is the short one."
+        personality_seed: "Calm and friendly. Thinks before speaking."
       - id: shopkeeper
         slot_id: terrace-shop
-        personality_seed: "Weighs everything, words included. Has a story about every jar on the shelf, and half of the jars are empty."
+        personality_seed: "Careful and polite. Pleased when somebody makes up their mind."
       - id: greeter-neighbor
         slot_id: terrace-plaza
-        personality_seed: "Tells the legends of the village as if they had happened last week, and puts whoever is listening into them."
+        personality_seed: "Open and full of plans."
       - id: home-neighbor
         slot_id: ridge-cottage
-        personality_seed: "A gentle voice with iron opinions. Lets nobody leave without something to eat and something to think about."
+        personality_seed: "Gentle, with clear opinions. Would like everybody to eat something."
       - id: barista
         slot_id: overlook-cafe
-        personality_seed: "Chose the spot for the view and has quarreled with the mountain ever since. Cannot decide anything quickly, and admires whoever can."
+        personality_seed: "Easygoing. Admires people who can decide."
       - id: artisan
         slot_id: stone-workshop
-        personality_seed: "Precise, curious, and impatient with whatever is merely fine. Talks to stones and swears that two of them answer."
+        personality_seed: "Precise and curious. Honest about mistakes."
       - id: gardener
         slot_id: orchard-garden
-        personality_seed: "Names the trees after the people they look like. Speaks slowly, means every word, and laughs without a sound."
+        personality_seed: "Slow to speak, and kind."

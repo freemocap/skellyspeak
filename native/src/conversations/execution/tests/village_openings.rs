@@ -50,6 +50,7 @@ fn greeted(store: &mut Store, region: &str, villager: &str, level: Difficulty) -
         &store.config,
         &village.id,
         &npc.id,
+        false,
         Some(level.clone()),
     )
     .unwrap()
@@ -93,7 +94,7 @@ fn captured(store: &Store, turn: &str) -> serde_json::Value {
 #[test]
 fn somebody_who_is_only_beginning_hears_a_line_that_was_written_down() {
     let (_dir, mut store, _) = setup();
-    let hello = "السَّاحَة حَزِينِة! وَرْد، أَضْوِيِة، وَلَّا مُوسِيقَى؟";
+    let hello = "السَّاحَة فَاضْيِة. شُو مْنحُطّ هُون؟ وَرْد، أَضْوِيِة، وَلَّا مُوسِيقَى؟";
     let (_, turn) = greeted(
         &mut store,
         "levant-hills",
@@ -108,6 +109,8 @@ fn somebody_who_is_only_beginning_hears_a_line_that_was_written_down() {
     // Whoever helps with an answer still knows who is speaking and where.
     assert_eq!(context["messages"].as_array().unwrap().len(), 1);
     assert_eq!(context["speechVoice"], "coral");
+    // What a villager says later on is written by the model that can keep more in mind.
+    assert_eq!(context["replyRole"], "standard");
 }
 
 /// Nothing an AI could do can keep somebody from saying hello, and it costs nothing.
@@ -174,11 +177,11 @@ fn who_speaks_and_how_far_along_the_learner_is_decide_the_first_line() {
     };
     assert_eq!(
         line("shopkeeper", Difficulty::AbsoluteZero).as_deref(),
-        Some("¡Mi pan! ¿Ves mi pan?")
+        Some("¡Hola! ¡Estoy en la tienda! ¿Me oyes?")
     );
     assert_eq!(
         line("greeter-neighbor", Difficulty::Beginner).as_deref(),
-        Some("La plaza está triste. ¿Flores, luces o música?")
+        Some("La plaza está vacía. ¿Qué ponemos aquí? ¿Flores, luces o música?")
     );
     // From the third level on they find their own words.
     assert_eq!(line("home-neighbor", Difficulty::Intermediate), None);

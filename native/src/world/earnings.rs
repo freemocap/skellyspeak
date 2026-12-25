@@ -5,7 +5,7 @@
 //! The ledger allows one entry per source and reason, so settling is safe to repeat and does not
 //! depend on which screen was open. Its `reason` is one of a few broad words that the workspace
 //! format fixes; `kind` in the details says exactly what an entry was for.
-use super::{thorns, visits, wishes};
+use super::{deeds, thorns, visits, wishes};
 use crate::configuration::Registry;
 use crate::model::{Difficulty, Result};
 use rusqlite::{Connection, OptionalExtension, params};
@@ -117,7 +117,8 @@ pub(super) fn settle(db: &Connection, learner: &str, config: &Registry) -> Resul
     settle_messages(db, learner, config, &from)?;
     settle_practice(db, learner, config, &from)?;
     settle_visits(db, learner, config)?;
-    wishes::settle(db, learner, config)
+    wishes::settle(db, learner, config)?;
+    deeds::settle(db, learner, config)
 }
 
 fn settle_visits(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
@@ -150,7 +151,7 @@ fn settle_visits(db: &Connection, learner: &str, config: &Registry) -> Result<()
         .collect::<rusqlite::Result<Vec<_>>>()?;
     let policy = config.behavioral_shaping();
     for (conversation, npc, village, role, replies, level) in &unpaid {
-        if *replies < visits::length(config, role) {
+        if !visits::finished(db, config, conversation, role, *replies)? {
             continue;
         }
         let level: Difficulty = serde_json::from_value(level.as_str().into())?;
@@ -332,30 +333,3 @@ fn settle_practice(db: &Connection, learner: &str, config: &Registry, from: &str
     }
     Ok(())
 }
-
-/// The oldest understood turn with this villager that has not bought anything yet.
-pub(super) fn unspent_turn(db: &Connection, learner: &str, npc: &str) -> Result<Option<String>> {
-    Ok(db
-        .query_row(
-            &format!("SELECT a.source_id {UNSPENT} ORDER BY a.rowid LIMIT 1"),
-            params![learner, npc],
-            |r| r.get(0),
-        )
-        .optional()?)
-}
-
-pub(super) fn unspent_turns(db: &Connection, learner: &str, npc: &str) -> Result<u32> {
-    Ok(db.query_row(
-        &format!("SELECT COUNT(*) {UNSPENT}"),
-        params![learner, npc],
-        |r| r.get(0),
-    )?)
-}
-
-const UNSPENT: &str = "FROM effort_awards a
-    JOIN conversations c ON c.id=a.conversation_id
-    JOIN village_npcs n ON n.contact_id=c.contact_id
-    WHERE n.id=?2 AND a.dimension='partner_understood'
-      AND NOT EXISTS(
-        SELECT 1 FROM currency_ledger l
-        WHERE l.learner_id=?1 AND l.source_kind='turn' AND l.source_id=a.source_id AND l.reason='shop_purchase')";

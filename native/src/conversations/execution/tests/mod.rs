@@ -18,6 +18,7 @@ mod native_step;
 mod native_partner_commands;
 
 mod village_openings;
+mod village_replies;
 
 mod native_revision_commands;
 

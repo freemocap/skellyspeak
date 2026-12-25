@@ -1,4 +1,19 @@
 use super::*;
+use crate::conversations::visit_prompt::Purpose;
+
+/// The graph that answers a message: a villager's waits for what the message does.
+pub(crate) fn reply_kind(db: &Connection, turn: &str) -> Result<context::Kind> {
+    let heard: bool = db.query_row(
+        "SELECT json_type(context,'$.hearing') IS NOT NULL FROM turns WHERE id=?1",
+        [turn],
+        |r| r.get(0),
+    )?;
+    Ok(if heard {
+        context::Kind::HeardReply
+    } else {
+        context::Kind::Reply
+    })
+}
 
 pub fn accept_coach(
     db: &Connection,
@@ -163,7 +178,7 @@ fn accept_turn(
             &contact.id,
             conversation_id,
             replaced,
-            opening.is_some(),
+            opening.is_none().then_some(text),
         )?
     };
     let mut system = crate::conversations::conversation_prompt::system(
@@ -278,6 +293,26 @@ fn accept_turn(
             "The selected context exceeds the 96 KB input budget. Start a separate conversation or shorten this message.",
         ));
     }
+    // What this message does is found out before anybody answers it.
+    let hearing = visit
+        .as_ref()
+        .and_then(|visit| {
+            let script = crate::conversations::conversation_prompt::script(
+                registry,
+                &language_context,
+                &conversation.settings,
+                visit,
+            )?;
+            match &visit.purpose {
+                Purpose::Next(next) => Some(hearing_graph::Captured {
+                    moment: next.moment.clone(),
+                    script,
+                }),
+                Purpose::First(_) => None,
+            }
+        })
+        .map(serde_json::to_value)
+        .transpose()?;
     let turn = id();
     let target = crate::ai::connections::access::resolve(
         db,
@@ -309,7 +344,10 @@ fn accept_turn(
         Ok(skills) => (serde_json::to_value(skills)?, serde_json::Value::Null),
         Err(error) => (serde_json::Value::Null, serde_json::to_value(error)?),
     };
-    let mut captured = serde_json::json!({"practiceRecommendation":recommendation,"skillContentHash":registry.skill_content_hash(&conversation.language_id, &conversation.settings.variety_id)?,"presenceSkills":presence_skills,"presenceContentError":presence_error,"presenceInstructions":registry.assessment_instructions(),"messageAssessmentQuestions":registry.message_assessment_questions()?,"assessmentAdapter":AssessmentAdapter::JevChoice,"skillCriteria":registry.skills_for_language(&conversation.language_id)?.iter().map(|c|serde_json::json!({"id":c.id,"criterion":c.overview})).collect::<Vec<_>>(),"skillAssessmentPromptVersion":crate::learning::coaching::assessment_adapter::version(profile.assessment_adapter),"gamePolicy":registry.game_policy(),"gamePolicyHash":registry.game_hash(),"languageContext":language_context,"configHash":registry.hash(),"constructRegistryHash":crate::learning::coaching::construct_hash(registry),"candidateConstructs":candidates,"candidatesSent":candidates.len(),"feedbackPolicy":registry.feedback_policy(),"opening":opening,"practiceFocus":focus,"catalogVersion":crate::learning::coaching::version_for(registry),"coachSources":coach_sources,"practiceSettings":conversation.settings,"speechEnabled":speech_enabled,"speechTarget":speech_target,"speechVoice":conversation.settings.speech_voice,"target":target,"messages":context,"sourceIds":source_ids,"targetLanguage":conversation.language_id,"translationLanguage":conversation.settings.explanation_language,"translationEnabled":conversation.settings.translation,"settingsRevision":conversation.settings_revision,"personaRevision":persona.revision,"templateVersion":crate::conversations::conversation_prompt::VERSION,"conversationSupportPromptVersion":"conversation-support-5","coachFeedbackPromptVersion":crate::learning::coaching::FEEDBACK_PROMPT_VERSION,"coachSuggestionsPromptVersion":crate::learning::coaching::SUGGESTIONS_PROMPT_VERSION,"selectionPolicy":"recent-40-bounded-96kb-v1","routingPolicy":"task-models-v1","fastModel":profile.fast_model});
+    let mut captured = serde_json::json!({"practiceRecommendation":recommendation,"skillContentHash":registry.skill_content_hash(&conversation.language_id, &conversation.settings.variety_id)?,"presenceSkills":presence_skills,"presenceContentError":presence_error,"presenceInstructions":registry.assessment_instructions(),"messageAssessmentQuestions":registry.message_assessment_questions()?,"assessmentAdapter":AssessmentAdapter::JevChoice,"skillCriteria":registry.skills_for_language(&conversation.language_id)?.iter().map(|c|serde_json::json!({"id":c.id,"criterion":c.overview})).collect::<Vec<_>>(),"skillAssessmentPromptVersion":crate::learning::coaching::assessment_adapter::version(profile.assessment_adapter),"gamePolicy":registry.game_policy(),"gamePolicyHash":registry.game_hash(),"languageContext":language_context,"configHash":registry.hash(),"constructRegistryHash":crate::learning::coaching::construct_hash(registry),"candidateConstructs":candidates,"candidatesSent":candidates.len(),"feedbackPolicy":registry.feedback_policy(),"opening":opening,"practiceFocus":focus,"catalogVersion":crate::learning::coaching::version_for(registry),"coachSources":coach_sources,"practiceSettings":conversation.settings,"speechEnabled":speech_enabled,"speechTarget":speech_target,"speechVoice":conversation.settings.speech_voice,"target":target,"messages":context,"sourceIds":source_ids,"targetLanguage":conversation.language_id,"translationLanguage":conversation.settings.explanation_language,"translationEnabled":conversation.settings.translation,"settingsRevision":conversation.settings_revision,"personaRevision":persona.revision,"templateVersion":crate::conversations::conversation_prompt::VERSION,"conversationSupportPromptVersion":"conversation-support-5","coachFeedbackPromptVersion":crate::learning::coaching::FEEDBACK_PROMPT_VERSION,"coachSuggestionsPromptVersion":crate::learning::coaching::SUGGESTIONS_PROMPT_VERSION,"selectionPolicy":"recent-40-bounded-96kb-v1","routingPolicy":"task-models-v2","fastModel":profile.fast_model,"replyRole":crate::ai::connections::model_routing::reply_role(visit.is_some())});
+    if let Some(hearing) = hearing {
+        captured["hearing"] = hearing;
+    }
     captured["executionPreferences"] =
         serde_json::to_value(&snapshot.learner.preferences.execution)?;
     captured["executionPreferencesRevision"] = snapshot.learner.revision.into();

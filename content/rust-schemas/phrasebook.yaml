@@ -34,6 +34,10 @@ definitions:
         type: object
       review:
         $ref: '#/definitions/ReviewStatus'
+      things:
+        additionalProperties:
+          $ref: '#/definitions/PhrasebookLine'
+        type: object
       varieties:
         additionalProperties:
           $ref: '#/definitions/PhrasebookVariety'
@@ -46,16 +50,11 @@ definitions:
     - notes
     - openers
     - review
+    - things
     type: object
   PhrasebookLine:
     additionalProperties: false
     properties:
-      also:
-        default: []
-        description: Other forms of the word that mean the same choice.
-        items:
-          type: string
-        type: array
       romanized:
         default: null
         description: Present exactly when the variety that says it is shown with a romanization.
@@ -71,11 +70,6 @@ definitions:
     additionalProperties: false
     description: Something a villager says first to somebody who is only beginning.
     properties:
-      answers:
-        description: The phrases that answer it, the likeliest first.
-        items:
-          type: string
-        type: array
       id:
         description: The scene of the stories that begins with it.
         type: string
@@ -83,7 +77,6 @@ definitions:
         description: What it means, for whoever writes or reviews it.
         type: string
     required:
-    - answers
     - id
     - meaning
     type: object
@@ -102,9 +95,46 @@ definitions:
     - id
     - meaning
     type: object
+  PhrasebookSuggestions:
+    additionalProperties: false
+    description: The phrases a learner is offered where a talk has come to something other than its story.
+    properties:
+      buying:
+        description: To take something at the price that was just said, or not.
+        items:
+          type: string
+        type: array
+      giving:
+        description: To say whether something is for whoever has just asked.
+        items:
+          type: string
+        type: array
+      leaving:
+        description: To take leave.
+        items:
+          type: string
+        type: array
+    required:
+    - buying
+    - giving
+    - leaving
+    type: object
+  PhrasebookThing:
+    additionalProperties: false
+    description: Something that stands in people's rooms.
+    properties:
+      id:
+        type: string
+      meaning:
+        description: Interface text.
+        type: string
+    required:
+    - id
+    - meaning
+    type: object
   PhrasebookVariety:
     additionalProperties: false
-    description: Lines by phrase id, names of goods by shop item id, and first lines by opener id.
+    description: Lines by phrase id, names of goods by shop item id and of things by theirs, and first lines by opener id.
     properties:
       goods:
         additionalProperties:
@@ -127,6 +157,11 @@ definitions:
           $ref: '#/definitions/PhrasebookLine'
         default: {}
         type: object
+      things:
+        additionalProperties:
+          $ref: '#/definitions/PhrasebookLine'
+        default: {}
+        type: object
     type: object
   ReviewStatus:
     enum:
@@ -145,6 +180,8 @@ properties:
     additionalProperties:
       $ref: '#/definitions/PhrasebookLanguage'
     type: object
+  offer:
+    type: string
   openers:
     items:
       $ref: '#/definitions/PhrasebookOpener'
@@ -154,7 +191,7 @@ properties:
       $ref: '#/definitions/PhrasebookPhrase'
     type: array
   request:
-    description: The phrase a shop item's name completes when somebody asks for it.
+    description: The phrases a shop item's name completes when somebody asks for it and hands it over.
     type: string
   revision:
     type: string
@@ -162,9 +199,12 @@ properties:
     format: uint32
     minimum: 0.0
     type: integer
-  thanks:
-    description: The phrase villagers say when they are given something.
-    type: string
+  suggestions:
+    $ref: '#/definitions/PhrasebookSuggestions'
+  things:
+    items:
+      $ref: '#/definitions/PhrasebookThing'
+    type: array
   welcome:
     description: The phrase that makes somebody new welcome.
     type: string
@@ -172,12 +212,14 @@ required:
 - farewell
 - groups
 - languages
+- offer
 - openers
 - phrases
 - request
 - revision
 - schema_version
-- thanks
+- suggestions
+- things
 - welcome
 title: Phrasebook
 type: object

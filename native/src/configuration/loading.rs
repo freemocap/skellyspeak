@@ -47,6 +47,7 @@ fn conversation_prompt(files: &BTreeMap<String, String>) -> Result<ConversationP
         difficulty: parse(files, "prompts/conversation/difficulty.yaml")?,
         opening_angles: parse(files, "prompts/conversation/opening-angles.yaml")?,
         visit: parse(files, "prompts/conversation/visit.yaml")?,
+        hearing: parse(files, super::hearing::PATH)?,
     })
 }
 
@@ -195,10 +196,12 @@ impl Registry {
             &registry.world_regions.open_languages,
             &registry.village_templates.shop_items,
         )?;
-        registry
-            .stories
-            .validate(&registry.village_templates, &registry.phrasebook)?;
         registry.behavioral_shaping.validate()?;
+        registry.stories.validate(
+            &registry.village_templates,
+            &registry.phrasebook,
+            &registry.behavioral_shaping.visits,
+        )?;
         registry.validate(&bib).map_err(|mut e| {
             if let Some(path) = registry.entity_source(&e.path) {
                 e.path = path;

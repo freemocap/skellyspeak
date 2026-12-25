@@ -6,7 +6,7 @@ fn visit(workspace: &Store, village: &VillageView, villager: &str, understood: u
     let npc = role(village, villager);
     let chat = talk(workspace, &village.id, &npc.id).conversation_id;
     let mut plain = turn(workspace, false);
-    for reply in 0..npc.visit_replies as usize {
+    for reply in 0..npc.talk.replies.unwrap_or(5) as usize {
         let said = format!("{chat} {}", plain());
         answer(workspace, &chat, &said);
         if reply < understood {

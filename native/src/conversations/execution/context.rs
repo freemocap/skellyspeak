@@ -8,11 +8,20 @@ use std::{collections::BTreeMap, sync::Arc};
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
     Reply,
+    /// The partner replies once it is known what the learner's message does, and is told.
+    HeardReply,
     Opening,
     /// The partner writes the first message around a phrase the learner chose.
     SeededOpening,
     /// The partner's first message is written already.
     WrittenOpening,
+}
+
+impl Kind {
+    /// It answers something the learner has said. Everything else is said first.
+    pub fn is_reply(self) -> bool {
+        matches!(self, Self::Reply | Self::HeardReply)
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -35,7 +44,7 @@ pub enum Violation {
 }
 
 impl Violation {
-    fn fault(self) -> graph::Fault {
+    pub(super) fn fault(self) -> graph::Fault {
         let path = match self {
             Self::SystemMessage => "context.messages.first.role",
             Self::FinalUserMessage => "context.messages.last.role",
@@ -59,7 +68,7 @@ pub fn validate(context: &Captured) -> Result<(), Violation> {
         return Err(Violation::SystemMessage);
     }
     match context.kind {
-        Kind::Reply => {
+        Kind::Reply | Kind::HeardReply => {
             if messages.last().map(|m| m.role.as_str()) != Some("user") {
                 return Err(Violation::FinalUserMessage);
             }

@@ -30,6 +30,16 @@ definitions:
         format: uint32
         minimum: 0.0
         type: integer
+      coins_per_gift:
+        description: Handing something over by saying so.
+        format: uint32
+        minimum: 0.0
+        type: integer
+      coins_per_goodbye:
+        description: Saying goodbye oneself, once at every visit.
+        format: uint32
+        minimum: 0.0
+        type: integer
       coins_per_inspection:
         description: Looking into what the AI did.
         format: uint32
@@ -71,6 +81,8 @@ definitions:
         type: integer
     required:
     - coins_per_finished_visit
+    - coins_per_gift
+    - coins_per_goodbye
     - coins_per_inspection
     - coins_per_level_step
     - coins_per_lookup
@@ -247,12 +259,18 @@ definitions:
     additionalProperties: false
     description: What being understood is worth. It never becomes coins.
     properties:
+      left_for_their_own_talk:
+        description: The last patches around somebody. Only what they understand themselves lets go of those.
+        format: uint32
+        minimum: 0.0
+        type: integer
       whole_visit_at_least:
         description: Patches of thorns that a finished visit lets go of, whatever was judged of its replies.
         format: uint32
         minimum: 0.0
         type: integer
     required:
+    - left_for_their_own_talk
     - whole_visit_at_least
     type: object
   TransparencyCommitment:
@@ -318,6 +336,11 @@ definitions:
     additionalProperties: false
     description: How long one conversation with a villager lasts, counted in their replies.
     properties:
+      goodbye_after:
+        description: Saying goodbye after more replies than this was taking leave of a visit, and pays.
+        format: uint32
+        minimum: 0.0
+        type: integer
       guide_replies:
         description: For whoever runs the welcome center.
         format: uint32
@@ -338,6 +361,7 @@ definitions:
         minimum: 0.0
         type: integer
     required:
+    - goodbye_after
     - guide_replies
     - next_level_after
     - replies

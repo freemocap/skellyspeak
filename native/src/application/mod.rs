@@ -6,7 +6,7 @@ use crate::ai::connections::credentials;
 use crate::ai::generation;
 use crate::ai::generation::generation_receipts;
 use crate::ai::policy::admission;
-use crate::ai::transport::{grouped, provider};
+use crate::ai::transport::provider;
 use crate::conversations::conversation_export;
 use crate::conversations::execution;
 use crate::diagnostics;
@@ -60,6 +60,8 @@ mod workflow;
 mod workspace_text;
 mod workspace_version;
 
+#[cfg(all(test, debug_assertions, desktop))]
+pub(crate) use commands::local_server::live as local_ai;
 use scheduler::scheduler;
 pub use startup::run;
 pub(crate) use state::Application;

@@ -9,6 +9,12 @@ pub fn target(base: &ResolvedTarget, role: &str, fast: &str) -> ResolvedTarget {
     };
     target
 }
+/// Who speaks for a conversation partner. A villager answers the learner, says what their scene has
+/// in store and keeps to a dozen words, all in one message; the fast model lets go of one of the
+/// three. See docs/notes/town-game-transition/08-talks-that-make-sense.md.
+pub fn reply_role(villager: bool) -> &'static str {
+    if villager { "standard" } else { "fast" }
+}
 /// Sampling policy for structured tasks, shared by all consumers.
 pub const TASK_TEMPERATURE: f64 = 0.7;
 /// Model role for text-to-audio requests.
@@ -34,5 +40,9 @@ mod tests {
             assert_eq!(resolved.credential, base.credential);
             assert_eq!(resolved.route, base.route);
         }
+    }
+    #[test]
+    fn villagers_have_more_to_keep_in_mind_than_partners_in_a_chat() {
+        assert_eq!((reply_role(true), reply_role(false)), ("standard", "fast"));
     }
 }

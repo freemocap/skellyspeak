@@ -468,29 +468,38 @@ pub(super) async fn request_streaming_live(
     decoder.finish()
 }
 
+/// What a server says about itself, as far as a text request depends on it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, Deserialize)]
+pub struct Protocol {
+    /// Prose arrives while it is being written.
+    pub deltas: bool,
+    /// The versions of the decision model that it carries.
+    pub decisions: Vec<String>,
+}
+
 /// Validate the current frame protocol before inference admission.
-pub async fn supports_deltas(
+pub async fn protocol(
     client: &reqwest::Client,
     key: &str,
     dispatch: &crate::ai::transport::text_request::TextRequest,
-) -> Result<bool> {
+) -> Result<Protocol> {
     #[cfg(feature = "workflow-capture")]
     {
         super::workflow::text::protocol(client, key, dispatch).await
     }
     #[cfg(not(feature = "workflow-capture"))]
     {
-        supports_deltas_live(client, key, dispatch).await
+        protocol_live(client, key, dispatch).await
     }
 }
 
-pub(super) async fn supports_deltas_live(
+pub(super) async fn protocol_live(
     client: &reqwest::Client,
     key: &str,
     dispatch: &crate::ai::transport::text_request::TextRequest,
-) -> Result<bool> {
+) -> Result<Protocol> {
     let Some(base) = dispatch.target.url.strip_suffix("/operations") else {
-        return Ok(false);
+        return Ok(Protocol::default());
     };
     let request = client.get(format!("{base}/protocol"));
     let request = if key.is_empty() {
@@ -510,14 +519,14 @@ pub(super) async fn supports_deltas_live(
         .map_err(|_| protocol_timeout())?
         .map_err(|error| network(&error, "grouped_protocol"))?;
     if !response.status().is_success() {
-        return Ok(false);
+        return Ok(Protocol::default());
     }
     let bytes = tokio::time::timeout(std::time::Duration::from_secs(5), response.bytes())
         .await
         .map_err(|_| protocol_timeout())?
         .map_err(|error| network(&error, "grouped_protocol"))?;
     if bytes.len() > 64 * 1024 {
-        return Ok(false);
+        return Ok(Protocol::default());
     }
     let value: serde_json::Value = serde_json::from_slice(&bytes).unwrap_or_default();
     if !value["operations_versions"]
@@ -529,7 +538,15 @@ pub(super) async fn supports_deltas_live(
             "This app requires inference protocol version 3. Update the SkellySpeak server before generating a reply.",
         ));
     }
-    Ok(true)
+    let decisions = value["decisions"]["models"].as_array();
+    Ok(Protocol {
+        deltas: true,
+        decisions: decisions
+            .into_iter()
+            .flatten()
+            .filter_map(|model| model.as_str().map(str::to_owned))
+            .collect(),
+    })
 }
 
 pub fn compatible(
@@ -1102,36 +1119,55 @@ mod delta_tests {
         let modern =
             protocol_server(r#"{"protocol":"skellyspeak","version":1,"operations_versions":[3]}"#)
                 .await;
-        assert!(
-            supports_deltas(&client, "", &dispatch(modern))
-                .await
-                .unwrap()
-        );
+        let ask = |url: String| protocol(&client, "", Box::leak(Box::new(dispatch(url))));
+        assert!(ask(modern).await.unwrap().deltas);
         let older = protocol_server(r#"{"protocol":"skellyspeak","version":1}"#).await;
+        assert!(ask(older).await.is_err());
+        let elsewhere = ask("http://127.0.0.1:9/chat/completions".into()).await;
+        assert_eq!(elsewhere.unwrap(), Protocol::default());
         assert!(
-            supports_deltas(&client, "", &dispatch(older))
+            ask("http://127.0.0.1:9/v1/operations".into())
                 .await
-                .is_err()
-        );
-        assert!(
-            !supports_deltas(
-                &client,
-                "",
-                &dispatch("http://127.0.0.1:9/chat/completions".into())
-            )
-            .await
-            .unwrap()
-        );
-        assert!(
-            supports_deltas(
-                &client,
-                "",
-                &dispatch("http://127.0.0.1:9/v1/operations".into())
-            )
-            .await
-            .is_err(),
+                .is_err(),
             "unreachable: retried later, never cached"
         );
+    }
+
+    /// Which version of the decision model is asked is up to what the server carries.
+    #[tokio::test]
+    async fn a_question_goes_to_the_best_version_that_the_server_carries() {
+        use crate::ai::decisions::{MODELS, Payload};
+        let client = reqwest::Client::new();
+        for (says, asked) in [
+            (
+                r#","decisions":{"version":1,"models":["typesafe/jev-1.13"]}"#,
+                MODELS[1],
+            ),
+            (
+                r#","decisions":{"version":1,"models":["typesafe/jev-1.13","typesafe/jev-1.16"]}"#,
+                MODELS[0],
+            ),
+            ("", MODELS[1]),
+        ] {
+            let body = format!(r#"{{"operations_versions":[3]{says}}}"#);
+            let mut request = dispatch(protocol_server(Box::leak(body.into_boxed_str())).await);
+            request.decisions = Some(Payload {
+                body: serde_json::json!({"model": MODELS[0], "state": {}, "questions": {}}),
+                versions: &MODELS,
+            });
+            let server = protocol(&client, "", &request).await.unwrap();
+            request.settle(&server.decisions);
+            let sent = provider::dispatch_payload(&request, provider::RequestOutput::Prose);
+            assert_eq!(sent.unwrap()["model"], asked, "{says}");
+            assert_eq!(
+                (request.model.as_str(), request.target.model.as_str()),
+                (asked, asked)
+            );
+        }
+        // Whatever is not a question stays with its own model.
+        let mut prose = dispatch("http://127.0.0.1:9/v1/operations".into());
+        prose.settle(&["typesafe/jev-1.16".into()]);
+        assert_eq!(prose.model, "m");
     }
 
     #[tokio::test]

@@ -1,5 +1,7 @@
 //! The people of a village: who has moved in, what they are called, and the
 //! ordinary conversation partner behind each of them.
+use super::here::Here;
+use super::scenes::Telling;
 use super::{OpenNpcConversationResult, snapshot, thorns, visits};
 use crate::configuration::{Registry, SPEECH_VOICE, world::LocationRole, world_look::Resident};
 use crate::conversations::direction::{ConversationDirection, TimeReference, TopicChoice};
@@ -282,28 +284,6 @@ fn lower_first(text: &str) -> String {
     })
 }
 
-/// What is going on as the learner walks up, as the AI that speaks for them is told.
-fn scene(
-    config: &Registry,
-    village: &Village,
-    places: &[thorns::Place],
-    template_npc_id: &str,
-    home: &str,
-    visits: &[visits::Recorded],
-) -> Result<String> {
-    let shop = places
-        .iter()
-        .find(|place| place.role == LocationRole::Shop)
-        .map_or(0, |place| place.tier);
-    Ok(
-        visits::scene(config, places, template_npc_id, home, visits)?.told(
-            config.village_templates(),
-            &village.name,
-            shop,
-        ),
-    )
-}
-
 fn direction(scene: &str) -> ConversationDirection {
     ConversationDirection {
         topic: Some(TopicChoice::Custom {
@@ -330,13 +310,16 @@ fn title(name: &str, village: &str, earlier: u32) -> String {
 /// begins, with the partner the villager has always been. Until something has been said
 /// the scene keeps following the village: a shop that has grown since the last look
 /// mentions its new stock. Either way it is held at the level the learner is at, or at
-/// the one they ask for here.
+/// the one they ask for here. `inside` is where the learner is: in the villager's room, where they
+/// talk about what is in there, or outside. Whoever has nothing to talk about there is talked with
+/// at the other place.
 pub fn open_npc_conversation(
     db: &Connection,
     session_id: &str,
     config: &Registry,
     village_id: &str,
     npc_id: &str,
+    inside: bool,
     difficulty: Option<Difficulty>,
 ) -> Result<OpenNpcConversationResult> {
     let learner = super::store::learner_id(db)?;
@@ -371,8 +354,8 @@ pub fn open_npc_conversation(
         )
         .optional()?
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That villager could not be found."))?;
-    let places = thorns::places(db, config, village_id)?;
-    if !thorns::within_reach(&places, &home) {
+    let here = Here::look(db, config, village_id)?;
+    if !thorns::within_reach(&here.places, &home) {
         return Err(AppError::new(
             ErrorCode::Validation,
             "There are too many thorns between you.",
@@ -400,10 +383,25 @@ pub fn open_npc_conversation(
             contact
         }
     };
-    let visits = visits::recorded(db, config, &contact_id, &role)?;
-    let current = visits::current(&visits);
+    let visits = visits::recorded(db, config, &contact_id, &role, here.place(&home))?;
+    let telling = Telling::new(config, &here, &template_npc_id, &home, &visits)?;
+    let playing = telling.next_anywhere(inside)?;
+    let inside = playing.inside;
+    let current = telling.current(inside);
     let earlier = visits::had(&visits, current.map(|visit| visit.conversation.as_str()));
-    let scene = scene(config, &village, &places, &template_npc_id, &home, &visits)?;
+    let shop = here
+        .places
+        .iter()
+        .find(|place| place.role == LocationRole::Shop)
+        .map_or(0, |place| place.tier);
+    let policy = config.behavioral_shaping();
+    let scene = playing.scene.told(
+        config.village_templates(),
+        config.phrasebook(),
+        &village.name,
+        shop,
+        |price| policy.effective_shop_price(price, true),
+    );
     let title = title(&name, &village.name, earlier);
     let difficulty = match difficulty {
         Some(chosen) => chosen,
@@ -432,6 +430,9 @@ pub fn open_npc_conversation(
             (conversation, false)
         }
     };
+    if !started {
+        visits::settle_on(db, &conversation_id, &playing.scene.id, inside)?;
+    }
     db.execute(
         "UPDATE village_npcs SET last_visited_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1",
         [npc_id],
@@ -444,6 +445,7 @@ pub fn open_npc_conversation(
         npc_id: npc_id.to_string(),
         language_id: village.language_id,
         variety_id: village.variety_id,
+        inside,
         started,
     })
 }

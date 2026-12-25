@@ -1,18 +1,60 @@
 $schema: http://json-schema.org/draft-07/schema#
 additionalProperties: false
 definitions:
+  Beat:
+    additionalProperties: false
+    description: One thing a villager says. The AI finds the words for it.
+    properties:
+      answers:
+        default: []
+        description: Phrases of the phrasebook that answer it, the likeliest first.
+        items:
+          type: string
+        type: array
+      say:
+        description: What they tell the learner, and what they ask.
+        type: string
+      wares:
+        default: false
+        description: It asks what the learner would like to have, so naming something that is sold here is enough to ask for it.
+        type: boolean
+    required:
+    - say
+    type: object
+  SceneProp:
+    description: Something somebody is busy with, which lies in front of them in their room.
+    enum:
+    - box
+    - letter
+    - glass
+    type: string
   StoryScene:
     additionalProperties: false
     properties:
+      beats:
+        description: 'What they say, one message after the other. The first begins the visit and the last ends it, except where somebody is stuck: that visit ends once they are free.'
+        items:
+          $ref: '#/definitions/Beat'
+        type: array
       id:
         type: string
+      inside:
+        default: false
+        description: It is told inside, where the things it is about are. Otherwise it is told at their door.
+        type: boolean
       scene:
-        description: The same for the AI that speaks for them. May name {village} and {stock}.
+        description: 'The same for the AI that speaks for them: what has happened, and what can be seen of it. May name {village}, {stock} and {menu}.'
         type: string
+      shows:
+        default: []
+        items:
+          $ref: '#/definitions/SceneProp'
+        type: array
       title:
         description: What is going on, for whoever is about to walk up. Interface text; {name} is the villager.
         type: string
     required:
+    - beats
     - id
     - scene
     - title
@@ -31,9 +73,9 @@ definitions:
         - $ref: '#/definitions/StoryScene'
         - type: 'null'
         default: null
-        description: The first visit after the brambles let go of their place.
+        description: After the brambles have let go of their place, until the learner has decided what it asks.
       later:
-        description: After that, in turn.
+        description: After that, in turn. Whoever has a room is talked with in there, and the scenes that are told inside are told to anybody who comes in, whatever is still undecided at the door.
         items:
           $ref: '#/definitions/StoryScene'
         type: array
@@ -53,6 +95,9 @@ definitions:
     additionalProperties: false
     description: Something the learner decides for a villager by saying it. The village shows it from then on.
     properties:
+      about:
+        description: What there is to decide, as the AI is told that finds out what was decided.
+        type: string
       fact:
         description: What the AI knows about it afterward; {choice} is what the chosen phrase means.
         type: string
@@ -69,6 +114,7 @@ definitions:
       villager:
         type: string
     required:
+    - about
     - fact
     - id
     - options
@@ -76,6 +122,12 @@ definitions:
     - villager
     type: object
 properties:
+  back:
+    allOf:
+    - $ref: '#/definitions/Beat'
+    description: 'What anybody says who is stuck: as the learner comes back to them, once their scene has run out, and when they are free at last.'
+  rescued:
+    $ref: '#/definitions/Beat'
   revision:
     type: string
   schema_version:
@@ -86,14 +138,19 @@ properties:
     items:
       $ref: '#/definitions/VillagerStory'
     type: array
+  waiting:
+    $ref: '#/definitions/Beat'
   wishes:
     items:
       $ref: '#/definitions/Wish'
     type: array
 required:
+- back
+- rescued
 - revision
 - schema_version
 - villagers
+- waiting
 - wishes
 title: Stories
 type: object

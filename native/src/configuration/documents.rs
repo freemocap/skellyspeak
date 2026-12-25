@@ -156,19 +156,26 @@ document!(ConversationPromptContent {
     examples_intro: String, examples: BTreeMap<String, String>, opening_angles: Vec<String>,
     difficulty: BTreeMap<String,String>, ceiling: String,
     coach_focus: String, past: String, future: String, opening: String, phrase_opening: String, response: String, subject: String,
-    visit: VisitPrompt
+    visit: VisitPrompt, hearing: super::hearing::HearingPrompt
 });
 
 /// How a villager behaves over one visit; see `world::visits`.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct VisitPrompt {
+    /// Introduces who the villager is.
+    pub persona: String,
     /// Stands in for the messaging rules: the two are face to face.
     pub interaction: String,
-    /// Stands in for the messaging opening: a visit starts with a greeting.
+    /// Introduces what is going on.
+    pub scene: String,
+    /// Stands in for the messaging opening.
     pub opening: String,
-    /// Stands in for the easiest level, above the phrases a newcomer has been given.
+    /// Stands in for the easiest level, and for the one after it.
     pub first_steps: String,
+    pub next_steps: String,
+    /// Introduces what the learner has at hand to answer with at the easiest.
+    pub answers: String,
     /// One of these three says how well they know each other.
     pub stranger: String,
     pub acquaintance: String,
@@ -176,11 +183,42 @@ pub struct VisitPrompt {
     pub friend_from_hearts: u32,
     /// Introduces what was said last time.
     pub remembered: String,
-    /// The reply before the last one, the last one, and any after that.
-    pub closing: String,
+    /// Said before what the message is for where the learner has asked something as well.
+    pub answer_first: String,
+    /// What the message is for. All but `again` and `staying` introduce what the story says.
+    pub now: String,
+    pub again: String,
+    pub asked: String,
+    pub undecided: String,
     pub goodbye: String,
     pub staying: String,
+    pub deeds: VisitDeeds,
     pub facts: VisitFacts,
+}
+
+/// What the learner does by saying it, for whoever answers. The words in braces are filled in by
+/// `conversations::visit_prompt`.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct VisitDeeds {
+    pub intro: String,
+    pub gift: String,
+    pub gift_through_thorns: String,
+    pub empty_handed: String,
+    pub offer: String,
+    pub request: String,
+    pub short: String,
+    pub purchase: String,
+    pub order: String,
+    pub treat: String,
+    pub goodbye: String,
+    pub goodbye_stuck: String,
+    /// What something costs that they have only asked about.
+    pub price: String,
+    /// Where the learner named more than one thing and there is room for one.
+    pub first_named: String,
+    /// Introduces what they were about to say, where one of these comes first.
+    pub carry: String,
 }
 
 /// What is true in the village as somebody speaks, one line each. The words in braces are
@@ -195,38 +233,71 @@ pub struct VisitFacts {
     pub stuck: String,
     pub freed: String,
     pub let_go: String,
+    /// Where the two of them are, once nothing stands between them.
+    pub inside: String,
+    pub outside: String,
+    /// Who else is in the café.
+    pub guests: String,
+    /// What stands in front of the learner, and what they have given the speaker.
+    pub served: String,
+    pub gifts: String,
     /// The village as a whole.
     pub open: String,
     pub closed: String,
     pub all_open: String,
-    /// What the learner has not decided for the speaker yet.
-    pub undecided: String,
 }
 
 impl VisitPrompt {
-    pub(super) fn parts(&self) -> [&str; 20] {
-        let facts = &self.facts;
-        [
+    pub(super) fn parts(&self) -> Vec<&str> {
+        let (facts, deeds) = (&self.facts, &self.deeds);
+        vec![
+            &self.persona,
             &self.interaction,
+            &self.scene,
             &self.opening,
             &self.first_steps,
+            &self.next_steps,
+            &self.answers,
             &self.stranger,
             &self.acquaintance,
             &self.friend,
             &self.remembered,
-            &self.closing,
+            &self.answer_first,
+            &self.now,
+            &self.again,
+            &self.asked,
+            &self.undecided,
             &self.goodbye,
             &self.staying,
+            &deeds.intro,
+            &deeds.gift,
+            &deeds.gift_through_thorns,
+            &deeds.empty_handed,
+            &deeds.offer,
+            &deeds.request,
+            &deeds.short,
+            &deeds.purchase,
+            &deeds.order,
+            &deeds.treat,
+            &deeds.goodbye,
+            &deeds.goodbye_stuck,
+            &deeds.price,
+            &deeds.first_named,
+            &deeds.carry,
             &facts.intro,
             &facts.time,
             &facts.season,
             &facts.stuck,
             &facts.freed,
             &facts.let_go,
+            &facts.inside,
+            &facts.outside,
+            &facts.guests,
+            &facts.served,
+            &facts.gifts,
             &facts.open,
             &facts.closed,
             &facts.all_open,
-            &facts.undecided,
         ]
     }
 }

@@ -40,6 +40,8 @@ pub(crate) struct Application {
     pub(super) fatal: Mutex<Option<AppError>>,
     pub(super) signing_in: tokio::sync::Mutex<()>,
     pub(super) auth_epoch: std::sync::atomic::AtomicU64,
+    /// What the servers in use have said about themselves.
+    pub(super) servers: crate::ai::transport::servers::Servers,
     /// The AI View's place, kept while it moves between the panel and its window.
     pub(super) ai_view_selection: Mutex<Option<crate::model::AiViewSelection>>,
 }
@@ -169,6 +171,7 @@ impl Application {
             fatal: Mutex::new(None),
             signing_in: tokio::sync::Mutex::new(()),
             auth_epoch: std::sync::atomic::AtomicU64::new(0),
+            servers: Default::default(),
             ai_view_selection: Mutex::new(None),
         })
     }

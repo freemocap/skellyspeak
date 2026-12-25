@@ -133,7 +133,7 @@ fn coins_and_what_they_built_stay_and_only_new_practice_counts() {
         "effort_awards",
     ];
     let before = kept.map(|table| rows(&db, table));
-    run_chain(&mut db, 77, 78, STEPS, v78_dewdrops::validate).unwrap();
+    run_chain(&mut db, 77, 78, &STEPS[..33], v78_dewdrops::validate).unwrap();
     assert_eq!(kept.map(|table| rows(&db, table)), before);
     let (from, now): (String, String) = db
         .query_row(
@@ -157,7 +157,7 @@ fn coins_and_what_they_built_stay_and_only_new_practice_counts() {
 fn a_learner_without_a_village_has_nothing_counted_yet() {
     let dir = tempfile::tempdir().unwrap();
     let mut db = with_coins(&dir.path().join("source"), 0);
-    run_chain(&mut db, 77, 78, STEPS, v78_dewdrops::validate).unwrap();
+    run_chain(&mut db, 77, 78, &STEPS[..33], v78_dewdrops::validate).unwrap();
     assert!(rows(&db, "practice_coins").is_empty());
 }
 
@@ -167,7 +167,7 @@ fn a_failed_upgrade_leaves_everything_as_it_was() {
     let mut db = with_coins(&dir.path().join("source"), 67);
     let before = rows(&db, "currency_ledger");
     assert!(
-        run_chain(&mut db, 77, 78, STEPS, |_| Err(AppError::new(
+        run_chain(&mut db, 77, 78, &STEPS[..33], |_| Err(AppError::new(
             ErrorCode::Storage,
             "Injected validation failure."
         )))
@@ -204,4 +204,86 @@ fn dewdrops_are_never_changed_and_new_workspaces_have_the_same_tables() {
     ] {
         assert!(store.connection.execute(change, []).is_err(), "{change}");
     }
+}
+
+#[test]
+fn what_is_done_by_saying_it_has_a_place_of_its_own() {
+    assert_eq!(
+        include_str!("v79_deeds.sql").replace("\r\n", "\n"),
+        include_str!("../../schemas/village_deeds.sql").replace("\r\n", "\n")
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = with_coins(&dir.path().join("source"), 67);
+    run_chain(&mut db, 77, 78, &STEPS[..33], v78_dewdrops::validate).unwrap();
+    db.execute_batch(
+        "INSERT INTO villages(id,learner_id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon)
+         SELECT 'home',id,'oaxaca-valley','cozy-crossroads','Home','spanish','spanish-mexico',17,-96 FROM learner;
+         INSERT INTO village_npcs(id,village_id,slot_id,template_npc_id,role,display_name,personality_seed,friendship_xp)
+         VALUES('mateo','home','central-plaza','greeter-neighbor','neighbor','Mateo','',53);
+         INSERT INTO village_inventory(id,learner_id,village_id,item_id,quantity,purchase_mode)
+         SELECT 'loaf',id,'home','warm-loaf',2,'target_language' FROM learner;",
+    )
+    .unwrap();
+    let kept = [
+        "currency_ledger",
+        "village_npcs",
+        "village_inventory",
+        "village_wishes",
+        "practice_coins",
+    ];
+    let before = kept.map(|table| rows(&db, table));
+    assert!(
+        run_chain(&mut db, 78, 79, &STEPS[..34], |_| Err(AppError::new(
+            ErrorCode::Storage,
+            "Injected validation failure."
+        )))
+        .is_err()
+    );
+    assert_eq!(version(&db), 78);
+    assert!(db.prepare("SELECT * FROM village_deeds").is_err());
+    run_chain(&mut db, 78, 79, &STEPS[..34], v79_deeds::validate).unwrap();
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+    assert!(rows(&db, "village_visits").is_empty() && rows(&db, "village_deeds").is_empty());
+    for (kind, taken) in [("gift", true), ("gift", false), ("theft", false)] {
+        let written = db.execute(
+            "INSERT INTO village_deeds(learner_id,village_id,npc_id,conversation_id,turn_id,kind,item_id,words)
+             SELECT id,'home','mateo','chat','turn',?1,'warm-loaf','pan' FROM learner",
+            [kind],
+        );
+        assert_eq!(written.is_ok(), taken, "{kind}");
+    }
+}
+
+#[test]
+fn what_was_heard_is_kept_with_the_message() {
+    assert_eq!(
+        include_str!("v80_heard.sql").replace("\r\n", "\n"),
+        include_str!("../../schemas/village_heard.sql").replace("\r\n", "\n")
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = with_coins(&dir.path().join("source"), 67);
+    run_chain(&mut db, 77, 79, &STEPS[..34], v79_deeds::validate).unwrap();
+    db.execute_batch(
+        "INSERT INTO villages(id,learner_id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon)
+         SELECT 'home',id,'oaxaca-valley','cozy-crossroads','Home','spanish','spanish-mexico',17,-96 FROM learner;
+         INSERT INTO village_npcs(id,village_id,slot_id,template_npc_id,role,display_name,personality_seed,friendship_xp)
+         VALUES('mateo','home','central-plaza','greeter-neighbor','neighbor','Mateo','',53);
+         INSERT INTO village_deeds(learner_id,village_id,npc_id,conversation_id,turn_id,kind,item_id,words,done_at)
+         SELECT id,'home','mateo','chat','turn','gift','warm-loaf','pan','2026-12-25T10:00:00.000Z' FROM learner;",
+    )
+    .unwrap();
+    let kept = ["village_npcs", "village_deeds", "village_visits", "turns"];
+    let before = kept.map(|table| rows(&db, table));
+    assert!(
+        run_chain(&mut db, 79, 80, STEPS, |_| Err(AppError::new(
+            ErrorCode::Storage,
+            "Injected validation failure."
+        )))
+        .is_err()
+    );
+    assert_eq!(version(&db), 79);
+    assert!(db.prepare("SELECT * FROM village_heard").is_err());
+    run_chain(&mut db, 79, 80, STEPS, v80_heard::validate).unwrap();
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+    assert!(rows(&db, "village_heard").is_empty());
 }

@@ -13,6 +13,7 @@ mod documents;
 pub mod execution;
 pub(crate) mod guide_translation;
 pub mod guides;
+pub(crate) mod hearing;
 pub mod phrasebook;
 pub mod practice;
 mod skill_conversation;

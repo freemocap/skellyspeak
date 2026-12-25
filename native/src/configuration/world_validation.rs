@@ -144,6 +144,24 @@ impl VillageTemplates {
                 ));
             }
         }
+        let mut menu = Ids::new();
+        for item in &self.menu {
+            let path = format!("{base}#menu.{}", item.phrase);
+            if item.price == 0 || !menu.insert(&item.phrase) {
+                return Err(error(
+                    &path,
+                    "invalid_menu",
+                    "What the café serves needs a phrase of its own and a price.",
+                ));
+            }
+        }
+        if menu.is_empty() {
+            return Err(error(
+                base,
+                "empty_menu",
+                "The café has to serve something.",
+            ));
+        }
         Ok(shop_items)
     }
 

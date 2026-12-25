@@ -1,9 +1,9 @@
 //! Tauri commands for the world map and villages. Every command that can change
 //! something runs in one transaction, so a refusal leaves nothing behind.
 use super::{
-    CreateVillageInput, GiveItemInput, GiveItemResult, OpenNpcConversationResult,
-    PurchaseShopItemInput, PurchaseShopItemResult, UpgradeBuildingInput, UpgradeBuildingResult,
-    WorldCatalog, WorldSnapshot, economy, store, villagers,
+    CreateVillageInput, OpenNpcConversationResult, PurchaseShopItemInput, PurchaseShopItemResult,
+    UpgradeBuildingInput, UpgradeBuildingResult, WorldCatalog, WorldSnapshot, economy, store,
+    villagers,
 };
 use crate::application::Application;
 use crate::configuration::Registry;
@@ -79,17 +79,6 @@ pub(crate) fn purchase_shop_item(
 }
 
 #[tauri::command]
-pub(crate) fn give_item(
-    state: State<'_>,
-    session_id: String,
-    input: GiveItemInput,
-) -> Result<GiveItemResult> {
-    change(&state, Some(&session_id), |db, session, config| {
-        economy::give_item(db, session, config, input)
-    })
-}
-
-#[tauri::command]
 pub(crate) fn upgrade_building(
     state: State<'_>,
     session_id: String,
@@ -106,9 +95,18 @@ pub(crate) fn open_npc_conversation(
     session_id: String,
     village_id: String,
     npc_id: String,
+    inside: bool,
     difficulty: Option<Difficulty>,
 ) -> Result<OpenNpcConversationResult> {
     change(&state, Some(&session_id), |db, session, config| {
-        villagers::open_npc_conversation(db, session, config, &village_id, &npc_id, difficulty)
+        villagers::open_npc_conversation(
+            db,
+            session,
+            config,
+            &village_id,
+            &npc_id,
+            inside,
+            difficulty,
+        )
     })
 }

@@ -172,6 +172,11 @@ fn read_token(path: &std::path::Path) -> Result<Zeroizing<String>> {
     Ok(Zeroizing::new(trimmed.to_owned()))
 }
 
+/// Recordings of what a real AI answers are made through the same server.
+#[cfg(all(test, debug_assertions, desktop))]
+#[path = "../tests/local_ai.rs"]
+pub(crate) mod live;
+
 #[cfg(all(test, debug_assertions, desktop))]
 mod tests {
     use super::*;

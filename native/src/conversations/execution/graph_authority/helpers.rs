@@ -36,6 +36,9 @@ fn captured(work: &Work) -> Result<(ResolvedTarget, Vec<SourceText>)> {
                 .clone(),
         )?;
         (transport.target, vec![source])
+    } else if work.operation == super::super::hearing_graph::operation_contract() {
+        let request = super::super::hearing_graph::decode(input).map_err(decode_error)?;
+        (request.target, vec![request.source])
     } else if work.operation == feedback_graph::operation_contract() {
         let request = feedback_graph::decode(input).map_err(decode_error)?;
         (request.target, vec![request.source])

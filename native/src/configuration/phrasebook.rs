@@ -22,6 +22,15 @@ pub struct PhrasebookPhrase {
     pub meaning: String,
 }
 
+/// Something that stands in people's rooms.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct PhrasebookThing {
+    pub id: String,
+    /// Interface text.
+    pub meaning: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct PhrasebookLine {
@@ -29,9 +38,6 @@ pub struct PhrasebookLine {
     /// Present exactly when the variety that says it is shown with a romanization.
     #[serde(default)]
     pub romanized: Option<String>,
-    /// Other forms of the word that mean the same choice.
-    #[serde(default)]
-    pub also: Vec<String>,
 }
 
 /// Something a villager says first to somebody who is only beginning.
@@ -42,11 +48,10 @@ pub struct PhrasebookOpener {
     pub id: String,
     /// What it means, for whoever writes or reviews it.
     pub meaning: String,
-    /// The phrases that answer it, the likeliest first.
-    pub answers: Vec<String>,
 }
 
-/// Lines by phrase id, names of goods by shop item id, and first lines by opener id.
+/// Lines by phrase id, names of goods by shop item id and of things by theirs, and first lines by
+/// opener id.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct PhrasebookVariety {
@@ -57,6 +62,8 @@ pub struct PhrasebookVariety {
     pub lines: BTreeMap<String, PhrasebookLine>,
     #[serde(default)]
     pub goods: BTreeMap<String, PhrasebookLine>,
+    #[serde(default)]
+    pub things: BTreeMap<String, PhrasebookLine>,
     #[serde(default)]
     pub openers: BTreeMap<String, PhrasebookLine>,
 }
@@ -69,10 +76,29 @@ pub struct PhrasebookLanguage {
     pub notes: Vec<String>,
     pub lines: BTreeMap<String, PhrasebookLine>,
     pub goods: BTreeMap<String, PhrasebookLine>,
+    pub things: BTreeMap<String, PhrasebookLine>,
     pub openers: BTreeMap<String, PhrasebookLine>,
     /// Only what a variety says differently.
     #[serde(default)]
     pub varieties: BTreeMap<String, PhrasebookVariety>,
+}
+
+/// The phrases a learner is offered where a talk has come to something other than its story.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct PhrasebookSuggestions {
+    /// To take leave.
+    pub leaving: Vec<String>,
+    /// To take something at the price that was just said, or not.
+    pub buying: Vec<String>,
+    /// To say whether something is for whoever has just asked.
+    pub giving: Vec<String>,
+}
+
+impl PhrasebookSuggestions {
+    fn all(&self) -> impl Iterator<Item = &String> {
+        self.leaving.iter().chain(&self.buying).chain(&self.giving)
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
@@ -80,16 +106,17 @@ pub struct PhrasebookLanguage {
 pub struct Phrasebook {
     pub schema_version: u32,
     pub revision: String,
-    /// The phrase a shop item's name completes when somebody asks for it.
+    /// The phrases a shop item's name completes when somebody asks for it and hands it over.
     pub request: String,
+    pub offer: String,
     /// The phrase that makes somebody new welcome.
     pub welcome: String,
     /// The phrase villagers say as the learner leaves.
     pub farewell: String,
-    /// The phrase villagers say when they are given something.
-    pub thanks: String,
+    pub suggestions: PhrasebookSuggestions,
     pub groups: Vec<PhrasebookGroup>,
     pub phrases: Vec<PhrasebookPhrase>,
+    pub things: Vec<PhrasebookThing>,
     pub openers: Vec<PhrasebookOpener>,
     pub languages: BTreeMap<String, PhrasebookLanguage>,
 }
@@ -146,60 +173,49 @@ impl Phrasebook {
             .or_else(|| spoken.openers.get(scene))
     }
 
-    /// Every way to say a phrase that counts as having said it here: as this variety and as
-    /// the whole language put it, with their other forms, in either writing.
-    pub fn forms(&self, language: &str, variety: &str, phrase: &str) -> Vec<&str> {
-        let Some(spoken) = self.languages.get(language) else {
-            return vec![];
-        };
-        let own = spoken
-            .varieties
-            .get(variety)
-            .and_then(|own| own.lines.get(phrase));
-        own.into_iter()
-            .chain(spoken.lines.get(phrase))
-            .flat_map(|line| {
-                std::iter::once(line.text.as_str())
-                    .chain(line.romanized.as_deref())
-                    .chain(line.also.iter().map(String::as_str))
-            })
-            .collect()
-    }
-
-    /// Every phrase a newcomer is given, as this variety puts it, with what it means.
-    /// Empty for a language nobody has written the first words of yet.
-    pub fn sheet(&self, language: &str, variety: &str) -> Vec<(&str, &str)> {
+    /// Every way in which this phrase is given to a learner here: as this variety and as the whole
+    /// language put it, in either writing.
+    pub fn ways(&self, language: &str, variety: &str, phrase: &str) -> Vec<&str> {
         let Some(spoken) = self.languages.get(language) else {
             return vec![];
         };
         let own = spoken.varieties.get(variety);
-        self.phrases
-            .iter()
-            .filter_map(|phrase| {
-                let line = own
-                    .and_then(|own| own.lines.get(&phrase.id))
-                    .or_else(|| spoken.lines.get(&phrase.id))?;
-                Some((line.text.as_str(), phrase.meaning.as_str()))
-            })
+        own.and_then(|own| own.lines.get(phrase))
+            .into_iter()
+            .chain(spoken.lines.get(phrase))
+            .flat_map(|line| [Some(line.text.as_str()), line.romanized.as_deref()])
+            .flatten()
             .collect()
     }
 
-    /// Every phrase that answers a first line is one the learner has been given.
-    fn validate_openers(&self, phrases: &BTreeSet<&str>) -> Result<()> {
+    /// What something from the shop is called here. Nothing for a language nobody has written the
+    /// first words of.
+    pub fn name(&self, language: &str, variety: &str, item: &str) -> Option<&str> {
+        let spoken = self.languages.get(language)?;
+        let own = spoken.varieties.get(variety);
+        own.and_then(|own| own.goods.get(item))
+            .or_else(|| spoken.goods.get(item))
+            .map(|line| line.text.as_str())
+    }
+
+    /// A phrase as this variety puts it. Nothing for a language nobody has written the first
+    /// words of yet.
+    pub fn line(&self, language: &str, variety: &str, phrase: &str) -> Option<&str> {
+        let spoken = self.languages.get(language)?;
+        let own = spoken.varieties.get(variety);
+        own.and_then(|own| own.lines.get(phrase))
+            .or_else(|| spoken.lines.get(phrase))
+            .map(|line| line.text.as_str())
+    }
+
+    fn validate_openers(&self) -> Result<()> {
         let mut ids = BTreeSet::new();
         for opener in &self.openers {
-            if opener.meaning.trim().is_empty()
-                || opener.answers.is_empty()
-                || !ids.insert(opener.id.as_str())
-                || opener
-                    .answers
-                    .iter()
-                    .any(|answer| !phrases.contains(answer.as_str()))
-            {
+            if opener.meaning.trim().is_empty() || !ids.insert(opener.id.as_str()) {
                 return Err(error(
                     format!("{FILE}#openers.{}", opener.id),
                     "invalid_opener",
-                    "First lines need distinct ids, a meaning and listed phrases that answer them.",
+                    "First lines need distinct ids and a meaning.",
                 ));
             }
         }
@@ -241,8 +257,21 @@ impl Phrasebook {
                 ));
             }
         }
-        self.validate_openers(&phrases)?;
-        for role in [&self.request, &self.welcome, &self.farewell, &self.thanks] {
+        let mut things = BTreeSet::new();
+        for thing in &self.things {
+            if thing.meaning.trim().is_empty() || !things.insert(thing.id.as_str()) {
+                return Err(error(
+                    format!("{FILE}#things.{}", thing.id),
+                    "invalid_thing",
+                    "Things need distinct ids and a meaning.",
+                ));
+            }
+        }
+        self.validate_openers()?;
+        for role in [&self.request, &self.offer, &self.welcome, &self.farewell]
+            .into_iter()
+            .chain(self.suggestions.all())
+        {
             if !phrases.contains(role.as_str()) {
                 return Err(error(
                     FILE,
@@ -306,6 +335,13 @@ impl Phrasebook {
                     &items,
                     &spoken.goods,
                     own.map(|own| &own.goods),
+                    romanized,
+                )?;
+                complete(
+                    &format!("{path}.things ({})", variety.id),
+                    &things,
+                    &spoken.things,
+                    own.map(|own| &own.things),
                     romanized,
                 )?;
                 complete(

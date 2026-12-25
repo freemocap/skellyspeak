@@ -171,6 +171,7 @@ pub fn schemas() -> BTreeMap<String, serde_json::Value> {
         schema!("phrasebook.yaml", super::phrasebook::Phrasebook),
         schema!("stories.yaml", super::stories::Stories),
         schema!("visit-prompt.yaml", documents::VisitPrompt),
+        schema!("hearing-prompt.yaml", super::hearing::HearingPrompt),
         schema!("speech-routing.yaml", super::speech::Catalog),
         schema!("assessment-criteria.yaml", prompts::Criteria),
         schema!("skill-credit.yaml", prompts::CreditPolicy),

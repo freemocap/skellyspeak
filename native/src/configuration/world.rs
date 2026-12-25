@@ -67,6 +67,13 @@ pub enum LocationRole {
     Garden,
 }
 
+impl LocationRole {
+    /// Somebody can walk into it. The square and the garden have no walls to be inside of.
+    pub fn has_room(self) -> bool {
+        !matches!(self, Self::Plaza | Self::Garden)
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct BuildingTier {
@@ -107,6 +114,15 @@ pub struct ShopItemArchetype {
     pub base_cost: u32,
     pub required_shop_tier: u32,
     pub npc_gift_bonus: u32,
+}
+
+/// Something the café serves.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct MenuItem {
+    /// The phrase of the phrasebook that names it.
+    pub phrase: String,
+    pub price: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
@@ -167,6 +183,7 @@ pub struct VillageTemplates {
     pub revision: String,
     pub location_archetypes: Vec<LocationArchetype>,
     pub shop_items: Vec<ShopItemArchetype>,
+    pub menu: Vec<MenuItem>,
     pub villagers: Vec<Villager>,
     pub templates: Vec<VillageTemplate>,
 }
@@ -187,8 +204,37 @@ impl VillageTemplates {
         self.location_archetypes.iter().find(|a| a.id == id)
     }
 
+    /// Whether somebody has a room to be visited in, in every kind of village.
+    pub fn rooms(&self, villager: &str) -> bool {
+        self.templates.iter().all(|template| {
+            let npc = template.starter_npcs.iter().find(|npc| npc.id == villager);
+            npc.and_then(|npc| {
+                let slots = &template.layout_slots;
+                slots.iter().find(|slot| slot.slot_id == npc.slot_id)
+            })
+            .and_then(|slot| self.archetype(&slot.archetype_id))
+            .is_some_and(|place| place.role.has_room())
+        })
+    }
+
     pub fn shop_item(&self, id: &str) -> Option<&ShopItemArchetype> {
         self.shop_items.iter().find(|i| i.id == id)
+    }
+
+    /// What can be had from somebody by asking for it, which goes by their place: the shop's goods,
+    /// or what the café serves.
+    pub fn sells(&self, villager: &str) -> Option<LocationRole> {
+        let template = self.templates.first()?;
+        let npc = template
+            .starter_npcs
+            .iter()
+            .find(|npc| npc.id == villager)?;
+        let slot = template
+            .layout_slots
+            .iter()
+            .find(|slot| slot.slot_id == npc.slot_id)?;
+        let role = self.archetype(&slot.archetype_id)?.role;
+        matches!(role, LocationRole::Shop | LocationRole::Cafe).then_some(role)
     }
 }
 

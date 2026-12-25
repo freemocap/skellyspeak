@@ -1,6 +1,6 @@
 //! Transport preparation from the exact native producer inputs. No source lookup,
 //! route selection, scheduling or product publication occurs in this adapter.
-use super::{graph_runtime, prose};
+use super::{graph_runtime, hearing_graph, prose};
 use crate::{
     ai::{
         graph::Work,
@@ -88,6 +88,9 @@ pub fn prepare(work: &Work, wire: WireIdentity) -> Result<Prepared> {
     } else if work.operation == assessment_graph::operation_contract() {
         // The captured Jev request already carries its decision contract.
         let request = assessment_graph::decode(input).map_err(graph_runtime::error)?;
+        (request.text_request(wire.attempt, wire.operation)?, None)
+    } else if work.operation == hearing_graph::operation_contract() {
+        let request = hearing_graph::decode(input).map_err(graph_runtime::error)?;
         (request.text_request(wire.attempt, wire.operation)?, None)
     } else if work.operation == attribution_graph::operation_contract() {
         let request = attribution_graph::decode(input).map_err(graph_runtime::error)?;

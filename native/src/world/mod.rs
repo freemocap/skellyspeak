@@ -2,10 +2,15 @@
 //! behavioral-shaping domain state. Rust owns all persistent world state;
 //! frontend views project snapshots from these contracts.
 pub(crate) mod commands;
+pub(crate) mod deeds;
 mod earnings;
 pub mod economy;
 mod facts;
+pub(crate) mod hearing;
+mod here;
 mod levels;
+mod said;
+mod scenes;
 pub mod snapshot;
 pub mod store;
 #[cfg(test)]
@@ -18,10 +23,12 @@ mod wishes;
 use crate::configuration::{
     behavioral_shaping::BehavioralShapingPolicy,
     phrasebook::Phrasebook,
+    stories::SceneProp,
     world::{VillageTemplates, WorldRegions},
     world_look::PersonLook,
 };
 use crate::model::Difficulty;
+use deeds::{DeedView, Ware};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -79,6 +86,32 @@ pub struct VillageBuildingView {
     pub updated_at: String,
 }
 
+/// A talk that can be had with somebody, in front of their place or inside it.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct TalkView {
+    /// What is going on with them. Interface text; {name} is what they are called.
+    pub scene: String,
+    /// It is held inside, with these things in front of them.
+    pub inside: bool,
+    pub shows: Vec<SceneProp>,
+    /// What they are about to say first, where that is written already and no AI is asked for it.
+    pub first_line: Option<String>,
+    /// Phrases of the phrasebook that answer what they said last, or are about to say first.
+    pub answers: Vec<String>,
+    /// What can be had from them by asking for it, and whether they have just asked what the
+    /// learner would like.
+    pub wares: Vec<Ware>,
+    pub asks_for_wares: bool,
+    /// Something was said and the visit is not over: talking with them carries on with it.
+    pub open: bool,
+    /// After how many replies it is over. Nothing as long as they are stuck: such a visit goes on
+    /// until they are free.
+    pub replies: Option<u32>,
+    /// Replies understood at it so far.
+    pub understood: u32,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct VillageNpcView {
@@ -98,26 +131,19 @@ pub struct VillageNpcView {
     pub free: bool,
     /// They can be talked with, over the thorns if need be.
     pub within_reach: bool,
-    /// What is going on with them. Interface text; {name} is what they are called.
-    pub scene: String,
-    /// What they are about to say first, where that is written already and no AI is asked for it.
-    pub first_line: Option<String>,
+    /// The talk there is to have with them for whoever walks up outside. One that is held inside
+    /// begins with being asked in.
+    pub talk: TalkView,
+    /// The one for whoever is inside their place already. Nothing where nobody can be.
+    pub room: Option<TalkView>,
     /// They want the learner to decide something, and nobody else will.
     pub asks: bool,
     /// The place where thorns let go next when they understand something. None are left without one.
     pub clears: Option<String>,
     pub story_hooks: Vec<String>,
     pub last_visited_at: Option<String>,
-    /// Understood turns with this person that have not been used for a purchase.
-    pub language_credits: u32,
     /// Conversations with them that got as far as a reply.
     pub visits: u32,
-    /// Something was said and the visit is not over: walking up carries on with it.
-    pub visit_open: bool,
-    /// How many replies a visit with them has, the goodbye included.
-    pub visit_replies: u32,
-    /// Replies understood at the visit that is open, or was last.
-    pub visit_understood: u32,
 }
 
 /// One thing that was decided, and that can be seen in the village.
@@ -213,6 +239,8 @@ pub struct WorldSnapshot {
     pub villages: Vec<VillageView>,
     pub inventory: Vec<InventoryItemView>,
     pub recent_ledger: Vec<CurrencyLedgerEntry>,
+    /// The last things the learner did by saying them, newest first.
+    pub recent_deeds: Vec<DeedView>,
     pub behavioral_state: BehavioralStateView,
 }
 
@@ -244,7 +272,6 @@ pub struct PurchaseShopItemResult {
     pub snapshot: WorldSnapshot,
     pub item_id: String,
     pub coins_spent: u32,
-    pub discount_saved: u32,
     pub friendship_gained: u32,
     pub purchase_mode: PurchaseMode,
 }
@@ -267,24 +294,6 @@ pub struct UpgradeBuildingResult {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct GiveItemInput {
-    pub village_id: String,
-    pub npc_id: String,
-    pub inventory_id: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub struct GiveItemResult {
-    pub snapshot: WorldSnapshot,
-    pub npc_id: String,
-    pub item_id: String,
-    pub friendship_gained: u32,
-    pub new_heart: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct OpenNpcConversationResult {
     pub snapshot: WorldSnapshot,
@@ -293,6 +302,8 @@ pub struct OpenNpcConversationResult {
     pub npc_id: String,
     pub language_id: String,
     pub variety_id: String,
+    /// It is held inside the villager's place.
+    pub inside: bool,
     /// Whether anything has been said yet; an unstarted one opens on its scene.
     pub started: bool,
 }

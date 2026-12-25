@@ -35,7 +35,7 @@ pub(super) fn extend(definition: &mut Definition, kind: context::Kind) {
         );
         inputs.insert(
             "learner".into(),
-            if matches!(kind, context::Kind::Reply) {
+            if kind.is_reply() {
                 Source::Input("learner_source".into())
             } else {
                 Source::Absent(source_graph::contract())
