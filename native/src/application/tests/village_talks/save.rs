@@ -84,8 +84,25 @@ impl Save {
              AND COALESCE((SELECT MAX(d.created_at) FROM village_dewdrops d WHERE d.village_id=b.village_id AND d.slot_id=b.slot_id),b.updated_at)<?2
              ORDER BY 1"
         );
+        // What they had then is what is left of it, and what they have given away since; except for what they
+        // have bought and given away since.
+        let since = |kind: &str| match self.has("village_deeds") {
+            true => format!(
+                "(SELECT COUNT(*) FROM village_deeds d WHERE d.village_id={village} AND d.kind='{kind}' AND d.item_id=i.id AND d.done_at>=?2)"
+            ),
+            false => "0".to_owned(),
+        };
+        let left = |when: &str| {
+            format!(
+                "(SELECT COUNT(*) FROM village_inventory v WHERE v.village_id={village} AND v.item_id=i.id AND v.acquired_at{when}?2)"
+            )
+        };
         let bag = format!(
-            "SELECT DISTINCT item_id FROM village_inventory WHERE village_id={village} AND acquired_at<?2"
+            "SELECT i.id,{}+MAX(0,{}-({}-{})) FROM (SELECT value id FROM json_each(?3)) i",
+            left("<"),
+            since("gift"),
+            since("purchase"),
+            left(">="),
         );
         let coins = format!(
             "SELECT COALESCE(SUM(delta),0) FROM currency_ledger WHERE created_at<?2 AND {village} IS NOT NULL"
@@ -108,7 +125,13 @@ impl Save {
             inside,
             level: serde_json::from_value(found.settings["difficulty"].clone()).unwrap(),
             free: self.all(&free, &at, |r| r.get(0)),
-            bag: self.all(&bag, &at, |r| r.get(0)),
+            bag: self
+                .all(&bag, &[at[0], at[1], &goods()], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, u32>(1)?))
+                })
+                .into_iter()
+                .flat_map(|(item, count)| std::iter::repeat_n(item, count as usize))
+                .collect(),
             coins: self.all(&coins, &at, |r| r.get(0))[0],
             decided: self
                 .all(&decided, &at, |r| Ok((r.get(0)?, r.get(1)?)))
@@ -118,6 +141,13 @@ impl Save {
             after: After::default(),
         }
     }
+}
+
+/// Everything there is to have in a village, as a list in JSON.
+fn goods() -> String {
+    let config = crate::configuration::Registry::bundled().unwrap();
+    let goods = config.village_templates().shop_items.iter();
+    json!(goods.map(|good| &good.id).collect::<Vec<_>>()).to_string()
 }
 
 /// Seconds since 1970, of a moment as the workspace writes it.
@@ -144,9 +174,10 @@ pub(super) fn take(save: &Path, into: &Path) {
         let mut talk = save.talk(&found);
         let mut answers = Vec::new();
         // The turns in their order; whoever spoke first has one of their own.
-        let turns: Vec<(String, String, Option<String>, Value)> = save.all(
-            "SELECT t.id,t.created_at,(SELECT text FROM messages WHERE turn_id=t.id AND role='user'),COALESCE(json_extract(t.context,'$.input'),'null')
-             FROM turns t WHERE t.conversation_id=?1 AND NOT EXISTS(SELECT 1 FROM turns child WHERE child.replaces_turn_id=t.id)
+        let turns: Vec<(String, bool, Option<String>, Value)> = save.all(
+            "SELECT t.created_at,EXISTS(SELECT 1 FROM turns child WHERE child.replaces_turn_id=t.id),
+                    (SELECT text FROM messages WHERE turn_id=t.id AND role='user'),COALESCE(json_extract(t.context,'$.input'),'null')
+             FROM turns t WHERE t.conversation_id=?1
              AND EXISTS(SELECT 1 FROM turn_execution_owners o WHERE o.turn_id=t.id AND o.channel IN ('persona_reply','persona_opening')) ORDER BY t.rowid",
             &[&found.conversation],
             |r| {
@@ -154,10 +185,17 @@ pub(super) fn take(save: &Path, into: &Path) {
                 Ok((r.get(0)?, r.get(1)?, r.get(2)?, serde_json::from_str(&input).unwrap()))
             },
         );
-        let first = usize::from(turns.first().is_some_and(|(_, _, said, _)| said.is_some()));
+        let mut next = usize::from(turns.first().is_some_and(|(_, _, said, _)| said.is_some()));
         let mut begins = Vec::new();
-        for (nth, (_, at, said, input)) in turns.iter().enumerate() {
-            begins.push((seconds(at), nth + first));
+        for (at, taken_back, said, input) in &turns {
+            // What was taken back is not said again, and whatever was answered to it belongs to nothing.
+            if *taken_back {
+                begins.push((seconds(at), None));
+                continue;
+            }
+            let nth = next;
+            next += 1;
+            begins.push((seconds(at), Some(nth)));
             let Some(text) = said else { continue };
             let mut line = Line {
                 say: Some(text.clone()),
@@ -169,13 +207,13 @@ pub(super) fn take(save: &Path, into: &Path) {
                 let understood = answer["response"]["text"].as_str().unwrap_or_default();
                 // Somebody can have changed it before it was sent; then it is as good as typed.
                 if understood.trim() == text {
-                    let voice = format!("{name}-{}.wav", nth + first);
+                    let voice = format!("{name}-{nth}.wav");
                     std::fs::write(into.join(&voice), audio).unwrap();
                     line.say = None;
                     line.voice = Some(voice);
                     line.understood = Some(text.clone());
                     answers.push(Answer {
-                        turn: nth + first,
+                        turn: nth,
                         operation: "audio.transcription".into(),
                         about: String::new(),
                         events: vec![answer],
@@ -197,7 +235,9 @@ pub(super) fn take(save: &Path, into: &Path) {
             // An attempt is named after the second in which it was made.
             let at: i64 = attempt.split('-').next().unwrap().parse().unwrap();
             let turn = begins.iter().rev().find(|(begun, _)| *begun <= at);
-            let Some((_, turn)) = turn else { continue };
+            let Some((_, Some(turn))) = turn else {
+                continue;
+            };
             let sent: Value = serde_json::from_slice(&save.content(&request)).unwrap();
             let came = String::from_utf8(save.content(&answer)).unwrap();
             answers.push(Answer {
