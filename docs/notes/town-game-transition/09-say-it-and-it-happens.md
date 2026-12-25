@@ -222,8 +222,9 @@ The user played it on a Pixel 9 Pro XL on the same afternoon. What did not feel 
 | In a room, "Back to where you are" lay over the next step | Both belong to the lower edge | On a narrow screen the next step makes room |
 
 Past the edge there is something to see now: thorns around the whole village, darker the farther away. They are the story as well. Oaxaca is
-free for as far as people talk with each other, and the thorns begin where that ends. By a harbor the sea goes on. They stand in one pattern
-that repeats, drawn once for all villages (`town/wilds.ts`), so they cost nothing while playing.
+free for as far as people talk with each other, and the thorns begin where that ends. They stand in one pattern
+that repeats, drawn once for all villages (`town/wilds.ts`), so they cost nothing while playing. By a harbor the sea goes on. A little of it is
+painted with the village, below the end of the pier, and that repeats. The village at the very beginning can be looked around in like this too.
 
 ## Verification
 
