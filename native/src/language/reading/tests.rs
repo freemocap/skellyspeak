@@ -214,7 +214,7 @@ fn reading_speech_uses_language_capability_and_keeps_canonical_tag() {
     source.language = "irish".into();
     source.text = "Go raibh maith agat".into();
     let request = Request::capture(&store, source.clone()).unwrap();
-    assert_eq!(request.target.model, "eleven_v3");
+    assert_eq!(request.target.model, "eleven_v4_turbo");
     assert_eq!(
         request.target.audio_resolution.as_ref().unwrap().provider,
         "elevenlabs"

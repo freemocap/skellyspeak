@@ -52,6 +52,14 @@ properties:
     additionalProperties:
       $ref: '#/definitions/Model'
     type: object
+  published_errors:
+    additionalProperties:
+      additionalProperties:
+        format: double
+        type: number
+      type: object
+    description: How many of 100 words come out wrong, by model and language, as its maker publishes it.
+    type: object
   sources:
     items:
       type: string
@@ -64,6 +72,7 @@ required:
 - version
 - defaults
 - language_sets
+- published_errors
 - models
 - sources
 title: Catalog

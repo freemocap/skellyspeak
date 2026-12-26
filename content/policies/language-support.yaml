@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=../rust-schemas/language-support.yaml
+# How far a language is supported. The level is worked out from the lists below and those of the speech services (speech/speech-routing.yaml)
+# whenever the app starts, and is written down nowhere:
+#   full         the app hears it, speaks it, and its AI reads and writes it
+#   partial      one of hearing and speaking, besides reading and writing
+#   text         reading and writing only
+#   unsupported  no reading and writing, whatever else there is
+# Why it is like this, and how the test was made: docs/notes/town-game-transition/16-languages-and-their-support.md.
+schema_version: 1
+read_on: '2026-12-25'
+# Hearing counts when at most so many of 100 words come out wrong, by the figures of whoever made the speech recognition.
+hears_with_at_most_wrong: 25
+# Reading and writing counts when the maker of the model that plays the villagers lists the language, when the app teaches
+# it already, or when the model has passed the test.
+listed:
+  sources: [google_gemini_languages20261225]
+  languages: [
+    af, am, ar, as, az, be, bg, bn, bs, ca, ceb, co, cs, cy, da, de, dv, el, en, eo, es, et, eu, fa, fi, fil,
+    fr, fy, ga, gd, gl, gu, ha, haw, he, hi, hmn, hr, ht, hu, hy, id, ig, is, it, ja, jv, ka, kk, km, kn, ko,
+    kri, ku, ky, la, lb, lo, lt, lv, mg, mi, mk, ml, mn, mni, mr, ms, mt, my, ne, nl, 'no', ny, or, pa, pl, ps,
+    pt, ro, ru, sd, si, sk, sl, sm, sn, so, sq, sr, st, su, sv, sw, ta, te, tg, th, tr, ug, uk, ur, uz, vi, xh,
+    yi, yo, zh, zu
+  ]
+# The model put sentences by speakers or translators into English, and English ones into the language. `understood`: how many of 100
+# sentences it got right. `written`: how close to the human's its own sentences are, letter by letter (chrF, 0 to 100). `sentences`:
+# how many there were. The two lines are where the weakest of the listed languages are.
+tested:
+  model: google/gemini-3-flash-preview
+  understood_at_least: 70
+  written_at_least: 35
+  results:
+    aa: { understood: 25, written: 22, sentences: 8 }
+    ace: { understood: 70, written: 41, sentences: 32 }
+    ach: { understood: 41, written: 29, sentences: 16 }
+    ak: { understood: 50, written: 36, sentences: 32 }
+    alt: { understood: 80, written: 49, sentences: 10 }
+    arn: { understood: 52, written: 40, sentences: 20 }
+    av: { understood: 80, written: 49, sentences: 10 }
+    ay: { understood: 31, written: 34, sentences: 8 }
+    ba: { understood: 84, written: 56, sentences: 16 }
+    bal: { understood: 65, written: 30, sentences: 20 }
+    ban: { understood: 75, written: 43, sentences: 24 }
+    bci: { understood: 12, written: 19, sentences: 8 }
+    bem: { understood: 56, written: 43, sentences: 32 }
+    bho: { understood: 92, written: 42, sentences: 26 }
+    bi: { understood: 100, written: 74, sentences: 10 }
+    bjn: { understood: 97, written: 48, sentences: 16 }
+    bm: { understood: 44, written: 31, sentences: 24 }
+    bo: { understood: 62, written: 42, sentences: 32 }
+    br: { understood: 85, written: 48, sentences: 20 }
+    bua: { understood: 80, written: 55, sentences: 10 }
+    bug: { understood: 50, written: 30, sentences: 16 }
+    ce: { understood: 80, written: 58, sentences: 10 }
+    chm: { understood: 95, written: 62, sentences: 10 }
+    chr: { understood: 77, written: 34, sentences: 15 }
+    cjk: { understood: 6, written: 26, sentences: 8 }
+    cr: { understood: 50, written: 23, sentences: 5 }
+    cv: { understood: 90, written: 34, sentences: 20 }
+    din: { understood: 12, written: 19, sentences: 8 }
+    dtp: { understood: 48, written: 31, sentences: 20 }
+    dyu: { understood: 44, written: 17, sentences: 8 }
+    dz: { understood: 56, written: 40, sentences: 32 }
+    ee: { understood: 58, written: 36, sentences: 32 }
+    efi: { understood: 44, written: 32, sentences: 16 }
+    ff: { understood: 44, written: 21, sentences: 8 }
+    fj: { understood: 62, written: 46, sentences: 32 }
+    fo: { understood: 100, written: 57, sentences: 16 }
+    fon: { understood: 31, written: 20, sentences: 8 }
+    gcf: { understood: 90, written: 52, sentences: 10 }
+    glk: { understood: 56, written: 25, sentences: 16 }
+    gn: { understood: 77, written: 40, sentences: 26 }
+    hak: { understood: 72, written: 7, sentences: 20 }
+    hif: { understood: 100, written: 84, sentences: 10 }
+    hil: { understood: 90, written: 59, sentences: 10 }
+    iba: { understood: 80, written: 59, sentences: 10 }
+    ii: { understood: 0, written: 0, sentences: 20 }
+    ilo: { understood: 88, written: 57, sentences: 16 }
+    iu: { understood: 83, written: 39, sentences: 6 }
+    kaa: { understood: 85, written: 64, sentences: 10 }
+    kab: { understood: 83, written: 37, sentences: 26 }
+    kac: { understood: 52, written: 35, sentences: 32 }
+    kbd: { understood: 67, written: 29, sentences: 9 }
+    kea: { understood: 94, written: 49, sentences: 16 }
+    kek: { understood: 89, written: 52, sentences: 9 }
+    kg: { understood: 52, written: 38, sentences: 32 }
+    kha: { understood: 80, written: 61, sentences: 20 }
+    ki: { understood: 75, written: 37, sentences: 16 }
+    kl: { understood: 88, written: 43, sentences: 16 }
+    kmb: { understood: 38, written: 32, sentences: 16 }
+    kok: { understood: 90, written: 56, sentences: 5 }
+    kr: { understood: 6, written: 0, sentences: 8 }
+    ks: { understood: 52, written: 25, sentences: 26 }
+    lg: { understood: 77, written: 56, sentences: 26 }
+    lkt: { understood: 60, written: 43, sentences: 15 }
+    ln: { understood: 65, written: 45, sentences: 42 }
+    lua: { understood: 54, written: 39, sentences: 24 }
+    luo: { understood: 67, written: 41, sentences: 32 }
+    lus: { understood: 73, written: 41, sentences: 24 }
+    mad: { understood: 100, written: 56, sentences: 5 }
+    mai: { understood: 97, written: 45, sentences: 16 }
+    mfe: { understood: 81, written: 46, sentences: 16 }
+    min: { understood: 81, written: 55, sentences: 16 }
+    mos: { understood: 25, written: 23, sentences: 8 }
+    nah: { understood: 60, written: 34, sentences: 20 }
+    nan: { understood: 85, written: 37, sentences: 10 }
+    nd: { understood: 66, written: 45, sentences: 16 }
+    nso: { understood: 72, written: 57, sentences: 16 }
+    nus: { understood: 25, written: 15, sentences: 8 }
+    nv: { understood: 80, written: 56, sentences: 10 }
+    oc: { understood: 97, written: 60, sentences: 16 }
+    oj: { understood: 85, written: 71, sentences: 10 }
+    om: { understood: 58, written: 43, sentences: 32 }
+    pap: { understood: 97, written: 52, sentences: 16 }
+    pcm: { understood: 84, written: 39, sentences: 16 }
+    qu: { understood: 60, written: 41, sentences: 42 }
+    quc: { understood: 100, written: 33, sentences: 5 }
+    rn: { understood: 79, written: 42, sentences: 26 }
+    rw: { understood: 71, written: 54, sentences: 26 }
+    ryu: { understood: 60, written: 30, sentences: 5 }
+    sah: { understood: 95, written: 77, sentences: 10 }
+    sat: { understood: 69, written: 36, sentences: 32 }
+    sc: { understood: 81, written: 57, sentences: 16 }
+    scn: { understood: 84, written: 46, sentences: 16 }
+    sco: { understood: 90, written: 56, sentences: 10 }
+    se: { understood: 95, written: 43, sentences: 10 }
+    sg: { understood: 44, written: 40, sentences: 24 }
+    shn: { understood: 73, written: 38, sentences: 32 }
+    son: { understood: 25, written: 28, sentences: 8 }
+    srn: { understood: 75, written: 61, sentences: 10 }
+    ss: { understood: 55, written: 45, sentences: 32 }
+    sus: { understood: 12, written: 25, sentences: 8 }
+    tet: { understood: 95, written: 61, sentences: 10 }
+    ti: { understood: 72, written: 27, sentences: 34 }
+    tig: { understood: 38, written: 6, sentences: 8 }
+    tiv: { understood: 38, written: 34, sentences: 16 }
+    tk: { understood: 94, written: 58, sentences: 16 }
+    tmh: { understood: 12, written: 21, sentences: 8 }
+    tn: { understood: 73, written: 49, sentences: 32 }
+    to: { understood: 94, written: 56, sentences: 9 }
+    toi: { understood: 75, written: 50, sentences: 10 }
+    tpi: { understood: 91, written: 51, sentences: 16 }
+    ts: { understood: 81, written: 54, sentences: 16 }
+    tt: { understood: 78, written: 43, sentences: 36 }
+    ty: { understood: 100, written: 51, sentences: 7 }
+    tyv: { understood: 75, written: 38, sentences: 16 }
+    udm: { understood: 100, written: 65, sentences: 10 }
+    umb: { understood: 31, written: 30, sentences: 8 }
+    ve: { understood: 56, written: 45, sentences: 16 }
+    war: { understood: 94, written: 57, sentences: 16 }
+    wo: { understood: 58, written: 33, sentences: 32 }
+    wuu: { understood: 85, written: 36, sentences: 20 }
+    xal: { understood: 78, written: 35, sentences: 20 }
+    yua: { understood: 80, written: 67, sentences: 10 }
+    yue: { understood: 86, written: 30, sentences: 18 }
+    zgh: { understood: 59, written: 28, sentences: 16 }
