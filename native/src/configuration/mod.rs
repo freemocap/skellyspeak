@@ -14,6 +14,7 @@ pub mod execution;
 pub(crate) mod guide_translation;
 pub mod guides;
 pub(crate) mod hearing;
+pub(crate) mod lines;
 pub mod phrasebook;
 pub mod places;
 pub mod practice;
@@ -22,6 +23,7 @@ mod skill_navigation;
 pub mod skills;
 pub mod speech;
 pub mod stories;
+pub mod support;
 pub mod tongues;
 pub mod wild;
 pub mod world;
@@ -94,6 +96,9 @@ pub struct Registry {
     place_gazetteer: places::PlaceGazetteer,
     tongues: tongues::Tongues,
     behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy,
+    language_support: support::SupportPolicy,
+    #[serde(skip)]
+    speech: speech::Catalog,
     topics: Vec<documents::ConversationTopic>,
     conversation_prompt: documents::ConversationPromptContent,
     drill_instruction: String,
@@ -190,6 +195,11 @@ impl Registry {
                 .cloned()
         };
         Ok(model::Language {
+            support: self.support(
+                l.external_tags
+                    .get("language_tag")
+                    .map_or("", String::as_str),
+            ),
             transcription_language: transcription(
                 l.varieties
                     .iter()

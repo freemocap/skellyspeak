@@ -15,7 +15,7 @@ export function homeVillage(catalog: WorldCatalog, region: WorldRegion): Village
   return {
     id: `home:${region.id}`, regionId: region.id, templateId: template.id, name: region.label, kind: 'village', seed: 1, languageId: region.default_language, varietyId: region.default_variety,
     globeLat: region.coordinates.lat, globeLon: region.coordinates.lon, look: region.look, timeZone: region.time_zone, difficulty: DIFFICULTY_LEVELS[0], nextDifficulty: null, flavor: {}, createdAt: '', lastVisitedAt: '', revision: 1,
-    awake: true, wishes: [],
+    awake: true, loosened: 0, wishes: [],
     buildings: template.layout_slots.map(({ slot_id: slotId, archetype_id: archetypeId }) => {
       const { thorns } = places.find(place => place.id === archetypeId)!
       return { slotId, archetypeId, tier: TIER, cleared: thorns, thorns, customName: null, updatedAt: '' }

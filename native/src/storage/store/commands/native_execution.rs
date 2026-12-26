@@ -6,6 +6,7 @@ pub(super) fn check(db: &Connection, action: &Action) -> Result<()> {
         | Action::RequestMessageSpeech { message_id, .. }
         | Action::RequestExplanations { message_id }
         | Action::RequestSuggestions { message_id }
+        | Action::RequestAnswerLines { message_id, .. }
         | Action::RetryReplyHelp { message_id, .. } => db.query_row(
             "SELECT EXISTS(SELECT 1 FROM messages m JOIN turn_execution_owners o ON o.turn_id=m.turn_id WHERE m.id=?1 AND o.executor='graph')",
             [message_id], |r| r.get(0),

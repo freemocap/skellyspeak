@@ -227,14 +227,7 @@ fn every_offered_variety_has_listed_recognition_and_synthesis() {
                 assert_ne!(resolution.reason, "unlisted_language_attempt");
                 assert_ne!(resolution.reason, "custom_model_unverified");
                 if task == Task::Speech {
-                    assert_eq!(
-                        resolution.model,
-                        if language.id == "cantonese" {
-                            "eleven_v4_turbo"
-                        } else {
-                            "eleven_v3"
-                        }
-                    );
+                    assert_eq!(resolution.model, "eleven_v3");
                 }
             }
         }
@@ -242,20 +235,31 @@ fn every_offered_variety_has_listed_recognition_and_synthesis() {
 }
 
 #[test]
-fn missing_turbo_never_turns_cantonese_into_mandarin() {
+fn a_missing_model_never_turns_one_language_into_another() {
     let catalog = Catalog::bundled();
     let models = vec!["eleven_v3".into()];
+    // Only Turbo speaks it, and nothing that is close to it takes its place.
     assert!(
         catalog
             .resolve(
                 Task::Speech,
-                "yue-Hant-HK",
+                "bo",
                 &Preferences::default(),
                 "eleven_v4_turbo",
                 Some(&models)
             )
             .is_err()
     );
+    let cantonese = catalog
+        .resolve(
+            Task::Speech,
+            "yue-Hant-HK",
+            &Preferences::default(),
+            "eleven_v4_turbo",
+            Some(&models),
+        )
+        .unwrap();
+    assert_eq!(cantonese.language_code, "yue");
     let irish = catalog
         .resolve(
             Task::Speech,

@@ -5,10 +5,10 @@ import { useConversationScroll } from './useConversationScroll'
 
 function stream(initial: number) {
   const node = document.createElement('div')
-  let height = initial
+  let height = initial, view = 200
   Object.defineProperty(node, 'scrollHeight', { get: () => height })
-  Object.defineProperty(node, 'clientHeight', { value: 200 })
-  return { node, ref: { current: node }, grow: (next: number) => { height = next } }
+  Object.defineProperty(node, 'clientHeight', { get: () => view })
+  return { node, ref: { current: node }, grow: (next: number) => { height = next }, room: (next: number) => { view = next } }
 }
 
 it('anchors prepended history and does not drag an older reader to the live tail', () => {
@@ -44,4 +44,39 @@ it('reports a new tail to an earlier reader without moving them, and jumps on re
   act(() => hook.result.current.jumpToLatest())
   expect(node.scrollTop).toBe(1200)
   expect(hook.result.current.unseen).toBe(false)
+})
+
+/** At the newest message, with 200 of 1000 in view. */
+function atTheEnd() {
+  const talk = stream(1000), hook = renderHook(() => useConversationScroll(talk.ref, 'chat', 1, 1, 'tail'))
+  const scroll = (top: number) => { talk.node.scrollTop = top; act(() => hook.result.current.onScroll()) }
+  scroll(800)
+  return { ...talk, scroll }
+}
+
+it('stays with the newest message when the answer below takes room', () => {
+  const { node, room, scroll } = atTheEnd()
+  room(120)
+  scroll(800)
+  expect(node.scrollTop).toBe(1000)
+})
+
+it('stays with it when the browser moves the page a little by itself', () => {
+  const { node, room, grow, scroll } = atTheEnd()
+  room(120)
+  scroll(808)
+  expect(node.scrollTop).toBe(1000)
+  // A message got shorter as well, so the page stands higher than before.
+  scroll(880)
+  grow(990)
+  room(60)
+  scroll(870)
+  expect(node.scrollTop).toBe(990)
+})
+
+it('lets go of it when the reader scrolls up, also while the answer takes room', () => {
+  const { node, room, scroll } = atTheEnd()
+  room(120)
+  scroll(500)
+  expect(node.scrollTop).toBe(500)
 })

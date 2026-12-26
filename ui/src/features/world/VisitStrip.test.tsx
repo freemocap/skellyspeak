@@ -33,7 +33,7 @@ beforeEach(async () => {
 function show(contactId: string | null = `contact-${KEEPER}`, active = true) {
   const onWrite = vi.fn<(text: string, whole: boolean) => void>()
   const strip = (understood: number) => <I18nProvider locale="english">
-    <EffortProgressContext value={{ target: 'spanish', value: { partnerUnderstood: understood, revisionsSent: 0 } as EffortProgress, error: null, arrived: [], effects: true }}><VisitStrip contactId={contactId} replies={understood} active={active} onWrite={onWrite} /></EffortProgressContext>
+    <EffortProgressContext value={{ target: 'spanish', value: { partnerUnderstood: understood, revisionsSent: 0 } as EffortProgress, error: null, arrived: [], effects: true }}><VisitStrip contactId={contactId} replies={understood} active={active} way="typed" onWrite={onWrite} /></EffortProgressContext>
   </I18nProvider>
   const view = render(strip(0))
   let replies = 0
@@ -100,7 +100,7 @@ describe('a visit', () => {
     expect(onWrite).toHaveBeenLastCalledWith('Mucho gusto', true)
     // A line with a word missing at its end leaves the learner to finish it.
     fireEvent.click(within(words).getByRole('button', { name: /^Me llamo/ }))
-    expect(onWrite).toHaveBeenLastCalledWith('Me llamo ', false)
+    expect(onWrite).toHaveBeenLastCalledWith('Me llamo …', false)
     // Writing goes on beside it, so only its own button or Escape puts it away.
     fireEvent.pointerDown(document.body)
     expect(words).toBeInTheDocument()

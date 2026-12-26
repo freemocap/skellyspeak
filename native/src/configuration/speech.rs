@@ -50,6 +50,8 @@ pub struct Catalog {
     pub version: u32,
     pub defaults: Preferences,
     pub language_sets: BTreeMap<String, BTreeMap<String, String>>,
+    /// How many of 100 words come out wrong, by model and language, as its maker publishes it.
+    pub published_errors: BTreeMap<String, BTreeMap<String, f64>>,
     pub models: BTreeMap<String, Model>,
     pub sources: Vec<String>,
 }
@@ -140,8 +142,49 @@ impl Catalog {
                 ));
             }
         }
+        for (id, errors) in &self.published_errors {
+            let set = self
+                .models
+                .get(id)
+                .filter(|model| model.task == Task::Transcription)
+                .and_then(|model| self.language_sets.get(&model.languages));
+            if set.is_none_or(|set| {
+                errors
+                    .iter()
+                    .any(|(code, wrong)| !set.contains_key(code) || !(0.0..=100.0).contains(wrong))
+            }) {
+                return Err(error(
+                    "speech/speech-routing.yaml",
+                    "published_errors",
+                    format!("{id}: expected 0 to 100 for languages that this model lists."),
+                ));
+            }
+        }
         self.validate_preferences(&self.defaults)
     }
+
+    fn listing(&self, task: Task, code: &str) -> impl Iterator<Item = &String> {
+        let known = self.defaults.for_task(task).into_iter().flatten();
+        known.filter(move |id| {
+            self.models
+                .get(*id)
+                .and_then(|model| self.language_sets.get(&model.languages))
+                .is_some_and(|set| set.contains_key(code))
+        })
+    }
+
+    /// Whether one of the models the app uses for this is made for the language.
+    pub fn lists(&self, task: Task, code: &str) -> bool {
+        self.listing(task, code).next().is_some()
+    }
+
+    /// The best figure that is published for hearing this language, among the models the app uses.
+    pub fn published_error(&self, code: &str) -> Option<f64> {
+        self.listing(Task::Transcription, code)
+            .filter_map(|id| self.published_errors.get(id)?.get(code).copied())
+            .min_by(f64::total_cmp)
+    }
+
     /// Preference order: variety/language, learner's global default, shared fallbacks.
     /// A supplied availability inventory restricts candidates before selection.
     pub fn resolve(

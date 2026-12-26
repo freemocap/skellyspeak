@@ -3,6 +3,7 @@
 //! content/prompts/conversation/hearing.yaml.
 use super::super::deeds::{Deed, DeedKind, Ware};
 use super::super::here::Here;
+use super::super::thorns::Place;
 use super::super::{facts, said};
 use super::{Deciding, Moment, Pending, Reach, Scene, Waiting};
 use crate::ai::decisions::{Question, Questions};
@@ -71,21 +72,22 @@ impl Circumstances<'_> {
         &self.config.conversation_prompt().hearing
     }
 
-    /// What a thing is called, in English and by those who live here.
     fn name(&self, item: &str) -> String {
-        let Here {
-            language, variety, ..
-        } = self.here;
-        let plain = facts::thing(self.config, item);
-        let book = self.config.phrasebook();
-        let own = match self.config.village_templates().shop_item(item) {
-            Some(_) => book.name(language, variety, item),
-            None => book.line(language, variety, item),
-        };
-        match own {
-            Some(own) => format!("{plain} (“{own}”)"),
-            None => plain,
-        }
+        facts::named(self.config, self.here, item)
+    }
+
+    /// Where the two of them are, by the place that whoever they talk with belongs to.
+    pub fn place(config: &Registry, own: Option<&Place>, inside: bool) -> String {
+        let words = &config.conversation_prompt().hearing.place;
+        let place = own.map_or_else(|| "their place".to_owned(), facts::called);
+        fill(
+            match own {
+                Some(own) if own.closed() => &words.thorns,
+                _ if inside => &words.inside,
+                _ => &words.outside,
+            },
+            &[("place", &place)],
+        )
     }
 
     /// What people speak here.
@@ -100,19 +102,9 @@ impl Circumstances<'_> {
     }
 
     fn setting(&self, speech: &str) -> String {
-        let asked = self.asked();
-        let own = self.here.place(self.home);
-        let place = own.map_or_else(|| "their place".to_owned(), facts::called);
-        let place = fill(
-            match own {
-                Some(own) if own.closed() => &asked.place.thorns,
-                _ if self.inside => &asked.place.inside,
-                _ => &asked.place.outside,
-            },
-            &[("place", &place)],
-        );
+        let place = Self::place(self.config, self.here.place(self.home), self.inside);
         fill(
-            &asked.setting,
+            &self.asked().setting,
             &[
                 ("villager", self.villager),
                 ("living", self.living),

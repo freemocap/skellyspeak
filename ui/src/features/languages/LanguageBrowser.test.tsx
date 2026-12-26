@@ -26,7 +26,7 @@ const current = { my_languages:['arabic','english'], target_varieties:{}, target
 function report(id='arabic-levantine'): LanguageInspection {
   return {
     guides:[],fingerprint:'content-fingerprint',varietyId:id,review:'needs_review',family:'afro-asiatic',
-    language:{id:'arabic',name:'Arabic',nativeName:'العربية',transcriptionLanguage: null, languageTag:'ar',defaultVariety:'arabic-levantine',fontScale:1.5,direction:'rtl',romanization:'arabic:ala-lc-arabic',varieties:[],greeting:{text:'مرحبا',romanized:'marḥaban'},partner:{name:'نور',romanizedName:'Nūr',vibe:['🏛️']}},
+    language:{id:'arabic',name:'Arabic',nativeName:'العربية',transcriptionLanguage: null, languageTag:'ar',defaultVariety:'arabic-levantine',fontScale:1.5,direction:'rtl',romanization:'arabic:ala-lc-arabic',varieties:[],greeting:{text:'مرحبا',romanized:'marḥaban'},partner:{name:'نور',romanizedName:'Nūr',vibe:['🏛️']},support:{level:'full',hears:'well',misheard:10.8,speaks:true,writes:true}},
     values:[{field:'font_scale',value:'1.5',source:'languages/arabic.yaml#defaults.scalars.font_scale'}],
     rules:[{scope:'assessment',text:'Preserve learner quotations.',source:'languages/arabic.yaml#guidance.0'}],
     schemes:[{id:'arabic:ala-lc-arabic',label:'ALA-LC Arabic',instructions:'Preserve the source.',examples:[['كتاب','kitāb']],sources:['ala_lc_arabic'],review:'needs_review',source:'languages/arabic.yaml#definitions',selected:true,usedBy:['Arabic — Levantine']}],
@@ -54,6 +54,16 @@ it('shows resolved content and source definitions without writing preferences', 
   expect(screen.getByText('Preserve learner quotations.')).toBeVisible()
   expect(mocks.inspect).toHaveBeenCalledWith('arabic','arabic-levantine','english','english-united-states')
   expect(mocks.save).not.toHaveBeenCalled()
+})
+it('says how far the language is supported, and why', async () => {
+  const { rerender } = render(<LanguageBrowser onClose={vi.fn()} />)
+  expect(await screen.findByText('Full support')).toBeInTheDocument()
+  expect(screen.getByText('Full support').parentElement).toHaveTextContent('Full supportThe app hears you well: about 11 of 100 words come out wrong. It reads aloud.')
+  const irish = report()
+  irish.language.support = { level: 'partial', hears: 'poorly', misheard: 34.2, speaks: true, writes: true }
+  mocks.inspect.mockResolvedValue(irish)
+  rerender(<LanguageBrowser key="again" onClose={vi.fn()} />)
+  expect((await screen.findByText('Partial support')).parentElement).toHaveTextContent('The app often mishears you: about 34 of 100 words come out wrong.')
 })
 it('ignores stale responses after changing the inspected language', async () => {
   let resolve!: (value:LanguageInspection)=>void

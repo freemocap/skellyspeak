@@ -1,6 +1,6 @@
 import { GuideActionContext, type RunGuideAction } from '../../components/learning/GuideActions'
 import { useI18n } from '../../components/localization/i18n'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActiveSurfaceContext } from '../../components/dialogs/useOverlayLayer'
 import { SkillEvidenceContext, useSkillEvidence } from '../../state/learning/useSkillEvidence'
 import { useNavigationStore } from '../../state/navigation/navigation'
@@ -10,6 +10,7 @@ import { openOverlay } from '../../domain/input/back'
 import { QUIET, talkIn, type TalkMoment } from '../../domain/world/talk'
 import { isTauri } from '../../platform/ipc/tauri'
 import ConversationPage, { type OpenChat } from '../../features/conversation/ConversationPage'
+import { Coins } from '../../features/world/Counters'
 import { TalkAside } from '../../features/world/talk/TalkAside'
 import { faceIn } from '../../features/world/Portrait'
 import { TalkHead } from '../../features/world/talk/TalkHead'
@@ -69,6 +70,9 @@ export function SurfaceHost() {
   const visit = useWorldStore(state => state.visit)
   const talkTo = useWorldStore(state => state.talkTo)
   const endVisit = useWorldStore(state => state.endVisit)
+  // Nothing is paid before there is a village to spend it in.
+  const coins = useWorldStore(({ snapshot, catalog }) => snapshot?.villages.length ? catalog?.behavioralShaping.economy_rewards.coins_per_message ?? null : null)
+  const pays = useMemo(() => coins && { coins, draw: (amount: number) => <Coins amount={amount} /> }, [coins])
   const overture = useWorldStore(({ snapshot, visit }) => {
     const host = visit && snapshot?.villages.find(village => village.id === visit.villageId)?.npcs.find(npc => npc.id === visit.npcId)
     return host ? talkIn(host, visit.inside).firstLine : null
@@ -157,7 +161,7 @@ export function SurfaceHost() {
           onPointerDown={event => { if (onTop(event)) grab(null)(event) }} onDoubleClick={event => { if (onTop(event)) toggle() }}>
           {windowed && movable && <WindowGrips grab={grab} nudge={nudge} />}
           <PageBoundary>
-            <VisitStrip contactId={partner.contactId} replies={partner.replies} active={conversing} onWrite={write} />
+            <VisitStrip contactId={partner.contactId} replies={partner.replies} active={conversing} way={moment.way} onWrite={write} />
             <ActiveSurfaceContext value={conversing || visiting}><SkillEvidenceContext value={evidence}><ConversationPage active={conversing || visiting} mobileSurface={mobileSurface}
               layout={windowed ? roomy ? 'visit-roomy' : 'visit' : 'page'}
               head={tools => <TalkHead replies={partner.replies} moment={moment} tools={tools} whole={!movable} expanded={expanded} onExpand={toggle} onLeave={endVisit} />}
@@ -165,6 +169,7 @@ export function SurfaceHost() {
               aside={<TalkAside replies={partner.replies} moment={moment} onWrite={write} onLeave={endVisit} />}
               onMoment={setMoment}
               onRestart={visiting ? restartVisit : undefined}
+              pays={pays}
               nativePicker={<NativePicker />}
               historyOpen={historyOpen}
               onHistoryOpenChange={setHistoryOpen}

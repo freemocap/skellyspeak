@@ -1,0 +1,92 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  Listed:
+    additionalProperties: false
+    properties:
+      languages:
+        items:
+          type: string
+        type: array
+      sources:
+        items:
+          type: string
+        type: array
+    required:
+    - sources
+    - languages
+    type: object
+  TestResult:
+    additionalProperties: false
+    description: How the model did in one language.
+    properties:
+      sentences:
+        format: uint16
+        maximum: 65535
+        minimum: 0
+        type: integer
+      understood:
+        description: Of 100 sentences, how many it got right.
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      written:
+        description: How close its own sentences are to a human's, from 0 to 100.
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+    required:
+    - understood
+    - written
+    - sentences
+    type: object
+  Tested:
+    additionalProperties: false
+    properties:
+      model:
+        type: string
+      results:
+        additionalProperties:
+          $ref: '#/definitions/TestResult'
+        type: object
+      understood_at_least:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      written_at_least:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+    required:
+    - model
+    - understood_at_least
+    - written_at_least
+    - results
+    type: object
+properties:
+  hears_with_at_most_wrong:
+    format: double
+    type: number
+  listed:
+    $ref: '#/definitions/Listed'
+  read_on:
+    description: The day the lists were read.
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+  tested:
+    $ref: '#/definitions/Tested'
+required:
+- schema_version
+- read_on
+- hears_with_at_most_wrong
+- listed
+- tested
+title: SupportPolicy
+type: object

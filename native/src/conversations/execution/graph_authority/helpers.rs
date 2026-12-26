@@ -3,7 +3,9 @@ use super::*;
 use crate::{
     ai::{connections::access::ResolvedTarget, graph::Work},
     language::{gloss_graph, source_graph::SourceText, translation_graph},
-    learning::coaching::{assessment_graph, attribution_graph, feedback_graph, support_graph},
+    learning::coaching::{
+        answer_lines, assessment_graph, attribution_graph, feedback_graph, support_graph,
+    },
 };
 
 fn captured(work: &Work) -> Result<(ResolvedTarget, Vec<SourceText>)> {
@@ -51,6 +53,9 @@ fn captured(work: &Work) -> Result<(ResolvedTarget, Vec<SourceText>)> {
         sources.extend(request.exchange.learner);
         sources.extend(request.learning.evidence.map(|e| e.source));
         (request.exchange.target, sources)
+    } else if answer_lines::graph::kind(&work.operation).is_some() {
+        let request = answer_lines::graph::decode(&work.operation, input).map_err(decode_error)?;
+        (request.target, vec![request.source])
     } else if let Some(task) = [support_graph::Task::Brief, support_graph::Task::Assistance]
         .into_iter()
         .find(|task| task.operation() == work.operation)
@@ -81,7 +86,10 @@ pub fn check_helper(
         "SELECT t.id,CASE WHEN o.channel IN ('speech','helper') THEN 0 ELSE t.paused END,t.refusal_hold IS NOT NULL,t.context FROM graph_conversation_runs o JOIN turns t ON t.id=o.turn_id JOIN conversations c ON c.id=t.conversation_id JOIN contacts contact ON contact.id=c.contact_id WHERE o.channel IN ('persona_reply','persona_opening','speech','helper') AND o.engine_id=?1 AND o.run_id=?2 AND o.artifact_id=?3 AND o.scope=?4 AND c.archived=0 AND contact.archived=0 AND t.state NOT IN ('cancelled','invalidated') AND NOT EXISTS(SELECT 1 FROM turns child WHERE child.replaces_turn_id=t.id)",
         params![engine,authority.run,authority.artifact,authority.scope], |r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()?;
     let (turn, paused, held, raw) = owner.ok_or_else(|| rejected("owner_revoked"))?;
-    let superseded: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM graph_helper_requests h WHERE h.engine_id=?1 AND h.run_id=?2 AND (h.operation!=?3 OR EXISTS(SELECT 1 FROM graph_helper_requests newer WHERE newer.message_id=h.message_id AND newer.operation=h.operation AND newer.rowid>h.rowid)))",params![engine,authority.run,serde_json::to_string(&work.operation)?],|r|r.get(0))?;
+    // A request goes by its last operation, whichever step of it this is.
+    let requested = answer_lines::graph::kind(&work.operation)
+        .map_or_else(|| work.operation.clone(), answer_lines::graph::operation);
+    let superseded: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM graph_helper_requests h WHERE h.engine_id=?1 AND h.run_id=?2 AND (h.operation!=?3 OR EXISTS(SELECT 1 FROM graph_helper_requests newer WHERE newer.message_id=h.message_id AND newer.operation=h.operation AND newer.rowid>h.rowid)))",params![engine,authority.run,serde_json::to_string(&requested)?],|r|r.get(0))?;
     if superseded {
         return Err(rejected("helper_superseded"));
     }

@@ -44,6 +44,23 @@ pub(super) fn thing(config: &Registry, item: &str) -> String {
     lower_first(label)
 }
 
+/// What a thing is called, in English and by those who live here.
+pub(super) fn named(config: &Registry, here: &Here, item: &str) -> String {
+    let Here {
+        language, variety, ..
+    } = here;
+    let plain = thing(config, item);
+    let book = config.phrasebook();
+    let own = match config.village_templates().shop_item(item) {
+        Some(_) => book.name(language, variety, item),
+        None => book.line(language, variety, item),
+    };
+    match own {
+        Some(own) => format!("{plain} (“{own}”)"),
+        None => plain,
+    }
+}
+
 /// The time of day by the sun, which is also what lights the village on screen, and the season
 /// where there are four.
 fn moment(

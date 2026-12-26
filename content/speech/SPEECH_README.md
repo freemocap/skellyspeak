@@ -3,8 +3,15 @@
 `speech-routing.yaml` declares providers, tasks, models and routing defaults. Language-owned preferences refer to this catalog. Credentials never belong here.
 
 The bundled synthesis order is Eleven v4 Turbo, then Eleven v3. Selection requires
-a listed language capability and an available server model. Irish selects v3;
-Cantonese requires Turbo. A provider failure is never retried on another model.
+a listed language capability and an available server model. Since 25 December 2026
+both list Irish and Cantonese; Lingala and Chichewa are listed for v3 only. A
+provider failure is never retried on another model.
+
+`published_errors` holds how many of 100 words each speech recognition gets wrong,
+by its maker's own figures. Nothing chooses a model by them yet: Whisper is still
+asked first wherever it lists a language. They decide, together with the language
+lists and `../policies/language-support.yaml`, how far a language is supported; see
+[languages and their support](../../docs/notes/town-game-transition/16-languages-and-their-support.md).
 The server implements each model's timestamp endpoint and advertises both when
 credentials and a voice are configured. Availability is not a voice-quality test.
 

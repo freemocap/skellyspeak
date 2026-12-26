@@ -10,6 +10,7 @@ pub(super) fn require_files(files: &BTreeMap<String, String>) -> Result<()> {
         "policies/teaching-policy.yaml",
         "policies/behavioral-shaping.yaml",
         "policies/guide-authoring.yaml",
+        crate::configuration::support::PATH,
         "world/world-regions.yaml",
         "world/village-templates.yaml",
         "world/phrasebook.yaml",
@@ -49,6 +50,7 @@ pub(super) fn require_files(files: &BTreeMap<String, String>) -> Result<()> {
         "prompts/conversation/opening-angles.yaml",
         "prompts/conversation/visit.yaml",
         crate::configuration::hearing::PATH,
+        crate::configuration::lines::PATH,
     ] {
         if !files.contains_key(path) {
             return Err(error(path, "missing", "Required content file is missing."));
@@ -89,6 +91,10 @@ pub(super) fn validate_file(files: &BTreeMap<String, String>, path: &str) -> Res
         "policies/behavioral-shaping.yaml" => {
             let policy: crate::configuration::behavioral_shaping::BehavioralShapingPolicy =
                 parse(files, path)?;
+            policy.validate()?;
+        }
+        crate::configuration::support::PATH => {
+            let policy: crate::configuration::support::SupportPolicy = parse(files, path)?;
             policy.validate()?;
         }
         "world/world-regions.yaml" => {
@@ -165,6 +171,10 @@ pub(super) fn validate_file(files: &BTreeMap<String, String>, path: &str) -> Res
         crate::configuration::hearing::PATH => {
             let hearing: crate::configuration::hearing::HearingPrompt = parse(files, path)?;
             hearing.validate()?;
+        }
+        crate::configuration::lines::PATH => {
+            let lines: crate::configuration::lines::LinesPrompt = parse(files, path)?;
+            lines.validate()?;
         }
         _ => return Err(error(path, "unknown_file", "Unknown content file.")),
     }

@@ -1,4 +1,4 @@
-import type { ConnectionConfig, AccessSettings, RewardSettings } from '../../generated/contracts'
+import type { ConnectionConfig, AccessSettings, LanguageSupport, RewardSettings } from '../../generated/contracts'
 import { readWorkspace, selectedConversation, executeAction } from './workspace'
 import { SHORTCUT_DEFAULTS } from '../../domain/input/keyboard'
 import { invoke as nativeInvoke } from './native'
@@ -55,6 +55,8 @@ export interface LanguageInfo {
   greeting: { text: string; romanized: string | null }
   /// Who the learner meets first in this language.
   partner: { name: string; romanizedName: string | null; vibe: string[] }
+  /// How well the app hears, speaks and writes this language, and the level that follows from it.
+  support: LanguageSupport
 }
 
 let registry: LanguageInfo[] | null = null
@@ -67,7 +69,7 @@ export async function loadLanguages(): Promise<void> {
     if (language.direction !== 'ltr' && language.direction !== 'rtl') throw new Error('Invalid language direction.')
     return { transcriptionLanguage: language.transcriptionLanguage, languageTag: language.languageTag ?? undefined, fontScale: language.fontScale, code: language.id, base: language.id, name: language.name, endonym: language.nativeName,
       defaultVariety: language.defaultVariety, direction: language.direction, romanization: language.romanization,
-      greeting: language.greeting, partner: language.partner,
+      greeting: language.greeting, partner: language.partner, support: language.support,
       varieties: language.varieties.map(variety => ({ transcriptionLanguage: variety.transcriptionLanguage, id: variety.id, label: variety.name, direction: variety.direction as "ltr" | "rtl", fontScale: variety.fontScale, romanization: variety.romanization })) }
   })
   logInfo(`[lang] registry loaded: ${registry.map((l) => l.code).join(', ')}`)

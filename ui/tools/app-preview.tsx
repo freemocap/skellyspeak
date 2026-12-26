@@ -4,10 +4,11 @@
  * somebody, through a short conversation and home again. Partners say fixed lines and
  * understand everything. Nothing persists and nothing calls AI.
  *
- * Query: beginning, signedout, villages=a,b, tiers=cafe:1,shop:2, cleared=cafe:3, wishes=cat:black, asleep, coins, language, locale, palette=cool, dark, still, pace=ms
+ * Query: beginning, signedout, villages=a,b, tiers=cafe:1,shop:2, cleared=cafe:3, wishes=cat:black, asleep, coins, language, locale, palette=cool, dark, still, pace=ms,
+ * way=picked (or typed, built), level=absolute_zero, nolines
  */
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks'
-import { DEFAULT_APPEARANCE, type AppearancePreferences } from '../src/generated/contracts'
+import { DEFAULT_APPEARANCE, type AppearancePreferences, type Difficulty } from '../src/generated/contracts'
 import { useNavigationStore } from '../src/state/navigation/navigation'
 import { useWorldStore } from '../src/state/world/world'
 import { createWorkspaceStandIn } from '../tests/fixtures/workspace'
@@ -21,7 +22,7 @@ const world = createWorldStandIn({
   ...(query.has('coins') ? { coins: Number(query.get('coins')) } : {}),
 })
 const workspace = createWorkspaceStandIn({
-  world, signedOut: query.has('signedout'), pace: Number(query.get('pace') ?? 900), language: query.get('language') ?? 'spanish',
+  world, signedOut: query.has('signedout'), withoutLines: query.has('nolines'), level: (query.get('level') ?? 'beginner') as Difficulty, pace: Number(query.get('pace') ?? 900), language: query.get('language') ?? 'spanish',
   preferences: {
     theme: query.has('dark') ? 'dark' : 'light', interfaceLocale: query.get('locale') ?? 'english', explanationLanguage: query.get('locale') ?? 'english',
     ...(query.has('beginning') ? { onboarding: 'not_started' as const, onboardingRequired: true, myLanguages: [] } : {}),
@@ -29,6 +30,7 @@ const workspace = createWorkspaceStandIn({
   },
 })
 
+if (query.has('way')) localStorage.setItem('skellyspeak:answer-ways', JSON.stringify({ used: [query.get('way')], hidden: [] })); else localStorage.removeItem('skellyspeak:answer-ways')
 const unanswered = new Set<string>()
 mockWindows('main')
 mockIPC(async (command, args) => {

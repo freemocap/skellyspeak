@@ -19,7 +19,7 @@ type Toggle = [QuickSetting, string, string]
 ///
 /// The toggles are the same Settings record the Settings modal edits — Rust owns
 /// it, and these are a second VIEW of one variable, not a copy.
-export function ConversationSettings({ summary, open, onOpenChange, settings, saving, onToggle, nativePicker, difficulty, promptControls, showRomanization, exportDisabled, onExport }: {
+export function ConversationSettings({ summary, open, onOpenChange, settings, saving, onToggle, nativePicker, ways, difficulty, promptControls, showRomanization, exportDisabled, onExport }: {
   /// The current settings in a few words ("Reading aloud"), shown on
   /// the button that changes them.
   summary?: string
@@ -29,6 +29,8 @@ export function ConversationSettings({ summary, open, onOpenChange, settings, sa
   saving: boolean
   onToggle: (key: QuickSetting | 'tts_rate', value?: number) => Promise<void>
   nativePicker: ReactNode
+  /// Which ways to answer the key beside the answer offers.
+  ways: ReactNode
   /// The difficulty select, when the header has no room for it; it leads the sheet.
   difficulty?: ReactNode
   promptControls?: ReactNode
@@ -100,6 +102,10 @@ export function ConversationSettings({ summary, open, onOpenChange, settings, sa
         <section className="conversation-settings-group" aria-label={tr("Languages")}>
           <h3>{tr("Languages")}</h3>
           <div className="conversation-settings-field">{nativePicker}</div>
+        </section>
+        <section className="conversation-settings-group" aria-label={tr("Ways to answer")}>
+          <h3>{tr("Ways to answer")}</h3>
+          <div className="conversation-settings-field">{ways}</div>
         </section>
         {promptControls}
         {groups.map(([heading, toggles]) => <section key={heading} className="conversation-settings-group" aria-label={tr(heading)}>

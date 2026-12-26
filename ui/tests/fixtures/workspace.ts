@@ -1,12 +1,13 @@
 import { DEFAULT_APPEARANCE, DEFAULT_EXECUTION } from '../../src/generated/contracts'
 import type {
-  Action, ChatMessage, Command, ConnectionConfig, Conversation, ConversationSnapshot, DeedKind, EffortAward, EffortProgress, LanguageTotals, OpenNpcConversationResult, Opening,
+  Action, AnswerWay, ChatMessage, Command, ConnectionConfig, Conversation, ConversationSnapshot, DeedKind, Difficulty, EffortAward, EffortProgress, LanguageTotals, OpenNpcConversationResult, Opening,
   PersonaDetails, Preferences, Receipt, Snapshot, TurnView, VillageNpcView,
 } from '../../src/generated/contracts'
 import { UI_LOCALE_METADATA } from '../../src/domain/localization'
 import { asking, offering, phrasesFor } from '../../src/domain/world/phrasebook'
 import { talkIn } from '../../src/domain/world/talk'
 import { skillDemo } from '../../src/domain/learning/catalog/skillDemo'
+import { ANSWER_LINES } from './answer-lines'
 import { bundledLanguages } from './languages'
 import { pipelineSnapshot } from './graph-artifacts'
 import { createWorldStandIn, stories, worldCatalog, type WorldStandIn } from './world'
@@ -47,9 +48,13 @@ export interface WorkspaceOptions {
   pace?: number
   /** Nobody has signed in yet, so nobody can answer. */
   signedOut?: boolean
+  /** The level every conversation is held at. */
+  level?: Difficulty
+  /** Lines to pick and to build with never come about. */
+  withoutLines?: boolean
 }
 
-export function createWorkspaceStandIn({ world = createWorldStandIn(), language: firstLanguage = 'spanish', preferences, pace = 0, signedOut = false }: WorkspaceOptions = {}): WorkspaceStandIn {
+export function createWorkspaceStandIn({ world = createWorldStandIn(), language: firstLanguage = 'spanish', preferences, pace = 0, signedOut = false, level = 'beginner', withoutLines = false }: WorkspaceOptions = {}): WorkspaceStandIn {
   let count = 0
   const fresh = (kind: string) => `${kind}-${++count}`
   let connection: ConnectionConfig = signedOut ? { ...CONNECTION, signedIn: false, configured: false } : CONNECTION
@@ -80,10 +85,10 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     for (const settle of waiting.get(id) ?? []) settle()
     waiting.delete(id)
   }
-  const say = (id: string, turnId: string, role: 'user' | 'assistant', text: string): ChatMessage[] => {
+  const say = (id: string, turnId: string, role: 'user' | 'assistant', text: string, way: AnswerWay | null = null): ChatMessage[] => {
     const { messages } = chat(id)
     return [...messages, {
-      id: fresh('message'), turnId, role, text, sequence: messages.length + 1, createdAt: NOW, replacesTurnId: null, replacedBy: null, coachDecision: null,
+      id: fresh('message'), turnId, role, text, ...(way ? { way } : {}), sequence: messages.length + 1, createdAt: NOW, replacesTurnId: null, replacedBy: null, coachDecision: null,
       wordGloss: null, glossState: null, glossError: null, glossOperationId: null, translation: null, translationState: null,
     }]
   }
@@ -116,7 +121,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     snapshot = { ...snapshot, revision: snapshot.revision + 1, conversations: [...snapshot.conversations, {
       id: conversationId, contactId, languageId, title, archived: false, revision: 1, settingsRevision: 1, createdAt: NOW, lastUsed: ++count,
       settings: {
-        difficulty: 'beginner', direction: { topic: null, timeReference: 'any', usePersonaDetails: true }, explanationLanguage: 'english', explanationVarietyId: 'english-united-states', varietyId,
+        difficulty: level, direction: { topic: null, timeReference: 'any', usePersonaDetails: true }, explanationLanguage: 'english', explanationVarietyId: 'english-united-states', varietyId,
         composingHelp: 'balanced', coachProactivity: 'on_request', translation: false, pronunciation: false, romanization: false, autoSend: false, readAloud: false, speechVoice: 'alloy',
       },
     }] }
@@ -141,9 +146,9 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
   }
 
   /** The learner says something, the partner answers, and native settles what it earned. */
-  function send(id: string, text: string) {
+  function send(id: string, text: string, way: AnswerWay | null | undefined) {
     const turnId = fresh('turn')
-    publish(id, { opening: chat(id).opening ?? { kind: 'learner' }, messages: say(id, turnId, 'user', text), turns: [turn(turnId, 'pending'), ...chat(id).turns] })
+    publish(id, { opening: chat(id).opening ?? { kind: 'learner' }, messages: say(id, turnId, 'user', text, way), turns: [turn(turnId, 'pending'), ...chat(id).turns] })
     setTimeout(() => {
       publish(id, { messages: say(id, turnId, 'assistant', line(id)), turns: at(id, turnId, 'assisting') })
       setTimeout(() => understood(id, turnId), pace / 2)
@@ -178,12 +183,12 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     const villager = villagerOf(contactId)
     if (villager) {
       const wish = villager.asks && stories.wishes.find(entry => entry.villager === villager.templateNpcId)
-      const said = chat(id).messages.find(message => message.turnId === turnId && message.role === 'user')?.text ?? ''
+      const { text: said = '', way } = chat(id).messages.find(message => message.turnId === turnId && message.role === 'user') ?? {}
       const spoken = said.toLowerCase().split(/[^\p{L}\p{M}]+/u)
       const phrases = phrasesFor(worldCatalog.phrasebook, languageId, settings.varietyId)?.groups.flatMap(group => group.phrases) ?? []
       const chosen = wish ? wish.options.filter(option => phrases.some(phrase => phrase.id === option && spoken.includes(phrase.text.toLowerCase()))) : []
       const deed = done(villager, id, said)
-      world.understand(villager.id)
+      world.understand(villager.id, way ?? undefined)
       if (chosen.length === 1) world.decide(villager.id, chosen[0])
       if (deed) world.does(villager.id, ...deed, turnId)
     }
@@ -198,12 +203,24 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
   function execute(action: Action): string {
     switch (action.kind) {
       case 'openConversation': change(action.conversationId, { lastUsed: ++count }); return action.conversationId
-      case 'startConversation': return action.message === null ? open(action.conversationId, { kind: 'partner' }) : send(action.conversationId, action.message)
-      case 'sendMessage': return send(action.conversationId, action.text)
+      case 'startConversation': return action.message === null ? open(action.conversationId, { kind: 'partner' }) : send(action.conversationId, action.message, action.input?.way)
+      case 'sendMessage': return send(action.conversationId, action.text, action.input.way)
       case 'startChat': return starter(action.languageId)
       case 'createConversation': {
         const last = snapshot.conversations.filter(entry => entry.contactId === action.contactId).at(-1) ?? refuse('That contact could not be found.')
         return begin(action.contactId, last.languageId, last.settings.varietyId, action.title)
+      }
+      // Somebody who picks or builds asks for lines to answer the last message with.
+      case 'requestAnswerLines': {
+        const [id, { messages }] = [...chats].find(([, { messages }]) => messages.some(message => message.id === action.messageId)) ?? refuse('That message could not be found.')
+        const { languageId } = snapshot.conversations.find(entry => entry.id === id)!
+        const [lines, state] = action.lines === 'pick' ? ['linesToPick', 'linesToPickState'] as const : ['linesToBuild', 'linesToBuildState'] as const
+        const edit = (more: Partial<ChatMessage>) => publish(id, { messages: chat(id).messages.map(message => message.id === action.messageId ? { ...message, ...more } : message) })
+        if (messages.find(message => message.id === action.messageId)![state] && !action.again) return id
+        edit({ [state]: 'running' })
+        const written = ANSWER_LINES[languageId]?.[action.lines]
+        setTimeout(() => edit(written && !withoutLines ? { [state]: 'succeeded', [lines]: written } : { [state]: 'failed' }), pace)
+        return id
       }
       case 'updateSettings': {
         const current = snapshot.conversations.find(entry => entry.id === action.conversationId) ?? refuse('Conversation is unavailable.')

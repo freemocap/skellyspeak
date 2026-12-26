@@ -27,9 +27,10 @@ export function Friendship({ npc, name, policy }: { npc: VillageNpcView; name: s
   </Sign>
 }
 
-/** One mark for every patch: a thorn where it still holds on, a flower where it has let go. */
-const Hedge = ({ gone, all }: { gone: number; all: number }) => <span className="visit-hedge" aria-hidden="true">
-  {Array.from({ length: all }, (_, index) => { const name = index < gone ? 'bloom' : 'thorn'; return <span key={index} data-mark={name}><Glyph key={name} name={name} scale={1} /></span> })}
+/** One mark for every patch: a thorn where it still holds on, a flower where it has let go. The next one
+ * hangs loose where a picked line has begun with it. */
+const Hedge = ({ gone, all, loose }: { gone: number; all: number; loose: boolean }) => <span className="visit-hedge" aria-hidden="true">
+  {Array.from({ length: all }, (_, index) => { const name = index < gone ? 'bloom' : 'thorn'; return <span key={index} data-mark={name} data-loose={(loose && index === gone) || undefined}><Glyph key={name} name={name} scale={1} /></span> })}
 </span>
 
 /** The thorns that let go when somebody understands the learner: around themselves for as long as
@@ -42,9 +43,10 @@ export function ThornsLeft({ village, npc, place: target, name, catalog, hedge =
   const gone = place.tier > 0 ? place.thorns : place.cleared
   const all = place.thorns
   const label = tr('Brambles: {gone} of {all} patches gone', { gone, all })
-  return <Sign label={label} title={tr('Babel brambles around: {place}', { place: tr(tierOf(archetypeOf(catalog, place.archetypeId), 1).name) })} sign={hedge ? <Hedge gone={gone} all={all} /> : <Patches gone={gone} all={all} />}>
+  return <Sign label={label} title={tr('Babel brambles around: {place}', { place: tr(tierOf(archetypeOf(catalog, place.archetypeId), 1).name) })} sign={hedge ? <Hedge gone={gone} all={all} loose={village.loosened > 0} /> : <Patches gone={gone} all={all} />}>
     <Towards share={gone / all}>{label}</Towards>
     <span>{tr('Every reply {name} understands makes one more patch let go.', { name })}</span>
+    {village.loosened > 0 && <span>{tr('The line you picked has loosened the next one. Another answer lets it go.')}</span>}
   </Sign>
 }
 

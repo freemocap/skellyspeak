@@ -3673,3 +3673,60 @@
   note = {Read 2026-10-12 and compared with the retained-pointer return in vendored Tao 0.35.3.},
   claim = {The scene configuration callback must not return a pointer whose retained owner is dropped at callback exit.}
 }
+
+% ---------------------------------------------------------------- How far languages are supported, 2026-12-25
+@misc{elevenlabs_models20261225,
+  author = {{ElevenLabs}},
+  title = {Models: Eleven v4 and Eleven v3 supported languages},
+  url = {https://elevenlabs.io/docs/overview/models},
+  review = {full-text},
+  claim = {The Eleven v4 family, v4 Turbo included, lists 127 languages, among them Irish, Yoruba, Khmer and Tatar; Eleven v3 lists 85. Lingala and Chichewa are listed for v3 only. Consulted 2026-12-25.}
+}
+@misc{elevenlabs_scribe_accuracy20261225,
+  author = {{ElevenLabs}},
+  title = {Speech to Text: breakdown of language support by word error rate},
+  url = {https://elevenlabs.io/docs/overview/capabilities/speech-to-text},
+  review = {full-text},
+  claim = {Scribe v2 is given in classes by word error rate: up to 5 percent, 10, 20, and moderate for more than 25 up to 50. Irish, Yoruba and Amharic are moderate; Malayalam is in the best class. Seven listed languages have no class. Consulted 2026-12-25.}
+}
+@misc{whisper_accuracy20261225,
+  author = {{OpenAI}},
+  title = {Whisper: performance breakdown of large-v3 by language},
+  url = {https://github.com/openai/whisper#available-models-and-languages},
+  review = {full-text},
+  review-notes = {Figures read from the text of the chart in the repository.},
+  claim = {Word or character error rates of large-v3 on FLEURS for 61 languages and on Common Voice 15 for 57. Performance varies widely by language, and many of the 100 languages with a token, Malayalam among them, are not in the chart. Consulted 2026-12-25.}
+}
+@misc{google_gemini_languages20261225,
+  author = {{Google}},
+  title = {Supported languages of the general-use Gemini models},
+  url = {https://firebase.google.com/docs/ai-logic/models},
+  review = {full-text},
+  claim = {All general-use Gemini models, earlier 3.x models included, understand and respond in 109 listed languages. Consulted 2026-12-25.}
+}
+
+% ---------------------------------------------------------------- Answering without a microphone, 2026-12-25
+@inproceedings{chen_hauff_houben2018,
+  author = {Chen, Guanliang and Hauff, Claudia and Houben, Geert-Jan}, title = {Feature Engineering for Second Language Acquisition Modeling},
+  booktitle = {Proceedings of the Thirteenth Workshop on Innovative Use of NLP for Building Educational Applications}, year = {2018}, pages = {356--364},
+  url = {https://aclanthology.org/W18-0543/},
+  review = {full-text}, claim = {In 1.9 million Duolingo exercises 93 to 95 percent of the words were right where a line was tapped together and 78 to 86 percent where it was typed (tables 1 and 5). This says what is easier in the first 30 days, not what is learned better.}, used-by = {coins_per_message; words that can be turned}
+}
+@article{mcdermott2014,
+  author = {McDermott, Kathleen B. and Agarwal, Pooja K. and D'Antonio, Laura and Roediger, Henry L. and McDaniel, Mark A.}, title = {Both multiple-choice and short-answer quizzes enhance later exam performance in middle and high school classes},
+  journal = {Journal of Experimental Psychology: Applied}, year = {2014}, volume = {20}, number = {1}, pages = {3--21},
+  url = {https://doi.org/10.1037/xap0000004},
+  review = {abstract}, claim = {In school classes choosing an answer helped later exams as much as writing one, when people were told what was right.}, used-by = {a picked line that does not answer says so at once}
+}
+@article{greving_richter2022,
+  author = {Greving, Sven and Richter, Tobias}, title = {Practicing retrieval in university teaching: short-answer questions are beneficial, whereas multiple-choice questions are not},
+  journal = {Journal of Cognitive Psychology}, year = {2022}, volume = {34}, number = {5}, pages = {657--674},
+  url = {https://doi.org/10.1080/20445911.2022.2085281},
+  review = {abstract}, claim = {In university teaching without an answer to what was chosen, writing helped memory and choosing did not.}, used-by = {a picked line that does not answer says so at once}
+}
+@article{namaziandost2021,
+  author = {Namaziandost, Ehsan and Razmi, Mohammad Hasan and Hern{\'a}ndez, Ronald M. and Oca{\~n}a-Fern{\'a}ndez, Yolvi and Khabir, Masoud}, title = {Synchronous CMC text chat versus synchronous CMC voice chat: impacts on EFL learners' oral proficiency and anxiety},
+  journal = {Journal of Research on Technology in Education}, year = {2021}, volume = {54}, number = {4}, pages = {599--616},
+  url = {https://doi.org/10.1080/15391523.2021.1906362},
+  review = {abstract}, claim = {Of 81 learners those who typed in a chat for six weeks and those who talked in one both spoke better afterward; only the typing group had become less afraid.}, used-by = {coins_per_message: typing brings nearly as much as speaking}
+}

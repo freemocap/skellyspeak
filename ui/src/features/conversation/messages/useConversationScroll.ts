@@ -8,16 +8,26 @@ const BOTTOM_SLACK = 32
  * word meanings, fonts) keeps the tail in view. While reading earlier messages,
  * a change at the tail (`tail`) is reported as unseen instead of moving the page. */
 export function useConversationScroll(element: RefObject<HTMLDivElement | null>, chatId: string | null, firstSequence: number | undefined, revision: unknown, tail: string | null, active = true) {
-  const position = useRef<{ chatId: string | null; first: number | undefined; height: number; top: number; atBottom: boolean; tail: string | null } | null>(null)
+  const position = useRef<{ chatId: string | null; first: number | undefined; height: number; view: number; top: number; atBottom: boolean; tail: string | null } | null>(null)
   const [unseen, setUnseen] = useState(false)
   const record = useCallback((node: HTMLDivElement) => {
     if (!position.current) return
     position.current.top = node.scrollTop
     position.current.height = node.scrollHeight
+    position.current.view = node.clientHeight
     position.current.atBottom = node.scrollHeight - node.clientHeight - node.scrollTop < BOTTOM_SLACK
     if (position.current.atBottom) setUnseen(false)
   }, [])
-  const onScroll = () => { if (active && element.current) record(element.current) }
+  const onScroll = () => {
+    const node = element.current
+    if (!active || !node) return
+    // From the tail one can only leave upward. When a message has changed its height, or the answer below has just
+    // taken room, the browser moves the page a little by itself and reports that before it reports the sizes.
+    const last = position.current && { ...position.current }
+    const stays = last?.atBottom && last.view > 0 && node.scrollTop >= last.top - Math.max(0, last.height - node.scrollHeight)
+    record(node)
+    if (stays && !position.current?.atBottom) { node.scrollTop = node.scrollHeight; record(node) }
+  }
   useLayoutEffect(() => {
     const node = element.current
     if (!node || !active) return
@@ -31,7 +41,7 @@ export function useConversationScroll(element: RefObject<HTMLDivElement | null>,
     const sameChat = previous !== null && previous.chatId === chatId
     if (!sameChat || atBottom) setUnseen(false)
     else if (previous.tail !== tail) setUnseen(true)
-    position.current = { chatId, first: firstSequence, height: node.scrollHeight, top: node.scrollTop, atBottom, tail }
+    position.current = { chatId, first: firstSequence, height: node.scrollHeight, view: node.clientHeight, top: node.scrollTop, atBottom, tail }
   }, [chatId, firstSequence, revision, tail, element, active])
   // Content can grow without a new turn: follow it only while pinned.
   useEffect(() => {

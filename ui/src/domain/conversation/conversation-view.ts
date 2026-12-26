@@ -1,5 +1,6 @@
 import type { ConversationSnapshot } from '../../generated/contracts'
 import type { StoredTurn } from '../../types'
+import { answerLines } from './answer-lines'
 import { fixCount } from './fixes'
 import { replyHelp } from './reply-help'
 import { replyState } from './reply-state'
@@ -24,7 +25,7 @@ export function conversationTurns(snapshot: ConversationSnapshot): StoredTurn[] 
     if (message.role === 'user') {
       turn.userMessageId = message.id
       const feedback = message.feedback
-      Object.assign(turn, { assessmentState: message.assessmentState, assessmentError: message.assessmentError, feedbackState: message.feedbackState, userGlossOperationId: message.glossOperationId, userSavedGloss: message.wordGloss, userTranslation: message.translation, userTranslationState: message.translationState, userGlossError: message.glossError, userGlossState: message.glossState, id: message.sequence, user: message.text, conversationFeedback: message.conversationFeedback, feedbackContext: message.feedbackContext, analysisState: feedback || message.conversationFeedback ? 'done' : ['ready', 'running', 'waiting_dependencies'].includes(message.feedbackState ?? '') || ['ready', 'running', 'waiting_dependencies'].includes(message.assessmentState ?? '') ? 'pending' : null, coachError: message.feedbackError ?? undefined,
+      Object.assign(turn, { way: message.way, assessmentState: message.assessmentState, assessmentError: message.assessmentError, feedbackState: message.feedbackState, userGlossOperationId: message.glossOperationId, userSavedGloss: message.wordGloss, userTranslation: message.translation, userTranslationState: message.translationState, userGlossError: message.glossError, userGlossState: message.glossState, id: message.sequence, user: message.text, conversationFeedback: message.conversationFeedback, feedbackContext: message.feedbackContext, analysisState: feedback || message.conversationFeedback ? 'done' : ['ready', 'running', 'waiting_dependencies'].includes(message.feedbackState ?? '') || ['ready', 'running', 'waiting_dependencies'].includes(message.assessmentState ?? '') ? 'pending' : null, coachError: message.feedbackError ?? undefined,
         ...(feedback ? { coach: feedback } : {}), ...(message.coachDecision ? { coachDecision: message.coachDecision } : {}) })
     } else if (message.role === 'assistant') {
       turn.reaction = message.reaction ?? undefined
@@ -32,6 +33,7 @@ export function conversationTurns(snapshot: ConversationSnapshot): StoredTurn[] 
       turn.assistant = {
         messageId: message.id,
         help: replyHelp(message, turn.execution),
+        lines: answerLines(message),
         reply: message.text, translation: message.translation, translationState: message.translationState,
         savedGloss: message.wordGloss, glossError: message.glossError, glossState: message.glossState, glossOperationId: message.glossOperationId,
         tokens: [], user_tokens: [], user_translation: null, mechanics: message.replyExplanations?.cards.map(card => ({ ...card, cefr: null })) ?? [],

@@ -193,7 +193,112 @@ struct Heard {
 pub(super) fn settle(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
     settle_places(db, learner, config)?;
     settle_replies(db, learner, config)?;
+    settle_picked(db, learner, config)?;
     settle_whole_visits(db, learner, config)
+}
+
+/// True of a ledger entry `l` for a message whose words were not the learner's.
+const PICKED: &str = "l.source_kind='turn' AND l.reason='favor_completed'
+     AND json_extract(l.metadata_json,'$.way')='picked'";
+/// True of one that a patch has let go for already.
+const LET_GO: &str = "EXISTS(SELECT 1 FROM village_dewdrops d
+       WHERE d.learner_id=l.learner_id AND d.source_kind='understood' AND d.source_id=l.source_id)";
+
+/// How many lines were picked in a village, and how many of them have made a patch let go.
+fn picked(db: &Connection, learner: &str, village: &str) -> Result<(u32, u32)> {
+    Ok(db.query_row(
+        &format!(
+            "SELECT COUNT(*),COALESCE(SUM({LET_GO}),0) FROM currency_ledger l
+             WHERE l.learner_id=?1 AND l.village_id=?2 AND {PICKED}"
+        ),
+        [learner, village],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?)
+}
+
+/// Picked lines that have only loosened a patch so far. The next ones let it go.
+pub(super) fn loosened(
+    db: &Connection,
+    config: &Registry,
+    learner: &str,
+    village: &str,
+) -> Result<u32> {
+    let (lines, patches) = picked(db, learner, village)?;
+    let each = config.behavioral_shaping().thorns.picked_lines_per_patch;
+    Ok(lines.saturating_sub(patches * each).min(each - 1))
+}
+
+/// A picked line only loosens a patch, and it takes several to let go of one, whoever they were said
+/// to. The drop belongs to the last of them.
+fn settle_picked(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
+    let each = config.behavioral_shaping().thorns.picked_lines_per_patch;
+    let villages = db
+        .prepare("SELECT id FROM villages WHERE learner_id=?1")?
+        .query_map([learner], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for village in &villages {
+        let (lines, patches) = picked(db, learner, village)?;
+        let due = (lines / each).saturating_sub(patches);
+        if due == 0 {
+            continue;
+        }
+        let last = db
+            .prepare(&format!(
+                "SELECT l.source_id,c.id,n.id,n.slot_id FROM currency_ledger l
+                 JOIN turns t ON t.id=l.source_id
+                 JOIN conversations c ON c.id=t.conversation_id
+                 JOIN village_npcs n ON n.contact_id=c.contact_id AND n.village_id=l.village_id
+                 WHERE l.learner_id=?1 AND l.village_id=?2 AND {PICKED} AND NOT {LET_GO}
+                 ORDER BY l.sequence DESC LIMIT ?3"
+            ))?
+            .query_map(params![learner, village, due], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    Heard {
+                        conversation: r.get(1)?,
+                        npc: r.get(2)?,
+                        village: village.clone(),
+                        home: r.get(3)?,
+                    },
+                ))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        for (turn, heard) in last.iter().rev() {
+            understood(db, learner, config, turn, heard, true)?;
+        }
+    }
+    Ok(())
+}
+
+/// Files the drop for a message that was understood, which brings the two closer as well.
+fn understood(
+    db: &Connection,
+    learner: &str,
+    config: &Registry,
+    turn: &str,
+    heard: &Heard,
+    clears: bool,
+) -> Result<()> {
+    let drop = Drop {
+        learner,
+        village: &heard.village,
+        npc: &heard.npc,
+        home: &heard.home,
+        conversation: &heard.conversation,
+        kind: "understood",
+        source: turn,
+    };
+    let_go(db, config, &drop, clears)?;
+    let growth = &config.behavioral_shaping().growth;
+    earnings::befriend(
+        db,
+        learner,
+        config,
+        &heard.village,
+        &heard.npc,
+        growth.friendship_xp_per_understood_turn,
+    )?;
+    Ok(())
 }
 
 /// Opens whatever has no patches left because it has come to need fewer than it did.
@@ -213,8 +318,8 @@ fn settle_places(db: &Connection, learner: &str, config: &Registry) -> Result<()
 }
 
 fn settle_replies(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
-    let understood = db
-        .prepare(
+    let judged = db
+        .prepare(&format!(
             "SELECT a.source_id,c.id,n.id,n.village_id,n.slot_id,
                     -- A verdict can come in after the visit it belongs to was over and had already
                     -- brought more than was known to be understood.
@@ -234,8 +339,12 @@ fn settle_replies(db: &Connection, learner: &str, config: &Registry) -> Result<(
                AND NOT EXISTS(
                  SELECT 1 FROM currency_ledger l
                  WHERE l.learner_id=?1 AND l.source_kind='turn' AND l.source_id=a.source_id AND l.reason='turn_understood')
-             ORDER BY a.rowid",
-        )?
+               -- Whoever picked their line has said nothing of their own, however well it was understood.
+               AND NOT EXISTS(
+                 SELECT 1 FROM currency_ledger l
+                 WHERE l.learner_id=?1 AND l.source_id=a.source_id AND {PICKED})
+             ORDER BY a.rowid"
+        ))?
         .query_map([learner], |r| {
             Ok((
                 r.get::<_, String>(0)?,
@@ -249,28 +358,8 @@ fn settle_replies(db: &Connection, learner: &str, config: &Registry) -> Result<(
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    for (turn, heard, brought) in &understood {
-        let drop = Drop {
-            learner,
-            village: &heard.village,
-            npc: &heard.npc,
-            home: &heard.home,
-            conversation: &heard.conversation,
-            kind: "understood",
-            source: turn,
-        };
-        let_go(db, config, &drop, !brought)?;
-        earnings::befriend(
-            db,
-            learner,
-            config,
-            &heard.village,
-            &heard.npc,
-            config
-                .behavioral_shaping()
-                .growth
-                .friendship_xp_per_understood_turn,
-        )?;
+    for (turn, heard, brought) in &judged {
+        understood(db, learner, config, turn, heard, !brought)?;
     }
     Ok(())
 }

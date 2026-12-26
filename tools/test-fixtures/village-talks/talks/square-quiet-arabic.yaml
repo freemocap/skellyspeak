@@ -1,0 +1,14 @@
+about: >-
+  Somebody who is stuck on the square, in Levantine Arabic, answered without a word aloud. Only the learner knows their name,
+  so that line is written. The others are picked, or put together out of the words the AI has written for the moment.
+region: levant-hills
+with: greeter-neighbor
+level: absolute_zero
+lines:
+  - { by: picked, say: أَهْلًا! أَنَا هُون., pays: 2, turn: answered }
+  - say: 'اسمي سلمى'
+    turn: answered
+  - { by: picked, say: 'إِي، هَادَا أَنَا.', pays: 2, turn: answered }
+  - { by: built, say: مَا بَعْرِف., pays: 3, turn: answered }
+  - { by: picked, say: مَا بَدِّي., pays: 2, turn: answered }
+after: { bag: [], open: true, free: [welcome] }

@@ -7,7 +7,9 @@ use crate::{
         transport::{graph_identity::WireIdentity, provider, text_request::TextRequest},
     },
     language::{gloss_graph, translation_graph},
-    learning::coaching::{assessment_graph, attribution_graph, feedback_graph, support_graph},
+    learning::coaching::{
+        answer_lines, assessment_graph, attribution_graph, feedback_graph, support_graph,
+    },
     model::{AppError, ErrorCode, Result},
 };
 use serde_json::Value;
@@ -110,6 +112,15 @@ pub fn prepare(work: &Work, wire: WireIdentity) -> Result<Prepared> {
         (
             request.text_request(wire.attempt, wire.operation)?,
             Some(request.schema()),
+        )
+    } else if answer_lines::graph::kind(&work.operation).is_some() {
+        let request =
+            answer_lines::graph::decode(&work.operation, input).map_err(graph_runtime::error)?;
+        name = "answer_lines";
+        tokens = answer_lines::graph::OUTPUT_TOKENS;
+        (
+            request.text_request(wire.attempt, wire.operation)?,
+            request.schema(),
         )
     } else if let Some(task) = [support_graph::Task::Brief, support_graph::Task::Assistance]
         .into_iter()

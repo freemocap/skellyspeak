@@ -49,7 +49,8 @@ export function TalkHead({ replies, moment, tools, whole, expanded, onExpand, on
   const { catalog, village, host, language, phrases, about, shows, charge } = talk
   const name = calledIn(village.languageId, host, tr.locale)
   return <header className="talk-top">
-    <Portrait look={host.look} id={host.id} speaking={moment.doing === 'speaking'} close scale={1} />
+    <span className="talk-face"><Portrait look={host.look} id={host.id} speaking={moment.doing === 'speaking'} close scale={1} />
+      {moment.doing === 'puzzled' && <span className="talk-puzzled" data-turned={language?.direction === 'rtl' || undefined}><Glyph name="puzzled" /></span>}</span>
     <div className="talk-about">
       <strong><span lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</span>{host.romanizedName && <small>{host.romanizedName}</small>}{charge && <ThornsLeft village={village} npc={host} place={charge.building} name={name} catalog={catalog} hedge />}</strong>
       <p>{translatedScene(tr.locale, about, { name })}</p>

@@ -9,12 +9,8 @@ import type { SkillLevelEvent, SkillLevelSummary } from '../../../generated/cont
 /// `./skill-evidence`, so the snapshot and credit logic here stays importable
 /// from anywhere without dragging the Tauri boundary along with it.
 
-export interface InputEvidence {
-  recording_ids?: string[]
+export interface InputEvidence extends Omit<import('../../../generated/contracts').InputEvidence, 'modality'> {
   modality: 'text' | 'speech_transcript'
-  suggestion: boolean
-  scaffold: boolean
-  revision: boolean
 }
 export const unreportedInput = (): InputEvidence => ({ modality: 'text', suggestion: false, scaffold: false, revision: false })
 export type SkillOutcome = import('../../../generated/contracts').Outcome

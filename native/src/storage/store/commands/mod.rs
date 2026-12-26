@@ -211,6 +211,11 @@ impl Store {
             Action::RequestExplanations { message_id } => {
                 handlers.request_explanations(message_id)?
             }
+            Action::RequestAnswerLines {
+                message_id,
+                lines,
+                again,
+            } => handlers.request_answer_lines(message_id, lines, again)?,
             Action::ReassessFeedback { turn_id, note } => {
                 handlers.reassess_feedback(turn_id, note)?
             }

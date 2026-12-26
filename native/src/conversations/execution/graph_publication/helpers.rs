@@ -4,7 +4,7 @@ use super::*;
 use crate::{
     ai::graph::{Contract, Work},
     language::{gloss_graph, source_graph::SourceText, translation_graph},
-    learning::coaching::{attribution_graph, conversation_support, support_graph},
+    learning::coaching::{answer_lines, attribution_graph, conversation_support, support_graph},
 };
 use serde_json::Value;
 
@@ -34,7 +34,13 @@ fn projection(operation: &Contract) -> Option<(Projection, &'static str)> {
             "support",
         ))
     } else {
-        None
+        let lines = answer_lines::AnswerLines::ALL
+            .into_iter()
+            .find(|lines| answer_lines::graph::operation(*lines) == *operation)?;
+        Some((
+            Projection::Support(lines.field()),
+            answer_lines::graph::PORT,
+        ))
     }
 }
 

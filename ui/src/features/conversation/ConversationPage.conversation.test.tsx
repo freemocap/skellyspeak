@@ -9,7 +9,7 @@ import type { Settings } from '../../types'
 import { createSpectrumFeed, type SpectrumFeed } from '../../domain/audio/spectrum-feed'
 import spectra from '../../../tools/spectrogram-fixture.json'
 
-vi.mock('../../platform/audio/microphones', () => ({ listMicrophones: vi.fn().mockResolvedValue({ source: 'native', devices: [] }) }))
+vi.mock('../../platform/audio/microphones', () => ({ listMicrophones: vi.fn().mockResolvedValue({ source: 'native', devices: [{ id: 'built-in', label: 'Built-in microphone', isDefault: true, channels: 1, sampleRate: 48_000, unavailable: null }] }) }))
 
 const ipc = vi.hoisted(() => ({ invoke: vi.fn(), fault: vi.fn() }))
 const microphone = vi.hoisted(() => ({ transcribe: (_text: string) => {}, recording: false, spectrum: null as SpectrumFeed | null, lastTranscription: null as TranscriptionInspectionResult | null,
@@ -23,7 +23,7 @@ vi.mock('../../platform/diagnostics/log', () => ({ logDiagnostic: vi.fn(), logIn
 vi.mock('../../platform/ipc/tauri', () => ({
   isTauri: true, getSettings: chrome.getSettings, saveSettings: chrome.saveSettings,
   languages: () => [{ code: 'spanish', base: 'spanish', name: 'Spanish', endonym: 'Español' }, { code: 'english', base: 'english', name: 'English', endonym: 'English' }],
-  languageFor: (code: string) => code === 'english' ? { code: 'english', name: 'English', endonym: 'English' } : { code: 'spanish', name: 'Spanish', endonym: 'Español' },
+  languageFor: (code: string) => ({ ...(code === 'english' ? { code: 'english', name: 'English', endonym: 'English' } : { code: 'spanish', name: 'Spanish', endonym: 'Español' }), support: { level: 'full', hears: 'well', misheard: 3, speaks: true, writes: true } }),
 }))
 vi.mock('../../platform/audio/reward-sounds', () => ({ configureRewardSounds: vi.fn(), stopRewardSounds: vi.fn() }))
 vi.mock('../../platform/audio/useMicRecorder', () => ({ useMicRecorder: ({ onTranscribe }: { onTranscribe: (text: string, result: TranscriptionInspectionResult) => void }) => { microphone.transcribe = text => onTranscribe(text, microphone.lastTranscription ?? { inspection: { recordingId: 'recording' } } as TranscriptionInspectionResult); return { lastTranscription: microphone.lastTranscription, recording: microphone.recording, transcribing: false, waveSource: null, spectrum: microphone.spectrum, pendingRecordings: microphone.pendingRecordings, retry: microphone.retry, toggleMic: vi.fn(), cancel: vi.fn() } } }))
@@ -276,7 +276,7 @@ describe('native conversation ownership', () => {
 async function draftField() {
   const existing = screen.queryByPlaceholderText(/Write in/)
   if (existing) return existing
-  fireEvent.click(await screen.findByRole('button', { name: 'Type' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Type it instead' }))
   return screen.getByPlaceholderText(/Write in/)
 }
 function page() {
@@ -563,7 +563,7 @@ describe('native composer admission', () => {
     if (action === 'Enter') await user.keyboard('{Enter}')
     else await user.click(screen.getByRole('button', { name: 'Send' }))
     await waitFor(() => expect(commands()).toHaveLength(1))
-    expect(commands()[0].action).toEqual({ kind: 'sendMessage', input: { modality: 'text', suggestion: false, scaffold: false, revision: false }, conversationId: 'a', expectedRevision: 7, text: 'Hola, ¿cómo estás?' })
+    expect(commands()[0].action).toEqual({ kind: 'sendMessage', input: { modality: 'text', suggestion: false, scaffold: false, revision: false, way: 'typed' }, conversationId: 'a', expectedRevision: 7, text: 'Hola, ¿cómo estás?' })
     await act(async () => pending.reject(new Error('Authentication failed')))
     // The rejected message keeps its bubble, with Retry; the draft stays clear.
     expect(document.querySelector('.stream .msg.me')).toHaveTextContent('Hola, ¿cómo estás?')
@@ -625,7 +625,7 @@ describe('native composer admission', () => {
     expect(composer).toHaveValue('')
     expect(await screen.findByRole('alert')).toHaveTextContent('Request failed')
     expect(screen.getByText('Admission refused')).toBeVisible()
-    expect(commands()[0].action).toEqual({ kind: 'sendMessage', input: { modality: 'text', suggestion: false, scaffold: false, revision: false }, conversationId: 'a', expectedRevision: 7, text: 'Keep this unsent text' })
+    expect(commands()[0].action).toEqual({ kind: 'sendMessage', input: { modality: 'text', suggestion: false, scaffold: false, revision: false, way: 'typed' }, conversationId: 'a', expectedRevision: 7, text: 'Keep this unsent text' })
     expect(commands()).toHaveLength(1)
     submit = async command => ({ actionId: command.actionId, entityId: 'accepted', revision: 11 })
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
@@ -806,7 +806,7 @@ it('edits through the real page handler, sends durable identity and renders reta
     { kind: 'requestMessageHelp', messageId: initial.messages[0].id, help: 'coaching', retry: false },
   ])
   expect(screen.getByText('Edit saved — updating conversation…')).toBeVisible()
-  expect(commands().find(command => command.action.kind === 'reviseTurn')?.action).toEqual({ kind: 'reviseTurn', conversationId: 'a', turnId: 'a-turn', text: 'Yo fui ayer', expectedRevision: 31, input: { modality: 'text', suggestion: false, scaffold: false, revision: true } })
+  expect(commands().find(command => command.action.kind === 'reviseTurn')?.action).toEqual({ kind: 'reviseTurn', conversationId: 'a', turnId: 'a-turn', text: 'Yo fui ayer', expectedRevision: 31, input: { modality: 'text', suggestion: false, scaffold: false, revision: true, way: 'typed' } })
   const revised: ConversationSnapshot = { ...initial, revision: 32, contentRevision: '32', messages: [
     ...initial.messages.map(message => ({ ...message, replacedBy: 'repair' })),
     { ...initial.messages[0], turnId: 'repair', replacesTurnId: 'a-turn', id: 'repair-user', sequence: 3, text: 'Yo fui ayer' },

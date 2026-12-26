@@ -302,7 +302,7 @@ describe('talking to somebody', () => {
     comeBack()
     expect(useWorldStore.getState().visit).toMatchObject({ npcId: KEEPER })
     const total = stand.snapshot.coinBalance
-    expect(total).toBe(worldCatalog.behavioralShaping.onboarding.starting_coins + pay.coins_per_message)
+    expect(total).toBe(worldCatalog.behavioralShaping.onboarding.starting_coins + pay.coins_per_message.typed)
     await until(() => screen.getByRole('button', { name: `Bag and coins: ${total} coins` }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })

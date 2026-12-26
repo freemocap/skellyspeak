@@ -165,20 +165,27 @@ mod tests {
     use super::*;
     use serde_json::json;
     #[test]
-    fn fresh_workspace_prefers_v4_and_uses_capability_fallback_for_irish() {
+    fn fresh_workspace_prefers_v4_and_falls_back_for_a_language_it_does_not_list() {
         let dir = tempfile::tempdir().unwrap();
         let mut store =
             crate::storage::store::Store::open(&dir.path().join("routing.sqlite3")).unwrap();
         store.prepare_chat().unwrap();
         store.connection.execute("UPDATE ai_config SET route='custom',custom_config=json_set(custom_config,'$.bearerAuth',json('false'))", []).unwrap();
-        for (language, expected) in [
-            ("english", "eleven_v4_turbo"),
-            ("arabic", "eleven_v4_turbo"),
-            ("spanish", "eleven_v4_turbo"),
-            ("irish", "eleven_v3"),
-            ("cantonese", "eleven_v4_turbo"),
+        for (language, tag, expected) in [
+            ("english", None, "eleven_v4_turbo"),
+            ("arabic", None, "eleven_v4_turbo"),
+            ("spanish", None, "eleven_v4_turbo"),
+            ("irish", None, "eleven_v4_turbo"),
+            ("cantonese", None, "eleven_v4_turbo"),
+            // Everything the app teaches is listed for it by now. Lingala is only listed for the one before.
+            ("irish", Some("ln"), "eleven_v3"),
         ] {
-            let context = store.config.resolve(language, None, "english").unwrap();
+            let mut context = store.config.resolve(language, None, "english").unwrap();
+            if let Some(tag) = tag {
+                context
+                    .external_tags
+                    .insert("language_tag".into(), tag.into());
+            }
             let target = resolve(&store.connection, Capability::Speech, &context).unwrap();
             assert_eq!(target.model, expected);
             assert_eq!(

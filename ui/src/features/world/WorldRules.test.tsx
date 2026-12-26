@@ -26,10 +26,15 @@ it('lists every amount the village pays and takes, straight from the policy in f
   expect(table('Babel brambles')).toEqual({
     'A villager understands your reply': '1 patch', 'A whole visit, whatever was understood, at least': `${thorns.whole_visit_at_least} patches`,
     'Left for a talk with whoever is stuck there': `${thorns.left_for_their_own_talk} patches`,
+    'Answers you pick that let go of one patch together': String(thorns.picked_lines_per_patch),
     ...Object.fromEntries(templates.location_archetypes.filter(place => place.thorns > 0).map(place => [place.tiers[0].name, `${place.thorns} patches`])),
   })
   expect(table('Earning coins')).toEqual({
-    'A message gets an answer': String(pay.coins_per_message),
+    'You say your answer aloud': String(pay.coins_per_message.said),
+    'You type your answer': String(pay.coins_per_message.typed),
+    'You build your answer out of words': String(pay.coins_per_message.built),
+    'You pick your answer': String(pay.coins_per_message.picked),
+    'You pick it after a line that did not answer': String(pay.coins_per_message.picked_after_a_miss),
     'You correct your own message': String(pay.coins_per_self_repair),
     'You look something up': String(pay.coins_per_lookup),
     'You look into what the AI did': String(pay.coins_per_inspection),

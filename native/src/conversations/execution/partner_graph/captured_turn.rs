@@ -11,11 +11,13 @@ fn read<T: DeserializeOwned>(value: &Value, field: &str) -> Result<T> {
         path: field.into(),
     })
 }
-// Recording identities remain in the accepted turn's source provenance. The
-// version-1 reasoning context consumes modality/help flags, not host record IDs.
+// Recording identities and the way a message was made remain in the accepted turn's
+// source provenance. The version-1 reasoning context consumes modality/help flags only.
 fn reasoning_input(captured: &Value) -> Result<crate::learning::coaching::InputEvidence> {
     let mut input: crate::learning::coaching::InputEvidence = read(captured, "input")?;
     input.recording_ids = None;
+    input.way = None;
+    input.missed = None;
     Ok(input)
 }
 pub fn inputs(
@@ -228,8 +230,17 @@ pub fn policy(kind: context::Kind, captured: &Value) -> Result<BTreeMap<String, 
         ("reply_gloss".into(), mode(preferences.reading)),
     ]);
     if kind.is_reply() {
+        // The words of a picked line are not the learner's, so there is nothing to assess in them.
+        let picked = captured["input"]["way"] == "picked";
         policy.extend([
-            ("assessment".into(), mode(preferences.assessment)),
+            (
+                "assessment".into(),
+                if picked {
+                    Activation::OnDemand
+                } else {
+                    mode(preferences.assessment)
+                },
+            ),
             // Selection and attribution follow an explicitly demanded assessment.
             ("learner_translation".into(), mode(preferences.reading)),
             ("learner_gloss".into(), mode(preferences.reading)),

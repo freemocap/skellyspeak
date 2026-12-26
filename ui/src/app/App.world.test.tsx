@@ -108,10 +108,11 @@ async function talkTo(somebody: string, how = 'Talk') {
 }
 /** The line that takes leave, once there is nothing more that has to be said. */
 const goodbye = () => within(chat()).queryByRole('button', { name: /^Adiós/ })
+const toReadOut = () => chat().querySelector<HTMLElement>('.voice-script')
 const draft = () => chat().querySelector<HTMLTextAreaElement>('.composer-input')
 /** Write something in the open chat and send it. */
 function say(text: string) {
-  if (!draft()) fireEvent.click(within(chat()).getByRole('button', { name: 'Type' }))
+  if (!draft()) fireEvent.click(within(chat()).getByRole('button', { name: 'Type it instead' }))
   fireEvent.change(draft()!, { target: { value: text } })
   fireEvent.click(within(chat()).getByRole('button', { name: 'Send' }))
 }
@@ -138,7 +139,7 @@ it('goes from the village into a conversation, and home with what it earned', as
   fireEvent.click(within(chat()).getByRole('button', { name: 'Back to Oaxaca Valley' }))
   await until(() => expect(town()).not.toHaveAttribute('data-talking'))
   // The coins fly into the purse as soon as the chat closes.
-  await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${onboarding.starting_coins + pay.coins_per_message} coins` }))
+  await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${onboarding.starting_coins + pay.coins_per_message.typed} coins` }))
   expect(chat()).toHaveAttribute('aria-hidden', 'true')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
@@ -149,6 +150,46 @@ it('goes from the village into a conversation, and home with what it earned', as
   expect(said()).toHaveLength(3)
 })
 
+it('holds a talk without a word aloud, by picking and by building', async () => {
+  await start({ world: createWorldStandIn({ villages: ['oaxaca-valley'] }) })
+  const [guide, talk] = [named('guide'), 'conversation-village-1:guide']
+  await until(() => within(town()).getByRole('button', { name: `${guide} has never met a skeleton.` }))
+  await talkTo(guide)
+  await until(() => expect(said(talk)).toHaveLength(1))
+  const answer = (way: RegExp) => {
+    fireEvent.click(within(chat()).getByRole('button', { name: 'All ways to answer' }))
+    fireEvent.click(within(chat()).getByRole('menuitemradio', { name: way }))
+  }
+  // Whoever picks has answers in front of them, written for this very moment.
+  answer(/^Pick it/)
+  const lines = await until(() => within(chat()).getByRole('list', { name: 'Lines to pick from' }))
+  expect(within(chat()).queryByRole('button', { name: /^Un poco/ })).not.toBeInTheDocument()
+  // One of them answers something else. They look puzzled, and nothing is sent.
+  fireEvent.click(within(lines).getByRole('button', { name: /^Es café/ }))
+  expect(chat().querySelector('.talk-puzzled')).toBeInTheDocument()
+  await until(() => expect(chat().querySelector('.talk-puzzled')).not.toBeInTheDocument())
+  expect(said(talk)).toHaveLength(1)
+  fireEvent.click(within(lines).getByRole('button', { name: /^Un café/ }))
+  await until(() => expect(said(talk)).toHaveLength(3))
+  expect(said(talk)[1]).toBe('Un café americano, por favor.')
+  await until(() => within(chat()).getByRole('button', { name: /^Coach feedback/ }))
+  expect(within(chat()).getByRole('button', { name: /^Coach feedback/ })).toHaveTextContent('A line you picked')
+
+  // The next message is made in the same way, until another one is chosen.
+  await until(() => expect(within(chat()).getByRole('list', { name: 'Lines to pick from' })).toBeInTheDocument())
+  answer(/^Build it/)
+  const tray = await until(() => within(chat()).getByRole('group', { name: 'Words to build with' }))
+  fireEvent.click(within(tray).getByRole('button', { name: /^chocolate/ }))
+  fireEvent.click(within(chat()).getByRole('button', { name: 'Send this line' }))
+  await until(() => expect(said(talk)).toHaveLength(5))
+  expect(said(talk)[3]).toBe('Chocolate')
+  // Each of them brings what it brings once the chat closes and coins fly into the purse.
+  fireEvent.click(within(chat()).getByRole('button', { name: 'Back to Oaxaca Valley' }))
+  await until(() => expect(town()).not.toHaveAttribute('data-talking'))
+  const coins = onboarding.starting_coins + pay.coins_per_message.picked + pay.coins_per_message.built
+  await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${coins} coins` }))
+})
+
 it('holds a whole visit, from the first hello to the goodbye', async () => {
   await start({ world: createWorldStandIn({ villages: ['oaxaca-valley'] }) })
   const guide = named('guide')
@@ -157,14 +198,15 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
   await talkTo(guide)
   await until(() => expect(said(first)).toHaveLength(1))
 
-  // A line from the first words goes into the message, for the learner to finish.
+  // Whoever answers aloud gets a line from the first words to read out, and finishes it themselves.
   fireEvent.click(within(chat()).getByRole('button', { name: 'First words' }))
   fireEvent.click(within(screen.getByRole('dialog', { name: 'First words' })).getByRole('button', { name: /^Me llamo/ }))
-  expect(draft()).toHaveValue('Me llamo ')
-  // So does an answer to what was just asked.
-  fireEvent.change(draft()!, { target: { value: '' } })
+  expect(toReadOut()).toHaveTextContent(/^Me llamo$/)
+  // So they do an answer to what was just asked. That one can be sent as it is as well.
+  expect(within(chat()).queryByRole('button', { name: 'Send it without saying it' })).not.toBeInTheDocument()
   fireEvent.click(within(chat()).getByRole('button', { name: /^Un poco/ }))
-  expect(draft()).toHaveValue('Un poco')
+  expect(toReadOut()).toHaveTextContent(/^Un poco$/)
+  expect(within(chat()).getByRole('button', { name: 'Send it without saying it' })).toBeEnabled()
 
   for (let reply = 1; reply <= visits.guide_replies; reply += 1) {
     expect(goodbye()).not.toBeInTheDocument()
@@ -172,6 +214,7 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
     await until(() => expect(said(first)).toHaveLength(1 + 2 * reply))
   }
   // What is left is a goodbye, which is something to say like anything else.
+  // Whoever writes writes on with it.
   fireEvent.click(goodbye()!)
   expect(draft()).toHaveValue('Adiós')
   say('Gracias. ¡Adiós!')
@@ -186,7 +229,7 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
   expect(within(town()).queryByText(farewell.text)).not.toBeInTheDocument()
   await until(() => within(town()).getByText(`You finished a visit with ${guide}.`))
   await until(() => within(town()).getByRole('button', { name: `${named('shopkeeper')} needs a new awning.` }))
-  const earned = (visits.guide_replies + 1) * pay.coins_per_message + pay.coins_per_finished_visit + pay.coins_per_goodbye
+  const earned = (visits.guide_replies + 1) * pay.coins_per_message.typed + pay.coins_per_finished_visit + pay.coins_per_goodbye
   await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${onboarding.starting_coins + earned} coins` }))
 
   // Another visit is another conversation, and it begins with a hello.

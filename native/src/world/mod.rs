@@ -1,6 +1,7 @@
 //! Durable world-map, localized village, currency ledger, inventory, and
 //! behavioral-shaping domain state. Rust owns all persistent world state;
 //! frontend views project snapshots from these contracts.
+pub(crate) mod around;
 pub(crate) mod commands;
 pub(crate) mod deeds;
 mod earnings;
@@ -184,6 +185,8 @@ pub struct VillageView {
     pub revision: i32,
     /// Its square is open. Until then everything but the welcome center lies behind thorns.
     pub awake: bool,
+    /// Lines the learner has picked here that have loosened a patch of thorns and not yet let it go.
+    pub loosened: u32,
     /// What the learner has decided for people here by saying it.
     pub wishes: Vec<WishView>,
     pub buildings: Vec<VillageBuildingView>,

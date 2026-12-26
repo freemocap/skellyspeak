@@ -4,7 +4,11 @@
 use super::super::{context, partner_graph};
 use super::*;
 use crate::{
-    ai::transport::provider::Completion, learning::coaching::support_graph::explanation_snapshot,
+    ai::transport::provider::Completion,
+    learning::coaching::{
+        answer_lines::{self, AnswerLines},
+        support_graph::explanation_snapshot,
+    },
 };
 use std::{future::Future, pin::Pin};
 
@@ -21,8 +25,8 @@ pub struct PartnerHost {
     pub opening: Arc<Executable>,
     pub written_opening: Arc<Executable>,
     pub playback: Arc<Executable>,
-    pub gloss: Arc<Executable>,
-    pub feedback: Arc<Executable>,
+    /// Graphs that begin when somebody asks for what they do, each for one message.
+    pub helpers: Vec<Arc<Executable>>,
     text: Arc<OnceLock<TextProvider>>,
     evidence: Arc<OnceLock<explanation_snapshot::Reader>>,
     speech: Arc<OnceLock<crate::speech::synthesis_graph::Provider>>,
@@ -122,21 +126,26 @@ impl PartnerHost {
             )
             .map_err(error)?,
         );
-        let gloss = Arc::new(
+        let mut helpers = vec![
             crate::language::gloss_graph::compile(
                 providers(&text, &evidence, &speech, &lookup).gloss,
-            )
-            .map_err(error)?,
-        );
-        let feedback = Arc::new(
+            ),
             crate::learning::coaching::feedback_graph::compile(
                 providers(&text, &evidence, &speech, &lookup).feedback,
-            )
-            .map_err(error)?,
-        );
+            ),
+        ];
+        helpers.extend(AnswerLines::ALL.map(|lines| {
+            let text = text.clone();
+            let provider: answer_lines::graph::Provider =
+                Arc::new(move |context| complete(&text, context));
+            answer_lines::graph::compile(lines, provider)
+        }));
+        let helpers = helpers
+            .into_iter()
+            .map(|graph| graph.map(Arc::new).map_err(error))
+            .collect::<Result<Vec<_>>>()?;
         Ok(Self {
-            feedback,
-            gloss,
+            helpers,
             playback,
             reply: Arc::new(
                 partner_graph::compile(
@@ -170,6 +179,13 @@ impl PartnerHost {
             evidence,
             speech,
             lookup,
+        })
+    }
+    /// The graph that is begun for this operation, which may take other steps before it.
+    pub fn helper(&self, operation: &Contract) -> Option<&Arc<Executable>> {
+        self.helpers.iter().find(|graph| {
+            let mut nodes = graph.artifact().definition.nodes.values();
+            nodes.any(|node| node.operation == *operation)
         })
     }
     pub fn bind_speech(

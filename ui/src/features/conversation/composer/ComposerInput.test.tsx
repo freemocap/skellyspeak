@@ -29,18 +29,15 @@ it('shows the stream instead of the draft while recording, and the draft again a
   expect(screen.getByText('Live stream')).toBeInTheDocument()
   expect(screen.queryByRole('textbox', {name:'Message'})).toBeNull()
   expect(screen.queryByRole('button', {name:'Send'})).toBeNull()
-  expect(screen.getByRole('button', {name:'Type'})).toBeDisabled()
   view.rerender(<ComposerInput {...input} />)
   expect(screen.getByRole('textbox', {name:'Message'})).toHaveValue('Hola')
 })
-it('opens an empty draft from Type and offers Chat Auto as coming soon', () => {
+it('has nothing to write in until there is a transcript, and offers Chat Auto as coming soon', () => {
   const input={...props(), input:''}
   const onMode=vi.fn()
   render(<ComposerInput {...input} onMode={onMode} />)
   expect(screen.queryByRole('textbox', {name:'Message'})).toBeNull()
   expect(screen.getByText('Press the microphone to start')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', {name:'Type'}))
-  expect(screen.getByRole('textbox', {name:'Message'})).toBeInTheDocument()
   fireEvent.click(screen.getByRole('radio', {name:'Auto'}))
   expect(screen.getByText('Coming soon')).toBeInTheDocument()
   expect(onMode).not.toHaveBeenCalled()
@@ -71,6 +68,25 @@ it('keeps recording enabled with a compact model-language warning', () => {
   expect(input.onToggleRecording).toHaveBeenCalledOnce()
   view.rerender(<ComposerInput {...input} />)
   expect(screen.queryByRole('note')).toBeNull()
+})
+it('puts a line in front of the learner to read aloud, and keeps it there while it listens', () => {
+  const input={...props(), input:''}
+  const onSendUnsaid=vi.fn()
+  const view=render(<ComposerInput {...input} offered={{ text: 'Un café, por favor.', whole: true }} onSendUnsaid={onSendUnsaid} stream={<p>Live stream</p>} />)
+  expect(screen.getByText('Read it aloud')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', {name:'Send it without saying it'}))
+  expect(onSendUnsaid).toHaveBeenCalledOnce()
+  view.rerender(<ComposerInput {...input} recording offered={{ text: 'Un café, por favor.', whole: true }} stream={<p>Live stream</p>} />)
+  expect(screen.getByText('Un café, por favor.')).toBeInTheDocument()
+  expect(screen.getByText('Live stream')).toBeInTheDocument()
+  // The beginning of a line is nothing to send, and is read without the mark for what is missing.
+  view.rerender(<ComposerInput {...input} offered={{ text: 'Me llamo …', whole: false }} />)
+  expect(screen.getByText('Me llamo')).toBeInTheDocument()
+  expect(screen.queryByRole('button', {name:'Send it without saying it'})).toBeNull()
+  // What the learner has said stands in its place.
+  view.rerender(<ComposerInput {...props()} offered={{ text: 'Un café, por favor.', whole: true }} />)
+  expect(screen.getByRole('textbox', {name:'Message'})).toHaveValue('Hola')
+  expect(screen.queryByText('Un café, por favor.')).toBeNull()
 })
 it('says what to say when the page offers it, where screen readers can reach it', () => {
   const input={...props(), input:''}

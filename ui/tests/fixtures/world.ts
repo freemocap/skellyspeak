@@ -6,7 +6,7 @@ import storiesSource from '../../../content/world/stories.yaml?raw'
 import policySource from '../../../content/policies/behavioral-shaping.yaml?raw'
 import placesSource from '../../../content/world/places.yaml?raw'
 import type {
-  BehavioralShapingPolicy, CreateVillageInput, CurrencyLedgerEntry, DeedKind, DeedView, EnterPlaceInput, EnterPlaceResult, OpenNpcConversationResult, OverlandPlaceView, OverlandSnapshot, PersonLook,
+  AnswerWay, BehavioralShapingPolicy, CreateVillageInput, CurrencyLedgerEntry, DeedKind, DeedView, EnterPlaceInput, EnterPlaceResult, OpenNpcConversationResult, OverlandPlaceView, OverlandSnapshot, PersonLook,
   Difficulty, Phrasebook, PhrasebookLanguage, PhrasebookLine, PhrasebookVariety, PurchaseShopItemInput, PurchaseShopItemResult, Resident, SceneProp, TalkView, UpgradeBuildingInput, UpgradeBuildingResult, VillageNpcView, VillageTemplates, VillageView, Ware,
   WorldCatalog, WorldRegion, WorldRegions, WorldSnapshot,
 } from '../../src/generated/contracts'
@@ -77,7 +77,7 @@ export interface WorldStandIn {
   answer: (command: string, args: unknown) => unknown
   /** One message to a villager that they answered and understood: coins and a patch of thorns. As
    * many as a visit has finish it. */
-  understand: (npcId: string) => void
+  understand: (npcId: string, way?: AnswerWay) => void
   /** One that says something they wanted decided. */
   decide: (npcId: string, option: string) => void
   /** One that does something by being said, in these words: it gives, buys or orders `item`, or takes
@@ -324,7 +324,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
       globeLat: region.coordinates.lat, globeLon: region.coordinates.lon,
       look: region.look, timeZone: region.time_zone,
       difficulty: DIFFICULTY_LEVELS[0], nextDifficulty: null, flavor: {},
-      createdAt: NOW, lastVisitedAt: NOW, revision: 1, awake: !asleep, npcs: [],
+      createdAt: NOW, lastVisitedAt: NOW, revision: 1, awake: !asleep, loosened: 0, npcs: [],
       wishes: Object.entries(options.wishes ?? {}).map(([id, option]) => ({ id, option })),
       buildings: template.layout_slots.map(slot => ({
         slotId: slot.slot_id, archetypeId: slot.archetype_id, tier: options.tiers?.[slot.archetype_id] ?? Number(slot.archetype_id === 'welcome' || (!asleep && OPEN.includes(slot.archetype_id))),
@@ -378,6 +378,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
       lastVisitedAt: NOW,
       revision: 1,
       awake: false,
+      loosened: 0,
       npcs: [],
       wishes: [],
       buildings: template.layout_slots.map(slot => ({
@@ -460,12 +461,12 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
 
   return {
     get snapshot() { return state },
-    understand(npcId) {
+    understand(npcId, way = 'typed') {
       const { village, npc, visit } = visitWith(npcId)
       visit.replies += 1
       visit.beat += 1
       visit.waits = null
-      record(village.id, policy.economy_rewards.coins_per_message, 'favor_completed', 'turn', fresh('turn'), { kind: 'message', npcId })
+      record(village.id, policy.economy_rewards.coins_per_message[way], 'favor_completed', 'turn', fresh('turn'), { kind: 'message', npcId, way })
       arrive(npc.role === 'guide' ? 'visit_welcome_center' : 'greet_neighbor', npc.role === 'guide' ? 'greet_neighbor' : 'visit_shop_and_buy')
       befriend(village.id, npcId, policy.growth.friendship_xp_per_understood_turn)
       const place = placeOf(village, npc.slotId)

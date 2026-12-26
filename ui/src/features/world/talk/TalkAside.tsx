@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
-import { hasGap, toWrite, type Phrase } from '../../../domain/world/phrasebook'
+import { hasGap, type Phrase } from '../../../domain/world/phrasebook'
 import { overhead, type TalkMoment } from '../../../domain/world/talk'
 import type { PhrasebookLine } from '../../../generated/contracts'
 import { itemIcon } from '../art/icons'
@@ -8,7 +8,7 @@ import { choicePicture, wishPicture } from '../art/choices'
 import { dish } from '../art/dishes'
 import type { Sprite } from '../art/pixels'
 import { Coins } from '../Counters'
-import { FirstWords } from '../FirstWords'
+import { FirstWords, pressing } from '../FirstWords'
 import { Glyph, PixelArt } from '../PixelArt'
 import { archetypeOf, calledIn, tierOf } from '../residents'
 import { ScenePanel } from '../ScenePanel'
@@ -30,11 +30,11 @@ function pictureOf({ id, category }: { id: string; category: string }): Sprite {
 
 /** What the learner could say next, right above the microphone: something that answers what was just
  * said to them, that asks for something or hands it over, or that takes leave. Nothing here does
- * anything by being pressed but write the words for it. */
+ * anything by being pressed but give the learner the words for it. */
 export function TalkAside({ replies, moment, onWrite, onLeave }: {
   replies: number
   moment: TalkMoment
-  /** Puts a line into the message being written: all of it, or only its start. */
+  /** A line the learner has pressed: all of it, or only its start. */
   onWrite: (text: string, whole: boolean) => void
   onLeave: () => void
 }) {
@@ -65,7 +65,7 @@ export function TalkAside({ replies, moment, onWrite, onLeave }: {
   </div>
   if (left) return <><SaidWords deeds={talk.deeds} />{done && <div className="talk-aside">{done}</div>}<Leaving key={left.sequence} words={left.words} coins={left.coins} doing={moment.doing} language={language} onLeave={onLeave} /></>
 
-  const write = (text: string) => { onWrite(toWrite(text), !hasGap(text)); setOpen(null) }
+  const write = (text: string) => { onWrite(text, !hasGap(text)); setOpen(null) }
   /** One line, to be pressed instead of written. */
   const saying = (key: string, { text, romanized }: PhrasebookLine, sense: string, { art = null, kind = '', price = null, brings = null }: { art?: Sprite | null; kind?: string; price?: number | null; brings?: number | null } = {}) =>
     <li key={key}><button type="button" className={`world-button talk-line${kind}`} data-pictured={art ? '' : undefined} onClick={() => write(text)}>
@@ -76,6 +76,8 @@ export function TalkAside({ replies, moment, onWrite, onLeave }: {
   const phrase = (known: Phrase | undefined, more?: Parameters<typeof saying>[3]) => known && saying(known.id, known, tr(known.meaning), more)
 
   const beginning = ['absolute_zero', 'beginner'].includes(village.difficulty)
+  // Whoever picks or builds has answers in front of them already, made for this very moment.
+  const answered = moment.way === 'picked' || moment.way === 'built'
   const wish = errand?.sentence && saying('errand', errand.sentence, tr(errand.kind === 'give' ? 'Offer it: {item}' : 'Ask for it: {item}', { item: tr(errand.item.label) }), { art: pictureOf(errand.item) })
   const lines = [
     wish,
@@ -85,7 +87,7 @@ export function TalkAside({ replies, moment, onWrite, onLeave }: {
       : beginning ? [
         ...shelf.filter(({ item }) => item !== errand?.item).map(({ item, sentence, price }) => saying(item.id, sentence, tr(item.label), { art: pictureOf(item), price })),
         // With whole sentences at hand, the beginning of one is no help.
-        ...going.answers.map(id => phrases?.phrase(id)).map(known => known && (!errand?.sentence || !hasGap(known.text)) && phrase(known, { art: choicePicture(known.id), price: going.asksForWares ? prices.get(known.id) ?? null : null })),
+        ...(answered ? [] : going.answers).map(id => phrases?.phrase(id)).map(known => known && (!errand?.sentence || !hasGap(known.text)) && phrase(known, { art: choicePicture(known.id), price: going.asksForWares ? prices.get(known.id) ?? null : null })),
         phrase(phrases?.phrase(LOST), { kind: ' lost' }),
       ] : [],
   ].filter(Boolean)
@@ -109,7 +111,7 @@ export function TalkAside({ replies, moment, onWrite, onLeave }: {
     {open === 'words' && phrases && language && <div className="talk-drop">
       <ScenePanel label={tr('First words')} stays onClose={() => setOpen(null)} heading={<>
         <h2 className="world-heading">{tr('First words')}</h2>
-        <p className="world-note">{tr('Press a line to write it in your message.')}</p>
+        <p className="world-note">{pressing(tr, moment.way)}</p>
       </>}>
         <FirstWords phrases={phrases} language={language} varietyId={village.varietyId} onWrite={({ text }) => write(text)} />
       </ScenePanel>
@@ -117,7 +119,7 @@ export function TalkAside({ replies, moment, onWrite, onLeave }: {
     {open === 'bag' && <div className="talk-drop">
       <ScenePanel label={tr('In your bag')} stays onClose={() => setOpen(null)} heading={<>
         <h2 className="world-heading">{tr('In your bag')}</h2>
-        <p className="world-note">{tr('To give something away, say so. Press a line to write it in your message.')}</p>
+        <p className="world-note">{tr('To give something away, say so.')} {pressing(tr, moment.way)}</p>
       </>}>
         <ul className="talk-lines">{bag.map(({ item, sentence }) => saying(item.id, sentence, tr(item.label), { art: pictureOf(item) }))}</ul>
       </ScenePanel>

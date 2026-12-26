@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useI18n } from '../../components/localization/i18n'
 import type { LanguageInspection } from '../../generated/contracts'
 import { useReadingFont } from '../../platform/appearance/readingFont'
+import { hearingLine, supportLevel, voiceLine } from '../../domain/language/language-support'
 
 export function LanguageDetails({ report }: { report: LanguageInspection }) {
   const tr = useI18n()
@@ -31,6 +32,7 @@ export function LanguageDetails({ report }: { report: LanguageInspection }) {
     return value.replaceAll('-', ' ')
   }
   return <ReadingLanguageScope language={report.language.id} variety={report.varietyId}><div className="language-content">
+    <p className="language-status language-support"><span data-support={report.language.support.level}>{supportLevel(tr, report.language.support)}</span>{hearingLine(tr, report.language.support)} {voiceLine(tr, report.language.support)}</p>
     <p className="language-status"><span data-review={report.review}>{report.review === 'needs_review' ? tr('Linguistic review pending') : tr('Linguistically reviewed')}</span><span>{report.family}</span></p>
     <section className="language-writing"><h3>{tr('Writing and reading')}</h3>
       <dl className="language-writing-facts">{report.values.filter(value => value.field !== 'font_scale').map(value => <div key={value.field}><dt>{labels[value.field]}</dt><dd>{display(value.field, value.value)}</dd></div>)}

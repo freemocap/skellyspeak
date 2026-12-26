@@ -156,7 +156,7 @@ document!(ConversationPromptContent {
     examples_intro: String, examples: BTreeMap<String, String>, opening_angles: Vec<String>,
     difficulty: BTreeMap<String,String>, ceiling: String,
     coach_focus: String, past: String, future: String, opening: String, phrase_opening: String, response: String, subject: String,
-    visit: VisitPrompt, hearing: super::hearing::HearingPrompt
+    visit: VisitPrompt, hearing: super::hearing::HearingPrompt, lines: super::lines::LinesPrompt
 });
 
 /// How a villager behaves over one visit; see `world::visits`.

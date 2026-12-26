@@ -48,7 +48,7 @@ async function talk(npcId: string, { inside = false, errand = null, difficulty =
   const reply = async (during = () => {}) => { stand.understand(npcId); during(); replies += 1; view.rerender(both(replies, { ...QUIET, mine: mine(replies) })); await waitFor(() => expect(useWorldStore.getState().snapshot).toEqual(stand.snapshot)) }
   return {
     onWrite, onLeave, reply,
-    hears: (text: string, doing: TalkMoment['doing'] = null) => view.rerender(both(replies, { mine: mine(replies), theirs: { turn: replies, text }, doing })),
+    hears: (text: string, doing: TalkMoment['doing'] = null) => view.rerender(both(replies, { mine: mine(replies), theirs: { turn: replies, text }, doing, way: 'said' })),
     /** The learner has said something, and waits for the answer. */
     says: () => view.rerender(both(replies, { ...QUIET, mine: mine(replies + 1) })),
     /** They have said something that does something, and it was answered. */
@@ -153,7 +153,7 @@ describe('a conversation in the village', () => {
     expect(words).not.toBeInTheDocument()
     // A line with a word missing at its end leaves the learner to finish it.
     fireEvent.click(within(open()).getByRole('button', { name: /^Me llamo/ }))
-    expect(onWrite).toHaveBeenLastCalledWith('Me llamo ', false)
+    expect(onWrite).toHaveBeenLastCalledWith('Me llamo …', false)
   })
 })
 
@@ -303,7 +303,7 @@ describe('in the café', () => {
     // A visit pays, so that there is something to spend again.
     act(() => useWorldStore.getState().endVisit())
     cleanup()
-    const poor = await talk(DIEGO, { inside: true, tiers: { cafe: 1 }, coins: -policy.economy_rewards.coins_per_message })
+    const poor = await talk(DIEGO, { inside: true, tiers: { cafe: 1 }, coins: -policy.economy_rewards.coins_per_message.typed })
     await poor.does('order', coffee.phrase, 'Un café')
     expect(screen.getByRole('status')).toHaveTextContent('In front of you: CoffeeOn the house')
   })

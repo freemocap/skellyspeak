@@ -167,3 +167,61 @@ fn a_talk_on_record_without_a_scene_goes_on_all_the_same() {
         sign.conversation_id
     );
 }
+
+#[test]
+fn whoever_writes_lines_for_the_learner_knows_where_it_is_and_what_there_is() {
+    let (_dir, workspace) = world();
+    let village = found_asleep(&workspace, "oaxaca-valley", None);
+    let around = |npc: &str, inside: bool| {
+        let village = look_around(&workspace).villages.remove(0);
+        let chat = talk_from(
+            &workspace,
+            &village.id,
+            &role(&village, npc).id,
+            inside,
+            None,
+        );
+        let (contact, conversation) = (chat.contact_id, chat.conversation_id);
+        super::around::around(
+            &workspace.connection,
+            &workspace.config,
+            &contact,
+            &conversation,
+        )
+        .unwrap()
+        .unwrap()
+    };
+    // The thorns between the two of them are named for what they are.
+    let mateo = around("greeter-neighbor", false);
+    let place = mateo.place.unwrap();
+    assert!(
+        place.contains("with thorns between the two of them"),
+        "{place}"
+    );
+    assert!(mateo.who.starts_with("Mateo, "), "{}", mateo.who);
+    assert!(mateo.bag.is_empty() && mateo.wares.is_empty());
+
+    thorns::clear(&workspace.connection, &village.id, &["plaza", "shop"]);
+    save_up(&workspace, 100);
+    let bought = buy(
+        &workspace,
+        &village.id,
+        "warm-loaf",
+        PurchaseMode::GestureAssisted,
+        "a-loaf",
+    );
+    bought.unwrap();
+    let shop = around("shopkeeper", true);
+    assert!(shop.place.unwrap().starts_with("inside the "));
+    // Things go by what people here call them as well.
+    assert!(
+        shop.bag.iter().any(|thing| thing.contains("(“")),
+        "{:?}",
+        shop.bag
+    );
+    assert!(!shop.wares.is_empty());
+
+    // Somebody the learner writes to from elsewhere stands in no village.
+    let nobody = super::around::around(&workspace.connection, &workspace.config, "nobody", "chat");
+    assert!(nobody.unwrap().is_none());
+}

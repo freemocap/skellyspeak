@@ -4,6 +4,7 @@ use crate::ai::transport::provider::Completion;
 mod fixtures;
 use fixtures::*;
 
+mod native_answer_lines;
 mod native_coach;
 mod native_feedback_context;
 mod native_gloss_repair;

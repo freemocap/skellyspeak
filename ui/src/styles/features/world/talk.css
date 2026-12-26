@@ -48,7 +48,11 @@
 .talk-head { position: relative; flex: none; color: var(--world-ink); font-family: var(--font-sans); }
 .talk-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-8); min-width: 0; padding: calc(var(--space-3) + var(--world-pixel)) var(--space-6) var(--space-3) var(--space-8); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); cursor: grab; touch-action: none; }
 [data-moving] .talk-top { cursor: grabbing; }
-.talk-top > .portrait { display: block; }
+.talk-face { position: relative; display: block; }
+.talk-face > .portrait { display: block; }
+/* A line was held out to them that answers nothing. */
+.talk-puzzled { position: absolute; z-index: var(--z-raised); inset-block-start: calc(-1 * var(--space-2)); inset-inline-end: calc(-1 * var(--space-4)); display: flex; animation: earned-hop var(--dur-slow) var(--ease-out); }
+.talk-puzzled[data-turned] { scale: -1 1; }
 .talk-about { min-width: 0; }
 .talk-about > strong { display: block; overflow: hidden; font-size: var(--type-body); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
 .talk-about > strong > small { margin-inline-start: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-regular); }
@@ -64,6 +68,8 @@
 .visit-hedge { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-7); vertical-align: middle; }
 .visit-hedge > span { display: inline-flex; }
 .visit-hedge > [data-mark='bloom'] > canvas { animation: earned-hop var(--dur-slow) var(--ease-out); }
+/* Loosened, it hangs by one end. */
+.visit-hedge > [data-loose] > canvas { rotate: 24deg; translate: 0 2px; opacity: 0.6; }
 
 /* On a phone it is the whole screen, and stays there. */
 .visiting[data-fixed] .talk-top { cursor: default; touch-action: auto; }
@@ -126,7 +132,6 @@
    Help that is open takes a row of its own above them. */
 .visiting .voice-panel[data-simple] .voice-controls { flex-wrap: wrap; row-gap: var(--space-3); }
 .visiting .voice-controls > .composer-activity { flex: 1 1 0; max-width: none; min-width: 0; min-height: 0; padding: 0; }
-.visiting .voice-panel[data-simple] .voice-type { margin-inline-start: 0; }
 .visiting .voice-controls .reply-help { flex: 1 0 100%; order: -1; margin: 0; white-space: normal; }
 .visiting .voice-controls .reply-help-folded { margin: 0; }
 .visiting .voice-controls .reply-help-open { padding-inline: var(--space-4); }
