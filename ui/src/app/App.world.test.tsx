@@ -191,6 +191,15 @@ it('holds a talk without a word aloud, by picking and by building', async () => 
   await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${coins} coins` }))
 })
 
+it('has the level of a talk in its settings, where the window has no room for it beside the name', async () => {
+  await start({ world: createWorldStandIn({ villages: ['oaxaca-valley'] }) })
+  await talkTo(named('home-neighbor'))
+  await until(() => expect(said('conversation-village-1:home-neighbor')).toHaveLength(1))
+  fireEvent.click(within(chat()).getByRole('button', { name: 'Conversation settings' }))
+  const settings = await until(() => screen.getByRole('dialog', { name: 'Conversation settings' }))
+  expect(within(within(settings).getByRole('region', { name: 'Difficulty' })).getByRole('combobox', { name: 'Difficulty' })).toBeInTheDocument()
+})
+
 it('holds a whole visit, from the first hello to the goodbye', async () => {
   await start({ world: createWorldStandIn({ villages: ['oaxaca-valley'] }) })
   const guide = named('guide')

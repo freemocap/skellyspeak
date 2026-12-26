@@ -143,8 +143,10 @@
 .visiting .voice-controls .reply-help-open { padding-inline: var(--space-4); }
 .visiting .voice-controls .reply-help-open > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* With the ways to answer in the same row, the rest of it is signs. */
+/* With the ways to answer in the same row, the rest of it is signs. The level of the talk is in its settings: beside the
+   name it would take the room of what the talk is about. */
 @container talk (max-width: 600px) {
+  .talk-tools > .chat-language-picker { display: none; }
   .visiting .voice-controls:has(.answer-switch) :is(.chat-coach, .answer-explain) > span { display: none; }
   .visiting .voice-controls:has(.answer-switch) .voice-lamp:is([data-tone='idle'], [data-tone='live']) .voice-lamp-word { display: none; }
 }

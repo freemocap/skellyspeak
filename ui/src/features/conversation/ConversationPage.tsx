@@ -938,7 +938,7 @@ export default function ConversationPage({
   )
 
   const conversationSettings = <ConversationSettings summary={settings?.auto_speak ? tr("Reading aloud") : undefined} open={settingsOpen} onOpenChange={setSettingsOpen} settings={settings} saving={savingReading} onToggle={toggleSetting}
-    nativePicker={nativePicker} ways={<WaysOffered />} difficulty={!visiting && difficultyPlace === 'settings' ? difficultyControl : undefined} showRomanization={showRomanization} exportDisabled={!currentChatId} onExport={() => setExportOpen(true)}
+    nativePicker={nativePicker} ways={<WaysOffered />} difficulty={(visiting ? compact : difficultyPlace === 'settings') ? difficultyControl : undefined} showRomanization={showRomanization} exportDisabled={!currentChatId} onExport={() => setExportOpen(true)}
     promptControls={!visiting && snapshot?.opening && details.conversation && <ConversationDirectionSettings conversationId={snapshot.conversationId} topics={snapshot.topicChoices} direction={details.conversation.settings.direction} />} />
 
   return (

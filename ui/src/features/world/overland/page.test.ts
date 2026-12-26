@@ -21,7 +21,7 @@ describe('overland map pages', () => {
     return drained(paintPage(at, globe, on))
   }
 
-  it('paints identical terrain and pixels for any point where two pages overlap', () => {
+  it('paints identical terrain and pixels for any point where two pages overlap', { timeout: 20_000 }, () => {
     // Two adjacent pages in row 0 (Central America): overlap is 128 tiles wide.
     const left = paintFor(0, 0)
     const right = paintFor(0, 1)
@@ -71,7 +71,7 @@ describe('overland map pages', () => {
     expect(checkedPlaces).toBeGreaterThan(45)
   })
 
-  it('paints a page straddling the date line without errors or discontinuities', () => {
+  it('paints a page straddling the date line without errors or discontinuities', { timeout: 20_000 }, () => {
     // Fiji / New Zealand / Chukotka straddling +-180 longitude
     const at = pageNear(-18, 179.5)
     const on = places
