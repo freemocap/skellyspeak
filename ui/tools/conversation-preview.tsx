@@ -14,6 +14,7 @@ import { ToolbarIcon } from '../src/components/controls/ToolbarIcon'
 import { DifficultySelect } from '../src/components/controls/DifficultySelect'
 import { ConversationHeader, type DifficultyPlace } from '../src/features/conversation/session/ConversationHeader'
 import { ConversationSettings } from '../src/features/conversation/session/ConversationSettings'
+import { WaysOffered } from '../src/features/conversation/composer/ways/WaysOffered'
 import { XpChip } from '../src/features/conversation/progress/XpChip'
 import { SkillEvidenceContext } from '../src/state/learning/useSkillEvidence'
 import { skillDemo } from '../src/domain/learning/catalog/skillDemo'
@@ -310,7 +311,7 @@ function Preview() {
       <section className="chat">
         <ConversationHeader error={null} leading={<button type="button" className="chat-conversations" aria-label="Conversations" title="Conversations" onClick={() => setNotice('Conversations')}><ToolbarIcon name="menu" size={17} /></button>} persona={<PersonaPicker choices={[{id:'uxia',name:'Uxía Castro',symbol:'🌺'}]} currentId="uxia" busy={false} open={partnerMenu} onOpenChange={setPartnerMenu} onSelect={() => {}} onEdit={() => setNotice('Partner profile')} onCreate={() => setNotice('New partner')} />}
           difficulty={difficulty} onDifficultyPlace={setDifficultyPlace}>
-          <div className="chat-heading-actions"><SkillEvidenceContext value={{ snapshot: skillDemo, error: null }}><XpChip chatId="preview-conversation" onOpen={section => setNotice(`Progress: ${section}`)} /></SkillEvidenceContext><ConversationSettings summary={quick.auto_speak ? 'Reading aloud' : undefined} open={configOpen} onOpenChange={setConfigOpen} settings={quick} saving={false} showRomanization
+          <div className="chat-heading-actions"><SkillEvidenceContext value={{ snapshot: skillDemo, error: null }}><XpChip chatId="preview-conversation" onOpen={section => setNotice(`Progress: ${section}`)} /></SkillEvidenceContext><ConversationSettings summary={quick.auto_speak ? 'Reading aloud' : undefined} open={configOpen} onOpenChange={setConfigOpen} settings={quick} saving={false} ways={<WaysOffered />} showRomanization
             onToggle={async (key, value) => setQuick(current => ({ ...current, [key]: value ?? !current[key] }))}
             nativePicker={<label><span>Explanation language</span><select className="chat-language-picker"><option>English</option></select></label>} difficulty={difficultyPlace === 'settings' ? difficulty : undefined}
             exportDisabled={false} onExport={() => setNotice('Conversation YAML')} /><button type="button" className="chat-new" aria-label="New conversation" title="New conversation" onClick={() => setOpening(true)}><ToolbarIcon name="plus" size={17} /></button></div>

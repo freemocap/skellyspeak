@@ -8,7 +8,7 @@ import type { Preferences } from '../../generated/contracts'
 vi.mock('../../domain/input/back', () => ({ openOverlay: () => () => {} }))
 const demoLanguage = (code: string, direction: 'ltr' | 'rtl', varietyId: string) => ({
   code, name: code, endonym: code, base: code, defaultVariety: varietyId, fontScale: 1, direction, languageTag: code.slice(0, 2), romanization: null, transcriptionLanguage: null,
-  greeting: { text: '', romanized: null }, partner: { name: '', romanizedName: null, vibe: [] },
+  greeting: { text: '', romanized: null }, partner: { name: '', romanizedName: null, vibe: [] }, support: { level: 'full' as const, hears: 'well' as const, misheard: 5, speaks: true, writes: true },
   varieties: [{ id: varietyId, label: varietyId, direction, fontScale: 1, romanization: null, transcriptionLanguage: null }],
 })
 const demoLanguages = [demoLanguage('spanish', 'ltr', 'spanish-spain'), demoLanguage('arabic', 'rtl', 'arabic-levantine'), demoLanguage('english', 'ltr', 'english-united-states')]

@@ -23,7 +23,10 @@ import { ToolbarIcon } from '../../components/controls/ToolbarIcon'
 import { NewPersonaDialog } from './partners/NewPersonaDialog'
 import { PersonaPicker } from './partners/PersonaPicker'
 import { useConversationDetails } from './session/useConversationDetails'
-import { ComposerInput } from './composer/ComposerInput'
+import { AnswerComposer } from './composer/ways/AnswerComposer'
+import type { WaysPay } from './composer/ways/AnswerKey'
+import { useAnswering } from './composer/ways/useAnswering'
+import { WaysOffered } from './composer/ways/WaysOffered'
 import { ErrorDetails } from '../../components/feedback/ErrorDetails'
 import { RequestFailure } from './messages/RequestFailure'
 import { ReceivedText } from './messages/PendingBubble'
@@ -113,6 +116,7 @@ export default function ConversationPage({
   aside,
   overture,
   onMoment,
+  pays = null,
 }: {
   active: boolean
   /// `visit` is the window a conversation with a villager is held in, over their village:
@@ -126,6 +130,8 @@ export default function ConversationPage({
   overture?: string | null
   /// What was said last and who is doing what, for the village to show.
   onMoment?: (moment: TalkMoment) => void
+  /// What each way to answer brings, where messages bring anything.
+  pays?: WaysPay | null
   /// The explanation-language picker, kept in the conversation settings panel.
   nativePicker: ReactNode
   mobileSurface: MobileLocation
@@ -194,7 +200,6 @@ export default function ConversationPage({
   const [difficultyPlace, setDifficultyPlace] = useState<DifficultyPlace>('header')
   // Panel reload counter: bumped when the coach thread is reset externally.
   const [threadReload, setThreadReload] = useState(0)
-
 
   const streamRef = useRef<HTMLDivElement | null>(null)
   const breakRef = useRef<HTMLDivElement | null>(null)
@@ -314,8 +319,6 @@ export default function ConversationPage({
   // header picker, so nothing here can overwrite this one by accident.
   function targetLanguageLabel(id: string) { return details.directory?.languages.find(item => item.id === id)?.name ?? id }
 
-
-
   useEffect(() => {
     logInfo('[guided] page mounted, isTauri =', isTauri)
     // A settings **save** supersedes the missing-provider banner. The revision is
@@ -398,7 +401,6 @@ export default function ConversationPage({
     useNavigationStore.getState().draftReadingQuestion(null)
   }, [readingQuestion, active, currentChatId, readingSettingsBusy, readingOverlay])
 
-
   const onBubbleTap = useCallback(
     (id: number) => {
       setPinnedId(id)
@@ -436,6 +438,7 @@ export default function ConversationPage({
     if (editing === null && fromDraft) {
       setInput('')
       inputEvidence.current = unreportedInput()
+      answering.clear()
     }
     const submittedDraftRevision = inputRevision.current
     let acceptedTurnId: string | null = null
@@ -524,7 +527,7 @@ export default function ConversationPage({
   async function send(text: string) {
     const message = text.trim()
     if (!message || acceptingSend.current || (occupied && editingTurnId === null)) return
-    const provenance = { ...inputEvidence.current, revision: editingTurnId !== null }
+    const provenance = { ...answering.made(message), revision: editingTurnId !== null }
     stopSpeechRef.current()
     if (editingTurnId !== null) {
       const turn = turns.find(item => item.id === editingTurnId)
@@ -629,17 +632,6 @@ export default function ConversationPage({
   const answered = activeTurns.filter(turn => turn.user !== null && turn.assistant?.messageId).length
   useEffect(() => { if (partnerId !== undefined) onPartnerChange?.({ conversationId: currentChatId, contactId: partnerId, replies: answered }) }, [onPartnerChange, currentChatId, partnerId, answered])
 
-  /** Adds a line that help offered to the message, and notes that it was helped. */
-  const addLine = useCallback((text: string, source: 'suggestion' | 'scaffold') => {
-    inputEvidence.current = { ...inputEvidence.current, [source]: true }
-    setInput(previous => previous.trim() ? `${previous.trimEnd()} ${text}` : text)
-    composer.current?.querySelector<HTMLTextAreaElement>('.field')?.focus()
-  }, [setInput])
-  useEffect(() => {
-    onWriteReady?.((text, whole) => addLine(text, whole ? 'suggestion' : 'scaffold'))
-    return () => onWriteReady?.(null)
-  }, [onWriteReady, addLine])
-
   const savingReading = useSettingsStore((state) => state.savingPreference)
   const toggleSetting = useSettingsStore((state) => state.setPreference)
 
@@ -649,7 +641,6 @@ export default function ConversationPage({
   const nativeLanguageName = nativeLanguage ? languageLabel(nativeLanguage, tr.locale) : ''
   const romanized = Boolean(targetLanguage?.romanization)
   const pinnedTurn = activeTurns.find(t => t.id === (pinnedId ?? latestAssistantId) && t.assistant) ?? null
-
 
   const mic = useMicRecorder({
     owner: active && currentChatId ? { kind: 'conversation', id: currentChatId } : null,
@@ -670,6 +661,11 @@ export default function ConversationPage({
       } else logWarn('[mic] transcription was empty (silence?)')
     },
   })
+  const answering = useAnswering({
+    language: targetLanguage, device: settings ? settings.microphone_device_id : undefined, recording: mic.recording, editing: editingTurnId !== null,
+    evidence: inputEvidence, onInput: setInput, field: () => composer.current?.querySelector<HTMLTextAreaElement>('.field') ?? null, about: `${currentChatId} ${latestAssistantId}`, onTakeReady: onWriteReady,
+    submit: (text, evidence) => { if (!occupied) void submitText(text, evidence, undefined, null, null, false) },
+  })
   // With Auto-send a recording is sent the moment it stops, so its message holds
   // its place while it is transcribed. A failed take keeps it, with Retry sending
   // the same audio again; a take whose text went to the draft, or that held no
@@ -689,10 +685,10 @@ export default function ConversationPage({
   const takeFailed = take?.state === 'failed' ? take : null
   const speech = useMessageSpeech(snapshot, currentChatId, Boolean(settings?.auto_speak), active, settings?.tts_rate ?? 1, (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000, mic.recording || mic.transcribing)
   stopSpeechRef.current = () => { speech.stop(); interruptSpeech() }
-  const doing = mic.recording ? 'recording' : speech.phase === 'playing' ? 'speaking' : unanswerable ? null : occupied || pendingReply || mic.transcribing ? 'thinking' : null
+  const doing = mic.recording ? 'recording' : speech.phase === 'playing' ? 'speaking' : unanswerable ? null : occupied || pendingReply || mic.transcribing ? 'thinking' : answering.puzzled ? 'puzzled' : null
   useEffect(() => {
-    onMoment?.({ theirs: foretold ? { turn: 0, text: foretold } : theirText === null ? null : { turn: theirTurn, text: theirText }, mine: myText === null ? null : { turn: myTurn, text: myText }, doing })
-  }, [onMoment, foretold, theirTurn, theirText, myTurn, myText, doing])
+    onMoment?.({ theirs: foretold ? { turn: 0, text: foretold } : theirText === null ? null : { turn: theirTurn, text: theirText }, mine: myText === null ? null : { turn: myTurn, text: myText }, doing, way: answering.way })
+  }, [onMoment, foretold, theirTurn, theirText, myTurn, myText, doing, answering.way])
   const toggleMic = () => { stopSpeechRef.current(); void mic.toggleMic() }
   // Tap or Hold: in Hold the microphone records while the pad is held down.
   const [voiceMode, setVoiceMode] = useState<'tap' | 'hold'>('tap')
@@ -718,9 +714,6 @@ export default function ConversationPage({
   const [replyHelpHeight, setReplyHelpHeight] = useStoredSize('reply-help')
   const uiDirection = useUiDirection()
   const recorder = useRecorderLayout('chat', uiDirection)
-
-
-
 
   // Where the docked coach panel does not fit (compact and narrow), the coach
   // covers the conversation as a sheet: Back, Escape, the scrim and its close
@@ -750,7 +743,7 @@ export default function ConversationPage({
   const replyHelp = (turn = latestTurn, inline = false) => (
     <ConversationErrorScope conversationId={snapshot?.conversationId} turn={turn?.execution}>
       <TurnReplyHelp inline={inline} turn={turn} conversationId={snapshot?.conversationId} onAsk={askCoach} busy={sending}
-        onUse={addLine} />
+        onUse={answering.use} />
     </ConversationErrorScope>
   )
   // A new conversation's voice panel suggests the authored greeting to say.
@@ -769,6 +762,9 @@ export default function ConversationPage({
   const traySlot = <div className="ai-tray-slot" ref={active && !coachCovers ? aiTraySlot : undefined} />
   const coachButton = <button type="button" className="chat-coach" aria-label={tr("Coach")} aria-expanded={coachCovers} onClick={() => openCoach()}>
     <ToolbarIcon name="idea" size={15} /><span>{tr("Coach")}</span></button>
+  // On the very first level everything says what it means.
+  const easy = details.conversation?.settings.difficulty === 'absolute_zero'
+  const microphoneBusy = !settings || mic.starting || mic.recording || mic.transcribing
   const chatComposer = (
         <div className="composer" data-editing={editingTurnId !== null ? "" : undefined} ref={composer}
           data-voice-sized={voiceHeight === null ? undefined : ""} style={voiceHeight === null ? undefined : { '--chat-voice-height': `${Math.round(voiceHeight)}px` } as CSSProperties}>
@@ -805,16 +801,21 @@ export default function ConversationPage({
               stays with the conversation. */}
           <ResizeHandle className="composer-voice-resize" label={tr("Resize the recording panel")} axis="y" grow={-1} size={voiceHeight} min={150} max={640}
             measure={() => composer.current?.querySelector('.composer-voice')?.getBoundingClientRect().height ?? 0} onResize={setVoiceHeight} />
-          <ComposerInput simple={compact} beside={compact && <>{composerActivity}{replyHelp()}{coachButton}</>} stream={mic.recording ? <LiveRecording source={mic.waveSource} spectrum={mic.spectrum} time={recorder.time} /> : null} prompt={greetingPrompt}
-            layout={recorder} mode={voiceMode} onMode={setVoiceMode} onHoldStart={holdStart} onHoldEnd={holdEnd} onAutoSend={() => void toggleSetting('auto_send')}
-            microphoneSelector={<MicrophoneSelector value={settings?.microphone_device_id ?? null} disabled={!settings || mic.starting || mic.recording || mic.transcribing}
-              onChange={microphone_device_id => { void useSettingsStore.getState().update(current => ({ ...current, microphone_device_id }), 'Changing microphone') }} />}
-            microphoneCheck={<MicrophoneCheck device={settings?.microphone_device_id ?? null} disabled={!settings || mic.starting || mic.recording || mic.transcribing} />}
-            device={settings ? settings.microphone_device_id : undefined} silentTake={mic.silentTake !== null} onDismissSilentTake={mic.dismissSilentTake} micShortcut={settings?.shortcuts.mic} input={input} available={isTauri && connection?.configured === true} sending={editingTurnId !== null ? acceptingSend.current || acceptedEditSource !== null : occupied}
-            health={mic.health} deviceLabel={mic.deviceLabel} starting={mic.starting} recording={mic.recording} transcribing={mic.transcribing} autoSend={settings?.auto_send ?? false}
-            targetLanguageTag={targetLanguage?.languageTag} targetLanguageName={targetLanguage?.endonym ?? ''}
-            onInput={setInput} onSend={text => { void send(text) }}
-            onDiscardRecording={mic.cancel} onToggleRecording={toggleMic} />
+          <AnswerComposer answering={answering} active={active} busy={occupied} pays={pays}
+            message={latestTurn?.assistant?.messageId ? { id: latestTurn.assistant.messageId, lines: latestTurn.assistant.lines } : null}
+            script={{ lang: targetLanguage?.languageTag, dir: rtl ? 'rtl' : 'ltr', latin: showRomanization && (easy || settings?.always_romanize === true) }} easy={easy}
+            greeting={greeting ?? null} beside={compact && <>{composerActivity}{replyHelp()}{coachButton}</>} voice={{
+              simple: compact, prompt: greetingPrompt, stream: mic.recording ? <LiveRecording source={mic.waveSource} spectrum={mic.spectrum} time={recorder.time} /> : null,
+              layout: recorder, mode: voiceMode, onMode: setVoiceMode, onHoldStart: holdStart, onHoldEnd: holdEnd, autoSend: settings?.auto_send ?? false, onAutoSend: () => void toggleSetting('auto_send'),
+              microphoneSelector: <MicrophoneSelector value={settings?.microphone_device_id ?? null} disabled={microphoneBusy}
+                onChange={microphone_device_id => { void useSettingsStore.getState().update(current => ({ ...current, microphone_device_id }), 'Changing microphone') }} />,
+              microphoneCheck: <MicrophoneCheck device={settings?.microphone_device_id ?? null} disabled={microphoneBusy} />,
+              device: settings ? settings.microphone_device_id : undefined, silentTake: mic.silentTake !== null, onDismissSilentTake: mic.dismissSilentTake, micShortcut: settings?.shortcuts.mic,
+              input, available: isTauri && connection?.configured === true, sending: editingTurnId !== null ? acceptingSend.current || acceptedEditSource !== null : occupied,
+              health: mic.health, deviceLabel: mic.deviceLabel, starting: mic.starting, recording: mic.recording, transcribing: mic.transcribing,
+              targetLanguageTag: targetLanguage?.languageTag, targetLanguageName: targetLanguage?.endonym ?? '',
+              onInput: setInput, onSend: text => { void send(text) }, onDiscardRecording: mic.cancel, onToggleRecording: toggleMic,
+            }} />
         </div>
   )
 
@@ -908,7 +909,7 @@ export default function ConversationPage({
   const difficultyControl = details.conversation && <DifficultySelect value={!snapshot?.opening && startConfiguration ? startConfiguration.difficulty : details.conversation.settings.difficulty} saving={details.saving} onChange={async difficulty => { if (!snapshot?.opening && startConfiguration && currentChatId) setStartDraft({ id: currentChatId, value: { ...startConfiguration, difficulty } }); else await details.saveDifficulty(difficulty) }} />
 
   const conversationSettings = <ConversationSettings summary={settings?.auto_speak ? tr("Reading aloud") : undefined} open={settingsOpen} onOpenChange={setSettingsOpen} settings={settings} saving={savingReading} onToggle={toggleSetting}
-    nativePicker={nativePicker} difficulty={visiting || difficultyPlace === 'settings' ? difficultyControl : undefined} showRomanization={showRomanization} exportDisabled={!currentChatId} onExport={() => setExportOpen(true)}
+    nativePicker={nativePicker} ways={<WaysOffered />} difficulty={visiting || difficultyPlace === 'settings' ? difficultyControl : undefined} showRomanization={showRomanization} exportDisabled={!currentChatId} onExport={() => setExportOpen(true)}
     promptControls={!visiting && snapshot?.opening && details.conversation && <ConversationDirectionSettings conversationId={snapshot.conversationId} topics={snapshot.topicChoices} direction={details.conversation.settings.direction} />} />
 
   return (

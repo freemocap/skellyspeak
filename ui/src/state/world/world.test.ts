@@ -38,7 +38,7 @@ describe('reading the world', () => {
     await world().load()
     stand.understand(KEEPER)
     await world().refresh()
-    expect(world().snapshot?.coinBalance).toBe(100 + pay.coins_per_message)
+    expect(world().snapshot?.coinBalance).toBe(100 + pay.coins_per_message.typed)
   })
 })
 

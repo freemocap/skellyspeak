@@ -51,6 +51,7 @@
 @import './features/conversation/workspace.css';
 @import './features/conversation/messages.css';
 @import './features/conversation/composer.css';
+@import './features/conversation/answer-ways.css';
 @import './features/conversation/record.css';
 @import './features/conversation/reply-help.css';
 @import './features/conversation/header.css';

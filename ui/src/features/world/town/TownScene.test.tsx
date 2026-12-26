@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { asking, phrasesFor } from '../../../domain/world/phrasebook'
-import { talkIn } from '../../../domain/world/talk'
+import { QUIET, talkIn } from '../../../domain/world/talk'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bundledLanguages } from '../../../../tests/fixtures/languages'
@@ -211,7 +211,7 @@ describe('coming back from somebody', () => {
   it('is told so only then, however long the talk still went on', async () => {
     await open()
     const news = `You finished a visit with ${named('shopkeeper')}.`
-    hold({ npcId: KEEPER, moment: { theirs: null, mine: null, doing: null }, covered: { left: 0, right: 400, bottom: 0 } })
+    hold({ npcId: KEEPER, moment: { theirs: null, mine: null, doing: null, way: 'said' }, covered: { left: 0, right: 400, bottom: 0 } })
     for (let said = 0; said < whole; said += 1) stand.understand(KEEPER)
     await refresh()
     await pass(6)
@@ -433,7 +433,7 @@ describe('a village that thorns have', () => {
   it('lets go one patch at a time, and of the whole square with the last', async () => {
     // The visit with the guide took three of them.
     await open({ asleep: true }, () => { visit('guide') })
-    hold({ npcId: FRIEND, moment: { theirs: null, mine: null, doing: null }, covered: { left: 0, right: 400, bottom: 0 } })
+    hold({ npcId: FRIEND, moment: { theirs: null, mine: null, doing: null, way: 'said' }, covered: { left: 0, right: 400, bottom: 0 } })
     for (let gone = policy.visits.guide_replies + 1; gone < patches('plaza'); gone += 1) {
       await understood(FRIEND)
       expect(stuck()).toHaveLength(1)
@@ -453,7 +453,7 @@ describe('a village that thorns have', () => {
 
   it('shows thorns that let go behind the learner once the talk is over', async () => {
     await open({ asleep: true })
-    const moment = { theirs: null, mine: null, doing: null }
+    const moment = QUIET
     hold({ npcId: GUIDE, moment, covered: { left: 0, right: 400, bottom: 0 } })
     await understood(GUIDE)
     await pass(3)
@@ -662,7 +662,7 @@ describe('the café', () => {
     await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(DIEGO, inTheirPlace))
     await inside(cafe)
     // Nobody at the tables talks into that.
-    hold({ npcId: DIEGO, moment: { theirs: { turn: 0, text: '¿Café o té?' }, mine: null, doing: null }, covered: { left: 0, right: 400, bottom: 0 } })
+    hold({ npcId: DIEGO, moment: { theirs: { turn: 0, text: '¿Café o té?' }, mine: null, doing: null, way: 'said' }, covered: { left: 0, right: 400, bottom: 0 } })
     await pass(12)
     expect(heard()).toHaveLength(0)
   })
@@ -689,14 +689,14 @@ describe('the bag', () => {
     const bag = screen.getByRole('dialog', { name: 'Bag and coins' })
     expect(within(bag).getByRole('list', { name: 'In your bag' })).toHaveTextContent(LOAF.label)
     const rows = within(within(bag).getByRole('region', { name: 'Latest' })).getAllByRole('row').map(row => row.textContent)
-    expect(rows).toEqual([`Shopping-${LOAF.base_cost}`, `Message+${policy.economy_rewards.coins_per_message}`])
+    expect(rows).toEqual([`Shopping-${LOAF.base_cost}`, `Message+${policy.economy_rewards.coins_per_message.typed}`])
     press('How the village works', bag)
     expect(onRules).toHaveBeenCalledOnce()
   })
 })
 
 describe('a conversation held in a window over the village', () => {
-  const moment = { theirs: { turn: 1, text: '¿Cómo te llamas?' }, mine: null, doing: 'speaking' } as const
+  const moment = { theirs: { turn: 1, text: '¿Cómo te llamas?' }, mine: null, doing: 'speaking', way: 'said' } as const
   const bubbles = () => [...inTown().querySelectorAll('.speech')].map(bubble => bubble.textContent)
 
   it('has what is said over their head, where there is room for it', async () => {

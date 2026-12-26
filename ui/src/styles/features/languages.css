@@ -23,6 +23,10 @@
 .language-status > span { padding: 0 var(--space-4); border-radius: var(--radius-sm); font-size: var(--type-ui); line-height: var(--leading-relaxed); background: var(--line-soft); color: var(--ink-2); text-transform: capitalize; }
 .language-status > [data-review=needs_review] { background: var(--warning-tint); color: var(--warning-ink); text-transform: none; }
 .language-status > [data-review]:not([data-review=needs_review]) { background: var(--success-tint); color: var(--success-ink); text-transform: none; }
+/* How far the language is supported, and in the same line what that comes from. */
+.language-support { align-items: baseline; font-size: var(--type-ui); }
+.language-support > [data-support] { font-weight: var(--weight-semibold); text-transform: none; }
+.language-support > [data-support=full] { background: var(--success-tint); color: var(--success-ink); }
 .language-content > section { min-width: 0; padding: var(--space-8); border: var(--border-width) solid var(--line); border-radius: var(--radius-lg); background: var(--sheet); }
 .language-content h3 { margin: 0 0 var(--space-6); font-size: var(--type-title); font-weight: var(--weight-semibold); }
 .language-content h5 { margin-block: var(--space-4) var(--space-2); font-size: var(--type-ui); }

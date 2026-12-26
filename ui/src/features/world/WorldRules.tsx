@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { difficultyLabel } from '../../components/controls/DifficultySelect'
 import { useI18n } from '../../components/localization/i18n'
 import { DIFFICULTY_LEVELS, type WorldCatalog } from '../../generated/contracts'
-import { Coins } from './Counters'
+import { byWay, Coins } from './Counters'
 import { tierOf } from './residents'
 import { ScenePanel } from './ScenePanel'
 import { Story } from './Story'
@@ -29,10 +29,11 @@ export function WorldRules({ catalog, onClose }: { catalog: WorldCatalog; onClos
       [tr('A villager understands your reply'), patches(1)],
       [tr('A whole visit, whatever was understood, at least'), patches(thorns.whole_visit_at_least)],
       [tr('Left for a talk with whoever is stuck there'), patches(thorns.left_for_their_own_talk)],
+      [tr('Answers you pick that let go of one patch together'), tr.number(thorns.picked_lines_per_patch)],
       ...catalog.templates.location_archetypes.filter(place => place.thorns > 0).map((place): Rule => [tr(tierOf(place, 1).name), patches(place.thorns)]),
     ]}>{tr('They let go around whoever you talk with, or around the next place once theirs is open.')}</RuleTable>
     <RuleTable title={tr('Earning coins')} rows={[
-      [tr('A message gets an answer'), <Coins amount={pay.coins_per_message} />],
+      ...byWay(tr, pay.coins_per_message).map(([label, amount]): Rule => [label, <Coins amount={amount} />]),
       [tr('You correct your own message'), <Coins amount={pay.coins_per_self_repair} />],
       [tr('You look something up'), <Coins amount={pay.coins_per_lookup} />],
       [tr('You look into what the AI did'), <Coins amount={pay.coins_per_inspection} />],

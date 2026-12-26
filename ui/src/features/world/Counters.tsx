@@ -1,4 +1,5 @@
 import { useI18n } from '../../components/localization/i18n'
+import type { MessageCoins } from '../../generated/contracts'
 import { Glyph } from './PixelArt'
 
 /** Beyond this many, hearts are counted rather than drawn. */
@@ -13,6 +14,15 @@ export function Coins({ amount, signed = false, small = false }: { amount: numbe
     <span>{tr.number(amount, signed ? { signDisplay: 'always' } : undefined)}</span>
   </span>
 }
+
+/** What an answer brings, by how it was made. */
+export const byWay = (tr: ReturnType<typeof useI18n>, pay: MessageCoins): [string, number][] => [
+  [tr('You say your answer aloud'), pay.said],
+  [tr('You type your answer'), pay.typed],
+  [tr('You build your answer out of words'), pay.built],
+  [tr('You pick your answer'), pay.picked],
+  [tr('You pick it after a line that did not answer'), pay.picked_after_a_miss],
+]
 
 /** How far the thorns have let go of a place: as many patches as did, out of so many.
  * What holds them says so in words. */

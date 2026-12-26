@@ -67,6 +67,8 @@ export type PersonaReaction = import('./generated/contracts').PartnerReaction
 /// transient by definition and never written to disk.
 export interface StoredTurn {
   userMessageId?: string
+  /** How the learner made their message, where that is on record. */
+  way?: import('./generated/contracts').AnswerWay | null
   assessmentState?: string | null
   assessmentError?: string | null
   feedbackState?: string | null
@@ -147,6 +149,7 @@ export interface Scaffolds {
 
 export interface GuidedTurnResult {
   help?: import('./domain/conversation/reply-help').ReplyHelpView
+  lines?: import('./domain/conversation/answer-lines').AnswerLinesView
   assistance?: import('./generated/contracts').ReplyAssistance
   explanationsState?: string | null
   explanationsError?: string | null

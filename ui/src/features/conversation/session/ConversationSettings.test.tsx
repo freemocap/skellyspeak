@@ -10,7 +10,7 @@ import { ConversationSettings } from './ConversationSettings'
 function Fixture({ settings = null, onToggle = vi.fn(), saving = false, difficulty }: { settings?: Settings | null; onToggle?: (key: string) => Promise<void>; saving?: boolean; difficulty?: ReactNode }) {
   const [open, setOpen] = useState(false)
   return <ConversationSettings open={open} onOpenChange={setOpen} settings={settings} saving={saving}
-    onToggle={onToggle} nativePicker={null} showRomanization difficulty={difficulty}
+    onToggle={onToggle} nativePicker={null} ways={null} showRomanization difficulty={difficulty}
     exportDisabled onExport={vi.fn()} />
 }
 

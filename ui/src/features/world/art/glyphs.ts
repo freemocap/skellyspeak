@@ -36,6 +36,8 @@ const DRAWINGS = {
   // A reply that has been given, and one still to come.
   said: ['yyyyyyyyo', 'yYYYYYYYo', 'yYYYYYYYo', 'yYYYYYYYo', 'ooYYYoooo', '..Yoo....', '..o......'],
   unsaid: ['lllllllll', 'lUUUUUUUl', 'lUuuuuuul', 'lUuuuuuul', 'llluullll', '..lul....', '..ll.....'],
+  // Somebody has not understood what that has to do with anything.
+  puzzled: ['.YYYYY.', 'YYoooYY', 'YYo..YY', '....YYo', '...YYo.', '..YYo..', '..YYo..', '.......', '..YYo..', '..YYo..'],
   // A window spread out, and one put back among others.
   grow: ['mmmmmmmmm', 'mmmmmmmmm', 'm.......m', 'm.......m', 'm.......m', 'm.......m', 'nnnnnnnnn'],
   shrink: ['..mmmmmmm', '..mmmmmmm', '..m.....m', 'mmmmmmm.m', 'mmmmmmm.m', 'm.....mnn', 'm.....m..', 'nnnnnnn..'],

@@ -1,14 +1,20 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
 import { ToolbarIcon } from '../../../components/controls/ToolbarIcon'
 import type { MicrophoneHealth } from '../../../domain/audio/microphone-health'
 import { VoicePanel } from '../../../components/media/VoicePanel'
 import type { RecorderLayout } from '../../../components/media/useRecorderLayout'
+import { readOut, type Offered } from './ways/useAnswering'
 interface ComposerInputProps {
-  /** Only the microphone and typing in reach; the rest waits in the recording settings. */
+  /** Only the microphone in reach; the rest waits in the recording settings. */
   simple?: boolean
-  /** What else belongs in the row of controls, before Type. */
+  /** What else belongs in the row of controls, and what stands at its end. */
   beside?: ReactNode
+  after?: ReactNode
+  /** A line to read aloud. It stays in sight while the microphone listens. */
+  offered?: Offered | null
+  /** Sends it without its being said. */
+  onSendUnsaid?: () => void
   transcriptionWarning?: string
   /** The live stream while recording, the waveform over the spectrogram; it fills the panel's face. */
   stream?: ReactNode
@@ -49,25 +55,21 @@ interface ComposerInputProps {
   onToggleRecording: () => void
 }
 
-/** Chat's voice panel: microphone first, typing on request. A transcript lands
- * in the face as an editable draft with its own Send; Auto-send skips the draft.
+/** Chat's voice panel. A transcript lands in the face as an editable draft with
+ * its own Send; Auto-send skips the draft. Typing has a panel of its own.
  * Recording and request ownership stay with the caller. Chat's Auto (pause to
  * finish each line) needs native work, so it is shown and marked “Coming soon”. */
-export function ComposerInput({ simple = false, beside, input, available, sending, starting = false, health, deviceLabel, recording, transcribing, autoSend, onAutoSend, mode = 'tap', onMode, onHoldStart, onHoldEnd, microphoneSelector, microphoneCheck, device, silentTake, onDismissSilentTake, layout,
+export function ComposerInput({ simple = false, beside, after, offered = null, onSendUnsaid, input, available, sending, starting = false, health, deviceLabel, recording, transcribing, autoSend, onAutoSend, mode = 'tap', onMode, onHoldStart, onHoldEnd, microphoneSelector, microphoneCheck, device, silentTake, onDismissSilentTake, layout,
   transcriptionWarning, targetLanguageTag, targetLanguageName, stream, prompt, micShortcut, onInput, onSend, onDiscardRecording, onToggleRecording,
 }: ComposerInputProps) {
   const tr = useI18n()
-  const inputRef = useRef<HTMLTextAreaElement>(null)
-  const [typing, setTyping] = useState(false)
-  // The draft shows while there is text or the learner asked to type; the
-  // stream takes its place while the microphone records.
-  const drafting = !recording && (typing || input.length > 0)
-  useEffect(() => { if (typing) inputRef.current?.focus({ preventScroll: true }) }, [typing])
+  // The draft shows while there is text; the stream takes its place while the
+  // microphone records.
+  const drafting = !recording && input.length > 0
   const canSend = available && !sending && !starting && !recording && !transcribing && input.trim().length > 0
   const padLabel = recording ? (autoSend ? tr("Stop and send recording") : tr("Stop and transcribe recording")) : tr("Record audio")
   const draft = <form className="voice-draft" onSubmit={event => { event.preventDefault(); if (canSend) onSend(input) }}>
     <textarea
-      ref={inputRef}
       rows={1}
       aria-label={tr("Message")}
       title={tr("Shift+Enter: new line")}
@@ -89,16 +91,19 @@ export function ComposerInput({ simple = false, beside, input, available, sendin
     />
     <div className="voice-draft-actions">
       <button type="button" className="voice-draft-discard" aria-label={tr("Discard")} title={tr("Discard")} disabled={!input.trim() || sending}
-        onClick={() => { onInput(''); setTyping(false) }}><ToolbarIcon name="trash" size={16} /></button>
+        onClick={() => onInput('')}><ToolbarIcon name="trash" size={16} /></button>
       <button type="submit" className="voice-send" aria-label={tr("Send")} title={tr("Enter: send")} disabled={!canSend}>↑</button>
     </div>
   </form>
+  const reading = offered && <p className="voice-script" lang={targetLanguageTag} dir="auto">{readOut(offered)}</p>
+  const line = reading && <div className="voice-offered"><small>{tr('Read it aloud')}</small>{reading}
+    {offered.whole && <button type="button" className="voice-unsaid" disabled={!available || sending} aria-label={tr('Send it without saying it')} title={tr('Send it without saying it')} onClick={onSendUnsaid}><ToolbarIcon name="send" size={15} /></button>}</div>
   const autoSendSwitch = <label className="voice-switch"><input type="checkbox" checked={autoSend} disabled={!onAutoSend}
     onChange={event => onAutoSend?.(event.target.checked)} />{tr("Auto-send")}</label>
   return (
     <>
       <VoicePanel simple={simple} settings={simple ? autoSendSwitch : undefined} label={tr("Message")} className="composer-voice" health={health} deviceLabel={deviceLabel} starting={starting} phase={starting ? 'preparing' : recording ? 'recording' : transcribing ? 'working' : 'ready'}
-        face={recording ? stream ?? null : drafting ? draft : null} prompt={prompt}
+        face={recording ? reading ? <div className="voice-reading">{reading}{stream}</div> : stream ?? null : drafting ? draft : line} prompt={prompt}
         mode={mode} onMode={next => { if (next !== 'auto') onMode?.(next) }} laterModes={['auto']} modesDisabled={starting || recording || transcribing || !onMode}
         onDiscard={onDiscardRecording}
         pad={{ label: padLabel, title: micShortcut ? `${padLabel} · ${micShortcut}` : padLabel, disabled: !available || sending || transcribing || (starting && mode !== 'hold'),
@@ -106,9 +111,8 @@ export function ComposerInput({ simple = false, beside, input, available, sendin
         microphoneSelector={microphoneSelector} microphoneCheck={microphoneCheck} device={device} silentTake={silentTake} onDismissSilentTake={onDismissSilentTake} layout={layout}
         controls={<>
           {beside}
-          <button type="button" className="voice-mini voice-type" aria-pressed={drafting} disabled={starting || recording || !available}
-            onClick={() => setTyping(value => !value)}><ToolbarIcon name="keyboard" size={15} /><span>{tr("Type")}</span></button>
           {!simple && autoSendSwitch}
+          {after}
         </>} />
       {transcriptionWarning && <div className="transcription-warning" role="note">{transcriptionWarning}</div>}
     </>

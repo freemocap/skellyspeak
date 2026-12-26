@@ -21,7 +21,9 @@ import { useUiDirection } from '../../../components/localization/useUiDirection'
  * feedback; under the bubble, one quiet line holds the verdict (how many
  * errors the coach flagged, or Clean), Fix it and `reward` (the message's
  * XP). The verdict opens the same feedback. */
-export function MessageFeedback({ graphTargets, requests, id, text, conversationFeedback, feedback, decision, error, reviewing, onEdit, onAsk, onControl, bubble, reward, analysis, skills, onRetry, feedbackContext, onAddContext }: {
+export function MessageFeedback({ picked = false, graphTargets, requests, id, text, conversationFeedback, feedback, decision, error, reviewing, onEdit, onAsk, onControl, bubble, reward, analysis, skills, onRetry, feedbackContext, onAddContext }: {
+  /** The words are not the learner's, so nobody looks at them unless they ask. */
+  picked?: boolean
   graphTargets?: { feedback?: Record<string, string>; assessment?: Record<string, string> }
   requests?: ReactNode
   feedbackContext?: string
@@ -89,7 +91,7 @@ export function MessageFeedback({ graphTargets, requests, id, text, conversation
         {error ? tr("Feedback failed") : judged ? <>
           {verdict !== 'open' && <ToolbarIcon name={verdict === 'suggestions' ? 'idea' : 'clean'} size={14} />}
           <span className="feedback-verdict">{verdict === 'suggestions' ? tr("Suggestions found", { count: flags.length }) : verdict === 'clear' ? tr("Clean") : tr("Feedback")}</span>
-        </> : label ?? (reviewing ? <ActivityIndicator label={tr("Analyzing…")} /> : requests ? tr("Not assessed") : tr("Feedback unavailable"))}<ToolbarIcon name="chevron" size={14} />
+        </> : label ?? (reviewing ? <ActivityIndicator label={tr("Analyzing…")} /> : requests ? picked ? tr('A line you picked') : tr("Not assessed") : tr("Feedback unavailable"))}<ToolbarIcon name="chevron" size={14} />
       </button>
     {flags.length > 0 && onEdit && <button type="button" className="feedback-fix" disabled={busy} onClick={onEdit}><ToolbarIcon name="edit" size={12} />{tr("Fix it")}</button>}
     {reward}

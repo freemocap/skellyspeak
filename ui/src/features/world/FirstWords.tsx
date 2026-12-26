@@ -3,11 +3,16 @@ import { useI18n } from '../../components/localization/i18n'
 import { ReadingScopeContext, useReadingScope } from '../../components/reading/ReadingContext'
 import { useReadAloud } from '../../components/reading/useReadAloud'
 import { aloud, type LocalPhrases, type Phrase } from '../../domain/world/phrasebook'
+import type { AnswerWay } from '../../generated/contracts'
 import type { LanguageInfo } from '../../platform/ipc/tauri'
 import { Glyph } from './PixelArt'
 
+/** What pressing a line does, by how the learner answers. */
+export const pressing = (tr: ReturnType<typeof useI18n>, way: AnswerWay): string => way === 'said' ? tr('Press a line to read it aloud.')
+  : way === 'typed' ? tr('Press a line to write it in your message.') : tr('Press a line to say it.')
+
 /** The first things to be able to say, one group open at a time. Each line can be
- * heard, and with `onWrite` pressing it puts it into the message being written. */
+ * heard, and with `onWrite` it can be pressed to answer with it. */
 export function FirstWords({ phrases, language, varietyId, onWrite }: {
   phrases: LocalPhrases
   language: LanguageInfo
@@ -41,7 +46,7 @@ function Line({ phrase, language, onWrite }: { phrase: Phrase; language: Languag
   </>
   return <li>
     <Listen text={aloud(text)} />
-    {onWrite ? <button type="button" className="phrase" title={tr('Write this')} onClick={() => onWrite(phrase)}>{words}</button> : <div className="phrase">{words}</div>}
+    {onWrite ? <button type="button" className="phrase" title={tr('Use this line')} onClick={() => onWrite(phrase)}>{words}</button> : <div className="phrase">{words}</div>}
   </li>
 }
 

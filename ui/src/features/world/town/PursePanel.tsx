@@ -1,6 +1,6 @@
 import { useI18n } from '../../../components/localization/i18n'
 import type { WorldCatalog, WorldSnapshot } from '../../../generated/contracts'
-import { Coins } from '../Counters'
+import { byWay, Coins } from '../Counters'
 import { Goods } from './Goods'
 import { ScenePanel } from '../ScenePanel'
 import { useReasons } from '../Signs'
@@ -12,7 +12,7 @@ function EarningsTable({ catalog }: { catalog: WorldCatalog }) {
   const tr = useI18n()
   const { economy_rewards: pay } = catalog.behavioralShaping
   const rows: [string, number][] = [
-    [tr('A message gets an answer'), pay.coins_per_message],
+    ...byWay(tr, pay.coins_per_message),
     [tr('You correct your own message'), pay.coins_per_self_repair],
     [tr('You look something up'), pay.coins_per_lookup],
     [tr('You look into what the AI did'), pay.coins_per_inspection],

@@ -247,12 +247,21 @@ whole_visit_at_least: number,
 /**
  * The last patches around somebody. Only what they understand themselves lets go of those.
  */
-left_for_their_own_talk: number, };
+left_for_their_own_talk: number,
+/**
+ * So many lines that were picked let go of one patch together. The words were not the learner's.
+ */
+picked_lines_per_patch: number, };
+export type MessageCoins = { said: number, typed: number, built: number, picked: number,
+/**
+ * A line that was picked after one that answered nothing.
+ */
+picked_after_a_miss: number, };
 export type EconomyRewardsPolicy = {
 /**
  * A message that got an answer, whoever it was from.
  */
-coins_per_message: number,
+coins_per_message: MessageCoins,
 /**
  * Sending a changed version of an earlier message.
  */
@@ -354,6 +363,10 @@ nextDifficulty: Difficulty | null, flavor: Record<string, unknown>, createdAt: s
  * Its square is open. Until then everything but the welcome center lies behind thorns.
  */
 awake: boolean,
+/**
+ * Lines the learner has picked here that have loosened a patch of thorns and not yet let it go.
+ */
+loosened: number,
 /**
  * What the learner has decided for people here by saying it.
  */
@@ -479,7 +492,16 @@ export type RewardSettings = { revision: number, fastMode: boolean, effectsEnabl
 export type MicrophoneSource = "native" | "browser";
 export type MicrophoneDevice = { id: string, label: string, isDefault: boolean, channels: number | null, sampleRate: number | null, unavailable: string | null, };
 export type MicrophoneList = { source: MicrophoneSource, devices: Array<MicrophoneDevice>, };
-export type InputEvidence = { recording_ids?: Array<string>, modality: string, suggestion: boolean, scaffold: boolean, revision: boolean, };
+export type AnswerWay = "said" | "typed" | "built" | "picked";
+export type InputEvidence = { recording_ids?: Array<string>, modality: string, suggestion: boolean, scaffold: boolean, revision: boolean,
+/**
+ * Not known of messages from before there was more than one way.
+ */
+way?: AnswerWay,
+/**
+ * How many lines were picked before this one that did not answer anything.
+ */
+missed?: number, };
 export type Outcome = "demonstrated" | "partial" | "not_demonstrated" | "not_observed" | "uncertain";
 export type RevisionSuffixCount = { turnId: string, exchangeCount: number, coachTurnCount: number, };
 export type MeaningLevel = "full" | "partial" | "none";
@@ -545,7 +567,46 @@ export type ReplyHelpKind = "brief" | "grammar" | "replies";
 export type ReadingScope = { language: string, variety: string | null, explanation: string, explanationVariety: string | null, };
 export type ReplyExplanation = { quote: string, title: string, body: string, example: string, contrast: string, };
 export type ReplyExplanations = { cards: Array<ReplyExplanation>, };
-export type ChatMessage = { assessmentState?: string, assessmentError?: string, guideContext?: unknown, feedbackContext?: string, conversationFeedback?: ConversationFeedback, replyBrief?: ReplyBrief, briefState?: string, briefError?: string, readingScope?: ReadingScope, replyAssistance?: ReplyAssistance, replyExplanations?: ReplyExplanations, explanationsState?: string, explanationsError?: string, reaction?: PartnerReaction, reactionError?: string, coachDecision: CoachDecision | null, turnId: string, replacesTurnId: string | null, replacedBy: string | null, feedback?: CoachObservationView, feedbackState?: string, feedbackError?: string, suggestedReplies?: Array<SuggestedReply>, suggestionsState?: string, suggestionsError?: string, wordGloss: WordGlossView | null, glossState: string | null, glossError: string | null, glossOperationId: string | null, translationState: string | null, translation: string | null, id: string, sequence: number, role: string, text: string, createdAt: string, };
+export type AnswerLines = "pick" | "build";
+export type LineToPick = { text: string,
+/**
+ * The same in Latin letters, where the language is written in others.
+ */
+romanized: string | null, meaning: string,
+/**
+ * It answers what has just been said.
+ */
+answers: boolean,
+/**
+ * Which question it answers instead, for one that does not.
+ */
+instead: string | null, };
+export type LinesToPick = { lines: Array<LineToPick>, };
+export type WordForm = { text: string, romanized: string | null, meaning: string, };
+export type LinePiece = { text: string, romanized: string | null, meaning: string,
+/**
+ * What follows it in its line stands right beside it, without a space.
+ */
+glued: boolean, others: Array<WordForm>, };
+export type LineToBuild = {
+/**
+ * The whole line, with its marks.
+ */
+text: string, romanized: string | null, meaning: string, pieces: Array<LinePiece>, };
+export type LinesToBuild = {
+/**
+ * The language puts spaces between its words.
+ */
+spaced: boolean, lines: Array<LineToBuild>, };
+export type ChatMessage = { assessmentState?: string, assessmentError?: string, guideContext?: unknown, feedbackContext?: string, conversationFeedback?: ConversationFeedback, replyBrief?: ReplyBrief, briefState?: string, briefError?: string, readingScope?: ReadingScope, replyAssistance?: ReplyAssistance, replyExplanations?: ReplyExplanations, explanationsState?: string, explanationsError?: string, reaction?: PartnerReaction, reactionError?: string, coachDecision: CoachDecision | null, turnId: string, replacesTurnId: string | null, replacedBy: string | null, feedback?: CoachObservationView, feedbackState?: string, feedbackError?: string, suggestedReplies?: Array<SuggestedReply>, suggestionsState?: string, suggestionsError?: string,
+/**
+ * How the learner made it, where that is on record.
+ */
+way?: AnswerWay,
+/**
+ * For somebody who picks their answers, and for somebody who builds them.
+ */
+linesToPick?: LinesToPick, linesToPickState?: string, linesToPickError?: string, linesToBuild?: LinesToBuild, linesToBuildState?: string, linesToBuildError?: string, wordGloss: WordGlossView | null, glossState: string | null, glossError: string | null, glossOperationId: string | null, translationState: string | null, translation: string | null, id: string, sequence: number, role: string, text: string, createdAt: string, };
 export type SpeechRequestView = { sourceMessageId: string, id: string, state: string, };
 export type TurnView = { recordingIds?: Array<string>,
 /**
@@ -602,7 +663,11 @@ export type Persona = { id: string, learnerId: string, languageId: string, revis
 export type Contact = { id: string, learnerId: string, personaId: string, archived: boolean, revision: number, };
 export type Conversation = { id: string, contactId: string, languageId: string, title: string, archived: boolean, revision: number, settingsRevision: number, settings: PracticeSettings, createdAt: string, lastUsed: number, };
 export type Variety = { transcriptionLanguage: string | null, direction: string, fontScale: number, romanization: string | null, id: string, name: string, description: string, };
-export type Language = { transcriptionLanguage: string | null, languageTag: string | null, fontScale: number, direction: string, romanization: string | null, id: string, name: string, nativeName: string, varieties: Array<Variety>, defaultVariety: string,
+export type Language = {
+/**
+ * What works in it, and how far that carries.
+ */
+support: LanguageSupport, transcriptionLanguage: string | null, languageTag: string | null, fontScale: number, direction: string, romanization: string | null, id: string, name: string, nativeName: string, varieties: Array<Variety>, defaultVariety: string,
 /**
  * The authored greeting, at this language's default variety. Carried on the
  * catalog so choosing a language can show what saying it sounds like.
@@ -642,13 +707,20 @@ refusal: AppError | null,
  * The app is usable; that leftover data is not cleared.
  */
 cleanup: AppError | null, credentialCleanup: AppError | null, };
-export type Action = { "kind": "askGuideCoach", conversationId: string, text: string, guide: GuideReference, focus?: { "kind": "subskill", subskillId: string, } | { "kind": "example", index: number, }, expectedRevision: number, } | { "kind": "startGuideConversation", sourceConversationId: string, guide: GuideReference, example: number, phrase?: string, expectedRevision: number, } | { "kind": "startSkillConversation", sourceConversationId: string, language: string, variety: string, skillId: string, subskillId: string | null, expectedRevision: number, } | { "kind": "startPhraseConversation", sourceMessageId: string, phrase: string, contactId: string, expectedRevision: number, } | { "kind": "startConversation", conversationId: string, configuration: ConversationStartConfig, message: string | null, input: InputEvidence | null, expectedRevision: number, } | { "kind": "updateConversationPrompt", conversationId: string, configuration: ConversationStartConfig, additions: Array<string>, deletions: Array<string>, expectedRevision: number, expectedSettingsRevision: number, } | { "kind": "saveTopics", additions: Array<string>, deletions: Array<string>, expectedRevision: number, } | { "kind": "coachControl", turnId: string, control: CoachControl, } | { "kind": "reviseTurn", conversationId: string, turnId: string, text: string, input: InputEvidence, expectedRevision: number, } | { "kind": "askCoach", conversationId: string, text: string, expectedRevision: number, } | { "kind": "startChat", languageId: string, } | { "kind": "sendMessage", input: InputEvidence, conversationId: string, text: string, expectedRevision: number, } | { "kind": "requestMessageSpeech", messageId: string, regenerate?: boolean, } | { "kind": "cancelMessageSpeech", operationId: string, } | { "kind": "requestSuggestions", messageId: string, } | { "kind": "requestMessageHelp", messageId: string, help: MessageHelp, retry: boolean, } | { "kind": "requestExplanations", messageId: string, } | { "kind": "reassessFeedback", turnId: string, note: string, } | { "kind": "retryReplyHelp", messageId: string, helpKind: ReplyHelpKind, } | { "kind": "retryGloss", operationId: string, } | { "kind": "controlTurn", turnId: string, control: TurnControl, } | { "kind": "setPaused", paused: boolean, } | { "kind": "createContact", languageId: string, details: PersonaDetails, } | { "kind": "updatePersona", personaId: string, expectedRevision: number, details: PersonaDetails, } | { "kind": "setContactArchived", contactId: string, expectedRevision: number, archived: boolean, } | { "kind": "deleteContact", contactId: string, expectedRevision: number, } | { "kind": "createConversation", contactId: string, title: string, } | { "kind": "openConversation", conversationId: string, } | { "kind": "updateConversation", conversationId: string, expectedRevision: number, title: string, archived: boolean, } | { "kind": "updateSettings", conversationId: string, expectedRevision: number, settings: PracticeSettings, } | { "kind": "deleteConversation", conversationId: string, expectedRevision: number, } | { "kind": "updateLearner", expectedRevision: number, name: string, preferences: Preferences, };
+export type Action = { "kind": "askGuideCoach", conversationId: string, text: string, guide: GuideReference, focus?: { "kind": "subskill", subskillId: string, } | { "kind": "example", index: number, }, expectedRevision: number, } | { "kind": "startGuideConversation", sourceConversationId: string, guide: GuideReference, example: number, phrase?: string, expectedRevision: number, } | { "kind": "startSkillConversation", sourceConversationId: string, language: string, variety: string, skillId: string, subskillId: string | null, expectedRevision: number, } | { "kind": "startPhraseConversation", sourceMessageId: string, phrase: string, contactId: string, expectedRevision: number, } | { "kind": "startConversation", conversationId: string, configuration: ConversationStartConfig, message: string | null, input: InputEvidence | null, expectedRevision: number, } | { "kind": "updateConversationPrompt", conversationId: string, configuration: ConversationStartConfig, additions: Array<string>, deletions: Array<string>, expectedRevision: number, expectedSettingsRevision: number, } | { "kind": "saveTopics", additions: Array<string>, deletions: Array<string>, expectedRevision: number, } | { "kind": "coachControl", turnId: string, control: CoachControl, } | { "kind": "reviseTurn", conversationId: string, turnId: string, text: string, input: InputEvidence, expectedRevision: number, } | { "kind": "askCoach", conversationId: string, text: string, expectedRevision: number, } | { "kind": "startChat", languageId: string, } | { "kind": "sendMessage", input: InputEvidence, conversationId: string, text: string, expectedRevision: number, } | { "kind": "requestMessageSpeech", messageId: string, regenerate?: boolean, } | { "kind": "cancelMessageSpeech", operationId: string, } | { "kind": "requestSuggestions", messageId: string, } | { "kind": "requestMessageHelp", messageId: string, help: MessageHelp, retry: boolean, } | { "kind": "requestExplanations", messageId: string, } | { "kind": "requestAnswerLines", messageId: string, lines: AnswerLines, again: boolean, } | { "kind": "reassessFeedback", turnId: string, note: string, } | { "kind": "retryReplyHelp", messageId: string, helpKind: ReplyHelpKind, } | { "kind": "retryGloss", operationId: string, } | { "kind": "controlTurn", turnId: string, control: TurnControl, } | { "kind": "setPaused", paused: boolean, } | { "kind": "createContact", languageId: string, details: PersonaDetails, } | { "kind": "updatePersona", personaId: string, expectedRevision: number, details: PersonaDetails, } | { "kind": "setContactArchived", contactId: string, expectedRevision: number, archived: boolean, } | { "kind": "deleteContact", contactId: string, expectedRevision: number, } | { "kind": "createConversation", contactId: string, title: string, } | { "kind": "openConversation", conversationId: string, } | { "kind": "updateConversation", conversationId: string, expectedRevision: number, title: string, archived: boolean, } | { "kind": "updateSettings", conversationId: string, expectedRevision: number, settings: PracticeSettings, } | { "kind": "deleteConversation", conversationId: string, expectedRevision: number, } | { "kind": "updateLearner", expectedRevision: number, name: string, preferences: Preferences, };
 export type Command = { sessionId: string, actionId: string, action: Action, };
 export type Receipt = { actionId: string, entityId: string, revision: number, };
 export type ErrorCode = "validation" | "conflict" | "not_found" | "session_expired" | "storage" | "provider" | "admission_held" | "pending_turn" | "config_load" | "unknown_outcome" | "credential" | "internal";
 export type Refusal = { reason: RefusalReason, serviceWide: boolean, retryAt: number | null, requestId: string | null, };
 export type StarterGreeting = { text: string, romanized: string | null, };
 export type LanguagePartner = { name: string, romanizedName: string | null, vibe: Array<string>, };
+export type SupportLevel = "full" | "partial" | "text" | "unsupported";
+export type Hearing = "well" | "poorly" | "unrated" | "no";
+export type LanguageSupport = { level: SupportLevel, hears: Hearing,
+/**
+ * How many of 100 words come out wrong with the speech recognition that does best, by its maker's figures.
+ */
+misheard: number | null, speaks: boolean, writes: boolean, };
 export type TranscriptionAttempt = { diagnostics?: unknown, id: string, route: ConnectionRoute, model: string, state: string, startedAt: string, finishedAt: string | null, error: string | null, };
 export type TranscriptionInspectionResult = { text: string, inspection: AudioInspection, audioBase64: string, diagnostics: unknown | null, };
 export type AudioInspection = { recordingId: string, owner: RecordingOwner, duration: number, sampleRate: number, waveform: InspectionWaveform, spectrogram: InspectionSpectrogram, activity: InspectionActivity, wordTiming: InspectionWordTiming, };

@@ -24,6 +24,7 @@ export const bundledLanguages: Language[] = Object.entries(sources).filter(([pat
     ...shared, id: identity.id, name: identity.name, nativeName: identity.native_name, languageTag: integrations.language_tag, defaultVariety: defaults.variety,
     greeting: { text: conversation.greeting.text, romanized: Object.values(conversation.greeting.romanizations ?? {})[0] ?? null },
     partner: { name: conversation.default_partner.name, romanizedName: conversation.default_partner.romanizedName ?? null, vibe: conversation.default_partner.vibe ?? [] },
+    support: { level: 'full', hears: 'well', misheard: 5, speaks: true, writes: true },
     varieties: varieties.map(variety => ({ ...shared, id: variety.id, name: variety.name, description: variety.description })),
   } as unknown as Language
 })
