@@ -13,7 +13,7 @@ import httpx
 from fastapi import HTTPException
 from fastapi.responses import JSONResponse
 
-from server.app.inference import audio_input, voices
+from server.app.inference import audio_input, http_pool, voices
 from server.app.inference.transcription_languages import availability
 from server.app.inference.audio_contracts import AudioFailure, SynthesisRequest, TranscriptionRequest
 from server.app.inference.elevenlabs import ElevenLabs
@@ -47,7 +47,7 @@ async def _execute(who, reserve, settle, amount, invoke, *, provider, label, cre
             with anyio.CancelScope(shield=True):
                 reservation = await anyio.to_thread.run_sync(partial(reserve, who, amount))
         await anyio.lowlevel.checkpoint()
-        async with httpx.AsyncClient(timeout=60) as client:
+        async with http_pool.provider_client(60) as client:
             cost = None
             async with runtime.phase("provider", provider=provider.upper()):
                 try:

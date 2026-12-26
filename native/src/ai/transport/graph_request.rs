@@ -29,6 +29,20 @@ pub async fn execute(
     invocation: &InvocationContext,
     deltas: bool,
 ) -> Outcome {
+    execute_with_delta_notify(client, key, request, output, invocation, deltas, None).await
+}
+
+/// Like `execute`, notifying `delta_notify` immediately whenever streamed prose
+/// text advances so callers can flush provisional text without polling timers.
+pub async fn execute_with_delta_notify(
+    client: &reqwest::Client,
+    key: &str,
+    request: &TextRequest,
+    output: provider::RequestOutput<'_>,
+    invocation: &InvocationContext,
+    deltas: bool,
+    delta_notify: Option<std::sync::Arc<tokio::sync::Notify>>,
+) -> Outcome {
     let mut item = None;
     let capture_failure = Mutex::new(None);
     let preview = Mutex::new(String::new());
@@ -69,6 +83,9 @@ pub async fn execute(
         |_, text| {
             *preview.lock().unwrap_or_else(|e| e.into_inner()) = text.into();
             capture(invocation.provisional_text(text));
+            if let Some(notify) = &delta_notify {
+                notify.notify_one();
+            }
         },
     )
     .await;

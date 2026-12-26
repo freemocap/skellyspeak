@@ -224,7 +224,7 @@ fn deeds(store: &Store, turn: &str) -> Vec<(String, String)> {
 }
 
 #[tokio::test]
-async fn a_villager_is_told_what_a_message_does_before_they_answer_it() {
+async fn a_villager_answers_in_parallel_while_hearing_settles_deeds() {
     let _alone = ALONE.lock().await;
     let (_dir, mut store, _) = setup();
     let chat = walked_up(&mut store);
@@ -233,12 +233,9 @@ async fn a_villager_is_told_what_a_message_does_before_they_answer_it() {
     assert!(heard(&store, &turn).is_none() && deeds(&store, &turn).is_empty());
     let asked = run(&mut store, &chat, &turn, Some("goodbye")).await;
     let at = |operation: &str| asked.operations.iter().position(|o| o.contains(operation));
-    assert!(at("hear-message").unwrap() < at("generate-prose").unwrap());
-    let [told] = &asked.replies[..] else {
-        panic!("{:?}", asked.operations)
-    };
-    let words = &store.config.conversation_prompt().visit.deeds;
-    assert!(told.contains(&format!("{}\n> {}", words.intro, words.goodbye)));
+    // Reply is prioritized and no longer waits for hearing to finish first.
+    assert!(at("generate-prose").unwrap() < at("hear-message").unwrap());
+    assert_eq!(asked.replies.len(), 1);
     let model = "typesafe/jev-1.16-test".to_owned();
     assert_eq!(heard(&store, &turn), Some(("leaving".into(), model)));
     let bye = ("goodbye".to_owned(), "me retiro".to_owned());
@@ -247,15 +244,15 @@ async fn a_villager_is_told_what_a_message_does_before_they_answer_it() {
     assert!(said.iter().any(|message| message.text == "¡Hasta luego!"));
 }
 
-/// Nobody guesses what a message does: without an answer there is no reply, and it can be asked again.
+/// With parallel hearing, a failed hearing node blocks telling without blocking the reply.
 #[tokio::test]
-async fn without_knowing_what_a_message_does_nobody_answers_it_until_it_is_asked_again() {
+async fn a_villager_still_answers_when_hearing_fails() {
     let _alone = ALONE.lock().await;
     let (_dir, mut store, _) = setup();
     let chat = walked_up(&mut store);
     let turn = say(&mut store, &chat, "Bueno, me retiro");
     let asked = run(&mut store, &chat, &turn, None).await;
-    assert!(asked.replies.is_empty());
+    assert_eq!(asked.replies.len(), 1);
     // Everything else about the message goes on without it.
     assert!(
         asked
@@ -263,8 +260,9 @@ async fn without_knowing_what_a_message_does_nobody_answers_it_until_it_is_asked
             .iter()
             .any(|o| o.contains("assess-message"))
     );
-    assert_eq!(state(&store, &turn), "failed");
     assert!(heard(&store, &turn).is_none());
+    let said = store.conversation_snapshot(&chat, None).unwrap().messages;
+    assert!(said.iter().any(|message| message.text == "¡Hasta luego!"));
     let nodes = |store: &Store| {
         let seen = store
             .graph_runtime
@@ -272,29 +270,15 @@ async fn without_knowing_what_a_message_does_nobody_answers_it_until_it_is_asked
         seen.unwrap().unwrap().nodes
     };
     let after = nodes(&store);
+    assert_eq!(after["reply"], Disposition::Adopted);
     assert_eq!(after["hearing"], Disposition::Failed);
-    assert_eq!(
-        (&after["telling"], &after["reply"]),
-        (&Disposition::Blocked, &Disposition::Blocked)
-    );
-
-    apply(
-        &mut store,
-        Action::ControlTurn {
-            turn_id: turn.clone(),
-            control: TurnControl::Retry,
-        },
-    );
-    let again = run(&mut store, &chat, &turn, Some("nothing")).await;
-    assert_eq!(again.replies.len(), 1);
-    assert_eq!(nodes(&store)["reply"], Disposition::Adopted);
-    assert_eq!(heard(&store, &turn).unwrap().0, "answered");
+    assert_eq!(after["telling"], Disposition::Blocked);
 }
 
 /// What was heard stays heard: another try at the answer asks nothing about the message again, and
 /// what it does is not done twice.
 #[tokio::test]
-async fn an_answer_that_failed_is_asked_for_again_with_what_was_heard() {
+async fn an_answer_that_failed_is_asked_for_again_without_re_running_hearing() {
     let _alone = ALONE.lock().await;
     let (_dir, mut store, _) = setup();
     let chat = walked_up(&mut store);

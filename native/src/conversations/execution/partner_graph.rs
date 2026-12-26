@@ -57,10 +57,14 @@ pub fn compile(kind: context::Kind, providers: Providers) -> Result<Executable> 
             context::Kind::WrittenOpening => "conversation.partner-written-opening",
             context::Kind::Opening | context::Kind::SeededOpening => "conversation.partner-opening",
         },
-        1,
+        if matches!(kind, context::Kind::HeardReply) {
+            2
+        } else {
+            1
+        },
     );
     if matches!(kind, context::Kind::HeardReply) {
-        hearing_graph::extend(&mut definition.inputs, &mut definition.nodes);
+        hearing_graph::extend(&mut definition);
     }
     if kind.is_reply() {
         let mut bindings = BTreeMap::new();

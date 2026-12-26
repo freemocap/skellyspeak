@@ -200,8 +200,9 @@ pub(super) fn capture(
     Ok(values)
 }
 
-/// Lets the reply wait for what the message does. Everything else about the message goes on beside it.
-pub(super) fn extend(inputs_of_graph: &mut Ports, nodes: &mut BTreeMap<String, Node>) {
+/// Runs hearing and telling in parallel beside the reply so the villager answers immediately
+/// while deeds, wishes, and goodbyes settle concurrently.
+pub(super) fn extend(definition: &mut Definition) {
     let output = |node: &str, port: &str| Source::Output {
         node: node.into(),
         port: port.into(),
@@ -214,12 +215,14 @@ pub(super) fn extend(inputs_of_graph: &mut Ports, nodes: &mut BTreeMap<String, N
             _ => format!("{HEARING}_{name}"),
         };
         if name != "source" {
-            inputs_of_graph.insert(input.clone(), port);
+            definition.inputs.insert(input.clone(), port);
         }
         bindings.insert(name, Source::Input(input));
     }
-    inputs_of_graph.insert("script".into(), required(script_contract()));
-    nodes.insert(
+    definition
+        .inputs
+        .insert("script".into(), required(script_contract()));
+    definition.nodes.insert(
         HEARING.into(),
         Node {
             operation: operation_contract(),
@@ -229,7 +232,7 @@ pub(super) fn extend(inputs_of_graph: &mut Ports, nodes: &mut BTreeMap<String, N
             activation: Activation::Automatic,
         },
     );
-    nodes.insert(
+    definition.nodes.insert(
         TELLING.into(),
         Node {
             operation: telling_contract(),
@@ -244,11 +247,16 @@ pub(super) fn extend(inputs_of_graph: &mut Ports, nodes: &mut BTreeMap<String, N
             activation: Activation::Automatic,
         },
     );
-    if let Some(reply) = nodes.get_mut("reply") {
-        reply
-            .inputs
-            .insert("context".into(), output(TELLING, "context"));
-    }
+    definition.outputs.insert(
+        "heard".into(),
+        Port {
+            contract: heard_contract(),
+            optional: true,
+        },
+    );
+    definition
+        .results
+        .insert("heard".into(), output(TELLING, "heard"));
 }
 
 pub(super) fn register(registry: &mut Registry, provider: Provider) -> graph::Result<()> {

@@ -107,9 +107,10 @@ impl Store {
             });
             if message.role == "user" {
                 message.way = context_field(&captured["input"], "way")?;
-                let (captured, feedback) = crate::conversations::assessments::view(
+                let (captured, feedback) = crate::conversations::assessments::view_with_context(
                     db,
                     &message.turn_id,
+                    captured,
                     &self.graph_runtime,
                 )?;
                 message.feedback_context = captured
@@ -197,27 +198,32 @@ impl Store {
                 message.guide_context = raw.map(|raw| serde_json::from_str(&raw)).transpose()?;
             }
         }
-        let snapshot = self.snapshot()?;
         // Starter content is named in the languages of THIS conversation, not in
-        // the learner's interface locale: the explanation language is a
-        // per-conversation setting.
-        let owner = snapshot
-            .conversations
-            .iter()
-            .find(|c| c.id == conversation)
+        // the learner's interface locale: read only this conversation's settings
+        // instead of projecting every persona and conversation in the workspace.
+        let (owner_language_id, owner_settings_raw): (String, String) = db
+            .query_row(
+                "SELECT c.language_id, s.settings FROM conversations c JOIN conversation_settings s ON s.conversation_id=c.id WHERE c.id=?1",
+                [conversation],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?
             .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Conversation no longer exists."))?;
+        let owner_settings: PracticeSettings = serde_json::from_str(&owner_settings_raw)?;
+        self.config
+            .validate_settings(&owner_language_id, &owner_settings)?;
         Ok(ConversationSnapshot {
             content_revision: db.total_changes().to_string(),
             phrase_seed: db.query_row("SELECT json_extract(t.context,'$.phraseSeed.text') FROM conversation_openings o JOIN turns t ON t.id=o.turn_id WHERE o.conversation_id=?1",[conversation],|r|r.get(0)).optional()?.flatten(),
             topic_choices: crate::conversations::openers::choices(
                 &self.config,
-                &owner.language_id,
-                Some(&owner.settings.variety_id),
-                &owner.settings.explanation_language,
+                &owner_language_id,
+                Some(&owner_settings.variety_id),
+                &owner_settings.explanation_language,
             )?,
             starter_greeting: self
                 .config
-                .starter_greeting(&owner.language_id, Some(&owner.settings.variety_id))?,
+                .starter_greeting(&owner_language_id, Some(&owner_settings.variety_id))?,
             opening: crate::conversations::openers::selected(db, conversation)?,
             revision_suffix_counts: crate::conversations::revision::suffix_counts(
                 db,

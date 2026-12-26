@@ -87,3 +87,4 @@ server/app/diagnostics/admin_assets/*
 !server/app/inference/synthesis_stream.py
 !server/app/inference/speech_streaming.py
 !server/app/inference/relay_payload.py
+!server/app/inference/http_pool.py

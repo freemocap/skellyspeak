@@ -180,19 +180,30 @@ impl Visit {
         }
     }
 
-    /// What stands at the end where the villager speaks first: what for, and how.
+    /// What stands at the end of the villager's instructions: what this message is for, and how to write it.
+    /// Included on both openings and replies so the reply can run in parallel with background hearing.
     pub(super) fn ending(
         &self,
         content: &ConversationPromptContent,
         spoken: &str,
         chosen: &Difficulty,
     ) -> Option<String> {
-        let Purpose::First(direction) = &self.purpose else {
-            return None;
-        };
-        let purpose = direction.purpose(&content.visit);
-        let manner = self.manner(content, spoken, chosen, direction);
-        Some(joined([purpose, manner]))
+        match &self.purpose {
+            Purpose::First(direction) => {
+                let purpose = direction.purpose(&content.visit);
+                let manner = self.manner(content, spoken, chosen, direction);
+                Some(joined([purpose, manner]))
+            }
+            Purpose::Next(next) => {
+                let direction = next
+                    .after
+                    .get(&Turn::Answered)
+                    .or_else(|| next.after.values().next())?;
+                let purpose = direction.purpose(&content.visit);
+                let manner = self.manner(content, spoken, chosen, direction);
+                Some(joined([purpose, manner]))
+            }
+        }
     }
 
     /// What there is to be said about everything that the learner's message can turn out to do.

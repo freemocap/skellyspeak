@@ -67,9 +67,13 @@ async fn provide(
         source = request.source.text.clone();
         model = Some(request.settings.target.model.clone());
         if let Some(credential) = &request.settings.target.credential {
-            key = read_secret(credential.clone()).await?;
+            if let Some(cached) = credentials::read_cached(credential)? {
+                key = cached;
+            } else {
+                key = read_secret(credential.clone()).await?;
+                authorize()?;
+            }
         }
-        authorize()?;
         let stream = crate::speech::graph_audio::producer_id(invocation.identity())?;
         state
             .speech_streams

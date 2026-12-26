@@ -55,6 +55,7 @@ from google.cloud import firestore
 
 import server.app.inference.audio_input as audio_input
 import server.app.inference.audio_service as audio_service
+import server.app.inference.http_pool as http_pool
 import server.app.admission.admission as admission
 import server.app.inference.grouped as grouped
 import server.app.inference.model_routing as model_routing
@@ -85,7 +86,8 @@ CFG = config.load()
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     runtime.emit("runtime_started")
     try:
-        yield
+        async with http_pool.lifespan_pool():
+            yield
     finally:
         runtime.emit("runtime_stopped")
 
@@ -638,7 +640,7 @@ async def chat_completions(request: Request, who: quota.Principal = Depends(curr
         provider_id = ""
         execution_error: BaseException | None = None
         try:
-            async with asyncio.timeout(180), httpx.AsyncClient(timeout=180) as client:
+            async with asyncio.timeout(180), http_pool.provider_client(180) as client:
                 payload = await provider_json(client, url, limit=4 * 1024 * 1024, provider="OPENROUTER",
                                               json=contract.payload, headers=headers)
             if not isinstance(payload, dict) or payload.get("error"):
@@ -672,7 +674,7 @@ async def chat_completions(request: Request, who: quota.Principal = Depends(curr
         provider_started = time.monotonic()
         runtime.emit("provider_started", provider="OPENROUTER")
         try:
-            async with asyncio.timeout(180), httpx.AsyncClient(timeout=180) as client:
+            async with asyncio.timeout(180), http_pool.provider_client(180) as client:
                 async with client.stream("POST", url, json=contract.payload, headers=headers) as upstream:
                     runtime.emit("provider_headers", provider="OPENROUTER", status=upstream.status_code)
                     if not upstream.is_success:
@@ -811,7 +813,7 @@ async def _execute_grouped_round(item: grouped.Item, held: work_admission.Claim,
         if time.time() + work_admission.WORK_SECONDS >= held.expires_at:
             raise HTTPException(409, "Admission lease is too close to expiry.")
         with anyio.fail_after(work_admission.WORK_SECONDS):
-            async with httpx.AsyncClient(timeout=work_admission.WORK_SECONDS) as client:
+            async with http_pool.provider_client(work_admission.WORK_SECONDS) as client:
                 cost = None
                 base = CFG.openrouter_base_url
                 key = CFG.openrouter_key

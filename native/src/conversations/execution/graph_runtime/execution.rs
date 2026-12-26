@@ -10,12 +10,13 @@ pub struct Claim {
 
 /// A result that only waits to be taken over, unless the run is paused.
 fn available(view: &Inspection<'_>, pause: bool) -> Option<(String, AttemptId)> {
-    view.attempts.iter().find_map(|(node, attempts)| {
+    let ready = view.attempts.iter().filter_map(|(node, attempts)| {
         let last = attempts.last()?;
         let ready = matches!(last.state, AttemptState::Available)
             && (!pause || view.stepping.as_ref() == Some(node));
         ready.then(|| (node.clone(), last.id))
-    })
+    });
+    ready.min_by_key(|(node, _)| claim_priority(node))
 }
 
 fn owner(
@@ -114,6 +115,17 @@ fn owner(
     }
     super::super::bump(db)?;
     Ok(())
+}
+
+/// Claim and adopt the learner-facing reply critical path ahead of background
+/// helpers (including parallel hearing) when multiple nodes are already eligible.
+fn claim_priority(node: &str) -> u8 {
+    match node {
+        "context" | "reply" | "reply_source" | "written" => 0,
+        name if name.starts_with("speech") => 1,
+        "hearing" | "telling" => 2,
+        _ => 3,
+    }
 }
 
 impl Runtime {
@@ -252,11 +264,10 @@ impl Runtime {
         let global_pause = crate::ai::connections::configuration::config(db)?.paused;
         // Terminal coach runs have no automatic work. Keep cancelled/invalidated
         // runs eligible for core cancellation and retain every independent helper.
-        let rows=db.prepare("SELECT o.run_id,t.conversation_id,t.state,CASE WHEN o.channel IN ('speech','helper') THEN 0 ELSE t.paused END,t.refusal_hold IS NOT NULL FROM turns t JOIN graph_conversation_runs o ON o.turn_id=t.id WHERE o.channel<>'coach' OR t.state IN ('pending','assisting','cancelled','invalidated') OR EXISTS(SELECT 1 FROM graph_speech_requests WHERE run_id=o.run_id UNION ALL SELECT 1 FROM graph_helper_requests WHERE run_id=o.run_id) ORDER BY t.rowid")?
-            .query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,bool>(3)?,r.get::<_,bool>(4)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        let rows=db.prepare("SELECT o.run_id,t.conversation_id,t.state,CASE WHEN o.channel IN ('speech','helper') THEN 0 ELSE t.paused END,t.refusal_hold IS NOT NULL,o.engine_id FROM turns t JOIN graph_conversation_runs o ON o.turn_id=t.id JOIN graph_engines e ON e.id=o.engine_id AND e.conversation_id=t.conversation_id WHERE o.channel<>'coach' OR t.state IN ('pending','assisting','cancelled','invalidated') OR EXISTS(SELECT 1 FROM graph_speech_requests WHERE run_id=o.run_id UNION ALL SELECT 1 FROM graph_helper_requests WHERE run_id=o.run_id) ORDER BY t.rowid")?
+            .query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,bool>(3)?,r.get::<_,bool>(4)?,r.get::<_,String>(5)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
         let mut pending: std::collections::VecDeque<_> = rows.into();
-        while let Some((run, conversation, state, paused, held)) = pending.pop_front() {
-            let engine_id = self.owner_engine(db, &conversation, &run)?;
+        while let Some((run, conversation, state, paused, held, engine_id)) = pending.pop_front() {
             let Some(engine) = self.engines.get(&engine_id) else {
                 continue;
             };
@@ -318,7 +329,7 @@ impl Runtime {
                 )?;
                 // Adoption can immediately unlock another node. Reinspect this run
                 // in the same pass instead of imposing another scheduler interval.
-                pending.push_front((run, conversation, state, paused, held));
+                pending.push_front((run, conversation, state, paused, held, engine_id));
                 continue;
             }
             if view.nodes.iter().any(|(node, state)| {
@@ -351,23 +362,27 @@ impl Runtime {
             let view = self.engines[&engine_id].inspect(&run).map_err(error)?;
             if available(&view, pause).is_some() {
                 // An equal request has its result already, so that nobody has to be asked for it again.
-                pending.push_front((run, conversation, state, paused, held));
+                pending.push_front((run, conversation, state, paused, held, engine_id));
                 continue;
             }
-            let prepared = view.attempts.iter().find_map(|(node, attempts)| {
-                attempts
-                    .last()
-                    .filter(|a| {
-                        matches!(a.state, AttemptState::Prepared)
-                            && (!pause || view.stepping.as_ref() == Some(node))
-                            && (provider
-                                || view.artifact.operations
-                                    [&view.artifact.definition.nodes[node].operation]
-                                    .resource
-                                    == Resource::Local)
-                    })
-                    .map(|a| (node.clone(), a.id))
-            });
+            let prepared = view
+                .attempts
+                .iter()
+                .filter_map(|(node, attempts)| {
+                    attempts
+                        .last()
+                        .filter(|a| {
+                            matches!(a.state, AttemptState::Prepared)
+                                && (!pause || view.stepping.as_ref() == Some(node))
+                                && (provider
+                                    || view.artifact.operations
+                                        [&view.artifact.definition.nodes[node].operation]
+                                        .resource
+                                        == Resource::Local)
+                        })
+                        .map(|a| (node.clone(), a.id))
+                })
+                .min_by_key(|(node, _)| claim_priority(node));
             let Some((node, attempt)) = prepared else {
                 continue;
             };

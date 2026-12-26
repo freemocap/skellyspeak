@@ -190,16 +190,16 @@ pub fn save(id: &str, secret: &str) -> Result<()> {
     if crate::ai::transport::workflow::is_replay() {
         return Err(unavailable());
     }
-    #[cfg(target_os = "macos")]
-    {
-        super::credential_cache::CACHE.mutate(id, || {
+    super::credential_cache::CACHE.mutate(id, || {
+        #[cfg(target_os = "macos")]
+        {
             super::credential_events::observe(2, || save_uncached(id, secret))
-        })
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        save_uncached(id, secret)
-    }
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            save_uncached(id, secret)
+        }
+    })
 }
 fn save_uncached(id: &str, secret: &str) -> Result<()> {
     #[cfg(any(
@@ -226,21 +226,28 @@ fn save_uncached(id: &str, secret: &str) -> Result<()> {
         Err(unavailable())
     }
 }
+pub fn read_cached(id: &str) -> Result<Option<Zeroizing<String>>> {
+    #[cfg(feature = "workflow-capture")]
+    if crate::ai::transport::workflow::is_replay() {
+        return Ok(Some(Zeroizing::new(String::new())));
+    }
+    super::credential_cache::CACHE.peek(id)
+}
 pub fn read(id: &str) -> Result<Zeroizing<String>> {
     #[cfg(feature = "workflow-capture")]
     if crate::ai::transport::workflow::is_replay() {
         return Ok(Zeroizing::new(String::new()));
     }
-    #[cfg(target_os = "macos")]
-    {
-        super::credential_cache::CACHE.read(id, || {
+    super::credential_cache::CACHE.read(id, || {
+        #[cfg(target_os = "macos")]
+        {
             super::credential_events::observe(1, || read_uncached(id))
-        })
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        read_uncached(id)
-    }
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            read_uncached(id)
+        }
+    })
 }
 fn read_uncached(id: &str) -> Result<Zeroizing<String>> {
     #[cfg(any(
@@ -275,16 +282,16 @@ pub fn remove(id: &str) -> Result<()> {
     if crate::ai::transport::workflow::is_replay() {
         return Err(unavailable());
     }
-    #[cfg(target_os = "macos")]
-    {
-        super::credential_cache::CACHE.mutate(id, || {
+    super::credential_cache::CACHE.mutate(id, || {
+        #[cfg(target_os = "macos")]
+        {
             super::credential_events::observe(3, || remove_uncached(id))
-        })
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        remove_uncached(id)
-    }
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            remove_uncached(id)
+        }
+    })
 }
 fn remove_uncached(id: &str) -> Result<()> {
     #[cfg(any(

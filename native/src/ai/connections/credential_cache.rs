@@ -1,4 +1,4 @@
-//! macOS process-only reuse of credentials already authorized through Keychain.
+//! Process-only reuse of credentials already authorized through the OS keychain.
 //! Never persisted or logged. Save/delete invalidate under the same lock as reads.
 use crate::model::{AppError, ErrorCode, Result};
 use std::collections::BTreeMap;
@@ -18,6 +18,18 @@ impl CredentialCache {
                 "Credential memory is unavailable. Restart the app.",
             )
         })
+    }
+
+    pub(super) fn peek(&self, id: &str) -> Result<Option<Zeroizing<String>>> {
+        let entries = self.lock()?;
+        if let Some(secret) = entries.get(id) {
+            crate::diagnostics::native_event(
+                "credential_cache_hit",
+                &[("pid", std::process::id() as u64)],
+            );
+            return Ok(Some(secret.clone()));
+        }
+        Ok(None)
     }
 
     pub(super) fn read(

@@ -129,6 +129,7 @@ async fn reply_publishes_while_independent_assessment_is_still_running() {
         Arc::new(|_, _| Box::pin(async { Ok(None) })),
     );
     let mut assessment = None;
+    let mut deferred_reply: Option<graph_runtime::Claim> = None;
     for _ in 0..40 {
         if let Some(claim) = store
             .graph_runtime
@@ -141,8 +142,33 @@ async fn reply_publishes_while_independent_assessment_is_still_running() {
             .unwrap()
         {
             if claim.resource == Resource::Provider && assessment.is_none() {
-                assessment = Some(claim);
-                continue; // The provider has not returned; independent work must progress.
+                let nodes = store
+                    .graph_runtime
+                    .inspection(&store.connection, &conversation, &turn)
+                    .unwrap()
+                    .unwrap()
+                    .nodes;
+                if nodes.get("assessment") == Some(&Disposition::Running) {
+                    assessment = Some(claim);
+                    if let Some(reply_claim) = deferred_reply.take() {
+                        let report = reply_claim
+                            .invocation
+                            .execute(EvidenceLimits {
+                                observations: 16,
+                                bytes: 65536,
+                            })
+                            .await;
+                        store
+                            .graph_runtime
+                            .finish(&mut store.connection, &conversation, &turn, report)
+                            .unwrap();
+                    }
+                    continue; // The provider has not returned; independent work must progress.
+                }
+                if deferred_reply.is_none() && nodes.get("reply") == Some(&Disposition::Running) {
+                    deferred_reply = Some(claim);
+                    continue; // Keep reply ready until assessment is also in flight.
+                }
             }
             let report = claim
                 .invocation

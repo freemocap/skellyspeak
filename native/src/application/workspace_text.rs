@@ -77,22 +77,32 @@ pub(super) async fn provide(
             )
         })?;
         if let Some(credential) = &prepared.request.target.credential {
-            key = if let Some(request) = &proposal {
-                generation::await_checked(request, read_secret(credential.clone()), || {
-                    authorize().map(|_| ())
-                })
-                .await??
+            if let Some(cached) = credentials::read_cached(credential)? {
+                key = cached;
             } else {
-                read_secret(credential.clone()).await?
-            };
+                key = if let Some(request) = &proposal {
+                    generation::await_checked(request, read_secret(credential.clone()), || {
+                        authorize().map(|_| ())
+                    })
+                    .await??
+                } else {
+                    read_secret(credential.clone()).await?
+                };
+                authorize()?;
+            }
         }
-        authorize()?;
         let client = provider::client()?;
-        let server = state
-            .servers
-            .protocol(&client, &key, &prepared.request)
-            .await?;
-        authorize()?;
+        let server =
+            if let Some(cached) = state.servers.cached_protocol(&prepared.request.target.url) {
+                cached
+            } else {
+                let negotiated = state
+                    .servers
+                    .protocol(&client, &key, &prepared.request)
+                    .await?;
+                authorize()?;
+                negotiated
+            };
         if let Some(request) = &proposal {
             let mut store = state.lock()?;
             request.validate(&store)?;

@@ -203,9 +203,11 @@ fn how_well_they_know_each_other_is_told_before_what_the_message_does() {
     );
     assert!(back.contains(&remembered));
     assert!(given.system(&again(9, 3, vec![])).contains(&words.friend));
-    // What the answer is for comes later, once that is known.
+    // Parallel reply renders the default beat and difficulty manner directly into the system prompt.
     let response = &given.registry.conversation_prompt().response;
-    assert!(back.ends_with(response.as_str()));
+    let manner = given.manner(&words.next_steps);
+    assert!(back.contains(response.as_str()));
+    assert!(back.ends_with(&manner));
 }
 
 #[test]
