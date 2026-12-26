@@ -582,22 +582,33 @@ answers: boolean,
  */
 instead: string | null, };
 export type LinesToPick = { lines: Array<LineToPick>, };
-export type WordForm = { text: string, romanized: string | null, meaning: string, };
-export type LinePiece = { text: string, romanized: string | null, meaning: string,
+export type WordKind = "doing" | "thing" | "quality" | "small" | "phrase";
+export type WordForm = { text: string,
 /**
- * What follows it in its line stands right beside it, without a space.
+ * The same in Latin letters, where the language is written in others.
  */
-glued: boolean, others: Array<WordForm>, };
-export type LineToBuild = {
+romanized: string | null, meaning: string, };
+export type WordForms = { now: Array<WordForm>,
 /**
- * The whole line, with its marks.
+ * Of a verb, for what is over and for what is still to come.
  */
-text: string, romanized: string | null, meaning: string, pieces: Array<LinePiece>, };
-export type LinesToBuild = {
+before: Array<WordForm>, later: Array<WordForm>, };
+export type WordToBuild = { kind: WordKind, text: string, romanized: string | null, meaning: string,
+/**
+ * It never stands by itself, and is written as one with the word after it.
+ */
+joined: boolean,
+/**
+ * Not there yet, as long as this is empty.
+ */
+forms: WordForms | null, };
+export type LineMarks = { says: string, asks: string, pause: string, };
+export type LineIdea = { text: string, meaning: string, };
+export type WordsToBuild = {
 /**
  * The language puts spaces between its words.
  */
-spaced: boolean, lines: Array<LineToBuild>, };
+spaced: boolean, marks: LineMarks, ideas: Array<LineIdea>, words: Array<WordToBuild>, };
 export type ChatMessage = { assessmentState?: string, assessmentError?: string, guideContext?: unknown, feedbackContext?: string, conversationFeedback?: ConversationFeedback, replyBrief?: ReplyBrief, briefState?: string, briefError?: string, readingScope?: ReadingScope, replyAssistance?: ReplyAssistance, replyExplanations?: ReplyExplanations, explanationsState?: string, explanationsError?: string, reaction?: PartnerReaction, reactionError?: string, coachDecision: CoachDecision | null, turnId: string, replacesTurnId: string | null, replacedBy: string | null, feedback?: CoachObservationView, feedbackState?: string, feedbackError?: string, suggestedReplies?: Array<SuggestedReply>, suggestionsState?: string, suggestionsError?: string,
 /**
  * How the learner made it, where that is on record.
@@ -606,7 +617,11 @@ way?: AnswerWay,
 /**
  * For somebody who picks their answers, and for somebody who builds them.
  */
-linesToPick?: LinesToPick, linesToPickState?: string, linesToPickError?: string, linesToBuild?: LinesToBuild, linesToBuildState?: string, linesToBuildError?: string, wordGloss: WordGlossView | null, glossState: string | null, glossError: string | null, glossOperationId: string | null, translationState: string | null, translation: string | null, id: string, sequence: number, role: string, text: string, createdAt: string, };
+linesToPick?: LinesToPick, linesToPickState?: string, linesToPickError?: string, wordsToBuild?: WordsToBuild, wordsToBuildState?: string, wordsToBuildError?: string,
+/**
+ * The forms of these words, which come after them.
+ */
+wordFormsState?: string, wordFormsError?: string, wordGloss: WordGlossView | null, glossState: string | null, glossError: string | null, glossOperationId: string | null, translationState: string | null, translation: string | null, id: string, sequence: number, role: string, text: string, createdAt: string, };
 export type SpeechRequestView = { sourceMessageId: string, id: string, state: string, };
 export type TurnView = { recordingIds?: Array<string>,
 /**

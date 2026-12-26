@@ -1,142 +1,124 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { ToolbarIcon } from '../../../../components/controls/ToolbarIcon'
 import { useI18n } from '../../../../components/localization/i18n'
-import { deal, spoken, type Laid } from '../../../../domain/conversation/building'
-import { seedFrom } from '../../../../domain/world/noise'
-import type { LinesToBuild } from '../../../../generated/contracts'
+import { around, finished, pauseAfter, possible, says, shown, spoken, timesOf, type Placed } from '../../../../domain/conversation/building'
+import type { LineIdea, WordsToBuild } from '../../../../generated/contracts'
+import { playEffect } from '../../../../platform/audio/world/world-sound'
 import { SendPad } from './AnswerPanel'
 import type { Script } from './PickLines'
+import { useCarry } from './useCarry'
 import { useGlide } from './useGlide'
+import { OwnWord, WordForms, type FormsState } from './WordForms'
+import { edgeOf, WordFace } from './WordTile'
+import { WordTray } from './WordTray'
 
-/** A line with this word at this place, or without it. */
-function moved(line: readonly string[], id: string, to: number | null): readonly string[] {
-  const others = line.filter(other => other !== id)
-  const next = to === null ? others : [...others.slice(0, to), id, ...others.slice(to)]
+/** The line with this word at this place, or without it. */
+function put(line: readonly Placed[], one: Placed, to: number | null): readonly Placed[] {
+  const others = line.filter(({ key }) => key !== one.key)
+  const next = to === null ? others : [...others.slice(0, to), one, ...others.slice(to)]
   return next.length === line.length && next.every((other, at) => other === line[at]) ? line : next
 }
 
-/** Words to put in order. In the tray one press puts a word at the end of the line. In the line a press
- * opens its other forms, and pulling it moves it; so do the arrow keys. Any line can be sent: whoever
- * hears it decides whether they understand. */
-export function BuildLine({ lines, seed, script, easy, meanings, disabled, onSend }: {
-  lines: LinesToBuild
-  /** The same words lie the same way for the same message. */
-  seed: string
+/** A line made out of words. Pressing one puts it at the end, and then its forms lie right under the line: one press
+ * turns it. Any word in the line can be chosen, turned, pulled to another place and taken out again. Any line can be
+ * sent: whoever hears it decides whether they understand. */
+export function BuildLine({ words, forms, script, meanings, disabled, pay = null, onAgain, onSend }: {
+  words: WordsToBuild
+  forms: FormsState
   script: Script
-  /** Every word lies there in its right form and does not have to be turned. */
-  easy: boolean
+  /** What every word means stands under it. */
   meanings: boolean
   disabled: boolean
+  /** What the line brings. */
+  pay?: ReactNode
+  /** Asks for the forms once more. */
+  onAgain: () => void
   onSend: (text: string) => void
 }) {
   const tr = useI18n()
-  const [tiles, setTiles] = useState<readonly Laid[]>(() => deal(lines, seed, easy))
-  const [line, setLine] = useState<readonly string[]>([])
-  const [turning, setTurning] = useState<string | null>(null)
-  const [held, setHeld] = useState<{ id: string; left: number; top: number; width: number } | null>(null)
+  const [line, setLine] = useState<readonly Placed[]>([])
+  const [chosen, setChosen] = useState<string | null>(null)
+  const [asks, setAsks] = useState(false)
+  /** What somebody wants to say, in their own language, for as long as they are looking for the words. */
+  const [goal, setGoal] = useState<LineIdea | null>(null)
   const area = useRef<HTMLDivElement>(null)
   const row = useRef<HTMLDivElement>(null)
-  const pulled = useRef(false)
+  const count = useRef(0)
   const glide = useGlide(area)
-  const laid = useMemo(() => new Map(tiles.map(one => [one.tile.id, one])), [tiles])
-  const placed = line.map(id => laid.get(id)!)
-  const turns = ({ tile }: Laid) => !easy && tile.forms.length > 1
+  const { held, carry, pulled } = useCarry({
+    area, row, rtl: script.dir === 'rtl', disabled,
+    onOver: (placed, to) => { setChosen(placed.key); glide(() => setLine(now => put(now, now.find(({ key }) => key === placed.key) ?? placed, to))) },
+    onEnd: () => playEffect({ kind: 'tile' }),
+  })
+  const lay = (word: number | null): Placed => ({ key: `w${count.current += 1}`, word, turn: null, flowing: false, own: '' })
+  const wordOf = ({ word }: Placed) => word === null ? null : words.words[word]
+  const current = line.find(({ key }) => key === chosen) ?? null
+  const currentWord = current && wordOf(current)
+  const reached = goal !== null && says(words, line, goal)
+  const [before, after] = around(words, asks)
 
-  useEffect(() => {
-    if (turning === null) return
-    const leave = (event: PointerEvent) => { if (!(event.target as Element).closest('.turn-card, .build-line > .tile')) setTurning(null) }
-    document.addEventListener('pointerdown', leave)
-    return () => document.removeEventListener('pointerdown', leave)
-  }, [turning])
-
-  const add = (id: string) => (event: MouseEvent<HTMLButtonElement>) => {
-    const next = [...area.current!.querySelectorAll<HTMLElement>('.build-tray > .tile:not(:disabled)')].find(node => node.dataset.tile !== id)
-    setTurning(null)
-    glide(() => setLine([...line, id]))
-    // Whoever goes by keyboard goes on with the words that are left.
-    if (event.detail === 0) next?.focus()
+  const add = (word: number | null) => {
+    if (pulled.current) return
+    const placed = lay(word)
+    glide(() => { setLine([...line, placed]); setChosen(placed.key) })
+    playEffect({ kind: 'tile' })
   }
-  const putBack = (id: string) => { setTurning(null); glide(() => setLine(moved(line, id, null))) }
-  const flip = (id: string) => () => { if (!pulled.current) setTurning(turning === id ? null : id) }
-  const step = (id: string) => (event: KeyboardEvent) => {
-    if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); putBack(id); return }
-    if (event.key === 'Escape' && turning) { event.stopPropagation(); setTurning(null); return }
+  const change = (key: string, more: Partial<Placed>) => glide(() => setLine(line.map(one => one.key === key ? { ...one, ...more } : one)))
+  const takeOut = (key: string) => {
+    const at = line.findIndex(one => one.key === key), beside = line[at - 1] ?? line[at + 1] ?? null
+    glide(() => { setLine(line.filter(one => one.key !== key)); setChosen(beside?.key ?? null) })
+    playEffect({ kind: 'turn' })
+  }
+  const step = (placed: Placed) => (event: KeyboardEvent) => {
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault()
+      const next = [...row.current!.querySelectorAll<HTMLElement>('[data-tile]')].filter(node => node.dataset.tile !== placed.key)
+      takeOut(placed.key); next.at(Math.max(0, line.indexOf(placed) - 1))?.focus()
+      return
+    }
     const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
     if (!by) return
     event.preventDefault()
-    const to = line.indexOf(id) + (script.dir === 'rtl' ? -by : by)
-    if (to >= 0 && to < line.length) { setTurning(null); glide(() => setLine(moved(line, id, to))) }
-  }
-  const carry = (id: string) => (down: ReactPointerEvent<HTMLButtonElement>) => {
-    if (down.button !== 0 || disabled) return
-    const grip = down.currentTarget.getBoundingClientRect(), from = area.current!.getBoundingClientRect()
-    pulled.current = false
-    const move = (event: PointerEvent) => {
-      const dx = event.clientX - down.clientX, dy = event.clientY - down.clientY
-      if (!pulled.current && Math.hypot(dx, dy) < 6) return
-      if (!pulled.current) { pulled.current = true; setTurning(null) }
-      setHeld({ id, left: grip.left - from.left + dx, top: grip.top - from.top + dy, width: grip.width })
-      const box = row.current!.getBoundingClientRect()
-      const before = [...row.current!.querySelectorAll<HTMLElement>('[data-tile]')].filter(node => {
-        const { left, width, top, bottom } = node.getBoundingClientRect(), middle = left + width / 2
-        return node.dataset.tile !== id && (bottom < event.clientY || (top < event.clientY && (script.dir === 'rtl' ? middle > event.clientX : middle < event.clientX)))
-      }).length
-      const inside = event.clientY < box.bottom + 14 && event.clientY > box.top - 40
-      glide(() => setLine(now => moved(now, id, inside ? before : null)))
-    }
-    const up = () => {
-      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up)
-      setHeld(null)
-      // The press that ends the pull is not one that opens the word.
-      setTimeout(() => { pulled.current = false })
-    }
-    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up)
+    const to = line.indexOf(placed) + (script.dir === 'rtl' ? -by : by)
+    if (to >= 0 && to < line.length) { setChosen(placed.key); glide(() => setLine(put(line, placed, to))) }
   }
 
-  const face = (one: Laid) => {
-    const { text, romanized, meaning } = one.tile.forms[one.shown]
-    return <><span className="answer-text">{text}</span>{script.latin && romanized && <small className="answer-latin" dir="ltr">{romanized}</small>}{meanings && <small dir="auto">{meaning}</small>}</>
-  }
-  const open = turning === null ? undefined : laid.get(turning)
-  return <div className="build" ref={area}>
+  const ideas = useMemo(() => possible(words), [words])
+  const many = useMemo(() => words.words.some(({ forms }) => { const times = timesOf(forms); return forms === null || times.some(time => forms[time].length > (times.length > 1 ? 4 : 6)) }), [words])
+  return <div className="build" ref={area} data-many={many || undefined}>
     <div className="answer-row">
-      <div className="build-line" ref={row} role="group" aria-label={tr('Your line')} lang={script.lang} dir={script.dir}>
-        {placed.length === 0 && <span className="build-hint" lang={tr.browserLocale} dir="auto">{tr('Press words, in the order you would say them')}</span>}
-        {placed.map(one => <button key={one.tile.id} type="button" className="tile" data-tile={one.tile.id} data-turns={turns(one) || undefined} data-held={held?.id === one.tile.id ? '' : undefined}
-          aria-expanded={turns(one) ? turning === one.tile.id : undefined} title={turns(one) ? tr('Press it for its other forms') : undefined} disabled={disabled}
-          onClick={flip(one.tile.id)} onKeyDown={step(one.tile.id)} onPointerDown={carry(one.tile.id)}>{face(one)}</button>)}
+      <div className="build-line" role="group" aria-label={tr('Your line')} dir={script.dir}>
+        {goal && <p className="build-goal" data-reached={reached || undefined} dir="auto" lang={tr.browserLocale}>
+          {reached && <ToolbarIcon name="check" size={14} />}<span>{goal.meaning}</span>
+          <button type="button" aria-label={tr('Say something else')} title={tr('Say something else')} onClick={() => setGoal(null)}><ToolbarIcon name="close" size={12} /></button></p>}
+        <div className="build-words" ref={row}>
+          {line.length === 0 && <span className="build-hint" lang={tr.browserLocale} dir="auto">{tr('Press words, in the order you would say them')}</span>}
+          {line.length > 0 && before && <span className="build-mark" aria-hidden="true">{before}</span>}
+          {line.map((placed, at) => {
+            const form = shown(words, placed), word = wordOf(placed), pause = pauseAfter(words, line, at), picked = placed.key === chosen
+            return [<span key={placed.key} className="placed" data-joined={word?.joined || undefined}>
+              <button type="button" className={word ? 'tile' : 'tile tile-own'} data-tile={placed.key} data-from={`t${placed.word ?? 'own'}`} style={word ? edgeOf(word.kind) : undefined} data-turns={timesOf(word?.forms ?? null).length > 0 || undefined} data-held={held?.placed.key === placed.key ? '' : undefined}
+                aria-pressed={picked} disabled={disabled} onClick={() => { if (!pulled.current) setChosen(placed.key) }} onKeyDown={step(placed)} onPointerDown={carry(() => placed)}>
+                <span className="tile-face" key={word ? form.text : 'own'} data-turned={placed.turn ? '' : undefined}><WordFace form={form} script={script} meanings={meanings} joined={word?.joined} /></span></button>
+              {picked && !held && <button type="button" className="tile-out" aria-label={tr('Take it out')} title={tr('Take it out')} disabled={disabled} onClick={() => takeOut(placed.key)}><ToolbarIcon name="close" size={12} /></button>}
+            </span>, pause !== null && <button key={`${placed.key} pause`} type="button" className="build-pause" aria-pressed={pause} aria-label={tr('A short pause')} title={tr('A short pause')} disabled={disabled}
+              onClick={() => change(placed.key, { flowing: pause })}>{words.marks.pause}</button>]
+          })}
+          {line.length > 0 && <button type="button" className="tile build-end" data-turns role="switch" aria-checked={asks} aria-label={tr('You ask something')} title={asks ? tr('You ask something') : tr('You say something')} disabled={disabled}
+            onClick={() => { setAsks(!asks); playEffect({ kind: 'turn' }) }}><span className="tile-face" key={String(asks)} data-turned="">{after || '–'}{meanings && <small lang={tr.browserLocale}>{asks ? tr('ask') : tr('say')}</small>}</span></button>}
+        </div>
       </div>
-      <SendPad label={tr('Send this line')} disabled={disabled || placed.length === 0} onPress={() => { setTurning(null); onSend(spoken(lines, placed)) }} />
+      <SendPad label={tr('Send this line')} pay={pay} disabled={disabled || !finished(line)} onPress={() => onSend(spoken(words, line, asks, script.lang))} />
     </div>
-    <div className="build-tray" role="group" aria-label={tr('Words to build with')} lang={script.lang} dir={script.dir}>
-      {tiles.map(one => line.includes(one.tile.id)
-        ? <span key={one.tile.id} className="tile hollow" aria-hidden="true">{face(one)}</span>
-        : <button key={one.tile.id} type="button" className="tile" data-tile={one.tile.id} data-turns={turns(one) || undefined} disabled={disabled} onClick={add(one.tile.id)}>{face(one)}</button>)}
+    <div className="build-forms" data-empty={!current || undefined}>
+      {current && !currentWord ? <OwnWord key={current.key} own={current.own} script={script} disabled={disabled} onWrite={own => change(current.key, { own })} />
+        : current && currentWord ? <WordForms key={current.key} words={words} placed={current} word={currentWord} state={forms} script={script} disabled={disabled} onAgain={onAgain} onTurn={turn => { change(current.key, { turn }); playEffect({ kind: 'turn' }) }} />
+        : line.length > 0 ? <p className="build-note">{tr('Press a word in your line to change its form')}</p>
+        : !goal && ideas.length > 0 ? <div className="build-ideas" role="group" aria-label={tr('Ideas')}><small>{tr('Ideas')}</small>
+          {ideas.map(idea => <button key={idea.text} type="button" dir="auto" disabled={disabled} onClick={() => setGoal(idea)}>{idea.meaning}</button>)}</div>
+        : null}
     </div>
-    {open && <TurnCard one={open} script={script} area={area.current!} turns={turns(open)} onBack={() => putBack(open.tile.id)}
-      onTurn={shown => { setTurning(null); setTiles(tiles.map(one => one === open ? { ...one, shown } : one)) }} />}
-    {held && <span className="tile tile-held" aria-hidden="true" lang={script.lang} dir={script.dir} style={{ left: held.left, top: held.top, width: held.width }}>{face(laid.get(held.id)!)}</span>}
-  </div>
-}
-
-/** The other forms of a word in the line, right under it, and the way out for it. */
-function TurnCard({ one, script, area, turns, onTurn, onBack }: { one: Laid; script: Script; area: HTMLElement; turns: boolean; onTurn: (shown: number) => void; onBack: () => void }) {
-  const tr = useI18n()
-  const card = useRef<HTMLDivElement>(null)
-  const [at, setAt] = useState<{ left: number; top: number } | null>(null)
-  useLayoutEffect(() => {
-    const word = area.querySelector(`.build-line > [data-tile="${CSS.escape(one.tile.id)}"]`)
-    if (!word || !card.current) return
-    const whole = area.getBoundingClientRect(), own = word.getBoundingClientRect(), width = card.current.offsetWidth
-    setAt({ left: Math.max(0, Math.min(own.left + own.width / 2 - width / 2, whole.right - width) - whole.left), top: own.bottom - whole.top + 6 })
-  }, [area, one.tile.id])
-  // Which one belongs there is not for the order to say.
-  const forms = one.tile.forms.map((form, shown) => ({ form, shown })).sort((a, b) => seedFrom(a.form.text + one.tile.id) - seedFrom(b.form.text + one.tile.id))
-  return <div className="turn-card" ref={card} style={at ?? { left: 0, top: 0, visibility: 'hidden' }}>
-    {turns && forms.map(({ form: { text, romanized, meaning }, shown }) => <button key={shown} type="button" aria-pressed={shown === one.shown} onClick={() => onTurn(shown)}>
-      <strong className="answer-text" lang={script.lang} dir={script.dir}>{text}</strong>
-      {script.latin && romanized && <small className="answer-latin" dir="ltr">{romanized}</small>}
-      <small dir="auto">{meaning}</small>
-    </button>)}
-    <button type="button" className="turn-back" onClick={onBack}>{tr('Put it back')}</button>
+    <WordTray words={words} script={script} meanings={meanings} disabled={disabled} onAdd={add} onPull={word => carry(() => lay(word))} />
+    {held && <span className="tile tile-held" aria-hidden="true" dir={script.dir} style={{ ...edgeOf(wordOf(held.placed)?.kind ?? 'small'), left: held.left, top: held.top, width: held.width }}><WordFace form={shown(words, held.placed)} script={script} meanings={meanings} joined={wordOf(held.placed)?.joined} /></span>}
   </div>
 }

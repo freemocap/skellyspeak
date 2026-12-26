@@ -99,6 +99,10 @@
 /* Taking leave is something to say like anything else, and worth something. */
 .talk-line.leaving { background: color-mix(in srgb, var(--world-gold) 30%, var(--world-paper)); }
 .talk-line.leaving:hover { background: color-mix(in srgb, var(--world-gold) 45%, var(--world-paper-lit)); }
+/* Words to build with need the room, so whatever else could be said takes a single row. */
+.chat:has(.answer-panel[data-way='built']) :is(.talk-aside, .talk-lines) { padding-block: var(--space-1); }
+.chat:has(.answer-panel[data-way='built']) .talk-could > .world-note { display: none; }
+.chat:has(.answer-panel[data-way='built']) .talk-line:not([data-pictured]) { display: flex; align-items: center; gap: var(--space-4); }
 
 /* The words in their own message that did something. */
 ::highlight(said-and-done) { background-color: color-mix(in srgb, var(--world-gold) 24%, transparent); text-decoration: underline solid var(--world-gold) 3px; }
@@ -128,14 +132,27 @@
    Help that is open takes a row of its own above them. */
 .visiting .voice-panel[data-simple] .voice-controls { flex-wrap: wrap; row-gap: var(--space-3); }
 .visiting .voice-controls > .composer-activity { flex: 1 1 0; max-width: none; min-width: 0; min-height: 0; padding: 0; }
-.visiting .voice-controls .reply-help { flex: 1 0 100%; order: -1; margin: 0; white-space: normal; }
+.visiting .voice-controls .reply-help { flex: 1 0 100%; order: -2; margin: 0; white-space: normal; }
+/* The ways to answer stand in the same place, whichever of them is in use. */
+.visiting .voice-controls > .answer-switch { order: -1; }
 .visiting .voice-controls .reply-help-folded { margin: 0; }
 .visiting .voice-controls .reply-help-open { padding-inline: var(--space-4); }
 .visiting .voice-controls .reply-help-open > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* With the ways to answer in the same row, the rest of it is signs. */
+@container talk (max-width: 600px) {
+  .visiting .voice-controls:has(.answer-switch) :is(.chat-coach, .answer-explain) > span { display: none; }
+  .visiting .voice-controls:has(.answer-switch) .voice-lamp:is([data-tone='idle'], [data-tone='live']) .voice-lamp-word { display: none; }
+}
+@container talk (max-width: 400px) {
+  .visiting .voice-controls:has(.answer-switch) { gap: var(--space-1); }
+  .visiting .answer-switch[data-small] > button { min-width: 2.5rem; padding: 0; }
+  .visiting .voice-controls:has(.answer-switch) .ai-status-pill { padding-inline: var(--space-4); }
+  .visiting .voice-controls:has(.answer-switch) .ai-status-pill > span:last-child { display: none; }
+  .visiting .voice-controls:has(.answer-switch) :is(.voice-mini-icon, .answer-explain, .reply-help-open, .chat-coach) { width: 2.375rem; min-width: 0; padding-inline: 0; justify-content: center; }
+}
 /* ── As narrow as a phone, or as low ────────────────────────────────────── */
 @container talk (max-width: 420px) {
-  .visiting .chat-coach > span { display: none; }
   /* Words before the arrow that points from them to the microphone. */
   .visiting .voice-prompt-text { text-align: center; white-space: normal; }
   .visiting .voice-prompt::before, .visiting .voice-prompt svg { display: none; }
@@ -145,6 +162,10 @@
 /* A phone held sideways: what was said comes before what could be. */
 @container talk (max-height: 430px) {
   .talk-could { display: none; }
+}
+/* Words to build with take the room of what could be said, on a phone that is not tall. */
+@container talk (max-width: 600px) and (max-height: 680px) {
+  .chat:has(.answer-panel[data-way='built']) .talk-could { display: none; }
 }
 
 /* A finger swipes along them, and the next one peeks out from the edge. */

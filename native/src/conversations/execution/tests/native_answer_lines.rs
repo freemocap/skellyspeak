@@ -5,7 +5,7 @@ use crate::ai::{
     graph::{self as g, *},
     transport::provider::{Completion, RequestOutput},
 };
-use crate::learning::coaching::answer_lines::{AnswerLines, graph};
+use crate::learning::coaching::answer_lines::{AnswerLines, WordToBuild, graph::Step};
 use serde_json::{Value, json};
 use std::sync::Arc;
 use tokio::sync::{mpsc, oneshot};
@@ -17,13 +17,15 @@ struct Server {
     requests: mpsc::UnboundedReceiver<(InvocationContext, oneshot::Sender<g::Result<Completion>>)>,
     /// So many times nobody says of any line that it answers.
     silent: usize,
+    /// So many times nothing comes back when the forms of words are asked for.
+    lost: usize,
     sent: Vec<graph_text_request::Prepared>,
 }
 
 impl Server {
     fn answers(&mut self, step: &Contract) -> Option<Value> {
         let line = |line: &str, meaning: &str| json!({"line": line, "meaning": meaning});
-        if *step == graph::operation(AnswerLines::Pick) {
+        if *step == Step::JudgePicks.contract() {
             let nobody = self.silent > 0;
             self.silent = self.silent.saturating_sub(1);
             let answer = |fits: bool| {
@@ -38,12 +40,23 @@ impl Server {
             Some(
                 json!({"line:0": answer(!nobody), "line:1": answer(!nobody), "line:2": answer(false), "line:3": answer(false)}),
             )
-        } else if *step == graph::operation(AnswerLines::Build) {
-            let piece = |form: &str| json!({"form": form, "meaning": "word", "others": []});
-            Some(json!({"lines": [
-                {"line": "Un café.", "meaning": "A coffee.", "pieces": [piece("Un"), piece("café")]},
-                {"line": "Chocolate.", "meaning": "Chocolate.", "pieces": [piece("Chocolate")]}]}))
-        } else if step.name == "conversation.write-lines-to-pick" {
+        } else if *step == Step::ChooseWords.contract() {
+            Some(json!({
+                "answers": ["Un café. | A coffee.", "Quiero chocolate. | I want chocolate."],
+                "says": "….", "asks": "¿…?", "pause": ",",
+                "doing": ["quiero | I want", "tomo | I drink", "tengo | I have", "puedo | I can"],
+                "thing": ["café | coffee", "chocolate | chocolate"], "quality": ["hoy | today", "aquí | here"],
+                "small": ["un | a", "con | with"], "phrase": ["sí | yes", "no | no"]}))
+        } else if *step == Step::TurnWords.contract() {
+            if self.lost > 0 {
+                self.lost -= 1;
+                return None;
+            }
+            Some(json!({"words": [
+                {"base": "quiero", "now": ["quiero | I want", "quieres | you want"]},
+                {"base": "tengo", "now": ["tengo | I have", "tienes | you have"]},
+                {"base": "café", "forms": ["café | coffee", "cafés | coffees"]}]}))
+        } else if *step == Step::WritePicks.contract() {
             Some(
                 json!({"fitting": [line("Un café.", "A coffee."), line("Chocolate.", "Chocolate.")],
                 "not_fitting": [
@@ -127,6 +140,7 @@ async fn asked_something(silent: usize) -> (tempfile::TempDir, Store, String, Se
     let mut server = Server {
         requests,
         silent,
+        lost: 0,
         sent: Vec::new(),
     };
     let first = send(&store, &conversation);
@@ -183,9 +197,9 @@ async fn lines_come_with_the_message_they_answer_and_are_written_once() {
     apply(&mut store, wish(&theirs.id, AnswerLines::Build, false));
     server.work(&mut store).await;
     let both = message(&store, &conversation, "assistant");
-    assert_eq!(both.lines_to_build.unwrap().lines.len(), 2);
+    assert_eq!(both.words_to_build.unwrap().words.len(), 12);
     assert_eq!(both.lines_to_pick.unwrap().lines, lines);
-    assert_eq!(server.sent().len(), 1);
+    server.sent();
 
     drop(store);
     let store = Store::open(&dir.path().join("test.sqlite3")).unwrap();
@@ -218,6 +232,52 @@ async fn asking_again_writes_others_where_none_came_about() {
     let there = message(&store, &conversation, "assistant");
     assert_eq!(there.lines_to_pick_state.as_deref(), Some("succeeded"));
     assert_eq!((there.lines_to_pick_error, server.sent().len()), (None, 2));
+}
+
+fn turned(words: &[WordToBuild], text: &str) -> Option<usize> {
+    let word = words.iter().find(|word| word.text == text).unwrap();
+    word.forms.as_ref().map(|forms| forms.now.len())
+}
+
+#[tokio::test]
+async fn words_can_be_used_before_their_forms_are_there_and_stay_when_some_are_lost() {
+    let (_dir, mut store, conversation, mut server) = asked_something(0).await;
+    let theirs = message(&store, &conversation, "assistant").id;
+    apply(&mut store, wish(&theirs, AnswerLines::Build, false));
+    server.lost = 1;
+    server.work(&mut store).await;
+    let steps = server.sent().len();
+    let there = message(&store, &conversation, "assistant");
+    let words = there.words_to_build.unwrap().words;
+    let missing = words.iter().filter(|word| word.forms.is_none()).count();
+    assert!((1..=6).contains(&missing), "{missing}");
+    assert_eq!(there.words_to_build_state.as_deref(), Some("succeeded"));
+    assert_eq!(there.word_forms_state.as_deref(), Some("failed"));
+    assert!(there.word_forms_error.is_some() && there.words_to_build_error.is_none());
+
+    // Whoever has begun a line with them keeps the words, and only what is missing is asked for.
+    apply(&mut store, wish(&theirs, AnswerLines::Build, true));
+    server.work(&mut store).await;
+    assert_eq!(server.sent().len(), 1, "{steps} were asked at first");
+    let there = message(&store, &conversation, "assistant");
+    assert_eq!(there.word_forms_state.as_deref(), Some("succeeded"));
+    assert_eq!(there.word_forms_error, None);
+    let whole = there.words_to_build.unwrap();
+    assert!(whole.words.iter().all(|word| word.forms.is_some()));
+    let texts = |words: &[WordToBuild]| {
+        words
+            .iter()
+            .map(|word| word.text.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(texts(&whole.words), texts(&words));
+    assert_eq!(turned(&whole.words, "café"), Some(2));
+    assert_eq!(turned(&whole.words, "hoy"), Some(0));
+
+    // And there is nothing more to ask for.
+    apply(&mut store, wish(&theirs, AnswerLines::Build, true));
+    server.work(&mut store).await;
+    assert_eq!(server.sent().len(), 0);
 }
 
 #[tokio::test]

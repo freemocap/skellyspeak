@@ -4,7 +4,10 @@ use super::*;
 use crate::{
     ai::graph::{Contract, Work},
     language::{gloss_graph, source_graph::SourceText, translation_graph},
-    learning::coaching::{answer_lines, attribution_graph, conversation_support, support_graph},
+    learning::coaching::{
+        answer_lines::{AnswerLines, WordsToBuild, graph::Step},
+        attribution_graph, conversation_support, support_graph,
+    },
 };
 use serde_json::Value;
 
@@ -13,6 +16,9 @@ enum Projection {
     Gloss,
     Attribution,
     Support(&'static str),
+    /// Words to build with, and forms that belong to words that are there already.
+    Words,
+    Forms,
 }
 fn projection(operation: &Contract) -> Option<(Projection, &'static str)> {
     if *operation == translation_graph::operation_contract() {
@@ -34,13 +40,15 @@ fn projection(operation: &Contract) -> Option<(Projection, &'static str)> {
             "support",
         ))
     } else {
-        let lines = answer_lines::AnswerLines::ALL
-            .into_iter()
-            .find(|lines| answer_lines::graph::operation(*lines) == *operation)?;
-        Some((
-            Projection::Support(lines.field()),
-            answer_lines::graph::PORT,
-        ))
+        let step = Step::of(operation)?;
+        let projection = match step {
+            // Nobody has judged them yet.
+            Step::WritePicks => return None,
+            Step::JudgePicks => Projection::Support(AnswerLines::Pick.field()),
+            Step::ChooseWords => Projection::Words,
+            Step::TurnWords => Projection::Forms,
+        };
+        Some((projection, step.port()))
     }
 }
 
@@ -56,6 +64,7 @@ pub(super) fn surface(operation: &Contract, port: &str) -> Option<&'static str> 
         Projection::Gloss => "gloss",
         Projection::Attribution => "attribution",
         Projection::Support(kind) => kind,
+        Projection::Words | Projection::Forms => AnswerLines::Build.field(),
     })
 }
 
@@ -182,6 +191,29 @@ pub fn publish_helper(
                 bound["value"].clone(),
                 Some(format!("$.{kind}Error")),
             )
+        }
+        Projection::Words | Projection::Forms => {
+            if role != "assistant" {
+                return Err(rejected());
+            }
+            let path = format!("$.{}", AnswerLines::Build.field());
+            let there: Option<String> = db.query_row(
+                "SELECT json_extract(context,?2) FROM turns WHERE id=?1",
+                params![turn, path],
+                |r| r.get(0),
+            )?;
+            let there: Option<WordsToBuild> = there
+                .map(|there| serde_json::from_str(&there))
+                .transpose()?;
+            let words = if matches!(projection, Projection::Words) {
+                let words: WordsToBuild = serde_json::from_value(bound["value"].clone())?;
+                words.keeping(there)
+            } else {
+                let mut words = there.ok_or_else(rejected)?;
+                words.turn(serde_json::from_value(bound["value"].clone())?);
+                words
+            };
+            (path, serde_json::to_value(words)?, None)
         }
     };
     db.execute(

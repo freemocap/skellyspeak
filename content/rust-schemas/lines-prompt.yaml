@@ -1,16 +1,114 @@
 $schema: http://json-schema.org/draft-07/schema#
 additionalProperties: false
 definitions:
+  BuildLevel:
+    additionalProperties: false
+    description: What the words to build with are good for at one level.
+    properties:
+      lines:
+        description: How long the lines are that can be made of them.
+        type: string
+      verbs:
+        description: The form in which a verb lies there.
+        type: string
+    required:
+    - lines
+    - verbs
+    type: object
   BuildPrompt:
     additionalProperties: false
     properties:
-      instructions:
+      explanation:
         type: string
-      length:
-        $ref: '#/definitions/LineLength'
+      forms:
+        description: Asks for the forms of some of them.
+        type: string
+      given:
+        description: How words that need their forms are put before the writer, with the lines.
+        type: string
+      kinds:
+        $ref: '#/definitions/KindNames'
+      latin:
+        type: string
+      levels:
+        $ref: '#/definitions/ByLevel2'
+      romanized:
+        type: string
+      which:
+        $ref: '#/definitions/WhichForms'
+      words:
+        description: Asks for the words, and for lines that can be made of them.
+        type: string
     required:
-    - length
-    - instructions
+    - levels
+    - words
+    - forms
+    - which
+    - kinds
+    - given
+    - explanation
+    - latin
+    - romanized
+    type: object
+  ByLevel:
+    additionalProperties: false
+    description: Something that goes by the level of the talk.
+    properties:
+      absolute_zero:
+        type: string
+      advanced:
+        type: string
+      beginner:
+        type: string
+      fluent:
+        type: string
+      intermediate:
+        type: string
+    required:
+    - absolute_zero
+    - beginner
+    - intermediate
+    - advanced
+    - fluent
+    type: object
+  ByLevel2:
+    additionalProperties: false
+    description: Something that goes by the level of the talk.
+    properties:
+      absolute_zero:
+        $ref: '#/definitions/BuildLevel'
+      advanced:
+        $ref: '#/definitions/BuildLevel'
+      beginner:
+        $ref: '#/definitions/BuildLevel'
+      fluent:
+        $ref: '#/definitions/BuildLevel'
+      intermediate:
+        $ref: '#/definitions/BuildLevel'
+    required:
+    - absolute_zero
+    - beginner
+    - intermediate
+    - advanced
+    - fluent
+    type: object
+  KindNames:
+    additionalProperties: false
+    description: What the writer is told a word is.
+    properties:
+      doing:
+        type: string
+      quality:
+        type: string
+      small:
+        type: string
+      thing:
+        type: string
+    required:
+    - doing
+    - thing
+    - quality
+    - small
     type: object
   LineCheck:
     additionalProperties: false
@@ -44,27 +142,6 @@ definitions:
     required:
     - answers
     - answers_after_all
-    type: object
-  LineLength:
-    additionalProperties: false
-    description: How long a line is, by the level of the talk.
-    properties:
-      absolute_zero:
-        type: string
-      advanced:
-        type: string
-      beginner:
-        type: string
-      fluent:
-        type: string
-      intermediate:
-        type: string
-    required:
-    - absolute_zero
-    - beginner
-    - intermediate
-    - advanced
-    - fluent
     type: object
   LinesMoment:
     additionalProperties: false
@@ -110,43 +187,49 @@ definitions:
     properties:
       check:
         $ref: '#/definitions/LineCheck'
+      explanation:
+        type: string
       instructions:
         type: string
       length:
-        $ref: '#/definitions/LineLength'
+        $ref: '#/definitions/ByLevel'
+      romanized:
+        type: string
     required:
     - length
     - instructions
+    - explanation
+    - romanized
     - check
+    type: object
+  WhichForms:
+    additionalProperties: false
+    description: Which forms are wanted, of verbs and of everything else.
+    properties:
+      others:
+        type: string
+      verbs:
+        type: string
+    required:
+    - verbs
+    - others
     type: object
 properties:
   build:
     $ref: '#/definitions/BuildPrompt'
-  choice:
-    type: string
-  explanation:
-    type: string
   learner:
     type: string
   moment:
     $ref: '#/definitions/LinesMoment'
   pick:
     $ref: '#/definitions/PickPrompt'
-  real:
-    type: string
-  romanized:
-    type: string
   writing:
     type: string
 required:
-- real
-- choice
 - learner
 - pick
 - build
 - writing
-- explanation
-- romanized
 - moment
 title: LinesPrompt
 type: object

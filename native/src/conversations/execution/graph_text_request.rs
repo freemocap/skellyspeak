@@ -113,7 +113,7 @@ pub fn prepare(work: &Work, wire: WireIdentity) -> Result<Prepared> {
             request.text_request(wire.attempt, wire.operation)?,
             Some(request.schema()),
         )
-    } else if answer_lines::graph::kind(&work.operation).is_some() {
+    } else if answer_lines::graph::Step::of(&work.operation).is_some() {
         let request =
             answer_lines::graph::decode(&work.operation, input).map_err(graph_runtime::error)?;
         name = "answer_lines";

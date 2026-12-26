@@ -4,8 +4,7 @@ import { WAYS } from '../../../../domain/conversation/answer-ways'
 import { useAnswerWaysStore } from '../../../../state/settings/answer-ways'
 import { WAY_NAMES } from './names'
 
-/** Which ways to answer are at hand. With two of them the key goes back and forth, and with one there is
- * no key. The last one cannot be taken away. */
+/** Which ways to answer are at hand. With only one there is no switch. The last one cannot be taken away. */
 export function WaysOffered() {
   const tr = useI18n()
   const { hidden, offer } = useAnswerWaysStore()

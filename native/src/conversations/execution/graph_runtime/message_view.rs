@@ -4,8 +4,7 @@ use super::*;
 use crate::{
     language::{gloss_graph, source_graph::SourceText, translation_graph},
     learning::coaching::{
-        answer_lines::{self, AnswerLines},
-        assessment_graph, feedback_graph, support_graph,
+        answer_lines::graph::Step, assessment_graph, feedback_graph, support_graph,
     },
     model::ChatMessage,
 };
@@ -90,8 +89,9 @@ impl Runtime {
                         support_graph::Task::Brief.operation(),
                         support_graph::Task::Assistance.operation(),
                         support_graph::explanation::operation_contract(),
-                        answer_lines::graph::operation(AnswerLines::Pick),
-                        answer_lines::graph::operation(AnswerLines::Build),
+                        Step::JudgePicks.contract(),
+                        Step::ChooseWords.contract(),
+                        Step::TurnWords.contract(),
                     ]
                     .contains(&definition.operation)
                 })
@@ -215,12 +215,24 @@ impl Runtime {
             } else if value.operation == support_graph::Task::Assistance.operation() {
                 message.suggestions_state = value.state;
                 message.suggestions_error = value.error;
-            } else if value.operation == answer_lines::graph::operation(AnswerLines::Pick) {
+            } else if value.operation == Step::JudgePicks.contract() {
                 message.lines_to_pick_state = value.state;
                 message.lines_to_pick_error = value.error;
-            } else if value.operation == answer_lines::graph::operation(AnswerLines::Build) {
-                message.lines_to_build_state = value.state;
-                message.lines_to_build_error = value.error;
+            } else if value.operation == Step::ChooseWords.contract() {
+                message.words_to_build_state = value.state;
+                message.words_to_build_error = value.error;
+            } else if value.operation == Step::TurnWords.contract() {
+                // They come in several parts. As long as one is on its way nothing is missing yet.
+                let settled = |state: &Option<String>| match state.as_deref() {
+                    None => 0,
+                    Some("succeeded") => 1,
+                    Some("failed" | "unknown" | "cancelled") => 2,
+                    Some(_) => 3,
+                };
+                if settled(&value.state) > settled(&message.word_forms_state) {
+                    message.word_forms_state = value.state;
+                    message.word_forms_error = value.error;
+                }
             } else {
                 message.explanations_state = value.state;
                 message.explanations_error = value.error;

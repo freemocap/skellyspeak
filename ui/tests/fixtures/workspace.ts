@@ -8,6 +8,7 @@ import { asking, offering, phrasesFor } from '../../src/domain/world/phrasebook'
 import { talkIn } from '../../src/domain/world/talk'
 import { skillDemo } from '../../src/domain/learning/catalog/skillDemo'
 import { ANSWER_LINES } from './answer-lines'
+import { wordsAt } from './words-to-build'
 import { bundledLanguages } from './languages'
 import { pipelineSnapshot } from './graph-artifacts'
 import { createWorldStandIn, stories, worldCatalog, type WorldStandIn } from './world'
@@ -210,16 +211,24 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
         const last = snapshot.conversations.filter(entry => entry.contactId === action.contactId).at(-1) ?? refuse('That contact could not be found.')
         return begin(action.contactId, last.languageId, last.settings.varietyId, action.title)
       }
-      // Somebody who picks or builds asks for lines to answer the last message with.
+      // Somebody who picks or builds asks for something to answer the last message with. The forms of words come after them.
       case 'requestAnswerLines': {
         const [id, { messages }] = [...chats].find(([, { messages }]) => messages.some(message => message.id === action.messageId)) ?? refuse('That message could not be found.')
-        const { languageId } = snapshot.conversations.find(entry => entry.id === id)!
-        const [lines, state] = action.lines === 'pick' ? ['linesToPick', 'linesToPickState'] as const : ['linesToBuild', 'linesToBuildState'] as const
+        const { languageId, settings } = snapshot.conversations.find(entry => entry.id === id)!
+        const state = action.lines === 'pick' ? 'linesToPickState' : 'wordsToBuildState'
         const edit = (more: Partial<ChatMessage>) => publish(id, { messages: chat(id).messages.map(message => message.id === action.messageId ? { ...message, ...more } : message) })
         if (messages.find(message => message.id === action.messageId)![state] && !action.again) return id
         edit({ [state]: 'running' })
-        const written = ANSWER_LINES[languageId]?.[action.lines]
-        setTimeout(() => edit(written && !withoutLines ? { [state]: 'succeeded', [lines]: written } : { [state]: 'failed' }), pace)
+        const written = withoutLines ? undefined : ANSWER_LINES[languageId]
+        setTimeout(() => {
+          if (!written) edit({ [state]: 'failed' })
+          else if (action.lines === 'pick') edit({ linesToPickState: 'succeeded', linesToPick: written.pick })
+          else {
+            const { first, whole } = wordsAt(written.build, settings.difficulty)
+            edit({ wordsToBuildState: 'succeeded', wordsToBuild: first, wordFormsState: 'running' })
+            setTimeout(() => edit({ wordsToBuild: whole, wordFormsState: 'succeeded' }), pace)
+          }
+        }, pace)
         return id
       }
       case 'updateSettings': {

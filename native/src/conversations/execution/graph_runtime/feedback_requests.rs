@@ -71,6 +71,7 @@ impl Runtime {
             source: request.source.clone(),
             inputs,
             operation: contract,
+            scope: None,
         });
         Ok(Some(request))
     }

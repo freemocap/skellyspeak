@@ -64,8 +64,8 @@ export function VoicePanel({ simple = false, label, phase, starting = false, hea
   /** Shown in the toggle but not available here yet: pressing one says “Coming soon”. */
   laterModes?: readonly VoiceMode[]
   modesDisabled?: boolean
-  pad: { label: string; title?: string; disabled: boolean; action: PadAction }
-  /** One row under the face, after the settings button and the lamp: the meter, Type, Auto-send or Detect attempts. */
+  pad: { label: string; title?: string; disabled: boolean; action: PadAction; /** In its corner while it waits to be pressed. */ badge?: ReactNode }
+  /** One row under the face, after the settings button and the lamp: the meter, Auto-send or Detect attempts. */
   controls?: ReactNode
   /** The recording settings dialog's content; the button that opens it leads the control row. */
   settings?: ReactNode
@@ -156,6 +156,7 @@ export function VoicePanel({ simple = false, label, phase, starting = false, hea
       <button type="button" className="voice-pad" data-live={recording} aria-pressed={recording} aria-busy={phase === 'preparing' || phase === 'working'} aria-label={starting ? tr('Starting…') : pad.label} title={pad.title ?? pad.label}
         disabled={pad.disabled} {...padEvents}>
         {phase === 'preparing' || phase === 'working' ? <ActivityIndicator label={phase === 'preparing' ? tr('Starting…') : tr('Transcribing…')} compact announce={false} /> : <ToolbarIcon name="mic" size={30} />}
+        {phase === 'ready' && pad.badge && <span className="pad-pay">{pad.badge}</span>}
       </button>
       <div className="voice-controls">
         <button type="button" className="voice-mini voice-mini-icon" aria-label={tr('Recording settings')} title={tr('Recording settings')}

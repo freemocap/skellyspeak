@@ -1,12 +1,14 @@
-//! Lines to answer a message with, asked for by somebody who picks or builds their answers. Asking twice
-//! for the same is asking once; asking again after it went wrong writes new ones.
+//! Lines or words to answer a message with, asked for by somebody who picks or builds their answers.
+//! Asking twice for the same is asking once. Asking again after it went wrong writes other lines, but
+//! keeps the words that are there and only has the forms written that are missing.
 use super::*;
 use crate::configuration::{LanguageContext, Registry};
 use crate::language::source_graph::SourceText;
 use crate::learning::coaching::answer_lines::{
     AnswerLines,
-    asked::{Around, Asked, Moment, Said},
-    graph,
+    graph::{self, Step, Wanted},
+    moment::{Around, Moment, Said},
+    picks, words,
 };
 use crate::model::Difficulty;
 use rusqlite::OptionalExtension;
@@ -117,7 +119,57 @@ fn correspondent(db: &Connection, contact: &str) -> Result<Around> {
     })
 }
 
+/// What was asked for last, and what has become of it.
+struct Earlier {
+    engine: String,
+    run: String,
+    scope: String,
+    node: String,
+    failed: bool,
+}
+
 impl Runtime {
+    /// What was asked for this message before, as far as this version of the app can go on with it.
+    fn earlier(
+        &self,
+        db: &Connection,
+        message: &str,
+        operation: &Contract,
+    ) -> Result<Option<Earlier>> {
+        let last: Option<(String, String, String)> = db
+            .query_row(
+                "SELECT engine_id,run_id,scope FROM graph_helper_requests
+                 WHERE message_id=?1 AND operation=?2 ORDER BY rowid DESC LIMIT 1",
+                params![message, serde_json::to_string(operation)?],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?;
+        let Some((engine, run, scope)) = last else {
+            return Ok(None);
+        };
+        let Some(running) = self.engines.get(&engine) else {
+            return Ok(None);
+        };
+        let view = running.inspect(&run).map_err(error)?;
+        let node = view.nodes.keys().next().ok_or_else(unavailable)?.clone();
+        let failed = view.nodes.values().any(|state| {
+            matches!(
+                state,
+                Disposition::Failed
+                    | Disposition::Unknown
+                    | Disposition::Blocked
+                    | Disposition::Cancelled
+            )
+        });
+        Ok(Some(Earlier {
+            engine,
+            run,
+            scope,
+            node,
+            failed,
+        }))
+    }
+
     pub fn resolve_answer_lines(
         &self,
         db: &Connection,
@@ -127,30 +179,26 @@ impl Runtime {
         again: bool,
     ) -> Result<HelpRequest> {
         let answered = answered(db, message)?;
-        let operation = graph::operation(lines);
-        let asked_for: bool = db.query_row(
-            "SELECT EXISTS(SELECT 1 FROM graph_helper_requests WHERE message_id=?1 AND operation=?2)",
-            params![message, serde_json::to_string(&operation)?],
-            |r| r.get(0),
-        )?;
-        if asked_for {
-            let request = self
-                .resolve_help(db, message, &operation, false)?
-                .ok_or_else(unavailable)?;
-            let engine = self.engines.get(&request.engine).ok_or_else(unavailable)?;
-            let view = engine.inspect(&request.run).map_err(error)?;
-            let failed = matches!(
-                view.nodes[&request.node],
-                Disposition::Failed
-                    | Disposition::Unknown
-                    | Disposition::Blocked
-                    | Disposition::Cancelled
-            );
+        let operation = Step::last(lines).contract();
+        let earlier = self.earlier(db, message, &operation)?;
+        let scope = match earlier {
             // They are there or on their way, or nobody has asked for others.
-            if !(again && failed) {
-                return Ok(request);
+            Some(earlier) if !(again && earlier.failed) => {
+                let named = (&earlier.engine, &earlier.run, &earlier.node);
+                return Ok(HelpRequest {
+                    conversation: answered.conversation,
+                    operation: format!("graph:{}", serde_json::to_string(&named)?),
+                    engine: earlier.engine,
+                    run: earlier.run,
+                    node: earlier.node,
+                    source: answered.source,
+                    retry: false,
+                    fresh: None,
+                });
             }
-        }
+            Some(earlier) => (lines == AnswerLines::Build).then_some(earlier.scope),
+            None => None,
+        };
         let around =
             crate::world::around::around(db, config, &answered.contact, &answered.conversation)?
                 .map_or_else(|| correspondent(db, &answered.contact), Ok)?;
@@ -163,15 +211,18 @@ impl Runtime {
             before: &before(db, &answered)?,
             said: &answered.source.text,
         };
-        let asked = Asked::new(&config.conversation_prompt().lines, lines, about);
+        let prompt = &config.conversation_prompt().lines;
+        let wanted = match lines {
+            AnswerLines::Pick => Wanted::Picks(picks::Asked::new(prompt, about)),
+            AnswerLines::Build => Wanted::Words(words::Asked::new(prompt, about)),
+        };
         let target = crate::ai::connections::access::resolve(
             db,
             crate::ai::connections::access::Capability::Chat,
         )?;
         let install: String =
             db.query_row("SELECT id FROM learner WHERE singleton=1", [], |r| r.get(0))?;
-        let inputs =
-            graph::capture(lines, &answered.source, &asked, &target, &install).map_err(error)?;
+        let inputs = graph::capture(&wanted, &answered.source, &target, &install).map_err(error)?;
         let steps = self
             .partner
             .helper(&operation)
@@ -197,6 +248,7 @@ impl Runtime {
                 source: answered.source,
                 inputs,
                 operation,
+                scope,
             }),
         })
     }

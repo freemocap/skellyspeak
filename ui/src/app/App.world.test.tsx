@@ -79,7 +79,7 @@ const toReadOut = () => chat().querySelector<HTMLElement>('.voice-script')
 const draft = () => chat().querySelector<HTMLTextAreaElement>('.composer-input')
 /** Write something in the open chat and send it. */
 function say(text: string) {
-  if (!draft()) fireEvent.click(within(chat()).getByRole('button', { name: 'Type it instead' }))
+  if (!draft()) fireEvent.click(within(chat()).getByRole('radio', { name: 'Type it' }))
   fireEvent.change(draft()!, { target: { value: text } })
   fireEvent.click(within(chat()).getByRole('button', { name: 'Send' }))
 }
@@ -123,12 +123,9 @@ it('holds a talk without a word aloud, by picking and by building', async () => 
   await until(() => within(town()).getByRole('button', { name: `${guide} has never met a skeleton.` }))
   await talkTo(guide)
   await until(() => expect(said(talk)).toHaveLength(1))
-  const answer = (way: RegExp) => {
-    fireEvent.click(within(chat()).getByRole('button', { name: 'All ways to answer' }))
-    fireEvent.click(within(chat()).getByRole('menuitemradio', { name: way }))
-  }
+  const answer = (way: string) => fireEvent.click(within(chat()).getByRole('radio', { name: way }))
   // Whoever picks has answers in front of them, written for this very moment.
-  answer(/^Pick it/)
+  answer('Pick it')
   const lines = await until(() => within(chat()).getByRole('list', { name: 'Lines to pick from' }))
   expect(within(chat()).queryByRole('button', { name: /^Un poco/ })).not.toBeInTheDocument()
   // One of them answers something else. They look puzzled, and nothing is sent.
@@ -144,12 +141,16 @@ it('holds a talk without a word aloud, by picking and by building', async () => 
 
   // The next message is made in the same way, until another one is chosen.
   await until(() => expect(within(chat()).getByRole('list', { name: 'Lines to pick from' })).toBeInTheDocument())
-  answer(/^Build it/)
+  answer('Build it')
   const tray = await until(() => within(chat()).getByRole('group', { name: 'Words to build with' }))
+  fireEvent.click(within(tray).getByRole('button', { name: /^querer/ }))
+  // Its forms come a moment after the words, and lie right under the line.
+  const turns = await until(() => within(chat()).getByRole('group', { name: 'Its other forms' }))
+  fireEvent.click(within(turns).getByRole('button', { name: /^quiero/ }))
   fireEvent.click(within(tray).getByRole('button', { name: /^chocolate/ }))
   fireEvent.click(within(chat()).getByRole('button', { name: 'Send this line' }))
   await until(() => expect(said(talk)).toHaveLength(5))
-  expect(said(talk)[3]).toBe('Chocolate')
+  expect(said(talk)[3]).toBe('Quiero chocolate.')
   // Each of them brings what it brings.
   const coins = onboarding.starting_coins + pay.coins_per_message.picked + pay.coins_per_message.built
   await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${coins} coins` }))

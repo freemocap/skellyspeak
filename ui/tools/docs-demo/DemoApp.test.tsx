@@ -39,7 +39,7 @@ describe('offline documentation examples', () => {
   it('edits a draft and sends a fixed reply without assessing or storing it', async () => {
     const user = userEvent.setup()
     render(<DemoApp initialView="chat" />)
-    await user.click(screen.getByRole('button', { name: 'Type it instead' }))
+    await user.click(screen.getByRole('radio', { name: 'Type it' }))
     await user.clear(screen.getByRole('textbox', { name: 'Message' }))
     await user.type(screen.getByRole('textbox', { name: 'Message' }), 'My private example')
     await user.click(screen.getByRole('button', { name: 'Send' }))
@@ -53,19 +53,18 @@ describe('offline documentation examples', () => {
   it('picks a line that answers after one that does not, and builds one out of words', async () => {
     const user = userEvent.setup()
     render(<DemoApp initialView="chat" />)
-    const change = async (way: RegExp) => {
-      await user.click(screen.getByRole('button', { name: 'All ways to answer' }))
-      await user.click(screen.getByRole('menuitemradio', { name: way }))
-    }
-    await change(/^Pick it/)
+    await user.click(screen.getByRole('radio', { name: 'Pick it' }))
     await user.click(screen.getByRole('button', { name: /^El mercado abre/ }))
     expect(screen.getByText('It answers: When does the market open?')).toBeInTheDocument()
     expect(screen.queryByText('Fixed example reply')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^Fui al mercado/ }))
     expect(screen.getByText('Fixed example reply')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Reset example' }))
-    await change(/^Build it/)
-    await user.click(screen.getByRole('button', { name: /^ayer/i }))
+    await user.click(screen.getByRole('radio', { name: 'Build it' }))
+    // The word that was pressed last can be turned right away.
+    await user.click(screen.getByRole('button', { name: /^ir$/ }))
+    await user.click(screen.getByRole('radio', { name: 'Before' }))
+    await user.click(screen.getByRole('button', { name: /^fuimos/ }))
     await user.click(screen.getByRole('button', { name: 'Send this line' }))
     expect(screen.getByText('Fixed example reply')).toBeInTheDocument()
   })

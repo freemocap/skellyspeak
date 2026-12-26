@@ -8,6 +8,16 @@ pub struct Claim {
     pub invocation: Invocation,
 }
 
+/// A result that only waits to be taken over, unless the run is paused.
+fn available(view: &Inspection<'_>, pause: bool) -> Option<(String, AttemptId)> {
+    view.attempts.iter().find_map(|(node, attempts)| {
+        let last = attempts.last()?;
+        let ready = matches!(last.state, AttemptState::Available)
+            && (!pause || view.stepping.as_ref() == Some(node));
+        ready.then(|| (node.clone(), last.id))
+    })
+}
+
 fn owner(
     db: &Connection,
     request: &CommitRequest<'_>,
@@ -294,15 +304,7 @@ impl Runtime {
             if pause && view.stepping.is_none() {
                 continue;
             }
-            if let Some((node, attempt)) = view.attempts.iter().find_map(|(node, attempts)| {
-                attempts
-                    .last()
-                    .filter(|a| {
-                        matches!(a.state, AttemptState::Available)
-                            && (!pause || view.stepping.as_ref() == Some(node))
-                    })
-                    .map(|a| (node.clone(), a.id))
-            }) {
+            if let Some((node, attempt)) = available(&view, pause) {
                 self.transition_terminal(
                     db,
                     &engine_id,
@@ -347,6 +349,11 @@ impl Runtime {
                 )?;
             }
             let view = self.engines[&engine_id].inspect(&run).map_err(error)?;
+            if available(&view, pause).is_some() {
+                // An equal request has its result already, so that nobody has to be asked for it again.
+                pending.push_front((run, conversation, state, paused, held));
+                continue;
+            }
             let prepared = view.attempts.iter().find_map(|(node, attempts)| {
                 attempts
                     .last()

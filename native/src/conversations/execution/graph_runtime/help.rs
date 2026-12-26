@@ -88,6 +88,7 @@ impl Runtime {
                 source: source.clone(),
                 inputs,
                 operation: contract.clone(),
+                scope: None,
             })
         } else if matches!(
             view.nodes[&node],

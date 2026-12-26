@@ -97,10 +97,12 @@ everywhere else. See the
 ## Reply help and reading ownership
 
 `features/conversation/composer/ways/` holds the four ways to answer. `AnswerComposer.tsx` shows the one in use, and
-`AnswerKey.tsx` changes it. Which ways there are here, and which comes next, is decided in
+`AnswerSwitch.tsx` changes it; the page puts that where there is room. Which ways there are here is decided in
 `domain/conversation/answer-ways.ts`; what somebody has chosen is kept on the device by
 `state/settings/answer-ways.ts`. Lines to pick and words to build with come with the partner's message. They are
-asked for once, while somebody answers in one of these ways (`useAnswerLines.ts`).
+asked for once, while somebody answers in one of these ways (`useAnswerLines.ts`). `BuildLine.tsx` is the line being built,
+with the forms of its chosen word (`WordForms.tsx`) and all the words under it (`WordTray.tsx`); what becomes of them is
+decided in `domain/conversation/building.ts`, which knows no language.
 
 `features/conversation/composer/TurnReplyHelp.tsx` binds the automatic brief and
 explicit grammar/suggestion requests to their accepted partner message. The

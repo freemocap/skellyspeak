@@ -5,6 +5,8 @@ export type Ground = 'grass' | 'stone' | 'sand' | 'wood' | 'snow'
 export type Effect =
   | { kind: 'step'; on: Ground }
   | { kind: 'press' | 'open' | 'close' | 'door' | 'clouds' | 'hammer' | 'bought' | 'drip' | 'bloom' }
+  /** A small wooden piece laid down, and one that is turned over. */
+  | { kind: 'tile' | 'turn' }
   /** Brambles growing over everything, for as long as they take. */
   | { kind: 'brambles'; seconds: number }
   /** One syllable of somebody's voice, at their pitch in Hz. */
@@ -86,6 +88,8 @@ export function createEffects(context: BaseAudioContext, out: AudioNode, instrum
       case 'step': for (const part of STEPS[effect.on]) puff(part, now); return
       case 'syllable': if (now - last < 0.06) return; last = now; syllable(effect.voice, now); return
       case 'press': tone(620, now, 0.05, 0.24, 'triangle', 480); puff({ type: 'bandpass', tone: 2200, sharp: 1, long: 0.016, loud: 0.2 }, now); return
+      case 'tile': tone(340 * (0.94 + Math.random() * 0.12), now, 0.045, 0.26, 'triangle', 240); puff({ type: 'bandpass', tone: 1500, sharp: 1.6, long: 0.014, loud: 0.34 }, now); return
+      case 'turn': puff({ type: 'bandpass', tone: 2600, sharp: 0.8, long: 0.05, loud: 0.16, rise: 0.012, to: 1500 }, now); tone(430, now + 0.03, 0.035, 0.12, 'triangle', 360); return
       case 'open': plucked('marimba', 67, now, 0.13); plucked('marimba', 74, now + 0.06, 0.13); return
       case 'close': plucked('marimba', 71, now, 0.1); plucked('marimba', 64, now + 0.06, 0.1); return
       // A latch, hinges, and the door falling to.

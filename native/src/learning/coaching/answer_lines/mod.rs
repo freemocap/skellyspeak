@@ -1,16 +1,17 @@
-//! Lines for somebody who answers without speaking and without writing one of their own: four to pick
-//! from, or two that lie in front of them in pieces, to be put together. The model that plays the
-//! partner writes them (`asked`), and none of it is shown before it has been made sure of: what a line
-//! to pick does is for a decision model to say, and pieces have to make up their line (`made`).
-//! They are written for one message, and are never evidence of anything about the learner.
-pub(crate) mod asked;
-mod cut;
+//! For somebody who answers without speaking and without writing a line of their own: four lines to pick
+//! from (`picks`), or words that lie in front of them, can be turned to every form they have, and are put
+//! together (`words`). The model that plays the partner writes both for one message (`moment`), and none
+//! of it is shown before it has been made sure of. It is never evidence of anything about the learner.
 pub mod graph;
-pub(crate) mod made;
+pub(crate) mod moment;
+pub(crate) mod picks;
 #[cfg(test)]
 mod tests;
+mod text;
+pub(crate) mod words;
 
-pub use made::{LinePiece, LineToBuild, LineToPick, LinesToBuild, LinesToPick, WordForm};
+pub use picks::made::{LineToPick, LinesToPick};
+pub use words::{LineIdea, LineMarks, WordForm, WordForms, WordKind, WordToBuild, WordsToBuild};
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -26,11 +27,11 @@ pub enum AnswerLines {
 impl AnswerLines {
     pub const ALL: [Self; 2] = [Self::Pick, Self::Build];
 
-    /// Where the lines are kept with the message they answer.
+    /// Where they are kept with the message they answer.
     pub fn field(self) -> &'static str {
         match self {
             Self::Pick => "linesToPick",
-            Self::Build => "linesToBuild",
+            Self::Build => "wordsToBuild",
         }
     }
 }

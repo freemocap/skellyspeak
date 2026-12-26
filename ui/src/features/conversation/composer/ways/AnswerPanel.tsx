@@ -7,18 +7,19 @@ import type { AnswerWay } from '../../../../generated/contracts'
 export function AnswerPanel({ way, label, controls, children }: {
   way: Exclude<AnswerWay, 'said'>
   label: string
-  controls: ReactNode
+  /** What else is in reach under it. Without anything there is no row for it. */
+  controls?: ReactNode
   children: ReactNode
 }) {
   return <section className="voice-panel composer-voice answer-panel" data-way={way} aria-label={label}>
     <div className="answer-body">{children}</div>
-    <div className="voice-controls">{controls}</div>
+    {controls && <div className="voice-controls">{controls}</div>}
   </section>
 }
 
 /** The big button beside what is being made, where the microphone is otherwise. */
-export function SendPad({ label, disabled, submit = false, onPress }: { label: string; disabled: boolean; submit?: boolean; onPress?: () => void }) {
+export function SendPad({ label, disabled, submit = false, pay = null, onPress }: { label: string; disabled: boolean; submit?: boolean; /** What it brings. */ pay?: ReactNode; onPress?: () => void }) {
   return <button type={submit ? 'submit' : 'button'} className="voice-pad answer-send" aria-label={label} title={label} disabled={disabled} onClick={onPress}>
-    <ToolbarIcon name="send" size={28} />
+    <ToolbarIcon name="send" size={28} />{pay && <span className="pad-pay">{pay}</span>}
   </button>
 }

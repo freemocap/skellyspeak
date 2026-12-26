@@ -14,8 +14,6 @@ export type Saying = 'heard' | 'misheard' | 'no-microphone' | 'not-heard'
 export interface WaysHere {
   /** The one in use. */
   way: AnswerWay
-  /** Where one press leads: from any quiet way to saying it, and from saying it to the quiet way used last. */
-  other: AnswerWay | null
   /** All of them, as far as they are wanted, whether they work here or not. */
   offered: readonly AnswerWay[]
   /** Why saying it is closed. */
@@ -31,8 +29,7 @@ export function waysHere({ used, hidden }: KeptWays, saying: Saying): WaysHere {
   if (saying === 'misheard') unused.sort((a, b) => Number(a === 'said') - Number(b === 'said'))
   const order = [...used.filter(way => open.includes(way)), ...unused]
   // Writing works everywhere, wanted or not.
-  const way = order[0] ?? 'typed'
-  return { way, other: way !== 'said' && order.includes('said') ? 'said' : order.find(next => next !== way) ?? null, offered, closed }
+  return { way: order[0] ?? 'typed', offered, closed }
 }
 
 export const chosen = (way: AnswerWay, kept: KeptWays): KeptWays => ({ ...kept, used: [way, ...kept.used.filter(other => other !== way)] })

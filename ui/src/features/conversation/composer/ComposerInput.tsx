@@ -8,9 +8,10 @@ import { readOut, type Offered } from './ways/useAnswering'
 interface ComposerInputProps {
   /** Only the microphone in reach; the rest waits in the recording settings. */
   simple?: boolean
-  /** What else belongs in the row of controls, and what stands at its end. */
+  /** What else belongs in the row of controls. */
   beside?: ReactNode
-  after?: ReactNode
+  /** What saying it brings, on the microphone. */
+  pay?: ReactNode
   /** A line to read aloud. It stays in sight while the microphone listens. */
   offered?: Offered | null
   /** Sends it without its being said. */
@@ -59,7 +60,7 @@ interface ComposerInputProps {
  * its own Send; Auto-send skips the draft. Typing has a panel of its own.
  * Recording and request ownership stay with the caller. Chat's Auto (pause to
  * finish each line) needs native work, so it is shown and marked “Coming soon”. */
-export function ComposerInput({ simple = false, beside, after, offered = null, onSendUnsaid, input, available, sending, starting = false, health, deviceLabel, recording, transcribing, autoSend, onAutoSend, mode = 'tap', onMode, onHoldStart, onHoldEnd, microphoneSelector, microphoneCheck, device, silentTake, onDismissSilentTake, layout,
+export function ComposerInput({ simple = false, beside, pay = null, offered = null, onSendUnsaid, input, available, sending, starting = false, health, deviceLabel, recording, transcribing, autoSend, onAutoSend, mode = 'tap', onMode, onHoldStart, onHoldEnd, microphoneSelector, microphoneCheck, device, silentTake, onDismissSilentTake, layout,
   transcriptionWarning, targetLanguageTag, targetLanguageName, stream, prompt, micShortcut, onInput, onSend, onDiscardRecording, onToggleRecording,
 }: ComposerInputProps) {
   const tr = useI18n()
@@ -106,13 +107,12 @@ export function ComposerInput({ simple = false, beside, after, offered = null, o
         face={recording ? reading ? <div className="voice-reading">{reading}{stream}</div> : stream ?? null : drafting ? draft : line} prompt={prompt}
         mode={mode} onMode={next => { if (next !== 'auto') onMode?.(next) }} laterModes={['auto']} modesDisabled={starting || recording || transcribing || !onMode}
         onDiscard={onDiscardRecording}
-        pad={{ label: padLabel, title: micShortcut ? `${padLabel} · ${micShortcut}` : padLabel, disabled: !available || sending || transcribing || (starting && mode !== 'hold'),
+        pad={{ badge: pay, label: padLabel, title: micShortcut ? `${padLabel} · ${micShortcut}` : padLabel, disabled: !available || sending || transcribing || (starting && mode !== 'hold'),
           action: mode === 'hold' && onHoldStart && onHoldEnd ? { kind: 'hold', onHoldStart, onHoldEnd } : { kind: 'press', onPress: onToggleRecording } }}
         microphoneSelector={microphoneSelector} microphoneCheck={microphoneCheck} device={device} silentTake={silentTake} onDismissSilentTake={onDismissSilentTake} layout={layout}
         controls={<>
           {beside}
           {!simple && autoSendSwitch}
-          {after}
         </>} />
       {transcriptionWarning && <div className="transcription-warning" role="note">{transcriptionWarning}</div>}
     </>

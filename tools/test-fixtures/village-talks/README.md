@@ -29,8 +29,8 @@ That is a part of the native tests (`cargo test`), so the build servers play the
 
 1. Write `talks/<name>.yaml`. The lines are enough: `- say: …`, or `- voice: <file>.wav` with
    `understood: …`. Look at the others for what the village can be like before.
-   `- by: picked` or `- by: built` answers without writing a line: the app has the AI write some for that very
-   moment, and the first one that will do is sent. Recording writes down which one it was, and what it paid.
+   `- by: picked` or `- by: built` answers without writing a line: the app has the AI write lines to pick from, or
+   words to build with, for that very moment, and the first line that will do is sent. Recording writes down which one it was, and what it paid.
 2. Run `npm run server:local` in another terminal. It asks the AI and has a limit of half a dollar a
    day. A talk is about five cents. When the limit is reached, go on the next day.
 3. Run `npm run talks -- record <name> --trust`. It writes the recording, and into the talk what came of it.

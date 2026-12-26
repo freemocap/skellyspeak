@@ -11,6 +11,8 @@ pub(super) struct Fresh {
     pub source: SourceText,
     pub inputs: Values,
     pub operation: Contract,
+    /// That of an earlier request, of which everything that has come about already is taken over.
+    pub scope: Option<String>,
 }
 impl Runtime {
     pub(super) fn begin_fresh_helper(&mut self, tx: Transaction<'_>, request: Fresh) -> Result<()> {
@@ -47,7 +49,9 @@ impl Runtime {
             run: request.run.clone(),
             artifact: graph.identity().into(),
             inputs: request.inputs,
-            scope: format!("helper:{}", request.run),
+            scope: request
+                .scope
+                .unwrap_or_else(|| format!("helper:{}", request.run)),
             policy,
         };
         let mut domain_error = None;

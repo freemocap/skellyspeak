@@ -383,7 +383,7 @@ are refused explicitly; startup does not migrate or silently reset them.
 | Area | Current groups |
 | --- | --- |
 | `application/` | Startup/command registration, shared state and scheduler; `commands/` groups workspace, connection, hosted and persona-generation handlers; existing suites live in `tests/` |
-| `learning/` | `coaching/` (requests, observations, lines to answer with, policy), `learner/` (state, progression), `rewards/` (rewards, settings) |
+| `learning/` | `coaching/` (requests, observations, lines and words to answer with, policy), `learner/` (state, progression), `rewards/` (rewards, settings) |
 | `partners/` | `persona/` (definitions, prompts), `generation.rs` (persona request projection), and reactions |
 | `speech/` | `recording/` (capture, commands, transcription), `analysis/` (inspection, fluency); `delivery.rs` holds the one-time playback mailbox |
 | `ai/` | `results/` (shared results, blobs, receipts, request identity and subscriptions), `generation/` (proposal registry and receipts), `connections/` (access, credentials, routing), `hosted/` (hosted integration, mobile sign-in), `transport/` (text, speech, grouped responses), `policy/` (admission, refusals, bounded retries) |

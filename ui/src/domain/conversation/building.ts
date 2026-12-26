@@ -1,82 +1,99 @@
-import type { LinesToBuild, WordForm } from '../../generated/contracts'
-import { seedFrom, sequence } from '../world/noise'
+import type { LineIdea, WordForm, WordForms, WordKind, WordsToBuild } from '../../generated/contracts'
 
-/** A word to put into a line. Which language it belongs to is nobody's business here: other forms are
- * whatever the language has, and whether there are spaces between words came with them. */
-export interface Tile {
-  id: string
-  /** The one that belongs in its line first, then others of the same word. */
-  forms: readonly WordForm[]
-  /** What follows it stands right beside it, as after an apostrophe. */
-  glued: boolean
+/** When something happens, from what is over to what is still to come. */
+export const TIMES = ['before', 'now', 'later'] as const satisfies readonly (keyof WordForms)[]
+export type Time = (typeof TIMES)[number]
+
+/** One of the forms of a word, by where it stands among them. */
+export interface Turn { time: Time; nth: number }
+
+/** A word where it lies in the line. Any of them can lie there more than once. */
+export interface Placed {
+  key: string
+  /** Where it stands among the words there are, or null for a paper of one's own. */
+  word: number | null
+  /** What somebody has written on that. */
+  own: string
+  /** The form that was chosen for it. Without one it lies there as it lay in the tray. */
+  turn: Turn | null
+  /** It goes on without a pause after it, although one would be usual here. */
+  flowing: boolean
 }
-/** A tile where it lies, with one of its forms on top. */
-export interface Laid { tile: Tile; shown: number }
+
+const KINDS: readonly WordKind[] = ['phrase', 'doing', 'thing', 'quality', 'small']
+const FIRST = /\p{L}/u
+/** Stands where a word is still missing. */
+export const OPEN = '…'
+
+/** The words by what they are good for, with where each of them stands. */
+export const sorted = ({ words }: WordsToBuild): { kind: WordKind; words: number[] }[] =>
+  KINDS.map(kind => ({ kind, words: words.flatMap((word, at) => word.kind === kind ? [at] : []) })).filter(({ words }) => words.length)
+
+/** The times a word can be turned to. A word that never changes has none. */
+export const timesOf = (forms: WordForms | null): readonly Time[] => forms ? TIMES.filter(time => forms[time].length) : []
+
+/** What a word looks like where it lies. */
+export function shown({ words }: WordsToBuild, { word, turn, own }: Placed): WordForm {
+  if (word === null) return { text: own.trim() || OPEN, romanized: null, meaning: '' }
+  return (turn && words[word].forms?.[turn.time][turn.nth]) ?? words[word]
+}
+
+/** Whether there is something to send, with nothing missing. */
+export const finished = (line: readonly Placed[]): boolean => line.length > 0 && line.every(({ word, own }) => word !== null || own.trim() !== '')
+
+/** Which of its forms that is, or null as long as they are not there. */
+export function turned({ words }: WordsToBuild, { word, turn }: Placed): Turn | null {
+  if (turn || word === null) return turn
+  const nth = words[word].forms?.now.findIndex(({ text }) => text === words[word].text) ?? -1
+  return nth < 0 ? null : { time: 'now', nth }
+}
+
+/** Whether there is a pause after the word at this place, or null where nobody would make one. What people say
+ * by itself is set off from the rest, and that can be changed: "no, I want" and "I don't want" can be the same words. */
+export function pauseAfter({ words, marks }: WordsToBuild, line: readonly Placed[], at: number): boolean | null {
+  const next = line[at + 1]
+  if (!next || !marks.pause) return null
+  return [line[at], next].some(({ word }) => word !== null && words[word].kind === 'phrase') ? !line[at].flowing : null
+}
+
+/** What stands before and after the words. */
+export function around({ marks }: WordsToBuild, asks: boolean): [before: string, after: string] {
+  const [before = '', after = ''] = (asks ? marks.asks : marks.says).split(OPEN)
+  return [before, after]
+}
+
+/** The line as it is sent, with the marks that belong to it. `lang` decides what a capital looks like. */
+export function spoken(words: WordsToBuild, line: readonly Placed[], asks: boolean, lang?: string): string {
+  const gap = words.spaced ? ' ' : ''
+  const text = line.map((placed, at) => {
+    const { text } = shown(words, placed)
+    if (at === line.length - 1) return text
+    return pauseAfter(words, line, at) ? text + words.marks.pause + gap : text + (placed.word !== null && words.words[placed.word].joined ? '' : gap)
+  }).join('')
+  const [before, after] = around(words, asks)
+  return before + text.replace(FIRST, first => first.toLocaleUpperCase(lang)) + after
+}
 
 /** A text as it is compared: without marks, capitals and punctuation. */
 const plain = (text: string): string => text.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLocaleLowerCase()
 
-/** The words of all lines, each as often as one line needs it, in an order that is the same every time
- * for the same `seed`. On top lies the right form where it should be easy, and otherwise any of them,
- * so that every word has to be looked at. */
-export function deal({ lines }: LinesToBuild, seed: string, easy: boolean): Laid[] {
-  const tiles = new Map<string, Tile>()
-  for (const { pieces } of lines) {
-    const met = new Map<string, number>()
-    for (const { text, romanized, meaning, glued, others } of pieces) {
-      const nth = met.get(text) ?? 0
-      met.set(text, nth + 1)
-      const id = `${text} ${nth}`
-      if (!tiles.has(id)) tiles.set(id, { id, forms: [{ text, romanized, meaning }, ...others], glued })
-    }
+/** The ideas that these words are enough for, in the forms that are there by now. What only the learner knows is
+ * left open in some of them, and is theirs to write. */
+export function possible({ words, ideas }: WordsToBuild): LineIdea[] {
+  const pieces = [...new Set(words.flatMap(({ text, forms }) => [text, ...TIMES.flatMap(time => forms?.[time].map(form => form.text) ?? [])]).map(plain))].filter(Boolean)
+  const made = (line: string) => {
+    const reached = new Set([0])
+    for (let at = 0; at < line.length; at++) if (reached.has(at)) for (const piece of pieces) if (line.startsWith(piece, at)) reached.add(at + piece.length)
+    return reached.has(line.length)
   }
-  const next = sequence(seedFrom(seed))
-  return [...tiles.values()].map(tile => ({ at: next(), tile }))
-    .sort((a, b) => a.at - b.at)
-    .map(({ tile }) => ({ tile, shown: easy ? 0 : Math.floor(next() * tile.forms.length) }))
+  return ideas.filter(({ text }) => plain(text) !== '' && text.split(OPEN).map(plain).every(made))
 }
 
-const letters = /[\p{L}\p{N}]/u
-const marks = /\p{M}/u
-
-/** Where a word stands in a line, looking on from `from`. */
-function find(line: string, word: string, from: number): [number, number] | null {
-  const wanted = plain(word)
-  let start = -1, met = '', at = from
-  for (const letter of line.slice(from)) {
-    const end = at + letter.length
-    if (letters.test(letter) || (start >= 0 && marks.test(letter))) {
-      if (start < 0) start = at
-      if (met.length >= wanted.length && !marks.test(letter)) return met === wanted ? [start, at] : null
-      met += plain(letter)
-      if (!wanted.startsWith(met)) return null
-    } else if (met === wanted && start >= 0) return [start, at]
-    at = end
-  }
-  return met === wanted && start >= 0 ? [start, at] : null
-}
-
-const upper = (text: string) => { const first = letters.exec(text)?.[0]; return first !== undefined && first !== first.toLocaleLowerCase() }
-const capital = (text: string) => text.replace(letters, first => first.toLocaleUpperCase())
-
-/** One of the lines with the forms that were chosen in it, so that it keeps its marks. */
-function turned(line: string, laid: readonly Laid[]): string | null {
-  let text = '', from = 0
-  for (const { tile: { forms }, shown } of laid) {
-    const place = find(line, forms[0].text, from)
-    if (!place) return null
-    const [start, end] = place, stands = line.slice(start, end)
-    text += line.slice(from, start) + (shown === 0 ? stands : upper(stands) && !upper(forms[0].text) ? capital(forms[shown].text) : forms[shown].text)
-    from = end
-  }
-  return text + line.slice(from)
-}
-
-/** What was put together, as it is sent. */
-export function spoken({ spaced, lines }: LinesToBuild, laid: readonly Laid[]): string {
-  const whole = lines.find(({ pieces }) => pieces.length === laid.length && pieces.every(({ text }, at) => plain(text) === plain(laid[at].tile.forms[0].text)))
-  const known = whole && turned(whole.text, laid)
-  if (known) return known
-  const text = laid.map(({ tile, shown }, at) => tile.forms[shown].text + (spaced && !tile.glued && at < laid.length - 1 ? ' ' : '')).join('')
-  return lines.every(line => upper(line.text)) ? capital(text) : text
+/** Whether a line says exactly what somebody had in mind, with anything of their own where that is left open. */
+export function says(words: WordsToBuild, line: readonly Placed[], { text }: LineIdea): boolean {
+  if (!finished(line)) return false
+  const said = plain(line.map(placed => shown(words, placed).text).join('')), [before, ...after] = text.split(OPEN).map(plain)
+  if (!after.length) return said === before
+  const end = after.join('')
+  return said.startsWith(before) && said.endsWith(end) && said.length > before.length + end.length
 }

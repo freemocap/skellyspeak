@@ -1,6 +1,6 @@
 about: >-
-  The café without a word aloud. Every line is one the AI has written for the moment: picked among four, or put together
-  out of its words. Pressing one is saying it, so the first one orders.
+  The café without a word aloud. Every line is picked among four that the AI has written for the moment, or put together
+  out of words that it has chosen for it. Pressing one is saying it, so the first one orders.
 region: oaxaca-valley
 with: barista
 inside: true
@@ -14,8 +14,12 @@ lines:
     pays: 2
     turn: answered
     does: { order chocolate: Un chocolate caliente }
-  - { by: built, say: 'Sin azúcar, está bien así.', pays: 3, turn: answered }
-  - { by: picked, say: Solo el chocolate está bien., pays: 2, turn: answered }
-  - { by: built, say: Está un poco caliente todavía., pays: 3, turn: answered }
-  - { by: picked, say: 'Tal vez, depende del camino.', pays: 2, turn: answered }
+  - { by: built, say: 'Con leche, por favor', pays: 3, turn: answered }
+  - { by: picked, say: 'No, gracias, solo el chocolate.', pays: 2, turn: answered }
+  - { by: built, say: 'Está muy rico, gracias', pays: 3, turn: answered }
+  - by: built
+    say: No, voy muy lejos
+    pays: 3
+    turn: leaving
+    does: { goodbye: voy muy lejos }
 after: { bag: [warm-loaf], open: false }

@@ -5,6 +5,7 @@
 use super::*;
 use std::path::{Path, PathBuf};
 
+mod built;
 mod save;
 mod server;
 mod stage;

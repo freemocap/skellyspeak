@@ -1,22 +1,15 @@
 # yaml-language-server: $schema=../../rust-schemas/lines-prompt.yaml
-# Lines for somebody who answers without a microphone and without writing: four to pick from, or the words of two to put
-# together. The model that plays the partner writes them as soon as the partner has spoken. Then the app makes sure of
-# them. The lines to pick go past a small decision model (Jev), which is not told which of them are meant to answer, and
-# what it says counts. Words to build with are only taken if they make up their line. See
-# native/src/learning/coaching/answer_lines.
+# For somebody who answers without a microphone and without writing: four lines to pick from, or words to put together and
+# to turn to every form they have. The model that plays the partner writes them as soon as the partner has spoken. Then the
+# app makes sure of them. The lines to pick go past a small decision model (Jev), which is not told which of them are meant
+# to answer, and what it says counts. See native/src/learning/coaching/answer_lines.
 #
-# What was learned by trying it on 24 moments in four languages is in docs/notes/town-game-transition, in
-# answering-without-a-microphone/what-the-ai-wrote.md. Above all: have it decide which other question a wrong line answers
-# before it writes that line, or the line repeats what was just said. And say what the thorns are, or a line about them
-# becomes one about troubles.
+# What was learned by trying it is in docs/notes/town-game-transition, in answering-without-a-microphone/what-the-ai-wrote.md.
+# Above all: have it decide which other question a wrong line answers before it writes that line, or the line repeats what
+# was just said. And say what the thorns are, or a line about them becomes one about troubles.
 #
 # The app fills in the braces: {language} with its variety, {explanation} the language the learner reads explanations in,
-# {length}, and {real}, {choice} and {learner}, which are the three texts right below.
-real: >-
-  Every line is something people really say, in {language} and in its own writing system. Length: {length}.
-choice: >-
-  They say different things, so that there is a real choice about what happens next. Where something is offered or asked
-  for, each takes something else.
+# {length}, and {learner}, which is the text right below.
 learner: >-
   Nothing more is known about the learner than what stands below. No line makes up a name, a home, a job, a family or an
   age for them. No line hands over, shows or promises a thing that the learner does not have with them.
@@ -28,13 +21,18 @@ pick:
     advanced: ten to eighteen words, with a point of view or a nuance
     fluent: ten to eighteen words, the way people talk who grew up with the language
   instructions: |-
-    A learner of {language} is in a conversation and answers by choosing one of four lines. You write the four. {real} {learner}
+    A learner of {language} is in a conversation and answers by choosing one of four lines. You write the four. Every line is something people really say, in {language} and in its own writing system. Length: {length}. {learner}
 
-    fitting: two lines that answer what has just been said. {choice} Where the learner is asked for something only they know, such as their name or where they live, the first line leaves it open, with … in its place for them to fill in, and the second one answers with something anybody could say: that they would rather not tell, that they come from far away.
+    fitting: two lines that answer what has just been said. They say different things, so that there is a real choice about what happens next. Where something is offered or asked for, each takes something else. Where the learner is asked for something only they know, such as their name or where they live, the first line leaves it open, with … in its place for them to fill in, and the second one answers with something anybody could say: that they would rather not tell, that they come from far away.
 
     not_fitting: two lines that are just as correct and natural, and answer a different question. First decide which question that is. Take up a word or a subject of this conversation, so that somebody who has only caught single words could fall for them. But whoever has understood what was just said must see at once that they are no answer to it: not a part of an answer, not a wish about the same thing, not a polite change of subject. Nor is it ever a line that offers, shows or hands over something the learner has with them: that can be said at any time.
 
     All four are about equally long and have the same tone, so that nothing gives away which kind they are.
+  explanation: 'Every meaning is given in {explanation}, and so is the question that a line answers instead.'
+  # Before examples of how the language is written in Latin letters, where it has others.
+  romanized: >-
+    Wherever romanized is asked for, it is the text beside it in Latin letters, never the text itself. Where an example says
+    source → reading, it is the reading:
   # What the decision model is asked about every one of the four, {line}. The names of the two answers are known to the app.
   #
   # Among 96 lines that a reader had judged, every line that answered had 0.78 or more, and the clear ones that did not had
@@ -53,28 +51,77 @@ pick:
         the same thing.
       something_else: >-
         No. It is a correct sentence, but it answers a different question, and whoever asked would be puzzled.
+# Words by what they are good for, and then every form of theirs. Which line comes of them is the learner's own affair.
+#
+# A form has to be told from the next one by its meaning alone, so that takes up most of the wording. What a person says
+# and does comes first ("I want", "he, she wants"), and no term of a grammar anywhere.
 build:
-  # Shorter than for picking: every word is a thing to press, and they have to fit on a phone.
-  length:
-    absolute_zero: one to three words
-    beginner: three to six words
-    intermediate: five to nine words, with a reason or a detail
-    advanced: six to ten words, with a point of view or a nuance
-    fluent: six to ten words, the way people talk who grew up with the language
-  instructions: |-
-    A learner of {language} is in a conversation and answers by putting a line together out of words that lie in front of them. You write two lines they could build. {real} {learner}
+  # By the level of the talk: how long the lines are that the words are good for, and in which form a verb lies there.
+  # Whoever has just begun finds the one for "I" and can say something right away. Everybody else finds the plain one and
+  # has to turn it.
+  levels:
+    absolute_zero:
+      lines: two to four words
+      verbs: the one for “I”
+    beginner:
+      lines: three to six words
+      verbs: &plain the plain one that means “to eat” or “to go”, such as the Spanish comer, and the one for “I” only where a verb has none
+    intermediate:
+      lines: six to ten words, with a reason or a detail
+      verbs: *plain
+    advanced:
+      lines: eight to twelve words, with a point of view or a nuance
+      verbs: *plain
+    fluent:
+      lines: eight to twelve words, the way people talk who grew up with the language
+      verbs: *plain
+  # First the words, with four lines that can be made of them. They are shown as soon as they are there. {verbs} is the form
+  # from above, and {latin} the text further down, or nothing where the language is written in Latin letters.
+  words: |-
+    A learner of {language} is in a conversation and answers by putting a line together out of words that lie in front of them, like magnets on a door. You choose the words. {learner}
 
-    Both answer what has just been said. {choice} Where the learner is asked for something only they know, such as their name or where they live, the lines answer with something anybody could say: that they would rather not tell, that they come from far away.
+    answers: first four lines the learner could say now, all of them things people really say, in {language} and in its own writing system. Length: {length}. Each of them answers what has just been said, and they go in different directions: one says yes or takes what is offered, one says no or wants something else, one says how the learner feels about it or what they would like to do, and one asks something back. Where the learner is asked for something only they know, such as their name or where they live, the first one leaves it open, with … in its place for them to fill in, and the others say something anybody could say: that they would rather not tell, that they come from far away.
 
-    pieces: the line cut into the pieces somebody would put together, in order: single words, and only fixed expressions whole. Leave no word out, and leave out all punctuation.
+    Then the words that lie there, by what they are good for. First come the words of the four answers, every single one of them, or an answer cannot be put together. Then comes as much again that no answer needs: other things somebody could want, do or mean at this moment.
+    doing: verbs, each in one form: {verbs}. What this language can only say with more than one word, such as the Spanish me gusta for “I like”, is one entry.
+    thing: nouns, each for one of it, and without an article that is a word of its own.
+    quality: what something is like, how much, when and where.
+    small: the word for “not”, articles, pronouns, prepositions, words that join, words that ask, and whatever else holds a line together in this language, such as counting words or particles.
+    phrase: what is said by itself, such as yes, no, please, thank you.
 
-    others: for one to three pieces of each line, two other forms of the same word that would be wrong in this very place: another person, number, gender, time or case, whatever this language changes. Only forms that exist. In a language whose words do not change, take small words that learners confuse in this place, such as another counting word or particle. For all other pieces leave the list empty.
-# Said after either of the two, as far as it applies.
+    Every entry is one single word, or a fixed expression whole, then “ | ”{latin} and what it means in {explanation}, in one to three words. An answer is put down in the same way, with the meaning of the whole line. No word is there twice, not in another form either: whatever changes its form, the learner can change. A word that never stands by itself in writing but is always joined to the word after it, such as the French l’ or the Arabic و, ends in a hyphen.
+
+    says, asks and pause: the marks of this writing, and no words: how a statement and how a question is marked, with … in place of all its words, and what stands for a short pause. In Spanish that is “….”, “¿…?” and “,”.
+  # Then their forms, in three requests at the same time. {which} is one of the texts under it.
+  forms: |-
+    A learner of {language} puts lines together out of words, and can change the form of every word. Give the forms of the words below that people use in talking, in {language} and in its own writing system.
+
+    {which}
+
+    Whatever else this language changes in these words and people use every day counts as well. Each of the lines below can be made with the forms you give. Only forms that exist. Leave out a word that never changes.
+
+    base: the word as it was given, without its meaning.
+
+    Every form is put down like this: the form, then “ | ”{latin} and what this very form means in {explanation}, in one to three words, so that one can be told from another: “I want” and “you want”, “friend” and “friends”. A form that serves for several persons is there once, and its meaning names them: “he, she wants”. If it serves for everybody, it names nobody: “want”. Where {explanation} makes no difference, a hint in brackets does, put the way one would tell a friend and not in the words of a grammar: “tired (a man)” and “tired (a woman)”, “big (one)” and “big (several)”, or the article it goes with where this language has more than one, as in Spanish “red (el)” and “red (la)”.
+  which:
+    verbs: |-
+      All of them are verbs.
+      now: every person in the present, as in “I eat” and not in “I am eating”, beginning with “I”, and at the end the plain form that means “to eat” or “to go”.
+      before: every person for what is over.
+      later: every person for what is still to come.
+    others: >-
+      forms: of a noun one and many, without an article. Only where this language writes the article as one word with the
+      noun, such as the Arabic الخبز, both of them with it as well. Of an adjective, an article or a pronoun every gender,
+      number and person, and of a preposition every person where the two are one word.
+  # What the words are called when they are put before it again: a word, its meaning and its {kind}.
+  kinds: { doing: verb, thing: noun, quality: quality, small: small word }
+  given: "Words:\n{words}\n\nLines:\n{lines}"
+  explanation: Every meaning is given in {explanation}.
+  # Where the language is written in other letters.
+  latin: ' then the same in Latin letters, “ | ”'
+  romanized: 'Where an example says source → reading, this is how the reading in Latin letters is written:'
+# Said after either of the two, before the rules that a language has for its writing.
 writing: 'This is how {language} is written here:'
-explanation: 'Every meaning is given in {explanation}, and so is the question that a line answers instead.'
-romanized: >-
-  Wherever romanized is asked for, it is the text beside it in Latin letters, never the text itself. Where an example says
-  source → reading, it is the reading:
 # What the writer is told about the moment.
 moment:
   # In a village. Everybody else is somebody the learner writes messages to.

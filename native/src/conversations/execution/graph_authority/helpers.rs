@@ -4,7 +4,8 @@ use crate::{
     ai::{connections::access::ResolvedTarget, graph::Work},
     language::{gloss_graph, source_graph::SourceText, translation_graph},
     learning::coaching::{
-        answer_lines, assessment_graph, attribution_graph, feedback_graph, support_graph,
+        answer_lines::{self, graph::Step},
+        assessment_graph, attribution_graph, feedback_graph, support_graph,
     },
 };
 
@@ -53,7 +54,7 @@ fn captured(work: &Work) -> Result<(ResolvedTarget, Vec<SourceText>)> {
         sources.extend(request.exchange.learner);
         sources.extend(request.learning.evidence.map(|e| e.source));
         (request.exchange.target, sources)
-    } else if answer_lines::graph::kind(&work.operation).is_some() {
+    } else if Step::of(&work.operation).is_some() {
         let request = answer_lines::graph::decode(&work.operation, input).map_err(decode_error)?;
         (request.target, vec![request.source])
     } else if let Some(task) = [support_graph::Task::Brief, support_graph::Task::Assistance]
@@ -87,8 +88,10 @@ pub fn check_helper(
         params![engine,authority.run,authority.artifact,authority.scope], |r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()?;
     let (turn, paused, held, raw) = owner.ok_or_else(|| rejected("owner_revoked"))?;
     // A request goes by its last operation, whichever step of it this is.
-    let requested = answer_lines::graph::kind(&work.operation)
-        .map_or_else(|| work.operation.clone(), answer_lines::graph::operation);
+    let requested = Step::of(&work.operation).map_or_else(
+        || work.operation.clone(),
+        |step| Step::last(step.lines()).contract(),
+    );
     let superseded: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM graph_helper_requests h WHERE h.engine_id=?1 AND h.run_id=?2 AND (h.operation!=?3 OR EXISTS(SELECT 1 FROM graph_helper_requests newer WHERE newer.message_id=h.message_id AND newer.operation=h.operation AND newer.rowid>h.rowid)))",params![engine,authority.run,serde_json::to_string(&requested)?],|r|r.get(0))?;
     if superseded {
         return Err(rejected("helper_superseded"));

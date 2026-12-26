@@ -231,6 +231,15 @@
   /* A band the recording could not carry: unavailable, not measured silence. */
   --spectrogram-unavailable: #4a4636;
 
+  /* What a word is good for, on the edge of the paper it stands on (features/conversation/composer/ways).
+     The paper sets --word to the one of its kind. */
+  --word: var(--word-small);
+  --word-doing: #2f8a4c;
+  --word-thing: #2f74c9;
+  --word-quality: #c97a12;
+  --word-small: #8d7a66;
+  --word-phrase: #b8447f;
+
   /* ══ Colour: the world ═══════════════════════════════════════════════════
      The village and globe draw their own pictures; these are the wooden frames,
      paper and gold of the interface around them. They stay warm in every theme
@@ -609,6 +618,12 @@
   --skill-reasons-connections: #87b651;
   --skill-reasons-connections-ink: #b9d69e;
   --ink-on-domain: var(--bg);
+  --word-doing: #5fbf7c;
+  --word-thing: #6da8f2;
+  --word-quality: #e6a240;
+  --word-small: #b09c86;
+  --word-phrase: #e57fb2;
+
   --world-paper: #33261f;
   --world-paper-lit: #4b392e;
   --world-paper-worn: #251a14;

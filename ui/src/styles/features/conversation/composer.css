@@ -124,10 +124,18 @@
   .composer-assist .reply-help-open > :is(svg, span) { position: relative; z-index: var(--z-raised); }
   .composer-assist .reply-help-open > svg { flex: none; }
   .composer-assist .reply-help-open > span { overflow: hidden; text-overflow: ellipsis; }
+  /* Beside the ways to answer there is only room for its sign. */
+  .composer-assist:has(.answer-switch) .reply-help-open > span { display: none; }
+  .composer-assist:has(.answer-switch) .reply-help-open { justify-content: center; padding-inline: 0; }
   .composer-assist .chat-coach { position: relative; isolation: isolate; gap: var(--space-2); padding-inline: var(--space-4); border-color: transparent; background: transparent; font-size: var(--type-meta); }
   .composer-assist .chat-coach::before { content: ''; position: absolute; inset-block: var(--space-4); inset-inline: 0; border: var(--border-width) solid var(--coach-line); border-radius: var(--radius-pill); background: var(--coach-tint); }
   .composer-assist .chat-coach > :is(svg, span) { position: relative; z-index: var(--z-raised); }
   .composer-assist .chat-coach[aria-expanded='true']::before { border-color: var(--coach-mark); }
+}
+@media (max-width: 400px) and (pointer: coarse) {
+  .composer-assist:has(.answer-switch) .chat-coach { width: var(--touch-target); justify-content: center; padding-inline: 0; }
+  .composer-assist:has(.answer-switch) .chat-coach > span { display: none; }
+  .composer-assist .answer-switch[data-small] > button { min-width: 2.5rem; }
 }
 
 .transcription-warning { margin-top: var(--space-4); font: var(--type-meta) var(--font-sans); color: var(--ink-2); }

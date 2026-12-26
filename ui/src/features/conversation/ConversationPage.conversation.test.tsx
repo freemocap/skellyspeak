@@ -276,7 +276,7 @@ describe('native conversation ownership', () => {
 async function draftField() {
   const existing = screen.queryByPlaceholderText(/Write in/)
   if (existing) return existing
-  fireEvent.click(await screen.findByRole('button', { name: 'Type it instead' }))
+  fireEvent.click(await screen.findByRole('radio', { name: 'Type it' }))
   return screen.getByPlaceholderText(/Write in/)
 }
 function page() {

@@ -1,6 +1,6 @@
 # Languages and their support
 
-- **Status:** [Step A](#in-which-steps), the levels, is built, 2026-12-25, on the branch `wip/microphone-free-input-modes-efced9`. Not committed yet.
+- **Status:** [Step A](#in-which-steps), the levels, is in `main` since 2026-12-25 (`87e51d7f`), after 5.1.0.
   Everything else is a proposal, and the browser waits: "support levels. The language browser waits". The lists were read and the test was made on that day.
 - **Try it:** [try-it.html](languages-and-their-support/try-it.html), a sketch of a browser for all 354 languages of the planned map, with real data. A throwaway;
   its [sources](languages-and-their-support/sketch-source/README.md) are beside it.

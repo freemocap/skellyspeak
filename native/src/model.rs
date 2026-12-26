@@ -798,10 +798,13 @@ pub fn bindings() -> String {
         crate::learning::coaching::answer_lines::AnswerLines::decl(&config),
         crate::learning::coaching::answer_lines::LineToPick::decl(&config),
         crate::learning::coaching::answer_lines::LinesToPick::decl(&config),
+        crate::learning::coaching::answer_lines::WordKind::decl(&config),
         crate::learning::coaching::answer_lines::WordForm::decl(&config),
-        crate::learning::coaching::answer_lines::LinePiece::decl(&config),
-        crate::learning::coaching::answer_lines::LineToBuild::decl(&config),
-        crate::learning::coaching::answer_lines::LinesToBuild::decl(&config),
+        crate::learning::coaching::answer_lines::WordForms::decl(&config),
+        crate::learning::coaching::answer_lines::WordToBuild::decl(&config),
+        crate::learning::coaching::answer_lines::LineMarks::decl(&config),
+        crate::learning::coaching::answer_lines::LineIdea::decl(&config),
+        crate::learning::coaching::answer_lines::WordsToBuild::decl(&config),
         ChatMessage::decl(&config),
         SpeechRequestView::decl(&config),
         TurnView::decl(&config),
@@ -1117,11 +1120,16 @@ pub struct ChatMessage {
     #[ts(optional)]
     pub lines_to_pick_error: Option<String>,
     #[ts(optional)]
-    pub lines_to_build: Option<crate::learning::coaching::answer_lines::LinesToBuild>,
+    pub words_to_build: Option<crate::learning::coaching::answer_lines::WordsToBuild>,
     #[ts(optional)]
-    pub lines_to_build_state: Option<String>,
+    pub words_to_build_state: Option<String>,
     #[ts(optional)]
-    pub lines_to_build_error: Option<String>,
+    pub words_to_build_error: Option<String>,
+    /// The forms of these words, which come after them.
+    #[ts(optional)]
+    pub word_forms_state: Option<String>,
+    #[ts(optional)]
+    pub word_forms_error: Option<String>,
     pub word_gloss: Option<WordGlossView>,
     pub gloss_state: Option<String>,
     pub gloss_error: Option<String>,

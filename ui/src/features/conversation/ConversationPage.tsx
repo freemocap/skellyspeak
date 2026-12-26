@@ -24,7 +24,8 @@ import { NewPersonaDialog } from './partners/NewPersonaDialog'
 import { PersonaPicker } from './partners/PersonaPicker'
 import { useConversationDetails } from './session/useConversationDetails'
 import { AnswerComposer } from './composer/ways/AnswerComposer'
-import type { WaysPay } from './composer/ways/AnswerKey'
+import { AnswerSwitch } from './composer/ways/AnswerSwitch'
+import type { WaysPay } from './composer/ways/AnswerSwitch'
 import { useAnswering } from './composer/ways/useAnswering'
 import { WaysOffered } from './composer/ways/WaysOffered'
 import { ErrorDetails } from '../../components/feedback/ErrorDetails'
@@ -762,6 +763,7 @@ export default function ConversationPage({
   const traySlot = <div className="ai-tray-slot" ref={active && !coachCovers ? aiTraySlot : undefined} />
   const coachButton = <button type="button" className="chat-coach" aria-label={tr("Coach")} aria-expanded={coachCovers} onClick={() => openCoach()}>
     <ToolbarIcon name="idea" size={15} /><span>{tr("Coach")}</span></button>
+  const answerSwitch = <AnswerSwitch here={{ ...answering.here, way: answering.way }} saying={answering.saying} pays={pays} small={isMobile} disabled={mic.recording || mic.transcribing || mic.starting} onChoose={answering.choose} />
   // On the very first level everything says what it means.
   const easy = details.conversation?.settings.difficulty === 'absolute_zero'
   const microphoneBusy = !settings || mic.starting || mic.recording || mic.transcribing
@@ -779,7 +781,7 @@ export default function ConversationPage({
             </div>
           )}
           {editingTurn && !acceptedEditSource && <EditFeedback onControl={editingTurn.turnId ? control => coachControl(editingTurn.turnId!, control) : undefined} key={editingTurn.id} decision={editingTurn.coachDecision} feedback={editingTurn.coach} error={editingTurn.coachError} reviewing={reviewing.has(editingTurn.id)} />}
-          {!isMobile && composerActivity}
+          {!isMobile && <div className="composer-head">{composerActivity}{answerSwitch}</div>}
           {/* A failed take offers Retry, which sends its audio again; its message's
               bubble shows it when Auto-send had sent it. */}
           {mic.failure != null && !(takeFailed && pendingMessage?.key === takeFailed.recordingId) && <MicrophoneFailure failure={mic.failure} busy={mic.recording || mic.transcribing || signingIn}
@@ -796,7 +798,7 @@ export default function ConversationPage({
               measure={() => composer.current?.querySelector('.composer-assist .reply-help')?.getBoundingClientRect().height ?? 0} />
             {/* The AI View's tray rises here, right above the pill that opens it,
                 while this conversation shows and the coach does not cover it. */}
-            {replyHelp()}{traySlot}{composerActivity}{coachButton}</div>}
+            {replyHelp()}{traySlot}{composerActivity}{coachButton}{answerSwitch}</div>}
           {/* The divider is the recording panel's own top edge; everything above it
               stays with the conversation. */}
           <ResizeHandle className="composer-voice-resize" label={tr("Resize the recording panel")} axis="y" grow={-1} size={voiceHeight} min={150} max={640}
@@ -804,7 +806,7 @@ export default function ConversationPage({
           <AnswerComposer answering={answering} active={active} busy={occupied} pays={pays}
             message={latestTurn?.assistant?.messageId ? { id: latestTurn.assistant.messageId, lines: latestTurn.assistant.lines } : null}
             script={{ lang: targetLanguage?.languageTag, dir: rtl ? 'rtl' : 'ltr', latin: showRomanization && (easy || settings?.always_romanize === true) }} easy={easy}
-            greeting={greeting ?? null} beside={compact && <>{composerActivity}{replyHelp()}{coachButton}</>} voice={{
+            greeting={greeting ?? null} beside={compact && <>{answerSwitch}{composerActivity}{replyHelp()}{coachButton}</>} voice={{
               simple: compact, prompt: greetingPrompt, stream: mic.recording ? <LiveRecording source={mic.waveSource} spectrum={mic.spectrum} time={recorder.time} /> : null,
               layout: recorder, mode: voiceMode, onMode: setVoiceMode, onHoldStart: holdStart, onHoldEnd: holdEnd, autoSend: settings?.auto_send ?? false, onAutoSend: () => void toggleSetting('auto_send'),
               microphoneSelector: <MicrophoneSelector value={settings?.microphone_device_id ?? null} disabled={microphoneBusy}

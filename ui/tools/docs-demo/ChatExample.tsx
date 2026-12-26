@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AnswerComposer } from '../../src/features/conversation/composer/ways/AnswerComposer'
+import { AnswerSwitch } from '../../src/features/conversation/composer/ways/AnswerSwitch'
 import { CoachPanelTabs } from '../../src/features/conversation/coaching/CoachPanelTabs'
 import { ConversationFeedbackCard } from '../../src/features/conversation/coaching/ConversationFeedbackCard'
 import { ToolbarIcon } from '../../src/components/controls/ToolbarIcon'
@@ -12,7 +13,7 @@ const feedback: ConversationFeedback = { grammar: 3, conversation: 5, answers: {
 const HOW: Record<AnswerWay, string> = {
   said: 'Edit the draft and press Send, or try the microphone controls with a simulated recording.',
   typed: 'Write a reply and press Send.',
-  built: 'Press words to put them in the line. A folded corner means that the word has other forms. The words are fixed here. In the app an AI writes them for the moment.',
+  built: 'Press words to put them in the line. The forms of the word you pressed last lie right under it: press one to change it. The words are fixed here. In the app an AI chooses them for the moment.',
   picked: 'Press the line that answers the question. The lines are fixed here. In the app an AI writes them for the moment.',
 }
 
@@ -47,8 +48,8 @@ export function ChatExample() {
           {translation && <p>What did you do at the weekend?</p>}
         </div>
         {sent && <div className="docs-demo-message"><strong>Fixed example reply</strong><p lang="es">¡Qué bien! ¿Qué compraste?</p><p>The text you typed is not assessed in this example.</p></div>}
-        <div className="docs-demo-composer"><AnswerComposer
-          answering={{ way: here.way, here, saying: 'heard', offered: null, choose, sendUnsaid: () => {}, pick: send, build: send,
+        <div className="docs-demo-composer"><div className="composer-head"><span /><AnswerSwitch here={here} saying="heard" onChoose={choose} /></div><AnswerComposer
+          answering={{ way: here.way, offered: null, sendUnsaid: () => {}, pick: send, build: send,
             puzzle: () => setNotice('That line answers something else, so it is not sent. It shows which question it would answer.') }}
           message={{ id: 'example', lines: EXAMPLE_LINES }} greeting={null} script={{ lang: 'es', dir: 'ltr', latin: false }} easy={false} pays={null} busy={false} active
           voice={{ input, onInput: setInput, available: !sent, sending: false, recording, transcribing: false,

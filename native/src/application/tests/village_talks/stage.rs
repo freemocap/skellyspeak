@@ -1,5 +1,6 @@
 //! Puts a talk on: a new workspace with the village as the talk needs it, the learner's lines one after the other, and
 //! a look at what has become of it.
+use super::built;
 use super::server::{Mode, Server, Tape};
 use super::*;
 use crate::ai::graph::Disposition;
@@ -58,8 +59,8 @@ pub(super) struct Line {
     /// Typed, or a recording and what it says.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub say: Option<String>,
-    /// `picked` among the lines that the AI has written for this moment, or `built` out of the words of
-    /// one of them. Which line it was is what they `say`.
+    /// `picked` among the lines that the AI has written for this moment, or `built` out of words that it
+    /// has chosen for it. Which line it was is what they `say`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub by: Option<AnswerWay>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -424,10 +425,10 @@ impl Stage {
                     let answers = written.lines.into_iter().filter(|line| line.answers);
                     answers.map(|line| line.text).collect()
                 }),
-                AnswerLines::Build => message.lines_to_build.map(|written| {
-                    let whole = written.lines.into_iter();
-                    whole.map(|line| line.text).collect()
-                }),
+                AnswerLines::Build => message
+                    .words_to_build
+                    .filter(|words| words.words.iter().all(|word| word.forms.is_some()))
+                    .map(|words| built::lines(&words, known)),
             };
             if let Some(offered) = offered {
                 let found = match known {
@@ -440,7 +441,11 @@ impl Stage {
                     .cloned()
                     .ok_or_else(|| format!("{known:?} is not among {offered:?}"));
             }
-            if let Some(why) = message.lines_to_pick_error.or(message.lines_to_build_error) {
+            if let Some(why) = message
+                .lines_to_pick_error
+                .or(message.words_to_build_error)
+                .or(message.word_forms_error)
+            {
                 return Err(format!("no lines came: {why}"));
             }
             assert!(tokio::time::Instant::now() < late, "no lines came in time");
