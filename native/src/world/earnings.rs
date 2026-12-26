@@ -7,6 +7,7 @@
 //! format fixes; `kind` in the details says exactly what an entry was for.
 use super::{deeds, thorns, visits, wishes};
 use crate::configuration::Registry;
+use crate::learning::coaching::AnswerWay;
 use crate::model::{Difficulty, Result};
 use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
@@ -113,8 +114,9 @@ pub(super) fn settle(db: &Connection, learner: &str, config: &Registry) -> Resul
     let Some(from) = from else {
         return Ok(());
     };
-    thorns::settle(db, learner, config)?;
+    // How a message was made is written down as it is paid, and the thorns go by that.
     settle_messages(db, learner, config, &from)?;
+    thorns::settle(db, learner, config)?;
     settle_practice(db, learner, config, &from)?;
     settle_visits(db, learner, config)?;
     wishes::settle(db, learner, config)?;
@@ -188,13 +190,18 @@ struct Message {
     turn: String,
     /// Who answered and where they live, unless it was a partner outside the villages.
     villager: Option<(String, String, String)>,
+    way: Option<AnswerWay>,
+    /// It was picked after a line that answered nothing.
+    missed: bool,
 }
 
 /// Every message that got an answer, whoever it was to. A villager may add a tip.
 fn settle_messages(db: &Connection, learner: &str, config: &Registry, from: &str) -> Result<()> {
     let messages = db
         .prepare(&format!(
-            "SELECT t.id,n.id,n.village_id,n.role
+            "SELECT t.id,n.id,n.village_id,n.role,
+                    json_extract(t.context,'$.input.way'),
+                    COALESCE(json_extract(t.context,'$.input.missed'),0)>0
              FROM turns t
              JOIN conversations c ON c.id=t.conversation_id
              LEFT JOIN village_npcs n ON n.contact_id=c.contact_id
@@ -208,7 +215,10 @@ fn settle_messages(db: &Connection, learner: &str, config: &Registry, from: &str
         ))?
         .query_map(params![learner, from], |r| {
             let npc: Option<String> = r.get(1)?;
+            let way: Option<String> = r.get(4)?;
             Ok(Message {
+                way: way.and_then(|way| serde_json::from_value(way.into()).ok()),
+                missed: r.get(5)?,
                 turn: r.get(0)?,
                 villager: match npc {
                     Some(npc) => Some((npc, r.get(2)?, r.get(3)?)),
@@ -218,26 +228,30 @@ fn settle_messages(db: &Connection, learner: &str, config: &Registry, from: &str
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     let policy = config.behavioral_shaping();
-    let coins = policy.economy_rewards.coins_per_message;
+    let pays = &policy.economy_rewards.coins_per_message;
     let (mut met_guide, mut met_neighbor) = (false, false);
-    for Message { turn, villager } in &messages {
+    for Message {
+        turn,
+        villager,
+        way,
+        missed,
+    } in &messages
+    {
         let npc = villager.as_ref().map(|(npc, ..)| npc);
         let village = villager.as_ref().map(|(_, village, _)| village.as_str());
-        if coins > 0 {
-            record(
-                db,
-                learner,
-                config,
-                Entry {
-                    village,
-                    delta: i64::from(coins),
-                    reason: "favor_completed",
-                    source_kind: "turn",
-                    source: turn,
-                    details: serde_json::json!({ "kind": "message", "npcId": npc }),
-                },
-            )?;
-        }
+        record(
+            db,
+            learner,
+            config,
+            Entry {
+                village,
+                delta: i64::from(pays.for_a_message(*way, *missed)),
+                reason: "favor_completed",
+                source_kind: "turn",
+                source: turn,
+                details: serde_json::json!({ "kind": "message", "npcId": npc, "way": way }),
+            },
+        )?;
         let Some((npc, _, role)) = villager else {
             continue;
         };

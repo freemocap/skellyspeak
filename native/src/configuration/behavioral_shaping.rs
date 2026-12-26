@@ -2,6 +2,7 @@
 //! Every pacing threshold, shop discount, reward multiplier, and drop rate is
 //! declarative, validated at startup, and inspectable in-app.
 use super::{Result, difficulty::LEVELS, error};
+use crate::learning::coaching::AnswerWay;
 use crate::model::Difficulty;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -108,6 +109,45 @@ pub struct ThornsPolicy {
     pub whole_visit_at_least: u32,
     /// The last patches around somebody. Only what they understand themselves lets go of those.
     pub left_for_their_own_talk: u32,
+    /// So many lines that were picked let go of one patch together. The words were not the learner's.
+    pub picked_lines_per_patch: u32,
+}
+
+/// What a message brings that got an answer, by how it was made. The more of it was the learner's own
+/// doing, the more it is.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct MessageCoins {
+    pub said: u32,
+    pub typed: u32,
+    pub built: u32,
+    pub picked: u32,
+    /// A line that was picked after one that answered nothing.
+    pub picked_after_a_miss: u32,
+}
+
+impl MessageCoins {
+    /// A message from before there was more than one way counts as one that was said.
+    pub fn for_a_message(&self, way: Option<AnswerWay>, missed: bool) -> u32 {
+        match way {
+            None | Some(AnswerWay::Said) => self.said,
+            Some(AnswerWay::Typed) => self.typed,
+            Some(AnswerWay::Built) => self.built,
+            Some(AnswerWay::Picked) if missed => self.picked_after_a_miss,
+            Some(AnswerWay::Picked) => self.picked,
+        }
+    }
+
+    /// From the most work to the least.
+    fn in_order(&self) -> [u32; 5] {
+        [
+            self.said,
+            self.typed,
+            self.built,
+            self.picked,
+            self.picked_after_a_miss,
+        ]
+    }
 }
 
 /// Coins, for everything else that is practice.
@@ -115,7 +155,7 @@ pub struct ThornsPolicy {
 #[serde(deny_unknown_fields)]
 pub struct EconomyRewardsPolicy {
     /// A message that got an answer, whoever it was from.
-    pub coins_per_message: u32,
+    pub coins_per_message: MessageCoins,
     /// Sending a changed version of an earlier message.
     pub coins_per_self_repair: u32,
     /// Asking what something means, how it works or how to say it.
@@ -323,6 +363,21 @@ impl BehavioralShapingPolicy {
                 base,
                 "invalid_visit_reward",
                 "A finished visit must pay something: its line in the ledger is what keeps it from being counted twice.",
+            ));
+        }
+        let messages = self.economy_rewards.coins_per_message.in_order();
+        if messages.contains(&0) || messages.windows(2).any(|pair| pair[0] < pair[1]) {
+            return Err(error(
+                base,
+                "invalid_message_coins",
+                "Every message pays something, which is how it is known to have counted, and none more than one that took more doing.",
+            ));
+        }
+        if self.thorns.picked_lines_per_patch == 0 {
+            return Err(error(
+                base,
+                "invalid_picked_lines",
+                "At least one picked line lets go of a patch, so thorns.picked_lines_per_patch must be positive.",
             ));
         }
         if self.shop_pricing.target_language_discount_percent > 100 {

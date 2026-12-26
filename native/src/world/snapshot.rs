@@ -271,6 +271,7 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
                 last_visited_at: r.get(10)?,
                 revision: r.get(11)?,
                 awake: false,
+                loosened: 0,
                 wishes: Vec::new(),
                 buildings: Vec::new(),
                 npcs: Vec::new(),
@@ -283,6 +284,7 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
         let here = Here::look(db, config, &village.id)?;
         village.buildings = read_buildings(db, &village.id, &here)?;
         village.awake = thorns::awake(&here.places);
+        village.loosened = thorns::loosened(db, config, learner, &village.id)?;
         village.wishes = here
             .decided
             .iter()

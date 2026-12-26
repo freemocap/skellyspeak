@@ -188,3 +188,81 @@ fn a_tip_is_drawn_from_the_message_and_cannot_be_rerolled() {
     assert_eq!(coins(&workspace), 5 + i64::from(amount));
     assert_eq!(coins(&workspace), 5 + i64::from(amount));
 }
+
+/// One exchange whose message was made in this way.
+fn made(workspace: &Store, conversation: &str, turn: &str, way: &str, missed: Option<u8>) {
+    answer(workspace, conversation, turn);
+    let input = serde_json::json!({
+        "modality": if way == "said" { "speech_transcript" } else { "text" },
+        "suggestion": false, "scaffold": false, "revision": false, "way": way, "missed": missed,
+    });
+    workspace
+        .connection
+        .execute(
+            "UPDATE turns SET context=json_set(context,'$.input',json(?2)) WHERE id=?1",
+            params![turn, input.to_string()],
+        )
+        .unwrap();
+}
+
+#[test]
+fn a_message_pays_by_how_much_of_it_was_the_learners_own_doing() {
+    let (_dir, workspace) = world();
+    let village = found(&workspace, "oaxaca-valley", None);
+    let chat = talk(&workspace, &village.id, &role(&village, "guide").id).conversation_id;
+    let mut plain = turn(&workspace, false);
+    let mut before = coins(&workspace);
+    for (way, missed, pays) in [
+        ("said", None, 5),
+        ("typed", None, 4),
+        ("built", None, 3),
+        ("picked", None, 2),
+        ("picked", Some(2), 1),
+    ] {
+        made(&workspace, &chat, &plain(), way, missed);
+        let world = look_around(&workspace);
+        let paid = world
+            .recent_ledger
+            .iter()
+            .find(|entry| entry.metadata["kind"] == "message" && entry.metadata["way"] == way);
+        assert_eq!(paid.unwrap().delta, pays, "{way} {missed:?}");
+        assert!(world.coin_balance >= before + i64::from(pays), "{way}");
+        before = world.coin_balance;
+    }
+}
+
+#[test]
+fn two_picked_lines_let_go_of_a_patch_together_whoever_they_were_said_to() {
+    let (_dir, workspace) = world();
+    let village = found_asleep(&workspace, "oaxaca-valley", None);
+    let guide = talk(&workspace, &village.id, &role(&village, "guide").id).conversation_id;
+    let neighbor = role(&village, "greeter-neighbor").id.clone();
+    let mut plain = turn(&workspace, false);
+    let thorns = || {
+        let world = look_around(&workspace);
+        let village = world.villages[0].clone();
+        let gone = |building: &VillageBuildingView| building.cleared;
+        (
+            village.buildings.iter().map(gone).sum::<u32>(),
+            village.loosened,
+        )
+    };
+    let (start, _) = thorns();
+
+    let first = plain();
+    made(&workspace, &guide, &first, "picked", None);
+    assert_eq!(thorns(), (start, 1), "one of them only loosens it");
+    // An assessment that somebody asked for all the same changes nothing about that.
+    effort(&workspace, &guide, "partner_understood", &first);
+    assert_eq!(thorns(), (start, 1));
+
+    let elsewhere = talk(&workspace, &village.id, &neighbor).conversation_id;
+    made(&workspace, &elsewhere, &plain(), "picked", Some(1));
+    assert_eq!(thorns(), (start + 1, 0));
+    // Looking again lets go of nothing more, and a line of one's own does so by itself.
+    assert_eq!(thorns(), (start + 1, 0));
+    let own = plain();
+    made(&workspace, &elsewhere, &own, "built", None);
+    effort(&workspace, &elsewhere, "partner_understood", &own);
+    assert_eq!(thorns(), (start + 2, 0));
+}

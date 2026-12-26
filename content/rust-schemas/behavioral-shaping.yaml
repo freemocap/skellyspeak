@@ -56,10 +56,9 @@ definitions:
         minimum: 0
         type: integer
       coins_per_message:
+        allOf:
+        - $ref: '#/definitions/MessageCoins'
         description: A message that got an answer, whoever it was from.
-        format: uint32
-        minimum: 0
-        type: integer
       coins_per_new_heart:
         format: uint32
         minimum: 0
@@ -112,6 +111,40 @@ definitions:
     - friendship_xp_per_heart
     - friendship_xp_per_understood_turn
     - friendship_xp_per_finished_visit
+    type: object
+  MessageCoins:
+    additionalProperties: false
+    description: |-
+      What a message brings that got an answer, by how it was made. The more of it was the learner's own
+      doing, the more it is.
+    properties:
+      built:
+        format: uint32
+        minimum: 0
+        type: integer
+      picked:
+        format: uint32
+        minimum: 0
+        type: integer
+      picked_after_a_miss:
+        description: A line that was picked after one that answered nothing.
+        format: uint32
+        minimum: 0
+        type: integer
+      said:
+        format: uint32
+        minimum: 0
+        type: integer
+      typed:
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - said
+    - typed
+    - built
+    - picked
+    - picked_after_a_miss
     type: object
   NearMissPolicy:
     additionalProperties: false
@@ -264,6 +297,11 @@ definitions:
         format: uint32
         minimum: 0
         type: integer
+      picked_lines_per_patch:
+        description: So many lines that were picked let go of one patch together. The words were not the learner's.
+        format: uint32
+        minimum: 0
+        type: integer
       whole_visit_at_least:
         description: Patches of thorns that a finished visit lets go of, whatever was judged of its replies.
         format: uint32
@@ -272,6 +310,7 @@ definitions:
     required:
     - whole_visit_at_least
     - left_for_their_own_talk
+    - picked_lines_per_patch
     type: object
   TransparencyCommitment:
     additionalProperties: false
