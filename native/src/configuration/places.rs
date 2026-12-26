@@ -8,8 +8,9 @@ use std::collections::{BTreeMap, BTreeSet};
 const EARTH_KM: f64 = 6371.0;
 const RAD: f64 = std::f64::consts::PI / 180.0;
 
-/// Minimum spacing enforced by `settle` for chance-settled places against all places.
-pub const MIN_CHANCE_SPACING_KM: f64 = 88.0;
+/// Minimum spacing enforced for chance-settled and gazetteer-expanded places against all places
+/// (~2.3 overland tiles so dense regions fit major cities, small towns, and POIs without overlap).
+pub const MIN_CHANCE_SPACING_KM: f64 = 35.0;
 
 /// Minimum spacing between two authored real-world places (allows nearby authored
 /// pairs such as Flores/Tikal at 64 km and Madaba/Nablus at 75 km while rejecting
@@ -358,7 +359,7 @@ mod tests {
     fn bundled_places_load_and_validate() {
         let registry = Registry::bundled().expect("bundled registry must validate");
         assert_eq!(registry.written_places().places.len(), 118);
-        assert_eq!(registry.chance_places().places.len(), 4711);
+        assert_eq!(registry.chance_places().places.len(), 6884);
         assert_eq!(registry.written_places().places[0].id, "copan");
         assert_eq!(registry.written_places().places[41].id, "balls");
         assert_eq!(registry.written_places().places[42].id, "barichara");
@@ -376,7 +377,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_chance_places_closer_than_88_km() {
+    fn rejects_chance_places_closer_than_min_spacing() {
         let registry = Registry::bundled().unwrap();
         let written = registry.written_places().clone();
         let mut chance = registry.chance_places().clone();

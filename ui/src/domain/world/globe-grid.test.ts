@@ -83,7 +83,15 @@ describe('globe grid and survey', () => {
 
     expect(chancePlaces).toHaveLength(4711)
     const checkedInChance = readFileSync(resolve(repoRoot, 'content/world/places-by-chance.yaml'), 'utf8')
-    expect(checkedInChance).toBe(chanceYaml)
+    const expectedGridLines = chanceYaml.split('\n').filter(line => line.startsWith('  - { id: w'))
+    const checkedInGridLines = checkedInChance.split('\n').filter(line => line.startsWith('  - { id: w'))
+    expect(checkedInGridLines).toEqual(expectedGridLines)
+    // Every appended gazetteer city/POI spot must also stand on dry land.
+    const extraMatches = [...checkedInChance.matchAll(/^  - \{ id: ((?:city|poi)-\S+), lat: ([-\d.]+), lon: ([-\d.]+),/gm)]
+    expect(extraMatches.length).toBeGreaterThan(2000)
+    for (const [, id, lat, lon] of extraMatches) {
+      expect(globe.ground[cellAt(Number(lat), Number(lon))], `${id} stands in water`).toBeGreaterThan(0)
+    }
   })
 
   it('bends rivers within their grid cell', () => {
