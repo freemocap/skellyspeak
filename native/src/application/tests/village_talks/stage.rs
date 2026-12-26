@@ -3,7 +3,8 @@
 use super::server::{Mode, Server, Tape};
 use super::*;
 use crate::ai::graph::Disposition;
-use crate::learning::coaching::InputEvidence;
+use crate::learning::coaching::answer_lines::AnswerLines;
+use crate::learning::coaching::{AnswerWay, InputEvidence};
 use crate::model::{Action, Difficulty};
 use crate::speech::recording::owner::RecordingOwner;
 use crate::world::{CreateVillageInput, OpenNpcConversationResult, WorldSnapshot};
@@ -12,6 +13,7 @@ use rusqlite::params;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::atomic::Ordering;
+use unicode_normalization::UnicodeNormalization;
 
 pub(super) const SAVE: &str = "talk.sqlite3";
 
@@ -56,6 +58,10 @@ pub(super) struct Line {
     /// Typed, or a recording and what it says.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub say: Option<String>,
+    /// `picked` among the lines that the AI has written for this moment, or `built` out of the words of
+    /// one of them. Which line it was is what they `say`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub by: Option<AnswerWay>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub voice: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -63,6 +69,9 @@ pub(super) struct Line {
     /// The app is closed before this, and opened again.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub another_day: bool,
+    /// The coins that the message itself has brought. Not looked at where it is left out.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pays: Option<i64>,
     /// How the talk goes on, as it was heard. Not looked at where it is left out.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub turn: Option<String>,
@@ -127,6 +136,13 @@ pub(super) async fn perform(path: &Path, mode: Mode, again: Option<usize>) -> te
             stage = stage.another_day().await;
         }
         stage.server.turn.store(nth + 1, Ordering::SeqCst);
+        if let Some(way) = line.by {
+            let found = stage.finds(way, line.say.as_deref()).await;
+            if mode != Mode::Replay {
+                stage.server.tape.lock().unwrap().write(&recording);
+            }
+            line.say = Some(found.unwrap_or_else(|why| panic!("line {}: {why}", nth + 1)));
+        }
         let mut turn = stage.says(path, line, None).await;
         stage.settles(&turn).await;
         if again == Some(nth + 1) {
@@ -161,6 +177,13 @@ pub(super) async fn perform(path: &Path, mode: Mode, again: Option<usize>) -> te
             format!("{:?}", seen.fails),
             format!("{:?}", line.fails),
         );
+        if line.pays.is_some() {
+            check(
+                "pays",
+                format!("{:?}", seen.pays),
+                format!("{:?}", line.pays),
+            );
+        }
         if line.turn.is_some() {
             check(
                 "goes on as",
@@ -171,6 +194,8 @@ pub(super) async fn perform(path: &Path, mode: Mode, again: Option<usize>) -> te
         check("is missing", format!("{missing:?}"), "[]".into());
         *line = Line {
             say: line.say.take(),
+            by: line.by,
+            pays: line.by.and(seen.pays),
             voice: line.voice.take(),
             understood: line.understood.take(),
             another_day: line.another_day,
@@ -361,10 +386,81 @@ impl Stage {
         turn
     }
 
+    /// Asks for lines to answer the villager with, and takes this one, or the first that will do.
+    async fn finds(
+        &self,
+        way: AnswerWay,
+        known: Option<&str>,
+    ) -> std::result::Result<String, String> {
+        let lines = match way {
+            AnswerWay::Picked => AnswerLines::Pick,
+            AnswerWay::Built => AnswerLines::Build,
+            _ => panic!("whoever says or writes a line has it already"),
+        };
+        let theirs = || {
+            let store = self.app.lock().unwrap();
+            let shown = store.conversation_snapshot(&self.chat.conversation_id, None);
+            let mut messages = shown.unwrap().messages.into_iter().rev();
+            messages
+                .find(|message| message.role == "assistant")
+                .unwrap()
+        };
+        self.execute(Action::RequestAnswerLines {
+            message_id: theirs().id,
+            lines,
+            again: false,
+        });
+        let late = tokio::time::Instant::now() + Duration::from_secs(60);
+        loop {
+            let woken = self.app.scheduler_wake.notified();
+            tokio::pin!(woken);
+            woken.as_mut().enable();
+            graph_execution::schedule(&self.app, &self.client)
+                .await
+                .unwrap();
+            let message = theirs();
+            let offered: Option<Vec<String>> = match lines {
+                AnswerLines::Pick => message.lines_to_pick.map(|written| {
+                    let answers = written.lines.into_iter().filter(|line| line.answers);
+                    answers.map(|line| line.text).collect()
+                }),
+                AnswerLines::Build => message.lines_to_build.map(|written| {
+                    let whole = written.lines.into_iter();
+                    whole.map(|line| line.text).collect()
+                }),
+            };
+            if let Some(offered) = offered {
+                let found = match known {
+                    // However the marks over one letter are ordered.
+                    Some(known) => offered.iter().find(|line| line.nfc().eq(known.nfc())),
+                    // What only the learner knows is for them to write.
+                    None => offered.iter().find(|line| !line.contains('…')),
+                };
+                return found
+                    .cloned()
+                    .ok_or_else(|| format!("{known:?} is not among {offered:?}"));
+            }
+            if let Some(why) = message.lines_to_pick_error.or(message.lines_to_build_error) {
+                return Err(format!("no lines came: {why}"));
+            }
+            assert!(tokio::time::Instant::now() < late, "no lines came in time");
+            let patience = tokio::time::Instant::now() + Duration::from_millis(500);
+            let _ = tokio::time::timeout_at(patience, woken).await;
+        }
+    }
+
     /// Sends a line, or sends it in place of one that was sent before.
     async fn says(&self, path: &Path, line: &Line, instead: Option<String>) -> String {
         let (text, input) = match (&line.say, &line.voice) {
-            (Some(text), None) => (text.clone(), InputEvidence::default()),
+            (Some(text), None) => {
+                let input = InputEvidence {
+                    way: line.by,
+                    suggestion: line.by == Some(AnswerWay::Picked),
+                    scaffold: line.by == Some(AnswerWay::Built),
+                    ..Default::default()
+                };
+                (text.clone(), input)
+            }
             (None, Some(voice)) => {
                 let clip = std::fs::read(path.with_file_name(voice)).unwrap();
                 let owner = RecordingOwner::Conversation(self.chat.conversation_id.clone());
@@ -500,7 +596,10 @@ impl Stage {
             .connection
             .query_row(read, [turn], |r| Ok((r.get(0)?, r.get(1)?)));
         let (went_on, decides) = heard.unwrap();
+        let read = "SELECT delta FROM currency_ledger WHERE source_kind='turn' AND source_id=?1 AND reason='favor_completed'";
+        let paid = store.connection.query_row(read, [turn], |r| r.get(0));
         let seen = Line {
+            pays: paid.ok(),
             turn: Some(went_on),
             does: does.collect(),
             decides,

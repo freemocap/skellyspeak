@@ -48,6 +48,18 @@ async fn something_for_the_square_said_aloud() {
     play("square-aloud").await;
 }
 
+/// Without a word aloud and without writing one: every line is picked or built, out of what the AI has written
+/// for the moment.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_quiet_visit_to_the_cafe() {
+    play("cafe-quiet").await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_quiet_visit_in_arabic() {
+    play("square-quiet-arabic").await;
+}
+
 /// Whatever has been played comes out of the save the way it was, and can be played again. The first line was
 /// taken back and sent once more, and the bread has been given away since.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
