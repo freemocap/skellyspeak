@@ -114,6 +114,7 @@ export default function ConversationPage({
   aside,
   overture,
   onMoment,
+  onRestart,
 }: {
   active: boolean
   /// `visit` is the window a conversation with a villager is held in, over their village:
@@ -127,6 +128,8 @@ export default function ConversationPage({
   overture?: string | null
   /// What was said last and who is doing what, for the village to show.
   onMoment?: (moment: TalkMoment) => void
+  /// Archives the current villager visit and opens a fresh conversation with them.
+  onRestart?: () => Promise<void>
   /// The explanation-language picker, kept in the conversation settings panel.
   nativePicker: ReactNode
   mobileSurface: MobileLocation
@@ -158,6 +161,7 @@ export default function ConversationPage({
   const [selectedMessage, setSelectedMessage] = useState<{ id: number; side: 'user' | 'assistant' } | null>(null)
   const [pinnedId, setPinnedId] = useState<number | null>(null)
   const [sending, setSending] = useState(false)
+  const [restarting, setRestarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const errorRef = useRef(error)
   errorRef.current = error
@@ -915,6 +919,21 @@ export default function ConversationPage({
   // lead the settings sheet instead; it is never wrapped onto a second row.
   const difficultyControl = details.conversation && <DifficultySelect value={!snapshot?.opening && startConfiguration ? startConfiguration.difficulty : details.conversation.settings.difficulty} saving={details.saving} onChange={async difficulty => { if (!snapshot?.opening && startConfiguration && currentChatId) setStartDraft({ id: currentChatId, value: { ...startConfiguration, difficulty } }); else { await details.saveDifficulty(difficulty); if (visiting) void useWorldStore.getState().refresh() } }} />
 
+  const restartConversation = useCallback(async () => {
+    if (!onRestart || restarting) return
+    stopSpeechRef.current()
+    setRestarting(true)
+    try { await onRestart() }
+    catch (cause) { reportFault('Restarting conversation', nativeError(cause)) }
+    finally { setRestarting(false) }
+  }, [onRestart, restarting])
+  const restartButton = visiting && onRestart && (
+    <button type="button" className="world-button icon talk-restart" aria-label={tr('Restart conversation')} title={tr('Restart conversation')}
+      disabled={sending || pendingReply || restarting || !currentChatId} onClick={() => void restartConversation()}>
+      <ToolbarIcon name="reload" size={15} />
+    </button>
+  )
+
   const conversationSettings = <ConversationSettings summary={settings?.auto_speak ? tr("Reading aloud") : undefined} open={settingsOpen} onOpenChange={setSettingsOpen} settings={settings} saving={savingReading} onToggle={toggleSetting}
     nativePicker={nativePicker} difficulty={!visiting && difficultyPlace === 'settings' ? difficultyControl : undefined} showRomanization={showRomanization} exportDisabled={!currentChatId} onExport={() => setExportOpen(true)}
     promptControls={!visiting && snapshot?.opening && details.conversation && <ConversationDirectionSettings conversationId={snapshot.conversationId} topics={snapshot.topicChoices} direction={details.conversation.settings.direction} />} />
@@ -939,7 +958,7 @@ export default function ConversationPage({
       />
       {/* ── Chat half (paper) ─────────────────────────────────────────── */}
       <section className="chat" data-stripe={Array.from(currentChatId ?? '').reduce((sum, char) => sum + char.charCodeAt(0), 0) % CHAT_STRIPES}>
-        {visiting ? <div className="talk-head">{head?.(<>{difficultyControl}{conversationSettings}</>)}</div> : <ConversationHeader leading={<button type="button" className="chat-conversations" aria-label={tr("Conversations")} title={tr("Conversations")}
+        {visiting ? <div className="talk-head">{head?.(<>{difficultyControl}{restartButton}{conversationSettings}</>)}</div> : <ConversationHeader leading={<button type="button" className="chat-conversations" aria-label={tr("Conversations")} title={tr("Conversations")}
             aria-expanded={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}><ToolbarIcon name="menu" size={17} /></button>}
           persona={<PersonaPicker choices={contactChoices} currentId={activeContactId} open={partnerMenuOpen} onOpenChange={setPartnerMenuOpen}
           busy={creatingConversation} onSelect={id => { void chooseContact(id) }} onEdit={() => setEditingPersonaId(details.persona?.id ?? null)} onCreate={() => setNewPersonaOpen(true)} />} error={details.error}

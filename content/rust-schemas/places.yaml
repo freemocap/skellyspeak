@@ -43,11 +43,11 @@ definitions:
         type: string
     required:
     - id
+    - name
     - kind
-    - known_for
     - lat
     - lon
-    - name
+    - known_for
     type: object
 properties:
   places:
@@ -58,11 +58,11 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
 required:
-- places
-- revision
 - schema_version
+- revision
+- places
 title: WrittenPlaces
 type: object

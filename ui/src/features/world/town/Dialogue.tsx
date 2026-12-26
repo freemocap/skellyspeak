@@ -53,6 +53,7 @@ export function Dialogue({ npc, inside, village, now, language, welcome, catalog
   const line = welcome ?? greeting
   const sense = [line.romanized, welcome && tr(welcome.meaning)].filter(Boolean).join(' · ')
   const { open } = talkIn(npc, inside)
+  const occupation = village.kind === 'village' ? occupationOf(catalog, npc) : ''
   return <ScenePanel label={calledIn(language.code, npc, tr.locale)} shape="talk" onClose={onClose} onCover={onCover} picture={
     <Room catalog={catalog} village={village} npc={npc} now={now} speaking={speaking && !giving}>{!giving && <>
       <SpokenLine text={line.text} language={languageTag} direction={direction} voice={pitchOf(catalog, village, npc)} onSpoken={finished} />
@@ -61,19 +62,22 @@ export function Dialogue({ npc, inside, village, now, language, welcome, catalog
     <div className="dialogue">
       <header className="dialogue-who">
         <h2 className="world-heading"><span lang={languageTag} dir={direction}>{npc.displayName}</span>{npc.romanizedName && <small>{npc.romanizedName}</small>}</h2>
-        <p className="world-note">{tr(occupationOf(catalog, npc))}</p>
+        {occupation && <p className="world-note">{tr(occupation)}</p>}
         <Friendship npc={npc} name={calledIn(language.code, npc, tr.locale)} policy={catalog.behavioralShaping} />
       </header>
       {!giving && <div className="dialogue-scene">
         <p>{goingOn(village, npc, tr, inside)}</p>
-        {!npc.free && <ThornsLeft village={village} npc={npc} name={calledIn(language.code, npc, tr.locale)} catalog={catalog} />}
+        {!npc.free && <>
+          <ThornsLeft village={village} npc={npc} name={calledIn(language.code, npc, tr.locale)} catalog={catalog} />
+          {!welcome && <p className="world-note">{tr('Have a conversation to push back the Babel brambles. Every reply they understand clears one patch.')}</p>}
+        </>}
       </div>}
       {giving && bag.length > 0 && <p className="world-note">{tr('What would you like to offer? You tell them in the conversation.')}</p>}
       {giving && <Goods items={bag} catalog={catalog} busy={busy} label={tr('Give something')} empty={tr('Your bag is empty. The shop sells things to give.')} onPick={item => onOffer(item.itemId)} />}
       {/* What there is to do here, for somebody who has never been in a village. */}
       {welcome && !giving && <ol className="how-here">
-        <li><Glyph name="drop" /><span>{tr('Talk with people. Every reply they understand makes a patch of thorns let go.')}</span></li>
-        <li><Glyph name="call" /><span>{tr('Behind the thorns, everybody is in the middle of something. What you say decides how it goes on.')}</span></li>
+        <li><Glyph name="drop" /><span>{tr('Talk with people. Every reply they understand pushes back a patch of Babel brambles.')}</span></li>
+        <li><Glyph name="call" /><span>{tr('Behind the brambles, everybody is in the middle of something. What you say decides how it goes on.')}</span></li>
         <li><Glyph name="coin" /><span>{tr('Messages, looking things up and practice pay coins, for presents and better buildings.')}</span></li>
       </ol>}
       {!giving && <div className="dialogue-level">

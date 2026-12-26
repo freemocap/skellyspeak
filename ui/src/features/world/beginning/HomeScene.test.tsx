@@ -43,8 +43,8 @@ it('shows how to walk and to talk, that dew does nothing here, and why to go out
   press('Continue', talk)
   expect(talk).toHaveTextContent('You are all bones')
   press('Continue', talk)
-  expect(talk).toHaveTextContent('Every time one of them understands you, thorns will let go.')
-  press('Walk into the thorns', talk)
+  expect(talk).toHaveTextContent('Every time one of them understands you, the brambles will let go.')
+  press('Walk into the brambles', talk)
   // From here on they only walk, and nothing is in the way of watching.
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(onLeave).not.toHaveBeenCalled()

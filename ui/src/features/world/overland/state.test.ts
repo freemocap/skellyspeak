@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { KM } from '../../../domain/world/land'
+import { projectOverlandWorld } from './project'
 import { OverlandWorld, REACH, toward, wayTo, type OverlandPlace } from './state'
 
 const samplePlaces: OverlandPlace[] = [
@@ -55,5 +57,42 @@ describe('overland state', () => {
     expect(wayTo({ lat: 14, lon: -89 }, { lat: 16, lon: -87 })).toBe('northeast')
     const mid = toward({ lat: 0, lon: 179 }, { lat: 0, lon: -179 }, 111.2)
     expect(Math.abs(mid.lon)).toBeCloseTo(180, 0)
+  })
+
+  it('preserves Rust partial-reply camp reach and animates from previous reach with a ring flare', () => {
+    const snap = {
+      paceDays: 7,
+      rings: [{ heartId: 'flag-1', members: ['flag-1'], lastTalkedAt: '2026-06-21T18:00:00Z' }],
+      places: [{
+        id: 'flag-1',
+        name: 'The standing door',
+        kind: 'flag',
+        lat: 18.98,
+        lon: -91.11,
+        status: 'free',
+        free: true,
+        heart: true,
+        order: 1,
+        reachKm: 115,
+        done: 1,
+        castTotal: 3,
+        knownFor: '',
+        icon: 'flag',
+        who: '',
+        gives: '',
+        tale: null,
+        landing: false,
+        languages: [],
+        told: null,
+        lostAt: null,
+        villageId: 'v-flag-1',
+      }],
+    }
+    const prev = new Map([['flag-1', 45]])
+    const world = projectOverlandWorld(snap, new Date('2026-06-21T18:00:00Z'), prev)
+    const flag = world.get('flag-1')!
+    expect(flag.goal).toBeCloseTo(115 / KM, 5)
+    expect(flag.r).toBeCloseTo(45 / KM, 5)
+    expect(flag.ring?.flare).toBe(1)
   })
 })

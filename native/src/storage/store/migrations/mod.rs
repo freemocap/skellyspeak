@@ -39,6 +39,7 @@ mod v78_dewdrops;
 mod v79_deeds;
 mod v80_heard;
 mod v81_overland;
+mod v82_ring_pace;
 
 const MIN_VERSION: i32 = 45;
 const BASELINE: &str = include_str!("v45.sql");
@@ -230,6 +231,11 @@ const STEPS: &[Step] = &[
         from: 80,
         apply: v81_overland::apply,
         validate: v81_overland::validate,
+    },
+    Step {
+        from: 81,
+        apply: v82_ring_pace::apply,
+        validate: v82_ring_pace::validate,
     },
 ];
 

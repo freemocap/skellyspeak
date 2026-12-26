@@ -124,7 +124,11 @@ pub(super) fn known(
     let listed = |closed: bool| {
         places
             .iter()
-            .filter(|place| place.slot != speaker.home && place.closed() == closed)
+            .filter(|place| {
+                place.slot != speaker.home
+                    && place.role != LocationRole::Lot
+                    && place.closed() == closed
+            })
             .map(with)
             .collect::<Vec<_>>()
             .join(", ")
@@ -132,8 +136,10 @@ pub(super) fn known(
 
     let mut facts = Vec::new();
     let (time, season) = moment(latitude, longitude, hour, month);
-    let generic_name = matches!(name.as_str(), "Village" | "Sight");
-    let display_place = if generic_name {
+    let generic_name = matches!(name.as_str(), "Village" | "Sight" | "Wilderness");
+    let display_place = if here.kind == "flag" && name == "Wilderness" {
+        "this wilderness clearing"
+    } else if generic_name {
         "this village"
     } else {
         name.as_str()
@@ -145,6 +151,17 @@ pub(super) fn known(
             .replace("{village}", display_place),
     );
     facts.extend(season.map(|season| words.season.replace("{season}", season)));
+    if here.kind == "flag"
+        && let Some(traveler) = here
+            .wild_slots
+            .get(speaker.home)
+            .and_then(|wid| config.wild_catalog().get(wid))
+    {
+        facts.push(format!(
+            "Right beside you both can be seen: {}.",
+            traveler.seen
+        ));
+    }
     if let Some(flavor) = super::overland::place_flavor(config, &region_id, seed) {
         if !flavor.known_for.is_empty() {
             if generic_name {

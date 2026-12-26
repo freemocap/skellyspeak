@@ -34,7 +34,7 @@ export function TownHud({ village, catalog, now, timeZone, night, coins, bagCoun
     <div className="world-chip town-plate">
       <strong dir="auto">{village.name}</strong>
       <VillageOpen village={village} catalog={catalog} sign={<span key={open} className="town-open" data-raised={open > arrivedAt ? '' : undefined}>
-        <span className="open-long">{tr('{open} of {all} places open', { open, all })}</span><span className="open-short" aria-hidden="true">{tr.number(open)}/{tr.number(all)}</span></span>} />
+        <span className="open-long">{village.kind === 'village' ? tr('{open} of {all} places open', { open, all }) : tr('{open} of {all} freed', { open, all })}</span><span className="open-short" aria-hidden="true">{tr.number(open)}/{tr.number(all)}</span></span>} />
       <span className="town-time"><Glyph name={night ? 'moon' : 'sun'} />{time}</span>
     </div>
     <SoundButton />

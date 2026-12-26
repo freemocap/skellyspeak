@@ -34,7 +34,7 @@ fn read_behavioral_state(
         .query_row(
             "SELECT policy_id,active_village_id,quiet_mode_enabled,onboarding_step,onboarding_completed,
                     consecutive_struggle_turns,consecutive_independent_turns,recent_friction_sessions,
-                    last_active_at,last_repaired_construct_id,repair_payoff_turns_remaining,updated_at
+                    last_active_at,last_repaired_construct_id,repair_payoff_turns_remaining,ring_pace_days,updated_at
              FROM behavioral_state WHERE learner_id=?1",
             [learner],
             |r| {
@@ -50,7 +50,8 @@ fn read_behavioral_state(
                     last_active_at: r.get(8)?,
                     last_repaired_construct_id: r.get(9)?,
                     repair_payoff_turns_remaining: r.get(10)?,
-                    updated_at: r.get(11)?,
+                    ring_pace_days: r.get(11)?,
+                    updated_at: r.get(12)?,
                 })
             },
         )
@@ -67,6 +68,7 @@ fn read_behavioral_state(
         last_active_at: None,
         last_repaired_construct_id: None,
         repair_payoff_turns_remaining: 0,
+        ring_pace_days: 7,
         updated_at: String::new(),
     }))
 }

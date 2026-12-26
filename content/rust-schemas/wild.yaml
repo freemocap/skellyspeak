@@ -1,0 +1,84 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  Beat:
+    additionalProperties: false
+    description: One thing a villager says. The AI finds the words for it.
+    properties:
+      answers:
+        default: []
+        description: Phrases of the phrasebook that answer it, the likeliest first.
+        items:
+          type: string
+        type: array
+      say:
+        description: What they tell the learner, and what they ask.
+        type: string
+      wares:
+        default: false
+        description: |-
+          It asks what the learner would like to have, so naming something that is sold here is enough
+          to ask for it.
+        type: boolean
+    required:
+    - say
+    type: object
+  WildTraveler:
+    additionalProperties: false
+    properties:
+      beats:
+        description: Beats while clearing the Babel brambles around them.
+        items:
+          $ref: '#/definitions/Beat'
+        type: array
+      flag:
+        description: Name the flag takes once this traveler is freed (e.g., "The kite tree").
+        type: string
+      id:
+        type: string
+      land:
+        description: 'Terrain tags: `coast`, `plain`, `forest`, `mountain`, `desert`, `snow`, `river`, or `any`.'
+        items:
+          type: string
+        type: array
+      later:
+        description: Beats for return visits once free.
+        items:
+          $ref: '#/definitions/Beat'
+        type: array
+      prop:
+        description: Prop key drawn beside them in `ui/src/features/world/art/things.ts`.
+        type: string
+      seen:
+        description: Concrete visual fact injected into the AI visit prompt.
+        type: string
+      who:
+        description: Short clause describing them (e.g., "whose kite is stuck in a tree").
+        type: string
+    required:
+    - id
+    - land
+    - flag
+    - who
+    - prop
+    - seen
+    - beats
+    - later
+    type: object
+properties:
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+  travelers:
+    items:
+      $ref: '#/definitions/WildTraveler'
+    type: array
+required:
+- schema_version
+- revision
+- travelers
+title: WildCatalog
+type: object

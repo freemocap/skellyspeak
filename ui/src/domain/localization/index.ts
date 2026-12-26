@@ -37,6 +37,15 @@ export function translatedName(lang: UiLang, name: string): string {
   const dict = LOCALES[requireUiLocale(lang)]
   return Object.hasOwn(dict, name) ? t(lang, name) : name
 }
+/** Authored scene titles may be localized catalog keys or dynamic templates (e.g. wilderness travelers). */
+export function translatedScene(lang: UiLang, scene: string, vars: Record<string, string | number> = {}): string {
+  const locale = requireUiLocale(lang)
+  if (Object.hasOwn(LOCALES[locale], scene)) return t(locale, scene, vars)
+  return scene.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (whole, name: string) =>
+    Object.hasOwn(vars, name)
+      ? (typeof vars[name] === 'number' ? formatNumber(locale, vars[name] as number) : String(vars[name]))
+      : whole)
+}
 export function t(lang: UiLang, key: string, vars: Record<string, string | number> = {}): string {
   const locale = requireUiLocale(lang)
   const message = Object.hasOwn(LOCALES[locale], key) ? LOCALES[locale][key] : undefined

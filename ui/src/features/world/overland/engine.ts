@@ -202,16 +202,23 @@ export function createOverlandEngine({
     way: [],
     to: null,
   }
-  const eye: Camera = {
-    lat: initialEye?.lat ?? 12,
-    lon: initialEye?.lon ?? turned(hero.lon - 40),
-    s: initialEye?.s ?? vp.fit,
-  }
+  const startRegional = skipIntro && !initialEye?.s
+  const eye: Camera = startRegional
+    ? {
+      lat: initialEye?.lat ?? hero.lat,
+      lon: initialEye?.lon ?? hero.lon,
+      s: landingScale(vp),
+    }
+    : {
+      lat: initialEye?.lat ?? 12,
+      lon: initialEye?.lon ?? turned(hero.lon - 40),
+      s: initialEye?.s ?? vp.fit,
+    }
 
   let active = true
   let still = false
   let clock = 0
-  let follow = false
+  let follow = startRegional
   let sheet: Sheet | null = null
   let older: Sheet | null = null
   let fade = 1
@@ -879,13 +886,19 @@ export function createOverlandEngine({
     }
   }
 
+  let growDelay = 0
   function tick(dt: number): void {
     clock += dt
     let moving = false
-    for (const s of world.spots) {
-      if (s.r !== s.goal) {
-        moving = true
-        s.r = s.goal > s.r ? Math.min(s.goal, s.r + dt * 6.5) : Math.max(s.goal, s.r - dt * 3.4)
+    if (growDelay > 0) {
+      growDelay = Math.max(0, growDelay - dt)
+      moving = true
+    } else {
+      for (const s of world.spots) {
+        if (s.r !== s.goal) {
+          moving = true
+          s.r = s.goal > s.r ? Math.min(s.goal, s.r + dt * 4.5) : Math.max(s.goal, s.r - dt * 3.4)
+        }
       }
     }
     for (const { s, as } of visible) {
@@ -895,10 +908,12 @@ export function createOverlandEngine({
       else if (k !== to) knots.set(s, to ? 1 : Math.max(0, k - dt * 0.8))
     }
     let bright = false
-    for (const r of world.rings) {
-      if (r.flare > 0) {
-        r.flare = Math.max(0, r.flare - dt * 0.6)
-        bright = true
+    if (growDelay === 0) {
+      for (const r of world.rings) {
+        if (r.flare > 0) {
+          r.flare = Math.max(0, r.flare - dt * 0.55)
+          bright = true
+        }
       }
     }
     if (moving || bright) {
@@ -1311,21 +1326,19 @@ export function createOverlandEngine({
   window.addEventListener('resize', resize)
   document.addEventListener('visibilitychange', onVisibilityChange)
 
-  // Initial state & intro flight
-  syncWorld(true)
+  // Initial state & intro flight: preserve pending ring growth when returning from a cleared spot.
+  const hasGrowth = world.spots.some(s => s.r !== s.goal)
+  growDelay = hasGrowth && !still ? 0.35 : 0
+  syncWorld(!hasGrowth || still)
   want(pageNear(hero.lat, hero.lon))
   let introTimer = 0
-  if (!initialEye?.s) {
+  if (!initialEye?.s && !skipIntro) {
     const landS = landingScale(vp)
-    if (skipIntro) {
-      flyTo(hero, landS, false, () => { follow = true })
-    } else {
-      introTimer = window.setTimeout(() => {
-        if (!disposed && !flight && !wish) {
-          flyTo(hero, landS, false, () => { follow = true })
-        }
-      }, 1100)
-    }
+    introTimer = window.setTimeout(() => {
+      if (!disposed && !flight && !wish) {
+        flyTo(hero, landS, false, () => { follow = true })
+      }
+    }, 1100)
   }
   wake()
 

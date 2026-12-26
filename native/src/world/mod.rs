@@ -233,6 +233,7 @@ pub struct BehavioralStateView {
     pub last_active_at: Option<String>,
     pub last_repaired_construct_id: Option<String>,
     pub repair_payoff_turns_remaining: u32,
+    pub ring_pace_days: u32,
     pub updated_at: String,
 }
 
@@ -298,6 +299,24 @@ pub struct UpgradeBuildingResult {
     pub snapshot: WorldSnapshot,
     pub slot_id: String,
     pub new_tier: u32,
+    pub coins_spent: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BuildOnLotInput {
+    pub village_id: String,
+    pub slot_id: String,
+    pub archetype_id: String,
+    pub action_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BuildOnLotResult {
+    pub snapshot: WorldSnapshot,
+    pub slot_id: String,
+    pub archetype_id: String,
     pub coins_spent: u32,
 }
 

@@ -76,6 +76,7 @@ button.phrase:focus-visible { outline: var(--focus-width) solid var(--focus-ring
 
 .rules-column { display: flex; flex-direction: column; gap: var(--space-11); }
 .rules-part { display: flex; flex-direction: column; gap: var(--space-4); }
+.rules-pace-row { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 .rules-story { grid-column: 1 / -1; padding-bottom: var(--space-9); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
 .rules-foot { grid-column: 1 / -1; padding-top: var(--space-8); border-top: var(--border-width-strong) solid var(--world-paper-worn); }
 

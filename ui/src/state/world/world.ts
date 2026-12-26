@@ -1,10 +1,12 @@
 import { create } from 'zustand'
 import type {
+  BuildOnLotResult,
   CreateVillageInput,
   DeedView,
   Difficulty,
   EnterPlaceInput,
   OpenNpcConversationResult,
+  PlantFlagInput,
   PurchaseMode,
   PurchaseShopItemResult,
   UpgradeBuildingResult,
@@ -14,13 +16,16 @@ import type {
   WorldSnapshot,
 } from '../../generated/contracts'
 import {
+  buildOnLot as ipcBuildOnLot,
   createVillage as ipcCreateVillage,
   enterPlace as ipcEnterPlace,
   getWorldCatalog,
   getWorldSnapshot,
   openNpcConversation as ipcOpenNpcConversation,
+  plantFlag as ipcPlantFlag,
   purchaseShopItem as ipcPurchaseShopItem,
   setActiveVillage as ipcSetActiveVillage,
+  setRingPace as ipcSetRingPace,
   upgradeBuilding as ipcUpgradeBuilding,
 } from '../../platform/ipc/world'
 import { isTauri } from '../../platform/ipc/tauri'
@@ -34,8 +39,9 @@ export interface Errand { kind: 'ask' | 'give'; item: string }
  * villager has answered. */
 export interface Visit { villageId: string; npcId: string; conversationId: string; inside: boolean; errand: Errand | null; replies: number }
 
-/** How a talk begins: where the learner is, what for, and at which level if not the one they are at. */
-export interface Coming { inside?: boolean; errand?: Errand | null; difficulty?: Difficulty | null }
+/** How a talk begins: where the learner is, what for, at which level if not the one they are at,
+ * and whether to archive an ongoing visit and start fresh. */
+export interface Coming { inside?: boolean; errand?: Errand | null; difficulty?: Difficulty | null; restart?: boolean }
 
 interface WorldState {
   catalog: WorldCatalog | null
@@ -56,8 +62,11 @@ interface WorldState {
   settleIn: (villageId: string) => Promise<boolean>
   foundVillage: (input: CreateVillageInput) => Promise<VillageView | null>
   enterPlace: (input: EnterPlaceInput) => Promise<VillageView | null>
+  plantFlag: (input: PlantFlagInput) => Promise<VillageView | null>
+  setRingPace: (paceDays: number) => Promise<boolean>
   buyItem: (villageId: string, itemId: string, purchaseMode: PurchaseMode) => Promise<PurchaseShopItemResult | null>
   upgradeBuilding: (villageId: string, slotId: string) => Promise<UpgradeBuildingResult | null>
+  buildOnLot: (villageId: string, slotId: string, archetypeId: string) => Promise<BuildOnLotResult | null>
   talkTo: (villageId: string, npcId: string, coming?: Coming) => Promise<OpenNpcConversationResult | null>
   /** The villager being visited has answered this many times. */
   heard: (replies: number) => void
@@ -157,14 +166,25 @@ export const useWorldStore = create<WorldState>((set, get) => {
       return result?.snapshot.villages.find(village => village.id === result.villageId) ?? null
     },
 
+    plantFlag: async (input) => {
+      const result = await change(session => ipcPlantFlag(session, input), planted => planted.snapshot)
+      return result?.snapshot.villages.find(village => village.id === result.villageId) ?? null
+    },
+
+    setRingPace: async (paceDays) =>
+      await change(session => ipcSetRingPace(session, paceDays), snapshot => snapshot) !== null,
+
     buyItem: (villageId, itemId, purchaseMode) =>
       change(session => ipcPurchaseShopItem(session, { villageId, itemId, purchaseMode, actionId: newAction('shop') }), bought => bought.snapshot),
 
     upgradeBuilding: (villageId, slotId) =>
       change(session => ipcUpgradeBuilding(session, { villageId, slotId, actionId: newAction('upgrade') }), result => result.snapshot),
 
-    talkTo: async (villageId, npcId, { inside = false, errand = null, difficulty = null } = {}) => {
-      const result = await change(session => ipcOpenNpcConversation(session, villageId, npcId, inside, difficulty), opened => opened.snapshot)
+    buildOnLot: (villageId, slotId, archetypeId) =>
+      change(session => ipcBuildOnLot(session, { villageId, slotId, archetypeId, actionId: newAction('build') }), result => result.snapshot),
+
+    talkTo: async (villageId, npcId, { inside = false, errand = null, difficulty = null, restart = false } = {}) => {
+      const result = await change(session => ipcOpenNpcConversation(session, villageId, npcId, inside, difficulty, restart), opened => opened.snapshot)
       if (result) set({ visit: { villageId, npcId, conversationId: result.conversationId, inside: result.inside, errand, replies: 0 }, parting: null })
       return result
     },

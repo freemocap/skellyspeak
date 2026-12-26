@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../rust-schemas/village-templates.yaml
 schema_version: 1
-revision: village-templates-2026-12-25.8
+revision: village-templates-2026-12-25.9
 # `thorns` is how many patches of brambles have a place before it is open. Every reply that was
 # understood there makes one of them let go; see "thorns" in policies/behavioral-shaping.yaml. That
 # is one visit, a little longer from place to place, because a visit with somebody who is stuck goes
@@ -113,6 +113,24 @@ location_archetypes:
       - tier: 3
         name: Greenhouse
         upgrade_cost: 195
+  - id: camp
+    role: camp
+    label: Clearing
+    conversation_focus: Meeting travelers in the wilderness or at a local landmark, talking through what is right in front of you, and pushing back the brambles.
+    thorns: 3
+    tiers:
+      - tier: 1
+        name: Clearing
+        upgrade_cost: 0
+  - id: lot
+    role: lot
+    label: Empty lot
+    conversation_focus: An open lot in the village waiting for a new building.
+    thorns: 0
+    tiers:
+      - tier: 1
+        name: Empty lot
+        upgrade_cost: 0
 
 shop_items:
   - id: warm-loaf
@@ -397,3 +415,56 @@ templates:
       - id: gardener
         slot_id: orchard-garden
         personality_seed: "Slow to speak, and kind."
+  - id: wilderness-camp
+    label: Wilderness
+    setting: crossroads
+    summary: Open wilderness generated from the map's terrain, with three travelers caught in knots of brambles.
+    ai_flavor_prompt_seed: Adapt this wilderness clearing to the local landscape, weather, and visible props.
+    starting_shop_items:
+      - warm-loaf
+    layout_slots:
+      - slot_id: camp-a
+        archetype_id: camp
+        x: 0.30
+        y: 0.48
+      - slot_id: camp-b
+        archetype_id: camp
+        x: 0.68
+        y: 0.42
+      - slot_id: camp-c
+        archetype_id: camp
+        x: 0.52
+        y: 0.72
+    starter_npcs:
+      - id: greeter-neighbor
+        slot_id: camp-a
+        personality_seed: "Curious and cheerful, completely absorbed in what is right in front of them."
+      - id: home-neighbor
+        slot_id: camp-b
+        personality_seed: "Warm, practical, and quick to joke about the situation."
+      - id: gardener
+        slot_id: camp-c
+        personality_seed: "Calm, observant, and happy for company out on the trail."
+  - id: sight-clearing
+    label: Sight
+    setting: hillside
+    summary: A local point of interest or landmark in the open air, with two people who know its story.
+    ai_flavor_prompt_seed: Ground this landmark visit in the sight's real local identity and surroundings.
+    starting_shop_items:
+      - warm-loaf
+    layout_slots:
+      - slot_id: sight-a
+        archetype_id: camp
+        x: 0.36
+        y: 0.52
+      - slot_id: sight-b
+        archetype_id: camp
+        x: 0.64
+        y: 0.50
+    starter_npcs:
+      - id: greeter-neighbor
+        slot_id: sight-a
+        personality_seed: "Proud of this landmark and eager to point out what makes it special."
+      - id: home-neighbor
+        slot_id: sight-b
+        personality_seed: "Thoughtful and welcoming, full of local stories."

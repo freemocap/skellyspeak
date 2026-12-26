@@ -34,11 +34,11 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
 required:
-- places
-- revision
 - schema_version
+- revision
+- places
 title: PlaceGazetteer
 type: object

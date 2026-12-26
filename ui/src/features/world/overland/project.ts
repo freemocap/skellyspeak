@@ -40,32 +40,61 @@ export function loadOverlandGlobe(): Promise<LoadedOverlandGlobe> {
   return cachedGlobe
 }
 
-/** Reads the local biome name and whether the cell borders sea on the globe grid. */
+/** Reads the local biome, elevation, river size, and nearby sea direction from the globe grid. */
 export function overlandLandHint(
   globe: Globe,
   lat: number,
   lon: number,
-): { land: string | null; coastal: boolean } {
+): {
+  land: string | null
+  coastal: boolean
+  high: number
+  seaDx: number | null
+  seaDy: number | null
+  seaNear: number | null
+  river: number
+} {
   const idx = cellAt(lat, lon)
-  const ground = globe.ground[idx] ?? 0
+  const ground = globe.ground?.[idx] ?? 0
   const land = ground > 0 && ground < LAND_NAMES.length ? LAND_NAMES[ground] : null
+  const high = Math.max(0, Math.min(1, (globe.relief?.[idx] ?? 0) / 255))
+  const river = globe.river?.[idx] ?? 0
   const row = Math.floor(idx / GW)
   const col = idx % GW
   let coastal = ground === 0
-  if (!coastal) {
-    for (let dr = -2; dr <= 2 && !coastal; dr += 1) {
+  let sumX = 0
+  let sumY = 0
+  let seaHits = 0
+  let nearest = 99
+  if (globe.ground) {
+    for (let dr = -3; dr <= 3; dr += 1) {
       const nr = row + dr
       if (nr < 0 || nr >= GH) continue
-      for (let dc = -2; dc <= 2; dc += 1) {
+      for (let dc = -3; dc <= 3; dc += 1) {
         const nc = (col + dc + GW) % GW
         if (globe.ground[nr * GW + nc] === 0) {
-          coastal = true
-          break
+          const dist = Math.hypot(dc, dr)
+          if (dist <= 2.5) coastal = true
+          if (dist > 0) {
+            sumX += dc / dist
+            sumY += dr / dist
+            seaHits += 1
+            if (dist < nearest) nearest = dist
+          }
         }
       }
     }
   }
-  return { land, coastal }
+  let seaDx: number | null = null
+  let seaDy: number | null = null
+  let seaNear: number | null = null
+  if (seaHits > 0 && (Math.abs(sumX) > 0.01 || Math.abs(sumY) > 0.01)) {
+    const len = Math.hypot(sumX, sumY)
+    seaDx = sumX / len
+    seaDy = sumY / len
+    seaNear = Math.min(1, nearest / 3)
+  }
+  return { land, coastal, high, seaDx, seaDy, seaNear, river }
 }
 
 function dayIndex(iso: string | null | undefined, originMs: number): number {
@@ -75,8 +104,15 @@ function dayIndex(iso: string | null | undefined, originMs: number): number {
   return Math.max(1, Math.floor((ms - originMs) / DAY_MS) + 1)
 }
 
-/** Projects Rust's authoritative `OverlandSnapshot` into an `OverlandWorld` for rendering. */
-export function projectOverlandWorld(snapshot: OverlandSnapshot, now = new Date()): OverlandWorld {
+/** Projects Rust's authoritative `OverlandSnapshot` into an `OverlandWorld` for rendering.
+ * When `previousReach` is supplied (on return from a village or wilderness camp), any spot whose
+ * cleared reach grew starts at its previous radius and flares its ring so the player sees the
+ * glowing border push outward. */
+export function projectOverlandWorld(
+  snapshot: OverlandSnapshot,
+  now = new Date(),
+  previousReach?: ReadonlyMap<string, number> | null,
+): OverlandWorld {
   const places: OverlandPlace[] = snapshot.places.map(p => ({
     id: p.id,
     name: p.name,
@@ -119,6 +155,7 @@ export function projectOverlandWorld(snapshot: OverlandSnapshot, now = new Date(
     }
   }
 
+  const grew = new Set<string>()
   for (const p of snapshot.places) {
     const spot = world.get(p.id)
     if (!spot) continue
@@ -126,8 +163,25 @@ export function projectOverlandWorld(snapshot: OverlandSnapshot, now = new Date(
     spot.seen = p.status === 'caught'
     spot.heart = p.heart
     spot.order = p.order
-    spot.goal = p.reachKm / KM
-    spot.r = p.reachKm / KM
+    const goalTiles = p.reachKm / KM
+    spot.overrideGoal = goalTiles
+    spot.goal = goalTiles
+    if (previousReach) {
+      const prevTiles = (previousReach.get(p.id) ?? 0) / KM
+      if (goalTiles > prevTiles + 0.05) {
+        spot.r = prevTiles
+        grew.add(p.id)
+      } else {
+        spot.r = goalTiles
+      }
+    } else {
+      spot.r = goalTiles
+    }
+    spot.done = p.done
+    if (p.kind === 'flag') {
+      spot.camp = 1
+      spot.cast = Array.from({ length: Math.max(1, p.castTotal) }, (_, i) => String(i))
+    }
     spot.talked = ringTalked.get(p.id) ?? world.day
     spot.lost = p.lostAt ? dayIndex(p.lostAt, originMs) : null
     if (p.told) {
@@ -143,7 +197,9 @@ export function projectOverlandWorld(snapshot: OverlandSnapshot, now = new Date(
   }
 
   world.settle()
-  for (const ring of world.rings) ring.flare = 0
+  for (const ring of world.rings) {
+    ring.flare = ring.members.some(m => grew.has(m.place.id)) ? 1 : 0
+  }
   return world
 }
 
@@ -173,35 +229,35 @@ export function overlandLabels(tr: ReturnType<typeof useI18n>): OverlandLabels {
     spokenHere: tr('Spoken here:'),
     lightUpTongue: language => tr('Light up everywhere people speak {language}', { language }),
     litUpTongue: language => tr('Lit up: everywhere people speak {language}.', { language }),
-    pushToward: tr('Push toward it'),
-    whoToldMe: tr('Who told me?'),
-    comeDownThere: tr('Come down there'),
-    comeDownHere: tr('Come down here'),
+    pushToward: tr('Camp closer'),
+    whoToldMe: tr('Show who mentioned it'),
+    comeDownThere: tr('Go there'),
+    comeDownHere: tr('Start here'),
     goIn: tr('Go in'),
-    goInAndPush: tr('Go in and push farther'),
-    askAround: tr('Ask what is around here'),
+    goInAndPush: tr('Enter camp'),
+    askAround: tr('Ask about nearby places'),
     shortcutClear: tr('Go in'),
     walkThere: tr('Walk there'),
     flyThere: tr('Fly there'),
-    somethingOutThere: tr('Something is out there'),
-    fallenFlag: tr('A flag that fell'),
-    lostOnDay: day => tr('You were here. The brambles took it back on day {day}.', { day }),
-    toldYou: (by, where, day, km, way) => (
+    somethingOutThere: tr('Unexplored place'),
+    fallenFlag: tr('Overgrown camp'),
+    lostOnDay: day => tr('The brambles grew back here on day {day}.', { day }),
+    toldYou: (by, where, _day, km, way) => (
       where
-        ? tr('{by} told you about this at {where}, on day {day}. That is {km} km {way} of it.', { by, where, day, km, way: dir(way) })
-        : tr('{by} told you about this, on day {day}. That is {km} km {way} of it.', { by, day, km, way: dir(way) })
+        ? tr('{by} in {where} mentioned this place ({km} km {way}).', { by, where, km, way: dir(way) })
+        : tr('{by} mentioned this place ({km} km {way}).', { by, km, way: dir(way) })
     ),
-    lightShort: km => tr('The light is {km} km short of it.', { km }),
+    lightShort: km => tr('Brambles still cover the last {km} km. Set up a camp closer to reach it.', { km }),
     otherSideOfWorld: tr('It is on another side of the world.'),
-    flagStatus: (done, total) => tr('You planted this flag. {done} of {total} people out here can be understood.', { done, total }),
-    metHereFirst: known => tr('Met here first: {known}.', { known }),
-    holdsLandKm: km => tr('It holds the land for {km} km around it.', { km }),
+    flagStatus: (done, total) => tr('{done} of {total} travelers freed from the brambles.', { done, total }),
+    holdsLandKm: km => tr('Clears brambles for {km} km around this camp.', { km }),
     knownForVillage: known => tr('Known for {known}.', { known }),
     knownForSight: known => `${cap(known)}.`,
-    herePerson: who => tr('Here: {who}.', { who }),
-    yoursNow: gives => tr('Yours now: {gives}.', { gives }),
-    caughtInBrambles: who => tr('Caught in the brambles: {who}.', { who }),
-    bramblesHaveIt: tr('The brambles have it. Somebody in there is calling.'),
+    herePerson: who => tr('You can meet {who}.', { who }),
+    yoursNow: gives => tr('Unlocked here: {gives}.', { gives }),
+    caughtInBrambles: who => tr('Trapped in Babel brambles: {who}.', { who }),
+    bramblesHaveIt: tr('Covered in Babel brambles. Talk to people here to clear them.'),
+    namelessCamp: tr('Wilderness camp'),
     namelessVillage: tr('A village'),
     namelessSight: tr('A sight'),
   }

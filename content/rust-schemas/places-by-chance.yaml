@@ -20,9 +20,9 @@ definitions:
         type: number
     required:
     - id
-    - land
     - lat
     - lon
+    - land
     type: object
   LandKind:
     enum:
@@ -44,10 +44,10 @@ properties:
     type: array
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
 required:
-- places
 - schema_version
+- places
 title: ChancePlaces
 type: object

@@ -29,7 +29,6 @@ export interface OverlandLabels {
   lightShort: (km: number) => string
   otherSideOfWorld: string
   flagStatus: (done: number, total: number) => string
-  metHereFirst: (known: string) => string
   holdsLandKm: (km: number) => string
   knownForVillage: (known: string) => string
   knownForSight: (known: string) => string
@@ -37,6 +36,7 @@ export interface OverlandLabels {
   yoursNow: (gives: string) => string
   caughtInBrambles: (who: string) => string
   bramblesHaveIt: string
+  namelessCamp?: string
   namelessVillage?: string
   namelessSight?: string
 }
@@ -95,7 +95,9 @@ export default function PlaceCard({
 
   const { place } = spot
   const label = place.name
-    || (spot.camp !== null ? '' : place.village ? (labels.namelessVillage ?? namelessLabel(spot)) : (labels.namelessSight ?? namelessLabel(spot)))
+    || (spot.camp !== null
+      ? (labels.namelessCamp ?? 'Wilderness camp')
+      : place.village ? (labels.namelessVillage ?? namelessLabel(spot)) : (labels.namelessSight ?? namelessLabel(spot)))
   const title = visibility === 'told'
     ? (spot.lost ? label || labels.fallenFlag : labels.somethingOutThere)
     : label
@@ -119,7 +121,6 @@ export default function PlaceCard({
     }
   } else if (spot.camp !== null) {
     lines.push(labels.flagStatus(spot.done, spot.cast.length))
-    if (place.known) lines.push(labels.metHereFirst(place.known))
     lines.push(labels.holdsLandKm(Math.round(spot.goal * KM)))
   } else if (visibility === 'free') {
     if (place.known) lines.push(place.village ? labels.knownForVillage(place.known) : labels.knownForSight(place.known))

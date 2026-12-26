@@ -127,6 +127,8 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         heart,
         order: idx + 1,
         reachKm,
+        done: 0,
+        castTotal: 0,
         villageId: v.id,
         lostAt: null,
         told: null,
@@ -152,6 +154,8 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         heart: false,
         order: 0,
         reachKm: 0,
+        done: 0,
+        castTotal: 0,
         villageId: null,
         lostAt: null,
         told: null,
@@ -172,7 +176,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     behavioralState: {
       policyId: policy.policy_id, activeVillageId: null, quietModeEnabled: false, onboardingStep: policy.onboarding.arrival_steps[0], onboardingCompleted: false,
       consecutiveStruggleTurns: 0, consecutiveIndependentTurns: 0, recentFrictionSessions: 0, lastActiveAt: null, lastRepairedConstructId: null,
-      repairPayoffTurnsRemaining: 0, updatedAt: NOW,
+      repairPayoffTurnsRemaining: 0, ringPaceDays: 7, updatedAt: NOW,
     },
     overland: buildOverland([]),
   }
@@ -423,20 +427,24 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     return { snapshot: state, slotId: input.slotId, newTier: next.tier, coinsSpent: cost }
   }
 
-  function talk(villageId: string, npcId: string, wanted: boolean, difficulty: Difficulty | null): OpenNpcConversationResult {
+  function talk(villageId: string, npcId: string, wanted: boolean, difficulty: Difficulty | null, restart = false): OpenNpcConversationResult {
     const village = villageOf(villageId)
     if (difficulty && difficulty !== village.difficulty) practise(village.languageId, difficulty, 0)
     const npc = village.npcs.find(entry => entry.id === npcId) ?? refuse('That villager could not be found.')
     if (!npc.withinReach) refuse('There are too many thorns between you.')
+    if (restart) {
+      const prior = visits.get(npcId) ?? []
+      for (const entry of prior) entry.left = true
+    }
     const inside = next(village, npc, wanted) ? wanted : !wanted
     const { scene, going } = next(village, npc, inside)!
     // One that nobody has said anything in yet is not going on, only ready.
-    const had = (visits.get(npcId) ?? []).filter(visit => visit.replies > 0)
+    const had = (visits.get(npcId) ?? []).filter(visit => visit.replies > 0 || (restart && visit.left))
     const nth = had.length + 1
-    const visit: Held = going ?? { conversationId: `conversation-${npcId}${nth > 1 ? `-${nth}` : ''}`, scene, inside, replies: 0, beat: 0, rescued: null, left: false, waits: null }
+    const visit: Held = !restart && going ? going : { conversationId: `conversation-${npcId}${nth > 1 ? `-${nth}` : ''}`, scene, inside, replies: 0, beat: 0, rescued: null, left: false, waits: null }
     visits.set(npcId, [...had.filter(entry => entry !== visit), visit])
     change(villageId, current => ({ ...current, npcs: current.npcs.map(entry => entry.id === npcId ? { ...entry, contactId: `contact-${npcId}` } : entry) }))
-    return { snapshot: state, conversationId: visit.conversationId, contactId: `contact-${npcId}`, npcId, languageId: village.languageId, varietyId: village.varietyId, inside, started: going !== null }
+    return { snapshot: state, conversationId: visit.conversationId, contactId: `contact-${npcId}`, npcId, languageId: village.languageId, varietyId: village.varietyId, inside, started: !restart && going !== null }
   }
   /** The visit somebody is on, which begins in front of their place if nobody has said where. */
   const visitWith = (npcId: string): { village: VillageView; npc: VillageNpcView; visit: Held } => {
@@ -510,7 +518,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
       change(village.id, current => ({ ...current, wishes: [...current.wishes, { id: wish.id, option }] }))
     },
     answer(command, args) {
-      const { input, villageId, npcId, inside = false, difficulty = null } = (args ?? {}) as { input: never; villageId: string; npcId: string; inside?: boolean; difficulty?: Difficulty | null }
+      const { input, villageId, npcId, inside = false, difficulty = null, restart = false } = (args ?? {}) as { input: never; villageId: string; npcId: string; inside?: boolean; difficulty?: Difficulty | null; restart?: boolean }
       switch (command) {
         case 'get_world_catalog': return worldCatalog
         case 'get_world_snapshot': return state
@@ -519,7 +527,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         case 'set_active_village': state = { ...state, activeVillageId: villageId }; return state
         case 'purchase_shop_item': return buy(input)
         case 'upgrade_building': return build(input)
-        case 'open_npc_conversation': return talk(villageId, npcId, inside, difficulty)
+        case 'open_npc_conversation': return talk(villageId, npcId, inside, difficulty, restart)
         default: return undefined
       }
     },

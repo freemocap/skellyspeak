@@ -75,6 +75,8 @@ definitions:
     - cafe
     - workshop
     - garden
+    - camp
+    - lot
     type: string
   MenuItem:
     additionalProperties: false

@@ -47,21 +47,38 @@ const BEFORE: readonly string[] = ['welcome', 'plaza']
 export function overgrow(map: TownMap, seed: number, stuck: ReadonlyMap<string, Tile> = new Map()): Overgrown {
   const { width, height, plots } = map
   const cell = (x: number, y: number) => y * width + x
-  const asleep = plots.find(plot => plot.archetypeId === 'plaza')!.thorns !== undefined
+  const plaza = plots.find(plot => plot.archetypeId === 'plaza')
+  const campOnly = !plaza && plots.every(plot => plot.archetypeId === 'camp')
+  const asleep = plaza ? plaza.thorns !== undefined : plots.every(plot => plot.thorns !== undefined)
   const welcome = plots.find(plot => plot.archetypeId === 'welcome')
-  const entry = asleep && welcome ? welcome.stop : { x: map.plaza.x, y: map.plaza.y + 3 }
-  const people = plots.map(plot => ({ at: stuck.get(plot.slotId) ?? plot.door, way: wayTo(map, plot, stuck.get(plot.slotId) ?? plot.door) }))
-  const { tiles, owners } = held(map, seed, people, plot => plot.thorns !== undefined)
+  const entry = campOnly
+    ? map.arrival
+    : asleep && welcome
+      ? welcome.stop
+      : { x: map.plaza.x, y: map.plaza.y + 3 }
+  const people = plots.map(plot => ({
+    at: stuck.get(plot.slotId) ?? plot.door,
+    way: wayTo(map, plot, stuck.get(plot.slotId) ?? plot.door, campOnly),
+  }))
+  const { tiles, owners } = campOnly
+    ? heldKnots(map, seed, people, plot => plot.thorns !== undefined)
+    : held(map, seed, people, plot => plot.thorns !== undefined)
   if (!plots.some(plot => plot.thorns)) return { map, thickets: [], tiles, entry }
 
   const sight = [...stuck.values()]
   const whole = thickets(map, tiles, tiles, seed, false, sight)
   const gone = new Set<number>()
-  plots.forEach((plot, owner) => { if (plot.thorns && plot.thorns.gone > 0) for (const tile of letGo(map, seed, people, { tiles, owners, owner, whole })) gone.add(tile) })
+  plots.forEach((plot, owner) => {
+    if (plot.thorns && plot.thorns.gone > 0) {
+      for (const tile of letGo(map, seed, people, { tiles, owners, owner, whole, campOnly })) gone.add(tile)
+    }
+  })
   for (const tile of gone) tiles[tile] = 0
   const reached = walkable(map, tiles)
   // A clearing nobody can get into would only look like a mistake, unless somebody has just made it.
-  for (let index = 0; index < tiles.length; index += 1) if (!reached[index] && map.blocked[index] === 0 && !gone.has(index)) tiles[index] = 1
+  if (!campOnly) {
+    for (let index = 0; index < tiles.length; index += 1) if (!reached[index] && map.blocked[index] === 0 && !gone.has(index)) tiles[index] = 1
+  }
 
   const blocked = map.blocked.map((shut, index) => shut || tiles[index] ? 1 : 0)
   // They begin to flower with the first reply that anybody here understands.
@@ -140,17 +157,54 @@ export function hemIn(map: TownMap, seed: number): Hemmed {
 }
 
 /** How somebody would walk to whoever is stuck at a place, if there were no thorns: to the square from
- * the welcome center, and to everywhere else from the square. */
-function wayTo(map: TownMap, plot: Plot, person: Tile): readonly Tile[] {
+ * the welcome center, and to everywhere else from the square (or from `arrival` in open wilderness). */
+function wayTo(map: TownMap, plot: Plot, person: Tile, fromArrival = false): readonly Tile[] {
   const welcome = map.plots.find(other => other.archetypeId === 'welcome')
-  const from = plot.archetypeId === 'plaza' && welcome ? welcome.stop : { x: map.plaza.x, y: map.plaza.y + 2 }
+  const from = fromArrival
+    ? map.arrival
+    : plot.archetypeId === 'plaza' && welcome
+      ? welcome.stop
+      : { x: map.plaza.x, y: map.plaza.y + 2 }
   return findRoute(map.width, map.height, from, person, (x, y) => canStand(map, x, y) ? (PAVED.has(groundAt(map, x, y)) ? 1 : 1.4) : Infinity) ?? [person]
 }
 /** How far to each side of that way the land belongs to the same place, whoever is nearer. */
 const VERGE = 1.6
 /** How far around whoever is stuck there are thorns, whatever is open next to them. */
 const GRIP = 1.5
+/** Radius of one wilderness bramble knot around each trapped traveler, in tiles. */
+const KNOT_RADIUS = 3.2
 interface Person { at: Tile; way: readonly Tile[] }
+
+/** For wilderness camps and scenic sights (no houses): one localized knot of Babel brambles around
+ * each closed person, leaving the clearing center (`map.arrival`) and trails open to roam. */
+function heldKnots(map: TownMap, seed: number, people: readonly Person[], closed: (plot: Plot) => boolean): { tiles: Uint8Array; owners: Int8Array } {
+  const { width, height, plots } = map
+  const tiles = new Uint8Array(width * height)
+  const owners = new Int8Array(width * height).fill(-1)
+  const shut = plots.map(closed)
+  if (!shut.includes(true)) return { tiles, owners }
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (Math.hypot(x - map.arrival.x, y - map.arrival.y) < 2.2) continue
+      let bestOwner = -1
+      let bestDist = Infinity
+      for (let index = 0; index < plots.length; index += 1) {
+        if (!shut[index]) continue
+        const p = people[index].at
+        const d = Math.hypot(x - p.x, y - p.y) + (noise2(x / 3, y / 3, seed + 61 + index * 7) - 0.5) * 1.4
+        if (d <= KNOT_RADIUS && d < bestDist) {
+          bestDist = d
+          bestOwner = index
+        }
+      }
+      if (bestOwner >= 0) {
+        tiles[y * width + x] = 1
+        owners[y * width + x] = bestOwner
+      }
+    }
+  }
+  return { tiles, owners }
+}
 
 /** The land of every place that is `closed`: 1 on each tile the brambles have, and whose it is. */
 function held(map: TownMap, seed: number, people: readonly Person[], closed: (plot: Plot) => boolean): { tiles: Uint8Array; owners: Int8Array } {
@@ -189,10 +243,12 @@ function held(map: TownMap, seed: number, people: readonly Person[], closed: (pl
  * any other, so that every one of them can be seen to go. They go in the order in which somebody
  * would work their way in: along the way first, to both sides of it next, and around whoever is stuck
  * there last. The order stays the same whatever else has been opened since. */
-function letGo(map: TownMap, seed: number, people: readonly Person[], { tiles, owners, owner, whole }: { tiles: Uint8Array; owners: Int8Array; owner: number; whole: readonly Thicket[] }): number[] {
+function letGo(map: TownMap, seed: number, people: readonly Person[], { tiles, owners, owner, whole, campOnly }: { tiles: Uint8Array; owners: Int8Array; owner: number; whole: readonly Thicket[]; campOnly?: boolean }): number[] {
   const { width, height, plots } = map
   const [plot, { at, way }] = [plots[owner], people[owner]]
-  const outside = walkable(map, held(map, seed, people, other => other === plot || !BEFORE.includes(other.archetypeId)).tiles)
+  const outside = campOnly
+    ? walkable(map, tiles)
+    : walkable(map, held(map, seed, people, other => other === plot || !BEFORE.includes(other.archetypeId)).tiles)
   const away = distances(outside, width)
   const turn = (index: number) => {
     const [x, y] = [index % width, Math.floor(index / width)]

@@ -9,6 +9,7 @@ use super::thorns::Place;
 use super::visits::Recorded;
 use crate::configuration::Registry;
 use crate::configuration::stories::{Beat, Standing, StoryScene, VillagerStory, Wish};
+use crate::configuration::wild::WildTraveler;
 use crate::conversations::visit_prompt::Cue;
 use crate::model::{AppError, Difficulty, ErrorCode, Result};
 
@@ -41,6 +42,8 @@ pub(super) struct Telling<'a> {
     visits: &'a [Recorded],
     /// What the learner decides for them.
     wish: Option<&'a Wish>,
+    /// Wilderness traveler story assigned to this camp slot, when `here.kind == "flag"`.
+    wild: Option<&'a WildTraveler>,
 }
 
 /// A scene, as far as a visit has got with it.
@@ -48,6 +51,7 @@ pub(super) struct Playing<'a> {
     config: &'a Registry,
     here: &'a Here,
     story: &'a VillagerStory,
+    wild: Option<&'a WildTraveler>,
     pub scene: &'a StoryScene,
     /// It is held inside their place.
     pub inside: bool,
@@ -73,6 +77,10 @@ impl<'a> Telling<'a> {
                 format!("The bundled content no longer has a story for '{villager}'."),
             )
         })?;
+        let wild = (here.kind == "flag")
+            .then(|| here.wild_slots.get(home))
+            .flatten()
+            .and_then(|id| config.wild_catalog().get(id));
         Ok(Self {
             config,
             here,
@@ -80,7 +88,12 @@ impl<'a> Telling<'a> {
             home,
             story,
             visits,
-            wish: config.stories().wish_of(villager),
+            wish: if wild.is_some() || here.kind == "sight" {
+                None
+            } else {
+                config.stories().wish_of(villager)
+            },
+            wild,
         })
     }
 
@@ -135,24 +148,74 @@ impl<'a> Telling<'a> {
         if scenes.is_empty() {
             return None;
         }
-        let offset = if self.here.has_place_story {
-            scenes
-                .iter()
-                .position(|scene| scene.id == "guide-place")
-                .unwrap_or(0)
-        } else if self.here.seed > 0 {
-            (self.here.seed as usize) % scenes.len()
-        } else {
-            0
-        };
-        Some(scenes[(told + unknown + offset) % scenes.len()])
+        // A stuck villager stays on the same rescue scene across return visits in the same village
+        // so `heard` beats continue seamlessly instead of switching stories mid-rescue.
+        let stuck_pool = !self.story.always_free()
+            && scenes
+                .first()
+                .is_some_and(|scene| self.story.thorns.iter().any(|own| own == *scene));
+        if stuck_pool
+            && let Some(existing) = self.before(besides).find_map(|visit| {
+                let id = visit.scene.as_deref()?;
+                scenes.iter().find(|scene| scene.id == id).copied()
+            })
+        {
+            return Some(existing);
+        }
+        // Authored `world-regions.yaml` regions keep deterministic index 0 rotation.
+        if self.here.authored_region {
+            return Some(scenes[(told + unknown) % scenes.len()]);
+        }
+        // Overland places prefer `guide-place` on the first welcome visit to a place with local
+        // facts (because `guide-place` is uniquely grounded in this village's real identity).
+        if self.here.has_place_story
+            && told == 0
+            && unknown == 0
+            && let Some(place_scene) = scenes.iter().find(|scene| scene.id == "guide-place")
+        {
+            return Some(place_scene);
+        }
+        // Otherwise pick the least-played scene across ALL villages so neighboring towns never
+        // repeat the same script back-to-back, breaking ties deterministically by `(seed, villager)`.
+        let villager_salt = self.villager.bytes().fold(0u32, |acc, byte| {
+            acc.wrapping_mul(31).wrapping_add(u32::from(byte))
+        });
+        let start = (self.here.seed.wrapping_add(villager_salt) as usize) % scenes.len();
+        let best = (0..scenes.len())
+            .map(|step| (start + step) % scenes.len())
+            .min_by_key(|&idx| {
+                let id = &scenes[idx].id;
+                let global_plays = self.here.scene_counts.get(id).copied().unwrap_or(0);
+                let local_plays = self
+                    .before(besides)
+                    .filter(|visit| visit.scene.as_deref() == Some(id.as_str()))
+                    .count();
+                (local_plays, global_plays)
+            })
+            .unwrap_or(start);
+        Some(scenes[best])
     }
 
     /// What a visit on record is about.
     fn scene_of(&self, visit: &Recorded) -> Option<&'a StoryScene> {
-        let written = visit.scene.as_deref().and_then(|id| self.story.find(id));
+        let written = visit.scene.as_deref().and_then(|id| {
+            self.wild
+                .and_then(|w| {
+                    w.stuck_scene()
+                        .filter(|s| s.id == id)
+                        .or_else(|| w.later_scene().filter(|s| s.id == id))
+                })
+                .or_else(|| self.story.find(id))
+        });
         written.or_else(|| {
             let at = self.standing(Some(visit));
+            if let Some(wild) = self.wild {
+                return if at.thorns {
+                    wild.stuck_scene()
+                } else {
+                    wild.later_scene()
+                };
+            }
             [false, true].into_iter().find_map(|inside| {
                 self.turn(&self.story.turns(inside, at), Some(&visit.conversation))
             })
@@ -180,11 +243,16 @@ impl<'a> Telling<'a> {
     }
 
     fn play(&self, scene: &'a StoryScene, inside: bool, besides: Option<&str>) -> Playing<'a> {
-        let rescue = !self.story.always_free() && self.story.thorns.iter().any(|own| own == scene);
+        let rescue = self
+            .wild
+            .and_then(|w| w.stuck_scene())
+            .is_some_and(|s| s.id == scene.id)
+            || (!self.story.always_free() && self.story.thorns.iter().any(|own| own == scene));
         Playing {
             config: self.config,
             here: self.here,
             story: self.story,
+            wild: self.wild,
             scene,
             inside,
             wish: self.wish.filter(|wish| wish.scene == scene.id),
@@ -224,6 +292,18 @@ impl<'a> Telling<'a> {
             let scene = self.scene_of(visit)?;
             return Some(self.play(scene, inside, Some(&visit.conversation)));
         }
+        if let Some(wild) = self.wild {
+            if inside {
+                return None;
+            }
+            let at = self.standing(None);
+            let scene = if at.thorns {
+                wild.stuck_scene()?
+            } else {
+                wild.later_scene()?
+            };
+            return Some(self.play(scene, false, None));
+        }
         let scenes = self.story.turns(inside, self.standing(None));
         Some(self.play(self.turn(&scenes, None)?, inside, None))
     }
@@ -244,7 +324,11 @@ impl<'a> Telling<'a> {
 impl<'a> Playing<'a> {
     /// Whoever it is waits for the thorns to let go of them.
     fn stuck(&self) -> bool {
-        !self.story.always_free() && self.story.thorns.iter().any(|own| own.id == self.scene.id)
+        self.wild
+            .and_then(|w| w.stuck_scene())
+            .is_some_and(|s| s.id == self.scene.id)
+            || (!self.story.always_free()
+                && self.story.thorns.iter().any(|own| own.id == self.scene.id))
     }
 
     /// What they say first.
@@ -261,7 +345,7 @@ impl<'a> Playing<'a> {
     /// places with their own local identity, and any village visited after talking elsewhere,
     /// always let the AI write a fresh context-specific opening instead of repeating canned lines.
     pub fn written(&self, difficulty: &Difficulty, first: bool) -> Option<&'a str> {
-        if self.here.met_elsewhere || self.here.has_place_story {
+        if self.here.met_elsewhere || self.here.has_place_story || self.here.kind != "village" {
             return None;
         }
         let suits = match difficulty {

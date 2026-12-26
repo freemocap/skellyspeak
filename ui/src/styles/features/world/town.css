@@ -65,6 +65,21 @@
 .town-pin.stuck > .speech { opacity: 0; animation: mutter calc(6 * var(--dur-loop)) calc((2 * var(--label-turn) + 1) * var(--dur-loop)) steps(1) infinite; }
 .town-pin.stuck:is([data-near], :has(> button:hover), :has(> button:focus-visible)) > .speech { visibility: hidden; }
 
+/* Always-visible bramble health bar at the foot of a blocked place in town. */
+.town-bramble-bar {
+  position: absolute; left: 50%; top: calc(4 * var(--world-unit)); display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-1) var(--space-3); color: var(--world-ink); background: var(--world-paper); pointer-events: none;
+  font: var(--weight-bold) var(--type-meta) var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap;
+  transform: translateX(-50%);
+  box-shadow: 0 calc(-1 * var(--world-pixel-fine)) var(--world-edge), 0 var(--world-pixel-fine) var(--world-edge), calc(-1 * var(--world-pixel-fine)) 0 var(--world-edge), var(--world-pixel-fine) 0 var(--world-edge);
+}
+.town-bramble-bar[data-distant] { opacity: .82; }
+.town-bramble-track { display: inline-flex; gap: var(--space-1); }
+.town-bramble-pip { width: var(--space-4); height: calc(3 * var(--world-pixel-fine)); background: var(--world-leaf); box-shadow: inset 0 0 0 var(--space-hairline) var(--world-edge); }
+.town-bramble-pip[data-cleared] { background: var(--world-paper-worn); }
+.town-bramble-count { line-height: var(--leading-none); }
+.town[data-talking] .town-bramble-bar { visibility: hidden; }
+
 /* A conversation as it is seen from the village: the last line stands over whoever said it,
    and while an answer is on its way, dots do. */
 .speech.long { max-width: min(250px, var(--label-room)); }
@@ -74,6 +89,7 @@
 .pondering > :nth-child(2) { animation-delay: calc(var(--dur-loop) / 6); }
 .pondering > :nth-child(3) { animation-delay: calc(var(--dur-loop) / 3); }
 .town[data-talking] .name-tag { visibility: hidden; }
+.town[data-talking] .town-pin > button { pointer-events: none; }
 @media (max-height: 550px) { .town[data-talking] > .town-hud { visibility: hidden; } }
 /* What the visit earns flies into the purse, so that stays; the map can wait. */
 .town[data-talking] .town-hud > .town-map { visibility: hidden; }

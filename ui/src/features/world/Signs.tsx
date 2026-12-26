@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import { InfoTip } from '../../components/controls/InfoTip'
 import { useI18n } from '../../components/localization/i18n'
-import type { BehavioralShapingPolicy, CurrencyLedgerEntry, VillageNpcView, VillageView, WorldCatalog } from '../../generated/contracts'
+import type { BehavioralShapingPolicy, CurrencyLedgerEntry, VillageBuildingView, VillageNpcView, VillageView, WorldCatalog } from '../../generated/contracts'
 import { openPlaces } from '../../domain/world/economy'
 import { Hearts, Meter, Patches } from './Counters'
 import { Glyph } from './PixelArt'
-import { archetypeOf, tierOf } from './residents'
+import { archetypeOf, calledIn, tierOf } from './residents'
 
 /** The small signs of a village, each of which says what it is to whoever points at it,
  * presses it or reaches it by keyboard. Every number in them comes from the rules in force. */
@@ -35,13 +35,14 @@ const Hedge = ({ gone, all }: { gone: number; all: number }) => <span className=
 /** The thorns that let go when somebody understands the learner: around themselves for as long as
  * they are stuck, and then around others, as far as those do not wait for a talk of their own. In
  * numbers, or as a `hedge` of small marks. */
-export function ThornsLeft({ village, npc, name, catalog, hedge = false }: { village: VillageView; npc: VillageNpcView; name: string; catalog: WorldCatalog; hedge?: boolean }) {
+export function ThornsLeft({ village, npc, place: target, name, catalog, hedge = false }: { village: VillageView; npc: VillageNpcView; place?: VillageBuildingView; name: string; catalog: WorldCatalog; hedge?: boolean }) {
   const tr = useI18n()
-  const place = village.buildings.find(({ slotId }) => slotId === npc.clears)
+  const place = target ?? village.buildings.find(({ slotId }) => slotId === npc.clears)
   if (!place) return null
-  const { cleared: gone, thorns: all } = place
-  const label = tr('Thorns: {gone} of {all} patches gone', { gone, all })
-  return <Sign label={label} title={tr('Thorns around: {place}', { place: tr(tierOf(archetypeOf(catalog, place.archetypeId), 1).name) })} sign={hedge ? <Hedge gone={gone} all={all} /> : <Patches gone={gone} all={all} />}>
+  const gone = place.tier > 0 ? place.thorns : place.cleared
+  const all = place.thorns
+  const label = tr('Brambles: {gone} of {all} patches gone', { gone, all })
+  return <Sign label={label} title={tr('Babel brambles around: {place}', { place: tr(tierOf(archetypeOf(catalog, place.archetypeId), 1).name) })} sign={hedge ? <Hedge gone={gone} all={all} /> : <Patches gone={gone} all={all} />}>
     <Towards share={gone / all}>{label}</Towards>
     <span>{tr('Every reply {name} understands makes one more patch let go.', { name })}</span>
   </Sign>
@@ -65,12 +66,21 @@ export function useReasons(): (entry: CurrencyLedgerEntry) => string {
 export function VillageOpen({ village, catalog, sign }: { village: VillageView; catalog: WorldCatalog; sign: ReactNode }) {
   const tr = useI18n()
   const { open, all } = openPlaces(village)
-  const label = tr('{open} of {all} places open', { open, all })
+  const label = village.kind === 'village'
+    ? tr('{open} of {all} places open', { open, all })
+    : tr('{open} of {all} freed', { open, all })
   const closed = village.buildings.filter(({ tier }) => tier < 1).sort((one, other) => one.thorns - one.cleared - (other.thorns - other.cleared))
+  const rowLabel = (slotId: string, archetypeId: string) => {
+    if (village.kind !== 'village') {
+      const person = village.npcs.find(npc => npc.slotId === slotId)
+      if (person) return calledIn(village.languageId, person, tr.locale)
+    }
+    return tr(tierOf(archetypeOf(catalog, archetypeId), 1).name)
+  }
   return <Sign label={label} title={label} sign={sign}>
     <Meter share={open / all} />
     {closed.length > 0
-      ? <span className="sign-list">{closed.map(({ slotId, archetypeId, cleared, thorns }) => <span key={slotId}><span>{tr(tierOf(archetypeOf(catalog, archetypeId), 1).name)}</span><span className="sr-only">{tr('Thorns: {gone} of {all} patches gone', { gone: cleared, all: thorns })}</span><Patches gone={cleared} all={thorns} /></span>)}</span>
+      ? <span className="sign-list">{closed.map(({ slotId, archetypeId, cleared, thorns }) => <span key={slotId}><span>{rowLabel(slotId, archetypeId)}</span><span className="sr-only">{tr('Brambles: {gone} of {all} patches gone', { gone: cleared, all: thorns })}</span><Patches gone={cleared} all={thorns} /></span>)}</span>
       : <span>{tr('Everything here is open.')}</span>}
   </Sign>
 }

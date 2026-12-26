@@ -1,32 +1,104 @@
+import type { Kind } from '../../../domain/world/land'
 import { seedFrom } from '../../../domain/world/noise'
 import { isWinter } from '../../../domain/world/sun'
+import type { SeaHint } from '../../../domain/world/wild'
 import type { VillageView, WorldCatalog } from '../../../generated/contracts'
 import { breathe } from '../art/canvas'
+import { sightThingFor } from '../art/things'
 import { raiseScenery, type Scenery, type SceneryPlan } from './scenery'
 
-/** What a village looks like right now, or would look like with one more thing built. */
-export function sceneryPlan(village: VillageView, catalog: WorldCatalog, now: Date, planned?: { slotId: string; tier: number }): SceneryPlan {
+const LAND_KINDS: ReadonlySet<string> = new Set([
+  'sea', 'ice', 'tundra', 'taiga', 'temperate', 'steppe', 'desert', 'savanna', 'jungle', 'rock', 'snowcap',
+])
+
+function readLand(flavor: Record<string, unknown>): Kind | 'sea' {
+  const raw = typeof flavor.land === 'string' ? flavor.land : ''
+  return (LAND_KINDS.has(raw) ? raw : 'temperate') as Kind | 'sea'
+}
+
+function readSea(flavor: Record<string, unknown>): SeaHint | null {
+  const raw = flavor.sea
+  if (!raw || typeof raw !== 'object') return null
+  const { dx, dy, near } = raw as Record<string, unknown>
+  if (typeof dx !== 'number' || typeof dy !== 'number') return null
+  return { dx, dy, near: typeof near === 'number' ? near : 0.4 }
+}
+
+function readProps(flavor: Record<string, unknown>): Record<string, string> {
+  const raw = flavor.props
+  if (!raw || typeof raw !== 'object') return {}
+  const out: Record<string, string> = {}
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === 'string') out[k] = v
+  }
+  return out
+}
+
+/** What a village, sight, or wilderness flag looks like right now, or would look like with one more thing built. */
+export function sceneryPlan(village: VillageView, catalog: WorldCatalog, now: Date, planned?: { slotId: string; tier: number; archetypeId?: string }): SceneryPlan {
   const { look } = village
   const template = catalog.templates.templates.find(entry => entry.id === village.templateId)
   if (!template) throw new Error(`The village ${village.name} was laid out from a template that is no longer bundled: ${village.templateId}`)
   const standing = new Map(village.buildings.map(building => [building.slotId, building]))
+  const seed = village.seed > 0 ? village.seed % 100000 : seedFrom(village.id) % 100000
+  const flavor = (village.flavor ?? {}) as Record<string, unknown>
+  const slots = template.layout_slots.map(slot => {
+    const built = standing.get(slot.slot_id)
+    const archetypeId = planned?.slotId === slot.slot_id && planned.archetypeId
+      ? planned.archetypeId
+      : (built?.archetypeId ?? slot.archetype_id)
+    const { tier = 0, cleared: gone = 0, thorns: all = 1 } = built ?? {}
+    const closed = archetypeId !== 'lot' && tier < 1 && planned?.slotId !== slot.slot_id
+    return {
+      slotId: slot.slot_id,
+      archetypeId,
+      x: slot.x,
+      y: slot.y,
+      tier: planned?.slotId === slot.slot_id ? planned.tier : Math.max(1, tier),
+      ...closed ? { thorns: { gone, all } } : {},
+    }
+  })
+
+  if (village.kind === 'flag' || village.kind === 'sight') {
+    const icon = typeof flavor.icon === 'string' ? flavor.icon : null
+    const knownFor = typeof flavor.knownFor === 'string' ? flavor.knownFor : ''
+    const hasOpen = village.buildings.some(b => b.tier > 0)
+    return {
+      setting: template.setting,
+      seed,
+      look,
+      snowy: look.snowy_winter && isWinter(village.globeLat, now),
+      wishes: Object.fromEntries(village.wishes.map(({ id, option }) => [id, option])),
+      slots,
+      wild: {
+        kind: readLand(flavor),
+        high: typeof flavor.high === 'number' ? flavor.high : 0.15,
+        sea: readSea(flavor),
+        river: typeof flavor.river === 'number' ? flavor.river : 0,
+        west: typeof flavor.west === 'boolean' ? flavor.west : village.globeLon < -30,
+        props: readProps(flavor),
+        centerpiece: village.kind === 'sight'
+          ? sightThingFor(icon, knownFor, seed)
+          : (hasOpen ? 'flag' : undefined),
+      },
+    }
+  }
+
+  const icon = typeof flavor.icon === 'string' ? flavor.icon : null
+  const knownFor = typeof flavor.knownFor === 'string' ? flavor.knownFor : ''
   return {
     setting: template.setting,
-    seed: seedFrom(village.id) % 100000,
+    seed,
     look,
     snowy: look.snowy_winter && isWinter(village.globeLat, now),
     wishes: Object.fromEntries(village.wishes.map(({ id, option }) => [id, option])),
-    slots: template.layout_slots.map(slot => {
-      const { tier = 0, cleared: gone = 0, thorns: all = 1 } = standing.get(slot.slot_id) ?? {}
-      const closed = tier < 1 && planned?.slotId !== slot.slot_id
-      // Under the brambles a house stands as it will be found.
-      return { slotId: slot.slot_id, archetypeId: slot.archetype_id, x: slot.x, y: slot.y, tier: planned?.slotId === slot.slot_id ? planned.tier : Math.max(1, tier), ...closed ? { thorns: { gone, all } } : {} }
-    }),
+    slots,
+    ...(knownFor ? { centerpiece: sightThingFor(icon, knownFor, seed) } : {}),
   }
 }
 
 /** Everything the drawing depends on, so no village is ever shown another one's. */
-export const planKey = (plan: SceneryPlan): string => JSON.stringify([plan.seed, plan.setting, plan.snowy, plan.look, plan.wishes, plan.slots])
+export const planKey = (plan: SceneryPlan): string => JSON.stringify([plan.seed, plan.setting, plan.snowy, plan.look, plan.wishes, plan.slots, plan.wild ?? null, plan.centerpiece ?? null])
 
 const KEPT = 4
 const drawn = new Map<string, Promise<Scenery>>()

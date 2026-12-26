@@ -1,6 +1,8 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
+import { translatedScene } from '../../../domain/localization'
 import type { TalkMoment } from '../../../domain/world/talk'
+import { playEffect } from '../../../platform/audio/world/world-sound'
 import { useWorldStore } from '../../../state/world/world'
 import { propPicture } from '../art/interiors'
 import { Glyph, PixelArt } from '../PixelArt'
@@ -30,14 +32,27 @@ export function TalkHead({ replies, moment, tools, whole, expanded, onExpand, on
   const { heard, refresh } = useWorldStore()
   // What a reply brings is counted the next time the village is read, and so is a whole visit.
   useEffect(() => { heard(replies); void refresh() }, [heard, refresh, replies])
+  // Chime right when a visible charge lands in the chat header, instead of playing unseen sounds behind it.
+  const charged = useRef<{ conversation: string; gained: number }>({ conversation: '', gained: 0 })
+  const conversationId = talk?.visit.conversationId ?? ''
+  const gained = talk?.charge?.gained ?? 0
+  useEffect(() => {
+    if (!conversationId) return
+    if (charged.current.conversation !== conversationId) {
+      charged.current = { conversation: conversationId, gained }
+      return
+    }
+    if (gained > charged.current.gained) playEffect({ kind: 'drip' })
+    charged.current.gained = gained
+  }, [conversationId, gained])
   if (!talk) return null
-  const { catalog, village, host, language, phrases, about, shows, rescue, freed } = talk
+  const { catalog, village, host, language, phrases, about, shows, charge } = talk
   const name = calledIn(village.languageId, host, tr.locale)
   return <header className="talk-top">
     <Portrait look={host.look} id={host.id} speaking={moment.doing === 'speaking'} close scale={1} />
     <div className="talk-about">
-      <strong><span lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</span>{host.romanizedName && <small>{host.romanizedName}</small>}{rescue && !freed && <ThornsLeft village={village} npc={host} name={name} catalog={catalog} hedge />}</strong>
-      <p>{tr(about, { name })}</p>
+      <strong><span lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</span>{host.romanizedName && <small>{host.romanizedName}</small>}{charge && <ThornsLeft village={village} npc={host} place={charge.building} name={name} catalog={catalog} hedge />}</strong>
+      <p>{translatedScene(tr.locale, about, { name })}</p>
     </div>
     <div className="talk-tools">
       {/* On a phone the room is out of sight, and so is what they are talking about. */}

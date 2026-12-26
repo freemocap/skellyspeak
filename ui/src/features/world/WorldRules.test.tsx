@@ -23,7 +23,7 @@ it('says again what this world is about', () => {
 
 it('lists every amount the village pays and takes, straight from the policy in force', () => {
   open()
-  expect(table('Thorns')).toEqual({
+  expect(table('Babel brambles')).toEqual({
     'A villager understands your reply': '1 patch', 'A whole visit, whatever was understood, at least': `${thorns.whole_visit_at_least} patches`,
     'Left for a talk with whoever is stuck there': `${thorns.left_for_their_own_talk} patches`,
     ...Object.fromEntries(templates.location_archetypes.filter(place => place.thorns > 0).map(place => [place.tiers[0].name, `${place.thorns} patches`])),

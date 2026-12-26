@@ -96,6 +96,7 @@ impl Registry {
             parse(&files, "world/village-templates.yaml")?;
         let phrasebook: phrasebook::Phrasebook = parse(&files, "world/phrasebook.yaml")?;
         let stories: stories::Stories = parse(&files, "world/stories.yaml")?;
+        let wild_catalog: wild::WildCatalog = parse(&files, "world/wild.yaml")?;
         let written_places: places::WrittenPlaces = parse(&files, "world/places.yaml")?;
         let chance_places: places::ChancePlaces = parse(&files, "world/places-by-chance.yaml")?;
         let place_gazetteer: places::PlaceGazetteer = parse(&files, "world/place-gazetteer.yaml")?;
@@ -171,6 +172,7 @@ impl Registry {
             village_templates,
             phrasebook,
             stories,
+            wild_catalog,
             written_places,
             chance_places,
             place_gazetteer,
@@ -218,6 +220,7 @@ impl Registry {
             &registry.phrasebook,
             &registry.behavioral_shaping.visits,
         )?;
+        registry.wild_catalog.validate(&registry.phrasebook)?;
         registry.validate(&bib).map_err(|mut e| {
             if let Some(path) = registry.entity_source(&e.path) {
                 e.path = path;

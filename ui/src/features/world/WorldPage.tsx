@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useI18n } from '../../components/localization/i18n'
 import { languageLabel } from '../../domain/language/language-label'
-import type { At } from '../../domain/world/land'
+import { KM, type At } from '../../domain/world/land'
 import { darkness, sunHeight } from '../../domain/world/sun'
 import type { VillageView } from '../../generated/contracts'
 import { useReducedMotion } from '../../platform/appearance/motion'
@@ -20,7 +20,7 @@ import {
   projectOverlandWorld,
   type LoadedOverlandGlobe,
 } from './overland/project'
-import type { OverlandSpot } from './overland/state'
+import { toward, type OverlandSpot } from './overland/state'
 import { Passage, type Heading, type PassageHandle } from './Passage'
 import { Glyph } from './PixelArt'
 import { SoundButton } from './SoundButton'
@@ -87,6 +87,8 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     refresh,
     settleIn,
     enterPlace,
+    plantFlag,
+    setRingPace,
     talkTo,
     endVisit,
     headTo,
@@ -186,15 +188,49 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     })
   }, [headingFor, settleIn, travel])
 
-  const enterOverlandSpot = useCallback((_at: At, spot: OverlandSpot | null) => {
-    if (!spot) return
+  const enterWildernessAt = useCallback((at: At) => {
+    const hint = globeAsset
+      ? overlandLandHint(globeAsset.globe, at.lat, at.lon)
+      : { land: null, coastal: false, high: 0.15, seaDx: null, seaDy: null, seaNear: null, river: 0 }
+    if (!hint.land) return
+    const heading: Heading = {
+      name: tr('Wilderness'),
+      language: null,
+      night: darkness(sunHeight(at.lat, at.lon, read.current())) > 0.6,
+    }
+    void travel(heading, async () => {
+      const created = await plantFlag({
+        lat: at.lat,
+        lon: at.lon,
+        land: hint.land,
+        high: hint.high,
+        seaDx: hint.seaDx,
+        seaDy: hint.seaDy,
+        seaNear: hint.seaNear,
+        river: hint.river,
+        languageId: null,
+        varietyId: null,
+      })
+      if (!created) return { kind: 'overland', from: at }
+      await practise(created.languageId, created.varietyId)
+      return { kind: 'town', villageId: created.id }
+    })
+  }, [globeAsset, plantFlag, tr, travel])
+
+  const enterOverlandSpot = useCallback((at: At, spot: OverlandSpot | null) => {
+    if (!spot) {
+      enterWildernessAt(at)
+      return
+    }
     const current = useWorldStore.getState().snapshot
     const existing = current?.villages.find(entry => entry.regionId === spot.place.id)
     if (existing) {
       enter(existing.id)
       return
     }
-    const hint = globeAsset ? overlandLandHint(globeAsset.globe, spot.place.lat, spot.place.lon) : { land: null, coastal: false }
+    const hint = globeAsset
+      ? overlandLandHint(globeAsset.globe, spot.place.lat, spot.place.lon)
+      : { land: null, coastal: false, high: 0.15, seaDx: null, seaDy: null, seaNear: null, river: 0 }
     const fallbackName = spot.place.name || tr(spot.place.village ? 'A village' : 'A sight')
     const heading: Heading = {
       name: fallbackName,
@@ -210,12 +246,17 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         name: null,
         land: hint.land,
         coastal: hint.coastal,
+        high: hint.high,
+        seaDx: hint.seaDx,
+        seaDy: hint.seaDy,
+        seaNear: hint.seaNear,
+        river: hint.river,
       })
       if (!created) return { kind: 'overland', from: spot.place }
       await practise(created.languageId, created.varietyId)
       return { kind: 'town', villageId: created.id }
     })
-  }, [enter, enterPlace, globeAsset, tr, travel])
+  }, [enter, enterPlace, enterWildernessAt, globeAsset, tr, travel])
 
   /** Up to the overland map, centered over the village being left. */
   const leave = useCallback((leaving: VillageView, showing?: string) => {
@@ -250,12 +291,43 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     }
   })
 
+  const seenReachRef = useRef<Map<string, number> | null>(null)
+  const reachSnapshot = (overland: NonNullable<typeof snapshot>['overland']) =>
+    new Map(overland.places.map(p => [p.id, p.reachKm]))
+
+  // Seed baseline ring reaches as soon as the first snapshot arrives (even if starting inside a village),
+  // so freeing someone on the very first visit animates the ring pushing outward on return to the map.
+  useEffect(() => {
+    if (snapshot && seenReachRef.current === null && scene?.kind === 'town') {
+      seenReachRef.current = reachSnapshot(snapshot.overland)
+    }
+  }, [snapshot, scene?.kind])
+
   const overlandWorld = useMemo(
-    () => (snapshot ? projectOverlandWorld(snapshot.overland, now) : null),
-    // Rebuild projection whenever overland snapshot data changes.
+    () => {
+      if (!snapshot || scene?.kind !== 'overland') return null
+      return projectOverlandWorld(snapshot.overland, now, seenReachRef.current)
+    },
+    // Rebuild projection whenever overland data changes or the learner returns to the map.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [snapshot?.overland],
+    [snapshot?.overland, scene?.kind, scene?.turn],
   )
+
+  // Record the newly seen reaches once the overland map has mounted with its expansion animation.
+  useEffect(() => {
+    if (snapshot && scene?.kind === 'overland') {
+      seenReachRef.current = reachSnapshot(snapshot.overland)
+    }
+  }, [snapshot, scene?.kind, scene?.turn])
+
+  const pushTowardSpot = useCallback((spot: OverlandSpot) => {
+    if (!overlandWorld) return
+    const short = overlandWorld.short(spot.place)
+    const target = short
+      ? toward(short.from.place, spot.place, Math.max(25, short.from.goal * KM * 0.92))
+      : spot.place
+    enterWildernessAt(target)
+  }, [enterWildernessAt, overlandWorld])
 
   const labels = useMemo(() => overlandLabels(tr), [tr])
 
@@ -339,6 +411,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
           active={active}
           news={news}
           onEnter={enterOverlandSpot}
+          onPushToward={pushTowardSpot}
           onLandHere={spot => enterOverlandSpot(spot.place, spot)}
           onNews={setNews}
           onReady={ready}
@@ -386,6 +459,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         onReady={ready}
         onFailed={failed}
         onLeave={() => leave(village)}
+        onCloseTalk={endVisit}
         onRules={() => setRules(true)}
         onTalk={(npcId, coming) => talk(village.id, npcId, coming)}
         onWater={setWater}
@@ -396,7 +470,12 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     {rules && catalog && snapshot && (
       <>
         <div className="world-dim" />
-        <WorldRules catalog={catalog} onClose={() => setRules(false)} />
+        <WorldRules
+          catalog={catalog}
+          paceDays={snapshot.overland.paceDays}
+          onSetRingPace={days => void setRingPace(days)}
+          onClose={() => setRules(false)}
+        />
       </>
     )}
     {error && (

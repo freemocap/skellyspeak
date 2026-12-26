@@ -19,7 +19,7 @@ pub const TOUCH_FACTOR: f64 = 0.96;
 pub const REACH_VILLAGE_KM: f64 = 180.0;
 pub const REACH_SIGHT_KM: f64 = 135.0;
 pub const REACH_LANDING_KM: f64 = 75.0;
-pub const REACH_FLAG_KM: [f64; 4] = [0.0, 75.0, 105.0, 135.0];
+pub const REACH_FLAG_KM: [f64; 4] = [0.0, 105.0, 135.0, 165.0];
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Hold {
@@ -31,9 +31,18 @@ pub struct Hold {
 }
 
 impl Hold {
-    /// Reach for a wilderness flag given how many people there were understood (0..=3).
+    /// Reach for a wilderness flag given how many people there were freed (0..=3).
     pub fn flag_reach(understood: u32) -> f64 {
         REACH_FLAG_KM[understood.min(3) as usize]
+    }
+
+    /// Reach for a wilderness camp given total bramble patches cleared across its travelers (0..=9),
+    /// so every understood reply visibly pushes back the glowing border on the map.
+    pub fn flag_reach_for_patches(cleared_patches: u32) -> f64 {
+        const BY_PATCH: [f64; 10] = [
+            0.0, 45.0, 75.0, 105.0, 115.0, 125.0, 135.0, 145.0, 155.0, 165.0,
+        ];
+        BY_PATCH[cleared_patches.min(9) as usize]
     }
 }
 

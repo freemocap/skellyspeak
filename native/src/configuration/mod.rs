@@ -23,6 +23,7 @@ pub mod skills;
 pub mod speech;
 pub mod stories;
 pub mod tongues;
+pub mod wild;
 pub mod world;
 pub mod world_look;
 mod world_validation;
@@ -87,6 +88,7 @@ pub struct Registry {
     village_templates: world::VillageTemplates,
     phrasebook: phrasebook::Phrasebook,
     stories: stories::Stories,
+    wild_catalog: wild::WildCatalog,
     written_places: places::WrittenPlaces,
     chance_places: places::ChancePlaces,
     place_gazetteer: places::PlaceGazetteer,
@@ -147,6 +149,9 @@ impl Registry {
     }
     pub fn stories(&self) -> &stories::Stories {
         &self.stories
+    }
+    pub fn wild_catalog(&self) -> &wild::WildCatalog {
+        &self.wild_catalog
     }
     pub fn written_places(&self) -> &places::WrittenPlaces {
         &self.written_places

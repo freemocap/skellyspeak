@@ -130,15 +130,15 @@ it('goes from the village into a conversation, and home with what it earned', as
   await until(() => expect(chat()).toHaveTextContent(said()[0]))
   await until(() => expect(overhead()).toBe(said()[0]))
 
-  // One reply that was understood pays, and says so where it was earned.
+  // One reply that was understood pays once the learner steps back to the village.
   say('Hola, busco pan.')
   await until(() => expect(said()).toHaveLength(3))
   await until(() => expect(overhead()).toBe(said()[2]))
-  // The coins are counted into the purse right there.
-  await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${onboarding.starting_coins + pay.coins_per_message} coins` }))
 
   fireEvent.click(within(chat()).getByRole('button', { name: 'Back to Oaxaca Valley' }))
   await until(() => expect(town()).not.toHaveAttribute('data-talking'))
+  // The coins fly into the purse as soon as the chat closes.
+  await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${onboarding.starting_coins + pay.coins_per_message} coins` }))
   expect(chat()).toHaveAttribute('aria-hidden', 'true')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
@@ -245,7 +245,7 @@ it('practises the language of the village it is in, and goes where a chosen one 
   await arrived()
   act(() => { capturedEngine!.select(capturedWorld!.get('madaba')!) })
   const card = await until(() => screen.getByRole('region', { name: 'Madaba' }))
-  fireEvent.click(within(card).getByRole('button', { name: 'Come down here' }))
+  fireEvent.click(within(card).getByRole('button', { name: 'Start here' }))
   await until(() => screen.getByRole('region', { name: 'Madaba' }))
   await arrived()
   expect(practised()).toMatchObject({ target_language: 'arabic', target_variety: 'arabic-levantine', my_languages: expect.arrayContaining(['spanish', 'arabic']) })
@@ -280,7 +280,7 @@ it('takes a new learner through the beginning to the map, and asks for a sign-in
   await until(() => expect(june).toHaveTextContent('Nothing. They only let go where somebody is understood'))
   await press('Continue')
   await press('Continue')
-  await press('Walk into the thorns')
+  await press('Walk into the brambles')
 
   const map = await until(() => screen.getByRole('region', { name: 'World map' }))
   await until(() => expect(map).toBeVisible())
@@ -295,7 +295,7 @@ it('takes a new learner through the beginning to the map, and asks for a sign-in
   })
   act(() => { capturedEngine!.select(capturedWorld!.get('barichara')!) })
   const baricharaCard = await until(() => within(map).getByRole('region', { name: 'Barichara' }))
-  fireEvent.click(within(baricharaCard).getByRole('button', { name: 'Come down here' }))
+  fireEvent.click(within(baricharaCard).getByRole('button', { name: 'Start here' }))
   await until(() => screen.getByRole('region', { name: 'Barichara' }))
   await until(() => expect(picker).toHaveTextContent('Mexico'))
   expect(useSettingsStore.getState().settings).toMatchObject({ target_language: 'spanish', target_variety: 'spanish-mexico' })

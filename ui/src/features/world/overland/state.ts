@@ -39,6 +39,8 @@ export interface OverlandSpot {
   cast: string[]
   /** Target reach in tiles of 15 km. */
   goal: number
+  /** Authoritative reach in tiles supplied by Rust (preserves partial-reply progress across `settle`). */
+  overrideGoal?: number
   /** Current animated reach in tiles. */
   r: number
   ring: OverlandRing | null
@@ -53,7 +55,7 @@ export interface OverlandRing {
 
 export type SpotVisibility = 'free' | 'caught' | 'told' | 'landing'
 
-export const REACH = { village: 12, sight: 9, landing: 5, flag: [0, 5, 7, 9] } as const
+export const REACH = { village: 12, sight: 9, landing: 5, flag: [0, 7, 9, 11] } as const
 const SEEN = 0.9
 const tilesTo = (a: At, b: At) => kmTo(a, b) / KM
 
@@ -167,6 +169,7 @@ export class OverlandWorld {
   }
 
   private reach(s: OverlandSpot): number {
+    if (s.overrideGoal !== undefined) return s.overrideGoal
     if (s.camp !== null) return REACH.flag[Math.min(3, s.done)]
     return s.free ? (s.place.village ? REACH.village : REACH.sight) : s.heart ? REACH.landing : 0
   }

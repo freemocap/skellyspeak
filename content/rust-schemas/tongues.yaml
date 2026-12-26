@@ -17,11 +17,11 @@ definitions:
       own:
         type: string
     required:
-    - code
-    - from
     - id
+    - code
     - name
     - own
+    - from
     type: object
   TongueCenter:
     additionalProperties: false
@@ -49,15 +49,15 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   tongues:
     items:
       $ref: '#/definitions/Tongue'
     type: array
 required:
-- revision
 - schema_version
+- revision
 - tongues
 title: Tongues
 type: object

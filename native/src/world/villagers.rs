@@ -245,28 +245,31 @@ fn cast_for_village(
 /// they are. Only the welcome center starts out open; whoever belongs elsewhere is stuck there
 /// until the thorns let go.
 pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
-    use std::collections::{HashMap, HashSet};
+    use std::collections::HashMap;
     for village in villages(db, learner)? {
         let template = config
             .village_templates()
             .template(&village.template_id)
             .ok_or_else(|| missing_content("village layout", &village.template_id))?;
         // Most of the time everything stands and everybody is there, and then nothing is written.
-        let places: HashSet<String> = db
-            .prepare("SELECT slot_id FROM village_buildings WHERE village_id=?1")?
-            .query_map([&village.id], |r| r.get(0))?
+        let mut slot_archetypes: HashMap<String, String> = db
+            .prepare("SELECT slot_id, archetype_id FROM village_buildings WHERE village_id=?1")?
+            .query_map([&village.id], |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect::<rusqlite::Result<_>>()?;
         for slot in &template.layout_slots {
-            if places.contains(&slot.slot_id) {
+            if slot_archetypes.contains_key(&slot.slot_id) {
                 continue;
             }
             let place = config.village_templates().archetype(&slot.archetype_id);
-            let open = place.is_some_and(|place| place.role == LocationRole::Welcome);
+            let open = place.is_some_and(|place| {
+                matches!(place.role, LocationRole::Welcome | LocationRole::Lot)
+            });
             db.execute(
                 "INSERT INTO village_buildings(village_id,slot_id,archetype_id,tier)
                  VALUES(?1,?2,?3,?4) ON CONFLICT(village_id,slot_id) DO NOTHING",
                 params![village.id, slot.slot_id, slot.archetype_id, u32::from(open)],
             )?;
+            slot_archetypes.insert(slot.slot_id.clone(), slot.archetype_id.clone());
         }
         struct ExistingNpc {
             role: String,
@@ -308,6 +311,30 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
             .collect();
         let cast = cast_for_village(config, &village, template, &locked_names)?;
         for (npc, member) in template.starter_npcs.iter().zip(cast.iter()) {
+            let expected_archetype = template
+                .layout_slots
+                .iter()
+                .find(|s| s.slot_id == npc.slot_id)
+                .map(|s| s.archetype_id.as_str());
+            // Match the slot that actually holds this villager's building archetype; empty `lot`
+            // slots wait until the learner constructs a building on them.
+            let target_slot =
+                if slot_archetypes.get(&npc.slot_id).map(String::as_str) == expected_archetype {
+                    Some(npc.slot_id.as_str())
+                } else {
+                    expected_archetype.and_then(|arch| {
+                        slot_archetypes
+                            .iter()
+                            .find(|(_, a)| a.as_str() == arch)
+                            .map(|(slot_id, _)| slot_id.as_str())
+                    })
+                };
+            let Some(actual_slot) = target_slot else {
+                continue;
+            };
+            if slot_archetypes.get(actual_slot).map(String::as_str) == Some("lot") {
+                continue;
+            }
             let villager = config
                 .village_templates()
                 .villager(&npc.id)
@@ -353,7 +380,7 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
                 params![
                     id,
                     village.id,
-                    npc.slot_id,
+                    actual_slot,
                     npc.id,
                     villager.role,
                     member.name,
@@ -468,9 +495,12 @@ fn settings(
 }
 
 /// Who the villager is to a conversation, whatever is going on at the moment.
+#[allow(clippy::too_many_arguments)]
 fn details(
     config: &Registry,
     village: &Village,
+    here: &Here,
+    home: &str,
     template_npc_id: &str,
     name: &str,
     personality: &str,
@@ -489,7 +519,7 @@ fn details(
             .clone()
             .filter(|_| resident.name == name)
     };
-    let (location, background, interests, place_who) =
+    let (location, background, interests, place_who, custom_occupation) =
         if let Some(region) = config.world_regions().region(&village.region_id) {
             let location = if village.name == region.label {
                 region.label.clone()
@@ -502,7 +532,31 @@ fn details(
                 .iter()
                 .map(|tag| tag.replace('_', " "))
                 .collect();
-            (location, background, interests, None)
+            (location, background, interests, None, None)
+        } else if here.kind == "flag" {
+            let traveler = here
+                .wild_slots
+                .get(home)
+                .and_then(|wid| config.wild_catalog().get(wid));
+            let location = if village.name == "Wilderness" {
+                "a wilderness clearing".to_owned()
+            } else {
+                village.name.clone()
+            };
+            let background = match traveler {
+                Some(t) => format!(
+                    "A traveler out in the wilderness, {}. Nearby: {}.",
+                    t.who, t.seen
+                ),
+                None => "A traveler out in the wilderness.".to_owned(),
+            };
+            (
+                location,
+                background,
+                Vec::new(),
+                None,
+                Some("Traveler".to_owned()),
+            )
         } else if let Some(place) = super::overland::resolve_place(config, &village.region_id) {
             let flavor = super::overland::place_flavor(config, &village.region_id, village.seed);
             let known_for = flavor
@@ -511,15 +565,19 @@ fn details(
                 .filter(|s| !s.is_empty())
                 .unwrap_or(place.known_for.as_str());
             let display_place = if matches!(village.name.as_str(), "Village" | "Sight") {
-                "a small local village"
+                if here.kind == "sight" {
+                    "a local landmark"
+                } else {
+                    "a small local village"
+                }
             } else {
                 village.name.as_str()
             };
             let background = if known_for.is_empty() {
-                format!("Lives in {display_place}.")
+                format!("Lives near {display_place}.")
             } else {
                 format!(
-                    "Lives in {display_place}, known for {}.",
+                    "Lives near {display_place}, known for {}.",
                     lower_first(known_for)
                 )
             };
@@ -527,17 +585,28 @@ fn details(
                 .map(|f| f.who)
                 .filter(|s| !s.is_empty())
                 .or_else(|| (!place.who.is_empty()).then_some(place.who));
-            (display_place.to_owned(), background, Vec::new(), who)
+            let custom_occupation = (here.kind == "sight").then(|| "Local guide".to_owned());
+            (
+                display_place.to_owned(),
+                background,
+                Vec::new(),
+                who,
+                custom_occupation,
+            )
         } else {
             return Err(missing_content("region", &village.region_id));
         };
-    let occupation = match (template_npc_id, place_who.as_deref()) {
-        ("guide", Some(who)) => format!(
-            "{} ({})",
-            upper_first(who),
-            lower_first(&villager.occupation)
-        ),
-        _ => villager.occupation.clone(),
+    let occupation = if let Some(custom) = custom_occupation {
+        custom
+    } else {
+        match (template_npc_id, place_who.as_deref()) {
+            ("guide", Some(who)) => format!(
+                "{} ({})",
+                upper_first(who),
+                lower_first(&villager.occupation)
+            ),
+            _ => villager.occupation.clone(),
+        }
     };
     Ok(PersonaDetails {
         name: name.to_owned(),
@@ -611,6 +680,24 @@ pub fn open_npc_conversation(
     inside: bool,
     difficulty: Option<Difficulty>,
 ) -> Result<OpenNpcConversationResult> {
+    open_npc_conversation_with_options(
+        db, session_id, config, village_id, npc_id, inside, difficulty, false,
+    )
+}
+
+/// Like `open_npc_conversation`, with an optional `restart` flag that archives any open visit
+/// (preserving all turns, evidence, and earned awards) and begins a fresh conversation.
+#[allow(clippy::too_many_arguments)]
+pub fn open_npc_conversation_with_options(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    village_id: &str,
+    npc_id: &str,
+    inside: bool,
+    difficulty: Option<Difficulty>,
+    restart: bool,
+) -> Result<OpenNpcConversationResult> {
     let learner = super::store::learner_id(db)?;
     settle_in(db, &learner, config)?;
     let village = villages(db, &learner)?
@@ -658,6 +745,8 @@ pub fn open_npc_conversation(
     let details = details(
         config,
         &village,
+        &here,
+        &home,
         &template_npc_id,
         &name,
         &personality,
@@ -688,7 +777,22 @@ pub fn open_npc_conversation(
             contact
         }
     };
-    let visits = visits::recorded(db, config, &contact_id, &role, here.place(&home))?;
+    let mut visits = visits::recorded(db, config, &contact_id, &role, here.place(&home))?;
+    if restart {
+        let mut archived_any = false;
+        for visit in &visits {
+            if visit.open {
+                db.execute(
+                    "UPDATE conversations SET archived=1 WHERE id=?1",
+                    [&visit.conversation],
+                )?;
+                archived_any = true;
+            }
+        }
+        if archived_any {
+            visits = visits::recorded(db, config, &contact_id, &role, here.place(&home))?;
+        }
+    }
     let telling = Telling::new(config, &here, &template_npc_id, &home, &visits)?;
     let playing = telling.next_anywhere(inside)?;
     let inside = playing.inside;
@@ -700,7 +804,11 @@ pub fn open_npc_conversation(
         .find(|place| place.role == LocationRole::Shop)
         .map_or(0, |place| place.tier);
     let policy = config.behavioral_shaping();
-    let scene_place = if matches!(village.name.as_str(), "Village" | "Sight") {
+    let scene_place = if here.kind == "flag" && village.name == "Wilderness" {
+        "this wilderness clearing"
+    } else if here.kind == "sight" && village.name == "Sight" {
+        "this landmark"
+    } else if matches!(village.name.as_str(), "Village" | "Sight") {
         "this village"
     } else {
         village.name.as_str()

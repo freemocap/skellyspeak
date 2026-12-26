@@ -1,9 +1,9 @@
 //! Tauri commands for the world map and villages. Every command that can change
 //! something runs in one transaction, so a refusal leaves nothing behind.
 use super::{
-    CreateVillageInput, OpenNpcConversationResult, PurchaseShopItemInput, PurchaseShopItemResult,
-    UpgradeBuildingInput, UpgradeBuildingResult, WorldCatalog, WorldSnapshot, economy, overland,
-    store, villagers,
+    BuildOnLotInput, BuildOnLotResult, CreateVillageInput, OpenNpcConversationResult,
+    PurchaseShopItemInput, PurchaseShopItemResult, UpgradeBuildingInput, UpgradeBuildingResult,
+    WorldCatalog, WorldSnapshot, economy, overland, store, villagers,
 };
 use crate::application::Application;
 use crate::configuration::Registry;
@@ -83,6 +83,42 @@ pub(crate) async fn enter_place(
 }
 
 #[tauri::command]
+pub(crate) async fn plant_flag(
+    state: State<'_>,
+    session_id: String,
+    input: overland::PlantFlagInput,
+) -> Result<overland::EnterPlaceResult> {
+    change(&state, Some(session_id), |db, session, config| {
+        overland::plant_flag(db, session, config, input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn set_ring_pace(
+    state: State<'_>,
+    session_id: String,
+    pace_days: u32,
+) -> Result<WorldSnapshot> {
+    change(&state, Some(session_id), move |db, session, config| {
+        overland::set_ring_pace(db, session, config, pace_days)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn build_on_lot(
+    state: State<'_>,
+    session_id: String,
+    input: BuildOnLotInput,
+) -> Result<BuildOnLotResult> {
+    change(&state, Some(session_id), |db, session, config| {
+        economy::build_on_lot(db, session, config, input)
+    })
+    .await
+}
+
+#[tauri::command]
 pub(crate) async fn set_active_village(
     state: State<'_>,
     session_id: String,
@@ -126,9 +162,10 @@ pub(crate) async fn open_npc_conversation(
     npc_id: String,
     inside: bool,
     difficulty: Option<Difficulty>,
+    restart: Option<bool>,
 ) -> Result<OpenNpcConversationResult> {
     let result = change(&state, Some(session_id), move |db, session, config| {
-        villagers::open_npc_conversation(
+        villagers::open_npc_conversation_with_options(
             db,
             session,
             config,
@@ -136,6 +173,7 @@ pub(crate) async fn open_npc_conversation(
             &npc_id,
             inside,
             difficulty,
+            restart.unwrap_or(false),
         )
     })
     .await?;

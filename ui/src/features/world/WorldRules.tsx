@@ -9,9 +9,23 @@ import { Story } from './Story'
 
 type Rule = [label: string, value: ReactNode]
 
+const RING_PACES = [
+  { days: 0, label: 'Off' },
+  { days: 14, label: 'Every 2 weeks' },
+  { days: 7, label: 'Every week' },
+  { days: 4, label: 'Twice a week' },
+  { days: 2, label: 'Every 2 days' },
+  { days: 1, label: 'Every day' },
+] as const
+
 /** Every number the village uses to keep somebody practising, as it applies them.
  * A rule that is only planned stays off this page until it does something. */
-export function WorldRules({ catalog, onClose }: { catalog: WorldCatalog; onClose: () => void }) {
+export function WorldRules({ catalog, paceDays = 7, onSetRingPace, onClose }: {
+  catalog: WorldCatalog
+  paceDays?: number
+  onSetRingPace?: (days: number) => void
+  onClose: () => void
+}) {
   const tr = useI18n()
   const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, thorns, visits, policy_id } = catalog.behavioralShaping
   const percent = (share: number, sign: 'always' | 'auto' = 'auto') => tr.number(share / 100, { style: 'percent', signDisplay: sign })
@@ -25,7 +39,26 @@ export function WorldRules({ catalog, onClose }: { catalog: WorldCatalog; onClos
     <p className="world-note">{tr('Every reward and chance in the village is listed here. Prices are on the shelves and in the plans.')}</p>
   </>}>
     <section className="rules-part rules-story" aria-label={tr('Babel Brambles')}><h3 className="part-title">{tr('Babel Brambles')}</h3><Story /></section>
-    <div className="rules-column"><RuleTable title={tr('Thorns')} rows={[
+    {onSetRingPace && (
+      <section className="rules-part" aria-label={tr('Living rings')}>
+        <h3 className="part-title">{tr('Living rings')}</h3>
+        <div className="rules-pace-row">
+          <label htmlFor="world-ring-pace">{tr('Ring pace')}</label>
+          <select
+            id="world-ring-pace"
+            className="world-button"
+            value={paceDays}
+            onChange={event => onSetRingPace(Number(event.target.value))}
+          >
+            {RING_PACES.map(option => (
+              <option key={option.days} value={option.days}>{tr(option.label)}</option>
+            ))}
+          </select>
+        </div>
+        <p className="world-note">{tr('Talk anywhere inside a ring to keep it glowing. Idle rings lose their outermost place after one grace day; hearts, buildings, friends, and coins are never lost.')}</p>
+      </section>
+    )}
+    <div className="rules-column"><RuleTable title={tr('Babel brambles')} rows={[
       [tr('A villager understands your reply'), patches(1)],
       [tr('A whole visit, whatever was understood, at least'), patches(thorns.whole_visit_at_least)],
       [tr('Left for a talk with whoever is stuck there'), patches(thorns.left_for_their_own_talk)],

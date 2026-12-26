@@ -90,6 +90,9 @@
 .talk-done { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
 .talk-news { display: flex; align-items: center; gap: var(--space-6); width: fit-content; max-width: 100%; margin: var(--space-1) 0 var(--space-5); padding: var(--space-3) var(--space-6); background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-gold-worn), inset 0 0 0 var(--world-pixel-fine) var(--world-gold-lit); font-size: var(--type-ui); animation: earned-hop var(--dur-slow) var(--ease-out); }
 .talk-news > canvas { flex: none; }
+.talk-charge { flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.talk-charge.ready { color: var(--world-gold-ink); background: var(--world-gold); }
+.talk-charge.ready > .world-note { color: var(--world-gold-ink); }
 .talk-line > small > .world-coins { margin-inline-start: var(--space-4); color: var(--world-ink); vertical-align: middle; }
 /* Taking leave is something to say like anything else, and worth something. */
 .talk-line.leaving { background: color-mix(in srgb, var(--world-gold) 30%, var(--world-paper)); }

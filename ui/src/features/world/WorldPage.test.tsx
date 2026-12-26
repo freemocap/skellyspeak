@@ -114,7 +114,7 @@ describe('the first village', () => {
     await open()
     await selectOnOverland('barichara')
     const card = await until(() => screen.getByRole('region', { name: 'Barichara' }))
-    press('Come down here', card)
+    press('Start here', card)
     await until(() => { const scene = village('Barichara'); expect(people(scene).length).toBeGreaterThan(0); return scene })
     expect(native.asked('enter_place')).toEqual([
       expect.objectContaining({
@@ -130,7 +130,7 @@ describe('the first village', () => {
     await selectOnOverland('barichara')
     const card = await until(() => screen.getByRole('region', { name: 'Barichara' }))
     native.refuse('enter_place', 'The village could not be saved.')
-    press('Come down here', card)
+    press('Start here', card)
     expect(await until(() => screen.getByRole('alert'))).toHaveTextContent('The village could not be saved.')
     await pass(1)
     expect(map()).toBeInTheDocument()

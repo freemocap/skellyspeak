@@ -151,9 +151,11 @@ export function* paintingGround(map: TownMap, look: Pick<RegionLook, 'grass' | '
 
   const wet = feather(map, ['water', 'dock'])
   const paved = feather(map, ['path', 'plaza', 'stairs'])
-  // The square is laid out with a string and a peg: a true oval inside its tiles.
+  // The square is laid out with a string and a peg: a true oval inside its tiles,
+  // painted only when this map actually has a village plaza (never in wilderness or sights).
+  const hasPlaza = map.ground.includes('plaza')
   const plaza = (x: number, y: number) =>
-    0.5 + (1 - Math.hypot((x - (map.plaza.x + 0.5) * TILE) / 95, (y - (map.plaza.y + 0.5) * TILE) / 65)) * 2.2
+    hasPlaza ? 0.5 + (1 - Math.hypot((x - (map.plaza.x + 0.5) * TILE) / 95, (y - (map.plaza.y + 0.5) * TILE) / 65)) * 2.2 : 0
   const sandy = feather(map, ['sand', 'water', 'dock'])
   const bare = feather(map, ['lot'])
   const hasSand = map.ground.includes('sand')
