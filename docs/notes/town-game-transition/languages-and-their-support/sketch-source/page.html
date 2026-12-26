@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Languages and their support: a sketch</title>
+<style>
+/*FONTS*/
+/*LOOK*/
+/* The map keeps its colors in both themes. For the support one hue, from lit to dim, and blue gray for none. */
+:root { --full: #ffe28f; --partial: #eba83c; --text: #c07a34; --none: #6b7c8c; --sea: #1c4a78; --shore: #2f6795; --faint: #8195a3; --here: #ffd873; }
+body { grid-template-rows: minmax(0, 1fr); }
+h1, h2, h3 { margin: 0; line-height: 1.35; } h1 { font: 500 30px/1.3 var(--serif); } h2 { margin-bottom: 11px; padding-bottom: 5px; border-bottom: 2px solid var(--worn); font-size: 16px; } a { color: inherit; text-underline-offset: 3px; } a:hover { color: var(--clean); }
+:is(a, input, summary):focus-visible { outline: 3px solid var(--clean); outline-offset: 2px; }
+.book { display: grid; grid-template-columns: 348px minmax(0, 1fr); width: 100%; max-width: 1200px; min-height: 0; margin: 6px auto; padding: 3px 0; }
+.swatch { display: inline-block; flex: none; width: 13px; height: 13px; box-shadow: 0 0 0 1px var(--edge); background: var(--none); } .swatch[data-level='full'] { background: var(--full); } .swatch[data-level='partial'] { background: var(--partial); } .swatch[data-level='text'] { background: var(--text); }
+
+.list { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-inline-end: 3px solid var(--worn); }
+.tools { display: grid; gap: 10px; padding: 14px 16px 12px; border-bottom: 2px solid var(--worn); background: var(--paper); }
+.search { width: 100%; min-height: 40px; padding: 4px 12px; border: 2px solid var(--wood); border-radius: 0; color: var(--ink); background: var(--lit); font: 16px/1.4 var(--sans); } .search::placeholder { color: var(--soft); }
+.sorts { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); } .sorts > .world-button { min-height: 30px; padding: 2px 11px; font-size: 13px; color: var(--ink); } .sorts > .world-button[aria-pressed='true'] { color: var(--gold-ink); }
+.only { display: inline-flex; justify-self: start; align-items: center; gap: 8px; padding: 3px 9px; border: 0; background: var(--worn); cursor: pointer; font-size: 13px; }
+.rows { overflow-y: auto; padding-bottom: 12px; scrollbar-width: thin; scrollbar-color: var(--wood) transparent; } .nothing { padding: 22px 18px; color: var(--soft); }
+.rows > h3 { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; gap: 9px; padding: 9px 18px 7px; border-bottom: 1px solid var(--worn); background: var(--paper); font-size: 14px; } .rows > h3 > span { margin-inline-start: auto; font-weight: 400; color: var(--soft); }
+.rows > h4 { margin: 0; padding: 9px 18px 3px; color: var(--soft); font-size: 13px; font-weight: 400; line-height: 1.4; }
+.row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 11px; width: 100%; min-height: 50px; padding: 5px 18px 5px 15px; border: 0; background: none; text-align: start; cursor: pointer; } .row:hover { background: var(--lit); } .row[aria-current] { color: var(--gold-ink); background: var(--gold); } .row[aria-current] small { color: var(--gold-ink); } .row:focus-visible { outline-offset: -3px; }
+.badge { display: grid; place-items: center; width: 36px; height: 36px; overflow: hidden; color: var(--ink); background: var(--worn); font: 500 20px/1.4 var(--serif); }
+.names { min-width: 0; } .names > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .names > b { font: 500 17px/1.4 var(--serif); text-align: left; } .names > small { font-size: 13px; line-height: 1.35; }
+.three { display: flex; gap: 5px; } .three > i { width: 22px; height: 24px; background: center / 22px auto no-repeat; image-rendering: pixelated; } .three > i[data-sign='mic'] { background-image: var(--sign-mic); } .three > i[data-sign='voice'] { background-image: var(--sign-voice); } .three > i[data-sign='pen'] { background-image: var(--sign-pen); } .three > i:not([data-state='yes']) { opacity: .17; filter: grayscale(1); }
+
+.page { min-height: 0; padding: 20px 28px 30px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--wood) transparent; } .page > .back { margin-bottom: 14px; min-height: 32px; padding: 3px 12px; font-size: 13px; }
+.page > div { max-width: 760px; } .lead { max-width: 62ch; margin-top: 4px; } .note, .sources { color: var(--soft); font-size: 13px; line-height: 1.5; } .sources { margin-top: 26px; padding-top: 10px; border-top: 1px solid var(--worn); }
+.color-by { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; color: var(--soft); font-size: 13px; } .color-by > .world-button { min-height: 30px; padding: 2px 11px; font-size: 13px; color: var(--ink); } .color-by > .world-button[aria-pressed='true'] { color: var(--gold-ink); }
+.stage { position: relative; margin: 11px 0 16px; overflow: hidden; } .world { display: block; width: 100%; height: auto; aspect-ratio: 720 / 268; background: var(--sea); box-shadow: 0 0 0 var(--fine) var(--wood); }
+.names-on { position: absolute; inset: 0; pointer-events: none; } .names-on > span { position: absolute; transform: translate(-50%, -50%); color: #fff; font-weight: 600; line-height: 1.3; white-space: nowrap; text-shadow: 0 1px 2px #10202f, 0 0 3px #10202f, 0 0 5px #10202f; }
+.tip { position: absolute; display: grid; gap: 2px; padding: 5px 10px 6px; pointer-events: none; background: var(--lit); box-shadow: 0 0 0 var(--fine) var(--edge); font-size: 13px; white-space: nowrap; } .tip > span { display: flex; align-items: center; gap: 7px; } .tip > :first-child { font-weight: 600; }
+.levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; margin-bottom: 14px; }
+.level { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 7px 14px; border: 0; background: var(--paper); cursor: pointer; text-align: start; box-shadow: inset 0 var(--fine) var(--lit), inset 0 calc(-1 * var(--fine)) var(--worn), 0 calc(-1 * var(--fine)) var(--edge), 0 var(--fine) var(--edge), calc(-1 * var(--fine)) 0 var(--edge), var(--fine) 0 var(--edge), 0 calc(2 * var(--fine)) var(--shade); } .level:hover { background: var(--lit); } .level[aria-pressed='true'] { color: var(--gold-ink); background: var(--gold); } .level[aria-pressed='true'] small { color: var(--gold-ink); }
+.level > .swatch { width: 20px; height: 20px; } .level small { display: block; font-size: 13px; line-height: 1.35; } .amount { font: 500 24px/1.3 var(--serif); font-variant-numeric: tabular-nums; }
+details { margin-top: 14px; } summary { cursor: pointer; font-weight: 600; } details > .facts { margin-top: 10px; }
+
+.head { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; } .head > .badge { width: 62px; height: 62px; font-size: 33px; } .head h1 { overflow-wrap: anywhere; text-align: left; } .head p { color: var(--soft); }
+.head > .level-is { display: flex; align-items: center; gap: 11px; padding: 7px 14px 8px; color: var(--ink); background: var(--lit); box-shadow: 0 0 0 var(--fine) var(--edge); } .level-is > .swatch { width: 20px; height: 20px; } .level-is small { display: block; max-width: 24ch; font-size: 13px; line-height: 1.35; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) 352px; align-items: start; gap: 22px; margin-top: 18px; } .top > section { margin: -4px 0 0; } .supports { display: grid; gap: 11px; } .supports > li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; line-height: 1.45; } .supports canvas { justify-self: center; } .supports > li:not([data-state='yes']) > canvas { opacity: .3; filter: grayscale(1); }
+.where { position: relative; overflow: hidden; box-shadow: 0 0 0 var(--fine) var(--wood); } .place { display: block; width: 100%; aspect-ratio: 2; image-rendering: pixelated; background: var(--sea); } .ring { position: absolute; width: 40px; height: 40px; border: 3px solid var(--here); border-radius: 50%; transform: translate(-50%, -50%); }
+.answer-with { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 14px; padding: 9px 14px; background: var(--worn); } .ways-open { display: flex; flex-wrap: wrap; gap: 6px 20px; } .ways-open > li { display: flex; align-items: center; gap: 8px; } .ways-open > li[data-closed] { color: var(--soft); text-decoration: line-through; } .ways-open > li[data-closed] > canvas { opacity: .3; filter: grayscale(1); }
+section { margin-top: 24px; }
+.facts { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: baseline; gap: 6px 16px; margin: 0; } .facts > dt { color: var(--soft); } .facts > dd { margin: 0; }
+.kin { display: flex; flex-wrap: wrap; gap: 3px 16px; } .kin-one { display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .kin-one:hover { color: var(--clean); }
+.notices { display: grid; gap: 6px; padding-inline-start: 20px; list-style: disc; } .notices > li { padding-inline-start: 3px; } .notices + .note { margin-top: 8px; }
+.phrases { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; gap: 8px 24px; margin: 0 0 10px; } .phrases > dt { font: 500 18px/1.45 var(--serif); text-align: left; } .phrases > dd { margin: 0; color: var(--soft); }
+.said { font: 500 17px/1.55 var(--serif); text-align: start; } .parts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 9px 0; } .editions { display: flex; flex-wrap: wrap; gap: 3px 16px; margin-top: 7px; font-size: 14px; } .editions > [aria-pressed='true'] { font-weight: 600; text-decoration: none; }
+
+@media (max-width: 1040px) { .book { grid-template-columns: 300px minmax(0, 1fr); } .top { grid-template-columns: minmax(0, 1fr); } .where { max-width: 520px; } .head { grid-template-columns: 62px minmax(0, 1fr); } .head > .level-is { grid-column: 1 / -1; justify-self: start; margin-top: 8px; } .level-is small { max-width: none; } }
+/* A phone: what there is comes first and the list below it, and a language takes the whole screen. */
+@media (max-width: 760px) {
+  body { padding: 6px 8px 10px; } .book { display: flex; flex-direction: column; overflow-y: auto; } .list { display: contents; } .tools { position: sticky; z-index: 2; top: -3px; padding: 11px 14px 11px; } .page { order: 1; flex: none; padding: 14px 16px 18px; overflow: visible; } .rows { order: 2; flex: none; overflow: visible; border-top: 2px solid var(--worn); } .rows > h3 { position: static; padding-top: 14px; } .book[data-open] > .list, .book[data-finding]:not([data-open]) > .page { display: none; } .book[data-open] > .page { flex: 1; }
+  h1 { font-size: 26px; } .levels { gap: 10px; } .level { min-height: 50px; gap: 8px; padding: 6px 9px 7px; } .level > .swatch { width: 16px; height: 16px; } .level > span > small { display: none; } .level > span { font-size: 13.5px; } .level > .amount { font-size: 19px; } .facts { grid-template-columns: 104px minmax(0, 1fr); gap: 6px 12px; } .phrases { grid-template-columns: minmax(0, 1fr); gap: 1px; } .phrases > dd { margin-bottom: 9px; } .page > .back { position: sticky; z-index: 2; top: 10px; }
+}
+@media (pointer: coarse) { .sorts > .world-button, .page > .back { min-height: 44px; } .kin-one { min-height: 36px; } }
+</style>
+<main class="book frame">
+  <nav class="list" aria-label="Languages">
+    <div class="tools"><input class="search" type="search" aria-label="Search languages" placeholder="Search in any language"><div class="sorts" role="group" aria-label="Sort by">Sort by <button type="button" class="world-button" data-sort="support">Support</button><button type="button" class="world-button" data-sort="people">People</button><button type="button" class="world-button" data-sort="name">Name</button></div><button type="button" class="only" title="Show all" hidden></button></div>
+    <div class="rows"></div>
+  </nav>
+  <article class="page"><button type="button" class="world-button back" hidden>‹ All languages</button><div></div></article>
+</main>
+<script>/*MAIN*/</script>
+</html>

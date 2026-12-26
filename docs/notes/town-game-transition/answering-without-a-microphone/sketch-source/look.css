@@ -1,0 +1,29 @@
+/* What both sketches share: the game's paper and wood. */
+:root {
+  --paper: #f7e9cc; --lit: #fffaf0; --worn: #e3cba0; --ink: #3f2a1d; --soft: #6a4a34; --wood: #b8763f; --wood-lit: #dca264; --wood-worn: #8a5229; --edge: #3a2015;
+  --gold: #f2b53c; --gold-lit: #ffd873; --gold-worn: #c9832a; --gold-ink: #3b210c; --shade: rgb(24 14 40 / 34%); --ground: #cfe0c3;
+  --theirs: #fffaf0; --theirs-line: #8a5229; --mine: #d9e6f0; --mine-line: #4a78a8; --clean: #1f6f78; --clean-paper: #dff4f6; --fix: #8a4a00; --fix-paper: #ffe9c2;
+  --pixel: 3px; --fine: 2px; --unit: 3px; --sans: 'Plex', 'Segoe UI', system-ui, sans-serif; --serif: 'News', Georgia, 'Noto Sans', 'Segoe UI', serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --paper: #33261f; --lit: #4b392e; --worn: #251a14; --ink: #f6e6c9; --soft: #cfb391; --wood: #80522f; --wood-lit: #a9743f; --wood-worn: #5b371e; --edge: #150d09;
+  --gold: #e9a93a; --gold-lit: #f8c862; --gold-worn: #a86a1f; --shade: rgb(0 0 0 / 46%); --ground: #17231c;
+  --theirs: #3d2e25; --theirs-line: #a9743f; --mine: #20303f; --mine-line: #5f8fc0; --clean: #8fdbe3; --clean-paper: #17363a; --fix: #ffcf85; --fix-paper: #47310f;
+  color-scheme: dark;
+} }
+@media (max-width: 760px), (max-height: 800px) { :root { --unit: 2px; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; padding: 14px 16px 22px; background: var(--ground); color: var(--ink); font: 15px/1.4 var(--sans); }
+p { margin: 0; } ul { list-style: none; margin: 0; padding: 0; } button { font: inherit; color: inherit; } small { font-size: 12px; color: var(--soft); }
+.pixel-art { display: block; flex: none; image-rendering: pixelated; }
+.frame { color: var(--ink); background: var(--paper); box-shadow: inset 0 var(--pixel) var(--lit), inset 0 calc(-1 * var(--pixel)) var(--worn), 0 calc(-1 * var(--pixel)) var(--wood-lit), 0 var(--pixel) var(--wood-worn), calc(-1 * var(--pixel)) 0 var(--wood), var(--pixel) 0 var(--wood), 0 calc(-2 * var(--pixel)) var(--edge), 0 calc(2 * var(--pixel)) var(--edge), calc(-2 * var(--pixel)) 0 var(--edge), calc(2 * var(--pixel)) 0 var(--edge), 0 0 0 var(--pixel) var(--edge), 0 calc(3 * var(--pixel)) 0 var(--pixel) var(--shade); }
+.way, .world-button, .tile { border: 0; border-radius: 0; cursor: pointer; background: var(--paper); box-shadow: inset 0 var(--fine) var(--lit), inset 0 calc(-1 * var(--fine)) var(--worn), 0 calc(-1 * var(--fine)) var(--edge), 0 var(--fine) var(--edge), calc(-1 * var(--fine)) 0 var(--edge), var(--fine) 0 var(--edge), 0 calc(2 * var(--fine)) var(--shade); }
+.world-button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; font-weight: 600; font-size: 14px; }
+.world-button:hover:not(:disabled), .tile:hover { background: var(--lit); }
+.world-button:active:not(:disabled), .tile:active { transform: translateY(var(--fine)); }
+.world-button.primary, .world-button[aria-pressed='true'] { color: var(--gold-ink); background: var(--gold); box-shadow: inset 0 var(--fine) var(--gold-lit), inset 0 calc(-2 * var(--fine)) var(--gold-worn), 0 calc(-1 * var(--fine)) var(--edge), 0 var(--fine) var(--edge), calc(-1 * var(--fine)) 0 var(--edge), var(--fine) 0 var(--edge), 0 calc(2 * var(--fine)) var(--shade); }
+.world-button:disabled { cursor: default; color: var(--soft); background: var(--worn); }
+:is(button, textarea):focus-visible { outline: 3px solid var(--clean); outline-offset: 3px; }
