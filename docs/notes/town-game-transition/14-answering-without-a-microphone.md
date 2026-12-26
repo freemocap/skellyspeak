@@ -123,6 +123,7 @@ had a fault.
 | --- | --- |
 | The key, picking, building | `ui/src/features/conversation/composer/ways/`, and their rules in `ui/src/domain/conversation/` (`answer-ways`, `building`, `answer-lines`) |
 | What was chosen | `ui/src/state/settings/answer-ways.ts` |
+| The same in the guide and in the tour | `ui/tools/docs-demo/ChatExample.tsx` with fixed lines, `ui/src/app/tour/demo/ChatDemo.tsx` |
 | The instructions, the limits of the check | `content/prompts/conversation/lines.yaml` |
 | Writing, checking, cutting | `native/src/learning/coaching/answer_lines/`: three operations with a run of their own, asked for by the action `requestAnswerLines` |
 | Coins, half patches | `coins_per_message` and `picked_lines_per_patch` in `content/policies/behavioral-shaping.yaml`, read by `earnings.rs` and `thorns.rs` |

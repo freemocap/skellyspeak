@@ -4,10 +4,13 @@ import { TurnView } from '../../../features/conversation/messages/TurnView'
 import { CoachPanelTabs } from '../../../features/conversation/coaching/CoachPanelTabs'
 import { ConversationFeedbackCard } from '../../../features/conversation/coaching/ConversationFeedbackCard'
 import { ComposerInput } from '../../../features/conversation/composer/ComposerInput'
+import { AnswerKey } from '../../../features/conversation/composer/ways/AnswerKey'
 import { AiStatus } from '../../../features/conversation/composer/AiStatus'
+import { waysHere } from '../../../domain/conversation/answer-ways'
 import { CHAT_FEEDBACK, CHAT_QUESTION, CHAT_READING_SCOPE, CHAT_REPLY } from './fixtures'
 
 const noop = () => {}
+const ANSWERS = waysHere({ used: [], hidden: [] }, 'heard')
 
 /// The Chat surface, filled with a fixed exchange: the same top bar, message,
 /// coach and composer components the real conversation uses, never a
@@ -30,7 +33,8 @@ export function ChatDemo() {
         <div className="composer">
           <div className="composer-activity"><AiStatus transcribing={false} scheduling={false} turns={[]} synthesizing={false} beside={null} /></div>
           <ComposerInput input="" onInput={noop} available sending={false} recording={false} transcribing={false} autoSend
-            targetLanguageTag="es" targetLanguageName="Español" onSend={noop} onToggleRecording={noop} onDiscardRecording={noop} />
+            targetLanguageTag="es" targetLanguageName="Español" onSend={noop} onToggleRecording={noop} onDiscardRecording={noop}
+            after={<AnswerKey here={ANSWERS} saying="heard" onChoose={noop} />} />
         </div>
       </section>
       <section className="break">

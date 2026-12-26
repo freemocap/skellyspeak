@@ -16,7 +16,7 @@ type Voice = Omit<ComponentProps<typeof ComposerInput>, 'beside' | 'after' | 'of
 
 /** The next message, made in whichever way is in use: said, written, put together or picked. */
 export function AnswerComposer({ answering, message, greeting, script, easy, pays, busy, active, voice, beside }: {
-  answering: Answering
+  answering: Pick<Answering, 'way' | 'here' | 'saying' | 'offered' | 'choose' | 'sendUnsaid' | 'pick' | 'puzzle' | 'build'>
   /** The partner's message that is answered, once there is one, and the lines that came with it. */
   message: { id: string; lines: AnswerLinesView | undefined } | null
   /** What can be said to begin with, while nobody has said anything. */

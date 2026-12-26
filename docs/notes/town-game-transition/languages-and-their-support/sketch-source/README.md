@@ -50,4 +50,4 @@ Six languages have a code in `tongues.yaml` that belongs to another one. Their f
 - **Closeness:** chrF, pieces of one to six letters, recall counted twice, as sacreBLEU does it.
 - **Sentences:** [FLORES-200](https://huggingface.co/datasets/mteb/flores) (professional translators, the same 8 to 32 for each language), [SMOL](https://huggingface.co/datasets/google/smol)
   (the same 8 to 16), [Tatoeba](https://tatoeba.org) (5 to 20 by people who speak the language). None of them is kept here.
-- **Not whole:** toward the end the account at OpenRouter had too little left for so many requests at once, so some of the languages near the line were asked fewer sentences than others.
+- **Not whole:** some of the languages near the line were asked fewer sentences than others.
