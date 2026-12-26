@@ -1,4 +1,5 @@
 //! Private coach operations bound to the originating turn and saved sources.
+pub mod answer_lines;
 pub mod assessment_graph;
 pub mod attribution_graph;
 pub(crate) mod coach_observation;
@@ -40,6 +41,15 @@ pub const FEEDBACK_PROMPT_VERSION: &str = "coach-observation-14-single-replaceme
 pub const SUGGESTIONS_PROMPT_VERSION: &str = "coach-suggestions-4-scoped-writing";
 pub const FEEDBACK: &str = "coach_feedback";
 pub const SUGGESTIONS: &str = "coach_suggestions";
+/// How a message was made: said aloud, written, put together out of words, or picked among lines.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum AnswerWay {
+    Said,
+    Typed,
+    Built,
+    Picked,
+}
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct InputEvidence {
@@ -50,6 +60,34 @@ pub struct InputEvidence {
     pub suggestion: bool,
     pub scaffold: bool,
     pub revision: bool,
+    /// Not known of messages from before there was more than one way.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub way: Option<AnswerWay>,
+    /// How many lines were picked before this one that did not answer anything.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub missed: Option<u8>,
+}
+impl InputEvidence {
+    /// Whether it can have been made like this: only what was said comes out of a recording, and only
+    /// who picks can miss.
+    pub fn validate(&self) -> Result<()> {
+        let refused = |message: &str| Err(AppError::new(ErrorCode::Validation, message));
+        let spoken = match self.modality.as_str() {
+            "text" => false,
+            "speech_transcript" => true,
+            _ => return refused("Invalid input modality."),
+        };
+        if self
+            .way
+            .is_some_and(|way| (way == AnswerWay::Said) != spoken)
+            || (self.missed.is_some() && self.way != Some(AnswerWay::Picked))
+        {
+            return refused("A message was not made in the way it says.");
+        }
+        Ok(())
+    }
 }
 impl Default for InputEvidence {
     fn default() -> Self {
@@ -59,6 +97,8 @@ impl Default for InputEvidence {
             suggestion: false,
             scaffold: false,
             revision: false,
+            way: None,
+            missed: None,
         }
     }
 }

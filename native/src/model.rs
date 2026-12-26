@@ -244,6 +244,8 @@ pub struct Variety {
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct Language {
+    /// What works in it, and how far that carries.
+    pub support: crate::configuration::support::LanguageSupport,
     pub transcription_language: Option<String>,
     pub language_tag: Option<String>,
     pub font_scale: f64,
@@ -386,6 +388,12 @@ pub enum Action {
     },
     RequestExplanations {
         message_id: String,
+    },
+    /// Lines to answer this message with. `again` writes others where the last ones did not come about.
+    RequestAnswerLines {
+        message_id: String,
+        lines: crate::learning::coaching::answer_lines::AnswerLines,
+        again: bool,
     },
     ReassessFeedback {
         turn_id: String,
@@ -682,6 +690,7 @@ pub fn bindings() -> String {
         crate::configuration::behavioral_shaping::SoftReentryPolicy::decl(&config),
         crate::configuration::behavioral_shaping::ShopPricingPolicy::decl(&config),
         crate::configuration::behavioral_shaping::ThornsPolicy::decl(&config),
+        crate::configuration::behavioral_shaping::MessageCoins::decl(&config),
         crate::configuration::behavioral_shaping::EconomyRewardsPolicy::decl(&config),
         crate::configuration::behavioral_shaping::GrowthPolicy::decl(&config),
         crate::configuration::behavioral_shaping::NearMissPolicy::decl(&config),
@@ -746,6 +755,7 @@ pub fn bindings() -> String {
         crate::speech::recording::microphone::MicrophoneSource::decl(&config),
         crate::speech::recording::microphone::MicrophoneDevice::decl(&config),
         crate::speech::recording::microphone::MicrophoneList::decl(&config),
+        crate::learning::coaching::AnswerWay::decl(&config),
         crate::learning::coaching::InputEvidence::decl(&config),
         crate::learning::coaching::Outcome::decl(&config),
         RevisionSuffixCount::decl(&config),
@@ -785,6 +795,13 @@ pub fn bindings() -> String {
         crate::language::reading::ReadingScope::decl(&config),
         crate::learning::coaching::conversation_support::ReplyExplanation::decl(&config),
         crate::learning::coaching::conversation_support::ReplyExplanations::decl(&config),
+        crate::learning::coaching::answer_lines::AnswerLines::decl(&config),
+        crate::learning::coaching::answer_lines::LineToPick::decl(&config),
+        crate::learning::coaching::answer_lines::LinesToPick::decl(&config),
+        crate::learning::coaching::answer_lines::WordForm::decl(&config),
+        crate::learning::coaching::answer_lines::LinePiece::decl(&config),
+        crate::learning::coaching::answer_lines::LineToBuild::decl(&config),
+        crate::learning::coaching::answer_lines::LinesToBuild::decl(&config),
         ChatMessage::decl(&config),
         SpeechRequestView::decl(&config),
         TurnView::decl(&config),
@@ -839,6 +856,9 @@ pub fn bindings() -> String {
         Refusal::decl(&config),
         StarterGreeting::decl(&config),
         LanguagePartner::decl(&config),
+        crate::configuration::support::SupportLevel::decl(&config),
+        crate::configuration::support::Hearing::decl(&config),
+        crate::configuration::support::LanguageSupport::decl(&config),
         TranscriptionAttempt::decl(&config),
         crate::speech::analysis::audio_inspection::TranscriptionInspectionResult::decl(&config),
         crate::speech::analysis::audio_inspection::AudioInspection::decl(&config),
@@ -1086,6 +1106,22 @@ pub struct ChatMessage {
     pub suggestions_state: Option<String>,
     #[ts(optional)]
     pub suggestions_error: Option<String>,
+    /// How the learner made it, where that is on record.
+    #[ts(optional)]
+    pub way: Option<crate::learning::coaching::AnswerWay>,
+    /// For somebody who picks their answers, and for somebody who builds them.
+    #[ts(optional)]
+    pub lines_to_pick: Option<crate::learning::coaching::answer_lines::LinesToPick>,
+    #[ts(optional)]
+    pub lines_to_pick_state: Option<String>,
+    #[ts(optional)]
+    pub lines_to_pick_error: Option<String>,
+    #[ts(optional)]
+    pub lines_to_build: Option<crate::learning::coaching::answer_lines::LinesToBuild>,
+    #[ts(optional)]
+    pub lines_to_build_state: Option<String>,
+    #[ts(optional)]
+    pub lines_to_build_error: Option<String>,
     pub word_gloss: Option<WordGlossView>,
     pub gloss_state: Option<String>,
     pub gloss_error: Option<String>,

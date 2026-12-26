@@ -48,6 +48,7 @@ fn conversation_prompt(files: &BTreeMap<String, String>) -> Result<ConversationP
         opening_angles: parse(files, "prompts/conversation/opening-angles.yaml")?,
         visit: parse(files, "prompts/conversation/visit.yaml")?,
         hearing: parse(files, super::hearing::PATH)?,
+        lines: parse(files, super::lines::PATH)?,
     })
 }
 
@@ -93,6 +94,7 @@ impl Registry {
         let stories: stories::Stories = parse(&files, "world/stories.yaml")?;
         let behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy =
             parse(&files, "policies/behavioral-shaping.yaml")?;
+        let language_support: support::SupportPolicy = parse(&files, support::PATH)?;
         let topics: Vec<ConversationTopic> =
             parse(&files, "conversation-topics/conversation-topics.yaml")?;
         let communication = communication::Catalog {
@@ -163,6 +165,8 @@ impl Registry {
             phrasebook,
             stories,
             behavioral_shaping,
+            language_support,
+            speech: speech.clone(),
             topics,
             conversation_prompt: conversation_prompt(&files)?,
             drill_instruction: required_text(&files, "prompts/practice/practice.md")?.into(),
@@ -197,6 +201,7 @@ impl Registry {
             &registry.village_templates.shop_items,
         )?;
         registry.behavioral_shaping.validate()?;
+        registry.language_support.validate()?;
         registry.stories.validate(
             &registry.village_templates,
             &registry.phrasebook,
@@ -210,9 +215,15 @@ impl Registry {
         })?;
         let citations =
             citations::parse_bib(&bib).map_err(|e| error("references.bib", "bib", e))?;
-        for source in &speech.sources {
-            if !citations.contains_key(source) {
-                return Err(error("speech/speech-routing.yaml", "citation", source));
+        for (path, sources) in [
+            ("speech/speech-routing.yaml", &speech.sources),
+            (support::PATH, &registry.language_support.listed.sources),
+        ] {
+            if let Some(unknown) = sources
+                .iter()
+                .find(|source| !citations.contains_key(*source))
+            {
+                return Err(error(path, "citation", unknown));
             }
         }
         registry.hash = fingerprint(&(&registry, &registry.documents, &speech, citations));

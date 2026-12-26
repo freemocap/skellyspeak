@@ -280,16 +280,16 @@ pub(super) fn said(
 }
 
 /// Who somebody is in their village.
-struct Villager {
-    role: String,
+pub(super) struct Villager {
+    pub role: String,
     friendship: u32,
-    village: String,
-    id: String,
-    home: String,
-    name: String,
+    pub village: String,
+    pub id: String,
+    pub home: String,
+    pub name: String,
 }
 
-fn villager(db: &Connection, contact: &str) -> Result<Option<Villager>> {
+pub(super) fn villager(db: &Connection, contact: &str) -> Result<Option<Villager>> {
     Ok(db
         .query_row(
             "SELECT role,friendship_xp,village_id,template_npc_id,slot_id,display_name

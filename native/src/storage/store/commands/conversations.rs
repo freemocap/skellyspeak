@@ -117,12 +117,7 @@ impl Handlers<'_> {
             &conversation_id,
             input.recording_ids.as_deref().unwrap_or_default(),
         )?;
-        if !matches!(input.modality.as_str(), "text" | "speech_transcript") {
-            return Err(AppError::new(
-                ErrorCode::Validation,
-                "Invalid input modality.",
-            ));
-        }
+        input.validate()?;
         self.tx.execute(
             "UPDATE turns SET context=json_set(context,'$.input',json(?2)) WHERE id=?1",
             params![turn_id, serde_json::to_string(&input)?],

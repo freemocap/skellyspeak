@@ -40,6 +40,25 @@ impl Handlers<'_> {
         Err(missing_owner())
     }
 
+    pub(super) fn request_answer_lines(
+        &mut self,
+        message_id: String,
+        lines: crate::learning::coaching::answer_lines::AnswerLines,
+        again: bool,
+    ) -> Result<String> {
+        let request = self.graph_runtime.resolve_answer_lines(
+            self.tx,
+            self.config,
+            &message_id,
+            lines,
+            again,
+        )?;
+        self.conversation_scope = Some(request.conversation.clone());
+        let operation = request.operation.clone();
+        self.graph_help = Some(request);
+        Ok(operation)
+    }
+
     pub(super) fn reassess_feedback(&mut self, turn_id: String, note: String) -> Result<String> {
         if let Some(request) = self
             .graph_runtime

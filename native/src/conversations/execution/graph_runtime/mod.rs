@@ -13,6 +13,7 @@ use std::{
 };
 
 mod admission;
+mod answer_lines;
 mod budget;
 pub use admission::Admission;
 pub(super) use budget::outstanding;
@@ -130,8 +131,9 @@ impl Runtime {
         runtime.register_artifact(runtime.partner.opening.clone())?;
         runtime.register_artifact(runtime.partner.written_opening.clone())?;
         runtime.register_artifact(runtime.partner.playback.clone())?;
-        runtime.register_artifact(runtime.partner.gloss.clone())?;
-        runtime.register_artifact(runtime.partner.feedback.clone())?;
+        for helper in runtime.partner.helpers.clone() {
+            runtime.register_artifact(helper)?;
+        }
         Ok(runtime)
     }
 

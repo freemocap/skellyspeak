@@ -14,25 +14,13 @@ pub(super) struct Fresh {
 }
 impl Runtime {
     pub(super) fn begin_fresh_helper(&mut self, tx: Transaction<'_>, request: Fresh) -> Result<()> {
-        let graph = [self.partner.gloss.clone(), self.partner.feedback.clone()]
-            .into_iter()
-            .find(|g| {
-                g.artifact().definition.nodes.len() == 1
-                    && g.artifact()
-                        .definition
-                        .nodes
-                        .values()
-                        .any(|n| n.operation == request.operation)
-            })
+        let graph = self
+            .partner
+            .helper(&request.operation)
+            .cloned()
             .ok_or_else(|| error(fault()))?;
-        let node = graph
-            .artifact()
-            .definition
-            .nodes
-            .keys()
-            .next()
-            .ok_or_else(|| error(fault()))?
-            .clone();
+        let steps = graph.artifact().definition.nodes.keys().cloned();
+        let policy = steps.map(|node| (node, Activation::Automatic)).collect();
         let note = if request.operation
             == crate::learning::coaching::feedback_graph::operation_contract()
         {
@@ -60,7 +48,7 @@ impl Runtime {
             artifact: graph.identity().into(),
             inputs: request.inputs,
             scope: format!("helper:{}", request.run),
-            policy: BTreeMap::from([(node, Activation::Automatic)]),
+            policy,
         };
         let mut domain_error = None;
         let callback = |db: &Connection, commit: &CommitRequest<'_>| {

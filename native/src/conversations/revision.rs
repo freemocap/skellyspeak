@@ -43,12 +43,7 @@ pub(crate) fn accept(
         conversation,
         input.recording_ids.as_deref().unwrap_or_default(),
     )?;
-    if !matches!(input.modality.as_str(), "text" | "speech_transcript") {
-        return Err(AppError::new(
-            ErrorCode::Validation,
-            "Invalid input modality.",
-        ));
-    }
+    input.validate()?;
     // Superseded native history may remain. Removing product ownership below
     // revokes publication; graph archives are not rewritten by message edits.
     db.execute("UPDATE turns SET state='invalidated' WHERE id=?1", [turn])?;

@@ -1,0 +1,152 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  BuildPrompt:
+    additionalProperties: false
+    properties:
+      instructions:
+        type: string
+      length:
+        $ref: '#/definitions/LineLength'
+    required:
+    - length
+    - instructions
+    type: object
+  LineCheck:
+    additionalProperties: false
+    description: What a decision model is asked about each of the lines.
+    properties:
+      criteria:
+        additionalProperties:
+          type: string
+        type: object
+      enough:
+        $ref: '#/definitions/LineEnough'
+      instructions:
+        type: string
+    required:
+    - enough
+    - instructions
+    - criteria
+    type: object
+  LineEnough:
+    additionalProperties: false
+    description: How likely it has to be that a line answers.
+    properties:
+      answers:
+        description: For one that was written to. One that was not has less than this.
+        format: double
+        type: number
+      answers_after_all:
+        description: For one that was not, and does all the same.
+        format: double
+        type: number
+    required:
+    - answers
+    - answers_after_all
+    type: object
+  LineLength:
+    additionalProperties: false
+    description: How long a line is, by the level of the talk.
+    properties:
+      absolute_zero:
+        type: string
+      advanced:
+        type: string
+      beginner:
+        type: string
+      fluent:
+        type: string
+      intermediate:
+        type: string
+    required:
+    - absolute_zero
+    - beginner
+    - intermediate
+    - advanced
+    - fluent
+    type: object
+  LinesMoment:
+    additionalProperties: false
+    description: What is said about the moment the lines are for.
+    properties:
+      bag:
+        type: string
+      before:
+        type: string
+      chat:
+        type: string
+      nothing:
+        type: string
+      own:
+        type: string
+      partner:
+        type: string
+      place:
+        type: string
+      said:
+        type: string
+      village:
+        type: string
+      wares:
+        type: string
+      who:
+        type: string
+    required:
+    - village
+    - chat
+    - who
+    - place
+    - bag
+    - wares
+    - nothing
+    - before
+    - partner
+    - own
+    - said
+    type: object
+  PickPrompt:
+    additionalProperties: false
+    properties:
+      check:
+        $ref: '#/definitions/LineCheck'
+      instructions:
+        type: string
+      length:
+        $ref: '#/definitions/LineLength'
+    required:
+    - length
+    - instructions
+    - check
+    type: object
+properties:
+  build:
+    $ref: '#/definitions/BuildPrompt'
+  choice:
+    type: string
+  explanation:
+    type: string
+  learner:
+    type: string
+  moment:
+    $ref: '#/definitions/LinesMoment'
+  pick:
+    $ref: '#/definitions/PickPrompt'
+  real:
+    type: string
+  romanized:
+    type: string
+  writing:
+    type: string
+required:
+- real
+- choice
+- learner
+- pick
+- build
+- writing
+- explanation
+- romanized
+- moment
+title: LinesPrompt
+type: object

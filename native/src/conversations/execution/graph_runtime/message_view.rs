@@ -3,7 +3,10 @@
 use super::*;
 use crate::{
     language::{gloss_graph, source_graph::SourceText, translation_graph},
-    learning::coaching::{assessment_graph, feedback_graph, support_graph},
+    learning::coaching::{
+        answer_lines::{self, AnswerLines},
+        assessment_graph, feedback_graph, support_graph,
+    },
     model::ChatMessage,
 };
 use rusqlite::OptionalExtension;
@@ -87,6 +90,8 @@ impl Runtime {
                         support_graph::Task::Brief.operation(),
                         support_graph::Task::Assistance.operation(),
                         support_graph::explanation::operation_contract(),
+                        answer_lines::graph::operation(AnswerLines::Pick),
+                        answer_lines::graph::operation(AnswerLines::Build),
                     ]
                     .contains(&definition.operation)
                 })
@@ -210,6 +215,12 @@ impl Runtime {
             } else if value.operation == support_graph::Task::Assistance.operation() {
                 message.suggestions_state = value.state;
                 message.suggestions_error = value.error;
+            } else if value.operation == answer_lines::graph::operation(AnswerLines::Pick) {
+                message.lines_to_pick_state = value.state;
+                message.lines_to_pick_error = value.error;
+            } else if value.operation == answer_lines::graph::operation(AnswerLines::Build) {
+                message.lines_to_build_state = value.state;
+                message.lines_to_build_error = value.error;
             } else {
                 message.explanations_state = value.state;
                 message.explanations_error = value.error;
