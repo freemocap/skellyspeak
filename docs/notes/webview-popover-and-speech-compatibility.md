@@ -72,6 +72,7 @@ Observed on the connected Pixel 9 Pro XL with the source-built 2.5.5 APK:
   recording-related graphics failure. That mitigation remains in place. These
   observations isolate the fixed-layer painting path on this device; they do
   not establish a specific upstream rendering defect or its full trigger sequence.
+  (Found on 2026-12-25: see [squashed pictures on Android](android-squashed-pictures-2026-12-25.md).)
 
 Implemented: ordinary word-help portals and speech overlays use absolute
 positioning, with viewport measurements converted into their document/dialog

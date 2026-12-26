@@ -1,6 +1,10 @@
 {
   "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
-    "baseUrl": "."
-  }
+    // TypeScript 7 no longer knows `baseUrl`, which the shared settings still set.
+    "baseUrl": null,
+    "paths": { "@site/*": ["./*"] }
+  },
+  // Built files, which the shared settings would check as sources.
+  "exclude": ["build", "static/demos"]
 }

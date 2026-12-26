@@ -5,7 +5,8 @@
     "skipLibCheck": true,
     "target": "es2022",
     "module": "nodenext",
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
   },
   "include": ["check-fast.ts", "check-fast.test.ts", "check-languages.ts", "ci/*.ts", "village-talks.ts", "village-talks.test.ts", "../ui/tools/localization/*.ts"]
 }

@@ -1,5 +1,14 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import { Features } from 'lightningcss'
+
+/** The oldest engines the app installs on: iOS 15, and the first Chrome with
+ *  `color-mix()`. The CSS minifier spells rules out so that these read them. */
+export const cssTarget = ['chrome111', 'safari15']
+/** What it must leave as written even so. It would turn `:dir(rtl)` and logical
+ *  sides into lists of languages, and right-to-left text that carries no
+ *  language would lose its layout. */
+export const css = { lightningcss: { exclude: Features.Selectors | Features.LogicalProperties | Features.LightDark } }
 
 // Tauri expects a fixed dev port; failure to bind aborts `tauri dev`.
 // TAURI_DEV_HOST is set by `tauri android dev` so the device can reach
@@ -8,6 +17,7 @@ import react from '@vitejs/plugin-react'
 // IPv6 ::1 on Windows, where `tauri dev` waits on 127.0.0.1 forever.
 export default defineConfig({
   plugins: [react()],
+  css,
   clearScreen: false,
   server: {
     port: 1420,
@@ -37,6 +47,7 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    cssTarget,
   },
   test: {
     // `old/` is an archive of earlier incarnations kept for reference only;

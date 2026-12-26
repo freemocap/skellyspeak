@@ -240,26 +240,24 @@ fn cast_for_village(
         })
         .collect()
 }
-
 /// Lays out every place the village's layout has, puts everybody where they belong, and keeps
 /// people nobody has talked with in step with the authored content. A conversation fixes who
 /// they are. Only the welcome center starts out open; whoever belongs elsewhere is stuck there
 /// until the thorns let go.
 pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
-    use std::collections::HashMap;
+    use std::collections::{HashMap, HashSet};
     for village in villages(db, learner)? {
         let template = config
             .village_templates()
             .template(&village.template_id)
             .ok_or_else(|| missing_content("village layout", &village.template_id))?;
-        let mut building_tiers: HashMap<String, u32> = db
-            .prepare("SELECT slot_id,tier FROM village_buildings WHERE village_id=?1")?
-            .query_map([&village.id], |r| {
-                Ok((r.get::<_, String>(0)?, r.get::<_, u32>(1)?))
-            })?
-            .collect::<rusqlite::Result<HashMap<_, _>>>()?;
+        // Most of the time everything stands and everybody is there, and then nothing is written.
+        let places: HashSet<String> = db
+            .prepare("SELECT slot_id FROM village_buildings WHERE village_id=?1")?
+            .query_map([&village.id], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
         for slot in &template.layout_slots {
-            if building_tiers.contains_key(&slot.slot_id) {
+            if places.contains(&slot.slot_id) {
                 continue;
             }
             let place = config.village_templates().archetype(&slot.archetype_id);
@@ -269,7 +267,6 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
                  VALUES(?1,?2,?3,?4) ON CONFLICT(village_id,slot_id) DO NOTHING",
                 params![village.id, slot.slot_id, slot.archetype_id, u32::from(open)],
             )?;
-            building_tiers.insert(slot.slot_id.clone(), u32::from(open));
         }
         struct ExistingNpc {
             role: String,
@@ -350,7 +347,7 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
                 continue;
             }
             let id = Uuid::new_v4().to_string();
-            let _ = db.execute(
+            db.execute(
                 "INSERT INTO village_npcs(id,village_id,slot_id,template_npc_id,role,display_name,personality_seed,look_json,voice,romanized_name)
                  VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10) ON CONFLICT(village_id,template_npc_id) DO NOTHING",
                 params![

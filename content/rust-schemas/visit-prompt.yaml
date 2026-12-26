@@ -3,7 +3,9 @@ additionalProperties: false
 definitions:
   VisitDeeds:
     additionalProperties: false
-    description: What the learner does by saying it, for whoever answers. The words in braces are filled in by `conversations::visit_prompt`.
+    description: |-
+      What the learner does by saying it, for whoever answers. The words in braces are filled in by
+      `conversations::visit_prompt`.
     properties:
       carry:
         description: Introduces what they were about to say, where one of these comes first.
@@ -39,25 +41,27 @@ definitions:
       treat:
         type: string
     required:
-    - carry
-    - empty_handed
-    - first_named
+    - intro
     - gift
     - gift_through_thorns
-    - goodbye
-    - goodbye_stuck
-    - intro
+    - empty_handed
     - offer
-    - order
-    - price
-    - purchase
     - request
     - short
+    - purchase
+    - order
     - treat
+    - goodbye
+    - goodbye_stuck
+    - price
+    - first_named
+    - carry
     type: object
   VisitFacts:
     additionalProperties: false
-    description: What is true in the village as somebody speaks, one line each. The words in braces are filled in by `world::facts`.
+    description: |-
+      What is true in the village as somebody speaks, one line each. The words in braces are
+      filled in by `world::facts`.
     properties:
       all_open:
         type: string
@@ -93,20 +97,20 @@ definitions:
       time:
         type: string
     required:
-    - all_open
-    - closed
-    - freed
-    - gifts
-    - guests
-    - inside
     - intro
-    - let_go
-    - open
-    - outside
-    - season
-    - served
-    - stuck
     - time
+    - season
+    - stuck
+    - freed
+    - let_go
+    - inside
+    - outside
+    - guests
+    - served
+    - gifts
+    - open
+    - closed
+    - all_open
     type: object
 description: How a villager behaves over one visit; see `world::visits`.
 properties:
@@ -133,7 +137,7 @@ properties:
     type: string
   friend_from_hearts:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   goodbye:
     type: string
@@ -165,26 +169,26 @@ properties:
   undecided:
     type: string
 required:
-- acquaintance
-- again
-- answer_first
-- answers
-- asked
-- deeds
-- facts
+- persona
+- interaction
+- scene
+- opening
 - first_steps
+- next_steps
+- answers
+- stranger
+- acquaintance
 - friend
 - friend_from_hearts
-- goodbye
-- interaction
-- next_steps
-- now
-- opening
-- persona
 - remembered
-- scene
-- staying
-- stranger
+- answer_first
+- now
+- again
+- asked
 - undecided
+- goodbye
+- staying
+- deeds
+- facts
 title: VisitPrompt
 type: object

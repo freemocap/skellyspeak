@@ -16,7 +16,9 @@ definitions:
         type: string
       wares:
         default: false
-        description: It asks what the learner would like to have, so naming something that is sold here is enough to ask for it.
+        description: |-
+          It asks what the learner would like to have, so naming something that is sold here is enough
+          to ask for it.
         type: boolean
     required:
     - say
@@ -32,7 +34,9 @@ definitions:
     additionalProperties: false
     properties:
       beats:
-        description: 'What they say, one message after the other. The first begins the visit and the last ends it, except where somebody is stuck: that visit ends once they are free.'
+        description: |-
+          What they say, one message after the other. The first begins the visit and the last ends it,
+          except where somebody is stuck: that visit ends once they are free.
         items:
           $ref: '#/definitions/Beat'
         type: array
@@ -43,7 +47,9 @@ definitions:
         description: It is told inside, where the things it is about are. Otherwise it is told at their door.
         type: boolean
       scene:
-        description: 'The same for the AI that speaks for them: what has happened, and what can be seen of it. May name {village}, {stock} and {menu}.'
+        description: |-
+          The same for the AI that speaks for them: what has happened, and what can be seen of it.
+          May name {village}, {stock} and {menu}.
         type: string
       shows:
         default: []
@@ -54,10 +60,10 @@ definitions:
         description: What is going on, for whoever is about to walk up. Interface text; {name} is the villager.
         type: string
     required:
-    - beats
     - id
-    - scene
     - title
+    - scene
+    - beats
     type: object
   VillagerStory:
     additionalProperties: false
@@ -75,21 +81,25 @@ definitions:
         default: null
         description: After the brambles have let go of their place, until the learner has decided what it asks.
       later:
-        description: After that, in turn. Whoever has a room is talked with in there, and the scenes that are told inside are told to anybody who comes in, whatever is still undecided at the door.
+        description: |-
+          After that, in turn. Whoever has a room is talked with in there, and the scenes that are told
+          inside are told to anybody who comes in, whatever is still undecided at the door.
         items:
           $ref: '#/definitions/StoryScene'
         type: array
       thorns:
-        description: While the brambles have their place, in turn. For whoever never lost theirs, while the brambles have anybody's.
+        description: |-
+          While the brambles have their place, in turn. For whoever never lost theirs, while the
+          brambles have anybody's.
         items:
           $ref: '#/definitions/StoryScene'
         type: array
       villager:
         type: string
     required:
-    - later
-    - thorns
     - villager
+    - thorns
+    - later
     type: object
   Wish:
     additionalProperties: false
@@ -114,25 +124,27 @@ definitions:
       villager:
         type: string
     required:
-    - about
-    - fact
     - id
-    - options
-    - scene
     - villager
+    - scene
+    - about
+    - options
+    - fact
     type: object
 properties:
   back:
     allOf:
     - $ref: '#/definitions/Beat'
-    description: 'What anybody says who is stuck: as the learner comes back to them, once their scene has run out, and when they are free at last.'
+    description: |-
+      What anybody says who is stuck: as the learner comes back to them, once their scene has run
+      out, and when they are free at last.
   rescued:
     $ref: '#/definitions/Beat'
   revision:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   villagers:
     items:
@@ -145,12 +157,12 @@ properties:
       $ref: '#/definitions/Wish'
     type: array
 required:
-- back
-- rescued
-- revision
 - schema_version
-- villagers
+- revision
+- back
 - waiting
+- rescued
+- villagers
 - wishes
 title: Stories
 type: object

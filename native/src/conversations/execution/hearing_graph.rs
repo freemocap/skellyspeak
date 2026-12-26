@@ -376,6 +376,7 @@ fn types(registry: &mut Registry) -> graph::Result<()> {
                             ("served", yes()),
                         ])),
                     ),
+                    ("served", list(text())),
                     (
                         "pending",
                         list(record([

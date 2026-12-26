@@ -35,7 +35,7 @@ it('never listens for a window close request', async () => {
   expect(native.listen.mock.calls.map(([name]) => name)).not.toContain('tauri://close-requested')
 })
 
-it('limits external navigation to the download page', () => {
+it('limits external navigation to the releases', () => {
   expect(capabilities.windows).toEqual(['main', 'ai'])
-  expect(capabilities.permissions).toEqual(['core:default', { identifier: 'opener:allow-open-url', allow: [{ url: 'https://docs.freemocap.org/skellyspeak/download' }] }])
+  expect(capabilities.permissions).toEqual(['core:default', { identifier: 'opener:allow-open-url', allow: [{ url: 'https://github.com/freemocap/skellyspeak/releases/*' }] }])
 })

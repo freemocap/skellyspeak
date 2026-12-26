@@ -95,11 +95,11 @@ definitions:
       top:
         $ref: '#/definitions/WorldPaint'
     required:
-    - bottom
-    - cut
-    - hair
     - skin
+    - hair
+    - cut
     - top
+    - bottom
     type: object
   RegionLook:
     additionalProperties: false
@@ -156,23 +156,23 @@ definitions:
       wall:
         $ref: '#/definitions/WallStyle'
     required:
+    - grass
+    - paving
+    - stone
+    - cliff
+    - wall
+    - paints
+    - roof
+    - roof_paint
+    - frame
     - accents
     - arched
     - chimneys
-    - cliff
-    - frame
-    - grass
+    - trees
+    - shrubs
     - lamp
     - landmark
-    - paints
-    - paving
-    - roof
-    - roof_paint
-    - shrubs
     - snowy_winter
-    - stone
-    - trees
-    - wall
     type: object
   Resident:
     additionalProperties: false
@@ -198,9 +198,9 @@ definitions:
         - string
         - 'null'
     required:
-    - look
-    - name
     - villager
+    - name
+    - look
     type: object
   RoofStyle:
     enum:
@@ -321,22 +321,24 @@ definitions:
         description: IANA name of the zone people there set their clocks by.
         type: string
     required:
-    - architecture_seed
-    - climate_biome
-    - coordinates
-    - default_language
-    - default_template
-    - default_variety
     - id
     - label
+    - coordinates
+    - time_zone
+    - default_language
+    - default_variety
+    - default_template
+    - climate_biome
+    - architecture_seed
     - local_flavor_tags
     - look
     - residents
-    - time_zone
     type: object
 properties:
   open_languages:
-    description: The languages whose villages are finished enough to settle in. Every other place is on the globe too, and says that it is coming.
+    description: |-
+      The languages whose villages are finished enough to settle in. Every other
+      place is on the globe too, and says that it is coming.
     items:
       type: string
     type: array
@@ -348,12 +350,12 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
 required:
+- schema_version
+- revision
 - open_languages
 - regions
-- revision
-- schema_version
 title: WorldRegions
 type: object

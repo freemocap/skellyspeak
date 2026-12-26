@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { layouts, walkableFrom } from '../../../tests/fixtures/town'
 import { TILE, canStand, groundAt, layTown, type TownPlan } from './town'
 import { hemIn, overgrow } from './thorns'
 import { postFor } from './post'
+
+// Some of these grow hundreds of villages, which takes a while on a busy computer.
+vi.setConfig({ testTimeout: 30_000 })
 
 type Layout = (typeof layouts)[number][1]
 

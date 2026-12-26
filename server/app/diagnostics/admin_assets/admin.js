@@ -376,6 +376,7 @@ var ReportTable = class {
     this.label = options.label;
     this.search = options.search;
   }
+  columns;
   rows = [];
   sortKey;
   descending;

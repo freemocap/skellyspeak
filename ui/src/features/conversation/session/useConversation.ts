@@ -2,11 +2,12 @@ import type { GuideAction } from '../../../components/learning/GuideActions'
 import { useSkillEvidenceStore } from '../../../state/learning/skill-evidence'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChatSummary, Settings, StoredTurn } from '../../../types'
-import type { Snapshot } from '../../../generated/contracts'
+import type { ConversationSnapshot, Snapshot } from '../../../generated/contracts'
 import { conversationTurns } from '../../../domain/conversation/conversation-view'
 import { replyState } from '../../../domain/conversation/reply-state'
 import { executeAction, nativeError, readWorkspace, selectedConversation } from '../../../platform/ipc/workspace'
 import { unreportedInput, type InputEvidence } from '../../../domain/learning/evidence/skills'
+import { learnedSince } from '../../../domain/learning/evidence/learned-since'
 import { reportFault } from '../../../platform/diagnostics/faults'
 import { useConversationSnapshot } from './useConversationSnapshot'
 
@@ -29,17 +30,13 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
   const observation = useConversationSnapshot(currentChatId, active)
   const { snapshot } = observation
   const turns = useMemo(() => snapshot ? conversationTurns(snapshot).map(t => ({ ...t, pendingText: '' })) : [], [snapshot?.messages, snapshot?.turns, snapshot?.connection])
-  // Reload skill evidence when settled snapshots advance (assessment, hearing, awards),
-  // while skipping redundant reloads on every streaming preview tick of a pending reply.
-  const evidenceKey = useMemo(() => {
-    if (!snapshot) return null
-    if (snapshot.turns.some(t => t.state === 'pending')) {
-      const turnStates = snapshot.turns.map(t => `${t.id}:${t.state}`).join(',')
-      return `pending|${snapshot.sessionId}|${snapshot.conversationId}|${snapshot.messages.length}|${turnStates}`
-    }
-    return `settled|${snapshot.sessionId}|${snapshot.conversationId}|${snapshot.revision}`
+  const seen = useRef<ConversationSnapshot | null>(null)
+  useEffect(() => {
+    if (!snapshot) return
+    const before = seen.current
+    seen.current = snapshot
+    if (learnedSince(before, snapshot)) useSkillEvidenceStore.getState().reload()
   }, [snapshot])
-  useEffect(() => { if (evidenceKey) useSkillEvidenceStore.getState().reload() }, [evidenceKey, currentChatId])
   const turnsRef = useRef<Turn[]>([])
   turnsRef.current = turns
   const chatIdRef = useRef<{ target: string; native: string; id: string } | null>(null)

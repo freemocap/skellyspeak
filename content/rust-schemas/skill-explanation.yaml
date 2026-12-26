@@ -11,9 +11,9 @@ definitions:
       title:
         type: string
     required:
-    - concept
     - subskill_id
     - title
+    - concept
     type: object
   Generation:
     additionalProperties: false
@@ -56,11 +56,11 @@ definitions:
           type: string
         type: array
     required:
-    - authorship
-    - generation
     - origin
-    - review
+    - authorship
     - sources
+    - generation
+    - review
     type: object
   Review:
     additionalProperties: false
@@ -72,9 +72,9 @@ definitions:
       status:
         $ref: '#/definitions/ReviewStatus'
     required:
+    - status
     - revision
     - scope
-    - status
     type: object
   ReviewStatus:
     enum:
@@ -92,7 +92,7 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   sections:
     items:
@@ -103,13 +103,13 @@ properties:
   title:
     type: string
 required:
-- explanation_language
-- introduction
-- provenance
-- revision
 - schema_version
-- sections
+- revision
 - skill_id
+- explanation_language
 - title
+- introduction
+- sections
+- provenance
 title: Explanation
 type: object

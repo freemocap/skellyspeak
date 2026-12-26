@@ -13,8 +13,8 @@ definitions:
         type: string
     required:
     - instructions
-    - none
     - option
+    - none
     type: object
   HearingEnough:
     additionalProperties: false
@@ -24,24 +24,33 @@ definitions:
         format: double
         type: number
       settles:
-        description: 'A yes to what was just asked: whether something is for them, whether it is taken, or which of several things it is.'
+        description: |-
+          A yes to what was just asked: whether something is for them, whether it is taken, or which of
+          several things it is.
         format: double
         type: number
       wants:
+        format: double
+        type: number
+      wants_again:
+        description: The same thing once more, when it stands in front of the learner already.
         format: double
         type: number
       wants_while_giving:
         format: double
         type: number
     required:
-    - hands_over
     - settles
+    - hands_over
     - wants
+    - wants_again
     - wants_while_giving
     type: object
   HearingPart:
     additionalProperties: false
-    description: What some of the words of a message are about, which has everything as its answers that a message can be about at that moment.
+    description: |-
+      What some of the words of a message are about, which has everything as its answers that a
+      message can be about at that moment.
     properties:
       instructions:
         type: string
@@ -53,8 +62,8 @@ definitions:
         type: string
     required:
     - instructions
-    - item
     - leaving
+    - item
     - none
     type: object
   HearingPlace:
@@ -82,8 +91,8 @@ definitions:
       instructions:
         type: string
     required:
-    - criteria
     - instructions
+    - criteria
     type: object
 properties:
   choice:
@@ -122,22 +131,22 @@ properties:
   where:
     $ref: '#/definitions/HearingPlace'
 required:
-- choice
-- enough
-- held
-- leaving
-- missing
+- setting
+- where
 - nothing
+- leaving
+- turn
 - offered
-- part
 - priced
+- held
+- missing
 - served
 - served_when_asked
-- setting
-- several
 - sold
 - sold_when_asked
-- turn
-- where
+- choice
+- several
+- part
+- enough
 title: HearingPrompt
 type: object

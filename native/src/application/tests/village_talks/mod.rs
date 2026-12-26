@@ -48,6 +48,53 @@ async fn something_for_the_square_said_aloud() {
     play("square-aloud").await;
 }
 
+/// Whatever has been played comes out of the save the way it was, and can be played again. The first line was
+/// taken back and sent once more, and the bread has been given away since.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_talk_comes_out_of_a_save_as_it_was() {
+    let here = tempfile::tempdir().unwrap();
+    let path = here.path().join("short.yaml");
+    let known = talks().join("talks/cafe-morning.yaml");
+    std::fs::copy(
+        known.with_extension("recorded.json"),
+        path.with_extension("recorded.json"),
+    )
+    .unwrap();
+    let mut played = stage::Talk::read(&known);
+    played.lines.truncate(3);
+    played.after = Default::default();
+    played.write(&path);
+    let save = stage::perform(&path, server::Mode::Replay, Some(1)).await;
+
+    let into = here.path().join("taken");
+    save::take(&save.path().join(stage::SAVE), &into);
+    let files = std::fs::read_dir(&into).unwrap();
+    let mut files = files.map(|entry| entry.unwrap().path());
+    let taken = files.find(|path| path.extension().is_some_and(|kind| kind == "yaml"));
+    let path = taken.unwrap();
+    let mut taken = stage::Talk::read(&path);
+    let words =
+        |talk: &stage::Talk| -> Vec<_> { talk.lines.iter().map(|line| line.say.clone()).collect() };
+    assert_eq!(words(&taken), words(&played));
+    let answers = server::Tape::read(&path.with_extension("recorded.json"));
+    let answers = answers.unwrap().answers.into_iter();
+    let heard = answers.filter(|answer| answer.operation == "conversation.hear-message");
+    assert_eq!(
+        heard.map(|answer| answer.turn).collect::<Vec<_>>(),
+        [1, 2, 3]
+    );
+    // What came of it is for whoever reads the talk to say.
+    taken.about = played.about.clone();
+    taken.lines = played.lines.clone();
+    taken.write(&path);
+    played.free.sort();
+    assert_eq!(
+        serde_json::to_value(&taken).unwrap(),
+        serde_json::to_value(&played).unwrap()
+    );
+    stage::play(&path, server::Mode::Replay).await;
+}
+
 /// Talks that are nobody else’s business: what somebody has really said, taken from their own save. They are
 /// played where they are, if there are any; see the README.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -59,9 +106,13 @@ async fn talks_of_ones_own() {
         .filter(|path| path.extension().is_some_and(|kind| kind == "yaml"))
         .collect();
     paths.sort();
+    // A program reads 32 keys at the same time at most, and every app here wants five for one message.
+    let seats = Arc::new(tokio::sync::Semaphore::new(6));
     let mut playing = tokio::task::JoinSet::new();
     for path in paths {
+        let seats = seats.clone();
         playing.spawn(async move {
+            let _seat = seats.acquire().await.unwrap();
             stage::play(&path, server::Mode::Replay).await;
             println!("{}", path.display());
         });

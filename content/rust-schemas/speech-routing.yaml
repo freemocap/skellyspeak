@@ -14,9 +14,9 @@ definitions:
         $ref: '#/definitions/Task'
     required:
     - allow_unlisted_languages
-    - languages
     - provider
     - task
+    - languages
     type: object
   Preferences:
     additionalProperties: false
@@ -58,13 +58,13 @@ properties:
     type: array
   version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
 required:
+- version
 - defaults
 - language_sets
 - models
 - sources
-- version
 title: Catalog
 type: object

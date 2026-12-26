@@ -385,6 +385,12 @@ pub(crate) fn for_turn(
                     .iter()
                     .flat_map(|message| &message.deeds)
                     .any(|deed| deed.kind == DeedKind::Offer),
+                served: said
+                    .iter()
+                    .flat_map(|message| &message.deeds)
+                    .filter(|deed| deed.kind == DeedKind::Order)
+                    .map(|deed| deed.item.clone())
+                    .collect(),
                 wish: deciding,
                 wares: playing.wares.clone(),
             };

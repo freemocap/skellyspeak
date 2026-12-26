@@ -1,11 +1,12 @@
 /** Advisory syntax metrics, not algorithmic complexity or a runtime cost estimate. */
-import ts from 'typescript'
+import * as ts from 'typescript/ast'
 import { readdir, readFile } from 'node:fs/promises'
 import { relative, resolve, join } from 'node:path'
+import { withSource } from './read-source.ts'
 
 export type FunctionMetric = { file:string; line:number; name:string; lines:number; decisions:number; maxNesting:number }
-export function measureFunctions(file:string, text:string): FunctionMetric[] {
-  const source=ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS)
+export const measureFunctions=(file:string, text:string): FunctionMetric[] => withSource(file,text,source=>measured(file,source))
+function measured(file:string, source:ts.SourceFile): FunctionMetric[] {
   const functions:FunctionMetric[]=[]
   function walk(node:ts.Node) {
     if (ts.isFunctionLike(node) && 'body' in node && node.body) {
@@ -18,15 +19,15 @@ export function measureFunctions(file:string, text:string): FunctionMetric[] {
         const logical=ts.isBinaryExpression(child)&&[ts.SyntaxKind.AmpersandAmpersandToken,ts.SyntaxKind.BarBarToken,ts.SyntaxKind.QuestionQuestionToken].includes(child.operatorToken.kind)
         if(branch||logical)decisions++
         const next=depth+(branch?1:0);maxNesting=Math.max(maxNesting,next)
-        ts.forEachChild(child,c=>body(c,next))
+        child.forEachChild(c=>body(c,next))
       }
       body(node.body,0)
       const start=source.getLineAndCharacterOfPosition(node.getStart(source)).line
       const end=source.getLineAndCharacterOfPosition(node.end).line
-      const name=node.name?.getText(source) ?? (ts.isVariableDeclaration(node.parent)?node.parent.name.getText(source):'<anonymous>')
+      const name=('name' in node?node.name?.getText(source):undefined) ?? (ts.isVariableDeclaration(node.parent)?node.parent.name.getText(source):'<anonymous>')
       functions.push({file,line:start+1,name,lines:end-start+1,decisions,maxNesting})
     }
-    ts.forEachChild(node,walk)
+    node.forEachChild(walk)
   }
   walk(source);return functions
 }

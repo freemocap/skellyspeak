@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::atomic::Ordering;
 
-const SAVE: &str = "talk.sqlite3";
+pub(super) const SAVE: &str = "talk.sqlite3";
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -40,6 +40,10 @@ pub(super) struct Talk {
 }
 
 impl Talk {
+    pub fn read(path: &Path) -> Self {
+        serde_yaml_ng::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    }
+
     pub fn write(&self, path: &Path) {
         std::fs::write(path, serde_yaml_ng::to_string(self).unwrap()).unwrap();
     }
@@ -98,7 +102,13 @@ struct Stage {
 }
 
 pub(super) async fn play(path: &Path, mode: Mode) {
-    let mut talk: Talk = serde_yaml_ng::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    perform(path, mode, None).await;
+}
+
+/// Plays a talk and leaves its save behind. The learner can take a line back once it is answered, and send it
+/// again: the `again`th.
+pub(super) async fn perform(path: &Path, mode: Mode, again: Option<usize>) -> tempfile::TempDir {
+    let mut talk = Talk::read(path);
     let recording = path.with_extension("recorded.json");
     let tape = match (Tape::read(&recording), mode) {
         (Some(tape), _) => tape,
@@ -107,15 +117,24 @@ pub(super) async fn play(path: &Path, mode: Mode) {
     };
     let server = Server::open(tape, mode).await;
     let mut stage = Stage::set(&talk, server).await;
+    // Nobody answers within the same second, and whoever reads a save goes by that.
+    let pause = Duration::from_secs(u64::from(again.is_some()));
     let first = stage.opens(mode).await;
+    tokio::time::sleep(pause).await;
     let mut wrong = Vec::new();
     for (nth, line) in talk.lines.iter_mut().enumerate() {
         if line.another_day {
             stage = stage.another_day().await;
         }
         stage.server.turn.store(nth + 1, Ordering::SeqCst);
-        let turn = stage.says(path, line).await;
+        let mut turn = stage.says(path, line, None).await;
         stage.settles(&turn).await;
+        if again == Some(nth + 1) {
+            tokio::time::sleep(pause).await;
+            turn = stage.says(path, line, Some(turn)).await;
+            stage.settles(&turn).await;
+        }
+        tokio::time::sleep(pause).await;
         if mode != Mode::Replay {
             // Whatever has been paid for is kept, however it goes on.
             stage.server.tape.lock().unwrap().write(&recording);
@@ -177,7 +196,7 @@ pub(super) async fn play(path: &Path, mode: Mode) {
     if mode == Mode::Trust {
         talk.after = after;
         talk.write(path);
-        return;
+        wrong.clear();
     }
     let missing = stage.server.missing.lock().unwrap().join(", ");
     assert!(
@@ -187,6 +206,8 @@ pub(super) async fn play(path: &Path, mode: Mode) {
         path.display(),
         wrong.join("\n")
     );
+    stage.rests().await;
+    stage.dir
 }
 
 impl Stage {
@@ -271,8 +292,16 @@ impl Stage {
         }
     }
 
+    /// Until nothing is going on in the app any more, so that it can be closed.
+    async fn rests(&self) {
+        while Arc::strong_count(&self.app) > 1 {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    }
+
     /// Closes the app and opens it again, from what is in its save.
     async fn another_day(self) -> Self {
+        self.rests().await;
         let Self {
             app,
             server,
@@ -280,9 +309,6 @@ impl Stage {
             chat,
             dir,
         } = self;
-        while Arc::strong_count(&app) > 1 {
-            tokio::time::sleep(Duration::from_millis(10)).await;
-        }
         drop(app);
         let app = Application::start(&dir.path().join(SAVE), None);
         server.serves(&app);
@@ -335,7 +361,8 @@ impl Stage {
         turn
     }
 
-    async fn says(&self, path: &Path, line: &Line) -> String {
+    /// Sends a line, or sends it in place of one that was sent before.
+    async fn says(&self, path: &Path, line: &Line, instead: Option<String>) -> String {
         let (text, input) = match (&line.say, &line.voice) {
             (Some(text), None) => (text.clone(), InputEvidence::default()),
             (None, Some(voice)) => {
@@ -356,11 +383,22 @@ impl Stage {
         if let Some(understood) = &line.understood {
             assert_eq!(&text, understood);
         }
-        self.execute(Action::SendMessage {
-            conversation_id: self.chat.conversation_id.clone(),
-            text,
-            expected_revision: self.conversation().revision,
-            input,
+        let conversation_id = self.chat.conversation_id.clone();
+        let expected_revision = self.conversation().revision;
+        self.execute(match instead {
+            None => Action::SendMessage {
+                conversation_id,
+                text,
+                expected_revision,
+                input,
+            },
+            Some(turn_id) => Action::ReviseTurn {
+                conversation_id,
+                turn_id,
+                text,
+                expected_revision,
+                input,
+            },
         })
     }
 
@@ -406,18 +444,24 @@ impl Stage {
     /// What is known about whatever has not worked out.
     fn why(&self, turn: &str) -> String {
         let store = self.app.lock().unwrap();
-        let runtime = &store.graph_runtime;
-        let seen = runtime.inspection(&store.connection, &self.chat.conversation_id, turn);
+        let (db, runtime) = (&store.connection, &store.graph_runtime);
+        let seen = runtime.inspection(db, &self.chat.conversation_id, turn);
         let seen = seen.unwrap().unwrap();
         let failed = seen
             .nodes
             .iter()
             .filter(|(_, state)| matches!(state, Disposition::Failed | Disposition::Unknown));
-        let failed = failed.map(|(node, _)| {
-            let attempts = serde_json::to_string(&seen.attempts.get(node)).unwrap();
-            format!("{node}: {attempts}")
-        });
-        failed.collect::<Vec<_>>().join("\n")
+        let mut known = vec![format!("{:?}", self.server.missing.lock().unwrap())];
+        for (node, _) in failed {
+            for attempt in seen.attempts.get(node).into_iter().flatten() {
+                let (engine, revision) = (&seen.engine, &seen.revision);
+                let back =
+                    crate::ai::inspection::attempt(db, engine, turn, revision, node, &attempt.id);
+                let back = back.unwrap();
+                known.push(format!("{node}: {:?} {:?}", back.outcome, back.evidence));
+            }
+        }
+        known.join("\n")
     }
 
     fn nodes(&self, turn: &str) -> Vec<String> {

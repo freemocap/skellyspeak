@@ -1,4 +1,5 @@
-import ts from 'typescript'
+import * as ts from 'typescript/ast'
+import { isQuotedText, withSource } from '../../../tools/read-source.ts'
 
 // Brand names, measurement symbols and diagnostic field identifiers retain
 // their exact spelling. This is not an exemption for user-facing prose.
@@ -7,7 +8,7 @@ const textAttributes = new Set(['title', 'placeholder', 'aria-label', 'aria-valu
 
 /** Inspect only rendered expressions: conditions, IDs and CSS are not prose. */
 function renderedLiterals(node: ts.Node): string[] {
-  if (ts.isStringLiteralLike(node)) return [node.text]
+  if (isQuotedText(node)) return [node.text]
   if (ts.isParenthesizedExpression(node)) return renderedLiterals(node.expression)
   if (ts.isConditionalExpression(node)) return [...renderedLiterals(node.whenTrue), ...renderedLiterals(node.whenFalse)]
   if (ts.isBinaryExpression(node)) {
@@ -19,7 +20,10 @@ function renderedLiterals(node: ts.Node): string[] {
 }
 
 export function checkUiSource(file: string, text: string, keys: ReadonlySet<string>): string[] {
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
+  return withSource(file, text, source => checkSource(file, source, keys))
+}
+
+function checkSource(file: string, source: ts.SourceFile, keys: ReadonlySet<string>): string[] {
   const errors: string[] = []
   const error = (node: ts.Node, message: string) => errors.push(`${file}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}: ${message}`)
   function checkText(node: ts.Node, values: string[]) {
@@ -43,7 +47,7 @@ export function checkUiSource(file: string, text: string, keys: ReadonlySet<stri
       const expression = ts.isJsxExpression(node.initializer) ? node.initializer.expression : node.initializer
       if (expression) checkText(node, renderedLiterals(expression))
     }
-    ts.forEachChild(node, visit)
+    node.forEachChild(visit)
   }
   visit(source)
   return errors

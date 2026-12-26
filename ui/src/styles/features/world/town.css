@@ -182,6 +182,8 @@
   .open-short { display: inline; }
   .town-prompt { bottom: var(--space-10); }
   .town[data-talking] .town-plate { visibility: hidden; }
+  /* At the bottom of a room there is space for one of them, and what can be done right here comes first. */
+  .town:has(.room-bar):has(.town-back, .town-prompt > *) .town-goal { visibility: hidden; }
 }
 @container world (max-width: 620px) { .town-time { display: none; } }
 @container world (max-width: 460px) {

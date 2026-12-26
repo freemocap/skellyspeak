@@ -211,6 +211,26 @@ fn coins_go_as_far_as_they_go() {
     assert_eq!(notation(&cafe.hear(&unsure, MODEL)), ["price coffee"]);
 }
 
+/// “Bread with my coffee”, to somebody who has brought the coffee already.
+#[test]
+fn a_second_one_has_to_be_ordered_clearly() {
+    let mut cafe = moment("cafe-day", "Un pan con mi café, por favor");
+    let heard = |cafe: &Moment, wants| {
+        let mut answers = answers(cafe, "order bread");
+        let coffee = [("wants", wants), ("no", 1.0 - wants)];
+        likely(&mut answers, "ware:coffee", &coffee);
+        notation(&cafe.hear(&answers, MODEL))
+    };
+    assert_eq!(cafe.reach.served, ["coffee"]);
+    assert_eq!(heard(&cafe, 0.67), ["order bread"]);
+    assert_eq!(heard(&cafe, 0.87), ["order bread", "order coffee"]);
+    // What it costs can be asked about all the same.
+    let price = hear(&cafe, "price coffee, asks");
+    assert_eq!(notation(&price), ["price coffee"]);
+    cafe.reach.served.clear();
+    assert_eq!(heard(&cafe, 0.67), ["order bread", "order coffee"]);
+}
+
 #[test]
 fn whoever_hands_something_over_has_to_order_clearly() {
     let cafe = moment("cafe-asked", "Este pan es para ti");

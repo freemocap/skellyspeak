@@ -255,7 +255,9 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
   }
 
   function isBusy(): boolean {
-    return pointers.size > 0 || goal !== null || coming !== null || Math.abs(speed.lon) + Math.abs(speed.lat) > 0.6 || stale
+    // At the beginning somebody walks on it, and then the brambles come.
+    const beginning = coming !== null && (!still || coming.seconds !== null)
+    return beginning || pointers.size > 0 || goal !== null || Math.abs(speed.lon) + Math.abs(speed.lat) > 0.6 || stale
   }
 
   function tick(now: number): void {
@@ -356,6 +358,8 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
   document.addEventListener('visibilitychange', run)
   window.addEventListener('blur', onBlur)
   window.addEventListener('focus', onFocus)
+  // A press only ever comes to a window in front, also where nobody says that it is there again.
+  window.addEventListener('pointerdown', onFocus, true)
 
   const aimAt = (place: Place, close: number) => over(place, orbit, close, covered, stage, ratio)
 
@@ -494,6 +498,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       document.removeEventListener('visibilitychange', run)
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener('pointerdown', onFocus, true)
       tags.clear()
     },
   }

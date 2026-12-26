@@ -14,6 +14,7 @@ import { Room } from '../Room'
 import { ScenePanel } from '../ScenePanel'
 import { SoundButton } from '../SoundButton'
 import { createTownEngine, type Target, type TownEngine } from '../town/engine'
+import { Grounds } from '../town/Grounds'
 import { DIRECTIONS } from '../town/keys'
 import { ROAD } from '../town/scenery'
 import { drawVillage, sceneryPlan } from '../town/studio'
@@ -56,6 +57,7 @@ export function HomeScene({ catalog, village, now, onReady, onFailed, onLeave, o
   const [beat, setBeat] = useState(0)
   const [open, setOpen] = useState(false)
   const [walked, setWalked] = useState(false)
+  const [away, setAway] = useState(false)
   const [busy, setBusy] = useState(false)
   const [greeting, setGreeting] = useState<string | null>(null)
   const neighbor = village.npcs.find(npc => npc.role === 'neighbor')!
@@ -69,7 +71,7 @@ export function HomeScene({ catalog, village, now, onReady, onFailed, onLeave, o
     if (!canvas.current || !layer.current) return
     let gone = false
     const made = createTownEngine({ canvas: canvas.current, layer: layer.current, events: {
-      near() {}, greeting: setGreeting, water() {}, away() {},
+      near() {}, greeting: setGreeting, water() {}, away: setAway,
       reached: target => { if (target.id === neighbor.id) setOpen(true) },
       walking: () => setWalked(true),
       step: () => playEffect({ kind: 'step', on: 'grass' }),
@@ -129,8 +131,7 @@ export function HomeScene({ catalog, village, now, onReady, onFailed, onLeave, o
   const { says, does } = BEATS[beat]
   const waiting = drawn && !open && !busy
   return <section ref={scene} className="world-scene town" aria-label={translatedName(tr.locale, village.name)}>
-    <div className="town-ground" onPointerUp={event => { if (event.target === canvas.current && !busy) { setOpen(false); engine?.walkTo(event.clientX, event.clientY) } }}>
-      <canvas ref={canvas} className="town-canvas" aria-hidden="true" />
+    <Grounds canvas={canvas} engine={engine} onPress={(x, y) => { if (busy) return; setOpen(false); engine?.walkTo(x, y) }}>
       <div className="town-labels"><div ref={layer} className="town-layer">
         {engine && drawn && village.npcs.map(npc => <div key={npc.id} className="town-pin person" ref={element => { engine.pin({ kind: 'villager', id: npc.id }, element) }}>
           {npc === neighbor && <button type="button" tabIndex={-1} aria-hidden="true" onClick={approach} />}
@@ -138,14 +139,15 @@ export function HomeScene({ catalog, village, now, onReady, onFailed, onLeave, o
             : greeting === npc.id && waiting && language && <span className="speech"><span lang={language.languageTag} dir={language.direction}>{language.greeting.text}</span></span>}
         </div>)}
       </div></div>
-    </div>
+    </Grounds>
     <header className="town-hud">
       <div className="world-chip town-plate"><strong>{translatedName(tr.locale, village.name)}</strong><span className="town-time">{tr('Your home village')}</span></div>
       <SoundButton />
       <button type="button" className="world-button home-skip" onClick={onSkip}>{tr('Skip')}</button>
     </header>
     {waiting && <button type="button" className="world-button town-goal" data-ready="" onClick={approach}><Glyph name="call" />{beat === 0 ? tr('See what {name} has found', { name }) : tr('Talk to {name}', { name })}</button>}
-    {waiting && !walked && <div className="town-prompt"><p className="scene-caption"><span className="by-pointer">{tr('Press where you want to walk, or use the arrow keys.')}</span><span className="by-touch">{tr('Tap where you want to walk.')}</span></p></div>}
+    {waiting && away && <button type="button" className="world-button town-back" onClick={() => engine?.lookBack()}><Glyph name="home" />{tr('Back to where you are')}</button>}
+    {waiting && !walked && !away && <div className="town-prompt"><p className="scene-caption"><span className="by-pointer">{tr('Press where you want to walk, or use the arrow keys.')}</span><span className="by-touch">{tr('Tap where you want to walk.')}</span></p></div>}
     {open && <ScenePanel label={name} shape="talk" stays onClose={close} onCover={setCovered} picture={<Room catalog={catalog} village={village} npc={neighbor} now={now} speaking={!busy} />}>
       <div className="dialogue">
         <header className="dialogue-who"><h2 className="world-heading">{name}</h2></header>

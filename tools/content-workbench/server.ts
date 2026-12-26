@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { chmodSync, readFileSync, renameSync, unlinkSync, writeFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import ts from 'typescript'
+import { withoutTypes } from '../read-source.ts'
 import { catalog, inspect, LIMIT, readEntry, repository, safePath } from './catalog.ts'
 
 export function save(root: string, path: string, text: string, expected: string) {
@@ -44,7 +44,7 @@ export function createWorkbench(root = repository) {
       }
       if (req.method === 'GET' && ['/client.js', '/layout.js', '/tree.js'].includes(url.pathname)) {
         res.setHeader('Content-Type', 'text/javascript; charset=utf-8')
-        res.end(ts.transpileModule(readFileSync(join(import.meta.dirname, url.pathname.slice(1).replace('.js', '.ts')), 'utf8'), {compilerOptions: {target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022}}).outputText); return
+        res.end(withoutTypes(readFileSync(join(import.meta.dirname, url.pathname.slice(1).replace('.js', '.ts')), 'utf8'))); return
       }
       if (req.method === 'GET' && url.pathname === '/style.css') { res.setHeader('Content-Type', 'text/css'); res.end(readFileSync(join(import.meta.dirname, 'style.css'))); return }
       if (req.method === 'GET' && url.pathname === '/api/catalog') { json(catalog(root)); return }

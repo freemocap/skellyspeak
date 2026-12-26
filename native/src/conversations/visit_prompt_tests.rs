@@ -107,6 +107,7 @@ fn next(cue: &Cue, answers: &[&str]) -> Purpose {
                 bag: vec![],
                 missing: vec![],
                 wares: vec![],
+                served: vec![],
                 pending: vec![],
                 deciding: None,
                 coins: 0,

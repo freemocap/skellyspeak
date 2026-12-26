@@ -5,7 +5,8 @@
     "skipLibCheck": true,
     "target": "es2022",
     "module": "nodenext",
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
   },
   "include": ["*.ts"]
 }

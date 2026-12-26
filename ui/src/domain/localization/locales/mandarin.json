@@ -155,7 +155,7 @@
   "Deletes all local data, including conversations, editable configuration files and saved keys, then closes the app.": "删除所有本地数据，包括对话、可编辑配置文件和已保存密钥，然后关闭应用。",
   "Describe them": "描述角色",
   "Describe them (optional), e.g. retired fisherman who distrusts tourists": "描述角色（可选），例如不信任游客的退休渔民",
-  "Desktop updates install in the app. Android updates open the APK download page. Development builds do not install updates.": "桌面更新在应用内安装。Android 更新会打开 APK 下载页面。开发版本不安装更新。",
+  "Desktop updates install in the app. Android updates download the APK. Development builds do not install updates.": "桌面更新在应用内安装。Android 更新会下载 APK。开发版本不安装更新。",
   "Detected audio activity": "检测到的音频活动",
   "Detection details": "检测详情",
   "Difficulty": "难度",

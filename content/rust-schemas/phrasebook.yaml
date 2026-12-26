@@ -45,12 +45,12 @@ definitions:
         description: Only what a variety says differently.
         type: object
     required:
-    - goods
-    - lines
-    - notes
-    - openers
     - review
+    - notes
+    - lines
+    - goods
     - things
+    - openers
     type: object
   PhrasebookLine:
     additionalProperties: false
@@ -91,8 +91,8 @@ definitions:
         description: Interface text; … marks where the learner's own word goes.
         type: string
     required:
-    - group
     - id
+    - group
     - meaning
     type: object
   PhrasebookSuggestions:
@@ -115,9 +115,9 @@ definitions:
           type: string
         type: array
     required:
+    - leaving
     - buying
     - giving
-    - leaving
     type: object
   PhrasebookThing:
     additionalProperties: false
@@ -134,7 +134,9 @@ definitions:
     type: object
   PhrasebookVariety:
     additionalProperties: false
-    description: Lines by phrase id, names of goods by shop item id and of things by theirs, and first lines by opener id.
+    description: |-
+      Lines by phrase id, names of goods by shop item id and of things by theirs, and first lines by
+      opener id.
     properties:
       goods:
         additionalProperties:
@@ -197,7 +199,7 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   suggestions:
     $ref: '#/definitions/PhrasebookSuggestions'
@@ -209,17 +211,17 @@ properties:
     description: The phrase that makes somebody new welcome.
     type: string
 required:
-- farewell
-- groups
-- languages
-- offer
-- openers
-- phrases
-- request
-- revision
 - schema_version
-- suggestions
-- things
+- revision
+- request
+- offer
 - welcome
+- farewell
+- suggestions
+- groups
+- phrases
+- things
+- openers
+- languages
 title: Phrasebook
 type: object

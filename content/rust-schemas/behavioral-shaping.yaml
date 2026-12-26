@@ -6,7 +6,7 @@ definitions:
     properties:
       post_repair_payoff_window_turns:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       rescue_triggers:
         $ref: '#/definitions/RescueTriggers'
@@ -17,10 +17,10 @@ definitions:
       step_up_triggers:
         $ref: '#/definitions/StepUpTriggers'
     required:
-    - post_repair_payoff_window_turns
-    - rescue_triggers
     - session_arc
+    - rescue_triggers
     - step_up_triggers
+    - post_repair_payoff_window_turns
     type: object
   EconomyRewardsPolicy:
     additionalProperties: false
@@ -28,69 +28,69 @@ definitions:
     properties:
       coins_per_finished_visit:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       coins_per_gift:
         description: Handing something over by saying so.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       coins_per_goodbye:
         description: Saying goodbye oneself, once at every visit.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       coins_per_inspection:
         description: Looking into what the AI did.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       coins_per_level_step:
         description: Added to a finished visit for each level above the easiest.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       coins_per_lookup:
         description: Asking what something means, how it works or how to say it.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       coins_per_message:
         description: A message that got an answer, whoever it was from.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       coins_per_new_heart:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       coins_per_practice:
         description: Saying something aloud in practice.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       coins_per_self_repair:
         description: Sending a changed version of an earlier message.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       coins_per_wish:
         description: Deciding something for a villager by saying it.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
-    - coins_per_finished_visit
-    - coins_per_gift
-    - coins_per_goodbye
-    - coins_per_inspection
-    - coins_per_level_step
-    - coins_per_lookup
     - coins_per_message
-    - coins_per_new_heart
-    - coins_per_practice
     - coins_per_self_repair
+    - coins_per_lookup
+    - coins_per_inspection
+    - coins_per_practice
     - coins_per_wish
+    - coins_per_goodbye
+    - coins_per_gift
+    - coins_per_new_heart
+    - coins_per_finished_visit
+    - coins_per_level_step
     type: object
   GrowthPolicy:
     additionalProperties: false
@@ -98,27 +98,27 @@ definitions:
     properties:
       friendship_xp_per_finished_visit:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       friendship_xp_per_heart:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       friendship_xp_per_understood_turn:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
-    - friendship_xp_per_finished_visit
     - friendship_xp_per_heart
     - friendship_xp_per_understood_turn
+    - friendship_xp_per_finished_visit
     type: object
   NearMissPolicy:
     additionalProperties: false
     properties:
       surface_when_within_percent:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
     - surface_when_within_percent
@@ -134,12 +134,12 @@ definitions:
         type: boolean
       starting_coins:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
-    - arrival_steps
     - scripted_arrival_enabled
     - starting_coins
+    - arrival_steps
     type: object
   QuietModePolicy:
     additionalProperties: false
@@ -151,24 +151,24 @@ definitions:
       enabled:
         type: boolean
     required:
+    - enabled
     - allow_text_and_listening_checkin
     - counts_toward_streak
-    - enabled
     type: object
   RescueTriggers:
     additionalProperties: false
     properties:
       consecutive_struggle_turns:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       discarded_recordings_in_turn:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       hints_used_in_turn:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
     - consecutive_struggle_turns
@@ -180,13 +180,13 @@ definitions:
     properties:
       max_turn:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type:
         - integer
         - 'null'
       min_turn:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       target_band:
         $ref: '#/definitions/TurnChallengeBand'
@@ -201,56 +201,56 @@ definitions:
         type: boolean
       gesture_friendship_bonus:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       target_language_discount_percent:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       target_language_friendship_bonus:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
     - gesture_assisted_allowed
-    - gesture_friendship_bonus
     - target_language_discount_percent
     - target_language_friendship_bonus
+    - gesture_friendship_bonus
     type: object
   SoftReentryPolicy:
     additionalProperties: false
     properties:
       async_event_min_hours_away:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       friction_sessions_for_warmup:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       gap_days_for_warmup:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       warmup_target_band:
         $ref: '#/definitions/TurnChallengeBand'
       warmup_turns:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
-    - async_event_min_hours_away
-    - friction_sessions_for_warmup
     - gap_days_for_warmup
-    - warmup_target_band
+    - friction_sessions_for_warmup
     - warmup_turns
+    - warmup_target_band
+    - async_event_min_hours_away
     type: object
   StepUpTriggers:
     additionalProperties: false
     properties:
       consecutive_independent_turns:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
     - consecutive_independent_turns
@@ -262,16 +262,16 @@ definitions:
       left_for_their_own_talk:
         description: The last patches around somebody. Only what they understand themselves lets go of those.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       whole_visit_at_least:
         description: Patches of thorns that a finished visit lets go of, whatever was judged of its replies.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
-    - left_for_their_own_talk
     - whole_visit_at_least
+    - left_for_their_own_talk
     type: object
   TransparencyCommitment:
     additionalProperties: false
@@ -285,9 +285,9 @@ definitions:
       summary:
         type: string
     required:
-    - learner_inspectable
-    - no_deception
     - open_book
+    - no_deception
+    - learner_inspectable
     - summary
     type: object
   TurnChallengeBand:
@@ -303,7 +303,7 @@ definitions:
     properties:
       coin_amount:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       id:
         type: string
@@ -313,10 +313,10 @@ definitions:
         format: double
         type: number
     required:
-    - coin_amount
     - id
     - label
     - probability
+    - coin_amount
     type: object
   VariableRewardsPolicy:
     additionalProperties: false
@@ -329,8 +329,8 @@ definitions:
       enabled:
         type: boolean
     required:
-    - drop_table
     - enabled
+    - drop_table
     type: object
   VisitPolicy:
     additionalProperties: false
@@ -339,33 +339,33 @@ definitions:
       goodbye_after:
         description: Saying goodbye after more replies than this was taking leave of a visit, and pays.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       guide_replies:
         description: For whoever runs the welcome center.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       next_level_after:
         description: Finished and mostly understood visits at one level before the next is offered.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       replies:
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
       resume_within_hours:
         description: Coming back within this time continues a visit that was not over yet.
         format: uint32
-        minimum: 0.0
+        minimum: 0
         type: integer
     required:
-    - goodbye_after
-    - guide_replies
-    - next_level_after
     - replies
+    - guide_replies
     - resume_within_hours
+    - next_level_after
+    - goodbye_after
     type: object
 properties:
   difficulty_pacing:
@@ -386,7 +386,7 @@ properties:
     type: string
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   shop_pricing:
     $ref: '#/definitions/ShopPricingPolicy'
@@ -401,20 +401,20 @@ properties:
   visits:
     $ref: '#/definitions/VisitPolicy'
 required:
+- schema_version
+- revision
+- policy_id
+- transparency
 - difficulty_pacing
+- onboarding
+- visits
+- soft_reentry
+- shop_pricing
+- thorns
 - economy_rewards
 - growth
 - near_miss
-- onboarding
-- policy_id
-- quiet_mode
-- revision
-- schema_version
-- shop_pricing
-- soft_reentry
-- thorns
-- transparency
 - variable_rewards
-- visits
+- quiet_mode
 title: BehavioralShapingPolicy
 type: object

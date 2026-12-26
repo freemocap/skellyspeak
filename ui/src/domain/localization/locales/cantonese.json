@@ -142,7 +142,7 @@
   "Deletes all local data, including conversations, editable configuration files and saved keys, then closes the app.": "刪除所有本機資料，包括對話、可編輯設定檔同已儲存金鑰，然後關閉應用程式。",
   "Describe them": "描述呢位夥伴",
   "Describe them (optional), e.g. retired fisherman who distrusts tourists": "描述呢位夥伴（選填），例如：唔信任遊客嘅退休漁民",
-  "Desktop updates install in the app. Android updates open the APK download page. Development builds do not install updates.": "桌面版更新會喺應用程式內安裝。Android 更新會開啟 APK 下載頁。開發版本唔會安裝更新。",
+  "Desktop updates install in the app. Android updates download the APK. Development builds do not install updates.": "桌面版更新會喺應用程式內安裝。Android 更新會下載 APK。開發版本唔會安裝更新。",
   "Detected audio activity": "偵測到嘅音訊活動",
   "Detection details": "偵測詳情",
   "Difficulty": "難度",

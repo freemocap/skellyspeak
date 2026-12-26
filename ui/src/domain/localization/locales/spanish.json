@@ -155,7 +155,7 @@
   "Deletes all local data, including conversations, editable configuration files and saved keys, then closes the app.": "Elimina todos los datos locales, incluidas conversaciones, archivos de configuración editables y claves guardadas, y cierra la aplicación.",
   "Describe them": "Describe a la persona",
   "Describe them (optional), e.g. retired fisherman who distrusts tourists": "Describe a la persona (opcional), p. ej., pescador jubilado que desconfía de los turistas",
-  "Desktop updates install in the app. Android updates open the APK download page. Development builds do not install updates.": "Las actualizaciones de escritorio se instalan en la aplicación. En Android se abre la descarga del APK. Las versiones de desarrollo no instalan actualizaciones.",
+  "Desktop updates install in the app. Android updates download the APK. Development builds do not install updates.": "Las actualizaciones de escritorio se instalan en la aplicación. En Android se descarga el APK. Las versiones de desarrollo no instalan actualizaciones.",
   "Detected audio activity": "Actividad de audio detectada",
   "Detection details": "Detalles de detección",
   "Difficulty": "Dificultad",

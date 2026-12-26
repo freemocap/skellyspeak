@@ -66,6 +66,8 @@ pub(crate) struct Reach {
     /// Other things there are, which they have not.
     pub missing: Vec<String>,
     pub wares: Vec<Ware>,
+    /// What the learner has been served at this visit.
+    pub served: Vec<String>,
     pub pending: Vec<Pending>,
     pub deciding: Option<Deciding>,
     pub coins: i64,

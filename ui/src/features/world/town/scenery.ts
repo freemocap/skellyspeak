@@ -13,6 +13,7 @@ import { CLEAR } from '../art/palette'
 import { glaze, type Sprite } from '../art/pixels'
 import { dressingStage, underBrambles, type StageItem } from '../art/stage'
 import { HUSHED, hush } from '../art/thorns'
+import { growWilds, type Wilds } from './wilds'
 
 /** A village drawn and ready to be put on screen. */
 
@@ -61,6 +62,8 @@ export interface Scenery {
   road: readonly Tile[]
   /** Where whoever is stuck at a closed place is waiting, by the place. */
   stuck: ReadonlyMap<string, Tile>
+  /** What lies around it. Around a room there is only the dark. */
+  wilds: Wilds | null
   /** Set for a room: where whoever it belongs to stands, and where to stand to talk with them. */
   indoors?: { keeper: Tile; meet: Tile }
 }
@@ -124,11 +127,14 @@ function hold(tiles: Uint8Array, { width, height }: TownMap): (x: number, y: num
   return (x, y) => {
     const u = x / TILE - 0.5 + (noise2(x / 9, y / 9, 71) - 0.5) * 1.4
     const v = y / TILE - 0.5 + (noise2(x / 9, y / 9, 72) - 0.5) * 1.4
+    // Out at sea they lose it again.
+    const out = Math.max(0, (v + 0.5 - height) / 2)
+    if (out >= 1) return 0
     const [left, top] = [Math.floor(u), Math.floor(v)]
     const [across, down] = [u - left, v - top]
     const upper = has(left, top) * (1 - across) + has(left + 1, top) * across
     const lower = has(left, top + 1) * (1 - across) + has(left + 1, top + 1) * across
-    return Math.max(0, Math.min(1, (upper * (1 - down) + lower * down - 0.25) / 0.5))
+    return Math.max(0, Math.min(1, (upper * (1 - down) + lower * down - 0.25) / 0.5)) * (1 - out)
   }
 }
 
@@ -144,6 +150,17 @@ function* fading(pictures: readonly Sprite[], held: (x: number, y: number) => nu
     }
   }
 }
+
+/** What is looked through many times a second, picked out once. */
+export const pickedOut = (things: readonly Thing[]): Pick<Scenery, 'lights' | 'glows' | 'smokes' | 'fountains' | 'swayers' | 'veilers'> => ({
+  lights: things.filter(thing => thing.light > 0),
+  glows: things.filter(thing => thing.glow !== null),
+  smokes: things.filter(thing => thing.smoke !== null),
+  fountains: things.filter(thing => thing.key.startsWith('fountain')),
+  swayers: things.filter(thing => thing.sway > 0 && thing.box.height < 26),
+  // Thorns are everywhere, so lower ones than anything else let the learner be seen.
+  veilers: things.filter(thing => thing.box.height > (thing.flowering ? 20 : 34)),
+})
 
 export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<void>): Promise<Scenery> {
   const { look, seed, snowy } = plan
@@ -185,6 +202,8 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
     }
   }
   const waterBounds = wRight < 0 ? null : { left: wLeft, top: wTop, width: wRight - wLeft + 1, height: wBottom - wTop + 1 }
+  await breathe()
+  const wilds = growWilds(map)
   const signs = areas(map, things, thing => thing.sign)
   // Nobody visits a closed place. They talk with whoever is stuck there.
   for (const { slotId, thorns } of map.plots) if (thorns) signs.delete(slotId)
@@ -193,31 +212,5 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
   const out: Plot[] = hemmed && beyond ? [{ slotId: ROAD, archetypeId: ROAD, x: 0, y: 0, tier: 1, door: hemmed.edge, stop: hemmed.edge, foot: standAt(beyond) }] : []
   if (hemmed) signs.set(ROAD, { ...standAt(hemmed.edge), box: { left: -26, top: -30, width: 52, height: 40 } })
   const sites = areas(map, things, thing => CENTREPIECES.some(kind => thing.key.startsWith(kind)))
-  const lights = things.filter(thing => thing.light > 0)
-  const glows = things.filter(thing => thing.glow !== null)
-  const smokes = things.filter(thing => thing.smoke !== null)
-  const fountains = things.filter(thing => thing.key.startsWith('fountain'))
-  const swayers = things.filter(thing => thing.sway > 0 && thing.box.height < 26)
-  const veilers = things.filter(thing => thing.box.height > (thing.flowering ? 20 : 34))
-  return {
-    road: hemmed?.road ?? [],
-    map: out.length > 0 ? { ...map, plots: [...map.plots, ...out] } : map,
-    signs,
-    sites: new Map([...signs, ...sites]),
-    land: toCanvas(land),
-    bare,
-    waves: ground.waves.map(toCanvas),
-    waterBounds,
-    things,
-    lights,
-    glows,
-    smokes,
-    fountains,
-    swayers,
-    veilers,
-    air,
-    overgrown: tiles,
-    entry,
-    stuck,
-  }
+  return { road: hemmed?.road ?? [], map: out.length > 0 ? { ...map, plots: [...map.plots, ...out] } : map, signs, sites: new Map([...signs, ...sites]), land: toCanvas(land), bare, waves: ground.waves.map(toCanvas), waterBounds, things, ...pickedOut(things), air, overgrown: tiles, entry, stuck, wilds }
 }

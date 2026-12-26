@@ -7,15 +7,15 @@ properties:
     type: array
   schema_version:
     format: uint32
-    minimum: 0.0
+    minimum: 0
     type: integer
   source_explanation_languages:
     additionalProperties:
       type: string
     type: object
 required:
-- bundled_explanation_languages
 - schema_version
+- bundled_explanation_languages
 - source_explanation_languages
 title: GuidePolicy
 type: object

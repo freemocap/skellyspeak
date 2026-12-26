@@ -1534,3 +1534,26 @@ A message to a villager has two operations more than before, for hearing what it
 In the finished desktop build, driven through its window with the recorded talk, the application's own share of the wait until an answer is asked for
 is about 0.4 s at the first line and 0.75 s at the fifth. **So something still grows**, by some 0.08 s a line. It is not the engine; the projections
 for the screen are the next place to look. Also not measured: a phone, and a workspace with years of talks.
+
+### Reading about the learner only when something was learned — the same day
+
+**Implemented and verified on Windows.** In a real session of 25 messages the screen read `get_skill_evidence` 930 times and `get_language_totals`
+1,101 times, at 74 ms and 36 ms each. That was 96 % of a log of 4.7 MB. The native cache could not help: it is right to forget
+everything at every write, and the application takes some forty steps for a message.
+
+The follow-up of 2026-10-10 left these reads alone, because suppressing them by guessing at the state of nodes risks stale results. What decides now is
+`ui/src/domain/learning/evidence/learned-since.ts`, and it does not guess in either direction:
+
+- Results about the learner are published in the same transaction that adopts the step they come from. So evidence is read again when a step whose
+  operation belongs to `learning` has come out, whatever its node is called, and when a message begins, ends, is replaced or is taken away.
+- A change of the workspace that this conversation has taken no step for was made elsewhere, and is read as before: the last message to somebody
+  else can still be assessed after the learner has walked on.
+- Left out is only what this conversation has done itself without learning anything.
+
+| Reads for one message, recorded talks in the real app | Before | After |
+| --- | ---: | ---: |
+| `get_skill_evidence` | 37 | 7 or 8 |
+| `get_language_totals` | 44 | 13 to 16 |
+
+After every line of two talks, and after leaving, what the screen had read last was the same as a fresh read, byte for byte. One of the reads in the
+table is that check. The numbers before are the means of the session.

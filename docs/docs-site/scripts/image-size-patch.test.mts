@@ -12,7 +12,7 @@ const docs = resolve(scripts, '..')
 const installed = join(docs, 'node_modules/image-size')
 const patchScript = join(scripts, 'image-size-patch.mts')
 
-function box(type: string, payload = Buffer.alloc(0)): Buffer {
+function box(type: string, payload = Buffer.alloc(0)): Buffer<ArrayBuffer> {
   const header = Buffer.alloc(8)
   header.writeUInt32BE(8 + payload.length)
   header.write(type, 4, 'ascii')

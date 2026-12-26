@@ -9,7 +9,7 @@ import { toCanvas } from '../art/canvas'
 import { person, skelly } from '../art/people'
 import { hushed } from '../art/thorns'
 import { NOTHING_COVERED, type Covered } from '../covered'
-import { COMPANY, aim, aimRoom, fitLens, fitRoom, glide, within, type Lens } from './camera'
+import { aim, aimRoom, glide, lensAt, roomZooms, villageZooms, within, type Lens, type Zooms } from './camera'
 import { AGAIN, arrivingFolk, figureSheet, live, settledFolk, type Folk } from './folk'
 import { lampStrength } from './light'
 import { driftInPlace, stayAround, type Mote, type MoteKind } from './motes'
@@ -74,9 +74,14 @@ export interface TownEngine {
   /** Moves the view along with a hand on the ground, in CSS pixels. It stays there until
    * the learner goes somewhere or `lookBack` returns to them. */
   drag: (across: number, down: number) => void
+  /** Let go of while it was moving, in CSS pixels a second: it runs on a little. */
+  fling: (across: number, down: number) => void
   lookBack: () => void
   /** Closer to a place on the screen, or farther off, a step at a time. Returns false at the limit. */
   zoom: (closer: boolean, clientX: number, clientY: number) => boolean
+  /** The same by any amount, as two fingers go apart. It comes to rest once they `let go`. */
+  pinch: (by: number, clientX: number, clientY: number) => void
+  letGo: () => void
   /** Walk up to somebody or something, which is then `reached`. `unasked` when nobody
    * pressed anything for it. */
   approach: (target: Target, unasked?: boolean) => void
@@ -105,8 +110,11 @@ const HERO = 'hero'
 /** How close counts as being with somebody, in world pixels. */
 const TOGETHER = 30
 const AT_DOOR = 20
-/** How many steps closer than usual the view can come. */
-const CLOSEST = 3
+/** How quickly the view comes to rest at a closeness, and how quickly it stops running on, for each second. */
+const SETTLING = 15
+const STOPPING = 4.6
+/** Two fingers can go this far past the closest and the farthest. It comes back when they let go. */
+const GIVE = 1.12
 /** How far running water carries, in tiles. */
 const EARSHOT = 9
 const EARSHOT_SQ = EARSHOT * EARSHOT
@@ -162,9 +170,15 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   let lastWaterScenery: Scenery | null = null
   let lastWaterX = Number.NaN
   let lastWaterY = Number.NaN
-  /** Where the view was dragged to, by its top left corner, and how much closer than usual. */
+  /** Where the view was moved to by hand, by its top left corner, and how fast it runs on, in world pixels a second. */
   let looked: Point | null = null
+  let running: Point | null = null
+  /** How near the view can be here, how much nearer than usual it wants to be, and the place on the screen that
+   * stays where it is while it gets there. */
+  let zooms: Zooms = { least: 1, usual: 1, most: 1 }
   let closer = 0
+  let holding: Point | null = null
+  let pinching = false
   let isAway = false
   let turn: Turn | null = null
   let leaving: (() => void) | null = null
@@ -182,7 +196,42 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   const world = () => ({ width: (scenery?.map.width ?? 1) * TILE, height: (scenery?.map.height ?? 1) * TILE })
   const unit = () => lens.zoom / ratio
   const covered = (): Covered => { const scale = Math.max(0.01, unit()); return { left: panel.left / scale, right: panel.right / scale, bottom: panel.bottom / scale } }
-  const focus = () => { lens = (scenery?.indoors ? fitRoom : fitLens)({ width: canvas.width, height: canvas.height }, world(), closer); pins.scale(unit()) }
+  const device = () => ({ width: canvas.width, height: canvas.height })
+  const wanted = () => Math.max(zooms.least, Math.min(zooms.most, zooms.usual + closer))
+  const focus = () => {
+    zooms = scenery?.indoors ? roomZooms(device(), world()) : villageZooms(device(), world(), ratio)
+    lens = lensAt(device(), wanted())
+    pins.scale(unit())
+  }
+  /** A view that was moved by hand, as far as that goes. */
+  const look = (corner: Point) => { looked = within(corner, lens, world(), covered(), scenery?.indoors !== undefined) }
+  /** Takes the view to this closeness. Whatever is at a place on the screen, in device pixels, stays there. */
+  const bring = (zoom: number, at: Point) => {
+    const from = looked ?? camera
+    const corner = { x: from.x + at.x / lens.zoom - at.x / zoom, y: from.y + at.y / lens.zoom - at.y / zoom }
+    lens = lensAt(device(), zoom)
+    pins.scale(unit())
+    // A view that follows somebody goes on doing that.
+    if (looked) look(corner)
+    camera = looked ?? corner
+  }
+  const placeOn = (clientX: number, clientY: number): Point => { const box = canvas.getBoundingClientRect(); return { x: (clientX - box.left) * ratio, y: (clientY - box.top) * ratio } }
+  /** Comes to rest at a closeness, and runs on after a push. */
+  const settleView = (seconds: number) => {
+    if (!pinching && lens.zoom !== wanted()) {
+      const left = wanted() - lens.zoom
+      const there = still || Math.abs(left) < 0.02
+      bring(there ? wanted() : lens.zoom + left * (1 - Math.exp(-seconds * SETTLING)), holding ?? { x: canvas.width / 2, y: canvas.height / 2 })
+      if (there) fillAir()
+    }
+    if (looked && running) {
+      const before = looked
+      look({ x: looked.x + running.x * seconds, y: looked.y + running.y * seconds })
+      const slower = Math.exp(-seconds * STOPPING)
+      running = { x: running.x * slower, y: running.y * slower }
+      if (Math.hypot(running.x, running.y) < 6 || (looked.x === before.x && looked.y === before.y)) running = null
+    }
+  }
   const placeOf = (target: Target): Point | null => {
     if (target.kind === 'villager') return folk.find(entry => entry.id === target.id)?.walker ?? captives.find(entry => entry.id === target.id)?.at ?? null
     const plot = scenery?.map.plots.find(entry => entry.slotId === target.id)
@@ -249,7 +298,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     const target = !seen ? { x: hero.x, y: hero.y - 12 }
       : company?.kind === 'villager' ? { x: (hero.x + seen.x) / 2, y: (hero.y + seen.y) / 2 - lift } : { x: seen.x, y: seen.y - lift }
     if (scenery?.indoors) return aimRoom(lens, world(), target, covered())
-    return aim(lens, world(), target, covered(), company?.kind === 'villager' ? COMPANY : undefined)
+    return aim(lens, target, covered(), company?.kind === 'villager')
   }
 
   function step(seconds: number): void {
@@ -285,6 +334,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
 
     if ((lookDue -= seconds) <= 0) { lookDue = 0.12; lookAround() }
 
+    settleView(seconds)
     camera = still || looked ? framing() : glide(camera, framing(), seconds)
     const hides = covered()
     const away = looked !== null && (hero.x < camera.x || hero.y < camera.y || hero.x > camera.x + lens.width - hides.right || hero.y - 24 > camera.y + lens.height - hides.bottom)
@@ -369,8 +419,8 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     for (const thing of scenery.veilers) {
       const middle = thing.x + thing.box.left + thing.box.width / 2
       // Thorns are everywhere, so they let the learner be seen as soon as they touch them.
-      const [tall, wide, before] = thing.flowering ? [20, 5, 0] : [34, -1, 1]
-      const behind = thing.box.height > tall && hero.y <= thing.y - before && hero.y > thing.y + thing.box.top + 12 && Math.abs(hero.x - middle) < thing.box.width / 2 + wide
+      const [wide, before] = thing.flowering ? [5, 0] : [-1, 1]
+      const behind = hero.y <= thing.y - before && hero.y > thing.y + thing.box.top + 12 && Math.abs(hero.x - middle) < thing.box.width / 2 + wide
       const now = veils.get(thing.key) ?? 1
       const wanted = behind ? 0.42 : 1
       if (now === wanted) continue
@@ -511,6 +561,8 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   document.addEventListener('visibilitychange', run)
   window.addEventListener('blur', onBlur)
   window.addEventListener('focus', onFocus)
+  // A press only ever comes to a window in front, also where nobody says that it is there again.
+  window.addEventListener('pointerdown', onFocus, true)
 
   const settle = (point: Tile): Tile => canStand(scenery!.map, point.x, point.y) ? point : nearestStand(scenery!.map, point) ?? scenery!.entry
 
@@ -548,7 +600,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       const start = door ? settle(door) : from === 'road' && !still ? next.map.arrival : settle(next.entry)
       hero = newWalker(start, HERO_PACE, from === 'road' ? 'up' : 'down')
       if (from === 'road' && !still) sendTo(next.map, hero, next.entry)
-      looked = null; closer = 0; panel = NOTHING_COVERED
+      looked = null; running = null; closer = 0; holding = null; pinching = false; panel = NOTHING_COVERED
       errand = null; joining = null; speaking = null; company = null; watched = null; nearby = null; pointed = null; greeted = null; jolt = null; mark = null; turn = null
       motes = []; folk = []; captives = []
       // Whatever is still in the air was earned all the same.
@@ -657,26 +709,37 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       if (sendTo(scenery.map, hero, tileAt(at))) mark = { ...standAt(hero.route[hero.route.length - 1] ?? tileAt(at)), age: 0 }
     },
     drag(across, down) {
-      // A room is all in view, or follows whoever walks about in it.
-      if (!scenery || scenery.indoors) return
+      if (!scenery) return
+      running = null
       const from = looked ?? camera
-      looked = within({ x: from.x - across / unit(), y: from.y - down / unit() }, lens, world())
+      look({ x: from.x - across / unit(), y: from.y - down / unit() })
     },
-    lookBack() { looked = null },
+    fling(across, down) { if (looked && !still) running = { x: -across / unit(), y: -down / unit() } },
+    lookBack() { looked = null; running = null; holding = null },
     zoom(nearer, clientX, clientY) {
       if (!scenery) return false
-      const wanted = Math.max(0, Math.min(CLOSEST, closer + (nearer ? 1 : -1)))
-      if (wanted === closer) return false
-      closer = wanted
-      if (scenery.indoors) { focus(); return true }
-      const box = canvas.getBoundingClientRect()
-      const at = { x: (clientX - box.left) * ratio, y: (clientY - box.top) * ratio }
-      const held = { x: camera.x + at.x / lens.zoom, y: camera.y + at.y / lens.zoom }
-      focus()
-      // Whatever is under the pointer stays there.
-      looked = within({ x: held.x - at.x / lens.zoom, y: held.y - at.y / lens.zoom }, lens, world())
-      fillAir()
+      const before = wanted()
+      const target = Math.max(zooms.least, Math.min(zooms.most, Math.round(before) + (nearer ? 1 : -1)))
+      const nextCloser = target - zooms.usual
+      if (nextCloser === closer && Math.abs(target - before) < 1e-6) return false
+      closer = nextCloser
+      holding = placeOn(clientX, clientY)
+      running = null
+      looked ??= camera
       return true
+    },
+    pinch(by, clientX, clientY) {
+      if (!scenery) return
+      pinching = true
+      running = null
+      looked ??= camera
+      holding = placeOn(clientX, clientY)
+      bring(Math.max(zooms.least / GIVE, Math.min(zooms.most * GIVE, lens.zoom * by)), holding)
+    },
+    letGo() {
+      if (!pinching) return
+      pinching = false
+      closer = Math.max(zooms.least, Math.min(zooms.most, Math.round(lens.zoom))) - zooms.usual
     },
     approach(target, unasked = false) {
       if (!goTo(target)) return
@@ -730,6 +793,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       document.removeEventListener('visibilitychange', run)
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener('pointerdown', onFocus, true)
       pins.clear()
     },
   }

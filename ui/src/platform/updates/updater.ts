@@ -1,5 +1,5 @@
-const DOWNLOAD_URL = 'https://docs.freemocap.org/skellyspeak/download'
-/// Desktop installs signed updates; Android links to the download page.
+const RELEASES_URL = 'https://github.com/freemocap/skellyspeak/releases/latest'
+/// Desktop installs signed updates; Android downloads its package in the browser.
 /// iOS updates are delivered by TestFlight or the App Store.
 
 import { invoke, isTauri } from '../ipc/tauri'
@@ -18,7 +18,7 @@ export interface InstallableUpdate extends Common {
   install: (onProgress?: (downloaded: number, total: number | null) => void) => Promise<void>
 }
 
-/// Mobile: open the docs download page so the user can install it.
+/// Mobile: download the package in the browser, for the user to install.
 export interface DownloadableUpdate extends Common {
   kind: 'download'
   url: string
@@ -46,6 +46,7 @@ async function getUpdateChannel(): Promise<UpdateChannel> {
 
 interface LatestRelease {
   version: string
+  /// The package for this device, or the release’s page if it has none.
   url: string
   notes: string
 }
@@ -111,10 +112,10 @@ async function checkMobile(currentVersion: string): Promise<DownloadableUpdate |
     version: latest.version,
     currentVersion,
     notes: latest.notes,
-    url: DOWNLOAD_URL,
+    url: latest.url,
     open: async () => {
       const { openUrl } = await import('@tauri-apps/plugin-opener')
-      await openUrl(DOWNLOAD_URL)
+      await openUrl(latest.url)
     },
   }
 }
@@ -125,10 +126,10 @@ export async function appVersion(): Promise<string> {
   return getVersion()
 }
 
-/// Open the public downloads page in the system browser.
+/// Open the page with everything there is to download in the system browser.
 export async function openDownloads(): Promise<void> {
   const { openUrl } = await import('@tauri-apps/plugin-opener')
-  await openUrl(DOWNLOAD_URL)
+  await openUrl(RELEASES_URL)
 }
 
 /// Restart into the freshly installed version. Desktop only — nothing else

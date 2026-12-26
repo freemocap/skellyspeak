@@ -14,8 +14,6 @@ lines:
     does: { order coffee: 'Me pones un cafecito' }
   - say: 'Con leche. ¿Y cuánto cuesta el helado?'
     turn: answered
-    # A small model has named the same skill twice, which the app does not take.
-    fails: [attribution]
   - say: 'No, gracias, es mucho. Mira, traje un pan. Es para ti'
     turn: done
     does: { gift warm-loaf: 'traje un pan' }
