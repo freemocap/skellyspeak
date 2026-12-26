@@ -69,13 +69,39 @@ const LOST = labels(['dont-understand'])
 const BOOK = ''
 
 describe('a conversation in the village', () => {
-  it('says who it is with and what it is about, and nothing else', async () => {
-    const { reply } = await talk(GUIDE)
+  it('says who it is with and what it is about, and nothing else once all places are open', async () => {
+    const { reply } = await talk(GUIDE, { tiers: { cafe: 1, workshop: 1, garden: 1 } })
     const top = () => screen.getByRole('banner').textContent
     const said = `${nameOf('guide')}${nameOf('guide')} has never met a skeleton.`
     expect(top()).toBe(said)
     await reply()
     expect(top()).toBe(said)
+  })
+
+  it('shows dynamic wilderness traveler scene titles in the talk header without crashing', async () => {
+    stand = createWorldStandIn({ villages: ['oaxaca-valley'] })
+    const wildSnapshot = () => {
+      const snap = structuredClone(stand.snapshot)
+      const npc = snap.villages[0].npcs.find(entry => entry.id === KEEPER)!
+      npc.displayName = 'Paco'
+      npc.romanizedName = null
+      npc.talk = { ...npc.talk, scene: '{name} is swaying in a brightly striped hammock.' }
+      return snap
+    }
+    answerNative((command, args) => {
+      if (command === 'get_snapshot') return { languages: bundledLanguages }
+      const result = stand.answer(command, args)
+      if (command === 'get_world_snapshot') return wildSnapshot()
+      if (command === 'open_npc_conversation' && result && typeof result === 'object') {
+        return { ...(result as Record<string, unknown>), snapshot: wildSnapshot() }
+      }
+      return result
+    })
+    await loadLanguages()
+    await useWorldStore.getState().load()
+    await act(async () => { await useWorldStore.getState().talkTo('village-1', KEEPER, { inside: false, errand: null, difficulty: null }) })
+    render(<I18nProvider locale="english"><TalkHead replies={0} moment={QUIET} tools={null} whole={false} expanded={false} onExpand={vi.fn()} onLeave={vi.fn()} /></I18nProvider>)
+    expect(screen.getByRole('banner')).toHaveTextContent('Paco is swaying in a brightly striped hammock.')
   })
 
   it('shows on a phone what they are talking about, because the room is out of sight there', async () => {
@@ -189,14 +215,16 @@ describe('over the thorns', () => {
     expect(screen.getByRole('banner')).toHaveTextContent(`${nameOf('barista')} is stuck in the café.`)
     for (let gone = 0; gone < thorns; gone += 1) {
       expect([marks('bloom'), marks('thorn')]).toEqual([gone, thorns - gone])
-      expect(screen.getByRole('button', { name: `Thorns: ${gone} of ${thorns} patches gone` })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: `Brambles: ${gone} of ${thorns} patches gone` })).toBeInTheDocument()
       expect(offered()).not.toEqual(expect.arrayContaining(goodbyes))
       await reply()
     }
-    // Then they are free, and that is the end of it, whatever they have in mind next.
-    expect(marks('thorn') + marks('bloom')).toBe(0)
+    // Then they are free: the hedge stays fully bloomed in the header with a ready-to-clear status.
+    expect([marks('bloom'), marks('thorn')]).toEqual([thorns, 0])
     expect(screen.getByRole('banner')).toHaveTextContent(`${nameOf('barista')} is stuck in the café.`)
-    expect(screen.getByText(`The thorns let go of ${nameOf('barista')}.`)).toBeInTheDocument()
+    expect(screen.getByText(`${templates.location_archetypes.find(place => place.id === 'cafe')!.tiers[0].name} is ready to open.`)).toBeInTheDocument()
+    expect(screen.getByText('Close the chat to push back the brambles.')).toBeInTheDocument()
+    expect(screen.getByText(`The brambles let go of ${nameOf('barista')}.`)).toBeInTheDocument()
     // Something to say to that, which lets them say what it is like.
     const relief = screen.getByRole('button', { name: /^¡Felicidades!/ })
     fireEvent.click(relief)
@@ -207,8 +235,23 @@ describe('over the thorns', () => {
     expect(offered()).toEqual([...goodbyes, BOOK])
   })
 
-  it('is no matter for whoever is free', async () => {
-    await talk(GUIDE)
+  it('shows and charges bramble progress across buildings when guide replies spill over', async () => {
+    const { reply } = await talk(GUIDE, { asleep: true })
+    const plaza = templates.location_archetypes.find(place => place.id === 'plaza')!
+    const shop = templates.location_archetypes.find(place => place.id === 'shop')!
+    expect([marks('bloom'), marks('thorn')]).toEqual([0, plaza.thorns])
+    await reply()
+    expect([marks('bloom'), marks('thorn')]).toEqual([1, plaza.thorns - 1])
+    expect(screen.getByText(`Brambles loosened: ${plaza.tiers[0].name} (1/${plaza.thorns})`)).toBeInTheDocument()
+    expect(screen.getByText('+1 charged')).toBeInTheDocument()
+    // Second reply spills over to the next closed building once the square reaches `left_for_their_own_talk`.
+    await reply()
+    expect(screen.getByText(`Brambles loosened: ${shop.tiers[0].name} (1/${shop.thorns})`)).toBeInTheDocument()
+    expect(screen.getByText('+2 charged')).toBeInTheDocument()
+  })
+
+  it('is no matter once every place in the village is open', async () => {
+    await talk(GUIDE, { tiers: { cafe: 1, workshop: 1, garden: 1 } })
     expect(marks('thorn') + marks('bloom')).toBe(0)
   })
 })

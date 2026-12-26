@@ -474,6 +474,7 @@ export function createGlobeEngine({ canvas, atlas, planet, events, bars }: {
       goal = newOrbit(steady(lat - 8), home)
       // As long as they take, so that nothing has come to rest before they have it all.
       rate = 5 / seconds
+      stale = true
       run()
     },
     turn(east, north) {

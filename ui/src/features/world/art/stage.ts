@@ -70,7 +70,7 @@ export function snowed(source: Sprite, seed: number, depth: number): Sprite {
 /** The picture for one building plot at one tier; also used for the upgrade panel. */
 export function plotBuilding(plot: Pick<Plot, 'archetypeId'>, tier: number, look: RegionLook, order: number, seed: number, snowy: boolean, wishes: Wishes = {}): Building | null {
   const kind = PLACES[plot.archetypeId]
-  if (tier < 1) return vacantLot(seed + order, RAMPS[look.frame])
+  if (tier < 1 || plot.archetypeId === 'lot') return vacantLot(seed + order, RAMPS[look.frame])
   if (!kind) return null
   const cloth = kind === 'shop' ? awningCloth(wishes) : undefined
   const drawn = building(kind, tier, { ...buildingLook(look, plot.archetypeId, order), ...cloth ? { accent: cloth } : {} }, seed + order)

@@ -24,8 +24,8 @@ const BEATS = [
   { says: 'There you are! The road is gone. Brambles, all around us, since last night.', does: 'Continue' },
   { says: 'Dew is supposed to make them let go. Here, try it!', does: 'Pour the dew' },
   { says: 'Nothing. They only let go where somebody is understood in a language that is not their own, and here we all speak the same one.', does: 'Continue' },
-  { says: 'But look at you! You are all bones: thorns find nothing to hold on to. You can walk right through.', does: 'Continue' },
-  { says: 'Go and find people whose language is new to you. Every time one of them understands you, thorns will let go.', does: 'Walk into the thorns' },
+  { says: 'But look at you! You are all bones: the brambles find nothing to hold on to. You can walk right through.', does: 'Continue' },
+  { says: 'Go and find people whose language is new to you. Every time one of them understands you, the brambles will let go.', does: 'Walk into the brambles' },
 ] as const
 const DROPS = 3
 /** How far off everybody else spends the day, in tiles. */

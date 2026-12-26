@@ -132,10 +132,8 @@ pub(crate) fn claim_reward_events(
     store.config.language(&target)?;
     claim(&mut store.connection, &target, &ids)
 }
-pub(crate) fn credits(context: &Value) -> Result<Vec<Value>> {
-    let events: Vec<RewardEvent> = context
-        .get("rewardEvents")
-        .cloned()
+pub(crate) fn credits_from_events(raw: Option<Value>) -> Result<Vec<Value>> {
+    let events: Vec<RewardEvent> = raw
         .map(serde_json::from_value)
         .transpose()?
         .unwrap_or_default();

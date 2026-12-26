@@ -3,6 +3,8 @@
 - **Status:** Implemented behavior and verification results, 2026-12-25. The two currencies and the
   beginning are described in [07](07-babel-brambles-step-2.md), talks and rooms in
   [08](08-talks-that-make-sense.md), and what is done by saying it in [09](09-say-it-and-it-happens.md).
+- **The way there is new since then:** the globe with its postcards has become a world to walk through, with 6,884 places by chance, camps in the wild, and brambles
+  of three patches a place. That is in [14, step 1](14-step-1-built.md) and [10](10-a-world-of-villages.md); what is said about the globe and the number of patches below is older.
 - **Replaces:** the staged roadmap in [03](03-agent-handoff-game-infrastructure.md) as the
   account of where things stand. [01](01-vision-and-behavioral-architecture.md) remains the vision.
 - **Open so far:** the Spanish and Arabic villages (Oaxaca, Andalusia, the Levant, the Maghreb).

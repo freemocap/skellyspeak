@@ -116,7 +116,7 @@ fn whoever_is_stuck_knows_how_far_the_thorns_are_gone() {
     assert!(facts[0].starts_with("It is ") && facts[0].ends_with(" in Oaxaca Valley."));
     let has = |facts: &[String], part: &str| facts.iter().any(|fact| fact.contains(part));
     assert!(has(&facts, "at your own place, the village square."));
-    assert!(has(&facts, "0 of 7 patches of thorns have let go so far."));
+    assert!(has(&facts, "0 of 3 patches of thorns have let go so far."));
     assert!(has(&facts, "Free of thorns: the welcome center (Itzel)."));
     assert!(has(
         &facts,
@@ -125,7 +125,7 @@ fn whoever_is_stuck_knows_how_far_the_thorns_are_gone() {
     assert!(!has(&facts, "since you two began to talk"));
     understand(&workspace, &chat.conversation_id, 0..2);
     let facts = known(&workspace, &chat);
-    assert!(has(&facts, "2 of 7 patches of thorns have let go so far."));
+    assert!(has(&facts, "2 of 3 patches of thorns have let go so far."));
     assert!(has(&facts, "began to talk: 2, at the village square."));
 }
 

@@ -12,6 +12,7 @@ mod doing;
 mod earning;
 mod knowing;
 mod levels;
+mod overland;
 mod rooms;
 mod spending;
 mod telling;

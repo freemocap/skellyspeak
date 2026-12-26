@@ -16,6 +16,7 @@ pub mod guides;
 pub(crate) mod hearing;
 pub(crate) mod lines;
 pub mod phrasebook;
+pub mod places;
 pub mod practice;
 mod skill_conversation;
 mod skill_navigation;
@@ -23,6 +24,8 @@ pub mod skills;
 pub mod speech;
 pub mod stories;
 pub mod support;
+pub mod tongues;
+pub mod wild;
 pub mod world;
 pub mod world_look;
 mod world_validation;
@@ -87,6 +90,11 @@ pub struct Registry {
     village_templates: world::VillageTemplates,
     phrasebook: phrasebook::Phrasebook,
     stories: stories::Stories,
+    wild_catalog: wild::WildCatalog,
+    written_places: places::WrittenPlaces,
+    chance_places: places::ChancePlaces,
+    place_gazetteer: places::PlaceGazetteer,
+    tongues: tongues::Tongues,
     behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy,
     language_support: support::SupportPolicy,
     #[serde(skip)]
@@ -146,6 +154,21 @@ impl Registry {
     }
     pub fn stories(&self) -> &stories::Stories {
         &self.stories
+    }
+    pub fn wild_catalog(&self) -> &wild::WildCatalog {
+        &self.wild_catalog
+    }
+    pub fn written_places(&self) -> &places::WrittenPlaces {
+        &self.written_places
+    }
+    pub fn chance_places(&self) -> &places::ChancePlaces {
+        &self.chance_places
+    }
+    pub fn place_gazetteer(&self) -> &places::PlaceGazetteer {
+        &self.place_gazetteer
+    }
+    pub fn tongues(&self) -> &tongues::Tongues {
+        &self.tongues
     }
     pub fn behavioral_shaping(&self) -> &behavioral_shaping::BehavioralShapingPolicy {
         &self.behavioral_shaping

@@ -1,6 +1,6 @@
 about: >-
   Diego is stuck in his café. The learner has no time for coffee now, which is no goodbye, and what they brought does not fit
-  through the thorns. The first line is written already.
+  through the thorns. The first line is written already. With the third line he is free, and the visit is over.
 region: oaxaca-valley
 with: barista
 level: absolute_zero
@@ -9,14 +9,9 @@ bag: [warm-loaf]
 lines:
   - say: 'Sí, aquí estoy. ¿Qué pasó?'
     turn: answered
-  - say: 'Más lento por favor, soy principiante'
-    turn: lost
   - say: 'No hay tiempo para café, hay que sacarte de aquí'
     turn: answered
   - say: 'Tengo hambre también. Toma este pan'
     turn: done
     does: { refused warm-loaf: 'Toma este pan' }
-  - say: Ahorita regreso, voy por ayuda. Adiós
-    turn: leaving
-    does: { goodbye: 'Adiós' }
-after: { bag: [warm-loaf], open: false, free: [plaza, welcome] }
+after: { bag: [warm-loaf], open: false, free: [cafe, plaza, welcome] }

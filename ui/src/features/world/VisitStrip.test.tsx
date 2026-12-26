@@ -58,11 +58,11 @@ describe('over a chat', () => {
     await useWorldStore.getState().talkTo('village-1', KEEPER)
     const keeper = show()
     expect(strip()).toHaveTextContent(`${name} needs a new awning.`)
-    expect(screen.queryByRole('button', { name: /^Thorns: / })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Brambles: / })).not.toBeInTheDocument()
     keeper.unmount()
     await useWorldStore.getState().talkTo('village-1', 'village-1:barista')
     show('contact-village-1:barista')
-    expect(screen.getByRole('button', { name: /^Thorns: 0 of / })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Brambles: 0 of / })).toBeInTheDocument()
   })
 
   it('leads back to the village they live in', async () => {

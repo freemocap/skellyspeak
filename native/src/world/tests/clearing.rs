@@ -59,13 +59,13 @@ fn a_new_village_is_shut_in_except_for_its_welcome_center() {
     assert_eq!(
         all,
         [
-            ("plaza", 7, 0),
-            ("shop", 5, 0),
-            ("workshop", 6, 0),
-            ("home", 5, 0),
-            ("garden", 7, 0),
+            ("plaza", 3, 0),
+            ("shop", 3, 0),
+            ("workshop", 3, 0),
+            ("home", 3, 0),
+            ("garden", 3, 0),
             ("welcome", 0, 1),
-            ("cafe", 6, 0),
+            ("cafe", 3, 0),
         ]
     );
     // Everybody is there, stuck where they belong, and only the next one can be heard.
@@ -93,14 +93,15 @@ fn one_understood_reply_is_one_patch_and_three_are_not_a_village() {
     let square = place(&village, "plaza").slot_id.clone();
     assert_eq!(guide.clears.as_deref(), Some(square.as_str()));
     let chat = talk(&workspace, &village.id, &guide.id).conversation_id;
-    for nth in 1..=3 {
-        understood(&workspace, &chat, 1);
-        let village = here(&workspace);
-        assert_eq!(place(&village, "plaza").cleared, nth);
-        // Looking again clears nothing more.
-        assert_eq!(place(&here(&workspace), "plaza").cleared, nth);
-    }
+    understood(&workspace, &chat, 1);
     let village = here(&workspace);
+    assert_eq!(place(&village, "plaza").cleared, 1);
+    // Looking again clears nothing more.
+    assert_eq!(place(&here(&workspace), "plaza").cleared, 1);
+    // The last patches wait for the square's own talk.
+    understood(&workspace, &chat, 2);
+    let village = here(&workspace);
+    assert_eq!(place(&village, "plaza").cleared, 1);
     assert!(!village.awake);
     assert_eq!(cleared(&village).len(), 6, "nothing is open yet");
     assert_eq!(role(&village, "guide").talk.understood, 3);
@@ -114,7 +115,7 @@ fn a_place_opens_with_its_last_patch_and_the_next_drop_goes_further() {
     let village = found_asleep(&workspace, "oaxaca-valley", None);
     let mateo = role(&village, "greeter-neighbor").id.clone();
     let chat = talk(&workspace, &village.id, &mateo).conversation_id;
-    understood(&workspace, &chat, 6);
+    understood(&workspace, &chat, 2);
     assert!(!here(&workspace).awake);
     understood(&workspace, &chat, 3);
     let village = here(&workspace);
@@ -150,11 +151,11 @@ fn the_last_patches_around_somebody_wait_for_a_talk_with_them() {
         .filter(|place| place.tier == 0)
         .map(|place| place.thorns - place.cleared)
         .collect();
-    assert_eq!(left, [4; 5]);
-    // It takes their own four replies, and then they are free.
+    assert_eq!(left, [2; 5]);
+    // It takes their own two replies, and then they are free.
     let keeper = role(&village, "shopkeeper").id.clone();
     let chat = talk(&workspace, &village.id, &keeper).conversation_id;
-    understood(&workspace, &chat, 3);
+    understood(&workspace, &chat, 1);
     assert!(!role(&here(&workspace), "shopkeeper").free);
     understood(&workspace, &chat, 1);
     assert!(role(&here(&workspace), "shopkeeper").free);
@@ -182,7 +183,7 @@ fn whoever_is_stuck_and_talked_with_comes_first() {
 
 /// What was understood is judged by an AI, which can be turned off or out of reach.
 #[test]
-fn a_whole_visit_clears_three_patches_even_when_nobody_judged_it() {
+fn a_whole_visit_clears_two_patches_even_when_nobody_judged_it() {
     let (_dir, workspace) = world();
     let village = found_asleep(&workspace, "oaxaca-valley", None);
     let mateo = role(&village, "greeter-neighbor").id.clone();
@@ -192,13 +193,17 @@ fn a_whole_visit_clears_three_patches_even_when_nobody_judged_it() {
         assert_eq!(place(&here(&workspace), "plaza").cleared, 0);
         answer(&workspace, &chat, turn);
     }
-    assert_eq!(place(&here(&workspace), "plaza").cleared, 3);
-    // Verdicts that come in late count only as far as they go beyond that.
+    assert_eq!(place(&here(&workspace), "plaza").cleared, 2);
+    assert!(!here(&workspace).awake);
+    // Verdicts that come in late count only as far as they go beyond that, opening the square on the third.
     for (nth, turn) in turns.into_iter().enumerate() {
         effort(&workspace, &chat, "partner_understood", turn);
-        let gone = place(&here(&workspace), "plaza").cleared;
-        assert_eq!(gone, [3, 3, 3, 4, 5][nth], "{turn}");
+        let total = place(&here(&workspace), "plaza").cleared
+            + place(&here(&workspace), "shop").cleared
+            + place(&here(&workspace), "home").cleared;
+        assert_eq!(total, [2, 2, 3, 4, 5][nth], "{turn}");
     }
+    assert!(here(&workspace).awake);
 }
 
 /// Only a visit with somebody who is stuck goes on for as long as it takes.
@@ -211,7 +216,7 @@ fn staying_to_talk_without_being_understood_clears_nothing_more() {
     for nth in 0..9 {
         answer(&workspace, &chat, &format!("turn-{nth}"));
     }
-    assert_eq!(place(&here(&workspace), "plaza").cleared, 3);
+    assert_eq!(place(&here(&workspace), "plaza").cleared, 1);
 }
 
 #[test]
@@ -225,7 +230,7 @@ fn a_visit_that_went_well_brings_no_more_than_it_was_understood() {
         effort(&workspace, &chat, "partner_understood", turn);
         here(&workspace);
     }
-    assert_eq!(place(&here(&workspace), "plaza").cleared, 3);
+    assert_eq!(place(&here(&workspace), "plaza").cleared, 1);
 }
 
 /// How many patches a place has is content, and may come to be fewer than somebody has cleared.
@@ -236,7 +241,7 @@ fn a_place_that_needs_fewer_patches_than_are_gone_is_open() {
     thorns::clear(&workspace.connection, &village.id, &["plaza"]);
     let keeper = role(&village, "shopkeeper").id.clone();
     let chat = talk(&workspace, &village.id, &keeper).conversation_id;
-    understood(&workspace, &chat, 5);
+    understood(&workspace, &chat, 3);
     assert!(role(&here(&workspace), "shopkeeper").free);
     // As it was when the shop had more of them.
     workspace

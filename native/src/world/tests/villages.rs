@@ -245,7 +245,7 @@ fn every_open_place_has_villagers_who_open_on_a_valid_scene() {
         .iter()
         .filter(|region| world.open(&region.default_language))
         .collect();
-    assert_eq!(open.len(), 4);
+    assert_eq!(open.len(), 8);
     for region in open {
         let village = found(&workspace, &region.id, None);
         assert_eq!(village.npcs.len(), 7);

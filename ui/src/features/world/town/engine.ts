@@ -77,8 +77,8 @@ export interface TownEngine {
   /** Let go of while it was moving, in CSS pixels a second: it runs on a little. */
   fling: (across: number, down: number) => void
   lookBack: () => void
-  /** Closer to a place on the screen, or farther off, a step at a time. */
-  zoom: (closer: boolean, clientX: number, clientY: number) => void
+  /** Closer to a place on the screen, or farther off, a step at a time. Returns false at the limit. */
+  zoom: (closer: boolean, clientX: number, clientY: number) => boolean
   /** The same by any amount, as two fingers go apart. It comes to rest once they `let go`. */
   pinch: (by: number, clientX: number, clientY: number) => void
   letGo: () => void
@@ -717,11 +717,16 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     fling(across, down) { if (looked && !still) running = { x: -across / unit(), y: -down / unit() } },
     lookBack() { looked = null; running = null; holding = null },
     zoom(nearer, clientX, clientY) {
-      if (!scenery) return
-      closer = Math.max(zooms.least, Math.min(zooms.most, Math.round(wanted()) + (nearer ? 1 : -1))) - zooms.usual
+      if (!scenery) return false
+      const before = wanted()
+      const target = Math.max(zooms.least, Math.min(zooms.most, Math.round(before) + (nearer ? 1 : -1)))
+      const nextCloser = target - zooms.usual
+      if (nextCloser === closer && Math.abs(target - before) < 1e-6) return false
+      closer = nextCloser
       holding = placeOn(clientX, clientY)
       running = null
       looked ??= camera
+      return true
     },
     pinch(by, clientX, clientY) {
       if (!scenery) return

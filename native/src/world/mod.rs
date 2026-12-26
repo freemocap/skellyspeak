@@ -10,6 +10,8 @@ mod facts;
 pub(crate) mod hearing;
 mod here;
 mod levels;
+pub mod overland;
+pub mod ring;
 mod said;
 mod scenes;
 pub mod snapshot;
@@ -26,7 +28,7 @@ use crate::configuration::{
     phrasebook::Phrasebook,
     stories::SceneProp,
     world::{VillageTemplates, WorldRegions},
-    world_look::PersonLook,
+    world_look::{PersonLook, RegionLook},
 };
 use crate::model::Difficulty;
 use deeds::{DeedView, Ware};
@@ -163,10 +165,15 @@ pub struct VillageView {
     pub region_id: String,
     pub template_id: String,
     pub name: String,
+    /// `"village"`, `"sight"`, or `"flag"`.
+    pub kind: String,
+    pub seed: u32,
     pub language_id: String,
     pub variety_id: String,
     pub globe_lat: f64,
     pub globe_lon: f64,
+    pub look: RegionLook,
+    pub time_zone: String,
     /// The level somebody met here now would talk at.
     pub difficulty: Difficulty,
     /// The one after it, once visits have gone well enough to offer it.
@@ -229,6 +236,7 @@ pub struct BehavioralStateView {
     pub last_active_at: Option<String>,
     pub last_repaired_construct_id: Option<String>,
     pub repair_payoff_turns_remaining: u32,
+    pub ring_pace_days: u32,
     pub updated_at: String,
 }
 
@@ -245,6 +253,7 @@ pub struct WorldSnapshot {
     /// The last things the learner did by saying them, newest first.
     pub recent_deeds: Vec<DeedView>,
     pub behavioral_state: BehavioralStateView,
+    pub overland: overland::OverlandSnapshot,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -293,6 +302,24 @@ pub struct UpgradeBuildingResult {
     pub snapshot: WorldSnapshot,
     pub slot_id: String,
     pub new_tier: u32,
+    pub coins_spent: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BuildOnLotInput {
+    pub village_id: String,
+    pub slot_id: String,
+    pub archetype_id: String,
+    pub action_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BuildOnLotResult {
+    pub snapshot: WorldSnapshot,
+    pub slot_id: String,
+    pub archetype_id: String,
     pub coins_spent: u32,
 }
 

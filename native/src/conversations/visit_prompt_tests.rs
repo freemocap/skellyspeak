@@ -123,6 +123,7 @@ fn next(cue: &Cue, answers: &[&str]) -> Purpose {
         ]),
         decision: Some("The awning is {item} now.".into()),
         stuck: false,
+        goodbye_tip: None,
     }))
 }
 

@@ -97,6 +97,16 @@ const MAP: Tune = {
   drums: '........',
 }
 
-export const TUNES: Readonly<Record<string, Tune>> = { 'oaxaca-valley': VALLEY, 'andalusia-coast': COAST, 'levant-hills': HILLS, 'maghreb-oasis': OASIS, map: MAP }
+export const TUNES: Readonly<Record<string, Tune>> = {
+  'oaxaca-valley': VALLEY,
+  'andalusia-coast': COAST,
+  'levant-hills': HILLS,
+  'maghreb-oasis': OASIS,
+  'provence-village': COAST,
+  'quebec-harbor': VALLEY,
+  'new-england-harbor': VALLEY,
+  'cotswolds-green': COAST,
+  map: MAP,
+}
 /** Places that have no music of their own yet hear the map's. */
 export const tuneOf = (regionId: string): Tune => TUNES[regionId] ?? MAP

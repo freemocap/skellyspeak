@@ -29,9 +29,9 @@ const FADE_MS = 180
 
 const away = (side: 'left' | 'right') => `translateX(${side === 'left' ? '-104%' : '104%'})`
 
-/** Two banks of cloud that close over one place and part over the next, while it is
+/** Clouds or a closing circle over one place before opening on the next, while it is
  * being drawn behind them. The page starts closed, so nothing half-drawn shows. */
-export function Passage({ ref, first }: { ref: Ref<PassageHandle>; first: Heading | null }) {
+export function Passage({ ref, first, mode = 'clouds' }: { ref: Ref<PassageHandle>; first: Heading | null; mode?: 'clouds' | 'circle' }) {
   const root = useRef<HTMLDivElement>(null)
   const [heading, setHeading] = useState<Heading | null>(null)
   const shown = heading ?? first
@@ -46,12 +46,19 @@ export function Passage({ ref, first }: { ref: Ref<PassageHandle>; first: Headin
       if (element.animate) {
         const running = reducedMotion()
           ? [element.animate(closing ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: 'both' })]
-          : BANKS.map(({ depth, side, wait }) => {
-            const bank = element.querySelector(`.${depth}.${side}`)!
-            const path = [{ transform: away(side) }, { transform: 'none' }]
-            // Leaving, the near bank goes first.
-            return bank.animate(closing ? path : path.reverse(), closing ? { ...CLOSE, delay: wait, fill: 'both' } : { ...OPEN, delay: 150 - wait, fill: 'both' })
-          })
+          : mode === 'circle'
+            ? [element.animate(
+                closing
+                  ? [{ clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(150% at 50% 50%)' }]
+                  : [{ clipPath: 'circle(150% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)' }],
+                { duration: closing ? 320 : 380, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'both' },
+              )]
+            : BANKS.map(({ depth, side, wait }) => {
+              const bank = element.querySelector(`.${depth}.${side}`)!
+              const path = [{ transform: away(side) }, { transform: 'none' }]
+              // Leaving, the near bank goes first.
+              return bank.animate(closing ? path : path.reverse(), closing ? { ...CLOSE, delay: wait, fill: 'both' } : { ...OPEN, delay: 150 - wait, fill: 'both' })
+            })
         await Promise.all(running.map(animation => animation.finished))
         element.dataset.state = closing ? 'closed' : 'open'
         running.forEach(animation => animation.cancel())
@@ -61,10 +68,10 @@ export function Passage({ ref, first }: { ref: Ref<PassageHandle>; first: Headin
       cover: async to => { setHeading(to); await slide(true) },
       clear: () => slide(false),
     }
-  }, [])
+  }, [mode])
 
-  return <div ref={root} className="passage" data-night={night ? '' : undefined}>
-    {BANKS.map(({ depth, side }) => <CloudBank key={depth + side} depth={depth} side={side} night={night} />)}
+  return <div ref={root} className={`passage${mode === 'circle' ? ' passage-circle' : ''}`} data-night={night ? '' : undefined}>
+    {mode === 'clouds' ? BANKS.map(({ depth, side }) => <CloudBank key={depth + side} depth={depth} side={side} night={night} />) : null}
     {shown && <p className="passage-name" role="status"><strong dir="auto">{shown.name}</strong>{shown.language && <span lang={shown.language.tag}>{shown.language.text}</span>}</p>}
   </div>
 }

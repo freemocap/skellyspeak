@@ -1,0 +1,560 @@
+# yaml-language-server: $schema=../rust-schemas/wild.yaml
+schema_version: 1
+revision: wild-2026-12-25.1
+# Wilderness travelers met when planting a flag anywhere on the overland map.
+# Adapted from docs/notes/town-game-transition/a-world-of-villages/people.yaml.
+# Each entry carries its terrain affinity, the name the flag takes once cleared,
+# the pixel-art prop drawn beside them (matching art/things.ts), what can be seen,
+# the beats while clearing the Babel brambles, and return-visit beats once free.
+travelers:
+  - id: wild-kite
+    land: [coast, plain, forest]
+    flag: The kite tree
+    who: whose kite is stuck in a tree
+    prop: kite
+    seen: a tree with a red kite caught in the upper branches
+    beats:
+      - say: Point up at the red kite caught in the tree behind the Babel brambles and ask whether they see it.
+        answers: [yes, over-there, no]
+      - say: Explain that the tree has your kite now, and ask whether you should climb up or wait for the wind.
+        answers: [ill-help, i-dont-know, yes]
+      - say: React playfully to their advice and mention that your shoes are not meant for climbing.
+        answers: [very-good, thank-you, yes]
+      - say: Laugh that the brambles are loosening while you talk, and ask if they have ever flown a kite.
+        answers: [yes, a-little, no]
+    later:
+      - say: Greet them cheerfully beneath the kite tree and mention that you climbed up and saw how the kite feels.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Mention that the wind took your hat while you waited, and ask what the weather feels like where they came from.
+        answers: [hot, cold, very-good]
+      - say: Thank them for stopping by the flag and say you will keep watching the sky.
+        answers: [goodbye, see-you-later]
+
+  - id: wild-goat
+    land: [mountain, desert, plain]
+    flag: The goat on the rock
+    who: with a goat that climbed too high
+    prop: goat
+    seen: a white goat standing stubbornly on top of a tall boulder
+    beats:
+      - say: Tell them not to move—then clarify you mean the goat perched on top of the big rock behind the brambles.
+        answers: [yes, over-there, im-here]
+      - say: Explain she climbed up by herself and forgot the way down, and ask whether to call her or pretend to leave.
+        answers: [ill-help, i-dont-know, yes]
+      - say: Try their idea and report with surprise that the goat actually turned to look at you.
+        answers: [very-good, yes, a-little]
+      - say: Note that the brambles are shrinking and joke that this goat hates missing any conversation.
+        answers: [i-like-it, yes, thank-you]
+    later:
+      - say: Wave from beside the boulder and say the goat came down for supper—and then climbed right back up.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Laugh that pretending to leave works every time, except now the goat pretends to leave too.
+        answers: [yes, very-good, i-like-it]
+      - say: Wish them a steady trail ahead and say you and the goat will hold this lookout.
+        answers: [goodbye, see-you-later]
+
+  - id: wild-cart
+    land: [plain, forest, river]
+    flag: The cart with one wheel
+    who: whose melon cart lost a wheel
+    prop: cart
+    seen: a wooden cart piled with melons, propped up on a stone where its second wheel was
+    beats:
+      - say: Call out from beside the tilted melon cart and ask whether a wooden wheel rolled past them on the trail.
+        answers: [no, over-there, i-dont-know]
+      - say: Say the cart is full of heavy melons and ask whether to unload it or eat until it is light enough.
+        answers: [ill-help, yes, i-like-it]
+      - say: Joke that there are no small melons in the pile and ask if they are hungry after walking.
+        answers: [yes, a-little, no]
+      - say: Notice the brambles pulling back from the axle and thank them for keeping you company.
+        answers: [thank-you, very-good, yes]
+    later:
+      - say: Greet them by the melon cart and joke that forty melons came out and forty-one somehow went back in.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Ask whether they prefer sweet fruit or warm bread when traveling between villages.
+        answers: [bread, i-like-it, yes]
+      - say: Offer them a quiet rest by the flag anytime they pass this way.
+        answers: [thank-you, see-you-later]
+
+  - id: wild-letter
+    land: [any]
+    flag: The last letter
+    who: with one mysterious letter left to deliver
+    prop: mailbag
+    seen: a worn leather mailbag with one wax-sealed letter sticking out
+    beats:
+      - say: Call out eagerly holding a sealed letter and ask if they happen to have a green door.
+        answers: [no, i-dont-know, green]
+      - say: Say the envelope only reads 'To the green door' and ask whether to open it or keep looking for the door.
+        answers: [i-dont-know, ill-help, yes]
+      - say: Admit you are curious what is inside, and ask what color door they would pick for a house.
+        answers: [red, blue, green]
+      - say: Notice the brambles parting along the path and say maybe the right door is farther down the trail.
+        answers: [yes, over-there, very-good]
+    later:
+      - say: Wave your mailbag and report you have found nine green doors so far—and stayed for supper at the fourth.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Ask whether they like receiving letters or hearing news in person.
+        answers: [yes, i-like-it, a-little]
+      - say: Say you will guard the flag until the last letter finds its owner.
+        answers: [goodbye, see-you-later]
+
+  - id: wild-bird
+    land: [forest, river]
+    flag: The ladder in the woods
+    who: on a wooden ladder talking to a bird
+    prop: ladder
+    seen: a tall wooden ladder leaning in the clearing with a bright bird perched on the top rung
+    beats:
+      - say: Whisper loudly from the ladder to speak up—quietly—so you do not startle the bird perched on top.
+        answers: [yes, im-here, a-little]
+      - say: Explain the bird repeats everything it hears, and ask whether you should teach it their name or your own.
+        answers: [my-name, yes, i-dont-know]
+      - say: Try saying a short greeting to the bird and laugh when it repeats it back clearly.
+        answers: [very-good, i-like-it, yes]
+      - say: Note that the brambles around the ladder are giving way and say the bird likes your voice.
+        answers: [thank-you, yes, very-good]
+    later:
+      - say: Greet them from beside the ladder and joke that the whole forest knows their greeting now.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Say you answered twice today and both times it turned out to be the bird calling from a branch.
+        answers: [yes, i-like-it, very-good]
+      - say: Wave goodbye and say the bird will remember them next time they visit.
+        answers: [goodbye, see-you-later]
+
+  - id: wild-telescope
+    land: [mountain, desert, plain, snow]
+    flag: The early telescope
+    who: who arrived way too early for the stars
+    prop: telescope
+    seen: a brass telescope set up on a wooden tripod pointed at the sky
+    beats:
+      - say: Call out from beside the telescope asking whether it is dark yet, because it still looks bright here.
+        answers: [no, by-day, by-night]
+      - say: Admit you came early to get the best spot for the stars, and ask whether they prefer the day or the night.
+        answers: [by-day, by-night, i-dont-know]
+      - say: Say you promise not to look straight at the sun and ask what they look for in the sky.
+        answers: [star, lights, i-dont-know]
+      - say: Notice the brambles receding from the tripod legs and say the view is already opening up.
+        answers: [very-good, yes, thank-you]
+    later:
+      - say: Welcome them back to the telescope and laugh that the brightest star last night turned out to be a firefly.
+        answers: [very-good, i-like-it, star]
+      - say: Ask if the air feels clearer up here than back in the last village they visited.
+        answers: [yes, a-little, very-good]
+      - say: Invite them to look through the lens anytime they come past this flag.
+        answers: [thank-you, see-you-later]
+
+  - id: wild-boat
+    land: [plain, river, desert]
+    flag: The boat on dry land
+    who: who built a boat far from the water
+    prop: drydock
+    seen: a freshly painted red wooden boat resting on trestles on dry ground
+    beats:
+      - say: Call out hopefully from beside the red boat on trestles and ask whether it is raining yet.
+        answers: [no, a-little, i-dont-know]
+      - say: Explain the boat is finished but the water is far away, and ask whether to push it or dig a canal.
+        answers: [ill-help, i-dont-know, yes]
+      - say: Joke that you only brought a very large spoon for digging, and ask if they like being on the water.
+        answers: [yes, a-little, no]
+      - say: Notice the brambles dropping away from the hull and say at least the paint looks bright now.
+        answers: [red, very-good, i-like-it]
+    later:
+      - say: Wave from the boat and report proudly that you moved it four whole steps closer to the water.
+        answers: [congratulations, very-good, i-like-it]
+      - say: Ask what color they would paint a boat if they built one of their own.
+        answers: [red, blue, green]
+      - say: Say you will save them a seat in the bow when the first big rain arrives.
+        answers: [thank-you, see-you-later]
+
+  - id: wild-soup
+    land: [any]
+    flag: The tea for fifty
+    who: brewing tea for fifty travelers
+    prop: kettle
+    seen: a huge black kettle steaming merrily over a small campfire
+    beats:
+      - say: Wave from behind the steaming kettle and ask right away whether they are thirsty.
+        answers: [yes, a-little, no]
+      - say: Say fifty people were coming before the brambles grew, and ask whether the tea needs sugar or another hour.
+        answers: [with-sugar, hot, tea]
+      - say: Laugh that your grandmother said sugar fixes everything, and ask if they prefer tea or coffee.
+        answers: [tea, coffee, chocolate]
+      - say: Notice the brambles loosening in the warm steam and say there is finally room to sit down.
+        answers: [thank-you, very-good, yes]
+    later:
+      - say: Pour an imaginary cup from the huge kettle and joke that the tea has been steeping since yesterday.
+        answers: [tea, hot, i-like-it]
+      - say: Ask if they like their drinks hot or cold after a long walk.
+        answers: [hot, cold, tea]
+      - say: Tell them the fire will stay lit here whenever they need a warm stop.
+        answers: [thank-you, see-you-later]
+
+  - id: wild-umbrella
+    land: [desert, plain]
+    flag: The umbrella
+    who: holding an open umbrella under a clear sky
+    prop: umbrella
+    seen: a bright red-and-white umbrella standing wide open in dry sunshine
+    beats:
+      - say: Look up from under the bright umbrella and ask if they just heard thunder.
+        answers: [no, i-dont-know, yes]
+      - say: Explain that if you close the umbrella it will surely rain, and ask whether to close it or keep the shade.
+        answers: [yes, no, i-dont-know]
+      - say: Say there is plenty of shade for two under it and ask if it feels hot out here today.
+        answers: [hot, a-little, no]
+      - say: Note the brambles shrinking back around the umbrella pole and thank them for talking.
+        answers: [thank-you, very-good, yes]
+    later:
+      - say: Greet them from the shade and say yesterday five travelers and a lizard sat under this umbrella together.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Joke that it rained one single drop when you finally closed it.
+        answers: [yes, very-good, a-little]
+      - say: Wish them cool shade on the road ahead.
+        answers: [thank-you, goodbye]
+
+  - id: wild-bees
+    land: [forest, plain, river]
+    flag: The beehive
+    who: tending a box of curious bees
+    prop: hive
+    seen: a painted wooden beehive buzzing softly with golden bees
+    beats:
+      - say: Tell them gently to stand still because the bees are only curious and want to look at them.
+        answers: [yes, im-here, a-little]
+      - say: Joke that the bees think they might be a tall flower and ask what you should tell them.
+        answers: [yes, no, flowers]
+      - say: Say the bees seem happy with that answer and ask whether they like flowers or honey.
+        answers: [flowers, i-like-it, yes]
+      - say: Point out that the brambles are pulling back from the hive box as you talk.
+        answers: [very-good, thank-you, yes]
+    later:
+      - say: Greet them quietly beside the hive and say the bees have decided they are a friendly small tree.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Ask if the villages nearby have gardens with plenty of flowers.
+        answers: [yes, flowers, i-dont-know]
+      - say: Wave goodbye and say the bees will remember their voice.
+        answers: [goodbye, see-you-later]
+
+  - id: wild-drum
+    land: [any]
+    flag: The drum that is answered
+    who: listening to an echo with a painted drum
+    prop: drum
+    seen: a brightly painted hand drum resting on a stump
+    beats:
+      - say: Tap the drum and ask excitedly whether they heard someone tapping right back from the trees.
+        answers: [yes, a-little, no]
+      - say: Say every time you tap three beats, three come back, and ask whether to play music loud or soft.
+        answers: [music, a-little, yes]
+      - say: Try a quick rhythm and grin when a matching rhythm answers from somewhere nearby.
+        answers: [very-good, music, i-like-it]
+      - say: Notice the brambles loosening with every beat and ask if they enjoy music.
+        answers: [music, yes, i-like-it]
+    later:
+      - say: Smile beside the drum and confess the mysterious drummer turned out to be a woodpecker—and you are still friends.
+        answers: [very-good, music, i-like-it]
+      - say: Say yesterday the woodpecker started the rhythm first.
+        answers: [yes, very-good, music]
+      - say: Tap a cheerful farewell beat as they head back to the trail.
+        answers: [goodbye, see-you-later]
+
+  - id: wild-snowman
+    land: [snow]
+    flag: The snowman
+    who: whose red scarf a snowman is wearing
+    prop: snowman
+    seen: a round snowman wearing a bright red scarf in the clearing
+    beats:
+      - say: Shiver cheerfully beside the snowman and ask whether they are cold out here in the snow.
+        answers: [cold, a-little, no]
+      - say: Explain you lent the snowman your red scarf for a minute and it looks great on him, and ask whether to take it back.
+        answers: [no, yes, red]
+      - say: Laugh that red really is his color and ask if they prefer hot tea or hot chocolate in the cold.
+        answers: [tea, chocolate, hot]
+      - say: Notice the brambles melting back from the snowy clearing as you talk.
+        answers: [very-good, thank-you, yes]
+    later:
+      - say: Wave from next to the snowman and say you decided to share the scarf—he wears it by day and you by night.
+        answers: [by-day, by-night, very-good]
+      - say: Ask if the roads farther south are any warmer.
+        answers: [hot, cold, i-dont-know]
+      - say: Wish them warm trails ahead.
+        answers: [thank-you, goodbye]
+
+  - id: wild-ice
+    land: [snow]
+    flag: The hole in the ice
+    who: fishing through a tiny hole in the ice
+    prop: icehole
+    seen: a neat little round hole cut in the ice with a wooden fishing rod beside it
+    beats:
+      - say: Whisper to walk softly across the ice because the fish below can hear footsteps.
+        answers: [yes, im-here, fish]
+      - say: Say there is a huge fish down there and a tiny hole, and ask whether to make a bigger hole or wait for a smaller fish.
+        answers: [fish, i-dont-know, ill-help]
+      - say: Joke that patience is the hardest part of fishing and ask if they like fish.
+        answers: [fish, yes, no]
+      - say: Notice the brambles retreating from the ice bank and thank them for keeping quiet company.
+        answers: [thank-you, very-good, yes]
+    later:
+      - say: Greet them by the ice hole and laugh that the big fish went home so you asked for its little brother.
+        answers: [fish, very-good, i-like-it]
+      - say: Ask if they have seen any harbor villages on their travels.
+        answers: [yes, no, over-there]
+      - say: Wave softly so you do not scare the fish.
+        answers: [goodbye, see-you-later]
+
+  - id: wild-bottle
+    land: [coast]
+    flag: The bottle on the beach
+    who: who found a message in a glass bottle
+    prop: bottle
+    seen: a green glass bottle with a rolled note inside resting on the sand
+    beats:
+      - say: Hold up the green glass bottle excitedly and say it washed ashore right beside the brambles this morning.
+        answers: [very-good, over-there, yes]
+      - say: Explain the note inside asks how everyone is doing here, and ask what you should write back.
+        answers: [im-fine, very-good, hot]
+      - say: Say sending a message across the sea feels like magic and ask if they enjoy the coast.
+        answers: [yes, i-like-it, a-little]
+      - say: Point out that the brambles on the beach are shrinking back toward the dunes.
+        answers: [very-good, thank-you, yes]
+    later:
+      - say: Greet them along the shore and say you sent the bottle back out with a friendly reply inside.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Ask if they think someone across the ocean will read it tomorrow.
+        answers: [yes, tomorrow, i-dont-know]
+      - say: Wish them smooth sailing and fair winds.
+        answers: [thank-you, goodbye]
+
+  - id: wild-door
+    land: [forest, plain, desert]
+    flag: The standing door
+    who: standing beside a teal door with no house
+    prop: door
+    seen: a freestanding stone-framed teal wooden door with no house attached to it
+    beats:
+      - say: Knock politely on the freestanding teal door and ask whether they think anyone is on the other side.
+        answers: [no, i-dont-know, who-is-it]
+      - say: Explain you found the door standing alone in the brambles and ask whether to walk through it or walk around it.
+        answers: [yes, no, i-dont-know]
+      - say: Step through the frame and grin that both sides look the same, only nicer with company.
+        answers: [very-good, i-like-it, yes]
+      - say: Notice the brambles releasing the threshold and say maybe a house will grow around it someday.
+        answers: [yes, very-good, thank-you]
+    later:
+      - say: Open the freestanding door to welcome them properly and laugh that manners still count outdoors.
+        answers: [welcome, very-good, thank-you]
+      - say: Ask if they have seen anything stranger out in the wilderness.
+        answers: [yes, no, a-little]
+      - say: Close the door gently behind you as you wish them well.
+        answers: [goodbye, see-you-later]
+
+  - id: wild-map
+    land: [any]
+    flag: The upside-down map
+    who: arguing with a paper map on a folding table
+    prop: map
+    seen: a wide paper map spread across a low wooden table with red ink marks
+    beats:
+      - say: Wave from over the map table and ask whether north is over there or behind you.
+        answers: [over-there, i-dont-know, yes]
+      - say: Admit the map looks much clearer upside down, and ask if they ever get lost while exploring.
+        answers: [yes, a-little, no]
+      - say: Mark a cheerful dot on the paper for this clearing and ask where they are headed next.
+        answers: [over-there, i-dont-know, today]
+      - say: Notice the brambles clearing from the map table and thank them for pointing the way.
+        answers: [thank-you, very-good, yes]
+    later:
+      - say: Greet them over the map table and say your flag is now the neatest mark on the whole page.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Ask if the villages they freed lately are all nearby.
+        answers: [yes, a-little, over-there]
+      - say: Wish them clear roads and good landmarks ahead.
+        answers: [thank-you, goodbye]
+
+  - id: wild-suitcase
+    land: [plain, mountain, coast]
+    flag: The heavy suitcase
+    who: resting on a sticker-covered suitcase
+    prop: suitcase
+    seen: a leather suitcase covered in bright travel stickers sitting by the trail
+    beats:
+      - say: Sit on the leather suitcase and ask if they have ever packed far too much for a short trip.
+        answers: [yes, a-little, no]
+      - say: Confess half the suitcase is filled with extra bread and tea, and ask what they always carry.
+        answers: [bread, tea, i-dont-know]
+      - say: Laugh that at least the suitcase makes a fine chair while waiting for the brambles to open.
+        answers: [very-good, i-like-it, yes]
+      - say: Notice the brambles letting go along the trail and say the suitcase already feels lighter.
+        answers: [very-good, thank-you, yes]
+    later:
+      - say: Greet them from the suitcase and say you traded half your extra bread for good stories.
+        answers: [bread, very-good, i-like-it]
+      - say: Ask whether they travel light or bring gifts for everyone they meet.
+        answers: [for-you, a-little, yes]
+      - say: Wish them light steps on the path ahead.
+        answers: [thank-you, see-you-later]
+
+  - id: wild-hammock
+    land: [forest, coast, plain]
+    flag: The striped hammock
+    who: swaying in a brightly striped hammock
+    prop: hammock
+    seen: a colorful red, gold, and teal hammock tied between two wooden posts
+    beats:
+      - say: Wave lazily from the striped hammock and ask if they have time to slow down for a minute.
+        answers: [yes, a-little, no]
+      - say: Say you hung the hammock just before the brambles curled around the posts, and ask what helps them relax.
+        answers: [music, tea, i-like-it]
+      - say: "Point out the bright stripes and ask which color they notice first: red, gold, or blue."
+        answers: [red, blue, orange]
+      - say: Notice the brambles dropping away from the posts and say talking made the afternoon fly by.
+        answers: [very-good, thank-you, yes]
+    later:
+      - say: Greet them from the hammock and say the breeze here is still the best in the region.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Ask whether today has been a busy day or a quiet one.
+        answers: [today, a-little, very-good]
+      - say: Invite them back whenever they need a quiet pause.
+        answers: [thank-you, goodbye]
+
+  - id: wild-horn
+    land: [mountain, snow]
+    flag: The mountain horn
+    who: testing echoes with a long wooden horn
+    prop: horn
+    seen: a long carved wooden alpine horn resting on a forked stick
+    beats:
+      - say: Lower the long wooden horn and ask if they heard the note echo across the valley.
+        answers: [yes, a-little, no]
+      - say: Say you are trying to call the next village over the ridge, and ask if they like high mountain air.
+        answers: [yes, cold, i-like-it]
+      - say: Smile that a friendly voice carries even farther than a horn across the brambles.
+        answers: [very-good, yes, thank-you]
+      - say: Notice the brambles retreating down the slope and say the ridge trail is nearly clear.
+        answers: [very-good, over-there, yes]
+    later:
+      - say: Greet them beside the horn and say a village down in the valley finally answered back this morning.
+        answers: [congratulations, very-good, i-like-it]
+      - say: Ask whether they prefer mountain paths or flat valley roads.
+        answers: [i-like-it, a-little, yes]
+      - say: Sound a short farewell note across the hills.
+        answers: [goodbye, see-you-later]
+
+  - id: wild-crabs
+    land: [coast]
+    flag: The crab race
+    who: refereeing a race between two crabs
+    prop: crabs
+    seen: a red crab and a blue crab facing a line drawn in the sand
+    beats:
+      - say: "Point down at the sand line and ask which crab they think will win: the red one or the blue one."
+        answers: [red, blue, i-dont-know]
+      - say: Laugh that both crabs keep walking sideways instead of forward, and ask if they have seen the ocean today.
+        answers: [yes, today, no]
+      - say: Report that their chosen crab just took one brave step toward the finish line.
+        answers: [congratulations, very-good, yes]
+      - say: Notice the brambles pulling back from the shore and say the beach looks bright again.
+        answers: [very-good, thank-you, yes]
+    later:
+      - say: Wave from the sand line and laugh that the race ended in a tie because both crabs took a nap.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Ask whether they like bright sunny weather at the beach.
+        answers: [yes, hot, i-like-it]
+      - say: Wish them a good walk along the coast.
+        answers: [goodbye, see-you-later]
+
+  - id: wild-dough
+    land: [plain, forest, desert]
+    flag: The rising dough
+    who: watching bread dough rise way too fast
+    prop: dough
+    seen: a blue ceramic bowl overflowing with a huge mound of rising bread dough
+    beats:
+      - say: Point in amazement at the overflowing bowl of dough and ask whether it looks bigger than a minute ago.
+        answers: [yes, very-good, bread]
+      - say: Explain you mixed bread dough before the brambles arrived and now it will not stop rising, and ask if they like warm bread.
+        answers: [bread, yes, i-like-it]
+      - say: Joke that there will be enough loaves for the entire trail once you bake it.
+        answers: [bread, thank-you, very-good]
+      - say: Notice the brambles receding as you talk and say the oven stone is almost free.
+        answers: [very-good, yes, bread]
+    later:
+      - say: Greet them with a proud smile and say the dough baked into six giant loaves—and they tasted wonderful.
+        answers: [bread, very-good, congratulations]
+      - say: Ask if they prefer bread plain or with coffee or tea.
+        answers: [coffee, tea, bread]
+      - say: Wave goodbye and say you will save them a warm slice next time.
+        answers: [thank-you, see-you-later]
+
+  - id: wild-raft
+    land: [river, coast]
+    flag: The cedar raft
+    who: tying together a small wooden raft
+    prop: raft
+    seen: a sturdy log raft tied with rope beside the water's edge
+    beats:
+      - say: Look up from tying knots on the log raft and ask if the rope looks strong enough to cross.
+        answers: [yes, a-little, i-dont-know]
+      - say: Explain you want to ferry news down the river once the brambles clear, and ask if they like rivers.
+        answers: [yes, i-like-it, a-little]
+      - say: Smile and say the current looks calm today and good for traveling.
+        answers: [today, very-good, yes]
+      - say: Notice the brambles letting go of the bank and say the raft can finally float free.
+        answers: [very-good, thank-you, yes]
+    later:
+      - say: Wave from the river bank and report the raft floated smoothly on its very first crossing.
+        answers: [congratulations, very-good, i-like-it]
+      - say: Ask where the road is taking them next today.
+        answers: [over-there, today, i-dont-know]
+      - say: Wish them safe crossings wherever they go.
+        answers: [thank-you, goodbye]
+
+  - id: wild-pot
+    land: [mountain, forest, plain]
+    flag: The camp stew
+    who: stirring a bubbling pot over a campfire
+    prop: spoonpot
+    seen: an iron stew pot bubbling over glowing embers with a long wooden spoon beside it
+    beats:
+      - say: Lift the wooden spoon from the bubbling pot and ask if they can smell the stew from over there.
+        answers: [yes, very-good, hot]
+      - say: Say you tossed in tomatoes and corn before the brambles closed in, and ask which ingredient they like best.
+        answers: [tomatoes, corn, i-like-it]
+      - say: Promise to share a warm bowl as soon as the brambles open the path.
+        answers: [thank-you, yes, very-good]
+      - say: Notice the brambles retreating from the firelight and say dinner is almost ready.
+        answers: [very-good, hot, yes]
+    later:
+      - say: Greet them by the warm fire and say the stew turned out even better on the second day.
+        answers: [very-good, i-like-it, how-are-you]
+      - say: Ask if they like cooking over a fire or eating at a café.
+        answers: [coffee, i-like-it, yes]
+      - say: Tell them there is always a warm seat by this fire.
+        answers: [thank-you, see-you-later]
+
+  - id: wild-orchid
+    land: [forest, mountain]
+    flag: The high orchid
+    who: spotting a rare pink flower high in the canopy
+    prop: orchid
+    seen: a wooden ladder topped with a bright pink wild orchid blooming in the shade
+    beats:
+      - say: Point gently up the ladder at the pink flower and ask if they have ever seen a blossom that bright.
+        answers: [yes, no, flowers]
+      - say: Say you climbed up to sketch it right before the brambles grew around the base, and ask if they like flowers.
+        answers: [flowers, yes, i-like-it]
+      - say: Smile and say quiet places hide the prettiest colors when you look closely.
+        answers: [very-good, flowers, yes]
+      - say: Notice the brambles slipping back from the ladder and thank them for stopping to look.
+        answers: [thank-you, very-good, yes]
+    later:
+      - say: Greet them beneath the canopy and say two more pink orchids opened right beside the first one.
+        answers: [flowers, very-good, congratulations]
+      - say: Ask if the gardens in the nearby villages are blooming too.
+        answers: [yes, flowers, i-dont-know]
+      - say: Wish them a colorful walk ahead.
+        answers: [thank-you, goodbye]

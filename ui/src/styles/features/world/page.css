@@ -76,11 +76,14 @@ button.phrase:focus-visible { outline: var(--focus-width) solid var(--focus-ring
 
 .rules-column { display: flex; flex-direction: column; gap: var(--space-11); }
 .rules-part { display: flex; flex-direction: column; gap: var(--space-4); }
+.rules-pace-row { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 .rules-story { grid-column: 1 / -1; padding-bottom: var(--space-9); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
 .rules-foot { grid-column: 1 / -1; padding-top: var(--space-8); border-top: var(--border-width-strong) solid var(--world-paper-worn); }
 
 /* ── Clouds over a journey ──────────────────────────────────────────────── */
 .passage { position: absolute; inset: 0; z-index: var(--z-dropdown); overflow: clip; }
+.passage.passage-circle { background: var(--world-space); }
+.passage.passage-circle .passage-name { color: var(--world-on-scene); }
 .passage[data-state='open'] { visibility: hidden; }
 .cloud-bank { position: absolute; top: 0; bottom: 0; width: calc(50% + 180px); will-change: transform; }
 .cloud-bank.left { left: 0; }

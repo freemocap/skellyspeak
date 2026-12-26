@@ -754,3 +754,283 @@ languages:
           warm-loaf: { text: 'una barra de pan' }
           paper-lantern: { text: 'un farolillo de papel' }
           woven-basket: { text: 'una cesta' }
+  english:
+    review: needs_review
+    notes:
+      - English spelling does not always match how a word sounds, so listen along as you read.
+      - Everyday speech often shortens word pairs, as in “I’m” and “don’t”.
+      - Word order usually tells who does what, while “do” and “does” help form questions.
+    lines:
+      welcome: { text: 'Welcome' }
+      my-name: { text: 'My name is …' }
+      nice-to-meet-you: { text: 'Nice to meet you' }
+      how-are-you: { text: 'How are you?' }
+      im-fine: { text: 'Fine, thank you' }
+      goodbye: { text: 'Goodbye' }
+      see-you-later: { text: 'See you later' }
+      see-you-tomorrow: { text: 'See you tomorrow' }
+      for-you: { text: '… for you' }
+      here-you-are: { text: 'Here you are' }
+      do-you-want: { text: 'Do you want …?' }
+      yes: { text: 'Yes' }
+      no: { text: 'No' }
+      please: { text: 'Please' }
+      thank-you: { text: 'Thank you' }
+      i-would-like: { text: 'I would like …' }
+      how-much: { text: 'How much is it?' }
+      i-take-it: { text: 'I’ll take it' }
+      what-is-this: { text: 'What is this?' }
+      where-is: { text: 'Where is …?' }
+      dont-understand: { text: 'I don’t understand' }
+      say-again: { text: 'Could you say that again?' }
+      slowly: { text: 'More slowly, please' }
+      one: { text: 'One' }
+      two: { text: 'Two' }
+      three: { text: 'Three' }
+      four: { text: 'Four' }
+      five: { text: 'Five' }
+      six: { text: 'Six' }
+      seven: { text: 'Seven' }
+      eight: { text: 'Eight' }
+      nine: { text: 'Nine' }
+      ten: { text: 'Ten' }
+      a-little: { text: 'A little' }
+      i-dont-know: { text: 'I don’t know' }
+      im-here: { text: 'I’m here' }
+      ill-help: { text: 'I’ll help you' }
+      over-there: { text: 'Over there' }
+      who-is-it: { text: 'Who is it?' }
+      red: { text: 'Red' }
+      blue: { text: 'Blue' }
+      green: { text: 'Green' }
+      black: { text: 'Black' }
+      white: { text: 'White' }
+      orange: { text: 'Orange' }
+      flowers: { text: 'Flowers' }
+      lights: { text: 'Lights' }
+      music: { text: 'Music' }
+      coffee: { text: 'Coffee' }
+      chocolate: { text: 'Chocolate' }
+      ice-cream: { text: 'Ice cream' }
+      rooster: { text: 'A rooster' }
+      fish: { text: 'A fish' }
+      star: { text: 'A star' }
+      corn: { text: 'Corn' }
+      tomatoes: { text: 'Tomatoes' }
+      very-good: { text: 'Very good' }
+      congratulations: { text: 'Congratulations' }
+      i-like-it: { text: 'I like it' }
+      i-dont-like-it: { text: 'I don’t like it' }
+      by-day: { text: 'It is day' }
+      by-night: { text: 'It is night' }
+      today: { text: 'Today' }
+      tomorrow: { text: 'Tomorrow' }
+      bread: { text: 'Bread' }
+      tea: { text: 'Tea' }
+      with-milk: { text: 'With milk' }
+      with-sugar: { text: 'With sugar' }
+      hot: { text: 'Hot' }
+      cold: { text: 'Cold' }
+      big: { text: 'Big' }
+      small: { text: 'Small' }
+      a-cup: { text: 'A cup' }
+      a-cat: { text: 'A cat' }
+      a-dog: { text: 'A dog' }
+    goods:
+      warm-loaf: { text: 'a loaf of bread' }
+      herbal-tea-tin: { text: 'a tin of tea' }
+      painted-mug: { text: 'a painted cup' }
+      paper-lantern: { text: 'a paper lantern' }
+      woven-basket: { text: 'a market basket' }
+      spice-jar-set: { text: 'a spice set' }
+      brass-watering-can: { text: 'a watering can' }
+      festival-banner: { text: 'a festival banner' }
+      artisan-keepsake: { text: 'a keepsake box' }
+    things:
+      window: { text: 'the window' }
+      map: { text: 'the map' }
+      books: { text: 'the books' }
+      book: { text: 'the guest book' }
+      bell: { text: 'the bell' }
+      flag: { text: 'the flag' }
+      bench: { text: 'the bench' }
+      plant: { text: 'the plant' }
+      picture: { text: 'the pictures' }
+      stove: { text: 'the stove' }
+      pot: { text: 'the pot' }
+      table: { text: 'the table' }
+      chair: { text: 'the chair' }
+      bed: { text: 'the bed' }
+      cups: { text: 'the cups' }
+      menu: { text: 'the menu' }
+      cup: { text: 'the cup' }
+      pastry: { text: 'the pastries' }
+      lamp: { text: 'the lamp' }
+      hammer: { text: 'the hammer' }
+      saw: { text: 'the saw' }
+      wrench: { text: 'the wrench' }
+      paint: { text: 'the paint' }
+      wood: { text: 'the wood' }
+      cat: { text: 'the cat' }
+      box: { text: 'the box' }
+      letter: { text: 'the letter' }
+      glass: { text: 'the glass' }
+    openers:
+      guide-arrival: { text: 'Oh, a skeleton! Do you speak English?' }
+      square-stuck: { text: 'Hello! Is anybody there?' }
+      square-party: { text: 'The square is empty. What should we put here? Flowers, lights, or music?' }
+      shop-stuck: { text: 'Hello! I am in the shop! Can you hear me?' }
+      shop-awning: { text: 'I need a new awning. Red, blue, or green?' }
+      home-stuck: { text: 'Hello! Who is there? I cannot come out!' }
+      home-cat: { text: 'I want a cat. Black, white, or orange?' }
+      cafe-stuck: { text: 'Hello! I am in the café! Is anybody there?' }
+      cafe-sign: { text: 'I am painting a new sign. Coffee, chocolate, or ice cream?' }
+      workshop-stuck: { text: 'Hello! I cannot come out! Will you help me?' }
+      workshop-vane: { text: 'I am making something for the roof. A rooster, a fish, or a star?' }
+      garden-stuck: { text: 'Hello! I am in the garden! Can you see me?' }
+      garden-seeds: { text: 'I have seeds. Corn, tomatoes, or flowers?' }
+    varieties:
+      english-united-kingdom:
+        things:
+          wrench: { text: 'the spanner' }
+  french:
+    review: needs_review
+    notes:
+      - Final consonants are often silent, unless the next word starts with a vowel sound.
+      - Accent marks change how a vowel sounds, as in “café” and “très”.
+      - Things are either “un” or “une”, and “vous” is the polite way to address someone new.
+    lines:
+      welcome: { text: 'Bienvenue' }
+      my-name: { text: 'Je m’appelle …' }
+      nice-to-meet-you: { text: 'Enchanté' }
+      how-are-you: { text: 'Comment allez-vous ?' }
+      im-fine: { text: 'Bien, merci' }
+      goodbye: { text: 'Au revoir' }
+      see-you-later: { text: 'À tout à l’heure' }
+      see-you-tomorrow: { text: 'À demain' }
+      for-you: { text: '… pour vous' }
+      here-you-are: { text: 'Voici' }
+      do-you-want: { text: 'Voulez-vous … ?' }
+      yes: { text: 'Oui' }
+      no: { text: 'Non' }
+      please: { text: 'S’il vous plaît' }
+      thank-you: { text: 'Merci' }
+      i-would-like: { text: 'Je voudrais …' }
+      how-much: { text: 'C’est combien ?' }
+      i-take-it: { text: 'Je le prends' }
+      what-is-this: { text: 'Qu’est-ce que c’est ?' }
+      where-is: { text: 'Où est … ?' }
+      dont-understand: { text: 'Je ne comprends pas' }
+      say-again: { text: 'Pouvez-vous répéter ?' }
+      slowly: { text: 'Plus lentement, s’il vous plaît' }
+      one: { text: 'Un' }
+      two: { text: 'Deux' }
+      three: { text: 'Trois' }
+      four: { text: 'Quatre' }
+      five: { text: 'Cinq' }
+      six: { text: 'Six' }
+      seven: { text: 'Sept' }
+      eight: { text: 'Huit' }
+      nine: { text: 'Neuf' }
+      ten: { text: 'Dix' }
+      a-little: { text: 'Un peu' }
+      i-dont-know: { text: 'Je ne sais pas' }
+      im-here: { text: 'Je suis là' }
+      ill-help: { text: 'Je vais vous aider' }
+      over-there: { text: 'Là-bas' }
+      who-is-it: { text: 'Qui est-ce ?' }
+      red: { text: 'Rouge' }
+      blue: { text: 'Bleu' }
+      green: { text: 'Vert' }
+      black: { text: 'Noir' }
+      white: { text: 'Blanc' }
+      orange: { text: 'Orange' }
+      flowers: { text: 'Des fleurs' }
+      lights: { text: 'Des lumières' }
+      music: { text: 'De la musique' }
+      coffee: { text: 'Un café' }
+      chocolate: { text: 'Du chocolat' }
+      ice-cream: { text: 'Une glace' }
+      rooster: { text: 'Un coq' }
+      fish: { text: 'Un poisson' }
+      star: { text: 'Une étoile' }
+      corn: { text: 'Du maïs' }
+      tomatoes: { text: 'Des tomates' }
+      very-good: { text: 'Très bien' }
+      congratulations: { text: 'Félicitations !' }
+      i-like-it: { text: 'J’aime bien' }
+      i-dont-like-it: { text: 'Je n’aime pas' }
+      by-day: { text: 'Il fait jour' }
+      by-night: { text: 'Il fait nuit' }
+      today: { text: 'Aujourd’hui' }
+      tomorrow: { text: 'Demain' }
+      bread: { text: 'Du pain' }
+      tea: { text: 'Du thé' }
+      with-milk: { text: 'Avec du lait' }
+      with-sugar: { text: 'Avec du sucre' }
+      hot: { text: 'Chaud' }
+      cold: { text: 'Froid' }
+      big: { text: 'Grand' }
+      small: { text: 'Petit' }
+      a-cup: { text: 'Une tasse' }
+      a-cat: { text: 'Un chat' }
+      a-dog: { text: 'Un chien' }
+    goods:
+      warm-loaf: { text: 'un pain' }
+      herbal-tea-tin: { text: 'une boîte de thé' }
+      painted-mug: { text: 'une tasse peinte' }
+      paper-lantern: { text: 'une lanterne en papier' }
+      woven-basket: { text: 'un panier' }
+      spice-jar-set: { text: 'un coffret d’épices' }
+      brass-watering-can: { text: 'un arrosoir' }
+      festival-banner: { text: 'une bannière de fête' }
+      artisan-keepsake: { text: 'une boîte à souvenirs' }
+    things:
+      window: { text: 'la fenêtre' }
+      map: { text: 'la carte' }
+      books: { text: 'les livres' }
+      book: { text: 'le livre d’or' }
+      bell: { text: 'la cloche' }
+      flag: { text: 'le drapeau' }
+      bench: { text: 'le banc' }
+      plant: { text: 'la plante' }
+      picture: { text: 'les tableaux' }
+      stove: { text: 'la cuisinière' }
+      pot: { text: 'la marmite' }
+      table: { text: 'la table' }
+      chair: { text: 'la chaise' }
+      bed: { text: 'le lit' }
+      cups: { text: 'les tasses' }
+      menu: { text: 'la carte' }
+      cup: { text: 'la tasse' }
+      pastry: { text: 'les pâtisseries' }
+      lamp: { text: 'la lampe' }
+      hammer: { text: 'le marteau' }
+      saw: { text: 'la scie' }
+      wrench: { text: 'la clé' }
+      paint: { text: 'la peinture' }
+      wood: { text: 'le bois' }
+      cat: { text: 'le chat' }
+      box: { text: 'la boîte' }
+      letter: { text: 'la lettre' }
+      glass: { text: 'le verre' }
+    openers:
+      guide-arrival: { text: 'Oh, un squelette ! Vous parlez français ?' }
+      square-stuck: { text: 'Bonjour ! Il y a quelqu’un ?' }
+      square-party: { text: 'La place est vide. Qu’est-ce qu’on met ici ? Des fleurs, des lumières ou de la musique ?' }
+      shop-stuck: { text: 'Bonjour ! Je suis dans la boutique ! Vous m’entendez ?' }
+      shop-awning: { text: 'J’ai besoin d’un nouvel auvent. Rouge, bleu ou vert ?' }
+      home-stuck: { text: 'Bonjour ! Qui est là ? Je ne peux pas sortir !' }
+      home-cat: { text: 'Je veux un chat. Noir, blanc ou roux ?' }
+      cafe-stuck: { text: 'Bonjour ! Je suis dans le café ! Il y a quelqu’un ?' }
+      cafe-sign: { text: 'Je peins une nouvelle enseigne. Café, chocolat ou glace ?' }
+      workshop-stuck: { text: 'Bonjour ! Je ne peux pas sortir ! Vous pouvez m’aider ?' }
+      workshop-vane: { text: 'Je fabrique quelque chose pour le toit. Un coq, un poisson ou une étoile ?' }
+      garden-stuck: { text: 'Bonjour ! Je suis dans le jardin ! Vous me voyez ?' }
+      garden-seeds: { text: 'J’ai des graines. Du maïs, des tomates ou des fleurs ?' }
+    varieties:
+      french-canada:
+        lines:
+          ice-cream: { text: 'De la crème glacée' }
+        openers:
+          cafe-sign: { text: 'Je peins une nouvelle enseigne. Café, chocolat ou crème glacée ?' }

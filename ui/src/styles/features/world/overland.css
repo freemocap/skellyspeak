@@ -1,0 +1,304 @@
+/* The overland map: continuous zoom from the whole globe down to pixel-art tiles,
+   place tags, zoom controls, place card, and tooltips. */
+
+.overland-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  background: var(--world-space);
+  color: var(--world-ink);
+  font-family: var(--font-sans);
+  font-size: var(--type-ui);
+  line-height: var(--leading-snug);
+  user-select: none;
+}
+
+.overland-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  image-rendering: pixelated;
+}
+
+.overland-canvas:active {
+  cursor: grabbing;
+}
+
+.overland-tags {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.overland-tags b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: var(--space-1) var(--space-5) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--type-meta);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.overland-tags .is-free {
+  background: var(--world-paper);
+  color: var(--world-ink);
+  box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-gold);
+}
+
+.overland-tags .is-flag {
+  background: var(--world-paper-lit);
+  color: var(--world-heart);
+  box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-heart);
+}
+
+.overland-tags .is-tangled {
+  background: var(--world-veil);
+  color: var(--world-on-scene);
+}
+
+.overland-tags .is-told {
+  background: var(--world-gold);
+  color: var(--world-gold-ink);
+}
+
+.overland-panel {
+  position: absolute;
+  z-index: var(--z-sticky);
+  color: var(--world-ink);
+  background: var(--world-paper);
+  border: var(--world-pixel) solid var(--world-wood-worn);
+  border-radius: var(--radius-md);
+  box-shadow: 0 var(--world-pixel) 0 var(--world-edge), 0 var(--space-5) var(--space-10) var(--world-shade);
+}
+
+.overland-btn {
+  font-family: var(--font-sans);
+  font-size: var(--type-ui);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--world-on-scene);
+  background: var(--world-wood);
+  border: var(--world-pixel-fine) solid var(--world-edge);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-7);
+  min-height: var(--control-height);
+  cursor: pointer;
+}
+
+.overland-btn:hover {
+  background: var(--world-wood-lit);
+  color: var(--world-edge);
+}
+
+.overland-btn:focus-visible {
+  outline: var(--focus-width) solid var(--world-focus);
+  outline-offset: var(--world-pixel-fine);
+}
+
+.overland-quiet {
+  background: var(--world-paper-worn);
+  color: var(--world-ink);
+  border-color: var(--world-wood);
+}
+
+.overland-quiet:hover {
+  background: var(--world-paper-lit);
+  color: var(--world-ink);
+}
+
+.overland-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.overland-panel p {
+  margin: 0 0 var(--space-4);
+}
+
+.overland-hud {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-7) var(--space-8);
+  pointer-events: none;
+}
+
+.overland-hud > * {
+  pointer-events: auto;
+}
+
+.overland-hud-actions {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.overland-zoom {
+  inset-inline-end: var(--space-7);
+  top: calc(var(--control-height) + var(--space-10));
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+}
+
+.overland-zoom-btn {
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  font-size: var(--type-title);
+  display: grid;
+  place-items: center;
+}
+
+.overland-zoom-btn svg {
+  width: var(--space-9);
+  height: var(--space-9);
+}
+
+.overland-where {
+  width: var(--space-5);
+  height: calc(2.75 * var(--control-height));
+  border-radius: var(--radius-sm);
+  background: linear-gradient(var(--world-leaf), var(--world-gold) 70%, var(--world-space));
+  position: relative;
+}
+
+.overland-where-thumb {
+  position: absolute;
+  left: calc(-1 * var(--space-3));
+  right: calc(-1 * var(--space-3));
+  height: var(--space-4);
+  border-radius: var(--radius-xs);
+  background: var(--world-paper-lit);
+  border: var(--world-pixel-fine) solid var(--world-edge);
+}
+
+.overland-card {
+  inset-inline-end: var(--space-7);
+  bottom: var(--space-7);
+  width: min(380px, calc(100% - 2 * var(--space-7)));
+  padding: var(--space-7) var(--space-8) var(--space-8);
+}
+
+.overland-card h2 {
+  margin: 0 var(--space-12) var(--space-2) 0;
+  font-size: var(--type-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.overland-said {
+  background: var(--world-paper-lit);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-6);
+}
+
+.overland-close {
+  position: absolute;
+  inset-inline-end: var(--space-5);
+  top: var(--space-5);
+  min-height: var(--control-height-xs);
+  padding: 0 var(--space-5);
+}
+
+.overland-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-3) 0 var(--space-6);
+}
+
+.overland-chips-label {
+  font-size: var(--type-meta);
+  color: var(--world-ink-soft);
+}
+
+.overland-chip {
+  min-height: var(--control-height-xs);
+  padding: 0 var(--space-5);
+  background: var(--world-paper-worn);
+  color: var(--world-ink);
+  border: var(--border-width) solid var(--world-wood);
+}
+
+.overland-chip:hover,
+.overland-chip.is-lit {
+  background: var(--world-gold-lit);
+  color: var(--world-gold-ink);
+}
+
+.overland-news {
+  inset-inline-start: var(--space-7);
+  bottom: var(--space-8);
+  padding: var(--space-5) var(--space-8);
+  max-width: min(460px, calc(100% - 2 * var(--space-7)));
+  font-weight: var(--weight-semibold);
+  pointer-events: none;
+}
+
+.overland-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  max-width: 280px;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-sm);
+  background: var(--world-veil);
+  color: var(--world-on-scene);
+  font-size: var(--type-ui);
+  pointer-events: none;
+  z-index: var(--z-dropdown);
+}
+
+@media (pointer: coarse) {
+  .overland-btn,
+  .overland-zoom-btn {
+    min-height: var(--touch-target);
+  }
+  .overland-zoom-btn {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+}
+
+@container world (max-width: 700px) {
+  .overland-card {
+    inset-inline: var(--space-5);
+    bottom: var(--space-5);
+    width: auto;
+    max-height: 46%;
+    overflow: auto;
+  }
+
+  .overland-where {
+    height: calc(1.5 * var(--control-height));
+  }
+
+  .overland-zoom {
+    inset-inline-end: var(--space-5);
+  }
+
+  .overland-news {
+    inset-inline-start: var(--space-5);
+    bottom: auto;
+    top: calc(var(--control-height) + var(--space-10));
+    max-width: calc(100% - var(--control-height) - 4 * var(--space-7));
+  }
+}

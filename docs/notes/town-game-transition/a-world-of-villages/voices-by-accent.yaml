@@ -1,0 +1,61 @@
+# Draft, 2026-12-25. Not read by the app.
+#
+# Which accent of ElevenLabs' voice library is heard where. The names of the accents are the library's own, as
+# https://api.elevenlabs.io/v1/voices/accents?language=es gave them on that day; it answers without a key.
+#
+# An accent reaches out from where people talk that way, like a language does: latitude, longitude, reach in kilometers. It is
+# strongest there, and there are no lines. The strongest wins; where the second is nearly as strong, a villager has either,
+# decided once by their own number. Where nothing reaches, the nearest is taken.
+accents:
+  es: # all 17 of the library's
+    mexican: [[23, -102.5, 1000], [18.3, -96.5, 520], [29, -107, 750], [20.3, -89.3, 330]]
+    # The library has no Central American accent. This is its general one; see `candidates` below.
+    latin american: [[14.6, -88.5, 560], [13, -85.2, 380], [10, -84.2, 380], [-17, -64.5, 700], [-24, -58, 480]]
+    caribbean: [[10.6, -73.8, 420], [9, -79.8, 260], [18.1, -89.9, 60]]
+    cuban: [[22, -79.5, 520]]
+    dominican: [[18.9, -70.4, 260]]
+    puerto rican: [[18.2, -66.4, 200]]
+    venezuelan: [[8.3, -66.5, 600]]
+    colombian: [[5, -74.2, 560]]
+    ecuadorian: [[-1.5, -78.6, 380]]
+    peruvian: [[-10.5, -75.4, 720], [-15.5, -71, 350]]
+    chilean: [[-30, -71, 700], [-41, -72.6, 700], [-22.5, -69.3, 330]]
+    argentine: [[-34.5, -61, 900], [-43, -67.5, 850], [-26.5, -65.3, 480], [-33.3, -56, 360]]
+    peninsular: [[40.6, -3.9, 430], [41.6, 1.6, 300]]
+    andalusian: [[37.3, -5, 290]]
+    canary islands: [[28.3, -15.8, 320]]
+    galician: [[42.7, -8.1, 190]]
+    basque: [[43, -2.4, 150]]
+  ar: # 18 of its 19; the nineteenth is Modern Standard, which nobody grows up speaking
+    moroccan: [[32.3, -6.4, 680], [27, -11, 450]]
+    algerian: [[34.8, 3.2, 620], [28, 3, 700]]
+    tunisian: [[34.8, 9.7, 330]]
+    libyan: [[30, 16.5, 750]]
+    egyptian: [[28.5, 31, 620], [29.2, 25.5, 350]]
+    sudanese: [[15.6, 32.5, 760], [19.2, 36.6, 280], [13, 22, 900]]
+    palestinian: [[31.9, 35, 110]]
+    jordanian: [[31.3, 36.2, 170]]
+    levantine: [[33.9, 35.7, 170]]
+    syrian: [[35, 38, 340]]
+    iraqi: [[33.2, 43.9, 520]]
+    kuwaiti: [[29.3, 47.8, 150]]
+    bahraini: [[26.1, 50.5, 80]]
+    qatari: [[25.3, 51.2, 120]]
+    emirati: [[24.3, 54.6, 240]]
+    omani: [[21.5, 57, 480]]
+    saudi: [[24, 45, 800], [21.5, 40, 500]]
+    gulf: [[15.5, 46, 620]] # nothing closer for the south
+  en: # the ones for around Central America, of 54
+    jamaican: [[18.1, -77.3, 330], [16.6, -88, 330], [16.4, -86.4, 180], [12.3, -83.6, 330], [9.7, -83, 180]]
+
+# How many: six voices for each accent that is in use, three of women and three of men, one of each young, grown up and
+# old. For Central America that is Latin American Spanish, Mexican Spanish, Caribbean Spanish and Jamaican English: 24 voices.
+wanted: { women: [young, grown up, old], men: [young, grown up, old] }
+
+# For Central America itself. Found in somebody else's catalog of the library, https://json2video.com/ai-voices/elevenlabs/.
+# Nobody has listened to them yet, and the account has to confirm that they exist. No men, and nobody from the south, so far.
+candidates:
+  - { name: Michelle, id: MbMvLOFbicjtQwgx0j2r, listed_as: Guatemalan, sounds: a young woman, 'uses vos': true }
+  - { name: Camila, id: z1o4UXhrDfZ9yFTF1GMZ, listed_as: Honduran, sounds: a grown-up woman }
+  - { name: Melissa, id: kjHz50TasdqbpbfK4uaN, listed_as: Costa Rican, sounds: a young woman }
+  - { name: Hilary, id: 7KZU8x5ge9yue5sFaG4z, listed_as: Costa Rican, sounds: a young woman }

@@ -360,13 +360,15 @@ pub(crate) fn for_turn(
                 .iter()
                 .find(|visit| visit.conversation == conversation)
                 .and_then(|visit| visit.length);
+            let learner = super::store::learner_id(db)?;
+            let goodbye_tip =
+                super::overland::tip_for_goodbye(db, config, &learner, &villager.village)?;
             let after = Turn::ALL
                 .into_iter()
                 .map(|turn| (turn, direction(playing.next(&said, turn, length))))
                 .collect();
             let deciding = playing.deciding(&said);
             let options = deciding.iter().flat_map(|wish| &wish.options);
-            let learner = super::store::learner_id(db)?;
             let circumstances = Circumstances {
                 config,
                 here: &here,
@@ -406,6 +408,7 @@ pub(crate) fn for_turn(
                 names,
                 decision: deciding.map(|wish| wish.fact.replace("{choice}", "{item}")),
                 stuck: here.place(&villager.home).is_some_and(Place::closed),
+                goodbye_tip,
             }))
         }
     };
@@ -432,6 +435,7 @@ pub(crate) fn for_turn(
             config,
             &here,
             &Speaker {
+                villager: &villager.id,
                 home: &villager.home,
                 conversation,
                 contact,

@@ -68,6 +68,7 @@ export function SurfaceHost() {
   const inWorld = page === 'world'
   // The conversation held in the village, from when it can be shown until its goodbye.
   const visit = useWorldStore(state => state.visit)
+  const talkTo = useWorldStore(state => state.talkTo)
   const endVisit = useWorldStore(state => state.endVisit)
   // Nothing is paid before there is a village to spend it in.
   const coins = useWorldStore(({ snapshot, catalog }) => snapshot?.villages.length ? catalog?.behavioralShaping.economy_rewards.coins_per_message ?? null : null)
@@ -94,6 +95,18 @@ export function SurfaceHost() {
     if (visit !== null && !present && held.current === visit.conversationId) endVisit()
     held.current = present ? visit.conversationId : null
   }, [visit, partner.conversationId, endVisit])
+  const restartVisit = useCallback(async () => {
+    const activeVisit = useWorldStore.getState().visit
+    if (!activeVisit || !openChatAction.current) return
+    const opened = await talkTo(activeVisit.villageId, activeVisit.npcId, {
+      inside: activeVisit.inside,
+      errand: activeVisit.errand,
+      restart: true,
+    })
+    if (!opened) return
+    await openChatAction.current(opened.conversationId)
+    setReady(opened.conversationId)
+  }, [talkTo])
   const write = useCallback((text: string, whole: boolean) => writeAction.current?.(text, whole), [])
   // The back button of a phone leaves the conversation before it leaves the village.
   useEffect(() => visiting ? openOverlay(endVisit) : undefined, [visiting, endVisit])
@@ -155,6 +168,7 @@ export function SurfaceHost() {
               overture={overture}
               aside={<TalkAside replies={partner.replies} moment={moment} onWrite={write} onLeave={endVisit} />}
               onMoment={setMoment}
+              onRestart={visiting ? restartVisit : undefined}
               pays={pays}
               nativePicker={<NativePicker />}
               historyOpen={historyOpen}

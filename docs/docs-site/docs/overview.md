@@ -17,7 +17,7 @@ for your app version and available updates if a step does not match your screen.
 1. [Download and install SkellySpeak](/download).
 2. The first screen starts in the language of your device. Another one can be chosen in its corner; the app explains things in that language too.
 3. Press **Begin**. A short story and a walk through your home village show how to get around and what you are there for. **Skip** goes straight to the map.
-4. On the map, choose a place and press **Settle here**. So far there are villages that speak Spanish and Arabic. Every other place offers to **learn** its language, which opens a chat in it.
+4. On the globe, press one of the marks and then **Start here**. Or go in anywhere: double-click any land, or hold a finger on it, and somebody out in the wild has something to say. So far people speak Spanish, Arabic, English or French. Where another language is spoken, you meet somebody who speaks one of these.
 
 You can change your languages later in **Settings**, and see the beginning again from there. On a narrow screen, open **More → Settings**.
 
@@ -25,7 +25,7 @@ You can change your languages later in **Settings**, and see the beginning again
 
 The guide of your new village comes to meet you. Press **Talk**. What they say first can be read right away. To answer, the app needs an AI to talk with: sign in to the hosted service there, which includes a free daily allowance, or configure a self-hosted SkellySpeak server. What it costs is written in the same place.
 
-Every reply that somebody understands makes some of the thorns around the village let go. The book on the map, **How the village works**, lists every rule and number.
+Every reply that somebody understands makes some of the brambles let go. Once a place is free, a ring of light around it shows what else is near. A ring in which nobody has talked for a while loses its outermost place. How fast that happens, or whether it does at all, is set under **How the village works**, the book on the map, which lists every other rule and number too.
 
 For a conversation about anything else, open **Chat** in the top bar. Let the partner begin, choose a topic, or write your own first message.
 

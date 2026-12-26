@@ -1,0 +1,7 @@
+export default async p => {
+  await p.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); await p.go('fresh&fast'); await p.until('toy.sheet() && !toy.flight()')
+  const touch = (type, points) => p.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) })
+  const pinch = async (from, to) => { await touch('touchStart', [[195 - from, 420], [195 + from, 420]]); for (let i = 1; i <= 12; i++) { const d = from + (to - from) * i / 12; await touch('touchMove', [[195 - d, 420], [195 + d, 420]]); await p.sleep(16) } await touch('touchEnd', []) }
+  const s0 = await p.run('toy.eye.s'); await pinch(150, 20); await p.sleep(400); const s1 = await p.run('toy.eye.s'); await pinch(150, 20); await p.sleep(400); const s2 = await p.run('toy.eye.s'); await p.shot('to1'); await pinch(20, 170); await p.sleep(400); await pinch(20, 170); await p.sleep(400); console.log('pinched from', s0, 'to', s1.toFixed(2), s2.toFixed(2), 'and back to', (await p.run('toy.eye.s')).toFixed(2))
+  await p.run(`toy.follow=true;toy.zoomTo(48)`); await p.sleep(900); const at = await p.run(`(()=>{const q=toy.seen({lat:15.0,lon:-88.7});return [q.x/devicePixelRatio,q.y/devicePixelRatio]})()`); await touch('touchStart', [at]); await p.sleep(640); await touch('touchEnd', []); console.log('long press: inside after', await p.until('toy.visit() && !toy.iris()')); await p.shot('to2'); await pinch(150, 30); console.log('pinched out after', await p.until('!toy.visit() && !toy.iris()'))
+}

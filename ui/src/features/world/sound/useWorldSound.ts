@@ -4,7 +4,6 @@ import type { VillageView, WorldCatalog } from '../../../generated/contracts'
 import { goToPlace, setInside, setWorldVolumes, type Place } from '../../../platform/audio/world/world-sound'
 import { useSettingsStore } from '../../../state/settings/settings'
 import { useWorldSoundStore } from '../../../state/settings/world-sound'
-import { regionOf } from '../residents'
 import { TUNES, tuneOf } from './tunes'
 
 /** Volumes are set by ear: half way along the slider should sound half as loud, and how loud
@@ -43,7 +42,7 @@ export function useWorldSound({ active, catalog, village, now, water, talking, q
   const place = useMemo((): Place | null => {
     if (!active || !catalog) return null
     if (!village) return { tune: quiet ? null : TUNES.map, night: false, surroundings: { wind: 0.8, water: 0, sea: 0, crickets: 0, birds: null } }
-    const { look } = regionOf(catalog, village)
+    const { look } = village
     const harbor = catalog.templates.templates.find(entry => entry.id === village.templateId)?.setting === 'harbor'
     // While a village sleeps there is only the wind.
     return {

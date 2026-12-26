@@ -1,0 +1,44 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  GazetteerPlace:
+    additionalProperties: false
+    description: Real-world town or natural/cultural point of interest matched to a `places-by-chance.yaml` spot.
+    properties:
+      id:
+        type: string
+      known_for:
+        default: ''
+        type: string
+      name:
+        type: string
+      source:
+        default: ''
+        type: string
+      who:
+        default: ''
+        type: string
+      wikipedia_url:
+        default: ''
+        type: string
+    required:
+    - id
+    - name
+    type: object
+properties:
+  places:
+    items:
+      $ref: '#/definitions/GazetteerPlace'
+    type: array
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+required:
+- schema_version
+- revision
+- places
+title: PlaceGazetteer
+type: object

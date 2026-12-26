@@ -54,13 +54,13 @@ it('names every place, what is spoken there, and how much of a village is open',
 it('says which places are still being made, and leaves out no village that already stands', () => {
   const { onPick } = open()
   const closed = destinations.filter(destination => !destination.open).map(({ region }) => region.id)
-  expect(closed).toContain('provence-village')
+  expect(closed).toContain('bavaria-alpine')
   for (const { region } of destinations) {
     const soon = closed.includes(region.id)
     expect(card(region.id).hasAttribute('data-closed'), region.id).toBe(soon)
     expect(/Coming soon/.test(card(region.id).textContent), region.id).toBe(soon)
   }
-  fireEvent.click(card('provence-village'))
+  fireEvent.click(card('bavaria-alpine'))
   expect(onPick).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ open: false, village: null }))
 })
 

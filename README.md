@@ -663,6 +663,8 @@ or (at your option) any later version (**AGPL-3.0-or-later**). See [LICENSE](LIC
 for the full license text.
 
 Third-party components and materials retain their respective licenses and notices.
+Names and facts of the places on the map come from GeoNames (CC BY 4.0), Wikidata (CC0)
+and Wikipedia (CC BY-SA 4.0); see [the world's README](content/world/WORLD_README.md).
 
 ### Real app smoke suite
 

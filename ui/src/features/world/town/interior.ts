@@ -8,7 +8,6 @@ import type { Sprite } from '../art/pixels'
 import { itemIcon } from '../art/icons'
 import { interior } from '../art/interiors'
 import { awningCloth } from '../art/wishes'
-import { regionOf } from '../residents'
 import { guestsAt } from './guests'
 import { extent, pickedOut, type Scenery, type Site, type Thing } from './scenery'
 
@@ -33,7 +32,7 @@ export const roomKey = (plan: RoomPlan): string => JSON.stringify(plan)
 /** Draws a room, in the shape of a very small village: its things are places to walk up to. */
 export function raiseRoom(plan: RoomPlan, village: VillageView, catalog: WorldCatalog): Scenery {
   const { role, goods, props, cat, cloth, served, guests } = plan
-  const { look } = regionOf(catalog, village)
+  const { look } = village
   const laid = layInterior(role, { goods, props, cat: cat !== null, served, guests: guests.length })
   const category = (id: string) => catalog.templates.shop_items.find(item => item.id === id)?.category ?? ''
   const drawn = interior(role, laid, {

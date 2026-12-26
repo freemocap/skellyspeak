@@ -2,7 +2,6 @@ import { hash2, seedFrom } from '../../../domain/world/noise'
 import { seatsIn, type RoomRole } from '../../../domain/world/interior'
 import type { LocalPhrases, Phrase } from '../../../domain/world/phrasebook'
 import type { Resident, VillageBuildingView, VillageView, WorldCatalog } from '../../../generated/contracts'
-import { regionOf } from '../residents'
 
 /** The people at the café's tables. They are from other villages: with the thorns gone, the road is
  * open again, and people learn each other's languages. The more there is to the café, the more of them
@@ -19,7 +18,7 @@ const STAY_MS = 45 * 60_000
 export function guestsAt(role: RoomRole, building: VillageBuildingView, village: VillageView, catalog: WorldCatalog, now: Date): Resident[] {
   const places = Math.min(seatsIn(role), FIRST + MORE * (building.tier - 1))
   if (places <= 0) return []
-  const here = regionOf(catalog, village).id
+  const here = village.regionId
   const turn = seedFrom(village.id) % 1000 + Math.floor(now.getTime() / STAY_MS)
   const { regions } = catalog.regions
   const byChance = (one: { order: number }, other: { order: number }) => one.order - other.order

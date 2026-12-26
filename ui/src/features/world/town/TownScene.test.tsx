@@ -247,11 +247,15 @@ describe('the next level', () => {
     await act(async () => { useWorldStore.getState().endVisit(); await useWorldStore.getState().refresh() })
   }
 
-  it('is news once enough visits went well, and is offered by whoever is met next', async () => {
+  it('lets the learner pick a difficulty before starting the talk, and announces when the next level is ready', async () => {
     const { onTalk } = await open()
     for (const npcId of [GUIDE, FRIEND]) await visit(npcId)
     const card = await meet('shopkeeper')
     expect(within(card).queryByRole('button', { name: /^Next level/ })).not.toBeInTheDocument()
+    const picker = within(card).getByRole('combobox', { name: 'Difficulty' })
+    expect(picker).toHaveValue('absolute_zero')
+    fireEvent.change(picker, { target: { value: 'intermediate' } })
+    expect(onTalk).not.toHaveBeenCalled()
     press(`Close ${named('shopkeeper')}`, card)
     await visit(KEEPER)
     await say('You can now talk at the next level: Beginner')
@@ -259,11 +263,14 @@ describe('the next level', () => {
     const again = await meet('home-neighbor')
     press('Talk', again)
     await until(() => expect(onTalk).toHaveBeenLastCalledWith('village-1:home-neighbor', atTheDoor))
-    press('Next level: Beginner', await meet('home-neighbor'))
+    const nextCard = await meet('home-neighbor')
+    fireEvent.change(within(nextCard).getByRole('combobox', { name: 'Difficulty' }), { target: { value: 'beginner' } })
+    expect(onTalk).toHaveBeenCalledTimes(1)
+    press('Talk', nextCard)
     await until(() => expect(onTalk).toHaveBeenLastCalledWith('village-1:home-neighbor', { ...atTheDoor, difficulty: 'beginner' }))
   })
 
-  it('waits until a visit that is under way is over', async () => {
+  it('keeps the difficulty selector available while a visit is under way', async () => {
     await open()
     for (const npcId of [GUIDE, FRIEND, KEEPER]) await visit(npcId)
     await act(async () => { await useWorldStore.getState().talkTo('village-1', KEEPER) })
@@ -271,6 +278,7 @@ describe('the next level', () => {
     await act(async () => { await useWorldStore.getState().refresh() })
     const card = await meet('shopkeeper')
     expect(button('Keep talking', card)).toBeEnabled()
+    expect(within(card).getByRole('combobox', { name: 'Difficulty' })).toBeInTheDocument()
     expect(within(card).queryByRole('button', { name: /^Next level/ })).not.toBeInTheDocument()
   })
 })
@@ -411,30 +419,34 @@ describe('a village that thorns have', () => {
   const people = () => within(inTown()).getAllByRole('button', { name: /^Talk to / }).map(person => person.getAttribute('aria-label'))
   const understood = async (npcId: string) => { stand.understand(npcId); await refresh() }
 
-  it('has the guide, one voice from the square, and a jumble from everywhere behind it', async () => {
+  it('has the guide, one voice from the square, a bramble health bar, and a jumble from everywhere behind it', async () => {
     await open({ asleep: true, coins: 50 })
     expect(within(inTown()).getAllByRole('button', { name: /^(Look at|Go in): / }).map(place => place.getAttribute('aria-label'))).toEqual([`Go in: ${tiersOf('welcome')[0].name}`])
     expect(people()).toEqual([`Talk to ${named('guide')}`, `Talk to ${named('greeter-neighbor')}`])
     expect(inTown().querySelectorAll('.town-pin.stuck')).toHaveLength(5)
+    expect(inTown().querySelectorAll('.town-bramble-bar')).toHaveLength(6)
+    expect(inTown().querySelector('.town-bramble-bar:not([data-distant])')).toHaveTextContent(`${patches('plaza')}/${patches('plaza')}`)
     expect(chip()).toHaveTextContent(goingOn('guide'))
   })
 
   it('lets whoever is stuck be talked with over them, and handed nothing', async () => {
-    const { onTalk } = await open({ asleep: true, cleared: { plaza: 3 } })
+    const { onTalk } = await open({ asleep: true, cleared: { plaza: 1 } })
     const card = await meet('greeter-neighbor')
     expect(card).toHaveTextContent(`${named('greeter-neighbor')} is stuck on the square.`)
-    expect(within(card).getByRole('button', { name: `Thorns: 3 of ${patches('plaza')} patches gone` })).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: `Brambles: 1 of ${patches('plaza')} patches gone` })).toBeInTheDocument()
+    expect(card).toHaveTextContent('Have a conversation to push back the Babel brambles.')
     expect(within(card).queryByRole('button', { name: 'Give something' })).not.toBeInTheDocument()
-    expect(card.querySelectorAll('.room-thorn')).toHaveLength(patches('plaza') - 3)
+    expect(card.querySelectorAll('.room-thorn')).toHaveLength(patches('plaza') - 1)
     press('Talk', card)
     await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(FRIEND, atTheDoor))
   })
 
-  it('lets go one patch at a time, and of the whole square with the last', async () => {
-    // The visit with the guide took three of them.
+  it('accrues thorn progress while talking and releases it onto the village when the chat closes', async () => {
+    // The visit with the guide loosened everything down to the last patches kept for the square's own talk.
+    const guideCleared = Math.min(policy.visits.guide_replies, Math.max(0, patches('plaza') - policy.thorns.left_for_their_own_talk))
     await open({ asleep: true }, () => { visit('guide') })
     hold({ npcId: FRIEND, moment: { theirs: null, mine: null, doing: null, way: 'said' }, covered: { left: 0, right: 400, bottom: 0 } })
-    for (let gone = policy.visits.guide_replies + 1; gone < patches('plaza'); gone += 1) {
+    for (let gone = guideCleared + 1; gone < patches('plaza'); gone += 1) {
       await understood(FRIEND)
       expect(stuck()).toHaveLength(1)
       expect(stuck()[0]).toHaveTextContent(`${gone}/${patches('plaza')}`)
@@ -442,9 +454,12 @@ describe('a village that thorns have', () => {
     await pass(3)
     expect(screen.queryByText('Oaxaca Valley is awake.')).not.toBeInTheDocument()
     await understood(FRIEND)
-    await say('Oaxaca Valley is awake.')
-    await say(`The thorns let go of ${named('greeter-neighbor')}.`)
+    // While the chat is still open, the village holds the visual release so sounds/blooms don't fire behind the chat.
+    await pass(1)
+    expect(screen.queryByText('Oaxaca Valley is awake.')).not.toBeInTheDocument()
     hold(null)
+    await say('Oaxaca Valley is awake.')
+    await say(`The brambles let go of ${named('greeter-neighbor')}.`)
     // Everybody else is within earshot now, and whoever is free has a wish.
     await until(() => expect(people()).toHaveLength(7))
     expect(stuck()).toHaveLength(5)
@@ -458,7 +473,7 @@ describe('a village that thorns have', () => {
     await understood(GUIDE)
     await pass(3)
     hold(null)
-    await say(`${tiersOf('plaza')[0].name}: ${patches('plaza') - 1} patches of thorns left`)
+    await say(`${tiersOf('plaza')[0].name}: ${patches('plaza') - 1} patches of brambles left`)
   })
 })
 
@@ -495,7 +510,7 @@ describe('building', () => {
     const square = tiersOf('plaza')[0].name
     const board = await goTo(button(`Look at: ${square}`, inTown()), square)
     const plans = within(board).getByRole('region', { name: 'Plans for the village' })
-    const row = button(new RegExp(`^${tiersOf('cafe')[0].name}, with ${named('barista')} behind thorns`), plans)
+    const row = button(new RegExp(`^${tiersOf('cafe')[0].name}, with ${named('barista')} behind brambles`), plans)
     expect(row).toHaveTextContent(`3/${patches('cafe')}`)
     const sign = screen.getByRole('button', { name: '4 of 7 places open' })
     fireEvent.mouseEnter(sign.parentElement!)
@@ -589,16 +604,15 @@ describe('inside a building', () => {
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
   })
 
-  it('is where whoever has nothing more to show outside asks the learner in', async () => {
+  it('stays outside when talking to somebody outside instead of popping into their building', async () => {
     const { onTalk } = await open({ wishes: DECIDED }, () => {
       stand.answer('open_npc_conversation', { villageId: 'village-1', npcId: KEEPER, inside: true })
       visit('shopkeeper')
     })
     expect(npcOf('shopkeeper').talk).toMatchObject({ inside: true, shows: ['box'] })
     press('Talk', await meet('shopkeeper'))
-    await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(KEEPER, inTheirPlace))
-    await inside(stall.name)
-    expect(names()).toContain(`${things.box.text}: ${things.box.meaning}`)
+    await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(KEEPER, atTheDoor))
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
   })
 
   it('what happens in the village meanwhile is seen on the way out', async () => {
@@ -715,5 +729,62 @@ describe('a conversation held in a window over the village', () => {
     expect(await frames()).toBe(0)
     hold(null)
     expect(await frames()).toBeGreaterThan(0)
+  })
+})
+
+describe('a wilderness clearing', () => {
+  it('renders travelers with dynamic wild scene titles, opens Dialogue, and starts a talk without crashing', async () => {
+    const { onTalk } = await open({}, () => {
+      const base = stand.snapshot.villages[0]
+      const campSlots = [
+        { slotId: 'camp-a', x: 0.30, y: 0.48, prop: 'hammock', npcId: 'flag-1:camp-a', templateNpcId: 'wild-hammock', name: 'Paco', scene: '{name} is swaying in a brightly striped hammock.' },
+        { slotId: 'camp-b', x: 0.68, y: 0.42, prop: 'cart', npcId: 'flag-1:camp-b', templateNpcId: 'wild-cart', name: 'Mateo', scene: '{name} is fixing a loose cart wheel.' },
+        { slotId: 'camp-c', x: 0.52, y: 0.72, prop: 'cauldron', npcId: 'flag-1:camp-c', templateNpcId: 'wild-soup', name: 'Rocío', scene: '{name} is stirring a pot over a campfire.' },
+      ]
+      stand.snapshot.villages[0] = {
+        ...base,
+        id: 'flag-1',
+        name: 'Wilderness',
+        templateId: 'wilderness-camp',
+        kind: 'flag',
+        awake: false,
+        buildings: campSlots.map(slot => ({
+          slotId: slot.slotId,
+          archetypeId: 'camp',
+          customName: null,
+          tier: 0,
+          x: slot.x,
+          y: slot.y,
+          thorns: 3,
+          cleared: 0,
+          updatedAt: '2026-06-21T18:00:00Z',
+        })),
+        npcs: campSlots.map((slot, index) => ({
+          ...base.npcs[index],
+          id: slot.npcId,
+          templateNpcId: slot.templateNpcId,
+          role: 'neighbor',
+          slotId: slot.slotId,
+          displayName: slot.name,
+          romanizedName: null,
+          free: false,
+          withinReach: true,
+          clears: slot.slotId,
+          visits: 0,
+          asks: false,
+          talk: { scene: slot.scene, inside: false, open: false, firstLine: null, answers: [], replies: 3, understood: 0, shows: [], asksForWares: false, wares: [] },
+          room: null,
+        })),
+      }
+    })
+    expect(chip()).toHaveTextContent('Paco is swaying in a brightly striped hammock.')
+    expect(screen.getByRole('button', { name: '0 of 3 freed' })).toBeInTheDocument()
+    expect(within(inTown()).queryByText('Leave village')).not.toBeInTheDocument()
+    expect(within(inTown()).getByRole('button', { name: 'World map' })).toBeInTheDocument()
+    const paco = await goTo(button('Talk to Paco', inTown()), 'Paco')
+    expect(paco).toHaveTextContent('Paco is swaying in a brightly striped hammock.')
+    expect(paco).not.toHaveTextContent('Looks after the notice board in the village square')
+    press('Talk', paco)
+    await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith('flag-1:camp-a', atTheDoor))
   })
 })

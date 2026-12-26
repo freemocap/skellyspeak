@@ -92,20 +92,36 @@ pub(super) fn places(db: &Connection, config: &Registry, village: &str) -> Resul
     Ok(places)
 }
 
-/// Whether the square is open. Until then there is only the welcome center to stand in.
+/// Whether the square is open (or, for wilderness flags and sights with no square, whether at
+/// least one person has been freed). Until then there is only the welcome center to stand in.
 pub(super) fn awake(places: &[Place]) -> bool {
-    places
-        .iter()
-        .any(|place| place.role == LocationRole::Plaza && !place.closed())
+    let has_plaza = places.iter().any(|place| place.role == LocationRole::Plaza);
+    if has_plaza {
+        places
+            .iter()
+            .any(|place| place.role == LocationRole::Plaza && !place.closed())
+    } else {
+        places
+            .iter()
+            .any(|place| place.role == LocationRole::Camp && !place.closed())
+    }
 }
 
 /// Whether whoever belongs to a place can be talked with. Voices carry over the thorns of one
-/// place, not of two: everything else lies behind the square.
+/// place, not of two: everything else lies behind the square. Wilderness campers and sight
+/// travelers are always reachable directly.
 pub(super) fn within_reach(places: &[Place], slot: &str) -> bool {
     places
         .iter()
         .find(|place| place.slot == slot)
-        .is_some_and(|place| !place.closed() || place.role == LocationRole::Plaza || awake(places))
+        .is_some_and(|place| {
+            !place.closed()
+                || matches!(
+                    place.role,
+                    LocationRole::Plaza | LocationRole::Camp | LocationRole::Lot
+                )
+                || awake(places)
+        })
 }
 
 /// Where the next drop goes when somebody who belongs to `slot` understands the learner: to the

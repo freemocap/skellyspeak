@@ -3,7 +3,11 @@
 use super::here::Here;
 use super::scenes::Telling;
 use super::{OpenNpcConversationResult, snapshot, thorns, visits};
-use crate::configuration::{Registry, SPEECH_VOICE, world::LocationRole, world_look::Resident};
+use crate::configuration::{
+    Registry, SPEECH_VOICE,
+    world::{LocationRole, VillageTemplate},
+    world_look::{PersonLook, Resident, WorldPaint},
+};
 use crate::conversations::direction::{ConversationDirection, TimeReference, TopicChoice};
 use crate::model::{
     AppError, Difficulty, ErrorCode, HelpAmount, PersonaDetails, PracticeSettings, Preferences,
@@ -22,12 +26,13 @@ struct Village {
     name: String,
     language_id: String,
     variety_id: String,
+    seed: u32,
 }
 
 fn villages(db: &Connection, learner: &str) -> Result<Vec<Village>> {
     Ok(db
         .prepare(
-            "SELECT id,region_id,template_id,name,language_id,variety_id
+            "SELECT id,region_id,template_id,name,language_id,variety_id,seed
              FROM villages WHERE learner_id=?1 AND archived=0",
         )?
         .query_map([learner], |r| {
@@ -38,6 +43,7 @@ fn villages(db: &Connection, learner: &str) -> Result<Vec<Village>> {
                 name: r.get(3)?,
                 language_id: r.get(4)?,
                 variety_id: r.get(5)?,
+                seed: r.get(6)?,
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?)
@@ -50,7 +56,7 @@ fn missing_content(kind: &str, id: &str) -> AppError {
     )
 }
 
-/// Who plays this role in this village.
+/// Who plays this role in this village (for authored `world-regions.yaml` regions and fallbacks).
 fn resident<'a>(
     config: &'a Registry,
     village: &Village,
@@ -67,75 +73,300 @@ fn resident<'a>(
         .ok_or_else(|| missing_content("anyone to play", template_npc_id))
 }
 
+struct CastMember {
+    name: String,
+    romanized_name: String,
+    voice: String,
+    look_json: String,
+}
+
+/// Deterministic 32-bit mixing step for overland cast shuffling and outfit variation.
+fn mix_u32(mut x: u32) -> u32 {
+    x ^= x >> 16;
+    x = x.wrapping_mul(0x7feb_352d);
+    x ^= x >> 15;
+    x = x.wrapping_mul(0x846c_a68b);
+    x ^ (x >> 16)
+}
+
+/// Varies an overland resident's outfit deterministically from `(seed, slot_index)` while keeping
+/// role-appropriate aprons so villagers across overland places look like distinct individuals.
+fn overland_look(
+    base: &PersonLook,
+    template_npc_id: &str,
+    seed: u32,
+    slot_index: usize,
+) -> PersonLook {
+    const TOPS: &[WorldPaint] = &[
+        WorldPaint::Ochre,
+        WorldPaint::Rose,
+        WorldPaint::Sky,
+        WorldPaint::Mint,
+        WorldPaint::Cobalt,
+        WorldPaint::Red,
+        WorldPaint::Orange,
+        WorldPaint::Gold,
+        WorldPaint::Leaf,
+        WorldPaint::Teal,
+        WorldPaint::Indigo,
+        WorldPaint::Violet,
+        WorldPaint::Cream,
+        WorldPaint::White,
+    ];
+    const BOTTOMS: &[WorldPaint] = &[
+        WorldPaint::Charcoal,
+        WorldPaint::Indigo,
+        WorldPaint::Cobalt,
+        WorldPaint::Wood,
+        WorldPaint::Teak,
+        WorldPaint::Cream,
+        WorldPaint::Black,
+        WorldPaint::Slate,
+    ];
+    let h1 = mix_u32(
+        seed ^ ((slot_index as u32)
+            .wrapping_add(1)
+            .wrapping_mul(0x9e37_79b9)),
+    );
+    let h2 = mix_u32(h1.wrapping_add(0x517c_c1b7));
+    let top = TOPS[(h1 as usize) % TOPS.len()];
+    let mut bottom = BOTTOMS[(h2 as usize) % BOTTOMS.len()];
+    if bottom == top {
+        bottom = BOTTOMS[((h2 as usize) + 1) % BOTTOMS.len()];
+    }
+    let mut look = base.clone();
+    look.top = top;
+    look.bottom = bottom;
+    look.apron = if matches!(template_npc_id, "shopkeeper" | "barista") {
+        base.apron.or(Some(WorldPaint::Cream))
+    } else {
+        None
+    };
+    look
+}
+
+/// Chooses the resident for each slot of a village. Authored `world-regions.yaml` regions keep
+/// their exact regional residents; overland places (`places.yaml` / `places-by-chance.yaml`)
+/// deterministically shuffle across all residents who speak the village's language so every
+/// village has a distinct cast and front character instead of cloning one region everywhere.
+/// Any `locked_names` already spoken under in this village are excluded from unlocked slots so
+/// migrating an existing village never produces duplicate names.
+fn cast_for_village(
+    config: &Registry,
+    village: &Village,
+    template: &VillageTemplate,
+    locked_names: &std::collections::BTreeSet<String>,
+) -> Result<Vec<CastMember>> {
+    if config.world_regions().region(&village.region_id).is_some() {
+        return template
+            .starter_npcs
+            .iter()
+            .map(|npc| {
+                let person = resident(config, village, &npc.id)?;
+                Ok(CastMember {
+                    name: person.name.clone(),
+                    romanized_name: String::new(),
+                    voice: String::new(),
+                    look_json: String::new(),
+                })
+            })
+            .collect();
+    }
+
+    let mut all_pool: Vec<&Resident> = Vec::new();
+    let mut seen_names = std::collections::BTreeSet::new();
+    for region in &config.world_regions().regions {
+        if region.default_language != village.language_id {
+            continue;
+        }
+        for person in &region.residents {
+            if seen_names.insert(person.name.as_str()) {
+                all_pool.push(person);
+            }
+        }
+    }
+    let available: Vec<&Resident> = all_pool
+        .iter()
+        .copied()
+        .filter(|person| !locked_names.contains(&person.name))
+        .collect();
+    let pool = if available.len() >= template.starter_npcs.len() {
+        available
+    } else {
+        all_pool
+    };
+    if pool.is_empty() {
+        return template
+            .starter_npcs
+            .iter()
+            .map(|npc| {
+                let person = resident(config, village, &npc.id)?;
+                Ok(CastMember {
+                    name: person.name.clone(),
+                    romanized_name: person.romanized_name.clone().unwrap_or_default(),
+                    voice: person.voice.clone().unwrap_or_default(),
+                    look_json: serde_json::to_string(&person.look)?,
+                })
+            })
+            .collect();
+    }
+
+    let seed = if village.seed > 0 {
+        village.seed
+    } else {
+        super::overland::place_seed(&village.region_id)
+    };
+    let mut order: Vec<usize> = (0..pool.len()).collect();
+    let mut state = mix_u32(seed);
+    for i in (1..order.len()).rev() {
+        state = mix_u32(state.wrapping_add(i as u32));
+        let j = (state as usize) % (i + 1);
+        order.swap(i, j);
+    }
+
+    template
+        .starter_npcs
+        .iter()
+        .enumerate()
+        .map(|(slot_index, npc)| {
+            let person = pool[order[slot_index % order.len()]];
+            let look = overland_look(&person.look, &npc.id, seed, slot_index);
+            Ok(CastMember {
+                name: person.name.clone(),
+                romanized_name: person.romanized_name.clone().unwrap_or_default(),
+                voice: person.voice.clone().unwrap_or_default(),
+                look_json: serde_json::to_string(&look)?,
+            })
+        })
+        .collect()
+}
 /// Lays out every place the village's layout has, puts everybody where they belong, and keeps
 /// people nobody has talked with in step with the authored content. A conversation fixes who
 /// they are. Only the welcome center starts out open; whoever belongs elsewhere is stuck there
 /// until the thorns let go.
 pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
-    use std::collections::{HashMap, HashSet};
+    use std::collections::HashMap;
     for village in villages(db, learner)? {
         let template = config
             .village_templates()
             .template(&village.template_id)
             .ok_or_else(|| missing_content("village layout", &village.template_id))?;
         // Most of the time everything stands and everybody is there, and then nothing is written.
-        let places: HashSet<String> = db
-            .prepare("SELECT slot_id FROM village_buildings WHERE village_id=?1")?
-            .query_map([&village.id], |r| r.get(0))?
+        let mut slot_archetypes: HashMap<String, String> = db
+            .prepare("SELECT slot_id, archetype_id FROM village_buildings WHERE village_id=?1")?
+            .query_map([&village.id], |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect::<rusqlite::Result<_>>()?;
         for slot in &template.layout_slots {
-            if places.contains(&slot.slot_id) {
+            if slot_archetypes.contains_key(&slot.slot_id) {
                 continue;
             }
             let place = config.village_templates().archetype(&slot.archetype_id);
-            let open = place.is_some_and(|place| place.role == LocationRole::Welcome);
+            let open = place.is_some_and(|place| {
+                matches!(place.role, LocationRole::Welcome | LocationRole::Lot)
+            });
             db.execute(
                 "INSERT INTO village_buildings(village_id,slot_id,archetype_id,tier)
                  VALUES(?1,?2,?3,?4) ON CONFLICT(village_id,slot_id) DO NOTHING",
                 params![village.id, slot.slot_id, slot.archetype_id, u32::from(open)],
             )?;
+            slot_archetypes.insert(slot.slot_id.clone(), slot.archetype_id.clone());
         }
-        let existing_npcs: HashMap<String, (String, String, String)> = db
+        struct ExistingNpc {
+            role: String,
+            display_name: String,
+            personality_seed: String,
+            look_json: String,
+            voice: String,
+            romanized_name: String,
+            locked: bool,
+        }
+        let existing_npcs: HashMap<String, ExistingNpc> = db
             .prepare(
-                "SELECT template_npc_id,role,display_name,personality_seed
+                "SELECT template_npc_id,role,display_name,personality_seed,look_json,voice,romanized_name,
+                        EXISTS(
+                          SELECT 1 FROM conversations c WHERE c.contact_id=village_npcs.contact_id
+                            AND (EXISTS(SELECT 1 FROM turns WHERE conversation_id=c.id)
+                              OR EXISTS(SELECT 1 FROM conversation_openings WHERE conversation_id=c.id)))
                  FROM village_npcs WHERE village_id=?1",
             )?
             .query_map([&village.id], |r| {
                 Ok((
                     r.get::<_, String>(0)?,
-                    (
-                        r.get::<_, String>(1)?,
-                        r.get::<_, String>(2)?,
-                        r.get::<_, String>(3)?,
-                    ),
+                    ExistingNpc {
+                        role: r.get(1)?,
+                        display_name: r.get(2)?,
+                        personality_seed: r.get(3)?,
+                        look_json: r.get(4)?,
+                        voice: r.get(5)?,
+                        romanized_name: r.get(6)?,
+                        locked: r.get(7)?,
+                    },
                 ))
             })?
             .collect::<rusqlite::Result<HashMap<_, _>>>()?;
-        for npc in &template.starter_npcs {
-            let resident = resident(config, &village, &npc.id)?;
+        let locked_names: std::collections::BTreeSet<String> = existing_npcs
+            .values()
+            .filter(|npc| npc.locked)
+            .map(|npc| npc.display_name.clone())
+            .collect();
+        let cast = cast_for_village(config, &village, template, &locked_names)?;
+        for (npc, member) in template.starter_npcs.iter().zip(cast.iter()) {
+            let expected_archetype = template
+                .layout_slots
+                .iter()
+                .find(|s| s.slot_id == npc.slot_id)
+                .map(|s| s.archetype_id.as_str());
+            // Match the slot that actually holds this villager's building archetype; empty `lot`
+            // slots wait until the learner constructs a building on them.
+            let target_slot =
+                if slot_archetypes.get(&npc.slot_id).map(String::as_str) == expected_archetype {
+                    Some(npc.slot_id.as_str())
+                } else {
+                    expected_archetype.and_then(|arch| {
+                        slot_archetypes
+                            .iter()
+                            .find(|(_, a)| a.as_str() == arch)
+                            .map(|(slot_id, _)| slot_id.as_str())
+                    })
+                };
+            let Some(actual_slot) = target_slot else {
+                continue;
+            };
+            if slot_archetypes.get(actual_slot).map(String::as_str) == Some("lot") {
+                continue;
+            }
             let villager = config
                 .village_templates()
                 .villager(&npc.id)
                 .ok_or_else(|| missing_content("villager role", &npc.id))?;
-            if let Some((role, display_name, personality_seed)) = existing_npcs.get(&npc.id) {
-                if role == &villager.role
-                    && display_name == &resident.name
-                    && personality_seed == &npc.personality_seed
+            if let Some(existing) = existing_npcs.get(&npc.id) {
+                if existing.locked
+                    || (existing.role == villager.role
+                        && existing.display_name == member.name
+                        && existing.personality_seed == npc.personality_seed
+                        && existing.look_json == member.look_json
+                        && existing.voice == member.voice
+                        && existing.romanized_name == member.romanized_name)
                 {
                     continue;
                 }
                 db.execute(
-                    "UPDATE village_npcs SET role=?1,display_name=?2,personality_seed=?3
-                     WHERE village_id=?4 AND template_npc_id=?5
-                       AND (role<>?1 OR display_name<>?2 OR personality_seed<>?3)
+                    "UPDATE village_npcs
+                     SET role=?1,display_name=?2,personality_seed=?3,look_json=?4,voice=?5,romanized_name=?6
+                     WHERE village_id=?7 AND template_npc_id=?8
+                       AND (role<>?1 OR display_name<>?2 OR personality_seed<>?3
+                            OR look_json<>?4 OR voice<>?5 OR romanized_name<>?6)
                        AND NOT EXISTS(
                          SELECT 1 FROM conversations c WHERE c.contact_id=village_npcs.contact_id
                            AND (EXISTS(SELECT 1 FROM turns WHERE conversation_id=c.id)
                              OR EXISTS(SELECT 1 FROM conversation_openings WHERE conversation_id=c.id)))",
                     params![
                         villager.role,
-                        resident.name,
+                        member.name,
                         npc.personality_seed,
+                        member.look_json,
+                        member.voice,
+                        member.romanized_name,
                         village.id,
                         npc.id,
                     ],
@@ -144,16 +375,19 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
             }
             let id = Uuid::new_v4().to_string();
             db.execute(
-                "INSERT INTO village_npcs(id,village_id,slot_id,template_npc_id,role,display_name,personality_seed)
-                 VALUES(?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(village_id,template_npc_id) DO NOTHING",
+                "INSERT INTO village_npcs(id,village_id,slot_id,template_npc_id,role,display_name,personality_seed,look_json,voice,romanized_name)
+                 VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10) ON CONFLICT(village_id,template_npc_id) DO NOTHING",
                 params![
                     id,
                     village.id,
-                    npc.slot_id,
+                    actual_slot,
                     npc.id,
                     villager.role,
-                    resident.name,
+                    member.name,
                     npc.personality_seed,
+                    member.look_json,
+                    member.voice,
+                    member.romanized_name,
                 ],
             )?;
         }
@@ -261,43 +495,129 @@ fn settings(
 }
 
 /// Who the villager is to a conversation, whatever is going on at the moment.
+#[allow(clippy::too_many_arguments)]
 fn details(
     config: &Registry,
     village: &Village,
+    here: &Here,
+    home: &str,
     template_npc_id: &str,
     name: &str,
     personality: &str,
+    stored_romanized_name: &str,
 ) -> Result<PersonaDetails> {
     let villager = config
         .village_templates()
         .villager(template_npc_id)
         .ok_or_else(|| missing_content("villager role", template_npc_id))?;
-    let region = config
-        .world_regions()
-        .region(&village.region_id)
-        .ok_or_else(|| missing_content("region", &village.region_id))?;
     let resident = resident(config, village, template_npc_id)?;
-    Ok(PersonaDetails {
-        name: name.to_owned(),
-        romanized_name: resident
+    let romanized_name = if !stored_romanized_name.is_empty() {
+        Some(stored_romanized_name.to_owned())
+    } else {
+        resident
             .romanized_name
             .clone()
-            .filter(|_| resident.name == name),
-        age: None,
-        location: if village.name == region.label {
-            region.label.clone()
+            .filter(|_| resident.name == name)
+    };
+    let (location, background, interests, place_who, custom_occupation) =
+        if let Some(region) = config.world_regions().region(&village.region_id) {
+            let location = if village.name == region.label {
+                region.label.clone()
+            } else {
+                format!("{}, {}", village.name, region.label)
+            };
+            let background = format!("Lives among {}.", lower_first(&region.architecture_seed));
+            let interests = region
+                .local_flavor_tags
+                .iter()
+                .map(|tag| tag.replace('_', " "))
+                .collect();
+            (location, background, interests, None, None)
+        } else if here.kind == "flag" {
+            let traveler = here
+                .wild_slots
+                .get(home)
+                .and_then(|wid| config.wild_catalog().get(wid));
+            let location = if village.name == "Wilderness" {
+                "a wilderness clearing".to_owned()
+            } else {
+                village.name.clone()
+            };
+            let background = match traveler {
+                Some(t) => format!(
+                    "A traveler out in the wilderness, {}. Nearby: {}.",
+                    t.who, t.seen
+                ),
+                None => "A traveler out in the wilderness.".to_owned(),
+            };
+            (
+                location,
+                background,
+                Vec::new(),
+                None,
+                Some("Traveler".to_owned()),
+            )
+        } else if let Some(place) = super::overland::resolve_place(config, &village.region_id) {
+            let flavor = super::overland::place_flavor(config, &village.region_id, village.seed);
+            let known_for = flavor
+                .as_ref()
+                .map(|f| f.known_for.as_str())
+                .filter(|s| !s.is_empty())
+                .unwrap_or(place.known_for.as_str());
+            let display_place = if matches!(village.name.as_str(), "Village" | "Sight") {
+                if here.kind == "sight" {
+                    "a local landmark"
+                } else {
+                    "a small local village"
+                }
+            } else {
+                village.name.as_str()
+            };
+            let background = if known_for.is_empty() {
+                format!("Lives near {display_place}.")
+            } else {
+                format!(
+                    "Lives near {display_place}, known for {}.",
+                    lower_first(known_for)
+                )
+            };
+            let who = flavor
+                .map(|f| f.who)
+                .filter(|s| !s.is_empty())
+                .or_else(|| (!place.who.is_empty()).then_some(place.who));
+            let custom_occupation = (here.kind == "sight").then(|| "Local guide".to_owned());
+            (
+                display_place.to_owned(),
+                background,
+                Vec::new(),
+                who,
+                custom_occupation,
+            )
         } else {
-            format!("{}, {}", village.name, region.label)
-        },
-        occupation: villager.occupation.clone(),
-        background: format!("Lives among {}.", lower_first(&region.architecture_seed)),
+            return Err(missing_content("region", &village.region_id));
+        };
+    let occupation = if let Some(custom) = custom_occupation {
+        custom
+    } else {
+        match (template_npc_id, place_who.as_deref()) {
+            ("guide", Some(who)) => format!(
+                "{} ({})",
+                upper_first(who),
+                lower_first(&villager.occupation)
+            ),
+            _ => villager.occupation.clone(),
+        }
+    };
+    Ok(PersonaDetails {
+        name: name.to_owned(),
+        romanized_name,
+        age: None,
+        location,
+        occupation,
+        background,
         // Each visit brings its own scene.
         current_situation: String::new(),
-        interests: region
-            .local_flavor_tags
-            .iter()
-            .map(|tag| tag.replace('_', " "))
-            .collect(),
+        interests,
         opinions: vec![],
         interesting_facts: vec![],
         favorite_books: vec![],
@@ -312,6 +632,13 @@ fn lower_first(text: &str) -> String {
     let mut letters = text.chars();
     letters.next().map_or_else(String::new, |first| {
         first.to_lowercase().collect::<String>() + letters.as_str()
+    })
+}
+
+fn upper_first(text: &str) -> String {
+    let mut letters = text.chars();
+    letters.next().map_or_else(String::new, |first| {
+        first.to_uppercase().collect::<String>() + letters.as_str()
     })
 }
 
@@ -353,23 +680,44 @@ pub fn open_npc_conversation(
     inside: bool,
     difficulty: Option<Difficulty>,
 ) -> Result<OpenNpcConversationResult> {
+    open_npc_conversation_with_options(
+        db, session_id, config, village_id, npc_id, inside, difficulty, false,
+    )
+}
+
+/// Like `open_npc_conversation`, with an optional `restart` flag that archives any open visit
+/// (preserving all turns, evidence, and earned awards) and begins a fresh conversation.
+#[allow(clippy::too_many_arguments)]
+pub fn open_npc_conversation_with_options(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    village_id: &str,
+    npc_id: &str,
+    inside: bool,
+    difficulty: Option<Difficulty>,
+    restart: bool,
+) -> Result<OpenNpcConversationResult> {
     let learner = super::store::learner_id(db)?;
     settle_in(db, &learner, config)?;
     let village = villages(db, &learner)?
         .into_iter()
         .find(|village| village.id == village_id)
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That village could not be found."))?;
-    let (template_npc_id, role, name, personality, home, contact): (
+    let (template_npc_id, role, name, personality, home, contact, stored_voice, stored_romanized): (
         String,
         String,
         String,
         String,
         String,
         Option<String>,
+        String,
+        String,
     ) = db
         .query_row(
             "SELECT template_npc_id,role,display_name,personality_seed,slot_id,
-                    (SELECT id FROM contacts WHERE id=village_npcs.contact_id AND archived=0)
+                    (SELECT id FROM contacts WHERE id=village_npcs.contact_id AND archived=0),
+                    voice,romanized_name
              FROM village_npcs WHERE id=?1 AND village_id=?2",
             params![npc_id, village_id],
             |r| {
@@ -380,6 +728,8 @@ pub fn open_npc_conversation(
                     r.get(3)?,
                     r.get(4)?,
                     r.get(5)?,
+                    r.get(6)?,
+                    r.get(7)?,
                 ))
             },
         )
@@ -392,11 +742,24 @@ pub fn open_npc_conversation(
             "There are too many thorns between you.",
         ));
     }
-    let details = details(config, &village, &template_npc_id, &name, &personality)?;
-    let voice = resident(config, &village, &template_npc_id)?
-        .voice
-        .as_deref()
-        .unwrap_or(SPEECH_VOICE);
+    let details = details(
+        config,
+        &village,
+        &here,
+        &home,
+        &template_npc_id,
+        &name,
+        &personality,
+        &stored_romanized,
+    )?;
+    let voice = if !stored_voice.is_empty() {
+        stored_voice.as_str()
+    } else {
+        resident(config, &village, &template_npc_id)?
+            .voice
+            .as_deref()
+            .unwrap_or(SPEECH_VOICE)
+    };
     let contact_id = match contact {
         Some(contact) => contact,
         None => {
@@ -414,7 +777,22 @@ pub fn open_npc_conversation(
             contact
         }
     };
-    let visits = visits::recorded(db, config, &contact_id, &role, here.place(&home))?;
+    let mut visits = visits::recorded(db, config, &contact_id, &role, here.place(&home))?;
+    if restart {
+        let mut archived_any = false;
+        for visit in &visits {
+            if visit.open {
+                db.execute(
+                    "UPDATE conversations SET archived=1 WHERE id=?1",
+                    [&visit.conversation],
+                )?;
+                archived_any = true;
+            }
+        }
+        if archived_any {
+            visits = visits::recorded(db, config, &contact_id, &role, here.place(&home))?;
+        }
+    }
     let telling = Telling::new(config, &here, &template_npc_id, &home, &visits)?;
     let playing = telling.next_anywhere(inside)?;
     let inside = playing.inside;
@@ -426,10 +804,19 @@ pub fn open_npc_conversation(
         .find(|place| place.role == LocationRole::Shop)
         .map_or(0, |place| place.tier);
     let policy = config.behavioral_shaping();
+    let scene_place = if here.kind == "flag" && village.name == "Wilderness" {
+        "this wilderness clearing"
+    } else if here.kind == "sight" && village.name == "Sight" {
+        "this landmark"
+    } else if matches!(village.name.as_str(), "Village" | "Sight") {
+        "this village"
+    } else {
+        village.name.as_str()
+    };
     let scene = playing.scene.told(
         config.village_templates(),
         config.phrasebook(),
-        &village.name,
+        scene_place,
         shop,
         |price| policy.effective_shop_price(price, true),
     );

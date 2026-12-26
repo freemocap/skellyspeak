@@ -162,16 +162,16 @@ fn somebody_who_is_stuck_is_talked_with_until_they_are_free() {
     assert_eq!(role(&village, "shopkeeper").talk.replies, None);
     let told = told(&workspace, "shopkeeper", "shop-stuck");
     let mut talk = Talk::with(&workspace, &village, "shopkeeper");
-    for (nth, text) in ["Sí", "Te ayudo", "Skelly", "No"].into_iter().enumerate() {
+    for (nth, text) in ["Sí", "Te ayudo"].into_iter().enumerate() {
         assert_eq!(talk.say_well(text), Cue::Say(told[nth + 1].clone()));
         let keeper = now(&workspace, "shopkeeper");
         assert_eq!((keeper.talk.replies, keeper.talk.open), (None, true));
     }
     assert!(finished(&look_around(&workspace)).is_empty());
-    assert_eq!(talk.say_well("Sí"), Cue::Say(told[5].clone()));
+    assert_eq!(talk.say_well("Sí"), Cue::Say(told[3].clone()));
     let keeper = now(&workspace, "shopkeeper");
     assert!(keeper.free);
-    assert_eq!((keeper.talk.replies, keeper.talk.open), (Some(5), false));
+    assert_eq!((keeper.talk.replies, keeper.talk.open), (Some(3), false));
     assert_eq!(finished(&look_around(&workspace)).len(), 1);
     // They have not had a chance to say so yet.
     let rescued = workspace.config.stories().rescued.say.clone();
@@ -217,7 +217,6 @@ fn whoever_comes_back_to_somebody_stuck_goes_on_where_they_left_off() {
     );
     let mut first = Talk::with(&workspace, &village, "shopkeeper");
     first.say_well("Sí");
-    first.say_well("Te ayudo");
     wait(&workspace, 13 * 60);
 
     let mut second = Talk::with(&workspace, &village, "shopkeeper");
@@ -230,9 +229,8 @@ fn whoever_comes_back_to_somebody_stuck_goes_on_where_they_left_off() {
         (keeper.talk.first_line, keeper.talk.answers),
         (None, back.answers)
     );
-    // The third beat was the last one they heard.
-    assert_eq!(second.say_well("Te ayudo"), Cue::Say(told[3].clone()));
-    assert_eq!(second.say_well("Sí"), Cue::Say(told[4].clone()));
+    // The second beat was the last one they heard.
+    assert_eq!(second.say_well("Te ayudo"), Cue::Say(told[2].clone()));
     second.say_well("Sí");
     assert!(now(&workspace, "shopkeeper").free);
     // Only the visit that freed them was a whole one.

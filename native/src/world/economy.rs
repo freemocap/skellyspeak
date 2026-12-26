@@ -2,8 +2,8 @@
 //! the caller's transaction, after earnings have been settled. Whatever is bought or given by saying
 //! so is in `deeds`.
 use super::{
-    PurchaseMode, PurchaseShopItemInput, PurchaseShopItemResult, UpgradeBuildingInput,
-    UpgradeBuildingResult, earnings, snapshot, store,
+    BuildOnLotInput, BuildOnLotResult, PurchaseMode, PurchaseShopItemInput, PurchaseShopItemResult,
+    UpgradeBuildingInput, UpgradeBuildingResult, earnings, snapshot, store, villagers,
 };
 use crate::configuration::Registry;
 use crate::model::{AppError, ErrorCode, Result};
@@ -210,6 +210,94 @@ pub fn upgrade_building(
         snapshot: snapshot::read_world_snapshot(db, session_id, config)?,
         slot_id: input.slot_id,
         new_tier: next.tier,
+        coins_spent: cost,
+    })
+}
+
+/// Coin cost to construct a new building on an empty village lot.
+pub fn lot_build_cost(archetype_id: &str) -> Option<u32> {
+    match archetype_id {
+        "home" => Some(60),
+        "cafe" => Some(70),
+        "garden" => Some(75),
+        "workshop" => Some(80),
+        _ => None,
+    }
+}
+
+/// Constructs a new building on an empty `lot` slot using coins and settles in the matching
+/// villager who does that work.
+pub fn build_on_lot(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    input: BuildOnLotInput,
+) -> Result<BuildOnLotResult> {
+    require_action(&input.action_id)?;
+    let learner = store::learner_id(db)?;
+    store::village_exists(db, &learner, &input.village_id)?;
+    earnings::settle(db, &learner, config)?;
+    let current_archetype: String = db
+        .query_row(
+            "SELECT archetype_id FROM village_buildings WHERE village_id=?1 AND slot_id=?2",
+            params![input.village_id, input.slot_id],
+            |r| r.get(0),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That lot could not be found."))?;
+    if current_archetype != "lot" {
+        return Err(refuse("Something already stands on that lot."));
+    }
+    let cost = lot_build_cost(&input.archetype_id).ok_or_else(|| {
+        refuse(format!(
+            "'{}' cannot be built on an empty lot.",
+            input.archetype_id
+        ))
+    })?;
+    let already_built: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM village_buildings WHERE village_id=?1 AND archetype_id=?2)",
+        params![input.village_id, input.archetype_id],
+        |r| r.get(0),
+    )?;
+    if already_built {
+        return Err(refuse("This village already has one of those."));
+    }
+    afford(db, &learner, cost)?;
+    earnings::record(
+        db,
+        &learner,
+        config,
+        earnings::Entry {
+            village: Some(&input.village_id),
+            delta: -i64::from(cost),
+            reason: "building_upgrade",
+            source_kind: "upgrade",
+            source: &input.action_id,
+            details: serde_json::json!({
+                "slotId": input.slot_id,
+                "archetypeId": input.archetype_id,
+                "fromArchetype": "lot",
+                "toTier": 1,
+            }),
+        },
+    )?
+    .ok_or_else(|| {
+        AppError::new(
+            ErrorCode::Conflict,
+            "That build action was already recorded.",
+        )
+    })?;
+    db.execute(
+        "UPDATE village_buildings
+         SET archetype_id=?1, tier=1, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+         WHERE village_id=?2 AND slot_id=?3 AND archetype_id='lot'",
+        params![input.archetype_id, input.village_id, input.slot_id],
+    )?;
+    villagers::settle_in(db, &learner, config)?;
+    Ok(BuildOnLotResult {
+        snapshot: snapshot::read_world_snapshot(db, session_id, config)?,
+        slot_id: input.slot_id,
+        archetype_id: input.archetype_id,
         coins_spent: cost,
     })
 }

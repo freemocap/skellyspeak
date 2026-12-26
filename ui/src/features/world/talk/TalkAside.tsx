@@ -10,7 +10,7 @@ import type { Sprite } from '../art/pixels'
 import { Coins } from '../Counters'
 import { FirstWords, pressing } from '../FirstWords'
 import { Glyph, PixelArt } from '../PixelArt'
-import { calledIn } from '../residents'
+import { archetypeOf, calledIn, tierOf } from '../residents'
 import { ScenePanel } from '../ScenePanel'
 import { Leaving } from './Leaving'
 import { SaidWords } from './SaidWords'
@@ -42,8 +42,27 @@ export function TalkAside({ replies, moment, onWrite, onLeave }: {
   const [open, setOpen] = useState<'words' | 'bag' | null>(null)
   const talk = useTalk(replies, moment.mine?.turn ?? null)
   if (!talk) return null
-  const { village, host, going, language, phrases, over, freed, news, left, parting, errand, shelf, prices, bag } = talk
-  const done = news.length > 0 && <div className="talk-done">{news.map(one => <NewsLine key={one.kind === 'wish' ? one.id : one.deed.sequence} news={one} talk={talk} />)}</div>
+  const { catalog, village, host, going, language, phrases, over, freed, charge, news, left, parting, errand, shelf, prices, bag } = talk
+  const placeName = charge ? tr(tierOf(archetypeOf(catalog, charge.building.archetypeId), 1).name) : null
+  const chargeBanner = charge && charge.gained > 0 && placeName && (
+    <p key={`charge-${charge.building.slotId}-${charge.gained}`} className={charge.ready ? 'talk-news talk-charge ready' : 'talk-news talk-charge'} aria-live="polite">
+      <Glyph name="bloom" scale={1} />
+      <strong>
+        {charge.ready
+          ? tr('{place} is ready to open.', { place: placeName })
+          : tr('Brambles loosened: {place} ({gone}/{all})', { place: placeName, gone: charge.gone, all: charge.all })}
+      </strong>
+      <span className="world-note">
+        {charge.ready
+          ? tr('Close the chat to push back the brambles.')
+          : tr('+{count} charged', { count: charge.gained })}
+      </span>
+    </p>
+  )
+  const done = (news.length > 0 || chargeBanner) && <div className="talk-done">
+    {chargeBanner}
+    {news.map(one => <NewsLine key={one.kind === 'wish' ? one.id : one.deed.sequence} news={one} talk={talk} />)}
+  </div>
   if (left) return <><SaidWords deeds={talk.deeds} />{done && <div className="talk-aside">{done}</div>}<Leaving key={left.sequence} words={left.words} coins={left.coins} doing={moment.doing} language={language} onLeave={onLeave} /></>
 
   const write = (text: string) => { onWrite(text, !hasGap(text)); setOpen(null) }
@@ -73,7 +92,7 @@ export function TalkAside({ replies, moment, onWrite, onLeave }: {
       ] : [],
   ].filter(Boolean)
 
-  const note = over ? freed && replies === going.replies ? tr('The thorns let go of {name}.', { name: calledIn(village.languageId, host, tr.locale) }) : tr('Stay as long as you like, and say goodbye when you go.') : lines.length > 0 ? tr('You could say') : null
+  const note = over ? freed && replies === going.replies ? tr('The brambles let go of {name}.', { name: calledIn(village.languageId, host, tr.locale) }) : tr('Stay as long as you like, and say goodbye when you go.') : lines.length > 0 ? tr('You could say') : null
   const said = overhead(moment).theirs
   const tools = bag.length > 0 || (beginning && phrases && language)
   if (!done && lines.length === 0 && !tools) return <SaidWords deeds={talk.deeds} />

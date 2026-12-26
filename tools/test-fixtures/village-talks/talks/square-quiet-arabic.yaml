@@ -11,4 +11,4 @@ lines:
   - { by: picked, say: 'إِي، هَادَا أَنَا.', pays: 2, turn: answered }
   - { by: built, say: 'إِي، فِي جِيرَان', pays: 3, turn: answered }
   - { by: built, say: 'إِي، مُمْكِن أَبْقَى مَعِك', pays: 3, turn: answered }
-after: { bag: [], open: true, free: [welcome] }
+after: { bag: [], open: false, free: [plaza, welcome] }

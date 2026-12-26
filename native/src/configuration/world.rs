@@ -65,12 +65,14 @@ pub enum LocationRole {
     Cafe,
     Workshop,
     Garden,
+    Camp,
+    Lot,
 }
 
 impl LocationRole {
-    /// Somebody can walk into it. The square and the garden have no walls to be inside of.
+    /// Somebody can walk into it. Open-air places (square, garden, camp, empty lot) have no walls.
     pub fn has_room(self) -> bool {
-        !matches!(self, Self::Plaza | Self::Garden)
+        !matches!(self, Self::Plaza | Self::Garden | Self::Camp | Self::Lot)
     }
 }
 
@@ -204,9 +206,23 @@ impl VillageTemplates {
         self.location_archetypes.iter().find(|a| a.id == id)
     }
 
-    /// Whether somebody has a room to be visited in, in every kind of village.
+    /// Whether somebody has a room to be visited in, in every village layout that includes them.
     pub fn rooms(&self, villager: &str) -> bool {
-        self.templates.iter().all(|template| {
+        let mut included = self
+            .templates
+            .iter()
+            .filter(|template| {
+                template.layout_slots.iter().any(|slot| {
+                    self.archetype(&slot.archetype_id)
+                        .is_some_and(|a| a.role == LocationRole::Welcome)
+                })
+            })
+            .filter(|template| template.starter_npcs.iter().any(|npc| npc.id == villager))
+            .peekable();
+        if included.peek().is_none() {
+            return false;
+        }
+        included.all(|template| {
             let npc = template.starter_npcs.iter().find(|npc| npc.id == villager);
             npc.and_then(|npc| {
                 let slots = &template.layout_slots;

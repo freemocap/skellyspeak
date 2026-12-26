@@ -1,0 +1,393 @@
+# Draft, written by a large model from memory on 2026-12-25. Not read by the app.
+#
+# Where languages are spoken, and nothing else: no borders, no countries, no flags. Each language reaches out from some places,
+# strongest there and weaker with distance. Where several reach, people speak all of them. Anywhere nothing reaches,
+# the nearest language is spoken, so all land on the globe is covered.
+#
+# id ; language code ; English name ; its own name ; then as many places as it takes: latitude,longitude,reach in km[,strength]
+en-northamerica;en;English;English;40.5,-80,1500;36,-92,1300;41,-100,1300;39,-112,1200;46,-120,1100;37,-120,900;33,-85,1000;50,-100,1400,.95;51,-115,1100;44,-66,600;48,-55,550;45,-80,900;61,-150,1100,.9;55,-125,900;30,-97,800;28,-82,650;20.5,-157,600,.9
+en-caribbean;en;English;English;17.3,-88.3,210,.95;16.35,-86.5,140,.95;12.1,-83.6,190,.85;9.95,-83,120,.75;9.3,-82.2,120,.75;18.1,-77.3,230;24.5,-76.5,420;13.2,-59.5,150;10.5,-61.3,180;5.5,-58.8,420;17.5,-62.8,150;12.1,-61.7,100
+en-isles;en;English;English;52.5,-1.5,330;51,-1,260;54.5,-2.5,260;56.3,-4,260;57.5,-4.5,250,.95;54.6,-6.6,140;53.2,-7.3,240
+en-oceania;en;English;English;-33.5,150,600;-37.5,145,500;-27,152,600;-34.5,138.7,500;-32,117,600;-24,133,900,.6;-20,146,600;-26,118,800,.6;-17,128,700,.5;-42.5,147,300;-22,143,700;-30,125,800,.6;-30,137,700,.6;-13,131.5,400,.6;-43.5,171.5,420;-38.5,176,380;-9.4,147.2,220,.5
+en-westafrica;en;English;English;8,7.5,520,.55;6.5,-1,300,.55;6.3,-10,220,.85;8.4,-12.8,160,.5;4.8,9.5,140,.6
+en-eastafrica;en;English;English;0,34,520,.5;-14,28.5,450,.5;-14,34,250,.45;-18.8,31,330,.5
+en-southafrica;en;English;English;-33.9,18.6,180,.6;-30,30.5,200,.5;-26.2,28.1,180,.6;-22.5,17,300,.5;-24,25.5,260,.45
+en-india;en;English;English;13,77.6,300,.42;19,73,180,.42;25.5,91.9,180,.5;26,94.3,160,.55;28.6,77.2,150,.42;22.6,88.4,130,.42;7,80,130,.45;31.5,74.3,200,.42
+en-seasia;en;English;English;12.5,122.5,750,.5;1.35,103.85,90,.9;3.1,101.7,150,.5;22.3,114.2,50,.6
+es-mexico;es;Spanish;español;19.4,-99.1,800;23,-103,900;27,-107,800;28,-111,600;25,-100,600;18,-95,450;26,-111.5,600;20.5,-89,450;17,-94,350;33,-107,900,.8;34,-117,600,.8;29,-99,700,.9
+es-central;es;Spanish;español;14.6,-90.5,430;14.2,-87.5,450;12.4,-86,430;10,-84,400;13.6,-89,300;16.8,-90,350;16.5,-92.3,300;8.6,-82.2,260;14.6,-84.2,380,.62
+es-caribbean;es;Spanish;español;22,-79.5,650;18.8,-70.3,280;18.2,-66.5,260;10,-67.5,650;10,-74.8,420;8,-66,600,.95;9,-79.6,330;26,-81,350,.8;40.7,-74,200,.5
+es-andes;es;Spanish;español;4.6,-74.1,500;6.5,-73,400;0,-78.5,400;-12,-76.5,700;-6,-78.5,500;-13.5,-72,500,.95;-16.8,-67,600,.95;-17.8,-63.5,500;-20,-65,450;7.5,-71.5,350;1.5,-73,500,.7;-4,-74,400,.75
+es-plate;es;Spanish;español;-34.6,-59,900;-32.5,-56,450;-38,-64,800;-31.5,-64,700;-27,-62,600;-27,-65.5,400;-42,-67,800;-49,-70,800;-54,-68,400;-25,-57.5,600;-22,-60.5,500
+es-chile;es;Spanish;español;-33.5,-71,600;-38.5,-72.5,500;-27.5,-70.3,500;-21,-69.7,450;-45.5,-73,600;-52.5,-72.5,500
+es-spain;es;Spanish;español;40.4,-3.7,420;37.4,-5.5,380;42,-4.5,350;39.5,-1,260;28.2,-16,330;41.5,1.5,230,.8;42.8,-8,180,.7;43,-2.3,160,.85;39.6,2.9,150,.8;35.6,-5.4,120,.5
+es-africa;es;Spanish;español;1.8,10.3,140,.85;3.6,8.7,80,.95;26,-13,260,.42
+pt-brazil;pt;Portuguese;português;-23.5,-47,1000;-15.8,-47.9,1100;-8.5,-37,900;-3.5,-41,700;-30,-52.5,700;-20,-55,800;-12,-56,900;-2.5,-49,800;-4,-61,1100,.9;-9,-68,700,.95;1.5,-61,600,.8;-14,-41,800;-18,-42,700;-7,-57,900
+pt-europe;pt;Portuguese;português;39.5,-8.2,330;41.3,-8,180;37.3,-8,150;38.2,-27.5,400;32.7,-17,220
+pt-africa;pt;Portuguese;português;-10.5,15.5,650,.85;-19,35,700,.6;-25.5,32.5,200,.8;-13.5,39.5,300,.45;12,-15,120,.5;15.1,-23.6,200,.5;0.2,6.6,120;-8.8,125.7,130,.5
+fr-europe;fr;French;français;47,2.4,520;44.5,.5,330;43.8,5,260;48.5,-3,260;50.4,4.8,150;46.6,6.6,120;42.1,9.1,120,.95;49.6,6.1,70,.8
+fr-canada;fr;French;français;47,-71,700;49,-76,700;48.5,-67,500;46.5,-65,250;30.2,-92,250,.5
+fr-africa;fr;French;français;7,-5,350,.6;14.7,-17,220,.55;12.5,-1.5,260,.45;6.5,2.3,160,.5;4,11,300,.75;.4,9.8,280,.95;-4.3,15.3,350,.65;12.6,-8,220,.45;35.5,2,500,.5;33.5,-6.5,360,.48;36.5,10,220,.55;-18.9,47.5,280,.45;11.6,43,110,.6;-21.1,55.5,120;-20.3,57.6,120,.7;10.5,-13,260,.45;12.1,15,200,.45;4.4,18.6,250,.5;18,-15.9,250,.42;13.6,2,200,.45;-3,23,500,.42;-11.7,27.5,250,.45
+fr-caribbean;fr;French;français;16.2,-61.5,170,.95;14.6,-61,150,.95;18.5,-72.3,170,.5;4,-53,320
+fr-pacific;fr;French;français;-21.4,165.5,320,.95;-17.6,-149.4,600,.85;-16.5,168,300,.45
+ar-levant;ar;Arabic;العربية;33.5,36,340;31.9,35.3,240;35.5,37,280;31.3,36.5,260;30.6,34.8,170,.9
+ar-iraq;ar;Arabic;العربية;32.5,44.5,420;35.8,41.5,300;30.7,47.3,250;31.3,48.6,170,.8
+ar-arabia;ar;Arabic;العربية;25.5,50,420;24,54,380;25.5,45,680;21,48,720;22,40,520;27,37.5,450;15,44.5,450;15.5,49.5,450;22.5,57.5,400;18.5,54.5,360;30,41,420
+ar-nile;ar;Arabic;العربية;30,31.2,350;27,30.5,470;25,29,520;29,34,220;25.7,32.6,300;15.5,32.5,680;18.5,31,520;13.5,28,520;13.3,24.5,430;19,36.5,300,.6;5,31.5,300,.75;9,29.5,350,.45
+ar-chad;ar;Arabic;العربية;13,18.5,520,.95;11,20,380,.85;15.5,20,400,.7;12,14.5,200,.6
+ar-maghreb;ar;Arabic;العربية;31.5,16,570;27,15,680;31,21.8,380;27,22,600;35,9.8,320;35.5,3,470;32,3,620;36,-.5,320;33,-6.5,440;31,-8.5,350;34.5,-3.5,300;28,-1,600,.85;25,1,500,.55
+ar-hassaniya;ar;Arabic;العربية;19,-12,720;24,-12,620;17,-7.5,600;21,-6,720;18.5,-1.5,460,.7;27.5,-9,350,.9
+zh-mandarin;zh;Mandarin;中文;40,116.5,540;45.5,126.5,620;42,122,460;34.5,113,500;35,106,470;38,112.3,320,.95;30,104.5,470;26.5,106.5,400;25,102,400;30.7,112.5,400;32.3,118.5,300;37.5,102.5,500;40,96,520,.95;43.5,88,520,.8;39.5,78,400,.45;36.5,97,420,.85;24,121,240,.95;30.6,120.8,230,.7;26.2,118.6,230,.7;23,113.2,250,.55;28,113,330,.75;23.5,108,280,.75;19.6,110,160,.8;41.5,109.5,420,.85;49,121,350,.8;30,92,300,.42;47,133,350;1.35,103.85,90,.95;37,121,260;44.5,117,350,.7;22.5,114,120,.8
+yue;yue;Cantonese;粵語;23,113,300;22.7,110.5,230,.92;22.35,114.15,100;21.8,111.8,170
+wuu;wuu;Wu;吴语;30.5,120.6,250;28.6,120.4,170
+nan;nan;Min Nan;閩南語;24.8,118.2,180;23.5,120.5,180,.92;24.9,121.3,130,.85;23.5,116.6,100,.95;20.2,109.9,110,.8;4.5,100.8,90,.4
+cdo;cdo;Eastern Min;閩東語;26.2,119.3,120,.92
+hak;hak;Hakka;客家話;24.5,115.7,180;24.8,121,60,.6
+hsn;hsn;Xiang;湘语;27.8,112,220,.95
+gan;gan;Gan;赣语;28.3,115.8,200,.95
+za;za;Zhuang;Vahcuengh;23.7,108.2,270,.95
+hmn;hmn;Hmong;Hmoob;26.5,108.5,210,.8;22.5,103,190,.75;20.5,103.5,150,.6
+ii;ii;Nuosu;ꆈꌠ;28,102.5,210,.92
+bca;bca;Bai;Baip;26,100,100,.8
+khb;khb;Lü;ᦺᦑᦟᦹᧉ;21.9,100.7,140,.92
+bo;bo;Tibetan;བོད་སྐད་;30,91,620;31.5,97.5,440;34.5,99.5,440;32,84,680;35,89,550;33.5,93,450
+ug;ug;Uyghur;ئۇيغۇرچە;40,80,670;43,87,400,.85;38,84,550,.95;42.5,93,250,.7
+mn;mn;Mongolian;Монгол;47,104,820;46.5,111,520;47.5,95,520;42.5,113,450,.95;49,119.5,320,.85;43,104,520;40.5,107.5,320,.6;45,99,500;44,120,300,.7
+ko;ko;Korean;한국어;37.3,127.6,300;35.5,128.4,230;39.8,126.5,300;42.3,129.3,170,.92;33.4,126.5,90
+ja;ja;Japanese;日本語;35.7,138.5,430;34.7,134.5,340;39.5,140.7,350;43.3,142.8,350;32.8,130.8,270;33.6,133.2,210;26.5,127.9,340,.95
+ryu;ryu;Okinawan;沖縄口;26.5,128,200,.8
+hi;hi;Hindi;हिन्दी;28.6,77.5,420;26.5,80.5,370;23.5,78,440;26.5,74.5,400;25.5,85,270;21.5,81.8,280;30.5,78.5,220;32,77,150,.8;24,86,250,.6;21,79,250,.6;17.4,78.5,130,.4
+ur;ur;Urdu;اردو;25.2,67.5,260,.7;31.5,73.5,350,.62;28.5,77.5,200,.42;17.4,78.5,140,.5;34,73,200,.6;29,66.5,350,.45;35.8,75,250,.6
+pa;pa;Punjabi;ਪੰਜਾਬੀ · پنجابی;31.3,74,270;30,72,250,.92
+sd;sd;Sindhi;سنڌي;26,68.7,240
+gu;gu;Gujarati;ગુજરાતી;22.6,71.7,300
+mr;mr;Marathi;मराठी;19.2,75.5,370;19,73.1,220
+kok;kok;Konkani;कोंकणी;15.4,74,100,.85
+kn;kn;Kannada;ಕನ್ನಡ;14.5,76,300
+te;te;Telugu;తెలుగు;16.5,79.8,370
+ta;ta;Tamil;தமிழ்;11,78.3,300;9.5,80.3,130,.95;3.1,101.7,120,.4
+ml;ml;Malayalam;മലയാളം;10.2,76.4,210;11.6,75.6,120
+or;or;Odia;ଓଡ଼ିଆ;20.5,84.7,270
+bn;bn;Bengali;বাংলা;23.5,88.3,270;23.8,90.5,270;22.5,91.8,140,.92;23.9,91.5,100
+as;as;Assamese;অসমীয়া;26.5,92.8,240
+ne;ne;Nepali;नेपाली;28,84.5,350;27.2,88.4,110
+mai;mai;Maithili;मैथिली;26.2,86,140,.85
+bho;bho;Bhojpuri;भोजपुरी;26,84,180,.82
+sat;sat;Santali;ᱥᱟᱱᱛᱟᱲᱤ;23.5,86.5,170,.65
+ks;ks;Kashmiri;کٲشُر;34,74.8,120
+lbj;lbj;Ladakhi;ལ་དྭགས་སྐད་;34.2,77.6,220;35.5,76,150,.9
+si;si;Sinhala;සිංහල;7.3,80.7,200
+dv;dv;Dhivehi;ދިވެހި;3.5,73.3,350
+mni;mni;Meitei;ꯃꯩꯇꯩꯂꯣꯟ;24.8,93.9,110
+lus;lus;Mizo;Mizo ṭawng;23.3,92.8,100
+kha;kha;Khasi;Khasi;25.5,91.8,100,.95
+nag;nag;Nagamese;Nagamese;26,94.5,120,.95
+dz;dz;Dzongkha;རྫོང་ཁ;27.4,90.4,150
+gon;gon;Gondi;गोंडी;19.5,80,210,.65
+vi;vi;Vietnamese;Tiếng Việt;21,105.8,240;16.3,107.7,270;11,107,310;10,105.5,210;18.7,105.6,220;13.5,108.5,220
+lo;lo;Lao;ລາວ;18.5,103.5,350;15.3,106,220;16.5,103.5,250,.85;20.8,102,220
+th;th;Thai;ไทย;15,100.5,350;18.5,99.3,270;8.5,99.4,270;16.5,102.8,270,.95;7,100.5,170
+km;km;Khmer;ខ្មែរ;12.5,105,300;10,106,110,.5
+my;my;Burmese;မြန်မာ;20.5,95.7,440;16.8,95.8,320;12.5,98.5,280;19,94.2,180;23,95.5,300
+shn;shn;Shan;လိၵ်ႈတႆး;21.8,98.3,240
+ksw;ksw;Karen;ကညီကျိာ်;17.5,97.5,190,.95
+kac;kac;Jingpho;Jinghpaw;25.8,97.4,220
+cnh;cnh;Chin;Lai;22.5,93.6,160,.95
+ms;ms;Malay;Bahasa Melayu;3.7,102.3,350;5.8,102,220;2,112.5,400,.85;5.2,115.3,270,.88;1.35,103.85,100,.7;6.5,101.3,130,.9
+iba;iba;Iban;Jaku Iban;2,112.3,240,.95
+dtp;dtp;Dusun;Boros Dusun;5.9,116.6,170,.92
+id;id;Indonesian;Bahasa Indonesia;-2,103,700,.88;-1,114,720,.92;-3,121,620,.88;-6.5,107,370,.82;-3.5,129,620,.92;-4.5,137,720,.92;-9,121,520,.88;3,98,420,.8;-7.5,111,350,.7;-8.5,116,250,.7
+ace;ace;Acehnese;Bahsa Acèh;4.8,96,180
+btk;btk;Batak;Hata Batak;2.2,99,160
+min;min;Minangkabau;Baso Minangkabau;-.5,100.5,180
+su;su;Sundanese;Basa Sunda;-7,107.5,170
+jv;jv;Javanese;Basa Jawa;-7.5,110.8,300
+mad;mad;Madurese;Bhâsa Madhurâ;-7.3,113.6,130,.92
+ban;ban;Balinese;Basa Bali;-8.4,115.2,100
+bjn;bjn;Banjar;Basa Banjar;-3,115,200,.95
+nij;nij;Ngaju;Ngaju;-1.8,113.5,240,.92
+bug;bug;Buginese;ᨅᨔ ᨕᨘᨁᨗ;-4,120,190
+xmm;xmm;Manado Malay;Bahasa Manado;1.2,124.8,170
+tet;tet;Tetum;Tetun;-8.8,125.8,140
+dnw;dnw;Dani;Dani;-4,139,220,.92
+fil;fil;Tagalog;Tagalog;14.5,121.2,270;13,120.9,210,.95
+ilo;ilo;Ilocano;Ilokano;17.3,121,220
+ceb;ceb;Cebuano;Binisaya;10.3,123.9,240;8,125,280
+hil;hil;Hiligaynon;Hiligaynon;10.7,122.6,160
+war;war;Waray;Winaray;11.8,125,130
+bik;bik;Bikol;Bikol;13.4,123.5,130
+mdh;mdh;Maguindanao;Maguindanawn;7.3,124.3,140,.92
+tsg;tsg;Tausug;Bahasa Sūg;6,121,140,.95
+tpi;tpi;Tok Pisin;Tok Pisin;-6,145,620;-4.5,150.5,470;-6.2,155.5,170
+ho;ho;Hiri Motu;Hiri Motu;-9,147.5,240,.72
+enq;enq;Enga;Enga;-5.5,143.6,100,.75
+pis;pis;Pijin;Pijin;-9.5,160,470
+bi;bi;Bislama;Bislama;-16.5,168,440
+fj;fj;Fijian;Vosa Vakaviti;-17.8,178.4,350
+hif;hif;Fiji Hindi;फ़िजी हिंदी;-17.7,177.6,240,.72
+sm;sm;Samoan;Gagana Sāmoa;-13.7,-172.2,320
+to;to;Tongan;Lea Faka-Tonga;-20.5,-175,320
+ty;ty;Tahitian;Reo Tahiti;-17.6,-149.4,620
+dhv;dhv;Drehu;Drehu;-20.9,167.2,150,.85
+haw;haw;Hawaiian;ʻŌlelo Hawaiʻi;20.5,-157,420,.65
+mi;mi;Māori;Te reo Māori;-38.2,177,350,.92;-35.3,173.7,190,.85
+pjt;pjt;Pitjantjatjara;Pitjantjatjara;-26,130,620,.95;-28.5,123,370,.72
+wbp;wbp;Warlpiri;Warlpiri;-20.8,131.5,370,.95
+aer;aer;Arrernte;Arrernte;-23.5,134.3,270,.92
+yol;yol;Yolŋu;Yolŋu Matha;-12.5,135.8,240
+rop;rop;Kriol;Kriol;-15,132.5,440,.95;-17.5,126,350,.85
+mpj;mpj;Martu;Martu Wangka;-22.5,123.5,470,.95
+tcs;tcs;Torres Strait Creole;Yumplatok;-10.2,142.3,210
+wim;wim;Wik-Mungkan;Wik-Mungkan;-13.8,141.9,170,.82
+# The Americas' own languages
+nv;nv;Navajo;Diné bizaad;36.3,-109.5,290
+cr;cr;Cree;ᓀᐦᐃᔭᐍᐏᐣ;53,-90,1100,.82;54,-105,820,.72
+oj;oj;Ojibwe;ᐊᓂᔑᓈᐯᒧᐎᓐ;49.5,-89,620,.7
+iu;iu;Inuktitut;ᐃᓄᒃᑎᑐᑦ;64,-85,1500;60,-73,620;69,-75,1300;70,-110,1000
+kl;kl;Greenlandic;Kalaallisut;68,-50,900;72,-40,1050;62,-46,500;78,-45,900;76,-62,700
+den;den;Dene;Dene K’e;62,-115,1000,.82;60,-108,720,.7
+esu;esu;Yup’ik;Yugtun;61,-161,520
+ik;ik;Iñupiaq;Iñupiatun;68.5,-156,660
+gwi;gwi;Gwich’in;Gwich’in;67,-138,460
+lkt;lkt;Lakota;Lakȟótiyapi;44,-102,360,.62
+chr;chr;Cherokee;ᏣᎳᎩ;35.9,-95,210,.52
+tli;tli;Tlingit;Lingít;57.5,-134,310,.55
+moe;moe;Innu;Innu-aimun;53,-63,620,.72
+nah;nah;Nahuatl;Nāhuatl;20.5,-98,270,.72;18.7,-97,210,.7;17.9,-99.3,210,.6;13.7,-89.6,70,.42
+mix;mix;Mixtec;Tuꞌun savi;17.2,-97.8,180,.72
+zap;zap;Zapotec;Diidxazá;16.9,-96.3,200,.75;16.4,-95,90,.8
+oto;oto;Otomi;Hñähñu;20.4,-99.3,150,.62
+top;top;Totonac;Tutunakú;20.1,-97.6,120,.62
+tsz;tsz;Purépecha;Pʼurhépecha;19.6,-102,140,.62
+hch;hch;Huichol;Wixárika;21.9,-104.2,160,.62
+tar;tar;Rarámuri;Rarámuri;27.2,-107.6,260,.7
+mfy;mfy;Mayo;Yorem Nokki;27.3,-109.6,190,.62
+yua;yua;Yucatec Maya;Maayaʼ Tʼàan;20.3,-88.8,340,.9
+tzo;tzo;Tzotzil;Batsʼi kʼop;16.8,-92.5,150,.85
+ctu;ctu;Ch’ol;Lakty’añ;17.3,-92.2,120,.72
+mam;mam;Mam;Qyool Mam;15,-91.8,120,.82
+quc;quc;K’iche’;Qatzijob’al;15,-91.2,120,.86
+tzj;tzj;Tz’utujil;Tzʼutujil;14.62,-91.25,70,.95
+cak;cak;Kaqchikel;Kaqchikel Ch’ab’äl;14.7,-90.9,90,.82
+kek;kek;Q’eqchi’;Q’eqchi’;15.6,-90,190,.9
+cab;cab;Garifuna;Garifuna;15.8,-87.5,170,.72;15.9,-88.7,95,.75
+miq;miq;Miskito;Mískitu;14.4,-83.8,280,.92
+bzd;bzd;Bribri;Bribri;9.6,-83,85,.6
+gym;gym;Ngäbere;Ngäbere;8.6,-81.8,150,.72
+cuk;cuk;Guna;Dulegaya;9.3,-78.2,160,.85
+emb;emb;Emberá;Ẽberã Bed’ea;7.6,-77.4,170,.75
+ht;ht;Haitian Creole;Kreyòl ayisyen;19,-72.5,240
+gcf;gcf;Antillean Creole;Kréyòl;16.2,-61.5,160,.9;14.6,-61,150,.9;13.9,-61,100,.95;15.4,-61.3,80,.9;4,-53,200,.5
+pap;pap;Papiamento;Papiamentu;12.3,-69,140
+srn;srn;Sranan;Sranantongo;4.5,-55.9,340
+nl-suriname;nl;Dutch;Nederlands;4.8,-55.8,300,.9
+qu;qu;Quechua;Runasimi;-13.5,-72.5,620,.88;-1.5,-78.7,360,.72;-9.5,-77,360,.72;-18.5,-65.3,400,.82;-28,-64,260,.52
+ay;ay;Aymara;Aymar aru;-16.5,-69,310,.88
+gn;gn;Guaraní;Avañe’ẽ;-25,-56.5,670,.96;-22,-60,520,.72;-28,-56,310,.62;-20,-63,250,.6
+arn;arn;Mapudungun;Mapudungun;-38.7,-72.2,260,.72;-39.5,-70.5,260,.45
+tca;tca;Tikuna;Duüxü̃gu;-3.8,-70,310,.88
+shp;shp;Shipibo;Shipibo;-8.3,-74.6,290,.78
+cni;cni;Asháninka;Asháninka;-11.5,-74,260,.78
+yab;yab;Yanomami;Yanomami;2.5,-64,310,.95
+guc;guc;Wayuu;Wayuunaiki;11.7,-72,190,.88
+tuo;tuo;Tukano;Ye’pâ-masa;.5,-69,300,.85
+jiv;jiv;Shuar;Shuar chicham;-3.5,-77.7,240,.85
+mbc;mbc;Makushi;Makusi maimu;4,-60,260,.72
+aoc;aoc;Pemón;Pemón;5,-61.7,210,.85
+txu;txu;Kayapó;Mẽbêngôkre;-7.5,-52,360,.78
+xav;xav;Xavante;A’uwẽ;-14,-52.5,240,.62
+yrl;yrl;Nheengatu;Ñe’engatu;0,-66.5,260,.72
+wba;wba;Warao;Warao;9,-61.3,160,.85
+# Europe
+ca;ca;Catalan;català;41.6,1.8,240;39.5,-.4,180,.95;39.6,2.9,150
+gl;gl;Galician;galego;42.8,-8.1,180
+eu;eu;Basque;euskara;43.1,-2.2,140
+oc;oc;Occitan;occitan;43.8,1.5,290,.5
+br;br;Breton;brezhoneg;48.3,-3.8,140,.62
+co;co;Corsican;corsu;42.1,9.1,110,.85
+cy;cy;Welsh;Cymraeg;52.4,-3.9,130,.92
+gd;gd;Scottish Gaelic;Gàidhlig;57.6,-6.6,160,.85
+sco;sco;Scots;Scots;55.6,-3.5,190,.65;57.3,-2.4,110,.6
+ga;ga;Irish;Gaeilge;53.4,-9.5,140,.95;55,-8.2,90,.85;51.9,-10.1,90,.75
+nl;nl;Dutch;Nederlands;52,5.3,210;51,4.2,130
+fy;fy;Frisian;Frysk;53.1,5.8,80,.85
+lb;lb;Luxembourgish;Lëtzebuergesch;49.7,6.1,70
+de;de;German;Deutsch;51,10,430;48.5,11.5,340;47.5,14,340;53,10.5,310;52.5,13.4,290;47.2,8.3,160;48.7,8.5,210;46.7,11.4,90,.9
+it;it;Italian;italiano;43.5,11.8,310;45.2,9.8,280;41.5,14,290;40.3,16.7,240;37.6,14.2,190,.92;40.1,9,170,.9;46.1,8.8,70,.8
+scn;scn;Sicilian;sicilianu;37.6,14.2,180,.92;38.6,16.3,110,.6
+sc;sc;Sardinian;sardu;40.1,9,160,.95
+mt;mt;Maltese;Malti;35.9,14.4,70
+da;da;Danish;dansk;56,10,240;55.6,12,130
+no;no;Norwegian;norsk;60.5,8.5,410;64,12,390;68,16,370;70,26,300,.85
+sv;sv;Swedish;svenska;59,15.5,440;63,16.5,410;56.7,14.2,240;66.5,20,300,.85;60.2,20.5,150,.9
+se;se;Northern Sámi;davvisámegiella;69,24,460,.92;67.5,19,340,.75
+fi;fi;Finnish;suomi;62.5,26,430;65.5,27,370;68,26,250,.85
+et;et;Estonian;eesti;58.7,25.6,200
+lv;lv;Latvian;latviešu;56.9,25,200
+lt;lt;Lithuanian;lietuvių;55.3,23.9,210
+is;is;Icelandic;íslenska;64.9,-18.5,350
+fo;fo;Faroese;føroyskt;62,-6.9,90
+pl;pl;Polish;polski;52,19.3,420;50.5,20,260
+cs;cs;Czech;čeština;49.8,15.3,240
+sk;sk;Slovak;slovenčina;48.7,19.4,200
+hu;hu;Hungarian;magyar;47.1,19.4,260;46.4,25.4,130,.85
+sl;sl;Slovene;slovenščina;46.1,14.7,120
+sh;hr;Bosnian, Croatian, Serbian;bosanski · hrvatski · српски;45.2,16.5,240;44.2,20.7,240;43.3,17.6,190
+sq;sq;Albanian;shqip;41.2,20.1,180;42.6,20.9,90,.95
+mk;mk;Macedonian;македонски;41.6,21.6,120
+bg;bg;Bulgarian;български;42.7,25.2,260
+ro;ro;Romanian;română;45.8,25,340;47.3,28.3,190
+el;el;Greek;ελληνικά;39.3,22.3,290;37.3,23.5,260;35.3,25,190;35,33.1,120;38.5,26,170
+uk;uk;Ukrainian;українська;49.5,31,440;49.3,25,290;47.5,33.5,310;48.5,36.5,270
+be;be;Belarusian;беларуская;53.5,28,310
+ru;ru;Russian;русский;55.8,37.6,920;59.5,32,570;53,45,720;57,57,820;56,70,920;55,84,820;56.5,95,820;53,108,720;60,110,920,.72;51.5,120,720;49,134,620;62,140,920,.62;63,155,920,.72;65,45,720;65,60,620,.82;47,41,520;45.5,40,360;53.5,158.5,520;66,75,820,.72;48,135,520;68,170,920,.62;51.5,70,700,.72;53.5,28,300,.72;48.2,37.5,280,.72;42.9,74.6,200,.52;44.8,34.3,150,.9;59,26.5,110,.5;43.3,77,220,.6;72,100,700,.6;71,140,800,.55;50,142.5,350
+tt;tt;Tatar;татарча;55.6,50,290,.78
+ba;ba;Bashkir;башҡортса;54,56.3,240,.75
+cv;cv;Chuvash;чӑвашла;55.5,47.2,140,.75
+ce;ce;Chechen;нохчийн;43.2,45.7,120,.92
+av;av;Avar;авар мацӀ;42.6,46.7,120,.85
+os;os;Ossetian;ирон;42.9,44.3,80,.8
+kbd;kbd;Kabardian;адыгэбзэ;43.5,43.4,100,.85
+kv;kv;Komi;коми;64,54,460,.65
+udm;udm;Udmurt;удмурт;57,53,160,.55
+chm;chm;Mari;марий;56.6,48,130,.55
+yrk;yrk;Nenets;ненэцяʼ вада;68.5,70,720,.88
+kca;kca;Khanty;хӑнты;62,70,420,.52
+evn;evn;Evenki;эвэды;62,105,920,.65
+sah;sah;Sakha;саха тыла;63,128,1020,.96;67,135,920,.92
+ckt;ckt;Chukchi;ԓыгъоравэтԓьэн;67,175,620,.85;66,-172,300,.85
+bua;bua;Buryat;буряад;52.5,109,360,.72
+tyv;tyv;Tuvan;тыва;51.7,94.5,260,.92
+alt;alt;Altai;алтай;50.8,87.5,190,.65
+xal;xal;Kalmyk;хальмг;46.3,45,190,.65
+eve;eve;Even;эвэды;65,150,620,.62
+dlg;dlg;Dolgan;дулҕан;71.5,98,520,.85
+# West and Central Asia
+he;he;Hebrew;עברית;32.08,34.85,55,.95;32.78,35.05,45,.85;31.25,34.8,42,.8;31.77,35.18,28,.85
+ka;ka;Georgian;ქართული;42,43.5,230
+hy;hy;Armenian;հայերեն;40.2,45,160
+az;az;Azerbaijani;azərbaycanca;40.4,47.8,270;38,46.8,310
+tr;tr;Turkish;Türkçe;39.3,33,540;38.5,28.5,310;40.5,38,360;37.5,37.2,290;41.2,27.2,160;35.3,33.3,80,.9
+ku;ku;Kurdish;kurdî · کوردی;37.5,43,340,.96;36,45.3,240,.96;38.5,41,260,.92
+fa;fa;Persian;فارسی;33,53,720;35.7,51.4,460;30,56,520;36,59.3,420;29.7,52.5,420;34.5,66.5,440;34.4,62.5,270
+lrc;lrc;Luri;لۊری;33,48.5,210,.75
+glk;glk;Gilaki;گیلکی;37,49.8,130,.75;36.5,52.5,130,.7
+bal;bal;Balochi;بلۏچی;28,61.5,470,.96;27.5,65.5,420,.94
+ps;ps;Pashto;پښتو;32.5,67,440,.96;33.5,70.5,270,.96
+tg;tg;Tajik;тоҷикӣ;38.7,69.5,310
+uz;uz;Uzbek;oʻzbekcha;40.5,66,420;41.2,69.2,220;41.3,61,310;40.6,71.5,210;36.7,66,210,.72
+tk;tk;Turkmen;türkmençe;39,59,440
+kaa;kaa;Karakalpak;qaraqalpaqsha;43.3,59,240
+kk;kk;Kazakh;қазақша;48,67,920;44.5,77,520;50,80,520;48,53,520;46.5,87,320
+ky;ky;Kyrgyz;кыргызча;41.5,74.5,350
+sgh;sgh;Shughni;хуг̌ну̊н зив;37.8,72,130,.85
+gdq;gdq;Mehri;مهريّت;17.2,52.2,180,.85
+# Africa
+zgh;zgh;Tamazight;ⵜⴰⵎⴰⵣⵉⵖⵜ;32.3,-5,270,.92;30.2,-8.7,260,.96;35,-3.8,140,.92
+kab;kab;Kabyle;Taqbaylit;36.6,4.5,160,.96;35.3,6.5,140,.75
+tmh;tmh;Tuareg;ⵜⵎⴰⵌⵆ;22.5,6,680;18.5,8,570;19.5,1.5,520;24.5,10,350
+jbn;jbn;Nafusi;Nafusi;31.9,12,120,.65
+siz;siz;Siwi;Jlan n Isiwan;29.2,25.5,120,.75
+nub;nub;Nubian;Nobiin;20.5,30.5,260,.88
+bej;bej;Beja;Bidhaawyeet;19.5,36.3,340,.96
+fur;fur;Fur;Fòor;13.3,24.2,230,.85
+zag;zag;Zaghawa;Beria;15.5,23,260,.85
+tuq;tuq;Tubu;Tudaga;20.5,17,570;17,15.5,350,.9
+kr;kr;Kanuri;Kanuri;12.5,12.5,340,.96;14.5,13.2,320,.85
+ha;ha;Hausa;Hausa;12,8.5,500;13.8,8,420;10.5,8.5,320,.85
+ff;ff;Fula;Fulfulde · Pulaar;15.5,-13,340,.92;11,-12,240,.96;9.5,13,350,.92;14,-1,340,.82;14.5,-4.2,260,.75
+wo;wo;Wolof;Wolof;15,-15.8,260;14.7,-17.2,170
+srr;srr;Serer;Seereer;14.3,-16.4,100,.75
+mnk;mnk;Mandinka;Mandinka;13.3,-14.5,240,.92
+dyo;dyo;Jola;Jóola;12.8,-16.2,100,.85
+bm;bm;Bambara;Bamanankan;12.8,-7.5,470;14.5,-6,350,.85
+snk;snk;Soninke;Sooninkanxanne;14.8,-10,230,.85
+son;son;Songhay;Soŋay · Zarma;16.5,-1,400,.96;13.7,1.8,270,.96
+dog;dog;Dogon;Dɔgɔsɔ;14.3,-3.4,120,.85
+mos;mos;Mooré;Mooré;12.5,-1.6,280
+dyu;dyu;Dioula;Julakan;10.5,-4.5,320,.92
+sef;sef;Senufo;Senari;10,-5.8,190,.75
+bci;bci;Baoulé;Wawle;7.2,-4.9,180,.92
+ak;ak;Akan;Akan · Twi;6.6,-1.5,240
+ee;ee;Ewe;Eʋegbe;6.7,.8,160,.96
+fon;fon;Fon;Fɔngbe;7.3,2.1,160,.96
+dag;dag;Dagbani;Dagbanli;9.6,-.5,170,.92
+yo;yo;Yoruba;Yorùbá;7.7,4,280
+ig;ig;Igbo;Igbo;5.8,7.3,180
+pcm;pcm;Nigerian Pidgin;Naijá;5.5,6.2,430,.62;4.6,9.6,130,.8
+tiv;tiv;Tiv;Tiv;7.2,8.9,140,.85
+bin;bin;Edo;Ẹ̀dó;6.5,5.8,100,.75
+ijo;ijo;Ijaw;Ịjọ;4.9,6.1,110,.75
+efi;efi;Efik;Efịk;5,8,100,.85
+gux;gux;Gurma;Gulmancema;11.8,.8,170,.85
+men;men;Mende;Mɛnde yia;7.8,-11.3,140,.92
+tem;tem;Temne;KʌThemnɛ;8.7,-12.2,120,.88
+kri;kri;Krio;Krio;8.4,-12.8,210,.75
+kpe;kpe;Kpelle;Kpɛlɛɛ;7.3,-9.5,180,.92
+pov;pov;Guinea-Bissau Creole;Kriol;12,-15.3,160,.96
+kea;kea;Cape Verdean;Kabuverdianu;15.1,-23.6,270
+sus;sus;Susu;Sosoxui;10,-13.3,140,.85
+man;man;Maninka;Maninkakan;10.5,-9.5,240,.92
+ewo;ewo;Ewondo;Ewondo;3.8,11.6,180,.85
+bbj;bbj;Bamileke;Ghɔmáláʼ;5.4,10.4,120,.88
+fan;fan;Fang;Faŋ;1.7,11,230,.92
+sg;sg;Sango;Sängö;6.5,20.5,500;5,23,350,.85
+gba;gba;Gbaya;Gbaya;5.5,15.5,230,.75
+ln;ln;Lingala;Lingála;1.5,18.5,500;-2,17.5,400,.92;2.5,23,400,.85
+kg;kg;Kikongo;Kikongo;-5,14.7,350;-4,12.6,240,.92
+lua;lua;Tshiluba;Tshiluba;-6,22.5,350
+lol;lol;Mongo;Lomongo;-1,21.5,350,.85
+zne;zne;Zande;Pazande;4.5,27,270,.92
+sw;sw;Swahili;Kiswahili;-6.5,35.5,670;-9,36,520;-4,38.8,370;-1.5,38,400,.92;-2,27.5,500,.96;-8,27.5,500,.96;.5,26.5,370,.75;0,36.5,420,.72;-11,40,220,.65
+ki;ki;Kikuyu;Gĩkũyũ;-.6,37,120,.92
+luo;luo;Luo;Dholuo;-.4,34.5,140,.92
+kln;kln;Kalenjin;Kalenjin;.5,35.4,140,.85
+mas;mas;Maasai;Maa;-2.5,36.3,250,.88
+tuv;tuv;Turkana;Ng’aturk(w)ana;3.3,35.5,240
+lg;lg;Luganda;Oluganda;.6,32,200
+nyn;nyn;Runyankole;Runyankore;-.7,30.4,130,.92
+ach;ach;Acholi;Acoli;2.7,32.5,190,.96
+teo;teo;Ateso;Ateso;1.6,33.9,120,.85
+rw;rw;Kinyarwanda;Ikinyarwanda;-2,29.9,140
+rn;rn;Kirundi;Ikirundi;-3.4,29.9,130
+suk;suk;Sukuma;Kɪsukuma;-3.2,33.3,210,.85
+din;din;Dinka;Thuɔŋjäŋ;8,29.5,350
+nus;nus;Nuer;Thok Naath;8.8,32,240,.96
+am;am;Amharic;አማርኛ;11,38,350;9,39.3,270,.92
+ti;ti;Tigrinya;ትግርኛ;14.3,38.8,210
+tig;tig;Tigre;ትግረ;16.5,38,180,.92
+om;om;Oromo;Afaan Oromoo;8,38.5,440;5,39.5,400;9.2,41,250,.92
+so;so;Somali;Soomaali;5,46,680;9,46.5,500;6.5,44,420;1.5,43.5,440;10.5,50,370
+aa;aa;Afar;Qafar;12.5,41.3,250
+sid;sid;Sidama;Sidaamu Afoo;6.7,38.4,90,.85
+wal;wal;Wolaytta;Wolayttattuwa;6.9,37.7,90,.75
+mg;mg;Malagasy;Malagasy;-19,46.7,570;-23.5,45.5,470;-15,48.5,470
+zdj;zdj;Comorian;Shikomori;-12,43.8,190
+mfe;mfe;Mauritian Creole;Kreol morisien;-20.3,57.6,140
+crs;crs;Seychellois Creole;Seselwa;-4.7,55.5,220
+kmb;kmb;Kimbundu;Kimbundu;-9.2,14.5,240,.92
+umb;umb;Umbundu;Umbundu;-12.7,15.5,320
+cjk;cjk;Chokwe;Chokwe;-9.7,20.5,350;-13,20.5,300,.7
+bem;bem;Bemba;Ichibemba;-10.5,30,350
+ny;ny;Chewa;Chichewa;-14,33.8,350;-15,30,320,.88
+toi;toi;Tonga;Chitonga;-17,27.3,200,.96
+loz;loz;Lozi;Silozi;-15.7,23.2,270
+lun;lun;Lunda;Chilunda;-12.5,25,240,.85
+sn;sn;Shona;chiShona;-18.8,31,350
+nd;nd;Ndebele;isiNdebele;-20.3,28.7,180,.96
+vmw;vmw;Makhuwa;Emakhuwa;-15,39,350
+seh;seh;Sena;Cisena;-17.7,35,210,.96
+ts;ts;Tsonga;Xitsonga;-23.5,33,290
+tn;tn;Tswana;Setswana;-23.5,24.5,500;-26,25.5,240,.96
+st;st;Sotho;Sesotho;-29,27.8,210;-26.6,27.8,150,.8
+nso;nso;Pedi;Sepedi;-24.2,29.5,200
+zu;zu;Zulu;isiZulu;-28.5,30.8,250;-26.3,28.3,170,.9
+ss;ss;Swazi;siSwati;-26.5,31.4,120
+xh;xh;Xhosa;isiXhosa;-32,27.8,280
+ve;ve;Venda;Tshivenḓa;-22.8,30.3,120,.96
+af;af;Afrikaans;Afrikaans;-32.5,20.5,500;-29,23,440,.92;-26.5,27.5,240,.65
+kj;kj;Oshiwambo;Oshikwanyama;-17.9,16.2,240
+hz;hz;Herero;Otjiherero;-20.5,16.5,310,.92
+naq;naq;Khoekhoe;Khoekhoegowab;-24.5,17,440
+kwn;kwn;Kwangali;Rukwangali;-18,19.8,180,.92
+ktz;ktz;Juǀʼhoan;Juǀʼhoansi;-19.8,21,210,.85

@@ -80,12 +80,14 @@ impl VillageTemplates {
             if archetypes.insert(&archetype.id, archetype).is_some() {
                 return Err(error(&path, "duplicate_id", "Duplicate archetype id."));
             }
-            // Whoever arrives has to have somewhere to arrive at, and somebody to free.
-            if (archetype.role == LocationRole::Welcome) != (archetype.thorns == 0) {
+            // Welcome centers and empty lots stand open; thorns hold every other place.
+            let open_by_default =
+                matches!(archetype.role, LocationRole::Welcome | LocationRole::Lot);
+            if open_by_default != (archetype.thorns == 0) {
                 return Err(error(
                     &path,
                     "invalid_thorns",
-                    "The welcome center stands open; thorns have every other place.",
+                    "Welcome centers and empty lots stand open; thorns have every other place.",
                 ));
             }
             if archetype.tiers.is_empty() {
@@ -238,11 +240,17 @@ impl VillageTemplate {
             }
             standing.push(archetype.role);
         }
+        // Wilderness flags and scenic sights use camp slots with no buildings.
+        let camp_only =
+            !standing.is_empty() && standing.iter().all(|role| *role == LocationRole::Camp);
+        if camp_only {
+            return Ok(slot_ids);
+        }
         let once = |role| standing.iter().filter(|other| **other == role).count() == 1;
         // Thorns let go of the square first; whatever else there is stands around it.
         let square_first = standing
             .iter()
-            .find(|role| **role != LocationRole::Welcome)
+            .find(|role| !matches!(**role, LocationRole::Welcome | LocationRole::Lot))
             .is_some_and(|role| *role == LocationRole::Plaza);
         if !once(LocationRole::Welcome) || !once(LocationRole::Shop) || !square_first {
             return Err(error(

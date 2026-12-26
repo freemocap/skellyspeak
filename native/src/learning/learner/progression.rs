@@ -63,6 +63,57 @@ pub(crate) fn snapshot_db(
     project(db, registry, session, target, None)
 }
 
+#[derive(serde::Deserialize)]
+struct PracticeVariety {
+    #[serde(default, rename = "varietyId")]
+    variety_id: Value,
+}
+
+/// Narrow projection of `turns.context` for evidence and focus reads: skips large
+/// captured prompts, message histories and skill catalogs without DOM allocation.
+#[derive(serde::Deserialize)]
+struct ProjectionContext {
+    #[serde(default, rename = "skillAssessment")]
+    skill_assessment: Option<Value>,
+    #[serde(default, rename = "skillAssessmentAttempt")]
+    skill_assessment_attempt: Option<String>,
+    #[serde(default, rename = "skillAttribution")]
+    skill_attribution: Option<Value>,
+    #[serde(default, rename = "skill_attributionError")]
+    skill_attribution_error: Value,
+    #[serde(default, rename = "skillAttributionAttempt")]
+    skill_attribution_attempt: Value,
+    #[serde(default, rename = "rewardEvents")]
+    reward_events: Option<Value>,
+    #[serde(default, rename = "practiceSettings")]
+    practice_settings: Option<PracticeVariety>,
+    #[serde(default, rename = "translationLanguage")]
+    translation_language: Value,
+    #[serde(default)]
+    input: Value,
+    #[serde(default, rename = "catalogVersion")]
+    catalog_version: Value,
+    #[serde(default, rename = "constructRegistryHash")]
+    construct_registry_hash: Value,
+    #[serde(default, rename = "gamePolicy")]
+    game_policy: Option<serde::de::IgnoredAny>,
+    #[serde(default, rename = "skillAssessmentPromptVersion")]
+    skill_assessment_prompt_version: Value,
+    #[serde(default, rename = "coachFeedbackPromptVersion")]
+    coach_feedback_prompt_version: Value,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct FocusContext {
+    #[serde(default)]
+    construct_registry_hash: Option<String>,
+    #[serde(default)]
+    skill_assessment_attempt: Option<String>,
+    #[serde(default)]
+    reward_events: Option<Value>,
+}
+
 fn project(
     db: &Connection,
     registry: &crate::configuration::Registry,
@@ -85,11 +136,23 @@ fn project(
     // Accepted observations and credit are domain records. Live node status is
     // supplied only for the evidence view; transaction-time credit projection
     // does not read an engine while its adoption is being committed.
-    let rows=db.prepare("SELECT t.id,t.conversation_id,m.sequence,m.text,t.model,t.route,t.context,CAST(strftime('%s',m.created_at) AS INTEGER),m.id FROM turns t JOIN conversations c ON c.id=t.conversation_id JOIN messages m ON m.turn_id=t.id AND m.role='user' WHERE c.language_id=?1 AND (json_type(t.context,'$.skillAssessment')='object' OR (?2 AND EXISTS(SELECT 1 FROM turn_execution_owners o WHERE o.turn_id=t.id AND o.executor='graph' AND o.channel='persona_reply'))) ORDER BY m.created_at,t.id")?.query_map(params![target,runtime.is_some()],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,i32>(2)?,r.get::<_,String>(3)?,r.get::<_,String>(4)?,r.get::<_,String>(5)?,r.get::<_,String>(6)?,r.get::<_,i64>(7)?,r.get::<_,String>(8)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
+    let rows=db.prepare("SELECT t.id,t.conversation_id,m.sequence,m.text,t.model,t.route,t.context,CAST(strftime('%s',m.created_at) AS INTEGER),m.id,rm.sequence FROM turns t JOIN conversations c ON c.id=t.conversation_id JOIN messages m ON m.turn_id=t.id AND m.role='user' LEFT JOIN messages rm ON rm.turn_id=t.replaces_turn_id AND rm.role='user' WHERE c.language_id=?1 AND (json_type(t.context,'$.skillAssessment')='object' OR (?2 AND EXISTS(SELECT 1 FROM turn_execution_owners o WHERE o.turn_id=t.id AND o.executor='graph' AND o.channel='persona_reply'))) ORDER BY m.created_at,t.id")?.query_map(params![target,runtime.is_some()],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,i32>(2)?,r.get::<_,String>(3)?,r.get::<_,String>(4)?,r.get::<_,String>(5)?,r.get::<_,String>(6)?,r.get::<_,i64>(7)?,r.get::<_,String>(8)?,r.get::<_,Option<i32>>(9)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
     let mut records = vec![];
-    for (turn, chat, sequence, source, model, route, context, time, message) in rows {
-        let context: Value = serde_json::from_str(&context)?;
-        let assessment = context.get("skillAssessment").filter(|a| a.is_object());
+    for (
+        turn,
+        chat,
+        sequence,
+        source,
+        model,
+        route,
+        raw_context,
+        time,
+        message,
+        replaces_message_id,
+    ) in rows
+    {
+        let context: ProjectionContext = serde_json::from_str(&raw_context)?;
+        let assessment = context.skill_assessment.as_ref().filter(|a| a.is_object());
         let status = if assessment.is_none() {
             runtime
                 .map(|runtime| {
@@ -117,22 +180,22 @@ fn project(
         if assessment.is_none() && state.is_none() {
             continue;
         }
-        let attempt = context
-            .get("skillAssessmentAttempt")
-            .and_then(Value::as_str)
-            .unwrap_or(&turn);
+        let attempt = context.skill_assessment_attempt.as_deref().unwrap_or(&turn);
+        let attribution = context.skill_attribution.as_ref();
         let judgments: Vec<Value> = assessment.and_then(|a| a["answers"].as_object()).map(|answers| answers.iter().map(|(id, answer)| {
-            let evidence = &context["skillAttribution"]["skills"][id];
+            let evidence = attribution.map(|a| &a["skills"][id]).unwrap_or(&Value::Null);
             let spans = evidence["spans"].as_array().cloned().unwrap_or_default();
             let quotes: Vec<_> = spans.iter().map(|s|s["quote"].clone()).collect();
             json!({"skill_id":id,"presence":assessment.unwrap()["presence"][id],"evidence_kind":if spans.is_empty(){"whole_message"}else{"quoted"},"answer":answer,"quotes":quotes,"spans":spans,"rationale":"","attribution_reason":evidence["reason"]})
         }).collect()).unwrap_or_default();
-        let attribution_state = context
-            .get("skillAttribution")
-            .filter(|a| a.is_object())
-            .map(|_| "succeeded");
+        let attribution_state = attribution.filter(|a| a.is_object()).map(|_| "succeeded");
+        let variety = context
+            .practice_settings
+            .as_ref()
+            .map(|s| s.variety_id.clone())
+            .unwrap_or(Value::Null);
 
-        records.push(json!({"attribution_state":attribution_state,"attribution_error":context["skill_attributionError"],"attribution_attempt":context["skillAttributionAttempt"],"reward_credits":crate::learning::rewards::credits(&context)?,"attempt_id":attempt,"session_id":session,"turn_id":sequence,"message_id":sequence,"replaces_message_id":db.query_row("SELECT m.sequence FROM turns t JOIN messages m ON m.turn_id=t.replaces_turn_id AND m.role='user' WHERE t.id=?1",[&turn],|r|r.get::<_,i32>(0)).optional()?,"chat_id":chat,"learner_id":learner,"target":target,"variety":context["practiceSettings"]["varietyId"],"native":context["translationLanguage"],"source":source,"input":context["input"],"support_step":Value::Null,"at_secs":time,"model":assessment.and_then(|a|a.get("model")).cloned().unwrap_or(json!(model)),"provider_mode":assessment.and_then(|a|a.get("providerMode")).cloned().unwrap_or(json!(route)),"catalog_version":context["catalogVersion"],"construct_registry_hash":context["constructRegistryHash"],"mapping_error":if context["constructRegistryHash"]!=construct_hash{json!("This observation uses a different construct registry. Its evidence is retained; current credit is unavailable.")}else if assessment.is_some() && context.get("gamePolicy").is_none(){json!("This observation predates the durable reward policy. Its evidence is retained; start a new exchange to earn current rewards.")}else{Value::Null},"assessment_adapter":assessment.and_then(|a|a.get("adapter")).cloned().unwrap_or(json!("jev_choice")),"decision_policy":assessment.and_then(|a|a.get("policy")).cloned().unwrap_or(Value::Null),"prompt_version":assessment.and_then(|a|a.get("promptVersion")).cloned().unwrap_or_else(||if context.get("skillAssessment").is_some(){context["skillAssessmentPromptVersion"].clone()}else{context["coachFeedbackPromptVersion"].clone()}),"status":if assessment.is_some(){"complete"}else if !matches!(state,Some("ready"|"running"|"waiting_dependencies"|"held")){"failed"}else{"pending"},"assessment":if assessment.is_some(){json!({"judgments":judgments})}else{Value::Null},"error":if assessment.is_none() && !matches!(state,Some("ready"|"running"|"waiting_dependencies"|"held")) {status.as_ref().and_then(|item| item.error.as_ref()).map(|error|json!(error)).unwrap_or_else(||json!(format!("Skill presence unavailable: {}.",state.unwrap_or("unknown"))))} else {Value::Null}}));
+        records.push(json!({"attribution_state":attribution_state,"attribution_error":context.skill_attribution_error,"attribution_attempt":context.skill_attribution_attempt,"reward_credits":crate::learning::rewards::credits_from_events(context.reward_events)?,"attempt_id":attempt,"session_id":session,"turn_id":sequence,"message_id":sequence,"replaces_message_id":replaces_message_id,"chat_id":chat,"learner_id":learner,"target":target,"variety":variety,"native":context.translation_language,"source":source,"input":context.input,"support_step":Value::Null,"at_secs":time,"model":assessment.and_then(|a|a.get("model")).cloned().unwrap_or(json!(model)),"provider_mode":assessment.and_then(|a|a.get("providerMode")).cloned().unwrap_or(json!(route)),"catalog_version":context.catalog_version,"construct_registry_hash":context.construct_registry_hash,"mapping_error":if context.construct_registry_hash!=construct_hash{json!("This observation uses a different construct registry. Its evidence is retained; current credit is unavailable.")}else if assessment.is_some() && context.game_policy.is_none(){json!("This observation predates the durable reward policy. Its evidence is retained; start a new exchange to earn current rewards.")}else{Value::Null},"assessment_adapter":assessment.and_then(|a|a.get("adapter")).cloned().unwrap_or(json!("jev_choice")),"decision_policy":assessment.and_then(|a|a.get("policy")).cloned().unwrap_or(Value::Null),"prompt_version":assessment.and_then(|a|a.get("promptVersion")).cloned().unwrap_or_else(||if context.skill_assessment.is_some(){context.skill_assessment_prompt_version}else{context.coach_feedback_prompt_version}),"status":if assessment.is_some(){"complete"}else if !matches!(state,Some("ready"|"running"|"waiting_dependencies"|"held")){"failed"}else{"pending"},"assessment":if assessment.is_some(){json!({"judgments":judgments})}else{Value::Null},"error":if assessment.is_none() && !matches!(state,Some("ready"|"running"|"waiting_dependencies"|"held")) {status.as_ref().and_then(|item| item.error.as_ref()).map(|error|json!(error)).unwrap_or_else(||json!(format!("Skill presence unavailable: {}.",state.unwrap_or("unknown"))))} else {Value::Null}}));
     }
     let source_catalog = registry.practice_catalog(target)?;
     let catalog = source_catalog;
@@ -320,33 +383,86 @@ pub(crate) fn save_skill_profile(
     snapshot(&store, &target)
 }
 
-/// Freeze the learner-selected or transparent recommended focus into each turn.
+/// Freeze the learner-selected or transparent recommended focus into each turn
+/// without building the full evidence/level projection.
 pub(crate) fn capture_focus(
     db: &Connection,
     registry: &crate::configuration::Registry,
-    session: &str,
+    _session: &str,
     target: &str,
 ) -> Result<Value> {
-    let snapshot = snapshot_db(db, registry, session, target)?;
-    focus_from_snapshot(registry, &snapshot)
-}
-pub(crate) fn focus_from_snapshot(
-    _registry: &crate::configuration::Registry,
-    snapshot: &Value,
-) -> Result<Value> {
-    let focus = &snapshot["profile"]["active_focus"];
-    if focus.is_null() {
+    let choice: Option<(Option<String>, String)> = db
+        .query_row(
+            "SELECT focus,excluded FROM skill_choices WHERE language_id=?1",
+            [target],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    let (focus, excluded_raw) = choice.unwrap_or((None, "[]".into()));
+    let catalog = registry.practice_catalog(target)?;
+    let nodes = catalog
+        .as_array()
+        .ok_or_else(|| AppError::new(ErrorCode::Storage, "Invalid practice catalog."))?;
+    let active_focus = if let Some(chosen) = focus.clone() {
+        Value::String(chosen)
+    } else {
+        let construct_hash = crate::learning::coaching::construct_hash(registry);
+        let excluded: std::collections::BTreeSet<String> = serde_json::from_str(&excluded_raw)?;
+        let mut experience = std::collections::BTreeMap::<String, u64>::new();
+        let mut statement = db.prepare("SELECT t.id,t.context FROM turns t JOIN conversations c ON c.id=t.conversation_id JOIN messages m ON m.turn_id=t.id AND m.role='user' WHERE c.language_id=?1 AND json_type(t.context,'$.skillAssessment')='object'")?;
+        let rows = statement.query_map([target], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+        })?;
+        for row in rows {
+            let (turn, raw) = row?;
+            let context: FocusContext = serde_json::from_str(&raw)?;
+            let attempt = context
+                .skill_assessment_attempt
+                .as_deref()
+                .unwrap_or(turn.as_str());
+            if context.construct_registry_hash.as_deref() != Some(construct_hash.as_str())
+                || excluded.contains(attempt)
+            {
+                continue;
+            }
+            for credit in crate::learning::rewards::credits_from_events(context.reward_events)? {
+                let skill_id = credit["skill_id"]
+                    .as_str()
+                    .ok_or_else(|| AppError::new(ErrorCode::Storage, "Missing skill id."))?;
+                let amount = credit["experience"].as_u64().ok_or_else(|| {
+                    AppError::new(ErrorCode::Storage, "Missing experience credit.")
+                })?;
+                *experience.entry(skill_id.to_owned()).or_insert(0) += amount;
+            }
+        }
+        let skills: Vec<&Value> = nodes.iter().filter(|n| n["kind"] == "skill").collect();
+        let recommended = skills
+            .iter()
+            .copied()
+            .filter(|n| {
+                nodes
+                    .iter()
+                    .any(|p| p["id"] == n["parent"] && p["kind"] == "root")
+            })
+            .min_by_key(|n| {
+                n["id"]
+                    .as_str()
+                    .and_then(|id| experience.get(id).copied())
+                    .unwrap_or(0)
+            })
+            .unwrap_or(skills[0]);
+        recommended["id"].clone()
+    };
+    if active_focus.is_null() {
         return Ok(Value::Null);
     }
-    let node = snapshot["catalog"]
-        .as_array()
-        .unwrap()
+    let node = nodes
         .iter()
-        .find(|n| n["id"] == *focus)
+        .find(|n| n["id"] == active_focus)
         .ok_or_else(|| AppError::new(ErrorCode::Storage, "Unknown active practice focus."))?;
-    let chosen = snapshot["profile"]["choices"]["focus"].is_string();
+    let chosen = focus.is_some();
     Ok(
-        json!({"id":focus,"label":node["label"],"opportunity":node["description"],"source":if chosen {"learner"} else {"recommended"},"reason":if chosen {"Chosen by the learner."} else {"Skill with the least recorded experience."}}),
+        json!({"id":active_focus,"label":node["label"],"opportunity":node["description"],"source":if chosen {"learner"} else {"recommended"},"reason":if chosen {"Chosen by the learner."} else {"Skill with the least recorded experience."}}),
     )
 }
 #[cfg(test)]

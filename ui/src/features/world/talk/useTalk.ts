@@ -13,11 +13,31 @@ const goodbyeOf = (news: News): DeedView | null => news.kind === 'deed' && news.
 
 /** How a talk stood when it began. The village goes on while two people talk, and whoever is set free
  * in the middle has something else in mind the moment they are, but the talk is still the same one. */
-interface Begun { conversation: string; about: string; shows: readonly SceneProp[]; rescue: boolean; /** What had come true by then, and what has since. */ known: Set<string>; news: { what: readonly News[]; said: number | null } | null }
+interface Begun {
+  conversation: string
+  about: string
+  shows: readonly SceneProp[]
+  rescue: boolean
+  /** Which place this conversation was clearing when it began, and every place's starting state. */
+  clearingSlot: string | null
+  startPlaces: ReadonlyMap<string, { cleared: number; tier: number }>
+  /** Most recent place that gained a patch during this conversation, so spillover stays visible. */
+  lastGainedSlot: string | null
+  lastCounts: Map<string, number>
+  /** What had come true by then, and what has since. */
+  known: Set<string>
+  news: { what: readonly News[]; said: number | null } | null
+}
+
+const clearedOf = (building: { tier: number; thorns: number; cleared: number }) =>
+  building.tier > 0 ? building.thorns : building.cleared
 
 const begunWith = (conversation: string, village: VillageView, host: VillageNpcView, inside: boolean, deeds: readonly DeedView[]): Begun => {
   const { scene, shows } = talkIn(host, inside)
-  return { conversation, about: scene, shows, rescue: !host.free, known: new Set(cameTrue(village, deeds).map(({ key }) => key)), news: null }
+  const clearingSlot = host.clears ?? (!host.free ? host.slotId : null)
+  const startPlaces = new Map(village.buildings.map(entry => [entry.slotId, { cleared: clearedOf(entry), tier: entry.tier }]))
+  const lastCounts = new Map(village.buildings.map(entry => [entry.slotId, clearedOf(entry)]))
+  return { conversation, about: scene, shows, rescue: !host.free, clearingSlot, startPlaces, lastGainedSlot: null, lastCounts, known: new Set(cameTrue(village, deeds).map(({ key }) => key)), news: null }
 }
 
 /** What is news: something has changed hands, or the talk is over. Asking for something changes
@@ -73,6 +93,33 @@ export function useTalk(replies: number, said: number | null = null) {
       const sentence = item && say(catalog.phrasebook, village.languageId, village.varietyId, id)
       return item && sentence ? [{ item, sentence, price }] : []
     })
+    // Track total patches loosened across the whole village during this talk, including spillover
+    // from one building to the next when `left_for_their_own_talk` caps the first place.
+    let totalGained = 0
+    let openedBuilding = null as VillageView['buildings'][number] | null
+    for (const building of village.buildings) {
+      const nowCleared = clearedOf(building)
+      const prevCleared = start.lastCounts.get(building.slotId) ?? nowCleared
+      if (nowCleared > prevCleared) start.lastGainedSlot = building.slotId
+      start.lastCounts.set(building.slotId, nowCleared)
+      const initial = start.startPlaces.get(building.slotId)
+      if (!initial) continue
+      const delta = Math.max(0, nowCleared - initial.cleared)
+      totalGained += delta
+      if (building.tier > 0 && initial.tier === 0 && !openedBuilding) openedBuilding = building
+    }
+    const activeSlot = openedBuilding?.slotId ?? start.lastGainedSlot ?? host.clears ?? start.clearingSlot
+    const clearingPlace = activeSlot ? village.buildings.find(entry => entry.slotId === activeSlot) : undefined
+    const initialTarget = clearingPlace ? start.startPlaces.get(clearingPlace.slotId) : undefined
+    const charge = clearingPlace && ((initialTarget?.tier ?? clearingPlace.tier) === 0 || clearingPlace.tier === 0)
+      ? {
+        building: clearingPlace,
+        gone: clearedOf(clearingPlace),
+        all: clearingPlace.thorns,
+        gained: totalGained,
+        ready: openedBuilding !== null,
+      }
+      : null
     return {
       catalog, snapshot, visit, village, host, going, deeds, about: start.about,
       /** What lies on their counter while they talk about it. */
@@ -81,6 +128,8 @@ export function useTalk(replies: number, said: number | null = null) {
       rescue: start.rescue,
       /** They were stuck then, and are not any more. */
       freed: start.rescue && host.free,
+      /** Bramble-clearing progress accrued during this conversation, for stuck villagers and guides alike. */
+      charge,
       /** What has just come of what the learner said, until they say something else. */
       news: news.filter(one => !goodbyeOf(one)),
       /** The learner has taken leave, and that was the last thing they said. It is worth something

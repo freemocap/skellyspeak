@@ -260,6 +260,7 @@ async fn a_villager_still_answers_when_hearing_fails() {
             .iter()
             .any(|o| o.contains("assess-message"))
     );
+    assert_eq!(state(&store, &turn), "succeeded");
     assert!(heard(&store, &turn).is_none());
     let said = store.conversation_snapshot(&chat, None).unwrap().messages;
     assert!(said.iter().any(|message| message.text == "¡Hasta luego!"));

@@ -2,8 +2,10 @@ import type { Tile } from '../../src/domain/world/route'
 import { canStand, type TownMap, type TownPlan } from '../../src/domain/world/town'
 import { worldCatalog } from './world'
 
-/** Every village layout the app ships, by name, for `describe.each`. */
-export const layouts = worldCatalog.templates.templates.map(template => [template.id, template] as const)
+/** Every village layout the app ships (those with a plaza for `layTown`), by name, for `describe.each`. */
+export const layouts = worldCatalog.templates.templates
+  .filter(template => template.layout_slots.some(slot => slot.archetype_id === 'plaza'))
+  .map(template => [template.id, template] as const)
 
 type Layout = typeof worldCatalog.templates.templates[number]
 

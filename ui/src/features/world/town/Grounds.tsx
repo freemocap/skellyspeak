@@ -12,11 +12,13 @@ const between = (one: Hand, other: Hand) => ({ x: (one.x + other.x) / 2, y: (one
 
 /** The ground of the village and whatever stands on it. A press on open ground is somewhere to
  * walk to; a drag, wherever it begins, moves the view. The wheel or two fingers bring it closer. */
-export function Grounds({ canvas, engine, onPress, children }: { canvas: RefObject<HTMLCanvasElement | null>; engine: TownEngine | null; onPress: (clientX: number, clientY: number) => void; children: ReactNode }) {
+export function Grounds({ canvas, engine, onPress, onZoomOut, children }: { canvas: RefObject<HTMLCanvasElement | null>; engine: TownEngine | null; onPress: (clientX: number, clientY: number) => void; onZoomOut?: () => void; children: ReactNode }) {
   const ground = useRef<HTMLDivElement>(null)
   /** Every finger that is down, or the mouse. */
   const hands = useRef(new Map<number, Hand>())
   const push = useRef({ x: 0, y: 0, at: 0 })
+  const onZoomOutRef = useRef(onZoomOut)
+  onZoomOutRef.current = onZoomOut
   /** A drag that began on a house must not also be a press on its door. */
   const dragged = useRef(false)
   const [dragging, setDragging] = useState(false)
@@ -25,15 +27,32 @@ export function Grounds({ canvas, engine, onPress, children }: { canvas: RefObje
     const element = ground.current
     if (!element || !engine) return
     let last = 0
+    let outBeyond = 0
+    let outReset = 0
     const turn = (event: WheelEvent) => {
       event.preventDefault()
       // A touchpad sends dozens of these for one stroke.
       if (Math.abs(event.deltaY) < 3 || event.timeStamp - last < 180) return
       last = event.timeStamp
-      engine.zoom(event.deltaY < 0, event.clientX, event.clientY)
+      const nearer = event.deltaY < 0
+      const moved = engine.zoom(nearer, event.clientX, event.clientY)
+      if (!nearer && !moved) {
+        outBeyond += 1
+        clearTimeout(outReset)
+        outReset = window.setTimeout(() => { outBeyond = 0 }, 900)
+        if (outBeyond >= 2) {
+          outBeyond = 0
+          onZoomOutRef.current?.()
+        }
+      } else {
+        outBeyond = 0
+      }
     }
     element.addEventListener('wheel', turn, { passive: false })
-    return () => element.removeEventListener('wheel', turn)
+    return () => {
+      clearTimeout(outReset)
+      element.removeEventListener('wheel', turn)
+    }
   }, [engine])
   const take = (event: PointerEvent<HTMLDivElement>) => {
     dragged.current = true

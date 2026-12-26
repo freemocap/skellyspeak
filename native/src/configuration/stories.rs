@@ -237,12 +237,11 @@ impl Stories {
             if story.thorns.is_empty()
                 || story.later.is_empty()
                 || story.first.is_some() == story.freed.is_some()
-                || (!story.always_free() && story.thorns.len() > 1)
             {
                 return Err(error(
                     &path,
                     "incomplete_story",
-                    "A story needs a scene among the thorns, just one for somebody who is stuck, later ones, and either a first visit or the one after the thorns let go.",
+                    "A story needs at least one scene among the thorns, later ones, and either a first visit or the one after the thorns let go.",
                 ));
             }
             // Somebody inside is always met by something, and so is whoever stands outside.

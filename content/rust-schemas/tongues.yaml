@@ -1,0 +1,63 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  Tongue:
+    additionalProperties: false
+    properties:
+      code:
+        type: string
+      from:
+        items:
+          $ref: '#/definitions/TongueCenter'
+        type: array
+      id:
+        type: string
+      name:
+        type: string
+      own:
+        type: string
+    required:
+    - id
+    - code
+    - name
+    - own
+    - from
+    type: object
+  TongueCenter:
+    additionalProperties: false
+    properties:
+      lat:
+        format: double
+        type: number
+      lon:
+        format: double
+        type: number
+      reach:
+        format: double
+        type: number
+      strength:
+        default: 1.0
+        format: double
+        type: number
+    required:
+    - lat
+    - lon
+    - reach
+    type: object
+properties:
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+  tongues:
+    items:
+      $ref: '#/definitions/Tongue'
+    type: array
+required:
+- schema_version
+- revision
+- tongues
+title: Tongues
+type: object

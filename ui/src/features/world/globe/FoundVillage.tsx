@@ -34,7 +34,9 @@ export function FoundVillage({ destination, catalog, now, busy, onFound, onClose
   const [name, setName] = useState(label)
   const offered = useMemo(() => languages().filter(entry => catalog.regions.open_languages.includes(entry.code))
     .sort((a, b) => translatedName(tr.locale, a.name).localeCompare(translatedName(tr.locale, b.name), tr.browserLocale)), [catalog, tr])
-  const layouts = useMemo(() => catalog.templates.templates.map(template => ({ template, art: minimap(template.setting, template.layout_slots, region.look, seedFrom(region.id) % 1000) })), [catalog, region])
+  const layouts = useMemo(() => catalog.templates.templates
+    .filter(template => template.layout_slots.some(slot => slot.archetype_id === 'welcome'))
+    .map(template => ({ template, art: minimap(template.setting, template.layout_slots, region.look, seedFrom(region.id) % 1000) })), [catalog, region])
   const language = languageFor(languageId, varietyId)
   const people = homeOf(catalog, region.id, languageId, varietyId)
   if (!language || !people) throw new Error(`Nobody in the bundled regions speaks ${languageId}.`)

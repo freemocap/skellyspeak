@@ -22,6 +22,7 @@ const ENVELOPES = ['error', 'response', 'diagnostics', 'http', 'choices', 'provi
 
 const DAILY_CODES = ['daily_limit', 'personal_allowance_exhausted', 'shared_allowance_exhausted', 'personal_account_daily_limit', 'shared_account_daily_limit']
 const SHARED_CODES = ['shared_allowance_exhausted', 'shared_account_daily_limit']
+const DIAGNOSTICS_LIMIT_CODES = ['personal_diagnostics_daily_limit', 'shared_diagnostics_daily_limit']
 
 // Native explanations are fixed English sentences; a surface that only kept the
 // sentence is classified by it. See native/src/ai/hosted/mod.rs.
@@ -83,6 +84,7 @@ export function friendlyError(error: unknown, now: number): FriendlyError {
   const { codes, retryAt } = signals(error)
   const has = (names: readonly string[]) => names.some(name => codes.has(name))
 
+  if (has(DIAGNOSTICS_LIMIT_CODES)) return { kind: 'busy', level: 'passing', resetAt: null }
   if (has(DAILY_CODES) || DAILY_TEXT.test(text)) {
     const refused = retryAt === null ? null : retryAt * 1000
     const resetAt = refused !== null && refused > now ? refused : Math.floor(now / DAY_MS) * DAY_MS + DAY_MS

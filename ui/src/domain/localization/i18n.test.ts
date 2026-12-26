@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LOCALES, UI_LOCALE_METADATA, browserLocale, requireUiLocale, validateLocales, t, formatNumber, formatDate, translatedName } from './'
+import { LOCALES, UI_LOCALE_METADATA, browserLocale, requireUiLocale, validateLocales, t, formatNumber, formatDate, translatedName, translatedScene } from './'
 
 describe('interface locale contract', () => {
   it('validates translations independently of learning languages', () => {
@@ -51,4 +51,6 @@ it('selects locale plural categories and requires count', () => {
 
 it('uses authored proper names without requiring a new interface catalog', () => {
   expect(translatedName('english', 'Cherokee')).toBe('Cherokee')
+  expect(translatedScene('english', '{name} is swaying in a brightly striped hammock.', { name: 'Paco' })).toBe('Paco is swaying in a brightly striped hammock.')
+  expect(translatedScene('spanish', '{name} is stuck on the square.', { name: 'Paco' })).toBe(t('spanish', '{name} is stuck on the square.', { name: 'Paco' }))
 })

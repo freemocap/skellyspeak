@@ -41,14 +41,14 @@ fn every_villager_has_a_story_and_every_story_can_be_told() {
         check(|all| all.villagers[0].later[0].id = "shop-stuck".into()),
         refused("duplicate_id")
     );
-    // Whoever is stuck stays where they are until they are free, so there is one scene for it.
+    // Stuck villagers may have multiple thorn scenes so different villages get distinct rescues.
     assert_eq!(
         check(|all| {
             let mut other = all.villagers[1].thorns[0].clone();
             other.id = "square-still-stuck".into();
             all.villagers[1].thorns.push(other);
         }),
-        refused("incomplete_story")
+        Ok(())
     );
 }
 
@@ -211,10 +211,10 @@ fn what_is_told_goes_by_the_thorns_by_the_wish_and_by_the_place() {
         scenes.map(|scene| scene.id.as_str()).collect::<Vec<_>>()
     };
     let (outside, inside) = (false, true);
-    // There is one thing to talk about over the thorns, and no way in.
+    // Over the thorns, there are outdoor rescue scenes and no way in.
     assert_eq!(
         told("shopkeeper", outside, true, true, true),
-        ["shop-stuck"]
+        ["shop-stuck", "shop-stuck-local", "shop-stuck-bell"]
     );
     assert!(told("shopkeeper", inside, true, true, true).is_empty());
     // What they need comes up at the door until it has been decided. After that they ask in.
@@ -236,7 +236,10 @@ fn what_is_told_goes_by_the_thorns_by_the_wish_and_by_the_place() {
     assert_eq!(guide(outside, true, true), ["guide-arrival"]);
     assert_eq!(guide(inside, true, false), ["guide-arrival"]);
     assert!(guide(outside, false, true).is_empty());
-    assert_eq!(guide(inside, false, true), ["guide-next", "guide-map"]);
+    assert_eq!(
+        guide(inside, false, true),
+        ["guide-next", "guide-map", "guide-place"]
+    );
     assert_eq!(
         guide(inside, false, false),
         ["guide-sign", "guide-postcard"]

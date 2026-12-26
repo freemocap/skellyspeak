@@ -13,8 +13,8 @@ export function homeVillage(catalog: WorldCatalog, region: WorldRegion): Village
   const { templates, villagers, location_archetypes: places } = catalog.templates
   const template = templates.find(entry => entry.id === region.default_template)!
   return {
-    id: `home:${region.id}`, regionId: region.id, templateId: template.id, name: region.label, languageId: region.default_language, varietyId: region.default_variety,
-    globeLat: region.coordinates.lat, globeLon: region.coordinates.lon, difficulty: DIFFICULTY_LEVELS[0], nextDifficulty: null, flavor: {}, createdAt: '', lastVisitedAt: '', revision: 1,
+    id: `home:${region.id}`, regionId: region.id, templateId: template.id, name: region.label, kind: 'village', seed: 1, languageId: region.default_language, varietyId: region.default_variety,
+    globeLat: region.coordinates.lat, globeLon: region.coordinates.lon, look: region.look, timeZone: region.time_zone, difficulty: DIFFICULTY_LEVELS[0], nextDifficulty: null, flavor: {}, createdAt: '', lastVisitedAt: '', revision: 1,
     awake: true, loosened: 0, wishes: [],
     buildings: template.layout_slots.map(({ slot_id: slotId, archetype_id: archetypeId }) => {
       const { thorns } = places.find(place => place.id === archetypeId)!

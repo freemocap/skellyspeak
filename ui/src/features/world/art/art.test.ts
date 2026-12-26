@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { layouts, planAt } from '../../../../tests/fixtures/town'
 import { worldCatalog } from '../../../../tests/fixtures/world'
 import { TILE, groundAt, layTown } from '../../../domain/world/town'
+import { layWild } from '../../../domain/world/wild'
 import { drained } from '../../../domain/world/work'
 import type { BuildingKind } from './buildings'
 import { cloudFront } from './clouds'
@@ -82,7 +83,9 @@ describe.each(regions.map(region => [region.id, region] as const))('the art of %
   })
 
   it('has a small map for every layout on offer', () => {
-    for (const { setting, layout_slots: slots } of templates) expect(minimap(setting, slots, region.look, 11).data.every(tone => tone !== CLEAR)).toBe(true)
+    for (const { setting, layout_slots: slots } of templates.filter(entry => entry.layout_slots.some(slot => slot.archetype_id === 'plaza'))) {
+      expect(minimap(setting, slots, region.look, 11).data.every(tone => tone !== CLEAR)).toBe(true)
+    }
   })
 })
 
@@ -179,5 +182,34 @@ describe('small things', () => {
       const strides = Array.from({ length: height - 1 }, (_, y) => Math.abs(reach(y + 1) - reach(y)))
       expect(Math.abs(reach(0) - reach(height - 1))).toBeLessThanOrEqual(Math.max(...strides))
     }
+  })
+
+  it('paints wilderness clearings without a paved village plaza', () => {
+    const wild = layWild({
+      seed: 17,
+      kind: 'temperate',
+      high: 0.1,
+      sea: null,
+      river: 0,
+      west: true,
+      slots: [
+        { slotId: 'camp-a', archetypeId: 'camp', tier: 0, thorns: { gone: 0, all: 3 } },
+        { slotId: 'camp-b', archetypeId: 'camp', tier: 0, thorns: { gone: 0, all: 3 } },
+      ],
+    })
+    expect(wild.map.ground).not.toContain('plaza')
+    const { land } = drained(paintingGround(wild.map, wild.look, 17, false))
+    expect(land.data.every(tone => tone >>> 24 === 255)).toBe(true)
+    // Brick ring accents from the village square must not appear around the clearing center.
+    const cx = (wild.middle.x + 0.5) * TILE
+    const cy = (wild.middle.y + 0.5) * TILE
+    const brickTones = new Set(RAMPS.brick)
+    let brickPixels = 0
+    for (let y = cy - 48; y <= cy + 48; y += 1) {
+      for (let x = cx - 48; x <= cx + 48; x += 1) {
+        if (brickTones.has(land.data[Math.floor(y) * land.width + Math.floor(x)])) brickPixels += 1
+      }
+    }
+    expect(brickPixels).toBe(0)
   })
 })

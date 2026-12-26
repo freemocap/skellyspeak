@@ -246,7 +246,39 @@ function teapot(art: Sprite, x: number, foot: number, clay: Ramp): void {
   rect(art, x + 5, foot - 12, 8, 1, clay[1]); rect(art, x + 8, foot - 15, 2, 3, RAMPS.gold[4])
 }
 
-const ROOMS: Record<LocationRole, Place> = { welcome, plaza, shop, home, cafe, workshop, garden }
+const camp: Place = { around({ back, front }, plan) {
+  sky(back, plan.night, plan.seed); hills(back, plan.look, plan.seed)
+  const treeKind = plan.look.trees[0] ?? 'oak'
+  const secondTree = plan.look.trees[1] ?? treeKind
+  const leftTree = plant(treeKind, plan.seed + 3, 0.92)
+  const rightTree = plant(secondTree, plan.seed + 11, 0.96)
+  stamp(back, leftTree, SIDE + 10 - (leftTree.width >> 1), TABLE + 6 - leftTree.height)
+  stamp(back, rightTree, SIDE + 216 - (rightTree.width >> 1), TABLE + 5 - rightTree.height)
+  stamp(back, plant('bush', plan.seed + 5, 0.85), SIDE + 138, TABLE - 12)
+  stamp(back, plant('bush', plan.seed + 8, 0.78), SIDE + 174, TABLE - 10)
+  if (plan.night) darken(back)
+  const turf = RAMPS[plan.look.grass]
+  const soil = RAMPS.dirt
+  for (let y = TABLE; y < H; y += 1) {
+    for (let x = 0; x < WIDE; x += 1) {
+      const topBand = y < TABLE + 4
+      const n = hash2(x, y, plan.seed + 17)
+      const tone = topBand
+        ? (y === TABLE ? turf[4] : n > 0.65 ? turf[3] : turf[2])
+        : (n > 0.78 ? soil[3] : n < 0.25 ? soil[1] : soil[2])
+      put(front, x, y, tone)
+    }
+  }
+}, inside({ back, front }, plan) {
+  const shrub = plant(plan.look.shrubs[0] ?? 'bush', plan.seed + 19, 0.8)
+  stamp(back, shrub, 118, TABLE - shrub.height + 4)
+  const stone = RAMPS[plan.look.stone]
+  disc(front, 168, TABLE + 1, 6, 3.5, stone[3])
+  disc(front, 167, TABLE, 3.5, 2, stone[4])
+  disc(front, 180, TABLE + 2, 4, 2.4, stone[2])
+} }
+
+const ROOMS: Record<LocationRole, Place> = { welcome, plaza, shop, home, cafe, workshop, garden, camp, lot: plaza }
 
 export function room(role: LocationRole, plan: RoomPlan): RoomArt {
   const { look } = plan

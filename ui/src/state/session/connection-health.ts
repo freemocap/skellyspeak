@@ -25,6 +25,8 @@ const settledAt = (previous: ConnectionHealth | undefined, revision: number): Co
 const errorMessage = (error: unknown) => error instanceof Error ? error.message
   : typeof error === 'object' && error !== null && 'message' in error ? String(error.message) : String(error)
 
+const HEALTH_RECHECK_MS = 10 * 60_000
+
 export const useConnectionHealth = create<State>((set, get) => ({
   routes: {},
   begin: (route, revision) => set(state => ({ routes: { ...state.routes, [route]: { revision, status: 'checking', settled: settledAt(state.routes[route], revision), checkedAt: null, error: null } } })),
@@ -39,7 +41,7 @@ export const useConnectionHealth = create<State>((set, get) => ({
     const { route, revision } = connection
     const previous = get().routes[route]
     if (previous?.revision === revision && (previous.status === 'checking' ||
-      (!force && previous.checkedAt !== null && Date.now() - previous.checkedAt < 60_000))) return
+      (!force && previous.checkedAt !== null && Date.now() - previous.checkedAt < HEALTH_RECHECK_MS))) return
     const pending: ConnectionHealth = { revision, status: 'checking', settled: settledAt(previous, revision), checkedAt: null, error: null }
     set(state => ({ routes: { ...state.routes, [route]: pending } }))
     try {

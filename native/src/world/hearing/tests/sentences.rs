@@ -124,8 +124,15 @@ impl Setting {
         let closed = self.place == Where::Thorns;
         let here = Here {
             village: "village".into(),
+            kind: "village".into(),
             language: self.speaks.0.clone(),
             variety: self.speaks.1.clone(),
+            seed: 0,
+            met_elsewhere: false,
+            has_place_story: false,
+            authored_region: true,
+            wild_slots: std::collections::HashMap::new(),
+            scene_counts: std::collections::HashMap::new(),
             places: vec![Place {
                 slot: "home".into(),
                 role,

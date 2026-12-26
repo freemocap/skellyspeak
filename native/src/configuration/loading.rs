@@ -54,12 +54,17 @@ fn conversation_prompt(files: &BTreeMap<String, String>) -> Result<ConversationP
 
 impl Registry {
     pub fn bundled() -> Result<Self> {
-        Self::from_files(
-            SEEDS
-                .iter()
-                .map(|(n, t)| (n.to_string(), t.to_string()))
-                .collect(),
-        )
+        static BUNDLED: std::sync::OnceLock<Result<Registry>> = std::sync::OnceLock::new();
+        BUNDLED
+            .get_or_init(|| {
+                Self::from_files(
+                    SEEDS
+                        .iter()
+                        .map(|(n, t)| (n.to_string(), t.to_string()))
+                        .collect(),
+                )
+            })
+            .clone()
     }
     /// Repository tooling only. Runtime always loads the packaged content.
     pub fn load(dir: &Path) -> Result<Self> {
@@ -92,6 +97,11 @@ impl Registry {
             parse(&files, "world/village-templates.yaml")?;
         let phrasebook: phrasebook::Phrasebook = parse(&files, "world/phrasebook.yaml")?;
         let stories: stories::Stories = parse(&files, "world/stories.yaml")?;
+        let wild_catalog: wild::WildCatalog = parse(&files, "world/wild.yaml")?;
+        let written_places: places::WrittenPlaces = parse(&files, "world/places.yaml")?;
+        let chance_places: places::ChancePlaces = parse(&files, "world/places-by-chance.yaml")?;
+        let place_gazetteer: places::PlaceGazetteer = parse(&files, "world/place-gazetteer.yaml")?;
+        let tongues: tongues::Tongues = parse(&files, "world/tongues.yaml")?;
         let behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy =
             parse(&files, "policies/behavioral-shaping.yaml")?;
         let language_support: support::SupportPolicy = parse(&files, support::PATH)?;
@@ -164,6 +174,11 @@ impl Registry {
             village_templates,
             phrasebook,
             stories,
+            wild_catalog,
+            written_places,
+            chance_places,
+            place_gazetteer,
+            tongues,
             behavioral_shaping,
             language_support,
             speech: speech.clone(),
@@ -200,6 +215,9 @@ impl Registry {
             &registry.world_regions.open_languages,
             &registry.village_templates.shop_items,
         )?;
+        places::validate_places(&registry.written_places, &registry.chance_places)?;
+        places::validate_gazetteer(&registry.place_gazetteer, &registry.chance_places)?;
+        registry.tongues.validate()?;
         registry.behavioral_shaping.validate()?;
         registry.language_support.validate()?;
         registry.stories.validate(
@@ -207,6 +225,7 @@ impl Registry {
             &registry.phrasebook,
             &registry.behavioral_shaping.visits,
         )?;
+        registry.wild_catalog.validate(&registry.phrasebook)?;
         registry.validate(&bib).map_err(|mut e| {
             if let Some(path) = registry.entity_source(&e.path) {
                 e.path = path;
