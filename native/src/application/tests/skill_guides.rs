@@ -393,6 +393,11 @@ async fn interrupted_guide_requires_explicit_retry_without_submitting_again() {
                 |_, _| Ok(()),
             )
             .unwrap();
+        // Nothing is sent yet. A second reader waits for this run while somebody works on it.
+        let receipt = cache::receipt(&store.connection, &request.id).unwrap();
+        assert_eq!(receipt["state"], "held");
+        cache::check_retry(&store.connection, &key, |run| run == request.id).unwrap();
+        assert!(cache::check_retry(&store.connection, &key, |_| false).is_err());
         loop {
             match store
                 .workspace_graphs

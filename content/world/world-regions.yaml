@@ -2313,7 +2313,7 @@ regions:
         look: { skin: fair, hair: wood, cut: long, top: gold, bottom: teak, beard: true }
       - villager: gardener
         name: Birgitta
-        voice: alloy
+        voice: sage
         look: { skin: porcelain, hair: grey, cut: short, headwear: straw, top: pink, bottom: wood }
   - id: hardanger-fjord
     label: Hardanger Fjord
@@ -2439,7 +2439,7 @@ regions:
         look: { skin: fair, hair: wood, cut: short, top: teal, bottom: charcoal, beard: true }
       - villager: gardener
         name: Inger
-        voice: alloy
+        voice: sage
         look: { skin: porcelain, hair: silver, cut: braids, headwear: straw, top: rose, bottom: wood }
   - id: danube-delta
     label: Danube Delta

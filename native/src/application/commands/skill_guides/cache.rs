@@ -44,11 +44,13 @@ pub(super) fn check_retry(
     let run: Option<String> = db.query_row("SELECT run_id FROM workspace_graph_runs WHERE kind='guide_translation' AND json_extract(context,'$.guideKey')=?1 ORDER BY rowid DESC LIMIT 1",[key],|r| r.get(0)).optional()?;
     if let Some(run) = run {
         let receipt = receipt(db, &run)?;
-        if matches!(
-            receipt["state"].as_str(),
-            Some("failed" | "unknown" | "cancelled" | "held")
-        ) || (receipt["state"] == "pending" && !active(&run))
-        {
+        // A run that has begun and sent nothing yet reads as held. Its reader is waited for too.
+        let refused = match receipt["state"].as_str() {
+            Some("failed" | "unknown" | "cancelled") => true,
+            Some("pending" | "held") => !active(&run),
+            _ => false,
+        };
+        if refused {
             return Err(AppError::new(
                 ErrorCode::Provider,
                 "Guide translation needs an explicit retry.",

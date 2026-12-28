@@ -266,6 +266,8 @@ fn everybody_in_an_open_language_has_a_voice_the_app_can_speak_in() {
     assert_eq!(voice("levant-hills", Some("sage")), Ok(()));
     assert_eq!(voice("levant-hills", None), refused());
     assert_eq!(voice("levant-hills", Some("fable")), refused());
+    // Readings are spoken in it, and the hosted service has no person for it.
+    assert_eq!(voice("levant-hills", Some(SPEECH_VOICE)), refused());
     // Next door to each other, people can be told apart by ear.
     for region in &registry.world_regions().regions {
         if registry.world_regions().open(&region.default_language) {

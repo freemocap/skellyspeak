@@ -1,6 +1,6 @@
 //! How each region is drawn and who lives there. This is presentation and naming:
 //! nothing here changes prices, unlocks, language content or learner evidence.
-use super::{Result, SPEECH_VOICES, error};
+use super::{Result, SPEECH_VOICE, SPEECH_VOICES, error};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -284,15 +284,14 @@ pub(super) fn validate_residents(
                 "Give a romanized name exactly when the region's language is shown with one.",
             ));
         }
-        if !resident
-            .voice
-            .as_deref()
-            .map_or(!open, |voice| SPEECH_VOICES.contains(&voice))
-        {
+        // The voice of reading requests is nobody's own: the hosted service has no person for it.
+        if !resident.voice.as_deref().map_or(!open, |voice| {
+            voice != SPEECH_VOICE && SPEECH_VOICES.contains(&voice)
+        }) {
             return Err(error(
                 &path,
                 "resident_voice",
-                "Give every resident of an open language one of the app's speech voices.",
+                "Give every resident of an open language a voice of their own.",
             ));
         }
     }
