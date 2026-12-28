@@ -73,11 +73,27 @@ it('turns the clock and the calendar, each without the other, and back to now', 
   // The first of March, which is day 59 of this year.
   fireEvent.change(screen.getByRole('slider', { name: 'Day of the year' }), { target: { value: '59' } })
   expect([moment().getFullYear(), moment().getMonth(), moment().getDate(), moment().getHours()]).toEqual([2026, 2, 1, 18])
-  // Nobody has kept where lightning struck then.
-  expect(screen.getByRole('checkbox', { name: 'Lightning' })).toBeDisabled()
   fireEvent.click(screen.getByRole('button', { name: 'Right now' }))
   expect(sky().moment).toBeNull()
-  expect(screen.getByRole('checkbox', { name: 'Lightning' })).toBeChecked()
+})
+
+it('puts lightning out where the clock is turned, and one press brings it back with the clock', () => {
+  render(<LayersButton />)
+  open()
+  const lightning = () => screen.getByRole('checkbox', { name: 'Lightning' })
+  fireEvent.change(screen.getByRole('slider', { name: 'Time of day' }), { target: { value: String(18 * 60 + 30) } })
+  // Nobody has kept where it struck then. The switch stays one that can be pressed.
+  expect(lightning()).not.toBeChecked()
+  expect(lightning()).toBeEnabled()
+  expect(about('Lightning')).toHaveTextContent('Last 15 minutes. Not over Europe, Africa or India.')
+  fireEvent.click(lightning())
+  expect(lightning()).toBeChecked()
+  expect(sky().moment).toBeNull()
+  // The others leave the clock alone, and so does switching it off.
+  fireEvent.click(lightning())
+  fireEvent.change(screen.getByRole('slider', { name: 'Time of day' }), { target: { value: '60' } })
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Clouds' }))
+  expect(sky().moment).not.toBeNull()
 })
 
 it('leaves out the names of places where there are none', () => {

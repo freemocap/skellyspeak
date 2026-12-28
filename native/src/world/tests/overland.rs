@@ -233,12 +233,49 @@ fn whoever_starts_from_zero_is_told_what_the_first_talk_in_a_town_is_about() {
             .unwrap()
     };
     let zero = told(Difficulty::AbsoluteZero);
+    let short = &content.visit.in_short;
     assert!(zero.contains(&format!(
-        "{}\n> {}",
-        content.visit.in_short.whole, first.short
+        "{} {}\n> {}",
+        short.begins, short.whole, first.short
     )));
     assert!(!zero.contains(&first.say));
     assert!(told(Difficulty::Beginner).contains(&first.short));
+}
+
+/// In Prague she was “A clockkeeper who dusts the skeleton on the clock (runs the village's welcome center)”. Asked for her
+/// work she had no first words for that, and gave her name instead, again and again. She does what the learner is shown.
+#[test]
+fn whoever_runs_a_welcome_center_has_no_second_job() {
+    let (_dir, workspace) = world();
+    let entered = enter(&workspace, "city-prague", None, Some(false));
+    let village = village_of(&entered.snapshot, &entered.village_id);
+    let guide = role(&village, "guide").id.clone();
+    let chat = talk(&workspace, &village.id, &guide);
+    let db = &workspace.connection;
+    let does = || -> String {
+        let job = "SELECT json_extract(p.details,'$.occupation') FROM personas p
+             JOIN contacts c ON c.persona_id=p.id WHERE c.id=?1";
+        db.query_row(job, [&chat.contact_id], |r| r.get(0)).unwrap()
+    };
+    let templates = workspace.config.village_templates();
+    let job = templates.villager("guide").unwrap().occupation.clone();
+    assert_eq!(does(), job);
+
+    // Whoever has been talked with keeps who they are. In a save from before that is both, until they are met again.
+    exchange(&workspace, &chat, "one", "Hola", "");
+    let was = |job: &str| {
+        let write = "UPDATE personas SET details=json_set(details,'$.occupation',?1)
+             WHERE id=(SELECT persona_id FROM contacts WHERE id=?2)";
+        db.execute(write, [job, &chat.contact_id]).unwrap();
+        talk(&workspace, &village.id, &guide);
+        does()
+    };
+    assert_eq!(
+        was("A clockkeeper (runs the village's welcome center)"),
+        job
+    );
+    // What the learner has written about somebody stays.
+    assert_eq!(was("Makes maps (and tea)"), "Makes maps (and tea)");
 }
 
 /// What is written in the language of a place says what the AI would be told to say, and is there at once.

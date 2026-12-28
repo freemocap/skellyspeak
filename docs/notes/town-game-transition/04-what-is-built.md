@@ -147,6 +147,9 @@ after three finished visits that went well the village offers the next one.
   (`town/wilds.ts`).
 - **What is written already is said, not asked for.** A villager's first line goes into the
   conversation as it stands. No AI is asked to repeat it: one that was, made up its own.
+- **What was just said is answered first.** Everything that the learner can have done stands in a villager's
+  instructions before the next line of the story, because a small model that has read its next line says it.
+  And a name comes with a hello, never as the second thing ([28](28-answers-before-the-story.md)).
 - **Every sound is worked out, none is recorded.** They are the same on every platform, and there
   is nothing to license.
 - **One problem, one message.** What the recorder, playback or a page explains where it happened

@@ -3,8 +3,7 @@ use super::*;
 #[test]
 fn native_delivery_upgrade_preserves_legacy_and_rolls_back() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("delivery"), true);
-    run_chain(&mut db, 45, 64, &STEPS[..19], v64_graph_audio::validate).unwrap();
+    let mut db = at(&dir.path().join("delivery"), 64);
     db.execute_batch("INSERT INTO inference_executions(id,task,state,metadata) VALUES('saved','speech','succeeded','{\"request_id\":\"retained\"}');").unwrap();
     let old = rows(&db, "inference_executions");
     assert!(

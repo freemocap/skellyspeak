@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState } from 'react'
 import { InfoTip } from '../../components/controls/InfoTip'
+import { Slider } from '../../components/controls/Slider'
 import { SourceLink } from '../../components/controls/SourceLink'
 import { useOverlayLayer } from '../../components/dialogs/useOverlayLayer'
 import { useI18n } from '../../components/localization/i18n'
@@ -55,10 +56,10 @@ function Switches({ name, layers }: { name: string; layers: readonly Sourced[] }
   return <ul className="layers-group" aria-label={name}>
     <li aria-hidden="true">{name}</li>
     {layers.map(layer => {
-      // Nobody has kept where lightning struck another time.
-      const gone = layer === 'lightning' && moment !== null, wrong = on[layer] && !gone && trouble[layer as 'clouds'] !== undefined
+      // Nobody has kept where lightning struck another time: it goes out when the clock is turned.
+      const shown = on[layer] && !(layer === 'lightning' && moment !== null), wrong = shown && trouble[layer as 'clouds'] !== undefined
       return <li key={layer}>
-        <label><input type="checkbox" checked={on[layer] && !gone} disabled={gone} onChange={event => show(layer, event.target.checked)} /><span>{names[layer]}</span>{wrong && <strong aria-hidden="true">!</strong>}</label>
+        <label><input type="checkbox" checked={shown} onChange={event => show(layer, event.target.checked)} /><span>{names[layer]}</span>{wrong && <strong aria-hidden="true">!</strong>}</label>
         <InfoTip label={tr('About: {name}', { name: names[layer] })}><About layer={layer} /></InfoTip>
       </li>
     })}
@@ -68,11 +69,11 @@ function Switches({ name, layers }: { name: string; layers: readonly Sourced[] }
 /** What there is of it at the moment, and who has seen it. */
 function About({ layer }: { layer: Sourced }) {
   const tr = useI18n()
-  const { layers, moment, weather, trouble } = useSkyStore()
+  const { layers, weather, trouble } = useSkyStore()
   const day = (value: string) => new Intl.DateTimeFormat(tr.browserLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`))
   const reason = trouble[layer as 'clouds']
   const now = layer === 'stars' ? tr('{count} stars', { count: STARS.length })
-    : layer === 'lightning' ? moment === null ? tr('Last 15 minutes. Not over Europe, Africa or India.') : tr('Only for right now')
+    : layer === 'lightning' ? tr('Last 15 minutes. Not over Europe, Africa or India.')
       : !layers[layer] || reason ? null
         : layer === 'clouds' ? weather.clouds && day(weather.clouds.seen.day) : null
   return <span className="layers-about">
@@ -95,9 +96,9 @@ function Clock() {
   const date = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tr.browserLocale, options).format(at)
   return <div className="layers-clock">
     <output htmlFor={`${id}-time`}>{date({ hour: 'numeric', minute: '2-digit' })}</output>
-    <input id={`${id}-time`} type="range" aria-label={tr('Time of day')} min={0} max={1439} step={5} value={at.getHours() * 60 + at.getMinutes()} onChange={event => goTo(new Date(at.getFullYear(), at.getMonth(), at.getDate(), 0, Number(event.target.value)).getTime())} />
+    <Slider id={`${id}-time`} aria-label={tr('Time of day')} min={0} max={1439} step={5} value={at.getHours() * 60 + at.getMinutes()} onTurn={minute => goTo(new Date(at.getFullYear(), at.getMonth(), at.getDate(), 0, minute).getTime())} />
     <output htmlFor={`${id}-day`}>{date({ day: 'numeric', month: 'short' })}</output>
-    <input id={`${id}-day`} type="range" aria-label={tr('Day of the year')} min={0} max={daysTo(11, 31)} value={daysTo(at.getMonth(), at.getDate())} onChange={event => goTo(new Date(at.getFullYear(), 0, 1 + Number(event.target.value), at.getHours(), at.getMinutes()).getTime())} />
+    <Slider id={`${id}-day`} aria-label={tr('Day of the year')} min={0} max={daysTo(11, 31)} value={daysTo(at.getMonth(), at.getDate())} onTurn={day => goTo(new Date(at.getFullYear(), 0, 1 + day, at.getHours(), at.getMinutes()).getTime())} />
     <div className="one-row">
       <button type="button" className="world-button" disabled={moment === null} onClick={() => goTo(null)}>{tr('Right now')}</button>
       <SourceLink path="ui/src/domain/world" />

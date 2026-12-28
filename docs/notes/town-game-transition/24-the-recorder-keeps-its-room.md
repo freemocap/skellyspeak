@@ -36,7 +36,7 @@ Every check passed. They counted words, rows and how much of a talk its messages
 | Figures about a language | Only what OpenAI, ElevenLabs and Google publish, with an **i** beside each that leads to their page. Otherwise "Not listed" | `ui/src/features/world/overland/LanguagePage.tsx`, `ui/src/domain/links.ts` |
 | What is different | A remark needs an example. 981 of them in 217 of the 354 languages, checked twice by others than their author; whatever could not be confirmed was taken out, and the page of the others leaves the part out | `ui/tools/language-examples.yaml`, `overland/Differences.tsx` |
 | The globe | Half as large pixels on the same screen, up to half a million of them | `ui/src/features/world/overland/globe-painter.ts` |
-| Weather | The pictures of storms are gone, with the request to NASA's EONET. Lightning stays light in the clouds | `overland/weather-painter.ts`, `native/src/world/weather.rs` |
+| Weather | The pictures of storms are gone, with the request to NASA's EONET. Lightning stays light in the clouds. Where the clock is turned it goes out, and its switch sets the clock back to now | `overland/weather-painter.ts`, `native/src/world/weather.rs`, `ui/src/state/world/sky.ts` |
 
 **Half a million pixels in time.** Four times as many pixels would have taken four times as long. Three things make up for it:
 

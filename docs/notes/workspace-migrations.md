@@ -141,7 +141,10 @@ Startup retains the workspace lock, verifies the migration chain and source
 identity/integrity/schema, and creates a consistent SQLite recovery image before
 migration writes. One immediate transaction encompasses every pending step, its
 version update and output validation. Current schema and learner-facing snapshot
-validation run before commit. Snapshot validation covers preferences, personas,
+validation run before commit. The whole file is read for damage and broken references three
+times, however many steps there are: the source, the recovery image, and the result before
+commit. Until 2026-12-27 it was read again after every step. Four steps on 232 MB took 3.1 s
+then and take 2.0 s now, and all 41 steps on an almost empty workspace half a second. Snapshot validation covers preferences, personas,
 conversation settings and saved topics; it is not an exhaustive semantic audit of
 every historical result JSON. Each future migration must validate the records it
 transforms, including any newly required JSON shapes and meaning.
@@ -194,16 +197,27 @@ source/target versions and nested redacted cause diagnostics. Failed commit or
 rollback operations report uncertainty instead of asserting that data is unchanged.
 Retry after a rolled-back failure starts from the original persisted version.
 
+## How upgrades are tested
+
+A format is only ever reached from the one before it, so an old workspace takes the same steps as any other.
+
+- **Each step by itself**, from the format right before it: what it does, what it leaves alone, and that a failure takes all of it back.
+  `at(path, N)` in `migrations/tests.rs` gives a workspace of format N. All tests share one walk through the chain for that.
+- **The whole chain** from format 45, in a handful of tests that a new step does not touch: history and settings, one recovery copy, reopening,
+  the same tables as a new workspace, and a talk that goes on afterwards.
+
+Until 2026-12-27 many steps were tested from every older format up to today's, each through the whole chain: 138 complete upgrades, more with every
+format, and 12 of the 20 minutes that all tests took on the build service. They found nothing that these do not.
+
 ## Verification
 
 Automated tests exercise a frozen baseline independently of current schema
 creation, populated history/settings preservation, recovery-copy contents and WAL
 records, fresh/upgraded schema equivalence, current-version reopening, unsupported
 and damaged sources, backup refusal, JSON validation rollback, registry gaps and
-duplicates, multi-step upgrades from each source version, failure after earlier DDL
-and data changes, and successful retry after rollback. A supplementary application
-flow verifies that conversation ownership, original messages and continued reading
-survive the first migration.
+duplicates, failure after earlier DDL and data changes, and successful retry after
+rollback. A supplementary application flow verifies that conversation ownership,
+original messages and continued reading survive the whole chain.
 
 Verification on 2026-09-30:
 

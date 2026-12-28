@@ -1,7 +1,7 @@
 //! What a villager is given to go by. Who they are, how they talk and what is true right now stands at the
 //! beginning, and at the end what they say next. What the learner's message does is found out while they
 //! answer it (`world::hearing`), because waiting for that would take as long as the answer itself. So they
-//! are told everything else that it can be at that moment (`Next::otherwise`).
+//! are told everything that it can be at that moment (`Next::answering`), and what the story says comes after that.
 use crate::ai::transport::provider::PromptMessage;
 use crate::configuration::difficulty::{self, Asks};
 use crate::configuration::hearing::fill;
@@ -45,7 +45,7 @@ impl Line {
 pub(crate) enum Cue {
     /// The scene goes on, or begins.
     Say(Line),
-    /// The learner wants to hear the last message again.
+    /// The learner wants to hear the last message again, whatever it was.
     Again,
     /// The learner has not decided what the scene is about.
     Undecided(Line),
@@ -100,6 +100,8 @@ pub(crate) struct Next {
     pub stuck: bool,
     /// Somebody to greet at a place nearby, for the moment the learner takes leave.
     pub goodbye_tip: Option<Line>,
+    /// What they said last, for somebody who has not understood it. Nothing where they have not said anything yet.
+    pub said: Option<String>,
 }
 
 /// A conversation with a villager is a visit. `world::visits` reads this from the record; here it only
@@ -129,23 +131,30 @@ fn with(intro: &str, say: &str) -> String {
 }
 
 impl Direction {
-    fn purpose(&self, content: &VisitPrompt, level: &Difficulty) -> String {
+    /// What the message is for, whether it `answers` the learner or is the first one.
+    fn purpose(&self, content: &VisitPrompt, level: &Difficulty, answers: bool) -> String {
+        let (now, short) = (&content.now, &content.in_short);
+        let (now_begins, short_begins) = if answers {
+            (&now.answers, &short.answers)
+        } else {
+            (&now.begins, &short.begins)
+        };
         match &self.cue {
             Cue::Say(line) if *level == Difficulty::AbsoluteZero => {
-                with(&content.in_short.whole, &line.short)
+                with(&format!("{short_begins} {}", short.whole), &line.short)
             }
             // Whatever else is said, it names what it is about.
             Cue::Say(line) => [
-                with(&content.now, &line.say),
-                with(&content.in_short.least, &line.short),
+                with(&format!("{now_begins} {}", now.own_words), &line.say),
+                with(&short.least, &line.short),
             ]
             .join("\n\n"),
-            Cue::Again => content.again.clone(),
             Cue::Undecided(line) => with(&content.undecided, line.at(level)),
             Cue::Goodbye => content.goodbye.clone(),
             Cue::Staying => content.staying.clone(),
             Cue::Carry(Some(line)) => with(&content.deeds.carry, line.at(level)),
-            Cue::Carry(None) => String::new(),
+            // What there is to say is among the things that the learner's message can be.
+            Cue::Again | Cue::Carry(None) => String::new(),
         }
     }
 
@@ -202,16 +211,21 @@ impl Visit {
     }
 
     /// How a message has to be written, in the language that is `spoken`: how hard it may be to follow, and what
-    /// it may ask for. Both are what the learner sees as well, and nothing here changes them.
+    /// it may ask for. Both are what the learner sees as well, and nothing here changes them. `above` is what the
+    /// message is for.
     fn manner(
         &self,
         content: &ConversationPromptContent,
         spoken: &str,
         level: &Difficulty,
         direction: &Direction,
+        above: &str,
     ) -> String {
         let visit = &content.visit;
         let mut parts = vec![visit.talk.at(level).to_owned()];
+        if *level == Difficulty::AbsoluteZero && above.contains('[') {
+            parts.push(visit.in_short.brackets.clone());
+        }
         let address = self.address.as_ref();
         parts.extend(address.map(|word| fill(&visit.address, &[("address", word)])));
         if direction.puts(self.asks, level) {
@@ -231,26 +245,26 @@ impl Visit {
         spoken: &str,
         chosen: &Difficulty,
     ) -> Option<String> {
-        match &self.purpose {
+        let (direction, purpose) = match &self.purpose {
             Purpose::First(direction) => {
-                let purpose = direction.purpose(&content.visit, chosen);
-                let manner = self.manner(content, spoken, chosen, direction);
-                Some(joined([purpose, manner]))
+                (direction, direction.purpose(&content.visit, chosen, false))
             }
             Purpose::Next(next) => {
                 let direction = next
                     .after
                     .get(&Turn::Answered)
                     .or_else(|| next.after.values().next())?;
-                let purpose = direction.purpose(&content.visit, chosen);
-                let otherwise = match direction.cue {
-                    Cue::Say(_) => next.otherwise(&content.visit, chosen),
+                let purpose = direction.purpose(&content.visit, chosen, true);
+                // A model that has read its next line says it. So whatever else there is to do stands before that.
+                let answering = match direction.cue {
+                    Cue::Say(_) => next.answering(&content.visit, chosen),
                     _ => String::new(),
                 };
-                let manner = self.manner(content, spoken, chosen, direction);
-                Some(joined([purpose, otherwise, manner]))
+                (direction, joined([answering, purpose]))
             }
-        }
+        };
+        let manner = self.manner(content, spoken, chosen, direction, &purpose);
+        Some(joined([purpose, manner]))
     }
 }
 
@@ -265,9 +279,9 @@ impl Next {
         }
     }
 
-    /// What else the learner's message can be, for whoever answers it before that is known. Only what is possible at
-    /// that moment is there.
-    fn otherwise(&self, content: &VisitPrompt, level: &Difficulty) -> String {
+    /// Everything that the learner's message can be, for whoever answers it before that is known, and how to answer it.
+    /// Only what is possible at that moment is there, in the order of `Moment::hear`: the first that fits is done.
+    fn answering(&self, content: &VisitPrompt, level: &Difficulty) -> String {
         let words = &content.deeds;
         let reach = &self.moment.reach;
         let coins = reach.coins.to_string();
@@ -309,28 +323,32 @@ impl Next {
         ];
         let undecided = match self.after.get(&Turn::Undecided).map(|other| &other.cue) {
             Some(Cue::Undecided(line)) if reach.deciding.is_some() => {
-                Some(with(&content.undecided, line.at(level)))
+                Some(format!("{} “{}”", content.undecided, line.at(level)))
             }
             _ => None,
         };
         let shown = (reach.reachable && !reach.offered).then(bag);
-        let instead = [
+        let again = |said: &String| fill(&content.again, &[("said", said)]);
+        let can_be = [
             Some(self.parting(content, level)),
-            Some(content.again.clone()),
-            undecided,
             line(&words.request, wares(false, true)),
             line(&words.short, wares(false, false)),
             line(&words.offer, shown.unwrap_or_default()),
+            self.said.as_ref().map(again),
+            undecided,
+            Some(content.anything_else.clone()),
         ];
-        let told = |intro: &str, lines: Vec<String>| {
-            let lines: String = lines.iter().map(|line| quoted(line)).collect();
-            (!lines.is_empty()).then(|| format!("{intro}{lines}"))
-        };
-        let both = [
-            told(&content.first, first.into_iter().flatten().collect()),
-            told(&content.instead, instead.into_iter().flatten().collect()),
-        ];
-        joined(both.into_iter().flatten())
+        let can_be = can_be.into_iter().flatten().enumerate();
+        let can_be = can_be.map(|(nth, one)| format!("\n{}. {one}", nth + 1));
+        let first: String = first.iter().flatten().map(|line| quoted(line)).collect();
+        joined([
+            format!("{}{}", content.choose, can_be.collect::<String>()),
+            content.answer.clone(),
+            match first.as_str() {
+                "" => String::new(),
+                lines => format!("{}{lines}", content.first),
+            },
+        ])
     }
 }
 

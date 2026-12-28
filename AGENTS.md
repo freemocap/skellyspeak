@@ -295,8 +295,9 @@ archived application or pre-45 formats are required.
 
 Migrations run under workspace ownership before ordinary startup recovery, with a
 consistent recovery copy and one transaction for the entire chain. Validate source
-identity, integrity and format, each step's output, and current product state before
-commit. A failure must report its stage and retain useful redacted diagnostics;
+identity, integrity and format, each step's output, and, once after the last step, the
+whole file and current product state before commit. A failure must report its stage and
+retain useful redacted diagnostics;
 never silently reset an unknown, damaged, newer or failed-to-migrate database.
 Missing migration steps are errors. Reject pre-baseline files without modification.
 
@@ -312,9 +313,13 @@ Derived projections may change only under an explicit product policy.
 Do not use development resets as a substitute for migrations. Factory Reset remains
 an explicit learner action and also removes local migration recovery copies. Steps
 may change only transactional database data; files, audio and credentials require a
-separately reviewed recovery protocol. Test individual steps, all supported starting
-versions, failure rollback, repeated startup, preservation of history and equivalence
-with fresh databases. See native/README.md and docs/notes/workspace-migrations.md.
+separately reviewed recovery protocol.
+
+A format is only ever reached from the one before it. Test a new step by itself, from
+the version right before it, with rollback and preserved history. The whole chain from
+the oldest version has its own tests, which a new step does not touch: history, repeated
+startup, equivalence with fresh databases. Never convert or test older versions one by
+one. See native/README.md and docs/notes/workspace-migrations.md.
 
 ## Collaboration
 

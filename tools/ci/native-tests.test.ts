@@ -5,9 +5,9 @@ import { batches, parseTests, partitionTests } from './native-tests.ts'
 test('native ownership partitions every test once, including nested migration tests', () => {
   const tests = parseTests('ai::transport::reply: test\r\napplication::tests::ai::reply: test\r\nstorage::store::migrations::v54::history: test\r\nstorage::store::tests::schema: test\r\nconfiguration::tests::content: test\r\n')
   const groups = partitionTests(tests, 'pub mod ai;\npub(crate) mod application;\npub mod storage;\npub mod configuration;\n')
-  assert.deepEqual(Object.keys(groups), ['ai', 'application', 'configuration', 'storage', 'storage-migrations'])
+  assert.deepEqual(Object.keys(groups), ['ai', 'application', 'configuration', 'storage'])
   assert.deepEqual(groups.ai, ['ai::transport::reply'])
-  assert.deepEqual(groups['storage-migrations'], ['storage::store::migrations::v54::history'])
+  assert.deepEqual(groups.storage, ['storage::store::migrations::v54::history', 'storage::store::tests::schema'])
   assert.deepEqual(Object.values(groups).flat().sort(), tests)
   // New declared domains join the inventory automatically, without editing a matrix.
   assert.deepEqual(partitionTests(['new_domain::case'], 'pub mod new_domain;'), { new_domain: ['new_domain::case'] })

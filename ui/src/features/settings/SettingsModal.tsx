@@ -11,6 +11,7 @@ import { InfoTip } from '../../components/controls/InfoTip'
 import { configureAudioVolumes } from '../../platform/audio/audio-volume'
 import { configureRewardSounds } from '../../platform/audio/reward-sounds'
 import { Gift } from '../../components/controls/Gift'
+import { Slider } from '../../components/controls/Slider'
 import { SourceLink } from '../../components/controls/SourceLink'
 import { MusicVolume } from './MusicVolume'
 import { VoiceSpeeds } from './VoiceSpeeds'
@@ -351,8 +352,7 @@ export function SettingsModal({
       node: <div className="audio-volume-controls">
         {(['master_volume', 'voice_volume', 'effects_volume'] as const).map((key, index) => <div className={`audio-volume-row${index ? ' audio-volume-channel' : ''}`} key={key}>
           <label htmlFor={key}>{tr(['Overall volume', 'Voice volume', 'Sound effects volume'][index])}</label>
-          <input id={key} type="range" min="0" max="100" step="1" value={settings[key]}
-            onChange={event => setSettings({ ...settings, [key]: Number(event.target.value) })} />
+          <Slider id={key} min={0} max={100} value={settings[key]} onTurn={volume => setSettings({ ...settings, [key]: volume })} />
           <output htmlFor={key}>{settings[key]}%</output>
         </div>)}
         <MusicVolume />
@@ -391,13 +391,13 @@ export function SettingsModal({
     text_size: {
       section: 'appearance', label: tr('Text size'), kw: 'font text size reading display accessibility',
       node: <div className="form-row"><label htmlFor="reading-size">{tr('Text size')} · {settings.text_size}%</label>
-        <input id="reading-size" type="range" min={TEXT_SIZE.min} max={TEXT_SIZE.max} step={TEXT_SIZE.step} value={settings.text_size} onChange={event => setSettings({ ...settings, text_size: Number(event.target.value) })} />
+        <Slider id="reading-size" min={TEXT_SIZE.min} max={TEXT_SIZE.max} step={TEXT_SIZE.step} value={settings.text_size} onTurn={text_size => setSettings({ ...settings, text_size })} />
       </div>,
     },
 
     text_spacing: {
       section: 'appearance', label: tr('Word spacing'), kw: 'word spacing reading accessibility',
-      node: <div className="form-row"><label htmlFor="reading-spacing">{tr('Word spacing')} · {`${settings.text_spacing}px`}</label><input id="reading-spacing" type="range" min="0" max="12" step="1" value={settings.text_spacing} onChange={event => setSettings({ ...settings, text_spacing: Number(event.target.value) })} /></div>,
+      node: <div className="form-row"><label htmlFor="reading-spacing">{tr('Word spacing')} · {`${settings.text_spacing}px`}</label><Slider id="reading-spacing" min={0} max={12} value={settings.text_spacing} onTurn={text_spacing => setSettings({ ...settings, text_spacing })} /></div>,
     },
     always_romanize: {
       section: 'reading', label: tr('Romanization'), kw: 'romanization always show latin arabic pinyin pronunciation',

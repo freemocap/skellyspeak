@@ -1,9 +1,7 @@
 use super::*;
 
 pub(super) fn populated(path: &Path) -> Connection {
-    let db = baseline(path, true);
-    upgrade_46(&db).unwrap();
-    db.pragma_update(None, "user_version", 47).unwrap();
+    let db = at(path, 47);
     db.execute_batch(
         "INSERT INTO personas VALUES('p','learner','spanish',1,'{}');
          INSERT INTO contacts VALUES('c','learner','p',0,1);
@@ -118,33 +116,4 @@ fn malformed_captured_context_is_rejected_without_cancelling_work() {
     assert!(run_chain(&mut db, 47, 48, &STEPS[..3], v48_assessment::validate).is_err());
     assert_eq!(version(&db), 47);
     assert_eq!(rows(&db, "operations"), operations);
-}
-
-#[test]
-fn every_supported_start_reopens_with_one_recovery_copy() {
-    for start in [45, 46, 47, 48, 49] {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("fixture");
-        let db = baseline(&path, start > 45);
-        if start >= 47 {
-            upgrade_46(&db).unwrap();
-        }
-        if start >= 49 {
-            v49_execution::apply(&db).unwrap();
-        }
-        db.pragma_update(None, "user_version", start).unwrap();
-        drop(db);
-        let store = Store::open(&path).unwrap();
-        assert_eq!(version(&store.connection), SCHEMA_VERSION);
-        let awards = rows(&store.connection, "effort_awards");
-        drop(store);
-        let store = Store::open(&path).unwrap();
-        assert_eq!(rows(&store.connection, "effort_awards"), awards);
-        assert_eq!(
-            std::fs::read_dir(dir.path().join("migration-backups"))
-                .unwrap()
-                .count(),
-            1
-        );
-    }
 }

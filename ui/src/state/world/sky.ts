@@ -73,7 +73,8 @@ export const useSkyStore = create<SkyState>((set, get) => {
     show: (layer, on) => {
       const layers = { ...get().layers, [layer]: on }
       localStorage.setItem(KEPT, JSON.stringify(layers))
-      set({ layers })
+      // Whoever wants to see it goes back to now where the clock has been turned.
+      set(on && layer === 'lightning' ? { layers, moment: null } : { layers })
     },
     goTo: moment => set({ moment }),
     bring: async () => { await Promise.all([bringOne('clouds'), bringOne('lightning')]) },

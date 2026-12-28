@@ -523,7 +523,7 @@ fn details(
             .clone()
             .filter(|_| resident.name == name)
     };
-    let (location, background, interests, place_who, custom_occupation) =
+    let (location, background, interests, custom_occupation) =
         if let Some(region) = config.world_regions().region(&village.region_id) {
             let location = if village.name == region.label {
                 region.label.clone()
@@ -536,7 +536,7 @@ fn details(
                 .iter()
                 .map(|tag| tag.replace('_', " "))
                 .collect();
-            (location, background, interests, None, None)
+            (location, background, interests, None)
         } else if here.kind == "flag" {
             let traveler = here
                 .wild_slots
@@ -558,12 +558,11 @@ fn details(
                 location,
                 background,
                 Vec::new(),
-                None,
                 Some("Traveler".to_owned()),
             )
         } else if let Some(place) = super::overland::resolve_place(config, &village.region_id) {
-            let flavor = here.flavor.clone();
-            let known_for = flavor
+            let known_for = here
+                .flavor
                 .as_ref()
                 .map(|f| f.known_for.as_str())
                 .filter(|s| !s.is_empty())
@@ -585,34 +584,19 @@ fn details(
                     lower_first(known_for)
                 )
             };
-            let who = flavor
-                .map(|f| f.who)
-                .filter(|s| !s.is_empty())
-                .or_else(|| (!place.who.is_empty()).then_some(place.who));
             let custom_occupation = (here.kind == "sight")
                 .then(|| "Often at this place, for a reason of their own".to_owned());
             (
                 display_place.to_owned(),
                 background,
                 Vec::new(),
-                who,
                 custom_occupation,
             )
         } else {
             return Err(missing_content("region", &village.region_id));
         };
-    let occupation = if let Some(custom) = custom_occupation {
-        custom
-    } else {
-        match (template_npc_id, place_who.as_deref()) {
-            ("guide", Some(who)) => format!(
-                "{} ({})",
-                upper_first(who),
-                lower_first(&villager.occupation)
-            ),
-            _ => villager.occupation.clone(),
-        }
-    };
+    // Somebody whom a place is known for is somebody else, whoever it is that tells about them.
+    let occupation = custom_occupation.unwrap_or_else(|| villager.occupation.clone());
     Ok(PersonaDetails {
         name: name.to_owned(),
         romanized_name,
@@ -637,13 +621,6 @@ fn lower_first(text: &str) -> String {
     let mut letters = text.chars();
     letters.next().map_or_else(String::new, |first| {
         first.to_lowercase().collect::<String>() + letters.as_str()
-    })
-}
-
-fn upper_first(text: &str) -> String {
-    let mut letters = text.chars();
-    letters.next().map_or_else(String::new, |first| {
-        first.to_uppercase().collect::<String>() + letters.as_str()
     })
 }
 
@@ -782,7 +759,10 @@ pub fn open_npc_conversation_with_options(
             .unwrap_or(SPEECH_VOICE)
     };
     let contact_id = match contact {
-        Some(contact) => contact,
+        Some(contact) => {
+            one_job(db, &contact, &details.occupation)?;
+            contact
+        }
         None => {
             let (_, contact) = crate::storage::store::create_persona(
                 db,
@@ -917,6 +897,20 @@ fn update_partner(
         "UPDATE personas SET details=?1,revision=revision+1
          WHERE id=(SELECT persona_id FROM contacts WHERE id=?2) AND details<>?1",
         params![serde_json::to_string(details)?, contact],
+    )?;
+    Ok(())
+}
+
+/// Whoever runs a welcome center used to be given the job of somebody whom the place is known for as well, with their own
+/// in brackets behind it. People who have been talked with keep who they are, so theirs is put right here. What the
+/// learner has written about somebody stays.
+fn one_job(db: &Connection, contact: &str, occupation: &str) -> Result<()> {
+    let behind = format!(" ({})", lower_first(occupation));
+    db.execute(
+        "UPDATE personas SET details=json_set(details,'$.occupation',?1),revision=revision+1
+         WHERE id=(SELECT persona_id FROM contacts WHERE id=?2)
+           AND substr(json_extract(details,'$.occupation'),-length(?3))=?3",
+        params![occupation, contact, behind],
     )?;
     Ok(())
 }

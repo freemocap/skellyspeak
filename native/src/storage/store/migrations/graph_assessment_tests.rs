@@ -3,15 +3,7 @@ use super::*;
 #[test]
 fn native_assessment_receipts_preserve_historical_results_and_disclosures() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("source"), true);
-    run_chain(
-        &mut db,
-        45,
-        62,
-        &STEPS[..17],
-        v62_graph_reply_sources::validate,
-    )
-    .unwrap();
+    let mut db = at(&dir.path().join("source"), 62);
     db.execute_batch("PRAGMA foreign_keys=ON;
         INSERT INTO personas VALUES('p','learner','english',1,'{}');
         INSERT INTO contacts VALUES('c','learner','p',0,1);
@@ -99,15 +91,7 @@ fn native_assessment_receipts_preserve_historical_results_and_disclosures() {
 fn assessment_producer_upgrade_preserves_results_disclosures_and_rollback() {
     for original_schema in [false, true] {
         let dir = tempfile::tempdir().unwrap();
-        let mut db = baseline(&dir.path().join("assessment-owner"), true);
-        run_chain(
-            &mut db,
-            45,
-            69,
-            &STEPS[..24],
-            v69_graph_helper_requests::validate,
-        )
-        .unwrap();
+        let mut db = at(&dir.path().join("assessment-owner"), 69);
         if original_schema {
             db.execute_batch("DROP TABLE conversation_graph_disclosures; DROP TABLE conversation_graph_assessments;").unwrap();
             db.execute_batch(include_str!("v63_graph_assessments_original.sql"))
@@ -156,25 +140,16 @@ fn assessment_producer_upgrade_preserves_results_disclosures_and_rollback() {
 }
 
 #[test]
-fn original_format_63_schema_upgrades_and_reopens_without_reset() {
+fn original_format_63_schema_becomes_the_same_as_the_later_one() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("original-63");
-    let mut db = baseline(&path, true);
-    run_chain(
-        &mut db,
-        45,
-        62,
-        &STEPS[..17],
-        v62_graph_reply_sources::validate,
-    )
-    .unwrap();
+    let mut db = at(&dir.path().join("original-63"), 62);
     db.execute_batch(include_str!("v63_graph_assessments_original.sql"))
         .unwrap();
     db.pragma_update(None, "user_version", 63).unwrap();
     v63_graph_assessments::validate(&db).unwrap();
     let awards = rows(&db, "effort_awards");
     assert!(
-        run_chain(&mut db, 63, SCHEMA_VERSION, STEPS, |_| Err(AppError::new(
+        run_chain(&mut db, 63, 70, &STEPS[..25], |_| Err(AppError::new(
             ErrorCode::Storage,
             "injected"
         )))
@@ -183,28 +158,21 @@ fn original_format_63_schema_upgrades_and_reopens_without_reset() {
     assert_eq!(version(&db), 63);
     v63_graph_assessments::validate(&db).unwrap();
     assert_eq!(rows(&db, "effort_awards"), awards);
-    drop(db);
-    let store = Store::open(&path).unwrap();
-    assert_eq!(version(&store.connection), SCHEMA_VERSION);
-    assert_eq!(rows(&store.connection, "effort_awards"), awards);
-    schema::validate_current_schema(&store.connection).unwrap();
-    drop(store);
-    let reopened = Store::open(&path).unwrap();
-    assert_eq!(version(&reopened.connection), SCHEMA_VERSION);
+    run_chain(
+        &mut db,
+        63,
+        70,
+        &STEPS[..25],
+        v70_graph_assessment_owners::validate,
+    )
+    .unwrap();
+    assert_eq!(rows(&db, "effort_awards"), awards);
 }
 
 #[test]
 fn historical_assessment_schema_does_not_accept_unknown_constraint_changes() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("altered-63"), true);
-    run_chain(
-        &mut db,
-        45,
-        62,
-        &STEPS[..17],
-        v62_graph_reply_sources::validate,
-    )
-    .unwrap();
+    let db = at(&dir.path().join("altered-63"), 62);
     db.execute_batch(
         &include_str!("v63_graph_assessments_original.sql")
             .replace("CHECK(length(node_key)>0)", "CHECK(length(node_key)>=0)"),

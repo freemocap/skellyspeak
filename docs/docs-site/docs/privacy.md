@@ -37,7 +37,7 @@ services of the United States:
 | Layer | Who is asked | What the request holds |
 | --- | --- | --- |
 | Clouds | NASA's Global Imagery Browse Services | The day you look at |
-| Lightning | NOAA's nowCOAST | Nothing, only for right now |
+| Lightning | NOAA's nowCOAST | Nothing. The picture is always the latest one |
 
 Each answer covers the whole Earth, so nobody learns which part of it you look
 at. Like any request, these show your IP address to whoever answers. Turn a layer

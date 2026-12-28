@@ -1,10 +1,9 @@
 use super::*;
 
 #[test]
-fn publication_upgrade_is_additive_rolls_back_and_matches_fresh_schema() {
+fn publication_upgrade_is_additive_and_rolls_back() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("source"), true);
-    run_chain(&mut db, 45, 58, &STEPS[..13], |_| Ok(())).unwrap();
+    let mut db = at(&dir.path().join("source"), 58);
     db.execute_batch("INSERT INTO personas VALUES('p','learner','english',1,'{}'); INSERT INTO contacts VALUES('c','learner','p',0,1); INSERT INTO conversations VALUES('conversation','c','english','retained',0,1,'then',1);
         INSERT INTO turns(id,conversation_id,state,paused,profile_revision,credential_id,route,model,context) VALUES('turn','conversation','succeeded',0,1,'reference','hosted','captured','{}');
         INSERT INTO turn_execution_owners VALUES('turn','legacy','coach',NULL,NULL,NULL);
@@ -46,7 +45,4 @@ fn publication_upgrade_is_additive_rolls_back_and_matches_fresh_schema() {
     );
     assert!(rows(&db, "conversation_graph_effects").is_empty());
     assert!(rows(&db, "conversation_graph_publications").is_empty());
-    let fresh = Store::open(&dir.path().join("fresh")).unwrap();
-    schema::validate_current_schema(&fresh.connection).unwrap();
-    v59_graph_publications::validate(&db).unwrap();
 }

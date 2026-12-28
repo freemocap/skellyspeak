@@ -24,8 +24,7 @@ export function partitionTests(tests: string[], modules: string): Record<string,
   for (const name of tests) {
     const domain = name.split('::')[0]
     if (!roots.has(domain)) throw new Error(`Native test has no declared module owner: ${name}`)
-    const group = name.startsWith('storage::store::migrations::') ? 'storage-migrations' : domain
-    ;(groups[group] ??= []).push(name)
+    ;(groups[domain] ??= []).push(name)
   }
   return Object.fromEntries(Object.entries(groups).sort().map(([name, entries]) => [name, entries.sort()]))
 }

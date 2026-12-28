@@ -1,27 +1,27 @@
 use super::*;
 
-/// How long each part of opening the workspace takes, for the log.
-struct Stages {
+/// How long each part of opening or upgrading the workspace takes, for the log.
+pub(super) struct Stages {
     since: std::time::Instant,
     reached: Vec<(&'static str, u64)>,
 }
 
 impl Stages {
-    fn begin() -> Self {
+    pub(super) fn begin() -> Self {
         Self {
             since: std::time::Instant::now(),
             reached: Vec::new(),
         }
     }
-    fn reached(&mut self, stage: &'static str) {
+    pub(super) fn reached(&mut self, stage: &'static str) {
         let took = std::mem::replace(&mut self.since, std::time::Instant::now()).elapsed();
         self.reached.push((stage, took.as_millis() as u64));
     }
-    fn tell(self) {
+    pub(super) fn tell(self, what: &'static str) {
         #[cfg(not(test))]
-        crate::diagnostics::native_event("workspace_opened", &self.reached);
+        crate::diagnostics::native_event(what, &self.reached);
         #[cfg(test)]
-        drop(self.reached);
+        drop((what, self.reached));
     }
 }
 
@@ -149,7 +149,7 @@ impl Store {
         store.prune_drill_audio()?;
         store.connection.execute("DELETE FROM receipts", [])?;
         stages.reached("rest_ms");
-        stages.tell();
+        stages.tell("workspace_opened");
         Ok(store)
     }
 

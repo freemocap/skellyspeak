@@ -7,6 +7,7 @@ import { Spectrogram, SpectrogramFrequencyScale } from '../../../components/medi
 import { ActivityTrack, DetectionDetails, StoredWaveform, TimeAxis, TimedWords, WordTimingNote, useSeconds } from '../../../components/media/InspectionTracks'
 import { PlaybackCursor } from '../../../components/media/PlaybackCursor'
 import { PlaybackProgress } from '../../../components/media/PlaybackProgress'
+import { Slider } from '../../../components/controls/Slider'
 import { ToolbarIcon } from '../../../components/controls/ToolbarIcon'
 import { useRecordingPlayback, type RecordingPlayback } from '../../../components/media/useRecordingPlayback'
 
@@ -60,7 +61,7 @@ export function TranscriptionInspector({ result, rate, volume, enabled, onClose,
         <button type="button" className="btn" disabled={!hasAudio} onClick={() => playback.seek(0)} aria-label={tr("Restart")}>↤</button>
         <PlaybackProgress time={time} duration={duration} direction="ltr" label={tr("Playback position")}
           onSeek={hasAudio && enabled ? playback.seek : undefined} scrub={playback.scrub} />
-        <label>{tr("Zoom")} <input aria-label={tr("Zoom")} type="range" min="1" max="16" step="0.5" value={zoom} onChange={event => setZoom(Number(event.target.value))} /></label>
+        <label>{tr("Zoom")} <Slider aria-label={tr("Zoom")} min={1} max={16} step={0.5} value={zoom} onTurn={setZoom} /></label>
         <button type="button" className="btn" onClick={() => { setZoom(1); if (viewport.current) viewport.current.scrollLeft = 0 }}>{tr("Fit")}</button>
         <label><input type="checkbox" checked={follow} onChange={event => setFollow(event.target.checked)} />{tr("Follow playback")}</label>
       </div>

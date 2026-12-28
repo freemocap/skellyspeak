@@ -349,13 +349,16 @@ pub(super) fn upgrade(
     if version == SCHEMA_VERSION {
         return Ok(());
     }
+    let mut stages = startup::Stages::begin();
     validate_database(db)?;
     if version == MIN_VERSION {
         validate_45(db)?;
     } else {
         (STEPS[(version - MIN_VERSION - 1) as usize].validate)(db)?;
     }
+    stages.reached("source_ms");
     let backup = recovery_copy::create(db, path, version, SCHEMA_VERSION)?;
+    stages.reached("copy_ms");
     run_chain(db, version, SCHEMA_VERSION, STEPS, |tx| {
         validate_current_schema(tx)?;
         // Decode the actual learner-facing state before committing the upgrade.
@@ -367,7 +370,10 @@ pub(super) fn upgrade(
             .message
             .push_str(&format!(" Recovery copy: {}.", backup.display()));
         error
-    })
+    })?;
+    stages.reached("steps_ms");
+    stages.tell("workspace_upgraded");
+    Ok(())
 }
 
 fn run_chain(
@@ -395,9 +401,11 @@ fn run_chain(
             (step.apply)(&tx)?;
             stage = "validate_step";
             (step.validate)(&tx)?;
-            validate_database(&tx)?;
             tx.pragma_update(None, "user_version", step.from + 1)?;
         }
+        // The whole file is read once, however many steps there were.
+        stage = "validate_database";
+        validate_database(&tx)?;
         stage = "validate_final";
         validate_final(&tx)
     })();

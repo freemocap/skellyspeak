@@ -37,9 +37,11 @@
 # 3. Every line follows after any answer to the one before, also after "no" and "I don't know". What the learner chose is
 #    written down, put up, cooked or planted in the next one.
 # 4. Whoever is stuck wants to get out. They stand in front of their place, held by brambles, and the learner stands right
-#    beside them. They say who they are and what they do here, what gets better as the brambles let go, and what they will
-#    do first when they are free. That is all the drama it takes.
+#    beside them. They say what they do here, what gets better as the brambles let go, and what they will do first when
+#    they are free. That is all the drama it takes.
 # 5. One scene differs from the next in the food, the work, the weather and the people, and in nothing that is odd.
+# 6. People say their name with their hello, or when they ask the learner for theirs. In 42 scenes it was the second thing
+#    they said, whatever the learner had told them, and "I am Manuel." is no answer to that. The app refuses it now.
 #
 # With `inside` a scene is told in their room, which the learner walks into, and otherwise at their door. `shows` puts
 # what they are busy with on the counter there. Whoever is talked with inside talks about what goes on inside: in the
@@ -54,7 +56,7 @@
 # A scene can have a first line of its own, word for word and in every language, in phrasebook.yaml under the same id.
 # It says what the first `short` says. People say it where the learner is only beginning. The AI writes every other line.
 schema_version: 1
-revision: stories-2026-12-27.4
+revision: stories-2026-12-27.5
 # For anybody who is stuck: when the learner comes back to them, and when they are free at last. These have first words
 # only.
 back:
@@ -381,9 +383,9 @@ villagers:
             short: 'Hello! Nobody comes here now. Do you live here?'
             answers: ['no', 'yes', i-am-from]
           - say: >-
-              Tell them your name. Say that the brambles hold you and that you want to go home. Ask whether they will
-              help you, which only takes talking.
-            short: 'I am [your name]. I cannot go home. Can you help me?'
+              Say that the brambles hold you and that you want to go home. Ask whether they will help you, which only
+              takes talking.
+            short: 'I cannot go home. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
               Some brambles have let go while the two of you were talking. Show them where, say that every word helps,
@@ -412,9 +414,9 @@ villagers:
             short: 'Hello! We have a market here. Do you like fruit?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              Tell them your name. Say that today is market day, but nobody can get through the brambles, and you
-              cannot get out of them either. Ask whether they will help you, which only takes talking.
-            short: 'I am [your name]. Nobody can come now. Can you help me?'
+              Say that today is market day, but nobody can get through the brambles, and you cannot get out of them
+              either. Ask whether they will help you, which only takes talking.
+            short: 'Nobody can come to the market. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
               Say that the brambles have let go on one side of the square and that you can see the street again. Ask
@@ -442,9 +444,9 @@ villagers:
             short: 'Hello! I am waiting for the bus. Do you see it?'
             answers: ['no', 'yes', over-there]
           - say: >-
-              Tell them your name. Say that the bus cannot get through the brambles, and that they hold you too. Ask
-              whether they will help you, which only takes talking.
-            short: 'I am [your name]. The bus cannot come. Can you help me?'
+              Say that the bus cannot get through the brambles, and that they hold you too. Ask whether they will help
+              you, which only takes talking.
+            short: 'The bus cannot come. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
               Say that you want to visit your daughter, who has just moved into a new house far from here. Ask whether
@@ -645,10 +647,8 @@ villagers:
               they will help you, which only takes talking.
             short: 'Hello! I cannot open my shop. Can you help me?'
             answers: [ill-help, 'yes', a-little]
-          - say: >-
-              Tell them your name. Say that there is bread on your shelves, and that nobody can buy it. Ask whether
-              they are hungry.
-            short: 'I am [your name]. My shop has bread. Are you hungry?'
+          - say: Say that there is bread on your shelves, and that nobody can buy it. Ask whether they are hungry.
+            short: 'My shop has bread. Are you hungry?'
             answers: ['yes', im-hungry, a-little, 'no']
           - say: >-
               Some brambles have let go of the door. Say that you can see it again, and ask whether the learner sees
@@ -675,8 +675,8 @@ villagers:
             short: 'Hello! My shop has no fruit. Do you like apples?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              Tell them your name. Say that the road is full of brambles, so the car cannot come, and that they hold
-              you as well. Ask whether they will help you, which only takes talking.
+              Say that the road is full of brambles, so the car cannot come, and that they hold you as well. Ask whether
+              they will help you, which only takes talking.
             short: 'The car with fruit cannot come. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
@@ -706,9 +706,9 @@ villagers:
             short: 'Hello! I am looking for my neighbor. Do you see her?'
             answers: ['no', 'yes', over-there]
           - say: >-
-              Tell them your name. Say that she cannot come through the brambles, and that you cannot go to her. Ask
-              whether they will help the two of you, which only takes talking.
-            short: 'I am [your name]. She cannot come now. Can you help me?'
+              Say that she cannot come through the brambles, and that you cannot go to her. Ask whether they will help
+              the two of you, which only takes talking.
+            short: 'My neighbor cannot come here. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: Say that you keep a bottle of milk for her every day. Ask whether the learner drinks milk too.
             short: 'I have milk for her. Do you drink milk too?'
@@ -909,9 +909,9 @@ villagers:
             short: 'Hello! This is my house. Do you live here too?'
             answers: ['no', 'yes', on-vacation]
           - say: >-
-              Tell them your name. Say that the brambles are on your door and that you cannot go in. Ask whether they
-              will help you, which only takes talking.
-            short: 'I am [your name]. I cannot go in. Can you help me?'
+              Say that the brambles are on your door and that you cannot go in. Ask whether they will help you, which
+              only takes talking.
+            short: 'I cannot open my door. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
               Say that there is a big pot of soup in your kitchen, and that nobody has eaten any of it. Ask whether
@@ -941,9 +941,9 @@ villagers:
             short: 'Hello! My son is coming today. Do you see him?'
             answers: ['no', 'yes', over-there]
           - say: >-
-              Tell them your name. Say that your son cannot get through the brambles, and that they hold you as well.
-              Ask whether they will help the two of you, which only takes talking.
-            short: 'I am [your name]. He cannot come here. Can you help me?'
+              Say that your son cannot get through the brambles, and that they hold you as well. Ask whether they will
+              help the two of you, which only takes talking.
+            short: 'My son cannot come here. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
               Say that he can only stay for two days, because he has to work again. For you that is nothing. Ask
@@ -969,8 +969,8 @@ villagers:
             short: 'Hello! I am looking for [neighbor]. Do you know [neighbor]?'
             answers: ['yes', 'no', who-is-it]
           - say: >-
-              Tell them your name. Say that you want to go and see how your neighbor is, but the brambles hold you.
-              Ask whether they will help you, which only takes talking.
+              Say that you want to go and see how your neighbor is, but the brambles hold you. Ask whether they will
+              help you, which only takes talking.
             short: 'I cannot go to [neighbor] now. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
@@ -1167,9 +1167,9 @@ villagers:
             short: 'Hello! This is my café. Do you like coffee?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              Tell them your name. Say that you want to open the café, but the brambles are on the door and hold you.
-              Ask whether they will help you, which only takes talking.
-            short: 'I am [your name]. I cannot open it. Can you help me?'
+              Say that you want to open the café, but the brambles are on the door and hold you. Ask whether they will
+              help you, which only takes talking.
+            short: 'I cannot open my café. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
               Some brambles have let go of the door. Say that you can almost reach it, and ask whether the learner
@@ -1196,9 +1196,9 @@ villagers:
             short: 'Hello! I am making coffee for friends. Do you drink coffee?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              Tell them your name. Say that the brambles are in front of the door, that nobody can come in, and that
-              they hold you as well. Ask whether they will help you, which only takes talking.
-            short: 'I am [your name]. Nobody can come in. Can you help me?'
+              Say that the brambles are in front of the door, that nobody can come in, and that they hold you as well.
+              Ask whether they will help you, which only takes talking.
+            short: 'My friends cannot come in. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
               Some brambles have let go, and you can see the street again where your friends always come from. Say so,
@@ -1227,8 +1227,8 @@ villagers:
             short: 'Hello! I have a birthday cake. Do you like cake?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              Tell them your name. Say that the cake is behind this door, and that the brambles do not let you go in.
-              Ask whether they will help you, which only takes talking.
+              Say that the cake is behind this door, and that the brambles do not let you go in. Ask whether they will
+              help you, which only takes talking.
             short: 'I cannot open the café door. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
@@ -1423,6 +1423,7 @@ villagers:
           You make and repair things of wood in your workshop in {village}: chairs, tables, doors. Babel brambles have
           broken your door and hold you in front of it. You have tried your saw on them, and now the saw is broken
           too.
+        words: [chairs]
         beats:
           - say: >-
               Say that the brambles hold you and that you cannot get out of them. Ask whether they will help you,
@@ -1430,9 +1431,9 @@ villagers:
             short: 'Hello! I cannot come out! Will you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
-              Tell them your name. Say that this is your workshop, and that you make chairs, tables and doors. Ask
-              whether the learner works too.
-            short: 'I am [your name]. I work here. Do you work too?'
+              Say that this is your workshop, and that you make chairs, tables and doors. Ask whether the learner works
+              too.
+            short: 'I make chairs here. Do you work too?'
             answers: ['yes', a-little, 'no']
           - say: >-
               Say that your saw broke when you tried to cut the brambles, and that talking works much better. You
@@ -1460,8 +1461,8 @@ villagers:
             short: 'Hello! I am making a small bed. Do you have children?'
             answers: ['yes', 'no']
           - say: >-
-              Tell them your name. Say that the bed is in the workshop, and that the brambles do not let you go in.
-              Ask whether they will help you, which only takes talking.
+              Say that the bed is in the workshop, and that the brambles do not let you go in. Ask whether they will
+              help you, which only takes talking.
             short: 'I cannot go in and work. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
@@ -1492,8 +1493,8 @@ villagers:
             short: 'Hello! My chairs are for the café. Is it open?'
             answers: ['yes', 'no', i-dont-know]
           - say: >-
-              Tell them your name. Say that the chairs have to be at the café today, but the brambles are at your door
-              and hold you. Ask whether they will help you, which only takes talking.
+              Say that the chairs have to be at the café today, but the brambles are at your door and hold you. Ask
+              whether they will help you, which only takes talking.
             short: 'The brambles are at my door. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
@@ -1687,8 +1688,8 @@ villagers:
             short: 'Hello! This is my garden. Do you like flowers?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              Tell them your name. Say that your plants need water, and that the brambles do not let you go to them.
-              Ask whether they will help you, which only takes talking.
+              Say that your plants need water, and that the brambles do not let you go to them. Ask whether they will
+              help you, which only takes talking.
             short: 'My plants need water. I cannot go. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-
@@ -1716,8 +1717,8 @@ villagers:
             short: 'Hello! I am waiting for rain. Do you like rain?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              Tell them your name. Say that you carry water from the well on other days, but now the brambles hold
-              you. Ask whether they will help you, which only takes talking.
+              Say that you carry water from the well on other days, but now the brambles hold you. Ask whether they will
+              help you, which only takes talking.
             short: 'I cannot go to the water. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: Say that the corn and the tomatoes need the water most. Ask what the learner likes better.
@@ -1746,8 +1747,8 @@ villagers:
             short: 'Hello! My fruit is ready today. Do you like fruit?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              Tell them your name. Say that the brambles are around the trees and hold you, so you cannot pick
-              anything. Ask whether they will help you, which only takes talking.
+              Say that the brambles are around the trees and hold you, so you cannot pick anything. Ask whether they
+              will help you, which only takes talking.
             short: 'I cannot go to my trees. Can you help me?'
             answers: [ill-help, 'yes', a-little]
           - say: >-

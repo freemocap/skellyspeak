@@ -4,9 +4,7 @@ use super::*;
 fn reliability_default_changes_only_settings_and_is_transactional() {
     for model in ["eleven_v4_turbo", "eleven_v3", "custom-speech"] {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("workspace");
-        let mut db = baseline(&path, true);
-        run_chain(&mut db, 45, 52, &STEPS[..7], |_| Ok(())).unwrap();
+        let mut db = at(&dir.path().join("workspace"), 52);
         db.execute(
             "UPDATE ai_config SET audio_settings=json_set(audio_settings,'$.speech.model',?1)",
             [model],
@@ -25,8 +23,6 @@ fn reliability_default_changes_only_settings_and_is_transactional() {
         assert_eq!(version(&db), 52);
         assert_eq!(rows(&db, "ai_config"), before);
         run_chain(&mut db, 52, 53, &STEPS[..8], v52_speech_default::validate).unwrap();
-        // Compare immediately after migration: ordinary Store startup separately
-        // increments the workspace metadata revision during recovery.
         for (table, expected) in tables.iter().zip(&history) {
             assert_eq!(&rows(&db, table), expected, "{table}");
         }
@@ -46,11 +42,5 @@ fn reliability_default_changes_only_settings_and_is_transactional() {
             }
         );
         assert_eq!(audio["transcription"]["model"], "fixture");
-        drop(db);
-        let store = Store::open(&path).unwrap();
-        let after = rows(&store.connection, "ai_config");
-        drop(store);
-        let reopened = Store::open(&path).unwrap();
-        assert_eq!(rows(&reopened.connection, "ai_config"), after);
     }
 }

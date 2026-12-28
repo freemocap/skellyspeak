@@ -3,15 +3,7 @@ use super::*;
 #[test]
 fn reserved_reply_sources_preserve_history_and_roll_back_with_the_chain() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("source"), true);
-    run_chain(
-        &mut db,
-        45,
-        61,
-        &STEPS[..16],
-        v61_graph_reply_roles::validate,
-    )
-    .unwrap();
+    let mut db = at(&dir.path().join("source"), 61);
     db.execute_batch("PRAGMA foreign_keys=ON;
         INSERT INTO personas VALUES('p','learner','english',1,'{}');
         INSERT INTO contacts VALUES('c','learner','p',0,1);

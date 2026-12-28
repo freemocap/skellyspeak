@@ -3,8 +3,7 @@ use super::*;
 #[test]
 fn reply_role_upgrade_preserves_publications_attribution_and_rollback() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("source"), true);
-    run_chain(&mut db, 45, 60, &STEPS[..15], v60_graph_transport::validate).unwrap();
+    let mut db = at(&dir.path().join("source"), 60);
     db.execute_batch("PRAGMA foreign_keys=ON;
         INSERT INTO personas VALUES('p','learner','english',1,'{}');
         INSERT INTO contacts VALUES('c','learner','p',0,1);

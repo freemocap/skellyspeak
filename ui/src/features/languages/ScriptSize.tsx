@@ -1,3 +1,4 @@
+import { Slider } from '../../components/controls/Slider'
 import { ErrorNotice } from '../../components/feedback/ErrorNotice'
 import { nativeError } from '../../platform/ipc/workspace'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -12,7 +13,6 @@ export function ScriptSize({ language, defaultScale }: { language: string; defau
   const [draft, setDraft] = useState(String(scale ?? defaultScale))
   const [error, setError] = useState('')
   const saving = useRef(false)
-  const sliderChanged = useRef(false)
   // Synchronize before interaction: a deferred mount effect can overwrite an early edit.
   useLayoutEffect(() => { setDraft(String(scale ?? defaultScale)) }, [scale, defaultScale, language])
 
@@ -30,11 +30,6 @@ export function ScriptSize({ language, defaultScale }: { language: string; defau
     if (!input.checkValidity()) { setError(input.validationMessage); return }
     void save(input.valueAsNumber)
   }
-  function commitSlider(input: HTMLInputElement) {
-    if (!sliderChanged.current) return
-    sliderChanged.current = false
-    commit(input)
-  }
   return <div className="language-script-size">
     <label>{tr('Script size')}
       <span className="language-script-number">
@@ -46,12 +41,9 @@ export function ScriptSize({ language, defaultScale }: { language: string; defau
         <span aria-hidden="true">×</span>
       </span>
     </label>
-    <input type="range" aria-label={tr('Script size')} min="0.5" max="3" step="0.01"
+    <Slider aria-label={tr('Script size')} min={0.5} max={3} step={0.01}
       value={Number(draft) || defaultScale} disabled={busy}
-      onChange={event => { sliderChanged.current = true; setDraft(event.target.value); setError('') }}
-      onPointerUp={event => commitSlider(event.currentTarget)}
-      onKeyUp={event => commitSlider(event.currentTarget)}
-      onBlur={event => commitSlider(event.currentTarget)} />
+      onTurn={size => { setDraft(String(size)); setError('') }} onSettle={size => void save(size)} />
     <button type="button" className="inspection-action" disabled={busy || scale === undefined}
       onPointerDown={event => event.preventDefault()} onClick={() => void save(null)}>
       {tr('Default')} ({tr.number(defaultScale)}×)

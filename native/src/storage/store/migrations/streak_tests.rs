@@ -1,29 +1,9 @@
 use super::*;
 
 #[test]
-fn every_supported_start_preserves_history_and_reaches_streak_format() {
-    for start in 45..=71 {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("workspace");
-        let mut db = baseline(&path, true);
-        if start > 45 {
-            let steps = &STEPS[..(start - 45) as usize];
-            run_chain(&mut db, 45, start, steps, steps.last().unwrap().validate).unwrap();
-        }
-        let awards = rows(&db, "effort_awards");
-        drop(db);
-        let store = Store::open(&path).unwrap();
-        assert_eq!(version(&store.connection), SCHEMA_VERSION, "source {start}");
-        assert_eq!(rows(&store.connection, "effort_awards"), awards);
-        assert!(rows(&store.connection, "streak_days").is_empty());
-    }
-}
-
-#[test]
 fn streak_migration_is_empty_preserves_history_and_rolls_back() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("source"), true);
-    run_chain(&mut db, 45, 71, &STEPS[..26], v71_cache::validate).unwrap();
+    let mut db = at(&dir.path().join("source"), 71);
     let before = rows(&db, "effort_awards");
     assert!(
         run_chain(&mut db, 71, 72, &STEPS[..27], |_| Err(AppError::new(

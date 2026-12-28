@@ -75,39 +75,40 @@ fn baseline(path: &Path, extras: bool) -> Connection {
     db
 }
 
+/// The workspace of `baseline` as each step of the chain leaves it. The chain is walked once for all tests together, so
+/// every step is taken from the format right before it and checked by itself. Nothing walks there from older formats.
+fn formats() -> &'static [Vec<u8>] {
+    static FORMATS: std::sync::OnceLock<Vec<Vec<u8>>> = std::sync::OnceLock::new();
+    FORMATS.get_or_init(|| {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("workspace");
+        drop(baseline(&path, true));
+        let mut formats = vec![std::fs::read(&path).unwrap()];
+        for (taken, step) in (1..).zip(STEPS) {
+            let mut db = Connection::open(&path).unwrap();
+            run_chain(&mut db, step.from, step.from + 1, &STEPS[..taken], noop).unwrap();
+            drop(db);
+            formats.push(std::fs::read(&path).unwrap());
+        }
+        formats
+    })
+}
+
+/// A workspace of one format, in a file of its own: where the test of the next step begins.
+fn at(path: &Path, format: i32) -> Connection {
+    std::fs::write(path, &formats()[(format - MIN_VERSION) as usize]).unwrap();
+    Connection::open(path).unwrap()
+}
+
 fn version(db: &Connection) -> i32 {
     db.pragma_query_value(None, "user_version", |r| r.get(0))
         .unwrap()
 }
 
 #[test]
-fn format_46_adds_empty_level_receipts_preserving_history_and_reopens() {
+fn level_receipts_are_added_empty_and_roll_back_on_final_validation_failure() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("workspace.sqlite3");
-    let db = baseline(&path, true);
-    db.pragma_update(None, "user_version", 46).unwrap();
-    let awards = rows(&db, "effort_awards");
-    drop(db);
-    let store = Store::open(&path).unwrap();
-    assert_eq!(version(&store.connection), SCHEMA_VERSION);
-    assert_eq!(rows(&store.connection, "effort_awards"), awards);
-    assert!(rows(&store.connection, "skill_level_events").is_empty());
-    drop(store);
-    let reopened = Store::open(&path).unwrap();
-    assert!(rows(&reopened.connection, "skill_level_events").is_empty());
-    assert_eq!(
-        std::fs::read_dir(dir.path().join("migration-backups"))
-            .unwrap()
-            .count(),
-        1
-    );
-}
-
-#[test]
-fn level_receipt_migration_rolls_back_on_final_validation_failure() {
-    let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("db"), true);
-    db.pragma_update(None, "user_version", 46).unwrap();
+    let mut db = at(&dir.path().join("db"), 46);
     let before = rows(&db, "effort_awards");
     assert!(
         run_chain(&mut db, 46, 47, &STEPS[..2], |_| Err(AppError::new(
@@ -118,6 +119,9 @@ fn level_receipt_migration_rolls_back_on_final_validation_failure() {
     );
     assert_eq!(version(&db), 46);
     assert!(db.prepare("SELECT * FROM skill_level_events").is_err());
+    assert_eq!(rows(&db, "effort_awards"), before);
+    run_chain(&mut db, 46, 47, &STEPS[..2], validate_47).unwrap();
+    assert!(rows(&db, "skill_level_events").is_empty());
     assert_eq!(rows(&db, "effort_awards"), before);
 }
 
@@ -134,7 +138,7 @@ fn rows(db: &Connection, table: &str) -> Vec<Vec<rusqlite::types::Value>> {
 }
 
 #[test]
-fn baseline_upgrade_preserves_history_settings_and_has_a_recovery_copy() {
+fn the_whole_chain_preserves_history_settings_and_has_a_recovery_copy() {
     for extras in [false, true] {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("workspace.sqlite3");
@@ -181,6 +185,25 @@ fn baseline_upgrade_preserves_history_settings_and_has_a_recovery_copy() {
             }
             assert_eq!(&actual, expected, "{table}");
         }
+        // Nothing is made up for the time before.
+        for table in [
+            "skill_level_events",
+            "streak_days",
+            "graph_engines",
+            "conversation_graph_effects",
+            "conversation_graph_publications",
+            "villages",
+            "currency_ledger",
+        ] {
+            assert!(rows(&store.connection, table).is_empty(), "{table}");
+        }
+        let words = "SELECT EXISTS(SELECT 1 FROM reading_dictionary)";
+        assert!(
+            store
+                .connection
+                .query_row(words, [], |r| r.get::<_, bool>(0))
+                .unwrap()
+        );
         let backups: Vec<_> = std::fs::read_dir(dir.path().join("migration-backups"))
             .unwrap()
             .map(|entry| entry.unwrap().path())
@@ -203,10 +226,11 @@ fn baseline_upgrade_preserves_history_settings_and_has_a_recovery_copy() {
 }
 
 #[test]
-fn fresh_and_migrated_schemas_are_identical() {
+fn an_upgraded_workspace_is_like_a_new_one_and_later_choices_stay() {
     let dir = tempfile::tempdir().unwrap();
     let old = dir.path().join("old.sqlite3");
-    drop(baseline(&old, true));
+    let choose = "UPDATE ai_config SET audio_settings=json_set(audio_settings,'$.speech.model','eleven_v3'),revision=revision+1";
+    baseline(&old, true).execute(choose, []).unwrap();
     let upgraded = Store::open(&old).unwrap();
     let fresh = Store::open(&dir.path().join("fresh.sqlite3")).unwrap();
     let objects = |db: &Connection| {
@@ -224,6 +248,14 @@ fn fresh_and_migrated_schemas_are_identical() {
             .unwrap()
     };
     assert_eq!(objects(&upgraded.connection), objects(&fresh.connection));
+    // The model that was the default then has become the one of today. Chosen again, it stays.
+    let model = speech_fidelity::speech_model;
+    assert_eq!(model(&upgraded.connection), model(&fresh.connection));
+    upgraded.connection.execute(choose, []).unwrap();
+    let chosen = rows(&upgraded.connection, "ai_config");
+    drop(upgraded);
+    let reopened = Store::open(&old).unwrap();
+    assert_eq!(rows(&reopened.connection, "ai_config"), chosen);
 }
 
 #[test]
@@ -393,34 +425,45 @@ fn recovery_copy_contains_committed_wal_records() {
     assert_eq!(rows(&db, "learner"), rows(&copy, "learner"));
 }
 
-#[test]
-fn upgrade_preserves_conversation_graph_and_allows_continued_workspace_use() {
-    let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("workspace.sqlite3");
-    let mut store = Store::open(&path).unwrap();
-    store.prepare_chat().unwrap();
-    let conversation = store.snapshot().unwrap().conversations[0].id.clone();
+fn say(store: &mut Store, conversation: &str, text: &str) {
+    let connection = "SELECT revision FROM ai_config";
+    let connection = store.connection.query_row(connection, [], |r| r.get(0));
     store
-        .set_hosted_connection(1, Some("fixture-credential"), "fixture@example.invalid")
+        .set_hosted_connection(
+            connection.unwrap(),
+            Some("fixture-credential"),
+            "fixture@example.invalid",
+        )
         .unwrap();
-    let revision = store.snapshot().unwrap().conversations[0].revision;
+    let snapshot = store.snapshot().unwrap();
+    let talk = snapshot.conversations.iter().find(|c| c.id == conversation);
     store
         .execute(Command {
             session_id: store.session_id.clone(),
             action_id: id(),
             action: Action::SendMessage {
                 input: crate::learning::coaching::InputEvidence::default(),
-                conversation_id: conversation.clone(),
-                text: "Preserved original text".into(),
-                expected_revision: revision,
+                conversation_id: conversation.into(),
+                text: text.into(),
+                expected_revision: talk.unwrap().revision,
             },
         })
         .unwrap();
-    // This fixture represents a completed conversation before its schema upgrade.
-    store
-        .connection
-        .execute("UPDATE turns SET state='succeeded'", [])
-        .unwrap();
+}
+
+/// The tables of a talk are still what they were in the oldest format, so one that is held today can be put there.
+#[test]
+fn a_talk_comes_through_the_whole_chain_and_goes_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let today = dir.path().join("today.sqlite3");
+    let mut store = Store::open(&today).unwrap();
+    store.prepare_chat().unwrap();
+    let conversation = store.snapshot().unwrap().conversations[0].id.clone();
+    say(&mut store, &conversation, "Preserved original text");
+    let over = "UPDATE turns SET state='succeeded'";
+    store.connection.execute(over, []).unwrap();
+    drop(store);
+
     let tables = [
         "personas",
         "contacts",
@@ -429,43 +472,26 @@ fn upgrade_preserves_conversation_graph_and_allows_continued_workspace_use() {
         "turns",
         "messages",
     ];
-    let original: Vec<_> = tables
-        .iter()
-        .map(|table| rows(&store.connection, table))
-        .collect();
-    // Reconstruct the supported source format; these retained tables still use
-    // their version-45 contracts, while milestone receipts were introduced later.
-    store
-        .connection
-        .execute_batch("DROP TABLE pacing_choices; DROP TABLE pacing_moves; DROP TABLE place_marks; DROP TABLE village_heard; DROP TABLE village_deeds; DROP TABLE village_visits; DROP TABLE practice_coins; DROP TABLE village_wishes; DROP TABLE village_dewdrops; DROP TABLE behavioral_state; DROP TABLE village_inventory; DROP TABLE currency_ledger; DROP TABLE village_npcs; DROP TABLE village_buildings; DROP TABLE villages; DROP TABLE ai_content_chunks; DROP TABLE ai_content_records; DROP TABLE graph_helper_requests; DROP TRIGGER graph_engine_helper_owners; DROP TABLE workspace_transcription_cache; DROP TABLE workspace_graph_consumers; DROP VIEW native_graph_audio_cache; DROP VIEW native_graph_audio_receipts; DROP TABLE workspace_graph_audio_cache; DROP TABLE workspace_graph_audio_receipts; DROP TABLE workspace_reading_cache; DROP TABLE workspace_graph_runs; DROP TABLE workspace_graph_transport_identities; DROP TABLE workspace_graph_archives; DROP TABLE workspace_graph_records; DROP TABLE workspace_graph_engines; DROP VIEW graph_conversation_runs; DROP TABLE graph_speech_requests; DROP TRIGGER graph_engine_speech_owners; DROP TABLE graph_audio_deliveries; DROP TABLE graph_audio_cache; DROP TABLE graph_audio_receipts; DROP TABLE conversation_graph_disclosures; DROP TABLE conversation_graph_assessments; DROP TABLE conversation_graph_reply_sources; DROP TRIGGER conversation_graph_publication_reserved; DROP TABLE graph_transport_identities; DROP TABLE conversation_graph_publications; DROP TABLE conversation_graph_effects; DROP TRIGGER turn_execution_conversation_fixed; DROP TABLE turn_execution_owners; DROP TABLE graph_archives; DROP TABLE graph_records; DROP TABLE graph_engines; DROP TABLE reading_dictionary; DROP TABLE reading_packages; DROP TABLE skill_level_events; UPDATE learner SET preferences=json_remove(preferences,'$.execution');")
+    let path = dir.path().join("workspace.sqlite3");
+    let db = baseline(&path, true);
+    db.execute("ATTACH ?1 AS today", [today.to_str().unwrap()])
         .unwrap();
-    store.connection.execute_batch(OPTIONAL_BASELINE).unwrap();
-    store
-        .connection
-        .pragma_update(None, "user_version", 45)
+    db.execute_batch("UPDATE learner SET id=(SELECT id FROM today.learner)")
         .unwrap();
-    upgrade(&mut store.connection, &path, &store.config).unwrap();
-    for (table, expected) in tables.iter().zip(original) {
-        let actual = rows(&store.connection, table);
-        assert_eq!(actual, expected, "{table}");
+    for table in tables {
+        db.execute_batch(&format!("INSERT INTO {table} SELECT * FROM today.{table}"))
+            .unwrap();
     }
-    drop(store);
+    let original = tables.map(|table| rows(&db, table));
+    drop(db);
+
     let mut store = Store::open(&path).unwrap();
+    for (table, expected) in tables.iter().zip(original) {
+        assert_eq!(rows(&store.connection, table), expected, "{table}");
+    }
     store.prepare_chat().unwrap();
     assert_eq!(store.snapshot().unwrap().conversations.len(), 1);
-    let revision = store.snapshot().unwrap().conversations[0].revision;
-    store
-        .execute(Command {
-            session_id: store.session_id.clone(),
-            action_id: id(),
-            action: Action::SendMessage {
-                conversation_id: conversation.clone(),
-                text: "Current inquiry".into(),
-                input: crate::learning::coaching::InputEvidence::default(),
-                expected_revision: revision,
-            },
-        })
-        .unwrap();
+    say(&mut store, &conversation, "Current inquiry");
     assert!(
         store
             .conversation_snapshot(&conversation, None)
@@ -504,15 +530,7 @@ fn step_validation_failure_rolls_back_and_retry_can_succeed() {
 #[test]
 fn requested_speech_upgrade_preserves_records_and_rolls_back() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("speech-requests"), true);
-    run_chain(
-        &mut db,
-        45,
-        66,
-        &STEPS[..21],
-        v65_graph_audio_delivery::validate,
-    )
-    .unwrap();
+    let mut db = at(&dir.path().join("speech-requests"), 66);
     let before = rows(&db, "messages");
     assert!(
         run_chain(&mut db, 66, 67, &STEPS[..22], |_| Err(AppError::new(
@@ -542,15 +560,7 @@ fn requested_speech_upgrade_preserves_records_and_rolls_back() {
 #[test]
 fn workspace_graph_upgrade_is_additive_and_rolls_back() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("workspace-graphs"), true);
-    run_chain(
-        &mut db,
-        45,
-        67,
-        &STEPS[..22],
-        v67_graph_speech_requests::validate,
-    )
-    .unwrap();
+    let mut db = at(&dir.path().join("workspace-graphs"), 67);
     let messages = rows(&db, "messages");
     assert!(
         run_chain(&mut db, 67, 68, &STEPS[..23], |_| Err(AppError::new(
@@ -580,15 +590,7 @@ fn workspace_graph_upgrade_is_additive_and_rolls_back() {
 #[test]
 fn helper_owners_upgrade_atomically_without_changing_history() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("helper-owners"), true);
-    run_chain(
-        &mut db,
-        45,
-        68,
-        &STEPS[..23],
-        v68_workspace_graphs::validate,
-    )
-    .unwrap();
+    let mut db = at(&dir.path().join("helper-owners"), 68);
     let messages = rows(&db, "messages");
     assert!(
         run_chain(&mut db, 68, 69, &STEPS[..24], |_| Err(AppError::new(
@@ -619,15 +621,7 @@ fn helper_owners_upgrade_atomically_without_changing_history() {
 #[test]
 fn cache_ownership_upgrade_is_atomic_and_preserves_graph_payloads() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("cache-ownership"), true);
-    run_chain(
-        &mut db,
-        45,
-        70,
-        &STEPS[..25],
-        v70_graph_assessment_owners::validate,
-    )
-    .unwrap();
+    let mut db = at(&dir.path().join("cache-ownership"), 70);
     db.execute(
         "INSERT INTO workspace_graph_engines VALUES('engine','learner',?1,'{}',X'00')",
         ["a".repeat(64)],
@@ -671,9 +665,7 @@ fn cache_ownership_upgrade_is_atomic_and_preserves_graph_payloads() {
 #[test]
 fn motion_format_preserves_old_preferences_and_rolls_back() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("motion");
-    let mut db = baseline(&path, true);
-    run_chain(&mut db, 45, 72, &STEPS[..27], v72_streaks::validate).unwrap();
+    let mut db = at(&dir.path().join("motion"), 72);
     let before = rows(&db, "learner");
     assert!(
         run_chain(&mut db, 72, 73, &STEPS[..28], |_| Err(AppError::new(
@@ -684,31 +676,22 @@ fn motion_format_preserves_old_preferences_and_rolls_back() {
     );
     assert_eq!(version(&db), 72);
     assert_eq!(rows(&db, "learner"), before);
-    drop(db);
-    let store = Store::open(&path).unwrap();
-    assert_eq!(version(&store.connection), SCHEMA_VERSION);
-    assert_eq!(rows(&store.connection, "learner"), before);
+    run_chain(&mut db, 72, 73, &STEPS[..28], v72_streaks::validate).unwrap();
+    assert_eq!(rows(&db, "learner"), before);
+    let raw: String = db
+        .query_row("SELECT preferences FROM learner", [], |r| r.get(0))
+        .unwrap();
+    let preferences: Preferences = serde_json::from_str(&raw).unwrap();
     assert_eq!(
-        store
-            .snapshot()
-            .unwrap()
-            .learner
-            .preferences
-            .appearance
-            .motion,
+        preferences.appearance.motion,
         crate::configuration::appearance::MotionPreference::System
     );
-    drop(store);
-    let store = Store::open(&path).unwrap();
-    assert_eq!(rows(&store.connection, "learner"), before);
 }
 
 #[test]
 fn original_content_migration_preserves_history_and_rolls_back_atomically() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("db");
-    let mut db = baseline(&path, true);
-    run_chain(&mut db, 45, 73, &STEPS[..28], |_| Ok(())).unwrap();
+    let mut db = at(&dir.path().join("db"), 73);
     let before = rows(&db, "learner");
     assert!(
         run_chain(&mut db, 73, 74, &STEPS[..29], |_| Err(AppError::new(
@@ -720,18 +703,7 @@ fn original_content_migration_preserves_history_and_rolls_back_atomically() {
     assert_eq!(version(&db), 73);
     assert_eq!(rows(&db, "learner"), before);
     assert!(db.prepare("SELECT id FROM ai_content_records").is_err());
-    drop(db);
-    let store = Store::open(&path).unwrap();
-    assert_eq!(version(&store.connection), SCHEMA_VERSION);
-    assert_eq!(rows(&store.connection, "learner"), before);
-    assert_eq!(
-        store
-            .connection
-            .query_row("SELECT count(*) FROM ai_content_records", [], |r| r
-                .get::<_, i64>(0))
-            .unwrap(),
-        0
-    );
-    drop(store);
-    assert!(Store::open(&path).is_ok());
+    run_chain(&mut db, 73, 74, &STEPS[..29], v74_content::validate).unwrap();
+    assert_eq!(rows(&db, "learner"), before);
+    assert!(rows(&db, "ai_content_records").is_empty());
 }

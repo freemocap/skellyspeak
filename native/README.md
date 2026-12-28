@@ -688,7 +688,7 @@ revalidates their source before adoption. Schema 36 uses fresh development data.
 
 ### Workspace migrations
 
-Workspace format **85** upgrades supported files from baseline **45**. Format 85 changes nothing by itself: from it on, graph steps and sounds may be kept packed. Format 84 adds where a learner stands in each variety of a language and the numbers they have changed themselves, format 83 a voice speed for each language, and formats 81 and 82 what the map needs. Format 80 keeps what a message to a villager was heard to do. Format 79 adds where a talk with a villager is held and what is done in it, and format 78 dewdrops and decisions beside the coins; neither changes an existing line. Format 77 adds village tables and an append-only coin ledger, without paying for earlier practice. Format 72 adds prospective daily streak storage without backfilling activity or altering XP. Runtime tracking is app-wide only; the original scope column remains for format compatibility. The format
+Workspace format **86** upgrades supported files from baseline **45**. Format 86 changes nothing by itself: from it on, a new engine follows one that is full. Format 85 does not either: from it on, graph steps and sounds may be kept packed. Format 84 adds where a learner stands in each variety of a language and the numbers they have changed themselves, format 83 a voice speed for each language, and formats 81 and 82 what the map needs. Format 80 keeps what a message to a villager was heard to do. Format 79 adds where a talk with a villager is held and what is done in it, and format 78 dewdrops and decisions beside the coins; neither changes an existing line. Format 77 adds village tables and an append-only coin ledger, without paying for earlier practice. Format 72 adds prospective daily streak storage without backfilling activity or altering XP. Runtime tracking is app-wide only; the original scope column remains for format compatibility. The format
 covers SQL and persisted JSON; application release numbers are independent.
 `storage/store/migrations/` owns consecutive steps and frozen historical contracts.
 `storage/schemas/` owns the current schema, including settings and result tables
@@ -698,7 +698,8 @@ Under the existing workspace lock, startup validates the source, creates a
 consistent database recovery copy in `migration-backups/` beside the workspace,
 then runs all required steps inside one immediate transaction. Each step validates
 its output before advancing `user_version`; final validation checks current DDL,
-integrity, references and the learner-facing snapshot before commit. Normal
+integrity, references and the learner-facing snapshot once, before commit. The log line
+`workspace_upgraded` says how long the source, the copy and the steps took. Normal
 execution recovery and cache maintenance happen afterward. A failed step rolls
 back the entire chain and reports source/target versions, step, stage and redacted
 cause metadata. A commit/rollback failure reports uncertainty rather than claiming
@@ -727,8 +728,10 @@ For each future format change:
    preserved, reconstructible or explicitly retired. Preserve evidence, awards and
    their policy provenance. Level/XP formula changes require an explicit historical
    credit policy, not a reset or implicit re-award.
-5. Test the step, every supported source version to current, repeated startup,
-   mid-chain failure rollback, retained product history and fresh/upgraded equivalence.
+5. Test the step by itself, from the format right before it (`at(path, N)` in
+   `migrations/tests.rs`): what it does, retained history, rollback. The whole chain,
+   repeated startup and fresh/upgraded equivalence have tests of their own, which stay
+   as they are. Never test older formats one by one against a new step.
    Keep frozen historical fixtures independent of current schema generation.
 
 Migration code must not commit independently or modify external files/credentials.

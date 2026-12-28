@@ -153,7 +153,28 @@ fn next(cue: &Cue, named: &[(&str, &str)]) -> Purpose {
         ]),
         stuck: false,
         goodbye_tip: None,
+        said: None,
     }))
+}
+
+/// What stands before the words of a story, where the villager speaks first or `answers`.
+fn now(words: &VisitPrompt, answers: bool) -> String {
+    let begins = if answers {
+        &words.now.answers
+    } else {
+        &words.now.begins
+    };
+    format!("{begins} {}", words.now.own_words)
+}
+
+/// The same for somebody who knows almost nothing of the language yet.
+fn whole(words: &VisitPrompt, answers: bool) -> String {
+    let begins = if answers {
+        &words.in_short.answers
+    } else {
+        &words.in_short.begins
+    };
+    format!("{begins} {}", words.in_short.whole)
 }
 
 #[test]
@@ -174,7 +195,9 @@ fn a_visit_is_face_to_face_and_begins_with_what_is_going_on() {
     }
     let ending = format!(
         "{}\n\n{}\n> Ask for\n> bread.\n\n{}\n> In short: Ask for\n> bread.\n\n{manner}",
-        words.opening, words.now, words.in_short.least
+        words.opening,
+        now(words, false),
+        words.in_short.least
     );
     assert!(hello.ends_with(&ending));
     assert!(hello.contains(&format!("{}\n> The learner walks in", words.scene)));
@@ -206,7 +229,7 @@ fn how_well_they_know_each_other_is_told_before_what_the_message_does() {
         earlier,
         hearts,
         remembered,
-        ..visit(next(&Cue::Again, &[]))
+        ..visit(next(&Cue::Staying, &[]))
     };
     let last_time = vec![
         said("user", "Quiero pan"),
@@ -222,15 +245,15 @@ fn how_well_they_know_each_other_is_told_before_what_the_message_does() {
     assert!(given.system(&again(9, 3, vec![])).contains(&words.friend));
     // Parallel reply renders the default beat and difficulty manner directly into the system prompt.
     let response = &given.registry.conversation_prompt().response;
-    let manner = given.manner(Some(Asks::Sentence));
+    let manner = given.manner(None);
     assert!(back.contains(response.as_str()));
-    assert!(back.ends_with(&format!("{}\n\n{manner}", words.again)));
+    assert!(back.ends_with(&format!("{}\n\n{manner}", words.staying)));
 }
 
-/// Nobody waits until it is known what a message does. So whoever answers is told what else it can be, and only what is
+/// Nobody waits until it is known what a message does. So whoever answers is told what it can be, and only what is
 /// possible at that moment.
 #[test]
-fn whoever_answers_is_told_what_else_the_message_can_be() {
+fn whoever_answers_is_told_what_the_message_can_be() {
     let given = Given::speaking("spanish", "spanish-mexico");
     let words = given.words();
     let told = |change: &dyn Fn(&mut Next)| {
@@ -240,13 +263,20 @@ fn whoever_answers_is_told_what_else_the_message_can_be() {
         change(&mut next);
         given.system(&visit(Purpose::Next(next)))
     };
-    let (bye, again) = (&words.deeds.goodbye, &words.again);
-    // Anybody can take leave or be lost at any time, and then everything else waits.
+    let (bye, other) = (&words.deeds.goodbye, &words.anything_else);
+    // Anybody can take leave at any time, and be lost once something was said to them. Then everything else waits.
+    let (list, answer) = (&words.choose, &words.answer);
     let plain = told(&|_| ());
-    assert!(plain.contains(&format!("{}\n> {bye}\n> {again}\n\n", words.instead)));
+    assert!(plain.contains(&format!("{list}\n1. {bye}\n2. {other}\n\n{answer}\n\n")));
     assert!(!plain.contains(&words.first) && !plain.contains(&words.undecided));
     let manner = given.manner(Some(Asks::Sentence));
     assert!(plain.ends_with(&manner));
+    let lost = told(&|next| next.said = Some("¿Ve el autobús?".into()));
+    let again = words.again.replace("{said}", "¿Ve el autobús?");
+    assert!(again.contains("“¿Ve el autobús?”"));
+    assert!(lost.contains(&format!(
+        "{list}\n1. {bye}\n2. {again}\n3. {other}\n\n{answer}"
+    )));
     // Whoever has somebody to be greeted says so with their goodbye, and whoever is stuck asks the learner to come back.
     let greets = told(&|next| next.goodbye_tip = Some(line("Greet somebody.")));
     assert!(greets.contains(&format!("{bye} Greet somebody.")));
@@ -266,31 +296,33 @@ fn whoever_answers_is_told_what_else_the_message_can_be() {
         let reach = &mut next.moment.reach;
         reach.wares = vec![ware("warm-loaf", 8, false), ware("blue", 14, false)];
         reach.coins = 12;
+        next.said = Some("¿Ve el pan?".into());
     });
-    let instead = shop.find(words.instead.as_str()).unwrap();
-    for says in [
-        "would like to have something you sell: loaf of bread (8 coins).",
-        "would like to have something you sell: blue (14 coins). They have only 12 coins.",
-    ] {
-        assert!(shop.find(says).unwrap() > instead, "{says}");
-    }
+    // A wish counts before not having understood, as it does for the app.
+    let order = [
+        "1. The learner is saying goodbye",
+        "2. The learner would like to have something you sell: loaf of bread (8 coins).",
+        "3. The learner would like to have something you sell: blue (14 coins). They have only 12 coins.",
+        "4. The learner did not understand you",
+        "5. Anything else.",
+        answer.as_str(),
+        "\n> Ask for bread.",
+    ];
+    let order = order.map(|says| shop.find(says).unwrap_or_else(|| panic!("{says}")));
+    assert!(order.is_sorted(), "{order:?}");
     // What is served stands there with the answer, and the talk goes on.
     let cafe = told(&|next| {
         let reach = &mut next.moment.reach;
         reach.wares = vec![ware("warm-loaf", 3, true), ware("blue", 14, true)];
         reach.coins = 12;
     });
-    let (first, instead) = (
-        cafe.find(words.first.as_str()),
-        cafe.find(words.instead.as_str()),
-    );
-    assert!(first < instead);
+    let at = |says: &str| cafe.find(says).unwrap_or_else(|| panic!("{says}"));
+    assert!(at(answer) < at(&words.first));
     for says in [
         "has ordered this: loaf of bread (3 coins).",
         "has no coins left for it: blue (14 coins).",
     ] {
-        let at = cafe.find(says);
-        assert!(at > first && at < instead, "{says}");
+        assert!(at(&words.first) < at(says) && at(says) < at("\n> Ask for bread."));
     }
     let taken = told(&|next| {
         next.moment.reach.pending = vec![Pending {
@@ -325,7 +357,36 @@ fn whoever_answers_is_told_what_else_the_message_can_be() {
         };
         next.after.insert(Turn::Undecided, asks);
     });
-    assert!(choice.contains(&format!("\n> {}\n> > Ask for a color.", words.undecided)));
+    let undecided = format!("\n2. {} “Ask for a color.”\n3. {other}", words.undecided);
+    assert!(choice.contains(&undecided));
+}
+
+/// A small model that has read its next line says it, whatever the learner has said: “I don’t understand” got the next
+/// thing of a story four times out of four. So what the learner has just done comes first, and the story last.
+#[test]
+fn what_the_learner_has_said_comes_before_the_story() {
+    let given = Given::speaking("spanish", "spanish-mexico");
+    let Purpose::Next(mut next) = next(&Cue::Say(line("Ask for bread.")), &[]) else {
+        unreachable!()
+    };
+    next.said = Some("¿Ve el autobús?".into());
+    let told = |visit: &Visit| given.system(visit);
+    let answers = told(&visit(Purpose::Next(next)));
+    let words = given.words();
+    let at = |text: &str| answers.find(text).unwrap_or_else(|| panic!("{text}"));
+    let story = at("\n> Ask for bread.");
+    assert!(at(&words.deeds.goodbye) < at("The learner did not understand you"));
+    // Whoever is to say it again is told what that was.
+    assert!(at("“¿Ve el autobús?”") < at(&words.answer));
+    // Only told that right before the line does a small model leave room for its answer.
+    assert!(at(&words.answer) < at(&now(words, true)) && at(&now(words, true)) < story);
+    assert!(!answers.contains(&words.now.begins));
+    // Nobody who speaks first has anything to answer.
+    let begins = told(&visit(first(Cue::Say(line("Ask for bread.")))));
+    assert!(begins.contains(&now(words, false)));
+    for none in [&words.choose, &words.answer, &words.now.answers] {
+        assert!(!begins.contains(none), "{none}");
+    }
 }
 
 /// “¿Usted lo ve?” and “¿Me ayudas?” came in one talk, because nobody had said which of the two people say there.
@@ -348,8 +409,7 @@ fn every_message_has_one_purpose_right_before_the_level() {
     let given = Given::speaking("spanish", "spanish-mexico");
     let words = given.words();
     let purposes = [
-        &words.now,
-        &words.again,
+        &words.now.own_words,
         &words.undecided,
         &words.goodbye,
         &words.staying,
@@ -363,9 +423,10 @@ fn every_message_has_one_purpose_right_before_the_level() {
         words.in_short.least
     );
     let sentence = Some(Asks::Sentence);
+    let answering = given.ending(&visit(next(&Cue::Say(say()), &[])));
+    let manner = given.manner(sentence);
+    assert!(answering.ends_with(&format!("\n\n{}{whole}\n\n{manner}", now(words, true))));
     for (cue, own, rest, asks) in [
-        (Cue::Say(say()), &words.now, whole.as_str(), sentence),
-        (Cue::Again, &words.again, "", sentence),
         (Cue::Undecided(say()), &words.undecided, bread, sentence),
         // Whoever says goodbye asks nothing.
         (Cue::Goodbye, &words.goodbye, "", None),
@@ -374,14 +435,10 @@ fn every_message_has_one_purpose_right_before_the_level() {
     ] {
         let manner = given.manner(asks);
         let told = given.ending(&visit(next(&cue, &[])));
-        assert!(told.starts_with(&format!("{own}{rest}\n\n")), "{cue:?}");
-        assert!(told.ends_with(&format!("\n\n{manner}")), "{cue:?}");
-        // What else it can be is only there where the story goes on.
-        if !matches!(cue, Cue::Say(_)) {
-            assert_eq!(told, format!("{own}{rest}\n\n{manner}"), "{cue:?}");
-            let there = purposes.iter().filter(|text| told.contains(text.as_str()));
-            assert_eq!(there.count(), 1, "{cue:?}");
-        }
+        // What it can be is only there where the story goes on.
+        assert_eq!(told, format!("{own}{rest}\n\n{manner}"), "{cue:?}");
+        let there = purposes.iter().filter(|text| told.contains(text.as_str()));
+        assert_eq!(there.count(), 1, "{cue:?}");
     }
 }
 
@@ -403,7 +460,7 @@ fn whoever_talks_with_somebody_starting_from_zero_is_given_the_words_for_it() {
     assert!(zero.contains(&format!("{}{words}", content.visit.named)));
     assert!(zero.ends_with(&content.ceiling));
     // Where it names nothing, nothing is said about it.
-    let silent = told(&given, &visit(next(&Cue::Again, &[])));
+    let silent = told(&given, &visit(next(&color, &[])));
     assert!(silent.contains(steps) && !silent.contains(&content.visit.named));
     // One level up they are on their own.
     given.settings.difficulty = Difficulty::Beginner;
@@ -420,23 +477,20 @@ fn nothing_asks_for_more_words_than_the_level_allows() {
     let given = Given::speaking("french", "french-france");
     let words = given.words();
     let short = [&words.in_short.whole, &words.in_short.least];
-    for text in [&words.again, &words.undecided, &words.now]
-        .into_iter()
-        .chain(short)
-    {
+    let others = [&words.again, &words.undecided, &words.now.own_words];
+    for text in others.into_iter().chain(short).chain([&words.answer]) {
         assert!(!text.contains("more words"), "{text}");
     }
     let mut zero = Given::speaking("french", "french-france");
     zero.settings.difficulty = Difficulty::AbsoluteZero;
     for cue in [
         Cue::Say(line("Ask for a color.")),
-        Cue::Again,
         Cue::Undecided(line("Ask for a color.")),
     ] {
         let told = zero.ending(&visit(next(&cue, &[])));
         // What the level says stands after what the message is for, and names the whole of it.
         assert!(
-            told.find("and nothing besides") > told.find("Ask for a color."),
+            told.find("and nothing else: no reason and no story.") > told.find("Ask for a color."),
             "{cue:?}"
         );
     }
@@ -460,8 +514,8 @@ fn somebody_starting_from_zero_hears_what_it_is_about() {
     given.settings.difficulty = Difficulty::AbsoluteZero;
     let words = given.words().clone();
     let zero = told(&given, Cue::Say(sign.clone()));
-    assert!(zero.contains(&format!("{}\n> {}", words.in_short.whole, sign.short)));
-    assert!(!zero.contains(&sign.say) && !zero.contains(&words.now));
+    assert!(zero.contains(&format!("{}\n> {}", whole(&words, false), sign.short)));
+    assert!(!zero.contains(&sign.say) && !zero.contains(&words.now.own_words));
     // The question is in the line. Being told once more how to put one took the sign out of it.
     assert!(!zero.contains(&words.ask.word));
     // Everybody else is told what it is for, and what may not be missing.

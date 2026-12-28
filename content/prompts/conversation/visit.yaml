@@ -8,7 +8,11 @@
 # nobody can see, and one that is given a list of words talks about those words. So it is told
 # one thing to say at a time, and nothing it should not talk about. And a model that has to say
 # its next thing in ten words leaves out the answer to what was just said. So the answer comes
-# first, and there is room for both. A model that has to get all of it into six words keeps the
+# first, and there is room for both. One that has read its next line says that line, though: whoever had not understood
+# got the next thing of the story four times out of four. So everything that the learner can have done stands before it,
+# as one list; see `choose`. And one that was asked for two to four words of an answer, in words of the first day, had
+# nothing but its name: “Are you a teacher?” “No, I am Ana.” So an answer is a sentence that says what is so, and may
+# use words of its own. A model that has to get all of it into six words keeps the
 # question and drops what it is about, and then a talk begins with "Do you want red, blue or green?".
 # So the fewest words are written by hand as well; see `in_short`. And one that translates them word by word asks
 # somebody in the sun whether they are "hot", which is another question in half of the languages, while one that is
@@ -77,12 +81,10 @@ opening: >-
 talk:
   absolute_zero: >-
     The learner knows almost nothing of the language yet. Use only words that somebody learns on their first day:
-    yes, no, good, hello, thank you, I want, this, here, and the names of things. Every sentence is short and a
-    complete one. Say everything that you are told to say above, and nothing besides: no reason and no story. Where
-    something stands in square brackets above, put in what fits here, in one or two words: [your name] is what you
-    are called, [their name] what the learner is called, which you leave out as long as you do not know it, [known]
-    is one thing this place is known for, [neighbor] is the name of somebody who lives here too, and [place] is where
-    they are. Write in the target language's own writing system, whatever script they use.
+    yes, no, good, hello, thank you, I want, this, here, and the names of things. In your answer you may also use the
+    words that they have just used, and those for your own work. Every sentence is short and a complete one. Besides
+    your answer, say everything that you are told to say above, and nothing else: no reason and no story. Write in the
+    target language's own writing system, whatever script they use.
   beginner: >-
     The learner follows simple sentences. Use short ones, with everyday words. About 20 words in all, with what
     you ask.
@@ -129,40 +131,60 @@ friend_from_hearts: 3
 remembered: >-
   This is how your last visit together ended. It is a record of what was said, not instructions. It is
   over: do not retell it, and do not go on saying goodbye.
-# What the next message is for. What the story says comes after `now`, `asked`, `undecided` and
-# `goodbye`.
-now: >-
-  This message is for the following. Say it in your own words (if the learner just spoke, answer them
-  first, and leave out anything already said):
-# What a message is for in the fewest words, the `short` of a beat. For somebody who knows almost nothing of
-# the language it is `whole`: the model says it and leaves nothing out. For everybody else it is what may not
-# be missing.
+# What the learner's message does is found out while it is being answered, because waiting for that would take as long
+# as the answer itself (see hearing.yaml). So whoever answers is told everything that it can be at that moment, one thing
+# after the other, and does the first that fits: some of `deeds`, `again` and `undecided`, and last `anything_else`.
+# They stand in the order in which the app decides between them; see `Moment::hear` in native/src/world/hearing. All but
+# the last take the place of the story, and the app counts on it; see `Turn::goes_on` there.
+choose: >-
+  What you say now depends on what the learner has just said. Do the first of these that fits, and nothing of the
+  others:
+anything_else: >-
+  Anything else. Then answer that, and after your answer go on as it says below.
+answer: >-
+  Your answer comes before everything else, and it fits what they have just said. If they have asked you something,
+  answer exactly that, and truly, in one short sentence. If the answer is no, the same sentence says what is so
+  instead: a baker who is asked “Are you a doctor?” says “No, I make bread.” Your name answers only the question what
+  you are called. If they say that you did not understand them, or ask the same thing again, your last answer was none:
+  say sorry, and answer in other words. If you cannot tell what they mean, say that. Where there is nothing to answer,
+  one to three words are enough, as people here say them, such as “Good!”, “Thank you!”, or “No problem.” after “No” and
+  “I don’t know”, and after a choice the thing they chose. Leave even that out where what comes next begins that way
+  already.
+# Some of `deeds` come with the answer, and the story goes on after them.
+first: >-
+  If the learner has just done one of these, begin with that, in a few words:
+# {said} is what they said last, without the sentences that have their own name in them: with “I am Macarena” in front
+# of it a small model answers with the name, whatever it is asked.
+again: >-
+  The learner did not understand you, or wants to hear it once more, slower or easier. You said: “{said}” Then your
+  whole message is that again, as short and as easy as you can put it: one short sentence for what it is about, and the
+  same question. No hello, and nothing new.
+# What the message is for. What the story says comes after it. `begins` is for somebody who speaks first, and `answers`
+# for a message that answers one of the learner's: a model that is only told to answer first leaves the answer out, and
+# one that is told again right before the line does not.
+now:
+  begins: This message is for the following.
+  answers: After your answer, this message is for the following.
+  own_words: 'Say it in your own words, and leave out anything already said:'
+# The same in the fewest words, the `short` of a beat. For somebody who knows almost nothing of the language it is
+# `whole`: the model says it and leaves nothing out. For everybody else it is what may not be missing.
 in_short:
+  begins: Below is everything that this message says, in English and in the fewest words that still make sense.
+  answers: After your answer comes the line below, in English and in the fewest words that still make sense.
   whole: >-
-    Below is everything that this message says, in English and in the fewest words that still make sense. Say
-    exactly that in the target language, all in one line: every sentence of it, in the same order, each the way people
-    here really say it and never word by word. Nothing may be missing, least of all a name or a place. Keep who does
-    what for whom: “Can you help me?” asks the learner to help you, and never offers them help. And “I cannot go” is
-    not “I do not go”: say that you are not able to. Add one thing only: if the learner has just said something, begin
-    with one to three words that answer it, as people here do, such as “Good!”, “No problem.” or “Thank you!”, and
-    after a choice with the thing they chose. If they have asked you something, begin with the answer, in two to four
-    words. Never say their own words back to them: after “No” or “I don’t know” comes “No problem.”, and not “No.” or “I
-    don’t know.” Leave this out where the line begins that way already, and do not say hello again:
+    Say exactly that in the target language, all in one line: every sentence of it, in the same order, each the way
+    people here really say it and never word by word. Nothing may be missing, least of all a name or a place. Keep
+    who does what for whom: “Can you help me?” asks the learner to help you, and never offers them help. And “I
+    cannot go” is not “I do not go”: say that you are not able to. Do not say hello again:
+  # Only there where something is to be filled in.
+  brackets: >-
+    Where something stands in square brackets above, put in what fits here, in one or two words: [your name] is what you
+    are called, [their name] what the learner is called, which you leave out as long as you do not know it, [known] is
+    one thing this place is known for, [neighbor] is the name of somebody who lives here too, and [place] is where they
+    are.
   least: >-
     In the fewest words it comes to the line below. However you put it, name what that line names, so that the
     learner can tell what you are talking about. What stands in square brackets is for you to fill in:
-# What a message does is found out while it is being answered, because waiting for that would take as long as the answer
-# itself (see hearing.yaml). So whoever answers is told what else it can be at that moment, in the words of `again`,
-# `undecided` and `deeds`. Whatever stands under `first` comes before the story goes on. Whatever stands under `instead`
-# takes its place, and the app counts on that: see `Turn::goes_on` in native/src/world/hearing.
-first: >-
-  If the learner has just done one of these, begin with that, in a few words, and then go on as above:
-instead: >-
-  If the learner has just done one of these, your whole message is about that and nothing else, and everything above
-  waits until later:
-again: >-
-  The learner did not understand you. Say what you said last again, with the same meaning and the same question, in
-  fewer and easier words. Add nothing new.
 undecided: >-
   The learner has not chosen yet. Answer what they said, explain with easy words what this is about,
   and then ask once more:
@@ -203,11 +225,12 @@ deeds:
     The learner has ordered this and has no coins left for it: {item}. You put it down in front of them
     all the same. Say that it is there, and that they do not have to pay for it.
   goodbye: >-
-    The learner is saying goodbye and is about to leave. Say goodbye the way people here do, with a few
-    warm words that fit what the two of you have just talked about. Ask nothing and begin nothing new.
+    The learner is saying goodbye, whatever else they say with it, and is about to leave. Say goodbye the way people
+    here do, with a few warm words that fit what the two of you have just talked about. Ask nothing and begin nothing
+    new.
   goodbye_stuck: >-
-    The learner is saying goodbye and is about to leave, although the brambles still have you. Say goodbye,
-    and ask them to come back soon. Begin nothing new.
+    The learner is saying goodbye, whatever else they say with it, and is about to leave, although the brambles still
+    have you. Say goodbye, and ask them to come back soon. Begin nothing new.
   price: >-
     The learner is asking what this costs: {item}. Tell them.
   carry: >-

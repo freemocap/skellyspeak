@@ -11,6 +11,7 @@ use super::hearing::{Circumstances, Turn, record};
 use super::here::Here;
 use super::pace;
 use super::repeats;
+use super::said::without_name;
 use super::scenes::{Ends, Message, Playing, Telling};
 use super::thorns::Place;
 use crate::ai::transport::provider::PromptMessage;
@@ -264,6 +265,13 @@ fn ending(
     Ok(said)
 }
 
+/// What somebody has said last, for a learner who has not understood it. A small model that has its own name in front
+/// of it answers with that, whatever it is asked, so it is left out.
+fn last_words(earlier: &[PromptMessage], name: &str) -> Option<String> {
+    let last = earlier.last().filter(|last| last.role == "assistant")?;
+    Some(without_name(&last.content, name))
+}
+
 /// What a villager says first in this conversation where that is written already, with the scene
 /// it belongs to.
 pub(crate) fn first_line(
@@ -446,6 +454,7 @@ pub(crate) fn for_turn(
             let deciding = playing.deciding(&said);
             let options = deciding.iter().flat_map(|wish| &wish.options);
             let (called, living) = villager.introduced(config, &here);
+            let earlier = ending(db, conversation, replaced, HEARD_LENGTH)?;
             let circumstances = Circumstances {
                 config,
                 here: &here,
@@ -453,7 +462,7 @@ pub(crate) fn for_turn(
                 living: &living,
                 home: &villager.home,
                 inside: playing.inside,
-                earlier: &ending(db, conversation, replaced, HEARD_LENGTH)?,
+                earlier: &earlier,
                 asked_for_wares: asks_for_wares(&playing, &said),
                 bag: deeds::bag(db, &learner, replaced)?,
                 coins: super::earnings::balance(db, &learner)?,
@@ -485,6 +494,7 @@ pub(crate) fn for_turn(
                 names,
                 stuck: here.place(&villager.home).is_some_and(Place::closed),
                 goodbye_tip: friend.map(|friend| friend.greets),
+                said: last_words(&earlier, &called),
             }))
         }
     };

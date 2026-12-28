@@ -14,7 +14,7 @@
 # `say`, `short`, `free_short`, `answers` and `words` follow the rules at the top of stories.yaml. A traveler has three
 # words of their own at most, for all of their lines together.
 schema_version: 1
-revision: wild-2026-12-27.2
+revision: wild-2026-12-27.3
 travelers:
   - id: wild-kite
     land: [coast, plain, forest]
@@ -30,8 +30,8 @@ travelers:
         short: 'Hello! My kite is up there. Do you see it?'
         answers: ['yes', over-there, 'no']
       - say: >-
-          Tell them your name. Say that you want to get the kite and go home, but the brambles hold you. Ask whether
-          they will help you, which only takes talking.
+          Say that you want to get the kite and go home, but the brambles hold you. Ask whether they will help you,
+          which only takes talking.
         short: 'I cannot go to the tree. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -71,8 +71,8 @@ travelers:
         short: 'Hello! My goat cannot come down. Do you see it?'
         answers: ['yes', over-there, 'no']
       - say: >-
-          Tell them your name. Say that you want to go home with the goat, but the brambles hold you. Ask whether they
-          will help you, which only takes talking.
+          Say that you want to go home with the goat, but the brambles hold you. Ask whether they will help you, which
+          only takes talking.
         short: 'I cannot go home without it. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -115,8 +115,8 @@ travelers:
         short: 'Hello! I am looking for my wheel. Do you see it?'
         answers: ['no', over-there, 'yes']
       - say: >-
-          Tell them your name. Say that you are on the way to the market, but the cart does not move and the brambles
-          hold you. Ask whether they will help you, which only takes talking.
+          Say that you are on the way to the market, but the cart does not move and the brambles hold you. Ask whether
+          they will help you, which only takes talking.
         short: 'I cannot go to the market. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -159,8 +159,8 @@ travelers:
         short: 'Hello! I bring letters. Do you live near here?'
         answers: ['no', 'yes', i-am-from]
       - say: >-
-          Tell them your name. Show them the last letter in your bag. Say that it has to be in the next village today,
-          but the brambles hold you. Ask whether they will help you, which only takes talking.
+          Show them the last letter in your bag. Say that it has to be in the next village today, but the brambles hold
+          you. Ask whether they will help you, which only takes talking.
         short: 'I cannot bring the last letter. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -202,8 +202,8 @@ travelers:
         short: 'Hello! I am making houses for birds. Do you like birds?'
         answers: ['yes', a-little, 'no']
       - say: >-
-          Tell them your name. Say that you want to put up the next house, but the brambles hold you and you cannot
-          get to your ladder. Ask whether they will help you, which only takes talking.
+          Say that you want to put up the next house, but the brambles hold you and you cannot get to your ladder. Ask
+          whether they will help you, which only takes talking.
         short: 'I cannot go to my ladder. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -242,8 +242,8 @@ travelers:
         short: 'Hello! I am looking at the stars. Do you like stars?'
         answers: ['yes', a-little, 'no']
       - say: >-
-          Tell them your name. Say that you have been here since last night and want to go home, but the brambles hold
-          you. Ask whether they will help you, which only takes talking.
+          Say that you have been here since last night and want to go home, but the brambles hold you. Ask whether they
+          will help you, which only takes talking.
         short: 'I cannot go home now. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -281,8 +281,8 @@ travelers:
         short: 'Hello! This is my new boat. Do you like it?'
         answers: [i-like-it, very-good, a-little, 'no']
       - say: >-
-          Tell them your name. Say that the boat is ready and has to go to the water, but the brambles hold you. Ask
-          whether they will help you, which only takes talking.
+          Say that the boat is ready and has to go to the water, but the brambles hold you. Ask whether they will help
+          you, which only takes talking.
         short: 'It cannot go to the water. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: Say that the boat is for your brother, who lives from fishing. Ask whether the learner has a boat too.
@@ -318,8 +318,8 @@ travelers:
         short: 'Hello! I have hot tea here. Do you like tea?'
         answers: ['yes', a-little, 'no']
       - say: >-
-          Tell them your name. Say that nobody can get through to you since the brambles are here, and that they hold
-          you too. Ask whether they will help you, which only takes talking.
+          Say that nobody can get through to you since the brambles are here, and that they hold you too. Ask whether
+          they will help you, which only takes talking.
         short: 'But nobody can come to me. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -358,8 +358,8 @@ travelers:
         short: 'Hello! I am walking to the city. Are you walking too?'
         answers: ['yes', on-foot, 'no']
       - say: >-
-          Tell them your name. Say that you fell asleep under your umbrella, and that the brambles were all around you
-          when you woke up. Ask whether they will help you, which only takes talking.
+          Say that you fell asleep under your umbrella, and that the brambles were all around you when you woke up. Ask
+          whether they will help you, which only takes talking.
         short: 'Now I cannot walk from here. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -401,8 +401,8 @@ travelers:
         short: 'Hello! These are my bees. Do you like honey?'
         answers: ['yes', a-little, 'no']
       - say: >-
-          Tell them your name. Say that the honey has to go to the market, but the brambles hold you. Ask whether they
-          will help you, which only takes talking.
+          Say that the honey has to go to the market, but the brambles hold you. Ask whether they will help you, which
+          only takes talking.
         short: 'I cannot go to the market. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -443,8 +443,8 @@ travelers:
         short: 'Hello! I am going to a party. Do you like music?'
         answers: ['yes', a-little, 'no']
       - say: >-
-          Tell them your name. Say that the party begins soon, but the brambles hold you here. Ask whether they will
-          help you, which only takes talking.
+          Say that the party begins soon, but the brambles hold you here. Ask whether they will help you, which only
+          takes talking.
         short: 'But now I cannot go there. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -489,8 +489,8 @@ travelers:
         short: 'Hello! This is our snowman. Do you like it?'
         answers: [i-like-it, very-good, a-little, 'no']
       - say: >-
-          Tell them your name. Say that you are cold and want to go home too, but the brambles hold you. Ask whether
-          they will help you, which only takes talking.
+          Say that you are cold and want to go home too, but the brambles hold you. Ask whether they will help you,
+          which only takes talking.
         short: 'I am cold and cannot go home. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -532,8 +532,8 @@ travelers:
         short: 'Hello! I am fishing on the ice. Do you like fish?'
         answers: ['yes', a-little, 'no']
       - say: >-
-          Tell them your name. Say that you have caught enough for today and want to go home, but the brambles hold
-          you. Ask whether they will help you, which only takes talking.
+          Say that you have caught enough for today and want to go home, but the brambles hold you. Ask whether they
+          will help you, which only takes talking.
         short: 'I cannot go home with my fish. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -576,8 +576,8 @@ travelers:
         short: 'Hello! This bottle has a letter. Can you read it?'
         answers: [a-little, 'yes', 'no']
       - say: >-
-          Tell them your name. Say that you want to go home and answer the letter, but the brambles hold you here on
-          the beach. Ask whether they will help you, which only takes talking.
+          Say that you want to go home and answer the letter, but the brambles hold you here on the beach. Ask whether
+          they will help you, which only takes talking.
         short: 'I cannot go home with it. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -618,8 +618,8 @@ travelers:
         short: 'Hello! I am making a house. Do you like the door?'
         answers: [i-like-it, very-good, a-little, 'no']
       - say: >-
-          Tell them your name. Say that the stones for the walls are here too, but the brambles hold you and you
-          cannot work. Ask whether they will help you, which only takes talking.
+          Say that the stones for the walls are here too, but the brambles hold you and you cannot work. Ask whether
+          they will help you, which only takes talking.
         short: 'But now I cannot work here. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: Say that the house is for your family, six people in all. Ask whether the learner’s family is big too.
@@ -658,8 +658,8 @@ travelers:
         short: 'Hello! I am looking for the city. Is it far?'
         answers: ['yes', its-far, its-near, 'no', i-dont-know]
       - say: >-
-          Tell them your name. Say that the brambles have grown over the way and hold you here. Ask whether they will
-          help you, which only takes talking.
+          Say that the brambles have grown over the way and hold you here. Ask whether they will help you, which only
+          takes talking.
         short: 'The brambles are in my way. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: Put your finger on the map, where you think that you are. Ask whether that is right.
@@ -698,8 +698,8 @@ travelers:
         short: 'Hello! My suitcase is very big. Do you have one?'
         answers: ['yes', small, 'no']
       - say: >-
-          Tell them your name. Say that you are on the way to your daughter, but the brambles hold you here. Ask
-          whether they will help you, which only takes talking.
+          Say that you are on the way to your daughter, but the brambles hold you here. Ask whether they will help you,
+          which only takes talking.
         short: 'I cannot go to my daughter. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -741,8 +741,8 @@ travelers:
         short: 'Hello! This is my bed for today. Are you tired?'
         answers: ['yes', im-tired, a-little, 'no']
       - say: >-
-          Tell them your name. Say that you wanted to walk on long ago, but the brambles have grown around the hammock
-          and hold you. Ask whether they will help you, which only takes talking.
+          Say that you wanted to walk on long ago, but the brambles have grown around the hammock and hold you. Ask
+          whether they will help you, which only takes talking.
         short: 'I want to walk, but I cannot. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -783,9 +783,8 @@ travelers:
         short: 'Hello! My goats know this horn. Do you see them?'
         answers: ['no', 'yes', over-there]
       - say: >-
-          Tell them your name. Say that the goats are on the other side of the mountain, too far away to hear the
-          horn, and that you want to go to them, but the brambles hold you. Ask whether they will help you, which only
-          takes talking.
+          Say that the goats are on the other side of the mountain, too far away to hear the horn, and that you want to
+          go to them, but the brambles hold you. Ask whether they will help you, which only takes talking.
         short: 'I cannot go to my goats. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -826,8 +825,8 @@ travelers:
         short: 'Hello! Look, two crabs! Do you see the blue one?'
         answers: ['yes', over-there, 'no']
       - say: >-
-          Tell them your name. Say that you want to go down to the water and look for more of them, but the brambles
-          hold you. Ask whether they will help you, which only takes talking.
+          Say that you want to go down to the water and look for more of them, but the brambles hold you. Ask whether
+          they will help you, which only takes talking.
         short: 'I cannot look for more crabs. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -870,8 +869,8 @@ travelers:
         short: 'Hello! I am making bread for the village. Are you hungry?'
         answers: ['yes', im-hungry, a-little, 'no']
       - say: >-
-          Tell them your name. Say that the dough is ready, but the brambles hold you and you cannot get to your oven.
-          Ask whether they will help you, which only takes talking.
+          Say that the dough is ready, but the brambles hold you and you cannot get to your oven. Ask whether they will
+          help you, which only takes talking.
         short: 'I cannot go to my oven. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -913,8 +912,8 @@ travelers:
         short: 'Hello! I am going home on this raft. Is it good?'
         answers: ['yes', very-good, a-little, 'no']
       - say: >-
-          Tell them your name. Say that the raft is ready, but the brambles hold you and you cannot get to the water.
-          Ask whether they will help you, which only takes talking.
+          Say that the raft is ready, but the brambles hold you and you cannot get to the water. Ask whether they will
+          help you, which only takes talking.
         short: 'I cannot go to the water. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -953,8 +952,8 @@ travelers:
         short: 'Hello! I am cooking for my friends. Are you hungry?'
         answers: ['yes', im-hungry, a-little, 'no']
       - say: >-
-          Tell them your name. Say that the food is almost ready, but your friends cannot get through the brambles,
-          and you cannot go to them. Ask whether they will help you, which only takes talking.
+          Say that the food is almost ready, but your friends cannot get through the brambles, and you cannot go to
+          them. Ask whether they will help you, which only takes talking.
         short: 'But they cannot come to me. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: >-
@@ -995,8 +994,8 @@ travelers:
         short: 'Hello! Look at that flower! Do you see it?'
         answers: ['yes', over-there, 'no']
       - say: >-
-          Tell them your name. Say that you want to go closer, but the brambles hold you. Ask whether they will help
-          you, which only takes talking.
+          Say that you want to go closer, but the brambles hold you. Ask whether they will help you, which only takes
+          talking.
         short: 'I cannot go to the flower. Can you help me?'
         answers: [ill-help, 'yes', a-little]
       - say: Say that there are only a few of these flowers left. Ask whether the learner knows it.

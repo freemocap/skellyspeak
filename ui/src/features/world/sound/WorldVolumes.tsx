@@ -1,3 +1,4 @@
+import { Slider } from '../../../components/controls/Slider'
 import { useI18n } from '../../../components/localization/i18n'
 import { useSettingsStore } from '../../../state/settings/settings'
 import { useWorldSoundStore } from '../../../state/settings/world-sound'
@@ -18,7 +19,7 @@ export function WorldVolumes() {
   return <>{sliders.map(([id, label, value, set]) =>
     <label key={id} className="world-volume">
       <span>{label}</span>
-      <input type="range" min="0" max="100" step="1" value={value} onChange={event => set(Number(event.target.value))} />
+      <Slider min={0} max={100} value={value} onTurn={set} />
       <output>{value}%</output>
     </label>)}</>
 }

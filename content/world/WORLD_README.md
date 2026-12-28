@@ -59,6 +59,8 @@ does for a living.
 - Each message makes sense after any answer to the one before, also after "no" and "I don't know".
 - One small thing gets done by the end: the tea is on the table, the sign has its color, the guest knows where to go.
 - Whoever is stuck wants to get out, says so, and says what they will do first when they are free. That is drama enough.
+- People say their name with their hello, or when they ask for the learner's. As the second thing anybody says it answers nothing,
+  so the loader refuses it there. Whoever wants to know asks, and is told.
 - Have it read by somebody who does not know the game. Whoever wrote it is the last to notice that it is odd.
 
 - `thorns` is for as long as the brambles have them, `freed` is told until the learner has decided what it asks
@@ -122,8 +124,9 @@ write for it, in any language. What helps it:
 - A thing, a dish or an option goes by its name in the learner's language and in English, so the names in `phrasebook.yaml` have
   to be what people call it.
 
-Whoever answers does not wait for that. They are told everything the message can be at that moment, in the words of `deeds` in
-[`../prompts/conversation/visit.yaml`](../prompts/conversation/visit.yaml), and find out for themselves which of it fits. After changing a question, record its answers again; see
+Whoever answers does not wait for that. They are told everything the message can be at that moment, as one list in the words of `deeds` in
+[`../prompts/conversation/visit.yaml`](../prompts/conversation/visit.yaml), and do the first that fits. That list and how to answer stand before the
+next line of the story: a small model that has read its next line says it, whatever it was told before. After changing a question, record its answers again; see
 [the recorded talks](../../tools/test-fixtures/village-talks/README.md).
 
 `suggestions` in `phrasebook.yaml` are the phrases that are offered as buttons for taking leave, buying and giving.

@@ -155,6 +155,25 @@ fn whoever_was_heard_as_lost_is_not_asked_again_what_they_have_answered() {
     }
 }
 
+/// Somebody who had “I am Macarena.” in front of her gave that for an answer, whatever she was asked.
+#[test]
+fn what_is_to_be_said_again_is_there_without_the_name() {
+    let (_dir, workspace) = world();
+    let village = found_asleep(&workspace, "oaxaca-valley", None);
+    let greeter = role(&village, "greeter-neighbor").clone();
+    let chat = talk(&workspace, &village.id, &greeter.id);
+    let said = || match visit(&workspace, &chat, None, Some("¿Qué?")).purpose {
+        Purpose::Next(next) => next.said,
+        Purpose::First(_) => panic!("the learner has said something"),
+    };
+    // Nobody has to say again what they have not said yet.
+    assert_eq!(said(), None);
+    // What is said back to a turn has its name in it here.
+    let turn = format!("one. Soy {}. ¿Lo ve?", greeter.display_name);
+    exchange(&workspace, &chat, &turn, "Hola", "");
+    assert_eq!(said().unwrap(), "assistant in one. ¿Lo ve?");
+}
+
 #[test]
 fn a_question_is_waited_with_until_the_learner_has_chosen() {
     let (_dir, workspace) = world();

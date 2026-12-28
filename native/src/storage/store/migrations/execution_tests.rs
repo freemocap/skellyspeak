@@ -1,18 +1,10 @@
 use super::*;
 
-fn source(path: &Path) -> Connection {
-    let db = baseline(path, true);
-    upgrade_46(&db).unwrap();
-    v48_assessment::apply(&db).unwrap();
-    db.pragma_update(None, "user_version", 48).unwrap();
-    db
-}
-
 #[test]
 fn execution_preferences_preserve_accepted_work_and_historical_defaults() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("workspace");
-    let mut db = source(&path);
+    let mut db = at(&path, 48);
     let before = rows(&db, "learner");
     let awards = rows(&db, "effort_awards");
     run_chain(&mut db, 48, 50, &STEPS[..5], v50_coaching::validate).unwrap();
@@ -38,7 +30,7 @@ fn execution_preferences_preserve_accepted_work_and_historical_defaults() {
 #[test]
 fn execution_preference_migration_rolls_back_and_rejects_malformed_records() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = source(&dir.path().join("workspace"));
+    let mut db = at(&dir.path().join("workspace"), 48);
     let before = rows(&db, "learner");
     assert!(
         run_chain(&mut db, 48, 50, &STEPS[..5], |_| Err(AppError::new(

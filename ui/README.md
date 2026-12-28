@@ -280,6 +280,7 @@ is there room in a row that is there already; can it wait behind one press?
 | Too little room in it | The name gives way with an ellipsis (a heading, or `.row-name`), a list scrolls sideways (`.row-scroll`), and the owner leaves something out with a container query. |
 | A key in such a row | `.row-key`: a sign with its name in `aria-label` and `title`, at most one word beside it. |
 | Something that is on or off | `.lit-switch`: a pill that lights up, with its own name on it. |
+| Something between two ends | `Slider` ([Slider.tsx](src/components/controls/Slider.tsx)). A browser moves its own slider as soon as a finger touches it, also one that only scrolls the page. |
 | Explanations and lists of facts | `.folds`: closed, one open at a time. Nothing that somebody can do without stands open. |
 | A setting | The name and the control beside each other, one row for each subject, and no sentence under it. |
 | A panel to work in, whichever it is | It can be resized. `Resizable` ([Resizable.tsx](src/components/layout/Resizable.tsx)) is dragged higher and lower at its top edge and keeps the height under an `id` of its own, so every way to answer has its own, and the ideas above it as well. All of it goes to what somebody works with there: the picture, the field, the words, the lines. Until it is dragged it has a height that is comfortable to work in, not the least one. |

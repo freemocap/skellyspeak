@@ -27,7 +27,7 @@ In a place where people speak a language that the app does not support yet, they
 
 Point at a place, or press it, to see its name. A star is the capital of a nation. Every place is a real one, down to the villages and the research stations of Antarctica, and a city that the whole world knows by one building has that building, on the map and inside.
 
-The globe shows the real sky. The sun, the moon, the planets and the stars stand where they are at that moment. **Layers** switches the clouds, the lightning, the constellations and the names of the stars on and off, and turns the clock and the calendar. The small **i** beside each says where it comes from.
+The globe shows the real sky. The sun, the moon, the planets and the stars stand where they are at that moment. **Layers** switches the clouds, the lightning, the constellations and the names of the stars on and off, and turns the clock and the calendar. Lightning is live, so switching it on sets the clock back to now. The small **i** beside each says where it comes from.
 
 You are a skeleton, so the brambles cannot hold you. Walk wherever you like, in villages and on the map, and talk with anybody in any order. Only talking makes the brambles let go.
 

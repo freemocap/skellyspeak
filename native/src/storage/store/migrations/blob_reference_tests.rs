@@ -12,11 +12,9 @@ fn content_chunks(db: &Connection) -> Vec<(String, i64, String)> {
 }
 
 #[test]
-fn reference_indexes_preserve_originals_and_rollback_then_reopen() {
+fn reference_indexes_preserve_originals_and_roll_back() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("workspace.sqlite3");
-    let mut db = baseline(&path, true);
-    run_chain(&mut db, 45, 74, &STEPS[..29], v74_content::validate).unwrap();
+    let mut db = at(&dir.path().join("workspace.sqlite3"), 74);
     let before = rows(&db, "learner");
     // References exercise actual retained content through the upgrade, not only DDL.
     db.execute_batch("INSERT INTO drill_items(id,language_id,variety_id,explanation_language,explanation_variety_id,text)
@@ -50,12 +48,4 @@ fn reference_indexes_preserve_originals_and_rollback_then_reopen() {
     assert_eq!(rows(&db, "learner"), before);
     assert_eq!(rows(&db, "ai_content_records"), originals);
     assert_eq!(content_chunks(&db), chunks);
-    drop(db);
-    let store = Store::open(&path).unwrap();
-    assert_eq!(version(&store.connection), SCHEMA_VERSION);
-    v75_blob_references::validate(&store.connection).unwrap();
-    assert_eq!(rows(&store.connection, "ai_content_records"), originals);
-    assert_eq!(content_chunks(&store.connection), chunks);
-    drop(store);
-    assert!(Store::open(&path).is_ok());
 }

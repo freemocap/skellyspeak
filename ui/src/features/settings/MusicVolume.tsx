@@ -1,3 +1,4 @@
+import { Slider } from '../../components/controls/Slider'
 import { useI18n } from '../../components/localization/i18n'
 import { useWorldSoundStore } from '../../state/settings/world-sound'
 
@@ -8,7 +9,7 @@ export function MusicVolume() {
   const { music, setMusic } = useWorldSoundStore()
   return <div className="audio-volume-row audio-volume-channel">
     <label htmlFor="music_volume">{tr('Music volume')}</label>
-    <input id="music_volume" type="range" min="0" max="100" step="1" value={music} onChange={event => setMusic(Number(event.target.value))} />
+    <Slider id="music_volume" min={0} max={100} value={music} onTurn={setMusic} />
     <output htmlFor="music_volume">{music}%</output>
   </div>
 }

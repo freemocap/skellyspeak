@@ -29,9 +29,60 @@ pub(super) fn parts(text: &str) -> Vec<&str> {
         .collect()
 }
 
+/// The sentences of a text, as they were put, leaving out those without a word.
+pub(super) fn sentences(text: &str) -> Vec<&str> {
+    text.unicode_sentences().map(str::trim).collect()
+}
+
+/// What somebody has said, in one line, without the sentences that have this name in them. Where nothing else was said
+/// it is all there.
+pub(super) fn without_name(text: &str, name: &str) -> String {
+    let name = words(name);
+    let named = |sentence: &str| {
+        let said = words(sentence);
+        !name.is_empty() && name.iter().all(|word| said.contains(word))
+    };
+    let rest = text.split_sentence_bounds().filter(|part| !named(part));
+    let rest: String = rest.collect();
+    let kept = if words(&rest).is_empty() { text } else { &rest };
+    kept.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_sentence_with_a_name_in_it_can_be_left_out_in_any_writing() {
+        for (text, name, rest) in [
+            (
+                "¡Buenas noches! Soy Lucía.\n¿Quieres un mapa?",
+                "Lucía",
+                "¡Buenas noches! ¿Quieres un mapa?",
+            ),
+            (
+                "أَنَا إِلْيَاسُ. هُوَ لَا يَأْتِي هُنَا. هَلْ تُسَاعِدُنِي؟",
+                "إلياس",
+                "هُوَ لَا يَأْتِي هُنَا. هَلْ تُسَاعِدُنِي؟",
+            ),
+            (
+                "太好了。我是桂芳。你能帮我吗？",
+                "桂芳",
+                "太好了。你能帮我吗？",
+            ),
+            // Part of a name is not the name, and somebody who says nothing else has said that.
+            (
+                "La luz es buena. ¿La ves?",
+                "Luz Marina",
+                "La luz es buena. ¿La ves?",
+            ),
+            ("Me llamo Lucía.", "Lucía", "Me llamo Lucía."),
+            ("Hola.", "", "Hola."),
+        ] {
+            assert_eq!(without_name(text, name), rest, "{text}");
+        }
+        assert_eq!(sentences("Hola. ¿Lo ves?"), ["Hola.", "¿Lo ves?"]);
+    }
 
     #[test]
     fn a_text_falls_apart_at_its_marks_in_any_writing() {

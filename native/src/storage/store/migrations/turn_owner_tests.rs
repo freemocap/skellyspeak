@@ -1,8 +1,7 @@
 use super::*;
 
 fn source(path: &Path) -> Connection {
-    let mut db = baseline(path, true);
-    run_chain(&mut db, 45, 57, &STEPS[..12], |_| Ok(())).unwrap();
+    let db = at(path, 57);
     db.execute_batch("INSERT INTO personas VALUES('p','learner','english',1,'{}'); INSERT INTO contacts VALUES('c','learner','p',0,1); INSERT INTO conversations VALUES('conversation','c','english','retained',0,1,'then',1);").unwrap();
     for (id, kind) in [
         ("coach", Some("coach_reply")),

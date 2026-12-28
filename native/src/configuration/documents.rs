@@ -186,15 +186,22 @@ pub struct VisitPrompt {
     pub friend_from_hearts: u32,
     /// Introduces what was said last time.
     pub remembered: String,
-    /// What the message is for. All but `again` and `staying` introduce what the story says.
-    pub now: String,
+    /// Whoever answers does so before it is known what the learner's message does. This introduces everything that it can
+    /// be, one thing after the other, and the first that fits is done.
+    pub choose: String,
+    /// The last of them, after which the story goes on.
+    pub anything_else: String,
+    /// How to answer.
+    pub answer: String,
+    /// Introduces what comes with the answer.
+    pub first: String,
+    /// Somebody has not understood; {said} is what they were told last.
+    pub again: String,
+    /// What the message is for.
+    pub now: VisitNow,
     /// The same in the fewest words, which every beat has as well.
     pub in_short: VisitInShort,
-    /// Whoever answers does so before it is known what the learner's message does. These introduce what else it can be:
-    /// what comes before all of that, and what takes its place.
-    pub first: String,
-    pub instead: String,
-    pub again: String,
+    /// Introduces what is still to be decided.
     pub undecided: String,
     /// How people there say “you”; {address} is the word.
     pub address: String,
@@ -204,12 +211,29 @@ pub struct VisitPrompt {
     pub facts: VisitFacts,
 }
 
+/// What introduces a beat's `say`: one of the first two, and then `own_words`.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct VisitNow {
+    /// Where the villager speaks first.
+    pub begins: String,
+    /// Where the learner has said something.
+    pub answers: String,
+    pub own_words: String,
+}
+
 /// What introduces a beat's `short`.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct VisitInShort {
-    /// For somebody who knows almost nothing of the language it is all there is to say.
+    /// Where the villager speaks first.
+    pub begins: String,
+    /// Where the learner has said something.
+    pub answers: String,
+    /// Comes after either of these. For somebody who knows almost nothing of the language it is all there is to say.
     pub whole: String,
+    /// What the words in square brackets stand for.
+    pub brackets: String,
     /// For everybody else it is what may not be missing.
     pub least: String,
 }
@@ -313,6 +337,7 @@ pub struct VisitFacts {
 impl VisitPrompt {
     pub(super) fn parts(&self) -> Vec<&str> {
         let (facts, deeds, talk, ask) = (&self.facts, &self.deeds, &self.talk, &self.ask);
+        let (now, short) = (&self.now, &self.in_short);
         vec![
             &self.persona,
             &self.interaction,
@@ -331,10 +356,19 @@ impl VisitPrompt {
             &self.acquaintance,
             &self.friend,
             &self.remembered,
-            &self.now,
+            &self.choose,
+            &self.anything_else,
+            &self.answer,
             &self.first,
-            &self.instead,
             &self.again,
+            &now.begins,
+            &now.answers,
+            &now.own_words,
+            &short.begins,
+            &short.answers,
+            &short.whole,
+            &short.brackets,
+            &short.least,
             &self.undecided,
             &self.address,
             &self.goodbye,

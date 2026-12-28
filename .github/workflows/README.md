@@ -19,8 +19,8 @@ validated commit; there are no path-based omissions.
 
 The compile job builds the library test executable once. `tools/ci/native-tests.ts`
 inventories its tests and groups them by the root module declared in
-`native/src/lib.rs`. Storage migrations have their own subgroup. New modules with
-tests automatically join the matrix; unrecognized owners fail preparation.
+`native/src/lib.rs`. New modules with tests automatically join the matrix;
+unrecognized owners fail preparation.
 Configuration module unit tests stay with native; authored content validation has
 its own workflow.
 
@@ -36,7 +36,7 @@ Local reproduction from the repository root (Node 24 and Rust required):
 
 ```powershell
 node tools/ci/native-tests.ts prepare
-node tools/ci/native-tests.ts run storage-migrations
+node tools/ci/native-tests.ts run storage
 node tools/ci/native-tests.ts run all
 ```
 

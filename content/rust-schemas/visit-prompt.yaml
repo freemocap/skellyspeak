@@ -136,15 +136,44 @@ definitions:
     additionalProperties: false
     description: What introduces a beat's `short`.
     properties:
+      answers:
+        description: Where the learner has said something.
+        type: string
+      begins:
+        description: Where the villager speaks first.
+        type: string
+      brackets:
+        description: What the words in square brackets stand for.
+        type: string
       least:
         description: For everybody else it is what may not be missing.
         type: string
       whole:
-        description: For somebody who knows almost nothing of the language it is all there is to say.
+        description: Comes after either of these. For somebody who knows almost nothing of the language it is all there is to say.
         type: string
     required:
+    - begins
+    - answers
     - whole
+    - brackets
     - least
+    type: object
+  VisitNow:
+    additionalProperties: false
+    description: 'What introduces a beat''s `say`: one of the first two, and then `own_words`.'
+    properties:
+      answers:
+        description: Where the learner has said something.
+        type: string
+      begins:
+        description: Where the villager speaks first.
+        type: string
+      own_words:
+        type: string
+    required:
+    - begins
+    - answers
+    - own_words
     type: object
   VisitTalk:
     additionalProperties: false
@@ -175,19 +204,29 @@ properties:
     description: How people there say “you”; {address} is the word.
     type: string
   again:
+    description: Somebody has not understood; {said} is what they were told last.
+    type: string
+  answer:
+    description: How to answer.
+    type: string
+  anything_else:
+    description: The last of them, after which the story goes on.
     type: string
   ask:
     allOf:
     - $ref: '#/definitions/VisitAsks'
     description: How much is asked of them.
+  choose:
+    description: |-
+      Whoever answers does so before it is known what the learner's message does. This introduces everything that it can
+      be, one thing after the other, and the first that fits is done.
+    type: string
   deeds:
     $ref: '#/definitions/VisitDeeds'
   facts:
     $ref: '#/definitions/VisitFacts'
   first:
-    description: |-
-      Whoever answers does so before it is known what the learner's message does. These introduce what else it can be:
-      what comes before all of that, and what takes its place.
+    description: Introduces what comes with the answer.
     type: string
   friend:
     type: string
@@ -201,8 +240,6 @@ properties:
     allOf:
     - $ref: '#/definitions/VisitInShort'
     description: The same in the fewest words, which every beat has as well.
-  instead:
-    type: string
   interaction:
     description: 'Stands in for the messaging rules: the two are face to face.'
     type: string
@@ -210,8 +247,9 @@ properties:
     description: Introduces how people there put what the message names, for the easiest.
     type: string
   now:
-    description: What the message is for. All but `again` and `staying` introduce what the story says.
-    type: string
+    allOf:
+    - $ref: '#/definitions/VisitNow'
+    description: What the message is for.
   opening:
     description: Stands in for the messaging opening.
     type: string
@@ -234,6 +272,7 @@ properties:
     - $ref: '#/definitions/VisitTalk'
     description: How much the learner follows. Stands in for the levels that people who write from afar go by.
   undecided:
+    description: Introduces what is still to be decided.
     type: string
 required:
 - persona
@@ -248,11 +287,13 @@ required:
 - friend
 - friend_from_hearts
 - remembered
+- choose
+- anything_else
+- answer
+- first
+- again
 - now
 - in_short
-- first
-- instead
-- again
 - undecided
 - address
 - goodbye

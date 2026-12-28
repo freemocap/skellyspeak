@@ -13,6 +13,12 @@ const MOST_SENTENCES: usize = 3;
 const OWN_WORDS: usize = 3;
 /// What the AI fills in stands for one word that is always known.
 const FILLED: &str = "\u{1}";
+/// How a line says what whoever speaks is called, which the AI fills in, or the app for a guest. And how what the line is
+/// for tells them to say it.
+const OWN_NAME: [&str; 2] = ["[your name]", "[name]"];
+const SAY_NAME: [&str; 2] = ["your name", "[name]"];
+/// The phrase that answers somebody who asks for the learner's name.
+const ASKED_NAME: &str = "my-name";
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -196,6 +202,22 @@ impl FirstWords {
                 ));
             }
         }
+        // A name belongs to a hello, and to whoever has asked for the learner's. Anywhere else it is no answer to anything.
+        let has = |text: &str, any: [&str; 2]| any.iter().any(|name| text.contains(name));
+        let names = |beat: &Beat| has(&beat.short, OWN_NAME) || has(&beat.say, SAY_NAME);
+        let asks = |beat: &Beat| beat.answers.iter().any(|id| id == ASKED_NAME);
+        for (nth, two) in beats.windows(2).enumerate() {
+            if names(&two[1]) && !two.iter().any(asks) {
+                return Err(error(
+                    format!("{path}.beats.{}", nth + 2),
+                    "name_out_of_nowhere",
+                    format!(
+                        "People say their name with their hello, or when they ask the learner for theirs: {}",
+                        two[1].short
+                    ),
+                ));
+            }
+        }
         Ok(())
     }
 
@@ -312,6 +334,30 @@ mod tests {
             talk(&[first], &["one", "two", "three", "four"], false),
             "too_many_words"
         );
+    }
+
+    /// “I am Manuel.” was the second thing that everybody who was stuck had to say, whatever they had been told.
+    #[test]
+    fn nobody_says_their_name_out_of_nowhere() {
+        let few = few();
+        let talk = |beats: &[Beat]| code(few.talk("here", beats, &[], false));
+        let hello = beat("Hello! I am [your name]. Do you want tea?", &["yes"]);
+        let named = beat("I am [your name]. Do you want tea?", &["yes"]);
+        let asks = beat("I am [your name]. Do you want tea?", &["my-name"]);
+        let plain = beat("This is the tea. Do you want this?", &["yes"]);
+        // With a hello, once the learner has told theirs, or together with asking for it.
+        assert_eq!(talk(&[hello.clone(), plain.clone()]), "");
+        assert_eq!(talk(&[plain.clone(), asks.clone(), named.clone()]), "");
+        let nowhere = "name_out_of_nowhere";
+        assert_eq!(talk(&[hello.clone(), named]), nowhere);
+        // What it is for says so as well, and a guest has a name that the app knows.
+        let told = Beat {
+            say: "Tell them your name. Ask whether they want this.".into(),
+            ..plain
+        };
+        assert_eq!(talk(&[hello.clone(), told]), nowhere);
+        let guest = beat("I am [name]. Do you want tea?", &["yes"]);
+        assert_eq!(talk(&[hello, guest]), nowhere);
     }
 
     #[test]

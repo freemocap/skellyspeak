@@ -65,8 +65,8 @@ it('returns to a fuller layout when the row gets its room back', async () => {
   expect(row()).toHaveAttribute('data-fit', 'minimal')
   room = 200
   act(() => resized.forEach(callback => callback()))
-  await waitFor(() => expect(row()).toHaveAttribute('data-fit', 'full'))
-  expect(stages.at(-1)).toBe('full')
+  // The row is fitted first, and its owner hears of it a moment later.
+  await waitFor(() => expect([row().getAttribute('data-fit'), stages.at(-1)]).toEqual(['full', 'full']))
 })
 
 it('fits again when the row’s content changes without its owner rendering', async () => {

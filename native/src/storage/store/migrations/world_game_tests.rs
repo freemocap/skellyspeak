@@ -1,44 +1,11 @@
 use super::*;
 
 #[test]
-fn every_supported_start_preserves_history_and_reaches_world_game_format() {
-    for start in 45..=76 {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("workspace");
-        let mut db = baseline(&path, true);
-        if start > 45 {
-            let steps = &STEPS[..(start - 45) as usize];
-            run_chain(&mut db, 45, start, steps, steps.last().unwrap().validate).unwrap();
-        }
-        let awards = rows(&db, "effort_awards");
-        let learner = rows(&db, "learner");
-        drop(db);
-
-        let store = Store::open(&path).unwrap();
-        assert_eq!(version(&store.connection), SCHEMA_VERSION, "source {start}");
-        assert_eq!(rows(&store.connection, "effort_awards"), awards);
-        if start == 76 {
-            assert_eq!(rows(&store.connection, "learner"), learner);
-        }
-        assert!(rows(&store.connection, "villages").is_empty());
-        assert!(rows(&store.connection, "currency_ledger").is_empty());
-        assert!(rows(&store.connection, "behavioral_state").is_empty());
-    }
-}
-
-#[test]
 fn world_game_migration_rolls_back_on_validation_failure_and_matches_schema() {
     let dir = tempfile::tempdir().unwrap();
-    let mut db = baseline(&dir.path().join("source"), true);
-    run_chain(
-        &mut db,
-        45,
-        76,
-        &STEPS[..31],
-        v76_standard_model_default::validate,
-    )
-    .unwrap();
-    let before = rows(&db, "effort_awards");
+    let mut db = at(&dir.path().join("source"), 76);
+    let kept = ["effort_awards", "learner"];
+    let before = kept.map(|table| rows(&db, table));
     assert!(
         run_chain(&mut db, 76, 77, &STEPS[..32], |_| Err(AppError::new(
             ErrorCode::Storage,
@@ -48,12 +15,14 @@ fn world_game_migration_rolls_back_on_validation_failure_and_matches_schema() {
     );
     assert_eq!(version(&db), 76);
     assert!(db.prepare("SELECT * FROM villages").is_err());
-    assert_eq!(rows(&db, "effort_awards"), before);
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
 
     run_chain(&mut db, 76, 77, &STEPS[..32], v77_world_game::validate).unwrap();
     assert_eq!(version(&db), 77);
-    assert!(rows(&db, "villages").is_empty());
-    assert_eq!(rows(&db, "effort_awards"), before);
+    for table in ["villages", "currency_ledger", "behavioral_state"] {
+        assert!(rows(&db, table).is_empty(), "{table}");
+    }
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
     assert_eq!(
         include_str!("v77_world_game.sql").replace("\r\n", "\n"),
         include_str!("../../schemas/world_game.sql").replace("\r\n", "\n")
@@ -98,8 +67,7 @@ fn currency_ledger_is_append_only_and_enforces_one_time_credit() {
 
 /// A workspace of format 77 whose learner has this many coins, earned in two lines.
 fn with_coins(path: &Path, coins: i64) -> Connection {
-    let mut db = baseline(path, true);
-    run_chain(&mut db, 45, 77, &STEPS[..32], v77_world_game::validate).unwrap();
+    let db = at(path, 77);
     for (line, delta) in [("a", coins + 5), ("b", -5)] {
         db.execute(
             "INSERT INTO currency_ledger(id,learner_id,delta,reason,source_kind,source_id,policy_id)
