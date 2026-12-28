@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import threading
+from dataclasses import replace
 
 import anyio
 import pytest
@@ -15,8 +16,9 @@ from server.tests.accounting.test_budget import ledger
 from server.tests.accounting.test_quota import FakeDb
 
 
-def incoming(audio: bool = False, streaming: bool = False) -> Request:
-    body = b"synthetic audio" if audio else json.dumps({
+def incoming(audio: bool = False, streaming: bool = False, speech: bool = False) -> Request:
+    spoken = json.dumps({"model": "eleven_v3", "text": "synthetic", "language_code": None}).encode()
+    body = spoken if speech else b"synthetic audio" if audio else json.dumps({
         "model": "google/gemini-2.5-flash", "stream": streaming,
         "messages": [{"role": "user", "content": "synthetic"}], "max_tokens": 2000,
     }).encode()
@@ -33,14 +35,16 @@ def records(db: FakeDb):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("kind", ["chat", "stream", "audio"])
+@pytest.mark.parametrize("kind", ["chat", "stream", "audio", "speech"])
 async def test_cancel_during_reservation_keeps_cleanup_owner(
     kind: str, ledger: FakeDb, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(main, "db", ledger)
+    ledger.store["users/learner"] = {"token_version": 0}
     started = threading.Event()
     release = threading.Event()
-    reserve = main._reserve
+    name = "_reserve_sound" if kind in {"audio", "speech"} else "_reserve"
+    reserve = getattr(main, name)
     settlements = []
     settle = main._settle
 
@@ -56,8 +60,9 @@ async def test_cancel_during_reservation_keeps_cleanup_owner(
     def no_provider(*args, **kwargs):
         pytest.fail("cancelled reservation must not submit provider work")
 
-    monkeypatch.setattr(main, "_reserve", delayed)
+    monkeypatch.setattr(main, name, delayed)
     monkeypatch.setattr(main, "_settle", counted)
+    monkeypatch.setattr(main, "CFG", replace(main.CFG, elevenlabs_key="fixture", elevenlabs_voice_id="fixture"))
     monkeypatch.setattr(main.httpx, "AsyncClient", no_provider)
     who = quota.Principal(user_id="learner", daily_limit=500_000, overridden=False)
     scopes = []
@@ -66,7 +71,9 @@ async def test_cancel_during_reservation_keeps_cleanup_owner(
         with anyio.CancelScope() as scope:
             scopes.append(scope)
             if kind == "audio":
-                await main.transcriptions(incoming(audio=True), who)
+                await main.transcriptions(incoming(audio=True), main.Session("learner", 0))
+            elif kind == "speech":
+                await main.audio_speech(incoming(speech=True), main.Session("learner", 0))
             else:
                 await main.chat_completions(incoming(streaming=kind == "stream"), who)
             pytest.fail("pending cancellation was not delivered")
@@ -123,6 +130,7 @@ async def test_cancel_after_submission_keeps_unknown_reservation(
     from types import SimpleNamespace
 
     monkeypatch.setattr(main, "db", ledger)
+    ledger.store["users/learner"] = {"token_version": 0}
     submitted = anyio.Event()
     count = 0
     settlements = []
@@ -153,7 +161,7 @@ async def test_cancel_after_submission_keeps_unknown_reservation(
             with anyio.CancelScope() as scope:
                 scopes.append(scope)
                 if kind == "audio":
-                    await main.transcriptions(incoming(audio=True), who)
+                    await main.transcriptions(incoming(audio=True), main.Session("learner", 0))
                 else:
                     response = await main.chat_completions(incoming(streaming=kind == "stream"), who)
                     if kind == "stream":

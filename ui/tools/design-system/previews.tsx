@@ -5,6 +5,7 @@ import { ErrorNotice } from '../../src/components/feedback/ErrorNotice'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactElement } from 'react'
 import { I18nProvider } from '../../src/components/localization/i18n'
+import { loadLocale } from '../../src/domain/localization'
 import { ToolbarIcon, type ToolbarIconName } from '../../src/components/controls/ToolbarIcon'
 import { InfoTip } from '../../src/components/controls/InfoTip'
 import { SegmentedChoice } from '../../src/components/controls/SegmentedChoice'
@@ -20,6 +21,7 @@ import { ConversationFeedbackCard } from '../../src/features/conversation/coachi
 
 export type Preview = { name: string; group: string; height: number; element: ReactElement }
 
+await loadLocale('english')
 const noop = () => {}
 
 export const previews: Preview[] = [
@@ -62,7 +64,7 @@ export const previews: Preview[] = [
     <div className="msg chat-message me plain pending">Gracias, voy ahora…</div>
   </div></div></ReadingPreferencesContext> },
   { name: 'CoachFeedback', group: 'Conversation', height: 300, element: <div className="study-coaching">
-    <ConversationFeedbackCard feedback={{
+    <ConversationFeedbackCard feedback={{ answers: {},
       remark: 'Clear and friendly. One small agreement slip.',
       corrections: [{ said: 'la problema', corrected: 'el problema', explanation: '*Problema* is masculine even though it ends in -a.', kind: 'grammar' }],
       grammar: 3, conversation: 5, usedTarget: ['¿Dónde está…?'], usedNative: [],

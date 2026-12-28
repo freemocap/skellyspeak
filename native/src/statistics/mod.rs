@@ -1,3 +1,4 @@
+pub(crate) mod storage;
 use crate::model::*;
 use crate::storage::store::Store;
 use rusqlite::{Connection, params};

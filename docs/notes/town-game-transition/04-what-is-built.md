@@ -42,7 +42,7 @@ screens replace it entirely; its durable parts (content, format 77, commands) we
    they pick an open region and found a village. All land is overgrown by Babel brambles.
 2. **Walk into the village.** Three layouts (crossroads, harbor, hillside) are drawn from the
    region's own materials, plants, people and season. Its sun and its clock are the real ones. It
-   can be heard as well: music of its own, wind, water, birds or crickets, and every footstep.
+   can be heard as well: music of its own, water, birds or crickets, and footsteps.
 3. **Be received.** A new village is asleep: gray, silent and under thorns, except for its welcome
    center. Somebody new is walked straight up to the guide, who makes them welcome and
    offers the language's first words (75 phrases, with how they sound) and a few things to know
@@ -120,9 +120,12 @@ after three finished visits that went well the village offers the next one.
   subject in what is left free. The whole app wears paper and wood for as long as it is on screen.
 - **Voices come first.** The music dies away as a conversation begins and only a breath of the
   outdoors is left, so there is nothing to break off when the microphone opens. Somebody speaking
-  is heard over the rest, and nothing sounds before the first touch. The speaker button in the
+  is heard over the rest. There is music from the first picture on, without a touch. The speaker button in the
   village opens three volumes: music, which belongs to the device, and the app's own two for voices
   and sound effects. Footsteps and surroundings are sound effects.
+- **Nothing sounds like static.** Noise that never stops is static, whatever it is meant to be. What is
+  outdoors comes and goes, with quiet in between, and running water is made of drops
+  ([27](27-sound-without-static.md)).
 - **The conversation is the main thing.** Its window opens over two thirds of the village. It can be
   carried by its top, pulled at every side, spread out, and it opens again where it was put. From
   900 pixels on, the coach stands beside the chat as it does on the chat's own page.

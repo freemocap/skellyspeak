@@ -30,7 +30,7 @@ location_archetypes:
     thorns: 3
     tiers:
       - tier: 1
-        name: Village square
+        name: Town square
         upgrade_cost: 0
       - tier: 2
         name: Fountain square
@@ -210,7 +210,7 @@ villagers:
     vibe: [🧺, 🥖, 🪙]
   - id: greeter-neighbor
     role: neighbor
-    occupation: Looks after the notice board in the village square
+    occupation: Looks after the notice board on the square
     vibe: [⛲, 📌, 👋]
   - id: home-neighbor
     role: neighbor
@@ -229,7 +229,7 @@ villagers:
     occupation: Keeps the village garden
     vibe: [🌱, 🍅, 🐝]
 
-# Only the welcome center stands open from the start. Thorns let go of the other places in the order
+# Only the welcome center stands open from the start. The brambles let go of the other places in the order
 # they are listed in here, unless somebody who is stuck in one of them is being talked with.
 templates:
   - id: cozy-crossroads

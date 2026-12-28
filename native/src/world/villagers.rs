@@ -2,13 +2,14 @@
 //! ordinary conversation partner behind each of them.
 use super::here::Here;
 use super::scenes::Telling;
-use super::{OpenNpcConversationResult, snapshot, thorns, visits};
+use super::{OpenNpcConversationResult, guests, pace, snapshot, visits};
 use crate::configuration::{
     Registry, SPEECH_VOICE,
     world::{LocationRole, VillageTemplate},
     world_look::{PersonLook, Resident, WorldPaint},
 };
 use crate::conversations::direction::{ConversationDirection, TimeReference, TopicChoice};
+use crate::learning::learner::pacing::record::Spot;
 use crate::model::{
     AppError, Difficulty, ErrorCode, HelpAmount, PersonaDetails, PracticeSettings, Preferences,
     Result,
@@ -49,7 +50,7 @@ fn villages(db: &Connection, learner: &str) -> Result<Vec<Village>> {
         .collect::<rusqlite::Result<Vec<_>>>()?)
 }
 
-fn missing_content(kind: &str, id: &str) -> AppError {
+pub(super) fn missing_content(kind: &str, id: &str) -> AppError {
     AppError::new(
         ErrorCode::Storage,
         format!("The bundled content no longer includes {kind} '{id}'."),
@@ -149,13 +150,13 @@ fn overland_look(
 /// their exact regional residents; overland places (`places.yaml` / `places-by-chance.yaml`)
 /// deterministically shuffle across all residents who speak the village's language so every
 /// village has a distinct cast and front character instead of cloning one region everywhere.
-/// Any `locked_names` already spoken under in this village are excluded from unlocked slots so
-/// migrating an existing village never produces duplicate names.
+/// Whoever has been talked with keeps their name (`known`, by who they are there), and nobody else in
+/// the village gets it. Everybody else stays who they were all along: the guide has told about them.
 fn cast_for_village(
     config: &Registry,
     village: &Village,
     template: &VillageTemplate,
-    locked_names: &std::collections::BTreeSet<String>,
+    known: &std::collections::BTreeMap<String, String>,
 ) -> Result<Vec<CastMember>> {
     if config.world_regions().region(&village.region_id).is_some() {
         return template
@@ -173,7 +174,7 @@ fn cast_for_village(
             .collect();
     }
 
-    let mut all_pool: Vec<&Resident> = Vec::new();
+    let mut pool: Vec<&Resident> = Vec::new();
     let mut seen_names = std::collections::BTreeSet::new();
     for region in &config.world_regions().regions {
         if region.default_language != village.language_id {
@@ -181,20 +182,10 @@ fn cast_for_village(
         }
         for person in &region.residents {
             if seen_names.insert(person.name.as_str()) {
-                all_pool.push(person);
+                pool.push(person);
             }
         }
     }
-    let available: Vec<&Resident> = all_pool
-        .iter()
-        .copied()
-        .filter(|person| !locked_names.contains(&person.name))
-        .collect();
-    let pool = if available.len() >= template.starter_npcs.len() {
-        available
-    } else {
-        all_pool
-    };
     if pool.is_empty() {
         return template
             .starter_npcs
@@ -224,12 +215,24 @@ fn cast_for_village(
         order.swap(i, j);
     }
 
+    let taken = |person: &Resident| known.values().any(|name| *name == person.name);
+    // Those who live elsewhere, for whoever finds their own name taken.
+    let mut spare = order
+        .iter()
+        .skip(template.starter_npcs.len())
+        .map(|nth| pool[*nth])
+        .filter(|person| !taken(person));
     template
         .starter_npcs
         .iter()
         .enumerate()
         .map(|(slot_index, npc)| {
-            let person = pool[order[slot_index % order.len()]];
+            let own = pool[order[slot_index % order.len()]];
+            let person = if !known.contains_key(&npc.id) && taken(own) {
+                spare.next().unwrap_or(own)
+            } else {
+                own
+            };
             let look = overland_look(&person.look, &npc.id, seed, slot_index);
             Ok(CastMember {
                 name: person.name.clone(),
@@ -304,12 +307,12 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
                 ))
             })?
             .collect::<rusqlite::Result<HashMap<_, _>>>()?;
-        let locked_names: std::collections::BTreeSet<String> = existing_npcs
-            .values()
-            .filter(|npc| npc.locked)
-            .map(|npc| npc.display_name.clone())
+        let known: std::collections::BTreeMap<String, String> = existing_npcs
+            .iter()
+            .filter(|(_, npc)| npc.locked)
+            .map(|(id, npc)| (id.clone(), npc.display_name.clone()))
             .collect();
-        let cast = cast_for_village(config, &village, template, &locked_names)?;
+        let cast = cast_for_village(config, &village, template, &known)?;
         for (npc, member) in template.starter_npcs.iter().zip(cast.iter()) {
             let expected_archetype = template
                 .layout_slots
@@ -395,7 +398,7 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
     Ok(())
 }
 
-fn preferences(db: &Connection, learner: &str) -> Result<Preferences> {
+pub(super) fn preferences(db: &Connection, learner: &str) -> Result<Preferences> {
     let raw: String = db.query_row(
         "SELECT preferences FROM learner WHERE id=?1",
         [learner],
@@ -467,8 +470,9 @@ fn usual(
     Ok(usual)
 }
 
-/// The level the learner is at in a language, which goes along to everybody who speaks it.
-pub(super) fn level(
+/// The level the learner last had a chat at in a language, whoever it was with. It is where they begin as long
+/// as nothing has been counted; see `pace`.
+pub(super) fn set_before(
     db: &Connection,
     config: &Registry,
     learner: &str,
@@ -558,7 +562,7 @@ fn details(
                 Some("Traveler".to_owned()),
             )
         } else if let Some(place) = super::overland::resolve_place(config, &village.region_id) {
-            let flavor = super::overland::place_flavor(config, &village.region_id, village.seed);
+            let flavor = here.flavor.clone();
             let known_for = flavor
                 .as_ref()
                 .map(|f| f.known_for.as_str())
@@ -585,7 +589,8 @@ fn details(
                 .map(|f| f.who)
                 .filter(|s| !s.is_empty())
                 .or_else(|| (!place.who.is_empty()).then_some(place.who));
-            let custom_occupation = (here.kind == "sight").then(|| "Local guide".to_owned());
+            let custom_occupation = (here.kind == "sight")
+                .then(|| "Often at this place, for a reason of their own".to_owned());
             (
                 display_place.to_owned(),
                 background,
@@ -642,6 +647,18 @@ fn upper_first(text: &str) -> String {
     })
 }
 
+/// Fills in what a scene of `local-stories.yaml` says about this place and nowhere else.
+fn local(here: &Here, scene: &str) -> String {
+    let flavor = here.flavor.as_ref();
+    let sent = here.sent.as_ref();
+    scene
+        .replace("{known}", flavor.map_or("", |flavor| &flavor.known_for))
+        .replace("{who}", flavor.map_or("", |flavor| &flavor.who))
+        .replace("{by}", sent.map_or("", |sent| &sent.by))
+        .replace("{from}", sent.map_or("", |sent| &sent.from))
+        .replace("{tie}", sent.map_or("", |sent| &sent.tie))
+}
+
 fn direction(scene: &str) -> ConversationDirection {
     ConversationDirection {
         topic: Some(TopicChoice::Custom {
@@ -667,8 +684,8 @@ fn title(name: &str, village: &str, earlier: u32) -> String {
 /// Walks up to a villager. A visit that is not over carries on; otherwise a new one
 /// begins, with the partner the villager has always been. Until something has been said
 /// the scene keeps following the village: a shop that has grown since the last look
-/// mentions its new stock. Either way it is held at the level the learner is at, or at
-/// the one they ask for here. `inside` is where the learner is: in the villager's room, where they
+/// mentions its new stock. Either way it is held where the learner stands in what is spoken
+/// here, or from now on at the level they ask for. `inside` is where the learner is: in the villager's room, where they
 /// talk about what is in there, or outside. Whoever has nothing to talk about there is talked with
 /// at the other place.
 pub fn open_npc_conversation(
@@ -704,6 +721,8 @@ pub fn open_npc_conversation_with_options(
         .into_iter()
         .find(|village| village.id == village_id)
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That village could not be found."))?;
+    let here = Here::look(db, config, village_id)?;
+    guests::meet(db, config, &here, npc_id)?;
     let (template_npc_id, role, name, personality, home, contact, stored_voice, stored_romanized): (
         String,
         String,
@@ -735,25 +754,27 @@ pub fn open_npc_conversation_with_options(
         )
         .optional()?
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That villager could not be found."))?;
-    let here = Here::look(db, config, village_id)?;
-    if !thorns::within_reach(&here.places, &home) {
-        return Err(AppError::new(
-            ErrorCode::Validation,
-            "There are too many thorns between you.",
-        ));
-    }
-    let details = details(
-        config,
-        &village,
-        &here,
-        &home,
-        &template_npc_id,
-        &name,
-        &personality,
-        &stored_romanized,
-    )?;
+    let guest = here.guest(&template_npc_id);
+    let details = match guest {
+        Some(guest) => {
+            let language = config.language(&village.language_id)?;
+            guest.details(config, language.romanization.is_some())?
+        }
+        None => details(
+            config,
+            &village,
+            &here,
+            &home,
+            &template_npc_id,
+            &name,
+            &personality,
+            &stored_romanized,
+        )?,
+    };
     let voice = if !stored_voice.is_empty() {
         stored_voice.as_str()
+    } else if guest.is_some() {
+        SPEECH_VOICE
     } else {
         resident(config, &village, &template_npc_id)?
             .voice
@@ -777,7 +798,12 @@ pub fn open_npc_conversation_with_options(
             contact
         }
     };
-    let mut visits = visits::recorded(db, config, &contact_id, &role, here.place(&home))?;
+    let who = visits::Who {
+        role: &role,
+        id: &template_npc_id,
+        home: &home,
+    };
+    let mut visits = visits::recorded(db, config, &here, &contact_id, who)?;
     if restart {
         let mut archived_any = false;
         for visit in &visits {
@@ -790,7 +816,7 @@ pub fn open_npc_conversation_with_options(
             }
         }
         if archived_any {
-            visits = visits::recorded(db, config, &contact_id, &role, here.place(&home))?;
+            visits = visits::recorded(db, config, &here, &contact_id, who)?;
         }
     }
     let telling = Telling::new(config, &here, &template_npc_id, &home, &visits)?;
@@ -820,22 +846,29 @@ pub fn open_npc_conversation_with_options(
         shop,
         |price| policy.effective_shop_price(price, true),
     );
-    let title = title(&name, &village.name, earlier);
-    let difficulty = match difficulty {
-        Some(chosen) => chosen,
-        None => level(db, config, &learner, &village.language_id)?,
+    let scene = local(&here, &scene);
+    let scene = guest.map_or_else(|| scene.clone(), |guest| guest.fill(&scene));
+    let title = title(&details.name, &village.name, earlier);
+    let spot = Spot {
+        learner: &learner,
+        language: &village.language_id,
+        variety: &village.variety_id,
     };
+    if let Some(level) = difficulty {
+        pace::steer(db, config, spot, &pace::Steer::Stay { level })?;
+    }
     let (conversation_id, started) = match current {
         Some(visit) => {
             if !visit.started && earlier == 0 {
                 update_partner(db, config, &village, &contact_id, &details)?;
             }
-            update_visit(db, &village, visit, &title, &scene, voice, difficulty)?;
+            let level = pace::now(db, config, spot, Some(&visit.conversation))?.level;
+            update_visit(db, &village, visit, &title, &scene, voice, level)?;
             (visit.conversation.clone(), visit.started)
         }
         None => {
             let settings = PracticeSettings {
-                difficulty,
+                difficulty: pace::at_first(db, config, spot)?.level,
                 ..settings(db, config, &learner, &village, voice, &scene)?
             };
             let conversation = crate::storage::store::create_conversation(
@@ -845,6 +878,7 @@ pub fn open_npc_conversation_with_options(
                 &title,
                 &settings,
             )?;
+            pace::begin(db, config, spot, &conversation)?;
             (conversation, false)
         }
     };

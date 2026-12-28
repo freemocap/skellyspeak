@@ -1,9 +1,10 @@
-//! Authored and chance-settled world places, loaded from `content/world/places.yaml`
-//! and `content/world/places-by-chance.yaml`.
+//! Large cities, authored places and chance-settled ones, loaded from `content/world/cities.yaml`,
+//! `content/world/places.yaml` and `content/world/places-by-chance.yaml`.
 use super::{Result, error};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::OnceLock;
 
 const EARTH_KM: f64 = 6371.0;
 const RAD: f64 = std::f64::consts::PI / 180.0;
@@ -16,6 +17,10 @@ pub const MIN_CHANCE_SPACING_KM: f64 = 35.0;
 /// pairs such as Flores/Tikal at 64 km and Madaba/Nablus at 75 km while rejecting
 /// accidental pileups).
 pub const MIN_WRITTEN_SPACING_KM: f64 = 50.0;
+
+/// Minimum spacing between two large cities: closer than this they would be one spot on the map.
+/// Capitals are there however close they are: some look at each other across a river.
+pub const MIN_CITY_SPACING_KM: f64 = 12.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -67,6 +72,39 @@ pub struct WrittenPlaces {
     pub places: Vec<WrittenPlace>,
 }
 
+/// A real city, large enough to be seen from space, a capital, or a research station in Antarctica.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct City {
+    pub id: String,
+    pub name: String,
+    /// What people there call it, where that is written differently.
+    #[serde(default)]
+    pub own: String,
+    pub lat: f64,
+    pub lon: f64,
+    /// How many thousand people live in and around it. Nobody lives at a station for good.
+    pub people: u32,
+    /// The seat of a government. It is on the map from however far away one looks.
+    #[serde(default)]
+    pub capital: bool,
+    pub land: LandKind,
+    /// What stands there, where it is no city.
+    #[serde(default)]
+    pub icon: Option<String>,
+    pub known_for: String,
+    pub who: String,
+}
+
+/// The largest come first: where there is no room for all names, theirs are the ones to be read.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Cities {
+    pub schema_version: u32,
+    pub revision: String,
+    pub cities: Vec<City>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ChancePlace {
@@ -90,6 +128,9 @@ pub struct ChancePlaces {
 pub struct GazetteerPlace {
     pub id: String,
     pub name: String,
+    /// How many thousand people live there, for a town that is large enough to be counted.
+    #[serde(default)]
+    pub people: Option<u32>,
     #[serde(default)]
     pub known_for: String,
     #[serde(default)]
@@ -106,31 +147,61 @@ pub struct PlaceGazetteer {
     pub schema_version: u32,
     pub revision: String,
     pub places: Vec<GazetteerPlace>,
+    /// Where each of them is in the list: there are thousands.
+    #[serde(skip)]
+    #[schemars(skip)]
+    order: OnceLock<HashMap<String, usize>>,
 }
 
 impl PlaceGazetteer {
     pub fn get(&self, id: &str) -> Option<&GazetteerPlace> {
-        self.places.iter().find(|place| place.id == id)
+        let order = self.order.get_or_init(|| {
+            let ids = self.places.iter().enumerate();
+            ids.map(|(nth, place)| (place.id.clone(), nth)).collect()
+        });
+        order.get(id).map(|nth| &self.places[*nth])
     }
 }
 
-const KNOWN_ICONS: &[&str] = &[
+pub(super) const KNOWN_ICONS: &[&str] = &[
+    "abbey",
+    "acacia",
+    "arch",
     "ash",
     "balls",
     "bus",
     "canoe",
+    "canyon",
+    "castle",
     "cave",
     "ceiba",
     "cenote",
+    "dunes",
+    "forest",
+    "glacier",
+    "island",
+    "lake",
     "lighthouse",
+    "mosque",
+    "mountain",
+    "oasis",
+    "observatory",
+    "pagoda",
+    "pole",
     "pools",
+    "pyramid",
     "quetzal",
     "radio",
+    "ruins",
     "salt",
+    "shrine",
     "spring",
+    "station",
+    "stones",
     "temple",
     "turtle",
     "volcano",
+    "waterfall",
 ];
 
 fn km_between(a: (f64, f64), b: (f64, f64)) -> f64 {
@@ -309,6 +380,65 @@ pub fn validate_places(written: &WrittenPlaces, chance: &ChancePlaces) -> Result
     Ok(())
 }
 
+/// Validates `content/world/cities.yaml`: every city has a name, something it is known for and
+/// somebody who lives there, stands apart from the others, and is in no other list.
+pub fn validate_cities(
+    cities: &Cities,
+    written: &WrittenPlaces,
+    chance: &ChancePlaces,
+) -> Result<()> {
+    let base = "world/cities.yaml";
+    if cities.schema_version != 1 {
+        return Err(error(base, "schema_version", "Expected schema_version 1."));
+    }
+    if cities.revision.trim().is_empty() {
+        return Err(error(
+            base,
+            "empty_revision",
+            "Expected non-empty revision.",
+        ));
+    }
+    let mut seen: BTreeSet<&str> = written
+        .places
+        .iter()
+        .map(|place| place.id.as_str())
+        .chain(chance.places.iter().map(|place| place.id.as_str()))
+        .collect();
+    for (nth, city) in cities.cities.iter().enumerate() {
+        let path = format!("{base}#cities.{}", city.id);
+        if city.id.trim().is_empty() || !seen.insert(city.id.as_str()) {
+            return Err(error(&path, "duplicate_id", "Duplicate place id."));
+        }
+        if [&city.name, &city.known_for, &city.who]
+            .iter()
+            .any(|text| text.trim().is_empty())
+        {
+            return Err(error(
+                &path,
+                "empty_text",
+                "A city needs a name, known_for and who.",
+            ));
+        }
+        validate_coords(&path, city.lat, city.lon)?;
+        validate_icon(&path, city.icon.as_deref())?;
+        if let Some(other) = cities.cities[..nth].iter().find(|other| {
+            let least = if city.capital || other.capital {
+                1.0
+            } else {
+                MIN_CITY_SPACING_KM
+            };
+            km_between((city.lat, city.lon), (other.lat, other.lon)) < least
+        }) {
+            return Err(error(
+                &path,
+                "too_close",
+                format!("City '{}' stands on top of '{}'.", city.id, other.id),
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Validates `content/world/place-gazetteer.yaml` against `places-by-chance.yaml`.
 pub fn validate_gazetteer(gazetteer: &PlaceGazetteer, chance: &ChancePlaces) -> Result<()> {
     let base = "world/place-gazetteer.yaml";
@@ -359,11 +489,70 @@ mod tests {
     fn bundled_places_load_and_validate() {
         let registry = Registry::bundled().expect("bundled registry must validate");
         assert_eq!(registry.written_places().places.len(), 118);
-        assert_eq!(registry.chance_places().places.len(), 6884);
+        assert_eq!(registry.chance_places().places.len(), 6981);
         assert_eq!(registry.written_places().places[0].id, "copan");
         assert_eq!(registry.written_places().places[41].id, "balls");
         assert_eq!(registry.written_places().places[42].id, "barichara");
         assert!(registry.written_places().places[42].landing);
+    }
+
+    #[test]
+    fn every_large_city_is_there_and_speaks_for_itself() {
+        let registry = Registry::bundled().unwrap();
+        let cities = &registry.cities().cities;
+        assert!(cities.len() > 600, "{}", cities.len());
+        for name in [
+            "Tokyo",
+            "Lagos",
+            "London",
+            "Moscow",
+            "Cairo",
+            "São Paulo",
+            "Sydney",
+            "Mexico City",
+        ] {
+            assert!(cities.iter().any(|city| city.name == name), "{name}");
+        }
+        // The largest are named first.
+        let nth = |name: &str| cities.iter().position(|city| city.name == name).unwrap();
+        assert!(nth("Tokyo") < nth("Paris") && nth("Paris") < nth("Reykjavík"));
+    }
+
+    #[test]
+    fn every_capital_and_the_stations_of_antarctica_are_there() {
+        let registry = Registry::bundled().unwrap();
+        let cities = &registry.cities().cities;
+        let find = |name: &str| cities.iter().find(|city| city.name == name).unwrap();
+        assert!(cities.iter().filter(|city| city.capital).count() > 230);
+        for name in [
+            "Paris",
+            "Delhi",
+            "Canberra",
+            "Brasília",
+            "Funafuti",
+            "Vatican City",
+        ] {
+            assert!(find(name).capital, "{name}");
+        }
+        assert!(!find("New York").capital && !find("Sydney").capital);
+        let stations: Vec<_> = cities.iter().filter(|city| city.icon.is_some()).collect();
+        assert!(stations.len() > 30);
+        assert!(stations.iter().all(|city| city.lat < -60.0));
+        assert_eq!(find("South Pole").icon.as_deref(), Some("pole"));
+    }
+
+    #[test]
+    fn rejects_a_city_that_is_in_another_list_or_on_top_of_another_one() {
+        let registry = Registry::bundled().unwrap();
+        let (written, chance) = (registry.written_places(), registry.chance_places());
+        let mut cities = registry.cities().clone();
+        cities.cities[0].id = chance.places[0].id.clone();
+        let twice = validate_cities(&cities, written, chance).unwrap_err();
+        assert_eq!(twice.code, "duplicate_id");
+        let mut cities = registry.cities().clone();
+        (cities.cities[1].lat, cities.cities[1].lon) = (cities.cities[0].lat, cities.cities[0].lon);
+        let on_top = validate_cities(&cities, written, chance).unwrap_err();
+        assert_eq!(on_top.code, "too_close");
     }
 
     #[test]

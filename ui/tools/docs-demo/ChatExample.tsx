@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { HeightsKept } from '../../src/components/layout/Resizable'
 import { AnswerComposer } from '../../src/features/conversation/composer/ways/AnswerComposer'
 import { AnswerSwitch } from '../../src/features/conversation/composer/ways/AnswerSwitch'
+import { HelpSwitches } from '../../src/features/conversation/composer/HelpSwitches'
 import { CoachPanelTabs } from '../../src/features/conversation/coaching/CoachPanelTabs'
 import { ConversationFeedbackCard } from '../../src/features/conversation/coaching/ConversationFeedbackCard'
 import { ToolbarIcon } from '../../src/components/controls/ToolbarIcon'
@@ -13,7 +15,7 @@ const feedback: ConversationFeedback = { grammar: 3, conversation: 5, answers: {
 const HOW: Record<AnswerWay, string> = {
   said: 'Edit the draft and press Send, or try the microphone controls with a simulated recording.',
   typed: 'Write a reply and press Send.',
-  built: 'Press words to put them in the line. The forms of the word you pressed last lie right under it: press one to change it. The words are fixed here. In the app an AI chooses them for the moment.',
+  built: 'Press the grip of a word to put it in the line. Press the word for its meaning and its other forms. The words are fixed here. In the app an AI chooses them for the moment.',
   picked: 'Press the line that answers the question. The lines are fixed here. In the app an AI writes them for the moment.',
 }
 
@@ -29,6 +31,7 @@ export function ChatExample() {
   const [notice, setNotice] = useState(HOW.said)
   const [ways, setWays] = useState<KeptWays>({ used: [], hidden: [] })
   const here = waysHere(ways, 'heard')
+  const [shown, setShown] = useState({ meanings: false, sounds: false })
   function choose(way: AnswerWay) { setWays(chosen(way, ways)); if (!sent) setNotice(HOW[way]) }
   function send() {
     setSent(true); setInput('')
@@ -48,15 +51,16 @@ export function ChatExample() {
           {translation && <p>What did you do at the weekend?</p>}
         </div>
         {sent && <div className="docs-demo-message"><strong>Fixed example reply</strong><p lang="es">¡Qué bien! ¿Qué compraste?</p><p>The text you typed is not assessed in this example.</p></div>}
-        <div className="docs-demo-composer"><div className="composer-head"><span /><AnswerSwitch here={here} saying="heard" onChoose={choose} /></div><AnswerComposer
-          answering={{ way: here.way, offered: null, sendUnsaid: () => {}, pick: send, build: send,
+        <div className="docs-demo-composer"><HeightsKept value={false}><AnswerComposer
+          controls={own => <><AnswerSwitch here={here} saying="heard" onChoose={choose} />{(here.way === 'built' || here.way === 'picked') && <HelpSwitches shown={shown} onShow={change => setShown(now => ({ ...now, ...change }))} letters={false} />}{own}</>}
+          answering={{ way: here.way, offered: null, clear: () => {}, sendUnsaid: () => {}, pick: send, build: send,
             puzzle: () => setNotice('That line answers something else, so it is not sent. It shows which question it would answer.') }}
-          message={{ id: 'example', lines: EXAMPLE_LINES }} greeting={null} script={{ lang: 'es', dir: 'ltr', latin: false }} easy={false} pays={null} busy={false} active
+          message={{ id: 'example', lines: EXAMPLE_LINES }} greeting={null} script={{ lang: 'es', dir: 'ltr' }} shown={shown} busy={false} active
           voice={{ input, onInput: setInput, available: !sent, sending: false, recording, transcribing: false,
             autoSend, onAutoSend: setAutoSend, mode, onMode: setMode, targetLanguageTag: 'es', targetLanguageName: 'Español',
             onSend: send, onToggleRecording: () => recording ? finish() : setRecording(true), onHoldStart: () => setRecording(true), onHoldEnd: finish,
             onDiscardRecording: () => { setRecording(false); setNotice('Simulated recording discarded.') },
-            stream: <p>Simulated recording — no microphone access</p>, prompt: <p>Try a simulated recording</p> }} /></div>
+            stream: recording ? <p>Simulated recording</p> : null }} /></HeightsKept></div>
       </div>
       <aside className="docs-demo-coach"><CoachPanelTabs tab={tab} onTab={setTab} />
         {tab === 'coaching' ? <><p>Fixed feedback for an earlier example message, “Ayer go al mercado.”</p><ConversationFeedbackCard feedback={feedback} /></>

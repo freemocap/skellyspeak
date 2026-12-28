@@ -40,7 +40,9 @@ pub(super) fn parse<T: DeserializeOwned>(
     let text = files
         .get(path)
         .ok_or_else(|| fail(path, "Required file missing."))?;
-    let _: serde_yaml_ng::Value = serde_yaml_ng::from_str(text).map_err(|e| fail(path, e))?;
+    if !crate::configuration::loading::trusted() {
+        let _: serde_yaml_ng::Value = serde_yaml_ng::from_str(text).map_err(|e| fail(path, e))?;
+    }
     serde_yaml_ng::from_str(text).map_err(|e| fail(path, e))
 }
 
@@ -131,7 +133,12 @@ impl Content {
             .collect();
         let mut content = Self {
             guide_policy: parse(files, guide_policy::PATH)?,
-            files: files.clone(),
+            // Only a tool looks at the sources of what has been read.
+            files: if crate::configuration::loading::trusted() {
+                BTreeMap::new()
+            } else {
+                files.clone()
+            },
             definitions: BTreeMap::new(),
             subskills: BTreeMap::new(),
             languages: BTreeMap::new(),
@@ -238,9 +245,12 @@ impl Content {
                     ),
                 )?;
                 content.guides.insert(path.clone(), d);
-            } else {
+            } else if !crate::configuration::loading::trusted() {
                 super::support::validate_file(files, path)?;
             }
+        }
+        if crate::configuration::loading::trusted() {
+            return Ok(content);
         }
         content.guide_policy.validate(&content.languages)?;
         prompts::instructions(files)?;

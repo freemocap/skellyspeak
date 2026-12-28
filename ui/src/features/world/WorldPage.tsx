@@ -1,26 +1,34 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useI18n } from '../../components/localization/i18n'
 import { languageLabel } from '../../domain/language/language-label'
-import { KM, type At } from '../../domain/world/land'
-import { darkness, sunHeight } from '../../domain/world/sun'
+import { translatedName } from '../../domain/localization'
+import type { At } from '../../domain/world/land'
+import { codeOf, taughtBy } from '../../domain/world/languages'
+import { talkableAt } from '../../domain/world/spoken-there'
+import { homeOf } from '../../domain/world/tongues'
 import type { VillageView } from '../../generated/contracts'
 import { useReducedMotion } from '../../platform/appearance/motion'
 import { playEffect } from '../../platform/audio/world/world-sound'
+import { reportFault } from '../../platform/diagnostics/faults'
 import { languageFor } from '../../platform/ipc/tauri'
 import { useVisibleEffort } from '../../state/learning/EffortProgressContext'
+import { useNavigationStore } from '../../state/navigation/navigation'
+import { useOnboardingStore } from '../../state/settings/onboarding'
 import { practise } from '../../state/settings/practised-language'
+import { useSettingsStore } from '../../state/settings/settings'
 import { useWorldStore, type Coming } from '../../state/world/world'
 import { Coins } from './Counters'
+import type { BeginningPlace } from './overland/Beginnings'
 import type { OverlandEngine } from './overland/engine'
-import OverlandScene from './overland/OverlandScene'
+import { inksFor } from './overland/inks'
+import OverlandScene, { type Tongues } from './overland/OverlandScene'
 import {
   loadOverlandGlobe,
-  overlandLabels,
   overlandLandHint,
   projectOverlandWorld,
   type LoadedOverlandGlobe,
 } from './overland/project'
-import { toward, type OverlandSpot } from './overland/state'
+import { whereIs, type OverlandSpot } from './overland/state'
 import { Passage, type Heading, type PassageHandle } from './Passage'
 import { Glyph } from './PixelArt'
 import { SoundButton } from './SoundButton'
@@ -30,9 +38,10 @@ import { Trouble } from './Trouble'
 import { useLanguageChoice } from './useLanguageChoice'
 import { WorldRules } from './WorldRules'
 
-/** Somewhere to be: a village, or the overland map risen from `from`, optionally selecting `showing`. */
+/** Somewhere to be: a village, or the overland map risen from `from`, which may be a place with an id of its own,
+ * optionally selecting `showing`. */
 type Destination =
-  | { kind: 'overland'; from: At | null; showing?: string }
+  | { kind: 'overland'; from: (At & { id?: string }) | null; showing?: string }
   | { kind: 'town'; villageId: string }
 
 /** What is on screen. `turn` counts arrivals, so going back to the map opens fresh. */
@@ -40,30 +49,6 @@ type Scene = { turn: number } & Destination
 
 const MINUTE = 60_000
 const DEFAULT_HERO: At = { lat: 14.84, lon: -89.14 }
-
-/** Maps app language ids (`spanish`, `arabic`, ...) to ISO tongue codes used in `tongues.yaml`. */
-const LANGUAGE_TONGUE_CODE: Record<string, string> = {
-  spanish: 'es',
-  arabic: 'ar',
-  french: 'fr',
-  german: 'de',
-  italian: 'it',
-  portuguese: 'pt',
-  japanese: 'ja',
-  korean: 'ko',
-  mandarin: 'zh',
-  cantonese: 'yue',
-  irish: 'ga',
-  hindi: 'hi',
-  malayalam: 'ml',
-  indonesian: 'id',
-  thai: 'th',
-  turkish: 'tr',
-  vietnamese: 'vi',
-  ukrainian: 'uk',
-  russian: 'ru',
-  english: 'en',
-}
 
 /** The home screen: the overland map of the world, and the villages on it. Only one of them
  * is ever drawn; a closing circle bridges the change from one to the other. */
@@ -103,7 +88,14 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   const read = useRef(clock ?? (() => new Date()))
   read.current = clock ?? read.current
 
+  /** The learner's own choice of languages, the one they practice first. */
+  const mine = useSettingsStore(state => state.settings?.my_languages)
+  const practiced = useSettingsStore(state => state.settings?.target_language)
+  const favorites = useMemo(() => [...new Set([...(practiced ? [practiced] : []), ...(mine ?? [])])], [mine, practiced])
+
   const [scene, setScene] = useState<Scene | null>(null)
+  // Whoever has left the map does not keep it.
+  useEffect(() => () => { overlandEngine.current = null }, [scene?.turn])
   const [now, setNow] = useState(() => read.current())
   const [rules, setRules] = useState(false)
   const [news, setNews] = useState('')
@@ -144,27 +136,27 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     return {
       name: village.name,
       language: language ? { text: languageLabel(language, tr.locale), tag: tr.browserLocale } : null,
-      night: darkness(sunHeight(village.globeLat, village.globeLon, read.current())) > 0.6,
     }
   }, [tr])
 
   const home = snapshot?.villages.find(village => village.id === snapshot.activeVillageId) ?? null
   const village = scene?.kind === 'town' ? snapshot?.villages.find(entry => entry.id === scene.villageId) : undefined
 
+  /** The app has just been started: they are back on the globe that they have made what it is. */
+  const { arriving, arrived: arrivedHere } = useNavigationStore()
   useEffect(() => {
     if (!snapshot || scene) return
-    setScene({
-      turn: 0,
-      ...(home ? { kind: 'town', villageId: home.id } : { kind: 'overland', from: null }),
-    })
-  }, [snapshot, scene, home])
+    setScene({ turn: 0, ...(home && !arriving ? { kind: 'town', villageId: home.id } : { kind: 'overland', from: null }) })
+  }, [snapshot, scene, home, arriving])
+  // From the first place that somebody goes to on, the globe is a map like any other time.
+  useEffect(() => { if (arriving && scene && (scene.turn > 0 || !home)) arrivedHere() }, [arriving, arrivedHere, scene, home])
 
   const ready = useCallback(() => {
     if (arrived.current) arrived.current()
     else void passage.current?.clear()
   }, [])
 
-  /** Close the circle, change the scene behind it, and open once the new one is drawn. */
+  /** Lets the scene go dark, changes it behind that, and lets the new one come once it is drawn. */
   const travel = useCallback(async (heading: Heading, settled: () => Promise<Destination>) => {
     if (travelling.current) return
     travelling.current = true
@@ -174,30 +166,38 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     setScene(from => ({ turn: (from?.turn ?? 0) + 1, ...to }))
     await drawn
     arrived.current = null
-    await passage.current?.clear()
+    // From here on somebody may turn around and go elsewhere.
     travelling.current = false
+    await passage.current?.clear()
   }, [])
 
   const enter = useCallback((villageId: string) => {
     const target = useWorldStore.getState().snapshot?.villages.find(entry => entry.id === villageId)
     if (!target) return
     void travel(headingFor(target), async () => {
-      if (!await settleIn(villageId)) return { kind: 'overland', from: { lat: target.globeLat, lon: target.globeLon } }
+      if (!await settleIn(villageId)) return { kind: 'overland', from: { id: target.regionId, lat: target.globeLat, lon: target.globeLon } }
       await practise(target.languageId, target.varietyId)
       return { kind: 'town', villageId }
     })
   }, [headingFor, settleIn, travel])
+
+  /** The language people talk in at a place: one of the learner's own if it is spoken there, or else any that is
+   * and that is ready. Where none is, they go on in one of the learner's own, or in whichever is ready. */
+  const languageAt = useCallback(({ lat, lon }: At): { id: string; theirs: boolean } | null => {
+    const ready = catalog?.regions.open_languages ?? []
+    const heard = talkableAt(lat, lon, ready)
+    const theirs = favorites.find(id => heard.includes(id)) ?? heard[0]
+    if (theirs) return { id: theirs, theirs: true }
+    const other = favorites.find(id => ready.includes(id)) ?? ready[0]
+    return other ? { id: other, theirs: false } : null
+  }, [catalog, favorites])
 
   const enterWildernessAt = useCallback((at: At) => {
     const hint = globeAsset
       ? overlandLandHint(globeAsset.globe, at.lat, at.lon)
       : { land: null, coastal: false, high: 0.15, seaDx: null, seaDy: null, seaNear: null, river: 0 }
     if (!hint.land) return
-    const heading: Heading = {
-      name: tr('Wilderness'),
-      language: null,
-      night: darkness(sunHeight(at.lat, at.lon, read.current())) > 0.6,
-    }
+    const heading: Heading = { name: tr('Wilderness'), language: null }
     void travel(heading, async () => {
       const created = await plantFlag({
         lat: at.lat,
@@ -208,14 +208,14 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         seaDy: hint.seaDy,
         seaNear: hint.seaNear,
         river: hint.river,
-        languageId: null,
+        languageId: languageAt(at)?.id ?? null,
         varietyId: null,
       })
       if (!created) return { kind: 'overland', from: at }
       await practise(created.languageId, created.varietyId)
       return { kind: 'town', villageId: created.id }
     })
-  }, [globeAsset, plantFlag, tr, travel])
+  }, [globeAsset, languageAt, plantFlag, tr, travel])
 
   const enterOverlandSpot = useCallback((at: At, spot: OverlandSpot | null) => {
     if (!spot) {
@@ -228,19 +228,16 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
       enter(existing.id)
       return
     }
+    const really = whereIs(spot.place)
     const hint = globeAsset
-      ? overlandLandHint(globeAsset.globe, spot.place.lat, spot.place.lon)
+      ? overlandLandHint(globeAsset.globe, really.lat, really.lon)
       : { land: null, coastal: false, high: 0.15, seaDx: null, seaDy: null, seaNear: null, river: 0 }
     const fallbackName = spot.place.name || tr(spot.place.village ? 'A village' : 'A sight')
-    const heading: Heading = {
-      name: fallbackName,
-      language: null,
-      night: darkness(sunHeight(spot.place.lat, spot.place.lon, read.current())) > 0.6,
-    }
+    const heading: Heading = { name: fallbackName, language: null }
     void travel(heading, async () => {
       const created = await enterPlace({
         placeId: spot.place.id,
-        languageId: null,
+        languageId: languageAt(really)?.id ?? null,
         varietyId: null,
         templateId: null,
         name: null,
@@ -256,15 +253,28 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
       await practise(created.languageId, created.varietyId)
       return { kind: 'town', villageId: created.id }
     })
-  }, [enter, enterPlace, enterWildernessAt, globeAsset, tr, travel])
+  }, [enter, enterPlace, enterWildernessAt, globeAsset, languageAt, tr, travel])
 
   /** Up to the overland map, centered over the village being left. */
   const leave = useCallback((leaving: VillageView, showing?: string) => {
     void travel(
-      { ...headingFor(leaving), name: tr('World map'), language: null },
-      async () => ({ kind: 'overland', from: { lat: leaving.globeLat, lon: leaving.globeLon }, showing }),
+      { name: tr('World map'), language: null, farther: true },
+      async () => ({ kind: 'overland', from: { id: leaving.regionId, lat: leaving.globeLat, lon: leaving.globeLon }, showing }),
     )
-  }, [headingFor, travel, tr])
+  }, [travel, tr])
+
+  /** The story of the beginning takes the place of the whole app. Afterwards they are where they were. */
+  const replay = useCallback(async () => {
+    if (travelling.current) return
+    travelling.current = true
+    playEffect({ kind: 'clouds' })
+    await passage.current?.cover({ name: 'SkellySpeak', language: null })
+    try { await useOnboardingStore.getState().tellAgain() } catch (reason) {
+      report(reason)
+      travelling.current = false
+      await passage.current?.clear()
+    }
+  }, [report])
 
   // Another screen may ask for a village by name, to walk home to it.
   useEffect(() => {
@@ -280,9 +290,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     const own = snapshot.villages.find(entry => entry.languageId === language)
     if (own) { enter(own.id); return }
     if (!catalog.regions.open_languages.includes(language)) return
-    const code = LANGUAGE_TONGUE_CODE[language]
-    if (!code) return
-    const match = snapshot.overland.places.find(place => place.languages.some(t => t.code === code))
+    const match = catalog.regions.regions.find(region => region.default_language === language)
     if (!match) return
     if (village) {
       leave(village, match.id)
@@ -306,11 +314,11 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   const overlandWorld = useMemo(
     () => {
       if (!snapshot || scene?.kind !== 'overland') return null
-      return projectOverlandWorld(snapshot.overland, now, seenReachRef.current)
+      return projectOverlandWorld(catalog?.places ?? [], catalog?.regions.regions ?? [], snapshot.overland, now, seenReachRef.current)
     },
     // Rebuild projection whenever overland data changes or the learner returns to the map.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [snapshot?.overland, scene?.kind, scene?.turn],
+    [catalog, snapshot?.overland, scene?.kind, scene?.turn],
   )
 
   // Record the newly seen reaches once the overland map has mounted with its expansion animation.
@@ -320,41 +328,71 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     }
   }, [snapshot, scene?.kind, scene?.turn])
 
-  const pushTowardSpot = useCallback((spot: OverlandSpot) => {
-    if (!overlandWorld) return
-    const short = overlandWorld.short(spot.place)
-    const target = short
-      ? toward(short.from.place, spot.place, Math.max(25, short.from.goal * KM * 0.92))
-      : spot.place
-    enterWildernessAt(target)
-  }, [enterWildernessAt, overlandWorld])
-
-  const labels = useMemo(() => overlandLabels(tr), [tr])
+  const speaking = (at: At) => {
+    const speaks = languageAt(at)
+    const language = speaks && languageFor(speaks.id)
+    return speaks && language ? { language: translatedName(tr.locale, language.name), theirs: speaks.theirs } : null
+  }
+  const open = catalog?.regions.open_languages
+  const tongues = useMemo((): Omit<Tongues, 'talkedAt' | 'instead'> => ({
+    favorites: favorites.flatMap(id => codeOf(id) ?? []),
+    readIn: codeOf(tr.locale),
+    standing: code => { const id = taughtBy(code); return !id ? 'map' : open?.includes(id) ? 'villages' : 'chat' },
+    onFavorite: (code, on) => {
+      const id = taughtBy(code)
+      const { settings, saveMyLanguage } = useSettingsStore.getState()
+      const variety = id && (settings?.target_varieties[id] ?? languageFor(id)?.defaultVariety)
+      if (!id || !settings || !variety) return
+      const others = settings.my_languages.filter(mine => mine !== id)
+      const change = async () => {
+        // The one being practiced can only be let go of for another one.
+        if (!on && settings.target_language === id) { if (others.length === 0) return; await practise(others[0], settings.target_varieties[others[0]] ?? languageFor(others[0])!.defaultVariety) }
+        await saveMyLanguage(id, on ? variety : null)
+      }
+      change().catch((error: unknown) => reportFault('Saving your languages', error))
+    },
+    onChat: code => {
+      const id = taughtBy(code)
+      const language = id && languageFor(id)
+      if (id && language) void practise(id, language.defaultVariety).then(() => useNavigationStore.getState().openConversation('chat'))
+    },
+  }), [favorites, open, tr.locale])
+  const beginnings = useMemo((): BeginningPlace[] => {
+    if (!catalog || !snapshot || snapshot.villages.length > 0) return []
+    const { regions, open_languages: ready } = catalog.regions
+    const wanted = favorites.filter(id => ready.includes(id))
+    // The same colors as on the globe.
+    const inks = inksFor(wanted.length > 0 ? tongues.favorites : ready.flatMap(id => codeOf(id) ?? []))
+    // One for each language the learner has chosen, or two where it is only one.
+    const chosen = (wanted.length > 0 ? wanted : ready).flatMap((id, _, all) => regions.filter(region => region.default_language === id).slice(0, all.length > 1 ? 1 : 2))
+    return chosen.slice(0, 4).flatMap(region => {
+      const [host, language] = [region.residents.find(person => person.villager === 'guide'), languageFor(region.default_language)]
+      const ink = inks.get(codeOf(region.default_language) ?? '')
+      return host && language && ink ? [{ id: region.id, name: translatedName(tr.locale, region.label), host: host.romanized_name ?? host.name, language: language.endonym, ink: ink.css }] : []
+    })
+  }, [catalog, snapshot, favorites, tongues, tr.locale])
 
   const initialHero = useMemo<At>(() => {
-    if (scene?.kind === 'overland' && scene.from) return scene.from
-    if (home) return { lat: home.globeLat, lon: home.globeLon }
-    const heart = snapshot?.overland.places.find(place => place.heart)
-    if (heart) return { lat: heart.lat, lon: heart.lon }
-    return DEFAULT_HERO
-  }, [scene, home, snapshot])
+    const first = catalog?.regions.regions.find(({ id }) => id === beginnings[0]?.id)
+    const at: At & { id?: string } = (scene?.kind === 'overland' ? scene.from : null)
+      ?? (home ? { id: home.regionId, lat: home.globeLat, lon: home.globeLon } : snapshot?.overland.places.find(place => place.heart))
+      ?? (first ? { id: first.id, lat: first.coordinates.lat, lon: first.coordinates.lon } : DEFAULT_HERO)
+    // Next to a large city the map draws a place a little aside, and that is where he stands.
+    return (at.id === undefined ? undefined : overlandWorld?.get(at.id)?.place) ?? at
+  }, [scene, home, snapshot, catalog, beginnings, overlandWorld])
 
-  const initialEye = useMemo(() => {
-    if (!snapshot) return undefined
-    // First start with no villages: open on the whole globe so the learner picks where to land.
-    if (snapshot.villages.length === 0) return { lat: 18, lon: -40, s: 1.5 }
-    return undefined
-  }, [snapshot])
+  // Somebody who has not been anywhere sees the whole globe, turned to where their first language is at home.
+  const newcomer = snapshot !== null && snapshot.villages.length === 0
+  const back = arriving && scene?.turn === 0 ? home : null
+  const initialEye = useMemo(() => back ? { lat: back.globeLat, lon: back.globeLon } : newcomer && tongues.favorites[0] ? homeOf(tongues.favorites[0]) ?? undefined : undefined, [back, newcomer, tongues])
 
-  // Focus a place requested via language choice once the overland engine is ready.
+  // Goes to a place requested via language choice once the overland engine is ready.
   const showingId = scene?.kind === 'overland' ? scene.showing : undefined
   useEffect(() => {
     if (!showingId || !overlandWorld || !overlandEngine.current) return
     const spot = overlandWorld.get(showingId)
     if (!spot) return
-    overlandEngine.current.flyTo(spot.place, Math.max(overlandEngine.current.eye.s, 32), false, () => {
-      overlandEngine.current?.select(spot)
-    })
+    overlandEngine.current.visit(spot)
   }, [showingId, overlandWorld])
 
   async function talk(villageId: string, npcId: string, coming: Coming): Promise<boolean> {
@@ -390,7 +428,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
 
   // Every button here is a wooden one.
   const pressed = (event: MouseEvent) => {
-    if ((event.target as Element).closest('.world-button, .town-pin > button, .overland-btn')) {
+    if ((event.target as Element).closest('.world-button, .town-pin > button, .atlas-row, .overland-chip')) {
       playEffect({ kind: 'press' })
     }
   }
@@ -401,30 +439,32 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         <OverlandScene
           key={scene.turn}
           globe={globeAsset.globe}
-          packedGlobe={globeAsset.packed}
+          outlines={globeAsset.outlines}
           world={overlandWorld}
-          labels={labels}
+          tongues={{ ...tongues, talkedAt: speaking, instead: code => { const home = homeOf(code); return home && speaking(home)?.language || null } }}
           initialHero={initialHero}
           initialEye={initialEye}
+          whole={newcomer || back !== null}
+          welcome={back ? { name: back.name, place: back.regionId, onBack: () => enter(back.id), onLooked: arrivedHere } : null}
           skipIntro={scene.from !== null}
           still={still}
           active={active}
           news={news}
+          beginnings={beginnings}
+          onReplay={() => void replay()}
           onEnter={enterOverlandSpot}
-          onPushToward={pushTowardSpot}
-          onLandHere={spot => enterOverlandSpot(spot.place, spot)}
           onNews={setNews}
           onReady={ready}
           onEngineReady={handleEngineReady}
         >
-          <header className="overland-hud">
-            {home ? (
+          <header className="overland-hud one-row">
+            {home && !back ? (
               <button type="button" className="world-button" onClick={() => enter(home.id)}>
                 <Glyph name="home" />
                 <span>{tr('Back to {village}', { village: home.name })}</span>
               </button>
             ) : (
-              <h1 className="world-chip globe-title">{tr('Choose a place for your first village')}</h1>
+              <h1 className="sr-only">{tr('World map')}</h1>
             )}
             <div className="overland-hud-actions">
               <SoundButton />
@@ -466,7 +506,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         onIndoors={inside => setIndoors(inside ? scene!.turn : null)}
       />
     )}
-    <Passage ref={passage} mode="circle" first={home && headingFor(home)} />
+    <Passage ref={passage} first={arriving ? { name: 'SkellySpeak', language: null } : home && headingFor(home)} />
     {rules && catalog && snapshot && (
       <>
         <div className="world-dim" />

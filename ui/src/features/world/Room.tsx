@@ -12,7 +12,7 @@ import { Portrait } from './Portrait'
 import { archetypeOf } from './residents'
 
 /** Somebody where they spend the day: the shop with its goods, the welcome center, the
- * café. `wanted` is put down on the counter in front of them, and `children` is what they
+ * café, or for a guest one of its tables. `wanted` is put down on the counter in front of them, and `children` is what they
  * are saying, written beside them. Whoever is stuck is seen through the thorns that are left, one
  * clump for every patch. Everything here is told in words nearby as well. */
 export function Room({ catalog, village, npc, now, speaking = false, wanted, children }: {
@@ -28,7 +28,7 @@ export function Room({ catalog, village, npc, now, speaking = false, wanted, chi
   const night = darkness(sunHeight(village.globeLat, village.globeLon, now)) > 0.6
   const { look } = village
   const tier = building?.tier ?? 1
-  const role = building ? archetypeOf(catalog, building.archetypeId).role : 'plaza'
+  const role = npc.guest ? 'table' : building ? archetypeOf(catalog, building.archetypeId).role : 'plaza'
   const wishes = useMemo(() => Object.fromEntries(village.wishes.map(({ id, option }) => [id, option])), [village.wishes])
   const cloth = role === 'shop' ? awningCloth(wishes) : undefined
   const art = useMemo(() => room(role, {
@@ -45,7 +45,7 @@ export function Room({ catalog, village, npc, now, speaking = false, wanted, chi
       <PixelArt art={art.front} />
       {pet && <PixelArt art={pet} className="room-pet" />}
       {asked && <PixelArt key={wanted!.id} art={asked} className="room-wanted" />}
-      {building && <Thorns gone={building.tier > 0 ? building.thorns : building.cleared} all={building.thorns} petals={petals} />}
+      {building && !npc.guest && <Thorns gone={building.tier > 0 ? building.thorns : building.cleared} all={building.thorns} petals={petals} />}
     </div>
     {children && <div className="room-said">{children}</div>}
   </div>

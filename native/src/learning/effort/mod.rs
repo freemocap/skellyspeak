@@ -159,16 +159,18 @@ pub(crate) fn read_scoped(
     }
     Ok(progress)
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn get_effort_progress(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     target: String,
     conversation: Option<String>,
-) -> Result<EffortProgress> {
-    state.read_effort_progress(&target, conversation.as_deref())
+) -> Result<tauri::ipc::Response> {
+    Ok(state
+        .read_effort_progress(&target, conversation.as_deref())?
+        .response())
 }
 /// Presentation is separate from credit; claiming never changes a total.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn claim_effort_awards(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     target: String,

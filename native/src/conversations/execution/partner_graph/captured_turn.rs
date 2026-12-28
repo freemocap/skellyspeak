@@ -11,13 +11,14 @@ fn read<T: DeserializeOwned>(value: &Value, field: &str) -> Result<T> {
         path: field.into(),
     })
 }
-// Recording identities and the way a message was made remain in the accepted turn's
-// source provenance. The version-1 reasoning context consumes modality/help flags only.
+// Recording identities, the way a message was made and what was looked up before it remain in the
+// accepted turn's source provenance. The version-1 reasoning context consumes modality/help flags only.
 fn reasoning_input(captured: &Value) -> Result<crate::learning::coaching::InputEvidence> {
     let mut input: crate::learning::coaching::InputEvidence = read(captured, "input")?;
     input.recording_ids = None;
     input.way = None;
     input.missed = None;
+    input.looked_up = None;
     Ok(input)
 }
 pub fn inputs(
@@ -171,6 +172,9 @@ pub fn inputs(
         }
         _ => BTreeMap::new(),
     };
+    // A turn captured before villagers had a role of their own used the fast model.
+    let role = captured["replyRole"].as_str().unwrap_or("fast");
+    let level: crate::model::Difficulty = read(&captured["practiceSettings"], "difficulty")?;
     let mut values = capture(
         reply_reading_graph::Captured {
             context: context::Captured {
@@ -192,8 +196,11 @@ pub fn inputs(
             },
             gloss_settings: (&language).into(),
             gloss_target: target(crate::language::gloss::ROLE),
-            // A turn captured before villagers had a role of their own used the fast model.
-            reply_target: target(captured["replyRole"].as_str().unwrap_or("fast")),
+            reply_target: target(role),
+            reply_temperature: model_routing::reply_temperature(
+                role == model_routing::reply_role(true),
+                &level,
+            ),
             reading_target: target(crate::language::translation::ROLE),
             install_id,
         },

@@ -63,8 +63,8 @@ export function DrillStorage({ active, onChanged }: { active: boolean; onChanged
         <span>{tr('MB')}</span>
         <button type="button" className="btn" disabled={busy || !valid} onClick={() => void save()}>{tr('Apply')}</button>
       </div>
-      <p>{tr('Zero keeps no recording audio. Oldest recordings are removed first; transcripts and comparisons remain. Synthesized audio uses the shared cache in Settings.')}</p>
-      {!valid && entered.trim() !== '' && <p role="alert">{tr('Enter a whole number of megabytes, 0 to {value0}.', { value0: tr.number(DRILL_RECORDING_MAX_MB) })}</p>}
+      <p>{tr('The oldest recordings go first. Zero keeps none. Transcripts stay.')}</p>
+      {!valid && entered.trim() !== '' && <p role="alert">{tr('Megabytes: 0 to {value0}', { value0: tr.number(DRILL_RECORDING_MAX_MB) })}</p>}
       {storage && <p role="status">{tr('Recordings {value0} MB', {
         value0: megabytes(storage.recordingBytes),
       })}</p>}

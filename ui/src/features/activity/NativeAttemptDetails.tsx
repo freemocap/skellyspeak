@@ -1,3 +1,4 @@
+import { voiceSpeed } from '../../domain/language/voice-speed'
 import { useSettingsStore } from '../../state/settings/settings'
 import { useEffect, useRef, useState } from 'react'
 import type { InspectionSnapshot } from '../../generated/graph-contracts'
@@ -15,7 +16,7 @@ import { InspectionContent, InspectionModeControl, type InspectionMode } from '.
 /** Evidence is read only after the learner opens it, and is scoped to the exact cut. */
 export function NativeAttemptDetails({ graph, node, expanded = false }: { graph: InspectionSnapshot; node: string; expanded?: boolean }) {
   const audioSettings = useSettingsStore(state => state.settings)
-  const playback = { rate: audioSettings?.tts_rate ?? 1, volume: audioSettings ? audioSettings.master_volume * audioSettings.voice_volume / 10000 : 0 }
+  const playback = { rate: voiceSpeed(audioSettings), volume: audioSettings ? audioSettings.master_volume * audioSettings.voice_volume / 10000 : 0 }
   const tr = useI18n()
   const [mode, setMode] = useState<InspectionMode>('readable')
   const credited = useRef(new Set<string>())

@@ -1,6 +1,5 @@
 use super::super::{context, partner_graph};
 use super::*;
-use rusqlite::OptionalExtension;
 
 pub enum Admission {
     Coach,
@@ -80,21 +79,12 @@ impl Runtime {
             scope: format!("{channel}-turn:{turn}"),
             policy,
         };
-        let partition = Partition {
-            owner: crate::ai::graph_store::Owner::Conversation(conversation.clone()),
-            catalog: if channel == "coach" {
-                self.catalog.clone()
-            } else {
-                graph_store::catalog_id([graph.identity()]).map_err(error)?
-            },
+        let catalog = if channel == "coach" {
+            self.catalog.clone()
+        } else {
+            graph_store::catalog_id([graph.identity()]).map_err(error)?
         };
-        let existing: Option<String> = tx
-            .query_row(
-                "SELECT id FROM graph_engines WHERE conversation_id=?1 AND catalog=?2",
-                params![conversation, partition.catalog],
-                |r| r.get(0),
-            )
-            .optional()?;
+        let (existing, partition) = self.place(&tx, &conversation, &catalog)?;
         let mut domain_error = None;
         let callback = |db: &Connection, request: &CommitRequest<'_>| {
             let staged = (|| -> Result<()> {
@@ -160,18 +150,8 @@ impl Runtime {
                 })
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
-        for partition in partitions {
-            let Some(graphs) = self.catalogs.get(&partition.catalog).cloned() else {
-                continue; // Retained inspection does not require executable capabilities.
-            };
+        for (partition, engine) in self.replay_side_by_side(db, partitions)? {
             let conversation = partition.owner.key().to_owned();
-            let checkpoint = {
-                let reader = graph_store::ReadStore::new(db, partition.clone()).map_err(error)?;
-                reader
-                    .checkpoint(limits().checkpoint)
-                    .map_err(error)?
-                    .ok_or_else(|| AppError::new(ErrorCode::Storage, "Graph checkpoint missing."))?
-            };
             let callback = |db: &Connection, _: &CommitRequest<'_>| {
                 db.execute("UPDATE turns SET paused=1 WHERE id IN (SELECT turn_id FROM turn_execution_owners WHERE executor='graph' AND engine_id IN (SELECT id FROM graph_engines WHERE conversation_id=?1 AND catalog=?2))",params![conversation, partition.catalog])
                     .map(|_|()).map_err(|_|Fault{code:"graph_recovery_failed".into(),path:"owner".into()})
@@ -182,8 +162,7 @@ impl Runtime {
                 limits().checkpoint.bytes,
                 callback,
             );
-            let engine = DurableEngine::recover(checkpoint, graphs, limits(), &mut adapter)
-                .map_err(error)?;
+            let engine = engine.settled(&mut adapter).map_err(error)?;
             drop(adapter);
             let runs = db
                 .prepare("SELECT run_id FROM graph_conversation_runs WHERE engine_id=?1")?
@@ -216,5 +195,108 @@ impl Runtime {
             self.install(partition, engine);
         }
         Ok(())
+    }
+
+    /// Every engine is replayed from its beginning and compared with its records. One after the other that took
+    /// longer than everything else at the start together, and none of them has to do with another.
+    fn replay_side_by_side(
+        &self,
+        db: &Connection,
+        partitions: Vec<Partition>,
+    ) -> Result<Vec<(Partition, DurableEngine)>> {
+        let hands = std::thread::available_parallelism()
+            .map_or(2, |count| count.get())
+            .clamp(1, 8);
+        // As many as there are hands wait in memory, and no more.
+        let (give, take) = std::sync::mpsc::sync_channel::<(
+            usize,
+            Vec<Arc<Executable>>,
+            graph_store::DetachedEngine,
+        )>(hands);
+        let take = std::sync::Mutex::new(take);
+        let failed = std::sync::atomic::AtomicBool::new(false);
+        let mut replayed = std::thread::scope(|scope| -> Result<Vec<(usize, DurableEngine)>> {
+            let workers: Vec<_> = (0..hands)
+                .map(|_| {
+                    scope.spawn(|| -> Result<Vec<(usize, DurableEngine)>> {
+                        let mut done = Vec::new();
+                        loop {
+                            let next = take
+                                .lock()
+                                .unwrap_or_else(|poison| poison.into_inner())
+                                .recv();
+                            let Ok((index, graphs, mut stored)) = next else {
+                                return Ok(done);
+                            };
+                            if failed.load(std::sync::atomic::Ordering::Relaxed) {
+                                continue;
+                            }
+                            let engine =
+                                stored
+                                    .checkpoint(limits().checkpoint)
+                                    .and_then(|checkpoint| {
+                                        DurableEngine::replayed(
+                                            checkpoint,
+                                            graphs,
+                                            limits(),
+                                            &mut stored,
+                                        )
+                                    });
+                            match engine {
+                                Ok(engine) => done.push((index, engine)),
+                                Err(fault) => {
+                                    // The others go on taking, so that nobody waits to give.
+                                    failed.store(true, std::sync::atomic::Ordering::Relaxed);
+                                    while take
+                                        .lock()
+                                        .unwrap_or_else(|poison| poison.into_inner())
+                                        .recv()
+                                        .is_ok()
+                                    {}
+                                    return Err(error(fault));
+                                }
+                            }
+                        }
+                    })
+                })
+                .collect();
+            let read = (|| -> Result<()> {
+                let tx = db.unchecked_transaction()?;
+                for (index, partition) in partitions.iter().enumerate() {
+                    // Retained inspection does not require executable capabilities.
+                    let Some(graphs) = self.graphs(&partition.catalog).cloned() else {
+                        continue;
+                    };
+                    let stored = graph_store::DetachedHistory::capture(
+                        &tx,
+                        partition,
+                        limits().checkpoint.bytes,
+                        limits().history,
+                    )
+                    .and_then(|history| history.with_records(&tx, partition))
+                    .map_err(error)?;
+                    if give.send((index, graphs, stored)).is_err() {
+                        break;
+                    }
+                }
+                Ok(())
+            })();
+            drop(give);
+            let mut done = Vec::new();
+            for worker in workers {
+                let part = worker.join().map_err(|_| {
+                    AppError::new(ErrorCode::Internal, "Graph recovery stopped unexpectedly.")
+                })?;
+                done.extend(part?);
+            }
+            read?;
+            Ok(done)
+        })?;
+        replayed.sort_by_key(|(index, _)| *index);
+        let mut partitions: Vec<_> = partitions.into_iter().map(Some).collect();
+        Ok(replayed
+            .into_iter()
+            .filter_map(|(index, engine)| Some((partitions[index].take()?, engine)))
+            .collect())
     }
 }

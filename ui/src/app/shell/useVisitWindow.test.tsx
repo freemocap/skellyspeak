@@ -134,6 +134,32 @@ it('unfolds over a phone\'s whole screen, and then the village can rest', () => 
   expect(box()).toEqual([0, 0, 390, 780])
 })
 
+it('covers the bar of the app on a phone as well, unless something else stands between them', () => {
+  const bar = document.body.appendChild(document.createElement('div'))
+  bar.className = 'topbar'
+  Object.assign(bar.style, { left: '0px', top: '-50px', width: '390px', height: '50px' })
+  try {
+    village = rect(0, 50, 390, 780)
+    const view = mount()
+    set({ open: true })
+    act(() => animations.at(-1)?.onfinish?.())
+    expect(box()).toEqual([0, -50, 390, 830])
+    // Nothing in the bar can be reached behind it, until the talk is over.
+    expect(bar).toHaveAttribute('inert')
+    set({ open: false })
+    act(() => animations.at(-1)?.onfinish?.())
+    expect(bar).not.toHaveAttribute('inert')
+    view.unmount()
+    // Something that has gone wrong is written right under the bar, and has to stay in sight.
+    village = rect(0, 86, 390, 744)
+    Object.assign(bar.style, { top: '-86px' })
+    mount()
+    set({ open: true })
+    expect(box()).toEqual([0, 0, 390, 744])
+    expect(bar).not.toHaveAttribute('inert')
+  } finally { bar.remove() }
+})
+
 it('can be made wider and narrower from the keyboard', () => {
   mount()
   set({ open: true })

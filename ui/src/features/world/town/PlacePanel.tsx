@@ -6,7 +6,7 @@ import type { VillageBuildingView, VillageView, WorldCatalog } from '../../../ge
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
 import { Coins, Patches } from '../Counters'
 import { BuildPlan } from './BuildPlan'
-import { archetypeOf, calledIn, tierOf } from '../residents'
+import { archetypeOf, calledIn, tierOf, villagersOf } from '../residents'
 import { ResidentRow } from './ResidentRow'
 import { Room } from '../Room'
 import { ScenePanel } from '../ScenePanel'
@@ -50,7 +50,7 @@ export function PlacePanel({ building, inside, village, catalog, language, phras
   const tr = useI18n()
   const archetype = archetypeOf(catalog, building.archetypeId)
   const title = tr(tierOf(archetype, building.tier).name)
-  const here = village.npcs.filter(npc => npc.slotId === building.slotId)
+  const here = villagersOf(village).filter(npc => npc.slotId === building.slotId)
   const keeper = here.find(npc => npc.role === 'shopkeeper')
   const [host] = here
   const [speaking, setSpeaking] = useState(true)

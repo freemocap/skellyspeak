@@ -201,7 +201,11 @@ async fn shared_receipt_failure_refuses_publication_and_keeps_response_diagnosti
         structured_server(|_| json!({"candidates":[candidate("PRIVATE-PROPOSAL")]}).to_string());
     let (_dir, app) = app(&url);
     let id = reserve(&app, input()).unwrap();
-    app.lock().unwrap().connection.execute_batch("CREATE TRIGGER block_execution_finish BEFORE UPDATE ON workspace_graph_records WHEN json_type(CAST(NEW.payload AS TEXT),'$.value.outcome')='object' BEGIN SELECT RAISE(ABORT,'fixture execution receipt failure'); END").unwrap();
+    // Records are packed, so this goes by when they are written: what came back is put down first, and then that
+    // it is over.
+    app.lock().unwrap().connection.execute_batch("CREATE TABLE fixture_came_back(once);
+        CREATE TRIGGER fixture_came_back AFTER UPDATE ON workspace_graph_records WHEN NEW.key LIKE '%Execution%' AND length(NEW.payload)>length(OLD.payload)+100 BEGIN INSERT INTO fixture_came_back VALUES(1); END;
+        CREATE TRIGGER block_execution_finish BEFORE UPDATE ON workspace_graph_records WHEN NEW.key LIKE '%Execution%' AND EXISTS(SELECT 1 FROM fixture_came_back) BEGIN SELECT RAISE(ABORT,'fixture execution receipt failure'); END").unwrap();
     let error = run(&app, &id).await.err().unwrap();
     worker.join().unwrap();
     assert_eq!(error.code, ErrorCode::Storage);

@@ -1,9 +1,9 @@
 use super::*;
 use crate::world::{
-    BuildOnLotInput, economy,
+    BuildOnLotInput, WorldPlaceKind, WorldSnapshot, economy,
     overland::{
-        EnterPlaceInput, EnterPlaceResult, PlantFlagInput, enter_place, plant_flag, set_ring_pace,
-        settle_at,
+        EnterPlaceInput, EnterPlaceResult, OverlandPlaceView, PlantFlagInput, choose_open_language,
+        enter_place, everywhere, plant_flag, resolve_place, set_ring_pace, settle_at,
     },
 };
 
@@ -95,7 +95,6 @@ fn enter_place_creates_village_with_layout_by_land_and_reuses_existing_row() {
     assert_eq!(sight.template_id, "sight-clearing");
     assert_eq!(sight.kind, "sight");
     assert_eq!(sight.npcs.len(), 2);
-    assert!(sight.npcs.iter().all(|npc| npc.within_reach));
 
     // Chance-settled place also works cleanly.
     let chance_id = workspace.config.chance_places().places[0].id.clone();
@@ -107,6 +106,28 @@ fn enter_place_creates_village_with_layout_by_land_and_reuses_existing_row() {
             .iter()
             .any(|v| v.region_id == chance_id)
     );
+}
+
+#[test]
+fn at_the_pole_somebody_speaks_whatever_the_visitor_does() {
+    let (_dir, workspace) = world();
+    let places = everywhere(&workspace.config);
+    let find = |id: &str| places.iter().find(|place| place.id == id).unwrap();
+    assert!(find("city-paris").capital && !find("city-new-york").capital);
+    let pole = find("station-south-pole");
+    assert_eq!(
+        (pole.kind, pole.icon.as_deref(), pole.people),
+        (WorldPlaceKind::Sight, Some("pole"), None)
+    );
+    // Everywhere else in Antarctica people speak what they brought along.
+    let spoken = |id: &str, preferred: &str| {
+        let place = resolve_place(&workspace.config, id).unwrap();
+        choose_open_language(&workspace.config, &place, Some(preferred)).0
+    };
+    assert_eq!(spoken("station-south-pole", "arabic"), "arabic");
+    assert_eq!(spoken("station-south-pole", "hindi"), "hindi");
+    assert_eq!(spoken("station-concordia", "arabic"), "french");
+    assert_eq!(spoken("station-esperanza", "arabic"), "spanish");
 }
 
 #[test]
@@ -148,68 +169,305 @@ fn opening_the_square_frees_the_place_and_expands_sight() {
     assert_eq!(after.overland.rings[0].heart_id, "copan");
 }
 
+fn village_of(snapshot: &WorldSnapshot, id: &str) -> VillageView {
+    let mut villages = snapshot.villages.iter();
+    villages.find(|village| village.id == id).unwrap().clone()
+}
+
+/// Talks with somebody until they are free, and on to what they say about that, which is what comes back.
+fn free(workspace: &Store, village: &VillageView, npc: &str) -> (Coming, String) {
+    let chat = talk(workspace, &village.id, npc);
+    for nth in 0.. {
+        let now = village_of(&look_around(workspace), &village.id);
+        if now.npcs.iter().any(|one| one.id == npc && one.free) {
+            break;
+        }
+        let turn = format!("{}-{nth}", chat.conversation_id);
+        exchange(workspace, &chat, &turn, "Hola", "");
+        effort(
+            workspace,
+            &chat.conversation_id,
+            "partner_understood",
+            &turn,
+        );
+        moment();
+    }
+    let turn = format!("{}-free", chat.conversation_id);
+    let coming = exchange(workspace, &chat, &turn, "Hola", "");
+    look_around(workspace);
+    (coming, turn)
+}
+
+/// How somebody who has been freed begins to tell about a friend.
+const ELSEWHERE: &str = "somebody you know elsewhere";
+
+/// What a message of theirs is for.
+fn purpose(workspace: &Store, coming: &Coming) -> String {
+    assert!(matches!(coming.cue, Cue::Say(_)), "{:?}", coming.cue);
+    coming.ending(workspace)
+}
+
+/// In Riyadh the guide once began with “Do you want red, blue or green?”, for he had been told to say it in six words
+/// and kept the question. Now he is given the words, and they name what it is about.
 #[test]
-fn finished_visit_adds_goodbye_tip_and_records_told_mark_by_turn() {
+fn whoever_starts_from_zero_is_told_what_the_first_talk_in_a_town_is_about() {
+    let (_dir, workspace) = world();
+    let content = workspace.config.conversation_prompt();
+    let entered = enter(&workspace, "city-riyadh", None, Some(false));
+    let village = village_of(&entered.snapshot, &entered.village_id);
+    let chat = talk(&workspace, &village.id, &role(&village, "guide").id);
+    let coming = beginning(&workspace, &chat);
+    let arrival = workspace
+        .config
+        .local_stories()
+        .arrivals
+        .iter()
+        .find(|arrival| arrival.title == role(&village, "guide").talk.scene)
+        .unwrap();
+    let first = &arrival.beats[0];
+    assert_eq!(coming.cue, Cue::Say(first.into()));
+    let told = |level| {
+        coming
+            .visit
+            .ending(content, "Arabic (Levantine)", &level)
+            .unwrap()
+    };
+    let zero = told(Difficulty::AbsoluteZero);
+    assert!(zero.contains(&format!(
+        "{}\n> {}",
+        content.visit.in_short.whole, first.short
+    )));
+    assert!(!zero.contains(&first.say));
+    assert!(told(Difficulty::Beginner).contains(&first.short));
+}
+
+/// What is written in the language of a place says what the AI would be told to say, and is there at once.
+#[test]
+fn whoever_starts_from_zero_hears_a_written_first_line_wherever_there_is_one() {
+    let (_dir, workspace) = world();
+    let config = &workspace.config;
+    let mut heard = 0;
+    for place in [
+        "copan",
+        "suchitoto",
+        "livingston",
+        "city-riyadh",
+        "city-madrid",
+        "city-lima",
+    ] {
+        let entered = enter(&workspace, place, None, Some(false));
+        let village = village_of(&entered.snapshot, &entered.village_id);
+        for npc in &village.npcs {
+            let mut thorns = config
+                .stories()
+                .villagers
+                .iter()
+                .flat_map(|story| &story.thorns);
+            let scene = thorns.find(|scene| scene.title == npc.talk.scene);
+            let written = scene.and_then(|scene| {
+                let book = config.phrasebook();
+                book.opener(&village.language_id, &village.variety_id, &scene.id)
+            });
+            assert_eq!(npc.talk.first_line.as_ref(), written.map(|line| &line.text));
+            heard += usize::from(written.is_some());
+        }
+    }
+    assert!(heard > 0);
+}
+
+#[test]
+fn everybody_stays_who_they_are_when_somebody_has_been_talked_with() {
+    let (_dir, workspace) = world();
+    let entered = enter(&workspace, "city-madrid", None, Some(false));
+    let people = |village: &VillageView| -> Vec<(String, String)> {
+        let npcs = village.npcs.iter();
+        npcs.map(|npc| (npc.template_npc_id.clone(), npc.display_name.clone()))
+            .collect()
+    };
+    let village = village_of(&entered.snapshot, &entered.village_id);
+    let before = people(&village);
+    // The guide talks about the neighbors, who have to be there afterward.
+    for (nth, npc) in village.npcs.iter().enumerate() {
+        let chat = talk(&workspace, &village.id, &npc.id);
+        exchange(&workspace, &chat, &format!("t-{nth}"), "Hola", "");
+        let now = village_of(&look_around(&workspace), &village.id);
+        assert_eq!(people(&now), before, "after {}", npc.display_name);
+    }
+}
+
+#[test]
+fn whoever_is_freed_first_has_a_friend_elsewhere_who_knows_about_it() {
     let (_dir, workspace) = world();
     let entered = enter(&workspace, "copan", None, Some(false));
-    thorns::clear(&workspace.connection, &entered.village_id, &["plaza"]);
-    let world_before = look_around(&workspace);
-    let village = world_before
-        .villages
-        .iter()
-        .find(|v| v.id == entered.village_id)
-        .unwrap();
-    let guide = role(village, "guide");
+    let village = village_of(&entered.snapshot, &entered.village_id);
+    // The guide knows nobody elsewhere, and says goodbye without another place in it.
+    let guide = role(&village, "guide");
     let chat = talk(&workspace, &village.id, &guide.id);
-
     let replies = workspace.config.behavioral_shaping().visits.guide_replies;
-    let mut last_step = None;
-    for i in 1..=replies {
-        let turn_id = format!("t-tip-{i}");
-        let step = exchange(&workspace, &chat, &turn_id, "Hola", "");
-        last_step = Some(step);
+    let mut last = None;
+    for nth in 1..=replies {
+        last = Some(exchange(
+            &workspace,
+            &chat,
+            &format!("guide-{nth}"),
+            "Hola",
+            "",
+        ));
     }
+    assert!(!purpose(&workspace, &last.unwrap()).contains(ELSEWHERE));
+    let told = |snapshot: &WorldSnapshot| -> Vec<OverlandPlaceView> {
+        let places = snapshot.overland.places.iter();
+        places
+            .filter(|place| place.told.is_some())
+            .cloned()
+            .collect()
+    };
+    assert!(told(&look_around(&workspace)).is_empty());
 
-    let step = last_step.unwrap();
+    let neighbor = role(&village, "greeter-neighbor");
+    let (coming, turn) = free(&workspace, &village, &neighbor.id);
+    let says = purpose(&workspace, &coming);
+    let places = told(&look_around(&workspace));
+    assert_eq!(places.len(), 1);
+    let place = &places[0];
+    assert!(says.contains(ELSEWHERE), "{says}");
     assert!(
-        matches!(step.cue, Cue::Goodbye(_)),
-        "expected Goodbye cue on final reply, got: {:?}",
-        step.cue
+        says.contains(&place.name) && !place.name.is_empty(),
+        "{says}"
     );
-    let content = workspace.config.conversation_prompt();
-    let script = step
-        .visit
-        .script(content, "", &Difficulty::Beginner)
+    assert_eq!(
+        place.kind, "sight",
+        "from a town one is sent to see something"
+    );
+    let mark = place.told.as_ref().unwrap();
+    assert_eq!(
+        (mark.by.as_str(), mark.where_name.as_str()),
+        (neighbor.display_name.as_str(), "Copán")
+    );
+    assert_eq!(mark.turn_id.as_deref(), Some(turn.as_str()));
+
+    // One friend is enough for one place, however many are freed there.
+    let shopkeeper = role(&village, "shopkeeper");
+    let (coming, _) = free(&workspace, &village, &shopkeeper.id);
+    assert!(!purpose(&workspace, &coming).contains(ELSEWHERE));
+    assert_eq!(told(&look_around(&workspace)).len(), 1);
+
+    // Whoever is met there first knows who has sent the learner.
+    let there = enter(&workspace, &place.id, None, Some(false));
+    let there = village_of(&there.snapshot, &there.village_id);
+    let greeted = |npc: &VillageNpcView| {
+        let chat = talk(&workspace, &there.id, &npc.id);
+        let facts = beginning(&workspace, &chat).facts.join("\n");
+        facts.contains(&format!(
+            "{} from Copán has told the learner about you",
+            neighbor.display_name
+        ))
+    };
+    let known: Vec<bool> = there.npcs.iter().map(greeted).collect();
+    assert_eq!(known.iter().filter(|known| **known).count(), 1);
+}
+
+#[test]
+fn a_town_that_somebody_has_told_about_begins_with_their_greetings() {
+    let (_dir, workspace) = world();
+    let learner = crate::world::store::learner_id(&workspace.connection).unwrap();
+    workspace
+        .connection
+        .execute(
+            "INSERT INTO place_marks(learner_id,place_id,kind,heart,told_by,told_where,told_text)
+             VALUES(?1,'suchitoto','told',0,'Inés','Copán','Saluda a mi amiga.')",
+            [&learner],
+        )
         .unwrap();
-    let told_prompt = script.told(step.heard.as_ref().unwrap()).unwrap();
+    let entered = enter(&workspace, "suchitoto", None, Some(false));
+    let village = village_of(&entered.snapshot, &entered.village_id);
+    let guide = role(&village, "guide");
+    assert_eq!(guide.talk.scene, "{name} knows who has sent you.");
+    let chat = talk(&workspace, &village.id, &guide.id);
+    let topic: String = workspace
+        .connection
+        .query_row(
+            "SELECT settings FROM conversation_settings WHERE conversation_id=?1",
+            [&chat.conversation_id],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert!(topic.contains("Inés from Copán is "), "{topic}");
+    assert!(!topic.contains("{tie}") && !topic.contains("{village}"));
+}
+
+#[test]
+fn two_people_at_something_to_see_each_have_a_story_that_belongs_there() {
+    let (_dir, workspace) = world();
+    let entered = enter(&workspace, "w73-45", None, Some(false));
+    let village = village_of(&entered.snapshot, &entered.village_id);
+    assert_eq!(village.name, "Canyon de Chelly National Monument");
+    let stories = workspace.config.local_stories();
+    let titles: Vec<&str> = village
+        .npcs
+        .iter()
+        .map(|npc| npc.talk.scene.as_str())
+        .collect();
+    let icon = resolve_place(&workspace.config, "w73-45")
+        .unwrap()
+        .icon
+        .unwrap();
+    let story = |title: &str| {
+        stories
+            .sights
+            .iter()
+            .find(|story| story.title == title)
+            .unwrap()
+    };
+    assert_ne!(titles[0], titles[1]);
+    for title in &titles {
+        assert!(story(title).at.contains(&icon), "{title} at {icon}");
+    }
+    let first = village.npcs[0].clone();
+    let (coming, _) = free(&workspace, &village, &first.id);
+    // It ends with what they have been waiting to do, and nobody opens a shop there.
+    let says = purpose(&workspace, &coming);
+    assert!(says.contains(story(titles[0]).free.as_str()), "{says}");
+    assert!(!says.contains("your place is open again"));
     assert!(
-        told_prompt.contains("heard of"),
-        "expected goodbye prompt to include a place tip, got: {told_prompt}"
+        coming
+            .visit
+            .facts
+            .iter()
+            .any(|fact| fact.contains(story(titles[0]).seen.as_str()))
     );
 
-    let final_turn_id = format!("t-tip-{replies}");
-    let after = look_around(&workspace);
-    let told_place = after
-        .overland
-        .places
-        .iter()
-        .find(|p| {
-            p.told
-                .as_ref()
-                .is_some_and(|t| t.turn_id.as_deref() == Some(&final_turn_id))
-        })
-        .expect("expected a told place recorded from the finished visit's closing turn");
-    let told = told_place.told.as_ref().unwrap();
-    assert_eq!(told.by, guide.display_name);
-    assert_eq!(told.where_name, "Copán");
-    assert_eq!(told.said, format!("assistant in {final_turn_id}"));
-    assert_eq!(told_place.status, "told");
+    // The other one still has their own story, and whoever was freed has something new to say.
+    wait(&workspace, 60 * 24);
+    let village = village_of(&look_around(&workspace), &village.id);
+    assert_eq!(village.npcs[1].talk.scene, titles[1]);
+    assert_eq!(
+        village.npcs[0].talk.scene,
+        "{name} is glad to see you again."
+    );
+    let chat = talk(&workspace, &village.id, &first.id);
+    // Their visits are whole after as many replies as there is something to say, and then it goes on with something else.
+    let later = &story(titles[0]).later;
+    let again = village_of(&look_around(&workspace), &village.id);
+    assert_eq!(again.npcs[0].talk.replies, Some(later.len() as u32 - 1));
+    let mut last = None;
+    for nth in 1..later.len() {
+        last = Some(exchange(
+            &workspace,
+            &chat,
+            &format!("again-{nth}"),
+            "Hola",
+            "",
+        ));
+    }
+    assert!(purpose(&workspace, &last.unwrap()).contains(&later.last().unwrap().say));
 }
 
 #[test]
 fn overland_villages_vary_residents_and_ground_conversations_in_place_facts() {
     let (_dir, workspace) = world();
     let mut guides = std::collections::BTreeSet::new();
+    let mut scenes = std::collections::BTreeSet::new();
     for place_id in ["copan", "suchitoto", "la-esperanza", "livingston", "flores"] {
         let entered = enter(&workspace, place_id, None, Some(false));
         let village = entered
@@ -230,9 +488,14 @@ fn overland_villages_vary_residents_and_ground_conversations_in_place_facts() {
         );
         let guide = role(village, "guide");
         guides.insert(guide.display_name.clone());
-        assert_eq!(
-            guide.talk.scene, "{name} has something local to share.",
-            "{place_id} guide should open on the local scene instead of generic skeleton shock"
+        // Something else is going on at every place that one comes to.
+        assert_ne!(guide.talk.scene, "{name} has never met a skeleton.");
+        let chat = talk(&workspace, &village.id, &guide.id);
+        exchange(&workspace, &chat, &format!("t-{place_id}"), "Hola", "");
+        assert!(
+            scenes.insert(guide.talk.scene.clone()),
+            "{place_id}: {}",
+            guide.talk.scene
         );
         assert_eq!(
             guide.talk.first_line, None,
@@ -244,7 +507,7 @@ fn overland_villages_vary_residents_and_ground_conversations_in_place_facts() {
         "overland villages should not all put the same resident at the front: {guides:?}"
     );
 
-    // Suchitoto's conversation facts carry its local craft and character.
+    // Suchitoto's conversation facts carry its local craft, and what one has around there.
     let world_snap = look_around(&workspace);
     let suchitoto = world_snap
         .villages
@@ -259,9 +522,12 @@ fn overland_villages_vary_residents_and_ground_conversations_in_place_facts() {
         joined.contains("Suchitoto is known for blue dye."),
         "expected known_for in facts, got:\n{joined}"
     );
+    // The map's words for who lives there are no fact about the guide, whose scene says who they are.
+    assert!(!joined.contains("a dyer with blue hands"), "{joined}");
+    let area = workspace.config.areas().of(13.9, -89.0).unwrap();
     assert!(
-        joined.contains("a dyer with blue hands"),
-        "expected place who in facts, got:\n{joined}"
+        area.typical.iter().any(|one| joined.contains(one)),
+        "{joined}"
     );
 
     // Gazetteer-enriched chance places get their real town/POI names and distilled Wikipedia facts.
@@ -274,10 +540,7 @@ fn overland_villages_vary_residents_and_ground_conversations_in_place_facts() {
         .unwrap();
     assert_eq!(choapas_village.name, "Las Choapas");
     let choapas_guide = role(choapas_village, "guide");
-    assert_eq!(
-        choapas_guide.talk.scene, "{name} has something local to share.",
-        "enriched chance place should open on the local scene"
-    );
+    assert!(scenes.insert(choapas_guide.talk.scene.clone()));
     assert_eq!(choapas_guide.talk.first_line, None);
     let choapas_chat = talk(&workspace, &choapas_village.id, &choapas_guide.id);
     let choapas_facts = beginning(&workspace, &choapas_chat).facts.join("\n");
@@ -364,56 +627,6 @@ fn overland_stuck_villagers_avoid_repeating_scenes_across_villages() {
 }
 
 #[test]
-fn settle_tips_records_at_most_one_told_mark_per_conversation_on_goodbye_turn() {
-    let (_dir, workspace) = world();
-    let entered = enter(&workspace, "copan", None, Some(false));
-    thorns::clear(&workspace.connection, &entered.village_id, &["plaza"]);
-    let world_before = look_around(&workspace);
-    let village = world_before
-        .villages
-        .iter()
-        .find(|v| v.id == entered.village_id)
-        .unwrap();
-    let guide = role(village, "guide");
-    let chat = talk(&workspace, &village.id, &guide.id);
-
-    let replies = workspace.config.behavioral_shaping().visits.guide_replies;
-    for i in 1..=replies {
-        exchange(&workspace, &chat, &format!("t-once-{i}"), "Hola", "");
-    }
-    let after_goodbye = look_around(&workspace);
-    let told_count_after_goodbye = after_goodbye
-        .overland
-        .places
-        .iter()
-        .filter(|p| p.told.is_some())
-        .count();
-    assert_eq!(told_count_after_goodbye, 1);
-
-    // Extra Staying replies in the same conversation must NOT create additional `?` marks.
-    for extra in 1..=2 {
-        exchange(
-            &workspace,
-            &chat,
-            &format!("t-stay-{extra}"),
-            "Sí, gracias",
-            "",
-        );
-        let snap = look_around(&workspace);
-        let count = snap
-            .overland
-            .places
-            .iter()
-            .filter(|p| p.told.is_some())
-            .count();
-        assert_eq!(
-            count, 1,
-            "Staying turn {extra} must not create a second told mark"
-        );
-    }
-}
-
-#[test]
 fn planting_a_wilderness_flag_casts_least_met_travelers_and_grows_reach_as_they_clear() {
     let (_dir, workspace) = world();
     let planted = plant_flag(
@@ -443,7 +656,6 @@ fn planting_a_wilderness_flag_casts_least_met_travelers_and_grows_reach_as_they_
     assert_eq!(flag_village.kind, "flag");
     assert_eq!(flag_village.template_id, "wilderness-camp");
     assert_eq!(flag_village.npcs.len(), 3);
-    assert!(flag_village.npcs.iter().all(|n| n.within_reach));
 
     // Opening a conversation with a wilderness traveler must work without looking up a bundled region.
     let opened = crate::world::villagers::open_npc_conversation(

@@ -1,5 +1,6 @@
 import { ReadingTemplateContext } from '../../../components/reading/ReadingContext'
 import { useId, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { ReplyExplanation, AssistedReply, ReplyHelpKind } from '../../../generated/contracts'
 import { Markdown } from '../../../components/reading/Markdown'
 import { TargetMessage } from '../../../components/reading/TargetMessage'
@@ -14,7 +15,9 @@ import { ToolbarIcon } from '../../../components/controls/ToolbarIcon'
 
 /** Three independent help lanes; rendering and opening saved data never generate. */
 export function ReplyHelp({ graphTargets, brief, briefPending = false, onRequestBrief, onAsk, grammar, onExplainGrammar,
-  replies, starters, onSuggestReply, opened = [], busy, errors, onUse, lanes, onRetry, onInspect, inline = false }: {
+  replies, starters, onSuggestReply, opened = [], busy, errors, onUse, lanes, onRetry, onInspect, inline = false, place = null }: {
+  /** Where it lies once it is open, if that is somewhere else than its button. */
+  place?: HTMLElement | null
   graphTargets?: { brief?: Record<string, string>; grammar?: Record<string, string>; replies?: Record<string, string> }
   inline?: boolean
   lanes?: Record<ReplyHelpKind, HelpLane>
@@ -53,12 +56,14 @@ export function ReplyHelp({ graphTargets, brief, briefPending = false, onRequest
   const status = (kind: ReplyHelpKind, request: typeof explain, lane: HelpLane, label: string) => <HelpStatus lane={lane} pending={request.pending} failure={request.failure} label={label} onInspect={onInspect}
     onRetry={onRetry ? () => request.submit(() => onRetry(kind)) : undefined} />
   if (!brief && !briefPending && !onRequestBrief && !onExplainGrammar && !onSuggestReply && !errors.length && !grammar && !replies && !starters?.length && !lanes) return null
-  if (!inline && !open) return <div className="reply-help-folded">
-    <button type="button" className="reply-help-open" aria-expanded={false} aria-controls={id}
-      onClick={() => { setOpen(true); openBrief() }}><ToolbarIcon name="help" size={15} /><span>{tr("Help with this reply")}</span></button>
+  const name = tr("Help with this reply")
+  const folded = <div className="reply-help-folded">
+    <button type="button" className="reply-help-open" aria-label={name} title={name} aria-expanded={open} aria-controls={id}
+      onClick={() => { if (!open) openBrief(); setOpen(!open) }}><ToolbarIcon name="help" size={16} /></button>
   </div>
+  if (!inline && !open) return folded
 
-  return <section id={id} className="reply-help" aria-label={tr("Help with this reply")}>
+  const tray = <section id={id} className="reply-help" aria-label={name}>
     {inline && <button type="button" className="reply-help-open" aria-expanded={hintOpen} aria-controls={`${id}-hint`}
       onClick={() => { if (!hintOpen) openBrief(); setHintOpen(value => !value) }}><ToolbarIcon name="help" size={15} />{tr("Help understanding this message")}</button>}
     <div id={`${id}-hint`} hidden={inline && !hintOpen}>
@@ -116,6 +121,7 @@ export function ReplyHelp({ graphTargets, brief, briefPending = false, onRequest
 
     {errors.length > 0 && <ErrorDetails label={tr("Reply help")} errorKey={JSON.stringify(errors)}>{errors.join(' · ')}</ErrorDetails>}
   </section>
+  return place ? <>{folded}{createPortal(tray, place)}</> : tray
 }
 
 function HelpAction({ icon, label, request, controls }: {

@@ -24,7 +24,7 @@ export function MessageSkillAnalysis({ messageId, source, conversationId, graphT
   return <section className="xp-evidence-report message-skill-credit" aria-label={tr('Skills')}>
     <details><summary>{tr('Skills')} <span className="message-skill-credit-count">{tr.number(rows.length)}</span></summary>
     {rows.map(({ record, judgment, skill }) => <article {...graphTarget} className="practice-credit" key={`${record.attempt_id}:${skill.id}`}>
-      <header><strong>{tr(skill.label)}</strong></header>
+      <header className="one-row"><strong className="row-name">{tr(skill.label)}</strong></header>
       <ReadingLanguageScope language={record.target} variety={record.variety} explanation={record.native}>
         {(judgment.quotes.length ? judgment.quotes : [source]).map((quote, i) => <blockquote key={i}><TargetPhrase text={quote} /></blockquote>)}
       </ReadingLanguageScope>

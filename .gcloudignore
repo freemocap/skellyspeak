@@ -29,6 +29,7 @@ server/app/diagnostics/*
 !server/app/identity/auth_store.py
 !server/app/admission/__init__.py
 !server/app/admission/admission.py
+!server/app/admission/entry.py
 !server/app/admission/work_admission.py
 !server/app/inference/__init__.py
 !server/app/inference/grouped.py

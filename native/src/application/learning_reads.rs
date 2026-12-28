@@ -1,7 +1,7 @@
 //! Workspace-lifetime reuse of read-only learner display projections.
 use super::{workspace_version::Version, *};
 use crate::learning::{effort, learner::progression};
-use serde::{Serialize, de::DeserializeOwned};
+use serde::Serialize;
 
 #[derive(Default)]
 pub(super) struct Cache {
@@ -33,46 +33,58 @@ enum Selection<'a> {
 impl Application {
     // Selection and result type are paired only by the three entry points below.
     // Execution and credit publication continue to use authoritative store reads.
-    fn learning_read<T: Serialize + DeserializeOwned>(
+    fn learning_read<T: Serialize>(
         &self,
         selection: Selection<'_>,
         read: impl FnOnce(&Store) -> Result<T>,
-    ) -> Result<T> {
+    ) -> Result<Encoded> {
         let key = serde_json::to_string(&selection)?;
-        let (version, value) = {
-            let store = self.lock()?;
-            let version = Version::of(&store);
-            let cached = {
-                let mut cache = self.learning_reads.lock().map_err(|_| internal())?;
-                cache.observe(&version);
-                cache.values.get(&key)
-            };
-            if let Some(bytes) = cached {
-                drop(store);
-                return Ok(serde_json::from_slice(&bytes)?);
-            }
-            let value = read(&store)?;
-            (version, value)
+        // Asking which change was the last does not wait for whoever is writing.
+        let version = self.version()?;
+        let cached = {
+            let mut cache = self.learning_reads.lock().map_err(|_| internal())?;
+            cache.observe(&version);
+            cache.values.get(&key)
         };
-        // Encoding and warm decoding do not hold the workspace lock. Never
-        // install a projection if a write occurred while encoding it.
-        let bytes = serde_json::to_vec(&value)?;
-        let store = self.lock()?;
-        if Version::of(&store) == version {
+        if let Some(bytes) = cached {
+            return Encoded::known(&bytes);
+        }
+        let bytes = self.read(|store| Ok(serde_json::to_vec(&read(store)?)?))?;
+        let encoded = Encoded::known(&bytes)?;
+        // Whatever was written meanwhile may be in it already, which is no harm. An older state than this
+        // version cannot be.
+        if self.version()? == version {
             let mut cache = self.learning_reads.lock().map_err(|_| internal())?;
             cache.observe(&version);
             cache.values.insert(key, bytes);
         }
-        Ok(value)
+        Ok(encoded)
     }
 
-    pub(crate) fn read_skill_evidence(&self, target: &str) -> Result<serde_json::Value> {
-        self.learning_read(Selection::Evidence(target), |store| {
-            progression::snapshot(store, target)
-        })
+    pub(crate) fn read_skill_evidence(&self, target: &str) -> Result<Encoded> {
+        // Messages that are still being looked at are known where that happens. If one of them was finished in
+        // between, the two do not go together, and everything is read there.
+        let asked = std::cell::Cell::new(false);
+        let version = self.version()?;
+        let evidence = self.learning_read(Selection::Evidence(target), |store| {
+            progression::snapshot_with(store, target, &|turn, source| {
+                asked.set(true);
+                let running = self.lock()?;
+                running
+                    .graph_runtime
+                    .source_status(&running.connection, turn, source)
+            })
+        })?;
+        if asked.get() && self.version()? != version {
+            let store = self.lock()?;
+            let evidence = progression::snapshot(&store, target)?;
+            drop(store);
+            return Encoded::known(&serde_json::to_vec(&evidence)?);
+        }
+        Ok(evidence)
     }
 
-    pub(crate) fn read_language_totals(&self) -> Result<Vec<progression::LanguageTotals>> {
+    pub(crate) fn read_language_totals(&self) -> Result<Encoded> {
         self.learning_read(Selection::Totals, progression::language_totals)
     }
 
@@ -80,11 +92,29 @@ impl Application {
         &self,
         target: &str,
         conversation: Option<&str>,
-    ) -> Result<effort::EffortProgress> {
+    ) -> Result<Encoded> {
         self.learning_read(Selection::Effort(target, conversation), |store| {
             store.config.language(target)?;
             effort::read_scoped(&store.connection, target, conversation)
         })
+    }
+}
+
+/// An answer the way the screen gets it. It is written out once and not taken apart again on the way.
+pub(crate) struct Encoded(String);
+
+impl Encoded {
+    fn known(bytes: &[u8]) -> Result<Self> {
+        String::from_utf8(bytes.to_vec())
+            .map(Self)
+            .map_err(|_| internal())
+    }
+    pub(crate) fn response(self) -> tauri::ipc::Response {
+        tauri::ipc::Response::new(self.0)
+    }
+    #[cfg(test)]
+    pub(crate) fn decode<T: serde::de::DeserializeOwned>(&self) -> T {
+        serde_json::from_str(&self.0).unwrap()
     }
 }
 

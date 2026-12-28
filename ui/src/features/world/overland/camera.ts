@@ -1,6 +1,7 @@
-import { EARTH, KM, RAD, turned, type At } from '../../../domain/world/land'
-import { atSpot, seenAt } from './globe-painter'
-import { T, offPage, onPage, pageNear, type PageAt } from './page'
+import { EARTH,KM,turned,type At } from '../../../domain/world/land'
+import { atSpot,seenAt } from './globe-painter'
+import { clamp } from './motion'
+import { T,offPage,onPage,pageNear,type PageAt } from './page'
 
 /** One camera for both the globe and the overland map: one place `(lat, lon)`
  * and one scale `s` (device pixels per 15 km tile). */
@@ -18,6 +19,9 @@ export interface Viewport {
   width: number
   height: number
   ratio: number
+  /** The middle of what is not covered by a panel, in device pixels. */
+  cx: number
+  cy: number
   /** Scale at which the whole globe fits nicely in the viewport. */
   fit: number
   /** Minimum whole-number art pixel scale for the tiled overland map. */
@@ -26,35 +30,80 @@ export interface Viewport {
   kmax: number
 }
 
-export const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v))
+/** As many tiles of the overland map as fit across and down at the farthest. With more of them, nobody could
+ * tell a house from a bramble. */
+const MOST_TILES = { across: 62, down: 48 }
+/** How much closer one press of the button brings the globe, about. */
+const STEP = 2.1
+/** How small the globe can get, compared with all of it filling the window: a marble, with the sky around it. */
+const FARTHEST = 0.26
+/** From where to where, by how close it is to the first whole scale of the map one walks on, one gets from the globe to
+ * that map. The pictures of the places become those that they have on the map, and stay where they are, while the
+ * ground of the map comes in under them, the places on it, and at last trees and brambles. */
+export const PICTURES_GROW = [0.46, 0.68] as const
+export const GROUND_COMES = [0.66, 0.88] as const
+export const PLACES_COME = [0.7, 0.86] as const
+export const THINGS_COME = [0.78, 1] as const
 
-export function measureViewport(cssWidth: number, cssHeight: number, devicePixelRatio = 1): Viewport {
+/** How much of the window panels lie over, from each side and in CSS pixels. */
+export interface Covered { left: number; right: number; top: number; bottom: number }
+export const NOTHING: Covered = { left: 0, right: 0, top: 0, bottom: 0 }
+
+/** A panel lies over the map: which part is covered if the globe goes where it has the most room, beside it or above. */
+export function roomBeside(all: DOMRect, over: DOMRect): Covered {
+  const ways: [number, Covered][] = [
+    [Math.min(all.right - over.right, all.height), { ...NOTHING, left: over.right - all.left }],
+    [Math.min(over.left - all.left, all.height), { ...NOTHING, right: all.right - over.left }],
+    [Math.min(over.top - all.top, all.width), { ...NOTHING, bottom: all.bottom - over.top }],
+    [Math.min(all.bottom - over.bottom, all.width), { ...NOTHING, top: over.bottom - all.top }],
+  ]
+  return ways.reduce((best, way) => way[0] > best[0] ? way : best)[1]
+}
+
+/** How large a pixel of the globe is, in pixels of the screen. There are about half a million of them at most. */
+export const globeGrain = (width: number, height: number, ratio: number): number => Math.max(Math.ceil(ratio * 0.75), Math.ceil(Math.sqrt(width * height / 520000)))
+/** How many pixels of its own the map needs for each CSS pixel to look the same. */
+const ENOUGH = 1.75
+/** How many it has. A pixel of the globe is three of the screen's on a phone, and the map draws it as two that are larger:
+ * nobody can see that, and it takes less than half of the memory. */
+export function sharpness(cssWidth: number, cssHeight: number, devicePixelRatio = 1): number {
+  const ratio = devicePixelRatio || 1, grain = globeGrain(cssWidth * ratio, cssHeight * ratio, ratio)
+  return ratio * Math.min(grain, Math.ceil(grain * ENOUGH / ratio)) / grain
+}
+
+export function measureViewport(cssWidth: number, cssHeight: number, devicePixelRatio = 1, covered: Covered = NOTHING): Viewport {
   const ratio = devicePixelRatio || 1
   const width = Math.max(1, Math.round(cssWidth * ratio))
   const height = Math.max(1, Math.round(cssHeight * ratio))
-  const fit = 0.43 * Math.min(width, height) / ROUND
+  const [left, right, top, bottom] = [covered.left * ratio, covered.right * ratio, covered.top * ratio, covered.bottom * ratio]
+  const fit = 0.43 * Math.min(width - left - right, height - top - bottom) / ROUND
   let kmin = 1
   while (
-    width / (T * kmin) > 124
-    || height / (T * kmin) > 72
+    width / (T * kmin) > MOST_TILES.across
+    || height / (T * kmin) > MOST_TILES.down
     || (width * height) / (kmin * kmin) > 1.75e6
     || kmin < Math.floor(ratio * 0.8)
   ) {
     kmin += 1
   }
-  const kmax = Math.max(6, Math.round(5 * ratio))
-  return { width, height, ratio, fit, kmin, kmax }
+  const kmax = Math.max(6, kmin + 2, Math.round(5 * ratio))
+  return { width, height, ratio, cx: (left + width - right) / 2, cy: (top + height - bottom) / 2, fit, kmin, kmax }
 }
 
 /** Scale where the tiled overland map begins (1x at kmin). */
 export const baseScale = (vp: Viewport): number => T * vp.kmin
 
-/** Discrete zoom stops: smooth exponential stops on the globe, then whole-number pixel
- * multiples on the overland map. */
+/** From how far away, and from how close, one can look. */
+export const farthest = (vp: Viewport): number => vp.fit * FARTHEST
+export const closest = (vp: Viewport): number => T * vp.kmax
+
+/** Where the buttons stop: two steps away from the globe, even steps down to the overland map, then whole-number pixel
+ * multiples on it. The wheel, and two fingers, stop wherever somebody wants. */
 export function zoomStops(vp: Viewport): number[] {
-  const list: number[] = []
+  const list: number[] = [farthest(vp), farthest(vp) / Math.sqrt(FARTHEST)]
   const base = baseScale(vp)
-  for (let s = vp.fit; s < base * 0.62; s *= 2.15) list.push(s)
+  const steps = Math.max(1, Math.round(Math.log(base / vp.fit) / Math.log(STEP)))
+  for (let nth = 0; nth < steps; nth += 1) list.push(vp.fit * (base / vp.fit) ** (nth / steps))
   for (let k = vp.kmin; k <= vp.kmax; k += k < 3 * vp.ratio ? 1 : Math.max(1, Math.round(vp.ratio))) {
     list.push(T * k)
   }
@@ -67,15 +116,19 @@ export function nextZoomStop(vp: Viewport, current: number, way: 1 | -1): number
   return [...list].reverse().find(s => s < current * 0.98) ?? list[0]
 }
 
-export function snapZoom(vp: Viewport, current: number): number | null {
-  const base = baseScale(vp)
-  const list = zoomStops(vp)
-  if (current >= base * 0.8) {
-    return list.reduce((a, b) => (Math.abs(Math.log(b / current)) < Math.abs(Math.log(a / current)) ? b : a))
-  }
-  if (current > base * 0.6) return base
-  return null
+/** Where the zoom comes to rest by itself once nobody moves it, if that is anywhere else than where it is. Halfway
+ * between the globe and the map one would go on seeing both. And where the pixels of the map are nearly whole ones, they
+ * become whole, so little that nobody sees it move. */
+export function restingZoom(vp: Viewport, current: number): number | null {
+  const base = baseScale(vp), close = current / base
+  if (close > GROUND_COMES[0] && close < 1) return base * (close > 0.8 ? 1 : GROUND_COMES[0])
+  if (close < 1) return null
+  const whole = T * clamp(Math.round(current / T), vp.kmin, vp.kmax)
+  return Math.abs(Math.log(whole / current)) < 0.07 ? whole : null
 }
+
+/** Whether all of the globe is to be seen, and about as large as it can be. */
+export const isWhole = (vp: Viewport, s: number): boolean => Math.abs(Math.log(s / vp.fit)) < 0.22
 
 /** Whether the camera is currently using flat overland projection rather than the sphere. */
 export function isFlat(vp: Viewport, s: number, hasSheet: boolean): boolean {
@@ -84,8 +137,8 @@ export function isFlat(vp: Viewport, s: number, hasSheet: boolean): boolean {
 
 /** Screen pixel `(px, py)` (in device pixels) to geographic coordinates, or null in space. */
 export function geoAt(vp: Viewport, cam: Camera, sheetAt: PageAt | null, px: number, py: number): At | null {
-  const dx = (px - vp.width / 2) / cam.s
-  const dy = (py - vp.height / 2) / cam.s
+  const dx = (px - vp.cx) / cam.s
+  const dy = (py - vp.cy) / cam.s
   if (!isFlat(vp, cam.s, sheetAt !== null)) {
     return atSpot(cam, dx / ROUND, dy / ROUND)
   }
@@ -103,12 +156,12 @@ export function projectPoint(
 ): { x: number; y: number; front: number } {
   if (!isFlat(vp, cam.s, sheetAt !== null)) {
     const p = seenAt(cam, at)
-    return { x: vp.width / 2 + p.x * ROUND * cam.s, y: vp.height / 2 + p.y * ROUND * cam.s, front: p.front }
+    return { x: vp.cx + p.x * ROUND * cam.s, y: vp.cy + p.y * ROUND * cam.s, front: p.front }
   }
   const p = sheetAt ?? pageNear(cam.lat, cam.lon)
   const c = onPage(p, cam.lat, cam.lon)
   const q = onPage(p, at.lat, at.lon)
-  return { x: vp.width / 2 + (q.x - c.x) * cam.s, y: vp.height / 2 + (q.y - c.y) * cam.s, front: 1 }
+  return { x: vp.cx + (q.x - c.x) * cam.s, y: vp.cy + (q.y - c.y) * cam.s, front: 1 }
 }
 
 /** Adjusts `cam` so geographic point `at` stays directly under device pixel `(px, py)`. */
@@ -121,9 +174,40 @@ export function pinPoint(vp: Viewport, cam: Camera, sheetAt: PageAt | null, at: 
   }
 }
 
-/** Normalized 0..1 zoom gauge position (log scale from whole globe to closest overland). */
+/** So much room there is for somebody at the edges of the picture, in CSS pixels. They are taller than wide. */
+const ROOM = { side: 34, top: 76, bottom: 26 }
+/** How close to the edge of the globe they may come, as a part of its radius. */
+const LIMB = 0.995
+
+/** Where somebody on the globe is on the screen, and how far across and down from where all of them would be in it. */
+function strays(vp: Viewport, cam: Camera, at: At, under: Covered): { x: number; y: number; dx: number; dy: number; front: number } {
+  const { x, y, front } = projectPoint(vp, cam, null, at)
+  const [left, right] = [(under.left + ROOM.side) * vp.ratio, vp.width - (under.right + ROOM.side) * vp.ratio]
+  const [top, bottom] = [(under.top + ROOM.top) * vp.ratio, vp.height - (under.bottom + ROOM.bottom) * vp.ratio]
+  const [across, down] = [clamp(x, left, Math.max(left, right)) - vp.cx, clamp(y, top, Math.max(top, bottom)) - vp.cy]
+  const within = Math.min(1, LIMB * ROUND * cam.s / Math.max(1, Math.hypot(across, down)))
+  return { x, y, dx: x - vp.cx - across * within, dy: y - vp.cy - down * within, front }
+}
+/** How far somebody on the globe is out of the picture, in pixels: 0 where all of them is in it. */
+export function outOfPicture(vp: Viewport, cam: Camera, at: At, under: Covered): number {
+  const { dx, dy, front } = strays(vp, cam, at, under)
+  return front > 0 ? Math.hypot(dx, dy) : Infinity
+}
+/** Turns the globe along with somebody who leaves the picture or goes behind the globe, no further than it takes to have
+ * them in it again. Says whether there is still something left to do. */
+export function turnAlong(vp: Viewport, cam: Camera, at: At, under: Covered, dt: number): boolean {
+  const { x, y, dx, dy, front } = strays(vp, cam, at, under), share = Math.exp(-dt * 6) - 1
+  if (front <= 0 || Math.hypot(dx, dy) < vp.ratio) return false
+  pinPoint(vp, cam, null, at, x + dx * share, y + dy * share)
+  return true
+}
+
+/** How near one is: 0 where all of the globe is in sight, and 1 on the map that one walks on. */
+export const nearness = (vp: Viewport, s: number): number => clamp(Math.log(s / vp.fit) / Math.log(baseScale(vp) / vp.fit), 0, 1)
+
+/** Normalized 0..1 zoom gauge position (log scale from as far as one can get to the closest overland). */
 export function zoomMeter(vp: Viewport, s: number): number {
-  return clamp(Math.log(s / vp.fit) / Math.log((T * vp.kmax) / vp.fit), 0, 1)
+  return clamp(Math.log(s / farthest(vp)) / Math.log(closest(vp) / farthest(vp)), 0, 1)
 }
 
 /** Standard landing zoom scale when arriving at an overland region. */
@@ -131,5 +215,3 @@ export function landingScale(vp: Viewport): number {
   return T * clamp(Math.max(vp.kmin + 1, Math.round(Math.min(vp.width / 620, vp.height / 400))), vp.kmin, vp.kmax)
 }
 
-export const soft = (t: number): number => t * t * (3 - 2 * t)
-export const radLonScale = (lat: number): number => Math.max(0.1, Math.cos(lat * RAD))

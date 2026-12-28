@@ -1,11 +1,14 @@
 //! Reads the whole town game as one snapshot. Nothing here writes.
+use super::guests::{self, GUEST};
 use super::here::Here;
-use super::scenes::{Playing, Telling};
+use super::scenes::{Ends, Playing, Telling};
 use super::*;
-use crate::configuration::Registry;
+use crate::configuration::{Registry, world::LocationRole};
+use crate::learning::learner::pacing::record::Spot;
 use crate::model::{AppError, ErrorCode, Result};
 use rusqlite::{Connection, OptionalExtension, Row, params, types::Type};
 use serde::de::DeserializeOwned;
+use std::collections::HashMap;
 
 const RECENT_LEDGER_LIMIT: i64 = 50;
 
@@ -101,32 +104,48 @@ fn read_talk(
     telling: &Telling<'_>,
     playing: &Playing<'_>,
     visits: &[visits::Recorded],
-    difficulty: &Difficulty,
+    held: &Held<'_>,
     usual: Option<u32>,
 ) -> Result<TalkView> {
     let current = telling.current(playing.inside);
     let besides = current.map(|visit| visit.conversation.as_str());
     let open = current.is_some_and(|visit| visit.started);
+    let now = match besides {
+        Some(conversation) => pace::now(db, held.config, held.spot, Some(conversation))?,
+        None => held.at_first.clone(),
+    };
     let said = besides.map_or_else(
         || Ok(Vec::new()),
         |conversation| visits::said(db, conversation, None),
     )?;
     let first = visits::had(visits, besides) == 0;
-    let (answers, asks_for_wares) = playing.answers(&said, current.and_then(|visit| visit.length));
-    // Once it is over it can still be on screen, until the learner walks away.
+    let ends = current.map(Ends::from).unwrap_or_default();
+    let (answers, asks_for_wares) = playing.answers(&said, ends);
+    // Once it is a whole one it can still be on screen, until the learner walks away.
     let last = current.or_else(|| telling.last(playing.inside));
+    let onward = match last.filter(|visit| visit.onward) {
+        Some(visit) => {
+            let said = visits::said(db, &visit.conversation, None)?;
+            let playing = telling.during(&visit.conversation)?;
+            playing.answers(&said, Ends::from(visit)).0
+        }
+        None => Vec::new(),
+    };
     Ok(TalkView {
         scene: playing.scene.title.clone(),
         inside: playing.inside,
         shows: playing.scene.shows.clone(),
         first_line: playing
-            .written(difficulty, first)
+            .written(&now.level, first)
             .filter(|_| !open)
             .map(str::to_owned),
         answers,
+        onward,
         wares: playing.wares.clone(),
         asks_for_wares,
         open,
+        level: now.level,
+        asks: now.asks,
         replies: last.map_or(usual, |visit| visit.length),
         understood: last.map_or(Ok(0), |visit| {
             db.query_row(
@@ -138,11 +157,19 @@ fn read_talk(
     })
 }
 
+/// How talks in a village are held, unless one that is going on is held differently.
+struct Held<'a> {
+    config: &'a Registry,
+    spot: Spot<'a>,
+    at_first: pace::Now,
+}
+
 fn read_npcs(
     db: &Connection,
     config: &Registry,
     village: &VillageView,
     here: &Here,
+    held: &Held<'_>,
 ) -> Result<Vec<VillageNpcView>> {
     let resident = |villager: &str| {
         config
@@ -165,9 +192,9 @@ fn read_npcs(
         .prepare(
             "SELECT id,template_npc_id,slot_id,role,display_name,personality_seed,contact_id,
                     friendship_xp,story_hooks_json,last_visited_at,look_json,romanized_name
-             FROM village_npcs WHERE village_id=?1 ORDER BY slot_id,id",
+             FROM village_npcs WHERE village_id=?1 AND role<>?2 ORDER BY slot_id,id",
         )?
-        .query_map([&village.id], |r| {
+        .query_map([village.id.as_str(), GUEST], |r| {
             Ok((
                 r.get::<_, String>(0)?,
                 r.get::<_, String>(1)?,
@@ -215,15 +242,20 @@ fn read_npcs(
                 .filter(|_| person.name == display_name)
         };
         let own = here.place(&slot_id);
+        let who = visits::Who {
+            role: &role,
+            id: &template_npc_id,
+            home: &slot_id,
+        };
         let visits = contact_id.as_deref().map_or_else(
             || Ok(Vec::new()),
-            |contact| visits::recorded(db, config, contact, &role, own),
+            |contact| visits::recorded(db, config, here, contact, who),
         )?;
         let telling = Telling::new(config, here, &template_npc_id, &slot_id, &visits)?;
         let free = own.is_some_and(|place| !place.closed());
-        let usual = free.then(|| visits::length(config, &role));
         let read = |playing: &Playing<'_>| {
-            read_talk(db, &telling, playing, &visits, &village.difficulty, usual)
+            let usual = free.then(|| visits::length(config, &role, Some(&playing.scene.id)));
+            read_talk(db, &telling, playing, &visits, held, usual)
         };
         let talk = read(&telling.next_anywhere(false)?)?;
         let room = telling
@@ -236,12 +268,12 @@ fn read_npcs(
             .wish_of(&template_npc_id)
             .is_some_and(|wish| here.decision(&wish.id).is_none());
         npcs.push(VillageNpcView {
+            guest: None,
             romanized_name,
             hearts: friendship_xp / per_heart,
             friendship_xp,
             free,
             asks: free && undecided,
-            within_reach: thorns::within_reach(&here.places, &slot_id),
             talk,
             room,
             clears: thorns::next(config, &here.places, &slot_id).map(|place| place.slot.clone()),
@@ -259,6 +291,74 @@ fn read_npcs(
         });
     }
     Ok(npcs)
+}
+
+/// Whoever sits at the tables of the café, from chair to chair. They are among the people of the village for as long as they
+/// are there, whether they have been talked with or not.
+fn read_guests(
+    db: &Connection,
+    config: &Registry,
+    village: &VillageView,
+    here: &Here,
+    held: &Held<'_>,
+) -> Result<Vec<VillageNpcView>> {
+    let cafe = here
+        .places
+        .iter()
+        .find(|place| place.role == LocationRole::Cafe);
+    let Some(home) = cafe.map(|place| place.slot.as_str()) else {
+        return Ok(Vec::new());
+    };
+    let per_heart = config.behavioral_shaping().growth.friendship_xp_per_heart;
+    let there = here.guests.iter().filter(|guest| guest.seat.is_some());
+    there
+        .map(|guest| {
+            let id = guests::id(&village.id, &guest.person);
+            let met: Option<(Option<String>, u32, Option<String>)> = db
+                .query_row(
+                    "SELECT contact_id,friendship_xp,last_visited_at FROM village_npcs WHERE id=?1",
+                    [&id],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                )
+                .optional()?;
+            let (contact_id, friendship_xp, last_visited_at) = met.unwrap_or_default();
+            let who = visits::Who {
+                role: GUEST,
+                id: &guest.person,
+                home,
+            };
+            let visits = contact_id.as_deref().map_or_else(
+                || Ok(Vec::new()),
+                |contact| visits::recorded(db, config, here, contact, who),
+            )?;
+            let telling = Telling::new(config, here, &guest.person, home, &visits)?;
+            let playing = telling.next_anywhere(true)?;
+            let usual = visits::length(config, GUEST, Some(&playing.scene.id));
+            let talk = read_talk(db, &telling, &playing, &visits, held, Some(usual))?;
+            Ok(VillageNpcView {
+                slot_id: home.to_owned(),
+                template_npc_id: guest.person.clone(),
+                role: GUEST.to_owned(),
+                guest: guest.view(),
+                display_name: guest.name.clone(),
+                romanized_name: guest.romanized_name.clone(),
+                look: guest.look.clone(),
+                personality_seed: String::new(),
+                contact_id,
+                friendship_xp,
+                hearts: friendship_xp / per_heart,
+                free: true,
+                room: Some(talk.clone()),
+                talk,
+                asks: false,
+                clears: None,
+                story_hooks: Vec::new(),
+                last_visited_at,
+                visits: visits::had(&visits, None),
+                id,
+            })
+        })
+        .collect()
 }
 
 fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Vec<VillageView>> {
@@ -291,6 +391,7 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
                 // These are read below, from the visits so far and from what stands open.
                 difficulty: Difficulty::AbsoluteZero,
                 next_difficulty: None,
+                pace: pace::PaceView::default(),
                 flavor: json(r, 10)?,
                 created_at: r.get(11)?,
                 last_visited_at: r.get(12)?,
@@ -303,10 +404,23 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    let mut language_levels: std::collections::HashMap<String, (Difficulty, Option<Difficulty>)> =
-        std::collections::HashMap::new();
+    // Villages where the same is spoken share all of this.
+    let mut spoken: HashMap<(String, String), (pace::Now, Option<Difficulty>, pace::PaceView)> =
+        HashMap::new();
     for village in &mut villages {
         let here = Here::look(db, config, &village.id)?;
+        // What somebody at a sight talks about stands beside them. Out in the wild that is decided once, with the flag;
+        // here everybody tells what has been told least, until they have begun.
+        if here.kind == "sight" {
+            let beside = here.homes.iter().filter_map(|home| {
+                let story = super::scenes::outdoors(config, &here, home)?;
+                Some((home.clone(), story.prop().into()))
+            });
+            let props: serde_json::Map<String, serde_json::Value> = beside.collect();
+            if let Some(flavor) = village.flavor.as_object_mut() {
+                flavor.insert("props".into(), props.into());
+            }
+        }
         village.buildings = read_buildings(db, &village.id, &here)?;
         village.awake = thorns::awake(&here.places);
         village.loosened = thorns::loosened(db, config, learner, &village.id)?;
@@ -318,21 +432,35 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
                 option: decision.option.clone(),
             })
             .collect();
-        let (difficulty, next_difficulty) =
-            if let Some(cached) = language_levels.get(&village.language_id) {
-                cached.clone()
+        let (language, variety) = (village.language_id.clone(), village.variety_id.clone());
+        let spot = Spot {
+            learner,
+            language: &language,
+            variety: &variety,
+        };
+        let key = (language.clone(), variety.clone());
+        if !spoken.contains_key(&key) {
+            let now = pace::at_first(db, config, spot)?;
+            // Whoever is followed is not asked whether it may be harder: it gets harder.
+            let next = if now.follows {
+                None
             } else {
-                let difficulty = villagers::level(db, config, learner, &village.language_id)?;
-                let next = levels::next(db, config, learner, &village.language_id, &difficulty)?;
-                language_levels.insert(
-                    village.language_id.clone(),
-                    (difficulty.clone(), next.clone()),
-                );
-                (difficulty, next)
+                levels::next(db, config, learner, &language, &now.level)?
             };
-        village.difficulty = difficulty;
-        village.next_difficulty = next_difficulty;
-        village.npcs = read_npcs(db, config, village, &here)?;
+            spoken.insert(key.clone(), (now, next, pace::view(db, config, spot)?));
+        }
+        let (now, next, view) = spoken[&key].clone();
+        village.difficulty = now.level.clone();
+        village.next_difficulty = next;
+        village.pace = view;
+        let held = Held {
+            config,
+            spot,
+            at_first: now,
+        };
+        let guests = read_guests(db, config, village, &here, &held)?;
+        village.npcs = read_npcs(db, config, village, &here, &held)?;
+        village.npcs.extend(guests);
     }
     Ok(villages)
 }

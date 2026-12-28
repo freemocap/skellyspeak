@@ -1,5 +1,5 @@
-import type { LinesToPick, WordsToBuild } from '../../src/generated/contracts'
-import { wordsToBuild } from './words-to-build'
+import type { LinesToPick, SuggestedReply, WordKind, WordsToBuild } from '../../src/generated/contracts'
+import { word, wordsToBuild, type Entry } from './words-to-build'
 
 /** Lines and words to answer an offer of something to eat or drink, for tests and previews. The model that plays the
  * partners wrote them; see docs/notes/town-game-transition/answering-without-a-microphone. */
@@ -153,4 +153,33 @@ export const ANSWER_LINES: Record<string, { pick: LinesToPick; build: WordsToBui
       ],
     }),
   },
+}
+
+/** What lies there besides those, where somebody gets as many words as there can be. */
+const MORE: Record<string, Partial<Record<WordKind, readonly Entry[]>>> = {
+  spanish: {
+    doing: ['estar | to be (how, where) > estoy | I am · estás | you are · está | he, she, it is', 'poder | can > puedo | I can · puedes | you can', 'venir | to come > vengo | I come · vienes | you come', 'trabajar | to work > trabajo | I work · trabajas | you work'],
+    thing: ['agua | water', 'chocolate caliente | hot chocolate', 'mesa | table > mesa | table · mesas | tables', 'cuchara | spoon', 'servilleta | napkin'],
+    quality: ['mañana | tomorrow', 'aquí | here', 'muy | very', 'despacio | slowly', 'demasiado | too much'],
+    small: ['tu | your > tu | your (one) · tus | your (several)', 'y | and', 'pero | but'],
+    phrase: ['hola | hello', 'buenos días | good morning', 'perdón | sorry', 'claro que sí | of course', 'hasta luego | see you later'],
+  },
+  arabic: {
+    doing: ['إِجَا | ijā | to come > بِيجِي | biyijī | he comes · بْتِيجِي | btījī | she comes', 'فِيِّي | fiyyī | I can', 'عِنْدِي | ‘indī | I have > عِنْدِي | ‘indī | I have · عِنْدَك | ‘indak | you have (man)', 'اِشْتَغَل | ishtaghal | to work'],
+    thing: ['مَيّ | mayy | water', 'سُكَّر | sukkar | sugar', 'طَاوْلِة | ṭāwlih | table', 'مَعْلَقَة | ma‘la’ah | spoon'],
+    quality: ['هَلَّأ | halla’ | now', 'بُكْرَا | bukrā | tomorrow', 'عَلَى مَهْل | ‘alā mahl | slowly', 'طَيِّب | ṭayyib | good, tasty'],
+    small: ['وَ | wa | and', 'بَسّ | bass | but, only', 'بِدُون | bidūn | without', 'وِين | wēn | where'],
+    phrase: ['مَرْحَبَا | marḥabā | hello', 'صَبَاح الخِير | ṣabāḥ il-khēr | good morning', 'آسِف | āsif | sorry', 'أَكِيد | akīd | of course', 'مَعَ السَّلَامِة | ma‘ is-salāmih | goodbye'],
+  },
+}
+/** The first word of every other line to pick from, as something that was looked up earlier in the talk: such a line is put
+ * together in another way than one of which nothing is known, and has to look the same. */
+export const knownWords = (language: string): SuggestedReply[] => (ANSWER_LINES[language]?.pick.lines ?? []).filter((_, nth) => nth % 2 === 1).map(({ text }) => {
+  const [first] = /[\p{L}\p{M}]+/u.exec(text)!
+  return { text: first, segments: [{ start: 0, end: first.length, kind: 'gloss', gloss: 'looked up before' }] }
+})
+/** As many words as somebody can get, eight to ten of every kind, for looking at whether they have room. */
+export const everyWord = (language: string): WordsToBuild => {
+  const { build } = ANSWER_LINES[language]
+  return { ...build, words: [...build.words, ...Object.entries(MORE[language] ?? {}).flatMap(([kind, entries]) => entries.map(entry => word(kind as WordKind, entry)))] }
 }

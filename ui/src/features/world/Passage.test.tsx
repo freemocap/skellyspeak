@@ -1,67 +1,88 @@
 // @vitest-environment jsdom
 import { act, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it } from 'vitest'
 import { Passage, type Heading, type PassageHandle } from './Passage'
 
-const HOME: Heading = { name: 'Oaxaca Valley', language: { text: 'Spanish', tag: 'en' }, night: false }
-const AWAY: Heading = { name: 'Cedar Lanes', language: { text: 'Japanese', tag: 'en' }, night: true }
+const HOME: Heading = { name: 'Oaxaca Valley', language: { text: 'Spanish', tag: 'en' } }
+const AWAY: Heading = { name: 'Cedar Lanes', language: { text: 'Japanese', tag: 'en' } }
 
 /** jsdom animates nothing: these say what was set going, and finish when told to. */
-interface Moving { on: Element; from: Keyframe; to: Keyframe; delay: number; finish: () => void; cancelled: boolean }
+interface Moving { on: Element; from: Keyframe; to: Keyframe; finish: () => void; stop: () => void; cancelled: boolean }
 let moving: Moving[]
 beforeEach(() => {
   moving = []
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
-  Element.prototype.animate = function (this: Element, frames: Keyframe[], options: KeyframeAnimationOptions) {
-    const one: Moving = { on: this, from: frames[0], to: frames[1], delay: Number(options.delay ?? 0), finish: () => {}, cancelled: false }
+  Element.prototype.animate = function (this: Element, frames: Keyframe[]) {
+    const one: Moving = { on: this, from: frames[0], to: frames[1], finish: () => {}, stop: () => {}, cancelled: false }
     moving.push(one)
-    return { finished: new Promise<void>(done => { one.finish = done }), cancel: () => { one.cancelled = true } } as unknown as Animation
+    return { finished: new Promise<void>((done, stop) => { one.finish = done; one.stop = () => stop(new Error('cancelled')) }), cancel: () => { one.cancelled = true; one.stop() } } as unknown as Animation
   }
 })
-afterEach(() => { vi.restoreAllMocks(); Reflect.deleteProperty(Element.prototype, 'animate'); delete document.documentElement.dataset.motion })
+afterEach(() => { Reflect.deleteProperty(Element.prototype, 'animate'); delete document.documentElement.dataset.motion })
 
 function open(first: Heading | null = HOME) {
   const ref = createRef<PassageHandle>()
-  render(<Passage ref={ref} first={first} />)
-  return { passage: ref.current!, root: document.querySelector<HTMLElement>('.passage')! }
+  render(<div><section className="world-scene" /><Passage ref={ref} first={first} /></div>)
+  return { passage: ref.current!, root: document.querySelector<HTMLElement>('.passage')!, scene: document.querySelector<HTMLElement>('.world-scene')! }
 }
-const settle = async () => { await act(async () => { moving.forEach(one => one.finish()) }) }
-const bank = (one: Moving) => [...one.on.classList].filter(name => name !== 'cloud-bank').join(' ')
+const settle = async () => { await act(async () => { moving.forEach(one => one.finish()); moving = [] }) }
+const scaleOf = (scene: Element) => { const one = moving.find(({ on }) => on === scene)!; return [Number(one.from.scale), Number(one.to.scale)] }
 
-it('starts closed over the first scene, so nothing half drawn shows', () => {
+it('starts in the dark over the first scene, so nothing half drawn shows', () => {
   const { root } = open()
   expect(root.dataset.state).toBe('closed')
   expect(screen.getByRole('status')).toHaveTextContent('Oaxaca ValleySpanish')
 })
 
-it('closes from both sides, the far bank first, and stays closed while the next scene is drawn', async () => {
-  const { passage, root } = open()
+it('comes closer all the way in, and stays dark while the next scene is drawn', async () => {
+  const { passage, root, scene } = open()
   let covered = false
   await act(async () => { void passage.cover(AWAY).then(() => { covered = true }) })
   expect(root.dataset.state).toBe('closing')
-  expect(moving.map(bank)).toEqual(['far left', 'far right', 'near left', 'near right'])
-  expect(moving.map(one => one.delay)).toEqual([...moving.map(one => one.delay)].sort((a, b) => a - b))
-  for (const { from, to } of moving) { expect(from.transform).toMatch(/translateX\(-?104%\)/); expect(to.transform).toBe('none') }
   expect(covered).toBe(false)
-  // The clouds take the light of where the learner is headed.
   expect(screen.getByRole('status')).toHaveTextContent('Cedar LanesJapanese')
-  expect(root.dataset.night).toBe('')
+  const [from, to] = scaleOf(scene)
+  expect(from).toBe(1)
+  expect(to).toBeGreaterThan(1)
+  const before = [...moving]
   await settle()
   expect(covered).toBe(true)
   expect(root.dataset.state).toBe('closed')
-  expect(moving.every(one => one.cancelled)).toBe(true)
-})
-
-it('parts again to the side each bank came from, the near bank first', async () => {
-  const { passage, root } = open()
+  expect(before.every(one => one.cancelled)).toBe(true)
+  // The next one goes on growing.
   await act(async () => { void passage.clear() })
   expect(root.dataset.state).toBe('opening')
-  for (const one of moving) expect(one.to.transform).toBe(bank(one).endsWith('left') ? 'translateX(-104%)' : 'translateX(104%)')
-  const waits = Object.fromEntries(moving.map(one => [bank(one), one.delay]))
-  expect(Math.max(waits['near left'], waits['near right'])).toBeLessThan(Math.min(waits['far left'], waits['far right']))
+  const [small, whole] = scaleOf(scene)
+  expect(small).toBeLessThan(1)
+  expect(whole).toBe(1)
   await settle()
   expect(root.dataset.state).toBe('open')
+})
+
+it('gets farther away all the way out', async () => {
+  const { passage, scene } = open()
+  await act(async () => { void passage.cover({ ...AWAY, farther: true }) })
+  expect(scaleOf(scene)[1]).toBeLessThan(1)
+  await settle()
+  await act(async () => { void passage.clear() })
+  expect(scaleOf(scene)[0]).toBeGreaterThan(1)
+  await settle()
+  // The way back in is one closer again.
+  await act(async () => { void passage.cover(HOME) })
+  expect(scaleOf(scene)[1]).toBeGreaterThan(1)
+})
+
+it('turns around for whoever is quicker than it, and never shows what is not drawn yet', async () => {
+  const { passage, root } = open()
+  await act(async () => { void passage.clear() })
+  const slow = [...moving]
+  moving = []
+  let covered = false
+  await act(async () => { void passage.cover(AWAY).then(() => { covered = true }) })
+  expect(slow.every(one => one.cancelled)).toBe(true)
+  expect([root.dataset.state, covered]).toEqual(['closing', false])
+  await settle()
+  expect([root.dataset.state, covered]).toEqual(['closed', true])
 })
 
 it('only fades when motion is reduced', async () => {

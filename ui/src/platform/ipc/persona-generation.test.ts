@@ -1,5 +1,5 @@
-import { beforeEach, expect, it, vi } from 'vitest'
-import { beginPersonaGeneration, runPersonaGeneration, cancelPersonaGeneration } from './workspace'
+import { beforeEach,expect,it,vi } from 'vitest'
+import { beginPersonaGeneration,runPersonaGeneration,cancelPersonaGeneration } from './workspace'
 
 const native = vi.hoisted(() => ({ invoke: vi.fn() }))
 vi.mock('./native', () => ({ invoke: native.invoke }))
@@ -21,9 +21,3 @@ it('runs and cancels only the admitted generation ID', async () => {
   expect(native.invoke).toHaveBeenLastCalledWith('cancel_persona_generation', { generationId: 'generation' })
 })
 
-it('reads global generation metadata without a generation command', async () => {
-  native.invoke.mockResolvedValue({ revision: 1, attempts: [], usage: { attempts: 0, inputTokens: 0, outputTokens: 0, unknownUsage: 0 } })
-  const { readPersonaGenerationActivity } = await import('./workspace')
-  await readPersonaGenerationActivity()
-  expect(native.invoke).toHaveBeenCalledExactlyOnceWith('get_persona_generation_activity')
-})

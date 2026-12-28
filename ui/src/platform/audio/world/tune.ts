@@ -65,7 +65,7 @@ const DRUM_OF: Record<string, Drum> = { D: 'dum', T: 'tek', s: 'shake', c: 'clap
 export const strokesOf = (drums: string): { at: number; drum: Drum }[] =>
   [...drums].flatMap((letter, at) => DRUM_OF[letter] ? [{ at, drum: DRUM_OF[letter] }] : [])
 
-/** How a tune is told: first only its chords, then the melody, then everybody, once more
- * quietly, and then it leaves the village to itself for a while. */
-export const PASSES = ['chords', 'melody', 'everybody', 'melody', 'rest'] as const
+/** How a tune is told: the melody first, so that a place can be told by its music right away, then everybody, then a
+ * few bars of only its chords, the melody once more, and then it leaves the village to itself for a while. */
+export const PASSES = ['melody', 'everybody', 'chords', 'melody', 'rest'] as const
 export type Pass = (typeof PASSES)[number]

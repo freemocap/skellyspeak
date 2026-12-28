@@ -102,7 +102,7 @@ export function StartOptions({ conversationId, value, disabled, skillFocus, onCh
     {(skillFocus || focus) && <>
       <span className="start-option-label">{tr('Skill focus')}{' '}
         {conversationId ? <CoachIntentTip conversationId={conversationId} configuration={value} />
-          : <InfoTip>{tr('Choose from recorded experience and retry effort, not correctness.')} {tr('Explore uses skills with little recorded experience. Continue practicing uses skills with retry effort. Coach’s choice mixes both.')}</InfoTip>}</span>
+          : <InfoTip>{tr('Chosen from what you have used and retried')} {tr('Explore: skills you rarely use. Continue: skills you retried. Coach’s choice: both.')}</InfoTip>}</span>
       <SegmentedChoice label={tr('Skill focus')} value={focus ?? 'none'} disabled={disabled}
         options={[['none', tr('No focus')] as const, ...(['explore', 'continuePracticing', 'coachChoice'] as const).map(mode => [mode, tr(SKILL_FOCUS_LABELS[mode])] as const)]}
         onChange={mode => { if (mode !== (focus ?? 'none')) onChange(withTopic(value, mode === 'none' ? null : { kind: 'coach', mode })) }} />

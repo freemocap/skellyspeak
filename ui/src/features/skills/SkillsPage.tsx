@@ -1,4 +1,5 @@
 import { useSettingsStore } from '../../state/settings/settings'
+import { usePaceStore } from '../../state/world/pace'
 import { ErrorNotice } from '../../components/feedback/ErrorNotice'
 import { errorMessage } from '../../platform/diagnostics/error-details'
 import { useI18n } from '../../components/localization/i18n'
@@ -13,7 +14,6 @@ import { SkillDetailContent } from './evidence/SkillDetailContent'
 import { useSkillNavigationStore } from '../../state/navigation/skill-navigation'
 import { useEffect, useRef, useState } from 'react'
 import { ToolbarIcon } from '../../components/controls/ToolbarIcon'
-import { usePersistentToggle } from '../../components/persistence/usePersistentToggle'
 import { SkillsIntro } from './SkillsIntro'
 import { useSkillEvidence } from '../../state/learning/useSkillEvidence'
 import { isTauri, languageFor } from '../../platform/ipc/tauri'
@@ -24,15 +24,12 @@ export default function SkillsPage({ onPractice }: { onPractice: (language: stri
   const tr = useI18n()
   const evidence = useSkillEvidence()
   const variety = useSettingsStore(state => state.settings?.target_variety)
-  // Opens on the first visit; after that only from "How skills work".
-  const firstVisit = usePersistentToggle('skellyspeak_skills_intro', true)
   const [explaining, setExplaining] = useState(false)
-  const closeIntro = () => { if (firstVisit.open) firstVisit.toggle(); setExplaining(false) }
   if (isTauri && evidence.error) return <ErrorNotice as="div" error={evidence.error}>{evidence.error}<button onClick={evidence.reload}>{tr('Retry')}</button></ErrorNotice>
   if (isTauri && !evidence.snapshot) return <p role="status">{tr('Loading your language profile…')}</p>
   const snapshot = isTauri ? evidence.snapshot! : skillDemo
   const language = isTauri ? languageFor(snapshot.target) : null
-  return <>{(firstVisit.open || explaining) && <SkillsIntro onClose={closeIntro} />}<SkillListView onExplain={() => setExplaining(true)} initialVariety={variety} languageName={language ? translatedName(tr.locale, language.name) : snapshot.target} languageTag={language?.languageTag ?? undefined} snapshot={snapshot} demonstration={!isTauri} refresh={evidence.reload} save={evidence.save} saving={evidence.saving} onPractice={onPractice} /></>
+  return <>{explaining && <SkillsIntro onClose={() => setExplaining(false)} />}<SkillListView onExplain={() => setExplaining(true)} initialVariety={variety} languageName={language ? translatedName(tr.locale, language.name) : snapshot.target} languageTag={language?.languageTag ?? undefined} snapshot={snapshot} demonstration={!isTauri} refresh={evidence.reload} save={evidence.save} saving={evidence.saving} onPractice={onPractice} /></>
 }
 /** The Progress page: the one place for the language's progress, in three
  * tabs. Skills (the default) shows skill points and levels: what each skill
@@ -79,24 +76,31 @@ export function SkillListView({ initialVariety, languageName, languageTag, snaps
     } catch (e) { setError(errorMessage(e)) }
     finally { setStarting(false) }
   }
+  const heading = <h1><span className="language-code" aria-hidden="true">{languageCode({ languageTag: languageTag ?? null, target: snapshot.target })}</span><span>{tr('{value0} progress', { value0: languageName })}</span></h1>
   return <main className="skills-page" ref={page}>
     {detail ? <section className="skill-detail-page" aria-label={tr(detail.label)}>
-      <button type="button" className="btn return-to-conversation skill-detail-back" onClick={() => setOpen(false)}><ToolbarIcon name="back" /><span>{tr('All {value0} skills', { value0: languageName })}</span></button>
+      <header className="skills-page-head one-row">
+        <button type="button" className="row-key" aria-label={tr('All {value0} skills', { value0: languageName })} title={tr('All {value0} skills', { value0: languageName })} onClick={() => setOpen(false)}><ToolbarIcon name="back" /></button>
+        {heading}
+        <button type="button" className="btn primary" disabled={starting || demonstration} onClick={() => void practice(detail.id)}>{tr('Practice in chat')}</button>
+      </header>
       {error && <ErrorNotice as="p" error={error}>{error}</ErrorNotice>}
-      <SkillDetailContent variety={inspectedVariety} languageName={languageName} languageTag={languageTag} node={detail} snapshot={snapshot} chatId={null} explanation={null} onSelect={inspect} guideOpen
-        controls={<button className="btn primary" disabled={starting || demonstration} onClick={() => void practice(detail.id)}>{tr('Use this in a {value0} conversation', { value0: languageName })}</button>}
+      <SkillDetailContent variety={inspectedVariety} languageTag={languageTag} node={detail} snapshot={snapshot} chatId={null} explanation={null} onSelect={inspect} guideOpen
+        controls={null}
         recordControls={record => <button type="button" className="btn danger" disabled={saving || demonstration} onClick={() => void update({...snapshot.profile.choices,excluded_attempts:snapshot.profile.choices.excluded_attempts.includes(record.attempt_id) ? snapshot.profile.choices.excluded_attempts.filter(id => id !== record.attempt_id) : [...snapshot.profile.choices.excluded_attempts,record.attempt_id]})}>{snapshot.profile.choices.excluded_attempts.includes(record.attempt_id) ? tr('Excluded · restore assessment') : tr('Exclude assessment from progress')}</button>} />
     </section> : <>
-      <header className="skills-page-head">
-        <h1><span className="language-code" aria-hidden="true">{languageCode({ languageTag: languageTag ?? null, target: snapshot.target })}</span>{tr('{value0} progress', { value0: languageName })}</h1>
-        {tab === 'skills' && <button type="button" className="btn skills-page-explain" onClick={onExplain}><ToolbarIcon name="idea" size={15} />{tr('How skills work')}</button>}
+      <header className="skills-page-head one-row">
+        {heading}
+        <ProgressTabs tab={tab} onTab={openProgress} />
+        <span className="skills-page-keys">
+          {!demonstration && inspectedVariety && <button type="button" className="row-key" aria-label={tr('Difficulty')} title={tr('Difficulty')} onClick={() => usePaceStore.getState().show({ languageId: snapshot.target, varietyId: inspectedVariety })}><ToolbarIcon name="steps" size={18} /></button>}
+          {tab === 'skills' && <button type="button" className="row-key" aria-label={tr('How skills work')} title={tr('How skills work')} onClick={onExplain}><ToolbarIcon name="help" size={18} /></button>}
+        </span>
       </header>
-      <ProgressTabs tab={tab} onTab={openProgress} />
       {demonstration && <p className="skills-page-demo">{tr('DEMO · SAMPLE DATA')}</p>}
       {error && <ErrorNotice as="p" error={error}>{error}</ErrorNotice>}
       <div className="progress-tab-panel" role="tabpanel" id={`progress-panel-${tab}`} aria-labelledby={`progress-tab-${tab}`} key={tab}>
         {tab === 'skills' && <>
-          <p className="progress-tab-lead">{tr('Eight conversation skills. Each reply you send can earn points toward them; your level is your weakest skill.')}</p>
           <EvidenceMappingNotice snapshot={snapshot} />
           <SkillLevelsPanel key={snapshot.target} snapshot={snapshot} languageName={languageName} conversation={null} onInspect={id => inspect(id)} onPractice={demonstration ? undefined : id => void practice(id)} />
         </>}

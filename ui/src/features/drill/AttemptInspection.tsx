@@ -30,7 +30,7 @@ export function AttemptInspection({ attempt, audio, reference, rtl, onDelete, de
   const counted = words.filter(word => word.kind !== 'extra').length
   const yours = audio && speechTiming(audio.activity, counted)
   const theirs = reference && speechTiming(reference.activity, counted)
-  const recording = attempt.audioPrunedAt !== null ? { value: tr("Removed"), note: tr("Freed by the storage limit. The transcript and comparison remain.") }
+  const recording = attempt.audioPrunedAt !== null ? { value: tr("Removed"), note: tr("Recording deleted to save space. The text stays.") }
     : attempt.audioBytes === null ? { value: tr("Not kept"), note: tr("Storage is set to keep no recordings.") }
     : { value: tr("{value0} kB", { value0: tr.number(Number(attempt.audioBytes) / 1000, { maximumFractionDigits: 0 }) }), note: null }
   const pace = (timing: SpeechTiming | null) => !timing || timing.wordsPerSecond === null ? tr("—")
@@ -46,13 +46,12 @@ export function AttemptInspection({ attempt, audio, reference, rtl, onDelete, de
 
   return (
     <section className="drill-inspection" aria-label={tr("Attempt {value0}", { value0: String(attempt.sequence) })}>
-      <div className="drill-inspection-head">
+      <div className="drill-inspection-head one-row">
         <h2>{tr("Attempt {value0}", { value0: String(attempt.sequence) })}</h2>
         <time className="drill-attempt-when" dateTime={attempt.createdAt} title={tr.dateTime(new Date(attempt.createdAt))}>{tr.date(new Date(attempt.createdAt), { timeStyle: 'short' })}</time>
-        {facts(comparison, tr).map(fact => <span key={fact.label} className="drill-chip" data-tone={fact.tone}>{fact.label}</span>)}
+        <span className="drill-inspection-facts row-scroll">{facts(comparison, tr).map(fact => <span key={fact.label} className="drill-chip" data-tone={fact.tone}>{fact.label}</span>)}
         {comparison.reliability?.accepted !== false && <span className="drill-inspection-words">{tr("{value0}/{value1} words exact", { value0: String(exact), value1: String(counted) })}</span>}
-        <span className="drill-inspection-words">{recording.value}</span>
-        <span className="drill-inspection-spacer" />
+        <span className="drill-inspection-words">{recording.value}</span></span>
         <span className="drill-inspection-score">{match(comparison, tr)}</span>
         {attempt.countedAsPractice && <PracticeCredit size={16} />}
         <button type="button" className="btn drill-remove" disabled={deleting} onClick={onDelete}
@@ -63,9 +62,9 @@ export function AttemptInspection({ attempt, audio, reference, rtl, onDelete, de
       {recording.note && <p className="drill-inspection-note">{recording.note}</p>}
 
       {comparison.reliability?.accepted === false ? <bdi>{attempt.transcript}</bdi> : <WordPairs words={words} rtl={rtl} />}
-      {comparison.scriptNote === 'mismatch' && <p role="note">{tr("The transcript is in a different script from the card. This does not change the measurement.")}</p>}
+      {comparison.scriptNote === 'mismatch' && <p role="note">{tr("The transcript uses another script. The score is the same.")}</p>}
 
-      <table className="drill-measures" title={tr("Speaking time, pace and pauses come from detected sound, not from recognised words.")}>
+      <table className="drill-measures" title={tr("Measured from the sound")}>
         <thead><tr><td /><th scope="col">{tr("You")}</th><th scope="col">{tr("Reference")}</th></tr></thead>
         <tbody>{measures.map(row => <tr key={row.label}><th scope="row">{row.label}</th><td>{row.yours}</td><td>{row.theirs}</td></tr>)}</tbody>
       </table>
@@ -74,7 +73,7 @@ export function AttemptInspection({ attempt, audio, reference, rtl, onDelete, de
           for them: the measurement the comparison actually produced stays here. */}
       <details className="drill-comparison">
         <summary>{tr("Comparison details")}</summary>
-      {comparison.reliability && <p className="drill-inspection-note">{tr("Minimum recognition confidence: {value0}. Model likelihood is not a calibrated probability of correctness.", {
+      {comparison.reliability && <p className="drill-inspection-note">{tr("Lowest confidence of the speech model: {value0}", {
         value0: tr.number(comparison.reliability.minimumConfidence, { style: 'percent', maximumFractionDigits: 0 }),
       })}</p>}
         <p>{tr("Characters matching the card, after {value0}", { value0: comparison.normalizations.length ? comparison.normalizations.join(', ') : tr("no normalization") })}</p>

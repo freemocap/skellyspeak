@@ -10,9 +10,9 @@ export function WaysOffered() {
   const { hidden, offer } = useAnswerWaysStore()
   return <div className="answer-offer" role="group" aria-label={tr('Ways to answer')}>
     {WAYS.map(way => {
-      const offered = !hidden.includes(way), { name, about, icon } = WAY_NAMES[way]
-      return <button key={way} type="button" aria-pressed={offered} title={tr(about)} disabled={offered && hidden.length === WAYS.length - 1} onClick={() => offer(way, !offered)}>
-        <ToolbarIcon name={icon} size={15} />{tr(name)}</button>
+      const offered = !hidden.includes(way), { name, short, about, icon } = WAY_NAMES[way]
+      return <button key={way} type="button" aria-pressed={offered} aria-label={tr(name)} title={tr(about)} disabled={offered && hidden.length === WAYS.length - 1} onClick={() => offer(way, !offered)}>
+        <ToolbarIcon name={icon} size={15} />{tr(short)}</button>
     })}
   </div>
 }

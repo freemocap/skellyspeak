@@ -69,6 +69,7 @@ fn indic_scripts_and_romanization_resolve_in_both_language_roles() {
     for (language, script, tag) in [
         ("hindi", "devanagari", "hi"),
         ("malayalam", "malayalam", "ml"),
+        ("bengali", "bengali", "bn"),
     ] {
         let context = registry.resolve(language, None, "english").unwrap();
         assert_eq!(context.script, script);

@@ -22,7 +22,8 @@ it('keeps the pad and the control row mounted when capture starts and stops', ()
   const { container, rerender } = render(view('ready'))
   const pad = screen.getByRole('button', { name: 'Start recording' })
   const controls = Array.from(container.querySelector('.voice-controls')!.children)
-  expect(screen.getByText('Press the microphone to start')).toBeInTheDocument()
+  // It says how to begin with a sign only.
+  expect(container.querySelector('.voice-face')).toHaveTextContent('')
   rerender(view('recording'))
   expect(screen.getByRole('button', { name: 'Stop recording' })).toBe(pad)
   expect(pad).toHaveAttribute('data-live', 'true')
@@ -39,7 +40,6 @@ it('stays the same panel with no cards: capture is off and the stream says to ad
   expect(screen.getByRole('checkbox', { name: 'Detect attempts' })).toBeDisabled()
   expect(container.querySelector('.voice-face')).toHaveTextContent('Add a practice card to record.')
   expect(screen.getByRole('status')).toHaveTextContent('Add a practice card to record.')
-  expect(screen.queryByText('Press the microphone to start')).toBeNull()
   // Choosing a microphone needs no card.
   expect(screen.getByRole('button', { name: 'Recording settings' })).toBeEnabled()
 })

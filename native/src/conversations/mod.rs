@@ -5,6 +5,7 @@ pub(crate) mod conversation_prompt;
 pub mod direction;
 pub mod execution;
 pub(crate) mod execution_owner;
+#[cfg(test)]
 pub(crate) mod message_history;
 pub(crate) mod openers;
 mod persona_projection;

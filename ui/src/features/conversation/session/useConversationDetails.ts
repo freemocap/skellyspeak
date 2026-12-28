@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Difficulty, Persona, PersonaDetails, Snapshot } from '../../../generated/contracts'
-import { executeAction, nativeError, readWorkspace } from '../../../platform/ipc/workspace'
+import { currentWorkspace, executeAction, nativeError, readWorkspace } from '../../../platform/ipc/workspace'
+import { whenQuiet } from '../../../platform/ipc/when-quiet'
+
+/** A conversation moves on some forty times over one message. Who it is with, and how it is held, is read again when it
+ * rests, which is also what the next message goes by. */
+const REST_MS = 400
+const LATEST_MS = 3000
 
 /** Directory reads and explicit edits; no inference or automatic retries. */
 export function useConversationDetails(chatId: string | null, revision: number) {
@@ -12,18 +18,23 @@ export function useConversationDetails(chatId: string | null, revision: number) 
   scope.current = chatId
   const personaPending = useRef<Promise<Persona> | null>(null)
   const pending = useRef<Promise<void> | null>(null)
+  const moved = useRef<(() => void) | null>(null)
   const refresh = useCallback(async () => {
     const generation = ++readGeneration.current
-    const next = await readWorkspace()
+    const next = await currentWorkspace()
     if (generation === readGeneration.current) { setDirectory(next); setError(null) }
     return next
   }, [])
   useEffect(() => {
     if (!chatId) { setDirectory(null); return }
     let active = true
-    void refresh().catch(reason => { if (active) setError(nativeError(reason)) })
-    return () => { active = false; readGeneration.current++ }
-  }, [chatId, revision, refresh])
+    const read = () => { void refresh().catch(reason => { if (active) setError(nativeError(reason)) }) }
+    const soon = whenQuiet(read, REST_MS, LATEST_MS)
+    moved.current = soon.ask
+    read()
+    return () => { active = false; readGeneration.current++; soon.stop(); moved.current = null }
+  }, [chatId, refresh])
+  useEffect(() => { moved.current?.() }, [revision])
   const conversation = directory?.conversations.find(item => item.id === chatId)
   const contact = directory?.contacts.find(item => item.id === conversation?.contactId)
   const persona = directory?.personas.find(item => item.id === contact?.personaId)

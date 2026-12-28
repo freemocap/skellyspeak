@@ -1,7 +1,7 @@
 //! Open-book behavioral shaping policy for SkellySpeak's town game loop.
 //! Every pacing threshold, shop discount, reward multiplier, and drop rate is
 //! declarative, validated at startup, and inspectable in-app.
-use super::{Result, difficulty::LEVELS, error};
+use super::{Result, difficulty::LEVELS, error, pacing::DifficultyPolicy};
 use crate::learning::coaching::AnswerWay;
 use crate::model::Difficulty;
 use schemars::JsonSchema;
@@ -10,15 +10,6 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use ts_rs::TS;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
-#[serde(rename_all = "snake_case")]
-pub enum TurnChallengeBand {
-    EasyWin,
-    Flow,
-    Stretch,
-    Challenge,
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct TransparencyCommitment {
@@ -26,37 +17,6 @@ pub struct TransparencyCommitment {
     pub no_deception: bool,
     pub learner_inspectable: bool,
     pub summary: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
-#[serde(deny_unknown_fields)]
-pub struct SessionArcBand {
-    pub min_turn: u32,
-    pub max_turn: Option<u32>,
-    pub target_band: TurnChallengeBand,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
-#[serde(deny_unknown_fields)]
-pub struct RescueTriggers {
-    pub consecutive_struggle_turns: u32,
-    pub discarded_recordings_in_turn: u32,
-    pub hints_used_in_turn: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
-#[serde(deny_unknown_fields)]
-pub struct StepUpTriggers {
-    pub consecutive_independent_turns: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
-#[serde(deny_unknown_fields)]
-pub struct DifficultyPacingPolicy {
-    pub session_arc: Vec<SessionArcBand>,
-    pub rescue_triggers: RescueTriggers,
-    pub step_up_triggers: StepUpTriggers,
-    pub post_repair_payoff_window_turns: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
@@ -80,16 +40,6 @@ pub struct VisitPolicy {
     pub next_level_after: u32,
     /// Saying goodbye after more replies than this was taking leave of a visit, and pays.
     pub goodbye_after: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
-#[serde(deny_unknown_fields)]
-pub struct SoftReentryPolicy {
-    pub gap_days_for_warmup: u32,
-    pub friction_sessions_for_warmup: u32,
-    pub warmup_turns: u32,
-    pub warmup_target_band: TurnChallengeBand,
-    pub async_event_min_hours_away: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
@@ -224,16 +174,15 @@ pub struct BehavioralShapingPolicy {
     pub revision: String,
     pub policy_id: String,
     pub transparency: TransparencyCommitment,
-    pub difficulty_pacing: DifficultyPacingPolicy,
     pub onboarding: OnboardingPolicy,
     pub visits: VisitPolicy,
-    pub soft_reentry: SoftReentryPolicy,
     pub shop_pricing: ShopPricingPolicy,
     pub thorns: ThornsPolicy,
     pub economy_rewards: EconomyRewardsPolicy,
     pub growth: GrowthPolicy,
     pub near_miss: NearMissPolicy,
     pub variable_rewards: VariableRewardsPolicy,
+    pub difficulty: DifficultyPolicy,
     pub quiet_mode: QuietModePolicy,
 }
 
@@ -261,73 +210,7 @@ impl BehavioralShapingPolicy {
                 "Open-book behavioral shaping requires open_book, no_deception, learner_inspectable, and a summary.",
             ));
         }
-        let arc = &self.difficulty_pacing.session_arc;
-        if arc.is_empty() {
-            return Err(error(
-                base,
-                "empty_session_arc",
-                "Define at least one difficulty_pacing.session_arc band.",
-            ));
-        }
-        let mut expected_turn = 1u32;
-        for (idx, band) in arc.iter().enumerate() {
-            if band.min_turn != expected_turn {
-                return Err(error(
-                    base,
-                    "session_arc_gap",
-                    format!(
-                        "Expected session_arc band starting at turn {expected_turn}, got {}.",
-                        band.min_turn
-                    ),
-                ));
-            }
-            let is_last = idx + 1 == arc.len();
-            match band.max_turn {
-                Some(max) => {
-                    if max < band.min_turn {
-                        return Err(error(
-                            base,
-                            "session_arc_bounds",
-                            "max_turn must be >= min_turn.",
-                        ));
-                    }
-                    if is_last {
-                        return Err(error(
-                            base,
-                            "session_arc_unbounded",
-                            "Final session_arc band must leave max_turn null.",
-                        ));
-                    }
-                    expected_turn = max + 1;
-                }
-                None => {
-                    if !is_last {
-                        return Err(error(
-                            base,
-                            "session_arc_early_unbounded",
-                            "Only the final session_arc band may leave max_turn null.",
-                        ));
-                    }
-                }
-            }
-        }
-        if self
-            .difficulty_pacing
-            .rescue_triggers
-            .consecutive_struggle_turns
-            == 0
-            || self
-                .difficulty_pacing
-                .step_up_triggers
-                .consecutive_independent_turns
-                == 0
-        {
-            return Err(error(
-                base,
-                "invalid_pacing_triggers",
-                "Rescue and step-up turn thresholds must be positive.",
-            ));
-        }
+        self.difficulty.validate(base)?;
         if self.onboarding.arrival_steps.is_empty()
             || self
                 .onboarding

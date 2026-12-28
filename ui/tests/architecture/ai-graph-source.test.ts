@@ -26,7 +26,7 @@ it('reads the plan it guards', () => {
 })
 
 it('keeps the AI View, its summary and its hydration kind-agnostic', () => {
-  const agnostic = [...sources(join(ui, 'features/activity')), join(ui, 'domain/conversation/activity-summary.ts'), join(ui, 'components/feedback/ActivitySummary.tsx')]
+  const agnostic = [...sources(join(ui, 'features/activity')), join(ui, 'domain/conversation/activity-summary.ts')]
   const found = agnostic.flatMap(path => [...readFileSync(path, 'utf8').matchAll(kindLiteral)].map(match => `${path.slice(root.length)}: ${match[1]}`))
   expect(found).toEqual([])
 })

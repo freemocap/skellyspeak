@@ -18,7 +18,7 @@ it('defaults to conversation only and passes independent opt-ins to both native 
   expect(api.conversationYaml).toHaveBeenCalledWith({ conversationId: 'conversation-a', includeCoach: false, includeBackend: false })
   fireEvent.click(screen.getByLabelText('Include coaching and private coach chat'))
   expect(screen.queryByText('messages: []')).toBeNull()
-  fireEvent.click(screen.getByLabelText(/Include backend activity/))
+  fireEvent.click(screen.getByLabelText('Include AI requests'))
   fireEvent.click(screen.getByRole('button', { name: 'Save YAML' }))
   await screen.findByRole('status')
   expect(api.saveConversationYaml).toHaveBeenCalledWith({ conversationId: 'conversation-a', includeCoach: true, includeBackend: true })

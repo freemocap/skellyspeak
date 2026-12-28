@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bengali-skills-2026-12-26
+language: bengali
+skill_id: people_places
+guidance: >-
+  Identify descriptions, places, belongings, quantities and comparisons, not just nouns. ইনি আমার
+  বন্ধু identifies a person; এই গলিটা সরু gives a quality, and neither needs a word for “is”. The
+  locative -এ, -তে or -য় places something: ঘরে আছে. আমার কাছে দুটো টিকিট আছে states possession and
+  quantity, whereas আমার একজন বোন আছে names a relative without কাছে. A number needs a counting word,
+  -টা or -টি for things and জন for people. ওই গলির চেয়ে সরু compares. ঘরে alone answers an
+  identifiable where-question. A name or number that is only copied identifies and counts nothing. A
+  missing ending in one phrase does not erase a separate correct one.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Bengali, with original examples, informed by the cited source;
+    no independent linguistic review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: urdu-teaching-cantonese-2026-12-26
+language: urdu
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      朋友問你點解留喺屋企。先講冇做乜，再用 `کیونکہ` 帶出原因。
+    examples:
+      - text: "میں باہر نہیں گئی کیونکہ بارش ہو رہی تھی۔"
+        meaning: >-
+          我冇出去，因為落緊雨。 `نہیں گئی` 係冇去，女人噉講；`بارش ہو رہی تھی` 係嗰陣落緊雨。
+        note: >-
+          試講另一個原因：你病咗。答案：`میں باہر نہیں گئی کیونکہ میں بیمار تھی۔` 用 `اور` 代替 `کیونکہ`，就只係加多件事。
+  - subskill_id: consequences
+    explanation: >-
+      你解釋點解大家要行路。`اس لیے` 指返巴士冇嚟嗰件事。
+    examples:
+      - text: "بس نہیں آئی، اس لیے ہمیں پیدل جانا پڑا۔"
+        meaning: >-
+          巴士冇嚟，所以我哋要行路。 `پیدل جانا` 係行路去，`پڑا` 講冇得揀。
+        note: >-
+          試講你哋要等。答案：`بس نہیں آئی، اس لیے ہمیں انتظار کرنا پڑا۔` `پھر` 淨係講之後發生乜。
+  - subskill_id: conditions
+    explanation: >-
+      雨未落，你預先打算。`اگر` 帶出條件，`تو` 帶出之後會點。
+    examples:
+      - text: "اگر بارش ہوئی تو ہم گھر پر رہیں گے۔"
+        meaning: >-
+          如果落雨，我哋就留喺屋企。 喺 `اگر` 後面，`ہوئی` 唔係話已經落咗雨；`رہیں گے` 係會留低。
+        note: >-
+          試打算如果唔落雨就出去。答案：`اگر بارش نہیں ہوئی تو ہم باہر جائیں گے۔` 冇咗條件，`ہم گھر پر رہیں گے` 淨係一個計劃。
+  - subskill_id: contrast
+    explanation: >-
+      間房雖然細，都有好處。`لیکن` 將光線同大細擺埋一齊對比。
+    examples:
+      - text: "یہ کمرہ چھوٹا ہے، لیکن بہت روشن ہے۔"
+        meaning: >-
+          呢間房細，但係好光。 `بہت روشن` 係好光；`لیکن` 令兩樣嘢成為對比，唔係並列。
+        note: >-
+          試形容一間大但係暗嘅房。答案：`یہ کمرہ بڑا ہے، لیکن اندھیرا ہے۔` `اور` 淨係加多一樣特點。
+  - subskill_id: supporting_claims
+    explanation: >-
+      你見到舖頭入面有人，所以話佢開咗。呢度嘅 `کیونکہ` 帶出你點解噉諗。
+    examples:
+      - text: "دکان کھلی ہے، کیونکہ اندر لوگ ہیں۔"
+        meaning: >-
+          間舖開咗，因為入面有人。 嗰啲人唔係開門嘅原因，而係你點知道。
+        note: >-
+          你見到門上鎖。答案：`دکان بند ہے، کیونکہ دروازے پر تالا لگا ہے۔` 把鎖支持「閂咗」呢個講法。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Urdu teaching in Cantonese with original examples and practice; no independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

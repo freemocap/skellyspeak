@@ -19,9 +19,11 @@
   .chat .composer { padding: var(--space-2) var(--space-2) max(var(--space-2), env(safe-area-inset-bottom)); }
 }
 
+/* What is opened or dragged higher in it takes its room from the conversation. Where that would have less than its least
+   (workspace.css), the parts of the composer give way: first the answer, down to a line of it, and then the ideas. */
 .composer {
-  background: var(--sheet);
-  flex: 0 0 auto;
+  container: composer / inline-size; background: var(--sheet);
+  flex: 0 1 auto; display: flex; flex-direction: column;
   min-height: 0;
   width: 100%; max-width: calc(var(--measure-thread) + 2 * var(--space-12)); margin-inline: auto;
   padding: var(--space-3) var(--space-8) var(--space-4);
@@ -49,6 +51,15 @@
 @media (pointer: coarse) { .edit-banner button { min-height: var(--touch-target); } }
 
 .composer > .activity-indicator { margin-inline: var(--space-5); }
+.composer > :not(.resizable) { flex: none; }
+.composer > .composer-shelf { flex: 0 1 auto; min-height: calc(var(--row) + var(--space-8)); margin-block-end: var(--space-3); }
+.composer > .composer-answer { flex: 0 20 auto; min-height: calc(var(--row) + 6.75rem); }
+.composer > .composer-answer[data-sized] { min-height: calc(var(--row) + 5rem); }
+.composer > .composer-answer:has(> [data-way='typed']) { min-height: calc(2 * var(--row) + 1.5rem); }
+.composer > .composer-answer:has(.build-tray, .build > .answer-wait) { min-height: calc(2 * var(--row) + 2.6 * var(--tile) + 3.75rem); }
+.composer > .composer-answer:has(> [data-way='picked']) { min-height: min(var(--row) + 6.875rem, 48cqh); }
+/* A single line, such as the greeting to begin with, needs no more than itself. */
+.composer > .composer-answer:has(.pick-line:only-child) { min-height: min-content; }
 
 /* The recording panel is its own zone in Chat's colour, as Practice's is in
    its own: a thin outline, the colour on the edge that faces the conversation,
@@ -57,88 +68,58 @@
   background: var(--coach-tint); border: var(--border-width) solid var(--coach-line);
   border-top: var(--border-width-strong) solid var(--coach-mark); border-radius: var(--radius-lg);
 }
-/* The recording panel's divider lies on its top edge: at rest the panel's own
-   green line is the divider's line, with the grip on it; the divider's line
-   shows only while it is pointed at or dragged. */
-.composer-voice-resize::after { background: transparent; }
-/* Dragged to a height, the recording panel gives the change to its face (the
-   stream or the draft) and the conversation above takes the rest. */
-.composer[data-voice-sized] > .composer-voice { box-sizing: border-box; height: var(--chat-voice-height); max-height: 70dvh; grid-template-rows: minmax(0, 1fr); }
-.composer[data-voice-sized] > .composer-voice > .voice-grid { grid-template-rows: minmax(4.75rem, 1fr) auto; }
+/* Whatever the recorder is dragged to goes to its face. */
+.composer-answer > .voice-panel[data-simple] { box-sizing: border-box; grid-template-rows: minmax(0, 1fr); }
+.composer-answer > .voice-panel[data-simple] > .voice-grid { grid-template-rows: minmax(5.5rem, var(--face)) auto; row-gap: var(--space-3); }
+.composer-answer[data-sized] > .voice-panel[data-simple] > .voice-grid { grid-template-rows: minmax(4rem, 1fr) auto; }
 
-/* One fixed status line above the input: the AI pill and the step under way.
-   Transcription, the reply and follow-on AI work all report here, so their
-   arrival never moves the input. It never takes more than half the row, so
-   reply help and the coach keep their room. */
-.composer-activity { display: flex; align-items: center; min-height: var(--control-height-sm); max-width: 50%; padding: 0 var(--space-5); color: var(--ink); }
+/* What could be said, for whoever has unfolded it. It lies above the answer, over the conversation's room and never over
+   the recorder's. */
+.composer-ideas { max-height: min(12rem, 32cqh); padding-block-start: var(--space-4); }
+.composer-shelf[data-sized] > .composer-ideas { max-height: none; }
+.composer-shelf:has(> .composer-ideas:empty) { display: none; }
+.composer-activity { flex: 1 1 0; display: flex; align-items: center; min-width: 0; color: var(--ink); }
 
-/* Compact and narrow: reply help, the status line and the coach share one row
-   above the recording panel, outside it. In it, folded help and the status
-   line drop their own spacing; folded help sits at the row's end beside the
-   coach, over the microphone and clear of the partner's replies, with the
-   status line taking the start, never more than half the row. Folded help and
-   the coach close the row together; the space the status line leaves opens
-   before them. Opened help takes the whole row and the rest wraps under it.
-   Help sits inside its reading scope (display: contents), so it is matched as
-   a descendant but laid out as an item of the row. The row stands well clear
-   of the last message, further than speakers stand from each other, and near
-   the recording panel, so it reads as part of the composer. */
-.composer-assist { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block: var(--space-10) var(--space-4); }
-.composer-assist .reply-help-folded { margin: 0; margin-inline-start: auto; order: 1; }
-.composer-assist:has(.reply-help-folded) .chat-coach { margin-inline-start: 0; }
-.composer-assist .reply-help { flex: 1 1 100%; margin: 0; animation: panel-rise var(--dur-slow) var(--ease-out); }
-:where(:root[data-motion="reduced"]) .composer-assist .reply-help { animation: none; }
-/* Opened help's top edge is a grip: dragging keeps the tray's height, which
-   bounds it while its content scrolls. Folded, there is nothing to size. */
-.composer-assist > .reply-help-resize { flex: 1 1 100%; order: -1; }
-.composer-assist > .reply-help-resize::after { background: transparent; }
-.composer-assist > .reply-help-resize::before { top: calc(50% - 2px); inset-inline-start: calc(50% - 24px); width: 48px; height: 4px; }
-.composer-assist:not(:has(.reply-help)) > .reply-help-resize { display: none; }
-.composer-assist[data-help-sized] .reply-help { max-height: var(--reply-help-height); }
-.composer-assist > .composer-activity { flex: 1 1 0; min-width: 0; padding-inline: var(--space-2); }
-/* The coach opens from the very end of that row, in the coach's colours, as a
-   sheet over the conversation (workspace.css). */
+/* Help that is open lies above the answer, over its whole width. Its top edge is a grip: the height it is dragged to
+   bounds it, and its content scrolls. */
+.composer-help > .reply-help { margin: 0 0 var(--space-3); animation: panel-rise var(--dur-slow) var(--ease-out); }
+:where(:root[data-motion="reduced"]) .composer-help > .reply-help { animation: none; }
+.composer-help > .reply-help-resize { height: var(--space-6); }
+.composer-help > .reply-help-resize::after { background: transparent; }
+.composer-help > .reply-help-resize::before { top: calc(50% - 2px); inset-inline-start: calc(50% - 24px); width: 48px; height: 4px; }
+.composer-help:not(:has(.reply-help)) { display: none; }
+.composer-help[data-sized] > .reply-help { max-height: var(--reply-help-height); }
+/* Help with this reply, and the coach at the very end of the row, in its own colours. It opens as a sheet over the
+   conversation (workspace.css). */
+.composer-more { flex: none; display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 .chat-coach {
-  flex: none; order: 2; margin-inline-start: auto; display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-xs); padding: 0 var(--space-6);
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3); min-width: var(--control-height-xs); min-height: var(--control-height-xs); padding: 0 var(--space-5);
   border: var(--border-width) solid var(--coach-line); border-radius: var(--radius-pill); background: var(--coach-tint); color: var(--coach-ink);
   font: var(--weight-semibold) var(--type-ui) var(--font-sans); cursor: pointer; white-space: nowrap;
 }
-.chat-coach svg { color: var(--coach-mark); }
+.chat-coach svg { flex: none; color: var(--coach-mark); }
 .chat-coach[aria-expanded='true'] { border-color: var(--coach-mark); }
-@media (pointer: coarse) { .chat-coach { min-height: var(--control-height); } }
-@media (max-width: 860px) and (pointer: coarse) {
-  .composer-assist:not(:has(.reply-help)) { flex-wrap: nowrap; gap: var(--space-2); margin-block: var(--space-8) var(--space-2); }
-  .composer-assist > .composer-activity { flex: 1 1 68px; min-width: 68px; max-width: none; overflow: hidden; padding-inline: 0; }
-  .composer-assist .ai-status { gap: var(--space-2); }
-  .composer-assist .ai-status-line { font: var(--weight-regular) var(--type-meta)/var(--leading-snug) var(--font-sans); color: var(--ink-3); }
-  .composer-assist .ai-status-pill { isolation: isolate; min-width: 68px; justify-content: center; padding-inline: var(--space-4); border-color: transparent; background: transparent; }
-  .composer-assist .ai-status-pill-surface { position: absolute; display: block; inset-block: var(--space-4); inset-inline: 0; border: var(--border-width) solid var(--line); border-radius: var(--radius-pill); background: var(--chip); }
-  .composer-assist .ai-status-pill::before, .composer-assist .ai-status-pill > span:last-child { position: relative; z-index: var(--z-raised); }
-  .composer-assist .ai-status[data-busy] .ai-status-pill, .composer-assist .ai-status[data-tone=offline] .ai-status-pill { border-color: transparent; background: transparent; }
-  .composer-assist .ai-status[data-busy] .ai-status-pill-surface { border-color: transparent; background: var(--interaction-tint); }
-  .composer-assist .ai-status[data-tone=offline] .ai-status-pill-surface { border-color: var(--danger-line); background: var(--danger-tint); }
-  .composer-assist .ai-status[data-busy] .ai-status-pill::after { inset-block: var(--space-4); }
-  .composer-assist .reply-help-folded { flex: 0 1 auto; min-width: var(--touch-target); }
-  .composer-assist .reply-help-open { position: relative; isolation: isolate; gap: var(--space-2); width: 100%; min-width: var(--touch-target); padding-inline: var(--space-3); border-color: transparent; background: transparent; font-size: var(--type-meta); white-space: nowrap; }
-  .composer-assist .reply-help-open::before { content: ''; position: absolute; inset-block: var(--space-4); inset-inline: 0; border: var(--border-width) solid var(--line); border-radius: var(--radius-pill); background: var(--sheet); }
-  .composer-assist .reply-help-open > :is(svg, span) { position: relative; z-index: var(--z-raised); }
-  .composer-assist .reply-help-open > svg { flex: none; }
-  .composer-assist .reply-help-open > span { overflow: hidden; text-overflow: ellipsis; }
-  /* Beside the ways to answer there is only room for its sign. */
-  .composer-assist:has(.answer-switch) .reply-help-open > span { display: none; }
-  .composer-assist:has(.answer-switch) .reply-help-open { justify-content: center; padding-inline: 0; }
-  .composer-assist .chat-coach { position: relative; isolation: isolate; gap: var(--space-2); padding-inline: var(--space-4); border-color: transparent; background: transparent; font-size: var(--type-meta); }
-  .composer-assist .chat-coach::before { content: ''; position: absolute; inset-block: var(--space-4); inset-inline: 0; border: var(--border-width) solid var(--coach-line); border-radius: var(--radius-pill); background: var(--coach-tint); }
-  .composer-assist .chat-coach > :is(svg, span) { position: relative; z-index: var(--z-raised); }
-  .composer-assist .chat-coach[aria-expanded='true']::before { border-color: var(--coach-mark); }
-}
-@media (max-width: 400px) and (pointer: coarse) {
-  .composer-assist:has(.answer-switch) .chat-coach { width: var(--touch-target); justify-content: center; padding-inline: 0; }
-  .composer-assist:has(.answer-switch) .chat-coach > span { display: none; }
-  .composer-assist .answer-switch[data-small] > button { min-width: 2.5rem; }
-}
+@media (pointer: coarse) { .chat-coach { min-width: 2.25rem; min-height: 2.25rem; } }
 
 .transcription-warning { margin-top: var(--space-4); font: var(--type-meta) var(--font-sans); color: var(--ink-2); }
 
 .composer[data-editing] { background: var(--coach-tint); border: var(--border-width-strong) solid var(--coach-mark); box-shadow: var(--shadow-floating); border-radius: var(--radius-lg); }
 .composer[data-editing] .field { border-color: var(--coach-mark); }
+
+/* As narrow as on a phone, whatever it is part of: signs without their names. */
+@container composer (max-width: 600px) {
+  .chat-coach { padding: 0; }
+  .chat-coach > span { display: none; }
+  /* The recorder's own settings are among those of the conversation, and a lamp that is off says nothing. */
+  .voice-panel[data-simple] .voice-controls > .voice-mini-icon, .voice-panel[data-simple] .voice-lamp:is([data-tone='idle'], [data-tone='live']) { display: none; }
+  .voice-panel:is([data-simple], .answer-panel) { padding: var(--space-3) var(--space-3) var(--space-1); }
+  .voice-panel[data-simple] .voice-grid, .answer-row { grid-template-columns: minmax(0, 1fr) 5rem; column-gap: var(--space-3); }
+  .voice-panel[data-simple][data-pad='start'] .voice-grid { grid-template-columns: 5rem minmax(0, 1fr); }
+}
+/* The row holds five more keys than ways to answer where words are put together. */
+@container composer (max-width: 420px) { .voice-controls .answer-switch > button { min-width: 2.375rem; } }
+@container composer (max-width: 380px) {
+  /* The signs say it alone; the way in use keeps its name. */
+  .answer-switch > button:not([aria-checked='true']) > span { display: none; }
+  .voice-controls :is(.answer-switch > button, .help-switches > button, .ideas-key, .chat-coach) { min-width: 2rem; }
+}

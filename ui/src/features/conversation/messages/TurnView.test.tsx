@@ -145,7 +145,8 @@ it('retries partial saved gloss only on explicit request and keeps reading durin
   const input = props()
   input.autoTranslate = true
   input.turn.assistant!.tokens = []
-  input.turn.assistant!.savedGloss = { sourceMessageId: 'message', targetLanguageId: 'spanish', explanationLanguageId: 'english', formatVersion: 'format', templateVersion: 'template', boundaryPolicy: 'policy', operationId: 'operation', attemptId: 'attempt', coverage: 'partial', segments: [{start:0,end:4,kind:'gloss',gloss:'Hello'}] }
+  input.turn.assistant!.reply = 'Hola mundo'
+  input.turn.assistant!.savedGloss = { sourceMessageId: 'message', targetLanguageId: 'spanish', explanationLanguageId: 'english', formatVersion: 'format', templateVersion: 'template', boundaryPolicy: 'policy', operationId: 'operation', attemptId: 'attempt', coverage: 'partial', segments: [{start:0,end:4,kind:'gloss',gloss:'Hello'},{start:5,end:10,kind:'unresolved',gloss:null}] }
   input.turn.assistant!.glossState = 'succeeded'
   input.turn.assistant!.glossOperationId = 'operation'
   let finish!: () => void

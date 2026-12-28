@@ -1,12 +1,4 @@
-.shortcut-field { display: flex; align-items: center; gap: var(--space-5); }
-
-.shortcut-label { flex: 1; font-size: var(--type-ui); color: var(--ink-2); }
-
-.shortcut-input {
-  width: 170px; background: var(--field); color: var(--interaction-ink); text-align: center;
-  border: var(--border-width) solid var(--line); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-4);
-  font-family: var(--font-mono); font-size: var(--type-ui); cursor: pointer;
-}
+.shortcut-input { justify-self: start; max-width: 11rem; color: var(--interaction-ink); font-family: var(--font-mono); text-align: center; cursor: pointer; }
 
 .shortcut-input:focus { border-color: var(--interaction-ink); color: var(--ink); }
 
@@ -21,8 +13,6 @@
   color: var(--ink-2);
 }
 
-.save-status.hint { color: var(--ink-3); }
-
 .save-status.saved { color: var(--success-ink); }
 
 .save-status.error { color: var(--danger-ink); }
@@ -31,26 +21,18 @@
   .save-status { margin-inline-start: var(--space-4); font-size: var(--type-meta); }
 }
 
-.settings-modal .form-row label {
-  font-weight: var(--weight-semibold);
-  text-transform: none;
-}
-
-.settings-modal .form-row input:not([type='range']), .settings-modal .form-row select {
-  min-height: var(--control-height-lg);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-6);
-  font-size: var(--type-body);
-}
-
-.settings-modal .form-row input[type="range"] { width: 100%; min-height: var(--control-height); margin: 0; }
-
-.settings-modal .check-label { display: flex; align-items: center; gap: var(--space-4); min-height: var(--control-height); }
-
+/* One thin row for each setting: its name, and the control beside it. Whatever else there is to say goes below. */
+.settings-modal .form-row { display: grid; grid-template-columns: minmax(5.5rem, 34%) minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-6); margin-bottom: var(--space-4); }
+.settings-modal .form-row > label { margin: 0; color: var(--ink); font-weight: var(--weight-medium); line-height: var(--leading-tight); text-transform: none; }
+/* A label that holds its control is a row of its own. */
+.settings-modal .form-row > label:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.settings-modal .form-row > :is(.btn, .segmented) { justify-self: start; }
+.settings-modal .form-row > :is([role='alert'], p) { grid-column: 1 / -1; }
+.settings-modal .form-row input:not([type='range'], [type='checkbox']), .settings-modal .form-row select { min-height: var(--control-height-sm); border-radius: var(--radius-md); padding: var(--space-1) var(--space-5); font-size: var(--type-ui); }
+.settings-modal .form-row input[type="range"] { width: 100%; min-height: var(--control-height-sm); margin: 0; }
+.settings-modal .check-label { display: flex; align-items: center; gap: var(--space-4); min-height: var(--control-height-sm); }
 .settings-modal .field-note { margin: var(--space-2) 0 0; }
-
-@media (max-width: 860px) {
-  .settings-modal .form-row { margin-bottom: var(--space-4); }
-}
+.settings-modal fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.settings-modal fieldset > legend { padding: var(--space-3) 0 var(--space-3); color: var(--ink-3); font-size: var(--type-meta); font-weight: var(--weight-semibold); }
 
 .assessment-label { display: flex; align-items: center; gap: var(--space-2); }

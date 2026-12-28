@@ -57,7 +57,7 @@ pub fn purchase_shop_item(
     let shopkeeper = shopkeeper
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "This village has no shopkeeper."))?;
     if shop_tier == 0 {
-        return Err(refuse("Thorns still have the shop."));
+        return Err(refuse("Brambles still have the shop."));
     }
     if shop_tier < item.required_shop_tier {
         return Err(refuse(format!(
@@ -160,7 +160,7 @@ pub fn upgrade_building(
             )
         })?;
     if tier == 0 {
-        return Err(refuse("Thorns still have that place."));
+        return Err(refuse("Brambles still have that place."));
     }
     let next = archetype
         .tiers

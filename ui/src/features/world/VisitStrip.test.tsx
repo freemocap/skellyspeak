@@ -5,6 +5,7 @@ import { bundledLanguages } from '../../../tests/fixtures/languages'
 import { answerNative } from '../../../tests/fixtures/native'
 import { createWorldStandIn, worldCatalog, type WorldStandIn } from '../../../tests/fixtures/world'
 import { I18nProvider } from '../../components/localization/i18n'
+import type { TakeLine } from '../../domain/conversation/answer-ways'
 import type { EffortProgress } from '../../generated/contracts'
 import { loadLanguages } from '../../platform/ipc/tauri'
 import { EffortProgressContext } from '../../state/learning/EffortProgressContext'
@@ -31,9 +32,9 @@ beforeEach(async () => {
 /** The strip over a chat with the shopkeeper. `understood` counts the replies that were,
  * and each of them has been answered. */
 function show(contactId: string | null = `contact-${KEEPER}`, active = true) {
-  const onWrite = vi.fn<(text: string, whole: boolean) => void>()
+  const onWrite = vi.fn<TakeLine>()
   const strip = (understood: number) => <I18nProvider locale="english">
-    <EffortProgressContext value={{ target: 'spanish', value: { partnerUnderstood: understood, revisionsSent: 0 } as EffortProgress, error: null, arrived: [], effects: true }}><VisitStrip contactId={contactId} replies={understood} active={active} way="typed" onWrite={onWrite} /></EffortProgressContext>
+    <EffortProgressContext value={{ target: 'spanish', value: { partnerUnderstood: understood, revisionsSent: 0 } as EffortProgress, error: null, arrived: [], effects: true }}><VisitStrip contactId={contactId} replies={understood} active={active} onWrite={onWrite} /></EffortProgressContext>
   </I18nProvider>
   const view = render(strip(0))
   let replies = 0
@@ -83,7 +84,7 @@ describe('a visit', () => {
     for (let said = 1; said < WHOLE; said += 1) await reply()
     expect(strip()).toHaveTextContent('needs a new awning.')
     await reply()
-    expect(strip()).toHaveTextContent('Stay as long as you like, and say goodbye when you go.')
+    expect(strip()).toHaveTextContent('Say goodbye when you go.')
     // Staying is fine.
     await reply()
     fireEvent.click(screen.getByRole('button', { name: 'Back to Oaxaca Valley' }))
@@ -96,11 +97,11 @@ describe('a visit', () => {
     const { onWrite } = show()
     fireEvent.click(screen.getByRole('button', { name: 'First words' }))
     const words = screen.getByRole('dialog', { name: 'First words' })
-    fireEvent.click(within(words).getByRole('button', { name: /^Mucho gusto/ }))
-    expect(onWrite).toHaveBeenLastCalledWith('Mucho gusto', true)
+    fireEvent.click(within(words).getByRole('button', { name: 'Say: Mucho gusto' }))
+    expect(onWrite).toHaveBeenLastCalledWith('Mucho gusto', true, expect.objectContaining({ meaning: 'Nice to meet you' }))
     // A line with a word missing at its end leaves the learner to finish it.
-    fireEvent.click(within(words).getByRole('button', { name: /^Me llamo/ }))
-    expect(onWrite).toHaveBeenLastCalledWith('Me llamo …', false)
+    fireEvent.click(within(words).getByRole('button', { name: /^Say: Me llamo/ }))
+    expect(onWrite).toHaveBeenLastCalledWith('Me llamo …', false, expect.objectContaining({ meaning: 'My name is …' }))
     // Writing goes on beside it, so only its own button or Escape puts it away.
     fireEvent.pointerDown(document.body)
     expect(words).toBeInTheDocument()

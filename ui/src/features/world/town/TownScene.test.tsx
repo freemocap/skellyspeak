@@ -11,6 +11,7 @@ import { createWorldStandIn, worldCatalog, type StandInOptions, type WorldStandI
 import { I18nProvider } from '../../../components/localization/i18n'
 import { askingPrice } from '../../../domain/world/economy'
 import { loadLanguages } from '../../../platform/ipc/tauri'
+import { usePaceStore } from '../../../state/world/pace'
 import { useWorldStore, type Coming } from '../../../state/world/world'
 import { TownScene, type HeldTalk } from './TownScene'
 
@@ -34,6 +35,8 @@ let stand: WorldStandIn
 let native: NativeStandIn
 /** Holds a conversation in a window over the village. */
 let hold: (talk: HeldTalk | null) => void
+/** Lets it be some other time in the village. */
+let later: (now: Date) => void
 beforeEach(() => { vi.useFakeTimers(); vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear() })
 
@@ -47,8 +50,10 @@ async function open(options: StandInOptions = {}, before: () => void = () => {})
   function Host() {
     const { catalog, snapshot } = useWorldStore()
     const [talk, setTalk] = useState<HeldTalk | null>(null)
+    const [now, setNow] = useState(NOON)
     hold = next => act(() => setTalk(next))
-    return <I18nProvider locale="english"><TownScene catalog={catalog!} snapshot={snapshot!} village={snapshot!.villages[0]} active now={NOON} talk={talk} {...seen} /></I18nProvider>
+    later = next => act(() => setNow(next))
+    return <I18nProvider locale="english"><TownScene catalog={catalog!} snapshot={snapshot!} village={snapshot!.villages[0]} active now={now} talk={talk} {...seen} /></I18nProvider>
   }
   render(<Host />)
   await until(() => expect(seen.onReady).toHaveBeenCalledOnce())
@@ -58,13 +63,13 @@ const button = (name: string | RegExp, among: HTMLElement = document.body) => wi
 const press = (name: string | RegExp, among?: HTMLElement) => fireEvent.click(button(name, among))
 /** The names that hang over the village itself, apart from anything around it. */
 const inTown = () => document.querySelector<HTMLElement>('.town-layer')!
-/** Whoever can be talked with over the thorns shows how far those are gone. */
+/** Whoever the brambles have shows how far they are gone. */
 const stuck = () => [...inTown().querySelectorAll('.town-pin.person')].filter(pin => pin.querySelector('.world-patches')).map(pin => pin.querySelector('button')!)
 const npcOf = (villager: string) => stand.snapshot.villages[0].npcs.find(npc => npc.templateNpcId === villager)!
 /** What is going on with somebody, as the village says it. */
 const goingOn = (villager: string, indoors = false) => talkIn(npcOf(villager), indoors).scene.replace('{name}', named(villager))
 /** How the learner comes to a talk: at their door or inside, and for nothing in particular. */
-const [atTheDoor, inTheirPlace]: Coming[] = [false, true].map(inside => ({ inside, errand: null, difficulty: null }))
+const [atTheDoor, inTheirPlace]: Coming[] = [false, true].map(inside => ({ inside, errand: null }))
 const refresh = () => act(async () => { await useWorldStore.getState().refresh() })
 /** A whole visit in which everything was understood. */
 const visit = (villager: string) => { const { id, talk } = npcOf(villager); for (let said = 0; said < (talk.replies ?? policy.visits.replies); said += 1) stand.understand(id) }
@@ -164,7 +169,7 @@ describe('the welcome center', () => {
   it('leads to a neighbor, and can be improved once the guide has been met', async () => {
     // A talk goes on where it was held.
     await open({ coins: 0 }, () => { stand.answer('open_npc_conversation', { villageId: 'village-1', npcId: GUIDE, inside: true }); stand.understand(GUIDE) })
-    fireEvent.click(button(`Go in: ${CENTER}`, inTown()))
+    fireEvent.click(button(`Enter ${CENTER}`, inTown()))
     press('First words', await inside(CENTER))
     const center = await until(() => screen.getByRole('dialog', { name: CENTER }))
     expect(within(center).getByRole('region', { name: 'Next improvement' })).toHaveTextContent(tiersOf('welcome')[1].name)
@@ -187,8 +192,8 @@ describe('the welcome center', () => {
     press('First words', card)
     const words = within(await until(() => screen.getByRole('dialog', { name: CENTER }))).getByRole('region', { name: 'First words' })
     const [first] = phrasesFor(worldCatalog.phrasebook, 'arabic', 'arabic-levantine')!.groups[0].phrases
-    expect(words).toHaveTextContent(`${first.text}${first.romanized}${first.meaning}`)
-    expect(within(words).getByText(first.text)).toHaveAttribute('dir', 'rtl')
+    expect(words).toHaveTextContent(`${first.text}${first.romanized} · ${first.meaning}`)
+    expect(within(words).getByText(first.text).closest('.answer-text')).toHaveAttribute('dir', 'rtl')
   })
 })
 
@@ -247,52 +252,34 @@ describe('the next level', () => {
     await act(async () => { useWorldStore.getState().endVisit(); await useWorldStore.getState().refresh() })
   }
 
-  it('lets the learner pick a difficulty before starting the talk, and announces when the next level is ready', async () => {
-    const { onTalk } = await open()
-    for (const npcId of [GUIDE, FRIEND]) await visit(npcId)
-    const card = await meet('shopkeeper')
-    expect(within(card).queryByRole('button', { name: /^Next level/ })).not.toBeInTheDocument()
-    const picker = within(card).getByRole('combobox', { name: 'Difficulty' })
-    expect(picker).toHaveValue('absolute_zero')
-    fireEvent.change(picker, { target: { value: 'intermediate' } })
-    expect(onTalk).not.toHaveBeenCalled()
-    press(`Close ${named('shopkeeper')}`, card)
-    await visit(KEEPER)
-    await say('You can now talk at the next level: Beginner')
-
-    const again = await meet('home-neighbor')
-    press('Talk', again)
-    await until(() => expect(onTalk).toHaveBeenLastCalledWith('village-1:home-neighbor', atTheDoor))
-    const nextCard = await meet('home-neighbor')
-    fireEvent.change(within(nextCard).getByRole('combobox', { name: 'Difficulty' }), { target: { value: 'beginner' } })
-    expect(onTalk).toHaveBeenCalledTimes(1)
-    press('Talk', nextCard)
-    await until(() => expect(onTalk).toHaveBeenLastCalledWith('village-1:home-neighbor', { ...atTheDoor, difficulty: 'beginner' }))
-  })
-
-  it('keeps the difficulty selector available while a visit is under way', async () => {
+  it('is announced to somebody who stays at a level of their own, and to nobody whom the talks follow', async () => {
     await open()
     for (const npcId of [GUIDE, FRIEND, KEEPER]) await visit(npcId)
-    await act(async () => { await useWorldStore.getState().talkTo('village-1', KEEPER) })
-    stand.understand(KEEPER)
-    await act(async () => { await useWorldStore.getState().refresh() })
+    expect(screen.queryByText(/^New level/)).not.toBeInTheDocument()
+    stand.pace.steer({ languageId: 'spanish', varietyId: 'spanish-mexico', steer: { kind: 'stay', level: 'absolute_zero' } })
+    for (const npcId of [GUIDE, FRIEND, KEEPER]) await visit(npcId)
+    await say('New level: Beginner')
+  })
+
+  it('stands on the card of whoever the learner talks with, and leads to the page about it', async () => {
+    const { onTalk } = await open({ stands: [2, 1] })
     const card = await meet('shopkeeper')
-    expect(button('Keep talking', card)).toBeEnabled()
-    expect(within(card).getByRole('combobox', { name: 'Difficulty' })).toBeInTheDocument()
-    expect(within(card).queryByRole('button', { name: /^Next level/ })).not.toBeInTheDocument()
+    press('Difficulty: Intermediate', card)
+    expect(usePaceStore.getState().open).toEqual({ languageId: 'spanish', varietyId: 'spanish-mexico' })
+    expect(onTalk).not.toHaveBeenCalled()
   })
 })
 
 describe('getting your bearings', () => {
   it('says how to walk until the learner has', async () => {
     await open()
-    expect(screen.getByText('Press where you want to walk, or use the arrow keys.')).toBeInTheDocument()
+    expect(screen.getByText('Click to walk, or use the arrow keys.')).toBeInTheDocument()
     await meet('shopkeeper')
     press(`Close ${named('shopkeeper')}`)
-    expect(screen.queryByText('Press where you want to walk, or use the arrow keys.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Click to walk, or use the arrow keys.')).not.toBeInTheDocument()
     cleanup()
     await open()
-    expect(screen.queryByText('Press where you want to walk, or use the arrow keys.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Click to walk, or use the arrow keys.')).not.toBeInTheDocument()
   })
 
   it('opens what is within reach from the keyboard, but leaves typing and shortcuts alone', async () => {
@@ -347,7 +334,7 @@ describe('getting your bearings', () => {
 describe('the shop', () => {
   it('calls its goods what people here call them', async () => {
     await open()
-    press('See the shelves', await meet('shopkeeper'))
+    press('Shop', await meet('shopkeeper'))
     const { goods } = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!
     const loaf = button(`Buy it: ${LOAF.label}, ${LOAF.base_cost} coins`).closest('li')!
     expect(loaf).toHaveTextContent(`${goods[LOAF.id].text}${LOAF.label}`)
@@ -358,7 +345,7 @@ describe('the shop', () => {
   it('sells to a pointed finger at the full price', async () => {
     await open({ coins: 40 })
     const keeper = await meet('shopkeeper')
-    press('See the shelves', keeper)
+    press('Shop', keeper)
     press(`Buy it: ${LOAF.label}, ${LOAF.base_cost} coins`)
     await say(`In your bag: ${LOAF.label}`)
     expect(native.asked('purchase_shop_item')).toMatchObject([{ input: { villageId: 'village-1', itemId: LOAF.id, purchaseMode: 'gesture_assisted' } }])
@@ -369,7 +356,7 @@ describe('the shop', () => {
   it('sends whoever wants to ask for something in to the counter, to say so', async () => {
     const asked = askingPrice(policy, LOAF.base_cost)
     const { onTalk } = await open({ coins: 0 })
-    press('See the shelves', await meet('shopkeeper'))
+    press('Shop', await meet('shopkeeper'))
     press(`Ask for it: ${LOAF.label}, ${asked} coins`)
     await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(KEEPER, { ...inTheirPlace, errand: { kind: 'ask', item: LOAF.id } }))
     await until(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -379,7 +366,7 @@ describe('the shop', () => {
 
   it('keeps out of reach what costs more than there is, except for asking about it', async () => {
     await open({ coins: LOAF.base_cost - 1 })
-    press('See the shelves', await meet('shopkeeper'))
+    press('Shop', await meet('shopkeeper'))
     expect(button(`Buy it: ${LOAF.label}, ${LOAF.base_cost} coins`)).toBeDisabled()
     expect(button(new RegExp(`^Ask for it: ${LOAF.label}`))).toBeEnabled()
     expect(screen.queryByText(templates.shop_items.find(item => item.required_shop_tier > 1)!.label)).not.toBeInTheDocument()
@@ -390,7 +377,7 @@ describe('making friends', () => {
   it('a present is offered in a talk, and not handed over with a button', async () => {
     const { onTalk } = await open({}, () => stand.carry(LOAF.id))
     const friend = await meet('greeter-neighbor')
-    press('Give something', friend)
+    press('Give', friend)
     press(new RegExp(LOAF.label), friend)
     await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(FRIEND, { ...atTheDoor, errand: { kind: 'give', item: LOAF.id } }))
     expect(stand.snapshot.inventory).toHaveLength(1)
@@ -400,8 +387,8 @@ describe('making friends', () => {
   it('says where presents come from when there is none', async () => {
     await open()
     const friend = await meet('greeter-neighbor')
-    press('Give something', friend)
-    expect(within(friend).getByText('Your bag is empty. The shop sells things to give.')).toBeInTheDocument()
+    press('Give', friend)
+    expect(within(friend).getByText('Your bag is empty.')).toBeInTheDocument()
   })
 
   it('says when a heart is won, however it was', async () => {
@@ -415,41 +402,48 @@ describe('making friends', () => {
   })
 })
 
-describe('a village that thorns have', () => {
+describe('a village that brambles have', () => {
   const people = () => within(inTown()).getAllByRole('button', { name: /^Talk to / }).map(person => person.getAttribute('aria-label'))
   const understood = async (npcId: string) => { stand.understand(npcId); await refresh() }
 
-  it('has the guide, one voice from the square, a bramble health bar, and a jumble from everywhere behind it', async () => {
+  it('has everybody in it from the start: each with a name, brambles, and only a jumble for words', async () => {
     await open({ asleep: true, coins: 50 })
-    expect(within(inTown()).getAllByRole('button', { name: /^(Look at|Go in): / }).map(place => place.getAttribute('aria-label'))).toEqual([`Go in: ${tiersOf('welcome')[0].name}`])
-    expect(people()).toEqual([`Talk to ${named('guide')}`, `Talk to ${named('greeter-neighbor')}`])
-    expect(inTown().querySelectorAll('.town-pin.stuck')).toHaveLength(5)
+    expect(within(inTown()).getAllByRole('button', { name: /^(Look at: |Enter )/ }).map(place => place.getAttribute('aria-label'))).toEqual([`Enter ${tiersOf('welcome')[0].name}`])
+    expect(people()).toHaveLength(7)
+    expect(stuck()).toHaveLength(6)
     expect(inTown().querySelectorAll('.town-bramble-bar')).toHaveLength(6)
-    expect(inTown().querySelector('.town-bramble-bar:not([data-distant])')).toHaveTextContent(`${patches('plaza')}/${patches('plaza')}`)
+    expect(inTown().querySelectorAll('.speech.muddle')).toHaveLength(6)
     expect(chip()).toHaveTextContent(goingOn('guide'))
   })
 
-  it('lets whoever is stuck be talked with over them, and handed nothing', async () => {
+  it('lets the learner talk with anybody first, however far in they are', async () => {
+    const { onTalk } = await open({ asleep: true })
+    const card = await meet('shopkeeper')
+    expect(within(card).queryByRole('button', { name: 'Shop' })).not.toBeInTheDocument()
+    press('Talk', card)
+    await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(npcOf('shopkeeper').id, atTheDoor))
+  })
+
+  it('lets whoever is stuck be talked with, and handed nothing', async () => {
     const { onTalk } = await open({ asleep: true, cleared: { plaza: 1 } })
     const card = await meet('greeter-neighbor')
     expect(card).toHaveTextContent(`${named('greeter-neighbor')} is stuck on the square.`)
     expect(within(card).getByRole('button', { name: `Brambles: 1 of ${patches('plaza')} patches gone` })).toBeInTheDocument()
-    expect(card).toHaveTextContent('Have a conversation to push back the Babel brambles.')
-    expect(within(card).queryByRole('button', { name: 'Give something' })).not.toBeInTheDocument()
+    expect(within(card).queryByRole('button', { name: 'Give' })).not.toBeInTheDocument()
     expect(card.querySelectorAll('.room-thorn')).toHaveLength(patches('plaza') - 1)
     press('Talk', card)
     await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(FRIEND, atTheDoor))
   })
 
-  it('accrues thorn progress while talking and releases it onto the village when the chat closes', async () => {
+  it('counts the brambles down while they talk, and lets them go for all to see when the chat closes', async () => {
     // The visit with the guide loosened everything down to the last patches kept for the square's own talk.
     const guideCleared = Math.min(policy.visits.guide_replies, Math.max(0, patches('plaza') - policy.thorns.left_for_their_own_talk))
     await open({ asleep: true }, () => { visit('guide') })
     hold({ npcId: FRIEND, moment: { theirs: null, mine: null, doing: null, way: 'said' }, covered: { left: 0, right: 400, bottom: 0 } })
     for (let gone = guideCleared + 1; gone < patches('plaza'); gone += 1) {
       await understood(FRIEND)
-      expect(stuck()).toHaveLength(1)
-      expect(stuck()[0]).toHaveTextContent(`${gone}/${patches('plaza')}`)
+      expect(stuck()).toHaveLength(6)
+      expect(stuck().find(button => button.getAttribute('aria-label') === `Talk to ${named('greeter-neighbor')}`)).toHaveTextContent(`${gone}/${patches('plaza')}`)
     }
     await pass(3)
     expect(screen.queryByText('Oaxaca Valley is awake.')).not.toBeInTheDocument()
@@ -460,13 +454,12 @@ describe('a village that thorns have', () => {
     hold(null)
     await say('Oaxaca Valley is awake.')
     await say(`The brambles let go of ${named('greeter-neighbor')}.`)
-    // Everybody else is within earshot now, and whoever is free has a wish.
-    await until(() => expect(people()).toHaveLength(7))
-    expect(stuck()).toHaveLength(5)
+    // Whoever is free has a wish.
+    await until(() => expect(stuck()).toHaveLength(5))
     await until(() => expect(chip()).toHaveTextContent(goingOn('greeter-neighbor')))
   })
 
-  it('shows thorns that let go behind the learner once the talk is over', async () => {
+  it('shows brambles that let go behind the learner once the talk is over', async () => {
     await open({ asleep: true })
     const moment = QUIET
     hold({ npcId: GUIDE, moment, covered: { left: 0, right: 400, bottom: 0 } })
@@ -481,7 +474,7 @@ describe('building', () => {
   const [cottage, house] = tiersOf('home')
   /** Goes in, looks at what the building could become, and has it built. */
   const plans = async (place: string) => {
-    fireEvent.click(button(`Go in: ${place}`, inTown()))
+    fireEvent.click(button(`Enter ${place}`, inTown()))
     press('Next improvement', await inside(place))
     press(/^Build/, await until(() => screen.getByRole('dialog', { name: place })))
   }
@@ -491,7 +484,7 @@ describe('building', () => {
     await plans(cottage.name)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     // It is watched from outside.
-    await until(() => button(`Go in: ${house.name}`, inTown()))
+    await until(() => button(`Enter ${house.name}`, inTown()))
     expect(native.asked('upgrade_building')).toMatchObject([{ input: { villageId: 'village-1', slotId: 'neighbor-home' } }])
     expect(counter()).toHaveAccessibleName(`Bag and coins: ${200 - house.upgrade_cost} coins`)
   })
@@ -502,7 +495,7 @@ describe('building', () => {
     await plans(cottage.name)
     await until(() => expect(useWorldStore.getState().error).toBe('Not enough coins.'))
     await pass(4)
-    button(`Go in: ${cottage.name}`, inTown())
+    button(`Enter ${cottage.name}`, inTown())
   })
 
   it('is out of the question where thorns are: the board and the sign say who is stuck and how far they are gone', async () => {
@@ -549,7 +542,7 @@ describe('building', () => {
 describe('inside a building', () => {
   const [stall] = tiersOf('shop')
   const { things, goods } = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!
-  const enter = (kind: string) => { const [{ name }] = tiersOf(kind); fireEvent.click(button(`Go in: ${name}`, inTown())); return inside(name) }
+  const enter = (kind: string) => { const [{ name }] = tiersOf(kind); fireEvent.click(button(`Enter ${name}`, inTown())); return inside(name) }
   const names = () => [...inTown().querySelectorAll('.town-pin.thing button')].map(thing => thing.getAttribute('aria-label'))
 
   it('there is whoever works there, with what they sell on the wall, and nobody else', async () => {
@@ -558,7 +551,7 @@ describe('inside a building', () => {
     expect(within(inTown()).getAllByRole('button', { name: /^Talk to / })).toHaveLength(1)
     button(`Talk to ${named('shopkeeper')}`, inTown())
     expect(names()).toContain(`${goods[LOAF.id].text}: ${LOAF.label}`)
-    expect(within(inTown()).queryByRole('button', { name: /^(Go in|Look at): / })).not.toBeInTheDocument()
+    expect(within(inTown()).queryByRole('button', { name: /^(Enter |Look at: )/ })).not.toBeInTheDocument()
     // What is on the shelf can be had there.
     press(`${goods[LOAF.id].text}: ${LOAF.label}`, inTown())
     await until(() => screen.getByRole('dialog', { name: stall.name }))
@@ -574,7 +567,7 @@ describe('inside a building', () => {
 
   it('the door leads back out, and so do Escape and whoever is somewhere else', async () => {
     await open()
-    const outside = () => until(() => button(`Go in: ${stall.name}`, inTown()))
+    const outside = () => until(() => button(`Enter ${stall.name}`, inTown()))
     press('Go out', await enter('shop'))
     await outside()
     await enter('shop')
@@ -583,7 +576,7 @@ describe('inside a building', () => {
     await enter('shop')
     press(goingOn('guide'))
     await until(() => screen.getByRole('dialog', { name: named('guide') }))
-    button(`Go in: ${stall.name}`, inTown())
+    button(`Enter ${stall.name}`, inTown())
   })
 
   it('is where a talk stays that begins there, about what goes on there', async () => {
@@ -630,11 +623,12 @@ describe('the café', () => {
   const [{ name: cafe }] = tiersOf('cafe')
   const DIEGO = 'village-1:barista'
   const phrases = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!
-  const enter = () => { fireEvent.click(button(`Go in: ${cafe}`, inTown())); return inside(cafe) }
+  const enter = () => { fireEvent.click(button(`Enter ${cafe}`, inTown())); return inside(cafe) }
   const guests = () => within(inTown()).queryAllByRole('button', { name: /, a guest from / })
+  const sitting = () => stand.snapshot.villages[0].npcs.filter(npc => npc.guest)
   const heard = () => [...inTown().querySelectorAll('.guest .speech')].map(bubble => bubble.firstChild!.textContent!)
 
-  it('has people from other places at its tables, who can be listened to and greeted', async () => {
+  it('has people from other places at its tables, who can be listened to', async () => {
     await open({ tiers: { cafe: 1 } })
     expect(guests()).toHaveLength(0)
     await enter()
@@ -647,16 +641,59 @@ describe('the café', () => {
     for (let count = 0; count < 3; count += 1) { await until(() => expect(heard()).toHaveLength(1)); lines.add(heard()[0]); await until(() => expect(heard()).toHaveLength(0)) }
     expect(lines.size).toBeGreaterThan(1)
     for (const line of lines) expect(known).toContain(line)
-    // Whoever is walked up to has a word for the learner.
-    fireEvent.click(guests()[0])
-    await until(() => expect(screen.getAllByRole('status').some(status => known.some(line => status.textContent?.startsWith(line)))).toBe(true))
-    expect(heard()).toHaveLength(0)
+  })
+
+  it('has people at its tables who can be talked with like anybody in the village', async () => {
+    const { onTalk } = await open({ tiers: { cafe: 1 } })
+    await enter()
+    const [, , guest] = sitting()
+    const home = worldCatalog.regions.regions.find(region => region.id === guest.guest!.regionId)!
+    const card = await goTo(guests()[2], guest.romanizedName ?? guest.displayName)
+    expect(within(card).getByRole('heading')).toHaveTextContent(guest.displayName)
+    expect(card).toHaveTextContent(home.label)
+    expect(card).toHaveTextContent(guest.room!.scene.replace('{name} ', ''))
+    // Nobody sells or builds anything at a table, and nobody has a word card for an answer.
+    expect(within(card).queryByRole('button', { name: 'Shop' })).not.toBeInTheDocument()
+    expect(document.querySelector('.thing-card')).toBeNull()
+    press('Talk', card)
+    await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith(guest.id, inTheirPlace))
+  })
+
+  it('has a word for everything in it, one right after the other', async () => {
+    await open({ tiers: { cafe: 1 } })
+    await enter()
+    const word = () => document.querySelector('.thing-card > strong')?.textContent
+    for (const thing of ['cups', 'cup', 'pastry', 'menu', 'cup'] as const) {
+      const { text } = phrases.things[thing]
+      press(new RegExp(`^${text}: `), inTown())
+      await until(() => expect(word()).toBe(text))
+      // It stays there for as long as the learner does.
+      await pass(2)
+      expect(word()).toBe(text)
+    }
+  })
+
+  it('asks who is there once another day has begun', async () => {
+    await open({ tiers: { cafe: 1 } })
+    const asked = () => native.asked('get_world_snapshot').length
+    const before = asked()
+    later(new Date(NOON.getTime() + 60_000))
+    await pass(1)
+    expect(asked()).toBe(before)
+    later(new Date(NOON.getTime() + 24 * 3_600_000))
+    await until(() => expect(asked()).toBe(before + 1))
+  })
+
+  it('leaves its guests out of everything that is about the village', async () => {
+    await open({ tiers: { cafe: 1 } })
+    expect(document.querySelectorAll('.town-pin.person')).toHaveLength(7)
+    for (const { displayName } of sitting()) expect(screen.queryByText(displayName)).not.toBeInTheDocument()
   })
 
   it('is not walked into with a goodbye from outside still in the air', async () => {
     await open({ tiers: { cafe: 1 } })
     press('Go out', await enter())
-    await until(() => button(`Go in: ${cafe}`, inTown()))
+    await until(() => button(`Enter ${cafe}`, inTown()))
     await act(async () => { await useWorldStore.getState().talkTo('village-1', DIEGO) })
     stand.understand(DIEGO)
     await act(async () => { await useWorldStore.getState().refresh(); useWorldStore.getState().heard(1); useWorldStore.getState().endVisit() })
@@ -664,7 +701,7 @@ describe('the café', () => {
     expect(farewell()).toBeInTheDocument()
     await enter()
     expect(farewell()).not.toBeInTheDocument()
-    expect(document.querySelectorAll('.town-pin.person')).toHaveLength(1)
+    expect(document.querySelectorAll('.town-pin.person:not(.guest)')).toHaveLength(1)
   })
 
   it('has a talk about ordering, held right there', async () => {
@@ -772,7 +809,7 @@ describe('a wilderness clearing', () => {
           clears: slot.slotId,
           visits: 0,
           asks: false,
-          talk: { scene: slot.scene, inside: false, open: false, firstLine: null, answers: [], replies: 3, understood: 0, shows: [], asksForWares: false, wares: [] },
+          talk: { level: 'absolute_zero' as const, asks: 'word' as const, scene: slot.scene, inside: false, open: false, firstLine: null, answers: [], onward: [], replies: 3, understood: 0, shows: [], asksForWares: false, wares: [] },
           room: null,
         })),
       }
@@ -783,7 +820,7 @@ describe('a wilderness clearing', () => {
     expect(within(inTown()).getByRole('button', { name: 'World map' })).toBeInTheDocument()
     const paco = await goTo(button('Talk to Paco', inTown()), 'Paco')
     expect(paco).toHaveTextContent('Paco is swaying in a brightly striped hammock.')
-    expect(paco).not.toHaveTextContent('Looks after the notice board in the village square')
+    expect(paco).not.toHaveTextContent('Looks after the notice board on the square')
     press('Talk', paco)
     await until(() => expect(onTalk).toHaveBeenCalledExactlyOnceWith('flag-1:camp-a', atTheDoor))
   })

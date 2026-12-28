@@ -1,0 +1,47 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  Area:
+    additionalProperties: false
+    description: What people grow, cook, make, play and see in one part of the world.
+    properties:
+      id:
+        type: string
+      lat:
+        format: double
+        type: number
+      lon:
+        format: double
+        type: number
+      reach:
+        description: How far it reaches, in kilometers.
+        format: double
+        type: number
+      typical:
+        items:
+          type: string
+        type: array
+    required:
+    - id
+    - lat
+    - lon
+    - reach
+    - typical
+    type: object
+properties:
+  areas:
+    items:
+      $ref: '#/definitions/Area'
+    type: array
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+required:
+- schema_version
+- revision
+- areas
+title: Areas
+type: object

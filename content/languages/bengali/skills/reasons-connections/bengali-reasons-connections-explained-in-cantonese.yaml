@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-cantonese-2026-12-26
+language: bengali
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      朋友問你點解留喺屋企。先講冇做乜，再用 `কারণ` 帶出原因。
+    examples:
+      - text: "আমি বাইরে যাইনি, কারণ বৃষ্টি হচ্ছিল।"
+        meaning: >-
+          我冇出去，因為落緊雨。 `যাইনি` 係冇去，`বৃষ্টি হচ্ছিল` 係嗰陣落緊雨。
+        note: >-
+          試講另一個原因：你病咗。答案：`আমি বাইরে যাইনি, কারণ আমি অসুস্থ ছিলাম।` 用 `আর` 代替 `কারণ`，就只係加多件事。
+  - subskill_id: consequences
+    explanation: >-
+      你解釋點解大家要行路。`তাই` 指返巴士冇嚟嗰件事。
+    examples:
+      - text: "বাস আসেনি, তাই আমাদের হাঁটতে হয়েছে।"
+        meaning: >-
+          巴士冇嚟，所以我哋要行路。 `আসেনি` 係冇嚟，`হাঁটতে হয়েছে` 係要行。
+        note: >-
+          試講你哋要等。答案：`বাস আসেনি, তাই আমাদের অপেক্ষা করতে হয়েছে।` `তারপর` 淨係講之後發生乜。
+  - subskill_id: conditions
+    explanation: >-
+      雨未落，你預先打算。`হলে` 尾嘅 `-লে` 係「如果係噉」。
+    examples:
+      - text: "বৃষ্টি হলে আমরা বাড়িতে থাকব।"
+        meaning: >-
+          如果落雨，我哋就留喺屋企。 `বৃষ্টি হলে` 係條件，`থাকব` 係之後會點。
+        note: >-
+          試打算如果唔落雨就出去。答案：`বৃষ্টি না হলে আমরা বাইরে যাব।` 冇咗條件，`আমরা বাড়িতে থাকব` 淨係一個計劃。
+  - subskill_id: contrast
+    explanation: >-
+      間房雖然細，都有好處。`কিন্তু` 將光線同大細擺埋一齊對比。
+    examples:
+      - text: "ঘরটা ছোট, কিন্তু অনেক আলো আছে।"
+        meaning: >-
+          間房細，但係好光。 `অনেক আলো` 係好多光；`কিন্তু` 令兩樣嘢成為對比，唔係並列。
+        note: >-
+          試形容一間大但係暗嘅房。答案：`ঘরটা বড়, কিন্তু অন্ধকার।` `আর` 淨係加多一樣特點。
+  - subskill_id: supporting_claims
+    explanation: >-
+      你見到舖頭入面有人，所以話佢開咗。呢度嘅 `কারণ` 帶出你點解噉諗。
+    examples:
+      - text: "দোকানটা খোলা, কারণ ভেতরে লোক আছে।"
+        meaning: >-
+          間舖開咗，因為入面有人。 嗰啲人唔係開門嘅原因，而係你點知道。
+        note: >-
+          你見到門上鎖。答案：`দোকানটা বন্ধ, কারণ দরজায় তালা দেওয়া।` 把鎖支持「閂咗」呢個講法。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching in Cantonese with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

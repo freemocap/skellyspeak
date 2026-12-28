@@ -34,33 +34,31 @@ pub(in crate::application) async fn retry_credential_cleanup(
 #[tauri::command]
 pub(in crate::application) async fn get_snapshot(
     state: tauri::State<'_, Arc<Application>>,
-) -> Result<Snapshot> {
+) -> Result<tauri::ipc::Response> {
     let state = state.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || state.lock()?.snapshot())
+    let snapshot = tauri::async_runtime::spawn_blocking(move || state.read_snapshot())
         .await
         .map_err(|cause| {
             crate::diagnostics::failures::join(&cause, "activity_read_worker", internal())
-        })?
+        })??;
+    Ok(tauri::ipc::Response::new(String::from(&*snapshot)))
 }
 
+/// Not on the thread that draws the window.
 #[tauri::command]
-pub(in crate::application) fn execute_command(
+pub(in crate::application) async fn execute_command(
     state: tauri::State<'_, Arc<Application>>,
     command: Command,
 ) -> Result<Receipt> {
-    let result = state.execute_command(command);
-    state.scheduler_wake.notify_waiters();
-    state.conversation_changed.notify_waiters();
-    result
-}
-
-#[tauri::command]
-pub(in crate::application) fn get_message_history(
-    state: tauri::State<'_, Arc<Application>>,
-    conversation_id: String,
-    message_id: String,
-) -> Result<crate::conversations::message_history::MessageHistory> {
-    state.lock()?.message_history(&conversation_id, &message_id)
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let result = state.execute_command(command);
+        state.scheduler_wake.notify_waiters();
+        state.conversation_changed.notify_waiters();
+        result
+    })
+    .await
+    .map_err(|cause| crate::diagnostics::failures::join(&cause, "command_worker", internal()))?
 }
 
 #[tauri::command]
@@ -168,7 +166,7 @@ pub(in crate::application) async fn inspect_message_speech(
     Ok(inspection)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn get_profile(
     state: tauri::State<'_, Arc<Application>>,
 ) -> Result<ProfileSnapshot> {
@@ -354,7 +352,7 @@ pub(in crate::application) async fn watch_conversation(
 }
 
 /// Inspect bundled teaching content without mutating learner settings.
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn inspect_language(
     state: tauri::State<'_, Arc<Application>>,
     language: String,
@@ -371,7 +369,7 @@ pub(in crate::application) fn inspect_language(
 }
 
 /// Pure local preview using the same parser and renderer as accepted turns.
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn preview_conversation_prompt(
     state: tauri::State<'_, Arc<Application>>,
     conversation_id: String,
@@ -445,13 +443,13 @@ pub(in crate::application) fn preview_conversation_prompt(
 
 /// Application blueprints, available without a selected conversation or AI access.
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn get_practice_view(
     state: tauri::State<'_, Arc<Application>>,
 ) -> Result<crate::model::PracticeView> {
     state.lock()?.practice_view()
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn set_practice_view(
     state: tauri::State<'_, Arc<Application>>,
     view: crate::model::PracticeView,

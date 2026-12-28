@@ -1,5 +1,6 @@
 //! Speech transport for a native producer. Settlement retains its receipt and
 //! evictable payload atomically with native execution ownership.
+use super::turn_timing::Stage;
 use super::*;
 use crate::{
     ai::{graph, transport::graph_evidence},
@@ -81,6 +82,7 @@ async fn provide(
             .map_err(|_| internal())?
             .begin(&stream);
         let observed = Mutex::new(None);
+        let reached = |stage| state.timings.reached(invocation.identity(), stage);
         let emit = |pcm: &[u8],
                     alignment: Option<&crate::speech::alignment::SpeechAlignment>,
                     outcome: &audio::SpeechOutcome|
@@ -91,6 +93,7 @@ async fn provide(
                 .lock()
                 .map_err(|_| internal())?
                 .append(&stream, pcm, alignment)?;
+            reached(Stage::FirstSound);
             let response = evidence(outcome, &request.settings.target.model, &[&key, &source]);
             let mut last = observed.lock().map_err(|_| internal())?;
             observe_changed(&mut last, response, |response| {
@@ -109,6 +112,7 @@ async fn provide(
             })
         };
         let input = request.speech_input();
+        reached(Stage::SpeechRequest);
         let transport = audio::synthesize_stream(
             &client,
             &request.settings.target,

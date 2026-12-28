@@ -58,12 +58,12 @@ it('shows resolved content and source definitions without writing preferences', 
 it('says how far the language is supported, and why', async () => {
   const { rerender } = render(<LanguageBrowser onClose={vi.fn()} />)
   expect(await screen.findByText('Full support')).toBeInTheDocument()
-  expect(screen.getByText('Full support').parentElement).toHaveTextContent('Full supportThe app hears you well: about 11 of 100 words come out wrong. It reads aloud.')
+  expect(screen.getByText('Full support').parentElement).toHaveTextContent('Full supportHears you well: about 11 of 100 words wrong It reads aloud.')
   const irish = report()
   irish.language.support = { level: 'partial', hears: 'poorly', misheard: 34.2, speaks: true, writes: true }
   mocks.inspect.mockResolvedValue(irish)
   rerender(<LanguageBrowser key="again" onClose={vi.fn()} />)
-  expect((await screen.findByText('Partial support')).parentElement).toHaveTextContent('The app often mishears you: about 34 of 100 words come out wrong.')
+  expect((await screen.findByText('Partial support')).parentElement).toHaveTextContent('Often mishears you: about 34 of 100 words wrong')
 })
 it('ignores stale responses after changing the inspected language', async () => {
   let resolve!: (value:LanguageInspection)=>void

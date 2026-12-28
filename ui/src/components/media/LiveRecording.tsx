@@ -4,6 +4,7 @@ import type { WaveSource } from '../../domain/audio/waveform'
 import { noSpectrum, type SpectrumFeed } from '../../domain/audio/spectrum-feed'
 import { useI18n } from '../localization/i18n'
 import { LiveFrequencyScale, LiveSpectrogram } from './Spectrogram'
+import { useHeard } from './useHeard'
 import { WaveformStrip } from './WaveformStrip'
 
 /** The waveform's height, published to CSS so a cut box can start its grow from
@@ -24,13 +25,13 @@ export function LiveRecording({ source, spectrum, takes = NO_TAKES, active = tru
   const tr = useI18n()
   const seconds = 12
   const feed = spectrum ?? noSpectrum
-  const present = useSyncExternalStore(feed.subscribe, () => feed.get() !== null)
+  const present = useHeard(spectrum)
   const end = useSyncExternalStore(feed.subscribe, () => feed.get()?.endSeconds ?? 0)
   const latest = takes.at(-1)
   // Native plots put the newest data at the right edge; right-to-left time
   // mirrors them, so new sound enters on the left, as the comparison plots do.
   return <div className="live-recording" dir="ltr" data-time={time}>
-    <div className="live-recording-head"><span>{tr(active ? 'Microphone · live' : 'Recording timeline')}</span>
+    <div className="live-recording-head one-row"><span>{tr(active ? 'Microphone · live' : 'Recording timeline')}</span>
       {latest && <span key={latest.recordingId} className="live-cut-notice" role="status">{tr('Attempt {value0} clipped →', { value0: latest.number })}</span>}
     </div>
     <div className="live-recording-plots" style={{ '--live-wave-height': `${WAVE_HEIGHT}px` } as CSSProperties}>

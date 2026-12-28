@@ -1,13 +1,13 @@
 import { DEG, KINDS, KM, RAD, type Kind } from '../../../domain/world/land'
 import { hash2, noise2 } from '../../../domain/world/noise'
-import { css, toCanvas } from '../art/canvas'
+import { bytesIn, css, drawing, letGo, toCanvas } from '../art/canvas'
 import { plant } from '../art/flora'
 import { groundShadow } from '../art/furniture'
+import { mountain } from '../art/ornaments'
 import { RAMPS, channels, color, type Color } from '../art/palette'
-import type { Sprite } from '../art/pixels'
-import { twice } from '../art/sights'
-import { hushed, thicket } from '../art/thorns'
-import { ornamentArt } from '../globe/ornaments'
+import { sprite, twice, type Sprite } from '../art/pixels'
+import { hushed, sunk, thicket } from '../art/thorns'
+import { coming } from './motion'
 import { GROUND, PH, PW, T, type Page } from './page'
 
 /** Draws overland terrain with glowing ring borders, flowering/withered hedges,
@@ -40,6 +40,7 @@ interface Hedge {
 }
 
 const PETALS = [RAMPS.pink, RAMPS.gold, RAMPS.white]
+const SHAPES = 14
 const DRY = [0, 0.35, 0.65, 0.9]
 
 const browned = (art: Sprite, amount: number): Sprite =>
@@ -70,8 +71,26 @@ export function shadeOf(w: number): HTMLCanvasElement {
   return made
 }
 
+const glowing = new Map<number, HTMLCanvasElement>()
+/** Light that falls on the ground around a house, in three steps with rough edges. */
+function glowOf(wide: number): HTMLCanvasElement {
+  const existing = glowing.get(wide)
+  if (existing) return existing
+  const [width, height] = [wide, Math.round(wide * 0.62)]
+  const art = sprite(width, height)
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) {
+    const away = Math.hypot((x + 0.5) / width * 2 - 1, (y + 0.5) / height * 2 - 1)
+    const level = Math.floor((1 - away) * 3.4 + BAYER[(y & 3) * 4 + (x & 3)])
+    if (level > 0) art.data[y * width + x] = SHINE[Math.min(SHINE.length, level) - 1]
+  }
+  const made = toCanvas(art)
+  glowing.set(wide, made)
+  return made
+}
+
 let hedgesCache: Hedge[][] | null = null
-let thornsCache: { low: Tuft[]; high: Tuft[] } | null = null
+/** From a sprig to a great thicket. */
+let thornsCache: readonly [Tuft[], Tuft[], Tuft[]] | null = null
 
 function getHedges(): Hedge[][] {
   if (hedgesCache) return hedgesCache
@@ -84,29 +103,32 @@ function getHedges(): Hedge[][] {
   return hedgesCache
 }
 
-function getThorns(): { low: Tuft[]; high: Tuft[] } {
+/** The brambles of the open land. They are what everything else stands in front of, so they are half sunk into
+ * the dusk: a place, and whatever holds it, is always the brighter thing. */
+function getThorns(): readonly [Tuft[], Tuft[], Tuft[]] {
   if (thornsCache) return thornsCache
-  const build = (kind: 'low' | 'high'): Tuft[] =>
-    Array.from({ length: 9 }, (_, i) => {
+  const build = (kind: 'sprig' | 'low' | 'high'): Tuft[] =>
+    Array.from({ length: SHAPES }, (_, i) => {
       const t = thicket(kind, i)
-      const art = toCanvas(t.art)
-      const whole = document.createElement('canvas')
-      const s = shadeOf(kind === 'high' ? 40 : 22)
-      whole.width = art.width
-      whole.height = art.height
-      const ctx = whole.getContext('2d')
-      if (ctx) {
-        ctx.drawImage(s, t.anchor.x - (s.width >> 1) + 2, t.anchor.y - (s.height >> 1))
-        ctx.drawImage(art, 0, 0)
-      }
+      const art = toCanvas(sunk(t.art))
+      const { art: whole, paint } = drawing(art.width, art.height)
+      const s = shadeOf({ sprig: 13, low: 22, high: 40 }[kind])
+      paint?.drawImage(s, t.anchor.x - (s.width >> 1) + 2, t.anchor.y - (s.height >> 1))
+      paint?.drawImage(art, 0, 0)
       return { art, ax: t.anchor.x, ay: t.anchor.y, whole }
     })
-  thornsCache = { low: build('low'), high: build('high') }
+  thornsCache = [build('sprig'), build('low'), build('high')]
   return thornsCache
 }
 
 export interface Bush {
   kind: 'bush'
+  /** One of those that brambles may stand on: far enough apart for each to be seen as one. */
+  apart: boolean
+  /** From 0 to 1: the higher, the closer one has to be to see it. */
+  part: number
+  /** Which of the brambles it is, never the one that its neighbor is. */
+  shape: number
   x: number
   y: number
   tx: number
@@ -114,7 +136,10 @@ export interface Bush {
   v: number
   roll: number
   thin: boolean
-  high: boolean
+  /** How much of a thicket it is, from a sprig on. */
+  size: 0 | 1 | 2
+  /** How likely brambles are to stand there at all: they grow in thickets, with open land between them. */
+  wild: number
   now: 0 | 1 | 2
   want: 0 | 1 | 2
   g: number
@@ -181,7 +206,17 @@ export interface Light {
   dry: number
 }
 
-/** Offscreen 1:1 art-pixel canvas pair that grows monotonically. */
+/** A round hole in whole pixels, and everything else on the paper. */
+function holeAt(x: number, y: number, reach: number, width: number, height: number): { x: number; y: number; reach: number; inside: Path2D; around: Path2D } {
+  const inside = new Path2D()
+  for (let row = -reach; row < reach; row += 1) { const half = Math.round(Math.sqrt(reach * reach - (row + 0.5) ** 2)); inside.rect(x - half, y + row, half * 2, 1) }
+  const around = new Path2D(inside)
+  around.rect(0, 0, width, height)
+  return { x, y, reach, inside, around }
+}
+
+/** Offscreen 1:1 art-pixel canvas pair. It only gets larger while somebody moves over the map, unless that would be much
+ * more than there is to see. */
 export class Stage {
   readonly canvas = document.createElement('canvas')
   readonly paper = this.canvas.getContext('2d')!
@@ -195,10 +230,19 @@ export class Stage {
   h = 0
   dirty: [number, number] | null = null
 
+  get bytes(): number { return bytesIn(this.canvas, this.lit) + this.w * this.h * 8 }
+  /** Lets go of all of it until there is something to draw again. */
+  rest(): void {
+    if (this.w === 0) return
+    this.w = this.h = 0
+    letGo(this.canvas, this.lit)
+    Object.assign(this, { ground: null, over: null, out: null, top: null, dirty: null })
+  }
+
   fit(w: number, h: number): void {
-    if (w <= this.w && h <= this.h) return
-    this.w = Math.max(this.w, w)
-    this.h = Math.max(this.h, h)
+    if (w <= this.w && h <= this.h && this.w * this.h < w * h * ROOMY) return
+    const [wide, tall] = [Math.max(this.w, w), Math.max(this.h, h)]
+    ;[this.w, this.h] = wide * tall < w * h * ROOMY ? [wide, tall] : [w, h]
     this.dirty = null
     for (const c of [this.canvas, this.lit]) {
       c.width = this.w
@@ -211,6 +255,8 @@ export class Stage {
   }
 }
 
+/** How much more room than is needed there may be on something to draw on, before it is made anew. */
+export const ROOMY = 2.6
 const GLOW: readonly Color[] = [RAMPS.gold[3], RAMPS.gold[4], RAMPS.gold[5], color('ffffff')]
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16)
 const shine = (d: number): number =>
@@ -220,6 +266,7 @@ const shine = (d: number): number =>
       ? d < 2.3 ? 0.86 * (1 - d / 2.3) ** 1.7 : 0
       : d > -1.25 ? 0.8 * (1 + d / 1.25) ** 1.5 : 0
 const TINT = [0.3, 0.5, 0.68, 0.9] as const
+const SHINE: readonly Color[] = [color('ffb45a', 44), color('ffc46a', 84), color('ffd98c', 128)]
 
 const WAVE_CSS = css(RAMPS.water[5])
 const SPARK_WARM_CSS = css(color('ffd75e'))
@@ -230,6 +277,8 @@ const SPARK_HALO_CSS = css(color('ffe58a'))
 export interface Plan {
   w: number
   h: number
+  /** Which color each pixel has, and those colors on free land and under brambles (see `Page`). */
+  tones: Uint16Array
   live: Uint32Array
   pale: Uint32Array
   wet: Uint8Array
@@ -273,6 +322,9 @@ export class RingScene {
     for (const row of this.rows) row.sort((a, b) => a.y - b.y || a.x - b.x)
   }
 
+  /** Its grids, and about 200 bytes for each thing that stands on it. */
+  get bytes(): number { return this.S.byteLength + this.owner.byteLength + this.mode.byteLength + this.plan.wet.byteLength + this.plan.things.length * 200 }
+
   get isStirring(): boolean {
     return this.stirring.size > 0
   }
@@ -281,6 +333,11 @@ export class RingScene {
     const r = Math.max(0, Math.min(this.gh - 1, Math.round(y * 2)))
     const c = Math.max(0, Math.min(this.gw - 1, Math.round(x * 2)))
     return this.S[r * this.gw + c]
+  }
+
+  /** Whether brambles have the land at a tile. */
+  covered(x: number, y: number): boolean {
+    return x > 0 && y > 0 && x < this.w && y < this.h && !this.plan.wet[Math.floor(y) * this.w + Math.floor(x)] && this.at(x, y) < LINE
   }
 
   lightAt(x: number, y: number): Light | undefined {
@@ -348,8 +405,8 @@ export class RingScene {
         const s = this.at(b.tx, b.ty)
         const south = Math.max(s, this.at(b.tx, b.ty - 1.5) - 0.2)
         b.want = s > 0.25 && s < hedge
-          ? b.roll > 0.16 && !b.thin ? 2 : 0
-          : south < thorns && b.roll > (b.thin ? 0.82 : 0.36) ? 1 : 0
+          ? b.roll > 0.62 && !b.thin ? 2 : 0
+          : south < thorns && b.apart && !b.thin && b.roll < b.wild ? 1 : 0
         if (quick) {
           b.now = b.want
           b.g = b.now ? 1 : 0
@@ -386,9 +443,12 @@ export class RingScene {
     }
   }
 
-  paint(stage: Stage, cx: number, cy: number, vw: number, vh: number, clock: number, actors: Actor[]): void {
+  /** `xray` is where the brambles are seen through, around somebody who walks behind them: they stay where they
+   * are. `share` is how many of them are shown, `glows` are the places, in tiles, that light the ground, and
+   * `standing` is how much there is of everything that stands on it. */
+  paint(stage: Stage, cx: number, cy: number, vw: number, vh: number, clock: number, actors: Actor[], { xray = null, share = 1, glows = [], standing = 1 }: { xray?: { x: number; y: number; reach: number } | null; share?: number; glows?: readonly { x: number; y: number; wide: number; much?: number }[]; standing?: number } = {}): void {
     const { paper, light, out, top } = stage
-    const { live, pale, wet } = this.plan
+    const { tones, live, pale, wet } = this.plan
     const { S, owner, mode, gw, pw, ph, lights } = this
     const stride = stage.w
     const thorns = getThorns()
@@ -427,9 +487,9 @@ export class RingScene {
         const m = mode[row + i]
         const e = Math.min(x1, ((i + 1) << 3) - cx)
         if (m === 0) {
-          for (; px < e; px += 1) out[o + px] = pale[base + px]
+          for (; px < e; px += 1) out[o + px] = pale[tones[base + px]]
         } else if (m === 1) {
-          for (; px < e; px += 1) out[o + px] = live[base + px]
+          for (; px < e; px += 1) out[o + px] = live[tones[base + px]]
         } else {
           const n = j * gw + i
           const a = S[n]
@@ -446,7 +506,7 @@ export class RingScene {
             const dots = BAYER[dotRow + (wx & 3)]
             const water = wet[(wy >> 4) * this.w + (wx >> 4)] === 1
             const d = s - LINE
-            let tone = d + (dots - 0.5) * 0.22 > 0 ? live[base + px] : pale[base + px]
+            let tone = (d + (dots - 0.5) * 0.22 > 0 ? live : pale)[tones[base + px]]
             if (d < 2.4 && d > -1.3) {
               let l = shine(d) * power * (0.84 + 0.2 * Math.sin((wx + wy * 0.7) / 19 - clock * 2.4))
                 + flare * 0.5 * Math.max(0, 1 - Math.abs(d) / 2.2)
@@ -495,6 +555,27 @@ export class RingScene {
       }
     }
 
+    for (const { x, y, wide, much = 1 } of glows) {
+      const [gx, gy] = [Math.round(x * T - cx), Math.round(y * T - cy)]
+      if (gx < -wide || gy < -wide || gx > vw + wide || gy > vh + wide) continue
+      const art = glowOf(wide)
+      paper.globalAlpha = much * standing
+      paper.drawImage(art, gx - (art.width >> 1), gy - (art.height >> 1) - 2)
+    }
+    paper.globalAlpha = 1
+
+    const hole = xray && holeAt(Math.round(xray.x - cx), Math.round(xray.y - cy), xray.reach, vw, vh)
+    /** Puts a bramble there, or what is left of it where it is seen through. */
+    const grow = (art: HTMLCanvasElement, x: number, y: number) => {
+      if (!hole || x > hole.x + hole.reach || x + art.width < hole.x - hole.reach || y > hole.y + hole.reach || y + art.height < hole.y - hole.reach) { paper.drawImage(art, x, y); return }
+      for (const [cut, shows] of [[hole.around, 1], [hole.inside, 0.2]] as const) {
+        paper.save()
+        paper.clip(cut, 'evenodd')
+        paper.globalAlpha = shows
+        paper.drawImage(art, x, y)
+        paper.restore()
+      }
+    }
     const from = Math.max(0, (cy >> 4) - 1)
     const to = Math.min(this.rows.length - 1, ((cy + vh) >> 4) + this.plan.tall)
     const left = cx - 70
@@ -514,10 +595,14 @@ export class RingScene {
           let art: HTMLCanvasElement
           let ax: number
           let ay: number
+          let grown = t.g
           if (t.now === 1) {
-            const k = (t.high ? thorns.high : thorns.low)[t.v % 9]
-            if (t.g >= 1) {
-              paper.drawImage(k.whole, x - k.ax, y - k.ay)
+            // The closer one comes, the more of them grow out of the ground. None of them is there all of a sudden.
+            grown = Math.min(grown, standing, coming(share, t.part * 0.86, t.part * 0.86 + 0.14))
+            if (grown <= 0) continue
+            const k = thorns[t.size][t.shape]
+            if (grown >= 1) {
+              grow(k.whole, x - k.ax, y - k.ay)
               continue
             }
             art = k.art
@@ -529,14 +614,17 @@ export class RingScene {
             ax = k.ax
             ay = k.ay
           }
-          const s = shadeOf(t.high ? 40 : 22)
+          const s = shadeOf(t.now === 1 ? [13, 22, 40][t.size] : 22)
+          paper.globalAlpha = Math.min(1, grown * 2)
           paper.drawImage(s, x - (s.width >> 1) + 2, y - (s.height >> 1))
-          const h = t.g >= 1 ? art.height : Math.round(art.height * t.g)
+          const h = grown >= 1 ? art.height : Math.round(art.height * grown)
           if (h > 0) paper.drawImage(art, 0, 0, art.width, h, x - ax, y - ay + art.height - h, art.width, h)
-        } else {
+          paper.globalAlpha = 1
+        } else if (standing > 0) {
           const x = Math.round(t.x - cx)
           const y = Math.round(t.y - cy)
           const open = this.at(t.tx, t.ty) > LINE
+          paper.globalAlpha = standing
           if (t.shade) {
             const s = shadeOf(t.shade)
             paper.drawImage(s, x - (s.width >> 1) + 2, y - (s.height >> 1))
@@ -546,6 +634,7 @@ export class RingScene {
             x - t.ax,
             y - t.ay,
           )
+          paper.globalAlpha = 1
         }
       }
     }
@@ -631,9 +720,8 @@ function getFlora(): { plants: Record<PlantKey, Kit[]>; peak: Kit; crag: Kit } {
       const art = plant(kind, 40 + v * 17 + kind.length, size, snowy)
       return { art, ax: art.width >> 1, ay: art.height - 2 }
     })
-  const orn = ornamentArt()
   const hill = (kind: 'peak' | 'crag'): Kit => {
-    const art = twice(orn[kind][0])
+    const art = twice(mountain(kind))
     return { art, ax: art.width >> 1, ay: art.height - 2 }
   }
   floraCache = {
@@ -667,7 +755,8 @@ const WOODS: Record<Kind, { list: readonly PlantKey[]; grove: number; open: numb
   ice: { list: ['snowy'], grove: 0, open: 0 },
 }
 
-export function sceneOfPage(page: Page, places: readonly { x: number; y: number }[]): RingScene {
+/** `places` are in tiles, with half of how wide each of them is. */
+export function sceneOfPage(page: Page, places: readonly { x: number; y: number; wide?: number }[]): RingScene {
   const { at, ground, kind, high } = page
   const { plants, peak, crag } = getFlora()
   const things: (Bush | Standing)[] = []
@@ -675,11 +764,14 @@ export function sceneOfPage(page: Page, places: readonly { x: number; y: number 
   const west = at.lon > -170 && at.lon < -30
 
   for (const p of places) {
-    for (let y = Math.floor(p.y) - 4; y <= p.y + 3; y += 1) {
-      for (let x = Math.floor(p.x) - 3; x <= p.x + 3; x += 1) {
+    // The larger a place, the more room there is around it.
+    const half = p.wide ?? 1
+    const [aside, over] = [half + 1.7, 1.9 + half * 0.35]
+    for (let y = Math.floor(p.y - over) - 1; y <= p.y + over + 1; y += 1) {
+      for (let x = Math.floor(p.x - aside) - 1; x <= p.x + aside + 1; x += 1) {
         if (x >= 0 && y >= 0 && x < PW && y < PH) {
-          const d = Math.hypot(x + 0.5 - p.x, y + 0.9 - p.y)
-          if (d < 2.6) near[y * PW + x] = Math.max(near[y * PW + x], d < 1.9 ? 2 : 1)
+          const d = Math.hypot((x + 0.5 - p.x) / aside, (y + 0.9 - p.y) / over)
+          if (d < 1) near[y * PW + x] = Math.max(near[y * PW + x], d < 0.84 ? 2 : 1)
         }
       }
     }
@@ -697,9 +789,15 @@ export function sceneOfPage(page: Page, places: readonly { x: number; y: number 
       const px = (x + 0.5) * T + (hash2(X, Y, 51) - 0.5) * 9
       const py = (y + 1) * T + (hash2(X, Y, 52) - 0.5) * 7
       const up = high[n] / 100
+      const [row, column] = [Y >> 1, Math.floor((X + ((Y >> 1) & 1)) / 3)]
 
+      const wild = noise2(X / 9, Y / 7, 71)
+      const size = wild > 0.68 && hash2(X, Y, 67) < 0.4 ? 2 : wild > 0.5 || hash2(X, Y, 67) > 0.86 ? 1 : 0
       things.push({
         kind: 'bush',
+        apart: Y % 2 === 0 && (X + ((Y >> 1) & 1)) % 3 === 0,
+        part: hash2(X, Y, 65),
+        shape: (((column * 3 + Math.floor(hash2(row, 0, 66) * SHAPES)) % SHAPES) + SHAPES) % SHAPES,
         x: px,
         y: py + 4,
         tx: x + 0.5,
@@ -707,7 +805,8 @@ export function sceneOfPage(page: Page, places: readonly { x: number; y: number 
         v: Math.floor(c * 9000),
         roll: hash2(X, Y, 62),
         thin: trail(x, y) || near[n] > 1,
-        high: false,
+        size,
+        wild: wild > 0.68 ? 0.9 : wild > 0.5 ? 0.62 : wild > 0.38 ? 0.26 : 0.1,
         now: 0,
         want: 0,
         g: 0,
@@ -751,6 +850,7 @@ export function sceneOfPage(page: Page, places: readonly { x: number; y: number 
   return new RingScene({
     w: PW,
     h: PH,
+    tones: page.tones,
     live: page.live,
     pale: page.pale,
     wet: Uint8Array.from(ground, g => (g === GROUND.sea ? 1 : 0)),

@@ -36,7 +36,7 @@ export function ConversationHeader({ leading, persona, difficulty, error, onDiff
   const report = useRef(onDifficultyPlace)
   report.current = onDifficultyPlace
   useEffect(() => { report.current?.(place) }, [place])
-  return <div ref={head} className="chat-head">
+  return <div ref={head} className="chat-head one-row">
     {leading}
     <div className="conversation-title">
       <div className="conversation-identity">{persona}{difficulty}</div>

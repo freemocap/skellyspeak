@@ -19,6 +19,10 @@ export interface Settings {
   my_languages: string[]
   target_varieties: Record<string, string>
   script_scales?: Record<string, number>
+  /** How fast each language is played; the others play at `tts_rate`. */
+  voice_speeds?: Record<string, number>
+  /// The learner's own numbers for the difficulty that follows them; absent where the usual ones are in force.
+  pacing?: import('./generated/contracts').PacingPreferences
   target_language: string
   target_variety: string
   native_variety: string

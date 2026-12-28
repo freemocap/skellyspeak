@@ -22,7 +22,7 @@ export function PersonaProfileDialog({ persona, language, romanized, onSave, onN
     finally { closing.current = false }
   }
   return <DetailDialog title={tr("Partner")} onClose={() => { void close() }}>
-    <div className="persona-dialog-head">
+    <div className="persona-dialog-head one-row">
       <h2>{tr("Partner")}</h2>
       <button type="button" className="btn" onClick={() => { void close(onNewPersona) }}>{tr("New partner…")}</button>
     </div>

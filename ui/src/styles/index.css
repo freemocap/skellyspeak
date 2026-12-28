@@ -17,9 +17,6 @@
    Component rules own their geometry, states and responsive behaviour. Media
    queries stay in the file that owns the component they adjust.
 
-   Vendor CSS (@xyflow/react) loads later, with the lazy chunks that need it,
-   so nothing here may rely on source order to beat it. Win with specificity
-   instead; skills.css shows the pattern.
    ========================================================================= */
 
 @import './foundations/tokens.css';
@@ -29,13 +26,13 @@
 @import './components/panels.css';
 @import './components/content-value.css';
 @import './components/buttons.css';
+@import './components/rows.css';
 @import './components/fields.css';
 @import './components/microphone.css';
 @import './components/dialogs.css';
 @import './components/popovers.css';
 @import './components/reading.css';
 @import './components/activity.css';
-@import './components/skill-list.css';
 @import './components/skill-radar.css';
 @import './components/skill-chart.css';
 @import './components/skill-levels.css';
@@ -52,7 +49,6 @@
 @import './features/conversation/messages.css';
 @import './features/conversation/composer.css';
 @import './features/conversation/answer-ways.css';
-@import './features/conversation/record.css';
 @import './features/conversation/reply-help.css';
 @import './features/conversation/header.css';
 @import './features/conversation/start.css';
@@ -70,9 +66,9 @@
 @import './features/settings/access.css';
 @import './features/settings/audio.css';
 @import './features/settings/reset.css';
+@import './features/settings/usage.css';
 @import './features/settings/appearance.css';
 @import './features/conversation/persona.css';
-@import './features/conversation/progress-map.css';
 @import './features/conversation/reward-presentation.css';
 @import './features/conversation/progress-report.css';
 @import './components/inspection-controls.css';
@@ -84,7 +80,6 @@
 @import './features/conversation/speech-inspection.css';
 @import './features/drill/drill.css';
 @import './features/skills/skills.css';
-@import './features/skills/graph.css';
 @import './features/skills/review.css';
 @import './features/languages.css';
 @import './features/world/frame.css';
@@ -95,6 +90,7 @@
 @import './features/world/beginning.css';
 @import './features/world/visit.css';
 @import './features/world/talk.css';
+@import './features/world/pace.css';
 
 @import './foundations/motion.css';
 

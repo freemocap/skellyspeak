@@ -73,6 +73,8 @@ const PATHS = {
   help: <><circle cx="12" cy="12" r="9" /><path d="M9.4 9.5a2.6 2.6 0 1 1 3.9 2.25c-.8.46-1.3 1.05-1.3 1.95v.3M12 17h.01" /></>,
   'deck-add': <><rect x="3" y="7" width="13" height="13" rx="2" /><path d="M8 4h11a2 2 0 0 1 2 2v11" /><path d="M9.5 10.5v6M6.5 13.5h6" /></>,
   'deck-added': <><rect x="3" y="7" width="13" height="13" rx="2" /><path d="M8 4h11a2 2 0 0 1 2 2v11" /><path d="m6.5 13.8 2 2 4-4.3" /></>,
+  // Steps that go up: how hard talks are.
+  steps: <path d="M4 20v-4M9.3 20v-7M14.6 20V9M20 20V5" />,
   cards: <><rect x="3" y="7" width="13" height="13" rx="2" /><path d="M8 4h11a2 2 0 0 1 2 2v11" /></>,
   // Lucide's hammer with a sparkle where it strikes: fixing a message is work worth counting.
   fixes: <><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9" /><path d="m18 15 4-4" /><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" /><path d="M19.5 16.5c.35 1.75 1.25 2.65 3 3-1.75.35-2.65 1.25-3 3-.35-1.75-1.25-2.65-3-3 1.75-.35 2.65-1.25 3-3z" /></>,

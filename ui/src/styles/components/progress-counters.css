@@ -55,7 +55,7 @@
 
 /* The card a progress button shows first: compact, in the progress gold. */
 .progress-card { position: absolute; top: calc(100% + var(--space-2)); inset-inline-end: 0; z-index: var(--z-reward); box-sizing: border-box; width: max-content; min-width: 240px; max-width: min(380px, calc(100vw - var(--space-8))); display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: var(--border-width) solid var(--progress-line); border-radius: var(--radius-lg); background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-floating); font: var(--type-ui)/var(--leading-snug) var(--font-sans); text-transform: none; letter-spacing: normal; animation: progress-card-open var(--dur-base) var(--ease-out); }
-.progress-card-heading { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); background: var(--progress-tint); }
+.progress-card-heading { gap: var(--space-4); padding: 0 var(--space-4); border-radius: var(--radius-md); background: var(--progress-tint); }
 .progress-card-xp { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--progress-ink); font: var(--weight-bold) var(--type-title)/var(--leading-none) var(--font-mono); font-variant-numeric: tabular-nums; }
 .progress-card-xp svg { color: var(--progress-mark); }
 .progress-card-xp[data-icon="star"] svg { fill: currentColor; }
@@ -117,14 +117,6 @@
 .language-table:not([data-compact]) { font-size: var(--type-ui); }
 .language-table:not([data-compact]) :is(.language-table-name, thead button) { font-size: var(--type-ui); }
 @media (pointer: coarse) { .language-table thead button, .language-table-name { min-height: var(--touch-target); } }
-
-.effort-mini-stats { width: 100%; border-collapse: collapse; font-size: var(--type-meta); font-variant-numeric: tabular-nums; }
-.effort-mini-stats caption { text-align: start; font-weight: var(--weight-semibold); padding-bottom: var(--space-3); }
-.effort-mini-stats th, .effort-mini-stats td { padding: var(--space-2); text-align: end; }
-.effort-mini-stats th:first-child { text-align: start; }
-.effort-mini-stats th span { display: flex; align-items: center; gap: var(--space-2); }
-.effort-mini-stats svg { flex: none; }
-.effort-mini-stats thead { color: var(--ink-2); }
 
 [data-unit="bot"] { color: var(--success-ink); }
 

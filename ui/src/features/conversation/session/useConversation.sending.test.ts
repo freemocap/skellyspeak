@@ -27,7 +27,7 @@ const said = (id: string) => workspace.chat(id).messages.filter(message => messa
 
 it('sends again what a result arriving at the same moment kept back', async () => {
   const chat = await open()
-  native.refuse('execute_command', CHANGED, { code: 'conflict', times: 2 })
+  native.refuse('execute_command', CHANGED, { code: 'conflict', times: 2, because: () => workspace.work(chat.current.currentChatId!) })
   await act(async () => { await chat.current.sendMessage('Me llamo Ana') })
   expect(said(chat.current.currentChatId!)).toEqual(['Me llamo Ana'])
   const attempts = sent()
@@ -38,15 +38,26 @@ it('sends again what a result arriving at the same moment kept back', async () =
 
 it('gives up on a chat that never stops changing', async () => {
   const chat = await open()
-  native.refuse('execute_command', CHANGED, { code: 'conflict', times: 9 })
+  native.refuse('execute_command', CHANGED, { code: 'conflict', times: 9, because: () => workspace.work(chat.current.currentChatId!) })
   await expect(chat.current.sendMessage('Me llamo Ana')).rejects.toMatchObject({ code: 'conflict', message: CHANGED })
   expect(sent()).toHaveLength(4)
   expect(said(chat.current.currentChatId!)).toEqual([])
 })
 
+it('goes by what was read last, without another read before it', async () => {
+  const chat = await open()
+  const reads = native.asked('get_snapshot').length
+  await act(async () => { await chat.current.sendMessage('Me llamo Ana') })
+  expect(sent()).toHaveLength(1)
+  expect(native.asked('get_snapshot')).toHaveLength(reads)
+})
+
 it('never repeats a message that failed for another reason', async () => {
   const chat = await open()
+  native.refuse('execute_command', CHANGED, { code: 'conflict' })
+  await expect(chat.current.sendMessage('Me llamo Ana')).rejects.toMatchObject({ code: 'conflict' })
+  expect(sent()).toHaveLength(1)
   native.refuse('execute_command', 'The outcome is unknown.', { code: 'unknown_outcome' })
   await expect(chat.current.sendMessage('Me llamo Ana')).rejects.toMatchObject({ code: 'unknown_outcome' })
-  expect(sent()).toHaveLength(1)
+  expect(sent()).toHaveLength(2)
 })

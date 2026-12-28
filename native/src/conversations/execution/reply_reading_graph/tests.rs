@@ -56,6 +56,7 @@ fn captured(kind: context::Kind) -> Captured {
             ..target.clone()
         },
         reply_target: target,
+        reply_temperature: 1.1,
         install_id: "install".into(),
     }
 }

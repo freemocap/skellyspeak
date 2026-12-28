@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useI18n } from '../localization/i18n'
 import { MicrophoneLamp } from './MicrophoneLamp'
+import { PadArrow } from './PadArrow'
 import { MicrophoneCheckStart } from './MicrophoneCheck'
 import type { MicrophoneHealth } from '../../domain/audio/microphone-health'
 import { useMicrophonePresence } from '../../platform/audio/useMicrophonePresence'
@@ -22,24 +23,26 @@ export type PadAction = { kind: 'press'; onPress: () => void } | { kind: 'hold';
 
 const MODES: readonly VoiceMode[] = ['tap', 'hold', 'auto']
 
-/** The one recorder, identical in Chat and Practice.
+/** The one recorder, of Chat and of Practice: a wide face beside the microphone pad, and one row of controls
+ * under it.
  *
- * A two-by-two grid: the face (the stream, a draft, or one arrow pointing at the
- * pad) beside the microphone pad, then one row of controls under the face and
- * the Tap / Hold / Auto toggle under the pad. The pad's side is the learner's
- * choice, independent of which way the stream runs. The pad is only ever
- * the microphone: calm blue when ready, red with a red outline and a glow while
- * recording, faded while it waits. There is no standing instruction; the phase is
- * announced to screen readers instead. The microphone's own state is one lamp
- * in the control row (MicrophoneLamp); its words stay in the lamp's name and
- * tooltip, so nothing under the recorder grows. Two states also show over the
- * face, where the eye is: sustained quiet while recording is a band across the
- * stream, and a recording that never rose above the floor leaves a card that
- * leads to the check. Recording logic stays with the caller. */
-export function VoicePanel({ simple = false, label, phase, starting = false, health, deviceLabel, device, silentTake = false, onDismissSilentTake, face, prompt, mode, onMode, laterModes = [], modesDisabled = false, pad, controls, settings, microphoneSelector, microphoneCheck, status, faceTitle, onDiscard, layout, className }: {
-  /** For a small place: how a recording begins and ends, and which device it uses, are
-   * chosen in the recording settings. */
+ * The face belongs to the live stream, the waveform over the spectrogram, and to the draft that comes of it.
+ * Nothing else is ever put there: what could be said, or is to be read aloud, stands above the panel. It has
+ * the same height at rest and while it records, so nothing moves when somebody begins to speak.
+ *
+ * The pad's side is the learner's choice, independent of which way the stream runs. The pad is only ever
+ * the microphone: calm when ready, red with a glow while recording, faded while it waits. The phase is
+ * announced to screen readers. The microphone's own state is one lamp in the control row (MicrophoneLamp).
+ * Two states also show over the face, where the eye is: sustained quiet while recording, and a recording
+ * that never rose above the floor, which leaves a card that leads to the check. Recording logic stays
+ * with the caller. */
+export function VoicePanel({ simple = false, settingsOpen: asked, onSettings, label, phase, starting = false, health, deviceLabel, device, silentTake = false, onDismissSilentTake, face, prompt, mode, onMode, laterModes = [], modesDisabled = false, pad, controls, settings, microphoneSelector, microphoneCheck, status, faceTitle, onDiscard, layout, className }: {
+  /** Beside a conversation: how a recording begins and ends, and which device it uses, are chosen in the
+   * recording settings, and the controls have the whole width. */
   simple?: boolean
+  /** For an owner that opens the recording settings from somewhere else as well. */
+  settingsOpen?: boolean
+  onSettings?: (open: boolean) => void
   label: string
   phase: VoicePhase
   starting?: boolean
@@ -53,21 +56,20 @@ export function VoicePanel({ simple = false, label, phase, starting = false, hea
   /** The last recording never rose above the floor: the face says so and offers the check. */
   silentTake?: boolean
   onDismissSilentTake?: () => void
-  /** The stream or a draft; null shows the prompt while the pad can start a recording. */
+  /** The stream, or a draft over it. A panel without one points at the pad. */
   face: ReactNode | null
-  /** What the prompt says beside its arrow, when it has something to add, such
-   * as the greeting to say; by default it only restates the pad, so screen
-   * readers skip it. */
+  /** What to say into it, while the face is empty: the greeting that begins a conversation. */
   prompt?: ReactNode
   mode: VoiceMode
   onMode: (mode: VoiceMode) => void
   /** Shown in the toggle but not available here yet: pressing one says “Coming soon”. */
   laterModes?: readonly VoiceMode[]
   modesDisabled?: boolean
-  pad: { label: string; title?: string; disabled: boolean; action: PadAction; /** In its corner while it waits to be pressed. */ badge?: ReactNode }
-  /** One row under the face, after the settings button and the lamp: the meter, Auto-send or Detect attempts. */
-  controls?: ReactNode
-  /** The recording settings dialog's content; the button that opens it leads the control row. */
+  pad: { label: string; title?: string; disabled: boolean; action: PadAction }
+  /** One row under the face: the meter or Detect attempts, after the settings button and the lamp. An
+   * owner with more to put there says where those two go. */
+  controls?: ReactNode | ((own: ReactNode) => ReactNode)
+  /** The recording settings dialog's content. */
   settings?: ReactNode
   /** Visible in the desktop footer; available in recording settings at every width. */
   microphoneSelector?: ReactNode
@@ -87,7 +89,8 @@ export function VoicePanel({ simple = false, label, phase, starting = false, hea
   const desktop = useWidthTier() === 'full'
   const recording = phase === 'recording'
   const [soon, setSoon] = useState(false)
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [opened, setOpened] = useState(false)
+  const settingsOpen = asked ?? opened, setSettingsOpen = onSettings ?? setOpened
   // Recording settings opened from the silent-recording card runs the check at once.
   const [checkAtOnce, setCheckAtOnce] = useState(false)
   const openSettings = (runCheck = false) => { setCheckAtOnce(runCheck); setSettingsOpen(true) }
@@ -134,36 +137,39 @@ export function VoicePanel({ simple = false, label, phase, starting = false, hea
     {soon && <span className="voice-soon" role="status">{tr('Coming soon')}</span>}
   </div>
 
+  const taking = recording && <>
+    <span className="voice-chip"><span className="voice-dot" aria-hidden="true" />{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>
+    {onDiscard && <button type="button" className="voice-discard-recording" onClick={onDiscard}
+      aria-label={tr('Discard recording')} title={tr('Discard recording without transcribing')}><ToolbarIcon name="trash" size={15} /></button>}
+  </>
+  const own = <>
+    <button type="button" className="voice-mini voice-mini-icon" aria-label={tr('Recording settings')} title={tr('Recording settings')}
+      aria-haspopup="dialog" aria-expanded={settingsOpen} onClick={() => openSettings()}><ToolbarIcon name="settings" size={15} /></button>
+    <MicrophoneLamp phase={phase} health={health ?? null} presence={presence} deviceLabel={deviceLabel} onOpen={() => openSettings()} />
+  </>
+
   return <section className={['voice-panel', className].filter(Boolean).join(' ')} data-simple={simple || undefined} data-phase={phase} data-mode={mode} data-pad={padAt} data-pad-side={padSide} aria-label={label}>
     <div className="voice-grid">
       <div className="voice-face" title={faceTitle}>
-        {face ?? (phase === 'ready' && !pad.disabled && <div className="voice-prompt" aria-hidden={prompt ? undefined : true}>
-          <span className="voice-prompt-text">{prompt ?? tr('Press the microphone to start')}</span>
-          <ToolbarIcon name="chevron" size={18} />
-        </div>)}
+        {face ?? (phase === 'ready' && !pad.disabled && <div className="voice-prompt" aria-hidden={prompt ? undefined : true}><PadArrow />{prompt && <span className="voice-prompt-text">{prompt}</span>}</div>)}
         {/* The lamp announces the full sentence, so the band is for sight only. */}
-        {recording && health?.signal === 'quiet' && <div className="voice-face-notice" aria-hidden="true">{tr('No sound. Check mute or move closer.')}</div>}
-        {recording && <span className="voice-chip"><span className="voice-dot" aria-hidden="true" />{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>}
-        {recording && onDiscard && <button type="button" className="voice-discard-recording" onClick={onDiscard}
-          aria-label={tr('Discard recording')} title={tr('Discard recording without transcribing')}><ToolbarIcon name="trash" size={15} /></button>}
+        {recording && health?.signal === 'quiet' && <div className="voice-face-notice" aria-hidden="true">{tr('No sound: check mute, or move closer')}</div>}
+        {taking}
       </div>
       {/* Over the face as its own grid item, so the shallow phone face does not clip it. */}
       {!recording && silentTake && <div className="voice-face-card">
-        <p role="status">{tr('It sounds like nothing reached your microphone.')}</p>
+        <p role="status">{tr('Nothing heard')}</p>
         <button type="button" className="btn" onClick={() => { onDismissSilentTake?.(); openSettings(true) }}>{tr('Check microphone')}</button>
         <button type="button" className="voice-face-card-close" aria-label={tr('Dismiss')} title={tr('Dismiss')} onClick={onDismissSilentTake}><ToolbarIcon name="close" size={14} /></button>
       </div>}
       <button type="button" className="voice-pad" data-live={recording} aria-pressed={recording} aria-busy={phase === 'preparing' || phase === 'working'} aria-label={starting ? tr('Starting…') : pad.label} title={pad.title ?? pad.label}
         disabled={pad.disabled} {...padEvents}>
         {phase === 'preparing' || phase === 'working' ? <ActivityIndicator label={phase === 'preparing' ? tr('Starting…') : tr('Transcribing…')} compact announce={false} /> : <ToolbarIcon name="mic" size={30} />}
-        {phase === 'ready' && pad.badge && <span className="pad-pay">{pad.badge}</span>}
       </button>
-      <div className="voice-controls">
-        <button type="button" className="voice-mini voice-mini-icon" aria-label={tr('Recording settings')} title={tr('Recording settings')}
-          aria-haspopup="dialog" aria-expanded={settingsOpen} onClick={() => openSettings()}><ToolbarIcon name="settings" size={15} /></button>
-        <MicrophoneLamp phase={phase} health={health ?? null} presence={presence} deviceLabel={deviceLabel} onOpen={() => openSettings()} />
-        {desktop && !simple && !settingsOpen && microphoneSelector && <div className="voice-microphone">{microphoneSelector}</div>}
-        {controls}
+      <div className="voice-controls one-row">
+        {typeof controls === 'function' ? controls(own) : <>{own}
+          {desktop && !simple && !settingsOpen && microphoneSelector && <div className="voice-microphone">{microphoneSelector}</div>}
+          {controls}</>}
       </div>
       {!simple && modes}
     </div>

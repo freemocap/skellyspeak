@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bengali-skills-2026-12-26
+language: bengali
+skill_id: coordinating_action
+guidance: >-
+  Assess whether the contribution seeks action, offers help, invites, suggests, commits, accepts or
+  declines, or adjusts a plan. The polite imperative in রাখুন asks for action without a word for
+  “please”. আমি কি সাহায্য করব? offers help; চলুন, একটু বসি proposes shared action. আমি টিকিট নিয়ে
+  আসব can take on a task while a group plans, but the future alone may only predict. সময় নেই after
+  an identifiable invitation declines it. মঙ্গলবার না, বুধবার দেখা করি changes an earlier plan. তুই,
+  তুমি and আপনি each take their own verb forms; judge the choice by the situation and do not demand
+  one of them everywhere.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Bengali, with original examples, informed by the cited source;
+    no independent linguistic review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

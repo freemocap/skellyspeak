@@ -6,6 +6,6 @@ export function ConfigurationRefusal({ message }: { message: string }) {
   return <main className="startup-refusal" aria-label={tr("Configuration error")}>
     <h1>{tr("Configuration could not be loaded")}</h1>
     <ErrorNotice as="p" className="configuration-error" error={message}>{message}</ErrorNotice>
-    <p>{tr("Fix the named configuration file, then quit and reopen SkellySpeak.")}</p>
+    <p>{tr("Fix this file, then reopen the app.")}</p>
   </main>
 }

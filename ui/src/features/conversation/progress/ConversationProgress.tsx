@@ -45,7 +45,7 @@ export function ConversationProgress({ chatId, languageName }: { chatId: string;
         <XpLedger snapshot={language} chatId={chatId} onInspectMessage={setMessage} />
       </section>
       <section className="conversation-progress-section" aria-labelledby="conversation-progress-effort-title">
-        <h3 className="conversation-progress-title" id="conversation-progress-effort-title">{tr('Effort')}<InfoTip>{tr('What you did in this conversation, one count each.')}</InfoTip></h3>
+        <h3 className="conversation-progress-title" id="conversation-progress-effort-title">{tr('Effort')}<InfoTip>{tr('What you did in this conversation')}</InfoTip></h3>
         <EffortCounts effort={effort.value} units={conversationUnits} error={effort.error} />
       </section>
       <button type="button" className="btn conversation-progress-open" onClick={() => openProgress('skills')}>{tr('Open the Progress page')}</button>

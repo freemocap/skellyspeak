@@ -17,8 +17,13 @@ BOUNDS = {'max_users': (0, 10000), 'free_daily_micros': (0, 10**9),
           'diagnostics_requests': (0, 100000), 'global_diagnostics': (0, 1000000)}
 
 
+def policy(db):
+    """Where the limits stand that the owner has set."""
+    return db.collection(COLLECTION).document(POLICY)
+
+
 def stored(db, transaction=None):
-    return db.collection(COLLECTION).document(POLICY).get(transaction=transaction).to_dict() or {}
+    return policy(db).get(transaction=transaction).to_dict() or {}
 
 
 def defaults(cfg):

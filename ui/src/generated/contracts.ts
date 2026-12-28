@@ -1,6 +1,42 @@
 // Generated from Rust contracts. Run npm run contracts.
-export const diagnosticCommands = ["workflow_control","start_drill_session","end_drill_session","enter_drill_visit","leave_drill_visit","get_drill_sessions","get_drill_storage","set_drill_storage","conversation_drill_candidates","get_drill_generation_activity","begin_drill_preview","cancel_drill_preview","preview_drill_items","get_drill_preview","accept_drill_items","discard_drill_preview","create_drill_item","get_practice_sets","preview_practice_set","accept_practice_phrases","get_drill_items","get_last_drill_item","drill_attempts","delete_drill_item","delete_drill_attempt","clear_drill_attempts","get_drill_attempt_audio","inspect_drill_audio","begin_reading","run_reading","get_skill_guide","get_cached_reading_audio","cancel_reading","get_reading_activity","get_saved_gloss_sources","get_update_channel","latest_github_release","read_speech_audio","inspect_message_speech","get_inference_cache_settings","save_inference_cache_settings","record_frontend_diagnostic","share_diagnostic_logs","save_diagnostic_logs","read_frontend_diagnostics","list_microphones","get_microphone","save_microphone","microphone_test_start","microphone_test_samples","microphone_test_stop","mic_start","mic_listen_start","mic_listen_push","mic_listen_status","mic_listen_spectrogram","mic_listen_stop","mic_listen_discard","mic_listen_tune","mic_wave","mic_spectrogram","mic_push","mic_cancel","mic_transcribe","mic_retry_transcription","get_transcription_result","factory_reset","export_workspace","get_startup_state","retry_credential_cleanup","get_snapshot","preferred_languages","preview_conversation_prompt","inspect_language","execute_command","get_access_settings","save_access_settings","check_access","local_server_available","connect_local_server","open_local_admin","get_connection","save_models","watch_conversation","get_message_history","begin_persona_generation","run_persona_generation","cancel_persona_generation","hosted_sign_in","hosted_account","hosted_diagnostics","hosted_sign_out","cancel_sign_in","select_route","get_profile","get_persona_generation_activity","get_skill_evidence","get_learner_state","get_learner_profile","claim_reward_events","initialize_skill_level_events","claim_skill_level_events","get_effort_progress","refresh_streaks","record_bot_inspection","get_effort_report","claim_effort_awards","export_learner_state","save_learner_state","view_conversation_yaml","save_conversation_yaml","get_reward_settings","get_playback_rate","save_playback_rate","save_reward_settings","save_skill_profile","get_practice_overview","get_language_totals","open_ai_window","get_practice_view","set_practice_view","list_turn_history","read_graph_history","read_native_graph_attempt","read_original_content","list_original_content","recording_original_content","list_native_workspace_runs","read_native_run_history","read_native_workspace_graph","ai_window_state","dock_ai_window","set_ai_view_selection","get_ai_view_selection","get_world_catalog","get_world_snapshot","create_village","enter_place","plant_flag","set_ring_pace","build_on_lot","set_active_village","purchase_shop_item","upgrade_building","open_npc_conversation"] as const;
+export const diagnosticCommands = ["workflow_control","start_drill_session","end_drill_session","enter_drill_visit","leave_drill_visit","get_drill_storage","set_drill_storage","conversation_drill_candidates","begin_drill_preview","cancel_drill_preview","preview_drill_items","accept_drill_items","discard_drill_preview","create_drill_item","get_practice_sets","preview_practice_set","accept_practice_phrases","get_drill_items","get_last_drill_item","drill_attempts","delete_drill_item","delete_drill_attempt","clear_drill_attempts","get_drill_attempt_audio","inspect_drill_audio","begin_reading","run_reading","get_skill_guide","get_cached_reading_audio","cancel_reading","get_reading_activity","get_saved_gloss_sources","get_update_channel","latest_github_release","read_speech_audio","inspect_message_speech","get_inference_cache_settings","save_inference_cache_settings","record_frontend_diagnostic","share_diagnostic_logs","save_diagnostic_logs","list_microphones","get_microphone","save_microphone","microphone_test_start","microphone_test_samples","microphone_test_stop","mic_start","mic_listen_start","mic_listen_push","mic_listen_status","mic_listen_spectrogram","mic_listen_stop","mic_listen_discard","mic_listen_tune","mic_wave","mic_spectrogram","mic_push","mic_cancel","mic_transcribe","mic_retry_transcription","factory_reset","export_workspace","get_startup_state","retry_credential_cleanup","get_snapshot","preferred_languages","preview_conversation_prompt","inspect_language","execute_command","get_access_settings","save_access_settings","check_access","local_server_available","connect_local_server","open_local_admin","get_connection","save_models","watch_conversation","begin_persona_generation","run_persona_generation","cancel_persona_generation","hosted_sign_in","hosted_account","hosted_diagnostics","hosted_sign_out","cancel_sign_in","select_route","get_profile","get_skill_evidence","get_learner_profile","claim_reward_events","initialize_skill_level_events","claim_skill_level_events","get_effort_progress","refresh_streaks","record_bot_inspection","get_effort_report","claim_effort_awards","export_learner_state","save_learner_state","view_conversation_yaml","save_conversation_yaml","get_reward_settings","get_playback_rate","save_playback_rate","save_reward_settings","save_skill_profile","get_language_totals","open_ai_window","get_practice_view","set_practice_view","list_turn_history","read_graph_history","read_native_graph_attempt","read_original_content","list_original_content","recording_original_content","list_native_workspace_runs","read_native_run_history","read_native_workspace_graph","ai_window_state","dock_ai_window","set_ai_view_selection","get_ai_view_selection","get_cloud_picture","get_lightning_picture","get_world_catalog","get_world_snapshot","enter_place","plant_flag","set_ring_pace","get_pace","steer_pace","build_on_lot","set_active_village","purchase_shop_item","upgrade_building","open_npc_conversation","get_storage_report","delete_update_copies","get_turn_timings","get_busy_report"] as const;
 export type RecordingStarted = { deviceLabel: string | null, recordingId: string, samplesPerSecond: number, browserCapture: boolean, browserDeviceId: string | null, };
+export type StorageKind = "recordings" | "speech" | "talks" | "aiRecords" | "dictionary" | "progress" | "world" | "settings" | "indexes" | "free" | "structure";
+export type StorageShare = { kind: StorageKind, bytes: number,
+/**
+ * Recordings, pieces of speech, messages, answers, words, or whatever is counted here.
+ */
+items: number,
+/**
+ * Whether the app can make it again by itself, or ask for it again.
+ */
+renewable: boolean,
+/**
+ * How much of it is kept at most. Recordings, speech and what was sent for answers share one limit.
+ */
+limitBytes: number | null, };
+export type StorageReport = {
+/**
+ * The size of the file with everything that is on its way into it. The shares add up to it.
+ */
+bytes: number, shares: Array<StorageShare>,
+/**
+ * Changes that are not in the file yet.
+ */
+logBytes: number,
+/**
+ * Beside the file: recordings from Practice, and copies made before an update changed the file.
+ */
+practiceAudioBytes: number, updateCopiesBytes: number, };
+export type TurnTiming = { turnId: string, conversationId: string,
+/**
+ * When the message came, since 1970.
+ */
+atMs: number,
+/**
+ * From the end of what was said to its words, and to the message.
+ */
+understoodAfterMs: number | null, sentAfterMs: number | null, saved: number | null, firstRequest: number | null, firstWords: number | null, answered: number | null, speechRequest: number | null, firstSound: number | null, };
 export type MicrophoneTestStarted = { browserCapture: boolean, deviceLabel: string | null, };
 export type ContinuousRecordingPolicy = { version: number, pauseOptionsMs: [number, number, number, number, number], defaultPauseMs: number, silenceTimeoutOptionsMs: [number, number, number, number, number], defaultSilenceTimeoutMs: number,
 /**
@@ -33,7 +69,11 @@ noiseFloorDb: number | null, thresholdDb: number,
  * Bursts that opened a take but ended shorter than the shortest take allowed.
  */
 ignoredTakes: number, };
-export type ListeningTake = { recordingId: string, number: number, startSeconds: number, endSeconds: number, cutSeconds: number, state: ListeningTakeState, failure: AppError | null, };
+export type ListeningTake = { recordingId: string, number: number, startSeconds: number, endSeconds: number, cutSeconds: number, state: ListeningTakeState, failure: AppError | null,
+/**
+ * What was understood, once it was.
+ */
+text: string | null, };
 export type LiveSpectrogram = { data: InspectionSpectrogram, endSeconds: number, };
 export type ListeningTakeState = "queued" | "processing" | "completed" | "failed";
 export type Theme = "light" | "dark" | "system";
@@ -182,7 +222,11 @@ export type PhrasebookLanguage = { review: ReviewStatus,
 /**
  * What somebody who has never met the language should know first. Interface text.
  */
-notes: Array<string>, lines: { [key in string]: PhrasebookLine }, goods: { [key in string]: PhrasebookLine }, things: { [key in string]: PhrasebookLine }, openers: { [key in string]: PhrasebookLine },
+notes: Array<string>,
+/**
+ * How people in the villages say “you”, where there is more than one way. The lines below do, and so does the AI.
+ */
+address: string | null, lines: { [key in string]: PhrasebookLine }, goods: { [key in string]: PhrasebookLine }, things: { [key in string]: PhrasebookLine }, openers: { [key in string]: PhrasebookLine },
 /**
  * Only what a variety says differently.
  */
@@ -213,12 +257,7 @@ welcome: string,
  * The phrase villagers say as the learner leaves.
  */
 farewell: string, suggestions: PhrasebookSuggestions, groups: Array<PhrasebookGroup>, phrases: Array<PhrasebookPhrase>, things: Array<PhrasebookThing>, openers: Array<PhrasebookOpener>, languages: { [key in string]: PhrasebookLanguage }, };
-export type TurnChallengeBand = "easy_win" | "flow" | "stretch" | "challenge";
 export type TransparencyCommitment = { open_book: boolean, no_deception: boolean, learner_inspectable: boolean, summary: string, };
-export type SessionArcBand = { min_turn: number, max_turn: number | null, target_band: TurnChallengeBand, };
-export type RescueTriggers = { consecutive_struggle_turns: number, discarded_recordings_in_turn: number, hints_used_in_turn: number, };
-export type StepUpTriggers = { consecutive_independent_turns: number, };
-export type DifficultyPacingPolicy = { session_arc: Array<SessionArcBand>, rescue_triggers: RescueTriggers, step_up_triggers: StepUpTriggers, post_repair_payoff_window_turns: number, };
 export type OnboardingPolicy = { scripted_arrival_enabled: boolean, starting_coins: number, arrival_steps: Array<string>, };
 export type VisitPolicy = { replies: number,
 /**
@@ -237,7 +276,6 @@ next_level_after: number,
  * Saying goodbye after more replies than this was taking leave of a visit, and pays.
  */
 goodbye_after: number, };
-export type SoftReentryPolicy = { gap_days_for_warmup: number, friction_sessions_for_warmup: number, warmup_turns: number, warmup_target_band: TurnChallengeBand, async_event_min_hours_away: number, };
 export type ShopPricingPolicy = { gesture_assisted_allowed: boolean, target_language_discount_percent: number, target_language_friendship_bonus: number, gesture_friendship_bonus: number, };
 export type ThornsPolicy = {
 /**
@@ -299,9 +337,44 @@ export type NearMissPolicy = { surface_when_within_percent: number, };
 export type VariableRewardDrop = { id: string, label: string, probability: number, coin_amount: number, };
 export type VariableRewardsPolicy = { enabled: boolean, drop_table: Array<VariableRewardDrop>, };
 export type QuietModePolicy = { enabled: boolean, allow_text_and_listening_checkin: boolean, counts_toward_streak: boolean, };
-export type BehavioralShapingPolicy = { schema_version: number, revision: string, policy_id: string, transparency: TransparencyCommitment, difficulty_pacing: DifficultyPacingPolicy, onboarding: OnboardingPolicy, visits: VisitPolicy, soft_reentry: SoftReentryPolicy, shop_pricing: ShopPricingPolicy, thorns: ThornsPolicy, economy_rewards: EconomyRewardsPolicy, growth: GrowthPolicy, near_miss: NearMissPolicy, variable_rewards: VariableRewardsPolicy, quiet_mode: QuietModePolicy, };
+export type TalksForAStep = { good_talks: number, hard_talks: number, };
+export type PacingSpeed = "slow" | "normal" | "fast";
+export type Speeds = { slow: TalksForAStep, normal: TalksForAStep, fast: TalksForAStep, };
+export type AfterABreak = { days: number, steps: number, };
+export type WholeSentence = { words: number, letters: number, };
+export type DifficultyPolicy = { speeds: Speeds, after_a_break: AfterABreak, new_variety_below: number, whole_sentence: WholeSentence, };
+export type PacingPreferences = { speed?: PacingSpeed, };
+export type PacingNumbers = { speed: PacingSpeed, goodTalks: number, hardTalks: number, };
+export type BehavioralShapingPolicy = { schema_version: number, revision: string, policy_id: string, transparency: TransparencyCommitment, onboarding: OnboardingPolicy, visits: VisitPolicy, shop_pricing: ShopPricingPolicy, thorns: ThornsPolicy, economy_rewards: EconomyRewardsPolicy, growth: GrowthPolicy, near_miss: NearMissPolicy, variable_rewards: VariableRewardsPolicy, difficulty: DifficultyPolicy, quiet_mode: QuietModePolicy, };
 export type PurchaseMode = "target_language" | "gesture_assisted" | "reward_drop" | "gift";
-export type WorldCatalog = { regions: WorldRegions, templates: VillageTemplates, phrasebook: Phrasebook, behavioralShaping: BehavioralShapingPolicy, policyHash: string, };
+export type WorldPlaceKind = "city" | "village" | "sight";
+export type WorldPlace = { id: string,
+/**
+ * Empty for a small place that nobody has written about.
+ */
+name: string,
+/**
+ * What people there call it, where that is written differently.
+ */
+own: string, lat: number, lon: number, kind: WorldPlaceKind, icon: string | null, knownFor: string, who: string,
+/**
+ * Written by hand and a good place to begin, so that it shows from space like a city.
+ */
+landing: boolean,
+/**
+ * How many thousand people live there, as far as anybody has counted them.
+ */
+people: number | null,
+/**
+ * The seat of a government, which shows from however far away.
+ */
+capital: boolean, };
+export type WorldCatalog = { regions: WorldRegions, templates: VillageTemplates, phrasebook: Phrasebook, behavioralShaping: BehavioralShapingPolicy, policyHash: string,
+/**
+ * Everywhere there is somebody to talk with, whether the learner has been there or not. Large
+ * cities come first, the largest of them at the very beginning.
+ */
+places: Array<WorldPlace>, };
 export type VillageBuildingView = { slotId: string, archetypeId: string,
 /**
  * 0 while thorns have it.
@@ -311,19 +384,28 @@ tier: number,
  * Patches of thorns that have let go, and how many it had.
  */
 cleared: number, thorns: number, customName: string | null, updatedAt: string, };
-export type VillageNpcView = { id: string, slotId: string, templateNpcId: string, role: string, displayName: string, romanizedName: string | null, look: PersonLook, personalitySeed: string, contactId: string | null, friendshipXp: number,
+export type GuestView = {
+/**
+ * Which chair they have, counted from the table by the counter.
+ */
+seat: number,
+/**
+ * The region they are at home in.
+ */
+regionId: string, };
+export type VillageNpcView = { id: string, slotId: string, templateNpcId: string, role: string,
+/**
+ * Set for whoever is here only for the day. Everybody else lives here.
+ */
+guest: GuestView | null, displayName: string, romanizedName: string | null, look: PersonLook, personalitySeed: string, contactId: string | null, friendshipXp: number,
 /**
  * Whole hearts this friendship has filled; somebody new has none.
  */
 hearts: number,
 /**
- * Thorns do not have their place, so they can come and go.
+ * Brambles do not have their place, so they can come and go.
  */
 free: boolean,
-/**
- * They can be talked with, over the thorns if need be.
- */
-withinReach: boolean,
 /**
  * The talk there is to have with them for whoever walks up outside. One that is held inside
  * begins with being asked in.
@@ -360,9 +442,13 @@ kind: string, seed: number, languageId: string, varietyId: string, globeLat: num
  */
 difficulty: Difficulty,
 /**
- * The one after it, once visits have gone well enough to offer it.
+ * The one after it, once visits at a level that the learner has chosen have gone well enough to offer it.
  */
-nextDifficulty: Difficulty | null, flavor: Record<string, unknown>, createdAt: string, lastVisitedAt: string, revision: number,
+nextDifficulty: Difficulty | null,
+/**
+ * Where the learner stands in what is spoken here, and what moved them last.
+ */
+pace: PaceView, flavor: Record<string, unknown>, createdAt: string, lastVisitedAt: string, revision: number,
 /**
  * Its square is open. Until then everything but the welcome center lies behind thorns.
  */
@@ -410,12 +496,73 @@ coastal: boolean | null,
 high: number | null, seaDx: number | null, seaDy: number | null, seaNear: number | null, river: number | null, };
 export type PlantFlagInput = { lat: number, lon: number, land: string | null, high: number | null, seaDx: number | null, seaDy: number | null, seaNear: number | null, river: number | null, languageId: string | null, varietyId: string | null, };
 export type EnterPlaceResult = { snapshot: WorldSnapshot, villageId: string, };
+export type PacingAsks = "word" | "sentence" | "reason";
+export type PacingSide = "understanding" | "speaking";
+export type PaceSide = {
+/**
+ * Where they stand, counted from 0. A talk that is going on can still be at another step.
+ */
+step: number,
+/**
+ * Good talks one after the other, and how many of them make the next step.
+ */
+goodTalks: number, enough: number,
+/**
+ * Their place is still a guess. As long as it is, one good talk with a whole sentence makes a step.
+ */
+finding: boolean, };
+export type PaceCount = {
+/**
+ * Without help and without anything going wrong.
+ */
+good: number,
+/**
+ * With help. It counts for nothing, and never against anybody.
+ */
+helped: number,
+/**
+ * What went wrong.
+ */
+hard: number, };
+export type PaceEvent = { "kind": "talk", conversationId: string,
+/**
+ * With whom, as long as the talk is there.
+ */
+with: string | null, understanding: PaceCount, speaking: PaceCount, at: string, } | { "kind": "step", side: PacingSide, from: number, to: number,
+/**
+ * They put themselves there. Otherwise their talks did.
+ */
+chosen: boolean, at: string, };
+export type PaceView = { languageId: string, varietyId: string,
+/**
+ * Talks go by what the learner's messages show. Otherwise they stay at `chosen`.
+ */
+follows: boolean, chosen: Difficulty | null, understanding: PaceSide, speaking: PaceSide, };
+export type PaceReport = { sessionId: string, pace: PaceView,
+/**
+ * The last talks and steps, the newest first.
+ */
+events: Array<PaceEvent>,
+/**
+ * Every other variety there is a record of.
+ */
+others: Array<PaceView>, numbers: PacingNumbers,
+/**
+ * What whoever talks with them is told, word for word: about how to talk, for each level, and about what
+ * to ask, from a word to a reason.
+ */
+talk: Array<string>, ask: Array<string>,
+/**
+ * Messages are judged by themselves. Otherwise nobody can tell how well the learner speaks.
+ */
+judged: boolean, };
+export type Steer = { "kind": "follow" } | { "kind": "stay", level: Difficulty, } | { "kind": "place", side: PacingSide, step: number, };
+export type SteerPaceInput = { languageId: string, varietyId: string, steer: Steer, };
 export type WorldSnapshot = { sessionId: string, coinBalance: number, activeVillageId: string | null, villages: Array<VillageView>, inventory: Array<InventoryItemView>, recentLedger: Array<CurrencyLedgerEntry>,
 /**
  * The last things the learner did by saying them, newest first.
  */
 recentDeeds: Array<DeedView>, behavioralState: BehavioralStateView, overland: OverlandSnapshot, };
-export type CreateVillageInput = { regionId: string, templateId: string | null, name: string | null, languageId: string | null, varietyId: string | null, flavor: Record<string, unknown> | null, };
 export type PurchaseShopItemInput = { villageId: string, itemId: string, purchaseMode: PurchaseMode, actionId: string, };
 export type PurchaseShopItemResult = { snapshot: WorldSnapshot, itemId: string, coinsSpent: number, friendshipGained: number, purchaseMode: PurchaseMode, };
 export type TalkView = {
@@ -436,6 +583,11 @@ firstLine: string | null,
  */
 answers: Array<string>,
 /**
+ * The same for a visit that is a whole one already, and goes on for as long as the learner stays: everything else
+ * here is about the next one then.
+ */
+onward: Array<string>,
+/**
  * What can be had from them by asking for it, and whether they have just asked what the
  * learner would like.
  */
@@ -445,8 +597,12 @@ wares: Array<Ware>, asksForWares: boolean,
  */
 open: boolean,
 /**
- * After how many replies it is over. Nothing as long as they are stuck: such a visit goes on
- * until they are free.
+ * How hard the next message of this talk may be, and how much it asks for.
+ */
+level: Difficulty, asks: PacingAsks,
+/**
+ * After how many replies it is a whole one, and the learner can leave any time. Nothing as long as they are
+ * stuck: that takes until they are free.
  */
 replies: number | null,
 /**
@@ -513,9 +669,6 @@ export type CustomEndpoint = { baseUrl: string, bearerAuth: boolean, };
 export type HostedAccount = { email: string, name: string, usedUsd: number, limitUsd: number, remainingUsd: number, tokensToday: number, requestsToday: number, estimatedRequestsRemaining: number, estimatedTokensRemaining: number, customLimit: boolean, resets: string, };
 export type UsageSummary = { id: string, label: string, conversations: number, learnerMessages: number, personaMessages: number, attempts: number, inputTokens: number, outputTokens: number, unknownUsage: number, };
 export type ProfileSnapshot = { revision: number, global: UsageSummary, languages: Array<UsageSummary>, personas: Array<UsageSummary>, };
-export type PersonaGenerationAttempt = { finishReason?: string, diagnostics?: unknown, id: string, attemptId: string, operationId: string, languageId: string, route: ConnectionRoute, requestedModel: string, profileRevision: number, state: string, createdAt: string, dispatchedAt: string | null, finishedAt: string | null, actualModel: string | null, providerId: string | null, inputTokens: number | null, outputTokens: number | null, error: string | null, };
-export type PersonaGenerationUsage = { attempts: number, inputTokens: number, outputTokens: number, unknownUsage: number, };
-export type PersonaGenerationActivity = { revision: number, attempts: Array<PersonaGenerationAttempt>, usage: PersonaGenerationUsage, };
 export type AudioModelSettings = { model: string, };
 export type AudioSettings = { transcription: AudioModelSettings, speech: AudioModelSettings, };
 export type AssessmentAdapter = "jev_choice" | "chat_model";
@@ -525,21 +678,31 @@ export type GlossSegmentKind = "gloss" | "literal" | "unresolved";
 export type GlossCoverage = "complete" | "partial";
 export type GlossSegment = { start: number, end: number, kind: GlossSegmentKind, gloss: string | null, romanization?: string, pronunciation?: string, };
 export type WordGlossView = { sourceMessageId: string, targetLanguageId: string, explanationLanguageId: string, formatVersion: string, templateVersion: string, boundaryPolicy: string, operationId: string, attemptId: string, coverage: GlossCoverage, segments: Array<GlossSegment>, };
-export type DiagnosticCommand = "workflow_control" | "start_drill_session" | "end_drill_session" | "enter_drill_visit" | "leave_drill_visit" | "get_drill_sessions" | "get_drill_storage" | "set_drill_storage" | "conversation_drill_candidates" | "get_drill_generation_activity" | "begin_drill_preview" | "cancel_drill_preview" | "preview_drill_items" | "get_drill_preview" | "accept_drill_items" | "discard_drill_preview" | "create_drill_item" | "get_practice_sets" | "preview_practice_set" | "accept_practice_phrases" | "get_drill_items" | "get_last_drill_item" | "drill_attempts" | "delete_drill_item" | "delete_drill_attempt" | "clear_drill_attempts" | "get_drill_attempt_audio" | "inspect_drill_audio" | "begin_reading" | "run_reading" | "get_skill_guide" | "get_cached_reading_audio" | "cancel_reading" | "get_reading_activity" | "get_saved_gloss_sources" | "get_update_channel" | "latest_github_release" | "read_speech_audio" | "inspect_message_speech" | "get_inference_cache_settings" | "save_inference_cache_settings" | "record_frontend_diagnostic" | "share_diagnostic_logs" | "save_diagnostic_logs" | "read_frontend_diagnostics" | "list_microphones" | "get_microphone" | "save_microphone" | "microphone_test_start" | "microphone_test_samples" | "microphone_test_stop" | "mic_start" | "mic_listen_start" | "mic_listen_push" | "mic_listen_status" | "mic_listen_spectrogram" | "mic_listen_stop" | "mic_listen_discard" | "mic_listen_tune" | "mic_wave" | "mic_spectrogram" | "mic_push" | "mic_cancel" | "mic_transcribe" | "mic_retry_transcription" | "get_transcription_result" | "factory_reset" | "export_workspace" | "get_startup_state" | "retry_credential_cleanup" | "get_snapshot" | "preferred_languages" | "preview_conversation_prompt" | "inspect_language" | "execute_command" | "get_access_settings" | "save_access_settings" | "check_access" | "local_server_available" | "connect_local_server" | "open_local_admin" | "get_connection" | "save_models" | "watch_conversation" | "get_message_history" | "begin_persona_generation" | "run_persona_generation" | "cancel_persona_generation" | "hosted_sign_in" | "hosted_account" | "hosted_diagnostics" | "hosted_sign_out" | "cancel_sign_in" | "select_route" | "get_profile" | "get_persona_generation_activity" | "get_skill_evidence" | "get_learner_state" | "get_learner_profile" | "claim_reward_events" | "initialize_skill_level_events" | "claim_skill_level_events" | "get_effort_progress" | "refresh_streaks" | "record_bot_inspection" | "get_effort_report" | "claim_effort_awards" | "export_learner_state" | "save_learner_state" | "view_conversation_yaml" | "save_conversation_yaml" | "get_reward_settings" | "get_playback_rate" | "save_playback_rate" | "save_reward_settings" | "save_skill_profile" | "get_practice_overview" | "get_language_totals" | "open_ai_window" | "get_practice_view" | "set_practice_view" | "list_turn_history" | "read_graph_history" | "read_native_graph_attempt" | "read_original_content" | "list_original_content" | "recording_original_content" | "list_native_workspace_runs" | "read_native_run_history" | "read_native_workspace_graph" | "ai_window_state" | "dock_ai_window" | "set_ai_view_selection" | "get_ai_view_selection" | "get_world_catalog" | "get_world_snapshot" | "create_village" | "enter_place" | "plant_flag" | "set_ring_pace" | "build_on_lot" | "set_active_village" | "purchase_shop_item" | "upgrade_building" | "open_npc_conversation";
+export type DiagnosticCommand = "workflow_control" | "start_drill_session" | "end_drill_session" | "enter_drill_visit" | "leave_drill_visit" | "get_drill_storage" | "set_drill_storage" | "conversation_drill_candidates" | "begin_drill_preview" | "cancel_drill_preview" | "preview_drill_items" | "accept_drill_items" | "discard_drill_preview" | "create_drill_item" | "get_practice_sets" | "preview_practice_set" | "accept_practice_phrases" | "get_drill_items" | "get_last_drill_item" | "drill_attempts" | "delete_drill_item" | "delete_drill_attempt" | "clear_drill_attempts" | "get_drill_attempt_audio" | "inspect_drill_audio" | "begin_reading" | "run_reading" | "get_skill_guide" | "get_cached_reading_audio" | "cancel_reading" | "get_reading_activity" | "get_saved_gloss_sources" | "get_update_channel" | "latest_github_release" | "read_speech_audio" | "inspect_message_speech" | "get_inference_cache_settings" | "save_inference_cache_settings" | "record_frontend_diagnostic" | "share_diagnostic_logs" | "save_diagnostic_logs" | "list_microphones" | "get_microphone" | "save_microphone" | "microphone_test_start" | "microphone_test_samples" | "microphone_test_stop" | "mic_start" | "mic_listen_start" | "mic_listen_push" | "mic_listen_status" | "mic_listen_spectrogram" | "mic_listen_stop" | "mic_listen_discard" | "mic_listen_tune" | "mic_wave" | "mic_spectrogram" | "mic_push" | "mic_cancel" | "mic_transcribe" | "mic_retry_transcription" | "factory_reset" | "export_workspace" | "get_startup_state" | "retry_credential_cleanup" | "get_snapshot" | "preferred_languages" | "preview_conversation_prompt" | "inspect_language" | "execute_command" | "get_access_settings" | "save_access_settings" | "check_access" | "local_server_available" | "connect_local_server" | "open_local_admin" | "get_connection" | "save_models" | "watch_conversation" | "begin_persona_generation" | "run_persona_generation" | "cancel_persona_generation" | "hosted_sign_in" | "hosted_account" | "hosted_diagnostics" | "hosted_sign_out" | "cancel_sign_in" | "select_route" | "get_profile" | "get_skill_evidence" | "get_learner_profile" | "claim_reward_events" | "initialize_skill_level_events" | "claim_skill_level_events" | "get_effort_progress" | "refresh_streaks" | "record_bot_inspection" | "get_effort_report" | "claim_effort_awards" | "export_learner_state" | "save_learner_state" | "view_conversation_yaml" | "save_conversation_yaml" | "get_reward_settings" | "get_playback_rate" | "save_playback_rate" | "save_reward_settings" | "save_skill_profile" | "get_language_totals" | "open_ai_window" | "get_practice_view" | "set_practice_view" | "list_turn_history" | "read_graph_history" | "read_native_graph_attempt" | "read_original_content" | "list_original_content" | "recording_original_content" | "list_native_workspace_runs" | "read_native_run_history" | "read_native_workspace_graph" | "ai_window_state" | "dock_ai_window" | "set_ai_view_selection" | "get_ai_view_selection" | "get_cloud_picture" | "get_lightning_picture" | "get_world_catalog" | "get_world_snapshot" | "enter_place" | "plant_flag" | "set_ring_pace" | "get_pace" | "steer_pace" | "build_on_lot" | "set_active_village" | "purchase_shop_item" | "upgrade_building" | "open_npc_conversation" | "get_storage_report" | "delete_update_copies" | "get_turn_timings" | "get_busy_report";
 export type RewardSettings = { revision: number, fastMode: boolean, effectsEnabled: boolean, rewardSounds: string, masterVolume: number, voiceVolume: number, effectsVolume: number, };
 export type MicrophoneSource = "native" | "browser";
 export type MicrophoneDevice = { id: string, label: string, isDefault: boolean, channels: number | null, sampleRate: number | null, unavailable: string | null, };
 export type MicrophoneList = { source: MicrophoneSource, devices: Array<MicrophoneDevice>, };
 export type AnswerWay = "said" | "typed" | "built" | "picked";
+export type LookedUp = {
+/**
+ * Different words whose card was opened to be read.
+ */
+words: number,
+/**
+ * All of it was read translated.
+ */
+translation: boolean, };
 export type InputEvidence = { recording_ids?: Array<string>, modality: string, suggestion: boolean, scaffold: boolean, revision: boolean,
 /**
  * Not known of messages from before there was more than one way.
  */
 way?: AnswerWay,
 /**
- * How many lines were picked before this one that did not answer anything.
+ * How many lines were picked before this one that did not answer anything. Nothing where it was not picked
+ * among such lines.
  */
-missed?: number, };
+missed?: number, looked_up?: LookedUp, };
 export type Outcome = "demonstrated" | "partial" | "not_demonstrated" | "not_observed" | "uncertain";
 export type RevisionSuffixCount = { turnId: string, exchangeCount: number, coachTurnCount: number, };
 export type MeaningLevel = "full" | "partial" | "none";
@@ -688,9 +851,6 @@ contentRevision: string, phraseSeed?: string, topicChoices: Array<TopicCard>,
  * for this conversation's target language and variety.
  */
 starterGreeting: StarterGreeting, opening: Opening | null, revisionSuffixCounts: Array<RevisionSuffixCount>, transcriptionAttempts: Array<TranscriptionAttempt>, coachMessages: Array<ChatMessage>, conversationId: string, sessionId: string, revision: number, messages: Array<ChatMessage>, turns: Array<TurnView>, connection: ConnectionConfig, hasOlder: boolean, };
-export type MessageHistory = { conversationId: string, rootMessageId: string, currentMessageId: string, versions: Array<MessageVersionView>, };
-export type MessageVersionView = { messageId: string, turnId: string, previousMessageId: string | null, text: string, createdAt: string, assessments: Array<VersionAssessmentState>, feedback: CoachObservationView | null, coachDecision: CoachDecision | null, conversationFeedback: ConversationFeedback | null, };
-export type VersionAssessmentState = { kind: string, state: string, attemptId: string | null, error: string | null, };
 export type Difficulty = "absolute_zero" | "beginner" | "intermediate" | "advanced" | "fluent";
 export type HelpAmount = "minimal" | "balanced" | "generous";
 export type CoachProactivity = "on_request" | "occasional" | "frequent";
@@ -699,7 +859,7 @@ export type SpeechUnavailableReason = "notRequested" | "cancelled" | "failed" | 
 export type SpeechAudioState = { "status": "streaming", operationId: string, messageId: string, executionId: string, sampleOffset: number, audioBase64: string, alignment: SpeechAlignment | null, } | { "status": "pending", operationId: string, messageId: string, } | { "status": "ready", operationId: string, attemptId: string, messageId: string, mime: string, audioBase64: string, alignment: SpeechAlignment | null, } | { "status": "unavailable", operationId: string, messageId: string, reason: SpeechUnavailableReason, message: string, attemptId: string | null, diagnostics: unknown, };
 export type OnboardingStatus = "not_started" | "in_progress" | "skipped" | "completed";
 export type PracticeView = "chat" | "drill";
-export type Preferences = { execution: ExecutionPreferences, practiceView?: PracticeView, theme: Theme, appearance: AppearancePreferences, explanationLanguage: string, explanationVarietyId: string, interfaceLocale: string, targetVarieties: { [key in string]: string }, scriptScales?: { [key in string]: number }, myLanguages: Array<string>, textSize: number, textSpacing: number, highContrast: boolean, onboarding: OnboardingStatus, onboardingRequired: boolean, onboardingLanguage: string | null, onboardingHelp: boolean, };
+export type Preferences = { execution: ExecutionPreferences, practiceView?: PracticeView, theme: Theme, appearance: AppearancePreferences, explanationLanguage: string, explanationVarietyId: string, interfaceLocale: string, targetVarieties: { [key in string]: string }, scriptScales?: { [key in string]: number }, voiceSpeeds?: { [key in string]: number }, pacing?: PacingPreferences, myLanguages: Array<string>, textSize: number, textSpacing: number, highContrast: boolean, onboarding: OnboardingStatus, onboardingRequired: boolean, onboardingLanguage: string | null, onboardingHelp: boolean, };
 export type Learner = { id: string, name: string, revision: number, preferences: Preferences, };
 export type LanguageProfile = { id: string, learnerId: string, languageId: string, };
 export type PersonaDetails = { name: string,
@@ -798,7 +958,6 @@ export type DrillItemInput = { text: string, language: string, variety: string |
 export type PracticeSet = "absolute_zero" | "beginner" | "intermediate" | "advanced" | "social" | "idiomatic";
 export type PracticeSetSummary = { set: PracticeSet, count: number, sample: string, };
 export type DrillStorageView = { limitMb: number, recordingBytes: number, pendingRemovalBytes: number, };
-export type DrillSessionView = { id: string, language: string, startedAt: string, endedAt: string | null, endReason: string | null, visits: Array<DrillVisitView>, };
 export type DrillVisitView = { id: string, itemId: string, enteredAt: string, leftAt: string | null, attempts: bigint, exactMatches: bigint, };
 export type DrillItemView = { source: DrillSource, id: string, text: string, language: string, variety: string, explanation: string, explanationVariety: string, createdAt: string, attemptCount: number, bestMatchRatio: number | null, lastAttemptAt: string | null, attempts: Array<DrillAttemptView>, };
 export type DrillAttemptPage = { attempts: Array<DrillAttemptView>, nextCursor: string | null, };

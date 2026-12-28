@@ -9,14 +9,14 @@ import { interior } from './interiors'
 import { CLEAR } from './palette'
 
 const { regions, open_languages: open } = worldCatalog.regions
-const people = regions.flatMap(region => region.residents).map(person => person.look)
+const people = regions.flatMap(region => region.residents).map(({ look }, seat) => ({ id: `guest ${seat}`, seat, look }))
 const looks = regions.filter(region => open.includes(region.default_language)).map(region => region.look)
 
 describe('the rooms', () => {
   it.each(ROOMED.map(role => [role] as const))('have a floor, walls and everything that belongs in them: %s', role => {
     for (const look of looks) for (const night of [false, true]) {
       const guests = people.slice(0, seatsIn(role))
-      const laid = layInterior(role, { goods: ['warm-loaf'], props: ['box'], cat: role === 'home', served: ['coffee', 'bread'], guests: guests.length })
+      const laid = layInterior(role, { goods: ['warm-loaf'], props: ['box'], cat: role === 'home', served: ['coffee', 'bread'], guests })
       const { land, items } = interior(role, laid, { look, seed: 3, night, goods: [itemIcon('warm-loaf', 'food')] }, { cat: 'black', guests })
       expect([land.width, land.height]).toEqual([INTERIOR.width * TILE, INTERIOR.height * TILE])
       expect(land.data.includes(CLEAR)).toBe(false)

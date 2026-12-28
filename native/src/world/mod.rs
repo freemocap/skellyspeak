@@ -2,15 +2,19 @@
 //! behavioral-shaping domain state. Rust owns all persistent world state;
 //! frontend views project snapshots from these contracts.
 pub(crate) mod around;
+pub(crate) mod clouds;
 pub(crate) mod commands;
 pub(crate) mod deeds;
 mod earnings;
 pub mod economy;
 mod facts;
+mod guests;
 pub(crate) mod hearing;
 mod here;
 mod levels;
 pub mod overland;
+pub(crate) mod pace;
+mod repeats;
 pub mod ring;
 mod said;
 mod scenes;
@@ -21,8 +25,10 @@ mod tests;
 pub(crate) mod thorns;
 pub mod villagers;
 pub(crate) mod visits;
+pub(crate) mod weather;
 mod wishes;
 
+use crate::configuration::difficulty::Asks;
 use crate::configuration::{
     behavioral_shaping::BehavioralShapingPolicy,
     phrasebook::Phrasebook,
@@ -73,6 +79,40 @@ pub struct WorldCatalog {
     pub phrasebook: Phrasebook,
     pub behavioral_shaping: BehavioralShapingPolicy,
     pub policy_hash: String,
+    /// Everywhere there is somebody to talk with, whether the learner has been there or not. Large
+    /// cities come first, the largest of them at the very beginning.
+    pub places: Vec<WorldPlace>,
+}
+
+/// Somewhere on the globe that can be gone into.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct WorldPlace {
+    pub id: String,
+    /// Empty for a small place that nobody has written about.
+    pub name: String,
+    /// What people there call it, where that is written differently.
+    pub own: String,
+    pub lat: f64,
+    pub lon: f64,
+    pub kind: WorldPlaceKind,
+    pub icon: Option<String>,
+    pub known_for: String,
+    pub who: String,
+    /// Written by hand and a good place to begin, so that it shows from space like a city.
+    pub landing: bool,
+    /// How many thousand people live there, as far as anybody has counted them.
+    pub people: Option<u32>,
+    /// The seat of a government, which shows from however far away.
+    pub capital: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum WorldPlaceKind {
+    City,
+    Village,
+    Sight,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -102,17 +142,33 @@ pub struct TalkView {
     pub first_line: Option<String>,
     /// Phrases of the phrasebook that answer what they said last, or are about to say first.
     pub answers: Vec<String>,
+    /// The same for a visit that is a whole one already, and goes on for as long as the learner stays: everything else
+    /// here is about the next one then.
+    pub onward: Vec<String>,
     /// What can be had from them by asking for it, and whether they have just asked what the
     /// learner would like.
     pub wares: Vec<Ware>,
     pub asks_for_wares: bool,
     /// Something was said and the visit is not over: talking with them carries on with it.
     pub open: bool,
-    /// After how many replies it is over. Nothing as long as they are stuck: such a visit goes on
-    /// until they are free.
+    /// How hard the next message of this talk may be, and how much it asks for.
+    pub level: Difficulty,
+    pub asks: Asks,
+    /// After how many replies it is a whole one, and the learner can leave any time. Nothing as long as they are
+    /// stuck: that takes until they are free.
     pub replies: Option<u32>,
     /// Replies understood at it so far.
     pub understood: u32,
+}
+
+/// Somebody who does not live in the village and sits at a table of its café for a day.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct GuestView {
+    /// Which chair they have, counted from the table by the counter.
+    pub seat: u32,
+    /// The region they are at home in.
+    pub region_id: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -122,6 +178,8 @@ pub struct VillageNpcView {
     pub slot_id: String,
     pub template_npc_id: String,
     pub role: String,
+    /// Set for whoever is here only for the day. Everybody else lives here.
+    pub guest: Option<GuestView>,
     pub display_name: String,
     pub romanized_name: Option<String>,
     pub look: PersonLook,
@@ -130,10 +188,8 @@ pub struct VillageNpcView {
     pub friendship_xp: u32,
     /// Whole hearts this friendship has filled; somebody new has none.
     pub hearts: u32,
-    /// Thorns do not have their place, so they can come and go.
+    /// Brambles do not have their place, so they can come and go.
     pub free: bool,
-    /// They can be talked with, over the thorns if need be.
-    pub within_reach: bool,
     /// The talk there is to have with them for whoever walks up outside. One that is held inside
     /// begins with being asked in.
     pub talk: TalkView,
@@ -176,8 +232,10 @@ pub struct VillageView {
     pub time_zone: String,
     /// The level somebody met here now would talk at.
     pub difficulty: Difficulty,
-    /// The one after it, once visits have gone well enough to offer it.
+    /// The one after it, once visits at a level that the learner has chosen have gone well enough to offer it.
     pub next_difficulty: Option<Difficulty>,
+    /// Where the learner stands in what is spoken here, and what moved them last.
+    pub pace: pace::PaceView,
     #[ts(type = "Record<string, unknown>")]
     pub flavor: serde_json::Value,
     pub created_at: String,
@@ -256,16 +314,14 @@ pub struct WorldSnapshot {
     pub overland: overland::OverlandSnapshot,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[cfg(test)]
+#[derive(Debug, Clone)]
 pub struct CreateVillageInput {
     pub region_id: String,
     pub template_id: Option<String>,
     pub name: Option<String>,
     pub language_id: Option<String>,
     pub variety_id: Option<String>,
-    #[serde(default)]
-    #[ts(type = "Record<string, unknown> | null")]
     pub flavor: Option<serde_json::Value>,
 }
 

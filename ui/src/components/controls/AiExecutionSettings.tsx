@@ -19,7 +19,7 @@ export function AiExecutionSettings({ settings, busy, error, change, reload }: {
     <summary>{tr('Automatic AI work')}</summary>
     <div className="ai-execution-fields">
     <p className="hint">{tr('Coaching feedback')}: {tr('Automatic')}</p>
-    <p className="hint">{tr('Changes apply to new messages. Saved and pending work stays unchanged.')}</p>
+    <p className="hint">{tr('Applies to new messages')}</p>
     {fields.map(([feature, label]) => <label className="form-row" key={feature}>
       <span>{label}</span>
       <select className="field" aria-label={label} disabled={busy || !settings?.execution}

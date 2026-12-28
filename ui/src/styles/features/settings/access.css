@@ -142,7 +142,7 @@
 /* Verified server/token/provider results are distinct controls from route selection:
    one card, a heading row, then a divided list of checked results. */
 .connection-health-panel { display: grid; border: var(--border-width) solid var(--line); border-radius: var(--radius-lg); background: var(--field); padding: 0; margin-block-end: var(--space-8); overflow: hidden; }
-.connection-health-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: 0; padding: var(--space-6) var(--space-8); background: var(--chrome); border-bottom: var(--border-width) solid var(--line-soft); font-size: var(--type-body); }
+.connection-health-heading { justify-content: space-between; padding: var(--space-2) var(--space-6); background: var(--chrome); border-bottom: var(--border-width) solid var(--line-soft); font-size: var(--type-body); }
 .connection-health-panel:has([data-state=accepted]):not(:has([data-state=rejected], [data-state=unreachable], [data-state=invalid_response])) .connection-health-heading { background: var(--success-tint); }
 .connection-health-grid { display: grid; gap: 0; padding: 0; margin: 0; list-style: none; }
 .connection-health-item { display: flex; align-items: center; gap: var(--space-6); border: 0; border-bottom: var(--border-width) solid var(--line-soft); border-radius: 0; background: transparent; padding: var(--space-5) var(--space-8); color: var(--ink-3); }

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: urdu-skills-2026-12-26
+language: urdu
+skill_id: people_places
+guidance: >-
+  Identify descriptions, places, belongings, quantities and comparisons, not just nouns. یہ میری
+  دوست ہے identifies a relationship; یہ گلی تنگ ہے gives a quality. Postpositions follow their noun,
+  which may change its form before them: کمرے میں. میرے پاس دو ٹکٹ ہیں states possession and
+  quantity, whereas میری ایک بہن ہے names a relative without پاس. Possessives and changing
+  adjectives agree with their noun and not with the speaker; many adjectives of Persian or Arabic
+  origin do not change at all. دوسری گلی سے تنگ compares; سے marks other relations elsewhere. کمرے
+  میں can answer an identifiable where-question. A copied name or number identifies and counts
+  nothing.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Urdu, with original examples, informed by the cited source; no
+    independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

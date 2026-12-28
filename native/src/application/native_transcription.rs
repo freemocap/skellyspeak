@@ -97,14 +97,14 @@ pub(super) fn begin(
 fn retain(db: &Connection, run: &str, key: &str, values: &Values) -> Result<()> {
     let result: audio::TranscriptionResult = serde_json::from_value(values["transcript"].clone())?;
     let payload = serde_json::to_vec(&result)?;
-    if payload.len() as u64 <= results::settings(db)?.capacity_bytes {
+    if payload.len() as u64 <= results::capacity(db)? {
         let digest = results::digest(&payload);
         db.execute(
             "INSERT OR IGNORE INTO inference_blobs(digest,payload) VALUES(?1,?2)",
             params![digest, payload],
         )?;
         db.execute("INSERT INTO workspace_transcription_cache(run_id,request_key,blob_digest,last_used) VALUES(?1,?2,?3,?4) ON CONFLICT(run_id) DO UPDATE SET last_used=excluded.last_used",params![run,key,digest,results::tick(db)?])?;
-        results::prune(db)?;
+        results::enforce_capacity(db)?;
     }
     Ok(())
 }

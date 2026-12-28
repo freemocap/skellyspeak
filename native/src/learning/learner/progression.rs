@@ -5,14 +5,30 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
+/// How the steps that read a message stand, from wherever they run.
+pub(crate) type Statuses<'a> =
+    &'a dyn Fn(
+        &str,
+        &crate::language::source_graph::SourceText,
+    ) -> Result<Vec<crate::conversations::execution::graph_runtime::SourceStatus>>;
+
 pub fn snapshot(store: &Store, target: &str) -> Result<Value> {
+    snapshot_with(store, target, &|turn, source| {
+        store
+            .graph_runtime
+            .source_status(&store.connection, turn, source)
+    })
+}
+
+/// The same from a connection that only reads and runs nothing itself.
+pub(crate) fn snapshot_with(store: &Store, target: &str, statuses: Statuses<'_>) -> Result<Value> {
     store.config.language(target)?;
     let mut result = project(
         &store.connection,
         &store.config,
         &store.session_id,
         target,
-        Some(&store.graph_runtime),
+        Some(statuses),
     )?;
     let raw: String = store
         .connection
@@ -119,7 +135,7 @@ fn project(
     registry: &crate::configuration::Registry,
     session: &str,
     target: &str,
-    runtime: Option<&crate::conversations::execution::graph_runtime::Runtime>,
+    statuses: Option<Statuses<'_>>,
 ) -> Result<Value> {
     let construct_hash = crate::learning::coaching::construct_hash(registry);
     let catalog_version = crate::learning::coaching::version_from_hash(&construct_hash);
@@ -136,7 +152,7 @@ fn project(
     // Accepted observations and credit are domain records. Live node status is
     // supplied only for the evidence view; transaction-time credit projection
     // does not read an engine while its adoption is being committed.
-    let rows=db.prepare("SELECT t.id,t.conversation_id,m.sequence,m.text,t.model,t.route,t.context,CAST(strftime('%s',m.created_at) AS INTEGER),m.id,rm.sequence FROM turns t JOIN conversations c ON c.id=t.conversation_id JOIN messages m ON m.turn_id=t.id AND m.role='user' LEFT JOIN messages rm ON rm.turn_id=t.replaces_turn_id AND rm.role='user' WHERE c.language_id=?1 AND (json_type(t.context,'$.skillAssessment')='object' OR (?2 AND EXISTS(SELECT 1 FROM turn_execution_owners o WHERE o.turn_id=t.id AND o.executor='graph' AND o.channel='persona_reply'))) ORDER BY m.created_at,t.id")?.query_map(params![target,runtime.is_some()],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,i32>(2)?,r.get::<_,String>(3)?,r.get::<_,String>(4)?,r.get::<_,String>(5)?,r.get::<_,String>(6)?,r.get::<_,i64>(7)?,r.get::<_,String>(8)?,r.get::<_,Option<i32>>(9)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
+    let rows=db.prepare("SELECT t.id,t.conversation_id,m.sequence,m.text,t.model,t.route,t.context,CAST(strftime('%s',m.created_at) AS INTEGER),m.id,rm.sequence FROM turns t JOIN conversations c ON c.id=t.conversation_id JOIN messages m ON m.turn_id=t.id AND m.role='user' LEFT JOIN messages rm ON rm.turn_id=t.replaces_turn_id AND rm.role='user' WHERE c.language_id=?1 AND (json_type(t.context,'$.skillAssessment')='object' OR (?2 AND EXISTS(SELECT 1 FROM turn_execution_owners o WHERE o.turn_id=t.id AND o.executor='graph' AND o.channel='persona_reply'))) ORDER BY m.created_at,t.id")?.query_map(params![target,statuses.is_some()],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,i32>(2)?,r.get::<_,String>(3)?,r.get::<_,String>(4)?,r.get::<_,String>(5)?,r.get::<_,String>(6)?,r.get::<_,i64>(7)?,r.get::<_,String>(8)?,r.get::<_,Option<i32>>(9)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
     let mut records = vec![];
     for (
         turn,
@@ -154,10 +170,9 @@ fn project(
         let context: ProjectionContext = serde_json::from_str(&raw_context)?;
         let assessment = context.skill_assessment.as_ref().filter(|a| a.is_object());
         let status = if assessment.is_none() {
-            runtime
-                .map(|runtime| {
-                    runtime.source_status(
-                        db,
+            statuses
+                .map(|statuses| {
+                    statuses(
                         &turn,
                         &crate::language::source_graph::SourceText {
                             id: message,
@@ -275,9 +290,9 @@ fn project(
 pub(crate) async fn get_skill_evidence(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     target: String,
-) -> Result<Value> {
+) -> Result<tauri::ipc::Response> {
     let state = state.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || state.read_skill_evidence(&target))
+    tauri::async_runtime::spawn_blocking(move || Ok(state.read_skill_evidence(&target)?.response()))
         .await
         .map_err(|cause| {
             crate::diagnostics::failures::join(
@@ -307,9 +322,9 @@ pub struct LanguageTotals {
 #[tauri::command]
 pub(crate) async fn get_language_totals(
     state: tauri::State<'_, Arc<crate::application::Application>>,
-) -> Result<Vec<LanguageTotals>> {
+) -> Result<tauri::ipc::Response> {
     let state = state.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || state.read_language_totals())
+    tauri::async_runtime::spawn_blocking(move || Ok(state.read_language_totals()?.response()))
         .await
         .map_err(|cause| {
             crate::diagnostics::failures::join(
@@ -322,18 +337,8 @@ pub(crate) async fn get_language_totals(
 pub(crate) fn language_totals(store: &Store) -> Result<Vec<LanguageTotals>> {
     super::language_totals::read(store)
 }
-#[tauri::command]
-pub(crate) fn get_practice_overview(
-    state: tauri::State<'_, Arc<crate::application::Application>>,
-) -> Result<Value> {
-    let store = state.lock()?;
-    let mut languages = vec![];
-    for language in store.snapshot()?.languages {
-        languages.push(json!({"name":language.name,"endonym":language.native_name,"snapshot":snapshot(&store,&language.id)?}));
-    }
-    Ok(json!({"languages":languages}))
-}
-#[tauri::command]
+
+#[tauri::command(async)]
 pub(crate) fn save_skill_profile(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     target: String,

@@ -1,12 +1,16 @@
-import type { Instruments } from './instruments'
+import { createFootsteps, type Ground } from './footsteps'
+import { ring } from './grains'
+import { noise, type Instruments } from './instruments'
+import type { Sounding } from './sounding'
 
 /** Short sounds with a cause that can be seen. */
-export type Ground = 'grass' | 'stone' | 'sand' | 'wood' | 'snow'
 export type Effect =
   | { kind: 'step'; on: Ground }
   | { kind: 'press' | 'open' | 'close' | 'door' | 'clouds' | 'hammer' | 'bought' | 'drip' | 'bloom' }
   /** A small wooden piece laid down, and one that is turned over. */
   | { kind: 'tile' | 'turn' }
+  /** On the stairs of how hard talks are: a stone put in place, a step up, and a step down. */
+  | { kind: 'stone' | 'climb' | 'descend' }
   /** Brambles growing over everything, for as long as they take. */
   | { kind: 'brambles'; seconds: number }
   /** One syllable of somebody's voice, at their pitch in Hz. */
@@ -14,16 +18,19 @@ export type Effect =
 
 interface Puff { type: BiquadFilterType; tone: number; sharp: number; long: number; loud: number; to?: number; rise?: number }
 
-const STEPS: Record<Ground, readonly Puff[]> = {
-  grass: [{ type: 'bandpass', tone: 900, sharp: 0.7, long: 0.1, loud: 0.42, rise: 0.02 }],
-  stone: [{ type: 'bandpass', tone: 1900, sharp: 1.2, long: 0.035, loud: 0.46 }, { type: 'lowpass', tone: 260, sharp: 0.8, long: 0.06, loud: 1 }],
-  sand: [{ type: 'highpass', tone: 2400, sharp: 0.5, long: 0.1, loud: 0.12, rise: 0.03 }, { type: 'lowpass', tone: 500, sharp: 0.5, long: 0.07, loud: 0.36 }],
-  wood: [{ type: 'bandpass', tone: 420, sharp: 4, long: 0.07, loud: 1.6 }, { type: 'bandpass', tone: 1500, sharp: 1, long: 0.02, loud: 0.28 }],
-  snow: [{ type: 'bandpass', tone: 1300, sharp: 0.9, long: 0.13, loud: 0.42, rise: 0.05, to: 700 }],
+const LEAVES_S = 1.9
+/** Leaves that turn over one after another, more and more of them and then fewer. */
+function leaves(rate: number): Float32Array<ArrayBuffer> {
+  const random = noise(57)
+  const chance = () => (random() + 1) / 2
+  const samples = new Float32Array(Math.floor(rate * LEAVES_S))
+  for (let leaf = 0; leaf < 320; leaf += 1) ring(samples, rate, { at: (LEAVES_S - 0.05) * (chance() + chance()) / 2, tone: 800 * 3.4 ** chance(), fades: 0.0015 + 0.003 * chance(), loud: chance() ** 2.5 })
+  return samples
 }
 
-export function createEffects(context: BaseAudioContext, out: AudioNode, instruments: Instruments) {
+export function createEffects(context: BaseAudioContext, out: AudioNode, instruments: Instruments, sounding: Sounding) {
   let last = 0
+  const tread = createFootsteps(context, out, instruments, sounding)
 
   function puff({ type, tone, sharp, long, loud, to, rise = 0.003 }: Puff, at: number): void {
     const source = context.createBufferSource()
@@ -37,8 +44,7 @@ export function createEffects(context: BaseAudioContext, out: AudioNode, instrum
     gain.gain.linearRampToValueAtTime(loud * (0.8 + Math.random() * 0.4), at + rise)
     gain.gain.setTargetAtTime(0, at + rise, long / 3)
     source.connect(filter).connect(gain).connect(out)
-    source.onended = () => { gain.disconnect() }
-    source.start(at, Math.random() * 3); source.stop(at + rise + long * 2.5)
+    sounding.play(source, at, { from: Math.random() * 3, until: at + rise + long * 2.5, done: () => gain.disconnect() })
   }
   function tone(frequency: number, at: number, long: number, loud: number, type: OscillatorType = 'sine', to = frequency): void {
     const source = context.createOscillator()
@@ -50,18 +56,17 @@ export function createEffects(context: BaseAudioContext, out: AudioNode, instrum
     gain.gain.linearRampToValueAtTime(loud, at + 0.004)
     gain.gain.exponentialRampToValueAtTime(0.0008, at + long)
     source.connect(gain).connect(out)
-    source.onended = () => { gain.disconnect() }
-    source.start(at); source.stop(at + long + 0.02)
+    sounding.play(source, at, { until: at + long + 0.02, done: () => gain.disconnect() })
   }
-  function plucked(instrument: 'marimba' | 'bell' | 'nylon', pitch: number, at: number, loud: number): void {
-    const { buffer, rate } = instruments.note(instrument, pitch)
+  function played({ buffer, rate }: { buffer: AudioBuffer; rate: number }, at: number, loud: number): void {
     const source = context.createBufferSource()
     const gain = context.createGain()
     source.buffer = buffer; source.playbackRate.value = rate; gain.gain.value = loud
     source.connect(gain).connect(out)
-    source.onended = () => { gain.disconnect() }
-    source.start(at)
+    sounding.play(source, at, { done: () => gain.disconnect() })
   }
+
+  const plucked = (instrument: 'marimba' | 'bell' | 'nylon', pitch: number, at: number, loud: number): void => played(instruments.note(instrument, pitch), at, loud)
 
   /** Between two people a vowel is mostly its two strongest overtones. */
   function syllable(voice: number, at: number): void {
@@ -78,18 +83,20 @@ export function createEffects(context: BaseAudioContext, out: AudioNode, instrum
       source.connect(throat).connect(gain)
     }
     gain.connect(out)
-    source.onended = () => { gain.disconnect() }
-    source.start(at); source.stop(at + 0.1)
+    sounding.play(source, at, { until: at + 0.1, done: () => gain.disconnect() })
   }
 
   return (effect: Effect): void => {
     const now = context.currentTime
     switch (effect.kind) {
-      case 'step': for (const part of STEPS[effect.on]) puff(part, now); return
+      case 'step': tread(effect.on, now); return
       case 'syllable': if (now - last < 0.06) return; last = now; syllable(effect.voice, now); return
       case 'press': tone(620, now, 0.05, 0.24, 'triangle', 480); puff({ type: 'bandpass', tone: 2200, sharp: 1, long: 0.016, loud: 0.2 }, now); return
       case 'tile': tone(340 * (0.94 + Math.random() * 0.12), now, 0.045, 0.26, 'triangle', 240); puff({ type: 'bandpass', tone: 1500, sharp: 1.6, long: 0.014, loud: 0.34 }, now); return
       case 'turn': puff({ type: 'bandpass', tone: 2600, sharp: 0.8, long: 0.05, loud: 0.16, rise: 0.012, to: 1500 }, now); tone(430, now + 0.03, 0.035, 0.12, 'triangle', 360); return
+      case 'stone': tone(196 * (0.95 + Math.random() * 0.1), now, 0.09, 0.2, 'triangle', 128); puff({ type: 'bandpass', tone: 1700, sharp: 2, long: 0.02, loud: 0.3 }, now); return
+      case 'climb': for (const [index, pitch] of [60, 67, 72].entries()) plucked('marimba', pitch, now + index * 0.1, 0.12); return
+      case 'descend': for (const [index, pitch] of [64, 57].entries()) plucked('marimba', pitch, now + index * 0.12, 0.09); return
       case 'open': plucked('marimba', 67, now, 0.13); plucked('marimba', 74, now + 0.06, 0.13); return
       case 'close': plucked('marimba', 71, now, 0.1); plucked('marimba', 64, now + 0.06, 0.1); return
       // A latch, hinges, and the door falling to.
@@ -98,12 +105,12 @@ export function createEffects(context: BaseAudioContext, out: AudioNode, instrum
         tone(118, now + 0.04, 0.2, 0.05, 'sawtooth', 176)
         tone(150, now + 0.3, 0.09, 0.3, 'triangle', 78); puff({ type: 'lowpass', tone: 300, sharp: 0.8, long: 0.07, loud: 0.9 }, now + 0.3)
         return
-      case 'clouds': puff({ type: 'bandpass', tone: 380, sharp: 0.6, long: 1.1, loud: 0.3, rise: 0.45, to: 900 }, now); return
+      case 'clouds': puff({ type: 'lowpass', tone: 170, sharp: -3, long: 1.1, loud: 0.5, rise: 0.45, to: 420 }, now); return
       case 'hammer': tone(190, now, 0.09, 0.32, 'triangle', 120); puff({ type: 'bandpass', tone: 2600, sharp: 2, long: 0.03, loud: 0.3 }, now); return
       case 'drip': tone(1150 * (0.9 + Math.random() * 0.2), now, 0.07, 0.2, 'sine', 2100); return
       // Leaves turning over, and bells going up as each bramble flowers.
       case 'bloom':
-        puff({ type: 'bandpass', tone: 1400, sharp: 0.5, long: 1.6, loud: 0.26, rise: 0.5, to: 3200 }, now)
+        played({ buffer: instruments.keep('leaves', () => leaves(context.sampleRate)), rate: 1 }, now, 0.16)
         for (const [index, pitch] of [64, 67, 71, 74, 76, 79, 83].entries()) plucked('bell', pitch, now + 0.1 + index * 0.13, 0.1)
         return
       // The ground stirs, and stems creak and snap: one here and there at first, and then all of them.

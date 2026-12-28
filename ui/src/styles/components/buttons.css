@@ -56,25 +56,6 @@
   border-color: var(--danger-fill);
 }
 
-.new-chat {
-  width: var(--control-height);
-  height: var(--control-height);
-  padding: 0;
-  border: var(--border-width) solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--field);
-  color: var(--ink);
-  font-size: var(--type-display);
-  line-height: var(--leading-none);
-  cursor: pointer;
-}
-
-.new-chat:hover:not(:disabled) { background: var(--interaction-tint); border-color: var(--edge); }
-
-.new-chat:disabled { opacity: .5; cursor: default; }
-
-@media (pointer: coarse) { .new-chat { width: var(--touch-target); height: var(--touch-target); } }
-
 @media (pointer: coarse) {
   .btn, .panel-tab { min-height: var(--touch-target); }
 }

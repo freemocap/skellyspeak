@@ -26,7 +26,7 @@ export function Shelves({ catalog, tier, keeper, language, goods, coins, busy, o
   const { shop_items: items } = catalog.templates
   const name = calledIn(language.code, keeper, tr.locale)
   return <>
-    <p className="world-note">{tr('Presents for people here. Ask {name} for one in conversation and it costs less.', { name })}</p>
+    <p className="world-note">{tr('Presents for people here. Ask {name} for one: it costs less.', { name })}</p>
     <ul className="shelves">
       {items.filter(item => item.required_shop_tier <= tier).map(item => {
         const asked = askingPrice(catalog.behavioralShaping, item.base_cost)

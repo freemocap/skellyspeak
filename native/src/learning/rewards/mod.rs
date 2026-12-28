@@ -122,7 +122,7 @@ pub(crate) fn claim(
     tx.commit()?;
     Ok(claimed)
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn claim_reward_events(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     target: String,

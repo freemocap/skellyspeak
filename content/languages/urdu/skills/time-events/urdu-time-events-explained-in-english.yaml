@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: urdu-teaching-english-2026-12-26
+language: urdu
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: >-
+      Somebody waits for tea, and you say what you are doing. `رہی ہوں` shows that it is going on
+      right now, said by a woman.
+    examples:
+      - text: "میں ابھی چائے بنا رہی ہوں۔"
+        meaning: >-
+          I am making tea now. `ابھی` means right now, and `بنا رہی ہوں` means am making.
+        note: >-
+          Say the same as a man. Answer: `میں ابھی چائے بنا رہا ہوں۔` `میں چائے بناتی ہوں` tells of
+          a habit.
+  - subskill_id: past_events
+    explanation: >-
+      You say what you cooked yesterday. With something done to a thing, `میں` becomes `میں نے`, and
+      the verb follows the thing.
+    examples:
+      - text: "میں نے کل کھچڑی پکائی۔"
+        meaning: >-
+          I cooked khichri yesterday. `پکائی` is feminine because `کھچڑی` is, whoever has cooked it.
+        note: >-
+          Say that you made tea yesterday. Answer: `میں نے کل چائے بنائی۔` Not every verb takes
+          `نے`: a woman says `میں گئی` for I went.
+  - subskill_id: future_events
+    explanation: >-
+      You arrange a visit for tomorrow. `کل` means tomorrow here, because `آؤں گی` looks ahead.
+    examples:
+      - text: "میں کل آؤں گی۔"
+        meaning: >-
+          I will come tomorrow, said by a woman. `کل` is also yesterday, so the verb has to say
+          which.
+        note: >-
+          Say the same as a man. Answer: `میں کل آؤں گا۔` `میں کل آئی` says that you came yesterday.
+  - subskill_id: duration_frequency
+    explanation: >-
+      Somebody asks whether you are still reading. `سے` after a length of time means that it has
+      gone on for so long.
+    examples:
+      - text: "میں دو گھنٹے سے پڑھ رہی ہوں۔"
+        meaning: >-
+          I have been reading for two hours. `دو گھنٹے سے` means for two hours up to now, and `پڑھ
+          رہی ہوں` says that it goes on.
+        note: >-
+          Say that it has been three hours. Answer: `میں تین گھنٹے سے پڑھ رہی ہوں۔` Without `سے`,
+          the two hours can be over.
+  - subskill_id: event_sequence
+    explanation: >-
+      You explain how something is cooked. `پہلے` opens the first step and `پھر` the next one.
+    examples:
+      - text: "پہلے چاول دھوئیے، پھر پانی ڈالیے۔"
+        meaning: >-
+          First wash the rice, then add water. `دھوئیے` and `ڈالیے` are polite instructions.
+        note: >-
+          Use lentils instead of rice. Answer: `پہلے دال دھوئیے، پھر پانی ڈالیے۔` The order stays
+          the same.
+  - subskill_id: event_phase
+    explanation: >-
+      You have finished a book. `چکی ہوں` says that it is done, said by a woman.
+    examples:
+      - text: "میں کتاب پڑھ چکی ہوں۔"
+        meaning: >-
+          I have finished reading the book. `پڑھ` is reading, and `چکی ہوں` says that nothing of it
+          is left.
+        note: >-
+          Say the same as a man. Answer: `میں کتاب پڑھ چکا ہوں۔` `میں کتاب پڑھ رہی ہوں` says that
+          you are still reading.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Urdu teaching with original examples and practice; no independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-teaching-english-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

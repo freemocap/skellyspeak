@@ -64,8 +64,6 @@
 
 .persona-avatar { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--control-height); height: var(--control-height); font-size: var(--type-display); aspect-ratio: 1; text-align: center; line-height: var(--leading-none); }
 
-.persona-tab-actions { display: flex; justify-content: flex-end; padding: var(--space-4) var(--space-6) 0; }
-
 .persona-generate {
   display: flex;
   flex-direction: column;
@@ -91,7 +89,7 @@
   column-gap: var(--space-4);
 }
 
-.persona-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.persona-dialog-head { justify-content: space-between; }
 
 .persona-group > legend {
   margin-bottom: var(--space-2);

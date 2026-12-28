@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bengali-skills-2026-12-26
+language: bengali
+skill_id: reasons_connections
+guidance: >-
+  Recognize real relations of cause, consequence, condition, contrast and evidence. কারণ introduces
+  a reason, and তাই a consequence. The conditional in -লে, as in বৃষ্টি হলে, or যদি … তাহলে makes
+  one thing depend on another. কিন্তু sets claims against each other, while আর may only add. দোকানটা
+  খোলা, কারণ ভেতরে লোক আছে offers evidence and not a cause. বৃষ্টি হচ্ছিল can answer an identified
+  why-question without a connecting word. আগে and তারপর put events in order and need not make one
+  the cause of the other.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Bengali, with original examples, informed by the cited source;
+    no independent linguistic review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

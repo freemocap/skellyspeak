@@ -1,3 +1,5 @@
+import { SourceLink } from '../../components/controls/SourceLink'
+import { voiceSpeed } from '../../domain/language/voice-speed'
 import { useSettingsStore } from '../../state/settings/settings'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AiExecutionSettings } from '../../components/controls/AiExecutionSettings'
@@ -36,7 +38,7 @@ interface Selection {
 /// The AI workspace: one stable view of the selected run's executable graph.
 export function AiView({ mode, actions }: { mode: AiViewMode; actions: ReactNode }) {
   const audioSettings = useSettingsStore(state => state.settings)
-  const playback = { rate: audioSettings?.tts_rate ?? 1, volume: audioSettings ? audioSettings.master_volume * audioSettings.voice_volume / 10000 : 0 }
+  const playback = { rate: voiceSpeed(audioSettings), volume: audioSettings ? audioSettings.master_volume * audioSettings.voice_volume / 10000 : 0 }
   const tr = useI18n()
   const inspection = useNavigationStore(state => state.aiInspection)
   const executionPreferences = useExecutionPreferences()
@@ -115,7 +117,7 @@ export function AiView({ mode, actions }: { mode: AiViewMode; actions: ReactNode
   }, [tr, turn, snapshot])
 
   return <section className="ai-view" data-mode={mode} aria-label={tr('AI activity')}>
-    <header className="ai-view-head">
+    <header className="ai-view-head one-row">
       <h2 className="ai-view-title">{tr('AI activity')}</h2>
       {mode !== 'tray' && <RunPicker turns={turns} selectedTurn={turn?.id ?? null} following={following} elsewhere={elsewhere}
         hasOlder={activity.hasOlder} loadingOlder={activity.loadingOlder} transcriptions={snapshot?.transcriptionAttempts ?? []}
@@ -123,6 +125,7 @@ export function AiView({ mode, actions }: { mode: AiViewMode; actions: ReactNode
         onTurn={turnId => { setElsewhere(null); setSelection(current => ({ ...current, turnId, node: null, revision: undefined })) }}
         onElsewhere={next => { setElsewhere(next); setSelection(current => ({ ...current, node: null, revision: undefined })) }} onOlder={activity.loadOlder} />}
       {!phone && <AiExecutionSettings {...executionPreferences} />}
+      {!phone && <SourceLink path="content/prompts">{tr('What the AI is told')}</SourceLink>}
       {hover.visible && hover.visible.visible === 0 && <span className="ai-hover-note">{tr('Not on screen')}</span>}
       <div className="ai-view-spacer" />
       <div className="ai-view-actions">{actions}</div>

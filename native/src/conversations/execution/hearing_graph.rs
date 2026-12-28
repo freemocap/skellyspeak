@@ -1,9 +1,7 @@
-//! What the learner's message does is found out before the partner answers it, and the partner is told.
-//! The first of two operations puts the questions of the moment to a decision model. The second one is
-//! local and always comes to the same conclusion from the same answers: it says what the message did,
-//! and completes the partner's instructions with it. The owner accepts that conclusion in its own
-//! transaction (`world::hearing::record`), before the partner is asked for a reply.
-use super::context;
+//! What the learner's message does is found out while the partner answers it. The first of two operations
+//! puts the questions of the moment to a decision model. The second one is local and always comes to the
+//! same conclusion from the same answers: it says what the message did. The owner accepts that conclusion in
+//! its own transaction (`world::hearing::record`).
 use crate::ai::{
     connections::access::ResolvedTarget,
     decisions::{self, Answers},
@@ -14,7 +12,6 @@ use crate::ai::{
         text_request::TextRequest,
     },
 };
-use crate::conversations::visit_prompt::Script;
 use crate::language::source_graph::{self, SourceText};
 use crate::world::hearing::{Heard, Moment};
 use serde::{Deserialize, Serialize};
@@ -28,7 +25,18 @@ pub(super) const TELLING: &str = "telling";
 #[serde(deny_unknown_fields)]
 pub(crate) struct Captured {
     pub moment: Moment,
-    pub script: Script,
+    /// Turns from before format 86 also have what the partner would have been told. Nobody ever read it.
+    #[serde(default, skip_serializing, rename = "script")]
+    _script: serde::de::IgnoredAny,
+}
+
+impl From<Moment> for Captured {
+    fn from(moment: Moment) -> Self {
+        Self {
+            moment,
+            _script: serde::de::IgnoredAny,
+        }
+    }
 }
 
 /// What came back, and from which version of the model.
@@ -119,13 +127,10 @@ pub(crate) fn operation_contract() -> Contract {
     Contract::new("conversation.hear-message", 1)
 }
 pub(crate) fn telling_contract() -> Contract {
-    Contract::new("conversation.tell-partner", 1)
+    Contract::new("conversation.tell-partner", 2)
 }
 fn moment_contract() -> Contract {
     Contract::new("conversation.captured-moment", 1)
-}
-fn script_contract() -> Contract {
-    Contract::new("conversation.captured-script", 1)
 }
 fn answers_contract() -> Contract {
     Contract::new("conversation.moment-answers", 1)
@@ -191,12 +196,8 @@ pub(super) fn capture(
         .into_iter()
         .map(|(name, value)| (format!("{HEARING}_{name}"), value))
         .collect();
-    for (name, value) in [
-        ("moment", serde_json::to_value(&captured.moment)),
-        ("script", serde_json::to_value(&captured.script)),
-    ] {
-        values.insert(name.into(), value.map_err(|_| fault(name))?);
-    }
+    let moment = serde_json::to_value(&captured.moment).map_err(|_| fault("moment"))?;
+    values.insert("moment".into(), moment);
     Ok(values)
 }
 
@@ -219,9 +220,6 @@ pub(super) fn extend(definition: &mut Definition) {
         }
         bindings.insert(name, Source::Input(input));
     }
-    definition
-        .inputs
-        .insert("script".into(), required(script_contract()));
     definition.nodes.insert(
         HEARING.into(),
         Node {
@@ -237,9 +235,7 @@ pub(super) fn extend(definition: &mut Definition) {
         Node {
             operation: telling_contract(),
             inputs: BTreeMap::from([
-                ("context".into(), output("context", "context")),
                 ("moment".into(), Source::Input("moment".into())),
-                ("script".into(), Source::Input("script".into())),
                 ("answers".into(), output(HEARING, "answers")),
             ]),
             after: vec![],
@@ -297,38 +293,21 @@ pub(super) fn register(registry: &mut Registry, provider: Provider) -> graph::Re
     registry.register(
         Operation {
             contract: telling_contract(),
-            implementation: "conversations/execution/telling/1".into(),
+            implementation: "conversations/execution/telling/2".into(),
             inputs: BTreeMap::from([
-                ("context".into(), required(context::validated_contract())),
                 ("moment".into(), required(moment_contract())),
-                ("script".into(), required(script_contract())),
                 ("answers".into(), required(answers_contract())),
             ]),
-            outputs: BTreeMap::from([
-                ("context".into(), required(context::validated_contract())),
-                ("heard".into(), required(heard_contract())),
-            ]),
+            outputs: BTreeMap::from([("heard".into(), required(heard_contract()))]),
             resource: Resource::Local,
             reuse: Reuse::Exact,
         },
         Arc::new(|_, values| {
             Box::pin(async move {
-                let mut context: context::Captured = read(&values, "context")?;
                 let moment: Moment = read(&values, "moment")?;
-                let script: Script = read(&values, "script")?;
                 let judged: Judged = read(&values, "answers")?;
                 let heard = moment.hear(&judged.answers, &judged.model);
-                let told = script.told(&heard).ok_or_else(|| fault("script.after"))?;
-                let instructions = context
-                    .messages
-                    .first_mut()
-                    .ok_or_else(|| fault("context"))?;
-                instructions.content.push_str(&format!("\n\n{told}"));
-                context::validate(&context).map_err(context::Violation::fault)?;
-                Ok(BTreeMap::from([
-                    ("context".into(), serde_json::json!(context)),
-                    ("heard".into(), serde_json::json!(heard)),
-                ]))
+                Ok(BTreeMap::from([("heard".into(), serde_json::json!(heard))]))
             })
         }),
     )
@@ -394,19 +373,6 @@ fn types(registry: &mut Registry) -> graph::Result<()> {
                     ("offered", yes()),
                     ("enough", map(Shape::Number)),
                 ]),
-            ),
-        ]),
-    )?;
-    registry.define_type(
-        script_contract(),
-        record([
-            ("answer_first", text()),
-            ("happens", text()),
-            ("lines", map(text())),
-            ("names", map(text())),
-            (
-                "after",
-                map(record([("purpose", text()), ("manner", text())])),
             ),
         ]),
     )?;

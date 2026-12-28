@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { chatHistory, latestAnswered, latestScaffolds } from './turns'
-import type { GuidedTurnResult, Scaffolds, StoredTurn } from '../../types'
+import { describe,expect,it } from 'vitest'
+import { latestAnswered } from './turns'
+import type { GuidedTurnResult,Scaffolds,StoredTurn } from '../../types'
 
 const scaffolds = (over: Partial<Scaffolds> = {}): Scaffolds => ({
   replies: [],
@@ -27,45 +27,6 @@ const turn = (id: number, user: string | null, reply: string | null, s?: Scaffol
   analysisState: reply === null ? null : 'done',
 })
 
-describe('chatHistory', () => {
-  it('flattens turns into alternating messages, oldest first', () => {
-    expect(chatHistory([turn(1, 'Hola', 'Buenos días'), turn(2, '¿Qué tal?', 'Muy bien')], 30)).toEqual([
-      { role: 'user', content: 'Hola' },
-      { role: 'assistant', content: 'Buenos días' },
-      { role: 'user', content: '¿Qué tal?' },
-      { role: 'assistant', content: 'Muy bien' },
-    ])
-  })
-
-  it('omits a turn that is still streaming', () => {
-    // Sending a half-formed exchange would have the tutor answer something it
-    // never said.
-    expect(chatHistory([turn(1, 'Hola', 'Buenos días'), turn(2, 'espera', null)], 30)).toEqual([
-      { role: 'user', content: 'Hola' },
-      { role: 'assistant', content: 'Buenos días' },
-    ])
-  })
-
-  it('keeps a greeting, which has a reply but no learner message', () => {
-    expect(chatHistory([turn(1, null, '¡Hola!')], 30)).toEqual([
-      { role: 'assistant', content: '¡Hola!' },
-    ])
-  })
-
-  it('keeps the MOST RECENT messages when it has to cut', () => {
-    // Cutting from the wrong end would feed the tutor ancient context and drop
-    // what was just said.
-    const turns = [turn(1, 'one', 'a'), turn(2, 'two', 'b'), turn(3, 'three', 'c')]
-    expect(chatHistory(turns, 2)).toEqual([
-      { role: 'user', content: 'three' },
-      { role: 'assistant', content: 'c' },
-    ])
-  })
-
-  it('is empty for an empty conversation', () => {
-    expect(chatHistory([], 30)).toEqual([])
-  })
-})
 
 describe('latestAnswered', () => {
   it('finds the newest turn that has a reply', () => {
@@ -86,27 +47,3 @@ describe('latestAnswered', () => {
   })
 })
 
-describe('latestScaffolds', () => {
-  it('takes the newest turn that actually produced suggestions', () => {
-    const turns = [
-      turn(1, 'a', 'A', scaffolds({ replies: [{ text: 'old', segments: [] }] })),
-      turn(2, 'b', 'B', scaffolds({ starters: ['new'] })),
-    ]
-    expect(latestScaffolds(turns)?.starters).toEqual(['new'])
-  })
-
-  it('falls back to an earlier turn when the newest degraded to nothing', () => {
-    // Analysis degrades per section; showing no chips when usable ones exist
-    // just above would be worse than showing the older ones.
-    const turns = [
-      turn(1, 'a', 'A', scaffolds({ replies: [{ text: 'still useful', segments: [] }] })),
-      turn(2, 'b', 'B', scaffolds()),
-    ]
-    expect(latestScaffolds(turns)?.replies).toEqual([{ text: 'still useful', segments: [] }])
-  })
-
-  it('is null when no turn produced any', () => {
-    expect(latestScaffolds([turn(1, 'a', 'A', scaffolds())])).toBeNull()
-    expect(latestScaffolds([])).toBeNull()
-  })
-})

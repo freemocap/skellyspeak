@@ -1,26 +1,30 @@
 import { GuideActionContext, type RunGuideAction } from '../../components/learning/GuideActions'
 import { useI18n } from '../../components/localization/i18n'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ActiveSurfaceContext } from '../../components/dialogs/useOverlayLayer'
 import { SkillEvidenceContext, useSkillEvidence } from '../../state/learning/useSkillEvidence'
 import { useNavigationStore } from '../../state/navigation/navigation'
 import { useSettingsStore } from '../../state/settings/settings'
 import { useWorldStore } from '../../state/world/world'
+import type { TakeLine } from '../../domain/conversation/answer-ways'
 import { openOverlay } from '../../domain/input/back'
 import { QUIET, talkIn, type TalkMoment } from '../../domain/world/talk'
 import { isTauri } from '../../platform/ipc/tauri'
 import ConversationPage, { type OpenChat } from '../../features/conversation/ConversationPage'
-import { Coins } from '../../features/world/Counters'
-import { TalkAside } from '../../features/world/talk/TalkAside'
+import { PaceScreen } from '../../features/world/pace/PaceScreen'
+import { Leaving } from '../../features/world/talk/Leaving'
 import { faceIn } from '../../features/world/Portrait'
 import { TalkHead } from '../../features/world/talk/TalkHead'
+import { TalkIdeas, TalkLines } from '../../features/world/talk/TalkLines'
+import { TalkNews } from '../../features/world/talk/TalkNews'
+import { TalkScene } from '../../features/world/talk/TalkScene'
+import { TalkStage } from '../../features/world/talk/TalkStage'
 import { VisitStrip } from '../../features/world/VisitStrip'
 import WorldPage from '../../features/world/WorldPage'
 import { NativePicker } from '../../features/settings/language/LanguagePickers'
 import { usePracticeSwipe } from '../navigation/usePracticeSwipe'
 import { NotTauriNotice } from './NotTauriNotice'
 import { PageBoundary } from './PageBoundary'
-import { ReturnStrip } from './ReturnStrip'
 import { useVisitWindow, type Opening } from './useVisitWindow'
 import { WindowGrips } from './WindowGrips'
 
@@ -31,8 +35,7 @@ const DrillPage = lazy(() => import('../../features/drill/DrillPage'))
 ///
 /// Every surface stays MOUNTED once shown and is hidden with CSS rather than
 /// unmounted: the conversation keeps its draft, scroll position and coach panel
-/// while the learner is in Practice or Skills. The two destinations carry a
-/// return strip back to the conversation. That rule lives here with the markup it governs.
+/// while the learner is in Practice or Skills. That rule lives here with the markup it governs.
 ///
 /// A conversation with a villager is held in their village: the same mounted conversation
 /// is then laid out as a window over it, and the village stays on screen and goes on.
@@ -43,7 +46,7 @@ export function SurfaceHost() {
   const registerSkillStart = useCallback((action: typeof skillStart.current) => { skillStart.current = action }, [])
   const openChatAction = useRef<((conversationId: string) => Promise<void>) | null>(null)
   const registerOpenChat = useCallback((action: typeof openChatAction.current) => { openChatAction.current = action }, [])
-  const writeAction = useRef<((text: string, whole: boolean) => void) | null>(null)
+  const writeAction = useRef<TakeLine | null>(null)
   const registerWrite = useCallback((action: typeof writeAction.current) => { writeAction.current = action }, [])
   // Who the open conversation is with; the world knows whether that is a villager.
   const [partner, setPartner] = useState<OpenChat>({ conversationId: null, contactId: null, replies: 0 })
@@ -57,7 +60,6 @@ export function SurfaceHost() {
   const setHistoryOpen = useNavigationStore((state) => state.setHistoryOpen)
   const showOverlay = useNavigationStore((state) => state.showOverlay)
   const openConversation = useNavigationStore((state) => state.openConversation)
-  const registerNewChat = useNavigationStore((state) => state.registerNewChat)
   const practiceView = useNavigationStore((state) => state.practiceView)
   const drillOpened = useNavigationStore((state) => state.drillOpened)
   // Practice takes the conversation's place on screen while it shows; the
@@ -70,9 +72,6 @@ export function SurfaceHost() {
   const visit = useWorldStore(state => state.visit)
   const talkTo = useWorldStore(state => state.talkTo)
   const endVisit = useWorldStore(state => state.endVisit)
-  // Nothing is paid before there is a village to spend it in.
-  const coins = useWorldStore(({ snapshot, catalog }) => snapshot?.villages.length ? catalog?.behavioralShaping.economy_rewards.coins_per_message ?? null : null)
-  const pays = useMemo(() => coins && { coins, draw: (amount: number) => <Coins amount={amount} /> }, [coins])
   const overture = useWorldStore(({ snapshot, visit }) => {
     const host = visit && snapshot?.villages.find(village => village.id === visit.villageId)?.npcs.find(npc => npc.id === visit.npcId)
     return host ? talkIn(host, visit.inside).firstLine : null
@@ -107,7 +106,7 @@ export function SurfaceHost() {
     await openChatAction.current(opened.conversationId)
     setReady(opened.conversationId)
   }, [talkTo])
-  const write = useCallback((text: string, whole: boolean) => writeAction.current?.(text, whole), [])
+  const write: TakeLine = useCallback((text, whole, about) => writeAction.current?.(text, whole, about), [])
   // The back button of a phone leaves the conversation before it leaves the village.
   useEffect(() => visiting ? openOverlay(endVisit) : undefined, [visiting, endVisit])
 
@@ -124,7 +123,6 @@ export function SurfaceHost() {
       openConversation(action.kind === 'coach' ? 'panel' : 'chat')
     }}><div ref={stage} className="content" {...swipe}>
       {skillsOpened && <div className={`page-holder destination-page ${page === 'skills' ? '' : 'hidden'}`} aria-hidden={page !== 'skills'}>
-        <ReturnStrip />
         <ActiveSurfaceContext value={page === 'skills'}><PageBoundary><Suspense fallback={<p role="status">{tr("Loading progress…")}</p>}><SkillsPage onPractice={async (language, variety, skillId) => {
           if (!skillStart.current) throw new Error('The conversation is not ready to start.')
           await skillStart.current(language, variety, skillId)
@@ -135,7 +133,6 @@ export function SurfaceHost() {
         <NotTauriNotice />
       ) : (<>
         {drillOpened && <div className={`page-holder destination-page ${drilling ? '' : 'hidden'}`} aria-hidden={!drilling}>
-          <ReturnStrip />
           <ActiveSurfaceContext value={drilling}><PageBoundary>
             <Suspense fallback={<p role="status">{tr("Loading Practice…")}</p>}><DrillPage active={drilling} /></Suspense>
           </PageBoundary></ActiveSurfaceContext>
@@ -161,28 +158,30 @@ export function SurfaceHost() {
           onPointerDown={event => { if (onTop(event)) grab(null)(event) }} onDoubleClick={event => { if (onTop(event)) toggle() }}>
           {windowed && movable && <WindowGrips grab={grab} nudge={nudge} />}
           <PageBoundary>
-            <VisitStrip contactId={partner.contactId} replies={partner.replies} active={conversing} way={moment.way} onWrite={write} />
-            <ActiveSurfaceContext value={conversing || visiting}><SkillEvidenceContext value={evidence}><ConversationPage active={conversing || visiting} mobileSurface={mobileSurface}
+            <VisitStrip contactId={partner.contactId} replies={partner.replies} active={conversing} onWrite={write} />
+            <ActiveSurfaceContext value={conversing || visiting}><SkillEvidenceContext value={evidence}><TalkStage replies={partner.replies} said={moment.mine?.turn ?? null}><ConversationPage active={conversing || visiting} mobileSurface={mobileSurface}
               layout={windowed ? roomy ? 'visit-roomy' : 'visit' : 'page'}
               head={tools => <TalkHead replies={partner.replies} moment={moment} tools={tools} whole={!movable} expanded={expanded} onExpand={toggle} onLeave={endVisit} />}
               overture={overture}
-              aside={<TalkAside replies={partner.replies} moment={moment} onWrite={write} onLeave={endVisit} />}
+              scene={<TalkScene whole={!movable} />}
+              news={<TalkNews />}
+              aside={<Leaving doing={moment.doing} onLeave={endVisit} />}
+              lines={visiting ? <TalkLines moment={moment} onWrite={write} /> : undefined} ideas={visiting ? help => <TalkIdeas moment={moment} help={help} /> : undefined}
               onMoment={setMoment}
               onRestart={visiting ? restartVisit : undefined}
-              pays={pays}
               nativePicker={<NativePicker />}
               historyOpen={historyOpen}
               onHistoryOpenChange={setHistoryOpen}
               onOpenSettings={() => showOverlay('settings')}
-              onNewChatReady={registerNewChat}
               onSkillStartReady={registerSkillStart}
               onGuideActionReady={registerGuideAction}
               onOpenChatReady={registerOpenChat}
               onPartnerChange={setPartner}
               onWriteReady={registerWrite}
-            /></SkillEvidenceContext></ActiveSurfaceContext>
+            /></TalkStage></SkillEvidenceContext></ActiveSurfaceContext>
           </PageBoundary>
         </div>
+        <PaceScreen />
       </>)}
     </div></GuideActionContext>
   )

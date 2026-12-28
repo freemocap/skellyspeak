@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bengali-skills-2026-12-26
+language: bengali
+skill_id: time_events
+guidance: >-
+  Distinguish the simple present করি for habits, the progressive করছি, the perfect করেছি, the past
+  করলাম and the future করব. The perfect is ordinary for a finished past event, as in গতকাল রান্না
+  করেছি. The negative of a finished event is করিনি, and not a perfect with না. কাল can be yesterday
+  or tomorrow; the verb decides. দুই ঘণ্টা ধরে with a progressive measures how long something has
+  lasted. আগে and তারপর order events, and শেষ করেছি marks completion. Verbs do not change for gender
+  or number. An isolated কাল without an event is absent.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Bengali, with original examples, informed by the cited source;
+    no independent linguistic review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

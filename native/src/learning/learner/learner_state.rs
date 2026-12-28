@@ -289,7 +289,7 @@ fn profile(store: &Store, target: &str, persona_id: Option<&str>, _at: i64) -> R
     )
 }
 /// Evidence and counts share one locked read so exclusions cannot race the UI.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn get_learner_profile(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     target: String,
@@ -302,21 +302,8 @@ pub(crate) fn get_learner_profile(
     let store = state.lock()?;
     profile(&store, &target, persona_id.as_deref(), at)
 }
-#[tauri::command]
-pub(crate) fn get_learner_state(
-    state: tauri::State<'_, Arc<crate::application::Application>>,
-    target: String,
-) -> Result<LearnerState> {
-    let at = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_err(|_| invalid("System clock precedes epoch."))?
-        .as_secs() as i64;
-    {
-        let store = state.lock()?;
-        snapshot(&store, &target, at)
-    }
-}
-#[tauri::command]
+
+#[tauri::command(async)]
 pub(crate) fn export_learner_state(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     target: String,
@@ -327,7 +314,7 @@ pub(crate) fn export_learner_state(
 }
 
 /// Save a fresh native projection, never a frontend-supplied assessment.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn save_learner_state(
     app: tauri::AppHandle,
     state: tauri::State<'_, Arc<crate::application::Application>>,

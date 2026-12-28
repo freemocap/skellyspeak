@@ -1,12 +1,13 @@
 //! Tauri commands for the world map and villages. Every command that can change
 //! something runs in one transaction, so a refusal leaves nothing behind.
 use super::{
-    BuildOnLotInput, BuildOnLotResult, CreateVillageInput, OpenNpcConversationResult,
-    PurchaseShopItemInput, PurchaseShopItemResult, UpgradeBuildingInput, UpgradeBuildingResult,
-    WorldCatalog, WorldSnapshot, economy, overland, store, villagers,
+    BuildOnLotInput, BuildOnLotResult, OpenNpcConversationResult, PurchaseShopItemInput,
+    PurchaseShopItemResult, UpgradeBuildingInput, UpgradeBuildingResult, WorldCatalog,
+    WorldSnapshot, economy, overland, pace, snapshot, store, villagers,
 };
 use crate::application::Application;
 use crate::configuration::Registry;
+use crate::learning::learner::pacing::record::Spot;
 use crate::model::{AppError, Difficulty, ErrorCode, Result};
 use rusqlite::Connection;
 use std::sync::Arc;
@@ -47,27 +48,33 @@ async fn change<T: Send + 'static>(
     })?
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn get_world_catalog(state: State<'_>) -> Result<WorldCatalog> {
     Ok(store::world_catalog(&state.lock()?.config))
 }
 
-/// Looking at the world settles it first; see `store::open_world`.
+/// Looking at the world settles it first; see `store::open_world`. Only that is written. The long look comes after it
+/// and keeps nobody from writing.
 #[tauri::command]
 pub(crate) async fn get_world_snapshot(state: State<'_>) -> Result<WorldSnapshot> {
-    change(&state, None, store::open_world).await
-}
-
-#[tauri::command]
-pub(crate) async fn create_village(
-    state: State<'_>,
-    session_id: String,
-    input: CreateVillageInput,
-) -> Result<WorldSnapshot> {
-    change(&state, Some(session_id), |db, session, config| {
-        store::create_village(db, session, config, input)
+    change(&state, None, |db, _, config| {
+        store::settle_world(db, config)
+    })
+    .await?;
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        state.read(|store| {
+            snapshot::read_world_snapshot(&store.connection, &store.session_id, &store.config)
+        })
     })
     .await
+    .map_err(|cause| {
+        crate::diagnostics::failures::join(
+            &cause,
+            "world_snapshot_worker",
+            AppError::new(ErrorCode::Internal, "World command did not finish."),
+        )
+    })?
 }
 
 #[tauri::command]
@@ -102,6 +109,39 @@ pub(crate) async fn set_ring_pace(
 ) -> Result<WorldSnapshot> {
     change(&state, Some(session_id), move |db, session, config| {
         overland::set_ring_pace(db, session, config, pace_days)
+    })
+    .await
+}
+
+/// How talks follow the learner in one variety, with everything that moved them.
+#[tauri::command]
+pub(crate) async fn get_pace(
+    state: State<'_>,
+    language_id: String,
+    variety_id: String,
+) -> Result<pace::PaceReport> {
+    change(&state, None, move |db, session, config| {
+        pace::report(db, session, config, &language_id, &variety_id)
+    })
+    .await
+}
+
+/// The learner takes the reins, or hands them back.
+#[tauri::command]
+pub(crate) async fn steer_pace(
+    state: State<'_>,
+    session_id: String,
+    input: pace::SteerPaceInput,
+) -> Result<pace::PaceReport> {
+    change(&state, Some(session_id), move |db, session, config| {
+        let learner = store::learner_id(db)?;
+        let spot = Spot {
+            learner: &learner,
+            language: &input.language_id,
+            variety: &input.variety_id,
+        };
+        pace::steer(db, config, spot, &input.steer)?;
+        pace::report(db, session, config, &input.language_id, &input.variety_id)
     })
     .await
 }

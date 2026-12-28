@@ -10,9 +10,11 @@ mod choosing;
 mod clearing;
 mod doing;
 mod earning;
+mod guests;
 mod knowing;
 mod levels;
 mod overland;
+mod pacing;
 mod rooms;
 mod spending;
 mod telling;
@@ -23,6 +25,19 @@ fn world() -> (TempDir, Store) {
     let dir = tempfile::tempdir().unwrap();
     let workspace = Store::open(&dir.path().join("world.sqlite3")).unwrap();
     (dir, workspace)
+}
+
+/// What a scene is called for whoever is about to walk up to this villager.
+fn title(workspace: &Store, villager: &str, scene: &str) -> String {
+    let story = workspace.config.stories().of(villager).unwrap();
+    story.find(scene).unwrap().title.clone()
+}
+
+/// The first line of a scene, as somebody has written it for Mexico.
+fn written(workspace: &Store, scene: &str) -> String {
+    let book = workspace.config.phrasebook();
+    let line = book.opener("spanish", "spanish-mexico", scene);
+    line.unwrap().text.clone()
 }
 
 /// A village whose square, shop and cottage are free of thorns, as most of these tests need it.
@@ -135,10 +150,10 @@ fn talk_from(
 /// What a villager's next message is given to go by.
 struct Coming {
     cue: Cue,
-    answers: Vec<String>,
-    /// What was heard in the learner's message, and what happens with it as a villager is told.
+    /// The words they are given for what they say.
+    named: Vec<(String, String)>,
+    /// What was heard in the learner's message.
     heard: Option<Heard>,
-    doing: Vec<String>,
     visit: Visit,
 }
 
@@ -157,6 +172,13 @@ impl Coming {
     fn asks(&self) -> bool {
         self.heard.as_ref().is_some_and(|heard| heard.asks)
     }
+
+    /// The end of what whoever answers is given.
+    fn ending(&self, workspace: &Store) -> String {
+        let content = workspace.config.conversation_prompt();
+        let level = &Difficulty::Beginner;
+        self.visit.ending(content, "", level).unwrap()
+    }
 }
 
 /// Where the villager speaks first.
@@ -167,9 +189,8 @@ fn beginning(workspace: &Store, chat: &OpenNpcConversationResult) -> Coming {
     };
     Coming {
         cue: direction.cue,
-        answers: direction.answers,
+        named: direction.named,
         heard: None,
-        doing: vec![],
         visit,
     }
 }
@@ -194,22 +215,19 @@ fn visit(
 
 /// After the learner has said `text`, and that was heard to do this; see `hearing::tests::answers`.
 fn coming(workspace: &Store, chat: &OpenNpcConversationResult, text: &str, does: &str) -> Coming {
-    listened(visit(workspace, chat, None, Some(text)), workspace, does)
+    listened(visit(workspace, chat, None, Some(text)), does)
 }
 
-fn listened(visit: Visit, workspace: &Store, does: &str) -> Coming {
+fn listened(visit: Visit, does: &str) -> Coming {
     let Purpose::Next(next) = &visit.purpose else {
         panic!("the learner has said something")
     };
     let answers = hearing::tests::answers(&next.moment, does);
     let heard = next.moment.hear(&answers, "model");
-    let content = workspace.config.conversation_prompt();
-    let script = visit.script(content, "", &Difficulty::Beginner).unwrap();
     let after = next.after[&heard.turn].clone();
     Coming {
         cue: after.cue,
-        answers: after.answers,
-        doing: script.happening(&heard),
+        named: after.named,
         heard: Some(heard),
         visit,
     }

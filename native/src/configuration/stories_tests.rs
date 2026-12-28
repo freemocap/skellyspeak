@@ -9,6 +9,7 @@ fn check(change: impl Fn(&mut Stories)) -> std::result::Result<(), String> {
         .validate(
             registry.village_templates(),
             registry.phrasebook(),
+            registry.first_words(),
             &registry.behavioral_shaping().visits,
         )
         .map_err(|error| error.code)
@@ -68,11 +69,11 @@ fn a_visit_has_something_to_say_for_every_reply() {
     );
     // Nobody knows how long it takes until somebody is free.
     assert_eq!(
-        check(|all| drop(all.villagers[1].thorns[0].beats.pop())),
+        check(|all| drop(all.villagers[1].thorns[1].beats.pop())),
         Ok(())
     );
     assert_eq!(
-        check(|all| all.villagers[1].thorns[0].beats.truncate(1)),
+        check(|all| all.villagers[1].thorns[1].beats.truncate(1)),
         refused("invalid_beats")
     );
     assert_eq!(
@@ -80,7 +81,7 @@ fn a_visit_has_something_to_say_for_every_reply() {
         refused("invalid_beat")
     );
     assert_eq!(
-        check(|all| all.waiting.answers.push("whatever".into())),
+        check(|all| all.more[0].answers.push("whatever".into())),
         refused("unknown_phrase")
     );
 }
@@ -152,6 +153,7 @@ fn whoever_is_only_beginning_meets_nobody_without_words() {
             .validate(
                 registry.village_templates(),
                 &book,
+                registry.first_words(),
                 &registry.behavioral_shaping().visits,
             )
             .map_err(|error| error.code)
@@ -212,23 +214,28 @@ fn what_is_told_goes_by_the_thorns_by_the_wish_and_by_the_place() {
     };
     let (outside, inside) = (false, true);
     // Over the thorns, there are outdoor rescue scenes and no way in.
-    assert_eq!(
-        told("shopkeeper", outside, true, true, true),
-        ["shop-stuck", "shop-stuck-local", "shop-stuck-bell"]
-    );
+    let stuck = told("shopkeeper", outside, true, true, true);
+    assert_eq!((stuck[0], stuck.len()), ("shop-stuck", 3));
+    assert!(stuck.iter().all(|scene| scene.starts_with("shop-stuck")));
     assert!(told("shopkeeper", inside, true, true, true).is_empty());
     // What they need comes up at the door until it has been decided. After that they ask in.
     let free = |place, undecided| told("shopkeeper", place, false, false, undecided);
     assert_eq!(free(outside, true), ["shop-awning"]);
     assert!(free(outside, false).is_empty());
-    let shop = ["shop-counter", "shop-box", "shop-window"];
+    let shop = ["shop-counter", "shop-box", "shop-window", "shop-order"];
     assert_eq!(
         (free(inside, true), free(inside, false)),
         (shop.to_vec(), shop.to_vec())
     );
     // The square has no walls.
     let square = |place| told("greeter-neighbor", place, false, false, false);
-    assert_eq!(square(outside), ["square-notice", "square-news"]);
+    let news = [
+        "square-news",
+        "square-key",
+        "square-notice",
+        "square-market",
+    ];
+    assert_eq!(square(outside), news);
     assert!(square(inside).is_empty());
     // Whoever runs the welcome center is met wherever that is, and talks about the thorns as long
     // as there are any.
@@ -242,7 +249,7 @@ fn what_is_told_goes_by_the_thorns_by_the_wish_and_by_the_place() {
     );
     assert_eq!(
         guide(inside, false, false),
-        ["guide-sign", "guide-postcard"]
+        ["guide-sign", "guide-postcard", "guide-day", "guide-room"]
     );
 }
 
@@ -262,13 +269,16 @@ fn in_the_cafe_it_is_about_ordering_and_in_the_shop_about_buying() {
     let menu = |change: &dyn Fn(&mut world::VillageTemplates)| {
         let mut templates = registry.village_templates().clone();
         change(&mut templates);
-        let visits = &registry.behavioral_shaping().visits;
+        let (first, visits) = (
+            registry.first_words(),
+            &registry.behavioral_shaping().visits,
+        );
         templates
             .validate()
             .and_then(|()| {
                 registry
                     .stories()
-                    .validate(&templates, registry.phrasebook(), visits)
+                    .validate(&templates, registry.phrasebook(), first, visits)
             })
             .map_err(|error| error.code)
     };
@@ -299,4 +309,74 @@ fn no_first_line_is_an_interview() {
     }
     let different: BTreeSet<_> = book.openers.iter().map(|opener| &opener.meaning).collect();
     assert_eq!(different.len(), book.openers.len());
+}
+
+/// A talk in Riyadh began with “Do you want red, blue or green?”, and nobody could tell what for.
+#[test]
+fn nobody_begins_with_a_question_about_nothing() {
+    // The second scene of the welcome center asks yes or no, and the sign about the learner for a color.
+    let first = |short: &str| {
+        let short = short.to_owned();
+        check(move |all| {
+            let beat = &mut all.villagers[0].later[0].beats[0];
+            beat.answers = ["red", "blue", "green"].map(str::to_owned).to_vec();
+            beat.short = short.clone();
+        })
+    };
+    assert_eq!(
+        first("Hello! A door for our town! Red, blue or green?"),
+        Ok(())
+    );
+    for nonsense in [
+        "Do you want red, blue or green?",
+        "Hello! Red, blue or green?",
+    ] {
+        assert_eq!(first(nonsense), refused("nothing_to_talk_about"));
+    }
+}
+
+#[test]
+fn what_is_said_to_a_beginner_is_short_and_whole() {
+    let later = |short: &str, answers: &[&str]| {
+        let answers: Vec<String> = answers.iter().map(|one| (*one).to_owned()).collect();
+        let short = short.to_owned();
+        check(move |all| {
+            let beat = &mut all.villagers[0].later[0].beats[1];
+            beat.answers.clone_from(&answers);
+            beat.short = short.clone();
+        })
+    };
+    assert_eq!(later("Good! Coffee or tea?", &["coffee", "tea"]), Ok(()));
+    // Whatever the AI fills in counts as one word.
+    let filled = "[One thing that this place is known for, in two words], here! Is it good?";
+    assert_eq!(later(filled, &["yes", "no"]), Ok(()));
+    for wrong in [
+        "",
+        "Hello {name}",
+        "The [known is here! Is it good?",
+        &"word ".repeat(15),
+    ] {
+        assert_eq!(later(wrong, &["yes"]), refused("invalid_short"), "{wrong}");
+    }
+    assert_eq!(
+        later("And what now?", &["coffee", "tea"]),
+        refused("nothing_to_choose")
+    );
+    assert_eq!(
+        later("It is good.", &["yes", "no"]),
+        refused("invalid_question")
+    );
+    // Whoever has just begun does not know what a scarecrow is, and no talk is made of such words.
+    assert_eq!(
+        later("Do you like my scarecrow?", &["yes", "no"]),
+        refused("not_a_first_word")
+    );
+    // The line that was written in every language is the same one.
+    assert_eq!(
+        check(
+            |all| all.villagers[0].first.as_mut().unwrap().beats[0].short =
+                "A skeleton! Do you speak my language?".into()
+        ),
+        refused("other_first_line")
+    );
 }

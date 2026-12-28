@@ -130,7 +130,7 @@ fn render(
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn view_conversation_yaml(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     conversation_id: String,
@@ -144,7 +144,7 @@ pub(crate) fn view_conversation_yaml(
         include_backend,
     )
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn save_conversation_yaml(
     app: tauri::AppHandle,
     state: tauri::State<'_, Arc<crate::application::Application>>,

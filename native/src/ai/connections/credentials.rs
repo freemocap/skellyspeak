@@ -145,7 +145,7 @@ fn entry(id: &str) -> Result<keyring_core::Entry> {
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_freemocap_skellyspeak_MainActivity_initializeCredentials(
-    mut env: jni::JNIEnv,
+    env: jni::JNIEnv,
     _activity: jni::objects::JObject,
     context: jni::objects::JObject,
 ) {
@@ -169,20 +169,41 @@ pub extern "system" fn Java_com_freemocap_skellyspeak_MainActivity_initializeCre
                 pointer.cast(),
             );
         }
-        let store = android_native_keyring_store::Store::new_with_configuration(
-            &std::collections::HashMap::new(),
-        )
-        .map_err(|e| credential_failure(&e, "credential_store_initialize", &[]))?;
-        keyring_core::set_default_store(store);
+        keyring_core::set_default_store(android_store()?);
         Ok(())
     })();
+    // Without the store nobody can sign in, and whoever tries is told so. Everything else works, so this must
+    // never keep the application from starting.
     if let Err(error) = result {
         crate::diagnostics::failures::report("credential_initialize", &error);
-        env.throw_new(
-            "java/lang/IllegalStateException",
-            crate::diagnostics::response::error_metadata(&error, &[]).to_string(),
-        )
-        .expect("could not report credential initialization failure");
+    }
+}
+
+/// Looking for the key and making it are two steps. When the last run was killed right after it had made one, or two
+/// starts overlap, the key is there by the second step although it was not by the first. Then it is used.
+#[cfg(target_os = "android")]
+fn android_store() -> Result<std::sync::Arc<android_native_keyring_store::Store>> {
+    let mut tries = 0;
+    loop {
+        let configuration = std::collections::HashMap::new();
+        match android_native_keyring_store::Store::new_with_configuration(&configuration) {
+            Ok(store) => return Ok(store),
+            Err(cause) if tries < 5 => {
+                tries += 1;
+                crate::diagnostics::failures::report(
+                    "credential_store_retry",
+                    &credential_failure(&cause, "credential_store_initialize", &[]),
+                );
+                std::thread::sleep(std::time::Duration::from_millis(40 * tries));
+            }
+            Err(cause) => {
+                return Err(credential_failure(
+                    &cause,
+                    "credential_store_initialize",
+                    &[],
+                ));
+            }
+        }
     }
 }
 pub fn save(id: &str, secret: &str) -> Result<()> {

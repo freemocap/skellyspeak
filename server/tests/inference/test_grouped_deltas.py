@@ -8,6 +8,8 @@ import anyio
 import httpx
 import pytest
 
+import server.app.admission.entry as entry
+import server.app.admission.work_admission as work
 import server.app.inference.grouped as grouped
 from server.tests.accounting.test_budget import ledger  # noqa: F401  (fixture)
 from server.tests.inference.test_proxy import proxy, upstream  # noqa: F401  (fixtures)
@@ -185,7 +187,7 @@ async def test_slow_consumer_and_racing_terminals_lose_nothing():
     written after an item's terminal; every character arrives in order."""
     items = grouped.parse(envelope(3), max_tokens=2000)
 
-    async def execute(item, held, on_delta):
+    async def execute(item, place, on_delta):
         text = f"item-{item.operation_id[-1]}-" + "é" * 40 + "🎉"
         for character in text:
             on_delta(chunk(character))
@@ -193,24 +195,15 @@ async def test_slow_consumer_and_racing_terminals_lose_nothing():
                 await anyio.sleep(0)
         # The last piece lands in the same instant as the result.
         on_delta(chunk("!"))
-        return {"type": "result", "response": {"id": "x", "model": "m", "choices": [{"finish_reason": "stop", "message": {"content": text + "!"}}]}}
+        async def close():
+            pass
+        return grouped.Answer({"type": "result", "response": {"id": "x", "model": "m", "choices": [{"finish_reason": "stop", "message": {"content": text + "!"}}]}}, close)
 
-    class Claim:
-        acquired = True
-        state = "running"
-
+    places = [entry.Place(work.Claim("u", item.attempt_id, True, "running", "owner", time.time() + 300)) for item in items]
     events = []
-    import server.app.admission.admission as admission
-    import server.app.admission.work_admission as work
-    originals = (admission.take, work.claim)
-    admission.take = lambda *args, **kwargs: None
-    work.claim = lambda *args, **kwargs: Claim()
-    try:
-        async for line in grouped.results(items, db=None, who=type("Who", (), {"user_id": "u"})(), request_id="0" * 32, execute=execute):
-            events.append(json.loads(line))
-            await anyio.sleep(0.01)  # a slow consumer
-    finally:
-        admission.take, work.claim = originals
+    async for line in grouped.results(items, places, request_id="0" * 32, execute=execute):
+        events.append(json.loads(line))
+        await anyio.sleep(0.01)  # a slow consumer
     texts = replay(events)
     for item, event in zip(items, [event for event in events if event["type"] == "result"]):
         assert texts[event["operation_id"]] == event["response"]["choices"][0]["message"]["content"]

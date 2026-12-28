@@ -46,6 +46,11 @@ const DRAWINGS = {
   home: ['....r....', '...rrr...', '..rrrrr..', '.rrrrrrr.', 'RRRRRRRRR', '.mmmmmmn.', '.mbmmWWn.', '.mbmmWWn.', '.mmmmWWn.'],
   voice: ['....m....', '...mm..m.', 'mmmmm...m', 'mmmmm.m.m', 'mmmmm.m.m', 'nnnnn...n', '...nn..n.', '....n....'],
   silent: ['....m....', '...mm....', 'mmmmm.r.r', 'mmmmm..r.', 'mmmmm.r.r', 'nnnnn....', '...nn....', '....n....'],
+  // Sheets of a map, one over the other.
+  layers: ['....m....', '..mmmmm..', 'mmmmmmmmm', '..mmmmm..', 'g...m...g', '.ggg.ggg.', 'b..ggg..b', '.BBb.bBB.', '...BBB...'],
+  list: ['yy.mmmmmm', 'oo.nnnnnn', '.........', 'yy.mmmmmm', 'oo.nnnnnn', '.........', 'yy.mmmmmm', 'oo.nnnnnn'],
+  // Two who talk at once.
+  tongues: ['yyyyyyy..', 'yYYYYYo..', 'yYYYYYo..', 'yYYYYYoqq', 'ooYooooRr', '.yo..qRRr', '.o...qRRr', '.....rrRr', '.......R.'],
   book: ['rrrr.rrrr', 'rmmmrmmmR', 'rmnnrnnmR', 'rmmmrmmmR', 'rmnnrnnmR', 'rmmmrmmmR', 'RRRRRRRRR'],
 } as const
 

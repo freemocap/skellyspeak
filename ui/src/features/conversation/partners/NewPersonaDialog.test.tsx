@@ -85,7 +85,7 @@ it('a language with a romanization asks for the romanized name before Create', (
     fireEvent.keyDown(vibe, { key: 'Enter' })
   }
   expect(create()).toBeDisabled()
-  expect(screen.getByRole('status')).toHaveTextContent('Romanized name must be nonempty')
+  expect(screen.getByRole('status')).toHaveTextContent('Name in Latin letters: 1 to 80 characters')
   fireEvent.change(screen.getByRole('textbox', { name: /Romanized name/ }), { target: { value: 'Xiǎo Lín' } })
   expect(create()).toBeEnabled()
 })
@@ -194,7 +194,7 @@ it('submission preserves invalid pending Vibe input without creating', async () 
   fireEvent.submit(screen.getByRole('form', { name: 'New partner' }))
   expect(onCreate).not.toHaveBeenCalled()
   expect(add).toHaveValue('unfinished')
-  expect(await screen.findByText('Each Vibe entry must be one emoji. unfinished is not an emoji.')).toBeInTheDocument()
+  expect(await screen.findByText('unfinished is not an emoji. Use one emoji each.')).toBeInTheDocument()
 })
 
 it('preserves custom Manner text when personality chips are selected and removed', () => {

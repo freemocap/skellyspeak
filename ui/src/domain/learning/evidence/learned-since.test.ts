@@ -41,8 +41,25 @@ const message = ([
 const settled = message.at(-1)!
 
 it('knows what is learned from a message among everything else that is done about it', () => {
-  // The message itself, what it was judged to show, the words that show it, and its end.
-  expect(message.flatMap((now, at) => learnedSince(message[at - 1] ?? null, now) ? [at] : [])).toEqual([0, 6, 9, 11])
+  // What it was judged to show, the words that show it, and its end. A message on its way says nothing yet.
+  expect(message.flatMap((now, at) => learnedSince(message[at - 1] ?? null, now) ? [at] : [])).toEqual([6, 9, 11])
+  const said = after(12, 'pending', {}, { id: 'next' })
+  expect(learnedSince(settled, { ...said, turns: [...said.turns, ...settled.turns] })).toBe(false)
+})
+
+it('learns nothing from a recording that is being written down', () => {
+  const heard = (step: number, state: string) => ({ ...settled, revision: settled.revision + step, contentRevision: String(5000 + step),
+    transcriptionAttempts: [{ id: 'take', state }] as ConversationSnapshot['transcriptionAttempts'] })
+  expect(learnedSince({ ...settled, transcriptionAttempts: [] }, heard(1, 'running'))).toBe(false)
+  expect(learnedSince(heard(1, 'running'), heard(2, 'succeeded'))).toBe(false)
+  expect(learnedSince(heard(2, 'succeeded'), heard(3, 'succeeded'))).toBe(true)
+})
+
+it('learns nothing from opening a conversation, unless the one before it was not done', () => {
+  const other = { ...settled, conversationId: 'other', revision: settled.revision + 1 }
+  expect(learnedSince(null, settled)).toBe(false)
+  expect(learnedSince(settled, other)).toBe(false)
+  expect(learnedSince(message[4], other)).toBe(true)
 })
 
 it('says so when something that has failed is tried again', () => {

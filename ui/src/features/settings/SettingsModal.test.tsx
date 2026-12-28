@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
+import { usePaceStore } from '../../state/world/pace'
 import type { Settings } from '../../types'
 import { SettingsModal } from './SettingsModal'
 import { I18nProvider } from '../../components/localization/i18n'
@@ -53,6 +54,29 @@ beforeEach(() => {
   backend.saveSettings.mockResolvedValue(undefined)
   backend.invoke.mockResolvedValue({ capacityBytes: 268435456, usedBytes: 0, resultCount: 0 })
   microphones.listMicrophones.mockResolvedValue({ source: 'native', devices: [] })
+})
+
+it('sets how fast each language is played, and all the others together', async () => {
+  backend.getSettings.mockResolvedValue({ ...SETTINGS, my_languages: ['english', 'french'], voice_speeds: { english: 1.5 } })
+  render(<SettingsModal onClose={() => {}} />)
+  fireEvent.click(await screen.findByRole('tab', { name: 'Voice & sound' }).catch(() => screen.getByRole('button', { name: /Voice/ })))
+  expect(await screen.findByRole('combobox', { name: 'Voice speed in english' })).toHaveValue('1.5')
+  expect(screen.getByRole('combobox', { name: 'Voice speed in french' })).toHaveValue('1')
+  fireEvent.change(screen.getByRole('combobox', { name: 'Voice speed in french' }), { target: { value: '0.8' } })
+  await waitFor(() => expect(backend.saveSettings.mock.lastCall?.[0]).toMatchObject({ voice_speeds: { english: 1.5, french: 0.8 }, tts_rate: 1 }))
+  fireEvent.change(screen.getByRole('combobox', { name: 'Voice speed in every other language' }), { target: { value: '0.65' } })
+  await waitFor(() => expect(backend.saveSettings.mock.lastCall?.[0]).toMatchObject({ tts_rate: 0.65 }))
+})
+
+it('leads to the page about difficulty, for the language that is being learned', async () => {
+  const [close, show] = [vi.fn(), vi.fn()]
+  usePaceStore.setState({ show })
+  render(<SettingsModal onClose={close} />)
+  fireEvent.click(await screen.findByRole('button', { name: /^Languages/ }))
+  const row = (await screen.findByText('Difficulty')).closest<HTMLElement>('.form-row')!
+  fireEvent.click(within(row).getByRole('button', { name: 'Difficulty: Open' }))
+  expect(close).toHaveBeenCalledOnce()
+  expect(show).toHaveBeenCalledExactlyOnceWith({ languageId: SETTINGS.target_language, varietyId: SETTINGS.target_variety })
 })
 
 it('lists microphones, names the system default and saves the chosen device', async () => {
@@ -148,8 +172,10 @@ it('offers working data controls: saving a copy and deleting', async () => {
   expect(screen.queryByText('Not connected.')).toBeNull()
   const save = screen.getByRole('button', { name: 'Save a copy of my data' })
   expect(save).toBeEnabled()
-  expect(screen.getAllByText('Copies the database, its supporting files and editable configuration to Downloads.').length).toBeGreaterThan(0)
-  expect(screen.getByText(/permanently removes/)).toHaveTextContent('editable configuration files')
+  expect(screen.getAllByText('Saves everything to Downloads.').length).toBeGreaterThan(0)
+  // What goes and what stays is said where it is asked for the last time.
+  const last = document.querySelector('.factory-reset-dialog')
+  for (const said of ['Conversations, progress, settings, saved keys and logs go.', 'This cannot be undone.', 'Your online account and exported files stay.']) expect(last).toHaveTextContent(said)
   expect(screen.getByRole('button', { name: 'Delete my data and close' })).toBeEnabled()
   fireEvent.click(save)
   expect(await screen.findByText('Saved to C:\\Users\\learner\\Downloads\\skellyspeak-backup-7')).toBeInTheDocument()
@@ -192,7 +218,7 @@ it('passes only the edited draft and its baseline to the shared settings writer'
   backend.getSettings.mockResolvedValueOnce(initial).mockResolvedValue(fresh)
   render(<SettingsModal onClose={vi.fn()} />)
   fireEvent.change(await screen.findByLabelText('Search settings'), { target: { value: 'romanization' } })
-  fireEvent.click(screen.getByLabelText('Show romanization'))
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Romanization' }))
   await waitFor(() => expect(backend.saveSettings).toHaveBeenCalledWith(expect.objectContaining({ always_romanize: true, scope: initial.scope }), initial))
 })
 
@@ -212,8 +238,9 @@ it('preserves a newer text-size edit while the first save completes', async () =
 it('keeps the entire settings interface in its locale when the explanation language differs', async () => {
   backend.getSettings.mockResolvedValue({ ...SETTINGS, native_language: 'french', native_variety: 'french-france', interface_locale: 'german' })
   render(<I18nProvider locale="german"><SettingsModal onClose={vi.fn()} /></I18nProvider>)
-  expect(await screen.findByRole('heading', { name: 'Einstellungen' })).toBeVisible()
-  expect(screen.queryByRole('heading', { name: 'Paramètres' })).toBeNull()
+  expect(await screen.findByRole('dialog', { name: 'Einstellungen' })).toBeVisible()
+  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('KI-Zugriff')
+  expect(screen.queryByText('Accès à l’IA')).toBeNull()
 })
 
 it('exposes theme and palette and autosaves them', async () => {
@@ -244,7 +271,7 @@ it('offers to see the beginning again in language settings', async () => {
   const close = vi.fn()
   render(<SettingsModal onClose={close} />)
   fireEvent.change(await screen.findByLabelText('Search settings'), { target: { value: 'onboarding' } })
-  const button = screen.getByRole('button', { name: 'See the beginning again' })
+  const button = screen.getByRole('button', { name: 'Replay intro' })
   expect(button).toBeEnabled()
   fireEvent.click(button)
   await waitFor(() => expect(again).toHaveBeenCalledOnce())
@@ -265,14 +292,15 @@ it('saves the XP effects switch without changing the sound preference or voice v
 it('autosaves motion choices and resets to follow system', async () => {
   render(<SettingsModal onClose={vi.fn()} />)
   fireEvent.change(await screen.findByLabelText('Search settings'), { target: { value: 'motion' } })
-  expect(screen.getByRole('radio', { name: 'Follow system' })).toHaveAttribute('aria-checked', 'true')
-  for (const [label, motion] of [['Full animation', 'full'], ['Reduced motion', 'reduced'], ['Follow system', 'system']]) {
-    fireEvent.click(screen.getByRole('radio', { name: label }))
+  const motions = within(screen.getByRole('radiogroup', { name: 'Animation' }))
+  expect(motions.getByRole('radio', { name: 'System' })).toHaveAttribute('aria-checked', 'true')
+  for (const [label, motion] of [['Full', 'full'], ['Reduced', 'reduced'], ['System', 'system']]) {
+    fireEvent.click(motions.getByRole('radio', { name: label }))
     await waitFor(() => expect(backend.saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({
       appearance: expect.objectContaining({ motion }),
     }), expect.any(Object)))
   }
-  fireEvent.click(screen.getByRole('radio', { name: 'Full animation' }))
+  fireEvent.click(motions.getByRole('radio', { name: 'Full' }))
   await waitFor(() => expect(backend.saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({ appearance: expect.objectContaining({ motion: 'full' }) }), expect.any(Object)))
   fireEvent.click(screen.getByRole('button', { name: 'Reset appearance' }))
   await waitFor(() => expect(backend.saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({ appearance: { palette: 'cool', motion: 'system' } }), expect.any(Object)))

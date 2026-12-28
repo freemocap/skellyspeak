@@ -28,7 +28,8 @@ function show(speaking: string | null = null) {
   </ReadingScopeContext></ReadingActionsContext></I18nProvider>)
   return actions
 }
-const line = () => screen.getByText(name.text).closest('li')!
+/** Its words can be looked up one by one, so it is found by all of them together. */
+const line = () => screen.getAllByRole('listitem').find(item => item.textContent.startsWith(name.text))!
 
 describe('the first words', () => {
   it('open one group at a time, the first to begin with', () => {
@@ -57,7 +58,9 @@ describe('the first words', () => {
 
   it('say what they mean and how they sound, and are only to be read here', () => {
     show()
-    expect(line()).toHaveTextContent(`${name.text}${name.romanized}${name.meaning}`)
-    expect(within(line()).getAllByRole('button')).toHaveLength(1)
+    expect(line()).toHaveTextContent(`${name.text}${name.romanized} · ${name.meaning}`)
+    // To hear it, and its one word to look up.
+    expect(within(line()).getAllByRole('button').map(button => button.textContent)).toEqual(['', name.text.replace(/\s*…/, '')])
+    expect(within(line()).queryByRole('button', { name: `Say: ${name.text}` })).toBeNull()
   })
 })

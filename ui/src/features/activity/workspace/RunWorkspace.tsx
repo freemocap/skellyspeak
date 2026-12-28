@@ -57,14 +57,14 @@ function NowLine({ view, overlay, preview, selection, onFocus }: {
   view: GraphView; overlay: GraphOverlay | null; preview: Preview | null; selection: RevisionSelection; onFocus: (node: string) => void
 }) {
   const tr = useI18n()
-  if (selection.kind === 'structure' || !overlay) return <p className="ai-now"><span className="ai-now-word">{tr('Map of the steps, with no run overlaid.')}</span></p>
-  if (selection.kind === 'revision') return <p className="ai-now"><span className="ai-now-word">{tr('Replaying revision {value0}.', { value0: selection.revision })}</span></p>
+  if (selection.kind === 'structure' || !overlay) return <p className="ai-now row-scroll"><span className="ai-now-word">{tr('The steps, without a run')}</span></p>
+  if (selection.kind === 'revision') return <p className="ai-now row-scroll"><span className="ai-now-word">{tr('Replaying revision {value0}.', { value0: selection.revision })}</span></p>
   const byTone = (tone: string) => view.ids.filter(id => overlay.nodes[id].tone === tone)
   const running = byTone('running'), ask = byTone('ask'), problem = byTone('problem'), held = byTone('held')
   const done = byTone('done').length
   const chip = (id: string, className: string) => <button key={id} type="button" className={`ai-now-chip ${className}`} onClick={() => onFocus(id)}>{nodeName(view, id)}</button>
   const streaming = preview && running.includes(preview.node) ? preview : null
-  return <div className="ai-now">
+  return <div className="ai-now row-scroll">
     {running.length > 0 && <span className="ai-now-group"><span className="ai-now-word">{tr('Working now')}</span>{running.map(id => chip(id, 'is-running'))}</span>}
     {streaming && <span className="ai-now-stream" dir="auto">{streaming.text}<span className="ai-caret" aria-hidden="true" /></span>}
     {problem.length > 0 && <span className="ai-now-group"><span className="ai-now-word">{tr('Needs attention')}</span>{problem.map(id => chip(id, 'is-problem'))}</span>}
@@ -139,7 +139,7 @@ export function RunWorkspace({ graph, preview, stations, turn, messages, loadHis
   const popoverNode = popover !== null && view.operations[popover] ? popover : null
 
   return <div className="ai-run" data-orientation={orientation}>
-    <div className="ai-run-toolbar">
+    <div className="ai-run-toolbar one-row">
       <NowLine view={view} overlay={overlay} preview={previewShown} selection={selection} onFocus={focusNode} />
       <div className="ai-run-actions">
         <button type="button" className="ai-chip" aria-pressed={view.ids.every(id => workspace.state.levels[id] === 'bubble')}

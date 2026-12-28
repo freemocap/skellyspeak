@@ -3,6 +3,7 @@
 pub(crate) mod archive;
 pub(crate) mod execution;
 pub(crate) mod failures;
+pub(crate) mod meter;
 mod policy;
 pub(crate) mod response;
 pub(crate) mod sharing;
@@ -72,6 +73,7 @@ pub enum DiagnosticCause {
 #[serde(rename_all = "snake_case")]
 pub enum DiagnosticEvent {
     Console,
+    InterfaceResources,
     IpcStarted,
     IpcSucceeded,
     IpcFailed,
@@ -144,6 +146,7 @@ impl Buffer {
         self.records.push_back(record.clone());
         Ok(record)
     }
+    #[cfg(test)]
     fn after(&self, sequence: Option<u64>) -> Vec<DiagnosticRecord> {
         self.records
             .iter()
@@ -371,6 +374,13 @@ pub fn native_event(code: &'static str, metrics: &[(&'static str, u64)]) {
         fallback("native_event_persistence", &event, &error);
     }
 }
+/// Names from this source and numbers, in any shape.
+pub(crate) fn measured(code: &'static str, values: serde_json::Value) {
+    let event = serde_json::json!({"code":code, "measured":values});
+    if let Err(error) = append_native(&event) {
+        fallback("measured_event_persistence", &event, &error);
+    }
+}
 struct NativeLogger;
 static NATIVE_LOGGER: NativeLogger = NativeLogger;
 impl log::Log for NativeLogger {
@@ -429,9 +439,39 @@ fn sanitize_frontend(event: &mut FrontendDiagnostic) {
         .map(|v| response::metadata(v, &[]));
 }
 
+/// The screen says when it asks for something and when it has it; the time in between is what somebody waits.
+fn count_answer(event: &FrontendDiagnostic) {
+    use std::time::Instant;
+    static ASKED: Mutex<VecDeque<(String, Instant)>> = Mutex::new(VecDeque::new());
+    let (Some(command), Some(name)) = (&event.command, &event.event_name) else {
+        return;
+    };
+    let Ok(serde_json::Value::String(command)) = serde_json::to_value(command) else {
+        return;
+    };
+    let mut asked = ASKED.lock().unwrap_or_else(|poison| poison.into_inner());
+    match name {
+        DiagnosticEvent::IpcStarted => {
+            if asked.len() == CAPACITY {
+                asked.pop_front();
+            }
+            asked.push_back((command, Instant::now()));
+        }
+        DiagnosticEvent::IpcSucceeded | DiagnosticEvent::IpcFailed => {
+            if let Some(index) = asked.iter().position(|(known, _)| *known == command)
+                && let Some((command, since)) = asked.remove(index)
+            {
+                meter::answered(command, since.elapsed());
+            }
+        }
+        _ => {}
+    }
+}
+
 #[tauri::command]
 pub fn record_frontend_diagnostic(mut event: FrontendDiagnostic) -> Result<DiagnosticReceipt> {
     sanitize_frontend(&mut event);
+    count_answer(&event);
     let timestamp = timestamp()?;
     let mut buffer = buffer()
         .lock()
@@ -457,14 +497,6 @@ pub fn record_frontend_diagnostic(mut event: FrontendDiagnostic) -> Result<Diagn
         sequence: record.sequence,
         recorded_at_ms: record.recorded_at_ms,
     })
-}
-
-#[tauri::command]
-pub fn read_frontend_diagnostics(after_sequence: Option<u64>) -> Result<Vec<DiagnosticRecord>> {
-    Ok(buffer()
-        .lock()
-        .map_err(|_| crate::diagnostics::failures::poisoned(unavailable()))?
-        .after(after_sequence))
 }
 
 #[cfg(test)]
@@ -587,7 +619,7 @@ mod tests {
         let mut sink = FileSink::open(&directory).unwrap();
         for command in [
             "get_skill_evidence",
-            "get_practice_overview",
+            "get_learner_profile",
             "save_skill_profile",
         ] {
             let mut input = serde_json::to_value(event()).unwrap();

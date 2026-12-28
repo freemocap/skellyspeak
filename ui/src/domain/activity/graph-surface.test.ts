@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { expect, it } from 'vitest'
-import { graphTargetAttributes, matchesTarget, parseGraphHoverMessage, parseGraphHoverReply, parseGraphSurfaceKey, sameSurface, type GraphSurfaceKey } from './graph-surface'
+import { expect,it } from 'vitest'
+import { graphTargetAttributes,matchesTarget,parseGraphHoverMessage,parseGraphHoverReply,parseGraphSurfaceKey,type GraphSurfaceKey } from './graph-surface'
 
 const turn: GraphSurfaceKey = { scope: 'conversation', conversationId: 'chat', turnId: 'run' }
 const reading: GraphSurfaceKey = { scope: 'workspace', engine: 'engine', run: 'reading' }
@@ -36,8 +36,3 @@ it('refuses targets that name no result or a result with spaces', () => {
   expect(() => graphTargetAttributes(turn, ['two words'])).toThrow('spaces')
 })
 
-it('compares surfaces by scope and identity', () => {
-  expect(sameSurface(turn, { ...turn })).toBe(true)
-  expect(sameSurface(turn, reading)).toBe(false)
-  expect(sameSurface(reading, { ...reading, run: 'other' })).toBe(false)
-})

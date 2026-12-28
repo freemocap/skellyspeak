@@ -87,7 +87,7 @@ impl VillageTemplates {
                 return Err(error(
                     &path,
                     "invalid_thorns",
-                    "Welcome centers and empty lots stand open; thorns have every other place.",
+                    "Welcome centers and empty lots stand open; brambles have every other place.",
                 ));
             }
             if archetype.tiers.is_empty() {

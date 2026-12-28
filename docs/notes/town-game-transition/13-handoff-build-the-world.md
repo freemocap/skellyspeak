@@ -1,5 +1,8 @@
 # Handoff: build the world of villages
 
+> Since 2026-12-26 the land comes from real measurements; see [21-the-real-earth.md](21-the-real-earth.md). What is said here about `survey-globe.ts` and the
+> shape of the land is superseded.
+
 - **Status:** Handoff, 2026-12-25, 13:50. The sketch works. Nothing of it is in the app yet.
 - **For:** whoever builds it, without having seen the talks before it.
 - **What is wanted:** what the sketch does, in the real app, with real talking. The user played it: "it's honestly pretty cool as it is".

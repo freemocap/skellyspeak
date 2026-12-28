@@ -66,11 +66,20 @@ impl Decoder {
         emit: &crate::ai::audio::SpeechSink<'_>,
     ) -> Result<()> {
         let value: Value = serde_json::from_slice(bytes).map_err(|e| {
+            // Kept the way it came, up to the size of a long line without sound.
+            let _ = crate::ai::content::capture::chunk(&bytes[..bytes.len().min(64 * 1024)]);
             self.invalid("json")
                 .with_diagnostics(json!({"stage":"speech_stream", "line":e.line(),
                 "column":e.column(),"audio_samples":self.pcm.len()/2,"automatic_retries":[]}))
         })?;
+        let sound = value["response"]["audio_base64"].as_str();
+        crate::ai::content::capture::chunk(&without_sound(bytes, sound.unwrap_or_default()))?;
         self.record_value(value, outcome, emit)
+    }
+
+    /// What was still coming when the connection broke, as far as it says something.
+    fn interrupted(&self) -> Result<()> {
+        crate::ai::content::capture::chunk(&self.line[..self.line.len().min(4096)])
     }
 
     // Complete JSON responses have a different framing limit than streamed lines.
@@ -205,17 +214,33 @@ pub(super) async fn receive(
 ) -> Result<Vec<u8>> {
     let mut decoder = Decoder::new(source);
     while let Some(chunk) = response.chunk().await.map_err(|cause| {
+        let _ = decoder.interrupted();
         let mut error = crate::diagnostics::response::network(&cause, "speech_stream");
         error.code = ErrorCode::UnknownOutcome;
         error.diagnostics.get_or_insert_with(|| json!({}))["automatic_retries"] = json!([]);
         error.diagnostics.as_mut().unwrap()["audio_samples"] = json!(decoder.pcm.len() / 2);
         error
     })? {
-        crate::ai::content::capture::chunk(&chunk)?;
         decoder.feed(&chunk, outcome, emit)?;
     }
+    let sound = decoder.finish(outcome, emit);
     crate::ai::content::capture::complete()?;
-    decoder.finish(outcome, emit)
+    sound
+}
+
+/// In the place of the sound in what is kept of an answer. The sound itself is kept as what it is, with its
+/// receipt; written out as text beside it, it took as much room again.
+pub(crate) const SOUND: &str = "<kept as sound>";
+
+pub(crate) fn without_sound(line: &[u8], encoded: &str) -> Vec<u8> {
+    let sound = encoded.as_bytes();
+    let at = (sound.len() > SOUND.len())
+        .then(|| line.windows(sound.len()).position(|part| part == sound))
+        .flatten();
+    match at {
+        Some(at) => [&line[..at], SOUND.as_bytes(), &line[at + sound.len()..]].concat(),
+        None => line.to_vec(),
+    }
 }
 
 #[cfg(test)]

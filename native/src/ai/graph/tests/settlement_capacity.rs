@@ -135,7 +135,7 @@ fn shared_settlement_adoptions_and_restart_fit_at_the_exact_event_ceiling() {
     }
     let cp = Checkpoint::decode(&bytes, limits.checkpoint).unwrap();
     let replay = cp.replay([graph], state_limits()).unwrap();
-    assert!(replay.journal().contains(&outcome));
+    assert!(replay.journal().iter().any(|e| **e == outcome));
     assert_eq!(
         host.inspect("a").unwrap().nodes["first"],
         Disposition::Adopted
@@ -300,7 +300,7 @@ fn oversized_evidence_and_rejected_commits_preserve_the_pending_execution() {
         .unwrap()
         .replay([graph], state_limits())
         .unwrap();
-    assert!(replay.journal().contains(&outcome));
+    assert!(replay.journal().iter().any(|e| **e == outcome));
 }
 
 #[test]
@@ -417,7 +417,7 @@ fn bounded_failure_releases_adoption_capacity_and_retains_original_evidence() {
         .unwrap()
         .replay([graph], state_limits())
         .unwrap();
-    assert!(replay.journal().contains(&event));
+    assert!(replay.journal().iter().any(|e| **e == event));
     assert!(store.publications().is_empty());
 }
 

@@ -15,6 +15,12 @@ definitions:
   PhrasebookLanguage:
     additionalProperties: false
     properties:
+      address:
+        default: null
+        description: How people in the villages say “you”, where there is more than one way. The lines below do, and so does the AI.
+        type:
+        - string
+        - 'null'
       goods:
         additionalProperties:
           $ref: '#/definitions/PhrasebookLine'

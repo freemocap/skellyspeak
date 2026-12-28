@@ -1,4 +1,3 @@
-import type { Shape } from '../../generated/graph-contracts'
 
 /// Presentation identities derived from authored graph schema. Nothing here
 /// names an operation or a type: every value is computed from the identifier
@@ -59,25 +58,5 @@ export function humanizeId(name: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1)
 }
 
-/// A field name as words (`targetLanguage` → `target language`).
-export function fieldWords(field: string): string {
-  if (!field) throw new Error('A field name must be a non-empty string.')
-  return field.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ').toLowerCase()
-}
 
-/// The shape of a value as words, one level deep: a record lists its fields, a
-/// list names what it holds, scalars name themselves.
-export function shapeWords(shape: Shape): string {
-  if (typeof shape === 'string') return shape.toLowerCase()
-  if ('Nullable' in shape) return `${shapeWords(shape.Nullable)} or nothing`
-  if ('List' in shape) return `list of ${shapeWords(shape.List)}`
-  if ('Map' in shape) return `map of ${shapeWords(shape.Map)}`
-  const fields = Object.keys(shape.Record)
-  if (!fields.length) throw new Error('A record shape must declare at least one field.')
-  return fields.map(fieldWords).join(', ')
-}
 
-/// The top-level field names of a record shape, or none for other shapes.
-export function shapeFields(shape: Shape): string[] {
-  return typeof shape !== 'string' && 'Record' in shape ? Object.keys(shape.Record) : []
-}

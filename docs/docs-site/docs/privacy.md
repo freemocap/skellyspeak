@@ -29,6 +29,21 @@ Starting sign-in creates short-lived authorization records even if you do not
 finish signing in. We do not sell your data or share it for advertising, and
 there are no analytics or tracking SDKs in the app.
 
+## Weather on the globe
+
+The globe shows real weather. While you look at it, the app asks two public
+services of the United States:
+
+| Layer | Who is asked | What the request holds |
+| --- | --- | --- |
+| Clouds | NASA's Global Imagery Browse Services | The day you look at |
+| Lightning | NOAA's nowCOAST | Nothing, only for right now |
+
+Each answer covers the whole Earth, so nobody learns which part of it you look
+at. Like any request, these show your IP address to whoever answers. Turn a layer
+off under **Layers** on the globe, and it is not asked for. The sun, the moon, the
+planets and the stars are worked out on your device.
+
 ## Download website
 
 The download page reads browser-provided operating-system and processor
@@ -89,11 +104,11 @@ Using the hosted service means your conversation text and voice recordings are
 sent onward to the companies that actually run the AI models. They receive that
 content and handle it under their own policies:
 
-- **Google** — sign-in, Google Cloud hosting, and Gemini model inference when selected through OpenRouter.
+- **Google**: sign-in, Google Cloud hosting, and Gemini model inference when selected through OpenRouter.
   [Privacy policy](https://policies.google.com/privacy)
-- **OpenRouter and its model providers** — replies, language analysis and cloud speech generation.
+- **OpenRouter and its model providers**: replies, language analysis and cloud speech generation.
   [Privacy policy](https://openrouter.ai/privacy)
-- **Groq** — speech-to-text, if you use the microphone.
+- **Groq**: speech-to-text, if you use the microphone.
   [Privacy policy](https://groq.com/privacy-policy/)
 
 You can choose a custom SkellySpeak server in Settings. Check with its operator about the services it uses and the data it retains.
@@ -108,14 +123,14 @@ You can choose a custom SkellySpeak server in Settings. Check with its operator 
 
 ## Your choices
 
-**Stop sending us anything** — open Settings, change AI access away from the hosted service, or sign out. Signing out removes the session from your
+**Stop sending us anything**: open Settings, change AI access away from the hosted service, or sign out. Signing out removes the session from your
 device immediately.
 
-**Delete your data** — email [info@freemocap.org](mailto:info@freemocap.org) from the address you signed in
+**Delete your data**: email [info@freemocap.org](mailto:info@freemocap.org) from the address you signed in
 with, and we will delete your account record and everything associated with it.
 Usage and installation records become eligible for automatic deletion after 90 days.
 
-**See what we hold** — ask at the same address and we will send it to you.
+**See what we hold**: ask at the same address and we will send it to you.
 
 ## Children
 
@@ -130,7 +145,7 @@ the effective date above and note the change in the app's release notes.
 
 ## Contact
 
-FreeMoCap Foundation — [info@freemocap.org](mailto:info@freemocap.org)
+FreeMoCap Foundation: [info@freemocap.org](mailto:info@freemocap.org)
 
 Source code: [github.com/freemocap/skellyspeak](https://github.com/freemocap/skellyspeak)
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useI18n } from '../localization/i18n'
-import type { InspectionActivity, InspectionSpectrogram, InspectionWaveform, InspectionWordTiming } from '../../generated/contracts'
+import type { InspectionActivity,InspectionSpectrogram,InspectionWaveform,InspectionWordTiming } from '../../generated/contracts'
 import type { WordMatch } from '../../domain/audio/word-alignment'
 
 /** Seconds to hundredths, the way every inspection surface prints a duration. */
@@ -24,23 +24,6 @@ export function ActivityTrack({ activity, duration }: { activity: InspectionActi
   </svg>
 }
 
-/** The boundaries between detected speech segments, drawn over a plot.
- *
- * A marker sits in the silence between two detected regions. Detection does not
- * establish separate attempts: a pause inside one utterance splits a region
- * just as a second reading of the line does. */
-export function SegmentMarkers({ activity, duration, mapTime }: { activity: InspectionActivity; duration: number; mapTime?: (seconds: number) => number }) {
-  const tr = useI18n()
-  if (activity.regions.length < 2) return null
-  return <>{activity.regions.slice(1).map((region, index) => {
-    const previous = activity.regions[index]
-    const middle = (previous.end + region.start) / 2
-    const at = (mapTime ? mapTime(middle) : middle) / duration * 100
-    return <span key={index} className="inspection-segment-mark" style={{ left: `${at}%` }}>
-      <span>{tr("segment {value0}", { value0: String(index + 2) })}</span>
-    </span>
-  })}</>
-}
 
 /** Where the recognizer placed each word in time, drawn one way everywhere.
  *
@@ -140,7 +123,7 @@ export function DetectionDetails({ activity, spectrogram, children }: {
   const dbfs = (value: number) => tr.number(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   return <details>
     <summary>{tr("Detection details")}</summary>
-    <p>{tr("Gaps between sampled spectral windows are unsampled intervals, not detected silence. Detected audio activity is not a guarantee of speech. This inspection describes the recording, not later text edits.")}</p>
+    <p>{tr("Gaps were not measured. They are no sign of silence.")}</p>
     <dl>
       <dt>{tr("Algorithm")}</dt><dd>{activity.algorithm}</dd>
       <dt>{tr("Noise floor")}</dt><dd>{dbfs(activity.noiseFloorDbfs)}{tr(" dBFS")}</dd>

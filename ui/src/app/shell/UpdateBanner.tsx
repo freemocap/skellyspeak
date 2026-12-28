@@ -91,7 +91,7 @@ export function UpdateBanner() {
       {stage === 'offering' && (
         <>
           <span className="update-text">
-            <b>{tr("SkellySpeak ")}{update.version}</b> {tr(" is available — you have ")}{update.currentVersion}.
+            <b>{tr("SkellySpeak ")}{update.version}</b> {tr(" is out. You have ")}{update.currentVersion}.
           </span>
           {update.kind === 'install' ? (
             <button type="button" className="btn primary tiny" onClick={() => void install()}>

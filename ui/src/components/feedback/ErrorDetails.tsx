@@ -5,8 +5,9 @@ import { Children, createContext, useContext, useState, type ReactNode } from 'r
 
 export const ErrorInspectionContext = createContext<((errorKey: string) => void) | null>(null)
 
-/** `onDismiss` lets the owner drop what failed along with its error. */
-type ErrorDetailsProps = { label: string; errorKey: string; children: ReactNode; explanation?: string; onRetry?: RetryAction | null; onDismiss?: () => void }
+/** `onDismiss` lets the owner drop what failed along with its error. `cause` is the failure as it was recorded, where
+ * the explanation alone does not tell what kind of failure it is. */
+type ErrorDetailsProps = { label: string; errorKey: string; children: ReactNode; explanation?: string; cause?: unknown; onRetry?: RetryAction | null; onDismiss?: () => void }
 
 export function ErrorDetails(props: ErrorDetailsProps) {
   return <DismissibleError key={props.errorKey} {...props} />
@@ -14,7 +15,7 @@ export function ErrorDetails(props: ErrorDetailsProps) {
 
 /** The summary says what happened in plain words. The recorded explanation and
  * the owner's diagnostics are the fold beneath it, never removed. */
-function DismissibleError({ label, children, errorKey, explanation, onRetry, onDismiss }: ErrorDetailsProps) {
+function DismissibleError({ label, children, errorKey, explanation, cause, onRetry, onDismiss }: ErrorDetailsProps) {
   const inherited = useContext(AiRetryContext)
   const retry = onRetry === undefined ? inherited : onRetry
   const inspect = useContext(ErrorInspectionContext)
@@ -23,7 +24,7 @@ function DismissibleError({ label, children, errorKey, explanation, onRetry, onD
   const nodes = Children.toArray(children)
   const recorded = explanation ?? nodes.filter(node => typeof node === 'string').join(' ')
   const detailNodes = nodes.filter(node => typeof node !== 'string')
-  const friendly = useFriendlyError(recorded)
+  const friendly = useFriendlyError(cause ?? recorded)
   const folded = foldedText(friendly, recorded)
   if (dismissed) return null
   return <><details className="turn-errors error-details" data-level={friendly.level} onDoubleClick={event => event.stopPropagation()}>

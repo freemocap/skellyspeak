@@ -19,22 +19,6 @@ export function polar(frame: RadarFrame, radius: number, index: number, count: n
   return { x: centre + radius * Math.cos(angle), y: centre + radius * Math.sin(angle) }
 }
 
-/** A thick arm that widens from a point at the centre to a rounded end at `tip`. */
-export function taperedArm(frame: RadarFrame, tip: { x: number; y: number }, width: number): string {
-  const centre = frame.view / 2
-  const length = Math.hypot(tip.x - centre, tip.y - centre)
-  if (length === 0) return ''
-  const [ux, uy] = [(tip.x - centre) / length, (tip.y - centre) / length]
-  const [px, py] = [-uy, ux]
-  const base = width * 0.12
-  const half = width / 2
-  return [
-    `M ${centre + px * base} ${centre + py * base}`,
-    `L ${tip.x + px * half} ${tip.y + py * half}`,
-    `A ${half} ${half} 0 0 1 ${tip.x - px * half} ${tip.y - py * half}`,
-    `L ${centre - px * base} ${centre - py * base} Z`,
-  ].join(' ')
-}
 
 /** Midpoint of two points. */
 export function midpoint(a: { x: number; y: number }, b: { x: number; y: number }): { x: number; y: number } {

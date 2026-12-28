@@ -29,7 +29,7 @@ export function CoachEntry({ graphTarget, decision, feedback, source, error, rev
         <p className="coach-remark" dir="auto">{shown.text}</p>
       </>}
     </section>)}
-    {feedback && !corrections.length && !explanations.length && !feedback.notes.length && !error && !decision?.keptGoing && <p className="coach-remark">{tr(flags.length ? 'Suggestions found' : feedback.meaningRecovered === 'none' ? 'The meaning could not be determined. Add context to clarify what you intended.' : feedback.meaningRecovered === 'partial' ? 'Only part of the meaning was clear. Add context to clarify what you intended.' : 'No correction identified.', { count: flags.length })}</p>}
+    {feedback && !corrections.length && !explanations.length && !feedback.notes.length && !error && !decision?.keptGoing && <p className="coach-remark">{tr(flags.length ? 'Suggestions found' : feedback.meaningRecovered === 'none' ? 'The meaning was unclear. What did you mean?' : feedback.meaningRecovered === 'partial' ? 'Only part was clear. What did you mean?' : 'No correction identified.', { count: flags.length })}</p>}
     {explanations.map((explanation, index) => <section key={index} className="coach-card coach-card-explanation" aria-label={tr("Language explanation")}>
       <blockquote><TargetPassage side="me" text={explanation.quote} /></blockquote>
       <p className="coach-remark" dir="auto">{explanation.rationale}</p>

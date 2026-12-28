@@ -1,9 +1,10 @@
 //! Creating and visiting villages, and the learner's own town-game state.
 use super::*;
-use crate::configuration::{Registry, world::VILLAGE_NAME_MAX};
+use crate::configuration::Registry;
+#[cfg(test)]
+use crate::configuration::world::VILLAGE_NAME_MAX;
 use crate::model::{AppError, ErrorCode, Result};
 use rusqlite::{Connection, OptionalExtension, params};
-use uuid::Uuid;
 
 pub fn world_catalog(config: &Registry) -> WorldCatalog {
     WorldCatalog {
@@ -12,6 +13,7 @@ pub fn world_catalog(config: &Registry) -> WorldCatalog {
         phrasebook: config.phrasebook().clone(),
         behavioral_shaping: config.behavioral_shaping().clone(),
         policy_hash: config.behavioral_shaping_hash(),
+        places: overland::everywhere(config),
     }
 }
 
@@ -23,11 +25,17 @@ pub(super) fn learner_id(db: &Connection) -> Result<String> {
 /// Brings the game up to date with what has happened since it was last looked at: lets thorns go
 /// for what was understood, and pays for everything else that was practice.
 pub fn open_world(db: &Connection, session_id: &str, config: &Registry) -> Result<WorldSnapshot> {
+    settle_world(db, config)?;
+    snapshot::read_world_snapshot(db, session_id, config)
+}
+
+/// Whatever has come about since somebody looked last.
+pub fn settle_world(db: &Connection, config: &Registry) -> Result<()> {
     let learner = learner_id(db)?;
     villagers::settle_in(db, &learner, config)?;
     earnings::settle(db, &learner, config)?;
     overland::settle(db, &learner, config)?;
-    snapshot::read_world_snapshot(db, session_id, config)
+    Ok(())
 }
 
 fn ensure_behavioral_state(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
@@ -111,6 +119,7 @@ pub(super) fn activate_village(
     Ok(())
 }
 
+#[cfg(test)]
 /// Instantiates a new village from a curated declarative template and region seed.
 /// Learners may override the region's default language and variety freely.
 pub fn create_village(
@@ -188,7 +197,7 @@ pub fn create_village(
         ));
     }
     let learner = learner_id(db)?;
-    let village_id = Uuid::new_v4().to_string();
+    let village_id = uuid::Uuid::new_v4().to_string();
     db.execute(
         "INSERT INTO villages(id,learner_id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon,flavor_json)
          VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",

@@ -33,6 +33,7 @@ pub struct SourceStatus {
     pub operation: Contract,
     pub state: Option<String>,
     pub error: Option<String>,
+    #[cfg(test)]
     pub attempt: Option<String>,
     pub node_id: String,
 }
@@ -154,6 +155,7 @@ impl Runtime {
                         operation: operation.clone(),
                         state: status,
                         error: failure,
+                        #[cfg(test)]
                         attempt: view
                             .attempts
                             .get(node)

@@ -1,8 +1,11 @@
-import { ReadingTemplateContext } from './ReadingContext'
+import { ReadingTemplateContext, useReadingScope } from './ReadingContext'
+import { languageFor } from '../../platform/ipc/tauri'
 import { sentenceBlanks } from '../../domain/reading/sentence-blanks'
 import { createPortal } from 'react-dom'
 import { positionWordHelp, wordHelpLayer } from './word-help-layer'
+import { GlossHelpParts } from './GlossHelpParts'
 import { WordHelpContent } from './WordHelpContent'
+import { useWordLookedUp } from './looking-up'
 import { UnannotatedText } from './UnannotatedText'
 import { SpeechFollowText } from './SpeechFollowText'
 import { useOverlayLayer } from '../dialogs/useOverlayLayer'
@@ -18,10 +21,16 @@ function PinnedGlossLayer({ host, onClose }: { host: RefObject<HTMLSpanElement |
   return null
 }
 
-/** Saved UTF-16 anchors select exact source occurrences; reading never requests analysis. */
-export function SavedGlossText({ text, segments, afterSegment, decorateSegment, interactive = true, showAids = true, revealAids = false, showSound, graphTarget }: { graphTarget?: Record<string, string>; showSound?: boolean; revealAids?: boolean; showAids?: boolean; interactive?: boolean; text: string; segments: GlossSegment[]; afterSegment?: (start: number, end: number) => ReactNode; decorateSegment?: (node: ReactNode, start: number, end: number) => ReactNode }) {
+/** How long a pointer rests on a word before it gets a glance at what that means. */
+const GLANCE_MS = 320
+
+/** Saved UTF-16 anchors select exact source occurrences; reading never requests analysis.
+ * `more` is what else can be done with a word, in its open card, and gets what closes that. With `glance` the pointer
+ * only gets the meaning, after a moment, and can still press whatever lies under it. */
+export function SavedGlossText({ text, segments, afterSegment, decorateSegment, interactive = true, showAids = true, revealAids = false, showSound, graphTarget, more, glance = false }: { more?: (close: () => void) => ReactNode; glance?: boolean; graphTarget?: Record<string, string>; showSound?: boolean; revealAids?: boolean; showAids?: boolean; interactive?: boolean; text: string; segments: GlossSegment[]; afterSegment?: (start: number, end: number) => ReactNode; decorateSegment?: (node: ReactNode, start: number, end: number) => ReactNode }) {
   const tr = useI18n()
   const uiDirection = useUiDirection()
+  const scope = useReadingScope()
   const { autoTranslate, alwaysRomanize, alwaysPronunciation, supportsRomanization } = useReadingPreferences()
   const [revealed, setRevealed] = useState<Set<number>>(() => new Set())
   const [hovered, setHovered] = useState<number | null>(null)
@@ -32,7 +41,7 @@ export function SavedGlossText({ text, segments, afterSegment, decorateSegment, 
   const renderHelp = (node: ReactNode) => layer.popover ? node : createPortal(node, layer.host)
   const hoverExit = useRef<ReturnType<typeof setTimeout> | null>(null)
   const keepHover = () => { if (hoverExit.current !== null) clearTimeout(hoverExit.current); hoverExit.current = null }
-  const leaveHover = () => { keepHover(); hoverExit.current = setTimeout(() => setHovered(null), 200) }
+  const leaveHover = () => { keepHover(); if (glance) setHovered(null); else hoverExit.current = setTimeout(() => setHovered(null), 200) }
   useEffect(() => () => { if (hoverExit.current !== null) clearTimeout(hoverExit.current) }, [])
   // Both hosts of this text — the reply tray and the message stream — scroll and
   // clip their own box, so a helper anchored inside one of them is cut off at its
@@ -67,6 +76,8 @@ export function SavedGlossText({ text, segments, afterSegment, decorateSegment, 
     }
   }, [hovered, revealed, autoTranslate, alwaysRomanize, alwaysPronunciation, showAids])
   useEffect(() => { setRevealed(new Set()); setHovered(null) }, [text])
+  const [pressed] = revealed
+  useWordLookedUp(text, pressed ?? hovered, pressed !== undefined)
   const pieces = []
   let cursor = 0
   const template = useContext(ReadingTemplateContext)
@@ -86,27 +97,28 @@ export function SavedGlossText({ text, segments, afterSegment, decorateSegment, 
     const source = text.slice(segment.start, segment.end)
     const open = revealed.has(segment.start)
     const hovering = hovered === segment.start && !open
+    const close = () => { setRevealed(new Set()); setHovered(null) }
     const toggle = () => {
-      setHovered(null)
+      keepHover(); setHovered(null)
       setRevealed(previous => {
       return previous.has(segment.start) ? new Set<number>() : new Set([segment.start])
     })
     }
     const piece = interactive && annotations.length > 0
-      ? <span className="wu saved-word" key={segment.start} data-source-start={segment.start} data-source-end={segment.end} onPointerEnter={event => { keepHover(); if (event.pointerType === 'mouse' && revealed.size === 0) { hoveredWord.current = event.currentTarget; setHovered(segment.start) } }} onPointerLeave={leaveHover}>
+      ? <span className="wu saved-word" key={segment.start} data-source-start={segment.start} data-source-end={segment.end} onPointerEnter={event => { keepHover(); if (event.pointerType === 'mouse' && revealed.size === 0) { hoveredWord.current = event.currentTarget; if (glance) hoverExit.current = setTimeout(() => setHovered(segment.start), GLANCE_MS); else setHovered(segment.start) } }} onPointerLeave={leaveHover}>
           <span data-speech-source className={`reading-word${open ? ' revealed' : ''}`} role="button" tabIndex={0} aria-expanded={open} aria-controls={open || hovering ? helperId : undefined}
             onClick={event => { event.stopPropagation(); hoveredWord.current = event.currentTarget; toggle() }}
             onDoubleClick={event => event.stopPropagation()}
             onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); hoveredWord.current = event.currentTarget; toggle() } }}>
             {source}
           </span>
-          {(open || hovering) && renderHelp(<span id={helperId} ref={helper} className={`saved-word-help${segment.parts.length > 1 ? ' gloss-fragments' : ''}`} dir={uiDirection} popover={layer.popover ? "manual" : undefined} data-word-help-layer={!layer.popover ? "portal" : undefined}
+          {(open || hovering) && renderHelp(<span id={helperId} ref={helper} className={`saved-word-help${segment.parts.length > 1 ? ' gloss-fragments' : ''}`} data-glance={glance && !open ? '' : undefined} dir={uiDirection} popover={layer.popover ? "manual" : undefined} data-word-help-layer={!layer.popover ? "portal" : undefined}
             role="group" aria-label={tr("Word help")} {...graphTarget}
             onPointerEnter={keepHover} onPointerLeave={leaveHover}
             onClick={event => event.stopPropagation()}>
             {open && <PinnedGlossLayer host={helper} onClose={() => { setRevealed(new Set()); setHovered(null); hoveredWord.current?.focus() }} />}
-            <WordHelpContent text={text} start={segment.start} end={segment.end} parts={annotations}
-              onClose={() => { setRevealed(new Set()); setHovered(null) }} />
+            {glance && !open ? <GlossHelpParts text={text} parts={annotations} />
+              : <WordHelpContent text={text} start={segment.start} end={segment.end} parts={annotations} onClose={close}>{open && more?.(close)}</WordHelpContent>}
           </span>)}
           {showAids && (revealAids || autoTranslate) && joined('gloss', 'wg')}
           {(showSound ?? (showAids && (revealAids || alwaysRomanize))) && supportsRomanization && joined('romanization', 'wroman')}
@@ -119,5 +131,6 @@ export function SavedGlossText({ text, segments, afterSegment, decorateSegment, 
   }
   if (cursor < text.length) pieces.push(<Fragment key={`gap-${cursor}`}><UnannotatedText inline source={{ text, start: cursor }} text={text.slice(cursor)} interactive={interactive} /></Fragment>)
   if (afterSegment && cursor < text.length) pieces.push(<Fragment key="credit-tail">{afterSegment(cursor, text.length)}</Fragment>)
-  return <SpeechFollowText text={text}><span className="w preserve-space" dir="auto">{pieces}</span></SpeechFollowText>
+  // Its letters are those of its language, as in text without notes.
+  return <SpeechFollowText text={text}><span className="w preserve-space" dir="auto" lang={scope ? languageFor(scope.language, scope.variety ?? undefined)?.languageTag : undefined}>{pieces}</span></SpeechFollowText>
 }

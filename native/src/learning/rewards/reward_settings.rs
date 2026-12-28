@@ -27,7 +27,7 @@ fn initialize(db: &Connection) -> Result<()> {
     db.execute_batch("CREATE TABLE IF NOT EXISTS voice_playback(singleton INTEGER PRIMARY KEY CHECK(singleton=1),rate REAL NOT NULL CHECK(rate BETWEEN 0.5 AND 1.5)); INSERT OR IGNORE INTO voice_playback VALUES(1,1.0);")?;
     Ok(())
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn get_playback_rate(state: tauri::State<'_, Arc<Application>>) -> Result<f64> {
     Ok(state.lock()?.connection.query_row(
         "SELECT rate FROM voice_playback WHERE singleton=1",
@@ -35,12 +35,12 @@ pub(crate) fn get_playback_rate(state: tauri::State<'_, Arc<Application>>) -> Re
         |r| r.get(0),
     )?)
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn save_playback_rate(
     state: tauri::State<'_, Arc<Application>>,
     rate: f64,
 ) -> Result<()> {
-    if !rate.is_finite() || !(0.5..=1.5).contains(&rate) {
+    if !is_voice_speed(rate) {
         return Err(AppError::new(
             ErrorCode::Validation,
             "Voice speed must be between 0.5 and 1.5.",
@@ -88,13 +88,13 @@ fn save(db: &Connection, mut settings: RewardSettings) -> Result<()> {
     )?;
     Ok(())
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn get_reward_settings(
     state: tauri::State<'_, Arc<Application>>,
 ) -> Result<RewardSettings> {
     read(&state.lock()?.connection)
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn save_reward_settings(
     state: tauri::State<'_, Arc<Application>>,
     settings: RewardSettings,

@@ -1,7 +1,7 @@
 //! The brambles. A reply that was understood is a dewdrop, and every drop makes one patch of thorns
 //! let go, there and then. A place is open once all of its patches have. Nobody pours anything or
 //! saves anything up: what is understood is what clears the way.
-use super::{earnings, visits};
+use super::{earnings, guests::GUEST, visits};
 use crate::configuration::{Registry, world::LocationRole};
 use crate::model::{AppError, ErrorCode, Result};
 use rusqlite::{Connection, params};
@@ -92,36 +92,13 @@ pub(super) fn places(db: &Connection, config: &Registry, village: &str) -> Resul
     Ok(places)
 }
 
-/// Whether the square is open (or, for wilderness flags and sights with no square, whether at
-/// least one person has been freed). Until then there is only the welcome center to stand in.
+/// Whether anybody has been got out of the brambles here, whoever it was. The learner is a skeleton
+/// and walks through them, so there is no order in which people have to be talked with.
 pub(super) fn awake(places: &[Place]) -> bool {
-    let has_plaza = places.iter().any(|place| place.role == LocationRole::Plaza);
-    if has_plaza {
-        places
-            .iter()
-            .any(|place| place.role == LocationRole::Plaza && !place.closed())
-    } else {
-        places
-            .iter()
-            .any(|place| place.role == LocationRole::Camp && !place.closed())
-    }
-}
-
-/// Whether whoever belongs to a place can be talked with. Voices carry over the thorns of one
-/// place, not of two: everything else lies behind the square. Wilderness campers and sight
-/// travelers are always reachable directly.
-pub(super) fn within_reach(places: &[Place], slot: &str) -> bool {
-    places
-        .iter()
-        .find(|place| place.slot == slot)
-        .is_some_and(|place| {
-            !place.closed()
-                || matches!(
-                    place.role,
-                    LocationRole::Plaza | LocationRole::Camp | LocationRole::Lot
-                )
-                || awake(places)
-        })
+    places.iter().any(|place| {
+        !place.closed()
+            && (place.gone > 0 || matches!(place.role, LocationRole::Plaza | LocationRole::Camp))
+    })
 }
 
 /// Where the next drop goes when somebody who belongs to `slot` understands the learner: to the
@@ -200,6 +177,9 @@ pub(super) fn settle(db: &Connection, learner: &str, config: &Registry) -> Resul
 /// True of a ledger entry `l` for a message whose words were not the learner's.
 const PICKED: &str = "l.source_kind='turn' AND l.reason='favor_completed'
      AND json_extract(l.metadata_json,'$.way')='picked'";
+/// True of one for a message to somebody who lives here. What a guest understands has nothing to do with the brambles.
+const LIVES_HERE: &str = "NOT EXISTS(SELECT 1 FROM village_npcs g
+       WHERE g.id=json_extract(l.metadata_json,'$.npcId') AND g.role='guest')";
 /// True of one that a patch has let go for already.
 const LET_GO: &str = "EXISTS(SELECT 1 FROM village_dewdrops d
        WHERE d.learner_id=l.learner_id AND d.source_kind='understood' AND d.source_id=l.source_id)";
@@ -209,7 +189,7 @@ fn picked(db: &Connection, learner: &str, village: &str) -> Result<(u32, u32)> {
     Ok(db.query_row(
         &format!(
             "SELECT COUNT(*),COALESCE(SUM({LET_GO}),0) FROM currency_ledger l
-             WHERE l.learner_id=?1 AND l.village_id=?2 AND {PICKED}"
+             WHERE l.learner_id=?1 AND l.village_id=?2 AND {PICKED} AND {LIVES_HERE}"
         ),
         [learner, village],
         |r| Ok((r.get(0)?, r.get(1)?)),
@@ -248,7 +228,7 @@ fn settle_picked(db: &Connection, learner: &str, config: &Registry) -> Result<()
                  JOIN turns t ON t.id=l.source_id
                  JOIN conversations c ON c.id=t.conversation_id
                  JOIN village_npcs n ON n.contact_id=c.contact_id AND n.village_id=l.village_id
-                 WHERE l.learner_id=?1 AND l.village_id=?2 AND {PICKED} AND NOT {LET_GO}
+                 WHERE l.learner_id=?1 AND l.village_id=?2 AND {PICKED} AND {LIVES_HERE} AND NOT {LET_GO}
                  ORDER BY l.sequence DESC LIMIT ?3"
             ))?
             .query_map(params![learner, village, due], |r| {
@@ -327,7 +307,8 @@ fn settle_replies(db: &Connection, learner: &str, config: &Registry) -> Result<(
                      WHERE d.conversation_id=c.id AND d.source_kind='whole_visit'
                        AND d.created_at>=(SELECT t.created_at FROM turns t WHERE t.id=a.source_id))
                      >(SELECT COUNT(*) FROM village_dewdrops d
-                       WHERE d.conversation_id=c.id AND d.source_kind='understood' AND d.slot_id IS NULL)
+                       WHERE d.conversation_id=c.id AND d.source_kind='understood' AND d.slot_id IS NULL),
+                    n.role
              FROM effort_awards a
              JOIN conversations c ON c.id=a.conversation_id
              JOIN village_npcs n ON n.contact_id=c.contact_id
@@ -355,11 +336,14 @@ fn settle_replies(db: &Connection, learner: &str, config: &Registry) -> Result<(
                     home: r.get(4)?,
                 },
                 r.get::<_, bool>(5)?,
+                r.get::<_, String>(6)?,
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    for (turn, heard, brought) in &judged {
-        understood(db, learner, config, turn, heard, !brought)?;
+    for (turn, heard, brought, role) in &judged {
+        // No brambles ever had a guest, so nothing lets go for being understood by one.
+        let clears = !brought && role != GUEST;
+        understood(db, learner, config, turn, heard, clears)?;
     }
     Ok(())
 }
@@ -373,15 +357,17 @@ fn settle_whole_visits(db: &Connection, learner: &str, config: &Registry) -> Res
             "SELECT c.id,n.id,n.village_id,n.slot_id,n.role,
                     (SELECT COUNT(*) FROM turns t
                      WHERE t.conversation_id=c.id AND t.created_at>=p.counted_from AND {}),
-                    (SELECT COUNT(*) FROM village_dewdrops d WHERE d.conversation_id=c.id)
+                    (SELECT COUNT(*) FROM village_dewdrops d WHERE d.conversation_id=c.id),
+                    (SELECT vv.scene_id FROM village_visits vv WHERE vv.conversation_id=c.id)
              FROM conversations c
              JOIN village_npcs n ON n.contact_id=c.contact_id
              JOIN villages v ON v.id=n.village_id AND v.learner_id=?1
              JOIN practice_coins p ON p.learner_id=v.learner_id
+             WHERE n.role<>?2
              ORDER BY c.rowid",
             visits::ANSWERED
         ))?
-        .query_map([learner], |r| {
+        .query_map([learner, GUEST], |r| {
             Ok((
                 Heard {
                     conversation: r.get(0)?,
@@ -392,11 +378,12 @@ fn settle_whole_visits(db: &Connection, learner: &str, config: &Registry) -> Res
                 r.get::<_, String>(4)?,
                 r.get::<_, u32>(5)?,
                 r.get::<_, u32>(6)?,
+                r.get::<_, Option<String>>(7)?,
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    for (heard, role, replies, brought) in &visits {
-        let usual = visits::length(config, role);
+    for (heard, role, replies, brought, scene) in &visits {
+        let usual = visits::length(config, role, scene.as_deref());
         if *replies < usual {
             continue;
         }

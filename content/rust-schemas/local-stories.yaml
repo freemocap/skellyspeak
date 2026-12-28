@@ -1,0 +1,168 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  Arrival:
+    additionalProperties: false
+    properties:
+      at:
+        description: Where it may happen; one of them is enough.
+        items:
+          type: string
+        type: array
+      beats:
+        items:
+          $ref: '#/definitions/Beat'
+        type: array
+      id:
+        type: string
+      scene:
+        description: |-
+          The same for the AI. May name {village}, {known} and {who}, and where somebody has sent the
+          learner {by}, {from} and {tie}.
+        type: string
+      title:
+        description: What is going on, for whoever is about to come in. Interface text; {name} is the villager.
+        type: string
+      words:
+        default: []
+        description: Words besides those of `first-words.yaml` that it needs with somebody who knows almost nothing.
+        items:
+          type: string
+        type: array
+    required:
+    - id
+    - at
+    - title
+    - scene
+    - beats
+    type: object
+  Beat:
+    additionalProperties: false
+    description: One thing a villager says. The AI finds the words for it.
+    properties:
+      answers:
+        default: []
+        description: Phrases of the phrasebook that answer it, the likeliest first.
+        items:
+          type: string
+        type: array
+      say:
+        description: What they tell the learner, and what they ask.
+        type: string
+      short:
+        description: |-
+          The same to somebody who knows almost nothing of the language: whole, in the fewest words, and with a
+          name for whatever it is about. What stands in square brackets is filled in by the AI.
+        type: string
+      wares:
+        default: false
+        description: |-
+          It asks what the learner would like to have, so naming something that is sold here is enough
+          to ask for it.
+        type: boolean
+    required:
+    - say
+    - short
+    type: object
+  Locals:
+    additionalProperties: false
+    properties:
+      at:
+        items:
+          type: string
+        type: array
+      who:
+        items:
+          type: string
+        type: array
+    required:
+    - at
+    - who
+    type: object
+  SightStory:
+    additionalProperties: false
+    properties:
+      at:
+        description: The kinds of sights it fits, by the picture they have on the map.
+        items:
+          type: string
+        type: array
+      beats:
+        description: While the brambles hold them.
+        items:
+          $ref: '#/definitions/Beat'
+        type: array
+      free:
+        description: What they do as the brambles let go.
+        type: string
+      free_short:
+        description: The same to somebody who knows almost nothing of the language.
+        type: string
+      id:
+        type: string
+      later:
+        description: For whoever comes back.
+        items:
+          $ref: '#/definitions/Beat'
+        type: array
+      prop:
+        description: Its picture, by its name in `ui/src/features/world/art/things.ts`.
+        type: string
+      seen:
+        description: What lies or stands beside whoever it is.
+        type: string
+      title:
+        type: string
+      words:
+        default: []
+        description: Words besides those of `first-words.yaml` that they need with somebody who knows almost nothing.
+        items:
+          type: string
+        type: array
+    required:
+    - id
+    - at
+    - title
+    - prop
+    - seen
+    - beats
+    - free
+    - free_short
+    - later
+    type: object
+properties:
+  arrivals:
+    description: The first visit in a town of the map, with whoever runs the welcome center.
+    items:
+      $ref: '#/definitions/Arrival'
+    type: array
+  locals:
+    description: What people call whoever runs the welcome center of a town that nobody has written about.
+    items:
+      $ref: '#/definitions/Locals'
+    type: array
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+  sights:
+    description: The people at something to see.
+    items:
+      $ref: '#/definitions/SightStory'
+    type: array
+  ties:
+    description: What connects somebody with a person at another place, the same from either side.
+    items:
+      type: string
+    type: array
+required:
+- schema_version
+- revision
+- arrivals
+- sights
+- ties
+- locals
+title: LocalStories
+type: object

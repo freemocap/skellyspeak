@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: urdu-teaching-cantonese-2026-12-26
+language: urdu
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      你想人將本書擺喺一個位。`رکھیے` 有禮貌噉請求，`یہاں` 講擺喺邊。
+    examples:
+      - text: "کتاب یہاں رکھیے۔"
+        meaning: >-
+          唔該將本書擺喺度。 `کتاب` 係書，`یہاں` 係呢度；`رکھیے` 個尾已經有禮貌，唔使另外講「唔該」。
+        note: >-
+          試請人將本書擺去嗰邊。答案：`کتاب وہاں رکھیے۔` `کتاب یہاں ہے` 淨係講本書喺邊。
+  - subskill_id: offers_invitations
+    explanation: >-
+      有人做緊一件吃力嘅事。`کیا میں … کروں؟` 將你自己會做嘅事變成問題。
+    examples:
+      - text: "کیا میں آپ کی مدد کروں؟"
+        meaning: >-
+          使唔使我幫你？ `آپ کی مدد` 係幫你，`کروں` 係我好唔好做；對方可以受或者推辭。
+        note: >-
+          試改成話幫手攞茶嚟。答案：`کیا میں چائے لے آؤں؟` `آپ میری مدد کریں` 就係叫對方幫你。
+  - subskill_id: suggestions
+    explanation: >-
+      大家企咗好耐。`چلیے` 開頭向所有人提議，`بیٹھتے ہیں` 係我哋坐，連講嘢嗰個都計埋。
+    examples:
+      - text: "چلیے، تھوڑی دیر بیٹھتے ہیں۔"
+        meaning: >-
+          不如坐一陣啦。 `تھوڑی دیر` 係一陣；喺 `چلیے` 後面，呢句係提議，唔係習慣。
+        note: >-
+          試提議行一陣。答案：`چلیے، تھوڑی دیر چلتے ہیں۔` `ہم روز بیٹھتے ہیں` 係講你哋日日都做嘅事。
+  - subskill_id: commitments
+    explanation: >-
+      大家安排緊，你話飛由你負責。`لے آؤں گی` 講將來，喺呢個情境就係應承；女人係噉講。
+    examples:
+      - text: "میں ٹکٹ لے آؤں گی۔"
+        meaning: >-
+          飛我會帶嚟。 `لے آؤں گی` 係攞咗過嚟，即係帶嚟。
+        note: >-
+          試用男人嘅講法。答案：`میں ٹکٹ لے آؤں گا۔` 淨係個尾變咗。`شاید ٹکٹ مل جائیں` 淨係估會買到飛。
+  - subskill_id: accepting_declining
+    explanation: >-
+      有人約你今日，但係你去唔到。`معاف کیجیے` 令回答婉轉啲，後面講原因。
+    examples:
+      - text: "معاف کیجیے، آج میرے پاس وقت نہیں ہے۔"
+        meaning: >-
+          唔好意思，今日我冇時間。 `آج` 講明係今日，`وقت نہیں ہے` 係冇時間。人哋邀請之後噉講，就係推辭。
+        note: >-
+          試用好忙嚟推辭。答案：`معاف کیجیے، آج میں مصروف ہوں۔` `جی ہاں، ضرور` 就係答應。
+  - subskill_id: negotiating_plans
+    explanation: >-
+      有人提議星期二，但係星期三好啲。`منگل نہیں` 推卻嗰日，`بدھ کو ملتے ہیں` 提議另一日。
+    examples:
+      - text: "منگل نہیں، بدھ کو ملتے ہیں۔"
+        meaning: >-
+          星期二唔得，星期三見啦。 日子後面嘅 `کو` 係「喺嗰日」；喺呢度 `ملتے ہیں` 係提議。
+        note: >-
+          試改成提議星期四。答案：`منگل نہیں، جمعرات کو ملتے ہیں۔` `ہم ہر بدھ کو ملتے ہیں` 係講習慣。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Urdu teaching in Cantonese with original examples and practice; no independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

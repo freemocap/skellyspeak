@@ -11,9 +11,35 @@
     {
       "identifier": "opener:allow-open-url",
       "allow": [
-        {
-          "url": "https://github.com/freemocap/skellyspeak/releases/*"
-        }
+        { "url": "https://github.com/freemocap/skellyspeak" },
+        { "url": "https://github.com/freemocap/skellyspeak/*" },
+        { "url": "https://freemocap.org" },
+        { "url": "https://fund.freemocap.org" },
+        { "url": "https://www.gnu.org/philosophy/free-sw.html" },
+        { "url": "https://doi.org/10.1121/1.1912375" },
+        { "url": "https://doi.org/10.1145/3041021.3054170" },
+        { "url": "https://www.geonames.org" },
+        { "url": "https://www.naturalearthdata.com" },
+        { "url": "https://www.wikidata.org" },
+        { "url": "https://worldview.earthdata.nasa.gov" },
+        { "url": "https://nowcoast.noaa.gov" },
+        { "url": "https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html" },
+        { "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html" },
+        { "url": "https://github.com/ofrohn/d3-celestial" },
+        { "url": "https://www.iau.org" },
+        { "url": "https://github.com/openai/whisper#available-models-and-languages" },
+        { "url": "https://elevenlabs.io/docs/overview/capabilities/speech-to-text" },
+        { "url": "https://elevenlabs.io/blog/eleven-v4" },
+        { "url": "https://elevenlabs.io/docs/help-center/other/what-languages-do-you-support" },
+        { "url": "https://firebase.google.com/docs/ai-logic/models" },
+        { "url": "https://en.wikipedia.org/wiki/*" },
+        { "url": "https://es.wikipedia.org/wiki/*" },
+        { "url": "https://ar.wikipedia.org/wiki/*" },
+        { "url": "https://zh.wikipedia.org/wiki/*" },
+        { "url": "https://zh-yue.wikipedia.org/wiki/*" },
+        { "url": "https://fr.wikipedia.org/wiki/*" },
+        { "url": "https://de.wikipedia.org/wiki/*" },
+        { "url": "https://pt.wikipedia.org/wiki/*" }
       ]
     }
   ]

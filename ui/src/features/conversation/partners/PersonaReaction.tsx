@@ -53,7 +53,6 @@ export function PersonaReaction({ reaction, error, message, reply, onEdit, userG
           <details><summary>{tr('Assessment details')}</summary><pre>{JSON.stringify(reaction!.answer, null, 2)}</pre></details>
         </>}
         <button type="button" className="detail-action" disabled={!onEdit} onClick={() => { setOpen(false); onEdit?.() }}>{tr("Edit & try again")}</button>
-        <p className="detail-meta">{tr("This is an interpretation of the reply, not a measured emotion.")}</p>
 
       </div>
     </DetailDialog>}

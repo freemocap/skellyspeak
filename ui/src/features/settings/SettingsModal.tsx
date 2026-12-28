@@ -10,7 +10,10 @@ import { useI18n } from '../../components/localization/i18n'
 import { InfoTip } from '../../components/controls/InfoTip'
 import { configureAudioVolumes } from '../../platform/audio/audio-volume'
 import { configureRewardSounds } from '../../platform/audio/reward-sounds'
+import { Gift } from '../../components/controls/Gift'
+import { SourceLink } from '../../components/controls/SourceLink'
 import { MusicVolume } from './MusicVolume'
+import { VoiceSpeeds } from './VoiceSpeeds'
 import { MicrophoneSelector } from '../../components/media/MicrophoneSelector'
 import { MicrophoneCheck } from '../../components/media/MicrophoneCheck'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
@@ -25,6 +28,7 @@ import { SettingsDialog } from './SettingsDialog'
 import { ToolbarIcon, type ToolbarIconName } from '../../components/controls/ToolbarIcon'
 import { openOverlay } from '../../domain/input/back'
 import { useSettingsStore } from '../../state/settings/settings'
+import { usePaceStore } from '../../state/world/pace'
 import { languageLabel } from '../../domain/language/language-label'
 import { appVersion as loadAppVersion, openDownloads } from '../../platform/updates/updater'
 
@@ -32,7 +36,9 @@ import { SettingsModels } from './models/SettingsModels'
 import { AiExecutionSettings } from '../../components/controls/AiExecutionSettings'
 import { SettingsAccess } from './access/SettingsAccess'
 import { FactoryReset } from './workspace/FactoryReset'
-import { InferenceCacheSettings } from './workspace/InferenceCacheSettings'
+import { MemoryUse } from './workspace/MemoryUse'
+import { ResponseTimes } from './workspace/ResponseTimes'
+import { StorageUse } from './workspace/StorageUse'
 import { SaveDataCopy } from '../../components/persistence/SaveDataCopy'
 
 type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error'
@@ -49,12 +55,12 @@ function SaveStatus({ state }: { state: SaveState }) {
   if (state === 'error')
     return (
       <ErrorNotice as="span" error={state} className="save-status error">
-        {tr("Not saved — check the logs")}</ErrorNotice>
+        {tr("Not saved: check the logs")}</ErrorNotice>
     )
   if (state === 'saving' || state === 'pending')
     return <span className="save-status">{tr("Saving…")}</span>
   if (state === 'saved') return <span className="save-status saved">{tr("Saved ✓")}</span>
-  return <span className="save-status hint">{tr("Changes save automatically")}</span>
+  return null
 }
 
 /// Shortcut recorder: click to arm, press a combo. Esc resets to default.
@@ -71,14 +77,17 @@ function ShortcutField({
   ui: UiLang
   onChange: (v: string) => void
 }) {
+  const tr = useI18n()
   const [recording, setRecording] = useState(false)
   // Shortcut labels localize via settings.sc.<action>; falls back to the
   // English label when the key is missing.
   const displayLabel = t(ui, label)
   return (
-    <div className="shortcut-field">
-      <span className="shortcut-label">{displayLabel}</span>
+    <div className="form-row">
+      <label>{displayLabel}</label>
       <input
+        aria-label={displayLabel}
+        title={tr('Click, then press the keys. Esc resets it.')}
         data-shortcut-capture={recording || undefined}
         className="shortcut-input"
         value={recording ? t(ui, 'press keys…') : value || SHORTCUT_DEFAULTS[action]}
@@ -103,41 +112,16 @@ function ShortcutField({
   )
 }
 
-const SECTIONS: { id: SectionId; labelKey: string; icon: ToolbarIconName; descKey: string }[] = [
-  { id: 'appearance', labelKey: messageKey('Appearance'), icon: 'appearance', descKey: messageKey('Colors, spacing, depth and reading size') },
-  { id: 'reading', labelKey: messageKey('Reading & display'), icon: 'reading', descKey: messageKey('Text size, spacing, and reading aids') },
-  {
-    id: 'keys',
-    labelKey: messageKey('AI access'),
-    icon: 'key',
-    descKey: messageKey('Hosted sign-in or a custom server'),
-  },
-  { id: 'models', labelKey: messageKey('Models'), icon: 'models', descKey: messageKey('Models') },
-  {
-    id: 'languages',
-    labelKey: "Languages",
-    icon: 'globe',
-    descKey: "What you're learning and what you already speak.",
-  },
-  {
-    id: 'voice',
-    labelKey: "Audio & Voice",
-    icon: 'voice',
-    descKey: "Microphone, speech playback, and transcription behavior.",
-  },
-  {
-    id: 'shortcuts',
-    labelKey: "Shortcuts",
-    icon: 'keyboard',
-    descKey: "Click a field and press the combo. Esc resets to default.",
-  },
-  {
-    id: 'updates',
-    labelKey: "Updates",
-    icon: 'update',
-    descKey: "Application version and updates.",
-  },
-  { id: 'data', labelKey: messageKey('Your data'), icon: 'data', descKey: messageKey('Save a copy, or delete everything and start over') },
+const SECTIONS: { id: SectionId; labelKey: string; icon: ToolbarIconName }[] = [
+  { id: 'appearance', labelKey: messageKey('Appearance'), icon: 'appearance' },
+  { id: 'reading', labelKey: messageKey('Reading & display'), icon: 'reading' },
+  { id: 'keys', labelKey: messageKey('AI access'), icon: 'key' },
+  { id: 'models', labelKey: messageKey('Models'), icon: 'models' },
+  { id: 'languages', labelKey: messageKey('Languages'), icon: 'globe' },
+  { id: 'voice', labelKey: messageKey('Audio & Voice'), icon: 'voice' },
+  { id: 'shortcuts', labelKey: messageKey('Shortcuts'), icon: 'keyboard' },
+  { id: 'updates', labelKey: messageKey('Updates'), icon: 'update' },
+  { id: 'data', labelKey: messageKey('Your data'), icon: 'data' },
 ]
 
 const SECTION_LABEL_KEY: Record<SectionId, string> = Object.fromEntries(
@@ -298,11 +282,9 @@ export function SettingsModal({
   // ── Row registry: adding a setting = one entry here ──────────────────────
   // Display labels localize via the settings.row.<id> convention (English
   // fallbacks double as the search index).
+  const toggle = (name: string, about: string, on: boolean, onChange: (on: boolean) => void) => <label className="lit-switch" title={about}>
+    <input type="checkbox" checked={on} onChange={event => onChange(event.target.checked)} />{name}</label>
   const rows: Record<string, RowDef> = {
-    conversation_help: {
-      section: 'languages', label: tr('See the beginning again'), kw: 'onboarding tutorial help guide story introduction',
-      node: <ShowHelp onShown={onClose} />,
-    },
     models: {
       section: 'models', label: tr('Models'), kw: 'model standard fast transcription automatic on demand assessment coaching reading brief',
       node: <div inert={routeBusy}><AiExecutionSettings {...executionPreferences} /><SettingsModels refreshKey={configurationRevision} onBusyChange={setModelsBusy} onChanged={refreshFromBackend} /></div>,
@@ -351,9 +333,18 @@ export function SettingsModal({
         </div>
       ),
     },
+    difficulty: {
+      section: 'languages', label: tr('Difficulty'), kw: 'difficulty level hard easy adaptive follows steps pacing',
+      node: <div className="form-row"><label htmlFor="open-difficulty">{tr('Difficulty')}</label>
+        <button id="open-difficulty" aria-label={`${tr('Difficulty')}: ${tr('Open')}`} type="button" className="btn" onClick={() => { onClose(); usePaceStore.getState().show({ languageId: settings.target_language, varietyId: settings.target_variety }) }}>{tr('Open')}</button></div>,
+    },
     interface_locale: {
       section: 'languages', label: tr('App language'), kw: 'interface ui locale native language explanations variety dialect',
       node: <AppLanguageFields value={settings} onChange={choice => setSettings({ ...settings, ...choice })} />,
+    },
+    conversation_help: {
+      section: 'languages', label: tr('Replay intro'), kw: 'onboarding tutorial help guide story introduction beginning',
+      node: <ShowHelp onShown={onClose} />,
     },
     audio_volume: {
       section: 'voice', label: tr('Volume'), kw: 'audio master overall volume voice speech tts effects sound mute rewards',
@@ -386,46 +377,20 @@ export function SettingsModal({
     },
     tts_rate: {
       section: 'voice', label: tr('Voice speed'), kw: 'voice speech speed rate slower faster',
-      node: <div className="form-row"><label htmlFor="voice-speed">{tr("Voice speed")}</label><select id="voice-speed" value={settings.tts_rate} onChange={event => setSettings({ ...settings, tts_rate: Number(event.target.value) })}>{[0.5, 0.65, 0.8, 1, 1.2, 1.5].map(rate => <option key={rate} value={rate}>{rate}×</option>)}</select></div>,
+      node: <VoiceSpeeds value={settings} onChange={change => setSettings({ ...settings, ...change })} />,
     },
     auto_speak: {
-      section: 'reading',
-      label: tr('Read partner replies aloud'),
-      kw: 'auto speak tts voice speech playback audio read aloud',
-      node: (
-        <div className="form-row check-row">
-          <label className="check-label">
-            <input
-              type="checkbox"
-              checked={settings.auto_speak}
-              onChange={(e) => setSettings({ ...settings, auto_speak: e.target.checked })}
-            />
-            <span>{tr("Read partner replies aloud")}</span>
-          </label>
-        </div>
-      ),
+      section: 'reading', label: tr('Read aloud'), kw: 'auto speak tts voice speech playback audio read aloud',
+      node: toggle(tr('Read aloud'), tr('Speak each reply automatically'), settings.auto_speak, auto_speak => setSettings({ ...settings, auto_speak })),
     },
     auto_send: {
-      section: 'voice',
-      label: tr('Auto-send'),
-      kw: 'auto send transcription mic speech stt voice input',
-      node: (
-        <div className="form-row check-row">
-          <label className="check-label">
-            <input
-              type="checkbox"
-              checked={settings.auto_send}
-              onChange={(e) => setSettings({ ...settings, auto_send: e.target.checked })}
-            />
-            <span>{tr("Auto-send")}</span>
-          </label>
-        </div>
-      ),
+      section: 'voice', label: tr('Auto-send'), kw: 'auto send transcription mic speech stt voice input',
+      node: toggle(tr('Auto-send'), tr('Send speech transcriptions immediately'), settings.auto_send, auto_send => setSettings({ ...settings, auto_send })),
     },
     appearance: { section: 'appearance', label: tr('Appearance'), kw: 'theme light dark system palette color warm cool appearance animation motion follow reduced full', node: <AppearanceSettings settings={settings} onChange={setSettings} /> },
     text_size: {
       section: 'appearance', label: tr('Text size'), kw: 'font text size reading display accessibility',
-      node: <div className="form-row"><label htmlFor="reading-size">{tr("Text size · ")}{settings.text_size}%</label>
+      node: <div className="form-row"><label htmlFor="reading-size">{tr('Text size')} · {settings.text_size}%</label>
         <input id="reading-size" type="range" min={TEXT_SIZE.min} max={TEXT_SIZE.max} step={TEXT_SIZE.step} value={settings.text_size} onChange={event => setSettings({ ...settings, text_size: Number(event.target.value) })} />
       </div>,
     },
@@ -435,72 +400,34 @@ export function SettingsModal({
       node: <div className="form-row"><label htmlFor="reading-spacing">{tr('Word spacing')} · {`${settings.text_spacing}px`}</label><input id="reading-spacing" type="range" min="0" max="12" step="1" value={settings.text_spacing} onChange={event => setSettings({ ...settings, text_spacing: Number(event.target.value) })} /></div>,
     },
     always_romanize: {
-      section: 'reading',
-      label: tr('Always show romanization'),
-      kw: 'romanization always show latin arabic pinyin pronunciation',
-      node: (
-        <div className="form-row check-row">
-          <label className="check-label">
-            <input
-              type="checkbox"
-              checked={settings.always_romanize}
-              onChange={(e) => setSettings({ ...settings, always_romanize: e.target.checked })}
-            />
-            <span>{tr("Show romanization")}</span>
-          </label>
-        </div>
-      ),
+      section: 'reading', label: tr('Romanization'), kw: 'romanization always show latin arabic pinyin pronunciation',
+      node: toggle(tr('Romanization'), tr('Always show romanization under each word'), settings.always_romanize, always_romanize => setSettings({ ...settings, always_romanize })),
     },
     xp_effects: {
       section: 'reading', label: tr('XP effects'), kw: 'xp rewards cards bars animation sound off',
-      node: <div className="form-row check-row"><label className="check-label">
-        <input type="checkbox" checked={settings.xp_effects !== false}
-          onChange={event => setSettings({ ...settings, xp_effects: event.target.checked })} />
-        <span>{tr('XP effects')}</span>
-      </label></div>,
+      node: toggle(tr('XP effects'), tr('Show XP badges, progress bars and reward sounds'), settings.xp_effects !== false, xp_effects => setSettings({ ...settings, xp_effects })),
     },
     fast_mode: {
-      section: 'reading',
-      label: tr('Fast mode'),
-      kw: 'xp reward cards fast mode animation dismiss progress',
-      node: <div className="form-row check-row"><label className="check-label">
-        <input type="checkbox" checked={settings.fast_mode}
-          onChange={event => setSettings({ ...settings, fast_mode: event.target.checked })} />
-        <span>{tr("Fast mode · dismiss XP badges automatically")}</span>
-      </label></div>,
+      section: 'reading', label: tr('Fast mode'), kw: 'xp reward cards fast mode animation dismiss progress',
+      node: toggle(tr('Fast mode'), tr('Automatically dismiss new XP badges'), settings.fast_mode, fast_mode => setSettings({ ...settings, fast_mode })),
     },
     always_pronunciation: {
-      section: 'reading',
-      label: tr('Always show pronunciation'),
-      kw: 'pronunciation phonetic reading coach reply',
-      node: <div className="form-row check-row"><label className="check-label">
-        <input type="checkbox" checked={settings.always_pronunciation}
-          onChange={event => setSettings({ ...settings, always_pronunciation: event.target.checked })} />
-        <span>{tr("Show pronunciation")}</span>
-      </label></div>,
+      section: 'reading', label: tr('Pronunciation'), kw: 'pronunciation phonetic reading coach reply',
+      node: toggle(tr('Pronunciation'), tr('Show saved pronunciation in replies and coach advice'), settings.always_pronunciation, always_pronunciation => setSettings({ ...settings, always_pronunciation })),
     },
     auto_translate: {
-      section: 'reading',
-      label: tr('Translation'),
-      kw: 'translation always show native meaning under reply',
-      node: (
-        <div className="form-row check-row">
-          <label className="check-label">
-            <input
-              type="checkbox"
-              checked={settings.auto_translate}
-              onChange={(e) => setSettings({ ...settings, auto_translate: e.target.checked })}
-            />
-            <span>{tr("Show word and message translations")}</span>
-          </label>
-        </div>
-      ),
+      section: 'reading', label: tr('Translation'), kw: 'translation always show native meaning under reply',
+      node: toggle(tr('Translation'), tr('Always show the translation under each reply'), settings.auto_translate, auto_translate => setSettings({ ...settings, auto_translate })),
     },
     app_updates: {
       section: 'updates',
       label: tr('Application updates'),
       kw: 'update updates upgrade version release install newer check',
-      node: <div className="update-controls"><button type="button" className="btn" onClick={() => window.dispatchEvent(new Event('skellyspeak-check-update'))}>{tr("Check for updates")}</button><button type="button" className="btn" onClick={() => { void openDownloads().catch(error => reportFault('Opening downloads', error)) }}>{tr("Downloads")}</button><InfoTip>{tr("Desktop updates install in the app. Android updates download the APK. Development builds do not install updates.")}</InfoTip></div>,
+      node: <div className="update-controls"><button type="button" className="btn" onClick={() => window.dispatchEvent(new Event('skellyspeak-check-update'))}>{tr("Check for updates")}</button><button type="button" className="btn" onClick={() => { void openDownloads().catch(error => reportFault('Opening downloads', error)) }}>{tr("Downloads")}</button><InfoTip>{tr("On Android, the update is a file to open.")}</InfoTip></div>,
+    },
+    about: {
+      section: 'updates', label: tr('About'), kw: 'about source code github free donate gift foundation license',
+      node: <Gift />,
     },
     data_copy: {
       section: 'data',
@@ -508,12 +435,9 @@ export function SettingsModal({
       kw: 'data export backup save copy download workspace conversations',
       node: <SaveDataCopy />,
     },
-    inference_cache: {
-      section: 'data',
-      label: tr('AI result cache'),
-      kw: 'cache speech audio storage capacity results',
-      node: <InferenceCacheSettings />,
-    },
+    storage: { section: 'data', label: tr('Storage'), kw: 'storage space size cache speech audio recordings limit capacity clear delete backup', node: <StorageUse /> },
+    memory: { section: 'data', label: tr('Memory'), kw: 'memory ram heap canvas', node: <MemoryUse /> },
+    response_times: { section: 'data', label: tr('Response times'), kw: 'response times speed slow wait latency seconds', node: <ResponseTimes /> },
     data_reset: {
       section: 'data',
       label: tr('Delete my data'),
@@ -527,22 +451,14 @@ export function SettingsModal({
       label: t(ui, sr.label),
       kw: `keyboard shortcut hotkey key combo ${sr.label}`,
       node: (
-        <div className="form-row">
-        <ShortcutField
-          label={sr.label}
-          ui={ui}
-          action={sr.action}
-            value={settings.shortcuts[sr.action]}
-            onChange={(v) => setShortcuts({ [sr.action]: v })}
-          />
-        </div>
+        <ShortcutField label={sr.label} ui={ui} action={sr.action} value={settings.shortcuts[sr.action]} onChange={v => setShortcuts({ [sr.action]: v })} />
       ),
     }
   }
 
-  const supported = new Set(['conversation_help', 'models', 'appearance', 'app_updates', 'tts_rate', 'microphone', 'xp_effects', 'fast_mode', 'audio_volume', 'auto_send', 'auto_speak', 'provider_mode', 'target_language', 'target_variety', 'native_variety', 'interface_locale', 'native_language', 'text_size', 'text_spacing', 'always_romanize', 'always_pronunciation', 'auto_translate', 'data_copy', 'data_reset'])
+  const supported = new Set(['conversation_help', 'models', 'appearance', 'app_updates', 'about', 'tts_rate', 'microphone', 'xp_effects', 'fast_mode', 'audio_volume', 'auto_send', 'auto_speak', 'provider_mode', 'target_language', 'target_variety', 'difficulty', 'native_variety', 'interface_locale', 'native_language', 'text_size', 'text_spacing', 'always_romanize', 'always_pronunciation', 'auto_translate', 'data_copy', 'storage', 'memory', 'response_times', 'data_reset'])
   for (const [id, row] of Object.entries(rows)) {
-    if (!supported.has(id)) row.node = <fieldset disabled><p className="field-note">{tr("Not connected.")}</p>{row.node}</fieldset>
+    if (!supported.has(id)) row.node = <fieldset disabled title={tr('Coming soon')}>{row.node}</fieldset>
     else if (id !== 'provider_mode' && id !== 'models' && accessBusy) row.node = <fieldset disabled>{row.node}</fieldset>
   }
 
@@ -559,7 +475,6 @@ export function SettingsModal({
       ? allRows
       : allRows.filter(([, r]) => r.section === section)
 
-  const activeSection = SECTIONS.find((s) => s.id === section) ?? SECTIONS[0]
   // A heading is printed wherever the section changes going down the list —
   // while searching to show where a hit came from, while stacked to divide the
   // one long scroll into the same groups the desktop nav has. Resolved here,
@@ -571,6 +486,17 @@ export function SettingsModal({
     runningSection = row.section
     return { id, row, heading }
   })
+
+  // Everything saves itself, so there is something to say about it only while it does, or where it could not.
+  const closing = <span className="settings-closing">
+    <SaveStatus state={dirty && saveState === 'idle' ? 'pending' : saveState} />
+    {saveState === 'error' && <button className="btn" onClick={() => setSaveState('idle')}>{tr("Retry save")}</button>}
+    <button type="button" className="row-key settings-close" aria-label={tr("Close")} title={tr("Close")} disabled={accessBusy || dirty || saveState === 'saving'} onClick={onClose}><ToolbarIcon name="close" size={18} /></button>
+  </span>
+  const about = <p className="settings-about">
+    <button type="button" className="settings-version" onClick={() => window.dispatchEvent(new Event('skellyspeak-check-update'))} title={tr("Check for updates")}>v{appVersion ?? '…'}</button>
+    <SourceLink>GitHub</SourceLink>
+  </p>
 
   return (
     <SettingsDialog onClose={onClose} title={tr("Settings")}>
@@ -584,14 +510,17 @@ export function SettingsModal({
         }}
       >
         <aside className="settings-nav">
-          <input
-            className="settings-search"
-            placeholder={tr("Search settings…")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label={tr("Search settings")}
-            disabled={accessBusy || dirty || saveState === 'saving'}
-          />
+          <div className="one-row">
+            <input
+              className="settings-search"
+              placeholder={tr("Search settings…")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label={tr("Search settings")}
+              disabled={accessBusy || dirty || saveState === 'saving'}
+            />
+            {isMobile && closing}
+          </div>
           {!isMobile && (
             <nav className="settings-tree">
               {SECTIONS.map((s) => (
@@ -611,19 +540,10 @@ export function SettingsModal({
               ))}
             </nav>
           )}
+          {!isMobile && about}
         </aside>
         <main className="settings-content">
-          <div className="settings-head">
-            <h2>{searching ? `“${search.trim()}”` : t(ui, "Settings")}</h2>
-            {!searching && !stacked && <p className="settings-section-title">{t(ui, activeSection.labelKey)}</p>}
-            <p className="sub">
-              {searching
-                ? t(ui, 'Search matches', { count: visibleRows.length })
-                : stacked
-                  ? tr('Expand a section to adjust its settings.')
-                  : t(ui, activeSection.descKey)}
-            </p>
-          </div>
+          {!isMobile && <div className="settings-head one-row"><h2>{searching ? `“${search.trim()}”` : t(ui, SECTION_LABEL_KEY[section])}</h2>{closing}</div>}
           <div className="settings-scroll" inert={saveState === 'saving'}>
             {searching && visibleRows.length === 0 && (
               <p className="center-note">{t(ui, "Nothing matches “{q}”.", { q: search.trim() })}</p>
@@ -642,13 +562,7 @@ export function SettingsModal({
             {!searching && visibleRows.length === 0 && (
               <p className="center-note">{tr("Nothing here yet.")}</p>
             )}
-          </div>
-          <div className="modal-actions">
-            <button type="button" className="settings-version" onClick={() => window.dispatchEvent(new Event('skellyspeak-check-update'))} title={tr("Check for updates")}>v{appVersion ?? '…'}</button>
-            <SaveStatus state={dirty && saveState === 'idle' ? 'pending' : saveState} />
-            {saveState === 'error' && <button className="btn" onClick={() => setSaveState('idle')}>{tr("Retry save")}</button>}
-            <button type="button" className="btn settings-close" disabled={accessBusy || dirty || saveState === 'saving'} onClick={onClose}>
-              {tr("Close")}</button>
+            {isMobile && about}
           </div>
         </main>
       </div>

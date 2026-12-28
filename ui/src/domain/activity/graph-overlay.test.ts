@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe,expect,it } from 'vitest'
 import type { Disposition } from '../../generated/graph-contracts'
 import { pipelineSnapshot } from '../../../tests/fixtures/graph-artifacts'
 import { projectGraph } from './graph-projection'
-import { compareDecimal, DISPOSITION_TONE, groupOverlay, overlayGraph, previewNode, TONES } from './graph-overlay'
+import { compareDecimal,DISPOSITION_TONE,overlayGraph,previewNode,TONES } from './graph-overlay'
 
 const ALL_DISPOSITIONS: Disposition[] = ['Disabled', 'Unrequested', 'Skipped', 'Waiting', 'Blocked', 'Ready', 'Paused', 'Held', 'Prepared', 'Running', 'Available', 'Adopted', 'Failed', 'Unknown', 'Cancelled']
 const fault = { code: { Known: 'invalid_value' as const }, path: { Omitted: 'Unclassified' as const } }
@@ -100,17 +100,6 @@ describe('overlayGraph', () => {
   })
 })
 
-describe('groupOverlay', () => {
-  it('lists member facts without inventing a group state', () => {
-    const snapshot = pipelineSnapshot({ nodes: { 'pack/first': 'Adopted', 'pack/second': 'Running' } })
-    const view = projectGraph(snapshot)
-    expect(groupOverlay(view, overlayGraph(view, snapshot), 'pack')).toEqual([
-      { id: 'pack/first', disposition: 'Adopted', tone: 'done' },
-      { id: 'pack/inner/deep', disposition: 'Waiting', tone: 'waiting' },
-      { id: 'pack/second', disposition: 'Running', tone: 'running' },
-    ])
-  })
-})
 
 describe('previewNode', () => {
   const preview = { attempt: '5', execution: '8', capture: { session: 's', sequence: '1', text: 'x', failure: null }, retained_sequence: null, uncommitted: true, live: true, complete: false }

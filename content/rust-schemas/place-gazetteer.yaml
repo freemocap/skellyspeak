@@ -12,6 +12,14 @@ definitions:
         type: string
       name:
         type: string
+      people:
+        default: null
+        description: How many thousand people live there, for a town that is large enough to be counted.
+        format: uint32
+        minimum: 0
+        type:
+        - integer
+        - 'null'
       source:
         default: ''
         type: string

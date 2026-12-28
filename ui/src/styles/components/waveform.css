@@ -9,11 +9,15 @@
 
 /* Live waveform and log-mel share a clock and native cut bounds. */
 .live-recording { display: grid; gap: var(--space-2); min-width: 0; }
-.live-recording-head, .live-recording-axis { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--type-meta); color: var(--ink-2); font-family: var(--font-mono); }
+.live-recording-head { min-height: 0; justify-content: space-between; }
+.live-recording-axis { display: flex; justify-content: space-between; gap: var(--space-3); }
+.live-recording-head, .live-recording-axis { font-size: var(--type-meta); color: var(--ink-2); font-family: var(--font-mono); }
 .live-recording-plots { position: relative; overflow: hidden; border: var(--border-width) solid var(--line); border-radius: var(--radius-sm); }
 .live-recording-plots .wave-strip { margin: 0; border: 0; border-radius: 0; }
 .live-take-region { position: absolute; inset-block-start: 0; height: 100%; pointer-events: none; box-sizing: border-box; border-inline: var(--border-width-thick) solid var(--success-line); background: color-mix(in srgb, var(--success-line) 10%, transparent); animation: live-cut-grow var(--dur-slow) var(--ease-out); }
 .live-take-region span { position: absolute; inset-inline-end: var(--space-1); top: var(--space-2); padding: var(--space-1) var(--space-2); background: var(--chrome); color: var(--ink); font-size: var(--type-meta); white-space: nowrap; }
+/* On a phone the cut is written on the recording itself, and this is only read aloud. */
+@media (max-width: 600px) { .live-cut-notice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .live-cut-notice { color: var(--success-line); animation: live-cut-send var(--dur-slow) var(--ease-out); }
 /* The cut box is made on the waveform and then opens down over the log-mel, so
    the box that marks the clip becomes the box that spans both plots. The

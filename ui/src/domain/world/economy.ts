@@ -38,6 +38,8 @@ export function nextGoal(village: VillageView, catalog: WorldCatalog, coins: num
   return best
 }
 
-/** How much of a village has been opened. */
-export const openPlaces = ({ buildings }: Pick<VillageView, 'buildings'>): { open: number; all: number } =>
-  ({ open: buildings.filter(({ tier }) => tier > 0).length, all: buildings.length })
+/** How many places of a village are open. An empty lot is none: nobody was ever stuck there. */
+export const openPlaces = ({ buildings }: Pick<VillageView, 'buildings'>): { open: number; all: number } => {
+  const places = buildings.filter(({ archetypeId }) => archetypeId !== 'lot')
+  return { open: places.filter(({ tier }) => tier > 0).length, all: places.length }
+}

@@ -39,3 +39,8 @@ export function offering(way: AnswerWay, offered: boolean, kept: KeptWays): Kept
   const hidden = WAYS.filter(other => other === way ? !offered : kept.hidden.includes(other))
   return hidden.length < WAYS.length ? { ...kept, hidden } : kept
 }
+
+/** What is known about a line that somebody else wrote. */
+export interface LineAbout { romanized: string | null; meaning: string }
+/** Takes such a line for the learner's next message: all of it, or only its start. */
+export type TakeLine = (text: string, whole: boolean, about?: LineAbout) => void

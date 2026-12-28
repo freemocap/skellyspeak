@@ -39,7 +39,7 @@ places:
     name: Livingston
     kind: village
     lat: 15.83
-    lon: -88.75
+    lon: -88.77
     known_for: coconut bread
     icon: null
     landing: false
@@ -93,8 +93,8 @@ places:
   - id: placencia
     name: Placencia
     kind: village
-    lat: 16.51
-    lon: -88.37
+    lat: 16.53
+    lon: -88.39
     known_for: the narrowest main street anywhere
     icon: null
     landing: false
@@ -170,7 +170,7 @@ places:
   - id: oak-ridge
     name: Oak Ridge
     kind: village
-    lat: 16.39
+    lat: 16.41
     lon: -86.35
     known_for: wooden boats
     icon: null
@@ -607,7 +607,7 @@ places:
   - id: jbeil
     name: Jbeil
     kind: village
-    lat: 34.12
+    lat: 34.14
     lon: 35.65
     known_for: a very old harbor
     icon: null
@@ -698,7 +698,7 @@ places:
     name: Port Antonio
     kind: village
     lat: 18.18
-    lon: -76.45
+    lon: -76.47
     known_for: bamboo rafts
     icon: null
     landing: true
@@ -747,7 +747,7 @@ places:
   - id: tadoussac
     name: Tadoussac
     kind: village
-    lat: 48.14
+    lat: 48.16
     lon: -69.71
     known_for: whales
     icon: null
@@ -797,8 +797,8 @@ places:
   - id: burano
     name: Burano
     kind: village
-    lat: 45.49
-    lon: 12.42
+    lat: 45.51
+    lon: 12.39
     known_for: houses in loud colors
     icon: null
     landing: true
@@ -827,7 +827,7 @@ places:
   - id: symi
     name: Symi
     kind: village
-    lat: 36.62
+    lat: 36.6
     lon: 27.84
     known_for: sponges
     icon: null
@@ -1077,7 +1077,7 @@ places:
   - id: reine
     name: Reine
     kind: village
-    lat: 67.93
+    lat: 67.95
     lon: 13.09
     known_for: fish drying in the wind
     icon: null
@@ -1087,8 +1087,8 @@ places:
   - id: lamu
     name: Lamu
     kind: village
-    lat: -2.27
-    lon: 40.9
+    lat: -2.25
+    lon: 40.92
     known_for: donkeys
     icon: null
     landing: true
@@ -1178,7 +1178,7 @@ places:
     name: Ilulissat
     kind: village
     lat: 69.22
-    lon: -51.1
+    lon: -51.04
     known_for: icebergs
     icon: null
     landing: true

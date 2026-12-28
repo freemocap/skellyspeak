@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: urdu-teaching-cantonese-2026-12-26
+language: urdu
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: >-
+      有人等緊茶，你講你做緊乜。`رہی ہوں` 表示呢刻做緊，女人噉講。
+    examples:
+      - text: "میں ابھی چائے بنا رہی ہوں۔"
+        meaning: >-
+          我而家沖緊茶。 `ابھی` 係呢刻，`بنا رہی ہوں` 係整緊。
+        note: >-
+          試用男人嘅講法。答案：`میں ابھی چائے بنا رہا ہوں۔` `میں چائے بناتی ہوں` 係講習慣。
+  - subskill_id: past_events
+    explanation: >-
+      你講尋日煮咗乜。對一樣嘢做咗啲乜嗰陣，`میں` 變成 `میں نے`，動詞跟嗰樣嘢變。
+    examples:
+      - text: "میں نے کل کھچڑی پکائی۔"
+        meaning: >-
+          我尋日煮咗 khichri（扁豆燴飯）。 `پکائی` 係陰性，因為 `کھچڑی` 係陰性，邊個煮都一樣。
+        note: >-
+          試講你尋日沖咗茶。答案：`میں نے کل چائے بنائی۔` 唔係個個動詞都用 `نے`：女人話「我去咗」係 `میں گئی`。
+  - subskill_id: future_events
+    explanation: >-
+      你約定聽日去探人。呢度 `کل` 係聽日，因為 `آؤں گی` 講將來。
+    examples:
+      - text: "میں کل آؤں گی۔"
+        meaning: >-
+          我聽日嚟（女人噉講）。 `کل` 亦可以係尋日，所以要靠動詞分。
+        note: >-
+          試用男人嘅講法。答案：`میں کل آؤں گا۔` `میں کل آئی` 係話你尋日嚟咗。
+  - subskill_id: duration_frequency
+    explanation: >-
+      有人問你係咪仲睇緊書。時間後面嘅 `سے` 表示已經做咗咁耐。
+    examples:
+      - text: "میں دو گھنٹے سے پڑھ رہی ہوں۔"
+        meaning: >-
+          我睇咗兩個鐘頭書，而家仲睇緊。 `دو گھنٹے سے` 係到而家為止兩個鐘，`پڑھ رہی ہوں` 講仲繼續緊。
+        note: >-
+          試講已經三個鐘。答案：`میں تین گھنٹے سے پڑھ رہی ہوں۔` 冇咗 `سے`，嗰兩個鐘可以已經過咗。
+  - subskill_id: event_sequence
+    explanation: >-
+      你解釋點樣煮嘢。`پہلے` 帶出第一步，`پھر` 帶出下一步。
+    examples:
+      - text: "پہلے چاول دھوئیے، پھر پانی ڈالیے۔"
+        meaning: >-
+          先洗米，跟住加水。 `دھوئیے` 同 `ڈالیے` 都係有禮貌嘅指示。
+        note: >-
+          試將米改做扁豆。答案：`پہلے دال دھوئیے، پھر پانی ڈالیے۔` 次序照舊。
+  - subskill_id: event_phase
+    explanation: >-
+      你睇完一本書。`چکی ہوں` 講已經完成，女人噉講。
+    examples:
+      - text: "میں کتاب پڑھ چکی ہوں۔"
+        meaning: >-
+          我睇完本書喇。 `پڑھ` 係睇，`چکی ہوں` 講已經冇剩。
+        note: >-
+          試用男人嘅講法。答案：`میں کتاب پڑھ چکا ہوں۔` `میں کتاب پڑھ رہی ہوں` 係話你仲睇緊。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Urdu teaching in Cantonese with original examples and practice; no independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

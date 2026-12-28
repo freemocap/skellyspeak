@@ -20,8 +20,8 @@ export function facts(comparison: DrillComparison, tr: ReturnType<typeof useI18n
       : tr("Recognition confidence: {value0}", { value0: tr.number(reliability.confidence, { style: 'percent', maximumFractionDigits: 0 }) }),
       tone: reliability.confidence === null ? 'neutral' : reliability.confidence >= reliability.minimumConfidence ? 'success' : 'danger' })
     if (!reliability.accepted) chips.push({ label: reliability.reason === 'no_speech'
-      ? tr("No speech detected — not scored") : reliability.reason === 'low_confidence'
-        ? tr("Low confidence — not scored") : tr("Confidence unavailable — not scored"), tone: reliability.reason === 'confidence_unavailable' ? 'neutral' : 'danger' })
+      ? tr("No speech, no score") : reliability.reason === 'low_confidence'
+        ? tr("Unclear speech, no score") : tr("No confidence value, no score"), tone: reliability.reason === 'confidence_unavailable' ? 'neutral' : 'danger' })
   }
   if (Number(comparison.edits) === 0 && comparison.matchRatio !== null) chips.push({ label: tr("Exact"), tone: 'success' })
   if (comparison.scriptNote === 'mismatch') chips.push({ label: tr("Different script"), tone: 'warning' })

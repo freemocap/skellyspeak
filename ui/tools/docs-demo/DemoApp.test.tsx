@@ -54,14 +54,14 @@ describe('offline documentation examples', () => {
     const user = userEvent.setup()
     render(<DemoApp initialView="chat" />)
     await user.click(screen.getByRole('radio', { name: 'Pick it' }))
-    await user.click(screen.getByRole('button', { name: /^El mercado abre/ }))
+    await user.click(screen.getByRole('button', { name: /^Say: El mercado abre/ }))
     expect(screen.getByText('It answers: When does the market open?')).toBeInTheDocument()
     expect(screen.queryByText('Fixed example reply')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /^Fui al mercado/ }))
+    await user.click(screen.getByRole('button', { name: /^Say: Fui al mercado/ }))
     expect(screen.getByText('Fixed example reply')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Reset example' }))
     await user.click(screen.getByRole('radio', { name: 'Build it' }))
-    // The word that was pressed last can be turned right away.
+    // A word opens like any other, and has its forms in there.
     await user.click(screen.getByRole('button', { name: /^ir$/ }))
     await user.click(screen.getByRole('radio', { name: 'Before' }))
     await user.click(screen.getByRole('button', { name: /^fuimos/ }))

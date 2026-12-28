@@ -1,0 +1,17 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+properties:
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+  words:
+    description: Plain English words in small letters, several to a line.
+    items:
+      type: string
+    type: array
+required:
+- schema_version
+- words
+title: FirstWords
+type: object

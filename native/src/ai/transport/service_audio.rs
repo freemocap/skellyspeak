@@ -362,6 +362,7 @@ mod tests {
             serde_json::from_slice::<serde_json::Value>(&request).unwrap(),
             serde_json::json!({"model":model,"text":source,"language_code":null})
         );
+        // An answer that comes all at once is kept as it is.
         assert_eq!(
             crate::ai::content::tests::captured(&events, "speech.response"),
             expected_response.as_bytes()

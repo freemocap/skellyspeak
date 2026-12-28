@@ -66,6 +66,21 @@ const RAFT = ['...b..............................', '...b.......................
 const FLAGPOST = ['..bb..............', '..bBrrrrrRRR......', '..bBrrrrrrRRRR....', '..bBrrrrrrrrRR....', '..bBrrrrrrRR......', '..bBrrrrR.........', '..bB..............', '..bB..............', '..bB..............', '..bB..............', '..bB..............', '..bB..............', '..bB..............', '..bB..............', '..bB..............', '.sSSs.............', 'sSSSSs............']
 
 const SHOWN: Record<string, [string[], number?]> = {
+  // What people at something to see work with, or talk about.
+  booth: [['.rrwwrrwwrrwwrrww.', '.rrwwrrwwrrwwrrww.', '.rRwWrRwWrRwWrRwW.', '..b............b..', '..b..yyyyyyyy..b..', '..b..ycyccycy..b..', '..b..yyyyyyyy..b..', '..b............b..', '.bbbbbbbbbbbbbbbb.', '.BBBBBBBBBBBBBBBB.', '.BnBBnBBnBBnBBnBB.', '.BBBBBBBBBBBBBBBB.', '.BnBBnBBnBBnBBnBB.', '.nnnnnnnnnnnnnnnn.'], 2],
+  sign: [['.bbbbbbbbbbbb.', '.bwwwwwwwwwwb.', '.bwccwcccwwwb.', '.bwwwwwwwwwwb.', '.bwcccwccwwwb.', '.bwwwwwwwwwwb.', '.bwccwwcccwwb.', '.bwwwwwwwwwwb.', '.bbbbbbbbbbbb.', '.....nn.......', '.....nn.......', '.....nn.......', '....nnnn......']],
+  camera: [['....aaaa......', '..aaaaaaaa....', '..aAAiiAAa....', '..aAiuuiAa....', '..aAiuuiAa....', '..aAAiiAAa....', '..aaaaaaaa....', '.....nn.......', '....n.nn......', '...n..n.n.....', '..n...n..n....', '.n....n...n...', 'n.....n....n..']],
+  picnic: [['........rr............', '...lll..rRr..yyyy.....', '..lLLLl..R..yyYyyy....', '..LOLOL.gg..yYyyyY....', '.rwrwrwrwrwrwrwrwrwr..', 'rwrwrwrwrwrwrwrwrwrwr.', '.rwrwrwrwrwrwrwrwrwrwr', '..rwrwrwrwrwrwrwrwrwr.'], 2],
+  busstop: [['..................uuuu.', '.................uwwwwu', '.................uwuuwu', '.................uwwwwu', '..................uuuu.', '...................ss..', '.rr................ss..', '.rRr...............ss..', '.bbbbbbbbbbbbbb....ss..', '.BBBBBBBBBBBBBB....ss..', '..n..........n.....ss..', '..n..........n....ssss.'], 2],
+  lantern: [['.....a.....', '....aaa....', '...aaaaa...', '..aFFFFFa..', '..aFyyyFa..', '..aFyfyFa..', '..aFyyyFa..', '..aFFFFFa..', '...aaaaa...', '....nn.....', '....nn.....', '....nn.....', '....nn.....', '...nnnn....']],
+  weatherbox: [['...wwwwwwww...', '..wwwwwwwwww..', '..wsssssssSw..', '..wwwwwwwwww..', '..wsssssssSw..', '..wwwwwwwwww..', '..wsssssssSw..', '..wwwwwwwwww..', '...n......n...', '...n......n...', '..nn......nn..', '..n........n..']],
+  mailbox: [['...rrrrrr.....', '..rrrrrrrr....', '..rRRRRRRr....', '..rrccccrr....', '..rrrrrrrr.y..', '..rwwwwwwryy..', '..rrrrrrrr.y..', '..RRRRRRRR....', '.....ss.......', '.....ss.......', '.....ss.......', '....ssss......']],
+  oldcup: [['..oooooo....', '..oOOOOoo...', '..oyoyoo.o..', '..ooooooo...', '..oOyOyo....', '...oooo.....', '....oo......', '..llllllll..', '.lLLLLLLLLm.', '.LLLLLLLLLm.', '.mmmmmmmmmm.']],
+  towels: [['..bb........', '..bB........', '..bBwwwww...', '..bBWWWWW...', '..bBuuuuu...', '..bBwwwww...', '..bBWWWWW...', '..bbbbbbbb..', '..BBBBBBBB..', '..b..b...b..', '..b..b...b..', '..n..n......']],
+  crate: [['...rr.yy.rr.yy...', '..rRrryYyrRryYy..', '..rrr.yYyrrr.yy..', '.bbbbbbbbbbbbbbb.', '.BnBBBnBBBnBBBnB.', '.bbbbbbbbbbbbbbb.', '.BnBBBnBBBnBBBnB.', '.bbbbbbbbbbbbbbb.', '.nnnnnnnnnnnnnnn.']],
+  rod: [['.............b..', '............bw..', '...........b.w..', '..........b..w..', '.........b...w..', '........b....w..', '..tt...b.....r..', '.tttT.b.........', '.atTab..........', '.awwwwa.........', '.auuuUa.........', '.auuuUa.........', '..aaaa..........']],
+  landing: [['.....n..n...........', '.....nnnn...........', '....rrrrrr..........', '....rRRRRr..........', 'bbbbbbbbbbbbbbbbbbbb', 'bnbbnbbnbbnbbnbbnbbn', 'bbbbbbbbbbbbbbbbbbbb', 'BBBBBBBBBBBBBBBBBBBB', '.nn...nn...nn...nn..', '.nn...nn...nn...nn..', '.nn...nn...nn...nn..'], 2],
+  // What a town is known for.
   stone: [['...lllllllll...', '..lLLLLLLLLLm..', '.lLcLccLcLLLLm.', '.lLLcLLLcLcLLm.', '.lLLLLLLLLLLLm.', '.lLccLcLLcLcLm.', '.lLLLcLcLLLcLm.', '.lLLLLLLLLLLLm.', '.lLcLcLLLLLLLm.', '.lLLcLLLLLLLLm.', '.lLLLLLLLLLLLm.', 'mmmmmmmmmmmmmmm']],
   vat: [['..bbbbbbbbbbbb........', '.biiuuuuuuuuuib..u.u..', '.bbuuuuuuuuuubb..ucu..', '.BbbbbbbbbbbbbB..uuu..', '.BnBBnBBnBBnBBB.uuuu.u', '.BBBBBBBBBBBBBB.uuuuuu', '.BnBBnBBnBBnBBB.uuuuu.', '.BBBBBBBBBBBBB..U.U.U.', '..nnnnnnnnnnnn........'], 2],
   sack: [['....n..n........', '....bbbb........', '...bLLLLb.......', '..bLLLLLLb......', '..bLLLLLLb.bB...', '.bLLLLLLLLbBBBb.', '.bLLLLLLLLb.bBBb', '.bLLLLLLLLbBb.Bb', '..bbbbbbbb.BBBb.'], 2],
@@ -166,6 +181,7 @@ const MADE: Record<string, (seed: number) => ThingSprite> = {
     return over({ frames: [big], ax: big.width >> 1, ay: big.height - 5, wide: 2 }, drawn(GOAT).frames[0], (big.width >> 1) - 9, -5)
   },
   cart: () => drawn(CART, 2),
+  herd: () => drawn(GOAT),
   mailbag: () => drawn(MAILBAG),
   ladder: () => over(ladder(), drawn(BIRD).frames[0], 5, -6),
   telescope: () => drawn(TELESCOPE),

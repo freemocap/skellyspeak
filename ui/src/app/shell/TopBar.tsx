@@ -78,7 +78,7 @@ export function TopBar({ languagePicker = <LearningPicker /> }: { languagePicker
   const progressCard = useHoverCard(() => openProgress('xp'))
   return (
     <div ref={bar} className="topbar">
-      <button type="button" className="wordmark app-home" aria-label={tr("SkellySpeak home — World")} onClick={goHome}>
+      <button type="button" className="wordmark app-home" aria-label="SkellySpeak" onClick={goHome}>
         <img src="/skellyspeak-logo.png" alt="" width="28" height="28" />
         <span>SkellySpeak</span>
       </button>
@@ -102,7 +102,7 @@ export function TopBar({ languagePicker = <LearningPicker /> }: { languagePicker
               <div>
                 {activeRow && <strong>{activeRow.name}</strong>}
                 <strong>{tr('Skill level {value0}', { value0: levels.level })}</strong>
-                <span>{levels.level === 0 && levels.ready === 0 ? tr('Get a skill point in each skill to reach level 1.') : tr('{value0} of {value1} skills at {value2} points for level {value3}', { value0: levels.ready, value1: levels.skills.length, value2: levels.target, value3: levels.level + 1 })}</span>
+                <span>{tr('Next level: {ready} of {all} skills', { ready: tr.number(levels.ready), all: tr.number(levels.skills.length) })}</span>
                 <ul>{holdingBack(levels).slice(0, 3).map(({ skill, needed }) => <li key={skill.id} style={{ color: skillColors(skill.id).ink }}>{tr(skill.label)}<span>{tr('{value0} more', { value0: needed })}</span></li>)}</ul>
               </div>
             </div>}

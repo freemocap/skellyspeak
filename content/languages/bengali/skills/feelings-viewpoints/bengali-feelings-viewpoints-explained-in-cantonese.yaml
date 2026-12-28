@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-cantonese-2026-12-26
+language: bengali
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      你同朋友講一個心願。`শিখতে` 尾嘅 `-তে` 係「去學」，句尾嘅 `চাই` 講你想。
+    examples:
+      - text: "আমি সাঁতার শিখতে চাই।"
+        meaning: >-
+          我想學游水。 `সাঁতার` 係游水，`শিখতে` 係去學，`চাই` 係想；講「想」嘅動詞擺最尾。
+        note: >-
+          試講想學煮嘢食。答案：`আমি রান্না শিখতে চাই।` 講心願唔等於應承會報名。
+  - subskill_id: preferences
+    explanation: >-
+      你喺兩樣嘢飲之間揀。冇咁鍾意嗰樣加 `-র চেয়ে`，`বেশি ভালো লাগে` 講另一樣更啱你。
+    examples:
+      - text: "আমার কফির চেয়ে চা বেশি ভালো লাগে।"
+        meaning: >-
+          我鍾意茶多過咖啡。 逐個詞講係：對我嚟講，比咖啡，茶更加覺得好；鍾意啲嘅係茶。
+        note: >-
+          試改成鍾意咖啡。答案：`আমার চায়ের চেয়ে কফি বেশি ভালো লাগে।` `আমার চা ভালো লাগে` 淨係話鍾意茶，冇比較。
+  - subskill_id: emotions
+    explanation: >-
+      你啱啱收到好消息。`খবরে` 尾嘅 `-এ` 將心情同消息連埋，`খুশি` 講出係咩心情。
+    examples:
+      - text: "এই খবরে আমি খুশি।"
+        meaning: >-
+          呢個消息令我好開心。 `এই খবরে` 係因為呢個消息；`খুশি` 男人女人講都一樣。
+        note: >-
+          試講個消息令你唔開心。答案：`এই খবরে আমার মন খারাপ।` `খবরটা ভালো` 係評價個消息，冇講心情。
+  - subskill_id: opinions
+    explanation: >-
+      安排緊嗰陣，你講對一個主意有咩睇法。`আমার মনে হয়` 表示後面係你自己嘅意見。
+    examples:
+      - text: "আমার মনে হয়, পরিকল্পনাটা ভালো।"
+        meaning: >-
+          我覺得呢個計劃好好。 開頭逐個詞講係：喺我心入面覺得；`পরিকল্পনাটা` 係個計劃。
+        note: >-
+          試講你覺得唔好。答案：`আমার মনে হয়, পরিকল্পনাটা ভালো না।` 冇咗開頭，就當成事實咁講。
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      你聽完人哋嘅意見，但係唔同意。`একমত` 係睇法一致，`আমি` 後面嘅 `নই` 講你唔係。
+    examples:
+      - text: "আমি আপনার সাথে একমত নই।"
+        meaning: >-
+          我唔同意你。 `আপনার সাথে` 係同你；呢句係反對睇法，唔係話聽唔明。
+        note: >-
+          試講你同意。答案：`আমি আপনার সাথে একমত।` 攞走 `নই`。`এখন বুঝেছি` 係話明白咗，明白唔等於同意。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching in Cantonese with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

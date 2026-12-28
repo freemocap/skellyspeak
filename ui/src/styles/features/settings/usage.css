@@ -1,0 +1,21 @@
+/* What the app takes: room on the disk, memory, and the time somebody waits. The sum stands beside the name. */
+.usage { margin-bottom: var(--space-4); font-size: var(--type-ui); }
+.usage > summary { min-height: var(--row); align-content: center; font-weight: var(--weight-medium); cursor: pointer; }
+.usage-sum { float: inline-end; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.usage-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.usage-table th { padding: var(--space-2) var(--space-5) var(--space-2) 0; font-weight: var(--weight-regular); line-height: var(--leading-snug); text-align: start; }
+.usage-table td { padding: var(--space-2) 0; text-align: end; white-space: nowrap; }
+.usage-table tr + tr > * { border-top: var(--border-width) solid var(--line-soft); }
+.usage-table .info-tip, .usage-keys { margin-inline-start: var(--space-3); }
+.usage-keys { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+.usage-share { width: 34%; }
+.usage-share > span { display: block; min-width: 2px; height: var(--space-3); background: var(--interaction-ink); }
+
+.usage-times th[scope='col'] { color: var(--ink-3); font-size: var(--type-meta); }
+.usage-times th[scope='col'] + th { text-align: end; }
+.usage-times tbody > tr:first-child > * { font-weight: var(--weight-semibold); }
+
+.usage-limit { margin-top: var(--space-4); }
+.usage-limit > input.field { flex: 0 0 6rem; width: 6rem; }

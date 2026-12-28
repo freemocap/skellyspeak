@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { humanizeId, operationVerb, shapeFields, shapeWords, TYPE_HUE_COUNT, typeHue, typeName } from './graph-types'
+import { describe,expect,it } from 'vitest'
+import { humanizeId,operationVerb,TYPE_HUE_COUNT,typeHue,typeName } from './graph-types'
 
 describe('typeHue', () => {
   it('is deterministic and within the hue range', () => {
@@ -29,19 +29,6 @@ describe('typeName and operationVerb', () => {
   })
 })
 
-describe('shapeWords', () => {
-  it('names scalars, containers and record fields', () => {
-    expect(shapeWords('Text')).toBe('text')
-    expect(shapeWords({ List: 'Integer' })).toBe('list of integer')
-    expect(shapeWords({ Nullable: { Map: 'Number' } })).toBe('map of number or nothing')
-    expect(shapeWords({ Record: { targetLanguage: 'Text', replies: { List: 'Text' } } })).toBe('target language, replies')
-    expect(shapeFields({ Record: { a: 'Text', b: 'Text' } })).toEqual(['a', 'b'])
-    expect(shapeFields('Text')).toEqual([])
-  })
-  it('rejects an empty record', () => {
-    expect(() => shapeWords({ Record: {} })).toThrow()
-  })
-})
 
 describe('humanizeId', () => {
   it('turns underscores into spaces and capitalizes the first letter only', () => {

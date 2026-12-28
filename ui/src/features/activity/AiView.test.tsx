@@ -149,7 +149,7 @@ it('lists runs elsewhere in the app only on request and shows the chosen one', a
   await screen.findByTestId('run')
   openPicker()
   expect(api.listNativeWorkspaceRuns).not.toHaveBeenCalled()
-  fireEvent.click(screen.getByRole('button', { name: 'Show runs from the rest of the app' }))
+  fireEvent.click(screen.getByRole('button', { name: 'All runs of the app' }))
   fireEvent.click(await screen.findByRole('button', { name: 'translation · reading-1' }))
   expect(screen.getByTestId('workspace-run')).toHaveTextContent('reading-1')
   expect(screen.queryByTestId('run')).toBeNull()

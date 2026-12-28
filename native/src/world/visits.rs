@@ -6,13 +6,17 @@
 //! message. How far it got is read from the turns on record.
 use super::deeds::{self, DeedKind};
 use super::facts::{self, Speaker};
+use super::guests::GUEST;
 use super::hearing::{Circumstances, Turn, record};
 use super::here::Here;
-use super::scenes::{self, Message, Playing, Telling};
+use super::pace;
+use super::repeats;
+use super::scenes::{Ends, Message, Playing, Telling};
 use super::thorns::Place;
 use crate::ai::transport::provider::PromptMessage;
 use crate::configuration::Registry;
 use crate::conversations::visit_prompt::{Cue, Direction, Next, Purpose, Visit};
+use crate::learning::learner::pacing::record::Spot;
 use crate::model::{Conversation, Difficulty, Result};
 use rusqlite::{Connection, OptionalExtension, params};
 
@@ -34,8 +38,16 @@ pub(super) const ANSWERED: &str =
      AND EXISTS(SELECT 1 FROM turn_execution_owners o WHERE o.turn_id=t.id AND o.channel='persona_reply')
      AND EXISTS(SELECT 1 FROM messages m WHERE m.turn_id=t.id AND m.role='assistant')";
 
-/// How many replies a visit with somebody in this role usually has, the goodbye included.
-pub(super) fn length(config: &Registry, role: &str) -> u32 {
+/// How many replies make a visit with somebody in this role a whole one. Whoever is met again out in the open has as
+/// much to say as their story has, and so has a guest at the café. The talk goes on for as long as the learner likes.
+pub(super) fn length(config: &Registry, role: &str, scene: Option<&str>) -> u32 {
+    let told = |scene| {
+        let back = config.back_outdoors(scene);
+        back.or_else(|| config.guests().scene(scene))
+    };
+    if let Some(scene) = scene.and_then(told) {
+        return u32::try_from(scene.beats.len().saturating_sub(1)).unwrap_or(u32::MAX);
+    }
     let policy = &config.behavioral_shaping().visits;
     if role == GUIDE {
         policy.guide_replies
@@ -56,23 +68,38 @@ pub(super) struct Recorded {
     /// When they did.
     pub begun: Option<String>,
     pub replies: u32,
-    /// After how many replies it is over. There is no telling as long as whoever it is with is
-    /// stuck: it goes on until they are free.
+    /// After how many replies it is a whole one. There is no telling as long as whoever it is with is
+    /// stuck: that takes until they are free.
     pub length: Option<u32>,
+    /// Whoever it is with has gone home in the meantime, and says goodbye with the next thing they say.
+    pub gone: bool,
+    /// They have told the learner about somebody elsewhere.
+    pub told: bool,
     /// It is not over: talking with the villager again where it was held carries on with it.
     pub open: bool,
+    /// It is a whole one, and the learner has not taken leave or gone away for long, so they may be talking still.
+    pub onward: bool,
 }
 
-/// Every conversation with this villager, the one last used first. `own` is the place the thorns
-/// have, or had, them in; nobody has one who was never stuck.
+/// Somebody in a village: what they do there, which of its people they are, and where they belong.
+#[derive(Clone, Copy)]
+pub(super) struct Who<'a> {
+    pub role: &'a str,
+    pub id: &'a str,
+    pub home: &'a str,
+}
+
+/// Every conversation with this villager, the one last used first.
 pub(super) fn recorded(
     db: &Connection,
     config: &Registry,
+    here: &Here,
     contact: &str,
-    role: &str,
-    own: Option<&Place>,
+    Who { role, id, home }: Who<'_>,
 ) -> Result<Vec<Recorded>> {
-    let usual = length(config, role);
+    // The place the thorns have, or had, them in. Nobody has one who was never stuck.
+    let own = here.place(home).filter(|_| role != GUEST);
+    let gone = role == GUEST && here.guest(id).is_none_or(|guest| guest.seat.is_none());
     let stuck = own.is_some_and(Place::closed);
     let opened = own.and_then(|place| place.opened.clone());
     let resume_hours = f64::from(config.behavioral_shaping().visits.resume_within_hours);
@@ -94,7 +121,9 @@ pub(super) fn recorded(
                     -- The last thing the learner said was goodbye.
                     EXISTS(SELECT 1 FROM village_deeds d WHERE d.kind='goodbye' AND d.turn_id=(
                       SELECT t.id FROM turns t WHERE t.conversation_id=c.id AND {ANSWERED}
-                      ORDER BY t.rowid DESC LIMIT 1))
+                      ORDER BY t.rowid DESC LIMIT 1)),
+                    EXISTS(SELECT 1 FROM place_marks m JOIN turns t ON t.id=m.told_turn_id
+                      WHERE m.kind='told' AND t.conversation_id=c.id)
              FROM conversations c LEFT JOIN village_visits v ON v.conversation_id=c.id
              WHERE c.contact_id=?1 ORDER BY c.last_used DESC,c.id"
         ))?
@@ -107,6 +136,8 @@ pub(super) fn recorded(
             let begun: Option<String> = r.get(7)?;
             let while_stuck: u32 = r.get(8)?;
             let left: bool = r.get(11)?;
+            let scene: Option<String> = r.get(9)?;
+            let usual = length(config, role, scene.as_deref());
             let length = match (&opened, &begun) {
                 _ if stuck => None,
                 (Some(opened), Some(begun)) if begun <= opened => Some(while_stuck),
@@ -120,17 +151,22 @@ pub(super) fn recorded(
             } else {
                 started && idle_for(HELLO_WAITS)
             };
+            let whole = length.is_some_and(|length| replies >= length);
             Ok(Recorded {
                 conversation: r.get(0)?,
-                scene: r.get(9)?,
+                scene,
                 inside: r.get(10)?,
                 started,
                 begun,
                 replies,
                 length,
+                gone,
+                told: r.get(12)?,
+                onward: whole && !archived && !over && !left,
                 open: !archived
+                    && !gone
                     && (pending
-                        || (length.is_none_or(|length| replies < length) && !over && !left)),
+                        || (!whole && !over && !left)),
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?)
@@ -145,10 +181,11 @@ pub(super) fn finished(
     role: &str,
     replies: u32,
 ) -> Result<bool> {
-    let (stuck, rescue): (bool, bool) = db.query_row(
+    let (stuck, rescue, scene): (bool, bool, Option<String>) = db.query_row(
         "SELECT b.tier=0 OR COALESCE(last.created_at>=(SELECT MIN(created_at) FROM messages WHERE conversation_id=c.id),0),
                 (b.tier>0 AND COALESCE(last.conversation_id=c.id,0)) OR EXISTS(
-                  SELECT 1 FROM currency_ledger l WHERE l.source_kind='bonus_drop' AND l.source_id='visit:'||c.id)
+                  SELECT 1 FROM currency_ledger l WHERE l.source_kind='bonus_drop' AND l.source_id='visit:'||c.id),
+                (SELECT v.scene_id FROM village_visits v WHERE v.conversation_id=c.id)
          FROM conversations c
          JOIN village_npcs n ON n.contact_id=c.contact_id
          JOIN village_buildings b ON b.village_id=n.village_id AND b.slot_id=n.slot_id
@@ -157,12 +194,12 @@ pub(super) fn finished(
            WHERE d.village_id=n.village_id AND d.slot_id=n.slot_id)
          WHERE c.id=?1",
         [conversation],
-        |r| Ok((r.get(0)?, r.get(1)?)),
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
     )?;
     Ok(if stuck {
         rescue
     } else {
-        replies >= length(config, role)
+        replies >= length(config, role, scene.as_deref())
     })
 }
 
@@ -239,8 +276,7 @@ pub(crate) fn first_line(
         return Ok(None);
     };
     let here = Here::look(db, config, &villager.village)?;
-    let own = here.place(&villager.home);
-    let visits = recorded(db, config, &conversation.contact_id, &villager.role, own)?;
+    let visits = recorded(db, config, &here, &conversation.contact_id, villager.who())?;
     let telling = Telling::new(config, &here, &villager.id, &villager.home, &visits)?;
     let playing = telling.during(&conversation.id)?;
     let first = had(&visits, Some(&conversation.id)) == 0;
@@ -249,28 +285,34 @@ pub(crate) fn first_line(
         .map(|line| (playing.scene.id.clone(), line.to_owned())))
 }
 
-/// What the learner has said at a visit, in order, as far as it was answered, and what was heard in it.
+/// What was heard in everything the learner has said at a visit, in order, as far as it was answered.
 pub(super) fn said(
     db: &Connection,
     conversation: &str,
     replaced: Option<&str>,
 ) -> Result<Vec<Message>> {
+    // Each with what was said to it, and with what the learner had heard before.
     let turns = db
         .prepare(&format!(
-            "SELECT t.id,m.text FROM messages m JOIN turns t ON t.id=m.turn_id
+            "SELECT t.id,
+                    (SELECT a.text FROM messages a WHERE a.turn_id=t.id AND a.role='assistant' ORDER BY a.sequence LIMIT 1),
+                    (SELECT a.text FROM messages a WHERE a.conversation_id=?1 AND a.role='assistant' AND a.sequence<m.sequence
+                     ORDER BY a.sequence DESC LIMIT 1)
+             FROM messages m JOIN turns t ON t.id=m.turn_id
              WHERE t.conversation_id=?1 AND (?2 IS NULL OR t.id<>?2) AND m.role='user' AND {ANSWERED}
              ORDER BY m.sequence"
         ))?
         .query_map(params![conversation, replaced], |r| {
-            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            Ok((r.get::<_, String>(0)?, r.get(1)?, r.get(2)?))
         })?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
+        .collect::<rusqlite::Result<Vec<(String, Option<String>, Option<String>)>>>()?;
     turns
         .into_iter()
-        .map(|(turn, text)| {
+        .map(|(turn, answer, before)| {
             let heard = record::of(db, &turn)?;
+            let both = before.as_deref().zip(answer.as_deref());
             Ok(Message {
-                text,
+                again: both.is_none_or(|(before, answer)| repeats::again(before, answer)),
                 turn: heard.turn,
                 deeds: deeds::of(db, &turn)?,
                 decided: heard.decided,
@@ -287,6 +329,27 @@ pub(super) struct Villager {
     pub id: String,
     pub home: String,
     pub name: String,
+}
+
+impl Villager {
+    pub fn who(&self) -> Who<'_> {
+        Who {
+            role: &self.role,
+            id: &self.id,
+            home: &self.home,
+        }
+    }
+
+    /// What people here call them, and what they do.
+    pub fn introduced(&self, config: &Registry, here: &Here) -> (String, String) {
+        match here.guest(&self.id) {
+            Some(guest) => (
+                guest.called().to_owned(),
+                guest.fill(&config.guests().words.living),
+            ),
+            None => (self.name.clone(), occupation(config, &self.id).to_owned()),
+        }
+    }
 }
 
 pub(super) fn villager(db: &Connection, contact: &str) -> Result<Option<Villager>> {
@@ -325,55 +388,69 @@ pub(crate) fn for_turn(
         return Ok(None);
     };
     let here = Here::look(db, config, &villager.village)?;
-    let visits = recorded(
-        db,
-        config,
-        contact,
-        &villager.role,
-        here.place(&villager.home),
-    )?;
+    let visits = recorded(db, config, &here, contact, villager.who())?;
     let telling = Telling::new(config, &here, &villager.id, &villager.home, &visits)?;
     let playing = telling.during(conversation)?;
-    let mut said = match text {
+    let said = match text {
         None => vec![],
         Some(_) => said(db, conversation, replaced)?,
     };
     let chosen = playing.chosen(&said);
-    let phrase = |id: &String| {
-        let line = config.phrasebook().line(&here.language, &here.variety, id);
-        line.map(str::to_owned)
+    let named = |cue: &Cue, answers: &[String]| {
+        let said = cue.line().map_or("", |line| &line.short);
+        let book = config.phrasebook();
+        let named = book.named(&here.language, &here.variety, said, answers);
+        named
+            .into_iter()
+            .map(|(meaning, text)| (meaning.to_owned(), text.to_owned()))
+            .collect()
     };
-    let direction = |(cue, answers): (Cue, Vec<String>)| Direction {
+    let direction = |(cue, answers): (Cue, Vec<String>), choice: bool| Direction {
+        named: named(&cue, &answers),
         cue,
-        answers: answers.iter().filter_map(phrase).collect(),
+        choice,
     };
     let purpose = match text {
         None => {
             let beat = playing.opening();
-            Purpose::First(direction((
-                Cue::Say(beat.say.clone()),
-                beat.answers.clone(),
-            )))
+            let say = (Cue::Say(playing.line(beat)), beat.answers.clone());
+            Purpose::First(direction(say, playing.wants_a_choice(&said, None)))
         }
         Some(text) => {
-            let length = visits
+            let ends = visits
                 .iter()
                 .find(|visit| visit.conversation == conversation)
-                .and_then(|visit| visit.length);
+                .map(Ends::from)
+                .unwrap_or_default();
             let learner = super::store::learner_id(db)?;
-            let goodbye_tip =
-                super::overland::tip_for_goodbye(db, config, &learner, &villager.village)?;
+            // Whoever is freed first knows somebody elsewhere.
+            let friend = if playing.rescues() {
+                super::overland::friend_elsewhere(db, config, &learner, &villager.village)?
+            } else {
+                None
+            };
+            let tells = friend.as_ref().map(|friend| &friend.tells);
             let after = Turn::ALL
                 .into_iter()
-                .map(|turn| (turn, direction(playing.next(&said, turn, length))))
+                .map(|turn| {
+                    let choice = playing.wants_a_choice(&said, Some(turn));
+                    (
+                        turn,
+                        direction(
+                            playing.next(&said, turn, turn.goes_on(), ends, tells),
+                            choice,
+                        ),
+                    )
+                })
                 .collect();
             let deciding = playing.deciding(&said);
             let options = deciding.iter().flat_map(|wish| &wish.options);
+            let (called, living) = villager.introduced(config, &here);
             let circumstances = Circumstances {
                 config,
                 here: &here,
-                villager: &villager.name,
-                living: occupation(config, &villager.id),
+                villager: &called,
+                living: &living,
                 home: &villager.home,
                 inside: playing.inside,
                 earlier: &ending(db, conversation, replaced, HEARD_LENGTH)?,
@@ -406,24 +483,27 @@ pub(crate) fn for_turn(
                 moment: circumstances.moment(text)?,
                 after,
                 names,
-                decision: deciding.map(|wish| wish.fact.replace("{choice}", "{item}")),
                 stuck: here.place(&villager.home).is_some_and(Place::closed),
-                goodbye_tip,
+                goodbye_tip: friend.map(|friend| friend.greets),
             }))
         }
     };
-    said.extend(text.map(|text| Message {
-        text: text.to_owned(),
-        turn: Turn::Answered,
-        deeds: vec![],
-        decided: None,
-    }));
     let before = visits
         .iter()
         .find(|visit| visit.replies > 0 && visit.conversation != conversation);
+    let learner = super::store::learner_id(db)?;
+    let spot = Spot {
+        learner: &learner,
+        language: &here.language,
+        variety: &here.variety,
+    };
     Ok(Some(Visit {
         purpose,
-        in_sentences: scenes::in_sentences(config, &here, &said),
+        asks: pace::now(db, config, spot, Some(conversation))?.asks,
+        address: config
+            .phrasebook()
+            .address(&here.language)
+            .map(str::to_owned),
         earlier: had(&visits, Some(conversation)),
         hearts: villager.friendship / config.behavioral_shaping().growth.friendship_xp_per_heart,
         remembered: before.map_or_else(
@@ -458,5 +538,5 @@ fn asks_for_wares(playing: &Playing<'_>, said: &[Message]) -> bool {
     let waits = said
         .last()
         .is_some_and(|message| matches!(message.turn, Turn::Request | Turn::Offer));
-    playing.asked(said).wares && !waits
+    playing.asked_for_wares(said) && !waits
 }

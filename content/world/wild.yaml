@@ -1,560 +1,1020 @@
 # yaml-language-server: $schema=../rust-schemas/wild.yaml
+# Who is met where a flag is planted anywhere in the wild: travelers who are held by Babel brambles.
+#
+# `land` says where each of them can be met: coast, plain, forest, mountain, desert, snow, river, or any. `prop` is the
+# picture beside them, from ui/src/features/world/art/things.ts, and `seen` is what it shows. Whoever walks up sees it, so
+# that is what the talk is about. `title` is what the learner reads before that, and `flag` is what the place is called
+# once it is free; both are interface text, translated like any other. `who` says in a few words who they are.
+#
+# What goes on is plain. They are at work, or on the way somewhere, the brambles hold them, and they want to go on. In
+# `beats` they show what is beside them, say that they cannot go and need help, where they are going or what they do, and
+# what comes first when they are free. `free` is what they do as the brambles let go. `later` is for whoever comes back:
+# three messages, and the last of them asks nothing, because the talk goes on with something else then.
+#
+# `say`, `short`, `free_short`, `answers` and `words` follow the rules at the top of stories.yaml. A traveler has three
+# words of their own at most, for all of their lines together.
 schema_version: 1
-revision: wild-2026-12-25.1
-# Wilderness travelers met when planting a flag anywhere on the overland map.
-# Adapted from docs/notes/town-game-transition/a-world-of-villages/people.yaml.
-# Each entry carries its terrain affinity, the name the flag takes once cleared,
-# the pixel-art prop drawn beside them (matching art/things.ts), what can be seen,
-# the beats while clearing the Babel brambles, and return-visit beats once free.
+revision: wild-2026-12-27.2
 travelers:
   - id: wild-kite
     land: [coast, plain, forest]
+    title: '{name}’s kite is up in a tree.'
     flag: The kite tree
-    who: whose kite is stuck in a tree
+    who: whose daughter’s kite is stuck in a tree
     prop: kite
     seen: a tree with a red kite caught in the upper branches
+    words: [kite]
     beats:
-      - say: Point up at the red kite caught in the tree behind the Babel brambles and ask whether they see it.
-        answers: [yes, over-there, no]
-      - say: Explain that the tree has your kite now, and ask whether you should climb up or wait for the wind.
-        answers: [ill-help, i-dont-know, yes]
-      - say: React playfully to their advice and mention that your shoes are not meant for climbing.
-        answers: [very-good, thank-you, yes]
-      - say: Laugh that the brambles are loosening while you talk, and ask if they have ever flown a kite.
-        answers: [yes, a-little, no]
+      - say: >-
+          Point up at the red kite in the tree. Say that the wind has taken it there. Ask whether the learner sees it.
+        short: 'Hello! My kite is up there. Do you see it?'
+        answers: ['yes', over-there, 'no']
+      - say: >-
+          Tell them your name. Say that you want to get the kite and go home, but the brambles hold you. Ask whether
+          they will help you, which only takes talking.
+        short: 'I cannot go to the tree. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that the kite belongs to your daughter, who is six years old and waits for it at home. Ask whether the
+          learner has children.
+        short: 'It is for my daughter. Do you have children?'
+        answers: ['yes', 'no']
+      - say: Say that a little wind would help the kite out of the tree. Ask whether there is any today.
+        short: 'We need some wind. Is there wind today?'
+        answers: ['yes', a-little, 'no']
+    free: Say that you can walk to the tree now, and that the kite has come loose. Thank them.
+    free_short: 'I have my kite again! Thank you!'
     later:
-      - say: Greet them cheerfully beneath the kite tree and mention that you climbed up and saw how the kite feels.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Mention that the wind took your hat while you waited, and ask what the weather feels like where they came from.
-        answers: [hot, cold, very-good]
-      - say: Thank them for stopping by the flag and say you will keep watching the sky.
-        answers: [goodbye, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that you have come here again with the kite, because the wind is so good, and that
+          it is in the same tree again. Ask whether the learner has a kite too.
+        short: 'Hello! My kite is up there again. Do you have one?'
+        answers: ['no', 'yes']
+      - say: >-
+          Say that there is no better place for a kite than this one, and that your daughter wants to come here every
+          week. Ask whether the learner likes the wind.
+        short: 'There is good wind here. Do you like the wind?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you will wait until the wind brings the kite down, as it did the last time.
+        short: 'I am waiting for the wind.'
   - id: wild-goat
     land: [mountain, desert, plain]
+    title: '{name}’s goat has climbed too high.'
     flag: The goat on the rock
-    who: with a goat that climbed too high
+    who: whose goat has climbed up on a rock
     prop: goat
-    seen: a white goat standing stubbornly on top of a tall boulder
+    seen: a white goat standing on top of a tall boulder
     beats:
-      - say: Tell them not to move—then clarify you mean the goat perched on top of the big rock behind the brambles.
-        answers: [yes, over-there, im-here]
-      - say: Explain she climbed up by herself and forgot the way down, and ask whether to call her or pretend to leave.
-        answers: [ill-help, i-dont-know, yes]
-      - say: Try their idea and report with surprise that the goat actually turned to look at you.
-        answers: [very-good, yes, a-little]
-      - say: Note that the brambles are shrinking and joke that this goat hates missing any conversation.
-        answers: [i-like-it, yes, thank-you]
+      - say: >-
+          Point at the white goat on top of the rock and say that it is yours. It has climbed up there and does not
+          come down. Ask whether the learner sees it.
+        short: 'Hello! My goat cannot come down. Do you see it?'
+        answers: ['yes', over-there, 'no']
+      - say: >-
+          Tell them your name. Say that you want to go home with the goat, but the brambles hold you. Ask whether they
+          will help you, which only takes talking.
+        short: 'I cannot go home without it. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that the goat comes for bread, and that you always have some in your bag. Ask whether the learner likes
+          goats.
+        short: 'I have bread for it. Do you like goats?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that your house is not far from here, and that the goat has to be at home before the night. Ask whether
+          it is late already.
+        short: 'My house is not far. Is it late now?'
+        answers: ['no', 'yes', a-little]
+    free: Say that you can walk to the rock now. You hold out the bread, and the goat comes down to you. Thank them.
+    free_short: 'My goat is coming to me! Thank you!'
     later:
-      - say: Wave from beside the boulder and say the goat came down for supper—and then climbed right back up.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Laugh that pretending to leave works every time, except now the goat pretends to leave too.
-        answers: [yes, very-good, i-like-it]
-      - say: Wish them a steady trail ahead and say you and the goat will hold this lookout.
-        answers: [goodbye, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that the goat is up on its rock again, and that it gives good milk. Ask whether the
+          learner likes it.
+        short: 'Hello again! Here is my goat. Do you like it?'
+        answers: [i-like-it, very-good, a-little, 'no']
+      - say: >-
+          Say that the goat climbs up there every day, because goats like to be high up, and that you do not call it
+          any more. Ask whether the learner likes mountains too.
+        short: 'It goes up there every day. Do you like mountains?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you are in no hurry and will wait here with some bread.
+        short: 'I am waiting here with some bread.'
   - id: wild-cart
     land: [plain, forest, river]
+    title: '{name}’s cart has lost a wheel.'
     flag: The cart with one wheel
-    who: whose melon cart lost a wheel
+    who: whose melon cart lost a wheel on the way to the market
     prop: cart
     seen: a wooden cart piled with melons, propped up on a stone where its second wheel was
+    words: [cart, wheel, melons]
     beats:
-      - say: Call out from beside the tilted melon cart and ask whether a wooden wheel rolled past them on the trail.
-        answers: [no, over-there, i-dont-know]
-      - say: Say the cart is full of heavy melons and ask whether to unload it or eat until it is light enough.
-        answers: [ill-help, yes, i-like-it]
-      - say: Joke that there are no small melons in the pile and ask if they are hungry after walking.
-        answers: [yes, a-little, no]
-      - say: Notice the brambles pulling back from the axle and thank them for keeping you company.
-        answers: [thank-you, very-good, yes]
+      - say: >-
+          Point at your cart, which stands on a stone where its second wheel was. Say that the wheel came off here,
+          and that you cannot find it. Ask whether the learner sees it.
+        short: 'Hello! I am looking for my wheel. Do you see it?'
+        answers: ['no', over-there, 'yes']
+      - say: >-
+          Tell them your name. Say that you are on the way to the market, but the cart does not move and the brambles
+          hold you. Ask whether they will help you, which only takes talking.
+        short: 'I cannot go to the market. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that the cart is full of melons, and that today is the best day to eat them. Ask whether the learner
+          likes fruit.
+        short: 'I have melons for the market. Do you like fruit?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Some brambles have let go. Say that the wheel was lying behind them all the time. Ask whether the learner
+          sees it now.
+        short: 'My wheel is there! Do you see it now?'
+        answers: ['yes', over-there, 'no']
+    free: >-
+      Say that you have the wheel, that you can put it back on the cart, and that you will be at the market today
+      after all. Thank them.
+    free_short: 'I have my wheel again! Thank you!'
     later:
-      - say: Greet them by the melon cart and joke that forty melons came out and forty-one somehow went back in.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Ask whether they prefer sweet fruit or warm bread when traveling between villages.
-        answers: [bread, i-like-it, yes]
-      - say: Offer them a quiet rest by the flag anytime they pass this way.
-        answers: [thank-you, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that the people at the market liked your melons, and that you have more of them
+          now. Ask whether the learner likes melons too.
+        short: 'Hello again! People like my melons. Do you like them?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that the old wheel has come off again on the way. Ask whether there is a village near here where you can
+          get a new one.
+        short: 'My cart has a bad wheel. Is a village near?'
+        answers: ['yes', its-near, 'no', i-dont-know]
+      - say: Say that you will buy a new wheel in the next village.
+        short: 'I can buy a new wheel tomorrow.'
   - id: wild-letter
     land: [any]
+    title: '{name} has one last letter to deliver.'
     flag: The last letter
-    who: with one mysterious letter left to deliver
+    who: who carries letters from village to village and has one left
     prop: mailbag
-    seen: a worn leather mailbag with one wax-sealed letter sticking out
+    seen: a worn leather mailbag with one sealed letter sticking out
+    words: [letters]
     beats:
-      - say: Call out eagerly holding a sealed letter and ask if they happen to have a green door.
-        answers: [no, i-dont-know, green]
-      - say: Say the envelope only reads 'To the green door' and ask whether to open it or keep looking for the door.
-        answers: [i-dont-know, ill-help, yes]
-      - say: Admit you are curious what is inside, and ask what color door they would pick for a house.
-        answers: [red, blue, green]
-      - say: Notice the brambles parting along the path and say maybe the right door is farther down the trail.
-        answers: [yes, over-there, very-good]
+      - say: Say that you carry letters from village to village, on foot. Ask whether the learner lives near here.
+        short: 'Hello! I bring letters. Do you live near here?'
+        answers: ['no', 'yes', i-am-from]
+      - say: >-
+          Tell them your name. Show them the last letter in your bag. Say that it has to be in the next village today,
+          but the brambles hold you. Ask whether they will help you, which only takes talking.
+        short: 'I cannot bring the last letter. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that the letter is from a son to his old mother, who waits for it every day. Ask whether the learner
+          writes letters too.
+        short: 'It is for an old woman. Do you write letters?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Some brambles have let go, and you can see the road again. Ask whether it is still far to the next village.
+        short: 'I see the road again. Is the village far?'
+        answers: ['yes', its-far, its-near, 'no', i-dont-know]
+    free: Say that you can walk again, and that the old mother will have her letter today. Thank them.
+    free_short: 'Now I can bring the last letter. Thank you!'
     later:
-      - say: Wave your mailbag and report you have found nine green doors so far—and stayed for supper at the fourth.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Ask whether they like receiving letters or hearing news in person.
-        answers: [yes, i-like-it, a-little]
-      - say: Say you will guard the flag until the last letter finds its owner.
-        answers: [goodbye, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that your bag was full when you set out, because people write to each other again.
+          Ask how the learner’s day has been.
+        short: 'Hello! I have many letters today. Is your day good?'
+        answers: [very-good, 'yes', a-little, 'no']
+      - say: >-
+          Say that the old mother was very happy about her letter and gave you some soup. Ask whether the learner’s
+          family is far away.
+        short: 'The old woman was very happy. Is your family far?'
+        answers: ['yes', its-far, 'no']
+      - say: Say that you have only one letter left for today.
+        short: 'I have only one letter now.'
   - id: wild-bird
     land: [forest, river]
+    title: '{name} is making houses for birds.'
     flag: The ladder in the woods
-    who: on a wooden ladder talking to a bird
+    who: who puts up small houses for birds in the trees
     prop: ladder
     seen: a tall wooden ladder leaning in the clearing with a bright bird perched on the top rung
+    words: [houses, ladder]
     beats:
-      - say: Whisper loudly from the ladder to speak up—quietly—so you do not startle the bird perched on top.
-        answers: [yes, im-here, a-little]
-      - say: Explain the bird repeats everything it hears, and ask whether you should teach it their name or your own.
-        answers: [my-name, yes, i-dont-know]
-      - say: Try saying a short greeting to the bird and laugh when it repeats it back clearly.
-        answers: [very-good, i-like-it, yes]
-      - say: Note that the brambles around the ladder are giving way and say the bird likes your voice.
-        answers: [thank-you, yes, very-good]
+      - say: >-
+          Say that you make small houses for birds and put them up in the trees here. Ask whether the learner likes
+          birds.
+        short: 'Hello! I am making houses for birds. Do you like birds?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Tell them your name. Say that you want to put up the next house, but the brambles hold you and you cannot
+          get to your ladder. Ask whether they will help you, which only takes talking.
+        short: 'I cannot go to my ladder. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Point at the bird on top of the ladder. Say that the house in your hand is for that one. Ask whether it is
+          too small.
+        short: 'This house is for that bird. Is it too small?'
+        answers: ['no', a-little, 'yes']
+      - say: Say that you come here every week and know every tree. Ask whether the learner likes it here.
+        short: 'I come here every week. Do you like it here?'
+        answers: ['yes', i-like-it, a-little, 'no']
+    free: Say that you can get to your ladder now. You climb up and put the house in the tree. Thank them.
+    free_short: 'Look, the house is in the tree now! Thank you!'
     later:
-      - say: Greet them from beside the ladder and joke that the whole forest knows their greeting now.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Say you answered twice today and both times it turned out to be the bird calling from a branch.
-        answers: [yes, i-like-it, very-good]
-      - say: Wave goodbye and say the bird will remember them next time they visit.
-        answers: [goodbye, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that birds live in almost all of your houses by now. Ask whether the learner sees
+          one of them.
+        short: 'Hello! Birds live in my houses. Do you see one?'
+        answers: ['yes', over-there, 'no']
+      - say: Point at the bird on the ladder. Say that it comes to you every time. Ask whether it is hungry.
+        short: 'One bird is on my ladder. Is it hungry?'
+        answers: ['yes', 'no', i-dont-know]
+      - say: Say that you always have a little bread in your bag for it.
+        short: 'I have some bread for it.'
   - id: wild-telescope
     land: [mountain, desert, plain, snow]
-    flag: The early telescope
-    who: who arrived way too early for the stars
+    title: '{name} has been looking at the stars.'
+    flag: The telescope
+    who: who comes here at night to look at the stars
     prop: telescope
     seen: a brass telescope set up on a wooden tripod pointed at the sky
+    words: [stars]
     beats:
-      - say: Call out from beside the telescope asking whether it is dark yet, because it still looks bright here.
-        answers: [no, by-day, by-night]
-      - say: Admit you came early to get the best spot for the stars, and ask whether they prefer the day or the night.
-        answers: [by-day, by-night, i-dont-know]
-      - say: Say you promise not to look straight at the sun and ask what they look for in the sky.
-        answers: [star, lights, i-dont-know]
-      - say: Notice the brambles receding from the tripod legs and say the view is already opening up.
-        answers: [very-good, yes, thank-you]
+      - say: >-
+          Point at your telescope. Say that you come here to look at the stars, because it is so dark here at night.
+          Ask whether the learner likes stars.
+        short: 'Hello! I am looking at the stars. Do you like stars?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Tell them your name. Say that you have been here since last night and want to go home, but the brambles hold
+          you. Ask whether they will help you, which only takes talking.
+        short: 'I cannot go home now. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that you live in the city, where the lights are so bright that you see no stars. Ask whether the learner
+          sees many of them at home.
+        short: 'At home I see no stars. Do you see many?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that the nights here are long, and that you always bring tea. Ask whether the learner likes tea.
+        short: 'I have tea for the night. Do you like tea?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can walk again, that you will sleep at home first, and that you will come back for the stars. Thank
+      them.
+    free_short: 'Now I can go home! Thank you!'
     later:
-      - say: Welcome them back to the telescope and laugh that the brightest star last night turned out to be a firefly.
-        answers: [very-good, i-like-it, star]
-      - say: Ask if the air feels clearer up here than back in the last village they visited.
-        answers: [yes, a-little, very-good]
-      - say: Invite them to look through the lens anytime they come past this flag.
-        answers: [thank-you, see-you-later]
-
+      - say: Be glad to see them. Show them a photo that you have taken of the stars here, and ask whether it is nice.
+        short: 'Hello! Look, a photo of the stars! Is it nice?'
+        answers: ['yes', very-good, a-little]
+      - say: >-
+          Say that you come here every week now, two hours each way. Ask whether the learner’s home is far from here.
+        short: 'I come here every week now. Is your home far?'
+        answers: ['yes', its-far, 'no', its-near]
+      - say: Say that you are staying for the night again.
+        short: 'I am staying here for the night.'
   - id: wild-boat
     land: [plain, river, desert]
+    title: '{name} has built a boat.'
     flag: The boat on dry land
-    who: who built a boat far from the water
+    who: who builds boats and has just finished one
     prop: drydock
     seen: a freshly painted red wooden boat resting on trestles on dry ground
     beats:
-      - say: Call out hopefully from beside the red boat on trestles and ask whether it is raining yet.
-        answers: [no, a-little, i-dont-know]
-      - say: Explain the boat is finished but the water is far away, and ask whether to push it or dig a canal.
-        answers: [ill-help, i-dont-know, yes]
-      - say: Joke that you only brought a very large spoon for digging, and ask if they like being on the water.
-        answers: [yes, a-little, no]
-      - say: Notice the brambles dropping away from the hull and say at least the paint looks bright now.
-        answers: [red, very-good, i-like-it]
+      - say: >-
+          Show them the red boat that you have just painted. Say that you build boats, and ask whether they like it.
+        short: 'Hello! This is my new boat. Do you like it?'
+        answers: [i-like-it, very-good, a-little, 'no']
+      - say: >-
+          Tell them your name. Say that the boat is ready and has to go to the water, but the brambles hold you. Ask
+          whether they will help you, which only takes talking.
+        short: 'It cannot go to the water. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: Say that the boat is for your brother, who lives from fishing. Ask whether the learner has a boat too.
+        short: 'It is for my brother. Do you have a boat?'
+        answers: ['no', 'yes']
+      - say: Say that a car is coming today to take the boat to the water. Ask whether the road is free.
+        short: 'A car is coming for it today. Is the road free?'
+        answers: ['yes', 'no', i-dont-know]
+    free: Say that the car can come now, and that the boat will be on the water today. Thank them.
+    free_short: 'My boat can go to the water now! Thank you!'
     later:
-      - say: Wave from the boat and report proudly that you moved it four whole steps closer to the water.
-        answers: [congratulations, very-good, i-like-it]
-      - say: Ask what color they would paint a boat if they built one of their own.
-        answers: [red, blue, green]
-      - say: Say you will save them a seat in the bow when the first big rain arrives.
-        answers: [thank-you, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that your brother has the first boat, and that this is already the next one. Ask
+          whether it is beautiful.
+        short: 'Hello again! This is a new boat. Is it beautiful?'
+        answers: ['yes', its-beautiful, a-little, 'no']
+      - say: Say that you need one more week until it is ready. Ask whether that is long.
+        short: 'I need one more week for it. Is that long?'
+        answers: ['no', a-little, 'yes']
+      - say: Say that the color has to dry now, so that you have time.
+        short: 'Now my boat is beautiful.'
   - id: wild-soup
     land: [any]
-    flag: The tea for fifty
-    who: brewing tea for fifty travelers
+    title: '{name} is making tea for travelers.'
+    flag: The tea stop
+    who: who makes tea for everybody who comes along the road
     prop: kettle
-    seen: a huge black kettle steaming merrily over a small campfire
+    seen: a huge black kettle steaming over a small campfire
     beats:
-      - say: Wave from behind the steaming kettle and ask right away whether they are thirsty.
-        answers: [yes, a-little, no]
-      - say: Say fifty people were coming before the brambles grew, and ask whether the tea needs sugar or another hour.
-        answers: [with-sugar, hot, tea]
-      - say: Laugh that your grandmother said sugar fixes everything, and ask if they prefer tea or coffee.
-        answers: [tea, coffee, chocolate]
-      - say: Notice the brambles loosening in the warm steam and say there is finally room to sit down.
-        answers: [thank-you, very-good, yes]
+      - say: >-
+          Point at your big kettle. Say that you make tea for the people who come along this road. Ask whether the
+          learner likes tea.
+        short: 'Hello! I have hot tea here. Do you like tea?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Tell them your name. Say that nobody can get through to you since the brambles are here, and that they hold
+          you too. Ask whether they will help you, which only takes talking.
+        short: 'But nobody can come to me. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that most people have walked since the morning when they get here. Ask whether the learner is tired too.
+        short: 'People walk all day on this road. Are you tired?'
+        answers: ['yes', im-tired, a-little, 'no']
+      - say: >-
+          Say that they will get a cup as soon as you can reach the cups. Ask how they drink their tea, with milk or
+          with sugar.
+        short: 'Soon you can drink tea. With milk or with sugar?'
+        answers: [with-milk, with-sugar, 'no']
+    free: Say that the road is free, and that people can come and drink tea again. Thank them.
+    free_short: 'The road is free! People can come again. Thank you!'
     later:
-      - say: Pour an imaginary cup from the huge kettle and joke that the tea has been steeping since yesterday.
-        answers: [tea, hot, i-like-it]
-      - say: Ask if they like their drinks hot or cold after a long walk.
-        answers: [hot, cold, tea]
-      - say: Tell them the fire will stay lit here whenever they need a warm stop.
-        answers: [thank-you, see-you-later]
-
+      - say: Be glad to see them. Say that the tea is hot, as on every day, and ask whether they want some.
+        short: 'Hello again! My tea is hot. Do you want some?'
+        answers: ['yes', please, a-little, 'no']
+      - say: >-
+          Say that many people stop here again and tell you where they are going. Ask whether the learner still has a
+          long way to go.
+        short: 'Many people come here now. Is your way long?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you are here with your kettle every day.
+        short: 'I am here every day.'
   - id: wild-umbrella
     land: [desert, plain]
+    title: '{name} is resting under an umbrella.'
     flag: The umbrella
-    who: holding an open umbrella under a clear sky
+    who: who is walking to the city and rests under a big umbrella
     prop: umbrella
-    seen: a bright red-and-white umbrella standing wide open in dry sunshine
+    seen: a big red-and-white umbrella standing wide open
+    words: [umbrella]
     beats:
-      - say: Look up from under the bright umbrella and ask if they just heard thunder.
-        answers: [no, i-dont-know, yes]
-      - say: Explain that if you close the umbrella it will surely rain, and ask whether to close it or keep the shade.
-        answers: [yes, no, i-dont-know]
-      - say: Say there is plenty of shade for two under it and ask if it feels hot out here today.
-        answers: [hot, a-little, no]
-      - say: Note the brambles shrinking back around the umbrella pole and thank them for talking.
-        answers: [thank-you, very-good, yes]
+      - say: >-
+          Say that you are walking to the city and have sat down here to rest. Ask whether the learner is on foot too.
+        short: 'Hello! I am walking to the city. Are you walking too?'
+        answers: ['yes', on-foot, 'no']
+      - say: >-
+          Tell them your name. Say that you fell asleep under your umbrella, and that the brambles were all around you
+          when you woke up. Ask whether they will help you, which only takes talking.
+        short: 'Now I cannot walk from here. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that your umbrella is good against the sun, because there is hardly a tree on this road. Ask whether the
+          learner has one too.
+        short: 'My umbrella is for the sun. Do you have one?'
+        answers: ['no', 'yes']
+      - say: >-
+          Say that you are on the way to your sister, who lives in the city and is waiting for you. Ask whether the
+          learner has a sister too.
+        short: 'I am going to my sister. Do you have a sister?'
+        answers: ['yes', 'no']
+    free: >-
+      Say that you can walk again. You close the umbrella, take your bag, and will see your sister soon. Thank them.
+    free_short: 'I can walk! I see my sister soon. Thank you!'
     later:
-      - say: Greet them from the shade and say yesterday five travelers and a lizard sat under this umbrella together.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Joke that it rained one single drop when you finally closed it.
-        answers: [yes, very-good, a-little]
-      - say: Wish them cool shade on the road ahead.
-        answers: [thank-you, goodbye]
-
+      - say: >-
+          Be glad to see them. Say that you have been to see your sister and are on the way home. Ask how the
+          learner’s day has been.
+        short: 'Hello! I was with my sister. Is your day good?'
+        answers: [very-good, 'yes', a-little, 'no']
+      - say: Say that the umbrella is good for rain as well. Ask whether there will be rain today.
+        short: 'The umbrella is for rain too. Will it rain today?'
+        answers: ['yes', 'no', i-dont-know]
+      - say: Say that you will sit here for an hour.
+        short: 'I can sit here for one hour.'
   - id: wild-bees
     land: [forest, plain, river]
+    title: '{name} is looking after bees.'
     flag: The beehive
-    who: tending a box of curious bees
+    who: who keeps bees and sells their honey at the market
     prop: hive
     seen: a painted wooden beehive buzzing softly with golden bees
+    words: [bees, honey]
     beats:
-      - say: Tell them gently to stand still because the bees are only curious and want to look at them.
-        answers: [yes, im-here, a-little]
-      - say: Joke that the bees think they might be a tall flower and ask what you should tell them.
-        answers: [yes, no, flowers]
-      - say: Say the bees seem happy with that answer and ask whether they like flowers or honey.
-        answers: [flowers, i-like-it, yes]
-      - say: Point out that the brambles are pulling back from the hive box as you talk.
-        answers: [very-good, thank-you, yes]
+      - say: >-
+          Point at the hive. Say that these are your bees, and that they are quite friendly. Ask whether the learner
+          likes honey.
+        short: 'Hello! These are my bees. Do you like honey?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Tell them your name. Say that the honey has to go to the market, but the brambles hold you. Ask whether they
+          will help you, which only takes talking.
+        short: 'I cannot go to the market. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that the bees fly far for their flowers and come home in the evening. Ask whether the learner sees
+          flowers near here.
+        short: 'My bees are looking for flowers. Do you see some?'
+        answers: ['yes', over-there, 'no']
+      - say: Say that you work with the bees every day, and that they know you. Ask whether the learner works too.
+        short: 'I work with bees every day. Do you work too?'
+        answers: ['yes', a-little, 'no']
+    free: Say that you can pack up the honey now and go to the market with it. Thank them.
+    free_short: 'Now my honey can go to the market! Thank you!'
     later:
-      - say: Greet them quietly beside the hive and say the bees have decided they are a friendly small tree.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Ask if the villages nearby have gardens with plenty of flowers.
-        answers: [yes, flowers, i-dont-know]
-      - say: Wave goodbye and say the bees will remember their voice.
-        answers: [goodbye, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that the bees have found many flowers, and that there is new honey today. Ask
+          whether the learner wants to try some.
+        short: 'Hello! I have new honey today. Do you want some?'
+        answers: ['yes', please, 'no']
+      - say: >-
+          Say that you have kept some of the honey for yourself, and that you put it in your tea. Ask whether the
+          learner drinks tea too.
+        short: 'I like tea with honey. Do you drink tea too?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that the bees need nobody at the moment, so that you can sit down for a while.
+        short: 'My bees work, and I sit here.'
   - id: wild-drum
     land: [any]
-    flag: The drum that is answered
-    who: listening to an echo with a painted drum
+    title: '{name} is on the way to a party.'
+    flag: The drum
+    who: who is on the way to a party with a painted drum
     prop: drum
     seen: a brightly painted hand drum resting on a stump
+    words: [drum]
     beats:
-      - say: Tap the drum and ask excitedly whether they heard someone tapping right back from the trees.
-        answers: [yes, a-little, no]
-      - say: Say every time you tap three beats, three come back, and ask whether to play music loud or soft.
-        answers: [music, a-little, yes]
-      - say: Try a quick rhythm and grin when a matching rhythm answers from somewhere nearby.
-        answers: [very-good, music, i-like-it]
-      - say: Notice the brambles loosening with every beat and ask if they enjoy music.
-        answers: [music, yes, i-like-it]
+      - say: >-
+          Say that you are on the way to a party, where you are going to play the drum. Ask whether the learner likes
+          music.
+        short: 'Hello! I am going to a party. Do you like music?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Tell them your name. Say that the party begins soon, but the brambles hold you here. Ask whether they will
+          help you, which only takes talking.
+        short: 'But now I cannot go there. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Show them your painted drum. Say that it was your father’s, and that he taught you how to play. Ask whether
+          the learner can play too.
+        short: 'This drum is from my father. Can you play it?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that the party is for your brother, who is twenty years old today. Ask whether the learner has a brother
+          too.
+        short: 'My brother is twenty today. Do you have a brother?'
+        answers: ['yes', 'no']
+    free: >-
+      Say that you can go on now, and that there will be music at the party after all. You take your drum, and thank
+      them.
+    free_short: 'Now I can go to the party! Thank you!'
     later:
-      - say: Smile beside the drum and confess the mysterious drummer turned out to be a woodpecker—and you are still friends.
-        answers: [very-good, music, i-like-it]
-      - say: Say yesterday the woodpecker started the rhythm first.
-        answers: [yes, very-good, music]
-      - say: Tap a cheerful farewell beat as they head back to the trail.
-        answers: [goodbye, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that the party lasted until the morning, and that you are on the way home. Ask
+          whether the learner is tired too.
+        short: 'Hello again! The party was long. Are you tired too?'
+        answers: ['yes', im-tired, a-little, 'no']
+      - say: >-
+          Say that you like to play the drum out here, where it is not too loud for anybody. Ask whether it is too
+          loud for the learner.
+        short: 'I play my drum every day. Is it too loud?'
+        answers: ['no', a-little, 'yes']
+      - say: Say that you are going to play in the city tomorrow.
+        short: 'I can play in the city tomorrow.'
   - id: wild-snowman
     land: [snow]
+    title: A snowman is wearing {name}’s scarf.
     flag: The snowman
     who: whose red scarf a snowman is wearing
     prop: snowman
     seen: a round snowman wearing a bright red scarf in the clearing
+    words: [snowman, scarf]
     beats:
-      - say: Shiver cheerfully beside the snowman and ask whether they are cold out here in the snow.
-        answers: [cold, a-little, no]
-      - say: Explain you lent the snowman your red scarf for a minute and it looks great on him, and ask whether to take it back.
-        answers: [no, yes, red]
-      - say: Laugh that red really is his color and ask if they prefer hot tea or hot chocolate in the cold.
-        answers: [tea, chocolate, hot]
-      - say: Notice the brambles melting back from the snowy clearing as you talk.
-        answers: [very-good, thank-you, yes]
+      - say: >-
+          Say that you have made this snowman with your children, who have gone home already. Ask whether the learner
+          likes it.
+        short: 'Hello! This is our snowman. Do you like it?'
+        answers: [i-like-it, very-good, a-little, 'no']
+      - say: >-
+          Tell them your name. Say that you are cold and want to go home too, but the brambles hold you. Ask whether
+          they will help you, which only takes talking.
+        short: 'I am cold and cannot go home. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that the red scarf on the snowman is yours. Your children put it on him, and now you miss it. Ask
+          whether the learner sees it.
+        short: 'The snowman has my red scarf. Do you see it?'
+        answers: ['yes', over-there, 'no']
+      - say: >-
+          Say that there is hot chocolate at home, and that you will drink some first of all. Ask whether the learner
+          likes chocolate.
+        short: 'At home there is hot chocolate. Do you like chocolate?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can walk again, and that the scarf can stay here, because the children like it so much. Thank
+      them.
+    free_short: 'Now I can go home. Thank you!'
     later:
-      - say: Wave from next to the snowman and say you decided to share the scarf—he wears it by day and you by night.
-        answers: [by-day, by-night, very-good]
-      - say: Ask if the roads farther south are any warmer.
-        answers: [hot, cold, i-dont-know]
-      - say: Wish them warm trails ahead.
-        answers: [thank-you, goodbye]
-
+      - say: >-
+          Be glad to see them. Say that there is new snow, and that your children come here every day. Ask whether the
+          learner likes snow.
+        short: 'Hello again! It is cold today. Do you like snow?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that the snowman still has your scarf, by day and by night, and that it is too cold here without one.
+          Ask whether the learner has a scarf.
+        short: 'The snowman has my scarf. Do you have a scarf?'
+        answers: ['yes', 'no']
+      - say: Say that you have a new scarf now, a warm one.
+        short: 'I have a new one now.'
   - id: wild-ice
     land: [snow]
+    title: '{name} is fishing on the ice.'
     flag: The hole in the ice
-    who: fishing through a tiny hole in the ice
+    who: who is fishing through a hole in the ice
     prop: icehole
-    seen: a neat little round hole cut in the ice with a wooden fishing rod beside it
+    seen: a neat round hole cut in the ice with a wooden fishing rod beside it
     beats:
-      - say: Whisper to walk softly across the ice because the fish below can hear footsteps.
-        answers: [yes, im-here, fish]
-      - say: Say there is a huge fish down there and a tiny hole, and ask whether to make a bigger hole or wait for a smaller fish.
-        answers: [fish, i-dont-know, ill-help]
-      - say: Joke that patience is the hardest part of fishing and ask if they like fish.
-        answers: [fish, yes, no]
-      - say: Notice the brambles retreating from the ice bank and thank them for keeping quiet company.
-        answers: [thank-you, very-good, yes]
+      - say: Say that you fish here on the ice every winter. Ask whether the learner likes fish.
+        short: 'Hello! I am fishing on the ice. Do you like fish?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Tell them your name. Say that you have caught enough for today and want to go home, but the brambles hold
+          you. Ask whether they will help you, which only takes talking.
+        short: 'I cannot go home with my fish. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that your family is waiting for the fish at home, and that they are hungry. Ask whether the learner
+          cooks fish too.
+        short: 'My family is hungry at home. Do you cook fish?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you will cook as soon as you are at home. Ask what goes well with fish, rice or bread.
+        short: 'What is good with fish: rice or bread?'
+        answers: [rice, bread]
+    free: >-
+      Say that you can walk home over the ice with your fish, and that there will be a good meal for all of you. Thank
+      them.
+    free_short: 'I can go home with my fish now! Thank you!'
     later:
-      - say: Greet them by the ice hole and laugh that the big fish went home so you asked for its little brother.
-        answers: [fish, very-good, i-like-it]
-      - say: Ask if they have seen any harbor villages on their travels.
-        answers: [yes, no, over-there]
-      - say: Wave softly so you do not scare the fish.
-        answers: [goodbye, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that you have been sitting here for hours and have not caught a single fish today.
+          Ask whether the learner goes fishing too.
+        short: 'Hello! I have no fish today. Do you fish too?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you like to sit here all the same, because it is so quiet on the ice. Ask whether the learner likes
+          that too.
+        short: 'It is very quiet here. Do you like that?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you will wait for one more hour.
+        short: 'I am waiting for one more hour.'
   - id: wild-bottle
     land: [coast]
+    title: '{name} has found a letter in a bottle.'
     flag: The bottle on the beach
-    who: who found a message in a glass bottle
+    who: who has found a letter in a bottle on the beach
     prop: bottle
     seen: a green glass bottle with a rolled note inside resting on the sand
+    words: [bottle]
     beats:
-      - say: Hold up the green glass bottle excitedly and say it washed ashore right beside the brambles this morning.
-        answers: [very-good, over-there, yes]
-      - say: Explain the note inside asks how everyone is doing here, and ask what you should write back.
-        answers: [im-fine, very-good, hot]
-      - say: Say sending a message across the sea feels like magic and ask if they enjoy the coast.
-        answers: [yes, i-like-it, a-little]
-      - say: Point out that the brambles on the beach are shrinking back toward the dunes.
-        answers: [very-good, thank-you, yes]
+      - say: >-
+          Show them the green bottle that you have found on the beach. There is a letter in it, and you have just read
+          it. Ask whether the learner can read it too.
+        short: 'Hello! This bottle has a letter. Can you read it?'
+        answers: [a-little, 'yes', 'no']
+      - say: >-
+          Tell them your name. Say that you want to go home and answer the letter, but the brambles hold you here on
+          the beach. Ask whether they will help you, which only takes talking.
+        short: 'I cannot go home with it. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that a child has written it, in a country far away, and that it was in the sea for two years. Ask
+          whether the learner’s country is far away too.
+        short: 'It is from a far country. Is your country far?'
+        answers: ['yes', its-far, i-am-from, 'no']
+      - say: >-
+          Say that the child would like to get an answer, and that you will write one as soon as you are at home. Ask
+          whether it needs a photo of you.
+        short: 'I am writing a letter too. Does it need a photo?'
+        answers: ['yes', 'no', i-dont-know]
+    free: Say that you can go home now and write to the child today. Thank them.
+    free_short: 'Now I can go home and write. Thank you!'
     later:
-      - say: Greet them along the shore and say you sent the bottle back out with a friendly reply inside.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Ask if they think someone across the ocean will read it tomorrow.
-        answers: [yes, tomorrow, i-dont-know]
-      - say: Wish them smooth sailing and fair winds.
-        answers: [thank-you, goodbye]
-
+      - say: >-
+          Be glad to see them. Show them the letter that you have written to the child in the other country. Ask
+          whether the learner can read it.
+        short: 'Hello! Here is my letter. Can you read it?'
+        answers: [a-little, 'yes', 'no']
+      - say: >-
+          Put the letter into the bottle. Say that you are giving it back to the sea, and that it takes some wind for
+          that. Ask whether there is any today.
+        short: 'The bottle can go to the sea again. Is there wind?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that it has a long way to go, and that you will look for an answer here every day.
+        short: 'It goes far from here.'
   - id: wild-door
     land: [forest, plain, desert]
+    title: '{name} is building a house.'
     flag: The standing door
-    who: standing beside a teal door with no house
+    who: who is building a house and has begun with the door
     prop: door
-    seen: a freestanding stone-framed teal wooden door with no house attached to it
+    seen: a teal wooden door in a stone frame, with no walls around it yet
     beats:
-      - say: Knock politely on the freestanding teal door and ask whether they think anyone is on the other side.
-        answers: [no, i-dont-know, who-is-it]
-      - say: Explain you found the door standing alone in the brambles and ask whether to walk through it or walk around it.
-        answers: [yes, no, i-dont-know]
-      - say: Step through the frame and grin that both sides look the same, only nicer with company.
-        answers: [very-good, i-like-it, yes]
-      - say: Notice the brambles releasing the threshold and say maybe a house will grow around it someday.
-        answers: [yes, very-good, thank-you]
+      - say: >-
+          Say that you are building a house here, and that the door is ready first. Ask whether the learner likes it.
+        short: 'Hello! I am making a house. Do you like the door?'
+        answers: [i-like-it, very-good, a-little, 'no']
+      - say: >-
+          Tell them your name. Say that the stones for the walls are here too, but the brambles hold you and you
+          cannot work. Ask whether they will help you, which only takes talking.
+        short: 'But now I cannot work here. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: Say that the house is for your family, six people in all. Ask whether the learner’s family is big too.
+        short: 'It is for my family. Is your family big?'
+        answers: ['yes', small, 'no']
+      - say: >-
+          Say that you will build the kitchen first of all, because everybody sits there anyway. Ask whether it should
+          be big or small.
+        short: 'First I make the kitchen. Big or small?'
+        answers: [big, small]
+    free: Say that you can get to your stones again, and that you will begin with the kitchen today. Thank them.
+    free_short: 'I can work again! The kitchen comes first. Thank you!'
     later:
-      - say: Open the freestanding door to welcome them properly and laugh that manners still count outdoors.
-        answers: [welcome, very-good, thank-you]
-      - say: Ask if they have seen anything stranger out in the wilderness.
-        answers: [yes, no, a-little]
-      - say: Close the door gently behind you as you wish them well.
-        answers: [goodbye, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that you are working on the kitchen now, but that it goes slowly and one still sees
+          nothing but the door. Ask whether the learner likes to cook.
+        short: 'Hello! I work on the kitchen now. Do you cook?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you work on the house every day, also when it is hot or when it rains. Ask whether that is too
+          much.
+        short: 'I work here every day. Is that too much?'
+        answers: ['no', a-little, 'yes']
+      - say: Say that they can come in as soon as there is a room behind the door.
+        short: 'Soon you can come in!'
   - id: wild-map
     land: [any]
-    flag: The upside-down map
-    who: arguing with a paper map on a folding table
+    title: '{name} is looking for the way.'
+    flag: The map table
+    who: who is looking for the way on a paper map
     prop: map
     seen: a wide paper map spread across a low wooden table with red ink marks
     beats:
-      - say: Wave from over the map table and ask whether north is over there or behind you.
-        answers: [over-there, i-dont-know, yes]
-      - say: Admit the map looks much clearer upside down, and ask if they ever get lost while exploring.
-        answers: [yes, a-little, no]
-      - say: Mark a cheerful dot on the paper for this clearing and ask where they are headed next.
-        answers: [over-there, i-dont-know, today]
-      - say: Notice the brambles clearing from the map table and thank them for pointing the way.
-        answers: [thank-you, very-good, yes]
+      - say: >-
+          Say that you are on the way to the city, and that this road is not on your map. Ask whether it is still far.
+        short: 'Hello! I am looking for the city. Is it far?'
+        answers: ['yes', its-far, its-near, 'no', i-dont-know]
+      - say: >-
+          Tell them your name. Say that the brambles have grown over the way and hold you here. Ask whether they will
+          help you, which only takes talking.
+        short: 'The brambles are in my way. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: Put your finger on the map, where you think that you are. Ask whether that is right.
+        short: 'Look at my map. Are we here?'
+        answers: ['yes', 'no', i-dont-know]
+      - say: Some brambles have let go, and there is a road behind them. Ask whether that is the way to the city.
+        short: 'There is a road now. Is that the way?'
+        answers: ['yes', 'no', i-dont-know]
+    free: Say that you can see the road and a sign now, so you know the way. You fold your map, and thank them.
+    free_short: 'Now I know the way! Thank you!'
     later:
-      - say: Greet them over the map table and say your flag is now the neatest mark on the whole page.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Ask if the villages they freed lately are all nearby.
-        answers: [yes, a-little, over-there]
-      - say: Wish them clear roads and good landmarks ahead.
-        answers: [thank-you, goodbye]
-
+      - say: >-
+          Be glad to see them. Say that you have been to the city and that you liked it. Ask whether the learner knows
+          it.
+        short: 'Hello! I was in the city. Do you know it?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you are walking on from here, and that your map is twenty years old. Ask whether the learner has a
+          map too.
+        short: 'My map is very old. Do you have a map?'
+        answers: ['yes', 'no']
+      - say: Say that you ask people for the way now, because they know it better than your map.
+        short: 'People help me with the way.'
   - id: wild-suitcase
     land: [plain, mountain, coast]
+    title: '{name} has packed far too much.'
     flag: The heavy suitcase
-    who: resting on a sticker-covered suitcase
+    who: who is on the way to visit family, with a heavy suitcase
     prop: suitcase
     seen: a leather suitcase covered in bright travel stickers sitting by the trail
+    words: [suitcase]
     beats:
-      - say: Sit on the leather suitcase and ask if they have ever packed far too much for a short trip.
-        answers: [yes, a-little, no]
-      - say: Confess half the suitcase is filled with extra bread and tea, and ask what they always carry.
-        answers: [bread, tea, i-dont-know]
-      - say: Laugh that at least the suitcase makes a fine chair while waiting for the brambles to open.
-        answers: [very-good, i-like-it, yes]
-      - say: Notice the brambles letting go along the trail and say the suitcase already feels lighter.
-        answers: [very-good, thank-you, yes]
+      - say: >-
+          Point at your suitcase. Say that you are on a long trip and have packed far too much. Ask whether the
+          learner has a suitcase too.
+        short: 'Hello! My suitcase is very big. Do you have one?'
+        answers: ['yes', small, 'no']
+      - say: >-
+          Tell them your name. Say that you are on the way to your daughter, but the brambles hold you here. Ask
+          whether they will help you, which only takes talking.
+        short: 'I cannot go to my daughter. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that half of the suitcase is food for her, because she works so much and never cooks. Ask what the
+          learner likes better, cheese or cake.
+        short: 'I bring her cheese and cake. What do you like?'
+        answers: [cheese, cake, i-dont-know]
+      - say: Say that your train goes in an hour. Ask whether the station is far from here.
+        short: 'The train goes in an hour. Is the station far?'
+        answers: ['yes', its-far, its-near, 'no', i-dont-know]
+    free: >-
+      Say that you can go on now, that you will still get your train, and that your daughter will be happy. Thank
+      them.
+    free_short: 'I can go to my daughter now! Thank you!'
     later:
-      - say: Greet them from the suitcase and say you traded half your extra bread for good stories.
-        answers: [bread, very-good, i-like-it]
-      - say: Ask whether they travel light or bring gifts for everyone they meet.
-        answers: [for-you, a-little, yes]
-      - say: Wish them light steps on the path ahead.
-        answers: [thank-you, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that you have been with your daughter for a week and are on the way home. Ask
+          whether the learner’s family is far away.
+        short: 'Hello! I was with my daughter. Is your family far?'
+        answers: ['yes', its-far, 'no']
+      - say: >-
+          Say that she has given you so much to eat for the way home that the suitcase is full again. Ask whether the
+          learner wants an apple.
+        short: 'My suitcase is full again. Do you want an apple?'
+        answers: ['yes', please, 'no']
+      - say: Say that your train goes in two hours.
+        short: 'My train goes in two hours.'
   - id: wild-hammock
     land: [forest, coast, plain]
+    title: '{name} is lying in a hammock.'
     flag: The striped hammock
-    who: swaying in a brightly striped hammock
+    who: who walks from town to town and sleeps in a hammock
     prop: hammock
     seen: a colorful red, gold, and teal hammock tied between two wooden posts
     beats:
-      - say: Wave lazily from the striped hammock and ask if they have time to slow down for a minute.
-        answers: [yes, a-little, no]
-      - say: Say you hung the hammock just before the brambles curled around the posts, and ask what helps them relax.
-        answers: [music, tea, i-like-it]
-      - say: "Point out the bright stripes and ask which color they notice first: red, gold, or blue."
-        answers: [red, blue, orange]
-      - say: Notice the brambles dropping away from the posts and say talking made the afternoon fly by.
-        answers: [very-good, thank-you, yes]
+      - say: >-
+          Say that this hammock is your bed for today. You sleep wherever it is nice. Ask whether the learner is tired
+          too.
+        short: 'Hello! This is my bed for today. Are you tired?'
+        answers: ['yes', im-tired, a-little, 'no']
+      - say: >-
+          Tell them your name. Say that you wanted to walk on long ago, but the brambles have grown around the hammock
+          and hold you. Ask whether they will help you, which only takes talking.
+        short: 'I want to walk, but I cannot. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that you have been on foot for three weeks, always from one town to the next. Ask whether the learner
+          walks much too.
+        short: 'I walk from town to town. Do you walk much?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you have not eaten anything today, and that this comes first when you are free. Ask whether there
+          is a shop near here.
+        short: 'First I want to eat. Is there a shop here?'
+        answers: ['yes', its-near, 'no', i-dont-know]
+    free: Say that you can get up at last, and that you are going to buy some bread first of all. Thank them.
+    free_short: 'I can walk! First I buy some bread. Thank you!'
     later:
-      - say: Greet them from the hammock and say the breeze here is still the best in the region.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Ask whether today has been a busy day or a quiet one.
-        answers: [today, a-little, very-good]
-      - say: Invite them back whenever they need a quiet pause.
-        answers: [thank-you, goodbye]
-
+      - say: >-
+          Be glad to see them. Say that you liked this place so much that you are sleeping here again. Ask whether it
+          is too cold for that today.
+        short: 'Hello again! I can sleep here today. Is it too cold?'
+        answers: ['no', a-little, 'yes']
+      - say: Say that one hears only the wind here. Ask whether the learner likes it quiet too.
+        short: 'It is very quiet here. Do you like that?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you are walking on tomorrow.
+        short: 'I am walking again tomorrow.'
   - id: wild-horn
     land: [mountain, snow]
+    title: '{name} is calling the goats.'
     flag: The mountain horn
-    who: testing echoes with a long wooden horn
+    who: who calls the goats home with a long wooden horn
     prop: horn
     seen: a long carved wooden alpine horn resting on a forked stick
+    words: [horn]
     beats:
-      - say: Lower the long wooden horn and ask if they heard the note echo across the valley.
-        answers: [yes, a-little, no]
-      - say: Say you are trying to call the next village over the ridge, and ask if they like high mountain air.
-        answers: [yes, cold, i-like-it]
-      - say: Smile that a friendly voice carries even farther than a horn across the brambles.
-        answers: [very-good, yes, thank-you]
-      - say: Notice the brambles retreating down the slope and say the ridge trail is nearly clear.
-        answers: [very-good, over-there, yes]
+      - say: >-
+          Point at your long horn. Say that you call your goats home with it every evening, and that they know its
+          sound. Ask whether the learner sees them.
+        short: 'Hello! My goats know this horn. Do you see them?'
+        answers: ['no', 'yes', over-there]
+      - say: >-
+          Tell them your name. Say that the goats are on the other side of the mountain, too far away to hear the
+          horn, and that you want to go to them, but the brambles hold you. Ask whether they will help you, which only
+          takes talking.
+        short: 'I cannot go to my goats. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that you have twenty goats, and that you know each of them by its name. Ask whether the learner has
+          goats too.
+        short: 'I have twenty goats. Do you have goats too?'
+        answers: ['no', 'yes']
+      - say: Say that you make cheese from their milk. Ask whether the learner likes cheese.
+        short: 'I make cheese from the milk. Do you like cheese?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can go to your goats now. You play one long note, and the first ones are already coming. Thank
+      them.
+    free_short: 'Look, my goats are coming! Thank you!'
     later:
-      - say: Greet them beside the horn and say a village down in the valley finally answered back this morning.
-        answers: [congratulations, very-good, i-like-it]
-      - say: Ask whether they prefer mountain paths or flat valley roads.
-        answers: [i-like-it, a-little, yes]
-      - say: Sound a short farewell note across the hills.
-        answers: [goodbye, see-you-later]
-
+      - say: Be glad to see them. Say that all your goats are at home. Ask how the learner’s day has been.
+        short: 'Hello! The goats are at home. Is your day good?'
+        answers: [very-good, 'yes', a-little, 'no']
+      - say: >-
+          Say that you play the horn every evening, and that people hear it in the village. Ask whether it is too
+          loud.
+        short: 'I play the horn every evening. Is that too loud?'
+        answers: ['no', a-little, 'yes']
+      - say: Say that you will make cheese this evening.
+        short: 'I make some cheese in the evening.'
   - id: wild-crabs
     land: [coast]
-    flag: The crab race
-    who: refereeing a race between two crabs
+    title: '{name} is watching the crabs on the beach.'
+    flag: The crab beach
+    who: who is writing a book about crabs
     prop: crabs
-    seen: a red crab and a blue crab facing a line drawn in the sand
+    seen: a red crab and a blue crab beside a line drawn in the sand
+    words: [crabs]
     beats:
-      - say: "Point down at the sand line and ask which crab they think will win: the red one or the blue one."
-        answers: [red, blue, i-dont-know]
-      - say: Laugh that both crabs keep walking sideways instead of forward, and ask if they have seen the ocean today.
-        answers: [yes, today, no]
-      - say: Report that their chosen crab just took one brave step toward the finish line.
-        answers: [congratulations, very-good, yes]
-      - say: Notice the brambles pulling back from the shore and say the beach looks bright again.
-        answers: [very-good, thank-you, yes]
+      - say: >-
+          Point at the two crabs in the sand, a red one and a blue one. Say that one does not see a blue one every
+          day. Ask whether the learner sees it.
+        short: 'Hello! Look, two crabs! Do you see the blue one?'
+        answers: ['yes', over-there, 'no']
+      - say: >-
+          Tell them your name. Say that you want to go down to the water and look for more of them, but the brambles
+          hold you. Ask whether they will help you, which only takes talking.
+        short: 'I cannot look for more crabs. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that crabs are your work, because you are writing a book about them. Ask whether the learner likes the
+          sea.
+        short: 'Crabs are my work. Do you like the sea?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Point at the line in the sand. Say that the water comes up to it in the evening, and that the crabs go home
+          then. Ask whether it is late already.
+        short: 'The water comes here in the evening. Is it late?'
+        answers: ['no', a-little, 'yes']
+    free: Say that you can go down to the water now, and that the crabs are going the same way. Thank them.
+    free_short: 'Now I can go to the water. Thank you!'
     later:
-      - say: Wave from the sand line and laugh that the race ended in a tie because both crabs took a nap.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Ask whether they like bright sunny weather at the beach.
-        answers: [yes, hot, i-like-it]
-      - say: Wish them a good walk along the coast.
-        answers: [goodbye, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that the two crabs are at the same place again today. Ask whether the learner sees
+          them.
+        short: 'Hello! The crabs are here again. Do you see them?'
+        answers: ['yes', over-there, 'no']
+      - say: >-
+          Say that both of them are still young and will be three times as big one day. Ask whether the learner likes
+          crabs.
+        short: 'They are very small. Do you like crabs?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you write down everything that you see here.
+        short: 'I am writing it in my book.'
   - id: wild-dough
     land: [plain, forest, desert]
+    title: '{name} is baking bread.'
     flag: The rising dough
-    who: watching bread dough rise way too fast
+    who: who bakes bread for the next village
     prop: dough
     seen: a blue ceramic bowl overflowing with a huge mound of rising bread dough
+    words: [oven]
     beats:
-      - say: Point in amazement at the overflowing bowl of dough and ask whether it looks bigger than a minute ago.
-        answers: [yes, very-good, bread]
-      - say: Explain you mixed bread dough before the brambles arrived and now it will not stop rising, and ask if they like warm bread.
-        answers: [bread, yes, i-like-it]
-      - say: Joke that there will be enough loaves for the entire trail once you bake it.
-        answers: [bread, thank-you, very-good]
-      - say: Notice the brambles receding as you talk and say the oven stone is almost free.
-        answers: [very-good, yes, bread]
+      - say: >-
+          Point at the bowl of dough. Say that you bake bread for the next village every day. Ask whether the learner
+          is hungry.
+        short: 'Hello! I am making bread for the village. Are you hungry?'
+        answers: ['yes', im-hungry, a-little, 'no']
+      - say: >-
+          Tell them your name. Say that the dough is ready, but the brambles hold you and you cannot get to your oven.
+          Ask whether they will help you, which only takes talking.
+        short: 'I cannot go to my oven. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that the dough goes on growing while you wait, and that the bowl is too small for it by now. Ask whether
+          the learner sees it.
+        short: 'The bread is growing and growing. Do you see it?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that the bread is ready an hour after you get to the oven. Ask what the learner likes with it, cheese or
+          soup.
+        short: 'What do you like with bread: cheese or soup?'
+        answers: [cheese, soup]
+    free: Say that you can get to your oven now, and that the village will have its bread today. Thank them.
+    free_short: 'The bread goes in the oven now! Thank you!'
     later:
-      - say: Greet them with a proud smile and say the dough baked into six giant loaves—and they tasted wonderful.
-        answers: [bread, very-good, congratulations]
-      - say: Ask if they prefer bread plain or with coffee or tea.
-        answers: [coffee, tea, bread]
-      - say: Wave goodbye and say you will save them a warm slice next time.
-        answers: [thank-you, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that you are baking again, and that today it is a little more, because the village
+          has guests. Ask whether the learner is hungry.
+        short: 'Hello again! I make bread again. Are you hungry?'
+        answers: ['yes', im-hungry, a-little, 'no']
+      - say: >-
+          Say that the oven is hot now. Your mother taught you how to bake. Ask whether the learner makes bread too.
+        short: 'The oven is hot now. Do you make bread too?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that the bread is ready soon, and that the village is waiting for it.
+        short: 'The bread is ready soon.'
   - id: wild-raft
     land: [river, coast]
+    title: '{name} is tying a raft together.'
     flag: The cedar raft
-    who: tying together a small wooden raft
+    who: who is building a raft to get home
     prop: raft
-    seen: a sturdy log raft tied with rope beside the water's edge
+    seen: a sturdy log raft tied with rope beside the water’s edge
+    words: [raft]
     beats:
-      - say: Look up from tying knots on the log raft and ask if the rope looks strong enough to cross.
-        answers: [yes, a-little, i-dont-know]
-      - say: Explain you want to ferry news down the river once the brambles clear, and ask if they like rivers.
-        answers: [yes, i-like-it, a-little]
-      - say: Smile and say the current looks calm today and good for traveling.
-        answers: [today, very-good, yes]
-      - say: Notice the brambles letting go of the bank and say the raft can finally float free.
-        answers: [very-good, thank-you, yes]
+      - say: >-
+          Show them the raft that you are tying together. Say that you want to go home on it. Ask whether it looks
+          good.
+        short: 'Hello! I am going home on this raft. Is it good?'
+        answers: ['yes', very-good, a-little, 'no']
+      - say: >-
+          Tell them your name. Say that the raft is ready, but the brambles hold you and you cannot get to the water.
+          Ask whether they will help you, which only takes talking.
+        short: 'I cannot go to the water. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say that no road goes to your village, only the water. Ask whether the learner’s village is far from here.
+        short: 'My village is on the water. Is your village far?'
+        answers: ['yes', its-far, its-near, 'no']
+      - say: Say that it takes you two hours on the water to get home. Ask whether it is late already.
+        short: 'It is two hours on the water. Is it late?'
+        answers: ['no', a-little, 'yes']
+    free: Say that the raft is on the water and holds you, and that you will be at home soon. Thank them.
+    free_short: 'Now I can go home on my raft! Thank you!'
     later:
-      - say: Wave from the river bank and report the raft floated smoothly on its very first crossing.
-        answers: [congratulations, very-good, i-like-it]
-      - say: Ask where the road is taking them next today.
-        answers: [over-there, today, i-dont-know]
-      - say: Wish them safe crossings wherever they go.
-        answers: [thank-you, goodbye]
-
+      - say: >-
+          Be glad to see them. Say that the raft has brought you home and back again. Ask how the learner’s day has
+          been.
+        short: 'Hello! My raft was very good. Is your day good?'
+        answers: [very-good, 'yes', a-little, 'no']
+      - say: >-
+          Say that you are going to the market today, because there is none in your village. Ask whether the learner
+          knows it.
+        short: 'I am going to the market today. Do you know it?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you will be on the water again this evening.
+        short: 'I am going home in the evening.'
   - id: wild-pot
     land: [mountain, forest, plain]
+    title: '{name} is cooking for friends.'
     flag: The camp stew
-    who: stirring a bubbling pot over a campfire
+    who: who is cooking for friends over a campfire
     prop: spoonpot
     seen: an iron stew pot bubbling over glowing embers with a long wooden spoon beside it
     beats:
-      - say: Lift the wooden spoon from the bubbling pot and ask if they can smell the stew from over there.
-        answers: [yes, very-good, hot]
-      - say: Say you tossed in tomatoes and corn before the brambles closed in, and ask which ingredient they like best.
-        answers: [tomatoes, corn, i-like-it]
-      - say: Promise to share a warm bowl as soon as the brambles open the path.
-        answers: [thank-you, yes, very-good]
-      - say: Notice the brambles retreating from the firelight and say dinner is almost ready.
-        answers: [very-good, hot, yes]
+      - say: >-
+          Point at your pot. Say that you are cooking for your friends, who work near here. Ask whether the learner is
+          hungry too.
+        short: 'Hello! I am cooking for my friends. Are you hungry?'
+        answers: ['yes', im-hungry, a-little, 'no']
+      - say: >-
+          Tell them your name. Say that the food is almost ready, but your friends cannot get through the brambles,
+          and you cannot go to them. Ask whether they will help you, which only takes talking.
+        short: 'But they cannot come to me. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: >-
+          Say what is in the pot: corn, tomatoes and some meat. Ask whether the learner eats meat.
+        short: 'There is meat in the soup. Do you eat meat?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that it is ready in a few minutes, and that there is enough for one more. Ask whether the learner can
+          eat with you.
+        short: 'The soup is ready soon. Can you eat with us?'
+        answers: ['yes', please, 'no']
+    free: Say that the way is free, and that your friends can come and eat now. Thank them.
+    free_short: 'My friends can come and eat now! Thank you!'
     later:
-      - say: Greet them by the warm fire and say the stew turned out even better on the second day.
-        answers: [very-good, i-like-it, how-are-you]
-      - say: Ask if they like cooking over a fire or eating at a café.
-        answers: [coffee, i-like-it, yes]
-      - say: Tell them there is always a warm seat by this fire.
-        answers: [thank-you, see-you-later]
-
+      - say: >-
+          Be glad to see them. Say that there is fish soup today, because one of your friends has been to the river.
+          Ask whether the learner likes fish.
+        short: 'Hello! Today we have fish soup. Do you like fish?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that your friends are still at work, and that they are hungry when they come. Ask whether the learner
+          can stay until then and eat with all of you.
+        short: 'My friends are coming soon. Can you stay and eat?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you cook here every day.
+        short: 'I cook here every day.'
   - id: wild-orchid
     land: [forest, mountain]
+    title: '{name} has found a flower that hardly anybody has seen.'
     flag: The high orchid
-    who: spotting a rare pink flower high in the canopy
+    who: who has found a rare pink flower high up in the shade
     prop: orchid
     seen: a wooden ladder topped with a bright pink wild orchid blooming in the shade
     beats:
-      - say: Point gently up the ladder at the pink flower and ask if they have ever seen a blossom that bright.
-        answers: [yes, no, flowers]
-      - say: Say you climbed up to sketch it right before the brambles grew around the base, and ask if they like flowers.
-        answers: [flowers, yes, i-like-it]
-      - say: Smile and say quiet places hide the prettiest colors when you look closely.
-        answers: [very-good, flowers, yes]
-      - say: Notice the brambles slipping back from the ladder and thank them for stopping to look.
-        answers: [thank-you, very-good, yes]
+      - say: >-
+          Point up at the pink flower. Say that you have been looking for one like it for two years. Ask whether the
+          learner sees it.
+        short: 'Hello! Look at that flower! Do you see it?'
+        answers: ['yes', over-there, 'no']
+      - say: >-
+          Tell them your name. Say that you want to go closer, but the brambles hold you. Ask whether they will help
+          you, which only takes talking.
+        short: 'I cannot go to the flower. Can you help me?'
+        answers: [ill-help, 'yes', a-little]
+      - say: Say that there are only a few of these flowers left. Ask whether the learner knows it.
+        short: 'There are not many of them. Do you know it?'
+        answers: ['no', a-little, 'yes']
+      - say: >-
+          Say that you are making a book about flowers, and that a photo of this one is still missing. Ask whether the
+          learner finds it beautiful.
+        short: 'I want a photo of this flower. Is it beautiful?'
+        answers: ['yes', its-beautiful, a-little]
+    free: Say that you can go up to it now. You take your photo and leave the flower where it is. Thank them.
+    free_short: 'I have a photo of the flower! Look! Thank you!'
     later:
-      - say: Greet them beneath the canopy and say two more pink orchids opened right beside the first one.
-        answers: [flowers, very-good, congratulations]
-      - say: Ask if the gardens in the nearby villages are blooming too.
-        answers: [yes, flowers, i-dont-know]
-      - say: Wish them a colorful walk ahead.
-        answers: [thank-you, goodbye]
+      - say: Be glad to see them. Show them the photo that you have taken of the flower, and ask whether it is good.
+        short: 'Hello again! I have my photo now. Is it good?'
+        answers: [very-good, 'yes', a-little, 'no']
+      - say: Say that this flower is open for only one week in the year. Ask whether that is short.
+        short: 'The flower is here for one week. Is that short?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you are looking for more of them.
+        short: 'I am looking for more flowers.'

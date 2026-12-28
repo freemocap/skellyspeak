@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { worldCatalog } from '../../../tests/fixtures/world'
-import { darkness, isWinter, sunHeight, sunOverhead } from './sun'
+import { darkness, isWinter, moonOverhead, starTime, sunHeight, sunOverhead } from './sun'
 
 const at = (time: string) => new Date(time)
 const KYOTO = { lat: 35.01, lon: 135.77 }
@@ -25,6 +25,23 @@ describe('where the sun is', () => {
     expect(sunHeight(51.5, 0, at('2026-12-21T11:58:00Z'))).toBeCloseTo(90 - 51.5 - 23.44, 0)
     // Sunrise on the equator at an equinox.
     expect(Math.abs(sunHeight(0, 0, at('2026-03-20T06:07:00Z')))).toBeLessThan(0.5)
+  })
+
+  it('has the moon beside the sun when it is new, and across from it when it is full', () => {
+    const apart = (time: string) => {
+      const [sun, moon] = [sunOverhead(at(time)), moonOverhead(at(time))], turn = Math.PI / 180
+      return Math.acos(Math.sin(sun.lat * turn) * Math.sin(moon.lat * turn) + Math.cos(sun.lat * turn) * Math.cos(moon.lat * turn) * Math.cos((sun.lon - moon.lon) * turn)) / turn
+    }
+    for (const full of ['2026-08-28T04:18:00Z', '2026-12-24T01:28:00Z']) expect(apart(full), full).toBeGreaterThan(172)
+    for (const dark of ['2026-08-12T17:37:00Z', '2026-12-09T00:52:00Z']) expect(apart(dark), dark).toBeLessThan(8)
+    // Two of those were an eclipse, of the sun and of the moon.
+    expect(apart('2026-08-12T17:46:00Z')).toBeLessThan(2.5)
+  })
+
+  it('turns the stars once a day, and four minutes further', () => {
+    expect(starTime(at('2000-01-01T12:00:00Z'))).toBeCloseTo(280.46, 1)
+    const [today, tomorrow] = [starTime(at('2026-06-21T00:00:00Z')), starTime(at('2026-06-22T00:00:00Z'))]
+    expect((tomorrow - today + 360) % 360).toBeCloseTo(0.9856, 3)
   })
 
   it('turns day into night gradually, with no step at sunset', () => {

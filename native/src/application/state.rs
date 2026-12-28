@@ -7,6 +7,20 @@ pub(crate) struct Application {
     pub(super) learning_reads: Mutex<super::learning_reads::Cache>,
     #[cfg(feature = "workflow-capture")]
     pub(super) local_timings: super::local_timing::Measurements,
+    /// Which change of the workspace was the last, for whoever only wants to know whether there was one.
+    published: std::sync::atomic::AtomicU64,
+    /// Who the workspace belongs to while it is open.
+    session: std::sync::OnceLock<String>,
+    pub(super) readers: super::readers::Readers,
+    /// The window, once there is one.
+    pub(super) window: std::sync::OnceLock<tauri::AppHandle>,
+    /// Requests and answers on their way into the workspace.
+    pub(super) content: super::content::Waiting,
+    /// Requests that were allowed in the moment in which their step was taken.
+    pub(super) handed_over: super::graph_execution::HandedOver,
+    pub(super) snapshots: Mutex<super::snapshot_reads::Cache>,
+    pub(crate) timings: super::turn_timing::Timings,
+    pub(super) resources: super::resources::Resources,
     pub(super) scheduler_wake: tokio::sync::Notify,
     pub(super) conversation_changed: tokio::sync::Notify,
     /// Protected reports whose storage acknowledgement failed. Never diagnostics
@@ -47,6 +61,8 @@ pub(crate) struct Application {
 }
 pub(crate) struct StoreGuard<'a> {
     store: Option<MutexGuard<'a, Option<Store>>>,
+    published: &'a std::sync::atomic::AtomicU64,
+    held: crate::diagnostics::meter::Held,
     #[cfg(feature = "workflow-capture")]
     timing: Option<super::local_timing::Pending<'a>>,
 }
@@ -69,11 +85,18 @@ impl DerefMut for StoreGuard<'_> {
             .expect("application store is unavailable")
     }
 }
-#[cfg(feature = "workflow-capture")]
 impl Drop for StoreGuard<'_> {
     fn drop(&mut self) {
+        if let Some(store) = self.store.as_deref().and_then(Option::as_ref) {
+            let changes = store.connection.total_changes();
+            self.published
+                .store(changes, std::sync::atomic::Ordering::Release);
+        }
+        #[cfg(feature = "workflow-capture")]
         let released = std::time::Instant::now();
         drop(self.store.take());
+        self.held.released();
+        #[cfg(feature = "workflow-capture")]
         if let Some(timing) = self.timing.take() {
             timing.released(released);
         }
@@ -118,6 +141,7 @@ impl Application {
             .inspection_cache
             .lock()
             .unwrap_or_else(|p| p.into_inner()) = Default::default();
+        *self.snapshots.lock().unwrap_or_else(|p| p.into_inner()) = Default::default();
         self.graph_reports
             .lock()
             .unwrap_or_else(|poison| poison.into_inner())
@@ -137,7 +161,22 @@ impl Application {
             Ok(store) => (Some(store), None),
             Err(error) => (None, Some(error)),
         };
+        let session = std::sync::OnceLock::new();
+        let mut published = 0;
+        if let Some(store) = &store {
+            let _ = session.set(store.session_id.clone());
+            published = store.connection.total_changes();
+        }
         Arc::new(Self {
+            published: published.into(),
+            session,
+            readers: Default::default(),
+            window: Default::default(),
+            content: Default::default(),
+            handed_over: Default::default(),
+            snapshots: Default::default(),
+            timings: Default::default(),
+            resources: Default::default(),
             scheduler_idle: Default::default(),
             conversation_reads: Default::default(),
             inspection_cache: Default::default(),
@@ -195,22 +234,51 @@ impl Application {
             credential_cleanup: Self::snapshot_error(&self.credential_cleanup),
         }
     }
-    #[track_caller]
-    pub(crate) fn lock(&self) -> Result<StoreGuard<'_>> {
-        #[cfg(feature = "workflow-capture")]
-        let started = std::time::Instant::now();
-        if let Some(error) = self
+    /// The state of the workspace after everything that has been written and is not being written still.
+    pub(super) fn version(&self) -> Result<super::workspace_version::Version> {
+        self.available()?;
+        let session = self.session.get().cloned().ok_or_else(|| {
+            let refusal = self.refusal.lock().ok().and_then(|error| error.clone());
+            refusal.unwrap_or_else(internal)
+        })?;
+        Ok(super::workspace_version::Version {
+            session,
+            changes: self.published.load(std::sync::atomic::Ordering::Acquire),
+        })
+    }
+    /// Whether nobody is speaking, being answered or listening, as far as the workspace knows.
+    pub(super) fn is_quiet(&self) -> bool {
+        let listening = |slot: &Mutex<
+            Option<Arc<crate::speech::recording::continuous::Session>>,
+        >| { slot.lock().is_ok_and(|session| session.is_none()) };
+        let recording = self.capture.lock().is_ok_and(|slot| slot.is_none());
+        recording
+            && (listening(&self.listening)
+                || self.scheduler_idle.lock().is_ok_and(|idle| idle.is_idle()))
+    }
+    /// Whether the workspace can be used at all. Asks nobody to wait.
+    pub(super) fn available(&self) -> Result<()> {
+        match self
             .fatal
             .lock()
             .map_err(|_| crate::diagnostics::failures::poisoned(internal()))?
             .as_ref()
         {
-            return Err(error.clone());
+            Some(error) => Err(error.clone()),
+            None => Ok(()),
         }
+    }
+    #[track_caller]
+    pub(crate) fn lock(&self) -> Result<StoreGuard<'_>> {
+        #[cfg(feature = "workflow-capture")]
+        let started = std::time::Instant::now();
+        let waiting = crate::diagnostics::meter::Waiting::begin();
+        self.available()?;
         let store = self
             .store
             .lock()
             .map_err(|_| crate::diagnostics::failures::poisoned(internal()))?;
+        let held = waiting.over();
         #[cfg(feature = "workflow-capture")]
         let timing = self
             .local_timings
@@ -228,6 +296,8 @@ impl Application {
         }
         Ok(StoreGuard {
             store: Some(store),
+            published: &self.published,
+            held,
             #[cfg(feature = "workflow-capture")]
             timing,
         })
@@ -294,6 +364,12 @@ impl Application {
         };
         self.clean_credentials_with(remove)?;
         result
+    }
+    /// Tells the screen that something has happened. Nothing depends on whether it hears it.
+    pub(crate) fn announce(&self, event: &str, told: impl serde::Serialize + Clone) {
+        if let Some(app) = self.window.get() {
+            let _ = app.emit(event, told);
+        }
     }
     pub(crate) fn notify_conversation_changed(&self) {
         self.conversation_changed.notify_waiters();

@@ -57,7 +57,6 @@ impl Adapter {
             ));
         }
         let word_provider = definition.is_some_and(|d| d.provider == "elevenlabs");
-        crate::ai::content::capture::source("transcription.audio", "audio/wav", &input.wav, "")?;
         let mut fields = vec![
             ("model", model.to_owned()),
             ("language", language.to_owned()),

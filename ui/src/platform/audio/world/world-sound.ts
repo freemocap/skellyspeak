@@ -1,8 +1,10 @@
 import { reportFault } from '../../diagnostics/faults'
+import { countsFor } from '../../diagnostics/resources'
 import { mediaError } from '../media-error'
 import { onVoices } from '../speech'
 import { createBand, type Playing } from './band'
 import { createEffects, type Effect } from './effects'
+import { createSounding, type Sounding } from './sounding'
 import { SILENCE, createOutdoors, type Outdoors, type Surroundings } from './surroundings'
 import { PASSES, type Tune } from './tune'
 
@@ -10,8 +12,10 @@ import { PASSES, type Tune } from './tune'
  * learner, and what they do. Voices always come first. When a conversation begins the music
  * dies away and only a breath of the outdoors is left, so there is nothing to break off when
  * the microphone opens; that last breath goes as well, or it would be recorded. Afterwards
- * all of it comes back as slowly as it went. It begins with the first touch or key press,
- * because no platform lets a page make a sound before that. */
+ * all of it comes back as slowly as it went. It begins as soon as there is something to hear.
+ * The app may do that by itself on every platform; only in a browser does it wait for the first
+ * touch or key press. And whenever there is nothing to hear for a while it sleeps, because a
+ * phone stays awake for as long as sound is being made, however quiet it is. */
 
 export interface Place {
   tune: Tune | null
@@ -30,34 +34,56 @@ interface Studio {
   band: Playing
   outdoors: Outdoors
   play: (effect: Effect) => void
+  sounding: Sounding
 }
 
-const REST_MS = 21_000
+const REST_S = 21
 const AHEAD = 0.7
+/** For how many seconds it stays awake after the last sound, and after something that somebody did: they are hardly done
+ * yet, and waking takes a moment. */
+const [STAYS_S, STAYS_FOR_THEM_S] = [3, 12]
+/** What comes later than that is no longer heard with what it belongs to. */
+const LATE_S = 0.4
 const TICK_MS = 140
 const SUSPEND_AFTER_MS = 450
+/** One page of the world may take the place of another without the music noticing. */
+const AWAY_MS = 350
 const REVERB_TAIL_MS = 1400
 
 let studio: Studio | null = null
 let allowed = true
-let touched = false
 let broken = false
 let volumes = { music: 0.5, effects: 0.5 }
 let voices: 'recording' | 'speaking' | null = null
 let place: Place | null = null
 /** Somebody is being talked with. */
 let inside = false
-let timer: ReturnType<typeof setInterval> | null = null
+/** There is something to be heard, and somebody to hear it. */
+let wanted = false
+let asleep = false
+/** There is something to see already. */
+let seen = false
+let timer: ReturnType<typeof setTimeout> | null = null
 let suspendTimer: ReturnType<typeof setTimeout> | null = null
+let leaving: ReturnType<typeof setTimeout> | null = null
 let next = { bar: 0, pass: 0, at: 0 }
+/** The place whose music that is, also once the learner has left it. */
+let played: Place | null = null
+/** Until when the music rests, and until when it stays awake: by a clock that also runs while nothing is played. */
+let [rests, stays] = [0, 0]
+const clock = () => performance.now() / 1000
 
 const loudness = () => !allowed || voices === 'recording' ? 0 : voices === 'speaking' ? 0.35 : 1
 const musicWanted = () => allowed && place?.tune !== null && place?.tune !== undefined && !inside && volumes.music > 0 && loudness() > 0
 
-function settle(): void {
+/** `atOnce`, everything is as loud as it is meant to be from its first note on. */
+function settle(atOnce = false): void {
   if (!studio) return
   const { context, music, around, doing, all } = studio
-  const ease = (gain: GainNode, to: number, within: number) => { gain.gain.cancelScheduledValues(context.currentTime); gain.gain.setTargetAtTime(to, context.currentTime, within) }
+  const ease = (gain: GainNode, to: number, within: number) => {
+    gain.gain.cancelScheduledValues(context.currentTime)
+    if (atOnce) gain.gain.setValueAtTime(to, context.currentTime); else gain.gain.setTargetAtTime(to, context.currentTime, within)
+  }
   // From next to nothing this is no jolt. From a loud place, a spoken phrase out in the
   // village for instance, it still is quick enough for the microphone.
   ease(all, loudness(), voices === 'recording' ? 0.05 : 0.35)
@@ -116,47 +142,87 @@ function build(): Studio {
       reverbOn = false
     }, REVERB_TAIL_MS)
   }
-  const band = createBand(context, score)
-  return { context, music, around, doing, all, setReverb, band, outdoors: createOutdoors(context, around, band.instruments), play: createEffects(context, doing, band.instruments) }
+  const sounding = createSounding()
+  const band = createBand(context, score, sounding)
+  return { context, music, around, doing, all, setReverb, band, outdoors: createOutdoors(context, around, band.instruments, sounding), play: createEffects(context, doing, band.instruments, sounding), sounding }
+}
+countsFor('sounds', () => studio?.band.instruments.bytes() ?? 0)
+
+const failed = (error: unknown) => reportFault('Village sound', mediaError(error, 'Resuming the village audio context'))
+/** Has it play, now or, where a platform insists on a touch, once there was one. */
+function wake(): Promise<void> {
+  asleep = false
+  return studio!.context.resume().then(tend, failed)
 }
 
-/** Writes the next bars down before they are due. */
+/** Writes down what is due before it is, and sleeps for as long as nothing is. */
 function tend(): void {
-  if (!studio || studio.context.state !== 'running' || loudness() === 0) return
-  const { context, band, outdoors } = studio
-  if (volumes.effects > 0) outdoors.tend()
-  const tune = place?.tune
-  if (!tune || inside || volumes.music === 0) return
-  const now = context.currentTime
-  // After a pause of any kind it picks up from here, never in a rush.
-  if (next.at < now) next.at = now + 0.12
-  while (next.at < now + AHEAD) {
-    const pass = PASSES[next.pass % PASSES.length]
-    if (pass === 'rest') { next = { bar: 0, pass: next.pass + 1, at: next.at + REST_MS / 1000 }; break }
-    band.bar(tune, next.bar, pass, next.at, place!.night)
-    const last = next.bar + 1 >= tune.melody.length || (pass === 'chords' && next.bar + 1 >= 4)
-    next = { bar: last ? 0 : next.bar + 1, pass: last ? next.pass + 1 : next.pass, at: next.at + band.barOf(tune, place!.night) }
+  if (timer !== null) { clearTimeout(timer); timer = null }
+  if (!studio || !wanted) return
+  const { context, outdoors, sounding } = studio
+  const now = clock()
+  const due = Math.min(musicWanted() ? rests : Infinity, volumes.effects > 0 ? outdoors.due() : Infinity)
+  if (sounding.any()) stays = Math.max(stays, now + STAYS_S)
+  if (due > now && now > stays) {
+    if (!asleep) { asleep = true; void context.suspend().catch(() => {}) }
+    if (due < Infinity) timer = setTimeout(tend, (due - now) * 1000)
+    return
   }
+  if (asleep) { void wake(); return }
+  // It has not been allowed to play yet, or is on its way.
+  if (context.state !== 'running') return
+  if (volumes.effects > 0) outdoors.tend(now)
+  timer = setTimeout(tend, musicWanted() && now >= rests ? playMusic(now) : TICK_MS)
+}
+
+/** The next bars of the tune, and in how many milliseconds to go on with it. */
+function playMusic(now: number): number {
+  const { context, band } = studio!
+  const { tune, night } = place as Place & { tune: Tune }
+  const working = band.prepare(tune, next.bar, PASSES[next.pass % PASSES.length], night)
+  // After a pause of any kind it picks up from here, never in a rush.
+  if (next.at <= context.currentTime) {
+    if (working) return 0
+    next.at = context.currentTime + 0.12
+  }
+  while (next.at < context.currentTime + AHEAD) {
+    const pass = PASSES[next.pass % PASSES.length]
+    if (pass === 'rest') {
+      rests = now + next.at - context.currentTime + REST_S
+      next = { bar: 0, pass: next.pass + 1, at: 0 }
+      band.instruments.tidy()
+      return TICK_MS
+    }
+    band.bar(tune, next.bar, pass, next.at, night)
+    const last = next.bar + 1 >= tune.melody.length || (pass === 'chords' && next.bar + 1 >= 4)
+    next = { bar: last ? 0 : next.bar + 1, pass: last ? next.pass + 1 : next.pass, at: next.at + band.barOf(tune, night) }
+  }
+  return TICK_MS
 }
 
 /** Runs only while there is somebody to hear it. */
 function run(): void {
   const audible = volumes.music > 0 || volumes.effects > 0
-  const wanted = allowed && place !== null && touched && !broken && audible && loudness() > 0 && typeof AudioContext !== 'undefined'
-  if (wanted && !studio) {
-    try { studio = build(); studio.outdoors.set(place!.surroundings) }
-    catch (error) { broken = true; reportFault('Village sound', mediaError(error, 'Creating the village audio context')); return }
+  wanted = seen && allowed && (place !== null || leaving !== null) && !broken && audible && loudness() > 0 && typeof AudioContext !== 'undefined'
+  const first = wanted && !studio
+  if (first) {
+    try {
+      studio = build()
+      const { context } = studio
+      context.onstatechange = () => { if (context.state === 'running') tend() }
+      studio.outdoors.set(place?.surroundings ?? SILENCE, clock())
+    } catch (error) { broken = true; reportFault('Village sound', mediaError(error, 'Creating the village audio context')); return }
   }
   if (!studio) return
-  settle()
+  settle(first)
   const { context } = studio
   if (wanted) {
     if (suspendTimer !== null) { clearTimeout(suspendTimer); suspendTimer = null }
-    if (context.state !== 'running' && context.state !== 'closed') void context.resume().catch((error: unknown) => reportFault('Village sound', mediaError(error, 'Resuming the village audio context')))
-    if (timer === null) timer = setInterval(tend, TICK_MS)
+    if (context.state !== 'running' && !asleep) void wake()
+    tend()
   } else {
-    if (timer !== null) { clearInterval(timer); timer = null }
-    if (suspendTimer === null && context.state === 'running' && typeof context.suspend === 'function') {
+    if (timer !== null) { clearTimeout(timer); timer = null }
+    if (suspendTimer === null && context.state === 'running') {
       const wait = audible ? (voices === 'recording' ? 200 : SUSPEND_AFTER_MS) : 0
       suspendTimer = setTimeout(() => {
         suspendTimer = null
@@ -168,8 +234,12 @@ function run(): void {
 
 onVoices(now => { voices = now; run() })
 
-/** From a touch or a key press: from here on there can be sound. */
-export function unlockWorldSound(): void { touched = true; run() }
+/** The world has come out of the dark. Nothing is made ready for its sound before that picture is on the screen, or
+ * somebody would wait for the one because of the other. */
+export function worldIsSeen(): void { if (!seen) requestAnimationFrame(() => setTimeout(() => { seen = true; run() })) }
+
+/** From a touch or a key press: from here on there can be sound in a browser, too. */
+export function unlockWorldSound(): void { run() }
 
 /** Whether the window is being looked at. */
 export function setWorldSoundAllowed(value: boolean): void {
@@ -181,18 +251,24 @@ export function setWorldSoundAllowed(value: boolean): void {
 
 export function setWorldVolumes(next: { music: number; effects: number }): void { volumes = next; run() }
 
-/** Where the learner is, or null where the world is not on screen. */
+/** Where the learner is, or null where the world is not on screen. The same music goes on where it was when they are back,
+ * and any other begins with its first bar. */
 export function goToPlace(to: Place | null): void {
-  const moved = to?.tune !== place?.tune || to?.night !== place?.night
+  const back = to !== null && place === null
+  if (leaving !== null) { clearTimeout(leaving); leaving = null } else if (back) { next = { ...next, at: 0 }; rests = 0 }
   place = to
-  if (moved) { studio?.band.hush(); next = { bar: 0, pass: 0, at: 0 } }
-  studio?.outdoors.set(to?.surroundings ?? SILENCE)
+  if (to === null) leaving = setTimeout(() => { leaving = null; studio?.band.hush(); run() }, AWAY_MS)
+  else if (to.tune !== played?.tune || to.night !== played.night) { studio?.band.hush(); next = { bar: 0, pass: 0, at: 0 }; rests = 0; played = to }
+  studio?.outdoors.set(to?.surroundings ?? SILENCE, clock())
   run()
 }
 
-export function setInside(value: boolean): void { if (inside !== value) { inside = value; settle() } }
+export function setInside(value: boolean): void { if (inside !== value) { inside = value; run() } }
 
 export function playEffect(effect: Effect): void {
-  if (!studio || studio.context.state !== 'running' || loudness() === 0 || volumes.effects === 0) return
-  studio.play(effect)
+  if (!studio || !wanted || volumes.effects === 0) return
+  const asked = clock()
+  stays = asked + STAYS_FOR_THEM_S
+  if (studio.context.state === 'running' && !asleep) studio.play(effect)
+  else void wake().then(() => { if (clock() - asked < LATE_S && studio?.context.state === 'running') studio.play(effect) })
 }

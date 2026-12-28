@@ -38,11 +38,15 @@ interface NavigationState {
   readingQuestion: string | null
   draftReadingQuestion: (question: string | null) => void
   page: Page
+  /// The app has just been started: the map shows the whole globe, whoever is back stands where they were last, and
+  /// the way down there is the first thing to press.
+  arriving: boolean
+  arrive: () => void
+  arrived: () => void
   practiceView: PracticeView
   setPracticeView: (view: PracticeView) => void
   restorePracticeView: () => Promise<void>
   mode: WorkspaceMode
-  setMode: (mode: WorkspaceMode) => void
   mobileSurface: MobileLocation
   /// The contacts drawer. Owned here because its control sits beside the
   /// wordmark while the conversations it lists belong to the guided page.
@@ -66,14 +70,7 @@ interface NavigationState {
   /// The settings modal has unsaved work. The modal owns this; the shell carries
   /// it so the settings shortcut can ask before closing a modal with edits in it.
   settingsBusy: boolean
-  /// What the "+" button invokes. The conversation page registers it, because
-  /// only it knows how to start a new one; it registers `null` when there is no
-  /// conversation to start, and the button is disabled while it is null.
-  newChatAction: (() => void) | null
-  /// The reply suggestions are folded down to one button above the record button.
-  suggestionsCollapsed: boolean
 
-  showPage: (page: Page) => void
   /// Return to the primary World Map / Town home screen, closing overlays.
   openWorld: () => void
   /// Return to the conversation, preserving its coach panel unless specified.
@@ -88,19 +85,14 @@ interface NavigationState {
   /// The wordmark: home is the primary World Map / Town screen, with everything
   /// over it closed.
   goHome: () => void
-  toggleHistory: () => void
   setHistoryOpen: (open: boolean) => void
-  /// Show a dialog, replacing whatever was over the surface. Named after
-  /// `showPage`: both put something on screen. (The Android back handler in
-  /// domain/input/back is also called `openOverlay`, and one name for two things
-  /// is one too many.)
+  /// Show a dialog, replacing whatever was over the surface. (The Android back handler in domain/input/back is called
+  /// `openOverlay`, and one name for two things is one too many.)
   showOverlay: (overlay: Overlay) => void
   /// Show a dialog, or close it when it is already the one showing.
   toggleOverlay: (overlay: Overlay) => void
   closeOverlay: () => void
   setSettingsBusy: (busy: boolean) => void
-  registerNewChat: (action: (() => void) | null) => void
-  toggleSuggestions: () => void
 }
 
 // Remember only the practice destination, not open dialogs or transient work.
@@ -111,6 +103,7 @@ const savedPracticeView = typeof window === 'undefined' ? null : window.localSto
 
 const initialState = {
   page: 'world' as Page,
+  arriving: false,
   practiceView: (savedPracticeView === 'drill' ? 'drill' : 'chat') as PracticeView,
   mode: 'practice' as WorkspaceMode,
   mobileSurface: 'chat' as MobileLocation,
@@ -121,12 +114,12 @@ const initialState = {
   progressTab: 'skills' as ProgressTab,
   drillOpened: savedPracticeView === 'drill',
   settingsBusy: false,
-  newChatAction: null as (() => void) | null,
-  suggestionsCollapsed: true,
 }
 
 export const useNavigationStore = create<NavigationState>((set, get) => ({
   ...initialState,
+  arrive: () => { get().openWorld(); set({ arriving: true }) },
+  arrived: () => set({ arriving: false }),
   aiInspection: null,
   inspectAi: aiInspection => set({ aiInspection: { ...aiInspection }, overlay: 'activity' }),
   readingQuestion: null,
@@ -147,15 +140,6 @@ export const useNavigationStore = create<NavigationState>((set, get) => ({
     window.localStorage.setItem(practiceViewKey, practiceView)
     set(state => ({ practiceView, drillOpened: state.drillOpened || practiceView === 'drill', mode: 'practice', page: 'guided', overlay: null }))
   },
-  setMode: (mode) => {
-    if (mode === 'practice') get().openConversation('chat')
-    else { get().openProgress(get().progressTab); set({ mobileSurface: 'chat', overlay: null }) }
-  },
-  showPage: (page) => {
-    if (page === 'skills') get().openProgress(get().progressTab)
-    else if (page === 'world') get().openWorld()
-    else get().openConversation()
-  },
   openWorld: () => set({ page: 'world', overlay: null, historyOpen: false }),
   openConversation: (surface) => {
     // Always register an explicit selection, including while startup's saved
@@ -168,13 +152,10 @@ export const useNavigationStore = create<NavigationState>((set, get) => ({
   goHome: () => {
     get().openWorld()
   },
-  toggleHistory: () => set((state) => ({ historyOpen: !state.historyOpen })),
   setHistoryOpen: (historyOpen) => set({ historyOpen }),
   showLanguageInfo: (languageInfo) => set({ overlay: 'languages', languageInfo }),
   showOverlay: (overlay) => set({ overlay, languageInfo: null }),
   toggleOverlay: (overlay) => set((state) => ({ overlay: state.overlay === overlay ? null : overlay, languageInfo: null })),
   closeOverlay: () => set({ overlay: null, languageInfo: null }),
   setSettingsBusy: (settingsBusy) => set({ settingsBusy }),
-  registerNewChat: (newChatAction) => set({ newChatAction }),
-  toggleSuggestions: () => set((state) => ({ suggestionsCollapsed: !state.suggestionsCollapsed })),
 }))

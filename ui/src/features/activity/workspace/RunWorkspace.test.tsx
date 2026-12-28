@@ -43,7 +43,7 @@ it('says what is working now and shows controls only while live', () => {
   expect(screen.getByText('1 of 6 steps done')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Map only' }))
-  expect(screen.getByText('Map of the steps, with no run overlaid.')).toBeInTheDocument()
+  expect(screen.getByText('The steps, without a run')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull()
 })
 
@@ -101,7 +101,7 @@ it('reports the results downstream of a hovered step while live, and nothing in 
 
 it('shows a definition without a run as a map, with no history', () => {
   setup({ graph: { protocol: 1, artifact_id: 'artifact-pipeline', artifact: pipelineArtifact() } as RunWorkspaceProps['graph'], loadHistory: null })
-  expect(screen.getByText('Map of the steps, with no run overlaid.')).toBeInTheDocument()
+  expect(screen.getByText('The steps, without a run')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'History' })).toBeNull()
 })
 

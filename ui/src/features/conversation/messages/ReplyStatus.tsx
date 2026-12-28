@@ -30,7 +30,7 @@ export function ReplyStatus({ reply, stream, retainedText, visibleText, rtl, onC
         aids={autoTranslate || alwaysRomanize || alwaysPronunciation} translationSlot={autoTranslate} />
     </div>
   }
-  const label = state === 'failed' ? tr('Partner reply failed.') : state === 'unknown' ? tr('Partner reply outcome is unknown. Retrying may repeat provider work and charges.') : state === 'cancelled' ? tr('Partner reply was cancelled. Send a new message to continue.') : state === 'held' ? tr('Partner reply is held.') : state === 'paused' ? tr('Partner reply is paused.') : tr('Partner reply is unavailable.')
+  const label = state === 'failed' ? tr('Partner reply failed.') : state === 'unknown' ? tr('Unknown whether the reply went through. A retry may cost again.') : state === 'cancelled' ? tr('Reply cancelled. Send a new message.') : state === 'held' ? tr('Partner reply is held.') : state === 'paused' ? tr('Partner reply is paused.') : tr('Partner reply is unavailable.')
   return <div className="partner-turn"><span className="partner-reaction-slot" aria-hidden="true" /><div className="msg chat-message bot" data-reply-state={state}>
     {received && <ReceivedText text={received} streaming={false} rtl={rtl} />}
     <p role={state === 'failed' || state === 'unknown' || state === 'unavailable' ? 'alert' : 'status'}>{label}</p>

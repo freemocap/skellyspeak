@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import type {
   BuildOnLotResult,
-  CreateVillageInput,
   DeedView,
   Difficulty,
   EnterPlaceInput,
@@ -17,7 +16,6 @@ import type {
 } from '../../generated/contracts'
 import {
   buildOnLot as ipcBuildOnLot,
-  createVillage as ipcCreateVillage,
   enterPlace as ipcEnterPlace,
   getWorldCatalog,
   getWorldSnapshot,
@@ -60,7 +58,6 @@ interface WorldState {
   /** Read the village again after something elsewhere may have changed it. */
   refresh: () => Promise<void>
   settleIn: (villageId: string) => Promise<boolean>
-  foundVillage: (input: CreateVillageInput) => Promise<VillageView | null>
   enterPlace: (input: EnterPlaceInput) => Promise<VillageView | null>
   plantFlag: (input: PlantFlagInput) => Promise<VillageView | null>
   setRingPace: (paceDays: number) => Promise<boolean>
@@ -153,12 +150,6 @@ export const useWorldStore = create<WorldState>((set, get) => {
     settleIn: async (villageId) => {
       if (get().snapshot?.activeVillageId === villageId) return true
       return await change(session => ipcSetActiveVillage(session, villageId), result => result) !== null
-    },
-
-    foundVillage: async (input) => {
-      const before = new Set(get().snapshot?.villages.map(village => village.id))
-      const snapshot = await change(session => ipcCreateVillage(session, input), result => result)
-      return snapshot?.villages.find(village => !before.has(village.id)) ?? null
     },
 
     enterPlace: async (input) => {

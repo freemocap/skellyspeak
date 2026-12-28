@@ -46,7 +46,7 @@ export function DrillDemo() {
               segmentsPending={false} lookupWords={false} status={null} annotation={null} provenance={null}
               addToDrill={false} readAloud={false} speech={null} analysis={{ pending: false, onOpen: noop }} focused={false} rtl />}
             playbackSpeed={<label className="drill-playback-speed"><span>{tr('Voice speed')}</span><select className="field" aria-label={tr('Voice speed')} value={1} onChange={noop}><option value={1}>1×</option></select></label>}
-            onPlayReference={noop} playingReference={false} referenceNote={tr('Replays reuse the saved reference; no new request is made.')}
+            onPlayReference={noop} playingReference={false} referenceNote={tr('Replays cost nothing')}
             reference={DRILL_REFERENCE_AUDIO} referenceTime={0.4} onSeekReference={noop}
             attempt={DRILL_ATTEMPT_AUDIO} attemptLabel={tr('Attempt {value0}', { value0: String(attempt.sequence) })} attemptFailure={null} onRetryAttempt={noop} attemptUnavailable={null}
             direction="ltr" onDirection={noop} timeScale="fit" onTimeScale={noop} holding={false} playingAttempt={false} onPlayAttempt={noop} />

@@ -2,10 +2,10 @@ use super::*;
 use crate::ai::graph::checkpoint_format::{JournalPayload, Payload, SavedState};
 
 fn reencode(checkpoint: &mut Checkpoint) -> Checkpoint {
-    checkpoint.envelope.checksum =
-        crate::ai::graph::compile::digest(&checkpoint.envelope.payload).unwrap();
+    let checksum = crate::ai::graph::compile::digest(&checkpoint.envelope.payload).unwrap();
+    checkpoint.envelope.checksum = checksum;
     Checkpoint::decode(
-        &serde_json::to_vec(&checkpoint.envelope).unwrap(),
+        &serde_json::to_vec(&*checkpoint.envelope).unwrap(),
         limits().checkpoint,
     )
     .unwrap()
@@ -202,7 +202,13 @@ async fn evidence_requires_new_checkpoint_and_record_versions_and_verified_reads
     assert_eq!(row["value"]["evidence"]["complete"], true);
 
     let mut cp = f.checkpoint();
-    let Payload::Evidence(p) = cp.envelope.payload else {
+    let nothing = Payload::Journal(JournalPayload {
+        format: 1,
+        engine: String::new(),
+        artifacts: Default::default(),
+        events: Vec::new(),
+    });
+    let Payload::Evidence(p) = std::mem::replace(&mut cp.envelope.payload, nothing) else {
         unreachable!()
     };
     cp.envelope.payload = Payload::Journal(JournalPayload {
@@ -211,10 +217,11 @@ async fn evidence_requires_new_checkpoint_and_record_versions_and_verified_reads
         artifacts: p.artifacts,
         events: p.events,
     });
-    cp.envelope.checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
+    let checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
+    cp.envelope.checksum = checksum;
     assert_eq!(
         Checkpoint::decode(
-            &serde_json::to_vec(&cp.envelope).unwrap(),
+            &serde_json::to_vec(&*cp.envelope).unwrap(),
             limits().checkpoint
         )
         .err()

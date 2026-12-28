@@ -7,7 +7,7 @@ export function ProgressDemo() {
   const tr = useI18n()
   return <div className="demo-page">
     <main className="skills-page">
-      <header className="skills-page-head"><h1>{tr('Progress')}</h1></header>
+      <header className="skills-page-head one-row"><h1>{tr('Progress')}</h1></header>
       <SkillLevelsPanel languageName={tr('Spanish')} snapshot={PROGRESS_SNAPSHOT} conversation={null} onInspect={null} />
     </main>
   </div>

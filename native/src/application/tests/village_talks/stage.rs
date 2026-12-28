@@ -103,12 +103,12 @@ pub(super) struct After {
     pub free: Option<Vec<String>>,
 }
 
-struct Stage {
-    app: Arc<Application>,
-    server: Arc<Server>,
-    client: reqwest::Client,
-    chat: OpenNpcConversationResult,
-    dir: tempfile::TempDir,
+pub(super) struct Stage {
+    pub app: Arc<Application>,
+    pub server: Arc<Server>,
+    pub client: reqwest::Client,
+    pub chat: OpenNpcConversationResult,
+    pub dir: tempfile::TempDir,
 }
 
 pub(super) async fn play(path: &Path, mode: Mode) {
@@ -319,7 +319,7 @@ impl Stage {
     }
 
     /// Until nothing is going on in the app any more, so that it can be closed.
-    async fn rests(&self) {
+    pub async fn rests(&self) {
         while Arc::strong_count(&self.app) > 1 {
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
@@ -366,7 +366,7 @@ impl Stage {
     }
 
     /// The villager speaks first, as soon as the window is open.
-    async fn opens(&self, mode: Mode) -> String {
+    pub async fn opens(&self, mode: Mode) -> String {
         let current = self.conversation();
         let turn = self.execute(Action::StartConversation {
             conversation_id: current.id.clone(),
@@ -455,13 +455,14 @@ impl Stage {
     }
 
     /// Sends a line, or sends it in place of one that was sent before.
-    async fn says(&self, path: &Path, line: &Line, instead: Option<String>) -> String {
+    pub async fn says(&self, path: &Path, line: &Line, instead: Option<String>) -> String {
         let (text, input) = match (&line.say, &line.voice) {
             (Some(text), None) => {
                 let input = InputEvidence {
                     way: line.by,
                     suggestion: line.by == Some(AnswerWay::Picked),
                     scaffold: line.by == Some(AnswerWay::Built),
+                    missed: (line.by == Some(AnswerWay::Picked)).then_some(0),
                     ..Default::default()
                 };
                 (text.clone(), input)
@@ -503,7 +504,7 @@ impl Stage {
         })
     }
 
-    fn state(&self, turn: &str) -> String {
+    pub fn state(&self, turn: &str) -> String {
         let store = self.app.lock().unwrap();
         let read = "SELECT state FROM turns WHERE id=?1";
         store
@@ -513,7 +514,7 @@ impl Stage {
     }
 
     /// Until everything about a message is done: the answer, and all the help with it.
-    async fn settles(&self, turn: &str) {
+    pub async fn settles(&self, turn: &str) {
         let late = tokio::time::Instant::now() + Duration::from_secs(120);
         loop {
             let woken = self.app.scheduler_wake.notified();
@@ -572,7 +573,7 @@ impl Stage {
             .collect()
     }
 
-    fn world(&self) -> WorldSnapshot {
+    pub fn world(&self) -> WorldSnapshot {
         let store = self.app.lock().unwrap();
         world::open_world(&store.connection, &store.session_id, &store.config).unwrap()
     }
@@ -625,16 +626,17 @@ impl Stage {
         (seen, missing)
     }
 
-    /// Every step of the app writes down what has happened since history was last put away, so that has to be
-    /// little however long a talk gets. And how the first answer came about can still be looked at.
+    /// Every step of the app writes down what its engine knows, so that has to be little however long a talk gets: a new
+    /// engine follows one that is full. And how the first answer came about can still be looked at.
     fn remembers(&self, first: &str, lines: usize) {
         let store = self.app.lock().unwrap();
         let db = &store.connection;
         let count = |read: &str| db.query_row(read, [], |r| r.get::<_, i64>(0)).unwrap();
-        let put_away = count("SELECT COUNT(*) FROM graph_archives");
-        assert!(lines < 5 || put_away > 0, "nothing was put away");
+        let followed =
+            count("SELECT COUNT(*)-COUNT(DISTINCT substr(catalog,1,56)) FROM graph_engines");
+        assert!(lines < 5 || followed > 0, "one engine had all of it");
         let kept = count("SELECT MAX(length(checkpoint)) FROM graph_engines");
-        assert!(kept < 800 * 1024, "{kept} bytes are written at every step");
+        assert!(kept < 420 * 1024, "{kept} bytes are written at every step");
 
         let seen = store
             .graph_runtime
@@ -684,6 +686,56 @@ impl Stage {
             ),
             free: Some(free),
         }
+    }
+
+    /// What was answered in a turn, the phrases that the app offers for it, and whether the talk goes on.
+    pub fn heard(&self, turn: &str) -> (Option<String>, Vec<String>, bool) {
+        let shown = {
+            let store = self.app.lock().unwrap();
+            let shown = store.conversation_snapshot(&self.chat.conversation_id, None);
+            shown.unwrap().messages
+        };
+        let mut theirs = shown.into_iter().rev();
+        let theirs = theirs.find(|message| message.turn_id == turn && message.role == "assistant");
+        let world = self.world();
+        let mut npcs = world.villages[0].npcs.iter();
+        let npc = npcs.find(|npc| npc.id == self.chat.npc_id).unwrap();
+        let talk = match (&npc.room, self.chat.inside) {
+            (Some(room), true) => room,
+            _ => &npc.talk,
+        };
+        let offered = if talk.open {
+            &talk.answers
+        } else {
+            &talk.onward
+        };
+        (
+            theirs.map(|message| message.text),
+            offered.clone(),
+            talk.open,
+        )
+    }
+
+    /// Whoever is talked with has never been stuck, or is not any more.
+    pub fn free(&self) -> bool {
+        let world = self.world();
+        let mut npcs = world.villages[0].npcs.iter();
+        npcs.any(|npc| npc.id == self.chat.npc_id && npc.free)
+    }
+
+    /// How the talk goes on after what the learner said, as it was heard.
+    pub fn goes_on(&self, turn: &str) -> Option<String> {
+        let store = self.app.lock().unwrap();
+        let read = "SELECT turn FROM village_heard WHERE turn_id=?1";
+        store.connection.query_row(read, [turn], |r| r.get(0)).ok()
+    }
+
+    /// A phrase of the phrasebook in the language of the talk.
+    pub fn phrase(&self, id: &str) -> Option<String> {
+        let store = self.app.lock().unwrap();
+        let (language, variety) = (&self.chat.language_id, &self.chat.variety_id);
+        let known = store.config.phrasebook().line(language, variety, id);
+        known.map(str::to_owned)
     }
 
     /// A line and the answer to it, to be read while it is recorded.

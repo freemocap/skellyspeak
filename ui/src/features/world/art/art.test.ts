@@ -5,20 +5,17 @@ import { TILE, groundAt, layTown } from '../../../domain/world/town'
 import { layWild } from '../../../domain/world/wild'
 import { drained } from '../../../domain/world/work'
 import type { BuildingKind } from './buildings'
-import { cloudFront } from './clouds'
 import { glyph, type GlyphName } from './glyphs'
 import { OPEN_SEA, WATER_FRAMES, paintingGround } from './ground'
 import { dewdrop, itemIcon } from './icons'
-import { minimap } from './minimap'
 import { CLEAR, RAMPS, mix } from './palette'
 import { WALK_FRAMES, person, skelly, type Facing } from './people'
 import type { Sprite } from './pixels'
 import { portrait } from './portraits'
-import { GROUP_WIDTH, POSTCARD, closeUp, postcard } from './postcard'
 import { dressingStage, plotBuilding } from './stage'
 
 const { regions } = worldCatalog.regions
-const { shop_items: items, templates } = worldCatalog.templates
+const { shop_items: items } = worldCatalog.templates
 const FACINGS: Facing[] = ['down', 'up', 'side']
 const HOUSES: BuildingKind[] = ['shop', 'home', 'cafe', 'workshop', 'welcome']
 
@@ -32,8 +29,6 @@ function extent(art: Sprite) {
 }
 
 describe.each(regions.map(region => [region.id, region] as const))('the art of %s', (_, region) => {
-  const template = templates.find(entry => entry.id === region.default_template)!
-
   it('stands every house on the ground, whole, and larger with every improvement', () => {
     for (const [order, archetypeId] of HOUSES.entries()) for (const snowy of [false, true]) {
       const sizes = [1, 2, 3].map(tier => {
@@ -69,22 +64,6 @@ describe.each(regions.map(region => [region.id, region] as const))('the art of %
       const calm = portrait(look, { mouth: 'closed', blink: false }, 5)
       expect(same(calm, portrait(look, { mouth: 'open', blink: false }, 5)), `${name} never opens their mouth`).toBe(false)
       expect(same(calm, portrait(look, { mouth: 'closed', blink: true }, 5)), `${name} never blinks`).toBe(false)
-    }
-  })
-
-  it('fills its postcards from edge to edge, summer and winter', () => {
-    const people = region.residents.map(entry => entry.look)
-    for (const snowy of [false, true]) {
-      const card = postcard({ look: region.look, setting: template.setting, people: people.slice(0, 1), id: region.id, snowy })
-      const group = postcard({ look: region.look, setting: template.setting, people, id: region.id, snowy, width: GROUP_WIDTH })
-      expect([card.width, group.width]).toEqual([POSTCARD.width, GROUP_WIDTH])
-      for (const picture of [card, group, closeUp(card, 76, 56)]) expect(picture.data.every(tone => tone >>> 24 === 255)).toBe(true)
-    }
-  })
-
-  it('has a small map for every layout on offer', () => {
-    for (const { setting, layout_slots: slots } of templates.filter(entry => entry.layout_slots.some(slot => slot.archetype_id === 'plaza'))) {
-      expect(minimap(setting, slots, region.look, 11).data.every(tone => tone !== CLEAR)).toBe(true)
     }
   })
 })
@@ -170,18 +149,6 @@ describe('small things', () => {
   it('walks the learner’s own figure every way', () => {
     for (const facing of FACINGS) expect(same(skelly(facing, 0), skelly(facing, 1))).toBe(false)
     expect(same(skelly('down', 0), skelly('up', 0))).toBe(false)
-  })
-
-  it('stacks clouds on top of each other without a seam', () => {
-    for (const night of [false, true]) {
-      const { width, height, data } = cloudFront(3, false, night)
-      // The bank is solid at its root, along the whole of its height.
-      for (let y = 0; y < height; y += 1) expect(data[y * width]).not.toBe(CLEAR)
-      // Where one copy ends the next begins: the edge moves no further than elsewhere.
-      const reach = (y: number) => { let x = 0; while (x < width && data[y * width + x] !== CLEAR) x += 1; return x }
-      const strides = Array.from({ length: height - 1 }, (_, y) => Math.abs(reach(y + 1) - reach(y)))
-      expect(Math.abs(reach(0) - reach(height - 1))).toBeLessThanOrEqual(Math.max(...strides))
-    }
   })
 
   it('paints wilderness clearings without a paved village plaza', () => {

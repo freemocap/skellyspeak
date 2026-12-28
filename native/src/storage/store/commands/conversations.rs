@@ -159,6 +159,13 @@ impl Handlers<'_> {
         let defaults = self
             .config
             .preference_defaults(&persona.language_id, &self.snapshot.learner.preferences)?;
+        // Somebody new is talked with where the learner stands in that language, if anything is known of it.
+        let mut fresh = defaults.clone();
+        let (language, variety) = (&persona.language_id, &defaults.variety_id);
+        if let Some(level) = crate::world::pace::standing(self.tx, self.config, language, variety)?
+        {
+            fresh.difficulty = level;
+        }
         let mut settings = self
             .snapshot
             .conversations
@@ -166,7 +173,7 @@ impl Handlers<'_> {
             .filter(|c| c.contact_id == contact_id)
             .max_by(|a, b| a.last_used.cmp(&b.last_used).then(a.id.cmp(&b.id)))
             .map(|c| c.settings.clone())
-            .unwrap_or_else(|| defaults.clone());
+            .unwrap_or(fresh);
         settings.direction = Default::default();
         settings.variety_id = defaults.variety_id;
         settings.explanation_language = defaults.explanation_language;
@@ -241,6 +248,10 @@ impl Handlers<'_> {
             "UPDATE conversations SET revision=revision+1 WHERE id=?1",
             [&conversation_id],
         )?;
+        if settings.difficulty != conversation.settings.difficulty {
+            let level = &settings.difficulty;
+            crate::world::pace::chosen_in_a_talk(self.tx, self.config, &conversation_id, level)?;
+        }
         self.conversation_scope = Some(conversation_id.clone());
         Ok(conversation_id)
     }

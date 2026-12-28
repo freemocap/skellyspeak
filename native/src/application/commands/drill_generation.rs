@@ -1,7 +1,7 @@
 use super::*;
 use crate::drill::{generation as drill_generation, previews};
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn begin_drill_preview(
     state: tauri::State<'_, Arc<Application>>,
     input: drill_generation::DrillGenerationInput,
@@ -52,7 +52,7 @@ fn reserve(state: &Application, input: drill_generation::DrillGenerationInput) -
     }
     outcome
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn cancel_drill_preview(
     state: tauri::State<'_, Arc<Application>>,
     request_id: String,
@@ -141,14 +141,8 @@ async fn run(state: &Arc<Application>, id: &str) -> Result<previews::DrillGenera
     outcome?;
     unreachable!()
 }
-#[tauri::command]
-pub(in crate::application) fn get_drill_preview(
-    state: tauri::State<'_, Arc<Application>>,
-    request_id: String,
-) -> Result<previews::DrillGenerationPreview> {
-    state.lock()?.drill_preview(&request_id)
-}
-#[tauri::command]
+
+#[tauri::command(async)]
 pub(in crate::application) fn accept_drill_items(
     state: tauri::State<'_, Arc<Application>>,
     request_id: String,
@@ -159,7 +153,7 @@ pub(in crate::application) fn accept_drill_items(
         .accept_drill_items(&request_id, &candidate_ids)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn conversation_drill_candidates(
     state: tauri::State<'_, Arc<Application>>,
     input: crate::drill::conversation_source::ConversationDrillInput,
@@ -167,17 +161,11 @@ pub(in crate::application) fn conversation_drill_candidates(
     state.lock()?.conversation_drill_candidates(input)
 }
 
-#[tauri::command]
-pub(in crate::application) fn get_drill_generation_activity(
-    state: tauri::State<'_, Arc<Application>>,
-) -> Result<model::PersonaGenerationActivity> {
-    generation_receipts::activity_for(&state.lock()?.connection, "drill")
-}
 #[cfg(test)]
 #[path = "../tests/drill_generation.rs"]
 mod tests;
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn discard_drill_preview(
     state: tauri::State<'_, Arc<Application>>,
     request_id: String,

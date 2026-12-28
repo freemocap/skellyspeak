@@ -11,11 +11,12 @@ pub mod graph_evidence;
 pub mod graph_identity;
 pub mod graph_request;
 pub(crate) mod graph_text;
+mod request_timing;
 pub mod text_request;
 mod transcription_adapters;
 mod transcription_confidence;
 
-mod speech_stream;
+pub(crate) mod speech_stream;
 
 mod synthesis_timing;
 

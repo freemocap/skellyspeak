@@ -61,6 +61,7 @@ async fn admitted_reply_identity_is_the_published_message_identity() {
         },
         gloss_target: target.clone(),
         reply_target: target.clone(),
+        reply_temperature: 1.1,
         reading_target: target,
         install_id: "fixture-install".into(),
     })

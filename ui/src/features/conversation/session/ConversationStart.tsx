@@ -162,14 +162,13 @@ export function ConversationStart({ topics, busy, onStart, partnerName, partnerS
       </div>
     </fieldset>
     <form className="start-own" onSubmit={event => { event.preventDefault(); startOwn() }}>
-      <div className="start-own-row">
+      <div className="start-own-row one-row">
         <input className="field" value={own} disabled={disabled} aria-label={tr('Your own topic')} placeholder={tr('Enter your own topic…')}
           onChange={event => setOwn(event.target.value)} />
+        <label className="start-own-save"><input type="checkbox" checked={saveOwn} disabled={disabled} onChange={event => setSaveOwn(event.target.checked)} />{tr('Save')}</label>
         <button type="submit" className="btn" disabled={startDisabled || !own.trim()}>{starting === 'own' ? <ActivityIndicator label={tr('Starting…')} compact /> : tr('Start')}</button>
       </div>
-      <label className="start-own-save"><input type="checkbox" checked={saveOwn} disabled={disabled} onChange={event => setSaveOwn(event.target.checked)} />{tr('Save for later')}</label>
     </form>
-    <p className="start-or-message">{tr('…or send a message to begin')}</p>
     <div className="start-prompt-editor">
       <button type="button" className="start-link" disabled={disabled}
         onClick={async () => { setError(null); try { setWorkspace(await readWorkspace()) } catch (reason) { setError(nativeError(reason)) } }}>

@@ -32,12 +32,11 @@ export function Tour() {
   const stopCount = screen === 'map' ? 0 : tourView(screen).stops.length
 
   return createPortal(<dialog {...modal} className="tour-overlay" data-mode={screen === 'map' ? 'map' : 'spotlight'} aria-label={tr('App tour')}>
-    <header className="tour-head">
-      <nav className="panel-tabs" role="tablist" aria-label={tr('App tour')}>
+    <header className="tour-head one-row">
+      <nav className="panel-tabs row-scroll" role="tablist" aria-label={tr('App tour')}>
         <button type="button" role="tab" aria-selected={screen === 'map'} className={`panel-tab ${screen === 'map' ? 'active' : ''}`} onClick={() => setScreen('map')}>{tr('Map')}</button>
         {TOUR_VIEWS.map(view => <button key={view.id} type="button" role="tab" aria-selected={screen === view.id} className={`panel-tab ${screen === view.id ? 'active' : ''}`} onClick={() => showView(view.id)}>{view.label(tr)}</button>)}
       </nav>
-      <span className="tour-head-spacer" />
       <button type="button" className="tour-close" aria-label={tr('Close tour')} disabled={busy} onClick={close}><ToolbarIcon name="close" size={16} /></button>
     </header>
     {screen === 'map'

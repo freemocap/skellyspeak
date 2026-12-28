@@ -283,3 +283,23 @@ fn completed_stream_alignment_survives_cache_and_reference_inspection() {
     assert_eq!(inspection.word_timing.words[1].start, 0.1);
     assert_eq!(inspection.word_timing.words[1].end, 0.3);
 }
+
+#[test]
+fn what_is_kept_of_a_line_has_everything_but_the_sound() {
+    let sound = "QUJD".repeat(40);
+    let line = format!(
+        "{{\"seq\":1,\"response\":{{\"audio_base64\":\"{sound}\",\"alignment\":[1]}},\"receipt\":2}}\n"
+    );
+    let kept = String::from_utf8(without_sound(line.as_bytes(), &sound)).unwrap();
+    assert_eq!(
+        kept,
+        "{\"seq\":1,\"response\":{\"audio_base64\":\"<kept as sound>\",\"alignment\":[1]},\"receipt\":2}\n"
+    );
+    // Whatever has no sound in it, or not the one it should have, stays the way it came.
+    for (line, sound) in [
+        ("{\"seq\":0}", ""),
+        (line.as_str(), "other sound that is long enough"),
+    ] {
+        assert_eq!(without_sound(line.as_bytes(), sound), line.as_bytes());
+    }
+}

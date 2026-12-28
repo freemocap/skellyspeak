@@ -6,6 +6,7 @@ import json
 
 import httpx
 import pytest
+from starlette.requests import ClientDisconnect
 
 from server.app import main
 from server.app.inference import audio_service, speech_streaming
@@ -17,6 +18,10 @@ from server.tests.accounting.test_budget import ledger
 
 SOURCE = SynthesisRequest('eleven_v3', 'fixtureVoice', '你好', 'zh')
 KEY = 'fixture-secret'
+
+
+async def nobody():
+    pytest.fail('whoever has asked the provider settles the money')
 
 
 def frame(text='你', pcm=b'\0\0' * 2400, start=0):
@@ -58,7 +63,7 @@ async def test_wire_audio_arrives_before_upstream_completion():
             result = await ElevenLabs(client, api_key=KEY).synthesize(SOURCE, on_audio=emit)
             return result, {'request_id': result.receipt.request_id}
 
-        wire = speech_streaming.response(execute, asyncio.Semaphore(1), (KEY, SOURCE.text)).body_iterator
+        wire = speech_streaming.response(execute, asyncio.Semaphore(1), (KEY, SOURCE.text), nobody).body_iterator
         assert json.loads(await anext(wire))['type'] == 'start'
         first = json.loads(await asyncio.wait_for(anext(wire), 1))
         assert first['type'] == 'audio' and first['seq'] == 1
@@ -92,7 +97,7 @@ async def test_disconnect_releases_upstream_and_slot_even_if_settlement_raises()
             raise RuntimeError('Settlement reported an unknown outcome')
 
     try:
-        wire = speech_streaming.response(execute, slots, ()).body_iterator
+        wire = speech_streaming.response(execute, slots, (), nobody).body_iterator
         await anext(wire)
         await anext(wire)
         await asyncio.wait_for(wire.aclose(), 1)
@@ -106,12 +111,8 @@ async def test_disconnect_settles_submitted_work_as_unknown_with_partial_identit
     audio = DelayedAudio()
     upstream(monkeypatch, lambda _: httpx.Response(200, stream=audio,
         headers={'content-type': 'application/json', 'request-id': 'cancelled-receipt'}))
-    reservations, settlements = [], []
+    settlements = []
     slots = asyncio.Semaphore(1)
-
-    def reserve(_who, amount):
-        reservations.append(amount)
-        return 'reservation'
 
     async def settle(_reservation, **values):
         settlements.append(values)
@@ -125,17 +126,17 @@ async def test_disconnect_settles_submitted_work_as_unknown_with_partial_identit
             progress.update(chunk['receipt'])
             await emit(chunk)
 
-        result = await audio_service._execute(None, reserve, settle, 20,
+        result = await audio_service._execute('reservation', settle, 20,
             lambda adapter: adapter.synthesize(SOURCE, on_audio=forward),
             provider='fixture', label='Speech', create=lambda client: ElevenLabs(client, api_key=KEY),
             raise_cancelled_unknown=True, progress=progress)
         return result, {}
 
-    wire = speech_streaming.response(execute, slots, (KEY, SOURCE.text)).body_iterator
+    wire = speech_streaming.response(execute, slots, (KEY, SOURCE.text), nobody).body_iterator
     await anext(wire)
     await anext(wire)
     await asyncio.wait_for(wire.aclose(), 1)
-    assert reservations == [20] and len(settlements) == 1
+    assert len(settlements) == 1
     assert settlements[0]['cost'] is None
     assert settlements[0]['provider_id'] == 'cancelled-receipt'
     assert settlements[0]['raise_unknown'] is True
@@ -208,6 +209,49 @@ async def test_route_partial_failure_preserves_unknown_charge(proxy, ledger, mon
     assert SOURCE.text not in json.dumps(events[-1], ensure_ascii=False)
     rows = [v for k, v in ledger.store.items() if '/reservations/' in k]
     assert len(rows) == 1 and rows[0]['status'] == 'unknown'
+
+
+@pytest.mark.asyncio
+async def test_a_listener_who_has_gone_gets_the_money_back_once_and_the_provider_is_not_asked():
+    returned = []
+    slots = asyncio.Semaphore(1)
+    await slots.acquire()
+
+    async def execute(emit):
+        pytest.fail('nobody listens any more')
+
+    async def give_back():
+        returned.append(True)
+
+    async def receive():
+        await asyncio.Event().wait()
+
+    async def send(message):
+        raise OSError('the listener has gone')
+
+    spoken = speech_streaming.response(execute, slots, (), give_back)
+    with pytest.raises((OSError, ClientDisconnect)):
+        await spoken({'type': 'http', 'asgi': {'spec_version': '2.4'}}, receive, send)
+    slots.release()
+    await asyncio.sleep(0.01)
+    assert returned == [True]
+
+
+@pytest.mark.asyncio
+async def test_a_refusal_is_an_answer_of_its_own_and_no_broken_stream(proxy, ledger, monkeypatch):
+    monkeypatch.setattr(main, 'CFG', replace(main.CFG, elevenlabs_key=KEY, elevenlabs_voice_id='fixtureVoice', free_daily_micros=1))
+    upstream(monkeypatch, lambda _: pytest.fail('there is no money for it'))
+    ask = lambda: proxy.post('/v1/audio/speech', headers={'accept': speech_streaming.MEDIA_TYPE},
+        json={'language_code': 'zh', 'model': 'eleven_v3', 'text': '你好'})
+    refused = await ask()
+    assert refused.status_code == 429 and refused.json()['code'] == 'PERSONAL_ALLOWANCE_EXHAUSTED', refused.text
+    ledger.store['users/learner'] = {'token_version': 1}
+    assert (await ask()).status_code == 401
+    assert not [key for key in ledger.store if '/reservations/' in key]
+    # Both of them count all the same, and so does one that makes no sense.
+    assert (await proxy.post('/v1/audio/speech', json={'text': ''})).status_code == 401
+    counted = [value['requests'] for key, value in ledger.store.items() if key.startswith('users/learner/admission/')]
+    assert counted == [3]
 
 
 @pytest.mark.asyncio

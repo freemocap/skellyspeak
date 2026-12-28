@@ -15,6 +15,8 @@ pub(super) enum Mode {
     Record,
     /// The same, and whatever comes of it is written down as what should.
     Trust,
+    /// Only what somebody says is asked for, and what was heard in the learner's answer.
+    Listen,
 }
 
 /// Everything that came back over one talk.
@@ -45,8 +47,64 @@ pub(super) struct Server {
     /// What was asked and nobody has recorded.
     pub missing: Mutex<Vec<String>>,
     mode: Mode,
+    /// Whoever only listens pays out of this.
+    purse: Option<Arc<Purse>>,
+    /// What was asked for, as it was put, for whoever wants to know why something was said.
+    pub asked: Mutex<Vec<Value>>,
     app: Mutex<Weak<Application>>,
     client: reqwest::Client,
+}
+
+/// What may be spent on listening, over every run that goes by the same file: it has a line for each answer,
+/// with its price in dollars.
+pub(super) struct Purse {
+    path: PathBuf,
+    limit: f64,
+    spent: Mutex<f64>,
+}
+
+/// More than any one answer costs. As much is put aside for whatever is under way.
+const ASIDE: f64 = 0.003;
+
+impl Purse {
+    pub fn open(path: PathBuf, limit: f64) -> Self {
+        let known = std::fs::read_to_string(&path).unwrap_or_default();
+        let price =
+            |line: &str| -> f64 { line.split_whitespace().next().unwrap().parse().unwrap() };
+        let spent = known.lines().map(price).sum();
+        Self {
+            path,
+            limit,
+            spent: Mutex::new(spent),
+        }
+    }
+
+    pub fn spent(&self) -> f64 {
+        *self.spent.lock().unwrap()
+    }
+
+    fn puts_aside(&self) -> bool {
+        let mut spent = self.spent.lock().unwrap();
+        let enough = *spent + ASIDE <= self.limit;
+        if enough {
+            *spent += ASIDE;
+        }
+        enough
+    }
+
+    /// Whatever does not say what it cost has cost what was put aside for it.
+    fn pays(&self, operation: &str, came: &[Value]) {
+        use std::io::Write;
+        let usage = came.iter().map(|event| &event["response"]["usage"]["cost"]);
+        let cost = usage.filter_map(Value::as_f64).next_back().unwrap_or(ASIDE);
+        let mut spent = self.spent.lock().unwrap();
+        *spent += cost - ASIDE;
+        let file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&self.path);
+        writeln!(file.unwrap(), "{cost:.6} {operation}").unwrap();
+    }
 }
 
 const TRANSCRIPTION: &str = "audio.transcription";
@@ -59,6 +117,14 @@ fn digest(text: &[u8]) -> String {
 
 impl Server {
     pub async fn open(tape: Tape, mode: Mode) -> Arc<Self> {
+        Self::start(tape, mode, None).await
+    }
+
+    pub async fn listens(purse: Arc<Purse>) -> Arc<Self> {
+        Self::start(Tape::default(), Mode::Listen, Some(purse)).await
+    }
+
+    async fn start(tape: Tape, mode: Mode, purse: Option<Arc<Purse>>) -> Arc<Self> {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let server = Arc::new(Self {
             base: format!("http://{}/v1", listener.local_addr().unwrap()),
@@ -67,6 +133,8 @@ impl Server {
             tape: Mutex::new(tape),
             missing: Mutex::default(),
             mode,
+            purse,
+            asked: Mutex::default(),
             app: Default::default(),
             // One connection for each question: the local server may close one just as it is taken up again.
             client: reqwest::Client::builder()
@@ -212,29 +280,22 @@ impl Server {
         let answer = match (self.recorded(&operation, &about), self.mode) {
             (Some(answer), _) => answer,
             (None, Mode::Record | Mode::Trust) => {
-                let sent = self
-                    .client
-                    .post(format!("{}/operations", local_ai::BASE))
-                    .bearer_auth(local_ai::token().as_str())
-                    .header("content-type", "application/json")
-                    .body(body.to_vec())
-                    .send()
-                    .await
-                    .unwrap();
-                assert!(sent.status().is_success(), "{operation}: {}", sent.status());
-                let came = events(&sent.text().await.unwrap());
-                let refused = came.iter().find(|event| event["type"] == "error");
-                assert!(refused.is_none(), "{operation}: {refused:?}");
+                let came = self.asks(&operation, body).await;
                 self.keep(&operation, &about, came)
             }
+            (None, Mode::Listen) => Answer {
+                turn: 0,
+                events: self.hears(&operation, request, body).await,
+                operation,
+                about,
+            },
             (None, Mode::Replay) => {
                 self.miss(&operation);
-                let refused = json!({"type": "error", "code": "NOT_RECORDED", "status": 404});
                 Answer {
                     turn: 0,
                     operation,
                     about,
-                    events: vec![refused, json!({"type": "complete", "count": 1})],
+                    events: refused("NOT_RECORDED"),
                 }
             }
         };
@@ -247,6 +308,50 @@ impl Server {
             lines.push_str(&format!("{event}\n"));
         }
         ("application/x-ndjson", lines.into_bytes())
+    }
+
+    async fn asks(&self, operation: &str, body: &[u8]) -> Vec<Value> {
+        let sent = self
+            .client
+            .post(format!("{}/operations", local_ai::BASE))
+            .bearer_auth(local_ai::token().as_str())
+            .header("content-type", "application/json")
+            .body(body.to_vec())
+            .send()
+            .await
+            .unwrap();
+        assert!(sent.status().is_success(), "{operation}: {}", sent.status());
+        let came = events(&sent.text().await.unwrap());
+        let refused = came.iter().find(|event| event["type"] == "error");
+        assert!(refused.is_none(), "{operation}: {refused:?}");
+        came
+    }
+
+    /// The learner is always understood, and has to do without help.
+    async fn hears(&self, operation: &str, request: &Value, body: &[u8]) -> Vec<Value> {
+        let purse = self.purse.as_ref().expect("whoever listens has a purse");
+        match operation {
+            "conversation.generate-prose" | "conversation.hear-message" => {
+                if !purse.puts_aside() {
+                    return refused("NOTHING_LEFT_TO_SPEND");
+                }
+                let came = self.asks(operation, body).await;
+                purse.pays(operation, &came);
+                if operation == "conversation.generate-prose" {
+                    self.asked.lock().unwrap().push(request["messages"].clone());
+                }
+                came
+            }
+            "learning.assess-message" => {
+                let known = Tape::read(&talks().join("talks/diego-stuck.recorded.json")).unwrap();
+                let mut answers = known.answers.into_iter();
+                answers
+                    .find(|answer| answer.operation == operation)
+                    .unwrap()
+                    .events
+            }
+            _ => refused("NOT_ASKED"),
+        }
     }
 
     async fn transcription(&self, head: &str, body: Vec<u8>) -> Reply {
@@ -269,7 +374,7 @@ impl Server {
                 );
                 self.keep(TRANSCRIPTION, "", vec![sent.json().await.unwrap()])
             }
-            (None, Mode::Replay) => {
+            (None, Mode::Replay | Mode::Listen) => {
                 self.miss(TRANSCRIPTION);
                 panic!("nobody has recorded what was understood");
             }
@@ -279,6 +384,11 @@ impl Server {
             answer.events[0].to_string().into_bytes(),
         )
     }
+}
+
+fn refused(code: &str) -> Vec<Value> {
+    let refused = json!({"type": "error", "code": code, "status": 404});
+    vec![refused, json!({"type": "complete", "count": 1})]
 }
 
 /// The name of an operation, as the graph keeps its contract.

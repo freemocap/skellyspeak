@@ -1,5 +1,5 @@
-import type { Acquisition, Activation, Attempt, AttemptPreview, AttemptState, Availability, Disposition, FaultDisclosure, InspectionSnapshot, Reason, Resource } from '../../generated/graph-contracts'
-import { groupMembers, type GraphView } from './graph-projection'
+import type { Acquisition,Activation,Attempt,AttemptPreview,AttemptState,Availability,Disposition,FaultDisclosure,InspectionSnapshot,Reason,Resource } from '../../generated/graph-contracts'
+import { type GraphView } from './graph-projection'
 
 /// Runtime facts of one native snapshot, laid over a structural projection.
 /// Everything is copied from the snapshot or resolved against the artifact's own
@@ -152,15 +152,6 @@ export function overlayGraph(view: GraphView, snapshot: InspectionSnapshot): Gra
   }
 }
 
-/// A folded composition's members and their facts. A group has no state of its
-/// own; callers show these members, never a synthesized group disposition.
-export function groupOverlay(view: GraphView, overlay: GraphOverlay, group: string): Array<{ id: string; disposition: Disposition; tone: Tone }> {
-  return groupMembers(view, group).map(id => {
-    const node = overlay.nodes[id]
-    if (!node) throw new Error(`Overlay has no facts for group member ${id}.`)
-    return { id, disposition: node.disposition, tone: node.tone }
-  })
-}
 
 /// The node whose current attempt produced a live preview, or null when the
 /// preview belongs to an attempt this snapshot does not list.

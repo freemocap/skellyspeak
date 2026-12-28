@@ -2,7 +2,7 @@ use super::*;
 
 /// Reserve bounded ownership before any provider work. The proposal remains
 /// volatile; creating the reviewed contact is a separate ordinary action.
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn begin_persona_generation(
     state: tauri::State<'_, Arc<Application>>,
     language_id: String,
@@ -29,7 +29,7 @@ fn reserve_persona_generation(
     Ok(request.id.clone())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn cancel_persona_generation(
     state: tauri::State<'_, Arc<Application>>,
     generation_id: String,
@@ -99,17 +99,6 @@ fn finish_persona_generation(
     }
     generation_receipts::finish(&mut store, request, completion, &outcome)?;
     outcome
-}
-
-#[tauri::command]
-pub(in crate::application) fn get_persona_generation_activity(
-    state: tauri::State<'_, Arc<Application>>,
-) -> Result<model::PersonaGenerationActivity> {
-    let mut store = state.lock()?;
-    for expired in state.generations.expire()? {
-        generation_receipts::expire(&mut store, &expired)?;
-    }
-    generation_receipts::activity(&store.connection)
 }
 
 /// Parse and validate one completion. Pure, so both outcomes are covered without

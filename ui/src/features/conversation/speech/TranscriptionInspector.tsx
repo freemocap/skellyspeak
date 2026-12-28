@@ -83,7 +83,7 @@ export function TranscriptionInspector({ result, rate, volume, enabled, onClose,
       {result.diagnostics != null && <details><summary>{tr("Diagnostics")}</summary><pre>{JSON.stringify(result.diagnostics, null, 2)}</pre></details>}
       {wordTiming.unsupported.length > 0 && <section aria-label={tr("Words without supporting activity")}><h3>{tr("Words without supporting activity")}</h3><p>{tr("These words remain in the transcript.")}</p><ul>{wordTiming.unsupported.map(word => <li key={word.index}><bdi>{word.word}</bdi> · {seconds(word.providerStart)}–{seconds(word.providerEnd)} · {word.reason}</li>)}</ul></section>}
       <DetectionDetails activity={activity} spectrogram={spectrogram}>
-        <p>{tr("Audio and inspection remain in memory until another recording replaces them or you leave the conversation.")}</p>
+        <p>{tr("Kept until the next recording or until you leave")}</p>
       </DetectionDetails>
     </section>
   </DetailDialog>

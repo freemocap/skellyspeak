@@ -121,6 +121,13 @@ impl Turn {
         Self::Leaving,
     ];
 
+    /// Whether the villager has gone on with their next line. Nobody waits to hear what a message does before they
+    /// answer it, so that is what they do, unless the message is one that they leave everything else for: those are
+    /// the lines under `instead` in prompts/conversation/visit.yaml.
+    pub fn goes_on(self) -> bool {
+        matches!(self, Self::Answered | Self::Asked | Self::Done)
+    }
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Answered => "answered",

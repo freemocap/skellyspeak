@@ -1,5 +1,5 @@
 /* What the map and the villages share: the page itself, the menus laid over a
-   scene, and the clouds that close over a journey between two of them. */
+   scene, and the dark between two places. */
 
 .world-page { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: clip; background: var(--world-space); container: world / size; font-family: var(--font-sans); }
 .world-page .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -14,12 +14,20 @@
 /* The card somebody is met on. A conversation grows out of it, so both sit in one corner. */
 .scene-panel.talk { bottom: var(--space-10); inset-inline-end: var(--space-10); width: var(--talk-width); max-height: calc(100% - var(--control-height) - 4 * var(--space-10)); animation: panel-rise var(--dur-slow) var(--ease-out); }
 .scene-panel.sheet { z-index: var(--z-dropdown); inset: var(--space-12); width: min(780px, 100% - 2 * var(--space-12)); height: fit-content; max-height: calc(100% - 2 * var(--space-12)); margin: auto; animation: panel-rise var(--dur-slow) var(--ease-out); }
+/* Over a village they can be dragged larger and smaller (features/world/map-pane.tsx): by the edge towards its middle,
+   and by the upper one where they stand on the foot of the window. Wider than the picture of a room they do not get. In
+   a conversation's window they fill their place. */
+.world-scene > .scene-panel[data-wide] { width: min(var(--panel-width), 60cqw, 660px); }
+.world-scene > .scene-panel.talk[data-tall] { height: var(--panel-height); }
+.world-scene > .scene-panel[data-tall] > .scene-panel-body { flex: 1 1 auto; }
+.scene-panel > .map-grip { display: none; }
+.world-scene > .scene-panel > .map-grip[data-axis='x'], .world-scene > .talk > .map-grip { display: block; }
 .scene-panel-head { flex: none; padding: var(--space-8) var(--space-13) var(--space-4) var(--space-10); margin-inline-end: var(--space-8); }
 .scene-panel-head > .world-note { margin-top: var(--space-2); }
 .scene-panel-close { position: absolute; z-index: var(--z-raised); top: var(--space-6); inset-inline-end: var(--space-6); min-height: 0; height: var(--control-height-xs); }
 .world-button.icon.scene-panel-close { width: var(--control-height-xs); }
 .scene-panel-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-4) var(--space-10) var(--space-10); scrollbar-width: thin; scrollbar-color: var(--world-wood) transparent; }
-.talk > .scene-panel-body { padding: var(--space-8) var(--space-10) var(--space-10); }
+.talk > .scene-panel-body { padding: var(--space-4) var(--space-8) var(--space-8); }
 .sheet > .scene-panel-body { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-11) var(--space-12); padding-top: var(--space-6); }
 .scene-panel-foot { flex: none; display: grid; padding: var(--space-8) var(--space-10) var(--space-10); border-top: var(--border-width-strong) solid var(--world-paper-worn); }
 
@@ -30,7 +38,7 @@
 .room-picture > .portrait { left: calc(85 * var(--room-unit)); margin: 0; box-shadow: none; }
 .room-picture > .room-wanted { left: calc(187 * var(--room-unit)); top: calc(41 * var(--room-unit)); animation: put-down var(--dur-deliberate) var(--ease-out) backwards; }
 .room-picture > .room-pet { left: calc(205 * var(--room-unit)); top: calc(46 * var(--room-unit)); animation: put-down var(--dur-deliberate) var(--ease-out) backwards; }
-/* Whoever is stuck: their place is grown over, dark and pale, and a clump of thorns stands in front
+/* Whoever is stuck: their place is grown over, dark and pale, and a clump of brambles stands in front
    of it for every patch that is left. One that lets go flowers first and then sinks away. */
 .room[data-stuck] .room-picture > :not(.room-thorn) { filter: saturate(.5) brightness(.78); }
 .room-picture > .room-thorn { top: calc(var(--thorn-top) * var(--room-unit)); left: calc(var(--thorn-left) * var(--room-unit)); transform-origin: 50% 100%; }
@@ -56,51 +64,32 @@
 .world-link { align-self: flex-start; min-height: var(--control-height-xs); padding: 0; border: 0; background: none; color: var(--world-ink); font: var(--weight-medium) var(--type-ui) var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .world-link:hover { color: var(--world-ink-soft); }
 
-/* ── The first words of a language: one group open at a time ─────────────── */
-.first-words { display: grid; gap: var(--space-3); }
-.first-words > details > summary { display: flex; align-items: center; gap: var(--space-6); min-height: var(--control-height-sm); padding: var(--space-2) var(--space-6); background: var(--world-paper-worn); font-size: var(--type-ui); font-weight: var(--weight-semibold); list-style: none; cursor: pointer; }
-.first-words > details > summary::-webkit-details-marker { display: none; }
-.first-words > details > summary:hover { background: var(--world-paper-lit); }
-.first-words > details[open] > summary > canvas { rotate: 90deg; }
-[dir='rtl'] :is(.first-words > details:not([open]) > summary, .neighbor-row) > canvas { scale: -1 1; }
+/* ── Subjects of which one is open at a time ─────────────────────────────── */
+.folds { display: grid; gap: var(--space-2); }
+.folds > details > summary { display: flex; align-items: center; gap: var(--space-6); min-height: var(--control-height-sm); padding: var(--space-2) var(--space-6); background: var(--world-paper-worn); font-size: var(--type-ui); font-weight: var(--weight-semibold); list-style: none; cursor: pointer; }
+.folds > details > summary::-webkit-details-marker { display: none; }
+.folds > details > summary:hover { background: var(--world-paper-lit); }
+.folds > details[open] > summary > canvas { rotate: 90deg; }
+[dir='rtl'] :is(.folds > details:not([open]) > summary, .neighbor-row) > canvas { scale: -1 1; }
+/* The first words of a language. */
 .first-words ul { list-style: none; margin: 0; padding: var(--space-2) 0 var(--space-5); }
-.first-words li { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-3) var(--space-2); }
+.first-words li { padding-block: var(--space-1); }
 .first-words li + li { border-top: var(--border-width) solid var(--world-paper-worn); }
-.phrase { flex: 1; min-width: 0; display: grid; justify-items: start; gap: var(--space-1); padding: var(--space-2) var(--space-4); border: 0; color: inherit; background: none; font: var(--weight-regular) var(--type-ui) var(--font-sans); line-height: var(--leading-snug); text-align: start; }
-button.phrase { cursor: pointer; }
-button.phrase:hover { background: var(--world-paper-lit); }
-button.phrase:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 0; }
-.phrase > strong { font-size: var(--type-title); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
-.phrase-sound { font-weight: var(--weight-medium); }
+.first-words .line-to-say { flex: 1 1 0; }
 .world-button.icon.listen { width: var(--control-height-sm); min-height: var(--control-height-sm); }
 
-.rules-column { display: flex; flex-direction: column; gap: var(--space-11); }
-.rules-part { display: flex; flex-direction: column; gap: var(--space-4); }
-.rules-pace-row { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
-.rules-story { grid-column: 1 / -1; padding-bottom: var(--space-9); border-bottom: var(--border-width-strong) solid var(--world-paper-worn); }
-.rules-foot { grid-column: 1 / -1; padding-top: var(--space-8); border-top: var(--border-width-strong) solid var(--world-paper-worn); }
+.rules > details > div { display: grid; gap: var(--space-4); padding: var(--space-2) var(--space-6) var(--space-6); }
+.rules-pace { justify-content: space-between; font-size: var(--type-ui); }
+.rules-pace > select { min-height: var(--control-height-sm); }
+.sheet > .scene-panel-body:has(> .rules) { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+@media (min-width: 600px) { .scene-panel.sheet:has(.rules) { width: min(520px, 100% - 2 * var(--space-12)); } }
 
-/* ── Clouds over a journey ──────────────────────────────────────────────── */
-.passage { position: absolute; inset: 0; z-index: var(--z-dropdown); overflow: clip; }
-.passage.passage-circle { background: var(--world-space); }
-.passage.passage-circle .passage-name { color: var(--world-on-scene); }
+/* ── From one place to the next ─────────────────────────────────────────── */
+.passage { position: absolute; inset: 0; z-index: var(--z-dropdown); overflow: clip; background: var(--world-space); }
 .passage[data-state='open'] { visibility: hidden; }
-.cloud-bank { position: absolute; top: 0; bottom: 0; width: calc(50% + 180px); will-change: transform; }
-.cloud-bank.left { left: 0; }
-.cloud-bank.right { right: 0; }
-.cloud-bank.near { width: calc(50% + 120px); }
-.cloud-bank > span { position: absolute; inset: 0; }
-.cloud-bank.left > span { right: calc(350 * var(--world-pixel)); }
-.cloud-bank.right > span { left: calc(350 * var(--world-pixel)); }
-.cloud-bank > canvas { position: absolute; top: 0; animation: cloud-drift calc(18 * var(--dur-loop-long)) linear infinite; }
-.cloud-bank.left > canvas { right: 0; }
-.cloud-bank.right > canvas { left: 0; scale: -1 1; animation-direction: reverse; }
-.cloud-bank.far > canvas { animation-duration: calc(30 * var(--dur-loop-long)); }
-.passage[data-state='open'] canvas { animation: none; }
-.passage-name { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-2); margin: 0; padding: var(--space-12); color: var(--world-gold-ink); text-align: center; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.passage-name { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-2); margin: 0; padding: var(--space-12); color: var(--world-on-scene); text-align: center; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
 .passage-name > strong { font-size: var(--type-display); font-weight: var(--weight-bold); line-height: var(--leading-tight); text-wrap: balance; }
 .passage-name > span { font-size: var(--type-body); font-weight: var(--weight-medium); }
-.passage[data-night] .passage-name { color: var(--world-on-scene); }
 .passage:is([data-state='closing'], [data-state='closed']) .passage-name { opacity: 1; transition: opacity var(--dur-slow) var(--ease-out) var(--dur-slow); }
 
 /* ── Something went wrong ───────────────────────────────────────────────── */
@@ -109,7 +98,7 @@ button.phrase:focus-visible { outline: var(--focus-width) solid var(--focus-ring
 .world-alert > button { flex: none; }
 
 @media (pointer: coarse) {
-  .first-words > details > summary { min-height: var(--touch-target); }
+  .folds > details > summary { min-height: var(--touch-target); }
   .world-button.icon.listen { width: var(--touch-target); min-height: var(--touch-target); }
 }
 
@@ -118,10 +107,14 @@ button.phrase:focus-visible { outline: var(--focus-width) solid var(--focus-ring
 @container world (max-width: 720px) {
   .scene-panel.side { top: auto; bottom: var(--space-9); inset-inline: var(--space-9); width: auto; max-height: 56%; animation-name: panel-rise; }
   .scene-panel.talk { bottom: var(--space-9); inset-inline: var(--space-9); width: auto; }
-  .talk > .scene-panel-body { padding: var(--space-7) var(--space-8) var(--space-8); }
+  .talk > .scene-panel-body { padding: var(--space-3) var(--space-6) var(--space-6); }
   .scene-panel.sheet { inset: 0; width: 100%; height: 100%; max-height: none; margin: 0; box-shadow: none; }
   .sheet > .scene-panel-body { grid-template-columns: 1fr; }
+  .world-scene > .scene-panel[data-wide] { width: auto; }
+  .world-scene > .scene-panel[data-tall] { height: var(--panel-height); max-height: calc(100% - var(--control-height) - 4 * var(--space-10)); }
+  .world-scene > .scene-panel > .map-grip[data-axis='x'] { display: none; }
+  .world-scene > .scene-panel > .map-grip[data-axis='y'] { display: block; }
 }
 
-:where(:root[data-motion='reduced']) :is(.scene-panel, .world-dim, .world-alert, .cloud-bank > canvas, .room-wanted, .room-pet, .room-said, .room-thorn) { animation: none; }
+:where(:root[data-motion='reduced']) :is(.scene-panel, .world-dim, .world-alert, .room-wanted, .room-pet, .room-said, .room-thorn) { animation: none; }
 :where(:root[data-motion='reduced']) .passage-name { transition: none; }

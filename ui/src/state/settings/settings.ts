@@ -15,7 +15,7 @@ import type { Settings } from '../../types'
 
 export type PreferenceKey =
   | 'auto_speak' | 'auto_send' | 'always_romanize' | 'auto_translate'
-  | 'always_pronunciation' | 'fast_mode' | 'xp_effects' | 'tts_rate'
+  | 'always_pronunciation' | 'fast_mode' | 'xp_effects'
 
 export type LanguageField = 'target_language' | 'native_language'
 
@@ -31,6 +31,8 @@ function applyUiLanguage(locale: string): void {
 
 interface SettingsState {
   settings: Settings | null
+  /** The record as the core reported it last. What was only just pressed is in `settings` already, and not here. */
+  confirmed: Settings | null
   /** Identity of the latest projection read; reset with the public store state. */
   readRequest: { changed: boolean } | null
   /// Bumped when a **write** lands, never by a read. Callers use it as a reload
@@ -76,7 +78,11 @@ interface SettingsState {
   saveMyLanguage: (language: string, variety: string | null) => Promise<void>
   selectLanguageVariety: (language: string, variety: string) => Promise<void>
   setLanguage: (field: LanguageField, value: string) => Promise<void>
-  setPreference: (key: PreferenceKey, value?: number) => Promise<void>
+  setPreference: (key: PreferenceKey) => Promise<void>
+  /** The learner's own numbers for the difficulty that follows them, or none for the usual ones. */
+  setPacing: (pacing: Settings['pacing']) => Promise<void>
+  /** How fast one language is played from now on. The others keep theirs. */
+  setVoiceSpeed: (language: string, speed: number) => Promise<void>
   /** Heard at once, while its slider still moves, and written once that rests. */
   setVolume: (key: 'voice_volume' | 'effects_volume', value: number) => void
   changeTextSize: (action: FontSizeAction) => void
@@ -84,6 +90,7 @@ interface SettingsState {
 
 const initialState = {
   settings: null as Settings | null,
+  confirmed: null as Settings | null,
   readRequest: null as { changed: boolean } | null,
   revision: 0,
   evidenceRevision: 0,
@@ -107,6 +114,9 @@ function changesEvidenceScope(previous: Settings | null, next: Settings): boolea
   })
 }
 
+const sameLanguages = (one: Settings, other: Settings): boolean => one.target_language === other.target_language && one.target_variety === other.target_variety
+  && one.native_language === other.native_language && one.native_variety === other.native_variety && one.interface_locale === other.interface_locale
+
 /** How long a slider has to rest before its volume is written. */
 const RESTING_MS = 500
 
@@ -118,9 +128,9 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
   const adopt = (saved: Settings, changed: boolean) => {
     applyUiLanguage(saved.interface_locale)
     set((state) => ({
-      settings: saved, readRequest: null,
+      settings: saved, confirmed: saved, readRequest: null,
       revision: changed ? state.revision + 1 : state.revision,
-      evidenceRevision: changed && changesEvidenceScope(state.settings, saved) ? state.evidenceRevision + 1 : state.evidenceRevision,
+      evidenceRevision: changed && changesEvidenceScope(state.confirmed ?? state.settings, saved) ? state.evidenceRevision + 1 : state.evidenceRevision,
     }))
   }
   const read = async (changed: boolean): Promise<Settings> => {
@@ -145,6 +155,12 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
     },
 
     update: async (change, faultContext) => {
+      const shown = get().settings
+      const pressed = shown && change(shown)
+      // It shows in the picture after the press, and goes back if it cannot be saved. Another language brings another
+      // conversation along, which has to be there first.
+      const ahead = pressed && sameLanguages(shown, pressed) ? pressed : null
+      if (ahead) set(state => ({ settings: ahead, confirmed: state.confirmed ?? shown }))
       try {
         const current = await getSettings()
         const next = change(current)
@@ -152,6 +168,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
         await saveSettings(next, current)
         await read(true)
       } catch (error) {
+        if (ahead && get().settings === ahead) set({ settings: shown })
         reportFault(faultContext, error)
       }
     },
@@ -199,11 +216,31 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
     },
 
     // The conversation's own reading preferences.
-    setPreference: async (key, value) => {
+    setPreference: async key => {
       if (get().savingPreference) return
       set({ savingPreference: true })
       try {
-        await get().update(current => ({ ...current, [key]: value ?? (key === 'xp_effects' ? current.xp_effects === false : !current[key]) }), 'Saving reading preference')
+        await get().update(current => ({ ...current, [key]: key === 'xp_effects' ? current.xp_effects === false : !current[key] }), 'Saving reading preference')
+      } finally {
+        set({ savingPreference: false })
+      }
+    },
+
+    setPacing: async pacing => {
+      if (get().savingPreference) return
+      set({ savingPreference: true })
+      try {
+        await get().update(({ pacing: _, ...current }) => ({ ...current, ...(pacing ? { pacing } : {}) }), 'Saving difficulty')
+      } finally {
+        set({ savingPreference: false })
+      }
+    },
+
+    setVoiceSpeed: async (language, speed) => {
+      if (get().savingPreference) return
+      set({ savingPreference: true })
+      try {
+        await get().update(current => ({ ...current, voice_speeds: { ...current.voice_speeds, [language]: speed } }), 'Saving voice speed')
       } finally {
         set({ savingPreference: false })
       }

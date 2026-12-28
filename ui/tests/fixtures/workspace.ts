@@ -1,15 +1,17 @@
 import { DEFAULT_APPEARANCE, DEFAULT_EXECUTION } from '../../src/generated/contracts'
 import type {
-  Action, AnswerWay, ChatMessage, Command, ConnectionConfig, Conversation, ConversationSnapshot, DeedKind, Difficulty, EffortAward, EffortProgress, LanguageTotals, OpenNpcConversationResult, Opening,
+  Action, AnswerWay, ChatMessage, Command, ConnectionConfig, Conversation, ConversationSnapshot, DeedKind, Difficulty, EffortAward, EffortProgress, InputEvidence, LanguageTotals, OpenNpcConversationResult, Opening,
   PersonaDetails, Preferences, Receipt, Snapshot, TurnView, VillageNpcView,
 } from '../../src/generated/contracts'
 import { UI_LOCALE_METADATA } from '../../src/domain/localization'
 import { asking, offering, phrasesFor } from '../../src/domain/world/phrasebook'
 import { talkIn } from '../../src/domain/world/talk'
 import { skillDemo } from '../../src/domain/learning/catalog/skillDemo'
-import { ANSWER_LINES } from './answer-lines'
+import { ANSWER_LINES, everyWord, knownWords } from './answer-lines'
+import { STORAGE, TIMINGS } from './usage'
 import { wordsAt } from './words-to-build'
 import { bundledLanguages } from './languages'
+import type { Showed } from './pacing'
 import { pipelineSnapshot } from './graph-artifacts'
 import { createWorldStandIn, stories, worldCatalog, type WorldStandIn } from './world'
 
@@ -22,6 +24,11 @@ const NOW = '2026-12-23T18:00:00.000Z'
 const LINES: Record<string, string[]> = {
   spanish: ['¿Dónde? ¿Aquí?', 'Toco algo… ¡Un zapato! ¿Es tuyo?', '¡Las espinas se mueven! ¿Lo ves?', 'Un poco más. ¡Huele a pan!', '¡Lo tengo! ¡Está caliente!', '¡Qué hambre! Voy a comer. ¡Hasta luego!'],
   arabic: ['وَيْن؟ هُون؟', 'فِي شِي هُون… صُبَّاط! إِلَك؟', 'الشَّوْك عَمْ يِتْحَرَّك! شَايِف؟', 'شْوَي كَمَان! رِيحِة خُبْز!', 'لَقَيْتُه! سُخْن!', 'جُعْت! رَح آكُل. مَعَ السَّلَامَة!'],
+}
+/** What a guest at the café says, one line after the other. */
+const GUEST_LINES: Record<string, (name: string, home: string) => string[]> = {
+  spanish: (name, home) => [`¡Hola! Soy ${name}. ¿Cómo te llamas?`, `Vengo de ${home}. ¿Lo conoces?`, 'Es mi primer día aquí. ¿Vives aquí?', 'Me gusta este café. ¿Te gusta?', '¡Mucho gusto! Voy a ver el pueblo. ¡Adiós!'],
+  arabic: (name, home) => [`مَرْحَبَا! أَنَا ${name}. شُو اسْمَك؟`, `أَنَا مِن ${home}. بِتَعْرِفْهَا؟`, 'هَيْدَا أَوَّل يُوم إِلِي هُون. إِنْتَ سَاكِن هُون؟', 'بْحِبّ هَالمَقْهَى. بِتْحِبُّه؟', 'تْشَرَّفْت! مَعَ السَّلَامَة!'],
 }
 const CONNECTION: ConnectionConfig = {
   assessmentAdapter: 'jev_choice', route: 'hosted', signedIn: true, email: '', revision: 1, configured: true, standardModel: 'fixture/standard', fastModel: 'fixture/fast',
@@ -53,9 +60,11 @@ export interface WorkspaceOptions {
   level?: Difficulty
   /** Lines to pick and to build with never come about. */
   withoutLines?: boolean
+  /** There are as many words to build with as there can be, and some that were looked up before. */
+  manyWords?: boolean
 }
 
-export function createWorkspaceStandIn({ world = createWorldStandIn(), language: firstLanguage = 'spanish', preferences, pace = 0, signedOut = false, level = 'beginner', withoutLines = false }: WorkspaceOptions = {}): WorkspaceStandIn {
+export function createWorkspaceStandIn({ world = createWorldStandIn(), language: firstLanguage = 'spanish', preferences, pace = 0, signedOut = false, level = 'beginner', withoutLines = false, manyWords = false }: WorkspaceOptions = {}): WorkspaceStandIn {
   let count = 0
   const fresh = (kind: string) => `${kind}-${++count}`
   let connection: ConnectionConfig = signedOut ? { ...CONNECTION, signedIn: false, configured: false } : CONNECTION
@@ -91,6 +100,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     return [...messages, {
       id: fresh('message'), turnId, role, text, ...(way ? { way } : {}), sequence: messages.length + 1, createdAt: NOW, replacesTurnId: null, replacedBy: null, coachDecision: null,
       wordGloss: null, glossState: null, glossError: null, glossOperationId: null, translation: null, translationState: null,
+      ...(manyWords && role === 'assistant' ? { suggestedReplies: knownWords(snapshot.conversations.find(entry => entry.id === id)!.languageId) } : {}),
     }]
   }
   const turn = (id: string, state: string, channel?: string): TurnView => ({ id, state, paused: false, hold: null, route: 'hosted', replacesTurnId: null, replacedBy: null, ...(channel ? { channel } : {}) })
@@ -103,6 +113,8 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     const villager = villagerOf(contactId)
     const opener = said === 0 && phrasesFor(worldCatalog.phrasebook, languageId, varietyId)?.openers.find(entry => entry.id === world.about(id)?.scene)
     if (opener) return opener.text
+    const guest = villager?.guest && GUEST_LINES[languageId]?.(villager.romanizedName ?? villager.displayName, worldCatalog.regions.regions.find(({ id }) => id === villager.guest!.regionId)!.label)
+    if (guest) return guest[Math.min(guest.length - 1, said)]
     const lines = villager ? LINES[languageId] : undefined
     return lines ? lines[Math.min(lines.length - 1, Math.max(0, said - 1))] : languageOf(languageId).greeting.text
   }
@@ -147,8 +159,9 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
   }
 
   /** The learner says something, the partner answers, and native settles what it earned. */
-  function send(id: string, text: string, way: AnswerWay | null | undefined) {
-    const turnId = fresh('turn')
+  function send(id: string, text: string, input: InputEvidence | null) {
+    const turnId = fresh('turn'), way = input?.way
+    shown.set(turnId, { lookedUp: input?.looked_up?.words, translated: input?.looked_up?.translation, given: input !== null && (input.suggestion || input.scaffold), whole: text.trim().split(/\s+/).length >= 5 })
     publish(id, { opening: chat(id).opening ?? { kind: 'learner' }, messages: say(id, turnId, 'user', text, way), turns: [turn(turnId, 'pending'), ...chat(id).turns] })
     setTimeout(() => {
       publish(id, { messages: say(id, turnId, 'assistant', line(id)), turns: at(id, turnId, 'assisting') })
@@ -178,6 +191,9 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     return ordered ? ['order', ordered.id, quoted(phrases!.phrase(ordered.id)!.text)] : null
   }
 
+  /** What a message showed besides its words. */
+  const shown = new Map<string, Partial<Showed>>()
+
   function understood(id: string, turnId: string) {
     const { contactId, languageId, settings } = snapshot.conversations.find(entry => entry.id === id)!
     awards.unshift({ id: fresh('award'), dimension: 'partner_understood', sourceId: turnId, language: languageId, variety: settings.varietyId, conversationId: id, policy: 'fixture', createdAt: NOW, claimed: false })
@@ -189,7 +205,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
       const phrases = phrasesFor(worldCatalog.phrasebook, languageId, settings.varietyId)?.groups.flatMap(group => group.phrases) ?? []
       const chosen = wish ? wish.options.filter(option => phrases.some(phrase => phrase.id === option && spoken.includes(phrase.text.toLowerCase()))) : []
       const deed = done(villager, id, said)
-      world.understand(villager.id, way ?? undefined)
+      world.understand(villager.id, way ?? undefined, { turnId, said, conversationId: id, ...shown.get(turnId) })
       if (chosen.length === 1) world.decide(villager.id, chosen[0])
       if (deed) world.does(villager.id, ...deed, turnId)
     }
@@ -204,8 +220,8 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
   function execute(action: Action): string {
     switch (action.kind) {
       case 'openConversation': change(action.conversationId, { lastUsed: ++count }); return action.conversationId
-      case 'startConversation': return action.message === null ? open(action.conversationId, { kind: 'partner' }) : send(action.conversationId, action.message, action.input?.way)
-      case 'sendMessage': return send(action.conversationId, action.text, action.input.way)
+      case 'startConversation': return action.message === null ? open(action.conversationId, { kind: 'partner' }) : send(action.conversationId, action.message, action.input)
+      case 'sendMessage': return send(action.conversationId, action.text, action.input)
       case 'startChat': return starter(action.languageId)
       case 'createConversation': {
         const last = snapshot.conversations.filter(entry => entry.contactId === action.contactId).at(-1) ?? refuse('That contact could not be found.')
@@ -224,7 +240,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
           if (!written) edit({ [state]: 'failed' })
           else if (action.lines === 'pick') edit({ linesToPickState: 'succeeded', linesToPick: written.pick })
           else {
-            const { first, whole } = wordsAt(written.build, settings.difficulty)
+            const { first, whole } = wordsAt(manyWords ? everyWord(languageId) : written.build, settings.difficulty)
             edit({ wordsToBuildState: 'succeeded', wordsToBuild: first, wordFormsState: 'running' })
             setTimeout(() => edit({ wordsToBuild: whole, wordFormsState: 'succeeded' }), pace)
           }
@@ -251,7 +267,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     if (!chats.has(result.conversationId)) {
       const village = result.snapshot.villages.find(entry => entry.npcs.some(npc => npc.id === result.npcId))!
       const npc = village.npcs.find(entry => entry.id === result.npcId)!
-      const { occupation, vibe } = worldCatalog.templates.villagers.find(entry => entry.id === npc.templateNpcId)!
+      const { occupation, vibe } = worldCatalog.templates.villagers.find(entry => entry.id === npc.templateNpcId.split(':').at(-1))!
       meet(result.contactId, result.languageId, result.varietyId, person(npc.displayName, npc.romanizedName, village.name, vibe, occupation), `${npc.displayName} · ${village.name}`, result.conversationId)
     }
     return { ...result, started: chat(result.conversationId).opening !== null }
@@ -268,6 +284,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     get_access_settings: { customUrlIsUnsavedDefault: true, revision: 1, customKeyConfigured: false, custom: { baseUrl: '', bearerAuth: false } },
     get_reward_settings: { revision: 1, fastMode: true, effectsEnabled: true, rewardSounds: 'off', masterVolume: 100, voiceVolume: 100, effectsVolume: 100 },
     preferred_languages: [UI_LOCALE_METADATA[snapshot.learner.preferences.interfaceLocale].tag], get_playback_rate: 1, get_microphone: null, list_microphones: { source: 'native', devices: [{ id: 'built-in', label: 'Built-in microphone', isDefault: true, channels: 1, sampleRate: 48_000, unavailable: null }] },
+    local_server_available: false, save_inference_cache_settings: { capacityBytes: 268_435_456, usedBytes: 0, resultCount: 0 }, delete_update_copies: null, get_storage_report: STORAGE, get_turn_timings: TIMINGS,
     get_update_channel: 'development', ai_window_state: { supported: false, open: false }, set_ai_view_selection: null, get_ai_view_selection: null,
     initialize_skill_level_events: [], claim_skill_level_events: [], claim_reward_events: [], set_practice_view: null, record_frontend_diagnostic: null,
     refresh_streaks: { sessionId: snapshot.sessionId, today: 20810, app: { count: 0, day: null, celebration: null } },

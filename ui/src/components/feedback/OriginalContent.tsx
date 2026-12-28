@@ -76,7 +76,7 @@ export function OriginalContent({ source, revision, playback }: { source: Origin
     {'engine' in source && <p>{tr('Transport boundary: app ↔ inference service.')}</p>}
     {!current && <p role="status">{tr('Loading…')}</p>}
     {current?.error && <ErrorNotice error={current.error}>{current.error}</ErrorNotice>}
-    {current?.records?.length === 0 && <p>{tr('No original transport content was retained for this source.')}</p>}
+    {current?.records?.length === 0 && <p>{tr('Nothing was kept.')}</p>}
     {current?.records?.map(record => <OriginalBody key={record.id} record={record} refresh={refresh} playback={playback} />)}
   </section>
 }

@@ -54,6 +54,15 @@ export function ReadingHelp({ services, languages, children }: { services: Readi
     })
     return {gloss: {segments, coverage:complete ? 'complete' : 'partial'}, audioBase64:null, audioAlignment:null, translation:null, explanations:null, receipt:null}
   }, [savedIndex])
+  /** Requests for the card of a word go on when it closes: whoever comes back to the message a moment later, or to its next
+   * word, waits for the same answer. Given up each time, they never came to an end for a pointer on its way over the words. */
+  const kept = useRef(new Map<string, Promise<ReadingResult>>())
+  const leaving = useRef(new AbortController())
+  useEffect(() => {
+    const here = new AbortController()
+    leaving.current = here
+    return () => here.abort()
+  }, [])
   const lookup = useCallback<ReadingLookup>(async (input, signal, options) => {
     signal.throwIfAborted()
     if (input.aid === 'speech') throw new Error('Read-aloud is requested through reading actions, not lookup.')
@@ -66,9 +75,10 @@ export function ReadingHelp({ services, languages, children }: { services: Readi
     const saved = peek(input)
     const complete = { word_gloss: saved?.gloss?.coverage === 'complete', translation: saved?.translation != null, explanations: saved?.explanations != null, completions: saved?.explanations != null }[input.aid]
     if (complete && !options?.retry) return saved!
-    const result = options?.retry
-      ? await services.read(input, signal, { retry: true })
-      : await services.read(input, signal)
+    const read = (signal: AbortSignal) => options?.retry ? services.read(input, signal, { retry: true }) : services.read(input, signal)
+    const key = JSON.stringify([input, options?.retry ?? false])
+    if (options?.keep && !kept.current.has(key)) kept.current.set(key, read(leaving.current.signal).finally(() => kept.current.delete(key)))
+    const result = await (options?.keep ? kept.current.get(key)! : read(signal))
     signal.throwIfAborted()
     return result
   }, [services, peek])

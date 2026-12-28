@@ -194,28 +194,26 @@ class Principal:
 LIMIT_FIELD = "daily_limit_micros"
 
 
-def load_principal(
-    db: firestore.Client, user_id: str, *, token_version: int, default_limit: int
+def principal(
+    account: dict | None, policy: dict | None, *, user_id: str, token_version: int, default_limit: int
 ) -> Principal:
-    """Validate the session and resolve what this account may spend.
+    """Validate the session and resolve what this account may spend, from its document and the owner's limits.
 
-    One read does both jobs. Without the session half, a signed token is valid
+    One look does both jobs. Without the session half, a signed token is valid
     for its full 30 days no matter what happens to the account behind it:
     deleting a user, or removing them from the tester list, would change
     nothing until it expired on its own. Bumping `token_version` on the user
     document is the per-account revocation lever; deleting the document is the
     blunt one.
     """
-    snapshot = db.collection(USERS).document(user_id).get()
-    if not snapshot.exists:
+    if account is None:
         raise SessionRevoked("This account no longer exists. Sign in again.")
-    current = int(_field(snapshot, "token_version") or 0)
+    current = int(account.get("token_version") or 0)
     if token_version < current:
         raise SessionRevoked("This session was signed out remotely. Sign in again.")
 
-    from server.app.accounting.admin_controls import stored
-    default_limit = stored(db).get("free_daily_micros", default_limit)
-    override = _field(snapshot, LIMIT_FIELD)
+    default_limit = (policy or {}).get("free_daily_micros", default_limit)
+    override = account.get(LIMIT_FIELD)
     limit = int(override) if override is not None else default_limit
     if limit < 0:
         raise ValueError(f"{LIMIT_FIELD} cannot be negative, got {override!r}")

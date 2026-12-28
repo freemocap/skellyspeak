@@ -1,9 +1,9 @@
-import type { Activation, Availability, Disposition, FaultDisclosure, Omission, Resource } from '../../../generated/graph-contracts'
+import type { Activation,Availability,Disposition,FaultDisclosure,Omission,Resource } from '../../../generated/graph-contracts'
 import type { useI18n } from '../../../components/localization/i18n'
 import { messageKey } from '../../../domain/localization'
-import type { AttemptStateKind, NodeOverlay, ReasonFact } from '../../../domain/activity/graph-overlay'
-import { shapeOf, type GraphView, type ProjectedOperation } from '../../../domain/activity/graph-projection'
-import { humanizeId, operationVerb, shapeFields, shapeWords, typeName } from '../../../domain/activity/graph-types'
+import type { AttemptStateKind,NodeOverlay,ReasonFact } from '../../../domain/activity/graph-overlay'
+import { type GraphView,type ProjectedOperation } from '../../../domain/activity/graph-projection'
+import { humanizeId,operationVerb,typeName } from '../../../domain/activity/graph-types'
 
 /// Interface wording for native graph facts. Every phrase is keyed by a closed
 /// native enum or built from the artifact's own identifiers and shapes; no
@@ -65,11 +65,6 @@ export function headline(view: GraphView, node: string): string {
   return made ? `${operationVerb(operation.operation)} → ${made}` : operationVerb(operation.operation)
 }
 
-/// The fields a typed value carries, for a port row's detail.
-export function valueDetail(view: GraphView, contract: string): string {
-  const shape = shapeOf(view, contract)
-  return shapeFields(shape).length ? shapeWords(shape) : ''
-}
 
 /// How the operation runs: resource and activation, as a short phrase.
 export function operationMeta(tr: Translate, operation: ProjectedOperation, activation: Activation): string {
@@ -128,16 +123,16 @@ export function summaryText(tr: Translate, view: GraphView, node: string, overla
     : tr('{value0}: {value1}.', { value0: nodeName(view, node), value1: operationVerb(operation.operation).toLowerCase() })
   const how = activation === 'Disabled' ? tr('This step is turned off for this run.')
     : operation.resource === 'Provider'
-      ? activation === 'OnDemand' ? tr('It calls an AI model, and only when it is requested.') : tr('It calls an AI model on its own once its inputs are ready.')
-      : activation === 'OnDemand' ? tr('It is local work that runs only when it is requested.') : tr('It is local work that runs on its own once its inputs are ready.')
-  if (!overlay) return `${does} ${how} ${tr('No run is selected, so only its structure is shown.')}`
+      ? activation === 'OnDemand' ? tr('Asks an AI model when you want it') : tr('Asks an AI model by itself')
+      : activation === 'OnDemand' ? tr('Runs on this device when you want it') : tr('Runs on this device by itself')
+  if (!overlay) return `${does} ${how} ${tr('No run selected')}`
   const failed = overlay.attempts.filter(attempt => attempt.state === 'Failed')
   const last = overlay.attempts[overlay.attempts.length - 1]
-  const state = overlay.retrying && last ? tr('An earlier attempt failed and attempt #{value0} is working now.', { value0: last.id })
+  const state = overlay.retrying && last ? tr('Failed before. Attempt #{value0} is running.', { value0: last.id })
     : overlay.tone === 'running' ? tr('It is working now.')
     : overlay.disposition === 'Adopted' ? tr('It finished and its result was used.')
-    : overlay.disposition === 'Available' ? tr('It finished; its result is ready but not used yet.')
-    : overlay.tone === 'ask' ? tr('Nobody has requested it in this run.')
+    : overlay.disposition === 'Available' ? tr('Done. Its result is not used yet.')
+    : overlay.tone === 'ask' ? tr('Not requested in this run')
     : overlay.tone === 'problem' ? tr('Its latest attempt did not finish successfully.')
     : overlay.tone === 'ended' ? tr('It ended without producing a result.')
     : tr('It has not started yet.')

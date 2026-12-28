@@ -19,7 +19,6 @@ function Preview() {
   useEffect(() => { document.documentElement.style.setProperty("--reading-scale", String(settings.text_size / 100)) }, [settings.text_size])
   return <ReadingPreferencesProvider settings={settings}><main className="modal">
     <h1>Application style review</h1>
-    <p><a href="/tools/detail-style-preview.html">Language and reward detail explorer →</a></p>
     <p>Real components and styles. Sample state only; preferences are not saved.</p>
     <label>Theme<select value={settings.theme ?? 'light'} onChange={e => setSettings({...settings, theme:e.target.value as Settings['theme']})}><option>light</option><option>dark</option><option>system</option></select></label>
     <label>Reading size<input type="range" min="75" max="160" value={settings.text_size} onChange={e=>setSettings({...settings,text_size:Number(e.target.value)})}/></label>

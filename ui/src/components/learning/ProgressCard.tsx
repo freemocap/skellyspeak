@@ -17,10 +17,10 @@ export function ProgressCard({ title, xp, effort, units, error, expandLabel, onE
   const tr = useI18n()
   const shown = effortDimensions.filter(({ field }) => !units || units.includes(field))
   return <section className="progress-card" data-tone={tone} role="dialog" aria-label={title}>
-    <header className="progress-card-heading">
+    <header className="progress-card-heading one-row">
       <strong className="progress-card-xp" data-icon={icon}><ToolbarIcon name={icon} size={16} />{xp === null ? '—' : tr.number(xp)}<span>{tr(' XP')}</span></strong>
       {headerAccessory}
-      <span className="progress-card-title">{title}</span>
+      <span className="progress-card-title row-name">{title}</span>
     </header>
     {shown.length > 0 && <ul className="progress-card-units">{shown.map(({ field, icon, label }) => {
       const value = effort ? tr.number(effort[field]) : '—'

@@ -1,3 +1,4 @@
+use sha2::{Digest, Sha256};
 use std::{
     env, fs,
     path::{Path, PathBuf},
@@ -85,13 +86,24 @@ fn main() {
         assert_ne!(pair[0].0, pair[1].0, "duplicate bundled configuration path");
     }
     let mut source = String::from("const SEEDS: &[(&str, &str)] = &[\n");
+    // Which content this is, for whoever compares. Worked out here once, and not at every start.
+    let mut digest = Sha256::new();
     for (name, path) in files {
+        let text = fs::read(&path).expect("read bundled content");
+        digest.update((name.len() as u64).to_le_bytes());
+        digest.update(&name);
+        digest.update((text.len() as u64).to_le_bytes());
+        digest.update(&text);
         source.push_str(&format!(
             "({name:?}, include_str!({:?})),\n",
             path.to_str().unwrap()
         ));
     }
     source.push_str("];\n");
+    source.push_str(&format!(
+        "const CONTENT_DIGEST: &str = \"{:x}\";\n",
+        digest.finalize()
+    ));
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("config_seeds.rs"),
         source,

@@ -62,10 +62,11 @@ fn step_event_cannot_be_smuggled_into_an_older_format() {
         panic!("step format")
     };
     p.format = 7;
-    cp.envelope.checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
+    let checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
+    cp.envelope.checksum = checksum;
     assert!(
         Checkpoint::decode(
-            &serde_json::to_vec(&cp.envelope).unwrap(),
+            &serde_json::to_vec(&*cp.envelope).unwrap(),
             limits().checkpoint
         )
         .is_err()

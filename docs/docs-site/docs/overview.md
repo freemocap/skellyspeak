@@ -16,14 +16,26 @@ for your app version and available updates if a step does not match your screen.
 
 1. [Download and install SkellySpeak](/download).
 2. The first screen starts in the language of your device. Another one can be chosen in its corner; the app explains things in that language too.
-3. Press **Begin**. A short story and a walk through your home village show how to get around and what you are there for. **Skip** goes straight to the map.
-4. On the globe, press one of the marks and then **Start here**. Or go in anywhere: double-click any land, or hold a finger on it, and somebody out in the wild has something to say. So far people speak Spanish, Arabic, English or French. Where another language is spoken, you meet somebody who speaks one of these.
+3. The first time, the app starts with the great Skelly on the globe. Pull at it to spin it. **Languages** shows where which language is spoken, with a star before each one that has villages, and **Brambles** how far the brambles have let go. Press the lit one again to see the Earth as it is.
+4. Press **Begin**. The great Skelly tells you what has happened to the world, and what a tiny skeleton can do about it. **Skip** goes straight to the map. From then on the app starts on your own globe, with a button back to where you were.
+5. Choose the languages you would like to speak, as many as you want. Villagers speak the twelve that most people in the world speak: English, Mandarin, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Indonesian, Urdu and German. Under **More languages** are others that you can chat in.
+6. Press **Jump down**. On the globe, your languages glow wherever people speak them, and every light is a town or a city. Press any spot, on land or at sea, and Skelly goes there: he walks, and takes his boat across the water. Press a light, and a card tells you about the place while he is on his way. Press the **name** of a place to go in, at once if he is there already, or as soon as he arrives. You can also go in anywhere else: right-click any land, or hold a finger on it, and somebody out in the wild has something to say.
 
-You can change your languages later in **Settings**, and see the beginning again from there. On a narrow screen, open **More → Settings**.
+The list beside **Languages** has every language of the map. Each has a page. It says first whether the app supports the language, and then how well the AI hears, speaks and writes it. These figures are those of the companies that make the AI, and the **i** beside each opens the page it is from. After that come the towns where people speak it, and for most languages examples of what is different from your own. The heart adds it to yours. You can also change your languages in **Settings**, and hear the story again from there. On a narrow screen, open **More → Settings**.
+
+In a place where people speak a language that the app does not support yet, they talk with you in one of yours. A note in the corner says so.
+
+Point at a place, or press it, to see its name. A star is the capital of a nation. Every place is a real one, down to the villages and the research stations of Antarctica, and a city that the whole world knows by one building has that building, on the map and inside.
+
+The globe shows the real sky. The sun, the moon, the planets and the stars stand where they are at that moment. **Layers** switches the clouds, the lightning, the constellations and the names of the stars on and off, and turns the clock and the calendar. The small **i** beside each says where it comes from.
+
+You are a skeleton, so the brambles cannot hold you. Walk wherever you like, in villages and on the map, and talk with anybody in any order. Only talking makes the brambles let go.
 
 ## Try a first conversation
 
-The guide of your new village comes to meet you. Press **Talk**. What they say first can be read right away. To answer, the app needs an AI to talk with: sign in to the hosted service there, which includes a free daily allowance, or configure a self-hosted SkellySpeak server. What it costs is written in the same place.
+The guide of the village comes to meet you. Press **Talk**. What they say first can be read right away. The talk goes on for as long as you like. Say goodbye when you want to leave, or close the window. To answer, the app needs an AI to talk with: sign in to the hosted service there, which includes a free daily allowance, or configure a self-hosted SkellySpeak server. What it costs is written in the same place.
+
+Once the café is open, people from other places sit at its tables. Walk up to one and press **Talk** to have a chat about where they are from.
 
 Every reply that somebody understands makes some of the brambles let go. Once a place is free, a ring of light around it shows what else is near. A ring in which nobody has talked for a while loses its outermost place. How fast that happens, or whether it does at all, is set under **How the village works**, the book on the map, which lists every other rule and number too.
 

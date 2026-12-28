@@ -40,14 +40,15 @@ export function WordHoverHelp({ selection, anchor, pinned, onEnter, onLeave, onC
   // One request per opening and per explicit retry. Saved and cached meanings
   // are read at that moment only: a later cache update, including a result that
   // leaves this word unresolved, never asks again on its own. A new source text
-  // or language scope is a different question: it cancels whatever is pending
-  // and clears its state, so a result only ever reaches the source that asked.
+  // or language scope is a different question: it clears what is there, so a
+  // result only ever reaches the source that asked. What was asked for goes on
+  // when the card closes, and is there the next time.
   const known = useRef(localParts)
   known.current = localParts
   const request = useRef<AbortController | null>(null)
   const requested = useRef<string | null>(null)
   const requestKey = JSON.stringify([selection.scope, selection.text, aid, attempt])
-  useEffect(() => () => request.current?.abort(), [])
+  useEffect(() => () => { request.current = null }, [])
   useEffect(() => {
     if (!lookup || requested.current === requestKey) return
     requested.current = requestKey
@@ -57,7 +58,7 @@ export function WordHoverHelp({ selection, anchor, pinned, onEnter, onLeave, onC
     if (!blank && known.current.length && attempt === 0) return
     const controller = new AbortController()
     request.current = controller
-    void lookup({ ...selection.scope, text: selection.text, aid }, controller.signal, { retry: attempt > 0, selection: { start: selection.start, end: selection.end } })
+    void lookup({ ...selection.scope, text: selection.text, aid }, controller.signal, { keep: true, retry: attempt > 0, selection: { start: selection.start, end: selection.end } })
       .then(value => { if (request.current === controller) setResult(value) })
       .catch(error => { if (request.current === controller) setFailure(error) })
   }, [lookup, requestKey, selection.scope, selection.text, aid, blank])

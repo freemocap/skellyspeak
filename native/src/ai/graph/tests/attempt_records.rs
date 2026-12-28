@@ -73,9 +73,13 @@ fn commit_compaction(previous: &Checkpoint, next: &Checkpoint, store: &mut SqlSt
 }
 
 fn rehash(checkpoint: &mut Checkpoint) -> Checkpoint {
-    checkpoint.envelope.checksum =
-        crate::ai::graph::compile::digest(&checkpoint.envelope.payload).unwrap();
-    Checkpoint::decode(&serde_json::to_vec(&checkpoint.envelope).unwrap(), limits()).unwrap()
+    let checksum = crate::ai::graph::compile::digest(&checkpoint.envelope.payload).unwrap();
+    checkpoint.envelope.checksum = checksum;
+    Checkpoint::decode(
+        &serde_json::to_vec(&*checkpoint.envelope).unwrap(),
+        limits(),
+    )
+    .unwrap()
 }
 
 #[test]

@@ -50,6 +50,15 @@ pub enum AnswerWay {
     Built,
     Picked,
 }
+/// What somebody looked up in the last thing they were told, before they answered it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct LookedUp {
+    /// Different words whose card was opened to be read.
+    pub words: u32,
+    /// All of it was read translated.
+    pub translation: bool,
+}
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct InputEvidence {
@@ -64,10 +73,14 @@ pub struct InputEvidence {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub way: Option<AnswerWay>,
-    /// How many lines were picked before this one that did not answer anything.
+    /// How many lines were picked before this one that did not answer anything. Nothing where it was not picked
+    /// among such lines.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub missed: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub looked_up: Option<LookedUp>,
 }
 impl InputEvidence {
     /// Whether it can have been made like this: only what was said comes out of a recording, and only
@@ -99,6 +112,7 @@ impl Default for InputEvidence {
             revision: false,
             way: None,
             missed: None,
+            looked_up: None,
         }
     }
 }

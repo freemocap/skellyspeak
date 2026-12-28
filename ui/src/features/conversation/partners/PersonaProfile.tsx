@@ -69,7 +69,7 @@ export function PersonaProfile({ persona, language, romanized, onSave, ref }: {
     // Moving directly to Discard must not submit the field being abandoned.
     if (event.relatedTarget === discardButton.current) event.stopPropagation()
   }} onSubmit={event => { event.preventDefault(); autosave() }}>
-    <p className="persona-hint">{language} {tr(" · Changes apply to this partner’s next replies across conversations.")}</p>
+    <p className="persona-hint">{language} {tr(" · Changes apply to their next replies.")}</p>
     <fieldset disabled={busy}>
       <PersonaForm ref={form} key={revision} draft={draft} romanized={romanized} onChange={setDraft} onCommit={next => { setDraft(next); autosave(next) }} />
     </fieldset>

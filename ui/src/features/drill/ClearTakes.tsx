@@ -11,7 +11,7 @@ export function ClearTakes({ disabled, onClear }: { disabled: boolean; onClear: 
   return <details className="drill-clear">
     <summary>{tr("Clear attempts…")}</summary>
     <div className="drill-clear-panel" role="group" aria-label={tr("Clear attempts…")}>
-      <p>{tr("Deletes the attempts and their recordings for this card. This cannot be undone.")}</p>
+      <p>{tr("Deletes all attempts at this card. No undo.")}</p>
       <div className="drill-clear-actions">
         {WINDOWS.map(minutes => <button key={minutes ?? 'all'} type="button" className="btn danger" disabled={disabled}
           onClick={event => {

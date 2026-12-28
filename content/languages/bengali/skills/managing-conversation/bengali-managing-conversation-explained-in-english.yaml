@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-english-2026-12-26
+language: bengali
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: >-
+      You leave after a visit. `আসি` means “I come”: one says it when going, because one will be
+      back.
+    examples:
+      - text: "আসি, আবার দেখা হবে।"
+        meaning: >-
+          I am off, see you again. `আবার` means again and `দেখা হবে` means there will be a meeting.
+        note: >-
+          Leave with a good wish instead. Answer: `আসি, ভালো থাকবেন।` To go without a word of
+          leaving would seem cold.
+  - subskill_id: acknowledging
+    explanation: >-
+      Somebody has explained something difficult. `আচ্ছা` shows that you have listened, and `এখন
+      বুঝেছি` that you understand it now.
+    examples:
+      - text: "আচ্ছা, এখন বুঝেছি।"
+        meaning: >-
+          I see, now I have understood. `বুঝেছি` means have understood. It does not say yet that you
+          agree.
+        note: >-
+          Say that it is still not clear. Answer: `আচ্ছা, এখনো বুঝিনি।` The ending `-নি` means that
+          it has not happened.
+  - subskill_id: clarification
+    explanation: >-
+      You did not catch what was said. `আরেকবার` means once more, and `বলুন` asks politely for it to
+      be said.
+    examples:
+      - text: "আরেকবার বলুন।"
+        meaning: >-
+          Please say that again. It repairs what you did not hear. A question about `মানে` would ask
+          what it means.
+        note: >-
+          Ask for the meaning instead. Answer: `এর মানে কী?` If you did not hear it, stay with
+          `আরেকবার বলুন।`
+  - subskill_id: rephrasing
+    explanation: >-
+      Somebody is not sure what an earlier permission meant. `মানে` at the beginning announces the
+      same thing in other words.
+    examples:
+      - text: "মানে, আমরা সন্ধ্যা পর্যন্ত থাকতে পারি।"
+        meaning: >-
+          In other words, we can stay until evening. `সন্ধ্যা পর্যন্ত` means until evening, and
+          `থাকতে পারি` means can stay.
+        note: >-
+          Suppose the permission ended at five. Answer: `মানে, আমরা পাঁচটা পর্যন্ত থাকতে পারি।` It
+          only says the same again if five was the hour from the beginning.
+  - subskill_id: correcting_misunderstanding
+    explanation: >-
+      The listener heard Tuesday, but you said Wednesday. Say what you said, and then take the wrong
+      day away with `না`.
+    examples:
+      - text: "আমি বুধবার বলেছি, মঙ্গলবার না।"
+        meaning: >-
+          I said Wednesday, not Tuesday. `বলেছি` means have said. Naming both days makes it clear
+          what is being repaired.
+        note: >-
+          Correct Thursday to Friday. Answer: `আমি শুক্রবার বলেছি, বৃহস্পতিবার না।`
+  - subskill_id: turns_topics
+    explanation: >-
+      You want to say something while others are talking. `আমি কি … পারি?` asks for your turn.
+    examples:
+      - text: "আমি কি একটা কথা বলতে পারি?"
+        meaning: >-
+          May I say something? `একটা কথা` is one thing to say, and `বলতে পারি` means can say.
+        note: >-
+          Ask to put one question. Answer: `আমি কি একটা প্রশ্ন করতে পারি?` `আমি একটা কথা বলব`
+          announces it and does not ask.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-english-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
+import threading
 import time
 from functools import partial
 
@@ -10,11 +12,12 @@ import anyio
 
 import httpx
 import pytest
+from starlette.requests import ClientDisconnect
 
 import server.app.inference.grouped as grouped
 from server.app.inference.voices import VOICES
 import server.app.main as main
-import server.app.admission.work_admission as work_admission
+import server.app.admission.entry as entry
 from server.tests.accounting.test_budget import ledger
 from server.tests.inference.test_proxy import proxy, upstream
 from server.tests.inference.test_contracts import structured_format
@@ -25,6 +28,13 @@ def envelope(count: int = 2) -> dict:
         "operation_id": f"{i:032x}", "attempt_id": f"{int(time.time())}-{i:032x}",
         "request": {"model": "google/gemini-2.5-flash", "messages": [{"role": "user", "content": f"hello {i}"}]},
     } for i in range(count)]}
+
+
+def enter(db, items: list[grouped.Item]) -> tuple[main.quota.Principal, list[entry.Place]]:
+    """The places that the route opens before a group can begin."""
+    db.store.setdefault("users/learner", {"token_version": 0})
+    return entry.enter(db, user_id="learner", token_version=0, default_limit=500_000, global_limit=2_000_000,
+                       attempts=[main._attempt(item) for item in items])
 
 
 @pytest.mark.asyncio
@@ -84,11 +94,11 @@ async def test_assistant_first_history_reaches_upstream_and_results_keep_identit
     request["items"][1]["request"]["messages"] = helper
     request["items"][1]["request"]["response_format"] = structured_format()
     items = grouped.parse(request, max_tokens=100)
-    who = main.quota.Principal("learner", 500_000, False)
+    who, places = enter(ledger, items)
     # Use the route's actual upstream executor; hold the first completion until
     # the second result is observed, without timing sleeps or real inference.
-    stream = grouped.results(items, db=ledger, who=who,
-        execute=partial(main.execute_grouped_item, who=who))
+    monkeypatch.setattr(main, "db", ledger)
+    stream = grouped.results(items, places, execute=partial(main.execute_grouped_item, who=who))
     try:
         first = json.loads(await anext(stream))
     finally:
@@ -139,7 +149,7 @@ async def test_group_duplicate_does_not_call_or_charge_again(proxy, monkeypatch)
     assert [json.loads(line)["type"] for line in second.text.splitlines()] == ["duplicate", "duplicate", "complete"]
     assert len(calls) == 2
     assert main.quota.read_balance(main.db, "learner", limit=500_000).requests == 2
-    assert main.db.store[f"users/learner/admission/{main.quota.utc_day()}"]["requests"] == 4
+    assert main.db.store[f"users/learner/admission/{main.quota.utc_day()}"]["requests"] == 6, "two groups with two items each"
     receipts = [v for k, v in main.db.store.items() if "/work_attempts/" in k]
     assert len(receipts) == 2 and all(r["state"] == "succeeded" for r in receipts)
     assert main.db.store["users/learner/work_control/slots"]["active"] == {}
@@ -158,17 +168,21 @@ async def test_malformed_group_rejected_before_any_claim(proxy):
 async def test_results_arrive_independently(ledger):
     items = grouped.parse(envelope(), max_tokens=100)
     slow = asyncio.Event()
-    async def execute(item, held):
+    closed = []
+    async def execute(item, place, on_delta):
         if item.operation_id == items[0].operation_id:
             await slow.wait()
-        work_admission.finish(ledger, claim=held, state="succeeded")
-        return {"type": "result"}
-    stream = grouped.results(items, db=ledger, who=main.quota.Principal("learner", 100, False), execute=execute)
+        async def close():
+            closed.append(item.operation_id)
+        return grouped.Answer({"type": "result"}, close)
+    _, places = enter(ledger, items)
+    stream = grouped.results(items, places, execute=execute)
     first = json.loads(await anext(stream))
     assert first["operation_id"] == items[1].operation_id
     slow.set()
     rest = [json.loads(line) async for line in stream]
     assert rest[-1]["type"] == "complete"
+    assert sorted(closed) == sorted(item.operation_id for item in items)
 
 
 @pytest.mark.asyncio
@@ -200,10 +214,10 @@ async def test_disconnect_retains_unknown_claim_and_settles_reservation(ledger, 
         started.set()
         await anyio.sleep_forever()
     monkeypatch.setattr(main, "provider_json", provider)
-    who = main.quota.Principal("learner", 500_000, False)
     items = grouped.parse(envelope(1), max_tokens=100)
+    who, places = enter(ledger, items)
     async def consume():
-        async for _ in grouped.results(items, db=ledger, who=who, execute=partial(main.execute_grouped_item, who=who)):
+        async for _ in grouped.results(items, places, execute=partial(main.execute_grouped_item, who=who)):
             pass
     async with anyio.create_task_group() as tasks:
         tasks.start_soon(consume)
@@ -341,3 +355,110 @@ async def test_malformed_jev_response_retains_billing_identity_and_validation(pr
     assert raw['answers'] is None
     assert raw['usage']['cost'] == .0005
     assert raw['state'] == 'PRIVATE_RESPONSE_TEXT'
+
+
+def answering(monkeypatch) -> None:
+    upstream(monkeypatch, lambda request: httpx.Response(200, json={
+        "id": "generation", "choices": [{"finish_reason": "stop", "message": {"content": "hola"}}],
+        "usage": {"cost": 0.00001, "total_tokens": 3}}))
+
+
+def reservations(db) -> list[dict]:
+    return [value for key, value in db.store.items() if "/reservations/" in key]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("deltas", [False, True])
+async def test_the_answer_goes_out_before_the_books_are_closed(ledger, monkeypatch, deltas):
+    from server.tests.inference.test_grouped_deltas import USAGE, chunk, sse
+    monkeypatch.setattr(main, "db", ledger)
+    if deltas:
+        upstream(monkeypatch, lambda request: httpx.Response(200, content=sse(chunk("hola", finish_reason="stop"), USAGE)))
+    else:
+        answering(monkeypatch)
+    may_close = threading.Event()
+    leave = entry.leave
+
+    def slow(*args, **kwargs):
+        assert may_close.wait(5), "test failed to let the books be closed"
+        leave(*args, **kwargs)
+    monkeypatch.setattr(entry, "leave", slow)
+    request = envelope(1)
+    request["items"][0]["deltas"] = deltas
+    items = grouped.parse(request, max_tokens=100)
+    who, places = enter(ledger, items)
+    stream = grouped.results(items, places, execute=partial(main.execute_grouped_item, who=who))
+    seen = []
+    while not seen or seen[-1]["type"] != "complete":
+        seen.append(json.loads(await anext(stream)))
+    assert [event["type"] for event in seen if event["type"] != "frames"] == ["result", "complete"]
+    assert [value["status"] for value in reservations(ledger)] == ["pending"], "all of it stays charged until then"
+    assert main.quota.read_balance(ledger, "learner", limit=500_000).used == reservations(ledger)[0]["reserved_micros"]
+    may_close.set()
+    assert [line async for line in stream] == [], "the response only ends once they are closed"
+    assert [(value["status"], value["actual_micros"]) for value in reservations(ledger)] == [("settled", 10)]
+    assert ledger.store["users/learner/work_control/slots"]["active"] == {}
+
+
+@pytest.mark.asyncio
+async def test_books_that_cannot_be_closed_keep_the_whole_charge_and_the_answer(proxy, monkeypatch, caplog):
+    answering(monkeypatch)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("PRIVATE_DATABASE_DETAIL")
+    monkeypatch.setattr(entry, "leave", broken)
+    response = await proxy.post("/v1/operations", json=envelope(1))
+    assert [json.loads(line)["type"] for line in response.text.splitlines()] == ["result", "complete"]
+    [reservation] = reservations(main.db)
+    assert reservation["status"] == "pending"
+    assert main.quota.read_balance(main.db, "learner", limit=500_000).used == reservation["reserved_micros"]
+    failure = next(json.loads(row.message) for row in caplog.records if row.name == "skellyspeak.operations")
+    assert (failure["event"], failure["exception_type"], failure["request_id"]) == ("operation_failure", "RuntimeError", response.headers["x-request-id"])
+    assert "PRIVATE_DATABASE_DETAIL" not in caplog.text + response.text
+
+
+@pytest.mark.asyncio
+async def test_somebody_who_is_gone_before_the_first_line_pays_nothing(ledger, monkeypatch):
+    monkeypatch.setattr(main, "db", ledger)
+    upstream(monkeypatch, lambda request: pytest.fail("nobody is there any more to ask for"))
+    items = grouped.parse(envelope(2), max_tokens=100)
+    who, places = enter(ledger, items)
+    response = main.GroupedResponse(items, places, who, request_id="0" * 32, opened_ms=0)
+
+    async def send(message):
+        raise OSError("synthetic disconnected client")
+
+    async def receive():
+        pytest.fail("ASGI 2.4 should detect disconnect on send")
+    with pytest.raises(ClientDisconnect):
+        await response({"type": "http", "asgi": {"spec_version": "2.4"}}, receive, send)
+    assert [(value["status"], value["actual_micros"]) for value in reservations(ledger)] == [("settled", 0)] * 2
+    assert main.quota.read_balance(ledger, "learner", limit=500_000).used == 0
+    assert ledger.store["users/learner/work_control/slots"]["active"] == {}
+    assert {value["state"] for key, value in ledger.store.items() if "/work_attempts/" in key} == {"failed"}
+
+
+@pytest.mark.asyncio
+async def test_a_group_counts_as_a_request_whether_or_not_it_makes_sense(proxy, monkeypatch):
+    counted = f"users/learner/admission/{main.quota.utc_day()}"
+    for nth, content in enumerate([b"{", b"[]", json.dumps(envelope(9)).encode()], start=1):
+        assert (await proxy.post("/v1/operations", content=content)).status_code == 400
+        assert main.db.store[counted]["requests"] == nth
+    assert (await proxy.post("/v1/operations", content=b"x" * (main.MAX_JSON_BYTES + 1))).status_code == 413
+    assert main.db.store[counted]["requests"] == 4
+    main.db.store["users/learner"]["token_version"] = 1
+    for content in (b"{", json.dumps(envelope(1)).encode()):
+        refused = await proxy.post("/v1/operations", content=content)
+        assert (refused.status_code, refused.json()["detail"]) == (401, main.SESSION_CLOSED), "that comes first"
+    assert main.db.store[counted]["requests"] == 6
+    monkeypatch.setattr(main.admission, "ACCOUNT_REQUESTS_PER_DAY", 6)
+    full = await proxy.post("/v1/operations", json=envelope(1))
+    assert (full.status_code, full.json()["code"]) == (429, "PERSONAL_ACCOUNT_DAILY_LIMIT")
+    assert reservations(main.db) == []
+
+
+@pytest.mark.asyncio
+async def test_the_response_says_how_long_the_ledger_took(proxy, monkeypatch):
+    answering(monkeypatch)
+    response = await proxy.post("/v1/operations", json=envelope(1))
+    assert re.fullmatch(r"ledger;dur=[0-9]+", response.headers["server-timing"])

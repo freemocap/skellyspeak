@@ -1,5 +1,8 @@
 # Step 1: one zoom — what is built
 
+> Since 2026-12-26 the land comes from real measurements; see [21-the-real-earth.md](21-the-real-earth.md). What is said here about `survey-globe.ts` and the
+> shape of the land is superseded.
+
 - **Status:** Implemented behavior and verification results, 2026-12-25, in `main` since that night, with what came after it:
   camps, sights, empty lots, rings that fade (format 82) and real towns. It was made on the branch `procedural-world`.
 - **Scope:** Step 1 ("one zoom") of [12-plan-central-america.md](12-plan-central-america.md) and

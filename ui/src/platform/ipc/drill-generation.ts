@@ -1,5 +1,5 @@
-import { bindRewardOrigin, captureRewardOrigin } from './reward-origin'
-import type { ConversationDrillInput, ConversationDrillPage, DrillGenerationInput, DrillGenerationPreview, DrillItemView, PersonaGenerationActivity } from '../../generated/contracts'
+import { bindRewardOrigin,captureRewardOrigin } from './reward-origin'
+import type { ConversationDrillInput,ConversationDrillPage,DrillGenerationInput,DrillGenerationPreview,DrillItemView } from '../../generated/contracts'
 import { invoke } from './native'
 import { ownedRequest } from './owned-request'
 import { effortPublished } from './effort-events'
@@ -20,9 +20,6 @@ export function cancelDrillPreview(requestId: string): Promise<void> {
 export function previewDrillItems(input: DrillGenerationInput, signal: AbortSignal): Promise<DrillGenerationPreview> {
   return ownedRequest(signal, () => beginDrillPreview(input), runDrillPreview, cancelDrillPreview, 'Cancelling Drill generation')
 }
-export function getDrillPreview(requestId: string): Promise<DrillGenerationPreview> {
-  return invoke('get_drill_preview', { requestId })
-}
 export function acceptDrillItems(requestId: string, candidateIds: string[]): Promise<DrillItemView[]> {
   return invoke('accept_drill_items', { requestId, candidateIds })
 }
@@ -31,8 +28,4 @@ export function discardDrillPreview(requestId: string): Promise<void> {
 }
 export function conversationDrillCandidates(input: ConversationDrillInput): Promise<ConversationDrillPage> {
   return invoke('conversation_drill_candidates', { input })
-}
-/** Same receipt shape as persona generation; this view contains only Drill work. */
-export function drillGenerationActivity(): Promise<PersonaGenerationActivity> {
-  return invoke('get_drill_generation_activity')
 }

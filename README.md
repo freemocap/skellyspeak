@@ -366,8 +366,9 @@ see [privacy and data flow](https://github.com/freemocap/skellyspeak/blob/d16874
 ## Verification
 
 Run `npm run check:fast` before committing. It checks Rust formatting, localization
-catalogs and source usage, unused message candidates, diagnostic policy, styles,
-and the validation tooling's types and regression tests. It needs installed npm
+catalogs and source usage, unused message candidates, the length and wording of
+interface texts, diagnostic policy, styles, thin rows, and the validation tooling's
+types and regression tests. It needs installed npm
 dependencies and Rust with `rustfmt`, but performs no compilation or live AI calls.
 It reports all failed checks and exits nonzero. Review unused-message candidates
 before deleting translations; dynamic references can require investigation.
@@ -377,6 +378,10 @@ gate first; compilation, full test suites and app builds wait for it to pass.
 Android XML validation runs alongside it and also gates the Android build.
 The fast gate does not replace the full verification below or the requirement to
 wait for successful CI before tagging a release.
+
+After a change to anything that can be seen, run `npm run space:check` as well. It opens the
+app on a phone and on a desktop in an installed Chrome, Edge or Chromium, and measures what the
+screens do with their room; see "Space" in [ui/README.md](ui/README.md).
 
 ```sh
 npm run check:fast
@@ -664,7 +669,10 @@ for the full license text.
 
 Third-party components and materials retain their respective licenses and notices.
 Names and facts of the places on the map come from GeoNames (CC BY 4.0), Wikidata (CC0)
-and Wikipedia (CC BY-SA 4.0); see [the world's README](content/world/WORLD_README.md).
+and Wikipedia (CC BY-SA 4.0), and the land from Natural Earth, NOAA and NASA. The stars over it come from the Yale Bright Star
+Catalogue, the lines of the constellations from [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause,
+[notice](ui/src/domain/world/CONSTELLATIONS-LICENSE.txt)), the places of the planets from NASA's Jet Propulsion Laboratory, clouds
+from NASA, and lightning from NOAA; see [the world's README](content/world/WORLD_README.md).
 
 ### Real app smoke suite
 

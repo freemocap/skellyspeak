@@ -12,15 +12,15 @@ describe('navigation store', () => {
     expect(state.page).toBe('world')
     expect(state.mobileSurface).toBe('chat')
     expect([state.historyOpen, state.overlay, state.skillsOpened, state.settingsBusy]).toEqual([false, null, false, false])
-    expect(state.newChatAction).toBeNull()
   })
 
-  it('folds and unfolds the reply suggestions', () => {
-    expect(store().suggestionsCollapsed).toBe(true)
-    store().toggleSuggestions()
-    expect(store().suggestionsCollapsed).toBe(false)
-    store().toggleSuggestions()
-    expect(store().suggestionsCollapsed).toBe(true)
+  it('arrives on the globe, whatever was open before', () => {
+    store().openConversation()
+    store().showOverlay('settings')
+    store().arrive()
+    expect([store().arriving, store().page, store().overlay]).toEqual([true, 'world', null])
+    store().arrived()
+    expect(store().arriving).toBe(false)
   })
 
   it('shows one dialog at a time', () => {
@@ -56,7 +56,7 @@ describe('navigation store', () => {
     store().openProgress('skills')
     expect(store().page).toBe('skills')
     expect(store().skillsOpened).toBe(true)
-    store().showPage('guided')
+    store().openConversation()
     expect(store().page).toBe('guided')
     // Still opened: the page stays mounted once it has been shown, which is why
     // this is not the same as `page === 'skills'`.
@@ -67,8 +67,8 @@ describe('navigation store', () => {
     store().showOverlay('more')
     store().openProgress('xp')
     expect(store()).toMatchObject({ page: 'skills', progressTab: 'xp', overlay: null })
-    store().showPage('guided')
-    store().showPage('skills')
+    store().openConversation()
+    store().openProgress(store().progressTab)
     expect(store().progressTab).toBe('xp')
   })
 
@@ -97,19 +97,11 @@ describe('navigation store', () => {
     expect(store()).toMatchObject({ page: 'guided', practiceView: 'chat', mobileSurface: surface })
   })
 
-  it('toggles the contacts drawer', () => {
-    store().toggleHistory(); expect(store().historyOpen).toBe(true)
-    store().toggleHistory(); expect(store().historyOpen).toBe(false)
+  it('opens and closes the contacts drawer', () => {
+    store().setHistoryOpen(true); expect(store().historyOpen).toBe(true)
+    store().setHistoryOpen(false); expect(store().historyOpen).toBe(false)
     // Left set on purpose: the last test proves it does not survive.
     store().setSettingsBusy(true); expect(store().settingsBusy).toBe(true)
-  })
-
-  it('registers and clears the new-chat action', () => {
-    const action = () => {}
-    store().registerNewChat(action)
-    expect(store().newChatAction).toBe(action)
-    store().registerNewChat(null)
-    expect(store().newChatAction).toBeNull()
   })
 
   /// This also proves the reset itself works: the test above left `settingsBusy`
@@ -119,6 +111,5 @@ describe('navigation store', () => {
     expect(state.settingsBusy).toBe(false)
     expect(state.overlay).toBeNull()
     expect(state.page).toBe('world')
-    expect(state.newChatAction).toBeNull()
   })
 })

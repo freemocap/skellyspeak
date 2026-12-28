@@ -19,9 +19,10 @@ T = TypeVar("T")
 
 
 class Snapshot:
-    def __init__(self, data: dict[str, Any] | None, document_id: str = ""):
+    def __init__(self, data: dict[str, Any] | None, document_id: str = "", reference: "Document | None" = None):
         self._data = data
         self.id = document_id
+        self.reference = reference
 
     @property
     def exists(self) -> bool:
@@ -42,7 +43,7 @@ class Document:
         self.path = path
 
     def get(self, transaction: "Transaction | None" = None) -> Snapshot:
-        return Snapshot(self.database._records.get(self.path), self.path.rsplit("/", 1)[-1])
+        return Snapshot(self.database._records.get(self.path), self.path.rsplit("/", 1)[-1], self)
 
     def collection(self, name: str) -> "Collection":
         return Collection(self.database, f"{self.path}/{name}")
@@ -110,6 +111,9 @@ class Transaction:
 
     def get(self, reference: Document | Query) -> Snapshot | Iterator[Snapshot]:
         return iter(reference) if isinstance(reference, Query) else reference.get()
+
+    def get_all(self, references) -> Iterator[Snapshot]:
+        return self.database.get_all(references)
 
     def set(self, reference: Document, data: dict[str, Any], merge: bool = False) -> None:
         reference.set(data, merge=merge)

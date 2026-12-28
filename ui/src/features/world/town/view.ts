@@ -1,7 +1,7 @@
 import { fractal2 } from '../../../domain/world/noise'
 import { TILE } from '../../../domain/world/town'
 import type { Heading, Point } from '../../../domain/world/walker'
-import { css, cssFrom, edgeOf, toCanvas } from '../art/canvas'
+import { css, cssFrom, edgeOf, letGo, mirrorOf, toCanvas } from '../art/canvas'
 import { groundShadow } from '../art/furniture'
 import { coin, dewdrop } from '../art/icons'
 import { RAMPS } from '../art/palette'
@@ -46,9 +46,16 @@ export interface Moment {
   weather?: readonly Mote[]
   /** Whoever or whatever is within reach or pointed at: a figure's or a plot's id. */
   picked: string | null
+  /** Whoever speaks at this moment, and how far off their chair that takes them, for somebody who belongs to the picture of
+   * the room. */
+  speaking?: { id: string; lift: number } | null
+  /** Whoever at a table has turned around to the learner. */
+  turned?: string | null
   /** The learner, whose view of themselves is never blocked. */
   hero: Point
   veils: ReadonlyMap<string, number>
+  /** Where brambles are seen through as if with an X-ray, and how far around that, in world pixels. */
+  xray: (Point & { reach: number }) | null
   stirs: ReadonlyMap<string, number>
   /** A building being worked on, or springing up finished. */
   jolt: { slotId: string; kind: 'work' | 'rise'; age: number } | null
@@ -61,8 +68,12 @@ export interface Moment {
 export interface TownView {
   resize: (width: number, height: number) => void
   draw: (moment: Moment) => void
+  /** Gives back the memory of the canvas. */
+  dispose: () => void
 }
 
+/** How much of a bramble still shows where it is seen through. */
+const GHOST = 0.2
 const FLUTTER = 7
 /** How much farther along the same waves come again, below each other. */
 const DRIFT = 233
@@ -78,6 +89,20 @@ const pool = (radius: number) => { const made = pools.get(radius) ?? toCanvas(la
 export function spring(age: number): { wide: number; tall: number } {
   const wobble = Math.exp(-6.5 * age) * Math.cos(age * 19)
   return { wide: 1 + wobble * 0.22, tall: 1 - wobble * 0.46 }
+}
+
+/** A round hole in whole pixels of the village, and everything on the screen but that hole. */
+function holeAt({ x, y }: Point, reach: number, sx: (x: number) => number, sy: (y: number) => number, canvas: HTMLCanvasElement): { inside: Path2D; around: Path2D } {
+  const [mx, my] = [Math.round(x), Math.round(y)]
+  const rows = Array.from({ length: reach * 2 }, (_, row) => Math.round(Math.sqrt(reach * reach - (row + 0.5 - reach) ** 2)))
+  const inside = new Path2D()
+  // Down its right side and up its left, a step for every row.
+  rows.forEach((half, row) => { const at = my - reach + row; if (row === 0) inside.moveTo(sx(mx + half), sy(at)); else inside.lineTo(sx(mx + half), sy(at)); inside.lineTo(sx(mx + half), sy(at + 1)) })
+  for (let row = rows.length - 1; row >= 0; row -= 1) { const at = my - reach + row; inside.lineTo(sx(mx - rows[row]), sy(at + 1)); inside.lineTo(sx(mx - rows[row]), sy(at)) }
+  inside.closePath()
+  const around = new Path2D(inside)
+  around.rect(0, 0, canvas.width, canvas.height)
+  return { inside, around }
 }
 
 export function createTownView(canvas: HTMLCanvasElement): TownView {
@@ -215,16 +240,38 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       for (const [dx, dy] of [[-reach, 0], [reach, 0], [0, -reach], [0, reach]]) paint(edge, dx, dy)
     }
 
+    // The hole is round in the pixels of the village, like everything else there.
+    const { xray } = moment
+    const hole = xray && xray.reach >= 2 ? holeAt(xray, Math.round(xray.reach), sx, sy, canvas) : null
+    const nearHole = ({ x, y, box }: Thing) => {
+      const across = Math.max(x + box.left - xray!.x, 0, xray!.x - (x + box.left + box.width))
+      const down = Math.max(y + box.top - xray!.y, 0, xray!.y - (y + box.top + box.height))
+      return across * across + down * down < xray!.reach * xray!.reach
+    }
+
     const stand = (thing: Thing) => {
-      const art = thing.frames[still || thing.frames.length === 1 ? 0 : Math.floor(clock * FLUTTER) % thing.frames.length]
+      const frame = thing.frames[still || thing.frames.length === 1 ? 0 : Math.floor(clock * FLUTTER) % thing.frames.length]
+      const art = thing.sign && thing.slotId !== null && thing.slotId === moment.turned ? mirrorOf(frame) : frame
       const left = thing.x - thing.anchor.x
       const top = thing.y - thing.anchor.y
       if (left > seen.right || left + art.width < seen.left || top > seen.bottom || top + art.height < seen.top) return
       const wide = Math.round(art.width * zoom)
       const high = (rows: number) => Math.round(rows * zoom)
       const x = sx(left)
-      const y = sy(top) + (thing.bobbing && !still ? Math.round(Math.sin(clock * 1.5 + thing.x) * zoom * 0.9) : 0)
+      const raised = moment.speaking && thing.sign && moment.speaking.id === thing.slotId ? moment.speaking.lift : 0
+      const y = sy(top - raised) + (thing.bobbing && !still ? Math.round(Math.sin(clock * 1.5 + thing.x) * zoom * 0.9) : 0)
       const jolt = moment.jolt && moment.jolt.slotId === thing.slotId ? moment.jolt : null
+      if (hole && thing.flowering && thing.depth > 0 && nearHole(thing)) {
+        // All of it but for the hole, and inside the hole only a ghost of it.
+        for (const [cut, shows] of [[hole.around, 1], [hole.inside, GHOST]] as const) {
+          view.save()
+          view.clip(cut, 'evenodd')
+          view.globalAlpha = shows
+          view.drawImage(art, sx(left), sy(top), Math.round(art.width * zoom), Math.round(art.height * zoom))
+          view.restore()
+        }
+        return
+      }
       const veil = moment.veils.get(thing.key) ?? 1
       view.globalAlpha = veil
       if (jolt) {
@@ -384,5 +431,6 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       if (canvas.height !== height) canvas.height = height
     },
     draw,
+    dispose() { letGo(canvas, shade) },
   }
 }

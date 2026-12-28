@@ -17,7 +17,7 @@ const play = vi.hoisted(() => vi.fn())
 const updateSettings = vi.hoisted(() => vi.fn())
 const microphones = vi.hoisted(() => vi.fn().mockResolvedValue({ source: 'native', devices: [] }))
 vi.mock('../../platform/audio/microphones', () => ({ listMicrophones: microphones }))
-const setPreference = vi.hoisted(() => vi.fn())
+const setVoiceSpeed = vi.hoisted(() => vi.fn())
 const script = vi.hoisted(() => ({ direction: 'ltr' as 'ltr' | 'rtl' }))
 vi.mock('../../platform/audio/scrub-player', () => ({ createScrubPlayer: () => ({ start: vi.fn(), move: vi.fn(), end: vi.fn(), dispose: vi.fn(), setVolume: vi.fn() }) }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke }))
@@ -35,7 +35,7 @@ vi.mock('../../platform/ipc/tauri', async () => ({
 }))
 vi.mock('../../state/settings/settings', () => ({
   useSettingsStore: Object.assign((select: (state: unknown) => unknown) => select({
-    setPreference, savingPreference: false,
+    setVoiceSpeed, savingPreference: false,
     settings: { target_language: 'spanish', target_variety: 'spanish-spain', native_language: 'english', native_variety: 'english-us', tts_rate: 0.85, master_volume: 30, voice_volume: 50 },
   }), { getState: () => ({ update: updateSettings }) }),
 }))
@@ -127,7 +127,7 @@ beforeEach(() => {
         if (args.captureMode === 'manual') manualActive = true
         else if (args.captureMode === 'monitor' && manualActive) {
           manualActive = false
-          runStatus.takes.push({ recordingId: 'recording-1', number: 1, startSeconds: 0, endSeconds: 1, cutSeconds: 1, state: 'completed', failure: null })
+          runStatus.takes.push({ recordingId: 'recording-1', number: 1, startSeconds: 0, endSeconds: 1, cutSeconds: 1, state: 'completed', failure: null, text: null })
           items = items.map(entry => entry.id === transcription.inspection.owner.id ? { ...entry, attempts: [attempt()] } : entry)
           runStatus.completed++
         }
@@ -312,7 +312,7 @@ it('shows the measured comparison, the words that differed, and replays the atte
   act(() => play.mock.calls[0][5].onTime(0.4, 1))
   expect(document.querySelector('.drill-comparison-panel .drill-track .audio-spectrum-cursor')).toHaveStyle({ left: '40%' })
   // With no reference played yet, the panel says so instead of comparing one.
-  expect(screen.getByText('Play the reference to compare it with this attempt.')).toBeVisible()
+  expect(screen.getByText('Play the reference to compare.')).toBeVisible()
 })
 
 it('pairs the reference with the attempt once the reference has been heard', async () => {
@@ -338,7 +338,7 @@ it('says when an attempt has no audio left to replay', async () => {
   app()
   expect(await screen.findByText('Removed')).toBeVisible()
   expect(screen.getByRole('button', { name: 'Play yours' })).toBeDisabled()
-  expect(screen.getByText('Freed by the storage limit. The transcript and comparison remain.')).toBeVisible()
+  expect(screen.getByText('Recording deleted to save space. The text stays.')).toBeVisible()
   expect(invoke).not.toHaveBeenCalledWith('get_drill_attempt_audio', expect.anything())
 })
 
@@ -358,7 +358,7 @@ it('keeps attempts across a visit and removes everything with the phrase', async
   await waitFor(() => expect(invoke).toHaveBeenCalledWith('delete_drill_item', { itemId: 'item-1' }))
   expect(await screen.findByText('No practice cards yet')).toBeVisible()
   // The starter is offered on entering with no cards, not when the last one is deleted.
-  expect(screen.queryByRole('dialog', { name: 'Add practice cards to get started' })).toBeNull()
+  expect(screen.queryByRole('dialog', { name: 'Choose your first cards' })).toBeNull()
 })
 
 it('refuses playback while the microphone is recording, and lets it go again after', async () => {
@@ -610,7 +610,7 @@ it('announces what the microphone is doing without the learner looking', async (
 it('wires repeated takes, native cuts and live spectra into the real Drill page', async () => {
   items = [item()]
   const native = invoke.getMockImplementation()!
-  const take = { recordingId: 'take-1', number: 1, startSeconds: 0, endSeconds: 1, cutSeconds: 1.6, state: 'processing', failure: null }
+  const take = { recordingId: 'take-1', number: 1, startSeconds: 0, endSeconds: 1, cutSeconds: 1.6, state: 'processing', failure: null, text: null }
   const status = { recordingId: 'listening-1', listening: true, speaking: false, queued: 0, processing: true, completed: 0, failure: null, takes: [take],
     settings: { pauseMs: 600, thresholdDb: -45, minTakeMs: 300, silenceTimeoutMs: 10000 }, levelDb: -35, noiseFloorDb: -55 as number | null, thresholdDb: -45, ignoredTakes: 2 }
   invoke.mockImplementation(async (command, args) => {
@@ -730,6 +730,15 @@ it('records while held, and throws away a press shorter than the shortest take',
   fireEvent.keyUp(hold, { key: ' ' })
   await waitFor(() => expect(invoke).toHaveBeenCalledWith('mic_listen_stop', { recordingId: 'recording-1' }))
   clock.mockRestore()
+})
+
+it('offers a direction of time only for a phrase that is written from right to left', async () => {
+  items = [item({ attempts: [attempt()] })]
+  app()
+  const comparison = await screen.findByRole('region', { name: 'Reference and your attempt' })
+  expect(await within(comparison).findByRole('radiogroup', { name: 'Time scale' })).toBeVisible()
+  expect(within(comparison).queryByRole('radiogroup', { name: 'Time direction' })).toBeNull()
+  expect(document.querySelector('.drill-timelines')).toHaveAttribute('data-time', 'ltr')
 })
 
 it('defaults the comparison to the script direction and keeps the recorder in the interface direction', async () => {
@@ -893,13 +902,13 @@ it('dismisses a microphone error and its expanded diagnostics without hiding the
   expect(await screen.findByRole('alert')).toHaveTextContent('Microphone test failure')
 })
 
-it('defaults to Tap like conversation and exposes the shared voice speed preference without opening settings', async () => {
+it('defaults to Tap like conversation and sets how fast this language is played without opening settings', async () => {
   items = [item()]
   app()
   expect(await screen.findByRole('radio', { name: 'Tap to record' })).toHaveAttribute('aria-checked', 'true')
   expect(screen.queryByRole('checkbox', { name: 'Detect attempts' })).toBeNull()
   fireEvent.change(screen.getByRole('combobox', { name: 'Voice speed' }), { target: { value: '0.65' } })
-  expect(setPreference).toHaveBeenLastCalledWith('tts_rate', 0.65)
+  expect(setVoiceSpeed).toHaveBeenLastCalledWith('spanish', 0.65)
 })
 
 it('dismisses recording settings on the backdrop but keeps inside clicks open', async () => {
@@ -917,7 +926,7 @@ it.each([false, true])('shows a stopped clip before transcription resolves and h
   const media = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: mobile, addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as MediaQueryList)
   items = [item()]
   runStatus.processing = true
-  runStatus.takes = [{ recordingId: 'recording-1', number: 1, startSeconds: 0, endSeconds: 1, cutSeconds: 1, state: 'processing', failure: null }]
+  runStatus.takes = [{ recordingId: 'recording-1', number: 1, startSeconds: 0, endSeconds: 1, cutSeconds: 1, state: 'processing', failure: null, text: null }]
   const finish = () => {
     items = [item({ attempts: [attempt()] })]
     runStatus.processing = false; runStatus.completed = 1; runStatus.takes[0].state = 'completed'
@@ -1217,7 +1226,9 @@ it('keeps the practice layout with one large Add practice cards button when ther
   expect(within(recorder).getByRole('status')).toHaveTextContent('Add a practice card to record.')
   expect(screen.getByRole('complementary', { name: 'Attempts' })).toHaveTextContent('No attempts yet. Record one to compare.')
   expect(document.querySelector('[class*="drill-empty"], .drill-stage-empty')).toBeNull()
-  expect(screen.queryByRole('dialog', { name: 'Add practice cards to get started' })).toBeNull()
+  // There is nothing to move through yet.
+  for (const name of ['Previous card', 'Next card', 'Random card']) expect(screen.queryByRole('button', { name })).toBeNull()
+  expect(screen.queryByRole('dialog', { name: 'Choose your first cards' })).toBeNull()
   fireEvent.click(within(panel).getByRole('button', { name: 'Add practice cards…' }))
   expect(await screen.findByRole('dialog', { name: 'Add practice cards' })).toBeVisible()
   expect(screen.getByText('Generated phrases will appear here.')).toBeVisible()
@@ -1275,20 +1286,18 @@ it.each(['beginner', 'idiomatic'] as const)('funnels the %s starter into the ful
     }
   })
   app()
-  const starter = await screen.findByRole('dialog', { name: 'Add practice cards to get started' })
-  // Each level says in one line what it holds, under its name, and its button carries that line.
-  for (const [name, description] of [['Add 8 absolute zero phrases', 'Single words and simple phrases'], ['Add 8 beginner phrases', 'Everyday short phrases'],
-    ['Add 8 intermediate phrases', 'Fuller sentences to ask and explain'], ['Add 8 advanced phrases', 'Longer, more natural speech'],
-    ['Add 15 social phrases', 'Greetings, thanks and everyday social exchanges'], ['Add 8 idiomatic phrases', 'Idioms and familiar sayings']]) {
+  const starter = await screen.findByRole('dialog', { name: 'Choose your first cards' })
+  // Each level shows one of its phrases, which says best what it holds, and its button carries that phrase.
+  for (const [name, sample] of [['Add 8 absolute zero phrases', 'Sí.'], ['Add 8 beginner phrases', 'Ana es médica.'],
+    ['Add 8 intermediate phrases', 'Ayer fui al mercado.'], ['Add 8 advanced phrases', 'Aunque parece fácil, hay que pensarlo bien.'], ['Add 15 social phrases', '¡Hola!']]) {
     expect(await within(starter).findByRole('button', { name })).toBeVisible()
-    expect(within(starter).getByRole('button', { name })).toHaveAccessibleDescription(description)
-  }
-  for (const sample of ['Sí.', 'Ana es médica.', 'Ayer fui al mercado.', 'Aunque parece fácil, hay que pensarlo bien.', '¡Hola!']) {
     expect(within(starter).getByText(sample)).toBeVisible()
+    expect(within(starter).getByRole('button', { name })).toHaveAccessibleDescription(expect.stringContaining(sample))
   }
+  expect(within(starter).getByRole('button', { name: 'Add 8 idiomatic phrases' })).toBeVisible()
   fireEvent.click(within(starter).getByRole('button', { name: `Add 8 ${set} phrases` }))
   const picker = await screen.findByRole('dialog', { name: 'Add practice cards' })
-  expect(screen.queryByRole('dialog', { name: 'Add practice cards to get started' })).toBeNull()
+  expect(screen.queryByRole('dialog', { name: 'Choose your first cards' })).toBeNull()
   expect(screen.getAllByRole('dialog')).toHaveLength(1)
   expect(within(picker).getByRole('button', { name: 'Generate again' })).toBeVisible()
   expect(within(picker).getByRole('searchbox', { name: 'Topic (optional)' })).toBeVisible()
@@ -1312,13 +1321,13 @@ it.each(['beginner', 'idiomatic'] as const)('funnels the %s starter into the ful
 
 it('stays closed on later visits once “Don’t show this again” is ticked', async () => {
   const view = app()
-  const starter = await screen.findByRole('dialog', { name: 'Add practice cards to get started' })
+  const starter = await screen.findByRole('dialog', { name: 'Choose your first cards' })
   fireEvent.click(within(starter).getByRole('checkbox', { name: 'Don’t show this again' }))
   expect(within(starter).getByRole('checkbox', { name: 'Don’t show this again' })).toBeChecked()
   fireEvent.click(within(starter).getByRole('button', { name: 'Close' }))
-  expect(screen.queryByRole('dialog', { name: 'Add practice cards to get started' })).toBeNull()
+  expect(screen.queryByRole('dialog', { name: 'Choose your first cards' })).toBeNull()
   view.rerender(<I18nProvider locale="english"><DrillPage active={false} /></I18nProvider>)
   view.rerender(<I18nProvider locale="english"><DrillPage active /></I18nProvider>)
   await screen.findByRole('region', { name: 'Practice cards' })
-  expect(screen.queryByRole('dialog', { name: 'Add practice cards to get started' })).toBeNull()
+  expect(screen.queryByRole('dialog', { name: 'Choose your first cards' })).toBeNull()
 })

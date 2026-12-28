@@ -317,10 +317,10 @@ fn legacy_empty_snapshots_repack_without_an_empty_archive_or_lost_history() {
             };
             p.format = 2;
             p.base.state = SavedState::Inline(InlineState::capture(&engine.state));
-            old.envelope.checksum =
-                crate::ai::graph::compile::digest(&old.envelope.payload).unwrap();
+            let checksum = crate::ai::graph::compile::digest(&old.envelope.payload).unwrap();
+            old.envelope.checksum = checksum;
             old = Checkpoint::decode(
-                &serde_json::to_vec(&old.envelope).unwrap(),
+                &serde_json::to_vec(&*old.envelope).unwrap(),
                 limits().checkpoint,
             )
             .unwrap();
@@ -372,9 +372,10 @@ fn forged_commitments_fail_native_replay_even_with_a_valid_outer_checksum() {
             _ => rows.reverse(),
         }
         p.base.state = SavedState::Commitments(serde_json::from_value(state).unwrap());
-        cp.envelope.checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
+        let checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
+        cp.envelope.checksum = checksum;
         let forged = Checkpoint::decode(
-            &serde_json::to_vec(&cp.envelope).unwrap(),
+            &serde_json::to_vec(&*cp.envelope).unwrap(),
             limits().checkpoint,
         )
         .unwrap();

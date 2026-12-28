@@ -1,0 +1,114 @@
+# Capitals with fewer people than the cities in the other files. One to a line, as there:
+# country code | name in GeoNames | name on the map | name in its own writing | known for | who
+AD|Andorra la Vella|||the highest capital in Europe, duty-free shops and snow above the roofs|a ski teacher who sells boots in summer
+AG|Saint John’s|||a white cathedral with two towers and beaches all the way around the island|a cricket umpire who counts beaches
+AI|The Valley|||salt ponds, stone houses and boat races on every holiday|a boat builder who names each boat after an aunt
+AS|Pago Pago|||a harbor inside an old volcano and buses painted by the family that drives them|a bus driver who repaints the bus every spring
+AU|Canberra|||a lake in the middle, wide avenues and kangaroos on the lawns|a gardener who has to ask the kangaroos to move
+AW|Oranjestad|||Dutch gables in candy colors and trees that lean away from the wind|a tram driver who waves with a straw hat
+AX|Mariehamn|||a sailing ship with four masts in the harbor and rows of linden trees|a baker of black bread who used to cook at sea
+BA|Sarajevo|||an old bazaar of coppersmiths, trams and coffee in small copper pots|a coppersmith who hammers in time with the tram
+BB|Bridgetown|||rum shops, a swing bridge and racehorses that swim in the sea|a stable hand who takes the horses swimming at dawn
+BI|Gitega|||royal drums as tall as a child|a drummer who dances with the drum on the head
+BJ|Porto-Novo|||a mosque that looks like a church from Brazil, and markets full of fabric|a tailor who can read every pattern
+BL|Gustavia|||a small harbor with Swedish street names and red roofs|a sailmaker who keeps a drawer of old Swedish coins
+BM|Hamilton|||pink buses, white stepped roofs that catch the rain, and knee socks with shorts|a ferry captain in very well pressed shorts
+BN|Bandar Seri Begawan|||golden domes and a village on stilts in the river|a water taxi pilot who knows every plank
+BO|Sucre|||white houses, chocolate shops and dinosaur footprints on a cliff|a chocolate maker who collects footprints
+BQ|Kralendijk|||flamingos on the salt pans and a reef right beside the pier|a diving teacher who greets the parrotfish by name
+BS|Nassau|||pink government houses, a straw market and goatskin drums at Junkanoo|a drummer who warms the drums over a fire
+BT|Thimphu||ཐིམ་ཕུ|no traffic lights, archery on Sundays and chilies as a vegetable|a traffic officer in white gloves
+BW|Gaborone|||diamonds, a lake behind a dam and a hill like a sleeping giant|a diamond sorter who prefers pebbles
+BZ|Belmopan|||a small capital built inland after a hurricane, with a market twice a week|a market seller with cacao by the handful
+CC|West Island|||coconut palms, and a golf course that crosses the runway|a golfer who waits for the plane
+CH|Bern|||six kilometers of arcades, bears by the river and a clock that puts on a show|a swimmer who floats home from work in the Aare
+CI|Yamoussoukro|||one of the largest churches on Earth, and crocodiles in a lake in town|a baker who delivers around the lake, at a distance
+CK|Avarua|||one bus that goes around the island clockwise, and one the other way|a bus driver who has only ever gone clockwise
+CV|Praia|||a plateau over the sea, and funaná played on an accordion and an iron bar|an accordion player who keeps time with the waves
+CW|Willemstad|||a row of colorful gables and a floating bridge that swings open for ships|a bridge keeper with a bell for good news
+CX|Flying Fish Cove|||millions of red crabs that walk to the sea once a year|a ranger who builds bridges for crabs
+DJ|Djibouti||جيبوتي|a salt lake below the sea, spiced tea and flat bread from the oven wall|a salt trader who knows camels by their walk
+DM|Roseau|||a boiling lake up in the rainforest and houses with wooden shutters|a guide who cooks eggs in a hot spring
+EE|Tallinn|||city walls with red-roofed towers, and marzipan|a marzipan painter with a very small brush
+FJ|Suva|||a covered market, rugby on wet grass and warm rain most afternoons|a rugby coach who whistles in the rain
+FK|Stanley|||bright tin roofs, an arch made of whale bones and penguins down the road|a shepherd who counts penguins by mistake
+FM|Palikir|||rain most days of the year, and the ruins of a city built on coral|a boatman who steers between the ruins in the rain
+FO|Tórshavn|||grass on the roofs, sheep beside the parliament and sudden fog|a knitter who can read the fog
+GD|Saint George's|||a harbor like a horseshoe, and nutmeg in everything|a spice grower with nutmeg in every pocket
+GF|Cayenne|||colonial squares, hot peppers and a carnival of masked dancers|a dancer who keeps the mask on at breakfast
+GG|Saint Peter Port|||steep lanes above a harbor, and tomatoes from glasshouses|a grower who writes the labels in old French
+GI|Gibraltar|||one huge rock with wild apes on top and tunnels inside|a guide who hides snacks from the apes
+GL|Nuuk|||painted houses on bare rock, icebergs in the fjord and whales close to town|a fisher who paints the house a new color each spring
+GM|Banjul|||peanuts, drums and a ferry over a river as wide as a lake|a ferry singer who asks everyone where they are from
+GP|Basse-Terre|||a volcano with hot springs, and a market for vanilla and nutmeg|a vanilla grower who pollinates each flower by hand
+GQ|Malabo|||a volcano behind the cathedral, and cocoa drying in the sun|a cocoa dryer who watches the clouds
+GQ|Ciudad de la Paz|||a new city in the middle of the rainforest|a road builder who tells the time by the birds
+GS|Grytviken|||an old whaling station, elephant seals on the beach and a small white church|a museum keeper who steps over the seals
+GU|Hagåtña|||stone pillars from long ago, and red rice at every feast|a cook who colors the rice with seeds
+GW|Bissau|||cashew trees, and a carnival with masks of hippos and sharks|a mask maker who works with old newspapers
+GY|Georgetown|||one of the tallest wooden churches, and canals under the trees|a canal keeper who watches the tide tables
+IM|Douglas|||horse trams along the sea and cats without tails|a groom who speaks to the tram horses in rhyme
+JE|Saint Helier|||a castle to walk to at low tide, and very early potatoes|a potato farmer who knows the tides
+KI|Tarawa|||a thin ring of coral, and canoes that outrun motorboats|a canoe builder who ties everything and nails nothing
+KM|Moroni||موروني|a white mosque on the harbor, and ylang-ylang flowers for perfume|a flower picker who starts before sunrise
+KN|Basseterre|||a square with a fountain, and a narrow railway once made for sugar|a singer on the train who used to cut cane
+KY|George Town|||stingrays that come to be fed, and iguanas as blue as the sea|a boat guide who kisses a stingray for luck
+LC|Castries|||a market full of brooms and spices, and two pointed mountains down the coast|a broom maker who tells the weather
+LI|Vaduz|||a castle above vineyards that take ten minutes to cross|an artist who draws postage stamps through a magnifying glass
+LS|Maseru|||wool blankets whose patterns mean something, and ponies from the mountains|a pony rider with a straw hat like a mountain
+LU|Luxembourg|||tunnels in the rock, bridges over deep valleys and trams that cost nothing|a tram driver with no tickets to sell
+MC|Monaco|||a car race through the streets once a year, and yachts as high as houses|a gardener who trims the hedges beside the race track
+MD|Chisinau|Chișinău||wine cellars nearby that are so long that they have street names|a cellar guide who rides a bicycle under the ground
+ME|Podgorica|||a river canyon through the middle and mountains on three sides|an angler who knows the bridges from below
+MF|Marigot|||bakeries, a fort on a hill and lobsters at the market|a baker who delivers croissants by boat
+MH|Majuro|||one road along a ring of coral, and maps of the waves made of sticks|a navigator who reads the waves with closed eyes
+MK|Skopje||Скопје|an old stone bridge, a bazaar and more statues than anybody has counted|a tea seller who can tell the statues apart
+MP|Saipan|||a blue grotto for divers, and stone pillars from long ago|a diver who comes up with old bottles
+MQ|Fort-de-France|||an iron library that came from Paris by ship, and a market for spices|a librarian who lends umbrellas as well
+MS|Plymouth|||a town under the ash of a volcano, which sleeps again|a scientist who listens to the volcano
+MT|Valletta|||honey-colored walls, painted balconies and boats with eyes|a boat painter who gives each boat two eyes
+MU|Port Louis|||a market with pickled mango, horse races and rain on the hills|a street cook who folds a dholl puri in four seconds
+MV|Male|Malé|މާލެ|houses up to the edge of the island, and tuna unloaded at dusk|a fisher who catches tuna one by one with a pole
+NA|Windhoek|||German bakery signs, aloes and dry river beds in town|a baker who drives to the dunes on Sundays
+NC|Nouméa|||a lagoon as long as a country, and baguettes on the beach|a lagoon guide who counts turtles
+NF|Kingston||| pines as straight as masts, and cows that have the right of way|a mail carrier who gives way to cows
+NR|Yaren|||a road that goes around the whole island in half an hour, and pillars of coral rock|a weightlifter who trains beside the ring road
+NU|Alofi|||caves full of clear water, and coconut crabs as big as a hat|a crab catcher with very thick gloves
+NZ|Wellington|||a cable car, wooden houses on steep hills, and wind|a kite maker who never has to wait for wind
+PF|Papeete|||food trucks on the quay at night, black pearls and flower crowns|a wreath maker who wears the leftovers
+PM|Saint-Pierre|||fog, colorful sheds for salt cod and a high wall for pelota|a pelota player who can hear the ball in the fog
+PN|Adamstown|||about fifty people, one shop and honey from the cleanest air|a beekeeper who can name all fifty neighbors
+PS|Ramallah||رام الله|a square with stone lions, terraces of olive trees and ice cream that stretches|an ice cream maker who pounds it like dough
+PW|Ngerulmud|||white columns in the rainforest, in the smallest capital of all|a guard who sees more birds than visitors
+RE|Saint-Denis|||villas with iron lace, vanilla and a road cut into a cliff|a vanilla grower who climbs volcanoes on weekends
+SB|Honiara|||panpipes made of bamboo, a busy market and old ships on the sea floor|a panpipe player with pipes as long as a person
+SC|Victoria|||a small silver clock tower and giant tortoises out for a walk|a tortoise keeper who is never in a hurry
+SH|Jamestown|||699 steps up a cliff and a very old tortoise|a postal worker who takes the stairs
+SI|Ljubljana|||a bridge with dragons and a center without cars|a beekeeper who paints a story on each hive
+SJ|Longyearbyen|||road signs that warn of polar bears, and months without sun|a sled dog trainer who says good night at noon
+SK|Bratislava|||a castle like a table upside down, and a statue that looks out of a manhole|a street sweeper who greets the statue
+SM|San Marino|San Marino||three towers on a mountain, and stamps that people collect|a crossbow archer in velvet
+SR|Paramaribo|||wooden houses, a wooden cathedral, and a mosque beside a synagogue|a carpenter who knows wood by its smell
+SS|Juba|||mango trees along the White Nile, and wrestling on Sundays|a wrestler who is gentle with goats
+ST|São Tomé|||cocoa, and towers of rock that stand in the clouds|a cocoa grower who eats the white part first
+SX|Philipsburg|||a beach where planes land just above the bathers|a plane spotter who holds on to a hat
+SZ|Mbabane|||candles shaped like animals, and cool green hills|a candle maker who pours elephants
+TC|Cockburn Town|||donkeys in the streets, salt ponds and whales in winter|a whale watcher with a patient donkey
+TF|Port-aux-Français|||scientists, wind, king penguins and a cabbage that no wind can bend|a weather scientist who ties down the laundry twice
+TL|Dili|||a tall statue over the bay, coffee from the hills and woven tais|a weaver who hides names in the pattern
+TO|Nuku‘alofa|Nukuʻalofa||a wooden palace by the sea, and very quiet Sundays|a choir leader who needs no microphone
+TT|Port of Spain|||steel drums made from oil barrels, and a carnival that starts before dawn|a steel drum tuner with a very small hammer
+TV|Funafuti|||a runway where people play ball when no plane is due|a referee who listens for planes
+TZ|Dodoma|||vineyards in the savanna and hills of round granite|a wine grower who blames the elephants
+VC|Kingstown|||arches over the pavements, and the oldest botanical garden for miles|a gardener who guards one famous breadfruit tree
+VG|Road Town|||sailing boats in every bay, and music made on a washboard|a washboard player who repairs sails
+VI|Charlotte Amalie|||steps instead of streets, and a harbor full of ferries|a hat seller who counts the steps aloud
+VU|Port-Vila|||drawings in the sand made with one finger, and a post office under water|a postal worker in a diving mask
+WF|Mata-Utu|||a cathedral of blue stone, and cloth made from bark|a painter of bark cloth who hums while painting
+WS|Apia|||painted buses with loud music, and food from an oven of hot stones|a fire dancer who also does the cooking
+XK|Pristina||Prishtina|a library wrapped in a steel net, and the best macchiato for miles|a barista who draws libraries in the foam
+YT|Mamoudzou|||a lagoon with two rings of reef, and a ferry that is always full|a ferry mechanic who saves a seat for chickens
+ZA|Bloemfontein|||roses by the thousand, and the highest court|a rose grower who argues like a judge
+EH|Laayoune|Laayoune|العيون|red houses in the sand, sweet green tea and dunes that wander|a tea maker who pours from very high
+CG|Brazzaville|||a river with another capital on its far side, and a round church with a green roof|a ferry captain who knows both cities by their music
+VA|Vatican City||Città del Vaticano|a square between two arms of columns, and guards in striped uniforms|a guard who polishes a halberd on Mondays

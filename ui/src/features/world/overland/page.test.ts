@@ -1,24 +1,25 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { decodeRgbPng, loadWrittenPlaces } from '../../../../tools/survey-globe'
+import { bytesFromPng, decodeRgbPng } from '../../../../tools/earth/png'
 import { unpackGlobe } from '../../../domain/world/globe-grid'
+import { decodeOutlines } from '../../../domain/world/outlines'
 import { drained } from '../../../domain/world/work'
-import { GROUND, PH, PW, PXH, PXW, T, offPage, onPage, pageAt, pageNear, paintPage } from './page'
+import { GROUND, PH, PW, PXH, PXW, T, isWater, offPage, onPage, pageAt, pageNear, paintPage } from './page'
 
 const repoRoot = resolve(import.meta.dirname, '../../../../..')
 
 describe('overland map pages', () => {
-  const places = loadWrittenPlaces(repoRoot)
-  const decoded = decodeRgbPng(readFileSync(resolve(repoRoot, 'ui/public/world/land.png')))
-  const globe = unpackGlobe(decoded.rgb)
+  const world = (name: string) => readFileSync(resolve(repoRoot, 'ui/public/world', name))
+  const places = [...readFileSync(resolve(repoRoot, 'content/world/places.yaml'), 'utf8').matchAll(/^ {2}- id: (\S+)\r?\n(?: {4}(?!lat).*\r?\n)*? {4}lat: ([-\d.]+)\r?\n {4}lon: ([-\d.]+)/gm)].map(([, id, lat, lon]) => ({ id, lat: Number(lat), lon: Number(lon) }))
+  const globe = unpackGlobe(decodeRgbPng(world('land.png')).rgb), outlines = decodeOutlines(bytesFromPng(world('outlines.png')))
 
   const paintFor = (row: number, col: number) => {
     const at = pageAt(row, col)
     const on = places
       .map(p => onPage(at, p.lat, p.lon))
       .filter(p => p.x > -2 && p.y > -2 && p.x < PW + 2 && p.y < PH + 2)
-    return drained(paintPage(at, globe, on))
+    return drained(paintPage(at, globe, outlines, on))
   }
 
   it('paints identical terrain and pixels for any point where two pages overlap', { timeout: 20_000 }, () => {
@@ -39,11 +40,26 @@ describe('overland map pages', () => {
         if (left.ground[y * PW + x] !== GROUND.trail) {
           const lp = (y * T + 8) * PXW + (x * T + 8)
           const rp = (y * T + 8) * PXW + (rx * T + 8)
-          expect(right.live[rp], `live pixel at (${x},${y})`).toBe(left.live[lp])
-          expect(right.pale[rp], `pale pixel at (${x},${y})`).toBe(left.pale[lp])
+          expect(right.live[right.tones[rp]], `live pixel at (${x},${y})`).toBe(left.live[left.tones[lp]])
+          expect(right.pale[right.tones[rp]], `pale pixel at (${x},${y})`).toBe(left.pale[left.tones[lp]])
         }
       }
     }
+  })
+
+  it('knows to the pixel where there is water', { timeout: 20_000 }, () => {
+    // Central America, with two oceans, lakes and rivers.
+    const page = paintFor(0, 0)
+    let [agree, wet] = [0, 0]
+    for (let y = 0; y < PH; y += 1) for (let x = 0; x < PW; x += 1) {
+      const sea = page.ground[y * PW + x] === GROUND.sea
+      agree += Number(isWater(page, x + 0.5, y + 0.5) === sea)
+      wet += Number(sea)
+    }
+    expect(wet / (PW * PH)).toBeGreaterThan(0.3)
+    expect(wet / (PW * PH)).toBeLessThan(0.9)
+    // Only right at the coast a whole tile is less exact.
+    expect(agree / (PW * PH)).toBeGreaterThan(0.985)
   })
 
   it('never places a written location in water', { timeout: 20_000 }, () => {
@@ -60,7 +76,7 @@ describe('overland map pages', () => {
       const on = places
         .map(p => ({ p, pos: onPage(at, p.lat, p.lon) }))
         .filter(({ pos }) => pos.x > 2 && pos.y > 2 && pos.x < PW - 2 && pos.y < PH - 2)
-      const page = drained(paintPage(at, globe, on.map(({ pos }) => pos)))
+      const page = drained(paintPage(at, globe, outlines, on.map(({ pos }) => pos)))
       for (const { p, pos } of on) {
         const tx = Math.floor(pos.x)
         const ty = Math.floor(pos.y)
@@ -77,7 +93,7 @@ describe('overland map pages', () => {
     const on = places
       .map(p => onPage(at, p.lat, p.lon))
       .filter(p => p.x > -2 && p.y > -2 && p.x < PW + 2 && p.y < PH + 2)
-    const page = drained(paintPage(at, globe, on))
+    const page = drained(paintPage(at, globe, outlines, on))
 
     // Verify coordinates wrap across +-180 smoothly from west edge to east edge.
     const westEdge = offPage(at, 0, PH / 2)
@@ -86,9 +102,12 @@ describe('overland map pages', () => {
     expect(eastEdge.lon).toBeLessThan(-150)
 
     // Verify page buffers are fully populated with opaque pixels and finite rag values.
-    expect(page.live.length).toBe(PXW * PXH)
-    expect(page.live[0] >>> 24).toBe(255)
-    expect(page.live[page.live.length - 1] >>> 24).toBe(255)
+    expect(page.tones.length).toBe(PXW * PXH)
+    for (const colors of [page.live, page.pale]) for (const tone of colors) expect(tone >>> 24).toBe(255)
+    // Two bytes are enough for all of its colors, and every pixel has one of them.
+    expect(page.live.length).toBeLessThan(1 << 16)
+    expect(page.pale.length).toBe(page.live.length)
+    expect(page.tones.reduce((most, tone) => Math.max(most, tone), 0)).toBeLessThan(page.live.length)
     expect(Number.isFinite(page.rag[0])).toBe(true)
     expect(Number.isFinite(page.rag[page.rag.length - 1])).toBe(true)
   })

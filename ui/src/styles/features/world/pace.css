@@ -1,0 +1,87 @@
+/* How hard talks are: the sign for it, and the page with the stairs, the rule and how every talk went. */
+
+/* ── The sign, in a talk and on the card of whoever stands there ────────── */
+.pace-gauge { display: inline-flex; align-items: center; gap: var(--space-4); min-height: var(--control-height-sm); padding: 0 var(--space-5); color: var(--world-ink); background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-wood-worn); font: var(--weight-semibold) var(--type-ui) var(--font-sans); white-space: nowrap; }
+.pace-gauge > canvas { flex: none; align-self: flex-end; margin-bottom: var(--space-2); }
+.talk-tools > .info-tip { flex: none; margin-inline-end: var(--space-2); }
+
+.pace-arrow { flex: none; color: var(--world-ink-soft); font-size: var(--type-meta); line-height: var(--leading-snug); }
+[data-way='up'] .pace-arrow { color: var(--world-leaf); }
+[data-way='down'] .pace-arrow { color: var(--world-heart); }
+
+/* ── The page ───────────────────────────────────────────────────────────── */
+.detail-dialog.pace-dialog { width: min(920px, calc(100vw - 2 * var(--space-10))); max-height: calc(100dvh - 2 * var(--space-10)); padding: 0 var(--space-9) var(--space-9); scrollbar-width: thin; scrollbar-color: var(--world-wood) transparent; }
+.pace-head { position: sticky; z-index: var(--z-sticky); top: 0; gap: var(--space-6); margin-inline: calc(-1 * var(--space-9)); padding: var(--space-4) var(--space-6) var(--space-4) var(--space-9); background: var(--world-paper); }
+.pace-head > h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pace-head > h2 > small { margin-inline-start: var(--space-5); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-medium); }
+:is(.pace-head, .pace-speed) > .segmented { border: 0; border-radius: 0; background: var(--world-paper-worn); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-wood-worn); }
+:is(.pace-head, .pace-speed) > .segmented > button { border-radius: 0; color: var(--world-ink-soft); }
+:is(.pace-head, .pace-speed) > .segmented > button:hover:not(:disabled):not([aria-checked='true']) { color: var(--world-ink); background: var(--world-paper-lit); }
+:is(.pace-head, .pace-speed) > .segmented > button[aria-checked='true']:is(*, :hover) { color: var(--world-gold-ink); background: var(--world-gold); box-shadow: none; }
+.pace-head > .world-button { margin-inline-start: auto; width: var(--control-height-sm); min-height: var(--control-height-sm); }
+.pace-others { display: flex; gap: var(--space-8); margin: 0 0 var(--space-4); white-space: nowrap; }
+.pace-others > .world-link { min-height: 0; color: var(--world-ink-soft); }
+.pace-trouble { margin: 0 0 var(--space-6); color: var(--world-heart); font-size: var(--type-ui); }
+
+.pace-sides { display: grid; grid-template-columns: 5fr 3fr; gap: var(--space-6); margin-top: var(--space-2); }
+.pace-side { display: flex; flex-direction: column; min-width: 0; padding: var(--space-5) var(--space-6); background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-wood-worn); }
+.pace-side > :is(p, h3) { position: relative; z-index: var(--z-raised); margin: 0; pointer-events: none; }
+.pace-side > .world-note { text-align: center; }
+.pace-here { font-size: var(--type-body); font-weight: var(--weight-bold); line-height: var(--leading-snug); }
+.pace-here > small { color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-medium); }
+.pace-next { margin-top: var(--space-3); font-size: var(--type-ui); font-weight: var(--weight-semibold); text-align: center; }
+
+/* The stairs. The name of a step stands under it, and all of the step above it can be pressed as well. */
+/* The stairs go up away from where the text begins, which leaves room for it beside whoever stands low. */
+.pace-climb { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; margin-top: calc(-1 * var(--space-13)); overflow: clip; }
+[dir='rtl'] .pace-climb > canvas { scale: -1 1; }
+.pace-steps { display: grid; align-items: start; }
+.pace-step { position: relative; display: flex; justify-content: center; align-items: flex-start; min-width: 0; min-height: var(--control-height-sm); padding: var(--space-3) var(--space-1); border: 0; color: var(--world-ink-soft); background: none; font: var(--weight-medium) var(--type-meta) var(--font-sans); line-height: var(--leading-tight); text-align: center; }
+.pace-step[data-now] { color: var(--world-ink); font-weight: var(--weight-bold); }
+.pace-step[data-now] > span { box-shadow: 0 var(--world-pixel) var(--world-gold); }
+/* Too narrow for all of the names. They are still read aloud. */
+.pace-steps[data-crowded] > .pace-step:not([data-now]) > span { opacity: 0; }
+button.pace-step { cursor: pointer; }
+button.pace-step::before { content: ''; position: absolute; inset-inline: 0; bottom: 100%; height: 100vh; }
+button.pace-step:hover:not(:disabled), button.pace-step:hover:not(:disabled)::before { color: var(--world-ink); background: color-mix(in srgb, var(--world-gold) 22%, transparent); }
+button.pace-step:disabled { cursor: default; }
+button.pace-step:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: calc(-1 * var(--focus-width)); }
+
+.pace-parts { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: var(--space-8) var(--space-11); margin-top: var(--space-8); font-size: var(--type-ui); line-height: var(--leading-snug); }
+.pace-parts > section { min-width: 0; }
+.pace-parts > .folds { grid-column: 1 / -1; }
+.pace-parts .part-title { margin-bottom: var(--space-4); }
+.pace-why { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-6) var(--space-3) var(--space-10); }
+.pace-why > li::marker { color: var(--world-ink-soft); }
+.pace-parts p { margin: 0 0 var(--space-5); }
+
+.pace-speed { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); margin-bottom: var(--space-5); font-weight: var(--weight-semibold); }
+.pace-rule { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.pace-rule > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 var(--space-5); }
+.pace-rule > li + li { padding-top: var(--space-4); border-top: var(--border-width) solid var(--world-paper-worn); }
+.pace-rule > li > span > strong { font-weight: var(--weight-bold); }
+.pace-rule > li > small { grid-column: 2; color: var(--world-ink-soft); font-size: var(--type-meta); }
+
+.pace-moves { display: grid; margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+.pace-moves > li { padding: var(--space-4) 0; }
+.pace-moves > li:first-child { padding-top: 0; }
+.pace-moves > li + li { border-top: var(--border-width) solid var(--world-paper-worn); }
+.pace-moves > li > p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-5); margin: 0; }
+.pace-moves > li > p > span:not(.pace-arrow) { color: var(--world-ink-soft); }
+.pace-moves > li > p > small { margin-inline-start: auto; color: var(--world-ink-soft); font-size: var(--type-meta); }
+.pace-moves > li > p > strong { font-weight: var(--weight-semibold); }
+.pace-moves ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-8); margin: 0; padding: 0; color: var(--world-ink-soft); list-style: none; }
+
+.pace-told > h4 { margin: var(--space-6) 0 var(--space-3); font-size: var(--type-ui); font-weight: var(--weight-semibold); }
+.pace-told > details { padding: var(--space-3) var(--space-6); border-inline-start: var(--world-pixel) solid var(--world-paper-worn); }
+.pace-told > details[data-now] { border-inline-start-color: var(--world-gold); background: var(--world-paper-lit); }
+.pace-told summary { font-weight: var(--weight-medium); cursor: pointer; }
+.pace-told details > p { margin: var(--space-3) 0; color: var(--world-ink-soft); }
+
+@media (max-width: 860px) {
+  .detail-dialog.pace-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding-inline: var(--space-6); box-shadow: none; }
+  .pace-head { margin-inline: calc(-1 * var(--space-6)); padding: var(--space-3) var(--space-5) var(--space-3) var(--space-6); }
+  .pace-sides, .pace-parts { grid-template-columns: minmax(0, 1fr); }
+}
+/* The language gives way to the choice beside it. */
+@media (max-width: 480px) { .pace-head > h2 > small { display: none; } }

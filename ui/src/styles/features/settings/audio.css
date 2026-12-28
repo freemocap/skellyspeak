@@ -1,11 +1,5 @@
 /* Audio settings layout: channel volumes, device selection and playback controls. */
 
-
-
-.speech-speed { display: inline-flex; align-items: center; gap: var(--space-3); font-size: var(--type-ui); }
-
-.speech-speed select { padding: var(--space-2); font: inherit; }
-
 .audio-volume-controls { display: grid; gap: var(--space-4); }
 
 .audio-volume-row {
@@ -33,3 +27,8 @@
   gap: var(--space-3) var(--space-7);
   font-size: var(--type-ui);
 }
+
+/* How fast each language is played. */
+.voice-speeds { margin: 0; padding: 0; border: 0; }
+.voice-speeds > legend { padding: 0; margin-bottom: var(--space-3); font-size: var(--type-ui); color: var(--ink-2); }
+.voice-speeds > div { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: var(--space-5); padding-block: var(--space-2); font-size: var(--type-ui); }

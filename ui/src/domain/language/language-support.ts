@@ -17,10 +17,10 @@ export function supportLevel(tr: Say, support: LanguageSupport): string {
 /** How well speech recognition gets this language, by its maker's own figures. */
 export function hearingLine(tr: Say, support: LanguageSupport): string {
   const wrong = Math.max(1, Math.round(support.misheard ?? 0))
-  if (support.hears === 'well') return tr('The app hears you well: about {value0} of 100 words come out wrong.', { value0: wrong })
-  if (support.hears === 'poorly') return tr('The app often mishears you: about {value0} of 100 words come out wrong.', { value0: wrong })
-  if (support.hears === 'unrated') return tr('The app hears you. Nobody has published how well.')
-  return tr('The app does not hear this language. You type, build or pick your answers.')
+  if (support.hears === 'well') return tr('Hears you well: about {value0} of 100 words wrong', { value0: wrong })
+  if (support.hears === 'poorly') return tr('Often mishears you: about {value0} of 100 words wrong', { value0: wrong })
+  if (support.hears === 'unrated') return tr('Hears you. No published figures.')
+  return tr('Does not hear this language. Type, build or pick.')
 }
 
 export function voiceLine(tr: Say, support: LanguageSupport): string {

@@ -60,14 +60,14 @@ pub(super) fn check_retry(
 }
 pub(super) fn retain(db: &Connection, run: &str, key: &str, payload: &[u8]) -> Result<()> {
     let tx = db.unchecked_transaction()?;
-    if payload.len() as u64 <= results::settings(&tx)?.capacity_bytes {
+    if payload.len() as u64 <= results::capacity(&tx)? {
         let digest = results::digest(payload);
         tx.execute(
             "INSERT OR IGNORE INTO inference_blobs(digest,payload) VALUES(?1,?2)",
             params![digest, payload],
         )?;
         tx.execute("INSERT INTO workspace_reading_cache(run_id,source_key,blob_digest,last_used) VALUES(?1,?2,?3,?4)",params![run,key,digest,results::tick(&tx)?])?;
-        results::prune(&tx)?;
+        results::enforce_capacity(&tx)?;
     }
     tx.commit()?;
     Ok(())

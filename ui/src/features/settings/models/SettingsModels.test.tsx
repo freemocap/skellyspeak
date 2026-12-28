@@ -67,15 +67,15 @@ it('offers only model fields and no capability access selectors', async () => {
   expect(screen.queryByLabelText('Read-aloud access')).toBeNull()
 })
 
-it('shows the fixed presence assessor and explains experience and effort', async () => {
+it('shows the fixed presence assessor and says what it does', async () => {
   HTMLElement.prototype.showPopover = vi.fn()
   HTMLElement.prototype.hidePopover = vi.fn()
   native.mockResolvedValue(connection)
   render(<SettingsModels onBusyChange={vi.fn()} onChanged={vi.fn()} />)
   expect(await screen.findByLabelText('Skill assessment')).toHaveTextContent('Jev Choice')
   fireEvent.click(screen.getByRole('button', { name: 'Information' }))
-  expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent('changed retries as effort')
-  expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent('not your proficiency')
+  expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent('Jev is an AI that finds which skills a message uses.')
+  expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent('Mistakes and help do not lower your XP.')
   Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
   Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover')
 })

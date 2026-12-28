@@ -43,7 +43,7 @@ impl Application {
                 }
                 if let Some(signal) = live.get(&digest) {
                     signal_cache::save(&store.connection, &digest, &signal)?;
-                    crate::ai::results::prune(&store.connection)?;
+                    crate::ai::results::enforce_capacity(&store.connection)?;
                     store.prune_drill_audio()?;
                     return Ok(signal.inspection(&id, &owner));
                 }
@@ -57,7 +57,7 @@ impl Application {
             let store = application.lock()?;
             check(&store)?;
             signal_cache::save(&store.connection, &digest, &signal)?;
-            crate::ai::results::prune(&store.connection)?;
+            crate::ai::results::enforce_capacity(&store.connection)?;
             store.prune_drill_audio()?;
             live.insert(digest, signal.clone())?;
             Ok(signal.inspection(&id, &owner))

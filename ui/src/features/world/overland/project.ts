@@ -1,10 +1,13 @@
-import type { useI18n } from '../../../components/localization/i18n'
-import { cellAt, GW, GH, type Globe } from '../../../domain/world/globe-grid'
+import { cellAt, GW, GH, unpackGlobe, type Globe } from '../../../domain/world/globe-grid'
 import { KM } from '../../../domain/world/land'
-import type { OverlandSnapshot } from '../../../generated/contracts'
-import { loadGlobeImage } from './marks'
-import type { OverlandLabels } from './PlaceCard'
-import { OverlandWorld, type OverlandPlace } from './state'
+import type { OverlandSnapshot, WorldPlace, WorldRegion } from '../../../generated/contracts'
+import { countsFor } from '../../../platform/diagnostics/resources'
+import type { CityLook } from '../art/cityscape'
+import { FAMOUS } from '../art/famous'
+import { localLooks } from './local'
+import { bytesInPicture } from './marks'
+import { moveApart } from './apart'
+import { OverlandWorld, citySize, type OverlandPlace } from './state'
 
 const LAND_NAMES = [
   'sea',
@@ -24,15 +27,21 @@ const DAY_MS = 86_400_000
 
 export interface LoadedOverlandGlobe {
   globe: Globe
-  packed: Uint8Array
+  /** Where every coast and river runs, as it lies in its file, for whoever paints the map. */
+  outlines: Uint8Array
 }
 
 let cachedGlobe: Promise<LoadedOverlandGlobe> | null = null
 
-/** Loads and caches the bundled `land.png` globe height/biome image. */
+/** Loads the Earth that comes with the app, once. `ui/tools/survey-earth.ts` makes both of its files. */
 export function loadOverlandGlobe(): Promise<LoadedOverlandGlobe> {
   if (!cachedGlobe) {
-    cachedGlobe = loadGlobeImage('/world/land.png').catch(err => {
+    cachedGlobe = Promise.all([bytesInPicture('/world/land.png'), bytesInPicture('/world/outlines.png')]).then(([land, picture]) => {
+      const outlines = picture.slice(4, 4 + new DataView(picture.buffer).getUint32(0))
+      const globe = unpackGlobe(land)
+      countsFor('globe data', () => globe.ground.byteLength + globe.relief.byteLength + globe.offshore.byteLength + globe.river.byteLength + outlines.byteLength)
+      return { globe, outlines }
+    }).catch(err => {
       cachedGlobe = null
       throw err
     })
@@ -104,18 +113,29 @@ function dayIndex(iso: string | null | undefined, originMs: number): number {
   return Math.max(1, Math.floor((ms - originMs) / DAY_MS) + 1)
 }
 
-/** Projects Rust's authoritative `OverlandSnapshot` into an `OverlandWorld` for rendering.
+/** The whole world: everywhere there is somebody to talk with, and what the learner has made of it so far.
  * When `previousReach` is supplied (on return from a village or wilderness camp), any spot whose
  * cleared reach grew starts at its previous radius and flares its ring so the player sees the
  * glowing border push outward. */
 export function projectOverlandWorld(
+  everywhere: readonly WorldPlace[],
+  regions: readonly WorldRegion[],
   snapshot: OverlandSnapshot,
   now = new Date(),
   previousReach?: ReadonlyMap<string, number> | null,
 ): OverlandWorld {
+  const cities = new Map(everywhere.filter(({ kind }) => kind === 'city').map(({ id, own }, nth) => [id, { own, nth }]))
+  const people = new Map(everywhere.map(place => [place.id, place.people])), capitals = new Set(everywhere.filter(({ capital }) => capital).map(({ id }) => id))
+  const looksAt = localLooks(regions), lookAt = ({ id, lat, lon }: { id: string; lat: number; lon: number }): CityLook => ({ ...looksAt({ lat, lon }), famous: FAMOUS[id] })
+  const known = new Set(snapshot.places.map(({ id }) => id))
   const places: OverlandPlace[] = snapshot.places.map(p => ({
     id: p.id,
     name: p.name,
+    own: cities.get(p.id)?.own,
+    city: cities.get(p.id)?.nth,
+    people: people.get(p.id),
+    capital: capitals.has(p.id),
+    look: lookAt(p),
     lat: p.lat,
     lon: p.lon,
     village: p.kind === 'village',
@@ -126,6 +146,18 @@ export function projectOverlandWorld(
     tale: p.tale ?? undefined,
     landing: p.landing,
   }))
+  for (const { id, name, own, lat, lon, kind, icon, knownFor, who, landing } of everywhere) if (!known.has(id)) {
+    places.push({ id, name, own, lat, lon, village: kind !== 'sight', city: cities.get(id)?.nth, people: people.get(id), capital: capitals.has(id), look: lookAt({ id, lat, lon }), icon, known: knownFor, who, gives: '', landing })
+  }
+  // The learner's own places stay exactly where they are, and everything else makes room by how much it matters.
+  const own = new Set(snapshot.places.filter(({ free, reachKm, kind }) => free || reachKm > 0 || kind === 'flag').map(({ id }) => id))
+  const order = places.map((place, nth) => ({ nth, place, size: place.icon ? 1 as const : citySize(place) }))
+    .sort((a, b) => Number(own.has(b.place.id)) - Number(own.has(a.place.id)) || (b.place.people ?? 0) + (b.place.landing ? 900 : 0) - (a.place.people ?? 0) - (a.place.landing ? 900 : 0) || Number(b.place.name !== '') - Number(a.place.name !== '') || a.nth - b.nth)
+  moveApart(order.map(({ place: { lat, lon }, size }) => ({ lat, lon, size }))).forEach(({ lat, lon, size }, nth) => {
+    const { place } = order[nth]
+    const moved = !own.has(place.id) && (lat !== place.lat || lon !== place.lon)
+    Object.assign(place, moved ? { lat, lon, drawn: size, truly: { lat: place.lat, lon: place.lon } } : { drawn: size })
+  })
   const world = new OverlandWorld(places)
   world.pace = snapshot.paceDays
 
@@ -164,7 +196,6 @@ export function projectOverlandWorld(
     spot.heart = p.heart
     spot.order = p.order
     const goalTiles = p.reachKm / KM
-    spot.overrideGoal = goalTiles
     spot.goal = goalTiles
     if (previousReach) {
       const prevTiles = (previousReach.get(p.id) ?? 0) / KM
@@ -201,64 +232,4 @@ export function projectOverlandWorld(
     ring.flare = ring.members.some(m => grew.has(m.place.id)) ? 1 : 0
   }
   return world
-}
-
-const cap = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t)
-
-/** Localized UI labels for `OverlandScene` and `PlaceCard` across all 8 interface locales. */
-export function overlandLabels(tr: ReturnType<typeof useI18n>): OverlandLabels {
-  const dir = (way: string) => {
-    switch (way) {
-      case 'north': return tr('north')
-      case 'south': return tr('south')
-      case 'east': return tr('east')
-      case 'west': return tr('west')
-      case 'northeast': return tr('northeast')
-      case 'northwest': return tr('northwest')
-      case 'southeast': return tr('southeast')
-      case 'southwest': return tr('southwest')
-      default: return tr('nearby')
-    }
-  }
-  return {
-    closer: tr('Closer'),
-    farther: tr('Farther'),
-    wholeGlobe: tr('The whole globe'),
-    backToHero: tr('Back to Skelly'),
-    close: tr('Close'),
-    spokenHere: tr('Spoken here:'),
-    lightUpTongue: language => tr('Light up everywhere people speak {language}', { language }),
-    litUpTongue: language => tr('Lit up: everywhere people speak {language}.', { language }),
-    pushToward: tr('Camp closer'),
-    whoToldMe: tr('Show who mentioned it'),
-    comeDownThere: tr('Go there'),
-    comeDownHere: tr('Start here'),
-    goIn: tr('Go in'),
-    goInAndPush: tr('Enter camp'),
-    askAround: tr('Ask about nearby places'),
-    shortcutClear: tr('Go in'),
-    walkThere: tr('Walk there'),
-    flyThere: tr('Fly there'),
-    somethingOutThere: tr('Unexplored place'),
-    fallenFlag: tr('Overgrown camp'),
-    lostOnDay: day => tr('The brambles grew back here on day {day}.', { day }),
-    toldYou: (by, where, _day, km, way) => (
-      where
-        ? tr('{by} in {where} mentioned this place ({km} km {way}).', { by, where, km, way: dir(way) })
-        : tr('{by} mentioned this place ({km} km {way}).', { by, km, way: dir(way) })
-    ),
-    lightShort: km => tr('Brambles still cover the last {km} km. Set up a camp closer to reach it.', { km }),
-    otherSideOfWorld: tr('It is on another side of the world.'),
-    flagStatus: (done, total) => tr('{done} of {total} travelers freed from the brambles.', { done, total }),
-    holdsLandKm: km => tr('Clears brambles for {km} km around this camp.', { km }),
-    knownForVillage: known => tr('Known for {known}.', { known }),
-    knownForSight: known => `${cap(known)}.`,
-    herePerson: who => tr('You can meet {who}.', { who }),
-    yoursNow: gives => tr('Unlocked here: {gives}.', { gives }),
-    caughtInBrambles: who => tr('Trapped in Babel brambles: {who}.', { who }),
-    bramblesHaveIt: tr('Covered in Babel brambles. Talk to people here to clear them.'),
-    namelessCamp: tr('Wilderness camp'),
-    namelessVillage: tr('A village'),
-    namelessSight: tr('A sight'),
-  }
 }

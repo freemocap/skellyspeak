@@ -1,40 +1,28 @@
-import { hash2, seedFrom } from '../../../domain/world/noise'
-import { seatsIn, type RoomRole } from '../../../domain/world/interior'
 import type { LocalPhrases, Phrase } from '../../../domain/world/phrasebook'
-import type { Resident, VillageBuildingView, VillageView, WorldCatalog } from '../../../generated/contracts'
+import type { PersonLook, VillageView } from '../../../generated/contracts'
 
-/** The people at the café's tables. They are from other villages: with the thorns gone, the road is
- * open again, and people learn each other's languages. The more there is to the café, the more of them
- * come. */
+/** The people at the café's tables. They are from other places: with the brambles gone, the road is open
+ * again, and people learn each other's languages. Who is there today is up to native/src/world/guests.rs, and they
+ * are among the people of the village as long as they are. */
 
-/** How many come to a café of the first tier, and how many more with each one after it. */
-const [FIRST, MORE] = [4, 1]
-/** How many of them come from where the language of the village is spoken. They have the first table. */
-const AT_HOME_IN_IT = 2
-/** How long the same people stay. */
-const STAY_MS = 45 * 60_000
+/** Somebody at a table, by the chair they have. The first two sit together. */
+export interface Sitting { id: string; seat: number; look: PersonLook }
 
-/** Whoever sits there now, first the ones at the table by the counter. */
-export function guestsAt(role: RoomRole, building: VillageBuildingView, village: VillageView, catalog: WorldCatalog, now: Date): Resident[] {
-  const places = Math.min(seatsIn(role), FIRST + MORE * (building.tier - 1))
-  if (places <= 0) return []
-  const here = village.regionId
-  const turn = seedFrom(village.id) % 1000 + Math.floor(now.getTime() / STAY_MS)
-  const { regions } = catalog.regions
-  const byChance = (one: { order: number }, other: { order: number }) => one.order - other.order
-  const from = (speak: boolean) => regions.flatMap((region, row) => region.id === here || (region.default_language === village.languageId) !== speak ? []
-    : region.residents.map((person, column) => ({ person, order: hash2(row * 31 + column, turn, 9) })).sort(byChance)
-      // The first from every place come before the second from any, so that they are from all over.
-      .map(({ person, order }, nth) => ({ person, order: order + nth }))).sort(byChance).map(({ person }) => person)
-  const neighbors = from(true).slice(0, AT_HOME_IN_IT)
-  return [...neighbors, ...from(false)].slice(0, places)
-}
+/** Whoever sits at the tables of a place, first the ones by the counter. */
+export const guestsIn = (village: VillageView, slotId: string): Sitting[] => village.npcs
+  .flatMap(({ id, slotId: home, look, guest }) => guest && home === slotId ? [{ id, seat: guest.seat, look }] : [])
+  .sort((one, other) => one.seat - other.seat)
+
+/** Guests change at night: so many hours after midnight, by the learner's clock (see `DAY` in the core). */
+const NIGHT_MS = 4 * 3_600_000
+/** The day that somebody is a guest for. */
+export const guestDay = (now: Date): string => new Date(now.getTime() - NIGHT_MS).toDateString()
 
 /** What guests say to each other: a line and what comes back, in phrases of the phrasebook, so that
  * whoever listens hears the words they are learning. */
 const EXCHANGES = [
-  ['how-are-you', 'im-fine'], ['i-like-it', 'very-good'], ['here-you-are', 'thank-you'], ['who-is-it', 'i-dont-know'], ['how-much', 'four'],
-  ['hot', 'slowly'], ['what-is-this', 'chocolate'], ['with-milk', 'with-sugar'], ['nice-to-meet-you', 'thank-you'], ['see-you-tomorrow', 'see-you-later'],
+  ['how-are-you', 'im-fine'], ['i-like-it', 'very-good'], ['here-you-are', 'thank-you'], ['what-is-this', 'chocolate'], ['how-much', 'four'],
+  ['with-milk', 'with-sugar'], ['nice-to-meet-you', 'thank-you'], ['see-you-tomorrow', 'goodbye'],
 ] as const
 
 export interface Remark { guest: number; phrase: Phrase }
@@ -50,7 +38,3 @@ export function remark(nth: number, guests: number, phrases: LocalPhrases): Rema
   const phrase = phrases.phrase(answers ? second : first)
   return phrase ? { guest, phrase } : null
 }
-
-/** What a guest says when the learner walks up to them. */
-const GREETINGS = ['nice-to-meet-you', 'very-good', 'how-are-you', 'i-like-it', 'welcome', 'thank-you'] as const
-export const greetingOf = (guest: number, phrases: LocalPhrases): Phrase | undefined => phrases.phrase(GREETINGS[guest % GREETINGS.length])

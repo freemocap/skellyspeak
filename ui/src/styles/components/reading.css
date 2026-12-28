@@ -184,15 +184,6 @@
   .saved-word-help .wg { font-size: var(--type-title); }
   .saved-word-help .wroman, .saved-word-help .wpronunciation { font-size: var(--type-body); }
 }
-.saved-word-details { overflow-wrap: anywhere; }
-.saved-word-details h2 {
-  font: calc(var(--type-title) * var(--script-scale)) / 1.4 var(--font-serif);
-}
-.saved-word-details > span { display: block; }
-.saved-word-details .wg { font: var(--type-body) var(--font-sans); color: var(--ink); }
-.saved-word-details .wroman, .saved-word-details .wpronunciation {
-  font: var(--type-ui) var(--font-mono); color: var(--ink-2);
-}
 
 /* Romanization under a word may be wider than the word; it widens the column
    rather than breaking mid-word. */
@@ -267,6 +258,7 @@
 .saved-word-help:has(> .token-audio) { padding-inline-end: calc(var(--space-11) + var(--space-4)); }
 .saved-word-help > .token-audio { position: absolute; inset-block-start: var(--space-1); inset-inline-end: var(--space-1); margin: 0; }
 .reading-word-help { font: var(--type-ui) / var(--leading-normal) var(--font-sans); text-align: start; white-space: normal; }
+.saved-word-help .reading-help-source { width: fit-content; max-width: 100%; }
 .reading-help-source { font: calc(var(--type-reading) * var(--script-scale)) / var(--leading-vocalized) var(--font-serif); color: var(--ink); }
 .reading-help-action { display: block; padding: 0; margin-top: var(--space-2); border: 0; background: transparent; color: var(--interaction-ink); font: inherit; cursor: pointer; }
 @media (pointer: coarse) { .saved-word-help:has(> .token-audio) { padding-inline-end: calc(var(--touch-target) + var(--space-4)); } }
@@ -296,8 +288,8 @@
   width: var(--control-height-xs); height: var(--control-height-xs); min-height: var(--control-height-xs); padding: 0;
   border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-2); cursor: pointer;
 }
-.message-tools-icon:hover:not(:disabled, [aria-disabled="true"]) { color: var(--ink); background: var(--line-soft); }
-.message-tools-icon[aria-pressed="true"] { color: var(--interaction-ink); background: var(--interaction-tint); }
+.message-tools-icon:hover:not(:disabled, [aria-disabled="true"]) { color: var(--ink); background-color: var(--line-soft); }
+.message-tools-icon[aria-pressed="true"] { color: var(--interaction-ink); background-color: var(--interaction-tint); }
 .message-tools-icon:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: default; }
 .message-tools-divider { width: var(--border-width); height: var(--space-8); margin-inline: var(--space-2); background: var(--line); }
 .message-tools-actions { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; }
@@ -305,10 +297,10 @@
   display: inline-flex; align-items: center; justify-content: center; width: var(--control-height-xs); height: var(--control-height-xs); min-height: var(--control-height-xs);
   margin: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-2);
 }
-.message-tools .message-add-drill:hover:not(:disabled) { color: var(--ink); background: var(--line-soft); }
+.message-tools .message-add-drill:hover:not(:disabled) { color: var(--ink); background-color: var(--line-soft); }
 .message-tools .message-add-drill[data-state="saved"] { color: var(--success-ink); }
 .message-tools .message-add-drill > svg { width: var(--space-10); height: var(--space-10); }
-.message-tools-more[aria-expanded="true"] { color: var(--ink); background: var(--line-soft); }
+.message-tools-more[aria-expanded="true"] { color: var(--ink); background-color: var(--line-soft); }
 .message-tools-panel {
   position: absolute; inset: auto; z-index: var(--z-popover); display: grid; width: max-content; min-width: 0; overflow-y: auto; box-sizing: border-box;
   margin: 0; padding: var(--space-2); background: var(--sheet); border: var(--border-width) solid var(--line);
@@ -326,6 +318,8 @@
 .message-tools-item:disabled { opacity: 0.5; cursor: default; }
 @media (pointer: coarse) {
   .message-tools-icon, .message-tools .message-add-drill { width: var(--touch-target); height: var(--touch-target); min-height: var(--touch-target); }
+  /* What a finger hits is larger than what is drawn of a tool that is on. */
+  .message-tools-icon { padding: calc((var(--touch-target) - var(--control-height-xs)) / 2); background-clip: content-box; }
   .message-tools-item { min-height: var(--touch-target); }
 }
 

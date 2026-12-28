@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { createContext, useContext, useMemo, useRef } from 'react'
 import { asking, offering, phrasesFor, type LocalPhrases } from '../../../domain/world/phrasebook'
 import { talkIn } from '../../../domain/world/talk'
 import type { DeedKind, DeedView, PhrasebookLine, SceneProp, ShopItemArchetype, VillageNpcView, VillageView, WorldCatalog } from '../../../generated/contracts'
@@ -24,6 +24,8 @@ interface Begun {
   /** Most recent place that gained a patch during this conversation, so spillover stays visible. */
   lastGainedSlot: string | null
   lastCounts: Map<string, number>
+  /** How many patches have gone, and after which message the last of them went. */
+  gained: { patches: number; said: number | null }
   /** What had come true by then, and what has since. */
   known: Set<string>
   news: { what: readonly News[]; said: number | null } | null
@@ -37,7 +39,7 @@ const begunWith = (conversation: string, village: VillageView, host: VillageNpcV
   const clearingSlot = host.clears ?? (!host.free ? host.slotId : null)
   const startPlaces = new Map(village.buildings.map(entry => [entry.slotId, { cleared: clearedOf(entry), tier: entry.tier }]))
   const lastCounts = new Map(village.buildings.map(entry => [entry.slotId, clearedOf(entry)]))
-  return { conversation, about: scene, shows, rescue: !host.free, clearingSlot, startPlaces, lastGainedSlot: null, lastCounts, known: new Set(cameTrue(village, deeds).map(({ key }) => key)), news: null }
+  return { conversation, about: scene, shows, rescue: !host.free, clearingSlot, startPlaces, lastGainedSlot: null, lastCounts, gained: { patches: 0, said: null }, known: new Set(cameTrue(village, deeds).map(({ key }) => key)), news: null }
 }
 
 /** What is news: something has changed hands, or the talk is over. Asking for something changes
@@ -61,6 +63,10 @@ function errandOf({ kind, item: id }: Errand, catalog: WorldCatalog, village: Vi
 
 /** Something the learner can ask for or hand over here, with the sentence that does it. */
 export interface Sayable { item: ShopItemArchetype; sentence: PhrasebookLine; price: number | null }
+
+/** The conversation that is being held, for everything in its window. */
+export const HeldTalk = createContext<Talk | null>(null)
+export const useHeldTalk = (): Talk | null => useContext(HeldTalk)
 
 /** The conversation being held in the village: who it is with, how far it has got, and
  * what the learner came for. Once it is over this stays as it was, so that its window can
@@ -108,6 +114,7 @@ export function useTalk(replies: number, said: number | null = null) {
       totalGained += delta
       if (building.tier > 0 && initial.tier === 0 && !openedBuilding) openedBuilding = building
     }
+    if (totalGained > start.gained.patches) start.gained = { patches: totalGained, said }
     const activeSlot = openedBuilding?.slotId ?? start.lastGainedSlot ?? host.clears ?? start.clearingSlot
     const clearingPlace = activeSlot ? village.buildings.find(entry => entry.slotId === activeSlot) : undefined
     const initialTarget = clearingPlace ? start.startPlaces.get(clearingPlace.slotId) : undefined
@@ -117,11 +124,13 @@ export function useTalk(replies: number, said: number | null = null) {
         gone: clearedOf(clearingPlace),
         all: clearingPlace.thorns,
         gained: totalGained,
+        /** The last message did it. */
+        now: totalGained > 0 && start.gained.said === said,
         ready: openedBuilding !== null,
       }
       : null
     return {
-      catalog, snapshot, visit, village, host, going, deeds, about: start.about,
+      catalog, snapshot, visit, village, host, going, deeds, replies, about: start.about,
       /** What lies on their counter while they talk about it. */
       shows: start.shows,
       /** They were stuck when it began. */
@@ -139,7 +148,7 @@ export function useTalk(replies: number, said: number | null = null) {
       parting: leave === 0 ? pays.coins_per_goodbye : null,
       language: languageFor(village.languageId, village.varietyId),
       phrases,
-      /** There is nothing more that has to be said. */
+      /** Their story has been told, and the visit is a whole one. It goes on until the learner takes leave. */
       over: leave > 0 || (going.replies !== null && replies >= going.replies),
       errand: visit.errand && errandOf(visit.errand, catalog, village, deeds),
       /** What can be asked for here at this moment, one sentence for each. */

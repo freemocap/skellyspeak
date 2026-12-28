@@ -13,26 +13,27 @@ fn fixture() -> (tempfile::TempDir, Arc<Application>, String) {
 }
 
 fn deny_sql(app: &Application, deny: bool) {
-    let store = app.lock().unwrap();
-    store
-        .connection
-        .authorizer(if deny {
-            Some(
-                (|_: rusqlite::hooks::AuthContext<'_>| rusqlite::hooks::Authorization::Deny)
-                    as fn(rusqlite::hooks::AuthContext<'_>) -> rusqlite::hooks::Authorization,
-            )
-        } else {
-            None
-        })
-        .unwrap();
+    app.with_reader(|store| {
+        store
+            .connection
+            .authorizer(if deny {
+                Some(
+                    (|_: rusqlite::hooks::AuthContext<'_>| rusqlite::hooks::Authorization::Deny)
+                        as fn(rusqlite::hooks::AuthContext<'_>) -> rusqlite::hooks::Authorization,
+                )
+            } else {
+                None
+            })
+            .unwrap();
+    });
 }
 
 fn displays(app: &Application, conversation: &str) -> serde_json::Value {
     serde_json::json!({
-        "evidence": app.read_skill_evidence("spanish").unwrap(),
-        "totals": app.read_language_totals().unwrap(),
-        "effort": app.read_effort_progress("spanish", None).unwrap(),
-        "conversation": app.read_effort_progress("spanish", Some(conversation)).unwrap(),
+        "evidence": app.read_skill_evidence("spanish").unwrap().decode::<serde_json::Value>(),
+        "totals": app.read_language_totals().unwrap().decode::<serde_json::Value>(),
+        "effort": app.read_effort_progress("spanish", None).unwrap().decode::<serde_json::Value>(),
+        "conversation": app.read_effort_progress("spanish", Some(conversation)).unwrap().decode::<serde_json::Value>(),
     })
 }
 
@@ -55,6 +56,8 @@ fn learning_displays_survive_navigation_without_sql_and_match_fresh_projections(
         app.read_skill_evidence("french").is_err(),
         "selection must be part of the key"
     );
+    // Whoever was refused is not asked again.
+    deny_sql(&app, true);
     assert!(
         app.read_effort_progress("spanish", Some("another"))
             .is_err()

@@ -47,7 +47,7 @@ fn trace(graph: &Arc<Executable>) -> Vec<Event> {
     })
     .unwrap();
     adopt(&mut e, "a", "second");
-    e.journal().to_vec()
+    e.journal().iter().map(|e| Event::clone(e)).collect()
 }
 
 #[test]

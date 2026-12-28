@@ -18,7 +18,7 @@ EVENTS = {
     "runtime_stopped", "decoder_check_started", "decoder_check_finished", "decoder_check_failed",
     "provider_credential_checked", "provider_retry_scheduled", "provider_error_response", "provider_headers", "provider_started", "provider_finished", "provider_failed", "provider_cancelled",
     "reservation_started", "reservation_finished", "reservation_failed",
-    "settlement_started", "settlement_finished", "settlement_failed",
+    "settlement_started", "settlement_finished", "settlement_failed", "ledger_finished",
     "operation_started", "operation_claimed", "operation_duplicate", "operation_finished",
 }
 ROUTES = {"/health", "/v1/me", "/v1/diagnostics", "/v1/operations", "/v1/protocol",
@@ -28,8 +28,9 @@ ROUTES = {"/health", "/v1/me", "/v1/diagnostics", "/v1/operations", "/v1/protoco
           "/admin/api/audit", "/admin/api/logs", "/admin/api/change",
           "/admin/api/users/{user_id}", "/admin/assets/{name}"}
 ENUMS = {"credential_state": {"accepted", "rejected", "unreachable", "invalid_response"},"route": ROUTES, "method": {"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD", "OTHER"},
-         "provider": {"OPENROUTER", "GROQ", "ELEVENLABS", "UPSTREAM"}, "outcome": {"known", "unknown"}}
-COUNTS = {"duration_ms", "bytes", "chunks", "item_index", "item_count", "micros", "tokens", "status"}
+         "provider": {"OPENROUTER", "GROQ", "ELEVENLABS", "UPSTREAM"}, "outcome": {"known", "unknown"},
+         "stage": {"admission", "opening", "claim", "reservation", "closing", "settlement", "release", "other"}}
+COUNTS = {"duration_ms", "waited_ms", "attempts", "bytes", "chunks", "item_index", "item_count", "micros", "tokens", "status"}
 
 
 def sanitize(data: dict) -> dict:

@@ -316,3 +316,25 @@ async fn nobody_listens_like_that_outside_the_villages() {
     assert!(!asked.operations.iter().any(|o| o.contains("hear-message")));
     assert_eq!(asked.replies.len(), 1);
 }
+
+/// Turns from before format 86 also have what the villager would have been told after the hearing.
+#[test]
+fn what_an_older_turn_has_captured_can_still_be_read() {
+    let (_dir, mut store, _) = setup();
+    let chat = walked_up(&mut store);
+    let turn = say(&mut store, &chat, "Hola");
+    let captured: String = store
+        .connection
+        .query_row(
+            "SELECT json_extract(context,'$.hearing') FROM turns WHERE id=?1",
+            [&turn],
+            |r| r.get(0),
+        )
+        .unwrap();
+    let written: serde_json::Value = serde_json::from_str(&captured).unwrap();
+    assert!(written.get("script").is_none());
+    let mut older = written.clone();
+    older["script"] = json!({"answer_first": "There is a question in it."});
+    let read: hearing_graph::Captured = serde_json::from_value(older).unwrap();
+    assert_eq!(serde_json::to_value(&read).unwrap(), written);
+}

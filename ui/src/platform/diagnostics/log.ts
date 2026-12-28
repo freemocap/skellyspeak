@@ -2,6 +2,7 @@ import { errorDetails } from './error-details'
 import { invoke } from '@tauri-apps/api/core'
 import { diagnosticCommands } from '../../generated/contracts'
 import { isTauri } from '../ipc/tauri'
+import { noteRequest } from './requests'
 
 type Level = 'debug' | 'info' | 'warn' | 'error'
 export interface LogEntry { ts: number; level: Level; message: string }
@@ -16,7 +17,7 @@ export function clearLogs(): void { LOG_BUFFER.length = 0 }
 type DiagnosticContext = 'application' | 'conversation' | 'speech' | 'microphone' | 'settings' | 'audio' | 'navigation' | 'other'
 type DiagnosticCode = 'ui_fault' | 'native_command_failed' | 'unhandled_error' | 'unhandled_rejection' | 'diagnostic_bridge_failed' | 'ui_event'
 type Cause = 'custom_transcription_unconfigured' | 'playback_denied' | 'playback_failed' | 'network_failure' | 'resize_observer_loop' | 'resource_load_failed' | 'type_error' | 'reference_error' | 'syntax_error' | 'abort_error' | 'unknown'
-type EventName = 'speech_requested' | 'speech_suppressed' | 'speech_playing' | 'speech_finished' | 'console' | 'ipc_started' | 'ipc_succeeded' | 'ipc_failed' | 'settings_opened' | 'settings_loaded' | 'settings_saving' | 'microphone_autosend' | 'microphone_empty' | 'application_mounted' | 'language_registry_loaded' | 'other'
+type EventName = 'speech_requested' | 'speech_suppressed' | 'speech_playing' | 'speech_finished' | 'console' | 'interface_resources' | 'settings_opened' | 'settings_loaded' | 'settings_saving' | 'microphone_autosend' | 'microphone_empty' | 'application_mounted' | 'language_registry_loaded' | 'other'
 const nativeCodes = new Set(['validation', 'conflict', 'not_found', 'session_expired', 'storage', 'provider', 'admission_held', 'unknown_outcome', 'credential', 'internal'])
 const commands = new Set<string>(diagnosticCommands)
 let bridgeFailureReported = false
@@ -58,18 +59,34 @@ function causeOf(error: unknown): Cause {
 /** Preserve scrubbed error details before console, memory and durable IPC delivery. */
 export async function logDiagnostic(context: string, error: unknown, faultId?: number, code: DiagnosticCode = 'ui_fault', level: Level = 'error', metadata: { command?: string; eventName?: EventName; redactedArgs?: number; cause?: Cause } = {}): Promise<boolean> {
   const candidate = field(error, 'code')
-  const event = { context: diagnosticContext(context), code, level,
+  return deliver({ context: diagnosticContext(context), code, level,
     nativeCode: typeof candidate === 'string' && nativeCodes.has(candidate) ? candidate : null,
     faultId: faultId ?? null, command: metadata.command && commands.has(metadata.command) ? metadata.command : null,
-    diagnostics: errorDetails(error),
+    // An event that is no failure has nothing to explain.
+    diagnostics: error == null && code === 'ui_event' ? null : errorDetails(error),
     cause: metadata.cause ?? causeOf(error), eventName: metadata.eventName ?? 'other',
-    redactedArgs: metadata.redactedArgs ?? (error == null ? 0 : 1) }
-  const summary = JSON.stringify(event)
-  record(level, summary)
+    redactedArgs: metadata.redactedArgs ?? (error == null ? 0 : 1) })
+}
+
+/** Records something the interface itself has counted. `numbers` holds no content, only names of the app's own. */
+export function logEvent(context: string, eventName: EventName, numbers: Record<string, unknown>): void {
+  void deliver({ context: diagnosticContext(context), code: 'ui_event', level: 'info', nativeCode: null, faultId: null, command: null,
+    diagnostics: numbers, cause: 'unknown', eventName, redactedArgs: 0 })
+}
+
+interface DiagnosticEvent {
+  context: DiagnosticContext; code: DiagnosticCode; level: Level; nativeCode: string | null; faultId: number | null; command: string | null
+  diagnostics: Record<string, unknown> | null; cause: Cause; eventName: EventName; redactedArgs: number
+}
+
+async function deliver(event: DiagnosticEvent): Promise<boolean> {
+  record(event.level, JSON.stringify(event))
   if (!isTauri) return false
   pendingDeliveries++
+  const began = performance.now()
   try {
     await invoke('record_frontend_diagnostic', { event })
+    noteRequest('record_frontend_diagnostic', performance.now() - began, event, null, false)
     bridgeFailureReported = false
     return true
   } catch (error) {
@@ -89,10 +106,8 @@ export function diagnosticDeliveryState() { return { pending: pendingDeliveries,
 
 function authoredEvent(args: unknown[]): { context: string; eventName: EventName; command?: string } {
   const text = typeof args[0] === 'string' ? args[0] : ''
-  const ipc = /^\[ipc\] ([a-z_]+) ([→✓✗])(?: \d+ms)?$/.exec(text)
-  if (ipc && commands.has(ipc[1])) return { context: ipc[1], command: ipc[1], eventName: ipc[2] === '→' ? 'ipc_started' : ipc[2] === '✓' ? 'ipc_succeeded' : 'ipc_failed' }
   const known: Record<string, EventName> = {
-    '[guided] page mounted, isTauri =': 'application_mounted',
+    '[app] mounted': 'application_mounted',
     '[settings] modal opened': 'settings_opened', '[settings] loaded': 'settings_loaded', '[settings] autosaving': 'settings_saving',
     '[mic] auto-send enabled — sending transcription': 'microphone_autosend', '[mic] transcription was empty (silence?)': 'microphone_empty',
   }
@@ -101,12 +116,14 @@ function authoredEvent(args: unknown[]): { context: string; eventName: EventName
 function write(level: Level, args: unknown[], directConsole = false) {
   const known = authoredEvent(args)
   const error = args.find(value => typeof field(value, 'message') === 'string') ?? (level === 'error' || level === 'warn' ? args.find(value => typeof value === 'string') : undefined)
-  const details = errorDetails(error, args.filter(value => value !== error))
-  const retained = { ...details, diagnostics: details }
-  void logDiagnostic(known.context, retained, undefined, 'ui_event', level, { ...known, eventName: directConsole && known.eventName === 'other' ? 'console' : known.eventName, redactedArgs: args.length })
+  const rest = args.filter(value => value !== error)
+  // Something that went well is told by the name of its event, and whatever else was given with it that says anything.
+  const plain = error === undefined && !rest.some(value => typeof value === 'object' && value !== null)
+  const details = plain ? null : errorDetails(error, rest)
+  void logDiagnostic(known.context, details && { ...details, diagnostics: details }, undefined, 'ui_event', level, { ...known, eventName: directConsole && known.eventName === 'other' ? 'console' : known.eventName, redactedArgs: args.length })
   {
     consoleBypass = true
-    try { console[level === 'info' ? 'log' : level](`[${known.eventName}] ${JSON.stringify(details)}`) }
+    try { console[level === 'info' ? 'log' : level](`[${known.eventName}]${details ? ` ${JSON.stringify(details)}` : ''}`) }
     finally { consoleBypass = false }
   }
 }

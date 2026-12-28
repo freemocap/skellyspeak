@@ -4,7 +4,20 @@ Status: implemented; verification results below. Approved direction: preserve
 workspace history through consecutive upgrades beginning at format 45. This
 supersedes the previous development reset policy for supported workspaces.
 
-Current format: **79**; see [format 79](#format-79-where-a-talk-is-held-and-what-is-done-in-it) for the latest step. Format 72 → 73 marks compatibility for the learner-owned Appearance motion preference. Existing JSON remains unchanged; an absent motion value means Follow system. The marker prevents older builds from opening a workspace after the new field is saved. Format 71 → 72 adds workspace-owned daily streak facts and presentation claims. It starts empty, retains activity after source-message deletion, and changes no existing XP or evidence. Format 70 → 71 makes cache payload ownership graph-only. Format 69 → 70 gives native assessment receipts explicit producer engine/run ownership. Format 68 → 69 adds message-owned native helper requests for explicit regeneration. Format 67 → 68 adds workspace-owned native engines and bounded reading projections. Format 66 → 67 adds message-owned native playback requests and a read-only union of conversation run owners. Format 65 → 66 is a no-op compatibility marker retained for development workspaces that may already have opened at 66. It changes no data, checkpoint contracts or SQL ownership. Format 64 → 65 adds native consumer-owned audio delivery
+Current format: **86**. The steps since [format 79](#format-79-where-a-talk-is-held-and-what-is-done-in-it), each of which says more in its own file under
+`native/src/storage/store/migrations/`:
+
+| Step | What it does |
+| --- | --- |
+| 79 → 80 | A new table for what was heard in a message |
+| 80 → 81 | The map: places with a kind and a seed, looks of residents, `place_marks` |
+| 81 → 82 | How fast idle rings fade |
+| 82 → 83 | Marker: a voice speed for each language |
+| 83 → 84 | Where a learner stands in each variety; whoever has talked goes on at their level |
+| 84 → 85 | Marker: graph steps and sounds may be packed. Older ones are packed while nothing goes on (`ai/results/tidy.rs`) |
+| 85 → 86 | Marker: a new engine follows one that is full, and turns do not keep the instructions after the hearing |
+
+Earlier steps: Format 72 → 73 marks compatibility for the learner-owned Appearance motion preference. Existing JSON remains unchanged; an absent motion value means Follow system. The marker prevents older builds from opening a workspace after the new field is saved. Format 71 → 72 adds workspace-owned daily streak facts and presentation claims. It starts empty, retains activity after source-message deletion, and changes no existing XP or evidence. Format 70 → 71 makes cache payload ownership graph-only. Format 69 → 70 gives native assessment receipts explicit producer engine/run ownership. Format 68 → 69 adds message-owned native helper requests for explicit regeneration. Format 67 → 68 adds workspace-owned native engines and bounded reading projections. Format 66 → 67 adds message-owned native playback requests and a read-only union of conversation run owners. Format 65 → 66 is a no-op compatibility marker retained for development workspaces that may already have opened at 66. It changes no data, checkpoint contracts or SQL ownership. Format 64 → 65 adds native consumer-owned audio delivery
 evidence: the delivered audio digest, exact source message, adopted attempt and
 receipt. It adds no permanent audio copy and preserves all historical rows.
 Delivery records follow native engine, turn, message and receipt deletion; cache
@@ -501,3 +514,44 @@ differently is a message of its own.
 Verification: `native/src/world/hearing/tests/`, `native/src/conversations/execution/tests/village_replies.rs` and the migration tests: every
 supported starting format, rollback after a failed validation, equality with a new workspace, a message said differently, a failed
 hearing and a second try.
+
+## Formats 81 and 82: the map
+
+Implementation: 80 to 81 gives places on the map their kind and seed, lets residents keep a settled look and voice, and adds the append-only
+`place_marks` (seen, told of, planted, freed, lost). Villages that exist become seen, and freed where their square is open. 81 to 82 adds how often a
+ring of freed places wants a visit. No coin, friendship, talk or award changes.
+
+## Format 83: a voice speed for each language
+
+Implementation: a marker only. Learner preferences may hold `voiceSpeeds`, by language, and nothing is written into existing ones: a language
+without a speed of its own plays at the one that is kept on the device.
+
+## Format 84: where the learner stands
+
+Implementation: the consecutive 83-to-84 step adds two tables and changes no existing line, table, evidence or award. Learner preferences may
+hold `pacing`, how fast the difficulty follows; it is absent until somebody sets it. Saves of 2026-12-26 can hold numbers of the first rule there. They are read, not
+used, and left out when the preferences are written again.
+
+- `pacing_moves`: append-only, one line for each talk that began and each message that somebody could judge, on each side it says something
+  about, with the reason and with the step its talk was held at. It refers to a conversation without a foreign key: deleting a talk takes nobody back.
+- `pacing_choices`: a level somebody has chosen for a variety. No line means that talks follow them.
+
+Whoever has talked already goes on at the level of the chat they last used in each language: one line for each side, from `upgrade`. Nothing they said earlier is judged
+again, and no line says that a place was found, so one good talk with a whole sentence is still worth a step.
+
+The rule changed on 2026-12-27 without a new format: every line names the policy it was written under, and lines of an older one are read as the highest step since
+somebody last chose one. See [the note on difficulty](town-game-transition/19-difficulty-follows-you.md).
+
+Verification: `native/src/world/tests/pacing.rs`, `native/src/learning/learner/pacing/tests.rs` and the migration tests: every supported starting format, rollback
+after a failed validation, equality with a new workspace, and somebody with several chats in several varieties.
+
+## Format 85: packed
+
+Implementation: the consecutive 84-to-85 step changes no data. It marks that `graph_records`, `graph_archives` and their workspace
+counterparts may hold zlib streams instead of JSON, and `inference_blobs` packed WAV (`SKW1`) instead of WAV or speech written out as
+base64. Both forms are read; an application that knows only the older one does not open the file. Existing rows are rewritten a
+little at a time while nothing is going on (`ai/results/tidy.rs`), so the step itself takes no time on a phone.
+
+Retired: the second copy of each spoken answer, which stood as base64 in the kept response of the speech service. The sound itself,
+its receipt, its timing and the rest of that response stay. Nothing a learner has said or earned is touched; recordings come back
+byte for byte.

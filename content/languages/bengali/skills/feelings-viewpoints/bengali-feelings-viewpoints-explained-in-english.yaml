@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-english-2026-12-26
+language: bengali
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      You tell a friend about a wish. The ending `-তে` on `শিখতে` means to learn, and `চাই` at the
+      end says that you want it.
+    examples:
+      - text: "আমি সাঁতার শিখতে চাই।"
+        meaning: >-
+          I want to learn to swim. `সাঁতার` is swimming, `শিখতে` means to learn, and `চাই` means
+          want. The verb of wanting comes last.
+        note: >-
+          Say that you want to learn to cook. Answer: `আমি রান্না শিখতে চাই।` A wish does not
+          promise that you will enrol.
+  - subskill_id: preferences
+    explanation: >-
+      You choose between two drinks. What you like less takes `-র চেয়ে`, and `বেশি ভালো লাগে` says
+      that the other one pleases you more.
+    examples:
+      - text: "আমার কফির চেয়ে চা বেশি ভালো লাগে।"
+        meaning: >-
+          I like tea more than coffee. Word for word it is: to me, than coffee, tea more good feels.
+          Tea is what is preferred.
+        note: >-
+          Prefer coffee. Answer: `আমার চায়ের চেয়ে কফি বেশি ভালো লাগে।` `আমার চা ভালো লাগে` says
+          that you like tea and compares nothing.
+  - subskill_id: emotions
+    explanation: >-
+      You have just heard good news. The ending `-এ` on `খবরে` links the feeling to it, and `খুশি`
+      names the feeling.
+    examples:
+      - text: "এই খবরে আমি খুশি।"
+        meaning: >-
+          I am happy about this news. `এই খবরে` means at this news. `খুশি` is the same for a man and
+          a woman.
+        note: >-
+          Say that the news made you sad. Answer: `এই খবরে আমার মন খারাপ।` `খবরটা ভালো` judges the
+          news and does not name a feeling.
+  - subskill_id: opinions
+    explanation: >-
+      While planning, you say what you think of an idea. `আমার মনে হয়` marks what follows as your
+      own view.
+    examples:
+      - text: "আমার মনে হয়, পরিকল্পনাটা ভালো।"
+        meaning: >-
+          I think the plan is good. Word for word the beginning is: to my mind it seems.
+          `পরিকল্পনাটা` is the plan.
+        note: >-
+          Say that you think it is not good. Answer: `আমার মনে হয়, পরিকল্পনাটা ভালো না।` Without
+          the beginning, it would be put as a plain fact.
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      You have heard somebody's opinion and do not share it. `একমত` means of one mind, and `নই`
+      after `আমি` says that you are not.
+    examples:
+      - text: "আমি আপনার সাথে একমত নই।"
+        meaning: >-
+          I do not agree with you. `আপনার সাথে` means with you. It opposes a view and does not say
+          that you failed to understand.
+        note: >-
+          Say that you agree. Answer: `আমি আপনার সাথে একমত।` Leave out `নই`. `এখন বুঝেছি` says that
+          you understand, which need not mean that you agree.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-english-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

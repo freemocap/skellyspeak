@@ -25,10 +25,10 @@ export function FactoryReset() {
       if (event.target === event.currentTarget && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) event.currentTarget.close()
     }}>
       <h2 id="factory-reset-title">{tr("Delete all local data?")}</h2>
-      <p>{tr("This permanently removes all conversations, coach memory, skill evidence and progress, settings, editable configuration files, saved API keys, sign-in credentials, logs, and layout preferences on this device.")}</p>
-      <p><strong>{tr("This cannot be undone.")}</strong> {tr(" Your cloud account, billing and usage records, and files exported outside the app’s storage are not deleted.")}</p>
-      <p>{tr("The app will close. Reopen SkellySpeak to complete the reset and start with factory defaults.")}</p>
-      <p>{tr("Keep a copy first if you might want your conversations and progress later:")}</p>
+      <p>{tr("Conversations, progress, settings, saved keys and logs go.")}</p>
+      <p><strong>{tr("This cannot be undone.")}</strong> {tr(" Your online account and exported files stay.")}</p>
+      <p>{tr("The app closes. Open it again to finish.")}</p>
+      <p>{tr("Save a copy first?")}</p>
       <SaveDataCopy />
       <label htmlFor="factory-reset-confirmation">{tr("Type ")}<strong>{tr("DELETE")}</strong> {tr(" to confirm")}</label>
       <input id="factory-reset-confirmation" autoComplete="off" spellCheck={false} value={confirmation} disabled={busy} onChange={(event) => setConfirmation(event.target.value)} />

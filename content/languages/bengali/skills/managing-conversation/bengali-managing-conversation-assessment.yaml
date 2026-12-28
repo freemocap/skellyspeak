@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bengali-skills-2026-12-26
+language: bengali
+skill_id: managing_conversation
+guidance: >-
+  Evaluate greeting, leave-taking, reception, clarification, reformulation, correction and the
+  taking of turns in their place in the exchange. আসি takes leave although it says “I come”. আচ্ছা
+  after an explanation shows reception and not necessarily agreement. আরেকবার বলুন asks for
+  repetition; এর মানে কী? asks for meaning. আমি বুধবার বলেছি, মঙ্গলবার না repairs a
+  misunderstanding. মানে introduces a reformulation only if what follows keeps the earlier meaning.
+  আমি কি একটা কথা বলতে পারি? asks for a turn. Short fixed phrases can be complete contributions.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Bengali, with original examples, informed by the cited source;
+    no independent linguistic review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

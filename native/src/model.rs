@@ -107,6 +107,13 @@ pub const TEXT_SIZE_MIN: u16 = 75;
 pub const TEXT_SIZE_MAX: u16 = 160;
 pub const TEXT_SIZE_STEP: u16 = 5;
 
+/// How fast speech is played; at 1 it sounds as it was spoken.
+pub const VOICE_SPEED_MIN: f64 = 0.5;
+pub const VOICE_SPEED_MAX: f64 = 1.5;
+pub fn is_voice_speed(speed: f64) -> bool {
+    speed.is_finite() && (VOICE_SPEED_MIN..=VOICE_SPEED_MAX).contains(&speed)
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize, TS, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum Theme {
@@ -143,6 +150,14 @@ pub struct Preferences {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub script_scales: Option<std::collections::BTreeMap<String, f64>>,
+    // How fast each language is played; absent entries play at the speed for every other language.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub voice_speeds: Option<std::collections::BTreeMap<String, f64>>,
+    // The numbers that talks follow the learner by, as far as they have changed them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub pacing: Option<crate::configuration::pacing::PacingPreferences>,
     // Learner-owned picker shortcuts; independent of conversations and history.
     #[serde(default)]
     pub my_languages: Vec<String>,
@@ -619,6 +634,10 @@ pub fn bindings() -> String {
     let config = ts_rs::Config::default();
     let declarations = [
         RecordingStarted::decl(&config),
+        crate::statistics::storage::StorageKind::decl(&config),
+        crate::statistics::storage::StorageShare::decl(&config),
+        crate::statistics::storage::StorageReport::decl(&config),
+        crate::application::turn_timing::TurnTiming::decl(&config),
         crate::speech::recording::microphone_test::MicrophoneTestStarted::decl(&config),
         crate::speech::recording::continuous_policy::ContinuousRecordingPolicy::decl(&config),
         crate::speech::recording::continuous_policy::ListeningSettings::decl(&config),
@@ -679,15 +698,9 @@ pub fn bindings() -> String {
         crate::configuration::phrasebook::PhrasebookLanguage::decl(&config),
         crate::configuration::phrasebook::PhrasebookSuggestions::decl(&config),
         crate::configuration::phrasebook::Phrasebook::decl(&config),
-        crate::configuration::behavioral_shaping::TurnChallengeBand::decl(&config),
         crate::configuration::behavioral_shaping::TransparencyCommitment::decl(&config),
-        crate::configuration::behavioral_shaping::SessionArcBand::decl(&config),
-        crate::configuration::behavioral_shaping::RescueTriggers::decl(&config),
-        crate::configuration::behavioral_shaping::StepUpTriggers::decl(&config),
-        crate::configuration::behavioral_shaping::DifficultyPacingPolicy::decl(&config),
         crate::configuration::behavioral_shaping::OnboardingPolicy::decl(&config),
         crate::configuration::behavioral_shaping::VisitPolicy::decl(&config),
-        crate::configuration::behavioral_shaping::SoftReentryPolicy::decl(&config),
         crate::configuration::behavioral_shaping::ShopPricingPolicy::decl(&config),
         crate::configuration::behavioral_shaping::ThornsPolicy::decl(&config),
         crate::configuration::behavioral_shaping::MessageCoins::decl(&config),
@@ -697,10 +710,21 @@ pub fn bindings() -> String {
         crate::configuration::behavioral_shaping::VariableRewardDrop::decl(&config),
         crate::configuration::behavioral_shaping::VariableRewardsPolicy::decl(&config),
         crate::configuration::behavioral_shaping::QuietModePolicy::decl(&config),
+        crate::configuration::pacing::TalksForAStep::decl(&config),
+        crate::configuration::pacing::Speed::decl(&config),
+        crate::configuration::pacing::Speeds::decl(&config),
+        crate::configuration::pacing::AfterABreak::decl(&config),
+        crate::configuration::pacing::WholeSentence::decl(&config),
+        crate::configuration::pacing::DifficultyPolicy::decl(&config),
+        crate::configuration::pacing::PacingPreferences::decl(&config),
+        crate::configuration::pacing::PacingNumbers::decl(&config),
         crate::configuration::behavioral_shaping::BehavioralShapingPolicy::decl(&config),
         crate::world::PurchaseMode::decl(&config),
+        crate::world::WorldPlaceKind::decl(&config),
+        crate::world::WorldPlace::decl(&config),
         crate::world::WorldCatalog::decl(&config),
         crate::world::VillageBuildingView::decl(&config),
+        crate::world::GuestView::decl(&config),
         crate::world::VillageNpcView::decl(&config),
         crate::world::WishView::decl(&config),
         crate::world::VillageView::decl(&config),
@@ -715,8 +739,16 @@ pub fn bindings() -> String {
         crate::world::overland::EnterPlaceInput::decl(&config),
         crate::world::overland::PlantFlagInput::decl(&config),
         crate::world::overland::EnterPlaceResult::decl(&config),
+        crate::configuration::difficulty::Asks::decl(&config),
+        crate::learning::learner::pacing::rule::Side::decl(&config),
+        crate::world::pace::PaceSide::decl(&config),
+        crate::world::pace::PaceCount::decl(&config),
+        crate::world::pace::PaceEvent::decl(&config),
+        crate::world::pace::PaceView::decl(&config),
+        crate::world::pace::PaceReport::decl(&config),
+        crate::world::pace::Steer::decl(&config),
+        crate::world::pace::SteerPaceInput::decl(&config),
         crate::world::WorldSnapshot::decl(&config),
-        crate::world::CreateVillageInput::decl(&config),
         crate::world::PurchaseShopItemInput::decl(&config),
         crate::world::PurchaseShopItemResult::decl(&config),
         crate::world::TalkView::decl(&config),
@@ -748,9 +780,6 @@ pub fn bindings() -> String {
         HostedAccount::decl(&config),
         UsageSummary::decl(&config),
         ProfileSnapshot::decl(&config),
-        PersonaGenerationAttempt::decl(&config),
-        PersonaGenerationUsage::decl(&config),
-        PersonaGenerationActivity::decl(&config),
         AudioModelSettings::decl(&config),
         AudioSettings::decl(&config),
         AssessmentAdapter::decl(&config),
@@ -766,6 +795,7 @@ pub fn bindings() -> String {
         crate::speech::recording::microphone::MicrophoneDevice::decl(&config),
         crate::speech::recording::microphone::MicrophoneList::decl(&config),
         crate::learning::coaching::AnswerWay::decl(&config),
+        crate::learning::coaching::LookedUp::decl(&config),
         crate::learning::coaching::InputEvidence::decl(&config),
         crate::learning::coaching::Outcome::decl(&config),
         RevisionSuffixCount::decl(&config),
@@ -830,9 +860,6 @@ pub fn bindings() -> String {
         crate::ai::inspection::NativeRunPage::decl(&config),
         AiWindowState::decl(&config),
         ConversationSnapshot::decl(&config),
-        crate::conversations::message_history::MessageHistory::decl(&config),
-        crate::conversations::message_history::MessageVersionView::decl(&config),
-        crate::conversations::message_history::VersionAssessmentState::decl(&config),
         Difficulty::decl(&config),
         HelpAmount::decl(&config),
         CoachProactivity::decl(&config),
@@ -896,7 +923,6 @@ pub fn bindings() -> String {
         crate::configuration::practice::PracticeSet::decl(&config),
         crate::configuration::practice::PracticeSetSummary::decl(&config),
         crate::drill::retention::DrillStorageView::decl(&config),
-        crate::drill::sessions::DrillSessionView::decl(&config),
         crate::drill::sessions::DrillVisitView::decl(&config),
         crate::drill::DrillItemView::decl(&config),
         crate::drill::history::DrillAttemptPage::decl(&config),
@@ -1364,6 +1390,7 @@ pub struct ProfileSnapshot {
     pub personas: Vec<UsageSummary>,
 }
 
+#[cfg(test)]
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PersonaGenerationAttempt {
@@ -1391,6 +1418,7 @@ pub struct PersonaGenerationAttempt {
     pub error: Option<String>,
 }
 
+#[cfg(test)]
 #[derive(Debug, Clone, Serialize, Deserialize, TS, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct PersonaGenerationUsage {
@@ -1400,6 +1428,7 @@ pub struct PersonaGenerationUsage {
     pub unknown_usage: i32,
 }
 
+#[cfg(test)]
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PersonaGenerationActivity {

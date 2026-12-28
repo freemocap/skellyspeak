@@ -35,7 +35,7 @@ select option, select optgroup { background: var(--field); color: var(--ink); }
   margin-bottom: var(--space-2);
 }
 
-.form-row input:not([type='range']), .form-row select {
+.form-row input:not([type='range'], [type='checkbox']), .form-row select {
   width: 100%; background: var(--field); color: var(--ink);
   border: var(--border-width) solid var(--line); border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); font-family: var(--font-sans); font-size: var(--type-ui);
 }
@@ -54,6 +54,18 @@ select option, select optgroup { background: var(--field); color: var(--ink); }
 @media (pointer: coarse) {
   .field, .form-row input:not([type='checkbox']):not([type='range']), .form-row select { min-height: var(--touch-target); }
 }
+
+/* A switch is a slip of paper that is lit while it is on. It stays a native checkbox, with its keyboard and form
+   semantics; what it does is in its tooltip. */
+.lit-switch {
+  position: relative; display: inline-flex; align-items: center; min-height: var(--control-height-sm); padding: 0 var(--space-5); border: var(--border-width) solid var(--line); border-radius: var(--radius-pill);
+  background: transparent; color: var(--ink-3); font: var(--weight-medium) var(--type-ui) var(--font-sans); cursor: pointer;
+}
+.lit-switch:hover { color: var(--ink); }
+.lit-switch:has(:checked) { border-color: var(--interaction-mark); background: var(--interaction-tint); color: var(--interaction-ink); }
+.lit-switch:has(:disabled) { opacity: 0.5; cursor: default; }
+.lit-switch:has(:focus-visible) { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 1px; }
+.lit-switch > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 
 /* Native select popups keep their platform behavior, with a dimmed open state. */
 select.field, .form-row select { background: var(--chrome); box-shadow: var(--shadow-sm); }

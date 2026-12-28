@@ -127,7 +127,8 @@ pub struct Engine {
     pub(super) state_limits: Option<StateLimits>,
     pub(super) state: super::state::RuntimeState,
     pub(super) journal_start: u64,
-    journal: Vec<Event>,
+    /// Shared with every candidate: a step adds one event and copies none.
+    journal: Vec<Arc<Event>>,
 }
 /// A single-use invocation claimed from the state machine. Dropping it after
 /// claim leaves an uncertain execution until settlement/recovery; never replay it.
@@ -137,6 +138,15 @@ pub struct Invocation {
     pub(super) engine: Option<String>,
 }
 impl Invocation {
+    /// The identity its context will have, once an engine has it.
+    pub fn identity(&self) -> Option<InvocationIdentity> {
+        Some(InvocationIdentity {
+            engine: Some(self.engine.clone()?),
+            execution: self.work.execution,
+            artifact: self.work.artifact.clone(),
+            operation: self.work.operation.clone(),
+        })
+    }
     pub async fn execute(self, limits: EvidenceLimits) -> InvocationReport {
         self.execute_with_provisional(limits, ProvisionalLimits { bytes: 0 })
             .await
@@ -237,12 +247,12 @@ impl Engine {
         let mut next = self.clone();
         let work = next.transition(&event, &self.state, records)?;
         next.admit_records(0, 0, 0)?;
-        next.journal.push(event);
+        next.journal.push(Arc::new(event));
         Ok((next, work))
     }
     /// Resident suffix only. Retired prefixes belong to the durable archive;
     /// its length must not be used as the engine's logical revision.
-    pub fn journal(&self) -> &[Event] {
+    pub fn journal(&self) -> &[Arc<Event>] {
         &self.journal
     }
     /// Absolute logical revision; compaction never resets it.
@@ -260,11 +270,11 @@ impl Engine {
     /// handlers. Recovery makes uncertain executions explicit and pauses runs.
     pub fn restore(
         graphs: impl IntoIterator<Item = Arc<Executable>>,
-        journal: &[Event],
+        journal: &[Arc<Event>],
     ) -> Result<Self> {
         let mut engine = Self::new(graphs)?;
         for event in journal {
-            engine.apply(event.clone())?;
+            engine.apply(Event::clone(event))?;
         }
         engine.apply(Event::Recover)?;
         Ok(engine)

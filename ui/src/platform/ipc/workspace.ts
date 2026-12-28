@@ -1,23 +1,77 @@
 import { batchRead } from './batch-read'
-import { bindRewardOrigin, captureRewardOrigin, inheritRewardOrigin } from './reward-origin'
+import { bindRewardOrigin,captureRewardOrigin,inheritRewardOrigin } from './reward-origin'
 import { effortPublished } from './effort-events'
 import { errorMessage } from '../diagnostics/error-details'
 import { invoke } from './native'
-import type { Action, Command, Conversation, ConversationSnapshot, PersonaDetails, PersonaGenerationActivity, Receipt, Snapshot, TurnHistoryPage } from '../../generated/contracts'
+import { anythingWritten } from './changes'
+import type { Action,Command,Conversation,ConversationSnapshot,PersonaDetails,Receipt,Snapshot,TurnHistoryPage } from '../../generated/contracts'
+
+let known: Snapshot | null = null
+/** The read that set out last, with what had been written and reported until then. */
+let latest: { written: number; told: number; value: Promise<Snapshot>; revision: number | null } | null = null
+let reads = 0
+let knownRead = 0
+/** The newest revision that anything has reported: the workspace moves on by itself while something is answered. */
+let told = 0
+let connection = 0
 
 /** Coalesce one synchronous notification burst; subsequent reads always observe
  * fresh state, including invalidations received while a prior read is pending. */
-export const readWorkspace = batchRead(() => invoke<Snapshot>('get_snapshot'))
+export const readWorkspace = batchRead(async () => {
+  const read = ++reads, before = { written: anythingWritten(), told }
+  const value = invoke<Snapshot>('get_snapshot')
+  latest = { ...before, value, revision: null }
+  const own = latest
+  value.catch(() => { if (latest === own) latest = null })
+  const snapshot = await value
+  own.revision = snapshot.revision
+  if (read > knownRead) { knownRead = read; known = snapshot }
+  return snapshot
+})
+
+/** The workspace, read again only if anything may have changed it since: something was written, or a conversation has
+ * reported a newer revision. Whoever asks while it is being read shares that read. */
+export function currentWorkspace(): Promise<Snapshot> {
+  if (latest && latest.written === anythingWritten() && (latest.revision === null ? latest.told === told : latest.revision >= told)) return latest.value
+  return readWorkspace()
+}
+/** The workspace as it was read last, whatever has happened since. */
+export const knownWorkspace = (): Snapshot | null => known
+const reported = (revision: number) => { if (revision > told) told = revision }
+/** The revision of the connection that a conversation was read with last. */
+export const connectionTold = (): number => connection
 
 /** Commands carry the native session and a unique delivery identity; never retry automatically. */
 export function executeAction(snapshot: Pick<Snapshot, 'sessionId'>, action: Action): Promise<Receipt> {
   const command: Command = { sessionId: snapshot.sessionId, actionId: crypto.randomUUID(), action }
   const origin = captureRewardOrigin()
   return invoke<Receipt>('execute_command', { command }).then(receipt => {
+    reported(receipt.revision)
     if (['startConversation', 'sendMessage', 'reviseTurn', 'askCoach', 'requestSuggestions', 'requestExplanations', 'reassessFeedback', 'retryReplyHelp', 'coachControl'].includes(action.kind)) bindRewardOrigin(receipt.entityId, origin)
     if (action.kind === 'startConversation') bindRewardOrigin('steering:' + action.conversationId, origin)
     return receipt
   })
+}
+
+/** How often a command is tried when the conversation keeps changing under it. */
+const ATTEMPTS = 4
+
+/** Carries out what the core checks against the revision of one conversation. The first attempt goes by what was read last,
+ * so that nobody waits for a read before it. Word meanings and feedback are filed while the learner writes. Where one of
+ * them has arrived since, the core refuses before anything is recorded. It overwrites nothing, so the command can go again
+ * on top of what arrived, as long as it is `wanted`. A refusal without any such change has another reason. */
+export async function executeFor(conversationId: string, action: (expectedRevision: number) => Action, wanted: () => boolean = () => true): Promise<Receipt> {
+  let workspace = known?.conversations.some(({ id }) => id === conversationId) ? known : await readWorkspace()
+  for (let attempt = 1; ; attempt += 1) {
+    if (!wanted()) throw new Error('Another conversation was opened first.')
+    const { sessionId } = workspace, revision = conversationRevision(workspace, conversationId)
+    try { return await executeAction(workspace, action(revision)) }
+    catch (error) {
+      if (!['conflict', 'session_expired'].includes((error as { code?: string } | null)?.code ?? '') || attempt === ATTEMPTS) throw error
+      workspace = await readWorkspace()
+      if (workspace.sessionId === sessionId && conversationRevision(workspace, conversationId) === revision) throw error
+    }
+  }
 }
 
 /** Reserve an owned generation before any provider work starts. */
@@ -38,10 +92,6 @@ export function cancelPersonaGeneration(generationId: string): Promise<void> {
   return invoke<void>('cancel_persona_generation', { generationId })
 }
 
-/** Global retained generation metadata only; inspecting never generates a persona. */
-export function readPersonaGenerationActivity(): Promise<PersonaGenerationActivity> {
-  return invoke<PersonaGenerationActivity>('get_persona_generation_activity')
-}
 
 /** The one creation action: a persona, its contact, and their first conversation.
  * Returns the conversation to open. */
@@ -58,6 +108,8 @@ export function watchConversation(conversationId: string, afterRevision = -1, be
   const pending = conversationReads.get(key)
   if (pending) return pending
   const read = invoke<ConversationSnapshot>('watch_conversation', { conversationId, afterRevision, before }).then(snapshot => {
+    reported(snapshot.revision)
+    connection = snapshot.connection?.revision ?? connection
     for (const turn of snapshot.turns) {
       for (const source of turn.awardSources ?? []) inheritRewardOrigin(source, turn.id)
       if (turn.speech) inheritRewardOrigin(turn.speech.id, turn.id)
@@ -70,7 +122,7 @@ export function watchConversation(conversationId: string, afterRevision = -1, be
 
 /** What a command about one conversation is checked against: the conversation's own
  * revision. The workspace's also moves with whatever is still being filed about others. */
-export function conversationRevision(snapshot: Snapshot, conversationId: string): number {
+function conversationRevision(snapshot: Snapshot, conversationId: string): number {
   const conversation = snapshot.conversations.find(entry => entry.id === conversationId)
   if (!conversation) throw new Error('Conversation is unavailable.')
   return conversation.revision

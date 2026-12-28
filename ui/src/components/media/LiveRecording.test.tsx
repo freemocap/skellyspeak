@@ -9,7 +9,7 @@ import { fixedSpectrumFeed } from '../../domain/audio/spectrum-feed'
 vi.mock('./WaveformStrip', () => ({ WaveformStrip: () => null }))
 vi.mock('./Spectrogram', () => ({ LiveSpectrogram: () => null, LiveFrequencyScale: () => null }))
 it('positions only real retained clips on the native recording clock, clipping old history', () => {
-  const take: ListeningTake = { recordingId: 'r1', number: 1, startSeconds: 13, endSeconds: 16, cutSeconds: 17, state: 'processing', failure: null }
+  const take: ListeningTake = { recordingId: 'r1', number: 1, startSeconds: 13, endSeconds: 16, cutSeconds: 17, state: 'processing', failure: null, text: null }
   const spectrum = { endSeconds: 20, data: fixture[0].spectrogram } as LiveSpectrogram
   render(<I18nProvider locale="english"><LiveRecording active={false} source={null} spectrum={fixedSpectrumFeed(spectrum)} takes={[{ ...take, recordingId: 'old', number: 0, startSeconds: 0, endSeconds: 1 }, take]} /></I18nProvider>)
   expect(screen.queryByText('Attempt 0')).not.toBeInTheDocument()

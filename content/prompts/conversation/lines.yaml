@@ -6,7 +6,7 @@
 #
 # What was learned by trying it is in docs/notes/town-game-transition, in answering-without-a-microphone/what-the-ai-wrote.md.
 # Above all: have it decide which other question a wrong line answers before it writes that line, or the line repeats what
-# was just said. And say what the thorns are, or a line about them becomes one about troubles.
+# was just said. And say what the brambles are, or a line about them becomes one about troubles.
 #
 # The app fills in the braces: {language} with its variety, {explanation} the language the learner reads explanations in,
 # {length}, and {learner}, which is the text right below.
@@ -126,12 +126,14 @@ writing: 'This is how {language} is written here:'
 moment:
   # In a village. Everybody else is somebody the learner writes messages to.
   village: >-
-    This is a small village. Magic brambles have grown over it, thorns that keep people in their houses, and a patch of them
+    This is a small village. Magic brambles have grown over it. They hold on to the people who live there, and a patch of them
     lets go each time the learner and somebody here understand each other. The learner looks like a walking skeleton and can
-    move between the thorns.
+    walk right through them.
   chat: The two of them write messages to each other.
   who: 'Who the learner talks with: {who}.'
   place: 'Where: {where}.'
+  # Where that is with somebody the brambles still have.
+  caught: 'in front of {place}, right beside each other, among the brambles that hold one of them and not the learner'
   bag: 'What the learner has with them: {items}.'
   wares: 'What can be had there: {items}.'
   nothing: nothing

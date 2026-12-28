@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { act, renderHook, waitFor } from '@testing-library/react'
-import { beforeEach, expect, it, vi } from 'vitest'
-import type { ChatMessage, ConversationSnapshot, TurnView } from '../../../generated/contracts'
+import { act,renderHook,waitFor } from '@testing-library/react'
+import { beforeEach,expect,it,vi } from 'vitest'
+import type { ChatMessage,ConversationSnapshot,TurnView } from '../../../generated/contracts'
 import { watchConversation } from '../../../platform/ipc/workspace'
-import { mergeConversationPages, useConversationSnapshot } from './useConversationSnapshot'
+import { useConversationSnapshot } from './useConversationSnapshot'
 vi.mock('../../../platform/ipc/workspace', () => ({ watchConversation: vi.fn(), nativeError: String }))
 const watch = vi.mocked(watchConversation)
 function messages(first: number, last: number): ChatMessage[] {
@@ -151,15 +151,6 @@ it('rejects a page from another scope and ignores late old-scope loads', async (
   await act(async () => { older.resolve(page(1, 100)); await loading })
   expect(hook.result.current.snapshot?.messages).toHaveLength(2)
   expect(hook.result.current.olderError).toBeNull()
-})
-it('merges by durable message identity and newest revision, independent of arrival', () => {
-  const older = page(1, 4)
-  const newer = page(3, 6, 2)
-  newer.messages[0] = { ...newer.messages[0], replacedBy: 'replacement', text: 'Revised metadata' }
-  const merged = mergeConversationPages([newer, older])
-  expect(merged.messages).toHaveLength(6)
-  expect(merged.messages[2]).toMatchObject({ replacedBy: 'replacement', text: 'Revised metadata' })
-  expect(merged.hasOlder).toBe(false)
 })
 
 it('bridges multiple live pages while an older-page request remains in flight', async () => {

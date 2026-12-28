@@ -10,7 +10,7 @@ its files. Script coverage falls back to the system when a font lacks a glyph.
 ## Script coverage (2026-09-20)
 
 The application bundles complete script fonts without glyph subsetting.
-Scheherazade New 4.500 uses the original SIL release WOFF2 files; the Noto
+Skelly Arabic Reading is derived from the SIL release of Scheherazade New 4.500; the Noto
 variable fonts are converted losslessly to WOFF2. They are local assets, not a Google Fonts
 runtime dependency. `sources.json` records the pinned upstream revision, source
 and output SHA-256 hashes, conversion tool, character counts and license files.
@@ -20,6 +20,7 @@ and output SHA-256 hashes, conversion tool, character counts and license files.
 | Arabic script | Skelly Arabic Reading (Scheherazade New 4.500 derivative) | 400/500/600/700 |
 | Arabic fallback and comparison reference | Noto Sans Arabic | 100–900 |
 | Devanagari (currently Hindi) | Noto Sans Devanagari | 100–900 |
+| Bengali | Noto Sans Bengali | 100–900 |
 | Malayalam | Noto Sans Malayalam | 100–900 |
 | Simplified Chinese (currently Mandarin) | Noto Sans SC | 100–900 |
 | Japanese | Noto Sans JP | 100–900 |
@@ -39,7 +40,7 @@ pronunciation use `--font-reading-aid` so their diacritics share one font.
 Non-Latin text inside a code block is not guaranteed to be monospaced.
 
 Font choice is presentation policy, independent of language `font_scale`, learner
-reading size and spacing. Arabic uses a renamed derivative with vowel outlines raised 123/2048 em (approximately 0.06 em), selected in the native app. The original font remains bundled as a reference. GPOS/GSUB and base-letter outlines are unchanged. See docs/notes/arabic-mark-offset-2026-09-20.md for the exact recipe.
+reading size and spacing. Arabic uses a renamed derivative with vowel outlines raised 123/2048 em (approximately 0.06 em), selected in the native app. The original is not shipped; `sources.json` names the release and the hash it was made from. GPOS/GSUB and base-letter outlines are unchanged. See docs/notes/arabic-mark-offset-2026-09-20.md for the exact recipe.
 RTL reading line height provides room for vowel marks. Fonts retain their shaping tables; source text and
 whole-word shaping are unchanged. Missing characters ultimately use device
 fallback. That is a safety net, not a claim of verified support.

@@ -193,10 +193,11 @@ impl Moment {
             Turn::Answered
         } else if deeds.iter().any(Deed::takes_over) {
             Turn::Done
+        } else if said == label::LOST {
+            // Whoever has not understood what there is to choose from is not told once more to choose.
+            Turn::Lost
         } else if reach.deciding.is_some() {
             Turn::Undecided
-        } else if said == label::LOST {
-            Turn::Lost
         } else if said == label::ASKS && deeds.is_empty() {
             Turn::Asked
         } else {

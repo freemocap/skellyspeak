@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/core'
+import { invoke } from './native'
 import type { RewardEvent } from '../../generated/contracts'
 
 export function claimRewardEvents(target: string, ids: string[]): Promise<RewardEvent[]> {

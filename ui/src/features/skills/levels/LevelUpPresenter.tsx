@@ -76,7 +76,7 @@ function SkillLevelsReceipt({ ref, snapshot, rows, onDone }: {
     return tr(node.label)
   }
   return <section ref={ref} className="level-up level-up-skills" role="status" aria-live="polite">
-    <header><strong>{rows.length === 1 ? tr('Skill level up') : tr('{value0} skills levelled up', { value0: rows.length })}</strong>
+    <header className="one-row"><strong className="row-name">{rows.length === 1 ? tr('Skill level up') : tr('{value0} skills levelled up', { value0: rows.length })}</strong>
       <button type="button" className="level-up-close" aria-label={tr('Dismiss')} onClick={onDone}>×</button></header>
     <ol>{rows.map(row => <li key={row.skillId} style={{ color: skillColors(row.skillId).ink }}>
       <span className="level-up-dot" aria-hidden="true" style={{ background: skillColors(row.skillId).mark }} />

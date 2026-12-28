@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=../rust-schemas/world-regions.yaml
 schema_version: 1
 revision: world-regions-2026-12-24.3
-# The languages whose villages are finished enough to settle in. The other places stay
-# on the globe and say they are coming; villages founded there earlier keep working.
-# Opening a language takes its lines in phrasebook.yaml.
-open_languages: [spanish, arabic, english, french]
+# The languages that villagers speak: the twelve that most people in the world do, first languages and later ones
+# together, the largest first (Ethnologue 2025). Everywhere else people go on in one of these, and the app says so.
+# Opening a language takes its lines in phrasebook.yaml and a region with people in it.
+open_languages: [english, mandarin, hindi, spanish, arabic, french, bengali, portuguese, russian, indonesian, urdu, german]
 # `voice` is how a resident sounds, one of the app's speech voices. Everybody in an open
 # language has one that suits them; nobody shares it with whoever stands next to them.
 regions:
@@ -437,24 +437,31 @@ regions:
     residents:
       - villager: guide
         name: Magdalena
+        voice: coral
         look: { skin: porcelain, hair: gold, cut: braids, headwear: cap, top: leaf, bottom: charcoal, skirt: true }
       - villager: shopkeeper
         name: Annemarie
+        voice: sage
         look: { skin: porcelain, hair: gold, cut: bun, top: leaf, bottom: red, skirt: true, apron: white }
       - villager: greeter-neighbor
         name: Korbinian
+        voice: ash
         look: { skin: fair, hair: wood, cut: short, top: white, bottom: teak, beard: true }
       - villager: home-neighbor
         name: Resi
+        voice: shimmer
         look: { skin: porcelain, hair: silver, cut: braids, top: indigo, bottom: charcoal, skirt: true }
       - villager: barista
         name: Lukas
+        voice: verse
         look: { skin: fair, hair: gold, cut: short, top: sky, bottom: black, apron: teak }
       - villager: artisan
         name: Veronika
+        voice: coral
         look: { skin: fair, hair: teak, cut: bob, top: red, bottom: indigo, glasses: true }
       - villager: gardener
         name: Sepp
+        voice: ballad
         look: { skin: fair, hair: grey, cut: shaved, headwear: cap, top: leaf, bottom: wood, beard: true }
   - id: tuscany-hills
     label: Tuscan Ridge
@@ -493,24 +500,31 @@ regions:
     residents:
       - villager: guide
         name: Lorenzo
+        voice: ash
         look: { skin: tan, hair: black, cut: curly, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: Giancarlo
+        voice: echo
         look: { skin: tan, hair: grey, cut: short, top: cream, bottom: charcoal, apron: red }
       - villager: greeter-neighbor
         name: Chiara
+        voice: coral
         look: { skin: fair, hair: teak, cut: long, top: sky, bottom: cream, skirt: true }
       - villager: home-neighbor
         name: Assunta
+        voice: sage
         look: { skin: tan, hair: silver, cut: bun, top: brick, bottom: black, skirt: true }
       - villager: barista
         name: Matteo
+        voice: verse
         look: { skin: tan, hair: black, cut: curly, top: white, bottom: black, apron: leaf }
       - villager: artisan
         name: Ginevra
+        voice: shimmer
         look: { skin: fair, hair: black, cut: bob, top: gold, bottom: indigo, glasses: true }
       - villager: gardener
         name: Piero
+        voice: ballad
         look: { skin: tan, hair: grey, cut: short, headwear: straw, top: leaf, bottom: wood, beard: true }
   - id: bahia-bay
     label: Bahia Bay
@@ -549,24 +563,31 @@ regions:
     residents:
       - villager: guide
         name: Iara
+        voice: coral
         look: { skin: brown, hair: black, cut: curly, headwear: cap, top: leaf, bottom: white }
       - villager: shopkeeper
         name: Dandara
+        voice: sage
         look: { skin: deep, hair: black, cut: curly, top: gold, bottom: white, skirt: true }
       - villager: greeter-neighbor
         name: Thiago
+        voice: ash
         look: { skin: brown, hair: black, cut: short, top: teal, bottom: cream }
       - villager: home-neighbor
         name: Zélia
+        voice: shimmer
         look: { skin: deep, hair: silver, cut: curly, headwear: scarf, top: white, bottom: cobalt, skirt: true }
       - villager: barista
         name: Caio
+        voice: verse
         look: { skin: tan, hair: teak, cut: curly, top: orange, bottom: charcoal, apron: white }
       - villager: artisan
         name: Jussara
+        voice: coral
         look: { skin: brown, hair: black, cut: long, top: red, bottom: indigo }
       - villager: gardener
         name: Benedito
+        voice: ballad
         look: { skin: deep, hair: grey, cut: shaved, headwear: straw, top: sky, bottom: wood, beard: true }
   - id: kyoto-lanes
     label: Cedar Lanes
@@ -606,30 +627,37 @@ regions:
       - villager: guide
         name: 葵
         romanized_name: Aoi
+        voice: coral
         look: { skin: fair, hair: black, cut: bob, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: 大輔
         romanized_name: Daisuke
+        voice: echo
         look: { skin: fair, hair: black, cut: short, top: indigo, bottom: charcoal, apron: cream }
       - villager: greeter-neighbor
         name: 美咲
         romanized_name: Misaki
+        voice: shimmer
         look: { skin: porcelain, hair: teak, cut: bob, top: pink, bottom: cream, skirt: true }
       - villager: home-neighbor
         name: 和子
         romanized_name: Kazuko
+        voice: sage
         look: { skin: fair, hair: silver, cut: bun, top: violet, bottom: slate, skirt: true, glasses: true }
       - villager: barista
         name: 翔太
         romanized_name: Shōta
+        voice: verse
         look: { skin: fair, hair: black, cut: short, top: white, bottom: teak, apron: indigo }
       - villager: artisan
         name: 千尋
         romanized_name: Chihiro
+        voice: coral
         look: { skin: porcelain, hair: black, cut: long, top: red, bottom: indigo }
       - villager: gardener
         name: 正雄
         romanized_name: Masao
+        voice: ballad
         look: { skin: tan, hair: grey, cut: shaved, headwear: straw, top: leaf, bottom: wood }
   - id: busan-cove
     label: Busan Cove
@@ -669,30 +697,37 @@ regions:
       - villager: guide
         name: 유진
         romanized_name: Yujin
+        voice: coral
         look: { skin: fair, hair: black, cut: long, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: 순자
         romanized_name: Sunja
+        voice: sage
         look: { skin: fair, hair: grey, cut: curly, top: red, bottom: charcoal, apron: pink }
       - villager: greeter-neighbor
         name: 지훈
         romanized_name: Jihun
+        voice: ash
         look: { skin: fair, hair: black, cut: short, top: sky, bottom: indigo, glasses: true }
       - villager: home-neighbor
         name: 미경
         romanized_name: Migyeong
+        voice: shimmer
         look: { skin: porcelain, hair: teak, cut: bob, top: violet, bottom: cream, skirt: true }
       - villager: barista
         name: 하은
         romanized_name: Haeun
+        voice: coral
         look: { skin: fair, hair: black, cut: long, top: cream, bottom: teak, apron: mint }
       - villager: artisan
         name: 태호
         romanized_name: Taeho
+        voice: verse
         look: { skin: tan, hair: black, cut: short, top: orange, bottom: charcoal }
       - villager: gardener
         name: 병철
         romanized_name: Byeongcheol
+        voice: ballad
         look: { skin: tan, hair: silver, cut: short, headwear: cap, top: leaf, bottom: wood }
   - id: sichuan-tea-hills
     label: Tea Terrace Town
@@ -732,30 +767,37 @@ regions:
       - villager: guide
         name: 晓梅
         romanized_name: Xiǎoméi
+        voice: coral
         look: { skin: tan, hair: black, cut: braids, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: 志强
         romanized_name: Zhìqiáng
+        voice: echo
         look: { skin: tan, hair: black, cut: short, top: cobalt, bottom: charcoal, apron: cream }
       - villager: greeter-neighbor
         name: 小雨
         romanized_name: Xiǎoyǔ
+        voice: sage
         look: { skin: fair, hair: black, cut: braids, top: red, bottom: indigo }
       - villager: home-neighbor
         name: 桂芳
         romanized_name: Guìfāng
+        voice: shimmer
         look: { skin: fair, hair: grey, cut: bun, top: teal, bottom: black, glasses: true }
       - villager: barista
         name: 子轩
         romanized_name: Zǐxuān
+        voice: verse
         look: { skin: fair, hair: black, cut: short, top: white, bottom: teak, apron: leaf }
       - villager: artisan
         name: 丽华
         romanized_name: Lìhuá
+        voice: coral
         look: { skin: porcelain, hair: black, cut: bob, top: gold, bottom: cobalt, skirt: true }
       - villager: gardener
         name: 建国
         romanized_name: Jiànguó
+        voice: ballad
         look: { skin: tan, hair: silver, cut: shaved, headwear: straw, top: indigo, bottom: wood }
   - id: hong-kong-harbor
     label: Harbor Terrace
@@ -795,30 +837,37 @@ regions:
       - villager: guide
         name: 美玲
         romanized_name: mei5 ling4
+        voice: coral
         look: { skin: tan, hair: black, cut: bob, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: 阿明
         romanized_name: aa3 ming4
+        voice: echo
         look: { skin: tan, hair: black, cut: short, top: white, bottom: indigo, apron: cobalt }
       - villager: greeter-neighbor
         name: 嘉欣
         romanized_name: gaa1 jan1
+        voice: shimmer
         look: { skin: fair, hair: teak, cut: long, top: pink, bottom: charcoal }
       - villager: home-neighbor
         name: 玉珍
         romanized_name: juk6 zan1
+        voice: sage
         look: { skin: fair, hair: silver, cut: curly, top: violet, bottom: black, glasses: true }
       - villager: barista
         name: 俊傑
         romanized_name: zeon3 git6
+        voice: verse
         look: { skin: fair, hair: black, cut: short, top: cream, bottom: black, apron: red }
       - villager: artisan
         name: 詠詩
         romanized_name: wing6 si1
+        voice: coral
         look: { skin: porcelain, hair: black, cut: bob, top: gold, bottom: teal, skirt: true }
       - villager: gardener
         name: 國榮
         romanized_name: gwok3 wing4
+        voice: ballad
         look: { skin: tan, hair: grey, cut: shaved, headwear: straw, top: sky, bottom: wood }
   - id: aegean-island
     label: Aegean Cove
@@ -858,30 +907,37 @@ regions:
       - villager: guide
         name: Ελένη
         romanized_name: Elenē
+        voice: coral
         look: { skin: tan, hair: black, cut: long, headwear: cap, top: leaf, bottom: white, skirt: true }
       - villager: shopkeeper
         name: Νίκος
         romanized_name: Nikos
+        voice: echo
         look: { skin: tan, hair: black, cut: short, top: cobalt, bottom: cream, apron: white, beard: true }
       - villager: greeter-neighbor
         name: Σοφία
         romanized_name: Sophia
+        voice: shimmer
         look: { skin: tan, hair: teak, cut: long, top: white, bottom: sky, skirt: true }
       - villager: home-neighbor
         name: Μαρία
         romanized_name: Maria
+        voice: sage
         look: { skin: fair, hair: silver, cut: bun, headwear: scarf, top: indigo, bottom: black, skirt: true }
       - villager: barista
         name: Πέτρος
         romanized_name: Petros
+        voice: verse
         look: { skin: tan, hair: black, cut: curly, top: sky, bottom: charcoal, apron: cobalt }
       - villager: artisan
         name: Δάφνη
         romanized_name: Daphnē
+        voice: coral
         look: { skin: fair, hair: teak, cut: bob, top: red, bottom: cobalt }
       - villager: gardener
         name: Στέλιος
         romanized_name: Stelios
+        voice: ballad
         look: { skin: tan, hair: grey, cut: short, headwear: cap, top: cream, bottom: wood, beard: true }
   - id: galway-bay
     label: Galway Harbor
@@ -920,24 +976,31 @@ regions:
     residents:
       - villager: guide
         name: Aoife
+        voice: coral
         look: { skin: porcelain, hair: orange, cut: braids, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: Pádraig
+        voice: echo
         look: { skin: porcelain, hair: orange, cut: short, top: leaf, bottom: charcoal, apron: cream, beard: true }
       - villager: greeter-neighbor
         name: Siobhán
+        voice: shimmer
         look: { skin: porcelain, hair: orange, cut: long, top: cobalt, bottom: cream }
       - villager: home-neighbor
         name: Bríd
+        voice: sage
         look: { skin: porcelain, hair: silver, cut: bun, top: violet, bottom: charcoal, skirt: true, glasses: true }
       - villager: barista
         name: Oisín
+        voice: verse
         look: { skin: fair, hair: wood, cut: curly, top: cream, bottom: teak, apron: red }
       - villager: artisan
         name: Gráinne
+        voice: coral
         look: { skin: fair, hair: teak, cut: braids, top: gold, bottom: leaf }
       - villager: gardener
         name: Séamus
+        voice: ballad
         look: { skin: fair, hair: grey, cut: short, headwear: cap, top: brick, bottom: wood }
   - id: jaipur-bazaar
     label: Sandstone Bazaar
@@ -977,30 +1040,37 @@ regions:
       - villager: guide
         name: अनीता
         romanized_name: Anītā
+        voice: coral
         look: { skin: brown, hair: black, cut: braids, headwear: cap, top: leaf, bottom: orange, skirt: true }
       - villager: shopkeeper
         name: रवि
         romanized_name: Ravi
+        voice: echo
         look: { skin: brown, hair: black, cut: short, top: orange, bottom: cream, apron: red }
       - villager: greeter-neighbor
         name: प्रिया
         romanized_name: Priyā
+        voice: sage
         look: { skin: brown, hair: black, cut: long, top: pink, bottom: teal, skirt: true }
       - villager: home-neighbor
         name: कमला
         romanized_name: Kamalā
+        voice: shimmer
         look: { skin: brown, hair: silver, cut: bun, top: gold, bottom: violet, skirt: true, glasses: true }
       - villager: barista
         name: हरि
         romanized_name: Hari
+        voice: verse
         look: { skin: brown, hair: black, cut: curly, top: white, bottom: teak, apron: leaf }
       - villager: artisan
         name: मीरा
         romanized_name: Mīrā
+        voice: coral
         look: { skin: tan, hair: black, cut: braids, top: red, bottom: indigo }
       - villager: gardener
         name: रघु
         romanized_name: Raghu
+        voice: ballad
         look: { skin: deep, hair: grey, cut: short, headwear: cap, top: cream, bottom: wood, beard: true }
   - id: kerala-backwaters
     label: Backwater Landing
@@ -1040,30 +1110,37 @@ regions:
       - villager: guide
         name: അഞ്ജലി
         romanized_name: Añjali
+        voice: coral
         look: { skin: brown, hair: black, cut: long, headwear: cap, top: leaf, bottom: cream, skirt: true }
       - villager: shopkeeper
         name: രാജു
         romanized_name: Rāju
+        voice: echo
         look: { skin: brown, hair: black, cut: short, top: sky, bottom: white, apron: teak }
       - villager: greeter-neighbor
         name: ലക്ഷ്മി
         romanized_name: Lakṣmi
+        voice: shimmer
         look: { skin: brown, hair: black, cut: long, top: red, bottom: gold, skirt: true }
       - villager: home-neighbor
         name: സരോജിനി
         romanized_name: Sarōjini
+        voice: sage
         look: { skin: brown, hair: silver, cut: bun, top: white, bottom: gold, skirt: true, glasses: true }
       - villager: barista
         name: ബാബു
         romanized_name: Bābu
+        voice: verse
         look: { skin: deep, hair: black, cut: curly, top: teal, bottom: cream, apron: cream }
       - villager: artisan
         name: രേഖ
         romanized_name: Rēkha
+        voice: coral
         look: { skin: brown, hair: black, cut: braids, top: leaf, bottom: indigo }
       - villager: gardener
         name: ഗോപി
         romanized_name: Gōpi
+        voice: ballad
         look: { skin: deep, hair: grey, cut: short, top: cream, bottom: wood, beard: true }
   - id: bali-terraces
     label: Green Terrace Village
@@ -1102,24 +1179,31 @@ regions:
     residents:
       - villager: guide
         name: Putu
+        voice: ash
         look: { skin: brown, hair: black, cut: short, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: Wayan
+        voice: echo
         look: { skin: brown, hair: black, cut: short, top: white, bottom: gold, apron: red }
       - villager: greeter-neighbor
         name: Ayu
+        voice: sage
         look: { skin: tan, hair: black, cut: bun, top: pink, bottom: leaf, skirt: true }
       - villager: home-neighbor
         name: Ketut
+        voice: shimmer
         look: { skin: brown, hair: silver, cut: bun, top: gold, bottom: teak, skirt: true }
       - villager: barista
         name: Bagus
+        voice: verse
         look: { skin: brown, hair: black, cut: short, top: orange, bottom: charcoal, apron: cream }
       - villager: artisan
         name: Sari
+        voice: coral
         look: { skin: tan, hair: black, cut: long, top: teal, bottom: indigo }
       - villager: gardener
         name: Made
+        voice: ballad
         look: { skin: brown, hair: grey, cut: shaved, headwear: straw, top: leaf, bottom: wood }
   - id: chiang-mai-old-town
     label: Lantern Moat Town
@@ -1159,30 +1243,37 @@ regions:
       - villager: guide
         name: ฟ้า
         romanized_name: Fáa
+        voice: coral
         look: { skin: tan, hair: black, cut: bob, headwear: cap, top: leaf, bottom: cream, skirt: true }
       - villager: shopkeeper
         name: สมชาย
         romanized_name: Sǒm-chaai
+        voice: echo
         look: { skin: tan, hair: black, cut: short, top: cobalt, bottom: charcoal, apron: gold }
       - villager: greeter-neighbor
         name: นภา
         romanized_name: Ná-paa
+        voice: shimmer
         look: { skin: fair, hair: black, cut: long, top: sky, bottom: cream, skirt: true }
       - villager: home-neighbor
         name: บุญมี
         romanized_name: Bun-mii
+        voice: sage
         look: { skin: tan, hair: silver, cut: bun, top: violet, bottom: teak, skirt: true }
       - villager: barista
         name: ต้น
         romanized_name: Dtôn
+        voice: verse
         look: { skin: tan, hair: black, cut: curly, top: white, bottom: indigo, apron: orange }
       - villager: artisan
         name: ดาว
         romanized_name: Daao
+        voice: coral
         look: { skin: tan, hair: teak, cut: bob, top: pink, bottom: charcoal, glasses: true }
       - villager: gardener
         name: แก้ว
         romanized_name: Gɛ̂ɛo
+        voice: shimmer
         look: { skin: brown, hair: black, cut: braids, headwear: straw, top: leaf, bottom: wood }
   - id: cappadocia-terrace
     label: Sunstone Terrace
@@ -1221,24 +1312,31 @@ regions:
     residents:
       - villager: guide
         name: Deniz
+        voice: ash
         look: { skin: tan, hair: black, cut: curly, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: Mehmet
+        voice: echo
         look: { skin: tan, hair: grey, cut: short, top: cream, bottom: charcoal, apron: red, beard: true }
       - villager: greeter-neighbor
         name: Zeynep
+        voice: shimmer
         look: { skin: fair, hair: teak, cut: long, top: teal, bottom: cream }
       - villager: home-neighbor
         name: Ayşe
+        voice: sage
         look: { skin: fair, hair: silver, cut: bun, headwear: scarf, top: red, bottom: indigo, skirt: true }
       - villager: barista
         name: Emre
+        voice: verse
         look: { skin: tan, hair: black, cut: short, top: white, bottom: teak, apron: cobalt }
       - villager: artisan
         name: Elif
+        voice: coral
         look: { skin: fair, hair: black, cut: curly, top: gold, bottom: violet, glasses: true }
       - villager: gardener
         name: Hüseyin
+        voice: ballad
         look: { skin: tan, hair: grey, cut: short, headwear: cap, top: brick, bottom: wood }
   - id: hoi-an-lanterns
     label: Lantern River Town
@@ -1277,24 +1375,31 @@ regions:
     residents:
       - villager: guide
         name: Linh
+        voice: coral
         look: { skin: tan, hair: black, cut: long, headwear: cap, top: leaf, bottom: cream }
       - villager: shopkeeper
         name: Hùng
+        voice: echo
         look: { skin: tan, hair: black, cut: short, top: leaf, bottom: charcoal, apron: cream }
       - villager: greeter-neighbor
         name: Mai
+        voice: shimmer
         look: { skin: fair, hair: black, cut: long, top: pink, bottom: white }
       - villager: home-neighbor
         name: Lan
+        voice: sage
         look: { skin: fair, hair: silver, cut: bun, top: violet, bottom: black, glasses: true }
       - villager: barista
         name: Tuấn
+        voice: verse
         look: { skin: tan, hair: black, cut: short, top: white, bottom: teak, apron: red }
       - villager: artisan
         name: Thảo
+        voice: coral
         look: { skin: fair, hair: black, cut: braids, top: gold, bottom: cobalt, skirt: true }
       - villager: gardener
         name: Bình
+        voice: ballad
         look: { skin: tan, hair: grey, cut: shaved, headwear: straw, top: sky, bottom: wood }
   - id: carpathian-meadow
     label: Carpathian Meadow
@@ -1335,30 +1440,37 @@ regions:
       - villager: guide
         name: Соломія
         romanized_name: Solomiia
+        voice: coral
         look: { skin: fair, hair: gold, cut: braids, headwear: cap, top: leaf, bottom: red, skirt: true }
       - villager: shopkeeper
         name: Тарас
         romanized_name: Taras
+        voice: echo
         look: { skin: fair, hair: wood, cut: short, top: white, bottom: teak, apron: red, beard: true }
       - villager: greeter-neighbor
         name: Оксана
         romanized_name: Oksana
+        voice: shimmer
         look: { skin: porcelain, hair: gold, cut: braids, top: red, bottom: black, skirt: true }
       - villager: home-neighbor
         name: Ганна
         romanized_name: Hanna
+        voice: sage
         look: { skin: porcelain, hair: silver, cut: bun, headwear: scarf, top: leaf, bottom: cobalt, skirt: true }
       - villager: barista
         name: Максим
         romanized_name: Maksym
+        voice: verse
         look: { skin: fair, hair: teak, cut: short, top: sky, bottom: charcoal, apron: cream }
       - villager: artisan
         name: Ірина
         romanized_name: Iryna
+        voice: coral
         look: { skin: fair, hair: black, cut: long, top: gold, bottom: indigo }
       - villager: gardener
         name: Богдан
         romanized_name: Bohdan
+        voice: ballad
         look: { skin: fair, hair: grey, cut: shaved, headwear: straw, top: cream, bottom: wood, beard: true }
   - id: volga-town
     label: Birch River Town
@@ -1398,30 +1510,37 @@ regions:
       - villager: guide
         name: Даша
         romanized_name: Dasha
+        voice: coral
         look: { skin: porcelain, hair: gold, cut: bob, headwear: cap, top: leaf, bottom: charcoal }
       - villager: shopkeeper
         name: Тамара
         romanized_name: Tamara
+        voice: sage
         look: { skin: porcelain, hair: orange, cut: curly, top: red, bottom: charcoal, apron: white }
       - villager: greeter-neighbor
         name: Иван
         romanized_name: Ivan
+        voice: ash
         look: { skin: fair, hair: gold, cut: short, top: sky, bottom: indigo }
       - villager: home-neighbor
         name: Вера
         romanized_name: Vera
+        voice: shimmer
         look: { skin: porcelain, hair: silver, cut: bun, headwear: scarf, top: violet, bottom: teak, skirt: true }
       - villager: barista
         name: Антон
         romanized_name: Anton
+        voice: verse
         look: { skin: fair, hair: black, cut: short, top: cream, bottom: black, apron: cobalt, glasses: true }
       - villager: artisan
         name: Полина
         romanized_name: Polina
+        voice: coral
         look: { skin: porcelain, hair: gold, cut: braids, top: gold, bottom: cobalt, skirt: true }
       - villager: gardener
         name: Степан
         romanized_name: Stepan
+        voice: ballad
         look: { skin: fair, hair: grey, cut: short, headwear: cap, top: leaf, bottom: wood, beard: true }
   - id: new-england-harbor
     label: Maple Harbor
@@ -1549,3 +1668,143 @@ regions:
         name: Arthur
         voice: echo
         look: { skin: fair, hair: silver, cut: shaved, headwear: straw, top: brick, bottom: wood }
+  - id: bengal-river-market
+    label: Floating Market Delta
+    coordinates:
+      lat: 22.7
+      lon: 90.35
+    time_zone: Asia/Dhaka
+    default_language: bengali
+    default_variety: bengali-bangladesh
+    default_template: harbor-market
+    climate_biome: riverfront
+    architecture_seed: Curved thatched roofs on red brick, boats full of guavas, painted rickshaws, ponds with lilies
+    local_flavor_tags:
+      - floating_guava_market
+      - rickshaw_painting
+      - river_ferry
+      - mustard_fields
+    look:
+      grass: lush
+      paving: brick
+      stone: brick
+      cliff: clay
+      wall: brick
+      paints: [brick, ochre, mint]
+      roof: thatch
+      roof_paint: thatch
+      frame: wood
+      accents: [red, gold, leaf]
+      arched: true
+      chimneys: false
+      trees: [banana, palm, bamboo]
+      shrubs: [banana, bush]
+      lamp: paper
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: guide
+        name: রূপা
+        romanized_name: Rūpā
+        voice: coral
+        look: { skin: brown, hair: black, cut: braids, headwear: cap, top: leaf, bottom: red, skirt: true }
+      - villager: shopkeeper
+        name: আলী
+        romanized_name: Ālī
+        voice: echo
+        look: { skin: brown, hair: black, cut: short, top: white, bottom: cobalt, apron: gold, beard: true }
+      - villager: greeter-neighbor
+        name: তিথি
+        romanized_name: Tithi
+        voice: sage
+        look: { skin: tan, hair: black, cut: long, top: gold, bottom: violet, skirt: true }
+      - villager: home-neighbor
+        name: আমিনা
+        romanized_name: Āminā
+        voice: shimmer
+        look: { skin: brown, hair: silver, cut: bun, headwear: scarf, top: teal, bottom: cream, skirt: true, glasses: true }
+      - villager: barista
+        name: রবি
+        romanized_name: Rabi
+        voice: verse
+        look: { skin: brown, hair: black, cut: curly, top: orange, bottom: charcoal, apron: white }
+      - villager: artisan
+        name: মিতা
+        romanized_name: Mitā
+        voice: coral
+        look: { skin: brown, hair: black, cut: bob, top: red, bottom: indigo }
+      - villager: gardener
+        name: হারু
+        romanized_name: Hāru
+        voice: ballad
+        look: { skin: deep, hair: grey, cut: short, headwear: straw, top: cream, bottom: leaf }
+  - id: thatta-blue-courts
+    label: Blue Tile Courts
+    coordinates:
+      lat: 24.75
+      lon: 67.92
+    time_zone: Asia/Karachi
+    default_language: urdu
+    default_variety: urdu-pakistan
+    default_template: cozy-crossroads
+    climate_biome: oasis
+    architecture_seed: Sand-colored courtyards with blue and white tiles, wooden balconies, painted trucks, tea under a neem tree
+    local_flavor_tags:
+      - blue_tilework
+      - truck_painting
+      - tea_and_paratha
+      - kite_rooftops
+    look:
+      grass: dry
+      paving: brick
+      stone: limestone
+      cliff: clay
+      wall: stucco
+      paints: [ochre, cream, plaster]
+      roof: flat
+      roof_paint: cobalt
+      frame: teak
+      accents: [cobalt, teal, white]
+      arched: true
+      chimneys: false
+      trees: [palm, olive, citrus]
+      shrubs: [bush, agave]
+      lamp: iron
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: guide
+        name: زارا
+        romanized_name: Zārā
+        voice: coral
+        look: { skin: tan, hair: black, cut: braids, headwear: cap, top: leaf, bottom: cream }
+      - villager: shopkeeper
+        name: علی
+        romanized_name: ʻAlī
+        voice: echo
+        look: { skin: tan, hair: black, cut: short, top: cobalt, bottom: cream, apron: white, beard: true }
+      - villager: greeter-neighbor
+        name: حنا
+        romanized_name: Ḥinā
+        voice: sage
+        look: { skin: tan, hair: black, cut: long, headwear: scarf, top: pink, bottom: teal, skirt: true }
+      - villager: home-neighbor
+        name: ثریا
+        romanized_name: S̲urayyā
+        voice: shimmer
+        look: { skin: brown, hair: silver, cut: bun, headwear: scarf, top: violet, bottom: cream, skirt: true, glasses: true }
+      - villager: barista
+        name: موسیٰ
+        romanized_name: Mūsá
+        voice: verse
+        look: { skin: brown, hair: black, cut: curly, top: orange, bottom: charcoal, apron: teak }
+      - villager: artisan
+        name: فائزہ
+        romanized_name: Fāʼizah
+        voice: coral
+        look: { skin: tan, hair: teak, cut: bob, top: teal, bottom: indigo }
+      - villager: gardener
+        name: یحییٰ
+        romanized_name: Yaḥyá
+        voice: ballad
+        look: { skin: brown, hair: grey, cut: short, headwear: cap, top: white, bottom: wood, beard: true }

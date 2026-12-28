@@ -242,6 +242,8 @@ pub struct Captured {
     pub gloss_settings: crate::language::linguistics::adapter::settings::Settings,
     pub gloss_target: ResolvedTarget,
     pub reply_target: ResolvedTarget,
+    /// How freely the partner writes.
+    pub reply_temperature: f64,
     pub reading_target: ResolvedTarget,
     pub install_id: String,
 }
@@ -286,7 +288,7 @@ pub fn capture(captured: Captured) -> Result<Values> {
             captured.context,
             &captured.reply_target,
             &captured.install_id,
-            1.1,
+            captured.reply_temperature,
         )?,
     };
     for (name, value) in graph_text::capture(

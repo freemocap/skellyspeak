@@ -21,11 +21,10 @@ export function SaveDataCopy() {
   }
   return <div className="save-data-copy">
     <button type="button" className="btn" disabled={saving}
-      title={tr("Copies the database, its supporting files and editable configuration to Downloads.")}
       onClick={() => { void save() }}>
       {saving ? tr("Saving…") : tr("Save a copy of my data")}
     </button>
-    <p>{tr("Copies the database, its supporting files and editable configuration to Downloads.")}</p>
+    <p>{tr("Saves everything to Downloads.")}</p>
     {savedTo && <p role="status">{tr("Saved to ")}{savedTo}</p>}
     {failure && <ErrorNotice as="p" error={failure}>{failure}</ErrorNotice>}
   </div>

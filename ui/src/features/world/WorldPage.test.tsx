@@ -29,7 +29,7 @@ vi.mock('./overland/project', async (importOriginal) => {
   const packed = new Uint8Array(GW * GH * 3)
   return {
     ...actual,
-    loadOverlandGlobe: async () => ({ globe: { ground, height, river }, packed }),
+    loadOverlandGlobe: async () => ({ globe: { ground, height, river }, outlines: packed }),
   }
 })
 
@@ -103,18 +103,26 @@ async function selectOnOverland(placeId: string) {
 }
 
 describe('the first village', () => {
-  it('starts on the overland map ready to choose a landing place', async () => {
+  it('begins over the whole globe, and says who would be good to meet first', async () => {
     await open()
-    await until(() => screen.getByRole('heading', { name: 'Choose a place for your first village' }))
-    expect(within(map()).queryByRole('navigation', { name: 'Places' })).not.toBeInTheDocument()
-    expect(within(map()).queryByText('Dewdrops')).not.toBeInTheDocument()
+    const start = await until(() => screen.getByRole('region', { name: 'Where do you want to start?' }))
+    expect(within(start).getByRole('heading', { name: 'Where do you want to start?' })).toBeInTheDocument()
+    expect(within(map()).queryByText('Coins')).not.toBeInTheDocument()
+    const offered = within(start).getAllByRole('button', { name: / in / })
+    expect(offered.length).toBeGreaterThan(1)
+    // One press goes there, and says who that is before anybody goes in.
+    const oaxaca = regionOf('oaxaca-valley')
+    press(new RegExp(`in ${oaxaca.label}`), start)
+    const card = await until(() => within(map()).getByRole('region', { name: oaxaca.label }))
+    expect(card).toHaveTextContent(`Here: ${oaxaca.residents.find(person => person.villager === 'guide')!.name}`)
+    expect(screen.queryByRole('region', { name: 'Where do you want to start?' })).not.toBeInTheDocument()
   })
 
   it('enters a landing place via enter_place and opens its village', async () => {
     await open()
     await selectOnOverland('barichara')
     const card = await until(() => screen.getByRole('region', { name: 'Barichara' }))
-    press('Start here', card)
+    press('Enter Barichara', card)
     await until(() => { const scene = village('Barichara'); expect(people(scene).length).toBeGreaterThan(0); return scene })
     expect(native.asked('enter_place')).toEqual([
       expect.objectContaining({
@@ -130,7 +138,7 @@ describe('the first village', () => {
     await selectOnOverland('barichara')
     const card = await until(() => screen.getByRole('region', { name: 'Barichara' }))
     native.refuse('enter_place', 'The village could not be saved.')
-    press('Start here', card)
+    press('Enter Barichara', card)
     expect(await until(() => screen.getByRole('alert'))).toHaveTextContent('The village could not be saved.')
     await pass(1)
     expect(map()).toBeInTheDocument()
@@ -154,9 +162,18 @@ describe('travelling', () => {
     await selectOnOverland('oaxaca-valley')
     expect(screen.getByRole('button', { name: 'Back to Cedar Lanes' })).toBeInTheDocument()
     const card = await until(() => screen.getByRole('region', { name: 'Oaxaca Valley' }))
-    press('Go in', card)
+    press('Enter Oaxaca Valley', card)
     await until(() => people(village('Oaxaca Valley')))
     expect(native.asked('set_active_village')).toEqual([{ sessionId: 'fixture-session', villageId: stand.snapshot.villages[0].id }])
+  })
+
+  it('puts Skelly beside the village that was left, where the map draws it', async () => {
+    await open({ villages: ['levant-hills'] })
+    press('World map', await until(() => village(regionOf('levant-hills').label)))
+    await until(() => expect(capturedEngine).not.toBeNull())
+    const { place } = capturedWorld!.get('levant-hills')!
+    // The map moves a place a little where there is a large city next to it, and he stands where it is drawn.
+    expect(capturedEngine!.hero).toMatchObject({ lat: place.lat, lon: place.lon })
   })
 
   it('lands back on the map when the other village cannot be opened', async () => {
@@ -165,7 +182,7 @@ describe('travelling', () => {
     await selectOnOverland('oaxaca-valley')
     native.refuse('set_active_village', 'That village could not be found.')
     const card = await until(() => screen.getByRole('region', { name: 'Oaxaca Valley' }))
-    press('Go in', card)
+    press('Enter Oaxaca Valley', card)
     expect(await until(() => screen.getByRole('alert'))).toHaveTextContent('That village could not be found.')
     await pass(1)
     expect(map()).toBeInTheDocument()
@@ -214,7 +231,7 @@ describe('the language being practised', () => {
     press('World map', await until(() => village('Cedar Lanes')))
     await selectOnOverland('oaxaca-valley')
     const card = await until(() => screen.getByRole('region', { name: 'Oaxaca Valley' }))
-    press('Go in', card)
+    press('Enter Oaxaca Valley', card)
     await until(() => people(village('Oaxaca Valley')))
     expect(switches()).toEqual(['spanish'])
     expect(useSettingsStore.getState().saveMyLanguage).toHaveBeenCalledExactlyOnceWith('spanish', regionOf('oaxaca-valley').default_variety)
@@ -234,8 +251,8 @@ describe('the language being practised', () => {
     await open(two, () => practise('japanese'))
     await until(() => people(village('Cedar Lanes')))
     choose('arabic', regionOf('maghreb-oasis').default_variety)
-    const arabicPlace = stand.snapshot.overland.places.find(p => p.languages.some(t => t.code === 'ar'))!
-    expect(await until(() => within(map()).getByRole('region', { name: arabicPlace.name }))).toBeInTheDocument()
+    const { label } = worldCatalog.regions.regions.find(region => region.default_language === 'arabic')!
+    expect(await until(() => within(map()).getByRole('region', { name: label }))).toBeInTheDocument()
     // The village they came from is still one press away.
     expect(screen.getByRole('button', { name: 'Back to Cedar Lanes' })).toBeInTheDocument()
   })
@@ -243,7 +260,7 @@ describe('the language being practised', () => {
   it('moves nobody to a language that has no place yet', async () => {
     await open(two, () => practise('japanese'))
     await until(() => people(village('Cedar Lanes')))
-    choose('german', regionOf('bavaria-alpine').default_variety)
+    choose('italian', regionOf('tuscany-hills').default_variety)
     await pass(3)
     expect(village('Cedar Lanes')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'World map' })).not.toBeInTheDocument()

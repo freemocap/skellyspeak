@@ -23,8 +23,8 @@ export function SkillEvidenceRecord({ languageTag, record, judgment, snapshot, c
   const label = tr(evidenceLabelKey(state === 'complete' ? (judgment.presence ?? judgment.outcome ?? 'unclear') : state))
   const wholeMessage = judgment.evidence_kind === 'whole_message'
   return <ReadingLanguageScope language={record.target} variety={record.variety} explanation={record.native}><article className="skill-evidence-record">
-    <header className="skill-evidence-head">
-      <strong>{tr(skillIndex(snapshot).catalog.node(judgment.skill_id).label)}</strong>
+    <header className="skill-evidence-head one-row">
+      <strong className="row-name">{tr(skillIndex(snapshot).catalog.node(judgment.skill_id).label)}</strong>
       <span className="skill-evidence-xp">{tr.number(xp)} {tr(" XP credited")}{creditKind && <> · {creditKind}</>}</span>
     </header>
     <blockquote className="skill-evidence-message" lang={languageTag}><TargetPhrase text={record.source} /></blockquote>
@@ -35,7 +35,7 @@ export function SkillEvidenceRecord({ languageTag, record, judgment, snapshot, c
     </p>
     {!wholeMessage && judgment.quotes.length > 0 && <ul className="skill-evidence-quotes">{judgment.quotes.map((quote, i) => <li key={i} lang={languageTag}><TargetPhrase text={quote} /></li>)}</ul>}
     {judgment.rationale && <p className="skill-evidence-rationale">{judgment.rationale}</p>}
-    {state === 'complete' && ['direct', 'contextual'].includes(judgment.presence ?? '') && xp === 0 && <p className="detail-meta">{tr("No current credit. An unchanged retry does not add credit; excluded assessments do not contribute to totals.")}</p>}
+    {state === 'complete' && ['direct', 'contextual'].includes(judgment.presence ?? '') && xp === 0 && <p className="detail-meta">{tr("No credit: an unchanged retry or an excluded assessment")}</p>}
     {record.attribution_error && <ErrorNotice onRetry={() => retryMessageWork(record.chat_id, record.message_id)} error={record.attribution_error}>{record.attribution_error}</ErrorNotice>}
     <details className="skill-evidence-details"><summary>{tr('Review details')}</summary>
       {wholeMessage && judgment.scores && <dl><dt>{tr('Probability of some evidence')}</dt><dd>{tr.number(judgment.scores.evidence, { style: 'percent', maximumFractionDigits: 1 })}</dd><dt>{tr('Probability of full demonstration')}</dt><dd>{tr.number(judgment.scores.full, { style: 'percent', maximumFractionDigits: 1 })}</dd></dl>}

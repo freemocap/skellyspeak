@@ -1,6 +1,8 @@
 //! Authored content contracts. Runtime records are built only after linking these documents.
+use super::difficulty::Asks;
 use super::identity::{DefinitionId, LanguageId, ReviewStatus, VarietyId};
 use super::types::*;
+use crate::model::Difficulty;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -171,11 +173,12 @@ pub struct VisitPrompt {
     pub scene: String,
     /// Stands in for the messaging opening.
     pub opening: String,
-    /// Stands in for the easiest level, and for the one after it.
-    pub first_steps: String,
-    pub next_steps: String,
-    /// Introduces what the learner has at hand to answer with at the easiest.
-    pub answers: String,
+    /// How much the learner follows. Stands in for the levels that people who write from afar go by.
+    pub talk: VisitTalk,
+    /// How much is asked of them.
+    pub ask: VisitAsks,
+    /// Introduces how people there put what the message names, for the easiest.
+    pub named: String,
     /// One of these three says how well they know each other.
     pub stranger: String,
     pub acquaintance: String,
@@ -183,17 +186,73 @@ pub struct VisitPrompt {
     pub friend_from_hearts: u32,
     /// Introduces what was said last time.
     pub remembered: String,
-    /// Said before what the message is for where the learner has asked something as well.
-    pub answer_first: String,
     /// What the message is for. All but `again` and `staying` introduce what the story says.
     pub now: String,
+    /// The same in the fewest words, which every beat has as well.
+    pub in_short: VisitInShort,
+    /// Whoever answers does so before it is known what the learner's message does. These introduce what else it can be:
+    /// what comes before all of that, and what takes its place.
+    pub first: String,
+    pub instead: String,
     pub again: String,
-    pub asked: String,
     pub undecided: String,
+    /// How people there say “you”; {address} is the word.
+    pub address: String,
     pub goodbye: String,
     pub staying: String,
     pub deeds: VisitDeeds,
     pub facts: VisitFacts,
+}
+
+/// What introduces a beat's `short`.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct VisitInShort {
+    /// For somebody who knows almost nothing of the language it is all there is to say.
+    pub whole: String,
+    /// For everybody else it is what may not be missing.
+    pub least: String,
+}
+
+/// One text for each level of `configuration::difficulty`.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct VisitTalk {
+    pub absolute_zero: String,
+    pub beginner: String,
+    pub intermediate: String,
+    pub advanced: String,
+    pub fluent: String,
+}
+
+impl VisitTalk {
+    pub fn at(&self, level: &Difficulty) -> &str {
+        match level {
+            Difficulty::AbsoluteZero => &self.absolute_zero,
+            Difficulty::Beginner => &self.beginner,
+            Difficulty::Intermediate => &self.intermediate,
+            Difficulty::Advanced => &self.advanced,
+            Difficulty::Fluent => &self.fluent,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct VisitAsks {
+    pub word: String,
+    pub sentence: String,
+    pub reason: String,
+}
+
+impl VisitAsks {
+    pub fn at(&self, asks: Asks) -> &str {
+        match asks {
+            Asks::Word => &self.word,
+            Asks::Sentence => &self.sentence,
+            Asks::Reason => &self.reason,
+        }
+    }
 }
 
 /// What the learner does by saying it, for whoever answers. The words in braces are filled in by
@@ -201,10 +260,8 @@ pub struct VisitPrompt {
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct VisitDeeds {
-    pub intro: String,
     pub gift: String,
     pub gift_through_thorns: String,
-    pub empty_handed: String,
     pub offer: String,
     pub request: String,
     pub short: String,
@@ -215,8 +272,6 @@ pub struct VisitDeeds {
     pub goodbye_stuck: String,
     /// What something costs that they have only asked about.
     pub price: String,
-    /// Where the learner named more than one thing and there is room for one.
-    pub first_named: String,
     /// Introduces what they were about to say, where one of these comes first.
     pub carry: String,
 }
@@ -229,6 +284,14 @@ pub struct VisitFacts {
     pub intro: String,
     pub time: String,
     pub season: String,
+    /// The word that people there have for the brambles.
+    pub brambles: String,
+    /// What lies or stands beside somebody out in the open.
+    pub seen: String,
+    /// What people have in that part of the world.
+    pub typical: String,
+    /// Who has sent the learner there.
+    pub sent: String,
     /// The speaker's own place: still under thorns, or free since a moment ago.
     pub stuck: String,
     pub freed: String,
@@ -249,30 +312,35 @@ pub struct VisitFacts {
 
 impl VisitPrompt {
     pub(super) fn parts(&self) -> Vec<&str> {
-        let (facts, deeds) = (&self.facts, &self.deeds);
+        let (facts, deeds, talk, ask) = (&self.facts, &self.deeds, &self.talk, &self.ask);
         vec![
             &self.persona,
             &self.interaction,
             &self.scene,
             &self.opening,
-            &self.first_steps,
-            &self.next_steps,
-            &self.answers,
+            &talk.absolute_zero,
+            &talk.beginner,
+            &talk.intermediate,
+            &talk.advanced,
+            &talk.fluent,
+            &ask.word,
+            &ask.sentence,
+            &ask.reason,
+            &self.named,
             &self.stranger,
             &self.acquaintance,
             &self.friend,
             &self.remembered,
-            &self.answer_first,
             &self.now,
+            &self.first,
+            &self.instead,
             &self.again,
-            &self.asked,
             &self.undecided,
+            &self.address,
             &self.goodbye,
             &self.staying,
-            &deeds.intro,
             &deeds.gift,
             &deeds.gift_through_thorns,
-            &deeds.empty_handed,
             &deeds.offer,
             &deeds.request,
             &deeds.short,
@@ -282,11 +350,14 @@ impl VisitPrompt {
             &deeds.goodbye,
             &deeds.goodbye_stuck,
             &deeds.price,
-            &deeds.first_named,
             &deeds.carry,
             &facts.intro,
             &facts.time,
             &facts.season,
+            &facts.brambles,
+            &facts.seen,
+            &facts.typical,
+            &facts.sent,
             &facts.stuck,
             &facts.freed,
             &facts.let_go,

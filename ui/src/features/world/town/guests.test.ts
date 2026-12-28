@@ -2,40 +2,46 @@ import { describe, expect, it } from 'vitest'
 import { createWorldStandIn, worldCatalog } from '../../../../tests/fixtures/world'
 import { seatsIn } from '../../../domain/world/interior'
 import { phrasesFor } from '../../../domain/world/phrasebook'
-import { greetingOf, guestsAt, remark } from './guests'
+import { homeOfGuest, villagersOf } from '../residents'
+import { pitchOf } from '../sound/voices'
+import { guestDay, guestsIn, remark } from './guests'
 
-const NOON = new Date('2026-07-01T12:00:00Z')
 const { regions, open_languages: open } = worldCatalog.regions
-const cafe = (regionId: string, tier: number) => {
-  const [village] = createWorldStandIn({ villages: [regionId], tiers: { cafe: tier } }).snapshot.villages
-  return { village, place: village.buildings.find(entry => entry.archetypeId === 'cafe')! }
+const cafe = (tier: number) => {
+  const [village] = createWorldStandIn({ villages: ['oaxaca-valley'], tiers: { cafe: tier } }).snapshot.villages
+  return { village, slotId: village.buildings.find(entry => entry.archetypeId === 'cafe')!.slotId }
 }
-const guests = (regionId: string, { tier = 1, now = NOON } = {}) => { const { village, place } = cafe(regionId, tier); return guestsAt('cafe', place, village, worldCatalog, now) }
-const homeOf = (name: string) => regions.find(region => region.residents.some(person => person.name === name))!
 
 describe('the guests of a café', () => {
-  it('are from elsewhere: two who speak the language of the village, and others who are learning it', () => {
-    for (const { id, default_language: language } of regions.filter(region => open.includes(region.default_language))) {
-      const homes = guests(id).map(({ name }) => homeOf(name))
-      expect(homes).toHaveLength(4)
-      expect(homes.map(home => home.id)).not.toContain(id)
-      expect(homes.map(home => home.default_language === language)).toEqual([true, true, false, false])
-      // Everybody is from somewhere else, as far as that is possible.
-      expect(new Set(homes.slice(2).map(home => home.id)).size).toBe(2)
+  it('sit each on a chair of their own, as long as brambles do not have the place', () => {
+    for (const [tier, count] of [[0, 0], [1, 4], [3, 6]]) {
+      const { village, slotId } = cafe(tier)
+      const guests = guestsIn(village, slotId)
+      expect(guests.map(({ seat }) => seat)).toEqual(Array.from({ length: count }, (_, seat) => seat))
+      expect(guests.every(({ seat }) => seat < seatsIn('cafe'))).toBe(true)
+      // Nobody else in the village is one, and none of them lives there.
+      expect(villagersOf(village)).toHaveLength(7)
+      expect(village.npcs).toHaveLength(7 + count)
+      expect(guestsIn(village, village.buildings.find(entry => entry.archetypeId === 'shop')!.slotId)).toEqual([])
     }
   })
 
-  it('stay a while, and are others later', () => {
-    const later = (minutes: number) => guests('oaxaca-valley', { now: new Date(NOON.getTime() + minutes * 60_000) }).map(({ name }) => name)
-    expect(later(1)).toEqual(later(0))
-    expect(later(300)).not.toEqual(later(0))
+  it('stay until late at night', () => {
+    const at = (day: number, hour: number) => guestDay(new Date(2026, 11, day, hour))
+    expect(at(27, 23)).toBe(at(27, 5))
+    expect(at(28, 3)).toBe(at(27, 5))
+    expect(at(28, 5)).not.toBe(at(27, 5))
   })
 
-  it('are more, the more there is to the café, as long as there are chairs', () => {
-    const counts = [1, 2, 3].map(tier => guests('oaxaca-valley', { tier }).length)
-    expect(counts).toEqual([...counts].sort((one, other) => one - other))
-    expect(new Set(counts).size).toBe(3)
-    expect(counts.at(-1)).toBeLessThanOrEqual(seatsIn('cafe'))
+  it('sound like the people they are at home', () => {
+    const { village } = cafe(1)
+    for (const npc of village.npcs.filter(({ guest }) => guest)) {
+      const home = homeOfGuest(worldCatalog, npc)!
+      const person = home.residents.find(({ name }) => name === npc.displayName)!
+      const same = { ...village, regionId: home.id, languageId: home.default_language, varietyId: home.default_variety }
+      expect(pitchOf(worldCatalog, village, npc)).toBe(pitchOf(worldCatalog, same, { ...npc, guest: null, templateNpcId: person.villager }))
+    }
+    expect(homeOfGuest(worldCatalog, villagersOf(village)[0])).toBeUndefined()
   })
 
   it.each(open)('say only what stands in the first words, one after the other: %s', language => {
@@ -48,6 +54,5 @@ describe('the guests of a café', () => {
       // What comes back comes from somebody else, wherever there is somebody.
       if (nth % 2 === 1 && count > 1) expect(said!.guest).not.toBe(remark(nth - 1, count, phrases)!.guest)
     }
-    for (let guest = 0; guest < seatsIn('cafe'); guest += 1) expect(greetingOf(guest, phrases)?.text).toBeTruthy()
   })
 })

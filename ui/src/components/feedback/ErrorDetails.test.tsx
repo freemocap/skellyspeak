@@ -28,7 +28,7 @@ it('tells its owner when dismissed, so what failed can be dropped with it', asyn
 it('folds machine output behind a plain summary and dismisses it while expanded', async () => {
   const user = userEvent.setup()
   render(<ErrorDetails label="Coach" errorKey="failure">coach_reply: schema_mismatch at $.items[0]</ErrorDetails>)
-  expect(screen.getByRole('alert')).toHaveTextContent('CoachSomething went wrongTry again, and open the details if it keeps happening.')
+  expect(screen.getByRole('alert')).toHaveTextContent('CoachUnknown errorSee the technical details for the cause.')
   expect(screen.getByText('coach_reply: schema_mismatch at $.items[0]')).not.toBeVisible()
   await user.click(screen.getByText('Technical details'))
   expect(screen.getByText('coach_reply: schema_mismatch at $.items[0]')).toBeVisible()
@@ -49,6 +49,12 @@ it('says when daily credits return and marks where adding credits will be', () =
   expect(screen.getByRole('alert').closest('details')).toHaveAttribute('data-level', 'needs-you')
   expect(screen.getByText(recorded)).not.toBeVisible()
   expect(screen.getByRole('button', { name: 'Add credits · Coming soon' })).toBeDisabled()
+})
+
+it('names the kind of failure by what was recorded, where the explanation does not tell', () => {
+  render(<ErrorDetails label="Couldn't load the words" errorKey="words" onRetry={null} cause={{ message: 'Requested assistance did not complete.', diagnostics: { validation: { stage: 'answer_lines' } } }}>Requested assistance did not complete.</ErrorDetails>)
+  expect(screen.getByRole('alert')).toHaveTextContent("Couldn't load the wordsThe AI's answer wasn't usableTry again.")
+  expect(screen.getByText('Requested assistance did not complete.')).not.toBeVisible()
 })
 
 it('offers no credits control for any other failure', () => {

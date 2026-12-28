@@ -1,18 +1,18 @@
-/* Settings shell: navigation, scrolling content and fixed footer. Mobile uses stacked sections; content must shrink without pushing the footer outside the safe area. */
+/* Settings shell: navigation, and beside it one thin row over the scrolling content. On a phone the row holds the search, and the sections are stacked under it. */
 
 .settings-modal {
-  width: min(1000px, 100%); height: min(740px, 100%);
+  width: min(860px, 100%); height: min(580px, 100%);
   display: flex; background: var(--sheet);
   border: 0; border-radius: var(--radius-none); overflow: hidden; box-shadow: var(--shadow-dialog);
 }
 
 .settings-nav {
-  width: 240px; flex: none; display: flex; flex-direction: column; gap: var(--space-1);
+  width: 210px; flex: none; display: flex; flex-direction: column; gap: var(--space-1);
   background: var(--chrome); border-inline-end: var(--border-width) solid var(--line-soft);
-  padding: var(--space-10) var(--space-6);
+  padding: var(--space-4) var(--space-5);
 }
 
-.settings-nav .nav-item { min-height: var(--control-height); padding: 0 var(--space-5); gap: var(--space-5); font-size: var(--type-body); color: var(--ink-2); }
+.settings-nav .nav-item { min-height: var(--row); padding: 0 var(--space-5); gap: var(--space-5); font-size: var(--type-ui); color: var(--ink-2); }
 .settings-nav .nav-item:hover:not(:disabled) { color: var(--ink); background: var(--line-soft); }
 .settings-nav .nav-item.active { color: var(--interaction-ink); font-weight: var(--weight-semibold); background: color-mix(in srgb, var(--interaction-ink) 10%, transparent); box-shadow: none; }
 .settings-nav .nav-item:disabled { cursor: default; opacity: .6; }
@@ -20,52 +20,41 @@
 .settings-nav .nav-item.active .nav-icon { color: inherit; }
 
 .settings-search {
-  min-height: var(--control-height);
+  flex: 1 1 0; min-width: 0; min-height: var(--control-height-sm);
   background: var(--field); border: var(--border-width) solid var(--line); border-radius: var(--radius-md);
-  color: var(--ink); font-size: var(--type-ui); padding: var(--space-3) var(--space-5);
-  margin-bottom: var(--space-8); width: 100%;
+  color: var(--ink); font-size: var(--type-ui); padding: var(--space-2) var(--space-5);
 }
 
 .settings-search:focus { border-color: var(--interaction-ink); }
 
-.settings-tree { display: flex; flex-direction: column; gap: var(--space-1); }
+.settings-tree { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); padding-block: var(--space-4); }
 
 /* min-height:0 is load-bearing: as a flex item in the column-direction
-   .settings-modal, min-height:auto would refuse to shrink below the content
-   height and push .modal-actions out of the clipped modal, putting the footer
-   buttons off screen. */
+   .settings-modal, min-height:auto would refuse to shrink below the content. */
 
 .settings-content { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 
-.settings-modal .settings-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-1); min-height: 0; padding: var(--space-10) var(--space-12) var(--space-8); color: var(--ink); text-transform: none; letter-spacing: normal; font-family: var(--font-sans); }
-
-.settings-head h2 { margin: 0; font: var(--weight-semibold) var(--type-display)/1.2 var(--font-sans); letter-spacing: var(--tracking-tight); }
-
-/* With a section open, "Settings" becomes the eyebrow and the section name leads. */
-.settings-head h2:has(+ .settings-section-title) { font: var(--weight-semibold) var(--type-meta)/1.5 var(--font-sans); letter-spacing: var(--tracking-tag); text-transform: uppercase; color: var(--ink-3); }
-
-.settings-section-title { margin: 0; font: var(--weight-semibold) var(--type-display)/1.2 var(--font-sans); letter-spacing: var(--tracking-tight); color: var(--ink); }
-
-.settings-head .sub { margin: 0; font: var(--type-body) var(--font-sans); color: var(--ink-3); letter-spacing: var(--tracking-normal); text-transform: none; }
+.settings-head { justify-content: space-between; padding: var(--space-3) var(--space-5) var(--space-3) var(--space-10); border-bottom: var(--border-width) solid var(--line-soft); }
+.settings-head > h2 { flex: 0 1 auto; min-width: 0; margin: 0; overflow: hidden; color: var(--ink); font: var(--weight-semibold) var(--type-title) var(--font-sans); text-overflow: ellipsis; }
+.settings-closing { display: flex; align-items: center; gap: var(--space-4); }
 
 .settings-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-8) var(--space-12) var(--space-12);
+  padding: var(--space-6) var(--space-10) var(--space-10);
 }
 
-.settings-content .modal-actions {
-  border-top: var(--border-width) solid var(--line-soft); margin: 0; padding: var(--space-6) var(--space-12); flex: none;
-}
+.settings-about { display: flex; align-items: center; gap: var(--space-6); margin: 0; padding: var(--space-3) var(--space-5); font-size: var(--type-meta); }
+.settings-about .md-term { font-size: inherit; }
 
 .settings-version {
   border: 0;
   background: none;
   padding: 0;
   color: var(--ink-3);
-  font: var(--type-ui) var(--font-sans);
+  font: inherit;
   cursor: pointer;
 }
 
@@ -76,24 +65,16 @@
   text-transform: uppercase; color: var(--ink-3); margin: var(--space-8) 0 var(--space-4);
 }
 
-.settings-entry + .settings-entry { margin-top: var(--space-4); }
-
-.settings-close { margin-inline-start: auto; }
+/* Switches of one subject stand side by side. */
+.settings-entry:has(> .lit-switch, > fieldset > .lit-switch) { display: inline-block; margin: 0 var(--space-3) var(--space-3) 0; }
 
 @media (max-width: 860px) {
-  /* Settings on a phone: nav becomes a scrolling strip along the top, and the
-     shell fills the safe area exactly. The content column stays a flex column
-     so `.modal-actions` is pinned in view — the footer must remain reachable. */
+  /* Settings on a phone: the row with the search and the way out stays along the top, and the
+     shell fills the safe area exactly. */
   .settings-modal { flex-direction: column; height: 100%; }
   .settings-nav {
-    width: 100%; flex: none; flex-direction: row; align-items: center;
-    border-right: none; border-bottom: var(--border-width) solid var(--line-soft);
-    overflow-x: auto; padding: var(--space-4) var(--space-6);
+    width: 100%; border-right: none; border-bottom: var(--border-width) solid var(--line-soft); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
   }
-  .settings-tree { flex-direction: row; gap: var(--space-2); }
-  .settings-search { flex: none; width: 100%; }
-  /* Every section is rendered at once here, so the nav strip is gone and only
-     the search box remains along the top. */
   /* Headings carry the whole burden of orientation in one long scroll — make
      them stick so it is always obvious which group is on screen. */
   .settings-group-k {
@@ -104,18 +85,17 @@
   .settings-entry:first-child .settings-group-k { margin-top: 0; }
 }
 
-.settings-section { border-bottom: var(--border-width) solid var(--line); padding: 0 0 var(--space-3); }
+.settings-section { border-bottom: var(--border-width) solid var(--line); }
+.settings-section[open] { padding-block-end: var(--space-5); }
 
-.settings-section > summary { cursor: pointer; padding: var(--space-6) 0; font-weight: var(--weight-semibold); }
+.settings-section > summary { min-height: var(--row); align-content: center; cursor: pointer; font-weight: var(--weight-semibold); }
 
 .settings-section[open] > summary { color: var(--interaction-ink); }
 
 .settings-section .settings-entry { padding-inline: var(--space-2); }
 
 @media (max-width: 860px) {
-  .settings-modal .settings-head { padding: var(--space-5) var(--space-7); }
-  .settings-modal .settings-scroll { padding: 0 var(--space-7) var(--space-6); }
-  .settings-modal .modal-actions { gap: var(--space-3); padding: var(--space-5) var(--space-7); }
+  .settings-modal .settings-scroll { padding: 0 var(--space-6) var(--space-6); }
 }
 
 /* Full viewport native modal retains the existing safe-area panel layout. */

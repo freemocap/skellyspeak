@@ -127,12 +127,7 @@ impl Setting {
             kind: "village".into(),
             language: self.speaks.0.clone(),
             variety: self.speaks.1.clone(),
-            seed: 0,
-            met_elsewhere: false,
-            has_place_story: false,
             authored_region: true,
-            wild_slots: std::collections::HashMap::new(),
-            scene_counts: std::collections::HashMap::new(),
             places: vec![Place {
                 slot: "home".into(),
                 role,
@@ -142,7 +137,7 @@ impl Setting {
                 all: kind.thorns,
                 opened: (!closed).then(|| "2026-12-25T09:00:00.000Z".into()),
             }],
-            decided: vec![],
+            ..Here::default()
         };
         let earlier: Vec<_> = self
             .earlier

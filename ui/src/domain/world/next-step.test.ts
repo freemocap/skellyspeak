@@ -13,7 +13,7 @@ const goal: Goal = { slotId: 'neighbor-home', archetypeId: 'home', tierName: 'Fa
 const who = (step: ReturnType<typeof nextStep>, from: VillageView) => step?.kind === 'talk' ? from.npcs.find(npc => npc.id === step.npcId)!.templateNpcId : step?.kind
 
 describe('what to do next', () => {
-  it('is to walk up to the guide, and then to whoever is calling from the square', () => {
+  it('is to walk up to the guide, and then to whoever is stuck on the square', () => {
     const asleep = village({ asleep: true })
     expect(who(nextStep(asleep, worldCatalog, 'visit_welcome_center', null), asleep)).toBe('guide')
     const greeted = but(asleep, { guide: met })

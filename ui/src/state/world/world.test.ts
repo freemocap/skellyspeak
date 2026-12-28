@@ -90,18 +90,13 @@ describe('changing the world', () => {
   it('shows the later of two reads, whichever arrives first', async () => {
     const release = native.hold('get_world_snapshot')
     const slow = world().refresh()
+    await vi.waitFor(() => expect(native.asked('get_world_snapshot')).toHaveLength(2))
     stand.understand(KEEPER)
     await world().refresh()
     const paid = world().snapshot
     release()
     await slow
     expect(world().snapshot).toBe(paid)
-  })
-
-  it('names the village that was just founded', async () => {
-    const founded = await world().foundVillage({ regionId: 'levant-hills', templateId: null, name: 'Cedar', languageId: null, varietyId: null, flavor: null })
-    expect(founded).toMatchObject({ regionId: 'levant-hills', name: 'Cedar' })
-    expect(world().snapshot).toMatchObject({ activeVillageId: founded!.id, villages: [{ id: 'village-1' }, { id: founded!.id }] })
   })
 
   it('settles into another village, and asks for nothing when already there', async () => {

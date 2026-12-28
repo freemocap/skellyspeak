@@ -1,6 +1,7 @@
 use super::{checkpoint_format::*, compile::digest, model::fault, *};
 use serde::{Deserialize, Serialize};
-use std::sync::Arc;
+use sha2::{Digest, Sha256};
+use std::sync::{Arc, OnceLock};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -17,11 +18,38 @@ pub struct CheckpointLimits {
 }
 
 /// Validated source-containing checkpoint, never a diagnostics payload.
+///
+/// A step adds one event to what is a quarter of a megabyte at times. So the bytes of the last checkpoint are
+/// continued: `envelope` is what was written out as a whole, and `added` has every event since.
 pub struct Checkpoint {
-    pub(super) envelope: Envelope,
+    pub(super) envelope: Shared,
+    added: Vec<Arc<Event>>,
     bytes: Vec<u8>,
     stamp: Stamp,
+    /// The digest of everything up to the last event, to be continued as well.
+    open: OnceLock<Sha256>,
 }
+
+#[derive(Clone)]
+pub(super) struct Shared(Arc<Envelope>);
+impl std::ops::Deref for Shared {
+    type Target = Envelope;
+    fn deref(&self) -> &Envelope {
+        &self.0
+    }
+}
+#[cfg(test)]
+impl std::ops::DerefMut for Shared {
+    fn deref_mut(&mut self) -> &mut Envelope {
+        Arc::get_mut(&mut self.0).expect("nobody continues this checkpoint")
+    }
+}
+
+// {"payload":{…,"events":[…]},"checksum":"<64 hex digits>"}
+const HEAD: &[u8] = b"{\"payload\":";
+const CLOSE: &[u8] = b"]}";
+const CHECKSUM: &[u8] = b",\"checksum\":\"";
+const TAIL: usize = CLOSE.len() + CHECKSUM.len() + 64 + b"\"}".len();
 
 impl Checkpoint {
     pub(super) fn evidence_header_reservation(&self) -> usize {
@@ -75,10 +103,94 @@ impl Checkpoint {
         self.envelope.payload.base().map_or(0, |base| base.revision)
     }
     pub fn suffix_len(&self) -> usize {
-        self.envelope.payload.events().len()
+        self.envelope.payload.events().len() + self.added.len()
+    }
+    pub(super) fn events(&self) -> impl Iterator<Item = &Event> {
+        let added = self.added.iter().map(Arc::as_ref);
+        self.envelope.payload.events().iter().chain(added)
+    }
+
+    /// The same bytes that writing out everything would give, made of the ones there are. Nothing if the event
+    /// needs another format, which happens once or twice in the life of an engine.
+    fn continued(&self, engine: &Engine, limits: CheckpointLimits) -> Result<Option<Self>> {
+        let known = self.suffix_len();
+        let payload = &self.envelope.payload;
+        let [.., event] = engine.journal() else {
+            return Ok(None);
+        };
+        if engine.journal().len() != known + 1
+            || engine.journal_start != self.base_revision()
+            || !payload.continues_with(event)
+            || self.bytes.len() < HEAD.len() + TAIL
+        {
+            return Ok(None);
+        }
+        if known + 1 > limits.events {
+            return Err(fault(CoreFaultCode::CheckpointEventLimit, "checkpoint"));
+        }
+        let encoded =
+            super::encoding::bounded_json(event, limits.bytes, CoreFaultCode::CheckpointByteLimit)?;
+        // What cannot be read again is not written, however deep it is in the whole.
+        let deep = [b"[[[".as_slice(), &encoded, b"]]]"].concat();
+        let read: [[[Event; 1]; 1]; 1] = serde_json::from_slice(&deep)
+            .map_err(|_| fault(CoreFaultCode::InvalidCheckpoint, "checkpoint"))?;
+        if serde_json::to_vec(&read[0][0][0]).ok().as_ref() != Some(&encoded) {
+            return Err(fault(CoreFaultCode::CheckpointCorrupt, "checkpoint"));
+        }
+        let open = self.bytes.len() - TAIL;
+        let comma: &[u8] = if known == 0 { b"" } else { b"," };
+        let mut digest = self
+            .open
+            .get_or_init(|| Sha256::new_with_prefix(&self.bytes[HEAD.len()..open]))
+            .clone();
+        digest.update(comma);
+        digest.update(&encoded);
+        let checksum = format!("{:x}", digest.clone().chain_update(CLOSE).finalize());
+        let mut bytes = Vec::with_capacity(self.bytes.len() + comma.len() + encoded.len());
+        for part in [
+            &self.bytes[..open],
+            comma,
+            &encoded,
+            CLOSE,
+            CHECKSUM,
+            checksum.as_bytes(),
+            b"\"}",
+        ] {
+            bytes.extend_from_slice(part);
+        }
+        if bytes.len() > limits.bytes {
+            return Err(fault(CoreFaultCode::CheckpointByteLimit, "checkpoint"));
+        }
+        let mut added = self.added.clone();
+        added.push(event.clone());
+        let next = Self {
+            envelope: self.envelope.clone(),
+            added,
+            bytes,
+            stamp: Stamp {
+                engine: self.stamp.engine.clone(),
+                revision: engine.revision(),
+                checksum,
+            },
+            open: OnceLock::from(digest),
+        };
+        #[cfg(test)]
+        assert_eq!(
+            next.bytes,
+            Self::whole(self, engine, limits)?.bytes,
+            "a continued checkpoint differs from a whole one"
+        );
+        Ok(Some(next))
     }
 
     pub(super) fn capture_next(&self, engine: &Engine, limits: CheckpointLimits) -> Result<Self> {
+        match self.continued(engine, limits)? {
+            Some(next) => Ok(next),
+            None => self.whole(engine, limits),
+        }
+    }
+
+    fn whole(&self, engine: &Engine, limits: CheckpointLimits) -> Result<Self> {
         Self::capture_base(
             engine,
             &self.stamp.engine,
@@ -165,7 +277,7 @@ impl Checkpoint {
                 .values()
                 .any(Shape::needs_format_nine)
         });
-        let events = engine.journal().to_vec();
+        let events: Vec<Event> = engine.journal().iter().map(|e| Event::clone(e)).collect();
         let payload = if new_shapes
             || evidence_format > 0
             || events.iter().any(|e| e.evidence_identity().is_some())
@@ -279,9 +391,11 @@ impl Checkpoint {
             checksum: envelope.checksum.clone(),
         };
         Ok(Self {
-            envelope,
+            envelope: Shared(Arc::new(envelope)),
+            added: Vec::new(),
             bytes,
             stamp,
+            open: OnceLock::new(),
         })
     }
 
@@ -365,7 +479,7 @@ impl Checkpoint {
         } else if engine.revision() != 0 {
             return Err(fault(CoreFaultCode::HistoryMismatch, "checkpoint"));
         }
-        for event in self.envelope.payload.events() {
+        for event in self.events() {
             engine.apply(event.clone())?;
             observe(engine);
         }

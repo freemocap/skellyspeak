@@ -7,7 +7,12 @@ use crate::world::{CreateVillageInput, store as world, thorns, villagers};
 
 /// Walks up to a villager at a level and has them speak first. Returns the chat and its
 /// opening turn.
-fn greeted(store: &mut Store, region: &str, villager: &str, level: Difficulty) -> (String, String) {
+pub(super) fn greeted(
+    store: &mut Store,
+    region: &str,
+    villager: &str,
+    level: Difficulty,
+) -> (String, String) {
     let find = |snapshot: crate::world::WorldSnapshot| {
         snapshot
             .villages
@@ -81,6 +86,13 @@ fn greeted(store: &mut Store, region: &str, villager: &str, level: Difficulty) -
     (chat, turn)
 }
 
+/// The first line of a scene as somebody has written it for this language.
+fn written(store: &Store, (language, variety): (&str, &str), scene: &str) -> String {
+    let line = store.config.phrasebook().opener(language, variety, scene);
+    line.unwrap().text.clone()
+}
+const MEXICO: (&str, &str) = ("spanish", "spanish-mexico");
+
 fn captured(store: &Store, turn: &str) -> serde_json::Value {
     let raw: String = store
         .connection
@@ -94,7 +106,8 @@ fn captured(store: &Store, turn: &str) -> serde_json::Value {
 #[test]
 fn somebody_who_is_only_beginning_hears_a_line_that_was_written_down() {
     let (_dir, mut store, _) = setup();
-    let hello = "السَّاحَة فَاضْيِة. شُو مْنحُطّ هُون؟ وَرْد، أَضْوِيِة، وَلَّا مُوسِيقَى؟";
+    let levant = ("arabic", "arabic-levantine");
+    let hello = written(&store, levant, "square-party");
     let (_, turn) = greeted(
         &mut store,
         "levant-hills",
@@ -150,7 +163,7 @@ async fn a_line_that_was_written_down_is_said_without_asking_anybody() {
     }
     let said = store.conversation_snapshot(&chat, None).unwrap().messages;
     assert_eq!(said.len(), 1);
-    assert_eq!(said[0].text, "¡Ay, un esqueleto! ¿Hablas español?");
+    assert_eq!(said[0].text, written(&store, MEXICO, "guide-arrival"));
     let graph = store
         .graph_runtime
         .inspection(&store.connection, &chat, &turn)
@@ -169,6 +182,7 @@ async fn a_line_that_was_written_down_is_said_without_asking_anybody() {
 #[test]
 fn who_speaks_and_how_far_along_the_learner_is_decide_the_first_line() {
     let (_dir, mut store, _) = setup();
+    let [shop, square] = ["shop-stuck", "square-party"].map(|scene| written(&store, MEXICO, scene));
     let mut line = |villager, level| {
         let (_, turn) = greeted(&mut store, "oaxaca-valley", villager, level);
         captured(&store, &turn)["writtenLine"]["text"]
@@ -177,11 +191,11 @@ fn who_speaks_and_how_far_along_the_learner_is_decide_the_first_line() {
     };
     assert_eq!(
         line("shopkeeper", Difficulty::AbsoluteZero).as_deref(),
-        Some("¡Hola! ¡Estoy en la tienda! ¿Me oyes?")
+        Some(&*shop)
     );
     assert_eq!(
         line("greeter-neighbor", Difficulty::Beginner).as_deref(),
-        Some("La plaza está vacía. ¿Qué ponemos aquí? ¿Flores, luces o música?")
+        Some(&*square)
     );
     // From the third level on they find their own words.
     assert_eq!(line("home-neighbor", Difficulty::Intermediate), None);

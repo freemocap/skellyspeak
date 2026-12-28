@@ -2,15 +2,18 @@ import type { Kind } from '../../../domain/world/land'
 import { noise2 } from '../../../domain/world/noise'
 import type { Tile } from '../../../domain/world/route'
 import { postFor } from '../../../domain/world/post'
-import { hemIn, overgrow } from '../../../domain/world/thorns'
+import { overgrow } from '../../../domain/world/thorns'
 import { TILE, layTown, type Plot, type TownMap, type TownPlan } from '../../../domain/world/town'
-import { standAt } from '../../../domain/world/walker'
+import { standAt, type Point } from '../../../domain/world/walker'
 import { layWild, type SeaHint } from '../../../domain/world/wild'
 import { paced } from '../../../domain/world/work'
 import type { RegionLook } from '../../../generated/contracts'
-import { toCanvas } from '../art/canvas'
+import { sheetOf, toCanvas } from '../art/canvas'
+import type { CityLook } from '../art/cityscape'
 import { groundShadow } from '../art/furniture'
 import { paintingGround } from '../art/ground'
+import { famous, shapeOf, type Famous } from '../art/famous'
+import { framesOf, landmark, type Landmark } from '../art/landmarks'
 import { CLEAR } from '../art/palette'
 import { glaze, type Sprite } from '../art/pixels'
 import { dressingStage, underBrambles, type StageItem } from '../art/stage'
@@ -35,7 +38,12 @@ export interface Thing extends Omit<StageItem, 'frames' | 'glow' | 'flowering'> 
 export interface Site extends Pick<Thing, 'x' | 'y' | 'box'> {}
 
 export interface Scenery {
+  /** The village as the people in it can walk it. */
   map: TownMap
+  /** The same for the learner, whom no bramble can hold. */
+  roam: TownMap
+  /** The building that the whole world knows this city by. */
+  grand?: Site | null
   land: HTMLCanvasElement
   /** The same ground before anything stood on it: no shade, for where nothing casts any. */
   bare: HTMLCanvasElement
@@ -51,6 +59,7 @@ export interface Scenery {
   fountains: readonly Thing[]
   swayers: readonly Thing[]
   veilers: readonly Thing[]
+  brambles: readonly Thing[]
   /** What can be pressed to visit each plot. */
   signs: ReadonlyMap<string, Site>
   /** Where the work happens when a plot is improved. */
@@ -61,14 +70,13 @@ export interface Scenery {
   overgrown: Uint8Array
   /** Where somebody who walks in is headed. */
   entry: Tile
-  /** Where the road goes on under the thorns, in the learner's own village. */
-  road: readonly Tile[]
   /** Where whoever is stuck at a closed place is waiting, by the place. */
   stuck: ReadonlyMap<string, Tile>
   /** What lies around it. Around a room there is only the dark. */
   wilds: Wilds | null
-  /** Set for a room: where whoever it belongs to stands, and where to stand to talk with them. */
-  indoors?: { keeper: Tile; meet: Tile }
+  /** Set for a room: where whoever it belongs to stands, and where to stand to talk with them. The same for everybody
+   * who sits at a table, whom the picture of the room has already. */
+  indoors?: { keeper: Tile; meet: Tile; seated: ReadonlyMap<string, { at: Point; looksLeft: boolean; stop: Tile }> }
 }
 
 /** The part of a picture that has anything in it, measured from its foot. */
@@ -121,22 +129,30 @@ export interface WildScenerySpec {
   west: boolean
   /** Prop keys from `art/things.ts` keyed by `slotId`. */
   props: Readonly<Record<string, string>>
-  /** Centerpiece prop key drawn near the clearing center (for sights or planted flags). */
+  /** Centerpiece prop key drawn near the clearing center (for planted flags). */
   centerpiece?: string
+  /** What there is to see: it stands behind the clearing, as large as a hill. */
+  sight?: { kind: Landmark; look: CityLook; warm: boolean }
 }
+/** How tall a sight is where one walks up to it, in pixels. */
+const SIGHT_HIGH = 92
 
 /** `wishes` is what the learner has decided for people here, as phrases of the phrasebook. */
 export interface SceneryPlan extends TownPlan {
   look: RegionLook
   snowy: boolean
   wishes: Readonly<Record<string, string>>
-  /** The learner's own village: everybody is free, and thorns are all around it. */
-  hemmed?: boolean
   /** Present for wilderness flags (`kind === 'flag'`) and scenic sights (`kind === 'sight'`). */
   wild?: WildScenerySpec
   /** Distinctive village craft prop drawn beside the square when known. */
   centerpiece?: string
+  /** What the whole world knows this city by. */
+  famous?: Famous
 }
+/** As large as it is drawn in its city, in pixels, and in what shares of that where there is less room. */
+const GRAND = { wide: 176, high: 150, shares: [1, 0.9, 0.8, 0.7, 0.6] }
+const grandHigh = (kind: Famous, share: number) => Math.floor(Math.min(GRAND.high, GRAND.wide / shapeOf(kind).wide) * share)
+const grandSizes = (kind: Famous) => GRAND.shares.map(share => { const high = grandHigh(kind, share); return { wide: Math.ceil(high * shapeOf(kind).wide / TILE), high: Math.ceil(high / TILE), share } })
 /** What the road out of that village goes by, among its places. */
 export const ROAD = 'road'
 
@@ -171,14 +187,15 @@ function* fading(pictures: readonly Sprite[], held: (x: number, y: number) => nu
 }
 
 /** What is looked through many times a second, picked out once. */
-export const pickedOut = (things: readonly Thing[]): Pick<Scenery, 'lights' | 'glows' | 'smokes' | 'fountains' | 'swayers' | 'veilers'> => ({
+export const pickedOut = (things: readonly Thing[]): Pick<Scenery, 'lights' | 'glows' | 'smokes' | 'fountains' | 'swayers' | 'veilers' | 'brambles'> => ({
   lights: things.filter(thing => thing.light > 0),
   glows: things.filter(thing => thing.glow !== null),
   smokes: things.filter(thing => thing.smoke !== null),
   fountains: things.filter(thing => thing.key.startsWith('fountain')),
   swayers: things.filter(thing => thing.sway > 0 && thing.box.height < 26),
-  // Thorns are everywhere, so lower ones than anything else let the learner be seen.
-  veilers: things.filter(thing => thing.box.height > (thing.flowering ? 20 : 34)),
+  veilers: things.filter(thing => !thing.flowering && thing.box.height > 34),
+  // Brambles are seen through only right around the learner.
+  brambles: things.filter(thing => thing.flowering !== null && thing.depth > 0),
 })
 
 function thingStageItem(kind: string, x: number, y: number, seed: number, slotId: string | null): StageItem | null {
@@ -204,8 +221,16 @@ function thingStageItem(kind: string, x: number, y: number, seed: number, slotId
   }
 }
 
+/** The sight itself, in as many pictures as it moves in. */
+function sightStageItem({ kind, look, warm }: NonNullable<WildScenerySpec['sight']>, land: string, seed: number): StageItem {
+  const frames = Array.from({ length: framesOf(kind) }, (_, frame) => landmark(kind, SIGHT_HIGH, seed, { look, warm, land, grounded: true }, frame)), [{ width, height }] = frames
+  const lamp = kind === 'lighthouse' || kind === 'volcano' || kind === 'ash'
+  return { key: `sight-${kind}`, frames, glow: null, x: 0, y: 0, depth: 0, anchor: { x: width >> 1, y: height - 2 }, sway: 0, shade: Math.round(width * 0.5), light: lamp ? 46 : 0, lightRise: lamp ? Math.round(height * 0.78) : 0, bobbing: false, slotId: null, sign: false, smoke: null, flowering: null }
+}
+
 export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<void>): Promise<Scenery> {
   const { seed } = plan
+  const sight = plan.wild?.sight ? sightStageItem(plan.wild.sight, plan.wild.kind, seed) : null
   const wildLayout = plan.wild
     ? layWild({
       seed,
@@ -214,20 +239,23 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
       sea: plan.wild.sea,
       river: plan.wild.river,
       west: plan.wild.west,
+      ...(sight ? { sight: Math.ceil(sight.frames[0].width / TILE) } : {}),
       slots: plan.slots,
     })
     : null
   const look = wildLayout ? wildLayout.look : plan.look
   const snowy = wildLayout ? wildLayout.snowy : plan.snowy
-  const laid = wildLayout ? wildLayout.map : layTown(plan)
+  const laid = wildLayout ? wildLayout.map : layTown({ ...plan, ...plan.famous ? { grand: grandSizes(plan.famous) } : {} })
   const stuck = wildLayout
     ? new Map(laid.plots.flatMap(plot => {
       const post = wildLayout.posts.get(plot.slotId)
       return plot.thorns && post ? [[plot.slotId, post] as const] : []
     }))
     : new Map(laid.plots.flatMap(plot => plot.thorns ? [[plot.slotId, postFor(laid, plot)] as const] : []))
-  const hemmed = !wildLayout && plan.hemmed ? hemIn(laid, seed) : null
-  const { map, thickets, tiles, entry } = hemmed ?? overgrow(laid, seed, stuck)
+  const { map, roam, thickets: all, tiles, entry } = overgrow(laid, seed, stuck)
+  // Their letters glow in the dark, and none may be seen through a building that they stand behind.
+  const { grand: stood } = laid
+  const thickets = stood ? all.filter(({ x, y }) => y >= stood.y * TILE || y < (stood.y - stood.high) * TILE || Math.abs(x - (stood.x + 0.5) * TILE) > (stood.wide / 2 + 1) * TILE) : all
   await breathe()
   const ground = await paced(paintingGround(map, look, seed, snowy), breathe)
   const has = (x: number, y: number) => tiles[Math.max(0, Math.min(map.height - 1, Math.floor(y / TILE))) * map.width + Math.max(0, Math.min(map.width - 1, Math.floor(x / TILE)))] === 1
@@ -240,6 +268,7 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
       const item = thingStageItem(propKey, (post.x + 2) * TILE + 4, (post.y + 1) * TILE - 2, seed + post.x, slotId)
       if (item) dressed.push(item)
     }
+    if (sight && wildLayout.sight) { const y = (wildLayout.sight.y + 1) * TILE; dressed.push({ ...sight, x: (wildLayout.sight.x + 0.5) * TILE, y, depth: y }) }
     if (plan.wild.centerpiece) {
       const mid = wildLayout.middle
       const item = thingStageItem(plan.wild.centerpiece, (mid.x + 2) * TILE, (mid.y - 1) * TILE, seed + 19, null)
@@ -256,11 +285,16 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
       }
     }
   }
+  if (plan.famous && laid.grand) {
+    const art = famous(plan.famous, grandHigh(plan.famous, laid.grand.share)), y = laid.grand.y * TILE
+    dressed.push({ key: `famous-${plan.famous}`, frames: [art], glow: null, x: (laid.grand.x + (laid.grand.wide % 2 ? 0.5 : 0)) * TILE, y, depth: y, anchor: { x: art.width >> 1, y: art.height - 2 }, sway: 0, shade: Math.round(art.width * 0.9), light: Math.round(Math.max(art.width, art.height) * 0.5), lightRise: Math.round(art.height * 0.24), bobbing: false, slotId: null, sign: false, smoke: null, flowering: null })
+    dressed.sort((a, b) => a.depth - b.depth)
+  }
   const items = thickets.length > 0 ? await paced(underBrambles(dressed, thickets, look, has), breathe) : dressed
   const open: Sprite = { ...ground.land, data: ground.land.data.slice() }
   for (const item of items) if (item.shade > 0) castShade(ground.land, item)
   if (thickets.length > 0) await paced(fading([ground.land, open, ...ground.waves], hold(tiles, map)), breathe)
-  const bare = toCanvas(open)
+  const bare = sheetOf(open)
   await breathe()
   const measured = new Map<Sprite, Box>()
   const things = items.map((item): Thing => {
@@ -292,12 +326,11 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
   // Nobody visits a closed place. They talk with whoever is stuck there.
   for (const { slotId, thorns } of map.plots) if (thorns) signs.delete(slotId)
   // The road out can be walked up to like any other place.
-  const beyond = hemmed?.road[Math.min(3, hemmed.road.length - 1)]
-  const exitTile = hemmed ? hemmed.edge : wildLayout ? wildLayout.exit : map.arrival
-  const out: Plot[] = hemmed
-    ? (beyond ? [{ slotId: ROAD, archetypeId: ROAD, x: 0, y: 0, tier: 1, door: hemmed.edge, stop: hemmed.edge, foot: standAt(beyond) }] : [])
-    : [{ slotId: ROAD, archetypeId: ROAD, x: 0, y: 0, tier: 1, door: exitTile, stop: exitTile, foot: standAt(exitTile) }]
+  const exitTile = wildLayout ? wildLayout.exit : map.arrival
+  const out: Plot = { slotId: ROAD, archetypeId: ROAD, x: 0, y: 0, tier: 1, door: exitTile, stop: exitTile, foot: standAt(exitTile) }
   signs.set(ROAD, { ...standAt(exitTile), box: { left: -26, top: -30, width: 52, height: 40 } })
   const sites = areas(map, things, thing => CENTREPIECES.some(kind => thing.key.startsWith(kind)))
-  return { road: hemmed?.road ?? [], map: out.length > 0 ? { ...map, plots: [...map.plots, ...out] } : map, signs, sites: new Map([...signs, ...sites]), land: toCanvas(land), bare, waves: ground.waves.map(toCanvas), waterBounds, things, ...pickedOut(things), air, overgrown: tiles, entry, stuck, wilds }
+  const whole = (of: TownMap): TownMap => ({ ...of, plots: [...of.plots, out] })
+  const grand = things.find(({ key }) => key.startsWith('famous-')) ?? null
+  return { map: whole(map), roam: whole(roam), signs, grand, sites: new Map([...signs, ...sites]), land: sheetOf(land), bare, waves: waterBounds ? ground.waves.map(sheetOf) : [], waterBounds, things, ...pickedOut(things), air, overgrown: tiles, entry, stuck, wilds }
 }

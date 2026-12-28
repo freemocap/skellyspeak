@@ -109,6 +109,31 @@ it('writes a preference against a fresh read and adopts what Rust reports', asyn
   expect(useSettingsStore.getState().savingPreference).toBe(false)
 })
 
+it('shows what was pressed before anything is saved, and what there was if it cannot be', async () => {
+  const current = record({ auto_translate: false })
+  native.get.mockResolvedValue(current)
+  await useSettingsStore.getState().load()
+  let settle!: () => void
+  native.save.mockImplementationOnce(() => new Promise<void>((_, failed) => { settle = () => failed(new Error('locked')) }))
+  const pressed = useSettingsStore.getState().setPreference('auto_translate')
+  expect(useSettingsStore.getState().settings?.auto_translate).toBe(true)
+  await vi.waitFor(() => expect(native.save).toHaveBeenCalled())
+  settle()
+  await pressed
+  expect(useSettingsStore.getState().settings).toBe(current)
+  // A language is another conversation, and is only there once it has been opened.
+  void useSettingsStore.getState().setLanguage('target_language', 'french')
+  expect(useSettingsStore.getState().settings?.target_language).toBe(current.target_language)
+})
+
+it('changes how fast one language is played and leaves the others alone', async () => {
+  const current = record({ voice_speeds: { french: 0.8 } })
+  native.get.mockResolvedValue(current)
+  await useSettingsStore.getState().setVoiceSpeed('english', 1.5)
+  expect(native.save).toHaveBeenCalledWith({ ...current, voice_speeds: { french: 0.8, english: 1.5 } }, current)
+  expect(useSettingsStore.getState().savingPreference).toBe(false)
+})
+
 it('selects the configured variety when the target language changes', async () => {
   const current = record({ target_variety: 'spanish-latin-america' })
   native.get.mockResolvedValue(current)

@@ -2,6 +2,7 @@
 use crate::{ai::audio::TranscriptionResult, model::*};
 use rusqlite::{Connection, OptionalExtension, params};
 
+#[cfg(test)]
 pub(crate) fn result(db: &Connection, id: &str) -> Result<Option<TranscriptionResult>> {
     let result: Option<String> = db
         .query_row(

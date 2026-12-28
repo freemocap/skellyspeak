@@ -5,9 +5,14 @@ fn known(workspace: &Store, chat: &OpenNpcConversationResult) -> Vec<String> {
     coming(workspace, chat, "Sí", "").facts.clone()
 }
 
+/// What is going on with them, by the id of the scene.
 fn scene(workspace: &Store, villager: &str) -> String {
     let village = look_around(workspace).villages.remove(0);
-    role(&village, villager).talk.scene.replace("{name}", "X")
+    let title = &role(&village, villager).talk.scene;
+    let story = workspace.config.stories().of(villager).unwrap();
+    let first = story.first.iter().chain(&story.freed);
+    let mut scenes = first.chain(&story.thorns).chain(&story.later);
+    scenes.find(|one| one.title == *title).unwrap().id.clone()
 }
 
 /// A whole visit that nobody judged, at which the learner's first message does something.
@@ -41,11 +46,8 @@ fn everybody_is_in_the_middle_of_something_from_the_first_hello() {
     let scenes: Vec<_> = village.npcs.iter().map(|npc| &npc.talk.scene).collect();
     let different: std::collections::BTreeSet<_> = scenes.iter().collect();
     assert_eq!(different.len(), 7);
-    assert_eq!(scene(&workspace, "guide"), "X has never met a skeleton.");
-    assert_eq!(
-        scene(&workspace, "greeter-neighbor"),
-        "X is stuck on the square."
-    );
+    assert_eq!(scene(&workspace, "guide"), "guide-arrival");
+    assert_eq!(scene(&workspace, "greeter-neighbor"), "square-stuck");
 }
 
 #[test]
@@ -54,33 +56,28 @@ fn a_story_moves_on_with_the_visits_and_with_the_thorns() {
     let village = found_asleep(&workspace, "oaxaca-valley", None);
     stay(&workspace, &village, "guide", "");
     // Somebody is stuck, and that is what the guide has in mind.
-    assert_eq!(scene(&workspace, "guide"), "X knows who is still stuck.");
+    assert_eq!(scene(&workspace, "guide"), "guide-next");
     stay(&workspace, &village, "guide", "");
-    assert_eq!(scene(&workspace, "guide"), "X is drawing a new map.");
+    assert_eq!(scene(&workspace, "guide"), "guide-map");
     // The last patches on the square wait for whoever is stuck there.
-    let stuck = "X is stuck on the square.";
-    assert_eq!(scene(&workspace, "greeter-neighbor"), stuck);
+    assert_eq!(scene(&workspace, "greeter-neighbor"), "square-stuck");
     let mateo = role(&village, "greeter-neighbor").id.clone();
     let chat = talk(&workspace, &village.id, &mateo).conversation_id;
     understand(&workspace, &chat, 0..4);
     assert!(look_around(&workspace).villages[0].awake);
-    let square = "X wants something nice for the square.";
-    assert_eq!(scene(&workspace, "greeter-neighbor"), square);
+    assert_eq!(scene(&workspace, "greeter-neighbor"), "square-party");
     // It takes somebody to say what.
     stay(&workspace, &village, "greeter-neighbor", "");
-    assert_eq!(scene(&workspace, "greeter-neighbor"), square);
+    assert_eq!(scene(&workspace, "greeter-neighbor"), "square-party");
     stay(&workspace, &village, "greeter-neighbor", "choose flowers");
-    assert_eq!(
-        scene(&workspace, "greeter-neighbor"),
-        "X is planning a party."
-    );
-    assert_eq!(scene(&workspace, "shopkeeper"), "X is stuck in the shop.");
+    assert_eq!(scene(&workspace, "greeter-neighbor"), "square-news");
+    assert_eq!(scene(&workspace, "shopkeeper"), "shop-stuck");
     thorns::clear(
         &workspace.connection,
         &village.id,
         &["shop", "home", "cafe", "workshop", "garden"],
     );
-    assert_eq!(scene(&workspace, "guide"), "X is making a sign about you.");
+    assert_eq!(scene(&workspace, "guide"), "guide-sign");
 }
 
 #[test]
@@ -97,10 +94,10 @@ fn a_talk_that_began_among_the_thorns_stays_what_it_was_when_they_let_go() {
     assert!(role(&after, "shopkeeper").free);
     let facts = known(&workspace, &chat).join("\n");
     assert!(facts.contains("your own place, the small shop, have just let go. You are free."));
-    assert!(!facts.contains("Thorns have closed in on you"));
+    assert!(!facts.contains("Babel brambles hold you fast"));
     // What they need now is for another visit.
     assert!(!facts.contains("awning"));
-    assert_eq!(scene(&workspace, "shopkeeper"), "X needs a new awning.");
+    assert_eq!(scene(&workspace, "shopkeeper"), "shop-awning");
     let next = talk(&workspace, &village.id, &keeper);
     assert_ne!(next.conversation_id, chat.conversation_id);
     assert!(!known(&workspace, &next).join("\n").contains("You are free"));
@@ -115,18 +112,24 @@ fn whoever_is_stuck_knows_how_far_the_thorns_are_gone() {
     let facts = known(&workspace, &chat);
     assert!(facts[0].starts_with("It is ") && facts[0].ends_with(" in Oaxaca Valley."));
     let has = |facts: &[String], part: &str| facts.iter().any(|fact| fact.contains(part));
-    assert!(has(&facts, "at your own place, the village square."));
-    assert!(has(&facts, "0 of 3 patches of thorns have let go so far."));
-    assert!(has(&facts, "Free of thorns: the welcome center (Itzel)."));
+    assert!(has(&facts, "in front of your own place, the town square."));
     assert!(has(
         &facts,
-        "Still closed in by thorns, with somebody stuck there: the small shop (Carmen), the cottage (Rosario), the small café (Diego)"
+        "0 of 3 patches of brambles have let go so far."
+    ));
+    assert!(has(&facts, "Free of brambles: the welcome center (Itzel)."));
+    assert!(has(
+        &facts,
+        "Brambles still have these, with somebody stuck there: the small shop (Carmen), the cottage (Rosario), the small café (Diego)"
     ));
     assert!(!has(&facts, "since you two began to talk"));
     understand(&workspace, &chat.conversation_id, 0..2);
     let facts = known(&workspace, &chat);
-    assert!(has(&facts, "2 of 3 patches of thorns have let go so far."));
-    assert!(has(&facts, "began to talk: 2, at the village square."));
+    assert!(has(
+        &facts,
+        "2 of 3 patches of brambles have let go so far."
+    ));
+    assert!(has(&facts, "began to talk: 2, at the town square."));
 }
 
 #[test]
@@ -138,9 +141,7 @@ fn what_the_learner_chose_is_known_to_everybody() {
     let blue = "The shop has a new awning, in the color the learner chose: blue.";
     let knows = |facts: &[String]| facts.iter().any(|fact| fact == blue);
     assert!(!knows(&known(&workspace, &chat)));
-    // Whoever answers knows it at once.
-    let told = exchange(&workspace, &chat, "one", "أزرق", "choose blue");
-    assert!(knows(&told.doing));
+    exchange(&workspace, &chat, "one", "أزرق", "choose blue");
     look_around(&workspace);
     assert!(knows(&known(&workspace, &chat)));
     let guide = talk(&workspace, &village.id, &role(&village, "guide").id);
@@ -152,7 +153,7 @@ fn once_everybody_is_free_that_is_known_as_well() {
     let (_dir, workspace) = world();
     let village = found(&workspace, "oaxaca-valley", None);
     let guide = talk(&workspace, &village.id, &role(&village, "guide").id);
-    let done = "No thorns are left in the village, thanks to the learner.";
+    let done = "No brambles are left in the village, thanks to the learner.";
     assert!(!known(&workspace, &guide).iter().any(|fact| fact == done));
     thorns::clear(
         &workspace.connection,
@@ -175,7 +176,7 @@ fn what_somebody_is_about_to_say_is_known_until_they_have_said_it() {
             .first_line
             .clone()
     };
-    let hello = Some("¡Ay, un esqueleto! ¿Hablas español?".to_owned());
+    let hello = Some(written(&workspace, "guide-arrival"));
     assert_eq!(line("guide"), hello);
     let guide = role(&village, "guide").id.clone();
     let chat = talk(&workspace, &village.id, &guide).conversation_id;
@@ -183,8 +184,6 @@ fn what_somebody_is_about_to_say_is_known_until_they_have_said_it() {
     answer(&workspace, &chat, "first");
     assert_eq!(line("guide"), None);
     // Everybody else has something of their own to say.
-    assert_eq!(
-        line("shopkeeper").as_deref(),
-        Some("¡Hola! ¡Estoy en la tienda! ¿Me oyes?")
-    );
+    let shop = Some(written(&workspace, "shop-stuck"));
+    assert_eq!(line("shopkeeper"), shop);
 }

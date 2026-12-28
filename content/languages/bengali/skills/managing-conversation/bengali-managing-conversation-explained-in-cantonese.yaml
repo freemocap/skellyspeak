@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-cantonese-2026-12-26
+language: bengali
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: >-
+      你探完人要走。`আসি` 字面係「我嚟」：走嗰陣噉講，因為遲啲會再嚟。
+    examples:
+      - text: "আসি, আবার দেখা হবে।"
+        meaning: >-
+          我走先，下次見。 `আবার` 係再，`দেখা হবে` 係會見到面。
+        note: >-
+          試改成走嗰陣祝福對方。答案：`আসি, ভালো থাকবেন।` 一聲唔出就走，會顯得冷淡。
+  - subskill_id: acknowledging
+    explanation: >-
+      有人解釋咗啲難明嘅嘢。`আচ্ছা` 表示你有聽，`এখন বুঝেছি` 表示而家明白咗。
+    examples:
+      - text: "আচ্ছা, এখন বুঝেছি।"
+        meaning: >-
+          哦，而家明喇。 `বুঝেছি` 係已經明白；未代表你同意。
+        note: >-
+          試講仲係唔清楚。答案：`আচ্ছা, এখনো বুঝিনি।` 尾巴 `-নি` 係講未發生。
+  - subskill_id: clarification
+    explanation: >-
+      你聽唔清楚人哋講乜。`আরেকবার` 係多一次，`বলুন` 有禮貌噉請人講。
+    examples:
+      - text: "আরেকবার বলুন।"
+        meaning: >-
+          唔該再講一次。 呢句處理聽漏；問 `মানে` 就係問意思。
+        note: >-
+          試改成問意思。答案：`এর মানে কী?` 如果係聽漏，就繼續用 `আরেকবার বলুন।`
+  - subskill_id: rephrasing
+    explanation: >-
+      有人唔肯定之前准咗啲乜。開頭嘅 `মানে` 話人知，跟住係用第二種講法講同一件事。
+    examples:
+      - text: "মানে, আমরা সন্ধ্যা পর্যন্ত থাকতে পারি।"
+        meaning: >-
+          即係話，我哋可以留到夜晚。 `সন্ধ্যা পর্যন্ত` 係到傍晚，`থাকতে পারি` 係可以留低。
+        note: >-
+          假設淨係准到五點。答案：`মানে, আমরা পাঁচটা পর্যন্ত থাকতে পারি।` 本身就係五點，先算係重述。
+  - subskill_id: correcting_misunderstanding
+    explanation: >-
+      對方聽成星期二，但係你講嘅係星期三。先講返你講過乜，再用 `না` 撇走錯嗰日。
+    examples:
+      - text: "আমি বুধবার বলেছি, মঙ্গলবার না।"
+        meaning: >-
+          我講嘅係星期三，唔係星期二。 `বলেছি` 係講咗；兩日都講，先清楚改正緊邊樣。
+        note: >-
+          試將星期四改正做星期五。答案：`আমি শুক্রবার বলেছি, বৃহস্পতিবার না।`
+  - subskill_id: turns_topics
+    explanation: >-
+      人哋傾緊偈，你想插句嘴。`আমি কি … পারি?` 係請求輪到你講。
+    examples:
+      - text: "আমি কি একটা কথা বলতে পারি?"
+        meaning: >-
+          我可唔可以講句嘢？ `একটা কথা` 係一句嘢，`বলতে পারি` 係可以講。
+        note: >-
+          試請求問一條問題。答案：`আমি কি একটা প্রশ্ন করতে পারি?` `আমি একটা কথা বলব` 係宣布會講，冇問可唔可以。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching in Cantonese with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

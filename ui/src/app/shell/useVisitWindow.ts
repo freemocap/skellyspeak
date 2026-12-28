@@ -55,7 +55,7 @@ export interface VisitWindow {
 function unfold(element: HTMLElement, { card, face }: Opening): Animation | undefined {
   const to = element.getBoundingClientRect()
   const edges = [card.top - to.top, to.right - card.right, to.bottom - card.bottom, card.left - to.left].map(edge => `${Math.max(0, edge)}px`)
-  const place = element.querySelector<HTMLElement>('.talk-top > .portrait')
+  const place = element.querySelector<HTMLElement>('.talk-face > .portrait')
   if (face && place) {
     const at = place.getBoundingClientRect()
     if (at.width > 0) place.animate([{ transform: `translate(${face.left - at.left}px, ${face.top - at.top}px) scale(${face.width / at.width})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], UNFOLD)
@@ -74,6 +74,8 @@ export function useVisitWindow({ open, here, holder, from }: { open: boolean; he
   const [covered, setCovered] = useState<Covered>(NOTHING_COVERED)
   const [roomy, setRoomy] = useState(false)
   const [movable, setMovable] = useState(true)
+  /** On a phone it lies over the app's own bar as well, as long as nothing has to be read between them. */
+  const [overBar, setOverBar] = useState(false)
   const places = useRef<Kept | null>(null)
   places.current ??= kept()
   const [expanded, setExpanded] = useState(places.current.expanded)
@@ -83,14 +85,20 @@ export function useVisitWindow({ open, here, holder, from }: { open: boolean; he
   if (open && !shown) setShown(true)
 
   /** The element, the view it is in, and the part of that it may use: below what the
-   * village shows along the top, and on a narrow screen all of it. */
+   * village shows along the top, and on a narrow screen all of it, with the app's own bar
+   * above it as well: there is nothing in that for somebody who is talking. */
   const room = useCallback(() => {
     const element = holder.current
     const view = element?.parentElement?.getBoundingClientRect()
     if (!element || !view || view.width === 0) return null
     const narrow = view.width < NARROW
     const all = { left: 0, top: 0, width: view.width, height: view.height }
-    if (narrow) return { element, view: all, space: all, narrow }
+    if (narrow) {
+      const bar = document.querySelector('.topbar')?.getBoundingClientRect()
+      // Something else to read may stand between them, and that has to stay in sight.
+      const above = bar && Math.abs(bar.bottom - view.top) < 1 ? bar.height : 0
+      return { element, view: all, space: { ...all, top: -above, height: view.height + above }, narrow }
+    }
     const low = window.innerHeight <= LOW
     const row = low ? null : element.parentElement!.querySelector('.town-hud > *')?.getBoundingClientRect()
     const below = low ? FRAME : MARGIN
@@ -115,6 +123,7 @@ export function useVisitWindow({ open, here, holder, from }: { open: boolean; he
     const { element, space, narrow } = found
     const place = narrow ? null : places.current!.wide
     put(element, places.current!.expanded ? space : place ? boxOf(place, space) : standing(space, getComputedStyle(element).direction === 'rtl'))
+    setOverBar(space.top < 0)
     rest(arriving)
   }, [room, put, rest])
   const keep = useCallback((change: Partial<Kept>) => {
@@ -155,6 +164,14 @@ export function useVisitWindow({ open, here, holder, from }: { open: boolean; he
     watch.observe(element.parentElement!)
     return () => { growing?.cancel(); moving.current = false; watch.disconnect() }
   }, [present, holder, from, lay, rest])
+
+  // What lies under it is out of reach for a keyboard as well.
+  useEffect(() => {
+    if (!present || !overBar) return
+    const bar = document.querySelector('.topbar')
+    bar?.toggleAttribute('inert', true)
+    return () => { bar?.toggleAttribute('inert', false) }
+  }, [present, overBar])
 
   useEffect(() => {
     if (open || !shown) return

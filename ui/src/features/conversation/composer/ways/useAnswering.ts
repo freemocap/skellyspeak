@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { aloud, hasGap, toWrite } from '../../../../domain/world/phrasebook'
-import type { Saying } from '../../../../domain/conversation/answer-ways'
+import type { LineAbout, Saying, TakeLine } from '../../../../domain/conversation/answer-ways'
 import { unreportedInput, type InputEvidence } from '../../../../domain/learning/evidence/skills'
 import type { AnswerWay } from '../../../../generated/contracts'
 import { useMicrophonePresence } from '../../../../platform/audio/useMicrophonePresence'
@@ -11,7 +11,7 @@ import { useAnswerWaysStore, useWaysHere } from '../../../../state/settings/answ
 const PUZZLED_MS = 1600
 
 /** A line that somebody else wrote, put in front of the learner to be read aloud. */
-export interface Offered { text: string; whole: boolean }
+export interface Offered { text: string; whole: boolean; about?: LineAbout }
 
 /** How the learner answers here, and what becomes of a line that is offered to them: whoever talks reads it
  * aloud, whoever writes writes on with it, and whoever picks or builds has said it with the press. */
@@ -29,7 +29,7 @@ export function useAnswering({ language, device, recording, editing, evidence, o
   /** Tells apart what is answered. Whatever was put in front of the learner belongs to what was said last. */
   about: string
   /** Hands out what takes a line that is offered outside the answer. */
-  onTakeReady?: (take: ((text: string, whole: boolean) => void) | null) => void
+  onTakeReady?: (take: TakeLine | null) => void
   submit: (text: string, evidence: InputEvidence) => void
 }) {
   const presence = useMicrophonePresence(device, recording)
@@ -63,9 +63,9 @@ export function useAnswering({ language, device, recording, editing, evidence, o
     return () => clearTimeout(timer)
   }, [puzzled])
 
-  const put = useCallback((text: string, whole: boolean, atOnce: boolean) => {
+  const put = useCallback((text: string, whole: boolean, atOnce: boolean, known?: LineAbout) => {
     const { way, write, submit } = latest.current
-    if (way === 'said') { setOffered({ text, whole }); return }
+    if (way === 'said') { setOffered({ text, whole, ...(known ? { about: known } : {}) }); return }
     if (way !== 'typed') {
       if (whole && atOnce) { submit(text, { ...unreportedInput(), suggestion: true, way: 'picked' }); return }
       choose('typed')
@@ -76,7 +76,7 @@ export function useAnswering({ language, device, recording, editing, evidence, o
   }, [choose, evidence])
 
   /** A line of the village, which is said by being pressed where that is how somebody answers. */
-  const take = useCallback((text: string, whole: boolean) => put(text, whole, true), [put])
+  const take: TakeLine = useCallback((text, whole, known) => put(text, whole, true, known), [put])
   useEffect(() => { onTakeReady?.(take); return () => onTakeReady?.(null) }, [onTakeReady, take])
 
   return {
@@ -89,7 +89,8 @@ export function useAnswering({ language, device, recording, editing, evidence, o
     use: useCallback((text: string, source: 'suggestion' | 'scaffold') => put(text, source === 'suggestion', false), [put]),
     /** The line in front of the learner, sent without being said. */
     sendUnsaid: () => { if (offered?.whole) { setOffered(null); submit(offered.text, { ...unreportedInput(), suggestion: true, way: 'picked' }) } },
-    pick: (text: string, missed: number) => hasGap(text) ? put(text, false, true) : submit(text, { ...unreportedInput(), suggestion: true, way: 'picked', ...(missed > 0 ? { missed } : {}) }),
+    /** One of the lines to pick from, after so many that answered nothing. */
+    pick: (text: string, missed: number) => hasGap(text) ? put(text, false, true) : submit(text, { ...unreportedInput(), suggestion: true, way: 'picked', missed }),
     build: (text: string) => submit(text, { ...unreportedInput(), scaffold: true, way: 'built' }),
     /** How the message that is about to be sent was made. */
     made: (text: string): InputEvidence => {

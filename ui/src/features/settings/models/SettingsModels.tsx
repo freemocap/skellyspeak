@@ -62,8 +62,7 @@ export function SettingsModels({ onBusyChange, onChanged, refreshKey = 0 }: {
   return <section aria-label={tr('Models')}>
     <div className="form-row">
       <span className="assessment-label"><label htmlFor="assessment-adapter">{tr('Skill assessment')}</label><AssessmentInfo /></span>
-      <output id="assessment-adapter">{tr('Jev Choice')}</output>
-      <span className="detail-meta">{jevModel}</span>
+      <output id="assessment-adapter">{tr('Jev Choice')} <span className="detail-meta">{jevModel}</span></output>
     </div>
     {fields.map((key, index) => <div className="form-row" key={key}>
       <label htmlFor={`model-${key}`}>{tr(labels[index])}</label>
@@ -72,7 +71,6 @@ export function SettingsModels({ onBusyChange, onChanged, refreshKey = 0 }: {
         onBlur={() => { setDraft(current => current && ({ ...current, [key]: current[key].trim() })); setEditing(false) }}
         onChange={event => { setDraft({ ...draft, [key]: event.target.value }); setError(null); setStatus('') }} />
     </div>)}
-    <p className="detail-meta">{tr('Audio models are defaults. Language preferences and supported languages determine the model used.')}</p>
     {(['transcription', 'speech'] as const).map(kind => <fieldset key={kind}>
       <legend>{tr(kind === 'transcription' ? 'Transcription model' : 'Read aloud')}</legend>
       {kind === 'transcription' && <div className="form-row">
@@ -98,7 +96,7 @@ export function SettingsModels({ onBusyChange, onChanged, refreshKey = 0 }: {
           onChange={event => { setDraft({ ...draft, audio: { ...draft.audio, [kind]: { ...draft.audio[kind], model: event.target.value } } }); setError(null); setStatus('') }} />
       </div>}
     </fieldset>)}
-    {dirty && <div className="form-row"><span role="status">{busy ? tr('Saving…') : editing ? tr('Editing — saves when you leave the field') : tr('Unsaved changes')}</span>
+    {dirty && <div className="form-row"><span role="status">{busy ? tr('Saving…') : editing ? tr('Saves when you leave the field') : tr('Unsaved changes')}</span>
       <button className="btn" disabled={busy} onClick={() => { setDraft(saved); setError(null); setEditing(false); setStatus('Changes discarded') }}>{tr('Discard changes')}</button></div>}
     {error && <ErrorNotice as="div" error={error}>{error}<button className="btn" disabled={busy} onClick={() => void save()}>{tr('Retry save')}</button></ErrorNotice>}
     {status && <p role="status">{tr(status)}</p>}

@@ -5,6 +5,7 @@ from fastapi import HTTPException
 from server.app.accounting import admin_controls as controls, quota, budget
 from server.app.admission import admission
 from server.tests.accounting.test_budget import ledger
+from server.tests.accounting.test_quota import principal as let_in
 
 
 def user(db):
@@ -74,7 +75,7 @@ def test_effective_limits_reach_existing_admission_paths(ledger):
     user(ledger)
     change(ledger, 'policy', {'free_daily_micros': 300, 'global_daily_micros': 200,
                               'diagnostics_requests': 0, 'max_users': 0})
-    principal = quota.load_principal(ledger, 'google:learner', token_version=0, default_limit=10)
+    principal = let_in(ledger, 'google:learner', token_version=0, default_limit=10)
     assert principal.daily_limit == 300
     with pytest.raises(quota.QuotaExceeded):
         budget.reserve(ledger, user_id=principal.user_id, micros=201, user_limit=300, global_limit=10000)
@@ -83,9 +84,9 @@ def test_effective_limits_reach_existing_admission_paths(ledger):
     with pytest.raises(quota.SignupClosed):
         quota.upsert_user(ledger, user_id='new', email='new@example.invalid', name='', max_users=100)
     change(ledger, 'user_limit', {'daily_limit_micros': 500})
-    assert quota.load_principal(ledger, principal.user_id, token_version=0, default_limit=10).daily_limit == 500
+    assert let_in(ledger, principal.user_id, token_version=0, default_limit=10).daily_limit == 500
     change(ledger, 'user_limit', {'daily_limit_micros': None}, revision=1)
-    assert quota.load_principal(ledger, principal.user_id, token_version=0, default_limit=10).daily_limit == 300
+    assert let_in(ledger, principal.user_id, token_version=0, default_limit=10).daily_limit == 300
 
 
 def test_raising_account_ceiling_from_six_to_twelve(ledger):

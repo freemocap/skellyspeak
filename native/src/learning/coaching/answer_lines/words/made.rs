@@ -2,7 +2,7 @@
 //! that could not stand where the word stands.
 use super::super::text::{decoded, open, shown, unusable};
 use super::{
-    Asked, LineIdea, LineMarks, Part, WordForm, WordForms, WordKind, WordToBuild, WordsToBuild,
+    Asked, LineIdea, Part, WordForm, WordForms, WordKind, WordToBuild, WordsToBuild, marks,
 };
 use crate::ai::transport::provider::Completion;
 use crate::drill::comparison::matching_view;
@@ -43,17 +43,9 @@ fn parted(text: &str) -> (String, bool) {
     (word.trim_end().to_owned(), word.len() < text.len())
 }
 
-/// Marks with … for the words. Whatever is a word itself is not one of them.
-fn around(written: &str) -> Option<String> {
-    let marks = written.replace("...", "…");
-    let marks: String = marks.chars().filter(|one| !one.is_alphanumeric()).collect();
-    let marks = marks.trim();
-    let short = marks.chars().count() <= 6 && marks.matches('…').count() == 1;
-    short.then(|| marks.to_owned())
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
+/// Only the words count. Whatever else is missing or strange is made up for.
+#[derive(Default, Deserialize)]
+#[serde(default)]
 struct WrittenWords {
     answers: Vec<String>,
     doing: Vec<String>,
@@ -69,14 +61,18 @@ struct WrittenWords {
 /// The words, before anybody knows their forms.
 pub(crate) fn chosen(completion: &Completion, asked: &Asked) -> Result<WordsToBuild> {
     let written: WrittenWords = decoded(completion)?;
-    let marks = LineMarks {
-        says: around(&written.says).ok_or_else(|| unusable("says", "marks around …"))?,
-        asks: around(&written.asks).ok_or_else(|| unusable("asks", "marks around …"))?,
-        pause: written.pause.trim().to_owned(),
-    };
-    if marks.pause.chars().count() > 2 || marks.pause.contains(char::is_alphanumeric) {
-        return Err(unusable("pause", "a mark"));
-    }
+    let lines: Vec<_> = written
+        .answers
+        .iter()
+        .filter_map(|answer| answer.split('|').next())
+        .collect();
+    // The message that is answered comes last in what the writer was told.
+    let marks = marks::made(
+        [&written.says, &written.asks, &written.pause],
+        &lines,
+        asked.moment.lines().last().unwrap_or_default(),
+        asked.spaced,
+    );
     let mut seen = BTreeSet::new();
     let mut words = Vec::new();
     for (kind, entries) in [

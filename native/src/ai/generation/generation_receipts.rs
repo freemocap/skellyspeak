@@ -170,6 +170,7 @@ pub fn recover(db: &Connection) -> Result<()> {
     Ok(())
 }
 
+#[cfg(test)]
 fn usage_for(db: &Connection, kind: &str) -> Result<PersonaGenerationUsage> {
     let usage = crate::ai::workspace_graph::usage_for_kind(db, None, None, Some(kind))?;
     Ok(PersonaGenerationUsage {
@@ -180,15 +181,18 @@ fn usage_for(db: &Connection, kind: &str) -> Result<PersonaGenerationUsage> {
     })
 }
 
+#[cfg(test)]
 pub fn activity(db: &Connection) -> Result<PersonaGenerationActivity> {
     activity_for(db, "persona")
 }
+#[cfg(test)]
 fn source_field<T: serde::de::DeserializeOwned>(
     response: &serde_json::Value,
     field: &str,
 ) -> Result<Option<T>> {
     Ok(serde_json::from_value(response[field].clone())?)
 }
+#[cfg(test)]
 pub(crate) fn activity_for(db: &Connection, kind: &str) -> Result<PersonaGenerationActivity> {
     let mut query = db.prepare("SELECT id,attempt_id,operation_id,language_id,route,requested_model,profile_revision,state,created_at,dispatched_at,finished_at,actual_model,provider_id,input_tokens,output_tokens,error,diagnostics,finish_reason FROM generation_attempts WHERE kind=?1 ORDER BY rowid DESC LIMIT 50")?;
     let attempts = query

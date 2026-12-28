@@ -10,7 +10,7 @@ fn every_historical_cut_uses_native_states_and_complete_topology_without_handler
     let original = store.bytes();
     let mut expected = Engine::new([graph.clone()]).unwrap();
     for (index, event) in engine.journal().iter().enumerate() {
-        expected.apply(event.clone()).unwrap();
+        expected.apply(Event::clone(event)).unwrap();
         let revision = (index + 1) as u64;
         let history = checkpoint
             .historical_inspection(revision, read_limits(), &mut ReadOnly(&mut store))

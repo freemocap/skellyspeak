@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-english-2026-12-26
+language: bengali
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: >-
+      At a swimming lesson you say what you can do. The verb before `পারি` takes the ending `-তে`.
+    examples:
+      - text: "আমি সাঁতার কাটতে পারি।"
+        meaning: >-
+          I can swim. `সাঁতার কাটতে` means to swim, and `পারি` means can. The same words serve for
+          having learned it and for being able to do it now.
+        note: >-
+          Say that you can cook. Answer: `আমি রান্না করতে পারি।` `আমি সাঁতার কাটি` says that you
+          swim.
+  - subskill_id: permission
+    explanation: >-
+      Before you take a free seat, you ask. With `কি` after `আমি`, the word for can becomes a
+      question for permission.
+    examples:
+      - text: "আমি কি এখানে বসতে পারি?"
+        meaning: >-
+          May I sit here? `এখানে` means here, and `বসতে পারি` means can sit. Whoever is asked can
+          allow it.
+        note: >-
+          Ask whether you may leave now. Answer: `আমি কি এখন যেতে পারি?` Without `কি` it says that
+          you can leave.
+  - subskill_id: obligation
+    explanation: >-
+      You have to take medicine every day. The person who must do it takes `-কে`, and `হবে` after
+      the verb in `-তে` says that it has to be done.
+    examples:
+      - text: "আমাকে আজ ওষুধ খেতে হবে।"
+        meaning: >-
+          I have to take medicine today. In Bengali one eats medicine: `খেতে` means to eat. `হবে`
+          makes it a must.
+        note: >-
+          Say that you must take two tablets today. Answer: `আমাকে আজ দুটো বড়ি খেতে হবে।` `আমি ওষুধ
+          খাব` says that you will, not that you must.
+  - subskill_id: possibility
+    explanation: >-
+      You have not looked whether the shop is open. `হয়তো` leaves it open.
+    examples:
+      - text: "দোকানটা হয়তো এখনো খোলা।"
+        meaning: >-
+          Perhaps the shop is still open. `এখনো` means still, and `খোলা` means open. `হয়তো` keeps
+          it a guess.
+        note: >-
+          Suggest that it may be closed by now. Answer: `দোকানটা হয়তো এখন বন্ধ।` `দোকানটা খোলা`
+          states it as a fact.
+  - subskill_id: certainty
+    explanation: >-
+      Somebody asks whether the shop is open, and you do not know. `কি না` at the end stands for
+      whether or not.
+    examples:
+      - text: "আমি জানি না দোকানটা খোলা কি না।"
+        meaning: >-
+          I do not know whether the shop is open. `জানি না` means do not know. `কি না` leaves both
+          answers open.
+        note: >-
+          Say that you do not know whether it is closed. Answer: `আমি জানি না দোকানটা বন্ধ কি না।`
+          It is about a fact, not about a word you did not hear.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-english-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

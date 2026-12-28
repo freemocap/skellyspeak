@@ -76,6 +76,34 @@ on every warm display hit. Protected storage/execution reads, startup validation
 and persisted history are unchanged. This cache is a derived display projection,
 never authority for commands, graph execution or result adoption.
 
+### Who waits for whom
+
+The workspace is written through one connection behind `Application::lock`. `storage/store/log.rs` keeps
+it in SQLite's write-ahead log, so a commit is one append without an fsync; the log goes into the file
+beside everything else, on a connection of its own (`Application::settle_log`). A crash loses nothing. A power
+failure can lose the seconds since the log was last brought in.
+
+- `Application::read` runs whatever only reads on read-only connections (`application/readers.rs`), which never
+  wait for whoever writes. `Application::version` says without a lock which change was the last; caches go by it.
+  A reader has no running engines: ask those through `lock`, as skill evidence does for open assessments.
+- Provider content waits in memory and is written together (`application/content.rs`). Call `flush_content` before
+  reading it.
+- A claimed text request takes its authorized request along (`HandedOver`), so it leaves without asking the
+  workspace again. An answer or its speech leaves before anything else is claimed.
+- `graph_runtime::next` skips a run that had nothing to do until its engine or its row changes.
+- A checkpoint continues the bytes and the digest of the last one (`ai/graph/checkpoint.rs`); tests compare each with
+  one that is written out as a whole.
+- At the start every engine is replayed as before, several at a time. A file above 8 MB is checked for damage eight
+  seconds after the window is there.
+- Commands that wait for the workspace are `async` or `command(async)`: the others run on the thread that
+  draws the window.
+- Content that is built in is only read at the start; tests check it (`configuration/loading.rs`). Steps that put
+  something together must also run then.
+
+What it costs is in the log: `workspace_opened`, `turn_timing` for each message (also `get_turn_timings`), and
+`resources` at the start, every five minutes while something changes, and in the background. `get_storage_report`
+shares out every byte of the file; a table without a category fails a test.
+
 `application/learning_reads.rs` applies the same workspace version and exact
 navigation exception to skill evidence, language totals and scoped effort
 progress. Its 16 MiB encoded-value cache shares the bounded cache implementation
@@ -141,6 +169,11 @@ The executable artifact owns topology; run state overlays that artifact.
 or workspace and an exact executable catalog. Protected reads verify native
 bytes, stamps and integrity. The domain owner checks authority and stages
 publication in the adapter's single transaction.
+
+What an engine knows of its runs is written down with every step and grows with each of them. So once it is full
+(`graph_store::is_full`, 160 KB), the next run goes to a new engine for the same artifacts, under a key that counts them.
+A request that shares the results of an earlier one goes to the engine that has that one. Nothing else may take it for
+granted that an owner has one engine for each graph.
 
 `turn_execution_owners` declares each turn's channel, engine, run and artifact.
 `conversations/execution/graph_publication/` publishes replies, assessment receipts,
@@ -576,6 +609,10 @@ Diagnostic logs and exports retain their separate content-free policy. Older mis
 originals cannot be reconstructed by this migration. Conversation inputs retain all
 contributing recording IDs, including across restart and edited-message acceptance.
 
+Sounds are kept packed without loss (`speech/packed.rs`), and a spoken answer once: in what is kept of the
+service's response `<kept as sound>` stands in the place of the audio. `ai/results/tidy.rs` brings older data into
+this form, a little at a time while nothing is going on.
+
 ### Manual Drill storage
 
 `drill/` owns immutable phrases, attempts with grapheme/word comparisons, and
@@ -651,7 +688,7 @@ revalidates their source before adoption. Schema 36 uses fresh development data.
 
 ### Workspace migrations
 
-Workspace format **80** upgrades supported files from baseline **45**. Format 80 keeps what a message to a villager was heard to do. Format 79 adds where a talk with a villager is held and what is done in it, and format 78 dewdrops and decisions beside the coins; neither changes an existing line. Format 77 adds village tables and an append-only coin ledger, without paying for earlier practice. Format 72 adds prospective daily streak storage without backfilling activity or altering XP. Runtime tracking is app-wide only; the original scope column remains for format compatibility. The format
+Workspace format **85** upgrades supported files from baseline **45**. Format 85 changes nothing by itself: from it on, graph steps and sounds may be kept packed. Format 84 adds where a learner stands in each variety of a language and the numbers they have changed themselves, format 83 a voice speed for each language, and formats 81 and 82 what the map needs. Format 80 keeps what a message to a villager was heard to do. Format 79 adds where a talk with a villager is held and what is done in it, and format 78 dewdrops and decisions beside the coins; neither changes an existing line. Format 77 adds village tables and an append-only coin ledger, without paying for earlier practice. Format 72 adds prospective daily streak storage without backfilling activity or altering XP. Runtime tracking is app-wide only; the original scope column remains for format compatibility. The format
 covers SQL and persisted JSON; application release numbers are independent.
 `storage/store/migrations/` owns consecutive steps and frozen historical contracts.
 `storage/schemas/` owns the current schema, including settings and result tables

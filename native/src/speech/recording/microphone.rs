@@ -82,12 +82,12 @@ fn select(db: &Connection, device: Option<String>) -> Result<()> {
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn get_microphone(state: tauri::State<'_, Arc<Application>>) -> Result<Option<String>> {
     selected(&state.lock()?.connection)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn save_microphone(
     state: tauri::State<'_, Arc<Application>>,
     device: Option<String>,

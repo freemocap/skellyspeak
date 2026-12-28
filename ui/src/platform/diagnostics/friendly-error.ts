@@ -17,8 +17,10 @@ export type FriendlyError =
 
 const DAY_MS = 86_400_000
 
-/** Envelope fields that may hold another envelope. Request content is never read. */
-const ENVELOPES = ['error', 'response', 'diagnostics', 'http', 'choices', 'provider_error', 'detail', 'refusal', 'cause', 'causes', 'fields', 'metadata', 'hold', 'failure'] as const
+/** Envelope fields that may hold another envelope. Request content is never read.
+ * The last four are how the core records what came of each step of its work. */
+const ENVELOPES = ['error', 'response', 'diagnostics', 'http', 'choices', 'provider_error', 'detail', 'refusal', 'cause', 'causes', 'fields', 'metadata', 'hold', 'failure',
+  'responses', 'observations', 'additional', 'transport', 'ClassifiedJson'] as const
 
 const DAILY_CODES = ['daily_limit', 'personal_allowance_exhausted', 'shared_allowance_exhausted', 'personal_account_daily_limit', 'shared_account_daily_limit']
 const SHARED_CODES = ['shared_allowance_exhausted', 'shared_account_daily_limit']
@@ -56,32 +58,45 @@ function read(value: object, key: string): unknown {
   try { return Reflect.get(value, key) } catch { return undefined }
 }
 
-/** Codes, reasons and the refusal's retry time from known envelopes only. */
-function signals(error: unknown): { codes: Set<string>; retryAt: number | null } {
-  const codes = new Set<string>()
-  let retryAt: number | null = null
+/** A failure that was kept as text is an envelope as well. */
+function recorded(error: unknown): unknown {
+  if (typeof error !== 'string' || !error.trimStart().startsWith('{')) return error
+  try { return JSON.parse(error) as unknown } catch { return error }
+}
+
+/** Codes, reasons, the refusal's retry time and whether an answer came that could not be read, from known
+ * envelopes only. `said` is what the steps themselves gave as their reason. */
+function signals(error: unknown): { codes: Set<string>; retryAt: number | null; rejected: boolean; said: string } {
+  const codes = new Set<string>(), said = new Set<string>()
+  let retryAt: number | null = null, rejected = false
   const seen = new WeakSet<object>()
   const visit = (value: unknown, depth: number): void => {
     if (!value || typeof value !== 'object' || depth > 12 || seen.has(value)) return
     seen.add(value)
     if (Array.isArray(value)) { value.slice(0, 64).forEach(item => visit(item, depth + 1)); return }
-    for (const key of ['code', 'reason', 'status']) {
+    for (const key of ['code', 'reason', 'status', 'error_code']) {
       const code = read(value, key)
       if (typeof code === 'string' || typeof code === 'number') codes.add(String(code).toLowerCase())
     }
+    const reason = read(value, 'redacted_reason')
+    if (typeof reason === 'string') said.add(reason)
+    const validation = read(value, 'validation')
+    rejected ||= typeof validation === 'object' && validation !== null && typeof read(validation, 'stage') === 'string'
     const retry = read(value, 'retryAt')
     if (typeof retry === 'number' && Number.isFinite(retry)) retryAt = retry
     for (const key of ENVELOPES) visit(read(value, key), depth + 1)
   }
   visit(error, 0)
-  return { codes, retryAt }
+  return { codes, retryAt, rejected, said: [...said].join('\n') }
 }
 
 /** `now` is the caller's clock in epoch milliseconds: daily credits return at
  * the refusal's retry time, or at the next 00:00 UTC when only the sentence is known. */
-export function friendlyError(error: unknown, now: number): FriendlyError {
-  const text = typeof error === 'string' ? error : errorMessage(error)
-  const { codes, retryAt } = signals(error)
+export function friendlyError(failure: unknown, now: number): FriendlyError {
+  const error = recorded(failure)
+  const own = typeof failure === 'string' ? failure : errorMessage(failure)
+  const { codes, retryAt, rejected, said } = signals(error)
+  const text = said ? `${own}\n${said}` : own
   const has = (names: readonly string[]) => names.some(name => codes.has(name))
 
   if (has(DIAGNOSTICS_LIMIT_CODES)) return { kind: 'busy', level: 'passing', resetAt: null }
@@ -98,6 +113,6 @@ export function friendlyError(error: unknown, now: number): FriendlyError {
   if (STOPPED_TEXT.test(text)) return { kind: 'stopped', level: 'passing', resetAt: null }
   if (codes.has('connection_failed') || OFFLINE_TEXT.test(text)) return { kind: 'offline', level: 'needs-you', resetAt: null }
   if (has(['unknown_outcome', 'transport_failed', 'decode_failed']) || DROPPED_TEXT.test(text)) return { kind: 'dropped', level: 'passing', resetAt: null }
-  if (UNUSABLE_TEXT.test(text)) return { kind: 'unusable-answer', level: 'passing', resetAt: null }
-  return { kind: 'unknown', level: 'broke', resetAt: null, explanation: explanation(text) }
+  if (rejected || UNUSABLE_TEXT.test(text)) return { kind: 'unusable-answer', level: 'passing', resetAt: null }
+  return { kind: 'unknown', level: 'broke', resetAt: null, explanation: explanation(own) }
 }

@@ -1,4 +1,4 @@
-import type { Activation, Artifact, ConstantDisclosure, Contract, Definition, Port, Resource, Reuse, Shape, Source } from '../../generated/graph-contracts'
+import type { Activation,Artifact,ConstantDisclosure,Contract,Definition,Port,Resource,Reuse,Shape,Source } from '../../generated/graph-contracts'
 
 /// Structural projection of one exported executable artifact. It reads only the
 /// artifact, never a run, so the same artifact always yields the same view (G2)
@@ -213,17 +213,4 @@ export function projectGraph(snapshot: ArtifactSnapshot): GraphView {
   }
 }
 
-/// All operations inside a group, including nested groups' members.
-export function groupMembers(view: GraphView, group: string): string[] {
-  const entry = view.groups[group]
-  if (!entry) throw new Error(`Unknown composition group: ${group}`)
-  return sorted([...entry.members, ...entry.children.flatMap(child => groupMembers(view, child))])
-}
 
-/// The declared shape of a type contract. Every port contract an artifact uses
-/// must be declared in its types.
-export function shapeOf(view: GraphView, contract: Contract): Shape {
-  const shape = view.types[contract]
-  if (!shape) throw new Error(`Graph artifact does not declare the type ${contract}.`)
-  return shape
-}

@@ -103,16 +103,19 @@ body { padding: 16px; background: var(--sheet); }
 // ── Previews and icons: real components ─────────────────────────────────────
 mkdirSync(CACHE, { recursive: true });
 const bundled = join(CACHE, "previews.mjs");
-/// Vite's eager `import.meta.glob` (used for locale dictionaries) as static imports.
+/// Vite's `import.meta.glob` (used for locale dictionaries) as imports that are there at once.
 const viteGlob = {
   name: "vite-glob",
-  setup(plugin: { onLoad: Function }) {
+  setup(plugin: { onLoad: Function; onResolve: Function }) {
+    // Nothing is recorded in a preview, so the address of the recorder's own script is left empty.
+    plugin.onResolve({ filter: /\?worker&url$/ }, (file: { path: string }) => ({ path: file.path, namespace: "address" }));
+    plugin.onLoad({ filter: /.*/, namespace: "address" }, () => ({ contents: 'export default ""', loader: "js" }));
     plugin.onLoad({ filter: /\.tsx?$/ }, (file: { path: string }) => {
       const source = readFileSync(file.path, "utf8");
       if (!source.includes("import.meta.glob")) return undefined;
-      const contents = source.replace(/import\.meta\.glob(?:<[^>]*>)?\('\.\/([\w-]+)\/\*\.json', \{ eager: true, import: 'default' \}\)/g, (_, folder: string) => {
+      const contents = source.replace(/import\.meta\.glob(?:<[^>]*>)?\('\.\/([\w-]+)\/\*\.json', \{ import: 'default' \}\)/g, (_, folder: string) => {
         const entries = readdirSync(join(dirname(file.path), folder)).filter((name) => name.endsWith(".json"))
-          .map((name) => `${JSON.stringify(`./${folder}/${name}`)}: require(${JSON.stringify(`./${folder}/${name}`)})`);
+          .map((name) => `${JSON.stringify(`./${folder}/${name}`)}: async () => require(${JSON.stringify(`./${folder}/${name}`)})`);
         return `({ ${entries.join(", ")} })`;
       });
       return { contents, loader: file.path.endsWith("x") ? "tsx" : "ts", resolveDir: dirname(file.path) };
@@ -125,11 +128,11 @@ await build({
 });
 // Components read the document (UI direction, media queries) while rendering.
 const { JSDOM } = await import("jsdom");
-const dom = new JSDOM("<!doctype html><html lang='en'><body></body></html>", { pretendToBeVisual: true });
+const dom = new JSDOM("<!doctype html><html lang='en'><body></body></html>", { pretendToBeVisual: true, url: "http://localhost" });
 // jsdom has no layout, so every width query answers as the Full width the
 // previews are drawn at.
 Object.assign(dom.window, { matchMedia: (media: string) => ({ media, matches: false, addEventListener: () => {}, removeEventListener: () => {} }) });
-Object.assign(globalThis, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement });
+Object.assign(globalThis, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, localStorage: dom.window.localStorage, innerHeight: dom.window.innerHeight });
 const { render } = await import(pathToFileURL(resolve(bundled)).href + `?t=${Date.now()}`);
 const rendered = render() as { previews: { name: string; group: string; height: number; html: string }[]; icons: { name: string; svg: string }[] };
 const generatedCards = new Set<string>();

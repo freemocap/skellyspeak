@@ -26,7 +26,7 @@ use crate::updates as updater;
 
 use model::{
     AppError, Command, ConnectionConfig, ConnectionRoute, ErrorCode, HostedAccount, PersonaDetails,
-    ProfileSnapshot, Receipt, Result, Snapshot, StartupState,
+    ProfileSnapshot, Receipt, Result, StartupState,
 };
 use std::ops::{Deref, DerefMut};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -49,13 +49,17 @@ mod local_timing;
 mod native_reading;
 mod native_speech;
 mod native_transcription;
+mod readers;
 mod reading_results;
+mod resources;
 mod response_cache;
 mod scheduler;
+mod snapshot_reads;
 mod speech_results;
 mod startup;
 mod state;
 mod transcription_results;
+pub(crate) mod turn_timing;
 mod workflow;
 mod workspace_text;
 mod workspace_version;

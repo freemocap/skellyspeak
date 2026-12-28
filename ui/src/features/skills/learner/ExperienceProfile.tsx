@@ -22,8 +22,7 @@ export function ExperienceProfile({ snapshot, initialVariety, onInspect, selecte
         <option value="*">{tr('All varieties')}</option>
         {varieties.map(id => <option key={id} value={id}>{id || tr('Unspecified variety')}</option>)}
       </select></label>
-      <span>{tr('Skills with recorded experience')}: {tr.number(profile.used)} / {tr.number(profile.skills.length)} <InfoTip>{tr('Skill XP comes from evidence in your messages.')}</InfoTip></span>
-      <InfoTip>{tr('XP equals experience plus effort, with 1 XP per credited skill. Correctness, assistance, difficulty and novelty do not change the award. Unchanged retries add no credit.')}</InfoTip>
+      <span>{tr('Skills with recorded experience')}: {tr.number(profile.used)} / {tr.number(profile.skills.length)} <InfoTip>{tr('1 XP per credited skill, whatever the difficulty or help')}</InfoTip></span>
     </div>
     <div className="learner-model-table"><table>
       <thead><tr><th scope="col">{tr('Skill')}</th><th scope="col">{tr('Experience')}</th><th scope="col">{tr('Effort')}</th><th scope="col">XP</th></tr></thead>

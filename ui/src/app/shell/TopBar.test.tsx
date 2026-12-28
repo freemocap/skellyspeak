@@ -48,12 +48,12 @@ it('keeps the target language reachable, with Practice and Progress as destinati
   // The conversation list opens from the chat header; the theme is in Settings.
   expect(screen.queryByRole('button', {name:'Conversations'})).toBeNull()
   expect(screen.queryByRole('button', {name:/Switch to (dark|light) mode/})).toBeNull()
-  // World is home via the wordmark; Chat (legacy), Practice, and Progress follow
-  // the language in the one row the bar has at every width.
+  // World, Chat, Practice and Progress follow the language in the one row the bar
+  // has at every width; the wordmark leads to World as well.
   const destinations = screen.getByRole('navigation', {name:'Main navigation'})
-  expect(within(destinations).getAllByRole('button').map(button => button.textContent)).toEqual(['Chat', 'Practice', 'Progress'])
+  expect(within(destinations).getAllByRole('button').map(button => button.textContent)).toEqual(['World', 'Chat', 'Practice', 'Progress'])
   const following = (first: Element, second: Element) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
-  expect(following(screen.getByRole('button', {name:/SkellySpeak home/}), destinations)).toBe(true)
+  expect(following(screen.getByRole('button', {name:'SkellySpeak'}), destinations)).toBe(true)
   expect(following(screen.getByRole('button', {name:'Target language'}), destinations)).toBe(true)
   expect(following(destinations, screen.getByRole('button', {name:'More'}))).toBe(true)
   expect(within(destinations).getByRole('button', {name:'Progress'})).toHaveAttribute('aria-current', 'page')
@@ -68,7 +68,7 @@ it('disables language switching during a save or settings edit', () => {
   expect(screen.getByRole('button', {name:'Target language'})).toBeDisabled()
 })
 it('moves between the destinations, returns home from the wordmark and preserves secondary navigation', () => {
-  useNavigationStore.getState().setMode('review')
+  useNavigationStore.getState().openProgress('skills')
   render(<TopBar />)
   const destinations = screen.getByRole('navigation', {name:'Main navigation'})
   expect(within(destinations).getByRole('button', {name:'Practice'})).not.toHaveAttribute('aria-current')
@@ -76,9 +76,9 @@ it('moves between the destinations, returns home from the wordmark and preserves
   expect(useNavigationStore.getState()).toMatchObject({mode:'practice',page:'guided',practiceView:'drill',drillOpened:true})
   expect(within(destinations).getByRole('button', {name:'Practice'})).toHaveAttribute('aria-current', 'page')
   expect(within(destinations).getByRole('button', {name:'Progress'})).not.toHaveAttribute('aria-current')
-  fireEvent.click(screen.getByRole('button', {name:/SkellySpeak home/}))
+  fireEvent.click(screen.getByRole('button', {name:'SkellySpeak'}))
   expect(useNavigationStore.getState()).toMatchObject({page:'world'})
-  expect(within(destinations).queryByRole('button', {current:'page'})).toBeNull()
+  expect(within(destinations).getByRole('button', {current:'page'})).toHaveTextContent('World')
   fireEvent.click(screen.getByRole('button', {name:'More'}))
   expect(useNavigationStore.getState().overlay).toBe('more')
 })

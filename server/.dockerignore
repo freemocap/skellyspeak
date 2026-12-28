@@ -25,6 +25,7 @@ app/diagnostics/*
 !app/identity/auth_store.py
 !app/admission/__init__.py
 !app/admission/admission.py
+!app/admission/entry.py
 !app/admission/work_admission.py
 !app/inference/__init__.py
 !app/inference/grouped.py

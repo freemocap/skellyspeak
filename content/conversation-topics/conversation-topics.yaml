@@ -23,6 +23,8 @@
     ukrainian: Їжа та напої
     greek: Φαγητό και ποτό
     thai: อาหารและเครื่องดื่ม
+    bengali: খাওয়া-দাওয়া
+    urdu: کھانا پینا
   romanizations:
     arabic:ala-lc-arabic: aṭ-ṭaʿām wa-al-sharāb
     hindi:ala-lc-hindi: khānā-pīnā
@@ -35,6 +37,8 @@
     ukrainian:ala-lc-ukrainian: Ïz͡ha ta napoï
     greek:ala-lc-greek: Phagēto kai poto
     thai:paiboon: aa-hǎan lɛ́ krʉ̂ʉang-dʉ̀ʉm
+    bengali:ala-lc-bengali: "khāoẏā-dāoẏā"
+    urdu:ala-lc-urdu: "khānā pīnā"
   subject: You are serving at a café. Greet the learner and ask what they would like.
 - id: family
   glyph: 👪
@@ -60,6 +64,8 @@
     ukrainian: Твоя родина
     greek: Η οικογένειά σου
     thai: ครอบครัวของคุณ
+    bengali: আপনার পরিবার
+    urdu: آپ کا خاندان
   romanizations:
     arabic:ala-lc-arabic: ʿāʾilatuka
     hindi:ala-lc-hindi: āpkā parivār
@@ -72,6 +78,8 @@
     ukrainian:ala-lc-ukrainian: Tvoi͡a rodyna
     greek:ala-lc-greek: Hē oikogeneia sou
     thai:paiboon: krɔ̂ɔp-kruua kɔ̌ɔng kun
+    bengali:ala-lc-bengali: "āpanāra paribāra"
+    urdu:ala-lc-urdu: "āp kā k͟hāndān"
   subject: Ask about someone important to the learner. They may choose a friend or an invented person.
 - id: weekend
   glyph: 🌤️
@@ -97,6 +105,8 @@
     ukrainian: Плани на вихідні
     greek: Σχέδια για το Σαββατοκύριακο
     thai: แผนสำหรับวันหยุด
+    bengali: ছুটির দিনের পরিকল্পনা
+    urdu: چھٹی کے دن کے منصوبے
   romanizations:
     arabic:ala-lc-arabic: khuṭaṭ nihāyat al-usbūʿ
     hindi:ala-lc-hindi: saptāhānta kī yojanāeṁ
@@ -109,6 +119,8 @@
     ukrainian:ala-lc-ukrainian: Plany na vykhidni
     greek:ala-lc-greek: Schedia gia to Savvatokyriako
     thai:paiboon: pɛ̌ɛn sǎm-ràp wan yùt
+    bengali:ala-lc-bengali: "chuṭira dinera parikalpanā"
+    urdu:ala-lc-urdu: "chuṭṭī ke din ke manṣūbe"
   subject: Ask what the learner would like to do this weekend and share a plan of your own.
 - id: place
   glyph: 🗺️
@@ -134,6 +146,8 @@
     ukrainian: Місце, яке тобі подобається
     greek: Ένα μέρος που σου αρέσει
     thai: สถานที่ที่คุณชอบ
+    bengali: আপনার প্রিয় জায়গা
+    urdu: آپ کی پسندیدہ جگہ
   romanizations:
     arabic:ala-lc-arabic: makān tuḥibbuhu
     hindi:ala-lc-hindi: āpkī pasand kī jagah
@@ -146,6 +160,8 @@
     ukrainian:ala-lc-ukrainian: Mist͡se, i͡ake tobi podobai͡etʹsi͡a
     greek:ala-lc-greek: Hena meros pou sou aresei
     thai:paiboon: sà-tǎan-tîi tîi kun chɔ̂ɔp
+    bengali:ala-lc-bengali: "āpanāra priẏa jāẏagā"
+    urdu:ala-lc-urdu: "āp kī pasandīdah jagah"
   subject: Talk about a place the learner likes. Invite a small detail about it.
 - id: day
   glyph: ☀️
@@ -171,6 +187,8 @@
     ukrainian: Твій день
     greek: Η μέρα σου
     thai: วันของคุณ
+    bengali: আপনার দিন
+    urdu: آپ کا دن
   romanizations:
     arabic:ala-lc-arabic: yawmuka
     hindi:ala-lc-hindi: āpkā din
@@ -183,6 +201,8 @@
     ukrainian:ala-lc-ukrainian: Tviĭ denʹ
     greek:ala-lc-greek: Hē mera sou
     thai:paiboon: wan kɔ̌ɔng kun
+    bengali:ala-lc-bengali: "āpanāra dina"
+    urdu:ala-lc-urdu: "āp kā din"
   subject: Ask about something from the learner’s day. Keep the exchange open to their interests.
 - id: music
   glyph: 🎵
@@ -208,6 +228,8 @@
     ukrainian: Музика
     greek: Μουσική
     thai: ดนตรี
+    bengali: গান
+    urdu: موسیقی
   romanizations:
     arabic:ala-lc-arabic: al-mūsīqā
     hindi:ala-lc-hindi: saṅgīt
@@ -220,4 +242,6 @@
     ukrainian:ala-lc-ukrainian: Muzyka
     greek:ala-lc-greek: Mousikē
     thai:paiboon: don-dtrii
+    bengali:ala-lc-bengali: "gāna"
+    urdu:ala-lc-urdu: "mūsīqī"
   subject: Ask about music the learner enjoys and share a preference.

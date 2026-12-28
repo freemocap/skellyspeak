@@ -61,7 +61,7 @@ export function RunPicker({ turns, selectedTurn, following, elsewhere, hasOlder,
       </button>)}
       {hasOlder && <button type="button" className="ai-run-option" disabled={loadingOlder} onClick={onOlder}>{loadingOlder ? tr('Loading…') : tr('Older')}</button>}
       <p className="ai-run-group">{tr('Elsewhere in the app')}</p>
-      {!page && <button type="button" className="ai-run-option" disabled={busy} onClick={() => loadRuns(null)}>{busy ? tr('Loading…') : tr('Show runs from the rest of the app')}</button>}
+      {!page && <button type="button" className="ai-run-option" disabled={busy} onClick={() => loadRuns(null)}>{busy ? tr('Loading…') : tr('All runs of the app')}</button>}
       {page?.runs.map(entry => <button key={JSON.stringify([entry.engine, entry.run])} type="button" className="ai-run-option"
         aria-pressed={elsewhere?.kind === 'workspace' && elsewhere.entry.engine === entry.engine && elsewhere.entry.run === entry.run}
         onClick={() => choose(() => onElsewhere({ kind: 'workspace', entry }))}>{entry.kind} · {entry.run}</button>)}

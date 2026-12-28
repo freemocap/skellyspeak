@@ -51,7 +51,7 @@ export function NodePopover({ view, node, overlay, snapshot, timeline, preview, 
   const lane = timeline?.lanes[node] ?? null
   const spans = timeline?.attempts[node] ?? []
   return <DetailDialog title={name} onClose={onClose} size="wide" closeControl="content" className="ai-popover">
-    <header className="ai-popover-head">
+    <header className="ai-popover-head one-row">
       <h2>{name}</h2>
       {facts && <span className="ai-status-chip" data-tone={facts.tone}><span className="ai-dot" aria-hidden="true" />{dispositionWord(tr, facts.disposition)}</span>}
       <button type="button" className="ai-icon-button ai-popover-close" onClick={onClose} aria-label={tr('Close {value0}', { value0: name })}><ToolbarIcon name="close" size={17} /></button>
@@ -73,7 +73,6 @@ export function NodePopover({ view, node, overlay, snapshot, timeline, preview, 
 
     {snapshot && <section aria-labelledby="ai-evidence">
       <h3 id="ai-evidence">{tr('Response evidence')}</h3>
-      <p className="ai-popover-meta">{tr('Retained inputs, outputs and response metadata for this attempt.')}</p>
       <NativeAttemptDetails key={JSON.stringify([snapshot.engine, snapshot.run, node])} graph={snapshot} node={node} expanded />
     </section>}
 
@@ -123,7 +122,7 @@ export function NodePopover({ view, node, overlay, snapshot, timeline, preview, 
         {facts.attempts.map(attempt => {
           const span = spans.find(candidate => candidate.id === attempt.id)
           return <li key={attempt.id} className="ai-try" data-state={attempt.state}>
-            <span className="ai-try-head"><span className="ai-dot" aria-hidden="true" />{attemptWord(tr, attempt.state)}<span className="ai-try-id">#{attempt.id}</span></span>
+            <span className="ai-try-head one-row"><span className="ai-dot" aria-hidden="true" />{attemptWord(tr, attempt.state)}<span className="ai-try-id">#{attempt.id}</span></span>
             {span && timeline && <span className="ai-try-span">{tr('Revisions {value0}–{value1}', { value0: timeline.revisions[span.fromIndex], value1: timeline.revisions[span.toIndex] })}{span.openStart ? ` · ${tr('Started before the loaded history')}` : ''}</span>}
             {attempt.fault && <span className="ai-try-fault">{faultText(tr, attempt.fault)}</span>}
           </li>

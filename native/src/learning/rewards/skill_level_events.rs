@@ -242,7 +242,7 @@ pub(crate) fn claim(
     Ok(accepted)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn initialize_skill_level_events(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     target: String,
@@ -251,7 +251,7 @@ pub(crate) fn initialize_skill_level_events(
     initialize(&mut store, &target)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn claim_skill_level_events(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     target: String,

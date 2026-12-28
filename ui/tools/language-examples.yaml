@@ -1,0 +1,1166 @@
+# What is different about a language, shown in the language itself: for each remark of `survey-languages.ts` one
+# line or two, as [what is said, in Latin letters, what it means]. The meanings are texts of the interface and are
+# translated with it, so they come from a short list and are the same in every language (`EXAMPLES` in
+# ui/src/features/world/overland/Differences.tsx).
+#
+# A language that lists a remark here has it, whatever the atlas says, and `not` takes one away that is wrong. Every
+# line still needs a speaker's review.
+zh:
+  remarks:
+    pronouns-left-out: [[吃面包。, chī miànbāo., I eat bread.]]
+    tones: [[妈, mā, mother], [马, mǎ, horse]]
+    polite-you: [[你好吗？, 'nǐ hǎo ma?', 'How are you? (to a friend)'], [您好吗？, 'nín hǎo ma?', 'How are you? (politely)']]
+    question-word: [[这是面包吗？, 'zhè shì miànbāo ma?', 'Is this bread?']]
+    counting-words: [[三本书, sān běn shū, three books]]
+    two-wes: [[咱们, zánmen, 'we, and you too'], [我们, wǒmen, 'we, but not you']]
+hi:
+  remarks:
+    verb-last: [[नानबाई रोटी पकाता है।, nānabāī roṭī pakātā hai., The baker bakes the bread.]]
+    many-yous: [[तुम कैसे हो?, 'tuma kaise ho?', 'How are you? (to a friend)'], [आप कैसे हैं?, 'āpa kaise haiṃ?', 'How are you? (politely)']]
+    no-articles: [[रोटी गरम है।, roṭī garama hai., The bread is warm.]]
+    question-word: [[क्या यह रोटी है?, 'kyā yaha roṭī hai?', 'Is this bread?']]
+    in-comes-after: [[कैफ़े में, kaife meṃ, in the café]]
+    kinds-of-nouns: [[अच्छी रोटी, acchī roṭī, good bread], [अच्छा सूप, acchā sūpa, good soup]]
+    nouns-change: [[कमरा, kamarā, the room], [कमरे में, kamare meṃ, in the room]]
+es:
+  remarks:
+    verb-says-who: [[Como pan., null, I eat bread.], [Comes pan., null, You eat bread.]]
+    describing-after: [[pan caliente, null, warm bread]]
+    polite-you: [['¿Cómo estás?', null, 'How are you? (to a friend)'], ['¿Cómo está usted?', null, 'How are you? (politely)']]
+    kinds-of-nouns: [[el pan, null, the bread], [la sopa, null, the soup]]
+ar:
+  remarks:
+    verb-says-who: [[آكُلُ خُبْزًا., ākulu khubzan., I eat bread.], [تَأْكُلُ خُبْزًا., ta’kulu khubzan., You eat bread.]]
+    describing-after: [[خُبْزٌ سَاخِنٌ, khubzun sākhinun, warm bread]]
+    the-is-an-ending: [[خُبْز, khubz, bread], [الخُبْز, al-khubz, the bread]]
+    question-word: [[هَلْ هٰذَا خُبْزٌ؟, 'hal hādhā khubzun?', 'Is this bread?']]
+    kinds-of-nouns: [[خُبْزٌ جَيِّدٌ, khubzun jayyidun, good bread], [دَارٌ جَيِّدَةٌ, dārun jayyidatun, good house]]
+    nouns-change: [[هٰذَا كِتَابٌ., hādhā kitābun., This is a book.], [أَقْرَأُ كِتَابًا., aqra’u kitāban., I am reading a book.]]
+fr:
+  remarks:
+    describing-after: [[du pain chaud, null, warm bread]]
+    not-twice: [[Je ne mange pas., null, I am not eating.]]
+    polite-you: [['Comment vas-tu ?', null, 'How are you? (to a friend)'], ['Comment allez-vous ?', null, 'How are you? (politely)']]
+    question-word: [['Est-ce que c’est du pain ?', null, 'Is this bread?']]
+    kinds-of-nouns: [[le pain, null, the bread], [la soupe, null, the soup]]
+    twenties: [[quatre-vingts, null, eighty]]
+bn:
+  not: [kinds-of-nouns]
+  remarks:
+    verb-last: [[মা রুটি বানান।, mā ruṭi bānāna., Mother bakes bread.]]
+    many-yous: [[তুমি কেমন আছ?, 'tumi kemana ācha?', 'How are you? (to a friend)'], [আপনি কেমন আছেন?, 'āpani kemana āchena?', 'How are you? (politely)']]
+    the-is-an-ending: [[রুটি, ruṭi, bread], [রুটিটা, ruṭiṭā, the bread]]
+    question-word: [[এটা কি রুটি?, 'eṭā ki ruṭi?', 'Is this bread?']]
+    counting-words: [[তিনটা বই, tinaṭā bai, three books]]
+    nouns-change: [[আমার বন্ধু এখানে।, āmāra bandhu ekhāne., My friend is here.], [আমি আমার বন্ধুকে দেখছি।, āmi āmāra bandhuke dekhachi., I see my friend.]]
+pt:
+  not: [question-word]
+  remarks:
+    verb-says-who: [[Como pão., null, I eat bread.], [Comemos pão., null, We eat bread.]]
+    describing-after: [[pão quente, null, warm bread]]
+    polite-you: [['Como você está?', null, 'How are you? (to a friend)'], ['Como a senhora está?', null, 'How are you? (politely)']]
+    question-by-voice: [['Isto é pão?', null, 'Is this bread?']]
+    kinds-of-nouns: [[o pão, null, the bread], [a sopa, null, the soup]]
+ru:
+  not: [question-word]
+  remarks:
+    no-articles: [[Хлеб тёплый., Khleb tëplyĭ., The bread is warm.]]
+    polite-you: [['Как ты?', 'Kak ty?', 'How are you? (to a friend)'], ['Как вы?', 'Kak vy?', 'How are you? (politely)']]
+    question-by-voice: [['Это хлеб?', 'Ėto khleb?', 'Is this bread?']]
+    kinds-of-nouns: [[хороший хлеб, khoroshiĭ khleb, good bread], [хорошая книга, khoroshai͡a kniga, a good book]]
+    nouns-change: [[Пекарь здесь., Pekarʹ zdesʹ., The baker is here.], [Я вижу пекаря., I͡a vizhu pekari͡a., I see the baker.]]
+id:
+  remarks:
+    describing-after: [[roti hangat, null, warm bread]]
+    said-twice: [[buku, null, a book], [buku-buku, null, books]]
+    two-wes: [[kita, null, 'we, and you too'], [kami, null, 'we, but not you']]
+    no-you: [['Ini roti Ibu?', null, 'Is this your bread?']]
+    question-word: [['Apakah ini roti?', null, 'Is this bread?']]
+ur:
+  remarks:
+    verb-last: [[نانبائی روٹی پکاتا ہے۔, nānbāʼī roṭī pakātā hai., The baker bakes the bread.]]
+    many-yous: [[تم کیسے ہو؟, 'tum kaise ho?', 'How are you? (to a friend)'], [آپ کیسے ہیں؟, 'āp kaise hain̲?', 'How are you? (politely)']]
+    no-articles: [[روٹی گرم ہے۔, roṭī garm hai., The bread is warm.]]
+    question-word: [[کیا یہ روٹی ہے؟, 'kyā yih roṭī hai?', 'Is this bread?']]
+    in-comes-after: [[کیفے میں, kaife men̲, in the café]]
+    kinds-of-nouns: [[اچھی روٹی, acchī roṭī, good bread], [اچھا سوپ, acchā sūp, good soup]]
+    nouns-change: [[کمرہ, kamrah, the room], [کمرے میں, kamre men̲, in the room]]
+de:
+  remarks:
+    any-order: [[Der Bäcker backt heute Brot., null, The baker bakes bread today.], [Heute backt der Bäcker Brot., null, The baker bakes bread today.]]
+    polite-you: [['Wie geht es dir?', null, 'How are you? (to a friend)'], ['Wie geht es Ihnen?', null, 'How are you? (politely)']]
+    kinds-of-nouns: [[das Brot, null, the bread], [die Suppe, null, the soup]]
+    nouns-change: [[Der Bäcker ist hier., null, The baker is here.], [Ich sehe den Bäcker., null, I see the baker.]]
+ja:
+  not: [no-the, nouns-change]
+  remarks:
+    verb-last: [[パン屋さんがパンを焼く。, pan’ya-san ga pan o yaku., The baker bakes the bread.]]
+    pronouns-left-out: [[パンを食べます。, pan o tabemasu., I eat bread.]]
+    in-comes-after: [[カフェで, kafe de, in the café]]
+    question-word: [[これはパンですか。, kore wa pan desu ka., 'Is this bread?']]
+    not-in-the-verb: [[食べません。, tabemasen., I am not eating.]]
+    counting-words: [[三冊の本, sansatsu no hon, three books]]
+    no-you: [[田中さんのパンですか。, Tanaka-san no pan desu ka., 'Is this your bread?']]
+    tones: [[雨, áme, rain], [飴, amé, candy]]
+    no-articles: [[パンは温かいです。, pan wa atatakai desu., The bread is warm.]]
+ko:
+  remarks:
+    verb-last: [[제빵사가 빵을 굽습니다., jeppangsaga ppangeul gupseumnida., The baker bakes the bread.]]
+    pronouns-left-out: [[빵을 먹어요., ppangeul meogeoyo., I eat bread.]]
+    in-comes-after: [[카페에서, kapeeseo, in the café]]
+    no-you: [['선생님 빵이에요?', 'seonsaengnim ppangieyo?', 'Is this your bread?']]
+    counting-words: [[책 세 권, chaek se gwon, three books]]
+    no-articles: [[빵이 따뜻해요., ppangi ttatteuthaeyo., The bread is warm.]]
+    nouns-change: [[제빵사가 여기 있어요., jeppangsaga yeogi isseoyo., The baker is here.], [제빵사를 봐요., jeppangsareul bwayo., I see the baker.]]
+yue:
+  not: [no-the]
+  remarks:
+    tones: [[媽, maa1, mother], [馬, maa5, horse]]
+    counting-words: [[三本書, saam1 bun2 syu1, three books]]
+    question-word: [[呢個係咪麵包？, 'ni1 go3 hai6 mai6 min6 baau1?', 'Is this bread?']]
+    no-plural: [[兩個麵包, loeng5 go3 min6 baau1, two loaves of bread]]
+vi:
+  remarks:
+    tones: [[ma, null, ghost], [má, null, mother]]
+    describing-after: [[bánh mì nóng, null, warm bread]]
+    no-you: [['Bánh mì của chị à?', null, 'Is this your bread?']]
+    pronouns-left-out: [[Ăn bánh mì., null, I eat bread.]]
+    question-word: [['Đây có phải là bánh mì không?', null, 'Is this bread?']]
+    counting-words: [[ba quyển sách, null, three books]]
+it:
+  remarks:
+    verb-says-who: [[Mangio pane., null, I eat bread.], [Mangi pane., null, You eat bread.]]
+    describing-after: [[pane caldo, null, warm bread]]
+    polite-you: [['Come stai?', null, 'How are you? (to a friend)'], ['Come sta?', null, 'How are you? (politely)']]
+    question-by-voice: [['Questo è pane?', null, 'Is this bread?']]
+    kinds-of-nouns: [[il pane, null, the bread], [la zuppa, null, the soup]]
+tr:
+  remarks:
+    verb-last: [[Fırıncı ekmeği pişirir., null, The baker bakes the bread.]]
+    verb-says-who: [[Ekmek yiyorum., null, I eat bread.], [Ekmek yiyorsun., null, You eat bread.]]
+    in-comes-after: [[kafede, null, in the café]]
+    not-in-the-verb: [[Yemiyorum., null, I am not eating.]]
+    question-word: [['Bu ekmek mi?', null, 'Is this bread?']]
+    polite-you: [['Nasılsın?', null, 'How are you? (to a friend)'], ['Nasılsınız?', null, 'How are you? (politely)']]
+    no-the: [[Ekmek sıcak., null, The bread is warm.]]
+    nouns-change: [[Fırıncı burada., null, The baker is here.], [Fırıncıyı görüyorum., null, I see the baker.]]
+th:
+  remarks:
+    tones: [[ม้า, máa, horse], [หมา, mǎa, dog]]
+    describing-after: [[ขนมปังอุ่น, kà-nǒm-bpang ùn, warm bread]]
+    pronouns-left-out: [[กินขนมปัง, gin kà-nǒm-bpang, I eat bread.]]
+    question-word: [[นี่ขนมปังใช่ไหม, 'nîi kà-nǒm-bpang châi mǎi', 'Is this bread?']]
+    counting-words: [[หนังสือสามเล่ม, nǎng-sʉ̌ʉ sǎam lêm, three books]]
+    no-you: [[นี่ขนมปังของคุณครูใช่ไหม, 'nîi kà-nǒm-bpang kɔ̌ɔng kun-kruu châi mǎi', 'Is this your bread?']]
+    no-the: [[ขนมปังอุ่นอยู่, kà-nǒm-bpang ùn yùu, The bread is warm.]]
+el:
+  not: [question-word]
+  remarks:
+    verb-says-who: [[Τρώω ψωμί., Trōō psōmi., I eat bread.], [Τρως ψωμί., Trōs psōmi., You eat bread.]]
+    any-order: [[Ο φούρναρης ψήνει ψωμί σήμερα., Ho phournarēs psēnei psōmi sēmera., The baker bakes bread today.], [Σήμερα ψήνει ψωμί ο φούρναρης., Sēmera psēnei psōmi ho phournarēs., The baker bakes bread today.]]
+    polite-you: [[Τι κάνεις;, 'Ti kaneis?', 'How are you? (to a friend)'], [Τι κάνετε;, 'Ti kanete?', 'How are you? (politely)']]
+    question-by-voice: [[Αυτό είναι ψωμί;, 'Auto einai psōmi?', 'Is this bread?']]
+    kinds-of-nouns: [[το ψωμί, to psōmi, the bread], [η σούπα, hē soupa, the soup]]
+    nouns-change: [[Ο φούρναρης είναι εδώ., Ho phournarēs einai edō., The baker is here.], [Βλέπω τον φούρναρη., Vlepō ton phournarē., I see the baker.]]
+uk:
+  remarks:
+    no-articles: [[Хліб теплий., Khlib teplyĭ., The bread is warm.]]
+    question-word: [['Чи це хліб?', 'Chy t͡se khlib?', 'Is this bread?']]
+    kinds-of-nouns: [[добрий хліб, dobryĭ khlib, good bread], [добра книга, dobra knyha, a good book]]
+    nouns-change: [[Пекар тут., Pekar tut., The baker is here.], [Я бачу пекаря., I͡a bachu pekari͡a., I see the baker.]]
+ga:
+  remarks:
+    verb-first: [[Bácálann an báicéir an t-arán., null, The baker bakes the bread.]]
+    describing-after: [[arán te, null, warm bread]]
+    question-word: [['An arán é seo?', null, 'Is this bread?']]
+    twenties: [[ceithre scór, null, eighty]]
+    kinds-of-nouns: [[an t-arán, null, the bread], [an chathaoir, null, the chair]]
+    nouns-change: [[an báicéir, null, the baker], [arán an bháicéara, null, the baker’s bread]]
+ml:
+  remarks:
+    verb-last: [[ബേക്കർ റൊട്ടി ഉണ്ടാക്കുന്നു., bēkkar ṟoṭṭi uṇṭākkunnu., The baker bakes the bread.]]
+    pronouns-left-out: [[റൊട്ടി കഴിക്കുന്നു., ṟoṭṭi kaḻikkunnu., I eat bread.]]
+    question-word: [[ഇത് റൊട്ടിയാണോ?, 'it ṟoṭṭiyāṇō?', 'Is this bread?']]
+    not-in-the-verb: [[കഴിക്കുന്നില്ല., kaḻikkunnilla., I am not eating.]]
+    many-yous: [[നിനക്ക് സുഖമാണോ?, 'ninakk sukhamāṇō?', 'How are you? (to a friend)'], [നിങ്ങൾക്ക് സുഖമാണോ?, 'niṅṅaḷkk sukhamāṇō?', 'How are you? (politely)']]
+    nouns-change: [[ബേക്കർ ഇവിടെയുണ്ട്., bēkkar iviṭeyuṇṭ., The baker is here.], [ഞാൻ ബേക്കറെ കാണുന്നു., ñān bēkkaṟe kāṇunnu., I see the baker.]]
+en:
+  not: [kinds-of-nouns, nouns-change]
+  remarks:
+    do-asks: [['Do you like bread?', null, 'Do you like bread?']]
+    said-otherwise: [[though, null, null], [through, null, null], [tough, null, null]]
+    small-word-after: [[give, null, to give], [give up, null, to stop trying]]
+wuu:
+  remarks:
+    counting-words: [[三本书, se pen sy, three books]]
+    question-word: [[侬好伐？, 'non hau va?', 'How are you? (to a friend)']]
+nan:
+  remarks:
+    tones: [[湯, thng, soup], [糖, thn̂g, candy]]
+    counting-words: [[三本冊, saⁿ pún chheh, three books]]
+cdo:
+  remarks:
+    counting-words: [[三本書, săng buōng cṳ̆, three books]]
+hak:
+  remarks:
+    tones: [[湯, thông, soup], [糖, thòng, candy]]
+    counting-words: [[三本書, sâm pún sû, three books]]
+za:
+  remarks:
+    describing-after: [[ranz hung, null, big house]]
+    counting-words: [[sam bonj saw, null, three books]]
+    no-plural: [[song aen ranz, null, two houses]]
+hmn:
+  remarks:
+    tones: [[dej, null, water], [dev, null, dog]]
+    describing-after: [[tsev loj, null, big house]]
+    counting-words: [[ob lub tsev, null, two houses]]
+    question-word: [['Qhov no puas yog dej?', null, 'Is this water?']]
+bo:
+  remarks:
+    verb-last: [[ང་ཆུ་འཐུང་གི་ཡོད།, 'nga chu ''thung gi yod.', I drink water.]]
+    describing-after: [[ཁང་པ་ཆེན་པོ།, khang pa chen po, big house]]
+    question-word: [[འདི་ཆུ་རེད་པས།, '''di chu red pas?', 'Is this water?']]
+ug:
+  remarks:
+    verb-last: [[مەن سۇ ئىچىمەن., men su ichimen., I drink water.]]
+    not-in-the-verb: [[بىلمەيمەن., bilmeymen., I do not know.]]
+    nouns-change: [[ئۆي, öy, house], [ئۆيدە, öyde, in the house]]
+mn:
+  remarks:
+    verb-last: [[Би ус ууна., Bi us uuna., I drink water.]]
+    polite-you: [[чи, chi, you (to a friend)], [та, ta, you (politely)]]
+    question-word: [['Энэ ус уу?', 'Ene us uu?', 'Is this water?']]
+    not-in-the-verb: [[Мэдэхгүй., Medekhgüi., I do not know.]]
+    nouns-change: [[гэр, ger, house], [гэрт, gert, in the house]]
+    no-articles: [[Гэр том., Ger tom., The house is big.]]
+ryu:
+  remarks:
+    verb-last: [[わんねー水飲むん。, wannee mizi numun., I drink water.]]
+pa:
+  remarks:
+    verb-last: [[ਮੈਂ ਪਾਣੀ ਪੀਂਦਾ ਹਾਂ।, maiṃ pāṇī pīndā hāṃ., I drink water.]]
+    tones: [[ਕੋੜਾ, koṛā, whip], [ਘੋੜਾ, kòṛā, horse]]
+    polite-you: [[ਤੂੰ, tūṃ, you (to a friend)], [ਤੁਸੀਂ, tusīṃ, you (politely)]]
+    no-articles: [[ਘਰ ਵੱਡਾ ਹੈ।, ghar vaḍḍā hai., The house is big.]]
+    question-word: [['ਕੀ ਇਹ ਪਾਣੀ ਹੈ?', 'kī ih pāṇī hai?', 'Is this water?']]
+    in-comes-after: [[ਘਰ ਵਿੱਚ, ghar vicc, in the house]]
+    kinds-of-nouns: [[ਚੰਗੀ ਰੋਟੀ, caṅgī roṭī, good bread], [ਚੰਗਾ ਘਰ, caṅgā ghar, good house]]
+sd:
+  remarks:
+    verb-last: [[مان پاڻي پيئان ٿو., māṃ pāṇī pīāṃ tho., I drink water.]]
+    in-comes-after: [[گھر ۾, ghar meṃ, in the house]]
+    kinds-of-nouns: [[سٺي ماني, suṭhī mānī, good bread], [سٺو گھر, suṭho ghar, good house]]
+gu:
+  remarks:
+    verb-last: [[હું પાણી પીઉં છું., huṃ pāṇī pīuṃ chuṃ., I drink water.]]
+    question-by-voice: [['આ પાણી છે?', 'ā pāṇī che?', 'Is this water?']]
+    in-comes-after: [[ઘરમાં, gharmāṃ, in the house]]
+    kinds-of-nouns: [[મોટું ઘર, moṭuṃ ghar, big house], [મોટો કૂતરો, moṭo kūtro, big dog]]
+mr:
+  remarks:
+    verb-last: [[मी पाणी पितो., mī pāṇī pito., I drink water.]]
+    many-yous: [[तू, tū, you (to a friend)], [तुम्ही, tumhī, you (politely)]]
+    no-articles: [[घर मोठे आहे., ghar moṭhe āhe., The house is big.]]
+    question-word: [['हे पाणी आहे का?', 'he pāṇī āhe kā?', 'Is this water?']]
+    kinds-of-nouns: [[मोठे घर, moṭhe ghar, big house], [मोठा कुत्रा, moṭhā kutrā, big dog]]
+    nouns-change: [[घर, ghar, house], [घरात, gharāt, in the house]]
+kok:
+  remarks:
+    verb-last: [[हांव उदक पितां., hāṃv udak pitāṃ., I drink water.]]
+kn:
+  remarks:
+    verb-last: [[ನಾನು ನೀರು ಕುಡಿಯುತ್ತೇನೆ., nānu nīru kuḍiyuttēne., I drink water.]]
+    verb-says-who: [[ನೀರು ಕುಡಿಯುತ್ತೇನೆ., nīru kuḍiyuttēne., I drink water.], [ನೀರು ಕುಡಿಯುತ್ತೀಯ., nīru kuḍiyuttīya., You drink water.]]
+    many-yous: [[ನೀನು, nīnu, you (to a friend)], [ನೀವು, nīvu, you (politely)]]
+    question-word: [['ಇದು ನೀರಾ?', 'idu nīrā?', 'Is this water?']]
+    not-in-the-verb: [[ಗೊತ್ತಿಲ್ಲ., gottilla., I do not know.]]
+    nouns-change: [[ಮನೆ, mane, house], [ಮನೆಯಲ್ಲಿ, maneyalli, in the house]]
+te:
+  remarks:
+    verb-last: [[నేను నీళ్ళు తాగుతాను., nēnu nīḷḷu tāgutānu., I drink water.]]
+    in-comes-after: [[ఇంట్లో, iṇṭlō, in the house]]
+    not-in-the-verb: [[తెలియదు., teliyadu., I do not know.]]
+ta:
+  remarks:
+    verb-last: [[நான் தண்ணீர் குடிக்கிறேன்., nāṉ taṇṇīr kuṭikkiṟēṉ., I drink water.]]
+    many-yous: [[நீ, nī, you (to a friend)], [நீங்கள், nīṅkaḷ, you (politely)]]
+    not-in-the-verb: [[தெரியாது., teriyātu., I do not know.]]
+    nouns-change: [[வீடு, vīṭu, house], [வீட்டில், vīṭṭil, in the house]]
+or:
+  remarks:
+    verb-last: [[ମୁଁ ପାଣି ପିଏ।, muṁ pāṇi pie., I drink water.]]
+    the-is-an-ending: [[ଘର, ghara, house], [ଘରଟି, gharaṭi, the house]]
+    question-word: [['ଏହା ପାଣି କି?', 'ehā pāṇi ki?', 'Is this water?']]
+as:
+  remarks:
+    verb-last: [[মই পানী খাওঁ।, moi pani khaü̃., I drink water.]]
+    counting-words: [[তিনিখন কিতাপ, tinikhon kitap, three books]]
+    not-in-the-verb: [[মই নাজানোঁ।, moi nazanü̃., I do not know.]]
+ne:
+  remarks:
+    verb-last: [[म पानी पिउँछु।, ma pānī piũchu., I drink water.]]
+    many-yous: [[तिमी, timī, you (to a friend)], [तपाईं, tapāīṃ, you (politely)]]
+    question-word: [['के यो पानी हो?', 'ke yo pānī ho?', 'Is this water?']]
+    in-comes-after: [[घरमा, gharmā, in the house]]
+mai:
+  remarks:
+    verb-last: [[हम पानि पीबैत छी।, ham pāni pībait chī., I drink water.]]
+    in-comes-after: [[घरमे, gharme, in the house]]
+bho:
+  remarks:
+    verb-last: [[हम पानी पियत बानी।, ham pānī piyat bānī., I drink water.]]
+    question-word: [['का ई पानी ह?', 'kā ī pānī ha?', 'Is this water?']]
+    in-comes-after: [[घर में, ghar meṃ, in the house]]
+si:
+  remarks:
+    verb-last: [[මම වතුර බොනවා., mama vatura bonavā., I drink water.]]
+    many-yous: [[ඔයා, oyā, you (to a friend)], [ඔබ, oba, you (politely)]]
+    in-comes-after: [[ගේ ඇතුළේ, gē ætuḷē, in the house]]
+dv:
+  remarks:
+    not-in-the-verb: [[ނޭނގެ., nēnge., I do not know.]]
+    nouns-change: [[ގެ, ge, house], [ގޭގައި, gēgai, in the house]]
+mni:
+  remarks:
+    nouns-change: [[ꯌꯨꯝ, yum, house], [ꯌꯨꯝꯗ, yumda, in the house]]
+lus:
+  remarks:
+    verb-last: [[Tui ka in., null, I drink water.]]
+    describing-after: [[in lian, null, big house]]
+    question-word: [['Hei hi tui a ni em?', null, 'Is this water?']]
+    in-comes-after: [[in chhungah, null, in the house]]
+kha:
+  remarks:
+    kinds-of-nouns: [[u ksew, null, the dog], [ka ïing, null, the house]]
+    polite-you: [[me, null, you (to a friend)], [phi, null, you (politely)]]
+lo:
+  remarks:
+    describing-after: [[ເຮືອນໃຫຍ່, hư̄an nyai, big house]]
+    question-word: [['ນີ້ແມ່ນນ້ຳບໍ?', 'nī mǣn nam bǭ?', 'Is this water?']]
+    counting-words: [[ໝາສອງໂຕ, mā sǭng tō, two dogs]]
+km:
+  remarks:
+    describing-after: [[ផ្ទះធំ, phteăh thum, big house]]
+    question-word: [['តើនេះជាទឹកទេ?', 'taeu nih chéa tœ̆k té?', 'Is this water?']]
+my:
+  remarks:
+    verb-last: [[ကျွန်တော် ရေ သောက်တယ်။, kyunnaw yei thauk-te., I drink water.]]
+    describing-after: [[အိမ်ကြီး, ein-gyi, big house]]
+    counting-words: [[ခွေးနှစ်ကောင်, hkwei hna-kaung, two dogs]]
+    in-comes-after: [[အိမ်ထဲမှာ, ein-hte-hma, in the house]]
+    not-twice: [[မသိဘူး။, ma-thi-bu., I do not know.]]
+kac:
+  remarks:
+    verb-last: [[Ngai hka lu nngai., null, I drink water.]]
+    describing-after: [[nta kaba, null, big house]]
+ms:
+  remarks:
+    describing-after: [[rumah besar, null, big house]]
+    counting-words: [[tiga buah buku, null, three books]]
+    said-twice: [[buku-buku, null, books]]
+    question-word: [['Adakah ini air?', null, 'Is this water?']]
+iba:
+  remarks:
+    describing-after: [[rumah besai, null, big house]]
+ace:
+  remarks:
+    describing-after: [[rumoh rayeuk, null, big house]]
+btk:
+  remarks:
+    describing-after: [[jabu na balga, null, big house]]
+    two-wes: [[hita, null, 'we, and you too'], [hami, null, 'we, but not you']]
+min:
+  remarks:
+    describing-after: [[rumah gadang, null, big house]]
+su:
+  remarks:
+    describing-after: [[imah gedé, null, big house]]
+    said-twice: [[imah-imah, null, houses]]
+    question-word: [['Naha ieu cai?', null, 'Is this water?']]
+jv:
+  remarks:
+    describing-after: [[omah gedhé, null, big house]]
+    many-yous: [[kowé, null, you (to a friend)], [panjenengan, null, you (politely)]]
+bug:
+  remarks:
+    describing-after: [[bola loppo, null, big house]]
+xmm:
+  remarks:
+    describing-after: [[ruma basar, null, big house]]
+tet:
+  remarks:
+    describing-after: [[uma boot, null, big house]]
+    polite-you: [[ó, null, you (to a friend)], [Ita, null, you (politely)]]
+    question-word: [['Ne’e bee ka lae?', null, 'Is this water?']]
+fil:
+  remarks:
+    verb-first: [[Umiinom ako ng tubig., null, I drink water.]]
+    many-yous: [[ikaw, null, you (to a friend)], [kayo, null, you (politely)]]
+    question-word: [['Tubig ba ito?', null, 'Is this water?']]
+    two-wes: [[tayo, null, 'we, and you too'], [kami, null, 'we, but not you']]
+ilo:
+  remarks:
+    verb-first: [[Uminumak iti danum., null, I drink water.]]
+    two-wes: [[datayo, null, 'we, and you too'], [dakami, null, 'we, but not you']]
+ceb:
+  remarks:
+    verb-first: [[Moinom ko og tubig., null, I drink water.]]
+    two-wes: [[kita, null, 'we, and you too'], [kami, null, 'we, but not you']]
+hil:
+  remarks:
+    verb-first: [[Nagainom ako sang tubig., null, I drink water.]]
+    question-word: [['Tubig bala ini?', null, 'Is this water?']]
+fj:
+  not: [no-articles]
+  remarks:
+    describing-after: [[vale levu, null, big house]]
+    polite-you: [[iko, null, you (to a friend)], [kemuni, null, you (politely)]]
+    two-wes: [[keda, null, 'we, and you too'], [keimami, null, 'we, but not you']]
+hif:
+  remarks:
+    verb-last: [[Ham paani peet hai., null, I drink water.]]
+sm:
+  remarks:
+    describing-after: [[fale tele, null, big house]]
+to:
+  remarks:
+    describing-after: [[fale lahi, null, big house]]
+ty:
+  remarks:
+    verb-first: [[Te inu nei au i te pape., null, I drink water.]]
+    describing-after: [[fare rahi, null, big house]]
+    question-word: [['E pape ānei teie?', null, 'Is this water?']]
+haw:
+  remarks:
+    verb-first: [[Inu au i ka wai., null, I drink water.]]
+    describing-after: [[hale nui, null, big house]]
+    two-wes: [[kākou, null, 'we, and you too'], [mākou, null, 'we, but not you']]
+mi:
+  remarks:
+    verb-first: [[Kei te inu wai ahau., null, I drink water.]]
+    describing-after: [[whare nui, null, big house]]
+    question-by-voice: [['He wai tēnei?', null, 'Is this water?']]
+    two-wes: [[tātou, null, 'we, and you too'], [mātou, null, 'we, but not you']]
+pjt:
+  remarks:
+    describing-after: [[papa puḻka, null, big dog]]
+    nouns-change: [[wali, null, house], [walingka, null, in the house]]
+wbp:
+  remarks:
+    describing-after: [[maliki wiri, null, big dog]]
+aer:
+  remarks:
+    describing-after: [[akngwelye kngerre, null, big dog]]
+nv:
+  remarks:
+    verb-last: [[Tó yishdlą́., null, I drink water.]]
+    verb-says-who: [[Tó yishdlą́., null, I drink water.], [Tó nidlą́., null, You drink water.]]
+    tones: [[azeeʼ, null, medicine], [azééʼ, null, mouth]]
+    question-word: [['Díísh tó átʼé?', null, 'Is this water?']]
+    in-comes-after: [[hooghan góneʼ, null, in the house]]
+cr:
+  remarks:
+    question-word: [['Nipiy cî ôma?', null, 'Is this water?']]
+    two-wes: [[kiyânaw, null, 'we, and you too'], [niyanân, null, 'we, but not you']]
+    kinds-of-nouns: [[atimwak, null, dogs], [wâskahikana, null, houses]]
+oj:
+  remarks:
+    question-word: [['Nibi na oʼow?', null, 'Is this water?']]
+    two-wes: [[giinawind, null, 'we, and you too'], [niinawind, null, 'we, but not you']]
+    kinds-of-nouns: [[animoshag, null, dogs], [waakaaʼiganan, null, houses]]
+iu:
+  remarks:
+    whole-sentence-words: [[ᖃᖓᑕᓲᒃᑯᕕᒻᒨᕆᐊᖃᓛᖅᑐᖓ, qangatasuukkuvimmuuriaqalaaqtunga, I will have to go to the airport.]]
+    nouns-change: [[ᐃᒡᓗ, iglu, house], [ᐃᒡᓗᒥ, iglumi, in the house]]
+kl:
+  remarks:
+    whole-sentence-words: [[Neqitorpunga., null, I eat meat.]]
+    verb-says-who: [[Imerpunga., null, I drink.], [Imerputit., null, You drink.]]
+    describing-after: [[illu angisooq, null, big house]]
+    nouns-change: [[illu, null, house], [illumi, null, in the house]]
+esu:
+  remarks:
+    whole-sentence-words: [[Mertua., null, I drink water.]]
+    verb-says-who: [[Mertua., null, I drink water.], [Mertuten., null, You drink water.]]
+    nouns-change: [[ena, null, house], [enemi, null, in the house]]
+ik:
+  remarks:
+    nouns-change: [[iglu, null, house], [iglumi, null, in the house]]
+lkt:
+  remarks:
+    verb-last: [[Mní blatké., null, I drink water.]]
+    verb-says-who: [[Mní blatké., null, I drink water.], [Mní latké., null, You drink water.]]
+    describing-after: [[thípi tȟáŋka, null, big house]]
+    question-word: [['Lé mní he?', null, 'Is this water?']]
+chr:
+  remarks:
+    question-word: [['ᎣᏏᏉᏧ?', 'osigwotsu?', 'How are you? (to a friend)']]
+nah:
+  not: [describing-after]
+  remarks:
+    whole-sentence-words: [[Niatli., null, I drink water.]]
+    verb-says-who: [[Niatli., null, I drink water.], [Tiatli., null, You drink water.]]
+    many-yous: [[tehhuatl, null, you (to a friend)], [tehhuatzin, null, you (politely)]]
+yua:
+  remarks:
+    counting-words: [[óox pꞌéel áanalteꞌ, null, three books], [kaꞌatúul peekꞌ, null, two dogs]]
+    twenties: [[kaꞌa kꞌaal, null, forty]]
+tzo:
+  remarks:
+    verb-first: [[Chkuchꞌ voꞌ., null, I drink water.]]
+cak:
+  remarks:
+    not-twice: [[Man wetaman ta., null, I do not know.]]
+miq:
+  remarks:
+    verb-last: [[Yang lî disna., null, I drink water.]]
+    describing-after: [[utla tara, null, big house]]
+    in-comes-after: [[utla bilara, null, in the house]]
+cuk:
+  remarks:
+    describing-after: [[nega dummad, null, big house]]
+qu:
+  remarks:
+    verb-last: [[Ñuqa yakuta upyani., null, I drink water.]]
+    verb-says-who: [[Yakuta upyani., null, I drink water.], [Yakuta upyanki., null, You drink water.]]
+    question-word: [['Kayqa yakuchu?', null, 'Is this water?']]
+    nouns-change: [[wasi, null, house], [wasipi, null, in the house]]
+    no-articles: [[Wasiqa hatunmi., null, The house is big.]]
+ay:
+  remarks:
+    verb-last: [[Nayax um umtwa., null, I drink water.]]
+    verb-says-who: [[Um umtwa., null, I drink water.], [Um umtawa., null, You drink water.]]
+    question-word: [['Akax umati?', null, 'Is this water?']]
+    nouns-change: [[uta, null, house], [utana, null, in the house]]
+gn:
+  remarks:
+    whole-sentence-words: [[Hayꞌu., null, I drink water.]]
+    verb-says-who: [[Hayꞌu., null, I drink water.], [Reyꞌu., null, You drink water.]]
+    describing-after: [[óga guasu, null, big house]]
+    question-word: [['Y piko kóva?', null, 'Is this water?']]
+    in-comes-after: [[ógape, null, in the house]]
+    two-wes: [[ñande, null, 'we, and you too'], [ore, null, 'we, but not you']]
+    not-twice: [[Ndaikuaái., null, I do not know.]]
+arn:
+  remarks:
+    verb-says-who: [[Pütokon., null, I drink water.], [Pütokoymi., null, You drink water.]]
+    not-in-the-verb: [[Kimlan., null, I do not know.]]
+    in-comes-after: [[ruka mew, null, in the house]]
+shp:
+  remarks:
+    nouns-change: [[xobo, null, house], [xobonko, null, in the house]]
+guc:
+  remarks:
+    verb-first: [[Asüshi taya wüin., null, I drink water.]]
+jiv:
+  remarks:
+    verb-last: [[Wi entsan umajai., null, I drink water.]]
+    not-in-the-verb: [[Nekatsjai., null, I do not know.]]
+    nouns-change: [[jea, null, house], [jeanam, null, in the house]]
+nl:
+  not: [any-order, nouns-change]
+  remarks:
+    polite-you: [['Hoe gaat het met je?', null, 'How are you? (to a friend)'], ['Hoe gaat het met u?', null, 'How are you? (politely)']]
+    kinds-of-nouns: [[het brood, null, the bread], [de soep, null, the soup]]
+ca:
+  remarks:
+    verb-says-who: [[Bec aigua., null, I drink water.], [Beus aigua., null, You drink water.]]
+    describing-after: [[pa calent, null, warm bread]]
+    kinds-of-nouns: [[el pa, null, the bread], [la sopa, null, the soup]]
+eu:
+  not: [whole-sentence-words]
+  remarks:
+    verb-last: [[Nik ura edaten dut., null, I drink water.]]
+    verb-says-who: [[Ura edaten dut., null, I drink water.], [Ura edaten duzu., null, You drink water.]]
+    describing-after: [[etxe handia, null, big house]]
+    polite-you: [[hi, null, you (to a friend)], [zu, null, you (politely)]]
+    question-word: [['Ura al da hau?', null, 'Is this water?']]
+    twenties: [[laurogei, null, eighty]]
+    nouns-change: [[etxea, null, the house], [etxean, null, in the house]]
+oc:
+  remarks:
+    kinds-of-nouns: [[lo pan, null, the bread], [la sopa, null, the soup]]
+    describing-after: [[pan caud, null, warm bread]]
+br:
+  remarks:
+    describing-after: [[ti bras, null, big house]]
+    polite-you: [[te, null, you (to a friend)], [cʼhwi, null, you (politely)]]
+    question-word: [['Daoust ha dour eo an dra-mañ?', null, 'Is this water?']]
+    not-twice: [[Nʼouzon ket., null, I do not know.]]
+    twenties: [[pevar-ugent, null, eighty]]
+cy:
+  remarks:
+    verb-first: [[Dw iʼn yfed dŵr., null, I drink water.]]
+    describing-after: [[tŷ mawr, null, big house]]
+    polite-you: [[ti, null, you (to a friend)], [chi, null, you (politely)]]
+    question-word: [['Ai dŵr ydy hwn?', null, 'Is this water?']]
+    twenties: [[pedwar ugain, null, eighty]]
+gd:
+  remarks:
+    verb-first: [[Tha mi ag òl uisge., null, I drink water.]]
+    describing-after: [[taigh mòr, null, big house]]
+    polite-you: [[thu, null, you (to a friend)], [sibh, null, you (politely)]]
+fy:
+  not: [any-order]
+  remarks:
+    kinds-of-nouns: [[it brea, null, the bread], [de hûn, null, the dog]]
+lb:
+  remarks:
+    kinds-of-nouns: [[den Hond, null, the dog], [dʼHaus, null, the house]]
+sc:
+  remarks:
+    describing-after: [[domo manna, null, big house]]
+mt:
+  remarks:
+    describing-after: [[dar kbira, null, big house]]
+    kinds-of-nouns: [[dar kbira, null, big house], [kelb kbir, null, big dog]]
+da:
+  remarks:
+    the-is-an-ending: [[hus, null, house], [huset, null, the house]]
+    kinds-of-nouns: [[huset, null, the house], [hunden, null, the dog]]
+    twenties: [[firs, null, eighty]]
+    polite-you: [[du, null, you (to a friend)], [De, null, you (politely)]]
+no:
+  not: [nouns-change]
+  remarks:
+    tones: [[bønder, null, farmers], [bønner, null, beans]]
+    the-is-an-ending: [[hus, null, house], [huset, null, the house]]
+    kinds-of-nouns: [[huset, null, the house], [hunden, null, the dog]]
+    polite-you: [[du, null, you (to a friend)], [De, null, you (politely)]]
+sv:
+  not: [nouns-change]
+  remarks:
+    the-is-an-ending: [[hus, null, house], [huset, null, the house]]
+    kinds-of-nouns: [[huset, null, the house], [hunden, null, the dog]]
+    polite-you: [[du, null, you (to a friend)], [ni, null, you (politely)]]
+se:
+  remarks:
+    question-word: [['Leago dát čáhci?', null, 'Is this water?']]
+    no-articles: [[Viessu lea stuoris., null, The house is big.]]
+    nouns-change: [[viessu, null, house], [viesus, null, in the house]]
+fi:
+  remarks:
+    question-word: [['Onko tämä vettä?', null, 'Is this water?']]
+    polite-you: [[sinä, null, you (to a friend)], [te, null, you (politely)]]
+    no-articles: [[Talo on iso., null, The house is big.]]
+    nouns-change: [[talo, null, house], [talossa, null, in the house]]
+et:
+  remarks:
+    verb-says-who: [[Joon vett., null, I drink water.], [Jood vett., null, You drink water.]]
+    question-word: [['Kas see on vesi?', null, 'Is this water?']]
+    no-articles: [[Maja on suur., null, The house is big.]]
+    nouns-change: [[maja, null, house], [majas, null, in the house]]
+lv:
+  not: [tones]
+  remarks:
+    question-word: [['Vai tas ir ūdens?', null, 'Is this water?']]
+    polite-you: [[tu, null, you (to a friend)], [jūs, null, you (politely)]]
+    not-in-the-verb: [[Nezinu., null, I do not know.]]
+    kinds-of-nouns: [[liela māja, null, big house], [liels suns, null, big dog]]
+    nouns-change: [[māja, null, house], [mājā, null, in the house]]
+lt:
+  remarks:
+    verb-says-who: [[Geriu vandenį., null, I drink water.], [Geri vandenį., null, You drink water.]]
+    many-yous: [[tu, null, you (to a friend)], [jūs, null, you (politely)]]
+    question-word: [['Ar tai vanduo?', null, 'Is this water?']]
+    not-in-the-verb: [[Nežinau., null, I do not know.]]
+    kinds-of-nouns: [[gera duona, null, good bread], [geras namas, null, good house]]
+    nouns-change: [[namas, null, house], [name, null, in the house]]
+    no-articles: [[Namas yra didelis., null, The house is big.]]
+is:
+  remarks:
+    the-is-an-ending: [[hús, null, house], [húsið, null, the house]]
+    kinds-of-nouns: [[stórt hús, null, big house], [stór hundur, null, big dog]]
+    nouns-change: [[húsið, null, the house], [í húsinu, null, in the house]]
+fo:
+  remarks:
+    kinds-of-nouns: [[stórt hús, null, big house], [stórur hundur, null, big dog]]
+    nouns-change: [[húsið, null, the house], [í húsinum, null, in the house]]
+pl:
+  remarks:
+    verb-says-who: [[Piję wodę., null, I drink water.], [Pijesz wodę., null, You drink water.]]
+    polite-you: [[ty, null, you (to a friend)], ['pan, pani', null, you (politely)]]
+    question-word: [['Czy to jest woda?', null, 'Is this water?']]
+    kinds-of-nouns: [[dobry chleb, null, good bread], [dobra zupa, null, good soup]]
+    nouns-change: [[dom, null, house], [w domu, null, in the house]]
+    no-articles: [[Dom jest duży., null, The house is big.]]
+cs:
+  remarks:
+    verb-says-who: [[Piju vodu., null, I drink water.], [Piješ vodu., null, You drink water.]]
+    polite-you: [[ty, null, you (to a friend)], [vy, null, you (politely)]]
+    not-in-the-verb: [[Nevím., null, I do not know.]]
+    kinds-of-nouns: [[dobrý chléb, null, good bread], [dobrá polévka, null, good soup]]
+    nouns-change: [[dům, null, house], [v domě, null, in the house]]
+    no-articles: [[Dům je velký., null, The house is big.]]
+sk:
+  remarks:
+    verb-says-who: [[Pijem vodu., null, I drink water.], [Piješ vodu., null, You drink water.]]
+    polite-you: [[ty, null, you (to a friend)], [vy, null, you (politely)]]
+    not-in-the-verb: [[Neviem., null, I do not know.]]
+    kinds-of-nouns: [[dobrý chlieb, null, good bread], [dobrá polievka, null, good soup]]
+    nouns-change: [[dom, null, house], [v dome, null, in the house]]
+hu:
+  remarks:
+    verb-says-who: [[Vizet iszom., null, I drink water.], [Vizet iszol., null, You drink water.]]
+    many-yous: [[te, null, you (to a friend)], [ön, null, you (politely)]]
+    nouns-change: [[ház, null, house], [házban, null, in the house]]
+sl:
+  remarks:
+    verb-says-who: [[Pijem vodo., null, I drink water.], [Piješ vodo., null, You drink water.]]
+    polite-you: [[ti, null, you (to a friend)], [vi, null, you (politely)]]
+    question-word: [['Ali je to voda?', null, 'Is this water?']]
+    kinds-of-nouns: [[dober kruh, null, good bread], [dobra juha, null, good soup]]
+    nouns-change: [[hiša, null, house], [v hiši, null, in the house]]
+hr:
+  remarks:
+    verb-says-who: [[Pijem vodu., null, I drink water.], [Piješ vodu., null, You drink water.]]
+    polite-you: [[ti, null, you (to a friend)], [vi, null, you (politely)]]
+    question-word: [['Je li to voda?', null, 'Is this water?']]
+    kinds-of-nouns: [[dobar kruh, null, good bread], [dobra juha, null, good soup]]
+    nouns-change: [[kuća, null, house], [u kući, null, in the house]]
+    no-articles: [[Kuća je velika., null, The house is big.]]
+sq:
+  remarks:
+    verb-says-who: [[Shoh një qen., null, I see a dog.], [Sheh një qen., null, You see a dog.]]
+    describing-after: [[shtëpi e madhe, null, big house]]
+    the-is-an-ending: [[bukë, null, bread], [buka, null, the bread]]
+    question-word: [['A është ky ujë?', null, 'Is this water?']]
+    kinds-of-nouns: [[shtëpi e madhe, null, big house], [qen i madh, null, big dog]]
+mk:
+  remarks:
+    the-is-an-ending: [[куќа, kukja, house], [куќата, kukjata, the house]]
+    question-word: [['Дали е ова вода?', 'Dali e ova voda?', 'Is this water?']]
+    kinds-of-nouns: [[добар леб, dobar leb, good bread], [добра супа, dobra supa, good soup]]
+bg:
+  not: [nouns-change]
+  remarks:
+    verb-says-who: [[Пия вода., Piya voda., I drink water.], [Пиеш вода., Piesh voda., You drink water.]]
+    the-is-an-ending: [[къща, kashta, house], [къщата, kashtata, the house]]
+    question-word: [['Това вода ли е?', 'Tova voda li e?', 'Is this water?']]
+    kinds-of-nouns: [[добър хляб, dobar hlyab, good bread], [добра супа, dobra supa, good soup]]
+ro:
+  remarks:
+    verb-says-who: [[Beau apă., null, I drink water.], [Bei apă., null, You drink water.]]
+    describing-after: [[pâine caldă, null, warm bread]]
+    many-yous: [[tu, null, you (to a friend)], [dumneavoastră, null, you (politely)]]
+    the-is-an-ending: [[pâine, null, bread], [pâinea, null, the bread]]
+    question-by-voice: [['Aceasta e pâine?', null, 'Is this bread?']]
+be:
+  remarks:
+    verb-says-who: [[П’ю ваду., P’ju vadu., I drink water.], [П’еш ваду., P’ješ vadu., You drink water.]]
+    question-word: [['Ці гэта вада?', 'Ci heta vada?', 'Is this water?']]
+    kinds-of-nouns: [[добры хлеб, dobry chlieb, good bread], [добрая вада, dobraja vada, good water]]
+    nouns-change: [[дом, dom, house], [у доме, u domie, in the house]]
+tt:
+  remarks:
+    verb-last: [[Мин су эчәм., Min su eçäm., I drink water.]]
+    verb-says-who: [[Су эчәм., Su eçäm., I drink water.], [Су эчәсең., Su eçäseñ., You drink water.]]
+    question-word: [['Бу сумы?', 'Bu sumı?', 'Is this water?']]
+    nouns-change: [[өй, öy, house], [өйдә, öydä, in the house]]
+ba:
+  remarks:
+    verb-last: [[Мин һыу эсәм., Min hıw esäm., I drink water.]]
+    verb-says-who: [[Һыу эсәм., Hıw esäm., I drink water.], [Һыу эсәһең., Hıw esähäñ., You drink water.]]
+    question-word: [['Был һыумы?', 'Bıl hıwmı?', 'Is this water?']]
+    not-in-the-verb: [[Белмәйем., Belmäyem., I do not know.]]
+    nouns-change: [[өй, öy, house], [өйҙә, öyźä, in the house]]
+cv:
+  remarks:
+    verb-last: [[Эпӗ шыв ӗҫетӗп., Epĕ şyv ĕśetĕp., I drink water.]]
+    not-in-the-verb: [[Пӗлместӗп., Pĕlmestĕp., I do not know.]]
+    nouns-change: [[ҫурт, śurt, house], [ҫуртра, śurtra, in the house]]
+ce:
+  remarks:
+    verb-last: [[Со хи молуш ву., So xi moluş vu., I drink water.]]
+av:
+  remarks:
+    verb-last: [[Дица лъим гьекъола., Dica łim heq’ola., I drink water.]]
+os:
+  remarks:
+    verb-last: [[Æз дон нуазын., Æz don nuazyn., I drink water.]]
+    nouns-change: [[хæдзар, xædzar, house], [хæдзары, xædzary, in the house]]
+kbd:
+  remarks:
+    the-is-an-ending: [[унэ, une, house], [унэр, uner, the house]]
+kv:
+  remarks:
+    nouns-change: [[керка, kerka, house], [керкаын, kerkayn, in the house]]
+udm:
+  remarks:
+    verb-last: [[Мон ву юисько., Mon vu yuis’ko., I drink water.]]
+    nouns-change: [[корка, korka, house], [коркан, korkan, in the house]]
+chm:
+  remarks:
+    verb-last: [[Мый вӱдым йӱам., Myj vüdym jüam., I drink water.]]
+    nouns-change: [[пӧрт, pört, house], [пӧртыштӧ, pörtyštö, in the house]]
+yrk:
+  remarks:
+    nouns-change: [[харад, xarad, house], [хардахана, xardaxana, in the house]]
+kca:
+  remarks:
+    nouns-change: [[хот, xot, house], [хотн, xotn, in the house]]
+evn:
+  remarks:
+    two-wes: [[мит, mit, 'we, and you too'], [бу, bu, 'we, but not you']]
+    nouns-change: [[дю, ďu, house], [дюду, ďudu, in the house]]
+sah:
+  remarks:
+    verb-last: [[Мин уу иһэбин., Min uu ihebin., I drink water.]]
+    not-in-the-verb: [[Билбэппин., Bilbeppin., I do not know.]]
+    nouns-change: [[дьиэ, d’ie, house], [дьиэҕэ, d’ieğe, in the house]]
+ckt:
+  remarks:
+    whole-sentence-words: [[Тымэйӈылевтпыгтыркын., Təmeyŋəlevtpəγtərkən., I have a terrible headache.]]
+bua:
+  remarks:
+    verb-last: [[Би уһа уунаб., Bi uha uunab., I drink water.]]
+    nouns-change: [[гэр, ger, house], [гэртэ, gerte, in the house]]
+tyv:
+  remarks:
+    verb-last: [[Мен суг ижер мен., Men sug iżer men., I drink water.]]
+    question-word: [['Бо суг бе?', 'Bo sug be?', 'Is this water?']]
+    not-in-the-verb: [[Билбес мен., Bilbes men., I do not know.]]
+    nouns-change: [[бажың, bażıŋ, house], [бажыңда, bażıŋda, in the house]]
+xal:
+  remarks:
+    verb-last: [[Би ус уунав., Bi us uunav., I drink water.]]
+    nouns-change: [[гер, ger, house], [герт, gert, in the house]]
+he:
+  remarks:
+    describing-after: [[בית גדול, bayit gadol, big house]]
+    the-is-an-ending: [[בית, bayit, house], [הבית, habayit, the house]]
+    question-word: [['האם זה מים?', 'ha’im ze mayim?', 'Is this water?']]
+ka:
+  remarks:
+    verb-last: [[მე წყალს ვსვამ., me ts’q’als vsvam., I drink water.]]
+    polite-you: [[შენ, shen, you (to a friend)], [თქვენ, tkven, you (politely)]]
+    question-by-voice: [['ეს წყალია?', 'es ts’q’alia?', 'Is this water?']]
+    twenties: [[ოთხმოცი, otkhmotsi, eighty]]
+    nouns-change: [[სახლი, sakhli, house], [სახლში, sakhlshi, in the house]]
+hy:
+  not: [any-order]
+  remarks:
+    verb-says-who: [[Ջուր եմ խմում։, Jur em khmum., I drink water.], [Ջուր ես խմում։, Jur es khmum., You drink water.]]
+    polite-you: [[դու, du, you (to a friend)], [Դուք, Duk’, you (politely)]]
+    the-is-an-ending: [[տուն, tun, house], [տունը, tunë, the house]]
+    question-by-voice: [[Սա ջո՞ւր է։, 'Sa jur ē?', 'Is this water?']]
+az:
+  remarks:
+    verb-last: [[Mən su içirəm., null, I drink water.]]
+    verb-says-who: [[Su içirəm., null, I drink water.], [Su içirsən., null, You drink water.]]
+    question-word: [['Bu sudurmu?', null, 'Is this water?']]
+    not-in-the-verb: [[Bilmirəm., null, I do not know.]]
+    nouns-change: [[ev, null, house], [evdə, null, in the house]]
+ku:
+  not: [verb-says-who]
+  remarks:
+    verb-last: [[Ez avê vedixwim., null, I drink water.]]
+    describing-after: [[mala mezin, null, big house]]
+    not-in-the-verb: [[Ez nizanim., null, I do not know.]]
+    kinds-of-nouns: [[mala mezin, null, big house], [kûçikê mezin, null, big dog]]
+fa:
+  remarks:
+    verb-last: [[من آب می‌نوشم., man āb mīnūsham., I drink water.]]
+    verb-says-who: [[آب می‌نوشم., āb mīnūsham., I drink water.], [آب می‌نوشی., āb mīnūshī., You drink water.]]
+    describing-after: [[خانهٔ بزرگ, khāne-ye bozorg, big house]]
+    polite-you: [[تو, to, you (to a friend)], [شما, shomā, you (politely)]]
+    question-word: [[آیا این آب است؟, 'āyā īn āb ast?', 'Is this water?']]
+    not-in-the-verb: [[نمی‌دانم., nemīdānam., I do not know.]]
+ps:
+  remarks:
+    verb-last: [[زه اوبه څښم., zə obə tsx̌əm., I drink water.]]
+    polite-you: [[ته, tə, you (to a friend)], [تاسو, tāso, you (politely)]]
+    no-articles: [[کور لوی دی., kor loy dəy., The house is big.]]
+    question-by-voice: [[دا اوبه دي؟, 'dā obə di?', 'Is this water?']]
+tg:
+  remarks:
+    verb-last: [[Ман об менӯшам., Man ob menūšam., I drink water.]]
+    verb-says-who: [[Об менӯшам., Ob menūšam., I drink water.], [Об менӯшӣ., Ob menūšī., You drink water.]]
+    describing-after: [[хонаи калон, xonai kalon, big house]]
+    question-word: [['Оё ин об аст?', 'Ojo in ob ast?', 'Is this water?']]
+    not-in-the-verb: [[Намедонам., Namedonam., I do not know.]]
+uz:
+  remarks:
+    verb-last: [[Men suv ichaman., null, I drink water.]]
+    verb-says-who: [[Suv ichaman., null, I drink water.], [Suv ichasan., null, You drink water.]]
+    question-word: [['Bu suvmi?', null, 'Is this water?']]
+    not-in-the-verb: [[Bilmayman., null, I do not know.]]
+    nouns-change: [[uy, null, house], [uyda, null, in the house]]
+tk:
+  remarks:
+    verb-last: [[Men suw içýärin., null, I drink water.]]
+    verb-says-who: [[Suw içýärin., null, I drink water.], [Suw içýärsiň., null, You drink water.]]
+    nouns-change: [[öý, null, house], [öýde, null, in the house]]
+kaa:
+  remarks:
+    verb-last: [[Men suw ishemen., null, I drink water.]]
+    not-in-the-verb: [[Bilmeymen., null, I do not know.]]
+    nouns-change: [[úy, null, house], [úyde, null, in the house]]
+kk:
+  remarks:
+    verb-last: [[Мен су ішемін., Men su işemin., I drink water.]]
+    polite-you: [[сен, sen, you (to a friend)], [сіз, siz, you (politely)]]
+    question-word: [['Бұл су ма?', 'Būl su ma?', 'Is this water?']]
+    not-in-the-verb: [[Білмеймін., Bilmeimin., I do not know.]]
+    nouns-change: [[үй, üi, house], [үйде, üide, in the house]]
+ky:
+  remarks:
+    verb-last: [[Мен суу ичем., Men suu içem., I drink water.]]
+    verb-says-who: [[Суу ичем., Suu içem., I drink water.], [Суу ичесиң., Suu içesiŋ., You drink water.]]
+    question-word: [['Бул суубу?', 'Bul suubu?', 'Is this water?']]
+    nouns-change: [[үй, üy, house], [үйдө, üydö, in the house]]
+zgh:
+  remarks:
+    verb-first: [[ⴰⵔ ⵙⵙⴰⵖ ⴰⵎⴰⵏ., ar ssaɣ aman., I drink water.]]
+    describing-after: [[ⵜⵉⴳⵎⵎⵉ ⵜⴰⵅⴰⵜⴰⵔⵜ, tigmmi taxatart, big house]]
+kab:
+  remarks:
+    verb-first: [[Tesseɣ aman., null, I drink water.]]
+    describing-after: [[axxam ameqqran, null, big house]]
+    not-twice: [[Ur ẓriɣ ara., null, I do not know.]]
+ha:
+  remarks:
+    question-word: [['Shin wannan ruwa ne?', null, 'Is this water?']]
+ff:
+  remarks:
+    describing-after: [[suudu mawndu, null, big house]]
+wo:
+  remarks:
+    describing-after: [[kër gu rëy, null, big house]]
+    question-word: [['Ndax ndox la?', null, 'Is this water?']]
+mnk:
+  remarks:
+    verb-last: [[Ŋ ka jiyo miŋ., null, I drink water.]]
+    describing-after: [[buŋ baa, null, big house]]
+    in-comes-after: [[buŋo kono, null, in the house]]
+bm:
+  remarks:
+    verb-last: [[N bɛ ji min., null, I drink water.]]
+    describing-after: [[so belebele, null, big house]]
+    question-word: [['Ji don wa?', null, 'Is this water?']]
+    in-comes-after: [[so kɔnɔ, null, in the house]]
+mos:
+  remarks:
+    the-is-an-ending: [[biiga, null, child], [biigã, null, the child]]
+    not-twice: [[M pa mi ye., null, I do not know.]]
+bci:
+  remarks:
+    describing-after: [[sua dan, null, big house]]
+    in-comes-after: [[sua nun, null, in the house]]
+ak:
+  remarks:
+    tones: [[pápá, null, good], [pàpá, null, father]]
+    describing-after: [[ɔdan kɛse, null, big house]]
+    question-word: [['Eyi yɛ nsuo anaa?', null, 'Is this water?']]
+    not-in-the-verb: [[Mennim., null, I do not know.]]
+ee:
+  not: [verb-says-who]
+  remarks:
+    describing-after: [[xɔ gã, null, big house]]
+    question-word: [['Esia nye tsi a?', null, 'Is this water?']]
+    in-comes-after: [[xɔ me, null, in the house]]
+    not-twice: [[Nyemenya o., null, I do not know.]]
+fon:
+  remarks:
+    describing-after: [[xɔ ɖaxó, null, big house]]
+yo:
+  not: [question-by-voice]
+  remarks:
+    tones: [[ọkọ, null, husband], [ọkọ̀, null, vehicle]]
+    describing-after: [[ilé ńlá, null, big house]]
+    polite-you: [[ìwọ, null, you (to a friend)], [ẹ̀yin, null, you (politely)]]
+    question-word: [['Ṣé omi ni èyí?', null, 'Is this water?']]
+    twenties: [[ọgọ́rin, null, eighty]]
+ig:
+  remarks:
+    tones: [[àkwá, null, egg], [ákwà, null, cloth]]
+    describing-after: [[ụlọ ukwu, null, big house]]
+    question-by-voice: [['Ọ̀ bụ mmiri?', null, 'Is this water?']]
+bin:
+  remarks:
+    describing-after: [[owa nọkhua, null, big house]]
+men:
+  remarks:
+    the-is-an-ending: [[pɛlɛ, null, house], [pɛlɛi, null, the house]]
+sus:
+  remarks:
+    verb-last: [[N ye minma., null, I drink water.]]
+    in-comes-after: [[banxi kui, null, in the house]]
+man:
+  remarks:
+    describing-after: [[bon ba, null, big house]]
+    in-comes-after: [[bon kɔnɔ, null, in the house]]
+sg:
+  not: [verb-says-who]
+  remarks:
+    polite-you: [[mo, null, you (to a friend)], [âla, null, you (politely)]]
+ln:
+  remarks:
+    verb-says-who: [[Namɛlaka mai., null, I drink water.], [Omɛlaka mai., null, You drink water.]]
+    describing-after: [[ndako monene, null, big house]]
+    question-by-voice: [['Oyo ezali mai?', null, 'Is this water?']]
+    plural-in-front: [[mwana, null, child], [bana, null, children]]
+kg:
+  remarks:
+    describing-after: [[nzo ya nene, null, big house]]
+    not-twice: [[Ke nzeye ko., null, I do not know.]]
+    plural-in-front: [[mwana, null, child], [bana, null, children]]
+lua:
+  remarks:
+    describing-after: [[nzubu munene, null, big house]]
+sw:
+  remarks:
+    verb-says-who: [[Ninakunywa maji., null, I drink water.], [Unakunywa maji., null, You drink water.]]
+    describing-after: [[nyumba kubwa, null, big house]]
+    question-word: [['Je, haya ni maji?', null, 'Is this water?']]
+    not-in-the-verb: [[Sijui., null, I do not know.]]
+    kinds-of-nouns: [[nyumba kubwa, null, big house], [mbwa mkubwa, null, big dog]]
+ki:
+  remarks:
+    verb-says-who: [[Nĩnyuaga maaĩ., null, I drink water.], [Nĩũnyuaga maaĩ., null, You drink water.]]
+    describing-after: [[nyũmba nene, null, big house]]
+    not-in-the-verb: [[Ndiũĩ., null, I do not know.]]
+luo:
+  remarks:
+    verb-says-who: [[Amadho pi., null, I drink water.], [Imadho pi., null, You drink water.]]
+    describing-after: [[ot maduongʼ, null, big house]]
+    question-by-voice: [['Ma en pi?', null, 'Is this water?']]
+mas:
+  remarks:
+    verb-first: [[Aok enkare., null, I drink water.]]
+    verb-says-who: [[Aok enkare., null, I drink water.], [Iok enkare., null, You drink water.]]
+    describing-after: [[enkaji sapuk, null, big house]]
+lg:
+  not: [tones]
+  remarks:
+    verb-says-who: [[Nnywa amazzi., null, I drink water.], [Onywa amazzi., null, You drink water.]]
+    describing-after: [[ennyumba ennene, null, big house]]
+    not-in-the-verb: [[Simanyi., null, I do not know.]]
+    plural-in-front: [[omwana, null, child], [abaana, null, children]]
+nyn:
+  remarks:
+    not-in-the-verb: [[Tindikumanya., null, I do not know.]]
+    plural-in-front: [[omwana, null, child], [abaana, null, children]]
+ach:
+  remarks:
+    verb-says-who: [[Amato pii., null, I drink water.], [Imato pii., null, You drink water.]]
+    describing-after: [[ot madit, null, big house]]
+rw:
+  remarks:
+    describing-after: [[inzu nini, null, big house]]
+    not-in-the-verb: [[Simbizi., null, I do not know.]]
+    plural-in-front: [[umwana, null, child], [abana, null, children]]
+rn:
+  remarks:
+    not-in-the-verb: [[Sinzi., null, I do not know.]]
+    plural-in-front: [[umwana, null, child], [abana, null, children]]
+din:
+  remarks:
+    describing-after: [[ɣön dït, null, big house]]
+am:
+  remarks:
+    verb-last: [[እኔ ውሃ እጠጣለሁ።, əne wəha əṭäṭṭallähu., I drink water.]]
+    verb-says-who: [[ውሃ እጠጣለሁ።, wəha əṭäṭṭallähu., I drink water.], [ውሃ ትጠጣለህ።, wəha təṭäṭṭalläh., You drink water.]]
+    polite-you: [[አንተ, antä, you (to a friend)], [እርስዎ, ərswo, you (politely)]]
+    not-twice: [[አላውቅም።, alawqəm., I do not know.]]
+ti:
+  remarks:
+    verb-last: [[ኣነ ማይ እሰቲ።, anä may əsätti., I drink water.]]
+    not-twice: [[ኣይፈልጥን።, ayfälləṭən., I do not know.]]
+om:
+  remarks:
+    verb-last: [[Ani bishaan nan dhuga., null, I drink water.]]
+    verb-says-who: [[Bishaan nan dhuga., null, I drink water.], [Bishaan ni dhugda., null, You drink water.]]
+    describing-after: [[mana guddaa, null, big house]]
+    in-comes-after: [[mana keessa, null, in the house]]
+so:
+  remarks:
+    verb-last: [[Biyo ayaan cabbaa., null, I drink water.]]
+    describing-after: [[guri weyn, null, big house]]
+    the-is-an-ending: [[guri, null, house], [guriga, null, the house]]
+sid:
+  remarks:
+    in-comes-after: [[minu giddo, null, in the house]]
+mg:
+  remarks:
+    verb-first: [[Misotro rano aho., null, I drink water.]]
+    describing-after: [[trano lehibe, null, big house]]
+    question-word: [['Rano ve ity?', null, 'Is this water?']]
+    no-plural: [[trano roa, null, two houses]]
+    two-wes: [[isika, null, 'we, and you too'], [izahay, null, 'we, but not you']]
+umb:
+  remarks:
+    describing-after: [[onjo inene, null, big house]]
+bem:
+  remarks:
+    verb-says-who: [[Ndenwa amenshi., null, I drink water.], [Ulenwa amenshi., null, You drink water.]]
+    not-in-the-verb: [[Nshishibe., null, I do not know.]]
+ny:
+  remarks:
+    verb-says-who: [[Ndimamwa madzi., null, I drink water.], [Umamwa madzi., null, You drink water.]]
+    describing-after: [[nyumba yaikulu, null, big house]]
+    question-word: [['Kodi awa ndi madzi?', null, 'Is this water?']]
+    not-in-the-verb: [[Sindikudziwa., null, I do not know.]]
+    plural-in-front: [[mwana, null, child], [ana, null, children]]
+toi:
+  remarks:
+    describing-after: [[ŋanda mpati, null, big house]]
+loz:
+  remarks:
+    describing-after: [[ndu ye tuna, null, big house]]
+sn:
+  remarks:
+    verb-says-who: [[Ndinonwa mvura., null, I drink water.], [Unonwa mvura., null, You drink water.]]
+    describing-after: [[imba huru, null, big house]]
+    not-in-the-verb: [[Handizivi., null, I do not know.]]
+    plural-in-front: [[mwana, null, child], [vana, null, children]]
+nd:
+  remarks:
+    verb-says-who: [[Nginatha amanzi., null, I drink water.], [Unatha amanzi., null, You drink water.]]
+    describing-after: [[indlu enkulu, null, big house]]
+    not-in-the-verb: [[Angidli., null, I am not eating.]]
+ts:
+  remarks:
+    question-word: [['Xana i mati lawa?', null, 'Is this water?']]
+    describing-after: [[yindlu leyikulu, null, big house]]
+    plural-in-front: [[nʼwana, null, child], [vana, null, children]]
+st:
+  not: [question-by-voice]
+  remarks:
+    describing-after: [[ntlo e kgolo, null, big house]]
+    question-word: [['Na ke metsi?', null, 'Is this water?']]
+    plural-in-front: [[ngwana, null, child], [bana, null, children]]
+nso:
+  remarks:
+    verb-says-who: [[Ke nwa meetse., null, I drink water.], [O nwa meetse., null, You drink water.]]
+    question-word: [['Na ke meetse?', null, 'Is this water?']]
+    plural-in-front: [[ngwana, null, child], [bana, null, children]]
+zu:
+  not: [tones]
+  remarks:
+    verb-says-who: [[Ngiphuza amanzi., null, I drink water.], [Uphuza amanzi., null, You drink water.]]
+    describing-after: [[indlu enkulu, null, big house]]
+    question-word: [['Ingabe ngamanzi lawa?', null, 'Is this water?']]
+    not-in-the-verb: [[Angazi., null, I do not know.]]
+    plural-in-front: [[umntwana, null, child], [abantwana, null, children]]
+ss:
+  remarks:
+    describing-after: [[indlu lenkhulu, null, big house]]
+    not-in-the-verb: [[Angidli., null, I am not eating.]]
+xh:
+  not: [tones]
+  remarks:
+    verb-says-who: [[Ndisela amanzi., null, I drink water.], [Usela amanzi., null, You drink water.]]
+    describing-after: [[indlu enkulu, null, big house]]
+    question-word: [['Ingaba ngamanzi la?', null, 'Is this water?']]
+    not-in-the-verb: [[Andazi., null, I do not know.]]
+    plural-in-front: [[umntwana, null, child], [abantwana, null, children]]
+ve:
+  remarks:
+    verb-says-who: [[Ndi nwa maḓi., null, I drink water.], [U nwa maḓi., null, You drink water.]]
+    describing-after: [[nnḓu khulwane, null, big house]]
+naq:
+  remarks:
+    in-comes-after: [[oms ǃnâ, null, in the house]]
+    kinds-of-nouns: [[khoeb, null, man], [khoes, null, woman]]

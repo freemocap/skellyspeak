@@ -1,10 +1,21 @@
-import { skillIndex } from '../catalog/skill-index'
-import { requireCatalogVersion, type SkillSnapshot } from './skills'
-import { domainColors } from '../catalog/skill-domains'
+import { skillIndex } from '../catalog/skill-index';
+import { requireCatalogVersion,type SkillSnapshot } from './skills';
+import { domainColors } from '../catalog/skill-domains';
 
 export interface MessageEvidence { evidenceKind?: 'quoted' | 'whole_message'; skillId: string; domainId: string; label: string; xp: number; quote: string; ambiguous: boolean; rationale: string; id: string; start: number; end: number; color: string; explanation: string }
 export function messageEvidence(snapshot: SkillSnapshot | null, chatId: string | null, messageId: number, source: string): MessageEvidence[] {
   return projectEvidence(snapshot, chatId, messageId, source, false)
+}
+
+/** What a message has earned, by the credits of the assessments that still count. */
+export function messageXp(snapshot: SkillSnapshot, chatId: string, messageId: number, source: string): number {
+  const index = skillIndex(snapshot)
+  let xp = 0
+  for (const record of index.messages.get(JSON.stringify([chatId, messageId])) ?? []) {
+    if (record.source !== source || record.status !== 'complete' || index.excluded.has(record.attempt_id)) continue
+    for (const judgment of record.assessment?.judgments ?? []) xp += Math.max(0, index.credits.get(`${record.attempt_id}:${judgment.skill_id}`) ?? 0)
+  }
+  return xp
 }
 
 /** Reward evidence may cover a whole message without inventing a phrase highlight. */
@@ -49,24 +60,4 @@ function projectEvidence(snapshot: SkillSnapshot | null, chatId: string | null, 
   }))
 }
 
-/** Overlapping domains retain their colors without choosing one as the winner. */
-export function evidenceStyle(evidence: MessageEvidence[]): { color: string; borderColor: string; backgroundImage?: string; backgroundSize?: string; backgroundPosition?: string; backgroundRepeat?: string } | undefined {
-  if (!evidence.length) return undefined
-  const colors = [...new Set(evidence.map(item => item.color))]
-  if (colors.length === 1) return { color: colors[0], borderColor: colors[0] }
-  const stops = colors.map((color, index) => `${color} ${index * 100 / colors.length}% ${(index + 1) * 100 / colors.length}%`)
-  return { color: 'inherit', borderColor: 'transparent', backgroundImage: `linear-gradient(to right, ${stops.join(', ')})`, backgroundSize: '100% 3px', backgroundPosition: 'bottom', backgroundRepeat: 'no-repeat' }
-}
 
-/** One selector per mounted message reuses ranges across unrelated profile refreshes. */
-export function createMessageEvidenceSelector(project = messageEvidence) {
-  let previousKey = ''
-  let previous: MessageEvidence[] = []
-  return (snapshot: SkillSnapshot | null, chatId: string | null, messageId: number, source: string): MessageEvidence[] => {
-    const index = snapshot ? skillIndex(snapshot) : null
-    const records = index?.messages.get(JSON.stringify([chatId, messageId])) ?? []
-    const key = JSON.stringify([snapshot?.target, snapshot?.construct_registry_hash, snapshot?.catalog_version, chatId, messageId, source, records.map(record => [record, index!.excluded.has(record.attempt_id), record.assessment?.judgments.map(judgment => index!.credits.get(`${record.attempt_id}:${judgment.skill_id}`))])])
-    if (key !== previousKey) { previousKey = key; previous = project(snapshot, chatId, messageId, source) }
-    return previous
-  }
-}

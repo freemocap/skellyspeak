@@ -14,6 +14,11 @@ definitions:
       say:
         description: What they tell the learner, and what they ask.
         type: string
+      short:
+        description: |-
+          The same to somebody who knows almost nothing of the language: whole, in the fewest words, and with a
+          name for whatever it is about. What stands in square brackets is filled in by the AI.
+        type: string
       wares:
         default: false
         description: |-
@@ -22,6 +27,7 @@ definitions:
         type: boolean
     required:
     - say
+    - short
     type: object
   SceneProp:
     description: Something somebody is busy with, which lies in front of them in their room.
@@ -35,8 +41,8 @@ definitions:
     properties:
       beats:
         description: |-
-          What they say, one message after the other. The first begins the visit and the last ends it,
-          except where somebody is stuck: that visit ends once they are free.
+          What they say, one message after the other. The first begins the visit. With the last their story has been told,
+          and the talk goes on with something else.
         items:
           $ref: '#/definitions/Beat'
         type: array
@@ -59,6 +65,12 @@ definitions:
       title:
         description: What is going on, for whoever is about to walk up. Interface text; {name} is the villager.
         type: string
+      words:
+        default: []
+        description: Words besides those of `first-words.yaml` that it needs with somebody who knows almost nothing.
+        items:
+          type: string
+        type: array
     required:
     - id
     - title
@@ -135,9 +147,17 @@ properties:
   back:
     allOf:
     - $ref: '#/definitions/Beat'
+    description: 'What anybody says who is stuck: as the learner comes back to them, and when they are free at last.'
+  more:
     description: |-
-      What anybody says who is stuck: as the learner comes back to them, once their scene has run
-      out, and when they are free at last.
+      What anybody would like to know about the learner once their story has run out. It is the learner who says that
+      a talk is over.
+    items:
+      $ref: '#/definitions/Beat'
+    type: array
+  onward:
+    description: Leads over from the end of a story to the learner, in the same message.
+    type: string
   rescued:
     $ref: '#/definitions/Beat'
   revision:
@@ -146,12 +166,15 @@ properties:
     format: uint32
     minimum: 0
     type: integer
+  then:
+    description: 'What anybody asks a guest once something is done: nothing but a question.'
+    items:
+      $ref: '#/definitions/Beat'
+    type: array
   villagers:
     items:
       $ref: '#/definitions/VillagerStory'
     type: array
-  waiting:
-    $ref: '#/definitions/Beat'
   wishes:
     items:
       $ref: '#/definitions/Wish'
@@ -160,8 +183,10 @@ required:
 - schema_version
 - revision
 - back
-- waiting
 - rescued
+- onward
+- then
+- more
 - villagers
 - wishes
 title: Stories

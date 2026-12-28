@@ -3,8 +3,12 @@ import { seedFrom } from '../../../domain/world/noise'
 import { isWinter } from '../../../domain/world/sun'
 import type { SeaHint } from '../../../domain/world/wild'
 import type { VillageView, WorldCatalog } from '../../../generated/contracts'
-import { breathe } from '../art/canvas'
+import { countsFor } from '../../../platform/diagnostics/resources'
+import { breathe, bytesIn, letGo } from '../art/canvas'
+import { FAMOUS } from '../art/famous'
+import { isLandmark } from '../art/landmarks'
 import { sightThingFor } from '../art/things'
+import { localLooks } from '../overland/local'
 import { raiseScenery, type Scenery, type SceneryPlan } from './scenery'
 
 const LAND_KINDS: ReadonlySet<string> = new Set([
@@ -77,9 +81,9 @@ export function sceneryPlan(village: VillageView, catalog: WorldCatalog, now: Da
         river: typeof flavor.river === 'number' ? flavor.river : 0,
         west: typeof flavor.west === 'boolean' ? flavor.west : village.globeLon < -30,
         props: readProps(flavor),
-        centerpiece: village.kind === 'sight'
-          ? sightThingFor(icon, knownFor, seed)
-          : (hasOpen ? 'flag' : undefined),
+        ...(village.kind === 'sight' && isLandmark(icon)
+          ? { sight: { kind: icon, look: localLooks(catalog.regions.regions)({ lat: village.globeLat, lon: village.globeLon }), warm: Math.abs(village.globeLat) < 30 } }
+          : { centerpiece: village.kind === 'sight' ? sightThingFor(icon, knownFor, seed) : hasOpen ? 'flag' : undefined }),
       },
     }
   }
@@ -94,14 +98,20 @@ export function sceneryPlan(village: VillageView, catalog: WorldCatalog, now: Da
     wishes: Object.fromEntries(village.wishes.map(({ id, option }) => [id, option])),
     slots,
     ...(knownFor ? { centerpiece: sightThingFor(icon, knownFor, seed) } : {}),
+    ...(FAMOUS[village.regionId] ? { famous: FAMOUS[village.regionId] } : {}),
   }
 }
 
 /** Everything the drawing depends on, so no village is ever shown another one's. */
-export const planKey = (plan: SceneryPlan): string => JSON.stringify([plan.seed, plan.setting, plan.snowy, plan.look, plan.wishes, plan.slots, plan.wild ?? null, plan.centerpiece ?? null])
+export const planKey = (plan: SceneryPlan): string => JSON.stringify([plan.seed, plan.setting, plan.snowy, plan.look, plan.wishes, plan.slots, plan.wild ?? null, plan.centerpiece ?? null, plan.famous ?? null])
 
-const KEPT = 4
+/** The village that is on screen, and the one that it may turn into. */
+const KEPT = 2
 const drawn = new Map<string, Promise<Scenery>>()
+const ready = new Map<Promise<Scenery>, Scenery>()
+/** What only this village has, and none of the drawings that others have as well. */
+const groundOf = ({ land, bare, waves, wilds }: Scenery) => [land, bare, ...waves, wilds?.behind.art, wilds?.before?.art, wilds?.hem?.art]
+countsFor('village ground', () => [...ready.values()].reduce((sum, scenery) => sum + bytesIn(...groundOf(scenery)), 0))
 
 /** Draw a village, or hand over the drawing if it was made a moment ago. The
  * picture in an improvement's plan is the village it leads to, so by the time it
@@ -111,7 +121,14 @@ export function drawVillage(plan: SceneryPlan): Promise<Scenery> {
   const scenery = drawn.get(key) ?? raiseScenery(plan, breathe)
   drawn.delete(key)
   drawn.set(key, scenery)
-  scenery.catch(() => drawn.delete(key))
-  if (drawn.size > KEPT) drawn.delete(drawn.keys().next().value!)
+  scenery.then(made => { if (drawn.get(key) === scenery) ready.set(scenery, made) }, () => drawn.delete(key))
+  for (const [oldest, last] of drawn) if (drawn.size > KEPT) { drawn.delete(oldest); ready.delete(last) }
   return scenery
+}
+
+/** Nobody is in any village now, and nothing on the screen shows one: their ground goes at once. */
+export function forgetVillages(): void {
+  for (const scenery of ready.values()) letGo(...groundOf(scenery))
+  drawn.clear()
+  ready.clear()
 }

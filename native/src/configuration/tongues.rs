@@ -208,7 +208,7 @@ mod tests {
     fn bundled_tongues_load_and_match_central_america_examples() {
         let registry = Registry::bundled().expect("bundled registry must validate");
         let tongues = registry.tongues();
-        assert_eq!(tongues.tongues.len(), 382);
+        assert_eq!(tongues.tongues.len(), 406);
 
         let copan: Vec<_> = tongues
             .heard_at(14.84, -89.14)

@@ -161,6 +161,26 @@ fn accept_turn(
     let credential = active_credential(db)?.ok_or_else(|| {
         fail("Sign in with Google or configure the selected connection in Settings before sending.")
     })?;
+    let turn = id();
+    // Whoever answers in a village talks at the step that the talk is held at. Everything else that goes by the level of
+    // a conversation keeps in step with that.
+    let now = if coach {
+        None
+    } else {
+        crate::world::pace::sending(db, registry, conversation_id)?
+    };
+    let mut in_step = conversation.clone();
+    if let Some(now) = now
+        && now.level != in_step.settings.difficulty
+    {
+        in_step.settings.difficulty = now.level;
+        in_step.settings_revision += 1;
+        db.execute(
+            "UPDATE conversation_settings SET settings=?2,revision=revision+1 WHERE conversation_id=?1",
+            params![conversation_id, serde_json::to_string(&in_step.settings)?],
+        )?;
+    }
+    let conversation = &in_step;
     let language = registry.language(&conversation.language_id)?;
     let language_context = registry.resolve_pair(
         &conversation.language_id,
@@ -296,24 +316,12 @@ fn accept_turn(
     // What this message does is found out before anybody answers it.
     let hearing = visit
         .as_ref()
-        .and_then(|visit| {
-            let script = crate::conversations::conversation_prompt::script(
-                registry,
-                &language_context,
-                &conversation.settings,
-                visit,
-            )?;
-            match &visit.purpose {
-                Purpose::Next(next) => Some(hearing_graph::Captured {
-                    moment: next.moment.clone(),
-                    script,
-                }),
-                Purpose::First(_) => None,
-            }
+        .and_then(|visit| match &visit.purpose {
+            Purpose::Next(next) => Some(hearing_graph::Captured::from(next.moment.clone())),
+            Purpose::First(_) => None,
         })
         .map(serde_json::to_value)
         .transpose()?;
-    let turn = id();
     let target = crate::ai::connections::access::resolve(
         db,
         crate::ai::connections::access::Capability::Chat,

@@ -102,7 +102,7 @@ export function CoachAnalysisPanel({ chatId, targetLanguageName, conversationBus
         if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
           event.preventDefault(); event.currentTarget.form?.requestSubmit()
         }
-      }} value={input} onChange={event => setInput(event.target.value)} placeholder={tr("Ask about a message or language usage…")} aria-label={tr("Message your coach")} disabled={!isTauri || busy} />
+      }} value={input} onChange={event => setInput(event.target.value)} placeholder={tr("Ask the coach…")} aria-label={tr("Message your coach")} disabled={!isTauri || busy} />
       <button type="submit" className="coach-send" aria-label={tr("Send to coach")} disabled={!currentSnapshot || !input.trim() || busy || conversationBusy}>↑</button>
     </form>}
   />

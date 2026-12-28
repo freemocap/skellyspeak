@@ -96,8 +96,8 @@ pub fn retain(
         "workspace_"
     };
     db.execute(&format!("INSERT INTO {prefix}graph_audio_receipts(id,engine_id,execution_id,audio_digest,audio_bytes,alignment) VALUES(?1,?2,?3,?4,?5,?6)"), params![receipt.id,receipt.engine,receipt.execution,receipt.digest,receipt.bytes as i64,raw_alignment])?;
-    let payload = serde_json::to_vec(&SpeechAudio::new(wav, alignment.cloned()))?;
-    if payload.len() as u64 <= results::settings(db)?.capacity_bytes {
+    let payload = keep(wav);
+    if payload.len() as u64 <= results::capacity(db)? {
         let digest = results::digest(&payload);
         let scope = results::speech::scope(&request.settings.target, &request.settings.install_id)?;
         let key = results::speech::request_key(&scope, &request.speech_input())?;
@@ -108,7 +108,7 @@ pub fn retain(
         db.execute(&format!("INSERT INTO {prefix}graph_audio_cache(receipt_id,request_key,blob_digest,last_used) VALUES(?1,?2,?3,?4)"), params![receipt.id,key,digest,results::tick(db)?])?;
         super::analysis::signal_cache::retain(db, "inference", &receipt.id, wav)?;
     }
-    results::prune(db)?;
+    results::enforce_capacity(db)?;
     Ok(receipt)
 }
 
@@ -121,6 +121,27 @@ pub fn verify(db: &Connection, expected: &Receipt) -> Result<()> {
         return Err(invalid("Native audio receipt is missing or mismatched."));
     }
     Ok(())
+}
+
+/// How the sound is kept. When each letter of it is said stands in its receipt.
+pub(crate) fn keep(wav: &[u8]) -> Vec<u8> {
+    super::packed::pack(wav).unwrap_or_else(|| wav.to_vec())
+}
+
+/// Until format 85 it was text, with the timing beside it once more.
+pub(crate) fn kept(payload: &[u8], alignment: Option<&SpeechAlignment>) -> Result<Vec<u8>> {
+    if payload.first() == Some(&b'{') {
+        let audio = SpeechAudio::decode(payload)?;
+        if audio.alignment.as_ref() != alignment {
+            return Err(invalid("Graph audio does not match its durable receipt."));
+        }
+        return audio.wav();
+    }
+    if super::packed::is_packed(payload) {
+        return super::packed::unpack(payload, super::delivery::AUDIO_LIMIT)
+            .ok_or_else(|| invalid("Graph audio cache integrity failed."));
+    }
+    Ok(payload.to_vec())
 }
 
 pub struct CachedAudio {
@@ -157,13 +178,11 @@ pub fn read(db: &Connection, id: &str) -> Result<Option<CachedAudio>> {
     if results::digest(&payload) != blob_digest {
         return Err(invalid("Graph audio cache integrity failed."));
     }
-    let audio = SpeechAudio::decode(&payload)?;
-    let wav = audio.wav()?;
     let alignment: Option<SpeechAlignment> =
         alignment.map(|s| serde_json::from_str(&s)).transpose()?;
+    let wav = kept(&payload, alignment.as_ref())?;
     if results::digest(&wav) != digest
         || wav.len() as u32 != bytes
-        || audio.alignment != alignment
         || alignment.as_ref().is_some_and(|a| !a.valid())
     {
         return Err(invalid("Graph audio does not match its durable receipt."));

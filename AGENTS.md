@@ -110,14 +110,12 @@ bubble variant, `.reaction-excerpt .msg` is the partner excerpt layout, and
 `.field.composer-input` adds reading typography to a shared field. Retained
 contextual variants must explain their purpose and own only their differences.
 Coaching dock and explanation cards have separate owners from conversation-start controls.
-Conversation progress uses `progress-map`, `progress-report` and
-`reward-presentation` sheets; speech timelines use `speech-inspection.css`.
+Conversation progress uses `progress-report` and `reward-presentation` sheets; speech timelines use `speech-inspection.css`.
 Skills owns `learner-model.css` and `evidence.css`. Shared error details,
 YAML export and `inspection-action` controls belong under component styles.
 Settings separates shell/navigation, access-route controls, audio layout, reset
-confirmation, forms and Appearance. Skills separates page/list layout, graph/vendor
-styling, inspector layout and review-frame variants. Keep React Flow overrides
-scoped in `features/skills/graph.css`; don't restore a high-specificity page-wide
+confirmation, forms, what the app takes and Appearance. Skills separates page/list layout,
+inspector layout and review-frame variants; don't restore a high-specificity page-wide
 font rule that defeats shared control typography. Deliberate variants (joined
 access tabs, destructive confirmation, recessed inspector) retain distinct roles.
 Use DetailDialog's `size="wide"` for wide data reports; retain content-specific
@@ -136,6 +134,18 @@ re-export aliases at old paths. Add subfolders for concrete responsibilities,
 not arbitrary file-count targets. The mixed `src/types.ts` and large components
 need separate, deliberate decomposition; folder moves do not authorize behavior
 changes or deletion of unused code.
+
+## Space and words on the screen
+
+Read "Space" and "Words" in [ui/README.md](ui/README.md) before changing what is on a screen. In short:
+
+- The content of a screen comes first. Headers and bars are one thin row (`.one-row`) at every width and in every
+  language; nothing in them goes into a second line. Panels for input are as small as what stands in them.
+- Leave text out before shortening it. A label has at most 6 words, a tip 9, a note 12. No explanations of what can be
+  seen, no praise, none of the telltales of machine writing listed there. The same goes for notes, commits and answers.
+- Secondary things wait behind one press: a key in the row, a fold, a tip.
+- `check:fast` holds rows and words to this. After a visible change also run `npm run space:check` and look at its
+  pictures on a phone, in German and in Arabic. Do not raise a budget or add an exception to get a pass: take something out.
 
 ## Native organization
 
@@ -400,6 +410,14 @@ than silently dropping fields because the display model does not use them.
 Unknown fields need explicit sensitivity handling; do not blindly persist raw
 bodies, headers, URLs or arbitrary exception strings. Mark redaction, truncation,
 unreadable data and omitted fields explicitly so absent information is explainable.
+Whatever the app stores, keeps in memory or waits for has a plain name and a number,
+in the app itself and in its logs, so that nobody has to guess where room or time went.
+A new table needs a category in the storage report, a new cache or canvas registers its
+size, and a new step between a message and its answer appears in the timing of that
+message. If an investigation needs a script of its own to find out what takes the room
+or the time, the missing number is added to the report in the same change. Findings say
+what something is; "probably" means that a measurement is missing.
+
 Never confuse estimated allowance with actual cost or infer billing from HTTP
 status. Tests must verify useful information survives as well as verifying that
 credentials and content are removed.
@@ -425,8 +443,8 @@ translation candidates for dynamic callers before removing keys; do not weaken
 checks or add dummy references to obtain a pass. Report any blocked check and
 its cause explicitly; do not describe unverified work as passing.
 
-The fast gate checks formatting, localization sources and usage, diagnostic
-policy, styles and validation tooling tests/types. It does not run the full UI
+The fast gate checks formatting, localization sources and usage, the length and wording
+of interface texts, diagnostic policy, styles, thin rows and validation tooling tests/types. It does not run the full UI
 suite or type-check application/test source. Also run affected regression tests
 and `npm run build` for UI code or test changes before handoff, plus other relevant
 README checks. Root `npm test` already includes the fast gate; a passing run on

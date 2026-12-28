@@ -5,6 +5,8 @@
 //! and content validation all read them from this module.
 use super::ConversationPromptContent;
 use crate::model::Difficulty;
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 /// Every level, easiest first.
 pub const LEVELS: [Difficulty; 5] = [
@@ -14,6 +16,30 @@ pub const LEVELS: [Difficulty; 5] = [
     Difficulty::Advanced,
     Difficulty::Fluent,
 ];
+
+/// How much is asked of somebody who answers, the least first. It goes along with how much they can say, which
+/// is something else than how much they follow.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(rename = "PacingAsks")]
+pub enum Asks {
+    Word,
+    Sentence,
+    Reason,
+}
+
+pub const ASKS: [Asks; 3] = [Asks::Word, Asks::Sentence, Asks::Reason];
+
+impl Asks {
+    /// What goes with a level that somebody has chosen for a whole talk.
+    pub fn beside(level: &Difficulty) -> Self {
+        match level {
+            Difficulty::AbsoluteZero => Self::Word,
+            Difficulty::Beginner => Self::Sentence,
+            _ => Self::Reason,
+        }
+    }
+}
 
 /// The level's key in `content/prompts/conversation/instructions.yaml → difficulty`.
 pub fn key(level: &Difficulty) -> &'static str {

@@ -49,21 +49,3 @@
   position: fixed; inset: 0; display: flex; flex-direction: column;
   background: var(--bg);
 }
-
-.generation-activity { margin-block-start: var(--space-4); font-size: var(--type-meta); }
-
-.generation-activity summary { cursor: pointer; overflow-wrap: anywhere; }
-
-.generation-activity table { width: 100%; margin-block: var(--space-2); border-collapse: collapse; font-variant-numeric: tabular-nums; }
-
-.generation-activity caption { text-align: start; }
-
-.generation-activity th { text-align: start; font-weight: normal; }
-
-.generation-activity td { text-align: end; }
-
-.generation-activity dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-1) var(--space-2); }
-
-.generation-activity dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-
-.generation-activity p { overflow-wrap: anywhere; }

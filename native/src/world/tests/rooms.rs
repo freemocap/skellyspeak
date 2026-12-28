@@ -94,12 +94,13 @@ fn whoever_has_nothing_more_to_show_outside_asks_in() {
     exchange(&workspace, &chat, "color", "أحمر", "choose red");
     stay(&workspace, &chat, "نعم");
     let keeper = now(&workspace, "shopkeeper");
-    assert_eq!(keeper.talk.scene, "{name} is behind the counter.");
+    let called = |scene| title(&workspace, "shopkeeper", scene);
+    assert_eq!(keeper.talk.scene, called("shop-counter"));
     assert!(keeper.talk.inside && keeper.talk.asks_for_wares);
     let next = talk(&workspace, &village.id, &keeper.id);
     assert!(next.inside);
     // From then on the scenes in there take turns.
-    let scenes: Vec<_> = (0..3)
+    let scenes: Vec<_> = (0..4)
         .map(|_| {
             let chat = talk(&workspace, &village.id, &keeper.id);
             stay(&workspace, &chat, "نعم");
@@ -108,11 +109,7 @@ fn whoever_has_nothing_more_to_show_outside_asks_in() {
         .collect();
     assert_eq!(
         scenes,
-        [
-            "A box has come for {name}.",
-            "{name} is decorating the shop window.",
-            "{name} is behind the counter."
-        ]
+        ["shop-box", "shop-window", "shop-order", "shop-counter"].map(called)
     );
     let shows = now(&workspace, "shopkeeper").talk.shows;
     assert!(shows.is_empty());
@@ -149,14 +146,15 @@ fn a_talk_on_record_without_a_scene_goes_on_all_the_same() {
     };
     assert_eq!(forget(), 1);
     let scene = || now(&workspace, "greeter-neighbor").talk;
-    assert_eq!(scene().scene, "{name} wants something nice for the square.");
+    let called = |scene| title(&workspace, "greeter-neighbor", scene);
+    assert_eq!(scene().scene, called("square-party"));
     assert!(scene().open);
     stay(&workspace, &party, "Sí");
-    assert_eq!(scene().scene, "{name} is planning a party.");
+    assert_eq!(scene().scene, called("square-news"));
     let next = talk(&workspace, &village.id, &mateo);
-    stay(&workspace, &next, "Hoy");
+    stay(&workspace, &next, "Sí");
     forget();
-    assert_eq!(scene().scene, "{name} is writing the village news.");
+    assert_eq!(scene().scene, called("square-key"));
     // Diego was painting his sign.
     let diego = role(&village, "barista").id.clone();
     let sign = talk(&workspace, &village.id, &diego);
@@ -191,11 +189,11 @@ fn whoever_writes_lines_for_the_learner_knows_where_it_is_and_what_there_is() {
         .unwrap()
         .unwrap()
     };
-    // The thorns between the two of them are named for what they are.
+    // The learner stands right beside whoever the brambles have, and they are named for what they are.
     let mateo = around("greeter-neighbor", false);
     let place = mateo.place.unwrap();
     assert!(
-        place.contains("with thorns between the two of them"),
+        place.contains("among the brambles that hold one of them"),
         "{place}"
     );
     assert!(mateo.who.starts_with("Mateo, "), "{}", mateo.who);

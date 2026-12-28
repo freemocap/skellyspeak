@@ -1,3 +1,5 @@
+import { voiceSpeed } from '../../domain/language/voice-speed'
+import { VoiceSpeed } from '../../components/controls/VoiceSpeed'
 import { useWordArrival } from './useWordArrival'
 import { MobileAttemptHistory } from './MobileAttemptHistory'
 import { MicrophoneSelector } from '../../components/media/MicrophoneSelector'
@@ -90,7 +92,7 @@ export function DrillPage({ active }: { active: boolean }) {
   // visit's first card list, never later when the last card is deleted.
   const starterDecided = useRef(false)
   const savingPreference = useSettingsStore(state => state.savingPreference)
-  const setPreference = useSettingsStore(state => state.setPreference)
+  const setVoiceSpeed = useSettingsStore(state => state.setVoiceSpeed)
   const [speaking, setSpeaking] = useState(false)
   // A card's audio has been requested and has not arrived.
   const [fetchingAudio, setFetchingAudio] = useState(false)
@@ -119,9 +121,11 @@ export function DrillPage({ active }: { active: boolean }) {
   const px = (size: number | null) => size === null ? undefined : `${Math.round(size)}px`
   const [referenceTime, setReferenceTime] = useState(0)
   const referencePlayer = useRef<PlaybackHandle | null>(null)
-  const playbackRate = useRef(settings?.tts_rate ?? 1)
-  playbackRate.current = settings?.tts_rate ?? 1
   const selected = items.find(item => item.id === selectedId) ?? null
+  const speechLanguage = selected?.language ?? creating?.language
+  const speed = voiceSpeed(settings, speechLanguage)
+  const playbackRate = useRef(speed)
+  playbackRate.current = speed
   useEffect(() => {
     if (!selected || selected.language !== creating?.language) return
     try { localStorage.setItem(`skellyspeak_drill_phrase_${selected.language}`, selected.id) }
@@ -290,7 +294,7 @@ export function DrillPage({ active }: { active: boolean }) {
       onTime: seconds => { if (current()) setReferenceTime(seconds) },
       onReady: player => { if (current()) { referencePlayer.current = player; player?.setRate(playbackRate.current) } },
     }
-    const rate = settings?.tts_rate ?? 1
+    const rate = playbackRate.current
     const volume = (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000
     try {
       if (startSeconds !== undefined && reference?.itemId === item.id) {
@@ -319,7 +323,7 @@ export function DrillPage({ active }: { active: boolean }) {
       if (referenceRequest.current === controller) { setSpeaking(false); setFetchingAudio(false); referencePlayer.current = null }
     }
   }
-  useEffect(() => { referencePlayer.current?.setRate(settings?.tts_rate ?? 1) }, [settings?.tts_rate])
+  useEffect(() => { referencePlayer.current?.setRate(speed) }, [speed])
   const seekReference = (seconds: number) => {
     if (holdingAudio || !selected || reference?.itemId !== selected.id) return
     setReferenceTime(seconds)
@@ -344,7 +348,7 @@ export function DrillPage({ active }: { active: boolean }) {
   }, [attemptAudio.audio])
   const scrubVolume = (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000
   const attemptPlayback = useRecordingPlayback({ audio: shownAttemptAudio?.base64 ?? null, duration: shownAttemptAudio?.inspection?.duration ?? 0,
-    enabled: active && !holdingAudio, rate: settings?.tts_rate ?? 1, volume: scrubVolume, onError: setFailure })
+    enabled: active && !holdingAudio, rate: speed, volume: scrubVolume, onError: setFailure })
   const referenceScrub = useAudibleScrub(reference?.itemId === selected?.id ? reference?.audioBase64 ?? null : null,
     active && !holdingAudio, speaking, scrubVolume, setReferenceFailure,
     () => { referenceRequest.current?.abort(); setSpeaking(false) },
@@ -368,7 +372,7 @@ export function DrillPage({ active }: { active: boolean }) {
   const rtl = locale?.direction === 'rtl'
   const direction = chosenDirection ?? (rtl ? 'rtl' : 'ltr')
   const attemptUnavailable = !attempt ? null
-    : attempt.audioPrunedAt !== null ? tr("This attempt's recording was removed by the storage limit.")
+    : attempt.audioPrunedAt !== null ? tr("Recording deleted to save space")
     : attempt.audioBytes === null ? tr("This attempt's recording was not kept.")
     : null
 
@@ -457,21 +461,17 @@ export function DrillPage({ active }: { active: boolean }) {
                 speech={{ speaking, onToggle: toggleReference, disabled: holdingAudio, error: null }} focused={false} rtl={locale?.direction === 'rtl'} />
             )}
           </DrillAnalysis> : null}
-          playbackSpeed={<label className="drill-playback-speed"><span>{tr('Voice speed')}</span><select className="field" aria-label={tr('Voice speed')}
-            value={settings?.tts_rate ?? 1} disabled={savingPreference || !settings}
-            onChange={event => void setPreference('tts_rate', Number(event.target.value))}>
-            {[...new Set([0.5, 0.65, 0.8, 1, 1.2, 1.5, settings?.tts_rate ?? 1])].sort((a, b) => a - b).map(rate => <option key={rate} value={rate}>{rate}×</option>)}
-          </select></label>}
+          playbackSpeed={<label className="drill-playback-speed"><span>{tr('Voice speed')}</span><VoiceSpeed label={tr('Voice speed')} speed={speed} disabled={savingPreference || !settings || !speechLanguage} onChange={next => { if (speechLanguage) void setVoiceSpeed(speechLanguage, next) }} /></label>}
           referenceFailure={referenceFailure != null && selected ? <ErrorNotice as="div" error={referenceFailure}><strong>{tr('Reference')}</strong><p>{errorMessage(referenceFailure)}</p>
             <button type="button" className="btn" disabled={holdingAudio || speaking} onClick={() => void playReference(selected)}>{tr('Try again')}</button><ResponseDetails value={referenceFailure} /></ErrorNotice> : undefined}
           onPlayReference={toggleReference} playingReference={speaking}
-          referenceNote={holdingAudio ? tr("Playback waits until the attempt is stored.") : tr("Replays reuse the saved reference; no new request is made.")}
+          referenceNote={holdingAudio ? tr("Playback waits until the attempt is stored.") : tr("Replays cost nothing")}
           reference={shown?.inspection ?? null} referenceTime={referenceTime} onSeekReference={seekReference} referenceScrub={referenceScrub} attemptScrub={attemptPlayback.scrub}
           attempt={shownAttemptAudio?.inspection ?? null} attemptAudioReady={!!shownAttemptAudio} preview={preview} attemptTime={attemptPlayback.time}
           attemptLabel={preview ? tr("Attempt {value0}", { value0: preview.number }) : attempt ? tr("Attempt {value0}", { value0: String(attempt.sequence) }) : null}
           attemptFailure={clip.failure ?? attemptAudio.failure} onRetryAttempt={() => { if (clip.failure) clip.retry(); else attemptAudio.retry() }} attemptUnavailable={preview ? null : attemptUnavailable}
           onSeekAttempt={attemptPlayback.seek}
-          direction={direction} onDirection={setChosenDirection} timeScale={timeScale} onTimeScale={setTimeScale} holding={holdingAudio}
+          direction={direction} rtl={rtl} onDirection={setChosenDirection} timeScale={timeScale} onTimeScale={setTimeScale} holding={holdingAudio}
           playingAttempt={attemptPlayback.playing} onPlayAttempt={attemptPlayback.toggle} />
 
 

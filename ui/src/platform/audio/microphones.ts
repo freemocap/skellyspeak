@@ -1,3 +1,4 @@
+import { batchRead } from '../ipc/batch-read'
 import { invoke } from '../ipc/native'
 import type { MicrophoneDevice, MicrophoneList } from '../../generated/contracts'
 
@@ -5,7 +6,11 @@ import type { MicrophoneDevice, MicrophoneList } from '../../generated/contracts
  * uses. Native lists desktop devices; where the webview records, the browser
  * lists them. Browsers withhold labels until microphone access is granted, so
  * `requestAccess` asks for it once and releases the stream immediately. */
-export async function listMicrophones(requestAccess: boolean): Promise<MicrophoneList> {
+export const listMicrophones = (requestAccess: boolean): Promise<MicrophoneList> => requestAccess ? list(true) : known()
+/** Opening every device to ask about it takes the system a while, so whoever asks at the same time shares the answer. */
+const known = batchRead(() => list(false))
+
+async function list(requestAccess: boolean): Promise<MicrophoneList> {
   const native = await invoke<MicrophoneList>('list_microphones')
   if (native.source === 'native') return native
   if (!navigator.mediaDevices?.enumerateDevices) throw new Error('This device does not list microphones.')

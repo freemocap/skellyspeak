@@ -21,7 +21,7 @@ export const DOORWAY = 'doorway'
 export type Fitting = 'counter' | 'stove' | 'bed' | 'chair' | 'odd-chair' | 'round-table' | 'plant' | 'bench' | 'woodpile' | 'sawhorse' | 'crates' | 'barrel' | 'cat' | 'box' | 'letter' | 'glass' | 'guest' | 'served'
 
 /** Something standing in the room, by the world pixel where it touches the floor. `of` tells which
- * one it is where that is not all the same: a guest by their number, and what was served. */
+ * one it is where that is not all the same: which guest, and what was served. */
 export interface Fitted { kind: Fitting; x: number; y: number; flip?: boolean; of?: string }
 /** Something with a name: where it can be seen, and where to stand to look at it. */
 export interface Named { id: string; left: number; top: number; width: number; height: number; stop: Tile }
@@ -75,7 +75,7 @@ const LAYOUTS: Record<RoomRole, Layout> = {
     ...BEHIND, fittings: [COUNTER, ...CAFE_TABLES.flatMap(([x, y]): Fitted[] => [{ kind: 'round-table', x, y }, { kind: 'chair', x: x - 22, y: y - 4 }, { kind: 'chair', x: x + 22, y: y - 4, flip: true }])],
     taken: [[5, 5, 10, 1], [1, 7, 3, 1], [10, 7, 4, 1], [1, 9, 4, 1], [10, 9, 4, 1]],
     named: [named('cups', 110, 14, 56, 14, 9), named('menu', 172, 10, 36, 40, 12), named('cup', 128, 70, 14, 14, 8), named('pastry', 154, 72, 30, 12, 10), named('table', 26, 96, 28, 24, 2, 8), named('chair', 54, 94, 16, 26, 4, 8), named('lamp', 18, 4, 14, 20, 2, 5)],
-    seats: [seat(1, false, 9), seat(1, true, 13, 8), seat(2, false, 0, 9), seat(3, true, 13, 8), seat(3, false, 9, 9), seat(0, false, 1, 8)],
+    seats: [seat(1, false, 9), seat(1, true, 14), seat(2, false, 0, 9), seat(3, true, 14, 9), seat(3, false, 9, 9), seat(0, false, 1, 8)],
   },
   workshop: {
     ...BEHIND, fittings: [COUNTER, { kind: 'woodpile', x: 26, y: 8 * TILE + 4 }, { kind: 'odd-chair', x: 200, y: 8 * TILE + 8 }, { kind: 'sawhorse', x: 148, y: 9 * TILE + 6 }],
@@ -84,17 +84,18 @@ const LAYOUTS: Record<RoomRole, Layout> = {
   },
 }
 
-export interface Interior extends Pick<Layout, 'fittings' | 'named' | 'keeper' | 'meet'> { map: TownMap; entry: Tile }
+/** Somebody at a table, by the world pixel where their chair stands, and where to stand to talk with them. Whoever is `flip`ped
+ * looks to the left. */
+export interface Seated { id: string; x: number; y: number; flip: boolean; stop: Tile }
+export interface Interior extends Pick<Layout, 'fittings' | 'named' | 'keeper' | 'meet'> { map: TownMap; entry: Tile; seated: readonly Seated[] }
 
-/** What somebody at a table is called among the places of a room, by their number. */
-export const guestId = (nth: number): string => `guest-${nth}`
 /** How many guests a room has places for. */
 export const seatsIn = (role: RoomRole): number => LAYOUTS[role].seats?.length ?? 0
 
 /** `goods` are what stands on the shop's shelf, from left to right, `props` what somebody is busy with
- * at the moment, `served` what the learner has in front of them on the counter, and `guests` how many
- * sit at the tables. */
-export function layInterior(role: RoomRole, { goods = [], props = [], cat = false, served = [], guests = 0 }: { goods?: readonly string[]; props?: readonly Fitting[]; cat?: boolean; served?: readonly string[]; guests?: number } = {}): Interior {
+ * at the moment, `served` what the learner has in front of them on the counter, and `guests` who sits at
+ * the tables, each on a chair of their own. */
+export function layInterior(role: RoomRole, { goods = [], props = [], cat = false, served = [], guests = [] }: { goods?: readonly string[]; props?: readonly Fitting[]; cat?: boolean; served?: readonly string[]; guests?: readonly { id: string; seat: number }[] } = {}): Interior {
   const layout = LAYOUTS[role]
   const blocked = new Uint8Array(W * H)
   const block = (x: number, y: number) => { if (x >= 0 && y >= 0 && x < W && y < H) blocked[y * W + x] = 1 }
@@ -111,15 +112,18 @@ export function layInterior(role: RoomRole, { goods = [], props = [], cat = fals
   }
   // What the learner has ordered is put down beside that, the last of it first.
   for (const [index, of] of served.slice(-ROOM_FOR + props.length).reverse().entries()) fittings.push({ kind: 'served', of, x: 102 - (props.length + index) * 17, y: FOOT + 0.6 })
-  for (const [index, { x, y, flip, stop }] of (layout.seats ?? []).slice(0, guests).entries()) {
-    fittings.push({ kind: 'guest', of: guestId(index), x, y, flip })
-    names.push({ id: guestId(index), left: x - 10, top: y - 24, width: 20, height: 26, stop })
-  }
+  const seated = guests.flatMap(({ id, seat }) => {
+    const place = layout.seats?.[seat]
+    if (!place) return []
+    const { x, y, flip, stop } = place
+    fittings.push({ kind: 'guest', of: id, x, y, flip })
+    return [{ id, x, y, flip, stop }]
+  })
   if (cat) { fittings.push({ kind: 'cat', x: 150, y: 9 * TILE + 4 }); block(9, 8); names.push(named('cat', 140, 9 * TILE - 14, 20, 20, 8, 8)) }
 
   const plots: Plot[] = names.map(({ id, stop }) => ({ slotId: id, archetypeId: 'thing', x: 0, y: 0, tier: 1, door: stop, stop, foot: { x: stop.x * TILE + TILE / 2, y: stop.y * TILE } }))
   const out: Tile = { x: 7, y: H - 1 }
   plots.push({ slotId: DOORWAY, archetypeId: DOORWAY, x: 0, y: 0, tier: 1, door: out, stop: out, foot: { x: out.x * TILE + TILE / 2, y: H * TILE } })
   const map: TownMap = { width: W, height: H, setting: 'crossroads', ground: Array.from({ length: W * H }, () => 'dock' as const), blocked, plots, props: [], plaza: { x: 7, y: 8 }, arrival: out }
-  return { map, entry: { x: 7, y: 8 }, fittings, named: names, keeper: layout.keeper, meet: layout.meet }
+  return { map, entry: { x: 7, y: 8 }, fittings, named: names, seated, keeper: layout.keeper, meet: layout.meet }
 }

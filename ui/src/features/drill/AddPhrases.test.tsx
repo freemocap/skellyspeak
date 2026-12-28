@@ -213,7 +213,7 @@ it('asks once per ticked length, sharing the quantity out between them', async (
 it('refuses a quantity outside the supported range before any request', async () => {
   open()
   fireEvent.change(screen.getByLabelText('How many'), { target: { value: '99' } })
-  expect(await screen.findByRole('alert')).toHaveTextContent('Choose between 1 and 20 practice cards to generate.')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Choose 1 to 20 cards.')
   expect(screen.getByRole('button', { name: 'Generate' })).toBeDisabled()
   expect(fetchCalls()).toBe(0)
 })
@@ -248,7 +248,7 @@ it('keeps a phrase with the icon-only Add to Practice control, explained once ab
   expect(keep.textContent).toBe('')
   const hints = document.querySelectorAll('.drill-hint')
   expect(hints).toHaveLength(1)
-  expect(hints[0]).toHaveTextContent('Click to add a phrase to your practice cards.')
+  expect(hints[0]).toHaveTextContent('adds a phrase to your cards.')
   expect(within(hints[0] as HTMLElement).getByRole('img', { name: 'Add to Practice' })).toBeInTheDocument()
   expect(hints[0].parentElement).toBe(screen.getByRole('button', { name: 'Keep all 2' }).parentElement)
   // The hint leads the list it explains.

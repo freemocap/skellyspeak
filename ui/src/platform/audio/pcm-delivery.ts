@@ -1,3 +1,6 @@
+/** Samples go out as text. Five places are finer than the 16 bits they become, and a third as long as all there are. */
+const FINE = 1e5
+
 /** Coalesce worklet frames while IPC is occupied. One request at a time preserves
  * native sequencing, but one delayed acknowledgement must not strand a separate
  * round trip for every tiny frame already waiting behind it. */
@@ -38,7 +41,7 @@ export class PcmDelivery {
       while (this.chunks.length && batch.length < 8192) {
         const chunk = this.chunks[0]
         const count = Math.min(chunk.length, 8192 - batch.length)
-        for (let i = 0; i < count; i++) batch.push(chunk[i])
+        for (let i = 0; i < count; i++) batch.push(Math.round(chunk[i] * FINE) / FINE)
         if (count === chunk.length) this.chunks.shift()
         else this.chunks[0] = chunk.subarray(count)
       }

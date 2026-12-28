@@ -67,15 +67,84 @@ fn owner_exists(db: &Connection, owner: &Owner) -> Result<bool> {
     Ok(exists)
 }
 
+#[cfg(test)]
 pub fn write(db: &Connection, owner: &Owner, event: Write) -> Result<()> {
     let tx = db.unchecked_transaction()?;
+    let kept = keep(&event);
+    let grew = apply(&tx, owner, event, kept)?;
+    // Metadata and new references to existing bytes cannot exceed the budget.
+    if grew {
+        super::results::enforce_capacity(&tx)?;
+    }
+    tx.commit()?;
+    Ok(())
+}
+
+/// Something to write, and the way its bytes are kept if that is another one.
+pub struct Ready {
+    owner: Owner,
+    event: Write,
+    kept: Option<Vec<u8>>,
+}
+
+fn keep(event: &Write) -> Option<Vec<u8>> {
+    match event {
+        Write::Append { bytes, .. } => crate::speech::packed::pack(bytes),
+        _ => None,
+    }
+}
+
+/// Everything that takes time and does not need the workspace. Pieces of the same answer become one piece.
+pub fn make_ready(waiting: Vec<(Owner, Write)>) -> Vec<Ready> {
+    let mut ready = Vec::with_capacity(waiting.len());
+    let mut waiting = waiting.into_iter().peekable();
+    while let Some((owner, mut event)) = waiting.next() {
+        if let Write::Append { id, bytes } = &mut event {
+            while let Some((_, Write::Append { bytes: more, .. })) = waiting.next_if(|(_, next)| {
+                matches!(next, Write::Append { id: next, bytes: more } if next == id && bytes.len() + more.len() <= PIECE)
+            }) {
+                bytes.extend_from_slice(&more);
+            }
+        }
+        ready.push(Ready {
+            kept: keep(&event),
+            owner,
+            event,
+        });
+    }
+    ready
+}
+
+/// In the order in which it came, as one change. Whoever has been deleted meanwhile keeps nothing.
+pub fn write_all(db: &Connection, ready: Vec<Ready>) -> Result<()> {
+    let tx = db.unchecked_transaction()?;
     let mut grew = false;
-    let exists = owner_exists(&tx, owner)?;
-    if !exists {
-        return Err(AppError::new(
-            ErrorCode::Conflict,
-            "Original content owner was removed.",
-        ));
+    for Ready { owner, event, kept } in ready {
+        match apply(&tx, &owner, event, kept) {
+            Ok(more) => grew |= more,
+            Err(error) if error.code == ErrorCode::Conflict => {}
+            Err(error) => return Err(error),
+        }
+    }
+    if grew {
+        super::results::enforce_capacity(&tx)?;
+    }
+    tx.commit()?;
+    Ok(())
+}
+
+/// Pieces that came close together are kept as one, up to this size.
+const PIECE: usize = 1024 * 1024;
+
+fn removed() -> AppError {
+    AppError::new(ErrorCode::Conflict, "Original content owner was removed.")
+}
+
+/// Returns whether anything was kept that had not been there.
+fn apply(tx: &Connection, owner: &Owner, event: Write, kept: Option<Vec<u8>>) -> Result<bool> {
+    let mut grew = false;
+    if !owner_exists(tx, owner)? {
+        return Err(removed());
     }
     match event {
         Write::Begin { id, kind, media_type } => {
@@ -88,29 +157,24 @@ pub fn write(db: &Connection, owner: &Owner, event: Write) -> Result<()> {
                 }
                 Owner::Recording(id) => (None, None, Some(id), None),
             };
-            tx.execute("INSERT INTO ai_content_records(id,conversation_engine,workspace_engine,recording_id,execution_id,kind,media_type,state,availability,last_used) VALUES(?1,?2,?3,?4,?5,?6,?7,'pending','retained',?8)", params![id,conversation,workspace,recording,execution,kind,media_type,super::results::tick(&tx)?])?;
+            tx.execute("INSERT INTO ai_content_records(id,conversation_engine,workspace_engine,recording_id,execution_id,kind,media_type,state,availability,last_used) VALUES(?1,?2,?3,?4,?5,?6,?7,'pending','retained',?8)", params![id,conversation,workspace,recording,execution,kind,media_type,super::results::tick(tx)?])?;
         }
         Write::Append { id, bytes } => {
             let (state, availability, size): (String,String,u32) = tx.query_row("SELECT state,availability,byte_count FROM ai_content_records WHERE id=?1", [&id], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
             if state != "pending" || size as usize + bytes.len() > 64 * 1024 * 1024 { return Err(invalid()); }
             if !bytes.is_empty() && availability == "retained" {
-                let digest = super::results::digest(&bytes);
-                grew = tx.execute("INSERT OR IGNORE INTO inference_blobs(digest,payload) VALUES(?1,?2)", params![digest,bytes])? != 0;
+                let kept = kept.as_deref().unwrap_or(&bytes);
+                let digest = super::results::digest(kept);
+                grew = tx.execute("INSERT OR IGNORE INTO inference_blobs(digest,payload) VALUES(?1,?2)", params![digest,kept])? != 0;
                 tx.execute("INSERT INTO ai_content_chunks(record_id,sequence,blob_digest) SELECT ?1,COALESCE(MAX(sequence)+1,0),?2 FROM ai_content_chunks WHERE record_id=?1", params![id,digest])?;
             }
-            tx.execute("UPDATE ai_content_records SET byte_count=byte_count+?2,last_used=?3 WHERE id=?1", params![id,bytes.len() as i64,super::results::tick(&tx)?])?;
+            tx.execute("UPDATE ai_content_records SET byte_count=byte_count+?2,last_used=?3 WHERE id=?1", params![id,bytes.len() as i64,super::results::tick(tx)?])?;
         }
         Write::Finish { id, complete, digest, credentials_removed } => {
             if tx.execute("UPDATE ai_content_records SET state=?2,digest=?3,credentials_removed=?4 WHERE id=?1 AND state='pending'", params![id,if complete {"complete"} else {"partial"},digest,credentials_removed])? != 1 { return Err(invalid()); }
         }
     }
-    // Metadata and new references to existing bytes cannot exceed the budget.
-    // Keep every chunk durable, but do not sweep all historical references for it.
-    if grew {
-        super::results::enforce_capacity(&tx)?;
-    }
-    tx.commit()?;
-    Ok(())
+    Ok(grew)
 }
 
 fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<ContentRecord> {
@@ -147,8 +211,9 @@ pub fn prepare(db: &Connection, id: &str) -> Result<PreparedContent> {
         return Err(invalid());
     }
     let chunks = if record.availability == "retained" {
+        // How much it is when it is unpacked shows once it is.
         let (bytes,count):(i64,i64)=tx.query_row("SELECT COALESCE(SUM(length(b.payload)),0),count(*) FROM ai_content_chunks c JOIN inference_blobs b ON b.digest=c.blob_digest WHERE c.record_id=?1",[id],|r|Ok((r.get(0)?,r.get(1)?)))?;
-        if bytes != i64::from(record.byte_count) || count > 100_000 {
+        if bytes > i64::from(record.byte_count) || count > 100_000 {
             return Err(invalid());
         }
 
@@ -183,9 +248,16 @@ impl PreparedContent {
         }
         let mut bytes = Vec::with_capacity(record.byte_count as usize);
         for (chunk, digest) in chunks {
-            if super::results::digest(&chunk) != digest
-                || bytes.len() + chunk.len() > 64 * 1024 * 1024
-            {
+            if super::results::digest(&chunk) != digest {
+                return Err(invalid());
+            }
+            let left = 64 * 1024 * 1024 - bytes.len();
+            let chunk = if crate::speech::packed::is_packed(&chunk) {
+                crate::speech::packed::unpack(&chunk, left).ok_or_else(invalid)?
+            } else {
+                chunk
+            };
+            if chunk.len() > left {
                 return Err(invalid());
             }
             bytes.extend_from_slice(&chunk);
@@ -232,10 +304,27 @@ pub fn for_recording(db: &Connection, recording: &str) -> Result<Vec<ContentReco
         .query_map([recording], row)?
         .collect::<rusqlite::Result<_>>()?)
 }
+#[cfg(test)]
 pub fn save_recording(db: &Connection, recording: &str, wav: &[u8]) -> Result<()> {
+    save_packed_recording(
+        db,
+        recording,
+        wav,
+        crate::speech::packed::pack(wav).as_deref(),
+    )
+}
+
+pub fn save_packed_recording(
+    db: &Connection,
+    recording: &str,
+    wav: &[u8],
+    packed: Option<&[u8]>,
+) -> Result<()> {
     if wav.is_empty() || wav.len() > 25 * 1024 * 1024 {
         return Err(invalid());
     }
+    let kept = packed.unwrap_or(wav);
+    let blob = super::results::digest(kept);
     let id = format!("recording:{recording}:wav");
     let digest = super::results::digest(wav);
     let tx = db.unchecked_transaction()?;
@@ -255,13 +344,13 @@ pub fn save_recording(db: &Connection, recording: &str, wav: &[u8]) -> Result<()
     tx.execute("INSERT INTO ai_content_records(id,recording_id,kind,media_type,state,availability,byte_count,digest,last_used) VALUES(?1,?2,'recording.audio','audio/wav','complete','retained',?3,?4,?5)",params![id,recording,wav.len() as i64,digest,super::results::tick(&tx)?])?;
     tx.execute(
         "INSERT OR IGNORE INTO inference_blobs(digest,payload) VALUES(?1,?2)",
-        params![digest, wav],
+        params![blob, kept],
     )?;
     tx.execute(
         "INSERT INTO ai_content_chunks VALUES(?1,0,?2)",
-        params![id, digest],
+        params![id, blob],
     )?;
-    super::results::prune(&tx)?;
+    super::results::enforce_capacity(&tx)?;
     tx.commit()?;
     Ok(())
 }

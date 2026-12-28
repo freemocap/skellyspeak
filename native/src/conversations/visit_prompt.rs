@@ -1,40 +1,81 @@
-//! What a villager is given to go by. Who they are, how they talk and what is true right now is known as
-//! a message is sent, and stands at the beginning. What their answer is for depends on what the message
-//! does, and that is found out first (`world::hearing`). So there is a script with something for
-//! everything it can turn out to be, and `told` takes from it whatever applies.
+//! What a villager is given to go by. Who they are, how they talk and what is true right now stands at the
+//! beginning, and at the end what they say next. What the learner's message does is found out while they
+//! answer it (`world::hearing`), because waiting for that would take as long as the answer itself. So they
+//! are told everything else that it can be at that moment (`Next::otherwise`).
 use crate::ai::transport::provider::PromptMessage;
+use crate::configuration::difficulty::{self, Asks};
 use crate::configuration::hearing::fill;
+use crate::configuration::stories::Beat;
 use crate::configuration::{ConversationPromptContent, VisitPrompt};
 use crate::model::Difficulty;
-use crate::world::deeds::{Deed, DeedKind, Refusal};
-use crate::world::hearing::{Heard, Moment, Turn};
-use serde::{Deserialize, Serialize};
+use crate::world::hearing::{Moment, Turn, Waiting};
 use std::collections::BTreeMap;
 
-/// What a villager's next message is for. The texts are the stories'.
+/// Something a villager has to say, as the stories have it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Line {
+    /// What it is for. The AI finds the words.
+    pub say: String,
+    /// The same in the fewest words that still make sense. For somebody who knows almost nothing of the language
+    /// it is all that is said, because a small model that has to leave most of something out leaves out what it was
+    /// about.
+    pub short: String,
+}
+
+impl From<&Beat> for Line {
+    fn from(beat: &Beat) -> Self {
+        Self {
+            say: beat.say.clone(),
+            short: beat.short.clone(),
+        }
+    }
+}
+
+impl Line {
+    fn at(&self, level: &Difficulty) -> &str {
+        match level {
+            Difficulty::AbsoluteZero => &self.short,
+            _ => &self.say,
+        }
+    }
+}
+
+/// What a villager's next message is for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Cue {
     /// The scene goes on, or begins.
-    Say(String),
+    Say(Line),
     /// The learner wants to hear the last message again.
     Again,
-    /// The learner has asked something, and what this says is still waiting for an answer.
-    Asked(String),
     /// The learner has not decided what the scene is about.
-    Undecided(String),
-    /// The visit ends here, with whatever the scene has left to say.
-    Goodbye(Option<String>),
+    Undecided(Line),
+    /// Whoever it is goes home. Nobody else says goodbye before the learner does.
+    Goodbye,
     /// The goodbye has been said, and the learner is still there.
     Staying,
     /// What the learner has just done comes first, and this only if there is room for it.
-    Carry(Option<String>),
+    Carry(Option<Line>),
 }
 
-/// What a message is for, and what the learner has at hand to answer it with, as people here say it.
+impl Cue {
+    /// What it has to say, if somebody has written that.
+    pub fn line(&self) -> Option<&Line> {
+        match self {
+            Self::Say(line) | Self::Undecided(line) => Some(line),
+            Self::Carry(line) => line.as_ref(),
+            Self::Again | Self::Goodbye | Self::Staying => None,
+        }
+    }
+}
+
+/// What a message is for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Direction {
     pub cue: Cue,
-    pub answers: Vec<String>,
+    /// What it names, in English and as people here say it. The learner has the same words to answer with.
+    pub named: Vec<(String, String)>,
+    /// It wants one of several things for an answer, and cannot be asked any other way.
+    pub choice: bool,
 }
 
 /// What a villager's message depends on.
@@ -55,12 +96,10 @@ pub(crate) struct Next {
     pub after: BTreeMap<Turn, Direction>,
     /// What things and options are called.
     pub names: BTreeMap<String, String>,
-    /// What everybody knows once the learner has decided; {item} is what.
-    pub decision: Option<String>,
     /// Whoever answers is closed in by thorns.
     pub stuck: bool,
-    /// One line about a nearby unseen place, added when the talk reaches its goodbye.
-    pub goodbye_tip: Option<String>,
+    /// Somebody to greet at a place nearby, for the moment the learner takes leave.
+    pub goodbye_tip: Option<Line>,
 }
 
 /// A conversation with a villager is a visit. `world::visits` reads this from the record; here it only
@@ -68,8 +107,10 @@ pub(crate) struct Next {
 #[derive(Debug, Clone)]
 pub(crate) struct Visit {
     pub purpose: Purpose,
-    /// The learner writes whole sentences of their own.
-    pub in_sentences: bool,
+    /// How much the learner is asked to say.
+    pub asks: Asks,
+    /// How people there say “you”, where there is more than one way.
+    pub address: Option<String>,
     /// Visits with this villager before this one.
     pub earlier: u32,
     pub hearts: u32,
@@ -88,32 +129,41 @@ fn with(intro: &str, say: &str) -> String {
 }
 
 impl Direction {
-    fn purpose(&self, content: &VisitPrompt) -> String {
+    fn purpose(&self, content: &VisitPrompt, level: &Difficulty) -> String {
         match &self.cue {
-            Cue::Say(say) => with(&content.now, say),
+            Cue::Say(line) if *level == Difficulty::AbsoluteZero => {
+                with(&content.in_short.whole, &line.short)
+            }
+            // Whatever else is said, it names what it is about.
+            Cue::Say(line) => [
+                with(&content.now, &line.say),
+                with(&content.in_short.least, &line.short),
+            ]
+            .join("\n\n"),
             Cue::Again => content.again.clone(),
-            Cue::Asked(say) => with(&content.asked, say),
-            Cue::Undecided(say) => with(&content.undecided, say),
-            Cue::Goodbye(Some(say)) => with(&content.goodbye, say),
-            Cue::Goodbye(None) => content.goodbye.clone(),
+            Cue::Undecided(line) => with(&content.undecided, line.at(level)),
+            Cue::Goodbye => content.goodbye.clone(),
             Cue::Staying => content.staying.clone(),
-            Cue::Carry(Some(say)) => with(&content.deeds.carry, say),
+            Cue::Carry(Some(line)) => with(&content.deeds.carry, line.at(level)),
             Cue::Carry(None) => String::new(),
         }
     }
 
-    /// What the easiest level asks for here, with what the learner has at hand to answer.
-    fn first_steps(&self, content: &VisitPrompt) -> String {
-        if self.answers.is_empty() {
-            return content.first_steps.clone();
-        }
-        let answers = self.answers.iter().map(|answer| quoted(answer));
-        format!(
-            "{}\n\n{}{}",
-            content.first_steps,
-            content.answers,
-            answers.collect::<String>()
-        )
+    /// Whether there is a question in it that can be put in more than one way. For somebody who knows almost nothing
+    /// a line comes with its question, which a word answers.
+    fn puts(&self, asks: Asks, level: &Difficulty) -> bool {
+        let question = !matches!(self.cue, Cue::Goodbye | Cue::Staying | Cue::Carry(None));
+        let put = *level == Difficulty::AbsoluteZero
+            && asks == Asks::Word
+            && matches!(self.cue, Cue::Say(_) | Cue::Undecided(_));
+        question && !put && !(self.choice && asks == Asks::Reason)
+    }
+
+    /// The words that are there already for what it names.
+    fn wording(&self, content: &VisitPrompt) -> Option<String> {
+        let named = self.named.iter();
+        let named = named.map(|(meaning, text)| quoted(&format!("“{meaning}” is “{text}”")));
+        (!self.named.is_empty()).then(|| format!("{}{}", content.named, named.collect::<String>()))
     }
 }
 
@@ -151,40 +201,31 @@ impl Visit {
             .then(|| format!("{}{}", content.facts.intro, facts.collect::<String>()))
     }
 
-    /// The level to write at: a step above the first words for somebody who has left them behind,
-    /// whatever they have chosen.
-    fn level(&self, chosen: &Difficulty) -> Difficulty {
-        match chosen {
-            Difficulty::AbsoluteZero if self.in_sentences => Difficulty::Beginner,
-            level => level.clone(),
-        }
-    }
-
-    /// How a message has to be written, in the language that is `spoken`.
+    /// How a message has to be written, in the language that is `spoken`: how hard it may be to follow, and what
+    /// it may ask for. Both are what the learner sees as well, and nothing here changes them.
     fn manner(
         &self,
         content: &ConversationPromptContent,
         spoken: &str,
-        chosen: &Difficulty,
+        level: &Difficulty,
         direction: &Direction,
     ) -> String {
-        use crate::configuration::difficulty;
-        let level = self.level(chosen);
-        match level {
-            Difficulty::AbsoluteZero => {
-                let steps = direction.first_steps(&content.visit);
-                difficulty::described(content, spoken, &level, &steps)
-            }
-            Difficulty::Beginner => {
-                difficulty::described(content, spoken, &level, &content.visit.next_steps)
-            }
-            _ => difficulty::instruction(content, spoken, &level),
+        let visit = &content.visit;
+        let mut parts = vec![visit.talk.at(level).to_owned()];
+        let address = self.address.as_ref();
+        parts.extend(address.map(|word| fill(&visit.address, &[("address", word)])));
+        if direction.puts(self.asks, level) {
+            parts.push(visit.ask.at(self.asks).to_owned());
         }
+        if *level == Difficulty::AbsoluteZero {
+            parts.extend(direction.wording(visit));
+        }
+        difficulty::described(content, spoken, level, &joined(parts))
     }
 
     /// What stands at the end of the villager's instructions: what this message is for, and how to write it.
     /// Included on both openings and replies so the reply can run in parallel with background hearing.
-    pub(super) fn ending(
+    pub(crate) fn ending(
         &self,
         content: &ConversationPromptContent,
         spoken: &str,
@@ -192,7 +233,7 @@ impl Visit {
     ) -> Option<String> {
         match &self.purpose {
             Purpose::First(direction) => {
-                let purpose = direction.purpose(&content.visit);
+                let purpose = direction.purpose(&content.visit, chosen);
                 let manner = self.manner(content, spoken, chosen, direction);
                 Some(joined([purpose, manner]))
             }
@@ -201,187 +242,101 @@ impl Visit {
                     .after
                     .get(&Turn::Answered)
                     .or_else(|| next.after.values().next())?;
-                let mut purpose = direction.purpose(&content.visit);
-                if matches!(direction.cue, Cue::Goodbye(_))
-                    && let Some(tip) = next.goodbye_tip.as_deref()
-                {
-                    if !purpose.is_empty() {
-                        purpose.push('\n');
-                    }
-                    purpose.push_str(&quoted(tip));
-                }
+                let purpose = direction.purpose(&content.visit, chosen);
+                let otherwise = match direction.cue {
+                    Cue::Say(_) => next.otherwise(&content.visit, chosen),
+                    _ => String::new(),
+                };
                 let manner = self.manner(content, spoken, chosen, direction);
-                Some(joined([purpose, manner]))
+                Some(joined([purpose, otherwise, manner]))
             }
         }
     }
+}
 
-    /// What there is to be said about everything that the learner's message can turn out to do.
-    pub(crate) fn script(
-        &self,
-        content: &ConversationPromptContent,
-        spoken: &str,
-        chosen: &Difficulty,
-    ) -> Option<Script> {
-        let Purpose::Next(next) = &self.purpose else {
-            return None;
+impl Next {
+    /// What a goodbye of the learner's is answered with.
+    fn parting(&self, content: &VisitPrompt, level: &Difficulty) -> String {
+        let words = &content.deeds;
+        match &self.goodbye_tip {
+            _ if self.stuck => words.goodbye_stuck.clone(),
+            Some(tip) => format!("{} {}", words.goodbye, tip.at(level)),
+            None => words.goodbye.clone(),
+        }
+    }
+
+    /// What else the learner's message can be, for whoever answers it before that is known. Only what is possible at
+    /// that moment is there.
+    fn otherwise(&self, content: &VisitPrompt, level: &Difficulty) -> String {
+        let words = &content.deeds;
+        let reach = &self.moment.reach;
+        let coins = reach.coins.to_string();
+        let name = |id: &String| self.names.get(id).unwrap_or(id).clone();
+        // One of several things, and what it costs where it costs something.
+        let line = |text: &str, items: Vec<String>| {
+            let items = match &items[..] {
+                [] => return None,
+                [one] => one.clone(),
+                several => format!("one of these: {}", several.join(", ")),
+            };
+            Some(fill(text, &[("item", &items), ("coins", &coins)]))
         };
-        let words = &content.visit.deeds;
-        let goodbye = if next.stuck {
-            &words.goodbye_stuck
+        let priced = |item: &String, price: u32| format!("{} ({price} coins)", name(item));
+        let wares = |served: bool, enough: bool| -> Vec<String> {
+            let wares = reach.wares.iter().filter(|_| reach.reachable);
+            wares
+                .filter(|ware| ware.served == served)
+                .filter(|ware| (i64::from(ware.price) <= reach.coins) == enough)
+                .map(|ware| priced(&ware.id, ware.price))
+                .collect()
+        };
+        let bag = || reach.bag.iter().map(name).collect::<Vec<_>>();
+        let pending = |kind: Waiting| {
+            let pending = reach.pending.iter().filter(move |one| one.kind == kind);
+            pending.map(|one| priced(&one.item, one.price.unwrap_or_default()))
+        };
+        let gift = if reach.reachable {
+            &words.gift
         } else {
-            &words.goodbye
+            &words.gift_through_thorns
         };
-        let lines = [
-            (GIFT, &words.gift),
-            (THORNS, &words.gift_through_thorns),
-            (EMPTY_HANDED, &words.empty_handed),
-            (OFFER, &words.offer),
-            (REQUEST, &words.request),
-            (SHORT, &words.short),
-            (PURCHASE, &words.purchase),
-            (ORDER, &words.order),
-            (TREAT, &words.treat),
-            (PRICE, &words.price),
-            (GOODBYE, goodbye),
-            (SEVERAL, &words.first_named),
+        let first = [
+            line(&words.purchase, pending(Waiting::Request).collect()),
+            line(&words.order, wares(true, true)),
+            line(&words.treat, wares(true, false)),
+            line(&words.price, wares(true, true)),
+            line(gift, bag()),
         ];
-        let decision = next.decision.iter().map(|line| (DECISION, line));
-        Some(Script {
-            answer_first: content.visit.answer_first.clone(),
-            happens: words.intro.clone(),
-            lines: lines
-                .into_iter()
-                .chain(decision)
-                .map(|(kind, line)| (kind.to_owned(), line.clone()))
-                .collect(),
-            names: next.names.clone(),
-            after: next
-                .after
-                .iter()
-                .map(|(turn, direction)| {
-                    let mut purpose = direction.purpose(&content.visit);
-                    if matches!(direction.cue, Cue::Goodbye(_))
-                        && let Some(tip) = next.goodbye_tip.as_deref()
-                    {
-                        if !purpose.is_empty() {
-                            purpose.push('\n');
-                        }
-                        purpose.push_str(&quoted(tip));
-                    }
-                    let ending = Ending {
-                        purpose,
-                        manner: self.manner(content, spoken, chosen, direction),
-                    };
-                    (*turn, ending)
-                })
-                .collect(),
-        })
+        let undecided = match self.after.get(&Turn::Undecided).map(|other| &other.cue) {
+            Some(Cue::Undecided(line)) if reach.deciding.is_some() => {
+                Some(with(&content.undecided, line.at(level)))
+            }
+            _ => None,
+        };
+        let shown = (reach.reachable && !reach.offered).then(bag);
+        let instead = [
+            Some(self.parting(content, level)),
+            Some(content.again.clone()),
+            undecided,
+            line(&words.request, wares(false, true)),
+            line(&words.short, wares(false, false)),
+            line(&words.offer, shown.unwrap_or_default()),
+        ];
+        let told = |intro: &str, lines: Vec<String>| {
+            let lines: String = lines.iter().map(|line| quoted(line)).collect();
+            (!lines.is_empty()).then(|| format!("{intro}{lines}"))
+        };
+        let both = [
+            told(&content.first, first.into_iter().flatten().collect()),
+            told(&content.instead, instead.into_iter().flatten().collect()),
+        ];
+        joined(both.into_iter().flatten())
     }
 }
 
 fn joined(parts: impl IntoIterator<Item = String>) -> String {
     let parts = parts.into_iter().filter(|part| !part.is_empty());
     parts.collect::<Vec<_>>().join("\n\n")
-}
-
-const GIFT: &str = "gift";
-const THORNS: &str = "gift_through_thorns";
-const EMPTY_HANDED: &str = "empty_handed";
-const OFFER: &str = "offer";
-const REQUEST: &str = "request";
-const SHORT: &str = "short";
-const PURCHASE: &str = "purchase";
-const ORDER: &str = "order";
-const TREAT: &str = "treat";
-const PRICE: &str = "price";
-const GOODBYE: &str = "goodbye";
-const DECISION: &str = "decision";
-const SEVERAL: &str = "first_named";
-
-/// What a message is for, and how it has to be written.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct Ending {
-    pub purpose: String,
-    pub manner: String,
-}
-
-/// Everything there is to be said about a message once it is known what it does. It is captured with
-/// the turn, so that nothing has to be looked up any more by then.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct Script {
-    /// Leads where the learner has asked something as well.
-    pub answer_first: String,
-    /// Introduces what happens with the answer.
-    pub happens: String,
-    /// One line for each thing that can happen. {item}, {price} and {coins} are filled in.
-    pub lines: BTreeMap<String, String>,
-    pub names: BTreeMap<String, String>,
-    pub after: BTreeMap<Turn, Ending>,
-}
-
-impl Script {
-    fn line(&self, kind: &str, item: &str, price: u32, coins: i64) -> Option<String> {
-        let name = self.names.get(item).map_or(item, String::as_str);
-        let words = [
-            ("item", name),
-            ("price", &price.to_string()),
-            ("coins", &coins.to_string()),
-        ];
-        self.lines.get(kind).map(|line| fill(line, &words))
-    }
-
-    /// What happens as the villager answers, one line for each thing.
-    pub fn happening(&self, heard: &Heard) -> Vec<String> {
-        let kind = |deed: &Deed| match (deed.kind, deed.refusal) {
-            (DeedKind::Goodbye, _) => GOODBYE,
-            (DeedKind::Gift, _) => GIFT,
-            (DeedKind::Offer, _) => OFFER,
-            (DeedKind::Request, _) => REQUEST,
-            (DeedKind::Purchase, _) => PURCHASE,
-            (DeedKind::Order, _) if deed.price == 0 => TREAT,
-            (DeedKind::Order, _) => ORDER,
-            (DeedKind::Refused, Some(Refusal::Thorns)) => THORNS,
-            (DeedKind::Refused, Some(Refusal::EmptyHanded)) => EMPTY_HANDED,
-            (DeedKind::Refused, _) => SHORT,
-        };
-        let coins = heard.coins;
-        let deeds = heard
-            .deeds
-            .iter()
-            .map(|deed| self.line(kind(deed), &deed.item, deed.price, coins));
-        let prices = heard
-            .prices
-            .iter()
-            .map(|asked| self.line(PRICE, &asked.item, asked.price, coins));
-        let decided = heard.decided.iter().flat_map(|decided| {
-            let several = decided.several.then_some(SEVERAL);
-            [Some(DECISION), several]
-                .into_iter()
-                .flatten()
-                .map(|kind| self.line(kind, &decided.option, 0, coins))
-        });
-        decided.chain(deeds).chain(prices).flatten().collect()
-    }
-
-    /// The end of the villager's instructions, now that it is known what the message does.
-    pub fn told(&self, heard: &Heard) -> Option<String> {
-        let ending = self.after.get(&heard.turn)?;
-        // A message that does nothing but ask is about the answer already.
-        let leads = heard.asks && heard.turn != Turn::Asked;
-        let happening = self.happening(heard);
-        let lines: String = happening.iter().map(|line| quoted(line)).collect();
-        let happens = (!happening.is_empty()).then(|| format!("{}{lines}", self.happens));
-        let first = leads.then(|| self.answer_first.clone());
-        Some(joined(
-            first
-                .into_iter()
-                .chain(happens)
-                .chain([ending.purpose.clone(), ending.manner.clone()]),
-        ))
-    }
 }
 
 #[cfg(test)]

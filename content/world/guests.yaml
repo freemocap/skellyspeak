@@ -1,0 +1,335 @@
+# yaml-language-server: $schema=../rust-schemas/guests.yaml
+# Who comes to the café of a village from somewhere else, and what they talk about at its tables.
+#
+# Guests are the people of the other places in world-regions.yaml, under their own names and with their own faces. The
+# app picks them for the day, so whoever comes back finds the same people. The first ones are from where the language of
+# the village is spoken, and everybody else has learned it. Brambles never had them, so nothing lets go when they
+# understand something, and they want nothing from the learner: they talk like people at the next table.
+#
+# A scene is one talk, with four or five beats like in stories.yaml: each says one thing and asks one easy question,
+# except for the last, which asks nothing: the talk goes on with something else then. `again` is told to whoever has talked with the same guest before. `needs` is
+# what has to be the case: `shop`, that the shop is open, and `learned`, that they have learned the language of the
+# village as well.
+#
+# What stands in braces is filled in by the app and is true for whoever speaks: {name}, {home} and what they speak there
+# ({speaks}), {near} what they live and whether somebody {likes} that, what they {eat} at home, what the place is {known}
+# for, how the {weather} is there at this time of the year (hot, warm or cold), the {way} they came (by plane, by bus),
+# and what they {drink}. {village}, its {language}, the {place} they sit in, its {host} and the {keeper} of the shop belong
+# to where they are.
+#
+# `short` is the whole beat to somebody who knows almost nothing: nine words at most, all of them in first-words.yaml or
+# under `words` of the scene.
+schema_version: 1
+revision: guests-2026-12-27.1
+# So many sit there once the café is open, and one more after each improvement, as long as there are chairs.
+at_first: 4
+chairs: 6
+neighbors: 2
+# What stands in front of them: phrases that are on the menu in village-templates.yaml.
+drinks: [coffee, tea, chocolate]
+# What the AI knows about them, in place of what it knows about somebody who lives in the village.
+words:
+  living: 'A guest from {home}'
+  visitor: >-
+    You do not live in this village, whatever is said above about its people. You live in {home}, where people speak
+    {speaks}, and you have come here {way} to see the place. You speak {language} with everybody here. The brambles are
+    not your concern, nothing in the village belongs to you, and you need nothing from the learner.
+  table: >-
+    The two of you are at your table in {place}. {host}, who runs it, has brought you {drink}.
+  at_home: >-
+    You live near {near}. At home people often eat {eat}, and one finds this there: {known}. At this time of the year it
+    is {weather} there by day.
+homes:
+  - { region: oaxaca-valley, near: the mountains, likes: mountains, eat: corn }
+  - { region: andalusia-coast, near: the sea, likes: the sea, eat: fish }
+  - { region: levant-hills, near: the sea, likes: the sea, eat: bread and cheese }
+  - { region: maghreb-oasis, near: the mountains, likes: mountains, eat: hot soup }
+  - { region: provence-village, near: the mountains, likes: mountains, eat: cheese }
+  - { region: quebec-harbor, near: a big river, likes: rivers, eat: apple cake }
+  - { region: bavaria-alpine, near: the mountains, likes: mountains, eat: bread and cheese }
+  - { region: tuscany-hills, near: a forest, likes: forests, eat: tomatoes }
+  - { region: bahia-bay, near: the sea, likes: the sea, eat: fish and rice }
+  - { region: kyoto-lanes, near: the mountains, likes: mountains, eat: rice }
+  - { region: busan-cove, near: the sea, likes: the sea, eat: fish soup }
+  - { region: sichuan-tea-hills, near: the mountains, likes: mountains, eat: hot soup }
+  - { region: hong-kong-harbor, near: the sea, likes: the sea, eat: rice soup }
+  - { region: aegean-island, near: the sea, likes: the sea, eat: fish and cheese }
+  - { region: galway-bay, near: the sea, likes: the sea, eat: fish soup }
+  - { region: jaipur-bazaar, near: the mountains, likes: mountains, eat: hot bread }
+  - { region: kerala-backwaters, near: a river, likes: rivers, eat: fish and rice }
+  - { region: bali-terraces, near: the mountains, likes: mountains, eat: rice and fruit }
+  - { region: chiang-mai-old-town, near: the mountains, likes: mountains, eat: rice and fruit }
+  - { region: cappadocia-terrace, near: the mountains, likes: mountains, eat: bread and fruit }
+  - { region: hoi-an-lanterns, near: a river, likes: rivers, eat: hot soup }
+  - { region: carpathian-meadow, near: the mountains, likes: mountains, eat: soup and bread }
+  - { region: volga-town, near: a small river, likes: rivers, eat: apple cake }
+  - { region: new-england-harbor, near: the sea, likes: the sea, eat: fish soup }
+  - { region: cotswolds-green, near: a small river, likes: rivers, eat: cake }
+  - { region: bengal-river-market, near: a big river, likes: rivers, eat: fish and rice }
+  - { region: thatta-blue-courts, near: a big river, likes: rivers, eat: hot bread }
+scenes:
+  - id: guest-first-day
+    title: '{name} is here for the first time.'
+    scene: >-
+      You are a guest in the café of {village}, and this is your first day here. You have just sat down with {drink}, and you
+      are glad about company.
+    beats:
+      - say: >-
+          Say hello to whoever has walked up to your table. Say that you are {name}, and ask what their name is.
+        short: 'Hello! I am {name}. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Be glad to meet them, by their name if they have said it. Say that you come from {home}, where people speak
+          {speaks}, and ask whether they know the place.
+        short: 'I come from {home}. Do you know it?'
+        answers: ['no', 'yes', a-little]
+      - say: >-
+          Say that this is your first day in {village}, and that you have not seen much of it yet. Ask whether they live
+          here.
+        short: 'It is my first day. Do you live here?'
+        answers: ['no', 'yes', on-vacation]
+      - say: >-
+          Say that you like this café, where it is so quiet and {host} is friendly to everybody. Ask whether they like it
+          here as well.
+        short: 'I like this café. Do you like it?'
+        answers: ['yes', very-good, i-like-it, 'no']
+      - say: Say that it is nice to get to know them.
+        short: 'It is nice to know you.'
+  - id: guest-drink
+    title: '{name} is having something to drink.'
+    scene: >-
+      You are a guest in the café of {village}. In front of you stands {drink}, which {host} has just brought you, and it
+      is very good.
+    beats:
+      - say: >-
+          Say hello, and that the {drink} here is very good. Ask whether they like {drink}.
+        short: 'Hello! This {drink} is good. Do you like {drink}?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that {host} has made it, and always asks how people like it. Ask whether they know {host}.
+        short: '{host} makes it. Do you know {host}?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you are {name}, a guest from {home}, and ask what their name is.
+        short: 'I am {name} from {home}. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Be glad to meet them. Say that at home people often have {eat}, and that you miss it a little on the way. Ask
+          whether they like {eat}.
+        short: 'At home we eat {eat}. Do you like {eat}?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you like it here so much that you are staying for another cup.
+        short: 'I like it here very much.'
+  - id: guest-long-way
+    title: '{name} has come a long way.'
+    scene: >-
+      You are a guest in the café of {village}. You have come here {way} from {home}, a long way, and now you are resting
+      with {drink}.
+    words: [travel]
+    beats:
+      - say: >-
+          Say hello, and that you have come all the way from {home}, {way}. Ask whether their own home is far from here.
+        short: 'Hello! I come from {home}. Is your home far?'
+        answers: ['yes', its-far, its-near, 'no']
+      - say: >-
+          Say that the way here took you all day, and that you travel once a year at most. Ask whether they travel
+          much.
+        short: 'My way was long. Do you travel a lot?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that at home you live near {near}, and that this is what you think of first when you are away. Ask whether
+          they like {likes}.
+        short: 'I live near {near}. Do you like {likes}?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you are {name}, and ask what their name is.
+        short: 'I am {name}. What is your name?'
+        answers: [my-name]
+      - say: Say that they are welcome in {home} if they ever come that way, and that it is beautiful there.
+        short: 'Come to {home} one day! It is beautiful there.'
+  - id: guest-weather
+    title: '{name} is thinking of the weather at home.'
+    scene: >-
+      You are a guest in the café of {village} and have {drink} in front of you. Your family in {home} has just told you on
+      the phone what the weather is like there: {weather}, as always at this time of the year.
+    beats:
+      - say: >-
+          Say hello, and that your family has just told you on the phone how the weather is at home: {weather}. Ask
+          whether it is {weather} where they live as well.
+        short: 'Hello! My town is {weather}. Is your town {weather}?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that your home is {home}, near {near}. Ask whether they know it.
+        short: 'I live in {home}. Do you know it?'
+        answers: ['no', 'yes', a-little]
+      - say: >-
+          Say that your whole family is there, and that you call them every day when you are away. Ask whether their
+          family is here.
+        short: 'My family is there. Is your family here?'
+        answers: ['yes', 'no']
+      - say: >-
+          Say that you are {name}, and ask what their name is.
+        short: 'I am {name}. What is your name?'
+        answers: [my-name]
+      - say: Say that you are staying in {village} for the day, and that it is nice here.
+        short: 'I am staying here today. It is nice here.'
+  - id: guest-shopping
+    title: '{name} has been to the shop.'
+    scene: >-
+      You are a guest in the café of {village} and are having {drink}. You have just been to the shop, where {keeper} has sold
+      you a loaf of bread for the way home. It is in your bag, still warm.
+    needs: [shop]
+    beats:
+      - say: >-
+          Say hello, and that you have just been to the shop here and like it. Ask whether they know the shop.
+        short: 'Hello! The shop is good. Do you know it?'
+        answers: ['yes', 'no']
+      - say: >-
+          Say that {keeper}, who runs the shop, was very friendly to you. Ask whether {keeper} is a friend of theirs.
+        short: '{keeper} works there. Is {keeper} your friend?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you have bought a loaf of bread there for the way home, and that it is still warm. Ask whether they
+          like the bread from here.
+        short: 'I have bread for home. Do you like bread?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you are {name}, a guest from {home}, and ask what their name is.
+        short: 'I am {name} from {home}. What is your name?'
+        answers: [my-name]
+      - say: Say that you want to see the rest of {village} later, when your cup is empty.
+        short: 'I want to see the town later.'
+  - id: guest-likes-it
+    title: '{name} likes it here.'
+    scene: >-
+      You are a guest in the café of {village} and are having {drink}. You have been for a walk through the small streets here
+      and like them very much. You would still like to see the shop.
+    needs: [shop]
+    words: [streets]
+    beats:
+      - say: >-
+          Say hello, and that you have been for a walk and find {village} beautiful. Ask whether they like it here.
+        short: 'Hello! It is beautiful here. Do you like it?'
+        answers: ['yes', its-beautiful, i-like-it, 'no']
+      - say: >-
+          Say that you like the small streets best, because there are none like them at home in {home}. Ask whether they
+          live here.
+        short: 'I like the small streets. Do you live here?'
+        answers: ['no', 'yes', on-vacation]
+      - say: >-
+          Say that you are {name}, a guest from {home}, and ask what their name is.
+        short: 'I am {name} from {home}. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that you would like to see the shop before you go, and that you do not know the way. Ask whether it is far
+          from here.
+        short: 'I want to see the shop. Is it far?'
+        answers: ['no', its-near, over-there, straight-on]
+      - say: Thank them, and say that you will go there later.
+        short: 'Thank you! I can go there later.'
+  - id: guest-hungry
+    title: '{name} is hungry.'
+    scene: >-
+      You are a guest in the café of {village}. You have been on your feet all day and are hungry. {host} has bread and ice
+      cream, and you have not decided yet.
+    beats:
+      - say: >-
+          Say hello, and that you have been on your feet all day and are very hungry. Ask whether they are hungry as well.
+        short: 'Hello! I am very hungry. Are you hungry?'
+        answers: ['yes', im-hungry, a-little, 'no']
+      - say: >-
+          Say that they have bread here and ice cream, and that you do not know which to take. Ask what is good here.
+        short: 'There is bread and ice cream. What is good?'
+        answers: [bread, ice-cream, i-dont-know]
+      - say: >-
+          Thank them, and say that you will have what they have named, or the bread if they do not know. Say that you are
+          {name}, and ask what their name is.
+        short: 'Thank you! I am {name}. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that at home in {home} people often eat {eat}. Ask whether they like {eat}.
+        short: 'At home we eat {eat}. Do you like {eat}?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that {host} is bringing your food now, and that it is very good.
+        short: 'Look, here is my food! It is very good.'
+  - id: guest-learning
+    title: '{name} is learning the language, like you.'
+    scene: >-
+      You are a guest in the café of {village} and are having {drink}. At home in {home} you speak {speaks}. You have learned
+      {language}, just as the learner is learning it now, and you have come here to talk with people.
+    needs: [learned]
+    words: [speak]
+    beats:
+      - say: >-
+          Say hello, and that you are not from here and are learning {language}. Ask whether they are learning it as well.
+        short: 'Hello! I am learning {language}. Are you learning, too?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that at home in {home} everybody speaks {speaks}. Ask whether they know any {speaks}.
+        short: 'At home I speak {speaks}. Do you know {speaks}?'
+        answers: ['no', a-little, 'yes']
+      - say: >-
+          Say that you read a few pages in {language} every day, and that nothing has helped you as much. Ask whether they
+          read as well.
+        short: 'I read every day. Do you read, too?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you are {name}, and ask what their name is.
+        short: 'I am {name}. What is your name?'
+        answers: [my-name]
+      - say: Say that they are doing very well, and that it helps you to talk with them.
+        short: 'Your {language} is very good!'
+  - id: guest-again
+    title: '{name} is glad to see you again.'
+    scene: >-
+      You are a guest in the café of {village} and are having {drink}. You and the learner have talked here before, and you
+      are glad that they have come to your table again.
+    again: true
+    beats:
+      - say: >-
+          Be glad that they are here again, greet them by their name if you know it, and ask how they are.
+        short: 'Hello again! You are here! How are you?'
+        answers: [im-fine, im-tired]
+      - say: >-
+          Say that you are well, and that you are having {drink} again, because you like it so much here. Ask whether
+          they like to drink coffee or tea.
+        short: 'I drink {drink}. Do you drink coffee or tea?'
+        answers: [coffee, tea]
+      - say: >-
+          Say that you have talked with a few people here by now, and that everybody has been friendly. Ask whether they
+          like the people here as well.
+        short: 'I like the people here. Do you like them?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you are writing to your family in {home} today, about {village} and the people here. Ask whether
+          they write home as well when they are away.
+        short: 'I am writing home. Do you write home, too?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that it is good to see them again, the way one says it to a friend.
+        short: 'It is good to see you, my friend!'
+  - id: guest-going-home
+    title: '{name} is going home soon.'
+    scene: >-
+      You are a guest in the café of {village}. You and the learner have talked here before. Soon you are going home to {home},
+      and you are having one more {drink} here before that. You have liked it here.
+    again: true
+    beats:
+      - say: >-
+          Greet them by their name if you know it, and say that you are going home soon. Ask whether they are staying here.
+        short: 'Hello again! I go home soon. Are you staying?'
+        answers: ['yes', a-week, 'no']
+      - say: >-
+          Say that your family is waiting for you in {home}. Ask whether their family is here.
+        short: 'My family is in {home}. Is your family here?'
+        answers: ['yes', 'no']
+      - say: >-
+          Say that you want to bring your family something from here, and have thought of chocolate. Ask whether they
+          think that is a good present.
+        short: 'I bring them chocolate from here. Is that good?'
+        answers: ['yes', very-good, 'no']
+      - say: >-
+          Say that your house is near {near}, and that you are looking forward to it. Ask whether they like {likes}.
+        short: 'My home is near {near}. Do you like {likes}?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that they should come and visit you in {home} one day.
+        short: 'Come to {home} one day, my friend!'

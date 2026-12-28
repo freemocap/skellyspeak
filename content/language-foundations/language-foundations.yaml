@@ -35,6 +35,13 @@ scripts:
     has_case: false
     word_spacing: true
     font_scale: 1
+  - id: bengali
+    direction: ltr
+    cursive: false
+    shaping: true
+    has_case: false
+    word_spacing: true
+    font_scale: 1
   - id: malayalam
     direction: ltr
     cursive: false

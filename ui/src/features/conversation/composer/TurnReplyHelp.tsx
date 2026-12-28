@@ -18,7 +18,9 @@ export async function requestReplyHelp(messageId: string, helpKind: ReplyHelpKin
   }
 }
 
-export function TurnReplyHelp({ turn, conversationId, busy, onAsk, onUse, inline = false }: {
+export function TurnReplyHelp({ turn, conversationId, busy, onAsk, onUse, inline = false, place = null }: {
+  /** Where it lies once it is open, if that is somewhere else than its button. */
+  place?: HTMLElement | null
   inline?: boolean; turn?: StoredTurn; conversationId?: string; busy: boolean; onAsk?: (question: string) => void
   onUse: (text: string, source: 'suggestion' | 'scaffold') => void
 }) {
@@ -26,7 +28,7 @@ export function TurnReplyHelp({ turn, conversationId, busy, onAsk, onUse, inline
   if (!a?.messageId || !help || !conversationId) return null
   const eligible = !turn?.replacedBy && !turn?.execution?.replacedBy && !['cancelled','invalidated'].includes(turn?.execution?.state ?? '')
   const request = (kind: ReplyHelpKind, retry = false) => requestReplyHelp(a.messageId!, kind, retry)
-  return <MessageReadingScope scope={help.scope}><ReplyHelp graphTargets={{ brief: turnGraphTarget(conversationId, turn?.execution, 'reply_brief'), grammar: turnGraphTarget(conversationId, turn?.execution, 'reply_explanations'), replies: turnGraphTarget(conversationId, turn?.execution, 'reply_assistance') }} inline={inline} key={a.messageId}
+  return <MessageReadingScope scope={help.scope}><ReplyHelp graphTargets={{ brief: turnGraphTarget(conversationId, turn?.execution, 'reply_brief'), grammar: turnGraphTarget(conversationId, turn?.execution, 'reply_explanations'), replies: turnGraphTarget(conversationId, turn?.execution, 'reply_assistance') }} inline={inline} place={place} key={a.messageId}
     brief={help.brief?.explanation} briefPending={['ready','running','waiting_dependencies'].includes(help.lanes.brief.state ?? '')}
     grammar={help.grammar?.cards} replies={help.assistance?.replies}
     starters={help.assistance ? [...help.assistance.frames, ...help.assistance.starters] : undefined}

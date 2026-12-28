@@ -115,9 +115,9 @@ fn behavioral_shaping_rejects_secret_policy_gaps_and_impossible_drop_tables() {
     secret.transparency.open_book = false;
     assert_eq!(secret.validate().unwrap_err().code, "transparency_required");
 
-    let mut bad_arc = registry.behavioral_shaping().clone();
-    bad_arc.difficulty_pacing.session_arc[1].min_turn = 4;
-    assert_eq!(bad_arc.validate().unwrap_err().code, "session_arc_gap");
+    let mut out_of_range = registry.behavioral_shaping().clone();
+    out_of_range.difficulty.speeds.fast.good_talks = 9;
+    assert_eq!(out_of_range.validate().unwrap_err().code, "invalid_speed");
 
     let mut bad_drops = registry.behavioral_shaping().clone();
     bad_drops.variable_rewards.drop_table[0].probability = 0.9;

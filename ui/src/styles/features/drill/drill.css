@@ -14,7 +14,7 @@
   background: var(--chrome); border: var(--border-width) solid var(--line-soft); border-inline-end: var(--border-width-strong) solid var(--practice-mark);
   border-radius: var(--radius-xl); box-shadow: var(--shadow-recessed);
 }
-.drill-cards-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.drill-cards-head { justify-content: space-between; }
 .drill-cards-head h2 { display: inline-flex; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--type-ui); color: var(--practice-ink); }
 .drill-cards-head svg { color: var(--practice-mark); }
 .drill-cards-fold { display: grid; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--practice-ink); cursor: pointer; }
@@ -71,8 +71,6 @@
 
 /* Before the first request the results column shows the shape it will fill:
    phrase cards land in a place that already exists, not into blank space. */
-.drill-add-await { display: grid; gap: var(--space-3); }
-.drill-add-await-line { height: 3.25rem; border: var(--border-width) dashed var(--line); border-radius: var(--radius-sm); background: var(--bg); }
 .drill-add-skill { gap: var(--space-2); }
 
 /* One list of what to add, with past chats as a source beside the lengths
@@ -141,10 +139,7 @@
 .drill-target-card .msg :is(.w, .target-text) { font-size: calc(var(--type-display) * var(--reading-scale) * var(--script-scale)); }
 /* With no card, the card area holds one plain line where the phrase goes. */
 .drill-target-none { margin: 0; color: var(--ink-3); font-size: var(--type-body); }
-.drill-media { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.drill-media .drill-seek { flex: 1 1 auto; min-width: 4rem; }
 .drill-media .segmented { flex: none; flex-wrap: nowrap; }
-.drill-media-time { flex: none; color: var(--ink-2); font-family: var(--font-mono); font-size: var(--type-meta); white-space: nowrap; }
 .drill-media-take { margin-top: var(--space-2); }
 .drill-play { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); padding: 0 var(--space-4); }
 .drill-comparison-panel { flex: 1 1 auto; min-height: 16rem; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); background: var(--sheet); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-lg); overflow-y: auto; }
@@ -160,12 +155,11 @@
 .drill-plot-frame > [role="alert"] .btn { margin-inline-end: var(--space-2); }
 .drill-track { display: grid; gap: var(--space-1); min-height: 0; }
 .drill-timelines .inspection-spectrogram { position: absolute; inset: 0; height: 100%; min-height: 0; }
-.drill-seek { accent-color: var(--interaction-ink); }
 .drill-axis { grid-row: 6; }
 /* Right-to-left time mirrors each track as a whole, so the start of every
    recording sits on the right. Text inside is turned back to read normally. */
 .drill-timelines[data-time="rtl"] .drill-track { transform: scaleX(-1); }
-.drill-timelines[data-time="rtl"] .drill-track :is(bdi, .inspection-frequency-scale span, .inspection-segment-mark span) { display: inline-block; transform: scaleX(-1); }
+.drill-timelines[data-time="rtl"] .drill-track :is(bdi, .inspection-frequency-scale span) { display: inline-block; transform: scaleX(-1); }
 .drill-timelines[data-time="rtl"] .drill-track .drill-plot-frame { transform: scaleX(-1); }
 .drill-comparison-foot { position: absolute; inset-inline-end: var(--space-2); bottom: var(--space-2); z-index: var(--z-popover); display: grid; gap: var(--space-1); line-height: var(--leading-snug); color: var(--ink-3); font-size: var(--type-meta); }
 .drill-comparison-foot p { margin: 0; }
@@ -202,19 +196,6 @@
 /* The report column: the phrase over time, the selected take in full, then
    every other take as one line. */
 .drill-log { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); background: var(--chrome); border: 0; border-radius: var(--radius-xl); box-shadow: var(--shadow-recessed); }
-
-.drill-progress { display: grid; gap: var(--space-2); padding: var(--space-3); background: var(--sheet); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-md); }
-.drill-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
-.drill-progress-head h2 { margin: 0; font-size: var(--type-body); }
-.drill-progress-head span { color: var(--ink-3); font-size: var(--type-meta); }
-.drill-progress-stats { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin: 0; }
-.drill-progress-stats div { display: flex; align-items: baseline; gap: var(--space-2); }
-.drill-progress-stats dt { color: var(--ink-3); font-size: var(--type-meta); font-weight: var(--weight-semibold); }
-.drill-progress-stats dd { margin: 0; font-family: var(--font-mono); font-size: var(--type-ui); font-weight: var(--weight-semibold); }
-.drill-spark { width: 100%; height: var(--space-11); }
-.drill-spark-rule { stroke: var(--line-soft); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.drill-spark-line { fill: none; stroke: var(--interaction-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.drill-spark-point { fill: var(--interaction-ink); }
 .drill-word-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: var(--space-4) var(--space-1); min-width: 0; }
 /* Shared columns keep word boundaries aligned when take numbers gain digits. */
 .drill-word-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-width: 0; width: 100%; min-height: 20px; padding: 0 var(--space-1); background: transparent; color: var(--ink); text-align: start; border: 0; border-radius: 0; }
@@ -256,13 +237,11 @@
 .drill-word-legend [data-outcome="same"]::before { background: var(--success-line); }
 .drill-word-legend [data-outcome="substituted"]::before { background: var(--warning-line); }
 .drill-word-legend [data-outcome="missing"]::before { background: var(--danger-line); }
-.drill-trouble { margin: 0; padding: var(--space-2) var(--space-3); background: var(--warning-tint); color: var(--warning-ink); border-radius: var(--radius-sm); font-size: var(--type-ui); }
-.drill-progress-note { margin: 0; color: var(--ink-3); font-size: var(--type-meta); }
 
 .drill-attempts { display: grid; align-content: start; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .drill-attempt-when { color: var(--ink-3); font-size: var(--type-meta); }
 
-.drill-attempt-head { display: contents; }
+.drill-take-name { display: contents; }
 
 /* Pending takes retain their status until the selectable list owns the result. */
 .drill-take-arrival { animation: hydrate-arrive var(--dur-slow) var(--ease-out); }
@@ -284,11 +263,12 @@
 
 /* The selected take in full: its words, then what was measured. */
 .drill-inspection { min-width: 0; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; display: grid; align-content: start; line-height: var(--leading-snug); gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--sheet); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-md); }
-.drill-inspection-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.drill-inspection-head { min-height: 0; }
+.drill-inspection-facts { display: flex; align-items: center; gap: var(--space-3); }
+.drill-inspection-spacer { flex: 1 1 auto; }
 .drill-inspection-score { font-family: var(--font-mono); font-size: var(--type-body); font-weight: var(--weight-bold); color: var(--interaction-ink); }
 .drill-inspection-words { color: var(--ink-2); font-size: var(--type-meta); }
 .drill-inspection-head h2 { margin: 0; font-size: var(--type-body); }
-.drill-inspection-spacer { flex: 1 1 auto; }
 .drill-inspection-note { line-height: var(--leading-snug); margin: 0; color: var(--ink-3); font-size: var(--type-meta); }
 
 
@@ -344,8 +324,6 @@
 /* Narrow practice and history scroll above a persistent recording dock. */
 @media (max-width: 860px) {
   .drill-page { display: flex; flex-direction: column; height: 100%; overflow: hidden; padding-bottom: max(var(--space-2), env(safe-area-inset-bottom)); }
-  .drill-sheet .resize-handle { display: none; }
-  .drill-phrase-bar { display: flex; gap: var(--space-2); }
   /* Stacked, the card's position takes the room between Previous and Next. */
   .drill-card-navigation > .drill-card-position { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; }
   .drill-phrase-bar .btn { min-height: var(--touch-target); min-width: var(--touch-target); font-size: var(--type-ui); }
@@ -370,33 +348,17 @@
   .drill-mobile-content .drill-word-grid { row-gap: var(--space-1); }
   .drill-page .drill-attempts-pane { overflow: visible; height: auto; max-height: none; }
   .drill-comparison-foot { min-height: 0; }
-  .drill-workspace-stacked .drill-phrase-bar { flex-wrap: nowrap; }
   .drill-timelines :is(.inspection-spectrogram, .drill-plot-frame) { height: 100%; min-height: 0; }
-  .drill-media { flex-wrap: wrap; gap: var(--space-2); position: relative; }
-  .drill-media-time { white-space: normal; flex-shrink: 1; }
-  .drill-media .drill-seek { min-width: 3rem; width: 3rem; }
+  .drill-media { gap: var(--space-2); position: relative; }
   .drill-play { min-height: var(--touch-target); }
   .drill-media-options { margin-inline-start: auto; }
   .drill-dock-pane { height: var(--drill-dock-height); min-height: 0; max-height: 70dvh; overflow: visible; }
-  .drill-remove, .drill-sheet .btn, .drill-sheet summary { min-height: var(--touch-target); }
-  .drill-peek { padding: var(--space-3); background: var(--sheet); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-md); }
-  .drill-peek-open { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--touch-target); padding: 0; margin-bottom: var(--space-2); background: transparent; border: 0; color: var(--ink); text-align: start; }
-  .drill-peek-open > :last-child { margin-inline-start: auto; color: var(--interaction-ink); }
+  .drill-remove { min-height: var(--touch-target); }
   .drill-add { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 }
 
 /* Native modal semantics supply focus containment; the shared overlay owner
    supplies Escape, Android Back and focus restoration. No capture suspension. */
-.drill-sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 100%; height: 88dvh; max-height: 100dvh; margin: 0; padding: 0; box-sizing: border-box; color: var(--ink); background: var(--sheet); border: var(--border-width) solid var(--line); border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-drawer); }
-.drill-sheet[open] { display: flex; flex-direction: column; }
-.drill-sheet::backdrop { background: var(--scrim); }
-.drill-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--line-soft); }
-.drill-sheet-head h2 { margin: 0; font-size: var(--type-title); }
-.drill-sheet-body { min-height: 0; overflow-y: auto; padding: var(--space-2) var(--space-2) max(var(--space-2), env(safe-area-inset-bottom)); }
-.drill-sheet :is(.drill-log, .drill-rail, .drill-pane) { height: auto; overflow: visible; min-width: 0; }
-.drill-sheet .drill-rail { grid-template-rows: auto auto auto auto; }
-.drill-sheet .drill-measures :is(th, td) { white-space: normal; overflow-wrap: anywhere; }
-.drill-sheet .drill-clear { order: 1; }
 
 /* Touch keeps every control at the minimum target, including the icon-only
    delete, the cards that carry selection and the level meter's threshold
@@ -409,16 +371,11 @@
 
 /* Compact progress shares the report calculations and plot. Recent takes select
    the existing comparison; the full word history stays in the report. */
-.drill-progress-compact { flex: none; }
-.drill-progress-compact .drill-spark { height: 32px; }
-.drill-progress-compact .drill-progress-stats { justify-content: space-between; gap: var(--space-2); }
-.drill-recent-takes { display: flex; gap: var(--space-2); overflow-x: auto; }
-.drill-recent-takes button { flex: 1 0 auto; display: grid; align-content: center; gap: var(--space-1); min-height: var(--touch-target); min-width: var(--touch-target); padding: var(--space-2); border: var(--border-width) solid var(--line); border-radius: var(--radius-sm); color: var(--ink); background: var(--field); font-size: var(--type-meta); }
-.drill-recent-takes button[aria-pressed=true] { border-color: var(--interaction-ink); background: var(--interaction-tint); }
-.drill-recent-takes button > span { color: var(--ink-3); }
 
 .drill-playback-speed { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); color: var(--ink-2); font-size: var(--type-meta); }
-.drill-playback-speed select { padding-inline: var(--space-3); min-height: var(--touch-target); width: auto; font-size: var(--type-ui); }
+.drill-playback-speed select { padding-inline: var(--space-3); min-height: var(--row); width: auto; font-size: var(--type-ui); }
+/* In the row the number with its × says what it is; its name is there for whoever has it read aloud. */
+.drill-media .drill-playback-speed > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 860px) {
   .drill-reference > .drill-media { grid-row: 2; }
@@ -427,24 +384,19 @@
   .drill-comparison-panel > .drill-timelines > .drill-track:not(.drill-axis) { grid-row: 4; grid-column: 1; }
   .drill-comparison-panel .drill-media-take { grid-row: 4; margin: 0; padding-inline-end: var(--touch-target); }
   .drill-attempt-resize { display: block; grid-row: 5; grid-column: 1; }
-  .drill-comparison-panel .drill-media { grid-column: 1; align-self: end; align-items: center; padding-block: var(--space-1); display: flex; flex-wrap: nowrap; z-index: var(--z-raised); background: var(--sheet); border-radius: var(--radius-sm); gap: var(--space-2); }
-  .drill-comparison-panel .drill-media-time { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drill-comparison-panel .drill-media { grid-column: 1; align-self: end; padding-block: var(--space-1); z-index: var(--z-raised); background: var(--sheet); border-radius: var(--radius-sm); }
   .drill-comparison-panel .drill-track > .inspection-plot { margin-bottom: calc(var(--touch-target) + 2 * var(--space-1)); }
   .drill-axis { grid-row: 6; }
-  .drill-playback-speed > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* Phrase selection floats over the workspace without changing its geometry. */
-.drill-phrase-bar { flex: none; position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-bottom: var(--space-2); }
+.drill-phrase-bar { flex: none; position: relative; gap: var(--space-2); padding-bottom: var(--space-2); }
 .drill-card-position { padding-inline: var(--space-4); color: var(--ink-2); font: var(--weight-medium) var(--type-ui) var(--font-sans); white-space: nowrap; }
 /* Colored starts share one renderer, over the measured pixels. */
 /* Both plots share the available rows; dock resizing changes their common height. */
 .drill-track > .inspection-plot { position: relative; min-height: 0; }
 .drill-track > .inspection-plot > .inspection-spectrogram { position: absolute; inset: 0; width: 100%; }
 .drill-track > .drill-plot-frame { height: 100%; min-height: 0; }
-@media (width > 860px) { .drill-media { flex-wrap: wrap; } }
-@media (max-width: 860px) {
-}
 
 .drill-error-overlay { position: absolute; inset-block-start: 0; inset-inline: 0; z-index: var(--z-popover); pointer-events: none; }
 .drill-error-overlay > .error-notice { pointer-events: auto; margin: 0; padding: var(--space-3) var(--touch-target) var(--space-3) var(--space-4); background: var(--danger-tint); color: var(--danger-ink); border: var(--border-width) solid var(--danger-line); border-radius: var(--radius-md); box-shadow: var(--shadow-floating); }
@@ -552,12 +504,10 @@
 .drill-starter-levels { container: starter-levels / inline-size; clear: both; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7); margin: 0; padding: 0; list-style: none; }
 @container starter-levels (max-width: 36rem) { .drill-starter-level { grid-column: 1 / -1; } }
 .drill-starter-level { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; padding: var(--space-8); border: var(--border-width) solid var(--line); border-radius: var(--radius-lg); background: var(--sheet); box-shadow: var(--shadow-sm); }
-/* The name and its line, with a sample beside them where the card is wide
-   enough and under them where it is not. */
+/* The name, with a sample beside it where the card is wide enough and under it
+   where it is not. */
 .drill-starter-about { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4) var(--space-6); }
-.drill-starter-head { flex: 1 1 10rem; display: grid; gap: var(--space-2); }
-.drill-starter-head h3 { display: flex; align-items: center; gap: var(--space-4); margin: 0; font-size: var(--type-body); font-weight: var(--weight-semibold); }
-.drill-starter-head p { margin: 0; color: var(--ink-3); font-size: var(--type-ui); }
+.drill-starter-about > h3 { display: flex; align-items: center; gap: var(--space-4); margin: 0; font-size: var(--type-body); font-weight: var(--weight-semibold); }
 .drill-starter-bars { display: inline-flex; gap: var(--space-1); }
 .drill-starter-bars > span { width: var(--space-3); height: var(--space-7); border-radius: var(--radius-xs); background: var(--track); }
 .drill-starter-bars > span[data-filled="true"] { background: var(--practice-mark); }
@@ -581,8 +531,6 @@
 section.drill-bundled-buttons { display: block; padding-top: var(--space-4); }
 .drill-bundled h3 { margin: 0 0 var(--space-3); font-size: var(--type-body); }
 .drill-starter-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3); width: 100%; }
-.drill-starter-busy { display: flex; align-items: center; justify-content: center; gap: var(--space-3); min-height: var(--control-height); margin: 0; border: var(--border-width) solid var(--interaction-line); border-radius: var(--radius-md); background: var(--interaction-tint); color: var(--interaction-ink); font-size: var(--type-ui); font-weight: var(--weight-medium); }
-.drill-starter-spinner { width: var(--space-7); height: var(--space-7); border: var(--border-width-strong) solid var(--interaction-line); border-top-color: var(--interaction-ink); border-radius: var(--radius-circle); corner-shape: round; animation: drill-starter-spin var(--dur-spin) linear infinite; }
 @keyframes drill-starter-spin { to { transform: rotate(1turn); } }
 /* A line of help that draws a control's icon where the words name it: the
    starter's tip and the Add practice cards list's Keep hint. */
@@ -591,7 +539,6 @@ section.drill-bundled-buttons { display: block; padding-top: var(--space-4); }
 .drill-starter .drill-hint { margin-top: var(--space-8); }
 /* "Don't show this again" is the shared form checkbox row, in the footer's type beside Close. */
 .drill-starter-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-6); margin-top: var(--space-8); padding-top: var(--space-6); border-top: var(--border-width) solid var(--line-soft); }
-:where(:root[data-motion="reduced"]) .drill-starter-spinner { animation: none; }
 @media (max-width: 860px) {
   .drill-rail-add { min-height: 10rem; }
   .drill-starter-action, .drill-starter-foot :is(.btn, .check-label) { min-height: var(--touch-target); }

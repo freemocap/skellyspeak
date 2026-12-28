@@ -224,8 +224,27 @@ fn an_entry_that_cannot_be_used_is_left_out() {
     let few =
         chosen(|written| written["doing"] = json!(["quiero | I want", "tomo", "tengo", "voy"]));
     assert!(expected(few.unwrap_err()).contains("at least two verbs"));
-    let none = chosen(|written| written["says"] = json!("Quiero un café."));
-    assert!(expected(none.unwrap_err()).contains("marks around"));
+}
+
+#[test]
+fn no_word_is_lost_over_a_mark() {
+    let whole = chosen(|_| ()).unwrap();
+    for (field, strange) in [
+        ("says", json!("… . , … !")),
+        ("says", json!("Quiero un café, por favor. ¿Y tú?")),
+        ("asks", json!("¿ … ? , ¡ … !")),
+        ("pause", json!("… , …")),
+        ("pause", json!("coma")),
+    ] {
+        let made = chosen(|written| written[field] = strange.clone()).unwrap();
+        assert_eq!(made, whole, "{field}: {strange}");
+    }
+    // They are missing altogether, or there is something that nobody asked for.
+    let made = chosen(|written| {
+        written.as_object_mut().unwrap().remove("says");
+        written["note"] = json!("…");
+    });
+    assert_eq!(made.unwrap().words, whole.words);
 }
 
 #[test]
@@ -234,6 +253,15 @@ fn marks_are_what_stands_around_the_words_in_any_writing() {
         ("....", "¿...?", ",", ["….", "¿…?", ","]),
         ("…。", "…？", "，", ["…。", "…？", "，"]),
         ("...", "...؟", "،", ["…", "…؟", "،"]),
+        // The writer leaves out where the words go.
+        (".", "؟", "،", ["….", "…؟", "،"]),
+        ("", "¿?", ",", ["…", "¿…?", ","]),
+        (
+            "Quiero un café.",
+            "¿Quieres un café?",
+            ",",
+            ["….", "¿…?", ","],
+        ),
         // A word that asks lies there as a word, and is no mark.
         ("…。", "…吗？", "、", ["…。", "…？", "、"]),
     ] {

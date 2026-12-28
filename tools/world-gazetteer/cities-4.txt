@@ -1,0 +1,170 @@
+# Large cities in China. One to a line, as in cities-1.txt.
+CN|Shanghai||上海|a river lined with old banks and new towers, and soup inside dumplings|a dumpling maker who can fold with eyes closed
+CN|Beijing||北京|a red palace, crisp duck and kites over the square|a kite flyer whose string is longer than the park
+CN|Chongqing||重庆|a train that runs through an apartment house and very hot soup|a hot pot cook who has never tasted anything mild
+CN|Chengdu||成都|pandas, tea houses and people with time|a tea pourer with a spout as long as an arm
+CN|Guangzhou||广州|breakfast that lasts until noon and flower markets|a dim sum cart pusher with a bell
+CN|Shenzhen||深圳|new towers and tiny electronic parts|an inventor who shops for parts before breakfast
+CN|Tianjin||天津|buns that dogs would not touch, whatever their name says, and quick comic talk|a comic who talks faster than anybody can listen
+CN|Wuhan||武汉|dry noodles with sesame and three rivers' worth of lakes|a noodle seller who eats standing up
+CN|Xi’an||西安|clay soldiers and noodles as wide as a belt|a noodle puller who snaps the dough like a whip
+CN|Hangzhou||杭州|a misty lake and green tea|a tea picker who starts before the fog lifts
+CN|Harbin||哈尔滨|palaces made of ice with lights inside|an ice carver who drinks only hot water
+CN|Dongguan||东莞|toys, shoes and dragon boats|a dragon boat drummer who works in a toy workshop
+CN|Hefei||合肥|scientists and spicy crayfish|a physicist who cooks crayfish on Fridays
+CN|Weifang||潍坊|kites of every shape, some longer than a street|a kite maker who tests every kite on the roof
+CN|Nanjing||南京|plum blossom, city walls and salted duck|a wall walker who knows each gate by its echo
+CN|Shenyang||沈阳|an old palace and dumplings in winter|a dumpling cook who hides one lucky coin
+CN|Jinan||济南|seventy-two springs that bubble up in town|a tea seller who takes water from her own spring
+CN|Dalian||大连|beaches, seafood and football|a sea urchin diver who is also a goalkeeper
+CN|Wuzhong||吴忠|breakfast tea with eight treasures and lamb|a tea host who adds one more jujube
+CN|Qingdao||青岛|red roofs by the sea and beer carried home in bags|a beer seller who weighs beer on a scale
+CN|Yantai||烟台|apples, cherries and sea fog|an apple grower who bags each apple by hand
+CN|Suzhou#1||苏州|gardens with crooked bridges and silk|a silk embroiderer who stitches both sides at once
+CN|Zhengzhou||郑州|trains to everywhere and noodles in lamb broth|a train dispatcher who never travels
+CN|Nanning||南宁|rice noodles and green parks all year|a noodle cook who adds sour bamboo to everything
+CN|Kunming||昆明|spring all year and flowers sold by weight|a flower seller who weighs roses like potatoes
+CN|Shijiazhuang||石家庄|trains, and donkey meat in a crisp bun|a bun baker beside the station
+CN|Changchun||长春|film studios and cars|a film extra who has played every kind of soldier
+CN|Taiyuan||太原|dark vinegar and a hundred kinds of noodles|a vinegar maker with a very sour smile
+CN|Zibo||淄博|glass, pottery and small barbecues on the table|a glass blower who grills between two vases
+CN|Xiamen||厦门|a small island full of pianos|a piano tuner who takes the ferry
+CN|Yangzhou||扬州|fried rice, slender gardens and paper cuts|a paper cutter with very small scissors
+CN|Huai'an||淮安|canal boats and lion's head meatballs|a cook who can slice tofu into threads
+CN|Guiyang||贵阳|cool summers and sour fish soup|a soup cook who ferments tomatoes in jars
+CN|Wuxi||无锡|a wide lake, clay dolls and sweet ribs|a doll painter who gives each one round cheeks
+CN|Lanzhou||兰州|hand-pulled noodles and old water wheels on the Yellow River|a noodle puller who can make nine widths
+CN|Fuzhou#1||福州|banyan trees, hot springs and jasmine tea|a tea maker who mixes in fresh flowers at night
+CN|Ürümqi||乌鲁木齐|melons, and lamb on long skewers|a melon seller who thumps before cutting
+CN|Zaozhuang||枣庄|a lantern-lit canal town and pomegranates|a pomegranate grower with red fingertips
+CN|Zhongshan||中山|chrysanthemums, and lamps of every kind|a lamp maker who sleeps in the dark
+CN|Shantou||汕头|beef balls that bounce and tiny cups of tea|a beef ball maker with two iron bars
+CN|Ningbo||宁波|a busy harbor and sweet dumplings in soup|a sweet dumpling roller who hums
+CN|Puyang||濮阳|acrobats who practice from morning on|an acrobat who balances the breakfast table
+CN|Shiyan||十堰|mountains where people practice slow boxing|a boxing teacher who has never been in a hurry
+CN|Hohhot||呼和浩特|milk tea, grassland and lamb dumplings|a milk tea cook who adds salt, not sugar
+CN|Tangshan||唐山|fine white porcelain and shadow puppets|a shadow puppeteer with donkey-skin heroes
+CN|Lüliang||吕梁|old merchant houses by the Yellow River and jujubes|a jujube farmer who dries them on the roof
+CN|Anshan||鞍山|jade, and pear blossom mountains|a jade carver who once found a very large stone
+CN|Changzhou||常州|dinosaurs in a park and combs made by hand|a comb maker who tests them on her own hair
+CN|Datong||大同|caves full of giant statues and knife-cut noodles|a noodle cook who shaves dough straight into the pot
+CN|Changsha||长沙|smelly tofu that tastes wonderful and fireworks over the river|a tofu cook who smells nothing any more
+CN|Huainan||淮南|the place where tofu was invented, they say|a tofu maker who salts with a feather
+CN|Haikou||海口|coconuts, and old arcades with wooden windows|a coconut seller with one swing of the knife
+CN|Huizhou||惠州|a quiet lake and plums preserved in jars|a plum preserver who tastes until it is just right
+CN|Yinchuan||银川|vineyards below brown mountains and goji berries|a goji picker with orange hands
+CN|Baotou||包头|grassland, steel and deer|a steelworker who raises deer
+CN|Linyi||临沂|a huge market and crisp pancakes as thin as paper|a pancake maker who folds them like letters
+CN|Baoding||保定|iron balls you roll in your hand|an iron ball maker who never drops one
+CN|Bazhong||巴中|mountains that turn red in autumn|a leaf counter who gives up every October
+CN|Wenzhou||温州|shoes, buttons and people who trade anywhere|a button seller with nine thousand kinds
+CN|Yunfu||云浮|marble and caves|a stonemason who cuts tables like bread
+CN|Xining||西宁|yogurt with a yellow skin and high mountains|a yogurt maker who will not let you shake it
+CN|Nanchang||南昌|a riverside tower from a poem and pot soup|a soup cook with a jar taller than a child
+CN|Shaoxing||绍兴|black awning boats and yellow rice wine|a boatman who rows with his feet
+CN|Nantong||南通|blue printed cloth and kites that whistle|a kite maker who carves the whistles
+CN|Ordos||鄂尔多斯|cashmere and singing sand|a goat herder with the softest goats
+CN|Qingyang||庆阳|embroidered little bags filled with herbs|an herb bag maker who smells like a garden
+CN|Kunshan||昆山|water towns nearby and hairy crabs|a crab seller who ties them with grass
+CN|Zunyi||遵义|chili markets, and mutton noodles for breakfast|a chili buyer who judges by the crunch
+CN|Lianyungang||连云港|a sea port at the foot of Monkey King's mountain|a storyteller who does all the monkeys
+CN|Puning||普宁|green plums and fried tofu with mint|a plum grower who puckers at the word
+CN|Ganzhou||赣州|navel oranges and a bridge made of boats|a bridge keeper who opens it for ships
+CN|Jieyang||揭阳|jade in every shop|a jade buyer who shines a lamp through stones
+CN|Jilin||吉林|trees covered in white frost along a river that never freezes|a photographer who gets up at four for frost
+CN|Shangqiu||商丘|a round-cornered old town with a wide moat|a boatman who circles the town all day
+CN|Nanchong||南充|silk and cold noodles in chili oil|a silk reeler who keeps mulberry trees
+CN|Nanyang||南阳|jade carving, herbs and roses|a rose grower with two thousand kinds
+CN|Jiangmen||江门|watchtowers in the rice fields and dried orange peel|an orange peel dryer who waits ten years
+CN|Jiangyin||江阴|a long bridge and river fish in season|a bridge climber who paints the cables
+CN|Fuyang||阜阳|noodles with egg and paper cutting|a paper cutter who never draws first
+CN|Bayan Nur|Bayannur|巴彦淖尔|sunflowers up to the horizon|a sunflower farmer who counts seeds to fall asleep
+CN|Chengtangcun|Tengzhou|滕州|the hometown of an inventor who flew a wooden bird|a carpenter who still tries to build it
+CN|Chaozhou||潮州|tea from tiny cups and a bridge with towers on it|a tea host who warms the cups three times
+CN|Qingyuan||清远|chicken, hot springs and a slow river through gorges|a chicken farmer who plays music to the hens
+CN|Tai’an|Tai'an|泰安|a mountain with seven thousand steps|a porter who runs up with watermelons
+CN|Changshu||常熟|a hill beside a lake and the old seven-string zither|a zither teacher who asks for silence
+CN|Suzhou#2|Suzhou, Anhui|宿州|roast chicken and strangely shaped stones|a stone collector who names every stone
+CN|Lu’an|Lu'an|六安|green tea shaped like melon seeds|a tea roaster who shapes each leaf by hand
+CN|Yancheng||盐城|marshes with cranes and deer|a crane counter who dresses like one
+CN|Taizhou#1|Taizhou, Jiangsu|泰州|fields of yellow flowers between canals|a boatwoman who rows through the flowers
+CN|Taizhou#2|Taizhou, Zhejiang|台州|stone walls by the sea and orange groves|an orange grower whose grove smells of salt
+CN|Daqing||大庆|oil pumps that nod, and lakes full of birds|a bird watcher who oils the pumps
+CN|Wuhu||芜湖|pictures made of iron and small dumplings|a smith who draws with iron
+CN|Dazhou||达州|beef in lamp-shadow slices so thin that light comes through|a beef slicer who reads the paper through it
+CN|Guilin||桂林|mountains like fingers standing in the river|a fisher with two cormorants and a bamboo raft
+CN|Zhaoqing||肇庆|ink stones and seven rocks in a lake|an ink stone carver who tests with a drop of water
+CN|Mianyang||绵阳|rice noodles for breakfast and radio towers|a radio engineer who eats noodles at five
+CN|Wanzhou||万州|grilled fish by the Yangtze|a fish griller who knows the river's moods
+CN|Putian||莆田|longan trees and red bean cakes|a cake maker who stamps each one red
+CN|Jinzhou||锦州|pickled baby cucumbers and seaside barbecue|a cucumber pickler who picks them at dawn
+CN|Yiwu||义乌|a market with every small thing there is|a seller of nothing but bells
+CN|Quanzhou||泉州|old harbor lanes, puppets and lanterns|a puppet carver with heads on every shelf
+CN|Jinhua||金华|ham that hangs for years|a ham maker who smells with a bamboo needle
+CN|Cixi||慈溪|green porcelain and bayberries|a bayberry picker with purple sleeves
+CN|Changde||常德|rice noodles, and a wall of poems along the river|a poem painter with a very long wall
+CN|Kaifeng||开封|a night market a thousand years old and chrysanthemums|a snack seller who wears old-style robes
+CN|Baoji||宝鸡|bronze pots three thousand years old|a bronze restorer with a toothbrush
+CN|Suqian||宿迁|lakes, crayfish and rice wine|a crayfish farmer in tall boots
+CN|Liuzhou||柳州|snail noodles that smell from far away|a snail noodle cook with understanding neighbors
+CN|Zhangjiagang||张家港|a harbor on the Yangtze and duck eggs|a tugboat captain who keeps ducks
+CN|Xinyang||信阳|hairy-tip green tea and stewed goose|a tea roaster who uses bare hands
+CN|Bozhou||亳州|the biggest market for herbs|a herb seller who tastes everything once
+CN|Qujing||曲靖|the first waters of the Pearl River and yellow fields|a beekeeper who follows the flowers
+CN|Zhanjiang||湛江|oysters grilled with garlic|an oyster griller who works by moonlight
+CN|Fushun||抚顺|amber and coal|an amber polisher who looks for insects inside
+CN|Luoyang||洛阳|peonies, and Buddhas carved into cliffs|a peony grower who sings to one plant only
+CN|Guankou|Liuyang|浏阳|fireworks of every color|a fireworks maker who is careful, very careful
+CN|Lianjiang||廉江|red oranges and rice cookers|a rice cooker tester who has rice for lunch
+CN|Handan||邯郸|the town that gave a hundred sayings|a teacher who has a proverb for everything
+CN|Yichang||宜昌|gorges, and a dam as long as a town|a river guide who sings boat songs
+CN|Heze||菏泽|fields of peonies|a flower painter who starts with the bees
+CN|Liupanshui||六盘水|cool summers and trains on very high bridges|a train driver who does not look down
+CN|Maoming||茂名|litchi trees and a long beach|a litchi grower who sleeps under the trees
+CN|Qinzhou||钦州|red clay pottery and white dolphins|a potter who takes the boat to see dolphins
+CN|Luohe||漯河|snacks of every kind|a snack taster who takes long walks
+CN|Xiangyang||襄阳|a wide moat and beef noodles for breakfast|a noodle cook whose shop is older than the bridge
+CN|Yangjiang||阳江|knives, kites and warm beaches|a knife maker who peels apples in one strip
+CN|Yixing||宜兴|small brown teapots|a teapot maker who works with a wooden paddle
+CN|Xuchang||许昌|wigs, and porcelain with colors that surprise|a wig maker with a very good haircut
+CN|Zigong||自贡|dinosaurs, lanterns and salt|a lantern maker who builds dragons out of plates
+CN|Xuzhou||徐州|stone carvings and lamb soup in summer|a soup cook who says heat drives out heat
+CN|Neijiang||内江|sugar cane and candied fruit|a sugar painter who draws dragons in syrup
+CN|Heshan|Yiyang|益阳|bamboo mats and dark tea bricks|a mat weaver who naps on the samples
+CN|Jining||济宁|lakes, lotus and an old teacher's hometown|a lotus root digger who works in the mud with a smile
+CN|Liaocheng||聊城|a town in a lake and gourds with pictures on them|a gourd carver who grows his own
+CN|Jinzhong||晋中|an old walled town of bankers and red lanterns|a gate keeper who counts red lanterns
+CN|Changzhi||长治|deep canyons and donkey buns|a canyon guide with a loud echo
+CN|Tianshui||天水|spicy soup with everything in it and painted caves|a cave guide who climbs ladders in the wind
+CN|Weinan||渭南|persimmons and a very steep mountain|a persimmon dryer who hangs them like curtains
+CN|Jiaxing||嘉兴|sticky rice in leaves and boats on a small lake|a rice wrapper who ties with one hand
+CN|Zhongwei||中卫|sand dunes that slide down to the Yellow River|a raft maker who sews rafts out of sheepskin
+CN|Panjin||盘锦|a beach that is red instead of yellow|a crab farmer who lives beside the red beach
+CN|Jiujiang||九江|a cloudy mountain and cloud tea|a tea picker who works inside the clouds
+CN|Anyang||安阳|the oldest Chinese writing, scratched on bones|a museum guard who can read turtle shells
+CN|Bijie||毕节|azaleas on a hundred hills and deep caves|a cave explorer who carries two lamps
+CN|Zhuzhou||株洲|locomotives and pottery|a locomotive builder who still plays with trains
+CN|Rui’an|Rui'an|瑞安|wooden printing blocks for family books|a printer who carves letters backward
+CN|Zoucheng||邹城|old schools and stone turtles|a stone rubber with ink on both cheeks
+CN|Shangrao||上饶|villages with white walls and yellow fields|a rooftop dryer of chilies and corn
+CN|Huaibei||淮北|old kilns and a lake where a mine used to be|a swimmer who was once a miner
+CN|Meishan||眉山|slow-cooked pork named after a poet|a cook who recites while the pot simmers
+CN|Fuzhou#2|Fuzhou, Jiangxi|抚州|an old play about a peony and a dream|an actor who can cry on time
+CN|Guigang||贵港|lotus ponds and ferries|a lotus seed peeler with fast thumbs
+CN|Hengyang||衡阳|a mountain where geese turn around|a goose watcher who never saw them turn
+CN|Yulin||玉林|longans and a night market|a longan dryer with a wood fire
+CN|Jingzhou||荆州|a wall all around, lakes and fish cakes|a fish cake steamer who rises at three
+CN|Xinxiang||新乡|a road cut by hand into a cliff|a tunnel guide whose grandfather had a chisel
+CN|Yichun||宜春|hot springs and moon festivals|a hot spring keeper who watches the moon
+CN|Xianyang||咸阳|wide noodles and burial mounds in the fields|a farmer who plows around history
+CN|Sanya||三亚|warm sea and coral sand|a diver who plants coral
+CN|Shaoguan||韶关|red cliffs and stilt houses|a mushroom drier from the hills
+CN|Longyan||龙岩|round houses made of earth, each for a whole clan|a grandmother who lives in a round house with ninety cousins
+CN|Yongzhou||永州|secret writing that only women knew|a teacher of the women's script
+CN|Huzhou||湖州|brushes, silk and white tea|a brush maker who sorts goat hair by the hair
+CN|Xinyi||信宜|jade and very steep rafting|a raft guide who laughs at every bend
+CN|Wuwei||武威|a bronze horse that steps on a swallow|a horse breeder at the edge of the desert
+CN|Yishui||沂水|long caves with rivers in them|a cave boat guide with a paper lantern
+CN|Hanzhong||汉中|yellow fields in spring and crested ibises|an ibis guard who walks very softly
+CN|Hezhou||贺州|water towns and stilt houses in the hills|a tofu stuffer who sells by the pond
+CN|Zhu Cheng City|Zhucheng|诸城|enormous dinosaur bones|a digger who found a toe as big as a loaf

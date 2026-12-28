@@ -1,0 +1,83 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  City:
+    additionalProperties: false
+    description: A real city, large enough to be seen from space, a capital, or a research station in Antarctica.
+    properties:
+      capital:
+        default: false
+        description: The seat of a government. It is on the map from however far away one looks.
+        type: boolean
+      icon:
+        default: null
+        description: What stands there, where it is no city.
+        type:
+        - string
+        - 'null'
+      id:
+        type: string
+      known_for:
+        type: string
+      land:
+        $ref: '#/definitions/LandKind'
+      lat:
+        format: double
+        type: number
+      lon:
+        format: double
+        type: number
+      name:
+        type: string
+      own:
+        default: ''
+        description: What people there call it, where that is written differently.
+        type: string
+      people:
+        description: How many thousand people live in and around it. Nobody lives at a station for good.
+        format: uint32
+        minimum: 0
+        type: integer
+      who:
+        type: string
+    required:
+    - id
+    - name
+    - lat
+    - lon
+    - people
+    - land
+    - known_for
+    - who
+    type: object
+  LandKind:
+    enum:
+    - ice
+    - tundra
+    - taiga
+    - temperate
+    - steppe
+    - desert
+    - savanna
+    - jungle
+    - rock
+    - snowcap
+    type: string
+description: 'The largest come first: where there is no room for all names, theirs are the ones to be read.'
+properties:
+  cities:
+    items:
+      $ref: '#/definitions/City'
+    type: array
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+required:
+- schema_version
+- revision
+- cities
+title: Cities
+type: object

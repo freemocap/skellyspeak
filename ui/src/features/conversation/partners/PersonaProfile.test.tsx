@@ -34,7 +34,7 @@ it('accepts any emoji into the Vibe and refuses text', async () => {
   const add = screen.getByRole('textbox', { name: 'Add a Vibe emoji' })
   fireEvent.change(add, { target: { value: 'not an emoji' } })
   fireEvent.blur(add)
-  await screen.findByText('Each Vibe entry must be one emoji. not an emoji is not an emoji.')
+  await screen.findByText('not an emoji is not an emoji. Use one emoji each.')
   expect(save).not.toHaveBeenCalled()
   fireEvent.change(add, { target: { value: '🍊' } })
   fireEvent.keyDown(add, { key: 'Enter' })
@@ -64,7 +64,7 @@ it('refuses to write an out-of-range age without a command', async () => {
   const age = screen.getByRole('spinbutton', { name: 'Age' })
   fireEvent.change(age, { target: { value: '12' } })
   fireEvent.blur(age)
-  await screen.findByText('Age must be blank or a whole number between 18 and 100.')
+  await screen.findByText('Age: 18 to 100, or empty')
   expect(save).not.toHaveBeenCalled()
 })
 

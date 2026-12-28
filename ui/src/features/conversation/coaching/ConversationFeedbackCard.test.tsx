@@ -52,10 +52,9 @@ it('opens saved scores without requesting more inference or revealing retired co
 
 it('presents grammar and partner understanding as separate checks with generic meanings, not reasons', () => {
  const view = render(<ConversationFeedbackCard feedback={{ ...categorical, answers: { ...categorical.answers, understandability: { ...categorical.answers.understandability, choice: 'needs_clarification' } } }} />)
- expect(screen.getByText('Each check is judged on its own and can differ from the coach’s suggestion.')).toBeVisible()
  expect(screen.getByText('Partner understanding')).toBeVisible()
  expect(screen.getByText('Needs clarification', { selector: 'strong' })).toBeVisible()
- expect(screen.getByText('Your partner can follow part of it but would need something clarified.')).toBeVisible()
- expect(screen.getByText('Some grammar errors, but the main construction can still be followed.')).toBeVisible()
+ expect(screen.getByText('Your partner understands part of it')).toBeVisible()
+ expect(screen.getByText('Some errors, but easy to follow')).toBeVisible()
  expect(view.container.querySelectorAll('.coach-score[data-tone=mixed]')).toHaveLength(2)
 })

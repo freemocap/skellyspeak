@@ -10,7 +10,7 @@ export interface Lens {
 
 interface Size { width: number; height: number }
 
-/** How near a view can come and how far it can go, in device pixels to a pixel of the art. It passes
+/** How near a view can come and how far it can go, in pixels of the screen to a pixel of the art. It passes
  * through everything in between, and rests on whole numbers, where the art is crisp. */
 export interface Zooms { least: number; usual: number; most: number }
 
@@ -22,6 +22,15 @@ const CLOSEST = 3
 const ACROSS = 168
 /** Any smaller, and a person is only a few dots: device pixels to one of the art, on a screen with one for each CSS pixel. */
 const LEGIBLE = 0.85
+
+/** How many pixels a view needs for each CSS pixel to look the same. */
+const ENOUGH = 1.5
+/** How many of the screen's pixels make one of the canvas at this closeness. A phone has nine to a CSS pixel, and all of the
+ * art is in pixels that are much larger. So the canvas has fewer of them, and still a whole number to each one of the art. */
+export function grainOf(zoom: number, ratio: number): number {
+  const whole = Math.max(1, Math.round(zoom))
+  return whole / Math.min(whole, Math.ceil(whole * ENOUGH / ratio))
+}
 
 export const lensAt = (device: Size, zoom: number): Lens => ({ zoom, width: device.width / zoom, height: device.height / zoom })
 

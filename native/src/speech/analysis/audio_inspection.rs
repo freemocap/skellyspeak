@@ -35,7 +35,9 @@ pub struct AudioInspection {
 #[serde(rename_all = "camelCase")]
 pub struct InspectionWaveform {
     pub bin_seconds: f64,
+    #[serde(serialize_with = "shown_heights")]
     pub min: Vec<f32>,
+    #[serde(serialize_with = "shown_heights")]
     pub max: Vec<f32>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -67,7 +69,32 @@ pub struct InspectionSpectrogram {
     // normalized by the squared window sum, passed through the mel filterbank
     // and expressed in dB relative to full-scale power. A band the recording
     // cannot carry is null: unmeasurable, not silent.
+    #[serde(serialize_with = "shown_levels")]
     pub bins: Vec<Vec<Option<f32>>>,
+}
+
+/// A picture shows a tenth of a dB, and a ten-thousandth of the height. Written out in full these numbers were most of
+/// what was sent for a recording. They are rounded where they are made as well, so that a kept one is the same.
+fn shown(value: f32, steps: f64) -> f64 {
+    (f64::from(value) * steps).round() / steps
+}
+const TENTHS: f64 = 10.0;
+const HEIGHTS: f64 = 10_000.0;
+fn shown_levels<S: serde::Serializer>(
+    rows: &[Vec<Option<f32>>],
+    serializer: S,
+) -> std::result::Result<S::Ok, S::Error> {
+    serializer.collect_seq(rows.iter().map(|row| {
+        row.iter()
+            .map(|value| value.map(|value| shown(value, TENTHS)))
+            .collect::<Vec<_>>()
+    }))
+}
+fn shown_heights<S: serde::Serializer>(
+    values: &[f32],
+    serializer: S,
+) -> std::result::Result<S::Ok, S::Error> {
+    serializer.collect_seq(values.iter().map(|value| shown(*value, HEIGHTS)))
 }
 // One triangular mel filter: it rises from `low_hz` to `center_hz` and falls
 // to `high_hz`.
@@ -191,11 +218,16 @@ impl AudioSignal {
     }
 }
 
-pub(crate) fn analyze_wav(bytes: &[u8]) -> Result<(AudioSignal, fluency::LocalTiming)> {
+/// Whether this is a sound that can be looked at, without looking at it yet.
+pub(crate) fn readable(bytes: &[u8]) -> Result<()> {
+    reader(bytes).map(|_| ())
+}
+
+fn reader(bytes: &[u8]) -> Result<hound::WavReader<std::io::Cursor<&[u8]>>> {
     if bytes.len() < 44 || bytes.len() > MAX_BYTES {
         return Err(invalid("WAV must contain audio and be at most 25 MB."));
     }
-    let mut reader = hound::WavReader::new(std::io::Cursor::new(bytes)).map_err(|cause| {
+    let reader = hound::WavReader::new(std::io::Cursor::new(bytes)).map_err(|cause| {
         crate::diagnostics::failures::wav(
             &cause,
             "audio_inspection",
@@ -214,6 +246,12 @@ pub(crate) fn analyze_wav(bytes: &[u8]) -> Result<(AudioSignal, fluency::LocalTi
             "Requires PCM16 mono WAV, 8–192 kHz, at most 120 seconds.",
         ));
     }
+    Ok(reader)
+}
+
+pub(crate) fn analyze_wav(bytes: &[u8]) -> Result<(AudioSignal, fluency::LocalTiming)> {
+    let mut reader = reader(bytes)?;
+    let spec = reader.spec();
     let samples = reader
         .samples::<i16>()
         .collect::<std::result::Result<Vec<_>, _>>()
@@ -228,13 +266,16 @@ pub(crate) fn analyze_wav(bytes: &[u8]) -> Result<(AudioSignal, fluency::LocalTi
     let width = samples.len().div_ceil(1200).max(1);
     let min = samples
         .chunks(width)
-        .map(|chunk| *chunk.iter().min().unwrap() as f32 / 32768.0)
+        .map(|chunk| shown(*chunk.iter().min().unwrap() as f32 / 32768.0, HEIGHTS) as f32)
         .collect();
     let max = samples
         .chunks(width)
-        .map(|chunk| *chunk.iter().max().unwrap() as f32 / 32768.0)
+        .map(|chunk| shown(*chunk.iter().max().unwrap() as f32 / 32768.0, HEIGHTS) as f32)
         .collect();
-    let spectrogram = spectrogram(&samples, spec.sample_rate);
+    let mut spectrogram = spectrogram(&samples, spec.sample_rate);
+    for level in spectrogram.bins.iter_mut().flatten().flatten() {
+        *level = shown(*level, TENTHS) as f32;
+    }
     let activity = InspectionActivity {
         algorithm: local.algorithm.into(),
         noise_floor_dbfs: local.noise_floor_dbfs,
@@ -636,6 +677,33 @@ mod tests {
         tone(&mut attempt, 784.0, 0.2, 0.3);
         silence(&mut attempt, 0.1);
         [reference, attempt]
+    }
+
+    /// What was said into a microphone is never still, so nearly every number has all its digits.
+    #[test]
+    fn a_picture_is_sent_with_as_many_digits_as_it_can_show() {
+        let mut noise = 9_u32;
+        let samples: Vec<i16> = (0..76_800)
+            .map(|n| {
+                noise = noise.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+                ((n as f64 / 40.0).sin() * 8_000.0) as i16 + (noise >> 22) as i16
+            })
+            .collect();
+        let whole = serde_json::to_string(&spectrogram(&samples, 48_000).bins)
+            .unwrap()
+            .len();
+        let (inspection, _) = inspect_wav(&wav(&samples, 48_000, 1), "take", &owner()).unwrap();
+        let sent = serde_json::to_string(&inspection).unwrap();
+        println!(
+            "1.6 s: {whole} bytes of levels in full, {} bytes for everything",
+            sent.len()
+        );
+        assert!(sent.len() * 100 < whole * 75);
+        let longest = sent
+            .split([',', '[', ']'])
+            .filter(|n| n.starts_with('-'))
+            .map(str::len);
+        assert!(longest.max().unwrap() <= 7);
     }
 
     /// The UI spectrogram preview renders this file. Regenerate it with

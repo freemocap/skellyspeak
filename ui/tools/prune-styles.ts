@@ -5,18 +5,13 @@ import { join } from 'node:path'
 
 /// Dead-CSS analysis, shared by the dead-code test and the prune command.
 ///
-/// A class is reported only when it appears nowhere in source. Two kinds of name
-/// are excluded explicitly: classes a dependency applies at runtime
-/// (`react-flow*`) and fragments the source composes into a name
-/// (`s-${state}`), which never appear literally.
+/// A class is reported only when it appears nowhere in source. Fragments the
+/// source composes into a name (`s-${state}`) are excluded, because they never
+/// appear literally.
 ///
 /// This module deliberately has no relative imports: the architecture tests
 /// import it, so it is part of the main TypeScript program, which does not allow
 /// `.ts` import extensions.
-
-/// Vendor class prefixes a dependency applies at runtime. Bare `react-flow` is
-/// included, not only `react-flow__`: the skill map scopes the container itself.
-const LIBRARY_PREFIXES = ['react-flow']
 
 /// Everywhere a class in these sheets can legitimately be used. The application
 /// is not the only consumer: the preview harnesses under `ui/tools` render real
@@ -81,8 +76,6 @@ function classes(selector: string): string[] {
 export interface DeadCss {
   /// Class names in the stylesheet that nothing in source references.
   unused: string[]
-  /// Class names kept because a dependency owns them.
-  library: string[]
   /// Class names kept because the source composes them at runtime.
   dynamic: string[]
 }
@@ -98,15 +91,13 @@ export function analyseStyles(repositoryRoot: string, scan: string[] = SOURCE_RO
   const prefixes = dynamicPrefixes(haystack)
   const cache = new Map<string, RegExp>()
   const unused: string[] = []
-  const library: string[] = []
   const dynamic: string[] = []
   for (const name of names) {
     if (references(haystack, name, cache)) continue
-    if (LIBRARY_PREFIXES.some(prefix => name.startsWith(prefix))) { library.push(name); continue }
     if (prefixes.some(prefix => name.startsWith(prefix))) { dynamic.push(name); continue }
     unused.push(name)
   }
-  return { unused: unused.sort(), library: library.sort(), dynamic: dynamic.sort() }
+  return { unused: unused.sort(), dynamic: dynamic.sort() }
 }
 
 /// Remove selector parts whose class can never match, and rules left empty.
@@ -119,7 +110,7 @@ export async function prune(repositoryRoot: string, stylesheet = 'ui/src/styles'
   const prefixes = dynamicPrefixes(haystack)
   const cache = new Map<string, RegExp>()
   const dead = (name: string): boolean =>
-    !references(haystack, name, cache) && !LIBRARY_PREFIXES.some(p => name.startsWith(p)) && !prefixes.some(p => name.startsWith(p))
+    !references(haystack, name, cache) && !prefixes.some(p => name.startsWith(p))
   let parts = 0
   let rules = 0
   const sheets = sheetFiles(repositoryRoot, stylesheet).map(file => ({ file, parsed: postcss.parse(readFileSync(file, 'utf8'), { from: file }) }))
@@ -164,8 +155,8 @@ if (isEntry) {
   if (process.argv.includes('--write')) {
     console.log(await prune(root, 'ui/src/styles'))
   } else {
-    const { unused, library, dynamic } = analyseStyles(root)
-    console.log(`unused classes: ${unused.length} | kept as library-owned: ${library.length} | kept as runtime-composed: ${dynamic.length}`)
+    const { unused, dynamic } = analyseStyles(root)
+    console.log(`unused classes: ${unused.length} | kept as runtime-composed: ${dynamic.length}`)
     if (unused.length) console.log(unused.join(' '))
   }
 }

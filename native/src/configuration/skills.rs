@@ -85,7 +85,17 @@ impl Registry {
     }
     pub fn skill_content_hash(&self, language: &str, variety: &str) -> Result<String> {
         self.resolve_pair(language, Some(variety), language, Some(variety))?;
-        Ok(fingerprint(&(
+        let key = (language.to_owned(), variety.to_owned());
+        let known = || {
+            self.known
+                .skills
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+        };
+        if let Some(hash) = known().get(&key) {
+            return Ok(hash.clone());
+        }
+        let hash = fingerprint(&(
             &self.authored.definitions,
             self.authored
                 .assessments
@@ -95,7 +105,11 @@ impl Registry {
             variety,
             &self.assessment_instructions,
             self.message_assessment_questions()?,
-        )))
+        ));
+        if self.known.shared {
+            known().insert(key, hash.clone());
+        }
+        Ok(hash)
     }
 }
 

@@ -151,6 +151,7 @@ async fn composed_partner_exchange_runs_reading_and_assessment_from_one_native_a
             },
             gloss_target: target.clone(),
             reply_target: target.clone(),
+            reply_temperature: 1.1,
             reading_target: target.clone(),
             install_id: "install".into(),
         };

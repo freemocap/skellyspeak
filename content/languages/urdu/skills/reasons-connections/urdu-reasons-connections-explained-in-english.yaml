@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: urdu-teaching-english-2026-12-26
+language: urdu
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      A friend asks why you stayed inside. First comes what did not happen, and `کیونکہ` brings the
+      reason.
+    examples:
+      - text: "میں باہر نہیں گئی کیونکہ بارش ہو رہی تھی۔"
+        meaning: >-
+          I did not go outside because it was raining. `نہیں گئی` means did not go, said by a woman,
+          and `بارش ہو رہی تھی` means it was raining.
+        note: >-
+          Give another reason: you were ill. Answer: `میں باہر نہیں گئی کیونکہ میں بیمار تھی۔` `اور`
+          instead of `کیونکہ` would only add another fact.
+  - subskill_id: consequences
+    explanation: >-
+      You explain why the group walked. `اس لیے` points back to the bus that did not come.
+    examples:
+      - text: "بس نہیں آئی، اس لیے ہمیں پیدل جانا پڑا۔"
+        meaning: >-
+          The bus did not come, so we had to walk. `پیدل جانا` is to go on foot, and `پڑا` says that
+          it had to be.
+        note: >-
+          Say that you had to wait. Answer: `بس نہیں آئی، اس لیے ہمیں انتظار کرنا پڑا۔` `پھر` would
+          only say what happened next.
+  - subskill_id: conditions
+    explanation: >-
+      You plan for rain that has not fallen. `اگر` opens the condition, and `تو` leads to what
+      follows from it.
+    examples:
+      - text: "اگر بارش ہوئی تو ہم گھر پر رہیں گے۔"
+        meaning: >-
+          If it rains, we will stay at home. After `اگر`, `ہوئی` does not say that it has rained.
+          `رہیں گے` means will stay.
+        note: >-
+          Plan to go out if it does not rain. Answer: `اگر بارش نہیں ہوئی تو ہم باہر جائیں گے۔`
+          Without the condition, `ہم گھر پر رہیں گے` is simply a plan.
+  - subskill_id: contrast
+    explanation: >-
+      A small room still has something good about it. `لیکن` sets the light against the size.
+    examples:
+      - text: "یہ کمرہ چھوٹا ہے، لیکن بہت روشن ہے۔"
+        meaning: >-
+          This room is small, but it is very bright. `بہت روشن` means very bright. `لیکن` makes it a
+          contrast and not a list.
+        note: >-
+          Describe a large room that is dark. Answer: `یہ کمرہ بڑا ہے، لیکن اندھیرا ہے۔` `اور` would
+          only add another quality.
+  - subskill_id: supporting_claims
+    explanation: >-
+      You conclude that the shop is open because you see people in it. Here `کیونکہ` brings what
+      makes you think so.
+    examples:
+      - text: "دکان کھلی ہے، کیونکہ اندر لوگ ہیں۔"
+        meaning: >-
+          The shop is open, because there are people inside. The people are not why it opened. They
+          are how you know.
+        note: >-
+          You see a lock on the door. Answer: `دکان بند ہے، کیونکہ دروازے پر تالا لگا ہے۔` The lock
+          supports the claim that it is closed.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Urdu teaching with original examples and practice; no independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-teaching-english-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

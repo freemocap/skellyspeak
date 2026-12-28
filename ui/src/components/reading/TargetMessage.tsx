@@ -16,6 +16,7 @@ import { ReadingTemplateContext, useReadingActions, useReadingLookup, useReading
 import { useReadAloud } from './useReadAloud'
 import { useReadingAidSpace, useReadingPreferences } from './ReadingPreferences'
 import { SavedGlossText } from './SavedGlossText'
+import { useAllLookedUp } from './looking-up'
 import { TargetText } from './TargetText'
 import { useSavedReading } from './SavedReadingProvider'
 import { TranslationStatus, translationPending } from './TranslationStatus'
@@ -86,8 +87,9 @@ export interface TargetMessageProps {
   annotation: ReactNode
   speech: TargetMessageSpeech | null
   /// Null uses shared reading analysis when lookup is enabled; conversation
-  /// owners supply their own saved-message analysis handler.
-  analysis: TargetMessageAnalysis | null
+  /// owners supply their own saved-message analysis handler. `false` leaves it
+  /// out, for text that is no message yet.
+  analysis: TargetMessageAnalysis | null | false
   /// The audio inspector's toggle, when the owner can inspect this message's audio.
   inspect?: MessageInspect | null
   /// The open audio inspector, drawn inside the bubble above the tools.
@@ -144,10 +146,11 @@ export function TargetMessage({
   const [wordsOverride, setWordsOverride] = useState<boolean | null>(null)
   const aidSpace = useReadingAidSpace(wordsOverride === true)
   const wordsOpen = wordsOverride ?? (aidsEnabled && known.length > 0)
-  const [translationOverride, setTranslationOverride] = useState<boolean | null>(null)
+  // What its list shows is there from the beginning, so that nothing moves once it is drawn.
+  const [translationOverride, setTranslationOverride] = useState(bulkReading?.translations ?? null)
   const translationOpen = translationOverride ?? preferences.autoTranslate
   const sound = preferences.supportsRomanization && romanization ? romanization : pronunciation
-  const [soundOverride, setSoundOverride] = useState<boolean | null>(null)
+  const [soundOverride, setSoundOverride] = useState(bulkReading?.phonetics ?? null)
   const soundOpen = soundOverride ?? (sound
     ? (preferences.supportsRomanization && romanization ? preferences.alwaysRomanize : preferences.alwaysPronunciation)
     : wordsOpen && (wordsOverride === true || preferences.alwaysRomanize || preferences.alwaysPronunciation))
@@ -180,6 +183,8 @@ export function TargetMessage({
   // What the learner sees: a translation is shown only when one exists.
   const translationShown = translationOpen && shownTranslation !== null
   const translationWorking = translationPending(translationState)
+  // A setting that always shows it says nothing about this one message.
+  useAllLookedUp(text, translationOverride === true && shownTranslation !== null || wordsOverride === true && known.length > 0)
   async function showTranslation(visible: boolean) {
     setTranslationOverride(visible)
     if (!visible) { translating.cancel(); return }

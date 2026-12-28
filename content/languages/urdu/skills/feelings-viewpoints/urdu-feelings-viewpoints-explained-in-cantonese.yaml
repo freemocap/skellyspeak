@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: urdu-teaching-cantonese-2026-12-26
+language: urdu
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      你同朋友講一個心願。`سیکھنا` 係學，`چاہتی ہوں` 係女人講自己想。
+    examples:
+      - text: "میں تیرنا سیکھنا چاہتی ہوں۔"
+        meaning: >-
+          我想學游水。 `تیرنا` 係游水；講「想」嘅動詞擺最尾。
+        note: >-
+          試用男人嘅講法。答案：`میں تیرنا سیکھنا چاہتا ہوں۔` 講心願唔等於應承會報名。
+  - subskill_id: preferences
+    explanation: >-
+      你喺兩樣嘢飲之間揀。`مجھے` 係鍾意嘅人，`سے زیادہ` 係多過前面嗰樣。
+    examples:
+      - text: "مجھے کافی سے زیادہ چائے پسند ہے۔"
+        meaning: >-
+          我鍾意茶多過咖啡。 `کافی سے زیادہ` 係多過咖啡，`پسند ہے` 係啱心水；鍾意啲嘅係茶。
+        note: >-
+          試改成鍾意咖啡。答案：`مجھے چائے سے زیادہ کافی پسند ہے۔` `مجھے چائے پسند ہے` 冇比較。
+  - subskill_id: emotions
+    explanation: >-
+      你啱啱收到好消息。`اس خبر سے` 將心情同消息連埋，`خوش` 講出係咩心情。
+    examples:
+      - text: "میں اس خبر سے خوش ہوں۔"
+        meaning: >-
+          呢個消息令我好開心。 `خوش` 男人女人講都一樣。
+        note: >-
+          試講個消息令你唔開心。答案：`میں اس خبر سے اداس ہوں۔` `یہ خبر اچھی ہے` 係評價個消息，冇講心情。
+  - subskill_id: opinions
+    explanation: >-
+      安排緊嗰陣，你講對一個主意有咩睇法。`میرے خیال میں` 表示後面係你自己嘅意見。
+    examples:
+      - text: "میرے خیال میں یہ منصوبہ اچھا ہے۔"
+        meaning: >-
+          我覺得呢個計劃好好。 `یہ منصوبہ` 係呢個計劃，`اچھا` 配陽性嘅詞。
+        note: >-
+          試講你覺得唔好。答案：`میرے خیال میں یہ منصوبہ اچھا نہیں ہے۔` 冇咗開頭，就當成事實咁講。
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      你聽完人哋嘅意見，但係唔同意。`آپ سے` 係同你，`متفق نہیں` 係唔同意。
+    examples:
+      - text: "میں آپ سے متفق نہیں ہوں۔"
+        meaning: >-
+          我唔同意你。 呢句係反對睇法，唔係話聽唔明。
+        note: >-
+          試講你同意。答案：`میں آپ سے متفق ہوں۔` 攞走 `نہیں`。`اب سمجھ میں آیا` 係話明白咗，明白唔等於同意。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Urdu teaching in Cantonese with original examples and practice; no independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

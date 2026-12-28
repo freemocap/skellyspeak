@@ -1,1106 +1,1918 @@
 # yaml-language-server: $schema=../rust-schemas/stories.yaml
 # What goes on in a village, and what its people say about it. This is what people talk about.
 #
-# A scene is one visit. `title` tells whoever is about to walk up what is going on. It is interface
-# text, translated like any other; {name} is the villager. `scene` tells the same to the AI that
-# speaks for them: what has happened, and what can be seen of it. It may name {village}, and {stock}
-# and {menu}, which list what the shop and the café have now and what it costs in coins. What is true
-# in the village at that moment (who is still stuck, what was chosen, what time it is) reaches the AI
-# separately, as facts; see prompts/conversation/visit.yaml.
+# A scene is one visit. `title` tells whoever is about to walk up what is going on. It is interface text, translated
+# like any other; {name} is the villager. `scene` tells the same to the AI that speaks for them: what has happened, and
+# what can be seen of it. It may name {village}, and {stock} and {menu}, which list what the shop and the café have now
+# and what it costs in coins. What is true in the village at that moment (who is still stuck, what was chosen, what time
+# it is) reaches the AI separately, as facts; see prompts/conversation/visit.yaml.
 #
-# `beats` is what they say, one message after the other: the first line, one for every reply, and the
-# last with the goodbye. The AI gets one of them at a time, answers the learner and puts it into words.
-# A beat tells something and asks one thing, and `answers` are phrases of the phrasebook that fit. If
-# the learner asks to hear something again, the villager stays with that beat. With `wares` it asks
-# what the learner would like to have, and naming it is enough to be given it.
+# `beats` is what they say, one message after the other. The AI gets one of them at a time, answers the learner and puts
+# it into words. If the learner asks to hear something again, the villager stays with that beat. Nobody says goodbye:
+# that is for the learner to say. A last beat that asks nothing ends the story, and the talk goes on in the same message
+# with something from `more`; one that asks something is followed by that.
 #
-# With `inside` it is told in their room, which the learner walks into, and otherwise at their door;
-# `shows` puts what they are busy with on the counter there. Whoever is talked with inside talks about
-# what goes on inside: in the café that is ordering, eating and drinking, in the shop it is buying.
+# `say` is for everybody who knows some of the language: what the villager tells and what they ask, in two or three
+# sentences, with what makes it worth hearing. That is a reason, a detail of the place, a small worry or joy.
 #
-# Four rules keep a visit from being nonsense. Nothing is talked about that the learner cannot see or
-# has not been told of. Every beat follows from the one before. What the learner says counts: it is
-# written down, put up, cooked or planted in the next beat. And whoever is stuck has one thing in mind,
-# which is getting out: what the learner can do, what changes as the thorns let go, and what comes
-# first once they are free.
+# `short` is the same beat to somebody who knows almost nothing of the language. At absolute zero the AI says that and
+# nothing else, and at every other level it names whatever this names. It has eleven words and three sentences at most,
+# in the plain present, and every sentence is complete, so that it stays what it is when it is translated word by word.
+# It ends with its one question, and only the last one of a story may ask nothing. The first says hello and one thing, and
+# then it asks. Every word is one of first-words.yaml. A scene may have three more of its own, which it lists as
+# `words`, and nothing else gets past the app. What stands in [ ] is filled in by the AI and counts as one word:
+# [known] is one thing the place is known for, [neighbor] somebody who lives there, and [place] where they are.
 #
-# `first` is the very first visit, for whoever has one like no other. `thorns` is told as long as the
-# brambles have their place, and has as many beats as it likes, because it goes on until they let go;
-# for whoever runs the welcome center, which stands open, the scenes take turns as long as the
-# brambles have anybody's. `freed` is told after they have let go, until the learner has decided what
-# it asks for, and `later` take turns from then on.
+# `answers` are phrases of the phrasebook that really answer the question, the likeliest first. With `wares` the
+# question is what the learner would like to have, and naming it is enough to be given it.
 #
-# A scene can have a first line of its own, word for word, in phrasebook.yaml under the same id.
-# People say it where the learner is only beginning. The AI writes every other line.
+# Read a scene aloud before it stays: would a sane grown-up say this to a guest in their town, today? Somebody who only
+# watches should find nothing odd about it, and nobody should have to explain why it is charming.
+# 1. It is a real situation: food and drink, the market, the weather, a letter, a repair, a birthday, a bus. There is one
+#    for a scene, and one small thing is done by the end of it. No riddles, no jokes, no guessing, no pretending, no
+#    confused people, and nobody talks to animals or things.
+# 2. The villager carries the talk. Every line tells or shows something of their own first and then asks what people
+#    really ask, and yes, no, one of two or three things that were just named, a name, a place or a number answers it.
+#    Nobody is asked to say something.
+# 3. Every line follows after any answer to the one before, also after "no" and "I don't know". What the learner chose is
+#    written down, put up, cooked or planted in the next one.
+# 4. Whoever is stuck wants to get out. They stand in front of their place, held by brambles, and the learner stands right
+#    beside them. They say who they are and what they do here, what gets better as the brambles let go, and what they will
+#    do first when they are free. That is all the drama it takes.
+# 5. One scene differs from the next in the food, the work, the weather and the people, and in nothing that is odd.
+#
+# With `inside` a scene is told in their room, which the learner walks into, and otherwise at their door. `shows` puts
+# what they are busy with on the counter there. Whoever is talked with inside talks about what goes on inside: in the
+# café that is ordering, eating and drinking, in the shop it is buying. What the shop sells has its price already, so
+# nobody makes one up.
+#
+# `first` is the very first visit, for whoever has one like no other. `thorns` is told as long as the brambles have their
+# place, and has as many beats as it likes, because it goes on until they let go. For whoever runs the welcome center,
+# which stands open, the scenes take turns as long as the brambles have anybody's. `freed` is told after they have let
+# go, until the learner has decided what it asks for, and `later` take turns from then on.
+#
+# A scene can have a first line of its own, word for word and in every language, in phrasebook.yaml under the same id.
+# It says what the first `short` says. People say it where the learner is only beginning. The AI writes every other line.
 schema_version: 1
-revision: stories-2026-12-25.7
-# For anybody who is stuck: when the learner comes back to them, once their scene has run out, and
-# when they are free at last.
+revision: stories-2026-12-27.4
+# For anybody who is stuck: when the learner comes back to them, and when they are free at last. These have first words
+# only.
 back:
   say: >-
-    The learner has come back to chat while the brambles still hold your place. Welcome them warmly
-    and pick up a cheerful everyday question without dwelling on the brambles.
-  answers: ['yes', ill-help, im-here]
-waiting:
-  say: >-
-    Only a few brambles are left. Note in passing that the way out is almost open, then ask one easy,
-    cheerful question about the weather, food, or what they noticed in town today.
-  answers: ['yes', 'no', i-dont-know]
+    The learner has come back, and the brambles still hold you. Be glad to see them, say that you have not moved from
+    the spot, and ask whether they will help you a little more.
+  short: 'Hello again! I cannot go. Can you help me?'
+  answers: [ill-help, 'yes', im-here]
 rescued:
   say: >-
-    You are free from the Babel brambles, and you can go outside again. Be happy about it, thank the
-    learner, and tell them that your place is open again and that they can come by whenever they like.
+    You are free from the Babel brambles, and you can go wherever you like again. Be happy about it, thank the
+    learner, and tell them that your place is open again.
+  short: 'The brambles are gone! Thank you!'
+# Nobody but the learner says that a talk is over. A story that has been told ends with a line that asks nothing, so in the
+# same message whoever told it asks a guest one of the things under `then`: only a question, the way anybody asks it once
+# something is done. After that they go on with one thing after the other from `more`, each with a word about themselves.
+# `onward` leads over where more than the fewest words are said. Anybody can say every one of these, wherever they are met,
+# so nothing in them may depend on the place, on the weather or on who it is.
+onward: >-
+  That is all there was to say about it, and neither of you is in a hurry. So in the same message, turn to the learner.
+then:
+  - say: Ask whether they like it here.
+    short: 'Do you like it here?'
+    answers: [i-like-it, 'yes', a-little, 'no']
+  - say: Ask how long they are staying.
+    short: 'How long are you staying here?'
+    answers: [one-night, two-nights, a-week, i-dont-know]
+  - say: Ask whether they are here for the first time.
+    short: 'Is this your first time here?'
+    answers: [first-time, 'yes', 'no']
+  - say: Ask whether they are here on vacation.
+    short: 'Are you here on vacation?'
+    answers: [on-vacation, 'yes', 'no']
+  - say: Ask whether they are here with somebody.
+    short: 'Are you here with friends?'
+    answers: [with-friends, with-my-family, alone, 'no']
+  - say: Ask whether they have a little more time.
+    short: 'Can you stay a little?'
+    answers: ['yes', a-little, 'no']
+  - say: Ask how they are.
+    short: 'How are you today?'
+    answers: [im-fine, im-tired, im-hungry]
+more:
+  - say: Say that you live in a small house and like it. Ask what their home is like, big or small.
+    short: 'I have a small home. Is your home big or small?'
+    answers: [big, small]
+  - say: Say what you drink in the evening. Ask what they drink, tea or coffee.
+    short: 'I drink tea every evening. Do you drink tea or coffee?'
+    answers: [tea, coffee]
+  - say: Say that you read a little every evening. Ask whether they like to read.
+    short: 'I read every evening. Do you like to read?'
+    answers: ['yes', a-little, 'no']
+  - say: Say that you walk a lot, and what you like about it. Ask whether they like to walk.
+    short: 'I walk every day. Do you like to walk?'
+    answers: ['yes', a-little, 'no']
+  - say: Say what kind of music people like around here. Ask whether they like music, too.
+    short: 'I like music very much. Do you like music too?'
+    answers: ['yes', a-little, 'no']
+  - say: Say that you work every day but one. Ask whether they work, too.
+    short: 'I work every day. Do you work too?'
+    answers: ['yes', 'no', on-vacation]
+  - say: Say that your neighbor has a cat that visits everybody. Ask whether they have a cat, too.
+    short: 'My neighbor has a cat. Do you have a cat too?'
+    answers: ['yes', 'no', a-dog]
+  - say: Say that you are up early every day. Ask whether they sleep long.
+    short: 'I begin my day early. Do you sleep long?'
+    answers: ['yes', a-little, 'no']
+  - say: Say what you like to cook. Ask whether they cook, too.
+    short: 'I cook every evening. Do you cook too?'
+    answers: ['yes', a-little, 'no']
+  - say: Say what you eat in the morning. Ask what they eat in the morning, fruit or cheese.
+    short: 'I eat bread every morning. Do you eat fruit or cheese?'
+    answers: [fruit, cheese]
+  - say: Say that you would like to see the sea one day. Ask what they like better, the sea or the mountains.
+    short: 'I want to see the sea. The sea or the mountains?'
+    answers: [the-sea, the-mountains]
+  - say: Say that you know only one language. Ask how many they know.
+    short: 'I know one language. Do you know two or three?'
+    answers: [two, three, 'no']
+  - say: Say that you see your family every week. Ask whether their family is big.
+    short: 'I see my family every week. Is your family big?'
+    answers: ['yes', small, 'no']
+  - say: Say that you have no car and do not miss it. Ask how they came here, by bus or by train.
+    short: 'I have no car. Did you come by bus or train?'
+    answers: [by-bus, by-train, on-foot]
+  - say: Say that you have flowers at home. Ask whether they have a garden.
+    short: 'I have flowers at home. Do you have a garden?'
+    answers: ['yes', small, 'no']
+  - say: Say that you have good friends who help you. Ask whether they have friends here.
+    short: 'I have good friends. Do you have friends here?'
+    answers: ['yes', a-little, 'no']
+  - say: Say that you like ice cream, whatever the weather is. Ask whether they like it, too.
+    short: 'I like ice cream very much. Do you like it too?'
+    answers: ['yes', a-little, 'no']
+  - say: Say which color you like best. Ask which one they like, red or green.
+    short: 'I like the color blue. Do you like red or green?'
+    answers: [red, green]
+  - say: Say that it has been a long day for you. Ask whether they are tired, too.
+    short: 'It was a long day. Are you tired too?'
+    answers: ['yes', im-tired, a-little, 'no']
 villagers:
   - villager: guide
     first:
       id: guide-arrival
       title: '{name} has never met a skeleton.'
       scene: >-
-        You run the welcome center of {village}. Thorns have closed in all your neighbors, and for a long
-        time nobody has come. Now a skeleton stands in front of you, somebody who can walk through the
-        thorns. You are surprised and very glad.
+        You run the welcome center of {village}. Babel brambles hold all your neighbors, and for a long time nobody
+        has come. Now a skeleton stands in front of you, somebody who can walk right through the brambles. You are
+        surprised and very glad.
+      words: [skeleton, speak]
       beats:
-        - say: Be surprised to see a skeleton, and ask whether they speak your language.
+        - say: Be surprised to see a skeleton at your door, and glad about it. Ask whether they speak your language.
+          short: 'Oh, a skeleton! Do you speak our language?'
           answers: ['yes', a-little, 'no']
-        - say: >-
-            Say that every word helps. Tell them your name and ask for theirs.
+        - say: Welcome them to the village. Tell them your name, and ask for theirs.
+          short: 'Welcome! I am [your name]. What is your name?'
           answers: [my-name, nice-to-meet-you]
         - say: >-
-            Greet them by their name. Say that the thorns let go whenever the two of you understand each
-            other, and ask whether they will help your neighbors.
-          answers: ['yes', ill-help, a-little]
-        - say: >-
-            Thank them. Say which neighbor is stuck on the square, and that they should go and talk with
-            them there.
+            Greet them by their name. Say that your neighbors are stuck in the brambles, and that some brambles let go
+            whenever two people understand each other. Ask whether they will help your neighbors, which only takes
+            talking.
+          short: '[Their name], my friends are in the brambles. Can you help them?'
+          answers: [ill-help, 'yes', a-little]
+        - say: Say which neighbor is stuck on the square, and ask whether they can go there and talk with them.
+          short: '[Neighbor] is on the square, in the brambles. Can you go?'
+          answers: ['yes', ill-help, later, 'no']
     thorns:
       - id: guide-next
         title: '{name} knows who is still stuck.'
         inside: true
         scene: >-
-          Some of your neighbors in {village} are still behind Babel brambles. You know everyone in
-          town and want to chat naturally about local life while pointing the traveler toward a
-          neighbor to visit next.
+          You run the welcome center of {village}. Some of your neighbors are still stuck in the Babel brambles, and
+          nobody can visit them. On the table lies a list with their names. You would like the learner to visit one of
+          them next.
         beats:
           - say: >-
-              Greet them warmly, mention one neighbor who is still behind the brambles and what makes
-              them interesting, and ask whether they feel like chatting with them next.
-            answers: ['yes', a-little, 'no']
+              Show them your list. Read out the name of one neighbor who is still stuck, and ask whether the two know
+              each other already.
+            short: 'Hello! [Neighbor] is in the brambles. Do you know [neighbor]?'
+            answers: ['yes', 'no', who-is-it]
           - say: >-
-              Share a fun local detail about this village or what that neighbor loves doing, and ask
-              whether they have noticed much of the village yet.
-            answers: ['yes', 'no', a-little]
-          - say: >-
-              Say where to find this neighbor in the village and ask whether they know the way there.
+              Say what this neighbor does in the village, and one good thing about them. Say where they are stuck, and
+              ask whether the learner can go there today.
+            short: '[Neighbor] is at [place]. Can you go there today?'
+            answers: ['yes', tomorrow, 'no']
+          - say: Say that it is only a few steps from here. Ask whether they know the way.
+            short: 'It is not far. Do you know the way?'
             answers: ['yes', 'no', where-is]
-          - say: Say that the place is close by, that this neighbor will be glad to chat, and wish them luck.
+          - say: >-
+              Say that they only have to look for the brambles, and that this neighbor will be very happy to see
+              somebody. Thank them.
+            short: 'Look for the brambles. [Neighbor] is happy to see you!'
       - id: guide-map
         title: '{name} is drawing a new map.'
         inside: true
         scene: >-
-          The Babel brambles have changed the paths around {village}, so you are sketching a fresh
-          map of what is open and what is still closed. The map lies between you.
+          The Babel brambles have closed many ways in {village}, so your old map for guests is not right any more. You
+          are drawing a new one for the wall of the welcome center. You are in here all day and only know what people
+          tell you, and the learner walks about everywhere. The map lies between you.
         beats:
           - say: >-
-              Say that you are sketching a fresh map of the village, and ask whether the square is open now.
+              Say that the old map is wrong since the brambles came, and that you are drawing a new one for your
+              guests. The learner sees more of the village than you do. Ask whether they can help you.
+            short: 'Hello! I am making a new map. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
+          - say: Point at the square on the map. Ask whether people can walk there again.
+            short: 'This is our square. Is it open now?'
             answers: ['yes', 'no', i-dont-know]
           - say: >-
-              Draw it on the map, and say what is true if the learner was wrong. Ask whether the shop is
-              open.
+              Draw what is true about the square, and say it kindly if the learner was wrong. Point at the shop, and
+              ask whether there are still brambles.
+            short: 'And this is the shop. Are there brambles?'
             answers: ['yes', 'no', i-dont-know]
           - say: >-
-              Draw that as well. Say how many places are still closed, and ask whether the map looks good.
-            answers: ['yes', a-little, 'no']
-          - say: Say that the map is done for today and that you are hanging it on the wall. Thank them.
+              Draw that as well. Say that the map is right again and goes on the wall, so that your guests find their
+              way. Thank them.
+            short: 'Thank you! Now our guests see the way.'
       - id: guide-place
-        title: '{name} has something local to share.'
+        title: '{name} has a picture to show you.'
         inside: true
         scene: >-
-          A traveler has arrived in {village}. You are right in the middle of what this village is
-          known for (see the village facts below), while Babel brambles still hold some of your
-          neighbors. Jump straight into local life here—no formal introductions, no asking for their
-          name, and no acting surprised that they are a skeleton.
+          On the table of the welcome center of {village} lies a picture of something the village is known for (see
+          below). You show it to every guest, and you like to talk about it.
+        words: [knows]
         beats:
           - say: >-
-              Greet the traveler warmly right in the middle of what you are doing here, mention one
-              concrete detail about what this place is known for (from the village facts), and ask
-              one simple, natural question about it.
-            answers: ['yes', 'no', i-dont-know]
+              Show them the picture and say what it is, something this village is known for. Ask whether they know it
+              already.
+            short: 'Hello! Look, a picture of [known]. Do you know it?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              React to their answer with a vivid local detail or small quirk about this village or
-              your work here, and ask what they think or what caught their eye.
-            answers: [i-like-it, a-little, very-good]
+              Say that many guests come here because of it, and what you like about it yourself. Ask whether they like
+              it too.
+            short: 'Many guests come here for it. Do you like it?'
+            answers: [i-like-it, a-little, i-dont-know]
           - say: >-
-              Mention one neighbor who is still behind the brambles and what they are up to,
-              and ask whether the learner wants to talk with them next.
-            answers: ['yes', ill-help, who-is-it]
+              Say that one of your neighbors knows much more about it than you do and is still stuck in the brambles.
+              Say who it is and where, and ask whether the learner can go there.
+            short: '[Neighbor] knows more. Can you go to [place]?'
+            answers: ['yes', who-is-it, 'no']
           - say: >-
-              Point them toward that neighbor, add a warm parting line tied to what this village is
-              known for, and wish them luck.
+              Say that there are brambles at that place, and that your neighbor will be glad to have somebody to talk
+              with. Thank them.
+            short: 'There are brambles, but [neighbor] is happy to see you!'
     later:
       - id: guide-sign
-        title: '{name} is making a sign about you.'
+        title: '{name} is making a sign for the road.'
         inside: true
         scene: >-
-          All of {village} is free, thanks to the learner. Visitors ask about the skeleton who did it, so
-          you are making a sign about the learner for your door. A board, a pen and paint are on the
-          table.
+          The brambles are gone, and guests are coming to {village} again. The old sign on the road has fallen over,
+          so you are making a new one. A board and some paint lie on the table of the welcome center.
+        words: [sign]
         beats:
           - say: >-
-              Say that you are making a sign about them for the door, and ask what a skeleton likes to
-              drink.
-            answers: [coffee, tea, chocolate]
+              Say that guests are coming again, and that the old sign on the road has fallen over. You are making a
+              new one today. Ask whether it should be big or small.
+            short: 'Hello! We need a new sign. Big or small?'
+            answers: [big, small]
           - say: >-
-              Write it on the sign and say what it says now. Ask which color the sign should have: red,
-              blue or green.
-            answers: [red, blue, green]
-          - say: Say that the sign has that color now, and ask whether they like it.
-            answers: [i-like-it, a-little, i-dont-like-it]
-          - say: Say that you are hanging the sign on the door now, and thank them for everything.
+              Take a board of that size. Say what you are writing on it: welcome, and the name of the village. The
+              sign is for guests like the learner, so ask whether they can read it.
+            short: 'I am writing: Welcome to [town]! Can you read it?'
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that there is room for a small picture of something the village is known for, and that you have
+              painted it already. Ask whether they like it.
+            short: 'There is a picture of [known]. Do you like it?'
+            answers: [i-like-it, very-good, i-dont-like-it]
+          - say: >-
+              Say that the sign is ready and that you are putting it up at the road right away. Thank them for their
+              help.
+            short: 'The sign is ready now. Thank you for your help!'
       - id: guide-postcard
-        title: '{name} is writing to another village.'
+        title: '{name} is writing to a friend.'
         inside: true
         shows: [letter]
         scene: >-
-          You are writing a postcard from {village} to a village that is still closed in by thorns. You want
-          them to know that help is on its way, and that the help is a skeleton.
+          A friend of yours lives in another village, and Babel brambles have grown there too. She has written to you
+          and asked what to do. You are writing back to her from the welcome center of {village}, and your letter lies
+          in front of you.
         beats:
           - say: >-
-              Say that you are writing a card to a village with thorns, and ask whether they will go there
-              one day.
-            answers: ['yes', 'no', i-dont-know]
+              Say that a friend has written to you from another village, and that they have brambles there too now.
+              Ask whether the learner can go there one day and help her.
+            short: 'Hello! My friend has brambles too. Can you help her?'
+            answers: ['yes', where-is, 'no']
           - say: >-
-              Say what you have written: that a friend is coming, and that this friend is a skeleton. Ask
-              whether that is good.
-            answers: ['yes', a-little, 'no']
+              Say that you are writing back to her today, and that you want to tell her who has helped you here. Ask
+              whether you may write the name of the learner.
+            short: 'I am writing to her today. Can I write your name?'
+            answers: ['yes', my-name, 'no']
           - say: >-
-              Say that there is room for one more word on the card. Ask which one: flowers, music or
-              coffee.
-            answers: [flowers, music, coffee]
-          - say: Write that word on the card, say that you are sending it today, and thank them.
+              Say what else you are writing: that the brambles let go when people talk with each other, so she can
+              begin with her neighbors today. Ask whether the letter is too short.
+            short: 'I am writing: words help with brambles. Is that too short?'
+            answers: ['no', a-little, 'yes']
+          - say: >-
+              Say that the letter goes with the bus today, and that your friend will be glad about it. Thank them for
+              their help.
+            short: 'The letter goes today. Thank you for your help!'
+      - id: guide-day
+        title: '{name} is planning a day for guests.'
+        inside: true
+        scene: >-
+          Ten guests are coming to {village} tomorrow, the first group since the brambles. They have never been here,
+          and they stay for one day only. You are planning that day at the table of the welcome center, with a pen and
+          a piece of paper.
+        beats:
+          - say: >-
+              Say that a group of ten guests is coming tomorrow, the first one since the brambles, and that you are
+              planning their day. The learner knows by now what is nice here. Ask whether they can help you.
+            short: 'Hello! Ten guests are coming tomorrow. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
+          - say: >-
+              Say that the guests come here for something the village is known for, but that they will have been on
+              the bus since early in the morning. Ask what should come first, a coffee at the café or a walk around
+              the square.
+            short: 'They come early. What comes first: coffee or the square?'
+            answers: [coffee, the-square]
+          - say: >-
+              Write that down. Say that the bus takes them home at six in the evening. Ask whether that is too late.
+            short: 'They go home at six. Is that too late?'
+            answers: ['no', a-little, 'yes']
+          - say: Read out the whole plan. Say that it is going to be a good day for them, and thank the learner.
+            short: 'That is a good day for them. Thank you!'
+      - id: guide-room
+        title: '{name} is getting a room ready.'
+        inside: true
+        scene: >-
+          The welcome center of {village} has two rooms for guests, a big one and a small one. Today a mother comes
+          with her two children, the first guests to stay the night since the brambles. You are getting everything
+          ready for them.
+        beats:
+          - say: >-
+              Say that a mother and her two children are coming today and will stay the night. You have a big room and
+              a small one. Ask which one they should have.
+            short: 'Hello! Three guests are coming today. Which room: big or small?'
+            answers: [big, small]
+          - say: >-
+              Say that you will take that room. Say that they are on the bus all day and will come here hungry, and
+              ask what you should cook, soup or rice.
+            short: 'They are coming by bus and are hungry. Soup or rice?'
+            answers: [soup, rice]
+          - say: >-
+              Say that you will cook that. Say that you have opened the window to let some air into the room, and ask
+              whether it is too cold now.
+            short: 'The window is open. Is it too cold here?'
+            answers: ['no', a-little, 'yes']
+          - say: >-
+              Say that the beds are made and the room is ready, so they can come. Thank them for their help.
+            short: 'Good! The room is ready for them. Thank you!'
   - villager: greeter-neighbor
     thorns:
       - id: square-stuck
         title: '{name} is stuck on the square.'
         scene: >-
-          You look after the notice board on the square of {village}, currently hemmed in by Babel
-          brambles. Rather than dwelling on being trapped, chat warmly about village life and what
-          you look forward to putting back on the square.
+          You look after the notice board on the square of {village}. Babel brambles have grown around you while you
+          were putting up a note, and you cannot go home. For days nobody has come to the square.
+        words: [board]
         beats:
           - say: >-
-              Greet them cheerfully over the brambles by the notice board, and ask whether they like
-              this village so far.
-            answers: [i-like-it, a-little, 'yes']
+              Be glad that somebody has come at last. Say that nobody comes to the square any more since the brambles,
+              and ask whether the learner lives here.
+            short: 'Hello! Nobody comes here now. Do you live here?'
+            answers: ['no', 'yes', i-am-from]
           - say: >-
-              Mention one lively detail about this village (from the village facts) that usually
-              happens around the square, and ask whether they prefer busy plazas or quiet streets.
-            answers: ['yes', 'no', a-little]
+              Tell them your name. Say that the brambles hold you and that you want to go home. Ask whether they will
+              help you, which only takes talking.
+            short: 'I am [your name]. I cannot go home. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Ask what they would rather add to a town square first: flowers, lights or music.
-            answers: [flowers, lights, music]
+              Some brambles have let go while the two of you were talking. Show them where, say that every word helps,
+              and ask whether the learner sees it too.
+            short: 'Your words help! The brambles go. Do you see it?'
+            answers: ['yes', over-there, a-little]
           - say: >-
-              React to their choice and ask whether they have walked far today.
-            answers: ['yes', 'no', a-little]
+              Say that you have been standing here for days, and that you will sit down on the bench over there as
+              soon as you are free. Ask whether the learner is tired too.
+            short: 'I want to sit down. Are you tired too?'
+            answers: ['yes', im-tired, a-little, 'no']
           - say: >-
-              Note lightly that the brambles are nearly clear now, and ask whether they will visit
-              the square again tomorrow.
-            answers: ['yes', today, tomorrow]
-          - say: >-
-              Thank them for the lively chat and ask whether they are ready to see the square open.
-            answers: ['yes', ill-help, very-good]
-      - id: square-stuck-local
-        title: '{name} misses the bustle of the square.'
+              Point at your notice board. Say that you write there what is going on in the village, and ask whether
+              the learner can read it.
+            short: 'I write on this board. Can you read it?'
+            answers: [a-little, 'yes', 'no']
+      - id: square-stuck-market
+        title: '{name} misses the market.'
         scene: >-
-          Babel brambles have walled you in on the square of {village}. The learner already knows
-          talking pushes them back, so skip explaining the brambles and enjoy a lively chat about
-          what {village} is known for (see the village facts below).
+          Once a week there is a market on the square of {village}, and you get everything ready for it. Today is
+          market day, but Babel brambles hold you here, and nobody can come.
         beats:
           - say: >-
-              Greet them warmly over the brambles, share one vivid local detail about what this
-              village is known for (from the village facts), and ask whether they have seen or tried
-              it.
-            answers: ['yes', 'no', a-little]
-          - say: >-
-              React warmly to their answer with a second small detail about life in this village, and
-              ask whether they like lively town squares or quiet corners better.
-            answers: [i-like-it, a-little, i-dont-know]
-          - say: >-
-              Ask what kind of food or drink they enjoy after walking all day: coffee, tea or bread.
-            answers: [coffee, tea, bread]
-          - say: >-
-              Note lightly that the brambles are nearly gone, share one last local tip about this
-              village, and ask whether they will stop by the square again tomorrow.
-            answers: ['yes', today, tomorrow]
-      - id: square-stuck-music
-        title: '{name} is humming behind the brambles.'
-        scene: >-
-          Babel brambles tangled around your bench on the square of {village}. Rather than dwelling
-          on the brambles, you have been humming tunes and want to chat about music and local
-          festivities.
-        beats:
-          - say: >-
-              Greet them with a smile over the brambles, laugh that you were humming to pass the time,
-              and ask whether they like music.
+              Say that there is a market on this square every week, with fruit, bread and cheese. Ask whether the
+              learner likes fruit.
+            short: 'Hello! We have a market here. Do you like fruit?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              Respond to their answer and ask what makes a village evening feel best to them: music,
-              lights or flowers.
-            answers: [music, lights, flowers]
+              Tell them your name. Say that today is market day, but nobody can get through the brambles, and you
+              cannot get out of them either. Ask whether they will help you, which only takes talking.
+            short: 'I am [your name]. Nobody can come now. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Share a cheerful detail about this village from the village facts, and ask whether they
-              want to explore more of the town today.
-            answers: ['yes', today, tomorrow]
+              Say that the brambles have let go on one side of the square and that you can see the street again. Ask
+              whether the learner sees it too.
+            short: 'Look, I see the street again! Do you see it?'
+            answers: ['yes', over-there, 'no']
           - say: >-
-              Note lightly that the brambles are almost gone now and thank them for the fun chat. Ask
-              whether they feel ready to see the square open again.
-            answers: ['yes', ill-help, very-good]
+              Say that you will go from house to house as soon as you are free, and tell everybody that the market is
+              tomorrow instead. Ask whether tomorrow is too early.
+            short: 'Soon we have our market again. Is tomorrow too early?'
+            answers: ['no', a-little, 'yes']
+          - say: Say what will be on the tables first, fresh bread and good cheese. Ask what the learner likes better.
+            short: 'There is bread and cheese. What do you like?'
+            answers: [bread, cheese, i-dont-know]
+      - id: square-stuck-bus
+        title: '{name} is waiting for the bus.'
+        scene: >-
+          You are standing at the bus stop on the square of {village} with your bag. You want to visit your daughter,
+          who lives far from here. Babel brambles have grown over the road, so no bus comes, and they hold you as
+          well.
+        beats:
+          - say: >-
+              Say that you have been waiting for the bus for a very long time. Ask whether the learner can see it on
+              the road.
+            short: 'Hello! I am waiting for the bus. Do you see it?'
+            answers: ['no', 'yes', over-there]
+          - say: >-
+              Tell them your name. Say that the bus cannot get through the brambles, and that they hold you too. Ask
+              whether they will help you, which only takes talking.
+            short: 'I am [your name]. The bus cannot come. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
+          - say: >-
+              Say that you want to visit your daughter, who has just moved into a new house far from here. Ask whether
+              the learner’s family is far away too.
+            short: 'I want to see my daughter. Is your family far?'
+            answers: ['yes', its-far, 'no']
+          - say: >-
+              Say that the brambles have let go of the road, so the next bus can come. Ask whether there is one
+              already.
+            short: 'The road is free now! Is there a bus?'
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say that the bus has to come soon now, and that you have a cake for your daughter in your bag, because
+              she never has time to bake. Ask whether the learner can wait here with you for a while.
+            short: 'My bus is coming soon. Can you wait here with me?'
+            answers: ['yes', a-little, 'no']
     freed:
       id: square-party
       title: '{name} wants something nice for the square.'
       scene: >-
-        The thorns are gone from the square of {village}, where you look after the notice board. The square
-        is empty now. You have flowers, lights and music at home, and there is room for one of them.
+        The brambles are gone from the square of {village}, where you look after the notice board. The square is empty
+        now. You have flowers, lights and music at home, and there is room for one of them. Tomorrow evening you want
+        to have your neighbors here.
+      words: [lights]
       beats:
         - say: >-
-            Say that the square is empty, and ask what should go there: flowers, lights or music.
+            Say that the square is free again but empty, and that it needs something nice. Ask what it should be:
+            flowers, lights or music.
+          short: 'We need something for the square: flowers, lights or music?'
           answers: [flowers, lights, music]
         - say: >-
-            What they chose is on the square now, and both of you see or hear it. Say so, and ask whether
-            they like it.
-          answers: [i-like-it, a-little, i-dont-like-it]
+            What they chose is on the square now, and both of you see or hear it. Say so, and ask whether they like
+            it.
+          short: 'Now we have [what they chose] here! Do you like it?'
+          answers: [i-like-it, very-good, i-dont-like-it]
         - say: >-
-            Say that you like it. Name one neighbor who is free, and ask whether you should invite them.
-          answers: ['yes', 'no', who-is-it]
-        - say: >-
-            Say that you want to give your guests something to drink this evening, and ask what: coffee or
-            tea.
-          answers: [coffee, tea]
-        - say: Say that it is a good idea. Ask whether the learner is coming this evening too.
+            Say that you are asking your neighbors to come to the square tomorrow evening, the first evening together
+            since the brambles. Ask whether the learner can come too.
+          short: 'Tomorrow my friends are coming here. Can you come too?'
           answers: ['yes', 'no', i-dont-know]
-        - say: >-
-            Thank them for what they have done for the square, and say that you are writing it on the notice
-            board now.
+        - say: Say that you will bring something warm to drink for everybody, and ask what people like, coffee or tea.
+          short: 'I can bring something to drink. Coffee or tea?'
+          answers: [coffee, tea]
+        - say: Say that you will begin at seven, so that the children can be there. Ask whether that is too late.
+          short: 'We begin at seven. Is that too late?'
+          answers: ['no', a-little, 'yes']
+        - say: Say how beautiful the square is again, and thank them for what they have done for it.
+          short: 'Thank you! The square is beautiful now.'
     later:
+      - id: square-news
+        title: '{name} is getting ready for new neighbors.'
+        scene: >-
+          A family from another country is moving to {village} today, a mother, a father and three children. Their
+          house is near the square, where you are waiting for them. You want them to feel welcome.
+        beats:
+          - say: >-
+              Say that a family from another country is moving here today, a mother, a father and three children, and
+              that you are waiting for them. Ask whether the learner has children too.
+            short: 'Hello! A new family is coming today. Do you have children?'
+            answers: ['yes', 'no']
+          - say: >-
+              Say that they are getting a house near the square, and that people here bring something on the first
+              day. Ask what you should bring, bread or flowers.
+            short: 'Their house is new. Should I bring bread or flowers?'
+            answers: [bread, flowers]
+          - say: >-
+              Say that you will bring that. Say that the family does not know your language yet, and that the learner
+              knows best what that is like. Ask whether they can help them a little.
+            short: 'They do not know our language. Can you help them?'
+            answers: ['yes', ill-help, a-little, 'no']
+          - say: >-
+              Say that their kitchen is not ready on the first day, and that five hungry people are coming after a
+              long trip. Ask whether you should cook something for them.
+            short: 'Their kitchen is not ready. Should I cook for them?'
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say that they will be here soon, and that it is nice to meet more than one person on the first day. Ask
+              whether the learner can stay until then.
+            short: 'They are coming soon. Can you stay and meet them?'
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that you are looking forward to them, and that it is good to have new neighbors. Thank the learner
+              for their help.
+            short: 'I am happy that they are coming. Thank you!'
+      - id: square-key
+        title: '{name} has found a key.'
+        scene: >-
+          Today you found a small key on the square of {village}. Somebody must be looking for it. You look after the
+          notice board, so people come to you when they have lost something.
+        words: [board, whose]
+        beats:
+          - say: >-
+              Show them a small key, and say that it lay here on the square this morning. Ask whether the learner
+              knows whose it is.
+            short: 'Hello! Look, a key! Do you know whose it is?'
+            answers: ['no', i-dont-know, 'yes']
+          - say: >-
+              Say that one of your neighbors has a small key like this one. Say who it is, and ask whether the learner
+              knows them.
+            short: '[Neighbor] has a small key too. Do you know [neighbor]?'
+            answers: ['no', who-is-it, 'yes']
+          - say: >-
+              Look at the key again. Say that it is very small for a key, and ask whether the learner thinks that it
+              is for a house.
+            short: 'It is very small. Is it for a house?'
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say that you are writing a note for the board, so that whoever has lost it can find it. Ask whether the
+              learner can read your writing.
+            short: 'I am writing it on the board. Can you read it?'
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that you will ask your neighbor later. First you will wait here for a while, because people come
+              back to where they have lost something. Ask whether the learner sees anybody who is looking for
+              something.
+            short: 'I am waiting here with the key. Do you see somebody?'
+            answers: ['no', 'yes', over-there]
+          - say: Say that the key stays with you until its owner is found, and thank them for their help.
+            short: 'The key is here with me. Thank you!'
       - id: square-notice
         title: '{name} is planning a party.'
         scene: >-
-          You are planning a party on the square of {village} for all your neighbors. Nothing is decided yet.
-          Whatever the two of you decide, you write on the notice board next to you.
+          The square of {village} is free, and you are planning a party there for all your neighbors. Nothing is
+          decided yet. Whatever the two of you decide, you write on the notice board next to you.
+        words: [board, chairs]
         beats:
           - say: >-
-              Say that you are planning a party here on the square, and ask when it should be: today or
-              tomorrow.
+              Say that you are planning a party here on the square for the whole village. Ask when it should be, today
+              or tomorrow.
+            short: 'Hello! We want a party here. Today or tomorrow?'
             answers: [today, tomorrow]
           - say: >-
-              Write that on the board. Ask what there should be to eat: bread, tomatoes or ice cream.
-            answers: [bread, tomatoes, ice-cream]
-          - say: Write that on the board as well. Ask whether there should be music.
-            answers: ['yes', 'no', music]
-          - say: Write that down too. Ask how many people will come.
-            answers: [five, seven, ten]
+              Write the day on the board. Say that one of your neighbors would love to play music there, and ask
+              whether there should be music.
+            short: 'I am writing it on the board. Do we want music?'
+            answers: ['yes', music, 'no']
           - say: >-
-              Read out what is on the board now: when, what there is to eat, music or not, and how many
-              people. Ask whether everything is right.
-            answers: ['yes', 'no', very-good]
-          - say: Say that everybody can read it now and that you are looking forward to it.
-      - id: square-news
-        title: '{name} is writing the village news.'
+              Write that down too. Say that people get hungry at a party, and ask what there should be to eat, soup or
+              cake.
+            short: 'People are hungry at a party. Soup or cake?'
+            answers: [soup, cake]
+          - say: >-
+              Write that down. Say that the older people need chairs, and that you have some at home. Ask how many you
+              should bring, eight or ten.
+            short: 'I can bring chairs. Do we need eight or ten?'
+            answers: [eight, ten]
+          - say: >-
+              Read out what is on the board now: the day, music or not, what there is to eat, and the chairs. Ask
+              whether you need anything more.
+            short: 'It is on the board. Do we need something more?'
+            answers: ['no', 'yes', i-dont-know]
+          - say: Say that everybody can read it now and that you are looking forward to it. Thank them for their help.
+            short: 'Good, the board is ready. Thank you for your help!'
+      - id: square-market
+        title: '{name} is getting the market ready.'
         scene: >-
-          Once a week you write the news of {village} on the notice board on the square. You never leave the
-          square, so you ask others what they have seen. If they tell you something that is not true, you
-          know better.
+          Tomorrow is market day on the square of {village}, the first one since the brambles. You are getting the
+          square ready, and a few things are still missing. The market has no roof, and you keep looking at the sky.
+        words: [roof]
         beats:
           - say: >-
-              Say that you are writing the news for the board, and ask whether there is anything new in the
-              village.
+              Say that tomorrow is the first market since the brambles, and that you are getting the square ready for
+              it. Ask whether the learner can come.
+            short: 'Hello! Tomorrow we have our market. Can you come?'
             answers: ['yes', 'no', i-dont-know]
-          - say: Write down what they said. Ask whether the shop is open.
+          - say: >-
+              Say that the market has no roof, so you worry about the weather. Ask whether the learner thinks that
+              there will be rain tomorrow.
+            short: 'Our market has no roof. Will it rain tomorrow?'
             answers: ['yes', 'no', i-dont-know]
-          - say: Write down what is true. Ask what color the awning of the shop is.
-            answers: [red, blue, green]
-          - say: Write down what is true. Ask how many neighbors are free now.
-            answers: [three, five, seven]
-          - say: Read out your news in two short sentences, and ask whether that is all.
-            answers: ['yes', 'no', very-good]
-          - say: Say that the news is on the board now for everybody to read, and thank them.
+          - say: >-
+              Say that nobody ever knows for sure, so you will put a roof of cloth over the bread. You have a big one
+              and a small one at home. Ask which one you should bring.
+            short: 'I can bring a roof for the bread. Big or small?'
+            answers: [big, small]
+          - say: >-
+              Say that your brother sells fish and cheese at the market, the best far and wide. Ask what the learner
+              likes.
+            short: 'My brother has fish and cheese. What do you like?'
+            answers: [fish-to-eat, cheese, i-dont-know]
+          - say: >-
+              Say that the market begins at seven, because people come before they go to work. Ask whether that is too
+              early.
+            short: 'The market begins at seven. Is that too early?'
+            answers: ['no', a-little, 'yes']
+          - say: Say that everything is ready now and that you are looking forward to it. Thank them for their help.
+            short: 'The square is ready now. Thank you for your help!'
   - villager: shopkeeper
     thorns:
       - id: shop-stuck
-        title: '{name} is stuck in the shop.'
+        title: '{name} is stuck in front of the shop.'
         scene: >-
-          You keep the shop of {village}, currently blocked by Babel brambles. Skip dwelling on being
-          trapped and enjoy chatting about fresh bread, tea, and neighborhood goods while the doorway
-          clears.
+          You keep the shop of {village}. Babel brambles have grown over the door and hold you in front of it, with
+          the key in your hand. The shelves inside are full, and nobody has bought anything for days.
         beats:
           - say: >-
-              Greet them cheerfully from behind the brambles, and ask which smell they prefer in a
-              village shop: fresh bread or tea.
-            answers: [bread, tea, i-dont-know]
+              Say that this is your shop, that the brambles are on the door and that you cannot open it. Ask whether
+              they will help you, which only takes talking.
+            short: 'Hello! I cannot open my shop. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              React warmly and ask whether they like shopping for gifts or for everyday food.
-            answers: [i-like-it, a-little, 'no']
+              Tell them your name. Say that there is bread on your shelves, and that nobody can buy it. Ask whether
+              they are hungry.
+            short: 'I am [your name]. My shop has bread. Are you hungry?'
+            answers: ['yes', im-hungry, a-little, 'no']
           - say: >-
-              Mention what you want to put out front first once the door opens, and ask which color
-              catches their eye: red, blue or green.
-            answers: [red, blue, green]
-          - say: >-
-              Note lightly that a strip of daylight is coming through the brambles now, and ask
-              whether it is warm or cool outside.
-            answers: [hot, cold, i-dont-know]
-          - say: >-
-              Ask whether they plan to visit the café or another neighbor after this.
-            answers: ['yes', 'no', i-dont-know]
-          - say: >-
-              Say the door is nearly free and invite them back once it opens. Ask whether they will
-              drop by tomorrow.
-            answers: ['yes', today, tomorrow]
-      - id: shop-stuck-local
-        title: '{name} has fresh goods trapped inside.'
-        scene: >-
-          Babel brambles sealed your shop door in {village}. Skip dwelling on the brambles and enjoy
-          chatting about your favorite local wares (draw on what {village} is known for in the
-          village facts below).
-        beats:
-          - say: >-
-              Greet them cheerfully, mention one local specialty of this village (from the village
-              facts) sitting on your counter, and ask whether they have ever tried or seen it.
-            answers: ['yes', 'no', a-little]
-          - say: >-
-              Respond warmly and ask what sort of thing they enjoy browsing in a small shop: something
-              big or something small.
-            answers: [small, big, i-dont-know]
-          - say: >-
-              Ask which color looks best for a shop display: red, blue or green.
-            answers: [red, blue, green]
-          - say: >-
-              Note lightly that the door is almost clear of brambles and invite them in to browse
-              soon. Ask whether they will drop by today or tomorrow.
-            answers: ['yes', today, tomorrow]
-      - id: shop-stuck-bell
-        title: '{name} heard the shop bell ring.'
-        scene: >-
-          A stray bramble set your shop bell jingling in {village}. Laugh it off and enjoy talking
-          about gifts and neighbors rather than dwelling on being stuck.
-        beats:
-          - say: >-
-              Mention with a laugh that a bramble set your shop bell ringing, then ask whether they
-              like hunting for gifts when they travel.
+              Some brambles have let go of the door. Say that you can see it again, and ask whether the learner sees
+              it too.
+            short: 'Look, I see my door again! Do you see it?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              React to their answer and ask which treat makes a better little gift for a neighbor:
-              bread, tea or flowers.
-            answers: [bread, tea, flowers]
+              Say that you will open the shop as soon as you are free, and that the learner will be your first
+              customer. Ask what they need, bread or tea.
+            short: 'We are open soon! Do you need bread or tea?'
+            answers: [bread, tea, 'no']
+          - say: Say that you have had the key in your hand all this time. Ask whether they can come in today.
+            short: 'I have my key here. Can you come in today?'
+            answers: ['yes', tomorrow, 'no']
+      - id: shop-stuck-delivery
+        title: '{name} is waiting for a delivery.'
+        scene: >-
+          Twice a week a car brings fruit, milk and eggs to your shop in {village}. Now Babel brambles have grown over
+          the road, so the car cannot come, and they hold you in front of the door. The fruit has run out.
+        beats:
           - say: >-
-              Ask whether they have already met any friendly neighbors around town.
-            answers: ['yes', 'no', who-is-it]
+              Say that there is no fruit left in your shop, because the car that brings it has not come for days. Ask
+              whether the learner likes apples.
+            short: 'Hello! My shop has no fruit. Do you like apples?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              Note lightly that the door is nearly swinging free now and thank them for keeping the
-              chat going. Ask whether they are having a good day in town.
-            answers: [very-good, a-little, 'yes']
+              Tell them your name. Say that the road is full of brambles, so the car cannot come, and that they hold
+              you as well. Ask whether they will help you, which only takes talking.
+            short: 'The car with fruit cannot come. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
+          - say: >-
+              Some brambles have let go. Say that you can see a piece of the road again, and ask whether the learner
+              sees a car on it.
+            short: 'I see the road again! Do you see a car?'
+            answers: ['no', 'yes', over-there]
+          - say: >-
+              Say that there will be fruit, milk and eggs on your shelves again soon. Ask whether the learner needs
+              some fruit too.
+            short: 'Soon I have fruit again. Do you need some?'
+            answers: ['yes', fruit, 'no']
+          - say: >-
+              Say that you will clean the shelves first and then open the door. Ask whether they can come in tomorrow.
+            short: 'I open the shop tomorrow. Can you come?'
+            answers: ['yes', 'no', i-dont-know]
+      - id: shop-stuck-milk
+        title: '{name} is worried about an old neighbor.'
+        scene: >-
+          An old woman from the end of the street comes to your shop in {village} every morning for milk. Since the
+          Babel brambles came she has not been here, and they hold you in front of the door, so you cannot go and see
+          how she is. You are worried about her.
+        beats:
+          - say: >-
+              Say that an old neighbor comes to your shop every morning, and that you have not seen her for days. Ask
+              whether the learner sees an old woman on the street.
+            short: 'Hello! I am looking for my neighbor. Do you see her?'
+            answers: ['no', 'yes', over-there]
+          - say: >-
+              Tell them your name. Say that she cannot come through the brambles, and that you cannot go to her. Ask
+              whether they will help the two of you, which only takes talking.
+            short: 'I am [your name]. She cannot come now. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
+          - say: Say that you keep a bottle of milk for her every day. Ask whether the learner drinks milk too.
+            short: 'I have milk for her. Do you drink milk too?'
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that you will take the milk to her first of all, as soon as you can walk again. You have lost track
+              of the time. Ask whether it is late already.
+            short: 'First I can bring her the milk. Is it late now?'
+            answers: ['no', 'yes', a-little]
+          - say: >-
+              Say that she always cooks soup when you visit her, and that nobody makes it better. Ask whether the
+              learner likes soup.
+            short: 'She cooks good soup for me. Do you like soup?'
+            answers: ['yes', a-little, 'no']
     freed:
       id: shop-awning
       title: '{name} needs a new awning.'
       scene: >-
-        The thorns are gone from your shop in {village}, but they have torn the awning over the door. You are
-        making a new one today. You have red, blue and green cloth. In the shop you sell: {stock}.
+        The brambles are gone from your shop in {village}, but they have torn the awning over the door. You are making
+        a new one today. You have red, blue and green cloth. In the shop you sell: {stock}.
+      words: [awning]
       beats:
         - say: >-
-            Say that your awning is broken and that you need a new one. Ask which color it should have:
+            Say that the brambles have torn your awning and that you need a new one. Ask which color it should have:
             red, blue or green.
+          short: 'I need a new awning. Red, blue or green?'
           answers: [red, blue, green]
         - say: >-
-            The new awning is over the door now, in the color they chose, and both of you can see it. Say
-            so, and ask whether they like it.
-          answers: [i-like-it, a-little, i-dont-like-it]
+            The new awning is over the door now, in the color they chose, and both of you can see it. Say so, and ask
+            whether they like it.
+          short: 'Look, my new awning is [the color]! Do you like it?'
+          answers: [i-like-it, very-good, i-dont-like-it]
         - say: >-
-            Say how the shop looks with it. Ask whether other people will like it too.
-          answers: ['yes', 'no', i-dont-know]
+            Say that it keeps the sun off your bread and the rain off your customers, and that you have made it bigger
+            than the old one. Ask whether it is too big.
+          short: 'It is for sun and rain. Is it too big?'
+          answers: ['no', a-little, 'yes']
         - say: >-
-            Say that the shop is open again. Name two things you sell, and ask whether they need anything.
+            Say that the shop is open again. Name two things that you sell, and ask whether the learner needs
+            something.
+          short: 'We are open! I have [two things you sell]. Do you need something?'
           answers: ['yes', 'no', how-much]
         - say: >-
-            Answer that, and say that they can look at everything inside. Ask whether they are coming back
-            tomorrow.
-          answers: ['yes', 'no', i-dont-know]
-        - say: Thank them for the new awning, and say that they are always welcome in the shop.
+            Answer that. Say that your door is open again, and that they can come in and look around whenever they
+            like. Ask whether they would like to do that now or later.
+          short: 'You can come in and look. Now or later?'
+          answers: [now, later, 'no']
+        - say: Thank them for their help with the awning, and say that your door is open for them.
+          short: 'Thank you for your help! My door is open.'
     later:
       - id: shop-counter
         title: '{name} is behind the counter.'
         inside: true
         scene: >-
-          The learner has come into your shop in {village} and is standing at the counter. On the shelf
-          behind you: {stock}. People here like to get these things as presents. You say what something
-          costs, and whoever takes it gets it.
+          The learner has come into your shop in {village} and is standing at the counter. On the shelf behind you:
+          {stock}. People here like to get these things as presents. You say what something costs, and whoever takes
+          it gets it.
+        words: [cup]
         beats:
-          - say: Welcome them to the shop, and ask what they are looking for.
-            answers: [how-much, i-dont-know]
+          - say: Welcome them to your shop. Name two or three things that you have, and ask what they need.
+            short: 'Welcome! What do you need: bread, tea or a cup?'
+            answers: [bread, tea, a-cup, how-much]
             wares: true
-          - say: Ask whether they would like anything else.
+          - say: Show them what else is on your shelf, and ask whether they would like something more.
+            short: 'Look, I have much more here. Do you want something?'
             answers: ['no', how-much, thank-you]
             wares: true
           - say: >-
-              If they have bought something, ask whether it is a present. If not, ask whether they are looking
-              for a present.
+              Say that people here often buy something small for a friend. Ask whether the learner has friends in the
+              village already.
+            short: 'People buy this for friends. Do you have friends here?'
+            answers: ['yes', 'no']
+          - say: >-
+              Name one neighbor who comes in every morning, and say what they usually buy. Ask whether the learner
+              knows them.
+            short: '[Neighbor] comes here every day. Do you know [neighbor]?'
+            answers: ['yes', 'no', who-is-it]
+          - say: >-
+              Say one good thing about this neighbor. Say that you are open tomorrow as well, and ask whether the
+              learner can come again.
+            short: 'We are open tomorrow too. Can you come again?'
             answers: ['yes', 'no', i-dont-know]
-          - say: >-
-              Name one neighbor and one thing on your shelf that they would like. Ask whether the learner knows
-              this neighbor.
-            answers: ['yes', a-little, 'no']
-          - say: >-
-              Say one thing about this neighbor. Ask whether the learner is coming back tomorrow.
-            answers: ['yes', tomorrow, i-dont-know]
-          - say: Say that they are always welcome in the shop, and thank them for coming in.
+          - say: Thank them for coming in, and say that it is nice to have somebody in the shop again.
+            short: 'It is nice to see you in my shop!'
       - id: shop-box
         title: A box has come for {name}.
         inside: true
         shows: [box]
         scene: >-
-          A box came to your shop in {village} this morning. It stands on the counter, closed, and nothing is
-          written on it. There is a painted cup in it, but you do not know that until you open it.
+          The bus brought a box to your shop in {village} today. It is from your brother, who lives far away and sends
+          you something every year. It stands on the counter, still closed. There is chocolate in it, and a photo of
+          his new house, but you do not know that until you open it.
+        words: [box]
         beats:
           - say: >-
-              Say that this box came today and that you do not know what is in it. Ask whether you should
-              open it.
+              Say that the bus brought this box for you today, and that you have waited for it all week. Ask whether
+              the two of you should open it.
+            short: 'Hello! Look, a box for me. Should we open it?'
             answers: ['yes', 'no', what-is-this]
           - say: >-
-              Say that you want to guess first. Lift the box and say that it is small and light. Ask what is
-              in it: bread, tea or flowers.
-            answers: [bread, tea, flowers]
+              Read what is written on it, and say that it is from your brother, who lives far away. You have not seen
+              him for a year. Ask whether the learner has a brother too.
+            short: 'It is from my brother. Do you have a brother?'
+            answers: ['yes', 'no']
           - say: >-
-              Open the box. It is not that, it is a cup. Say so, say that it is painted, and ask whether
-              they like it.
-            answers: [i-like-it, a-little, i-dont-like-it]
+              Open the box. There is chocolate in it, the kind you both liked as children. Say so, and ask whether the
+              learner likes chocolate.
+            short: 'Look, there is chocolate in it! Do you like chocolate?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              Say that there is a name in the box: it is for one of your neighbors. Say for whom, and ask
-              whether you should take it to them today.
-            answers: ['yes', 'no', tomorrow]
-          - say: Say that you will do that. Ask whether the cup is better for coffee or for tea.
-            answers: [coffee, tea]
-          - say: Say that you are putting the cup back into the box now, and thank them for their help.
+              Take a photo out of the box. It shows your brother in front of his new house. Say so, and ask whether it
+              is a nice house.
+            short: 'Here is a photo of his house. Is it nice?'
+            answers: ['yes', very-good, a-little, 'no']
+          - say: Say that you want to write to him and thank him. Ask whether you should do it today.
+            short: 'I want to write to him. Should I write today?'
+            answers: ['yes', tomorrow, 'no']
+          - say: >-
+              Say that he is always happy about a letter, and that the photo goes on the wall behind you. Thank them
+              for their company.
+            short: 'He is happy with a letter. Thank you!'
       - id: shop-window
         title: '{name} is decorating the shop window.'
         inside: true
         scene: >-
-          You are decorating the window of your shop in {village}. There is room for one thing. On the counter
-          are bread, a tin of tea and a painted cup.
+          You are decorating the window of your shop in {village}. The brambles are gone, people walk past again, and
+          the window is still empty. On the counter lie bread, flowers and a few small lights.
+        words: [lights]
         beats:
           - say: >-
-              Say that you are putting something in the window and that there is room for one thing. Ask what
-              it should be: the bread, the tea or the cup.
-            answers: [bread, tea, a-cup]
-          - say: It is in the window now. Say so, and ask whether it looks good.
-            answers: [very-good, a-little, 'no']
-          - say: Say that the window is still a little empty. Ask what goes next to it, flowers or lights.
-            answers: [flowers, lights]
+              Say that people walk past your shop again, and that the window is still empty. Ask what you should put
+              in it, bread or flowers.
+            short: 'Hello! I need something for my window. Bread or flowers?'
+            answers: [bread, flowers]
+          - say: Put that in the window and step back. Ask the learner whether they like it.
+            short: 'Look, [what they chose] in my window! Do you like it?'
+            answers: [i-like-it, very-good, i-dont-like-it]
+          - say: Say that people see it from the other side of the street. Ask whether it is too small for that.
+            short: 'People see it from the street. Is it too small?'
+            answers: ['no', a-little, 'yes']
           - say: >-
-              Put that there too. Say that now it needs a price, and ask how much: five coins or ten.
+              Say that you have some small lights, so that people can see the window in the evening too. Ask whether
+              that is too much.
+            short: 'I have lights for the evening. Is that too much?'
+            answers: ['no', a-little, 'yes']
+          - say: >-
+              Say that the children stop at this window on their way home from school. Ask whether there should be
+              some chocolate in it for them.
+            short: 'Children look at it too. Does it need some chocolate?'
+            answers: ['yes', chocolate, 'no']
+          - say: Say that your window has never looked so good, and thank them for their help.
+            short: 'My window is beautiful now. Thank you!'
+      - id: shop-order
+        title: '{name} is ordering for tomorrow.'
+        inside: true
+        scene: >-
+          Every day you write down what your shop in {village} needs for the next day, and a car brings it early in
+          the morning. You are standing at the counter with a pen and a piece of paper.
+        beats:
+          - say: >-
+              Say that you are writing down what the shop needs for tomorrow, and that you begin with bread. Yesterday
+              it was gone by noon. Ask how many you should order, five or ten.
+            short: 'Hello! I need bread for tomorrow. Five or ten?'
             answers: [five, ten]
           - say: >-
-              Write the price down. Say what is in the window now and what it costs, and ask whether they
-              would buy it.
-            answers: ['yes', 'no', how-much]
-          - say: Say that everybody will stop at this window, and thank them.
+              Write that down. Say that there is room in the car for one more box, and ask what people want, fruit or
+              cheese.
+            short: 'I am writing it down. Do people want fruit or cheese?'
+            answers: [fruit, cheese]
+          - say: >-
+              Write that down. Say that the children come in after school and want something sweet. Ask what you
+              should get for them, chocolate or ice cream.
+            short: 'What do children want: chocolate or ice cream?'
+            answers: [chocolate, ice-cream]
+          - say: >-
+              Say that you must not forget the eggs, because somebody in the village bakes a cake every day. Ask
+              whether the learner cooks too.
+            short: 'People make cake here and need eggs. Do you cook?'
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that you want to have something for the learner as well, because they come in so often. Ask what
+              they drink, tea or coffee.
+            short: 'What should I buy for you: tea or coffee?'
+            answers: [tea, coffee]
+          - say: Say that the list is complete and that the car comes early in the morning. Thank them for their help.
+            short: 'I am writing it down. The car comes tomorrow. Thank you!'
   - villager: home-neighbor
     thorns:
       - id: home-stuck
-        title: '{name} is stuck in the cottage.'
+        title: '{name} is stuck in front of the cottage.'
         scene: >-
-          Babel brambles grew over your cottage door in {village}. Skip stiff introductions and enjoy
-          a warm chat with the traveler outside while the brambles loosen.
+          You live alone in a cottage in {village}, and you like to have guests. You had just made soup and only
+          stepped out for a moment. Then Babel brambles grew over the door, and now they hold you in front of it.
         beats:
-          - say: Greet them warmly from behind the brambles, and ask whether it is warm or cool outside.
-            answers: [hot, cold, i-dont-know]
           - say: >-
-              Thank them for stopping by. Say there is soup on your stove and ask whether they like
-              soup.
-            answers: [i-like-it, a-little, i-dont-like-it]
+              Greet them, and say that this is your house. You have never seen them before, so ask whether they live
+              here too.
+            short: 'Hello! This is my house. Do you live here too?'
+            answers: ['no', 'yes', on-vacation]
           - say: >-
-              Ask which ingredient makes a better bowl of soup: tomatoes, corn or bread on the side.
-            answers: [tomatoes, corn, bread]
+              Tell them your name. Say that the brambles are on your door and that you cannot go in. Ask whether they
+              will help you, which only takes talking.
+            short: 'I am [your name]. I cannot go in. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Note lightly that a patch of brambles just gave way by your window, and ask whether it
-              is day or night outside.
-            answers: [by-day, by-night, i-dont-know]
-          - say: >-
-              Say the door is starting to budge and thank them for keeping you company. Ask whether
-              they have walked far today.
+              Say that there is a big pot of soup in your kitchen, and that nobody has eaten any of it. Ask whether
+              they like soup.
+            short: 'There is soup in my kitchen. Do you like soup?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              Promise them a warm bowl of soup once the door opens, and ask whether they will visit
-              again tomorrow.
-            answers: ['yes', today, tomorrow]
-      - id: home-stuck-local
-        title: '{name} is cooking while hemmed in.'
+              Some brambles have let go of the door. Say that you will cook something fresh as soon as you can go in,
+              and ask whether the learner can eat with you.
+            short: 'I see my door again! Can you eat with me?'
+            answers: ['yes', tomorrow, 'no']
+          - say: >-
+              Say that there is also cheese and fruit in the house, so nobody has to go hungry. Ask what the learner
+              likes better.
+            short: 'I have cheese and fruit too. What do you like?'
+            answers: [cheese, fruit, i-dont-know]
+      - id: home-stuck-son
+        title: '{name}’s son is coming today.'
         scene: >-
-          Babel brambles closed off your cottage door in {village}. Instead of dwelling on the
-          brambles, you have been cooking a pot inspired by what {village} is known for (see the
-          village facts below) and want to trade food talk.
+          Your son works far away and comes home to {village} today, for the first time in months. Babel brambles have
+          grown over the street and hold you in front of your cottage. He cannot get through to you, and you have not
+          cooked anything yet.
         beats:
           - say: >-
-              Greet them from the kitchen window, mention the dish you are cooking tied to this
-              village (from the village facts), and ask whether they enjoy cooking or trying local
-              food.
-            answers: ['yes', a-little, i-like-it]
+              Say that your son is coming today, for the first time in months. Ask whether the learner sees a young
+              man on the road.
+            short: 'Hello! My son is coming today. Do you see him?'
+            answers: ['no', 'yes', over-there]
           - say: >-
-              Respond warmly and ask whether they prefer hot food or cold food on a day like today.
-            answers: [hot, cold, i-dont-know]
+              Tell them your name. Say that your son cannot get through the brambles, and that they hold you as well.
+              Ask whether they will help the two of you, which only takes talking.
+            short: 'I am [your name]. He cannot come here. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Ask which ingredient they like best in a simple meal: tomatoes, corn or bread.
-            answers: [tomatoes, corn, bread]
-          - say: >-
-              Note lightly that the cottage door is nearly clear of brambles and the pot is ready.
-              Ask whether they will drop by soon.
-            answers: ['yes', today, tomorrow]
-      - id: home-stuck-window
-        title: '{name} is watching from a tiny gap.'
+              Say that he can only stay for two days, because he has to work again. For you that is nothing. Ask
+              whether the learner finds it too short as well.
+            short: 'He can stay for two days. Is that too short?'
+            answers: ['yes', a-little, 'no']
+          - say: Say that you will cook for him as soon as you can go into the kitchen. Ask what, fish or soup.
+            short: 'Soon I can cook for him. Fish or soup?'
+            answers: [fish-to-eat, soup]
+          - say: Some brambles have let go, and you can see the street again. Ask whether the learner sees a car.
+            short: 'I see the street again! Do you see a car?'
+            answers: ['no', 'yes', over-there]
+      - id: home-stuck-friend
+        title: '{name} misses a neighbor.'
         scene: >-
-          Babel brambles covered your cottage porch in {village}, leaving a narrow window gap. Wave
-          cheerfully and chat about animals and daily life in town rather than dwelling on the
-          brambles.
+          Every evening you drink tea with one of your neighbors in {village}, one day at your cottage and the next
+          day at theirs. Since the Babel brambles came you have not seen each other. They hold you in front of your
+          door.
         beats:
           - say: >-
-              Wave cheerfully through the brambles over your porch, and ask whether they have spotted
-              a cat or a dog wandering around town.
-            answers: [a-cat, a-dog, 'no']
+              Say that you have not seen one of your neighbors for days, and say who it is. Ask whether the learner
+              knows them.
+            short: 'Hello! I am looking for [neighbor]. Do you know [neighbor]?'
+            answers: ['yes', 'no', who-is-it]
           - say: >-
-              React cheerfully and ask which color looks cutest on a neighborhood cat: black, white
-              or orange.
-            answers: [black, white, orange]
+              Tell them your name. Say that you want to go and see how your neighbor is, but the brambles hold you.
+              Ask whether they will help you, which only takes talking.
+            short: 'I cannot go to [neighbor] now. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Ask whether they like exploring quiet villages or busy streets more.
-            answers: [i-like-it, a-little, i-dont-know]
+              Say that the two of you drink tea together every evening and talk about the day. Ask whether the learner
+              likes tea.
+            short: 'We drink tea every evening. Do you like tea?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              Note lightly that the porch latch is almost free and thank them for the cheerful
-              company. Ask whether they plan to visit more neighbors today.
-            answers: ['yes', today, tomorrow]
+              Say that you will go there as soon as you are free, and that you do not want to come with empty hands.
+              Ask what you should bring, a cake or flowers.
+            short: 'I am going there soon. Should I bring cake or flowers?'
+            answers: [cake, flowers]
+          - say: >-
+              Say that there is always one more cup on the table. Ask whether the learner would like to come and drink
+              tea with the two of you.
+            short: 'Soon we drink tea again. Do you want to come?'
+            answers: ['yes', later, 'no']
     freed:
       id: home-cat
       title: '{name} wants a cat.'
       scene: >-
-        The thorns are gone from your cottage in {village}. You live alone and would like to have a cat. A
-        friend of yours has three young ones: a black one, a white one and an orange one. You can have one
-        of them.
+        The brambles are gone from your cottage in {village}. You live alone and would like to have a cat. A friend of
+        yours has three young ones: a black one, a white one and an orange one. You can have one of them.
       beats:
         - say: >-
-            Say that you want a cat, and ask which one you should take: a black one, a white one or an
-            orange one.
+            Say that you live alone and would like to have a cat, and that a friend of yours has three young ones. Ask
+            which one you should take: the black one, the white one or the orange one.
+          short: 'I want a cat. Black, white or orange?'
           answers: [black, white, orange]
         - say: >-
-            The cat they chose is here now, at your door, and both of you can see it. Say so, say its
-            color, and ask whether they like it.
-          answers: [i-like-it, a-little, i-dont-like-it]
-        - say: Say that the cat has no name yet, and ask what it should be called.
+            The cat they chose is here now, at your door, and both of you can see it. Say so, say its color, and ask
+            whether they like it.
+          short: 'Look, my new cat is [the color]! Do you like it?'
+          answers: [i-like-it, very-good, i-dont-like-it]
+        - say: Say that the cat has no name yet, and ask what would be a good name for it.
+          short: 'My cat has no name. What is a good name?'
           answers: [i-dont-know]
         - say: >-
-            Call the cat by that name, or by a short one of your own if they had none. Ask whether the cat
-            is hungry.
+            Call the cat by that name, or by a short one of your own if they had none. Say that it looks at you all
+            the time, and ask whether it is hungry.
+          short: '[The name of the cat] is a good name. Is my cat hungry?'
           answers: ['yes', 'no', i-dont-know]
-        - say: Give the cat some fish and say that it is eating. Ask whether the cat is big or small.
-          answers: [big, small]
-        - say: Thank them for the cat, call it by its name, and say that you are both going inside now.
+        - say: >-
+            Give the cat some fish. Say that you have never had a cat before, and that the kitchen is the warmest room
+            in the house. Ask whether the cat can sleep there.
+          short: 'The kitchen is warm. Can my cat sleep there?'
+          answers: ['yes', 'no', i-dont-know]
+        - say: Thank them, call the cat by its name, and say that it likes it here already.
+          short: 'Thank you! My cat is very happy here.'
     later:
       - id: home-soup
         title: '{name} is making soup.'
         inside: true
         scene: >-
-          You are making soup at home in {village}. The pot is on the stove, and there is only hot water in it.
-          On the table are tomatoes, corn and bread.
+          You are making soup in the kitchen of your cottage in {village}. The pot is on the stove, with water and
+          salt in it. On the table lie tomatoes, fish and rice. You always cook more than you can eat.
         beats:
+          - say: Say that the water is hot and that you are making soup. Ask what should go into it, tomatoes or fish.
+            short: 'Hello! I am making soup. With tomatoes or with fish?'
+            answers: [tomatoes, fish-to-eat]
+          - say: Put that in and stir. Say that the soup is still a little thin, and ask whether it needs rice too.
+            short: 'It is in the soup. Do we need rice too?'
+            answers: ['yes', rice, 'no']
+          - say: Say that the soup has cooked long enough. Ask whether they want some.
+            short: 'The soup is hot now. Do you want some?'
+            answers: ['yes', please, a-little, 'no']
           - say: >-
-              Say that you are making soup and that there is only water in it. Ask what goes in first:
-              tomatoes, corn or bread.
-            answers: [tomatoes, corn, bread]
-          - say: Put it in, and say what is in the soup now. Ask what else goes in.
-            answers: [corn, tomatoes, bread]
+              Give them some, or eat some yourself if they said no. Say that you have cooked too much again. Name one
+              neighbor, and ask whether they like soup.
+            short: 'It is too much for me. Does [neighbor] like soup?'
+            answers: ['yes', i-dont-know, who-is-it, 'no']
           - say: >-
-              Put that in too, and say everything that is in the soup now. Ask whether they want to taste it.
-            answers: ['yes', a-little, 'no']
-          - say: Give them some, or taste it yourself if they said no. Ask how the soup should be, hot or cold.
-            answers: [hot, cold]
-          - say: >-
-              Say that the soup is ready and that there is a lot of it. Name one neighbor, and ask whether you
-              should bring them some.
-            answers: ['yes', 'no', who-is-it]
-          - say: Say who gets the soup, and thank them for cooking with you.
+              Say that you will take a pot there in time for dinner, and that people here eat at eight in the evening.
+              Ask whether that is late for the learner.
+            short: 'We eat at eight in the evening. Is that late?'
+            answers: ['no', a-little, 'yes']
+          - say: Say that it is nicer to cook when somebody is there, and thank them for their help.
+            short: 'The soup is good. Thank you for your help!'
       - id: home-letter
         title: '{name} has a letter from far away.'
         inside: true
         shows: [letter]
         scene: >-
-          A letter came to your cottage in {village} today. It is from your sister, who lives far away. She asks
-          how you are and what is new. You are writing back to her, and the paper lies on the table.
+          A letter from your sister came to your cottage in {village} today. She lives far away and has heard about
+          the brambles. She asks how you are and whether she can visit you. You are writing back to her, and the paper
+          lies in front of you.
         beats:
           - say: >-
-              Say that your sister has written to you and that you are writing back. Ask whether they will
-              help you.
+              Say that your sister has written to you and that you are writing back to her. Ask whether they will help
+              you with the letter.
+            short: 'Hello! I am writing to my sister. Can you help me?'
             answers: [ill-help, 'yes', 'no']
           - say: >-
-              Say your first sentence: that you are well and that you have a friend who is a skeleton. Ask
-              whether that is good.
-            answers: ['yes', very-good, 'no']
-          - say: Ask what else your sister should know about the village.
-            answers: [i-dont-know, flowers, music]
-          - say: Write that down and say how the letter goes now. Ask whether she should come and visit.
+              Say that she lives far away and that you have not seen each other for two years. Ask whether the
+              learner’s family is far away too.
+            short: 'She lives far from here. Is your family far too?'
+            answers: ['yes', its-far, 'no']
+          - say: >-
+              Read out your first sentence: that the brambles are gone and that your house is free again. Ask whether
+              you should write more about it.
+            short: 'My house is free again. Should I write that?'
             answers: ['yes', 'no', i-dont-know]
-          - say: Write that down as well. Ask when, today or tomorrow, though both of you know that it is far.
-            answers: [today, tomorrow]
-          - say: Say that the letter is done and that you are sending it today. Thank them.
+          - say: >-
+              Say that she wants to visit you, and that there is a second bed in your house. Ask for how long you
+              should invite her, a week or two nights.
+            short: 'She can sleep here. A week or two nights?'
+            answers: [a-week, two-nights]
+          - say: >-
+              Write that down. Say that she will come by bus, a whole day with a heavy bag. Ask whether you should
+              wait for her at the bus stop.
+            short: 'She is coming by bus. Should I wait at the stop?'
+            answers: ['yes', 'no', i-dont-know]
+          - say: Say that the letter is ready and that you are sending it today. Thank them for their help.
+            short: 'The letter is ready and goes today. Thank you!'
+      - id: home-birthday
+        title: '{name} is baking a birthday cake.'
+        inside: true
+        scene: >-
+          A girl on your street in {village} is ten years old today, and you have promised to bake the cake. It has to
+          be ready before her friends come. Everything you need is on the table in your kitchen, and the oven is warm.
+        beats:
+          - say: Say that you are baking a cake for a birthday today. Ask what should go into it, chocolate or fruit.
+            short: 'Hello! I am making a birthday cake. With chocolate or fruit?'
+            answers: [chocolate, fruit]
+          - say: >-
+              Put that in. Say that the cake is for a girl on your street, and that you bake one for every child
+              there. Ask whether the learner has their birthday soon.
+            short: 'The cake is for a child. Is your birthday soon?'
+            answers: ['no', 'yes', i-dont-know]
+          - say: >-
+              Say that she is ten years old today, and that you want to write the number on the cake with sugar. Ask
+              whether you should do that.
+            short: 'She is ten today. Should I write ten on it?'
+            answers: ['yes', very-good, 'no']
+          - say: >-
+              Say that six friends are coming to her party, and that you are bringing the drinks as well. Ask what
+              children like better, juice or water.
+            short: 'Six children are coming. Do they want juice or water?'
+            answers: [juice, water]
+          - say: >-
+              Take the cake out of the oven, finish it the way they wanted it, and show it to them. Ask whether it is
+              beautiful.
+            short: 'Look, the cake is ready. Is it beautiful?'
+            answers: ['yes', its-beautiful, a-little, 'no']
+          - say: >-
+              Say that the cake is ready and that you will take it over before the friends come. Thank
+              them for their help.
+            short: 'The cake is ready for her. Thank you for your help!'
+      - id: home-photo
+        title: '{name} is looking at family photos.'
+        inside: true
+        scene: >-
+          On the table in your cottage in {village} lie old photos of your family. You have wanted to sort them for
+          years, and today you have time. One of them is going to hang by the door.
+        beats:
+          - say: Show them a photo of your whole family in front of this house. Ask whether they see you in it.
+            short: 'Hello! Here is a family photo. Do you see me?'
+            answers: ['yes', over-there, 'no']
+          - say: >-
+              Show them who stands next to you: your brother, who made everybody laugh that day. Ask whether the
+              learner has a brother too.
+            short: 'This is my brother. Do you have a brother?'
+            answers: ['yes', 'no']
+          - say: >-
+              Say that he has six children now, and that this house is full and loud whenever they come. Ask whether
+              the learner’s family is big too.
+            short: 'He has six children. Is your family big too?'
+            answers: ['yes', small, 'no']
+          - say: >-
+              Take another photo. It shows your mother in this kitchen, and she taught you how to cook. Say so, and
+              ask whether the learner can cook.
+            short: 'In this photo my mother cooks. Can you cook too?'
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Hold up the photo of the whole family again. Say that you want to hang it up by the door, but that it
+              has turned yellow over the years. Ask whether it is too old for that.
+            short: 'This photo is for my door. Is it too old?'
+            answers: ['no', a-little, 'yes']
+          - say: >-
+              Hang it up. Say that you will see your family now whenever you go out, and thank them for looking at the
+              photos with you.
+            short: 'Now I see my family every day. Thank you!'
   - villager: barista
     thorns:
       - id: cafe-stuck
-        title: '{name} is stuck in the café.'
+        title: '{name} is stuck in front of the café.'
         scene: >-
-          You run the café of {village}, currently blocked by Babel brambles. Keep the mood warm and
-          chat about drinks, snacks, and local café life rather than dwelling on being trapped.
+          You run the café of {village}. Babel brambles have grown over the door and hold you in front of it. All the
+          tables inside are empty, and nobody has had a coffee here for days.
         beats:
           - say: >-
-              Greet them warmly from behind the café brambles, and ask whether they prefer coffee,
-              tea or chocolate.
-            answers: [coffee, tea, chocolate]
-          - say: >-
-              React cheerfully and ask whether they like their drink hot or cold today.
-            answers: [hot, cold, i-dont-know]
-          - say: >-
-              Ask whether they would rather pair it with bread or ice cream once the café opens.
-            answers: [bread, ice-cream, 'no']
-          - say: >-
-              Note lightly that daylight is shining through the brambles onto your tables now, and
-              ask whether the streets outside look lively.
+              Greet them, and say that this is your café, even if one hardly sees it at the moment. Ask whether they
+              like coffee.
+            short: 'Hello! This is my café. Do you like coffee?'
             answers: ['yes', a-little, 'no']
           - say: >-
-              Ask how their day in town has been going so far.
-            answers: [very-good, a-little, im-fine]
+              Tell them your name. Say that you want to open the café, but the brambles are on the door and hold you.
+              Ask whether they will help you, which only takes talking.
+            short: 'I am [your name]. I cannot open it. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Say the first cup is waiting for them as soon as the door swings free, and ask whether
-              they will come sit down today.
-            answers: ['yes', today, tomorrow]
-      - id: cafe-stuck-local
-        title: '{name} wants to open the café terrace.'
-        scene: >-
-          Babel brambles wrapped around your café terrace in {village}. Skip dwelling on the brambles
-          and talk drinks, treats, and what {village} is known for (see the village facts below).
-        beats:
+              Some brambles have let go of the door. Say that you can almost reach it, and ask whether the learner
+              sees that too.
+            short: 'The brambles go from my door. Do you see it?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              Greet them cheerfully over the brambles, mention one flavor or sight this village is
-              known for (from the village facts), and ask whether they prefer coffee, tea or
-              chocolate.
-            answers: [coffee, tea, chocolate]
-          - say: >-
-              Respond warmly and ask whether they like their favorite drink hot or cold.
-            answers: [hot, cold, i-dont-know]
-          - say: >-
-              Ask whether they prefer sweet treats like ice cream or fresh bread at a café.
-            answers: [bread, ice-cream, 'no']
-          - say: >-
-              Note lightly that the terrace gate is almost free of brambles and invite them to sit
-              down once it opens. Ask whether they will stop by today.
-            answers: ['yes', today, tomorrow]
-      - id: cafe-stuck-kettle
-        title: '{name} has the kettle singing inside.'
-        scene: >-
-          Your kettle is whistling inside your café in {village} while Babel brambles still bar the
-          front door. Keep things upbeat and chat about café habits rather than complaining about
-          being stuck.
-        beats:
-          - say: >-
-              Call out cheerfully over the whistling kettle, and ask how they take their drink: with
-              milk or with sugar.
+              Say that you will make something hot for the two of you first of all. Ask what they would like, coffee
+              or tea.
+            short: 'First I make us a hot drink. Coffee or tea?'
+            answers: [coffee, tea]
+          - say: Say that you will remember that. Ask how they drink it, with milk or with sugar.
+            short: 'Do you drink it with milk or with sugar?'
             answers: [with-milk, with-sugar, 'no']
+      - id: cafe-stuck-friends
+        title: '{name} is waiting for friends.'
+        scene: >-
+          Your friends come to your café in {village} every evening and talk until late. Babel brambles have grown in
+          front of the door and hold you there, so nobody has been able to come in for days.
+        beats:
           - say: >-
-              Smile and share a café quirk, then ask whether they prefer big cups or small cups when
-              they relax at a table.
-            answers: [big, small, i-dont-know]
+              Say that this is your café, and that you make coffee for your friends here every evening. Ask whether the
+              learner drinks coffee as well.
+            short: 'Hello! I am making coffee for friends. Do you drink coffee?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              Ask whether they have had a good day walking around town.
-            answers: [very-good, a-little, 'yes']
+              Tell them your name. Say that the brambles are in front of the door, that nobody can come in, and that
+              they hold you as well. Ask whether they will help you, which only takes talking.
+            short: 'I am [your name]. Nobody can come in. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Note lightly that the door handle is moving freely again and thank them for the fun
-              talk. Ask whether they are ready for a warm seat in the café.
-            answers: ['yes', very-good, im-here]
+              Some brambles have let go, and you can see the street again where your friends always come from. Say so,
+              and ask whether the learner can see them.
+            short: 'Look, I see the street again! Do you see my friends?'
+            answers: ['no', over-there, i-dont-know]
+          - say: >-
+              Say that you will bring them something to drink first of all, as soon as you can walk. Ask what, tea or
+              chocolate.
+            short: 'First I can bring you a drink. Tea or chocolate?'
+            answers: [tea, chocolate]
+          - say: >-
+              Say that your friends talk until late, and that there is always a chair left in the café. Ask whether the
+              learner can come tomorrow.
+            short: 'We have a chair for you too. Can you come tomorrow?'
+            answers: ['yes', 'no', i-dont-know]
+      - id: cafe-stuck-cake
+        title: '{name} has a birthday cake in the café.'
+        scene: >-
+          A boy from {village} is six years old today, and you have baked his birthday cake. It stands in your café.
+          His party begins soon, and Babel brambles have grown over the door and hold you in front of it.
+        beats:
+          - say: >-
+              Say that there is a birthday cake in your café that has to be at a party today. Ask whether the learner
+              likes cake.
+            short: 'Hello! I have a birthday cake. Do you like cake?'
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Tell them your name. Say that the cake is behind this door, and that the brambles do not let you go in.
+              Ask whether they will help you, which only takes talking.
+            short: 'I cannot open the café door. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
+          - say: >-
+              Say that the cake is for a boy who is six years old today, and that his party begins soon. You cannot
+              see a clock from here. Ask whether it is late already.
+            short: 'The party begins soon. Is it late now?'
+            answers: ['no', 'yes', a-little]
+          - say: >-
+              Some brambles have let go. Say that you can see the door again, and that the cake stands right behind
+              it. Ask whether the learner sees it.
+            short: 'I see my door again! Do you see the cake?'
+            answers: ['yes', over-there, 'no']
+          - say: >-
+              Say that you will take the cake there first of all, and that the boy wanted one with a lot of chocolate.
+              Ask whether the learner likes chocolate too.
+            short: 'It is a chocolate cake. Do you like chocolate?'
+            answers: ['yes', a-little, 'no']
     freed:
       id: cafe-sign
       title: '{name} is painting a sign for the café.'
       scene: >-
-        The thorns are gone from your café in {village}, and it opens again today. You are painting a new sign for
-        it. There is room for one picture: coffee, chocolate or ice cream. That is what your café will be
-        known for.
+        The brambles are gone from your café in {village}, and it opens again today. You are painting a new sign for
+        it. There is room for one picture: coffee, chocolate or ice cream. That is what your café will be known for.
+      words: [sign]
       beats:
         - say: >-
-            Say that you are painting a new sign for the café, and ask what goes on it: coffee, chocolate or
-            ice cream.
+            Say that your café opens again today and that you are painting a new sign for it. Ask which picture goes
+            on it: coffee, chocolate or ice cream.
+          short: 'I am painting a new sign. Coffee, chocolate or ice cream?'
           answers: [coffee, chocolate, ice-cream]
         - say: >-
-            The sign is up now, with what they chose on it, and both of you can see it. Say so, and ask
-            whether they like it.
-          answers: [i-like-it, a-little, i-dont-like-it]
+            The sign is up now, with what they chose on it, and both of you can see it. Say so, and ask whether they
+            like it.
+          short: 'Look, my new sign: [what they chose]! Do you like it?'
+          answers: [i-like-it, very-good, i-dont-like-it]
         - say: >-
-            Say that they get the first one today, whatever is on the sign, and that it costs nothing. Ask
-            whether they want a big one or a small one.
+            Say that the first one today, of whatever is on the sign, is for them and costs nothing. Ask whether they
+            want a big one or a small one.
+          short: 'The first [what they chose] is for you! Big or small?'
           answers: [big, small]
         - say: Give it to them, and ask how it is.
+          short: 'Here it is, for you. Is it good?'
           answers: [very-good, i-like-it, i-dont-like-it]
-        - say: Say what you think about that. Ask how many guests will come today.
-          answers: [three, five, ten]
-        - say: Say that you hope so, thank them for the sign, and say that they can always sit down here.
+        - say: >-
+            Say what you think about that. Say that the café is open every day from now on, and ask whether they can
+            come again.
+          short: 'We are open every day now. Can you come again?'
+          answers: ['yes', 'no', i-dont-know]
+        - say: Thank them for their help with the sign, and say that there is always a chair for them in your café.
+          short: 'Thank you! I have a chair for you every day.'
     later:
       - id: cafe-order
         title: '{name} is waiting for your order.'
         inside: true
         scene: >-
-          The learner has come into your café in {village} and is standing at the counter. A few guests are
-          sitting at the tables behind them, drinking and talking. You serve {menu}. Whatever the learner
-          orders, you make it, put it down in front of them and say what it costs.
+          The learner has come into your café in {village} and is standing at the counter. A few guests are sitting at
+          the tables behind them, drinking and talking. You serve {menu}. Whatever the learner orders, you make it,
+          put it down in front of them and say what it costs.
         beats:
           - say: >-
-              Welcome them to the café, and ask what they would like: coffee, tea or chocolate.
+              Welcome them to your café, and ask what they would like to drink: coffee, tea or chocolate.
+            short: 'Welcome to my café! Coffee, tea or chocolate?'
             answers: [coffee, tea, chocolate]
             wares: true
           - say: Ask how they would like it, with milk or with sugar.
+            short: 'Do you want it with milk or with sugar?'
             answers: [with-milk, with-sugar, 'no']
           - say: >-
-              Make it that way. Ask whether they would like something to eat with it: bread or ice cream.
+              Make it that way. Say that the bread is fresh and that there is ice cream too, and ask whether they are
+              hungry.
+            short: 'I have bread and ice cream too. Are you hungry?'
             answers: [bread, ice-cream, 'no']
             wares: true
-          - say: Ask how it tastes.
-            answers: [very-good, hot, i-dont-like-it]
+          - say: Say that you make everything yourself, every day. Ask how it tastes.
+            short: 'I make it every day. Is it good?'
+            answers: [i-like-it, very-good, i-dont-like-it]
           - say: >-
-              Say what you think about that. Say that these are your first guests since the thorns, and ask whether
-              the learner is coming back tomorrow.
-            answers: ['yes', tomorrow, i-dont-know]
-          - say: Say that you were glad to have them here, and that there is always a place for them.
+              Say what you think about that. Say that some of your guests come every morning, and ask whether the
+              learner can come again tomorrow.
+            short: 'I am here every day. Can you come again tomorrow?'
+            answers: ['yes', 'no', i-dont-know]
+          - say: Say that it was good to have them here, and thank them.
+            short: 'It is good to have you here. Thank you!'
       - id: cafe-chat
         title: '{name} has heard about you.'
         inside: true
         scene: >-
-          The learner is back in your café in {village} and is standing at the counter. At the tables
-          behind them a few guests are drinking and talking, and they are talking about the learner: the
-          skeleton who talks the thorns away. You serve {menu}. Whatever the learner orders, you put it
-          down in front of them and say what it costs.
+          The learner is back in your café in {village} and is standing at the counter. At the tables behind them a
+          few guests are drinking and talking. They have heard who freed the village, and they are glad to see the
+          learner. You serve {menu}. Whatever the learner orders, you put it down in front of them and say what it
+          costs.
         beats:
-          - say: Welcome them back, and ask what they would like today.
+          - say: >-
+              Be glad that they are back, and ask what they would like today: coffee, tea or chocolate.
+            short: 'Hello again! What do you drink: coffee, tea or chocolate?'
             answers: [coffee, tea, chocolate]
             wares: true
-          - say: Ask how their day has been.
-            answers: [very-good, a-little, im-fine]
+          - say: Say that it is good to see them, and ask how their day has been.
+            short: 'It is good to see you. Is your day good?'
+            answers: [very-good, 'yes', a-little, 'no']
           - say: >-
-              Say how yours has been: this morning every table was taken. Ask whether it is too loud in here.
+              Say how yours has been: every table has been taken all day. Ask whether it is too loud in here.
+            short: 'I have many guests today. Is it too loud here?'
             answers: ['no', a-little, 'yes']
           - say: >-
-              Say quietly what the guests are talking about: a skeleton who talks the thorns away. Ask whether
-              that is them.
-            answers: ['yes', 'no', i-dont-know]
+              Say that the guests have heard from their neighbors who talked with everybody here until the brambles
+              were gone, and that they all know the learner’s name by now. Ask whether the learner knows any of them.
+            short: 'They all know your name now. Do you know them?'
+            answers: ['no', a-little, 'yes']
           - say: >-
-              Laugh, and say that everybody in here is glad about it. Ask whether they would like anything
-              else.
-            answers: [coffee, bread, 'no']
+              Say that people are glad that they can sit here together again. Say that there is bread and ice cream
+              too, and ask whether the learner is hungry.
+            short: 'There is bread and ice cream too. Are you hungry?'
+            answers: [bread, ice-cream, 'no']
             wares: true
-          - say: Thank them for coming, and say that you will tell the guests hello from them.
+          - say: Thank them for coming, and say that they have many friends in this café.
+            short: 'Thank you! You have many friends here.'
       - id: cafe-drink
         title: '{name} is making a new drink.'
         inside: true
         shows: [glass]
         scene: >-
-          You are making a new drink at your café in {village}, one that nobody has had before. There is coffee in
-          the glass already. Next to it are milk, chocolate and an ice cream.
+          Your guests in {village} have asked for something new, so you are making a new drink at your café. There is
+          coffee in the glass already. Next to it are milk and chocolate.
         beats:
           - say: >-
-              Say that you are making a new drink and that there is coffee in it. Ask what else goes in:
-              milk, chocolate or ice cream.
-            answers: [with-milk, chocolate, ice-cream]
-          - say: Put it in, and say what is in the glass now. Ask whether the drink should be hot or cold.
+              Say that your guests want something new, and that you are making a drink with coffee in it. Ask what
+              else should go in, milk or chocolate.
+            short: 'Hello! I am making a new drink. With milk or chocolate?'
+            answers: [with-milk, chocolate]
+          - say: Put that in, and say what is in the glass now. Ask whether the drink should be hot or cold.
+            short: 'There is coffee in it too. Hot or cold?'
             answers: [hot, cold]
-          - say: Make it that way, and ask whether they want to try it.
-            answers: ['yes', a-little, 'no']
-          - say: Let them try it, or try it yourself if they said no. Ask how it is.
-            answers: [very-good, i-like-it, i-dont-like-it]
-          - say: Say what you think. Say that the drink has no name yet, and ask for one.
+          - say: Make it that way and put it on the counter. Ask whether they want some.
+            short: 'Look, it is ready! Do you want some?'
+            answers: ['yes', please, a-little, 'no']
+          - say: >-
+              Let them try it if they want to, and try it yourself. Say that you like it very much, but that many of
+              your guests take a lot of sugar. Ask whether they will want more of it in this drink.
+            short: 'I like it. Do my guests want more sugar?'
+            answers: ['no', 'yes', i-dont-know]
+          - say: >-
+              Say that you want to write it on the board behind you, but the drink has no name yet. Ask what would be
+              a good name.
+            short: 'It has no name. What is a good name?'
             answers: [i-dont-know]
           - say: >-
-              Say the name of the drink, and that it is on the board of the café from today. Thank them.
+              Say the name of the drink, or choose one yourself if they had none, and say that it is on the board from
+              today. Thank them.
+            short: '[The name of the drink] is a good name. Thank you!'
+      - id: cafe-evening
+        title: '{name} is planning an evening with music.'
+        inside: true
+        scene: >-
+          Tomorrow evening there is music in your café in {village}, for the first time since the brambles. Your
+          brother is going to play the guitar. You are getting everything ready, and a few things are still open.
+        beats:
+          - say: >-
+              Say that your brother is going to play the guitar here tomorrow evening, the first music since the
+              brambles. Ask whether the learner can come.
+            short: 'Hello! We have music here tomorrow. Can you come?'
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say that your brother plays well but always comes too late. Ask when it should begin, at seven or at
+              eight.
+            short: 'My brother can play music. At seven or at eight?'
+            answers: [seven, eight]
+          - say: >-
+              Say that you want to hear the music too, so you will make one big pot of something hot beforehand. Ask
+              what it should be, tea or chocolate.
+            short: 'What should I make for the guests: tea or chocolate?'
+            answers: [tea, chocolate]
+          - say: >-
+              Say that the children like music as well, but that it will be late for them. Ask whether they can come
+              too.
+            short: 'Children like music too. Can they come?'
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say that you are writing it on a piece of paper for the door: music, tomorrow evening, and when it
+              begins. Ask whether that is all.
+            short: 'I am writing it on my door now. Is that all?'
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say that everybody can read it now, and that it is going to be a good evening. Thank them for their
+              help.
+            short: 'Now people know it. Thank you for your help!'
   - villager: artisan
     thorns:
       - id: workshop-stuck
-        title: '{name} is stuck in the workshop.'
+        title: '{name} is stuck in front of the workshop.'
         scene: >-
-          You run a woodworking workshop in {village}, currently blocked by Babel brambles. Skip
-          dwelling on being stuck and chat about woodworking, roofs, and creative projects.
+          You make and repair things of wood in your workshop in {village}: chairs, tables, doors. Babel brambles have
+          broken your door and hold you in front of it. You have tried your saw on them, and now the saw is broken
+          too.
         beats:
           - say: >-
-              Greet them from your workshop behind the brambles, joke that even your saw could not
-              cut them, and ask whether they like making things by hand.
-            answers: ['yes', a-little, i-like-it]
+              Say that the brambles hold you and that you cannot get out of them. Ask whether they will help you,
+              which only takes talking.
+            short: 'Hello! I cannot come out! Will you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Respond cheerfully and ask which wooden roof ornament sounds better: a rooster, a fish
-              or a star.
-            answers: [rooster, fish, star]
+              Tell them your name. Say that this is your workshop, and that you make chairs, tables and doors. Ask
+              whether the learner works too.
+            short: 'I am [your name]. I work here. Do you work too?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              Ask whether wooden furniture looks better painted red, blue or green.
-            answers: [red, blue, green]
+              Say that your saw broke when you tried to cut the brambles, and that talking works much better. You
+              cannot turn around to look. Ask whether your window is free now.
+            short: 'Your words help! Is my window free now?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              Note lightly that the brambles over the hinges just shifted loose, and ask whether they
-              prefer big workshops or small cozy ones.
-            answers: [big, small, i-dont-know]
-          - say: >-
-              Ask whether they have met many craftspeople on their travels.
-            answers: ['yes', 'no', a-little]
-          - say: >-
-              Say the workshop door is almost clear and thank them for the fun chat. Ask whether they
-              will stop by once it opens.
-            answers: ['yes', today, tomorrow]
-      - id: workshop-stuck-local
-        title: '{name} is carving while boxed in.'
+              Say that the brambles have broken your door, so you will make a new one first of all. Ask whether it
+              should be big or small.
+            short: 'First I need a new door. Big or small?'
+            answers: [big, small]
+          - say: Say that you will soon be able to work again. Ask whether the learner can come and see your workshop.
+            short: 'Soon I can work again. Can you come and see?'
+            answers: ['yes', tomorrow, 'no']
+      - id: workshop-stuck-bed
+        title: '{name} is making a bed for a child.'
         scene: >-
-          Babel brambles sealed your workshop in {village}. Rather than dwelling on the brambles, you
-          have been whittling a piece inspired by what {village} is known for (see the village facts
-          below) and want to talk craft and design.
+          Your sister has had her first child, and you are making a small wooden bed for him. It stands in your
+          workshop in {village} and is almost ready. Babel brambles have grown over the door and hold you in front of
+          it, so you cannot finish it.
         beats:
           - say: >-
-              Greet them cheerfully, mention a craft, landmark or symbol of this village (from the
-              village facts) that you are carving, and ask whether they enjoy handmade things.
-            answers: ['yes', a-little, i-like-it]
+              Say that you are making a small bed for a child, and that it is almost ready. Ask whether the learner
+              has children.
+            short: 'Hello! I am making a small bed. Do you have children?'
+            answers: ['yes', 'no']
           - say: >-
-              React enthusiastically and ask what shape makes a better wooden carving: a rooster, a
-              fish or a star.
-            answers: [rooster, fish, star]
+              Tell them your name. Say that the bed is in the workshop, and that the brambles do not let you go in.
+              Ask whether they will help you, which only takes talking.
+            short: 'I cannot go in and work. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Ask whether the finished piece should be painted red, blue or green.
-            answers: [red, blue, green]
+              Say that the bed is for your sister, who has had her first child, a boy. Ask whether the learner has a
+              sister too.
+            short: 'My sister has a child. Do you have a sister?'
+            answers: ['yes', 'no']
           - say: >-
-              Note lightly that the timber door is nearly clear of brambles and you cannot wait to
-              show them the workshop. Ask whether they will drop by soon.
-            answers: ['yes', today, tomorrow]
-      - id: workshop-stuck-sketch
-        title: '{name} is planning repairs from inside.'
+              Some brambles have let go. Say that the boy is only two days old, and that you will take the bed to them
+              first of all. Ask whether you should bring flowers too.
+            short: 'Her son is two days old. Should I bring flowers?'
+            answers: ['yes', flowers, 'no']
+          - say: >-
+              Say that you will show them the bed as soon as you can open the door. Ask whether they can wait here for
+              a little.
+            short: 'Soon you can see the bed. Can you wait here?'
+            answers: ['yes', a-little, 'no']
+      - id: workshop-stuck-chairs
+        title: '{name} has four chairs for the café.'
         scene: >-
-          Babel brambles tangled across your workshop doorway in {village}. Chat cheerfully from your
-          workbench about building projects and colors rather than grumbling about being trapped.
+          You have made four chairs for the café of {village}, and you promised to bring them today. They stand in
+          your workshop. Babel brambles have grown over the door and hold you in front of it.
+        words: [chairs]
         beats:
           - say: >-
-              Greet them from your workbench behind the brambles, and ask whether they would rather
-              build a big table or a small bench.
-            answers: [big, small, i-dont-know]
+              Say that you have made four chairs for the café, and that you cannot see from here what is going on
+              there. Ask whether the café is open.
+            short: 'Hello! My chairs are for the café. Is it open?'
+            answers: ['yes', 'no', i-dont-know]
           - say: >-
-              Respond to their idea and ask whether they like bright village colors like red, blue or
-              green on wooden furniture.
-            answers: [red, blue, green]
+              Tell them your name. Say that the chairs have to be at the café today, but the brambles are at your door
+              and hold you. Ask whether they will help you, which only takes talking.
+            short: 'The brambles are at my door. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Ask whether they have already explored the town square.
-            answers: ['yes', 'no', a-little]
+              Some brambles have let go, and you can see the street again. You have lost track of the time. Ask
+              whether it is late already.
+            short: 'I see the street again! Is it late now?'
+            answers: ['no', 'yes', a-little]
           - say: >-
-              Note lightly that the last brambles are slipping off the latch and thank them for the
-              fun brainstorm. Ask whether they are ready to see the workshop open.
-            answers: ['yes', very-good, ill-help]
+              Say that you will take the chairs to the café first of all, and that you have wood for a table as well.
+              Ask whether the café needs one.
+            short: 'First I bring the chairs. Does the café need a table?'
+            answers: ['yes', 'no', i-dont-know]
+          - say: >-
+              Say that the two of you can be the first to sit on them. Ask what the learner would like to drink there,
+              coffee or tea.
+            short: 'We can sit and drink there. Coffee or tea?'
+            answers: [coffee, tea]
     freed:
       id: workshop-vane
-      title: '{name} is making something for the roof.'
+      title: '{name} is making a weathervane.'
       scene: >-
-        The thorns are gone from your workshop in {village}. You are making a weathervane, a figure that stands on
+        The brambles are gone from your workshop in {village}. You are making a weathervane, a figure that stands on
         the roof and turns with the wind. It can be a rooster, a fish or a star.
+      words: [weathervane, rooster, star]
       beats:
         - say: >-
-            Say that you are making a figure for your roof, and ask which one: a rooster, a fish or a star.
+            Say that you are making a weathervane for your roof, a figure that turns with the wind. Ask what it should
+            be: a rooster, a fish or a star.
+          short: 'I am making a weathervane. Rooster, fish or star?'
           answers: [rooster, fish, star]
         - say: >-
-            The figure they chose is on the roof now, and both of you can see it. Say so, and ask whether
-            they like it.
-          answers: [i-like-it, a-little, i-dont-like-it]
-        - say: Say that it turns with the wind. Ask whether the figure is big enough or too small.
-          answers: [very-good, small, big]
+            The figure they chose is on the roof now, and both of you can see it. Say so, and ask whether they like
+            it.
+          short: 'Look, [what they chose] is up there! Do you like it?'
+          answers: [i-like-it, very-good, i-dont-like-it]
+        - say: Say that it always shows where the wind comes from. Ask whether there is much wind today.
+          short: 'It goes with the wind. Is there wind today?'
+          answers: ['yes', a-little, 'no']
         - say: >-
-            Say what you think about that. Name one neighbor who is free, and ask whether you should make
-            one for them too.
-          answers: ['yes', 'no', who-is-it]
-        - say: Ask which figure that one should be, a rooster, a fish or a star.
-          answers: [rooster, fish, star]
-        - say: Say that you are starting on it now, and thank them for the idea.
+            Say that you like this work, and that you have wood for one more. Name one neighbor who is free, and say
+            that it is for them. Ask whether it should be big or small.
+          short: 'I am making one for [neighbor] too. Big or small?'
+          answers: [big, small]
+        - say: Say that you need their help for that one as well. Ask which figure it should be, a fish or a star.
+          short: 'I need your help again. A fish or a star?'
+          answers: [fish, star]
+        - say: Say that you are starting on it today, and thank them for their help.
+          short: 'I begin today. Thank you for your help!'
     later:
       - id: workshop-chair
-        title: '{name} has made a chair with five legs.'
+        title: '{name} is repairing a chair.'
         inside: true
         scene: >-
-          You have made a chair in your workshop in {village}, and it stands next to you. You did not count, and now
-          it has five legs instead of four.
+          In your workshop in {village} stands an old chair with a broken leg. It belongs to one of your neighbors,
+          who has sat on it every evening for thirty years. You are repairing it today.
+        words: [broken, leg]
         beats:
           - say: >-
-              Say that you have made a chair and that it has five legs, not four. Ask whether that is bad.
-            answers: ['yes', 'no', a-little]
-          - say: Say what you think about that. Ask whether you should take one leg off.
-            answers: ['yes', 'no', i-dont-know]
+              Show them the old chair with its broken leg. Say that you are repairing it today, and ask whether they
+              will help you.
+            short: 'Hello! This old chair is broken. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Do what they said, and say how many legs the chair has now. Ask them to sit on it and to tell
-              you how it is.
-            answers: [very-good, i-like-it, i-dont-like-it]
-          - say: Say that it needs a color. Ask which one, red, blue or green.
-            answers: [red, blue, green]
+              Say whose chair it is, one of your neighbors, who has sat on it every evening for thirty years. Ask
+              whether the learner thinks that it is too old.
+            short: 'It is the chair of [neighbor]. Is it too old?'
+            answers: ['no', a-little, 'yes']
           - say: >-
-              Paint it, and say what the chair looks like now, legs and color. Ask whether they want to have
-              it.
-            answers: ['yes', 'no', how-much]
-          - say: Say what happens to the chair now, and that you will count the legs next time.
-      - id: workshop-hammer
-        title: '{name} cannot find the hammer.'
+              Say that the wood is still good, and that the chair only needs a new leg. Hold one to the chair, and ask
+              whether it is too long.
+            short: 'I am making a new leg. Is this one too long?'
+            answers: ['no', a-little, 'yes']
+          - say: >-
+              Put the leg on. Say that the chair is ready, and ask whether they can sit on it, so that you see whether
+              it holds.
+            short: 'The chair is ready. Can you sit on it?'
+            answers: ['yes', 'no']
+          - say: >-
+              Sit down on it yourself if they did not, and say that it holds. Ask when you should bring it back to
+              your neighbor, today or tomorrow.
+            short: 'Should I bring it to [neighbor] today or tomorrow?'
+            answers: [today, tomorrow]
+          - say: Say that an old chair which was made well is better than many new ones. Thank them for their help.
+            short: 'Good! An old chair is a good chair. Thank you!'
+      - id: workshop-bike
+        title: '{name} is repairing a bike.'
         inside: true
         scene: >-
-          You cannot find your hammer in your workshop in {village}, and you need it today. It is in the pocket of
-          your own apron, but you do not know that until the end.
+          A bike stands on the bench in your workshop in {village}. It belongs to one of your neighbors, and its front
+          wheel is broken. You mostly work with wood, but people bring you everything that needs repairing.
+        words: [wheel, broken]
         beats:
-          - say: Say that you cannot find your hammer, and ask whether they have seen it.
-            answers: ['yes', 'no', i-dont-know]
-          - say: Look on the table and say that it is not there. Ask whether it is by the door.
-            answers: ['yes', 'no', i-dont-know]
-          - say: Look by the door and say that it is not there either. Ask where else you should look.
-            answers: [over-there, i-dont-know, ill-help]
           - say: >-
-              Look there too, and then find it at last: the hammer was in your own pocket. Say so and laugh.
-              Ask whether that happens to them too.
-            answers: ['yes', 'no', a-little]
+              Say that people bring you everything that is broken, and that it is a bike today. Ask whether the
+              learner has one too.
+            short: 'Hello! I am working on this bike. Do you have one?'
+            answers: ['yes', 'no']
+          - say: Turn the front wheel, and show them what is wrong with it. Ask whether they see it.
+            short: 'The wheel is broken. Do you see it?'
+            answers: ['yes', over-there, 'no']
+          - say: Say which of your neighbors the bike belongs to, and ask whether the learner knows them.
+            short: 'It is the bike of [neighbor]. Do you know [neighbor]?'
+            answers: ['yes', 'no', who-is-it]
           - say: >-
-              Say that now you can finish a table for a neighbor. Ask whether it should be big or small.
+              Say that the old wheel cannot be repaired any more, and that a new one costs ten coins. Ask whether that
+              is too much.
+            short: 'A new wheel is ten coins. Is that too much?'
+            answers: ['no', a-little, 'yes']
+          - say: Put a new wheel in and turn it. It runs without a sound. Ask whether it looks good.
+            short: 'Look, here is the new wheel! Is it good?'
+            answers: [very-good, 'yes', 'no']
+          - say: >-
+              Say that the bike is ready, and that work goes faster when somebody is there to talk with. Thank them
+              for their help.
+            short: 'The bike is ready. Thank you for your help!'
+      - id: workshop-table
+        title: '{name} is making a table for the café.'
+        inside: true
+        scene: >-
+          The café of {village} has ordered a table from you. The wood lies on the bench in your workshop, and you
+          begin today. A few things are still to be decided.
+        beats:
+          - say: Say that you are making a new table today. Ask whether it should be big or small.
+            short: 'Hello! I am making a new table. Big or small?'
             answers: [big, small]
-          - say: Say that you are getting to work, and thank them for looking with you.
+          - say: >-
+              Say that you will cut the wood like that, and that the table is for the café. Ask how many people should
+              sit at it, two or four.
+            short: 'It is for the café. For two people or four?'
+            answers: [two, four]
+          - say: >-
+              Say that the door of the café is small, and that a table of yours did not fit through it once. Ask
+              whether this one is too big.
+            short: 'The door there is small. Is my table too big?'
+            answers: ['no', a-little, 'yes']
+          - say: >-
+              Say that you will measure it once more, to be sure. Ask when you should bring it tomorrow, in the
+              morning or in the evening.
+            short: 'I can bring it tomorrow. In the morning or the evening?'
+            answers: [in-the-morning, in-the-evening]
+          - say: >-
+              Put the top on the legs, and pass your hand over the wood. Say that it has turned out well, and ask
+              whether the learner likes the table.
+            short: 'This is good work. Do you like my table?'
+            answers: [i-like-it, very-good, a-little]
+          - say: Say that they can sit at it in the café from tomorrow on, and thank them for their help.
+            short: 'You can sit at it tomorrow. Thank you!'
+      - id: workshop-horse
+        title: '{name} is making a toy horse.'
+        inside: true
+        scene: >-
+          You are making a small wooden horse in your workshop in {village}. It is a present for your son, who is six
+          years old tomorrow. He does not know about it, and it has to be ready today.
+        words: [toy]
+        beats:
+          - say: Show them the small wooden horse that you are making, and ask whether they like it.
+            short: 'Hello! I am making a toy horse. Do you like it?'
+            answers: [i-like-it, very-good, i-dont-like-it]
+          - say: >-
+              Say that it is a birthday present for your son, who loves horses. Ask whether the learner has children.
+            short: 'It is for my son. Do you have children?'
+            answers: ['yes', 'no']
+          - say: >-
+              Say that the horse still needs some paint, and that you have black and white. Ask which one you should
+              take.
+            short: 'It has no color now. Black or white?'
+            answers: [black, white]
+          - say: >-
+              Paint it like that. Say that your son is six years old tomorrow, and ask whether the horse is too small
+              for him.
+            short: 'He is six tomorrow. Is the horse too small?'
+            answers: ['no', a-little, 'yes']
+          - say: >-
+              Say that there will be cake tomorrow, and that the learner is invited. Ask whether they would like to
+              come.
+            short: 'Tomorrow we have cake. Do you want to come?'
+            answers: ['yes', 'no', i-dont-know]
+          - say: Say that the horse is ready, and that your son will be very happy with it. Thank them for their help.
+            short: 'The horse is ready now. Thank you for your help!'
   - villager: gardener
     thorns:
       - id: garden-stuck
-        title: '{name} is stuck in the garden.'
+        title: '{name} is stuck at the garden gate.'
         scene: >-
-          You tend a vegetable garden in {village}, currently ringed by Babel brambles. Skip dwelling
-          on being trapped and chat about plants, food, and the weather while the gate clears.
+          You keep a garden with vegetables and flowers in {village}. Babel brambles have grown around it and hold you
+          at the gate. The well is on the other side, and your plants have had no water for days.
         beats:
           - say: >-
-              Greet them cheerfully over the garden brambles, and ask which they like best in a
-              garden: corn, tomatoes or flowers.
-            answers: [corn, tomatoes, flowers]
+              Greet them, and say that this is your garden, even if one sees more brambles than flowers now. Ask
+              whether they like flowers.
+            short: 'Hello! This is my garden. Do you like flowers?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              React warmly and ask whether the weather feels hot or cool out there today.
-            answers: [hot, cold, i-dont-know]
+              Tell them your name. Say that your plants need water, and that the brambles do not let you go to them.
+              Ask whether they will help you, which only takes talking.
+            short: 'My plants need water. I cannot go. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Ask whether they like growing food or cooking with fresh vegetables.
-            answers: [i-like-it, a-little, 'no']
+              Some brambles have let go. Say that you can see your tomatoes again and that they are still alive. Ask
+              whether the learner likes tomatoes.
+            short: 'I see my tomatoes again! Do you like tomatoes?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              Note lightly that a patch of brambles just gave way by the gate, and ask whether they
-              have seen a cat or a dog near the garden.
-            answers: [a-cat, a-dog, 'no']
+              Say that you will give the plants water first of all. Rain would help too. Ask whether there will be
+              rain today.
+            short: 'First I give them water. Will it rain today?'
+            answers: ['yes', 'no', i-dont-know]
           - say: >-
-              Say you are looking forward to watering the beds again and ask whether it looks bright
-              or cloudy outside.
-            answers: [by-day, by-night, i-dont-know]
-          - say: >-
-              Say the gate is nearly clear and invite them to see the garden once it opens. Ask
-              whether they will visit again tomorrow.
-            answers: ['yes', today, tomorrow]
-      - id: garden-stuck-local
-        title: '{name} is tending seedlings behind vines.'
-        scene: >-
-          Babel brambles ringed your garden plot in {village}. Instead of dwelling on the brambles,
-          talk plants, crops, and what grows around {village} (see the village facts below).
-        beats:
-          - say: >-
-              Greet them cheerfully over the brambles, mention one plant, crop or natural sight this
-              village is known for (from the village facts), and ask whether they like gardens.
-            answers: ['yes', a-little, i-like-it]
-          - say: >-
-              Respond cheerfully and ask what they would plant first in a sunny bed: corn, tomatoes
-              or flowers.
-            answers: [corn, tomatoes, flowers]
-          - say: >-
-              Ask whether they prefer hot summer days or cool breezes.
-            answers: [hot, cold, i-dont-know]
-          - say: >-
-              Note lightly that the garden gate is nearly clear of brambles and invite them to see
-              the beds once it opens. Ask whether they will come back tomorrow.
-            answers: ['yes', today, tomorrow]
+              Say that you like to eat in the garden in the evening, between the plants. Ask whether the learner would
+              like to come one day and eat with you.
+            short: 'I eat here every evening. Do you want to come?'
+            answers: ['yes', later, 'no']
       - id: garden-stuck-rain
-        title: '{name} is watching the sky from the beds.'
+        title: '{name} is waiting for rain.'
         scene: >-
-          Babel brambles hedged in your garden gate in {village}. Sit by your watering can and enjoy
-          a relaxed chat about gardens, seasons, and village life rather than dwelling on being
-          stuck.
+          There has been no rain in {village} for weeks. Every evening you carry water from the well to your garden,
+          but now Babel brambles hold you at the gate. You keep looking at the sky.
         beats:
+          - say: Say that you are waiting for rain, because your garden is dry. Ask whether the learner likes rain.
+            short: 'Hello! I am waiting for rain. Do you like rain?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              Greet them warmly from beside your watering can, and ask whether they enjoy spending
-              time outdoors by day or by night.
-            answers: [by-day, by-night, i-dont-know]
+              Tell them your name. Say that you carry water from the well on other days, but now the brambles hold
+              you. Ask whether they will help you, which only takes talking.
+            short: 'I cannot go to the water. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
+          - say: Say that the corn and the tomatoes need the water most. Ask what the learner likes better.
+            short: 'I have corn and tomatoes here. What do you like?'
+            answers: [corn, tomatoes, i-dont-know]
           - say: >-
-              React warmly and ask what makes a garden feel happiest to them: flowers, lights or
-              music.
-            answers: [flowers, lights, music]
-          - say: >-
-              Ask whether they have seen many gardens or parks on their travels.
-            answers: ['yes', 'no', a-little]
-          - say: >-
-              Note lightly that the gate latch is almost free of brambles and thank them for the
-              lovely conversation. Ask whether they want to see the plants once you step out.
-            answers: ['yes', very-good, today]
-    freed:
-      id: garden-seeds
-      title: '{name} has seeds for one bed.'
-      scene: >-
-        The thorns are gone from your garden in {village}. One bed is empty, and you have seeds for corn, tomatoes
-        and flowers. There is room for one of them.
-      beats:
-        - say: >-
-            Say that you have seeds and one empty bed. Ask what you should plant: corn, tomatoes or
-            flowers.
-          answers: [corn, tomatoes, flowers]
-        - say: >-
-            It is planted and has begun to grow, and both of you can see it. Say so, and ask whether they
-            like it.
-          answers: [i-like-it, a-little, i-dont-like-it]
-        - say: Say that the plants need water. Ask whether they will help you.
-          answers: [ill-help, 'yes', 'no']
-        - say: Water the plants. Say that you do that every day, and ask how many plants they can count.
-          answers: [five, eight, ten]
-        - say: >-
-            Say that you have counted as well, and whether you got the same. Ask whether they want some when
-            it is ready.
-          answers: ['yes', a-little, 'no']
-        - say: Thank them, and say that they should come back and see how it grows.
-    later:
-      - id: garden-hole
-        title: Somebody has dug a hole in {name}’s garden.
-        scene: >-
-          Somebody dug a hole in your garden in {village} last night. It is next to your plants. It is small, and
-          there are the marks of small feet around it. It was a cat, but you do not know that yet.
-        beats:
-          - say: >-
-              Say that there is a hole in your garden and that it was not there yesterday. Ask whether they
-              know who did it.
+              Some brambles have let go, and you can almost reach the well. Say that your plants have had no water for
+              days. Ask whether it is too late for them.
+            short: 'My plants have no water. Is it too late?'
             answers: ['no', i-dont-know, 'yes']
           - say: >-
-              Say that the hole is small and that there are marks of small feet. Ask whether it was a cat or
-              a dog.
-            answers: [a-cat, a-dog]
+              Say that you will water everything as soon as you are free, and that it takes an hour. Ask whether the
+              learner can stay here for a while.
+            short: 'Soon my plants have water. Can you stay here?'
+            answers: ['yes', a-little, 'no']
+      - id: garden-stuck-fruit
+        title: '{name} cannot get to the fruit trees.'
+        scene: >-
+          The fruit on the trees in your garden in {village} is ripe, a kind that grows well around here, and tomorrow
+          is market day. You wanted to pick them today. Babel brambles have grown between the trees and hold you at
+          the gate.
+        beats:
           - say: >-
-              Look at the marks again and say that it was a cat. Ask what color the cat of the village is:
-              black, white or orange.
-            answers: [black, white, orange]
+              Say which fruit is ripe on your trees, one that grows around here, and that today is the day to pick it.
+              Ask whether the learner likes fruit.
+            short: 'Hello! My fruit is ready today. Do you like fruit?'
+            answers: ['yes', a-little, 'no']
           - say: >-
-              Say whose cat that is, or that you do not know one like that. Ask whether you should be angry
-              with it.
-            answers: ['yes', 'no', a-little]
+              Tell them your name. Say that the brambles are around the trees and hold you, so you cannot pick
+              anything. Ask whether they will help you, which only takes talking.
+            short: 'I cannot go to my trees. Can you help me?'
+            answers: [ill-help, 'yes', a-little]
           - say: >-
-              Say that you are putting out some fish for the cat, away from the plants. Ask whether that is a
-              good idea.
-            answers: ['yes', very-good, 'no']
-          - say: Say that you are filling the hole now, and thank them.
+              Say that tomorrow is market day, and that people always come to your table for the fruit. Ask whether
+              the learner knows the market here.
+            short: 'The market is tomorrow. Do you know our market?'
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Some brambles have let go, and you can see the first tree. Say that you will bake a cake with fruit
+              before anything else. Ask whether the learner likes cake.
+            short: 'First I make a fruit cake. Do you like cake?'
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that you will be at the market tomorrow with your fruit and the cake. Ask whether the learner can
+              come there.
+            short: 'Tomorrow I am at the market. Can you come?'
+            answers: ['yes', 'no', i-dont-know]
+    freed:
+      id: garden-seeds
+      title: '{name} has seeds for the garden.'
+      scene: >-
+        The brambles are gone from your garden in {village}. One bed is empty, and you have seeds for corn, tomatoes
+        and flowers. There is room for one of them.
+      words: [seeds]
+      beats:
+        - say: >-
+            Say that one bed in your garden is empty, and that you have seeds. Ask what you should plant: corn,
+            tomatoes or flowers.
+          short: 'I have seeds. Corn, tomatoes or flowers?'
+          answers: [corn, tomatoes, flowers]
+        - say: It is planted and has begun to grow, and both of you can see it. Say so, and ask whether they like it.
+          short: 'Look, [what they chose]! It is growing! Do you like it?'
+          answers: [i-like-it, very-good, i-dont-like-it]
+        - say: >-
+            Say that young plants need water every day. Ask whether there will be rain today, or whether you have to
+            go to the well.
+          short: 'The plants need water. Will it rain today?'
+          answers: ['yes', 'no', i-dont-know]
+        - say: >-
+            Say that the birds like young plants as much as you do, and that you never have the heart to chase them
+            away. Ask whether that is bad.
+          short: 'Birds like my plants too. Is that bad?'
+          answers: ['no', a-little, 'yes']
+        - say: Say that in a few weeks there will be more of it than you need. Ask whether the learner wants some.
+          short: 'Soon I have [what they chose]. Do you want some?'
+          answers: ['yes', please, 'no']
+        - say: Thank them, and say that the garden is going to be beautiful with that.
+          short: 'Thank you! Now I have a beautiful garden.'
+    later:
+      - id: garden-goat
+        title: A goat has been in {name}’s garden.
+        scene: >-
+          Last night a goat got into your garden in {village} and ate some of your plants. It must have been one of
+          your brother’s, who lives at the end of the village. The garden has no door, and you want to change that
+          now.
+        beats:
+          - say: Say that a goat was in your garden last night. Ask whether the learner has a goat.
+            short: 'Hello! A goat was here. Do you have a goat?'
+            answers: ['no', 'yes']
+          - say: Show them the plants that it has eaten. Ask whether they look very bad.
+            short: 'Look at my plants! Is it very bad?'
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that it must have been one of your brother’s goats. He has five, and they are always hungry, but you
+              like them. Ask whether the learner likes goats too.
+            short: 'My brother has five goats. Do you like goats?'
+            answers: ['yes', a-little, 'no']
+          - say: >-
+              Say that the garden needs a door, so that it does not happen again. Ask whether it should be big or
+              small.
+            short: 'I need a door for my garden. Big or small?'
+            answers: [big, small]
+          - say: Say who makes doors in the workshop of the village, and ask whether you should go there today.
+            short: '[Neighbor] can make one. Should I go there today?'
+            answers: ['yes', tomorrow, 'no']
+          - say: Say that the goats will have to eat at home again. Thank them for their help.
+            short: 'Soon no goat can come in. Thank you!'
       - id: garden-harvest
         title: '{name} is picking what has grown.'
         scene: >-
-          What the learner chose for your garden in {village} has grown, and today you are picking it. The basket
-          stands next to you and is still empty.
+          What the learner chose for your garden in {village} has grown, and today you are picking it. The basket next
+          to you is almost full.
         beats:
           - say: >-
-              Say what has grown and that you are picking it today. Ask whether they will help you.
-            answers: [ill-help, 'yes', 'no']
-          - say: Pick with them. Ask how many are in the basket now.
-            answers: [five, seven, ten]
+              Say what has grown and that you are picking it today, more than you had hoped for. Ask whether they like
+              it.
+            short: 'Hello! I have [what has grown] now. Do you like it?'
+            answers: [i-like-it, 'yes', a-little, 'no']
+          - say: Say that it is far too much for one person. Ask whether you should take some of it to the market.
+            short: 'It is too much. Should I go to the market?'
+            answers: ['yes', 'no', i-dont-know]
           - say: >-
-              Say the number again. Name two neighbors, and ask which of them should get some.
-            answers: [i-dont-know]
-          - say: Say that this neighbor will be glad. Ask whether they want some themselves.
+              Say that one of your neighbors always looks after the garden when you are away. Say who it is, and that
+              they get some too. Ask whether the learner knows them.
+            short: '[Neighbor] can have some too. Do you know [neighbor]?'
+            answers: ['yes', 'no', who-is-it]
+          - say: >-
+              Take some out of the basket for the learner, because it was their idea to plant it. Ask whether they
+              want it.
+            short: 'This is for you. Do you want it?'
+            answers: ['yes', thank-you, 'no']
+          - say: Say that there were only brambles here not long ago. Ask whether the garden is beautiful now.
+            short: 'My garden was full of brambles. Is it beautiful now?'
+            answers: ['yes', its-beautiful, a-little]
+          - say: Say that this is their work too, and thank them for it.
+            short: 'That is your work too. Thank you!'
+      - id: garden-market
+        title: '{name} is taking vegetables to the market.'
+        scene: >-
+          Today you are taking vegetables from your garden in {village} to the big market, an hour from here. A basket
+          with tomatoes and corn stands next to you. You have not been there since the brambles came, and you are
+          looking forward to it.
+        beats:
+          - say: >-
+              Say that you are on the way to the big market, for the first time since the brambles. Ask whether the
+              learner knows it.
+            short: 'Hello! I am going to the market. Do you know it?'
             answers: ['yes', a-little, 'no']
-          - say: Give them some, and ask how it is.
-            answers: [very-good, i-like-it, i-dont-like-it]
-          - say: Say that there will be more next time, and thank them for their work.
+          - say: >-
+              Show them your basket with tomatoes and corn. Say that you can carry one more bag, and ask what people
+              like more.
+            short: 'I have tomatoes and corn. What do people like more?'
+            answers: [tomatoes, corn, i-dont-know]
+          - say: Say what you want for the tomatoes, five coins for ten. Ask whether that is too much.
+            short: 'Ten tomatoes are five coins. Is that too much?'
+            answers: ['no', a-little, 'yes']
+          - say: Say that the basket is heavy, and that it is an hour on foot. Ask whether you should take the bus.
+            short: 'The market is not near. Should I take the bus?'
+            answers: ['yes', by-bus, 'no']
+          - say: >-
+              Say that you always buy something there too, because they have fruit that does not grow here. Ask
+              whether the learner needs some.
+            short: 'I can buy fruit there too. Do you need some?'
+            answers: ['yes', fruit, 'no']
+          - say: Say that your basket is full now and that you are ready. Thank them for their help.
+            short: 'Now I am ready for the market. Thank you!'
+      - id: garden-flowers
+        title: '{name} is picking flowers.'
+        scene: >-
+          You are picking flowers in your garden in {village} for your mother. She is old and has to stay in bed this
+          week. The garden was hers before it was yours. You are going to see her today.
+        beats:
+          - say: >-
+              Say that you are picking flowers for your mother, who has to stay in bed this week. Ask which ones you
+              should take, the red ones or the white ones.
+            short: 'Hello! I am taking flowers to my mother. Red or white?'
+            answers: [red, white]
+          - say: Pick those. Say that she is not very hungry these days, and ask whether soup is good for her.
+            short: 'She is in bed today. Is soup good for her?'
+            answers: ['yes', i-dont-know, 'no']
+          - say: >-
+              Say that this was her garden before, and that she knows every plant in it. Ask whether the learner likes
+              it.
+            short: 'This was her garden. Do you like it?'
+            answers: [i-like-it, its-beautiful, a-little]
+          - say: >-
+              Say that you will stay with her for two hours and tell her what is new in the village. Ask whether that
+              is too long.
+            short: 'I can stay for two hours. Is that too long?'
+            answers: ['no', a-little, 'yes']
+          - say: Say that she is happy about every guest. Ask whether the learner can visit her one day too.
+            short: 'She is happy with guests. Can you come one day?'
+            answers: ['yes', tomorrow, 'no']
+          - say: Say that the flowers are ready, and that you will tell her about them. Thank them.
+            short: 'The flowers are ready for her. Thank you!'
 # What the learner decides for somebody, by saying it in the scene that asks for it. `about` is what there is to
 # decide, and the options are phrases of the phrasebook; an AI finds out which of them somebody means (see
 # prompts/conversation/hearing.yaml). The village shows what was chosen from then on, and `fact` is what

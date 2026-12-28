@@ -1,0 +1,165 @@
+# Large cities, the east: Persia to the Pacific, without China, which has a list of its own. One to a line, as in cities-1.txt.
+IR|Tehran||تهران|snowy mountains behind the traffic and saffron ice cream|an ice cream maker who hides frozen cream in every scoop
+IR|Mashhad||مشهد|saffron fields that turn purple in autumn|a saffron picker who is up before the sun
+IR|Isfahan||اصفهان|a bridge where people sing under the arches|a tile painter who only needs seven colors
+IR|Shiraz||شیراز|orange blossom, and poems that everybody knows by heart|a gardener who recites to the roses
+IR|Tabriz||تبریز|a bazaar with roofs for miles and rice balls as big as melons|a carpet knotter with very quick fingers
+IR|Karaj||کرج|orchards at the foot of ski slopes|an apple farmer who skis to work
+IR|Ahvaz||اهواز|eight bridges and very hot afternoons|a fish seller who works only at night
+IR|Qom||قم|brittle sweets made of saffron and pistachio|a sweets cook who breaks it with a tiny hammer
+AF|Kabul||کابل|kites over the hills and melons in heaps|a kite maker who coats the string himself
+TM|Ashgabat||Aşgabat|white marble everywhere and golden horses|a horse groom who polishes hooves
+UZ|Tashkent||Toshkent|metro stations with chandeliers and rice cooked for hundreds|a plov cook with a pan as wide as a bed
+UZ|Samarkand||Samarqand|blue domes and bread that keeps for a month|a baker who stamps patterns into every loaf
+TJ|Dushanbe||Душанбе|tea houses with painted ceilings|a ceiling painter with a stiff neck
+KG|Bishkek||Бишкек|white mountains and felt hats|a felt maker who stomps on wool to music
+KZ|Almaty||Алматы|apples, and an ice rink up in the mountains|an apple grower who knows the oldest trees
+KZ|Astana||Астана|glass towers in the wind and very cold winters|an ice fisher with a heated tent and a chess board
+KZ|Shymkent||Шымкент|tulips in spring and a loud green bazaar|a tulip grower who waits for ten days a year
+PK|Karachi||کراچی|decorated trucks and tea by the sea|a truck painter who puts a peacock on everything
+PK|Lahore||لاہور|gardens, kites and food until two in the morning|a cook who thinks supper starts at midnight
+PK|Faisalabad||فیصل آباد|eight bazaars around one clock tower|a cloth seller who is never lost
+PK|Rawalpindi||راولپنڈی|a crowded old bazaar and the train to the hills|a brass seller who polishes while bargaining
+PK|Islamabad||اسلام آباد|green hills right behind the houses|a hiker who feeds nobody, least of all the monkeys
+PK|Gujranwala||گوجرانوالہ|wrestlers and very large dinners|a wrestler who also bakes
+PK|Peshawar||پشاور|a bazaar of storytellers and green tea|a storyteller who is paid in tea
+PK|Multan||ملتان|mangoes, blue tiles and heat|a tile glazer who dreams in blue
+PK|Hyderabad||حیدرآباد|glass bangles by the million|a bangle maker who jingles while walking
+PK|Quetta||کوئٹہ|dried fruit and mountains on every side|an almond seller with a warm hat
+IN|Mumbai||मुंबई|lunch boxes carried across town by bicycle|a lunch box carrier who has never lost a lunch
+IN|Delhi||दिल्ली|a red fort, spices and parks full of parakeets|a spice seller who sneezes politely
+IN|Bengaluru||ಬೆಂಗಳೂರು|gardens, computers and strong filter coffee|a coffee maker who pours from an arm's length
+IN|Hyderabad||హైదరాబాద్|pearls, and biryani sealed with dough|a biryani cook who listens to the pot
+IN|Ahmedabad||અમદાવાદ|kites in January and cloth in every color|a kite flyer who trains all year
+IN|Chennai||சென்னை|a very long beach and dosas as long as your arm|a dosa cook who plays the veena
+IN|Kolkata||কলকাতা|trams, sweets and arguments about books|a bookseller who will argue for a discount
+IN|Surat||સુરત|diamonds polished to a sparkle and silk|a diamond polisher with a tiny lamp
+IN|Pune||पुणे|hill forts and very serious theater lovers|an actor who rehearses on the bus
+IN|Jaipur||जयपुर|pink walls and block-printed cloth|a block printer whose hands are indigo
+IN|Kanpur||कानपुर|leather saddles and sweets in clay cups|a saddle maker who has never ridden
+IN|Lucknow||लखनऊ|fine white embroidery and kebabs that melt|an embroiderer who works by the window
+IN|Nagpur||नागपुर|oranges, and tigers in the forest nearby|an orange farmer who whistles for the tigers
+IN|Indore||इंदौर|a jewelers' street that becomes a food market at night|a snack cook who opens when the jewelers close
+IN|Coimbatore||கோயம்புத்தூர்|cotton, water pumps and coconut palms|a pump maker who can fix anything that drips
+IN|Vadodara||વડોદરા|a palace, banyan trees and nine nights of dance|a dancer who counts every spin
+IN|Bhopal||भोपाल|lakes in the middle of town|a boatman who repeats every joke
+IN|Visakhapatnam||విశాఖపట్నం|a submarine on the beach|a former sailor who gives tours in a whisper
+IN|Patna||पटना|the wide Ganges and wheat balls with mashed eggplant|a litti cook with ash on her nose
+IN|Ludhiana||ਲੁਧਿਆਣਾ|woolen sweaters and bicycles|a knitter who has a sweater for her bicycle
+IN|Nashik||नाशिक|grapes, onions and river steps|an onion farmer who never cries
+IN|Madurai||மதுரை|jasmine garlands and towers covered in figures|a garland maker who ties faster than you can count
+IN|Tirunelveli||திருநெல்வேலி|a dark, shiny wheat sweet|a halwa cook with a very strong arm
+IN|Agra||आगरा|white marble and sugared pumpkin|a marble inlay worker who cuts petals from stone
+IN|Faridabad||फरीदाबाद|a yearly fair of crafts from everywhere|a potter who saves a pot for each fair
+IN|Rājkot|Rajkot|રાજકોટ|silver work and peanuts|a silversmith who snacks while hammering
+IN|Jamshedpur||जमशेदपुर|steel, parks and cricket|a steelworker who bowls very fast
+IN|Kalyān|Kalyan|कल्याण|a busy railway junction beside a creek|a train announcer with a lovely voice
+IN|Meerut||मेरठ|cricket bats and scissors|a bat maker who knocks on willow all day
+IN|Virār|Vasai-Virar|वसई-विरार|old sea forts and banana groves|a banana grower who rides the first train
+IN|Srinagar||سری نگر|houseboats and floating vegetable gardens|a boat gardener who sells tomatoes from an oar's length
+IN|Ghāziābād|Ghaziabad|ग़ाज़ियाबाद|workshops, wetlands and winter birds|a bicycle bell tester
+IN|Dhanbad||धनबाद|coal, and lakes between the hills|a miner who paints with coal
+IN|Aurangabad||औरंगाबाद|caves painted two thousand years ago|a guide who counts the painted elephants
+IN|Varanasi||वाराणसी|steps down to the river, silk and lamps at dusk|a silk weaver who works to the sound of bells
+IN|Amritsar||ਅੰਮ੍ਰਿਤਸਰ|a golden temple and a kitchen that feeds everybody|a volunteer who rolls a thousand breads before noon
+IN|Vijayawada||విజయవాడ|a wide river and very hot pickles|a pickle maker with three handkerchiefs
+IN|Ranchi||रांची|waterfalls all around|a waterfall guide who is always wet
+IN|Jabalpur||जबलपुर|white marble cliffs along the river|a boatman who rows in rhyme
+IN|Prayagraj||प्रयागराज|two rivers of different colors that meet|a boatman who shows the line where they touch
+IN|Jodhpur||जोधपुर|blue houses under a giant fort|a wall painter with only one color
+IN|Gwalior||ग्वालियर|a fort on a rock and old songs|a singer who warms up in a stone courtyard
+IN|Raipur||रायपुर|rice in a hundred varieties|a rice farmer who knows them by smell
+IN|Tiruchirappalli||திருச்சிராப்பள்ளி|a temple on top of a very steep rock|a flower seller who climbs it twice a day
+IN|Kota||कोटा|students, and stone in green and blue|a student who studies on the roof with the monkeys
+IN|Kochi||കൊച്ചി|fishing nets like giant hammocks and spice shops|a net fisher who needs five friends to lift it
+IN|Kozhikode||കോഴിക്കോട്|banana chips and wooden ships|a shipbuilder who works without drawings
+IN|Thiruvananthapuram||തിരുവനന്തപുരം|seven hills, coconuts and boat races nearby|a coconut climber who likes the view
+IN|Guwahati||গুৱাহাটী|a river as wide as a sea and tea|a ferry captain with a pet goose
+IN|Bhubaneswar||ଭୁବନେଶ୍ୱର|hundreds of carved temples|a stone carver who does the elephants last
+IN|Chandigarh||चंडीगढ़|a garden made of broken plates|a gardener who collects cracked cups
+IN|Mysuru||ಮೈಸೂರು|sandalwood, silk and a palace full of lamps|a lamp lighter with ninety-seven thousand bulbs
+IN|Dehradun||देहरादून|litchi orchards below the mountains|a litchi grower who chases bats politely
+LK|Colombo||කොළඹ|cricket on every beach and pancakes shaped like bowls|a hopper cook who cracks eggs with one hand
+NP|Kathmandu||काठमाडौं|prayer flags, and mountains when the haze lifts|a dumpling cook who has climbed very high
+BD|Dhaka||ঢাকা|painted rickshaws, more than anyone can count|a rickshaw painter who puts film stars on the back
+BD|Chattogram||চট্টগ্রাম|hills, a harbor and very spicy dried fish|a harbor pilot who smells the weather
+BD|Khulna||খুলনা|the way to the mangroves where tigers swim|a honey collector who wears a mask on the back of his head
+BD|Gazipur||গাজীপুর|sal forests, jackfruit and sewing machines|a tailor who can sew a shirt in nine minutes
+BD|Rangpur||রংপুর|striped floor mats and tobacco fields|a mat weaver who sings to the loom
+BD|Rajshahi||রাজশাহী|silk and mangoes|a mango grower who names her trees
+BD|Sylhet||সিলেট|tea gardens and tea in seven layers|a tea maker who will not say how it is done
+MM|Yangon||ရန်ကုန်|a golden pagoda and tea shops with low stools|a tea shop boy who remembers sixty orders
+MM|Mandalay||မန္တလေး|gold leaf beaten by hand and marble streets|a gold beater with a very steady hammer
+MM|Nay Pyi Taw|Naypyidaw|နေပြည်တော်|roads with twenty lanes and hardly a car|a sweeper with the widest street anywhere
+TH|Bangkok||กรุงเทพฯ|noodle boats and three-wheeled taxis|a tuk-tuk driver who takes the scenic way
+LA|Vientiane||ວຽງຈັນ|sunsets over the Mekong and sticky rice|a loom weaver who keeps silkworms
+KH|Phnom Penh||ភ្នំពេញ|a royal palace and four rivers that meet|a noodle seller whose river runs both ways
+VN|Hanoi||Hà Nội|noodle soup at sunrise and streets named after what they sold|a soup cook who starts the pot at three
+VN|Ho Chi Minh City||Thành phố Hồ Chí Minh|a river of scooters and iced coffee|a scooter rider who once carried a fridge
+VN|Haiphong||Hải Phòng|red flowering trees and crab noodles|a crab cook who sails to the market
+VN|Da Nang||Đà Nẵng|a bridge shaped like a dragon that breathes fire|a surfer who works on the dragon
+VN|Huế||Huế|an old royal town and boats on the Perfume River|a hat maker who hides poems inside the hats
+VN|Biên Hòa|||pottery and grapefruit|a potter who grows grapefruit behind the kiln
+VN|Cần Thơ|||a market that floats|a pineapple seller who throws fruit from boat to boat
+MY|Kuala Lumpur|||twin towers and roti pulled as thin as cloth|a roti maker who juggles the dough
+MY|George Town|||noodles, old shop houses and cats painted on walls|a sign painter who also paints cats
+SG|Singapore|||trees made of steel and lunch from forty countries|a noodle hawker with a line around the corner
+ID|Jakarta|||traffic, satay smoke and islands off the coast|a motorbike rider who knows every shortcut
+ID|Surabaya|||a shark and a crocodile on every sign|a black beef soup cook with a white apron
+ID|Bandung|||cool air, volcanoes and factory shops|an angklung player who needs eleven friends
+ID|Medan|||durian and strong coffee|a durian seller who can tell ripe ones by the thud
+ID|Palembang|||fish cakes in sweet black vinegar and a red bridge|a fish cake maker who rows to work
+ID|Semarang|||a house with a thousand doors|a door keeper who is still counting
+ID|Makassar|||tall wooden ships and grilled fish at sunset|a shipbuilder who launches with songs
+ID|Tangerang|||old bamboo weaving and new airplanes|a hat weaver who waves at the planes
+ID|Batam|||ferries, and seafood houses on stilts|a cook who catches lunch through the floor
+ID|Jepara|||wood carving in every doorway|a carver who dreams in leaves and vines
+ID|Pekanbaru|||a brown river and pineapples|a pineapple farmer with a boat for a shop
+ID|Bandar Lampung|||elephants not far away and banana chips|a banana chip maker who has met every elephant
+ID|Bogor|||rain almost every day and a huge old garden|an umbrella mender who is never out of work
+ID|Yogyakarta|||batik, shadow puppets and a volcano|a shadow puppet master with nine voices
+ID|Denpasar|||flower offerings on every step|an offering maker who folds palm leaves without looking
+ID|Malang|||apples and painted hillside houses|an apple grower with a very colorful roof
+ID|Surakarta|Solo||old palaces, and batik still drawn by hand|a batik drawer with a steady hand and hot wax
+ID|Padang|||twenty small plates on the table at once|a waiter who carries twenty plates on one arm
+PH|Manila||Maynila|jeepneys painted like circus wagons and sunsets on the bay|a jeepney painter who adds one more horse
+PH|Cebu City||Sugbo|guitars, dried mangoes and roast pork|a guitar maker who works on the porch
+PH|Davao||Dabaw|durian, orchids and eagles|an orchid grower who holds her nose at the fruit stand
+PH|Zamboanga|||boats with sails like butterflies|a sail maker who never uses the same color twice
+JP|Tokyo||東京|crossings where everybody walks at once and vending machines|a train conductor who points at everything
+JP|Yokohama||横浜|a giant Ferris wheel and the biggest Chinatown around|a dumpling cook who closes the pleats at top speed
+JP|Osaka||大阪|octopus balls and jokes|a comedian who fries octopus balls
+JP|Nagoya||名古屋|gold fish on the castle roof and chicken wings|a castle guide who has never touched the gold
+JP|Sapporo||札幌|snow sculptures as big as houses|a snow sculptor who hates spring
+JP|Fukuoka||福岡|noodle stalls that appear every evening|a noodle cook who folds up the shop at dawn
+JP|Kobe||神戸|a harbor between mountains and the sea|a baker who learned from sailors
+JP|Kyoto||京都|a thousand red gates and very quiet gardens|a gardener who rakes gravel into waves
+JP|Saitama||さいたま|tiny trees hundreds of years old|a bonsai grower who inherited a very old tree
+JP|Hiroshima||広島|streetcars from everywhere and savory pancakes|a pancake cook who stacks eleven layers
+JP|Sendai||仙台|star festival streamers and trees along the avenues|a paper maker who folds for a year
+JP|Kitakyushu||北九州|old steelworks lit up at night|a night photographer who works on the bridge
+JP|Niigata||新潟|rice fields and snow taller than people|a rice farmer who reads the snow
+KR|Seoul||서울|palaces between glass towers and markets that never sleep|a pancake cook in the night market
+KR|Busan||부산|fish, beaches and houses painted in steps|a fishmonger who shouts prices in song
+KR|Incheon||인천|islands, ferries and black bean noodles|a noodle maker who slaps the dough
+KR|Daegu||대구|hot summers, apples and herb medicine|a herb seller with three hundred drawers
+KR|Daejeon||대전|science, and a bakery with a line outside|a baker who studied rockets
+KR|Gwangju||광주|good food, and people who speak up|a poet who washes dishes
+KR|Suwon||수원|a fortress wall you can walk all around|an archer who practices on the wall
+KR|Ulsan||울산|whales in the sea and enormous ships|a shipbuilder who listens for whales
+KR|Changwon||창원|cherry trees over the railway|a train driver who slows down for blossoms
+KP|Pyongyang||평양|cold noodles and willow trees by the river|a noodle cook who serves them in a brass bowl
+MN|Ulan Bator|Ulaanbaatar|Улаанбаатар|round felt tents beside apartment blocks|a horse-head fiddle player who plays for the horses
+TW|Taipei||臺北|night markets, umbrellas and a very tall tower shaped like bamboo|a night market cook who only sees the moon
+TW|Kaohsiung||高雄|a harbor with old warehouses full of art|a welder who builds robots out of scrap
+TW|Taichung||臺中|bubble tea and pineapple cakes|a tea shaker with strong arms
+TW|Tainan||臺南|old temples and small plates of everything|a cook whose shop has one table and one dish
+HK|Hong Kong||香港|double-decker trams and dumplings in baskets|a ferry sailor who ties the ropes
+MO|Macau||澳門|egg tarts and pavements with waves in them|a pastry cook who burns the tops on purpose
+AU|Sydney|||a roof like white sails and ferries to the beach|a ferry deckhand who greets the dolphins
+AU|Melbourne|||trams, tiny lanes and very exact coffee|a barista who measures in grains
+AU|Brisbane|||a brown snake of a river and warm evenings|a rower who shares the river with pelicans
+AU|Perth|||black swans, and sunsets into the sea|a park keeper who feeds no swans, no matter how they ask
+AU|Adelaide|||markets, churches and vineyards|a cheese seller at the oldest stall
+NZ|Auckland||Tāmaki Makaurau|sailboats and fifty small volcanoes|a boat builder who has a volcano in the garden
+PG|Port Moresby|||reef-blue water and hundreds of languages|a market seller who counts in four languages

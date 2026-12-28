@@ -1,8 +1,10 @@
-/* voice — the one recorder, identical in Chat and Practice
-   (components/media/VoicePanel.tsx). A two-by-two grid: the face (the stream, a
-   draft, or one arrow pointing at the pad) beside the microphone pad, then one
-   row of controls under the face and the Tap / Hold / Auto toggle under the pad,
-   at the pad's width. The pad sits on the side the learner chose. */
+/* voice — the one recorder, of Chat and of Practice (components/media/VoicePanel.tsx).
+   The face (the live stream, a draft over it, or one arrow pointing at the pad)
+   beside the microphone pad, and one row of controls under them. The face is
+   what this panel is there for. Nothing but the stream and its draft goes into
+   it, and it is as high at rest as while it records, so that nothing moves when
+   somebody begins to speak. In Practice the Tap / Hold / Auto toggle stands
+   under the pad, at the pad's width. The pad sits on the side the learner chose. */
 .voice-panel { position: relative; display: grid; gap: var(--space-4); padding: var(--space-5) var(--space-7) var(--space-3); background: var(--sheet); }
 .voice-grid {
   display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; grid-template-rows: 5.5rem auto;
@@ -10,52 +12,52 @@
 }
 /* The pad at the inline start: the same grid, mirrored. */
 .voice-panel[data-pad='start'] .voice-grid { grid-template-columns: 7.5rem minmax(0, 1fr); grid-template-areas: "pad face" "modes controls"; }
-/* Idle, recording and typing share the same face height. Long drafts scroll
-   inside it; entering a draft must not resize the microphone or conversation. */
+
+/* Beside a conversation the controls have the whole width: the toggle is in the recording settings there. */
+.voice-panel[data-simple] { padding: var(--space-4) var(--space-5) var(--space-2); }
+.voice-panel[data-simple] .voice-grid { grid-template-columns: minmax(0, 1fr) 6.5rem; grid-template-rows: 5.5rem auto; grid-template-areas: "face pad" "controls controls"; gap: var(--space-2) var(--space-4); }
+.voice-panel[data-simple][data-pad='start'] .voice-grid { grid-template-columns: 6.5rem minmax(0, 1fr); grid-template-areas: "pad face" "controls controls"; }
 
 .voice-face {
-  grid-area: face; position: relative; display: grid; height: 100%; min-width: 0; overflow: hidden;
+  grid-area: face; position: relative; display: grid; grid-template-rows: minmax(0, 1fr); height: 100%; min-width: 0; overflow: hidden;
   background: var(--field); border: var(--border-width) solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-input);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 .voice-panel[data-phase='recording'] .voice-face { border-color: var(--recording-mark); box-shadow: 0 0 0 var(--border-width-strong) var(--recording-glow); }
 .voice-panel[data-phase='working'] .voice-face { opacity: 0.7; }
 .voice-face:focus-within { border-color: var(--interaction-mark); }
+/* A draft lies over the stream it was made of. */
+.voice-face > * { grid-area: 1 / 1; min-width: 0; }
 
 /* The live stream fills the face: the waveform over the spectrogram. Its clock
    labels leave; a clipped-attempt notice stays in the face's corner. */
-.voice-face .live-recording { grid-template-rows: minmax(0, 1fr); gap: 0; height: 100%; }
+.voice-face .live-recording { grid-template-rows: minmax(0, 1fr); gap: 0; height: 100%; isolation: isolate; }
 .voice-face .live-recording-axis { display: none; }
 .voice-face .live-recording-head { position: absolute; top: var(--space-2); inset-inline-end: var(--space-3); z-index: var(--z-raised); pointer-events: none; }
 .voice-face .live-recording-head > span:first-child { display: none; }
 .voice-face .live-recording-plots { display: grid; grid-template-rows: var(--live-wave-height) minmax(0, 1fr); height: 100%; border: 0; border-radius: 0; }
-.voice-face .live-recording-plots > .inspection-plot { position: relative; min-height: 0; }
+.voice-face .live-recording-plots > .inspection-plot { container: stream / size; position: relative; min-height: 0; }
 .voice-face .live-recording-plots > .inspection-plot > .inspection-spectrogram { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Until it is dragged higher there is room for every other label of its axis. */
+@container stream (max-height: 72px) { .inspection-frequency-scale > span:nth-child(even) { display: none; } }
 
 /* The empty stream is one arrow across its whole width, pointing at the pad on
-   whichever side it sits, with the same words in the middle everywhere. */
-.voice-prompt { position: relative; display: grid; place-items: center; min-width: 0; color: var(--ink-3); }
-.voice-prompt::before {
-  content: ''; position: absolute; top: 50%; left: var(--space-8); right: var(--space-8); height: var(--border-width-strong);
-  border-radius: var(--radius-pill); background: linear-gradient(to right, color-mix(in srgb, var(--ink-3) 15%, transparent), var(--ink-3));
-}
-.voice-panel[data-pad-side='left'] .voice-prompt::before { background: linear-gradient(to left, color-mix(in srgb, var(--ink-3) 15%, transparent), var(--ink-3)); }
-.voice-prompt-text { position: relative; padding-inline: var(--space-6); background: var(--field); color: var(--ink-2); font: var(--weight-medium) var(--type-ui) var(--font-sans); white-space: nowrap; }
-.voice-prompt svg { position: absolute; top: 50%; right: var(--space-6); transform: translateY(-50%) rotate(-90deg); color: var(--ink-3); }
-.voice-panel[data-pad-side='left'] .voice-prompt svg { right: auto; left: var(--space-6); transform: translateY(-50%) rotate(90deg); }
+   whichever side it sits. It is drawn in one piece (components/media/PadArrow.tsx).
+   A greeting to begin with stands in the middle of it. */
+.voice-prompt { display: grid; place-items: center; min-width: 0; color: var(--ink-3); }
+.voice-prompt > * { grid-area: 1 / 1; }
+.voice-arrow { display: block; width: calc(100% - 2 * var(--space-8)); mask-image: linear-gradient(to right, transparent, black 70%); }
+.voice-panel[data-pad-side='left'] .voice-arrow { transform: scaleX(-1); }
+.voice-prompt-text { position: relative; max-width: 100%; padding-inline: var(--space-6); overflow: hidden; background: var(--field); color: var(--ink-2); font: var(--weight-medium) var(--type-ui) var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
 
-/* Chat's draft: the transcript as editable text, with its own Discard and Send. */
-.voice-draft { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); min-height: 0; height: 100%; }
-.voice-draft .field.voice-text {
-  height: 100%; min-height: 0; resize: none; border: 0; border-radius: 0; box-shadow: none; outline: none; background: transparent;
-  line-height: var(--leading-normal); word-spacing: var(--word-spacing);
-}
+/* Chat's draft: the transcript as editable text, with its own Discard and Send. A long one scrolls inside the face. */
+.voice-draft { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: minmax(0, 1fr); align-items: end; gap: var(--space-3); min-height: 0; padding-inline-end: var(--space-4); background: var(--field); }
+.voice-draft .field.voice-text { height: 100%; min-height: 0; resize: none; border: 0; border-radius: 0; box-shadow: none; outline: none; background: transparent; line-height: var(--leading-normal); word-spacing: var(--word-spacing); }
 .voice-draft .field.voice-text:dir(rtl) { line-height: var(--leading-vocalized); }
-.voice-draft-actions { display: flex; align-items: flex-end; gap: var(--space-3); padding: var(--space-4); }
-.voice-draft-discard, .voice-send { display: grid; place-items: center; width: var(--control-height); height: var(--control-height); padding: 0; border: var(--border-width) solid var(--edge); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer; }
+.voice-draft-discard, .voice-send { display: grid; place-items: center; width: var(--row); height: var(--row); margin-block-end: var(--space-4); padding: 0; border: var(--border-width) solid var(--edge); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); cursor: pointer; }
 .voice-draft-discard { background: var(--sheet); color: var(--ink-2); }
 .voice-draft-discard:hover:not(:disabled) { border-color: var(--danger-line); color: var(--danger-ink); }
-.voice-send { background: var(--interaction-fill); color: var(--ink-on-interaction); font: var(--weight-bold) var(--type-title) var(--font-sans); }
+.voice-send { background: var(--interaction-fill); color: var(--ink-on-interaction); }
 .voice-send:hover:not(:disabled) { background: var(--interaction-fill-hover); }
 .voice-draft-discard:disabled, .voice-send:disabled { opacity: 0.4; cursor: default; }
 
@@ -135,7 +137,7 @@
    device selection in the remaining space, then the owner's controls. The row
    serves the pad, so it stays quiet: text and icons with no outline of their
    own, a faint wash on hover and the interaction tint when on. */
-.voice-controls { grid-area: controls; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); min-width: 0; white-space: nowrap; }
+.voice-controls { grid-area: controls; min-height: 0; gap: var(--space-2); }
 .voice-controls .drill-meter { flex: 1 1 auto; }
 .voice-mini, .voice-switch {
   flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-xs); padding: 0 var(--space-4);
@@ -230,7 +232,6 @@
 @media (max-width: 400px) {
   .voice-grid { grid-template-columns: minmax(0, 1fr) 6.25rem; grid-template-rows: 4.75rem auto; }
   .voice-panel[data-pad='start'] .voice-grid { grid-template-columns: 6.25rem minmax(0, 1fr); }
-  .voice-prompt-text { padding-inline: var(--space-4); font-size: var(--type-meta); }
   /* Phones: the row's labels take the mode switch's smaller type, and Practice's
      level meter gives up width, so the row fits beside the switch. A switch
      label longer than the room left (some translations) wraps rather than
@@ -238,13 +239,10 @@
   .voice-mini, .voice-switch { font-size: var(--type-meta); }
   .voice-controls .drill-meter { min-width: 3rem; }
   .voice-controls .voice-switch { flex: 0 1 auto; min-width: 0; white-space: normal; }
-  /* The lamp keeps only its dot while all is well; a problem keeps its word, and
-     the row then wraps so Type and the switch stay whole on a second line
-     instead of squeezing beside it. */
+  /* The lamp keeps only its dot while all is well; a problem has its word, as far as there is room for it. */
   .voice-lamp:is([data-tone='idle'], [data-tone='live']) .voice-lamp-word { display: none; }
   .voice-lamp:is([data-tone='idle'], [data-tone='live']) .voice-lamp-pill { padding: 0 var(--space-3); }
-  .voice-controls:has(.voice-lamp:not([data-tone='idle'], [data-tone='live'])) { flex-wrap: wrap; row-gap: var(--space-2); }
-  .voice-controls:has(.voice-lamp:not([data-tone='idle'], [data-tone='live'])) .voice-switch { flex: none; white-space: nowrap; }
+  .voice-controls > .voice-lamp { flex: 0 1 auto; min-width: var(--control-height-xs); overflow: hidden; }
   /* The face is shallow here: the notices take the smaller type and tighter room. */
   .voice-face-notice { font-size: var(--type-meta); }
   .voice-face-card { gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-9) var(--space-2) var(--space-3); font-size: var(--type-meta); }

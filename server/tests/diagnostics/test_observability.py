@@ -74,10 +74,10 @@ async def test_request_logs_and_errors_do_not_echo_inputs(monkeypatch, caplog):
 
 def test_revoked_session_cannot_read_diagnostics(ledger, monkeypatch):
     monkeypatch.setattr(main, "db", ledger)
-    monkeypatch.setattr(main.auth, "read_session_token", lambda *a, **kw: ("missing", 0))
     with pytest.raises(main.HTTPException) as e:
-        main.diagnostic_user(HTTPAuthorizationCredentials(scheme="Bearer", credentials="fake"))
+        main.diagnostic_user(main.Session("missing", 0))
     assert e.value.status_code == 401
+    assert ledger.store[f"users/missing/admission/{quota.utc_day()}"]["diagnostics_requests"] == 1, "it counts all the same"
 
 
 def test_spending_failure_codes_are_distinct(ledger):
@@ -95,7 +95,7 @@ async def test_authenticated_diagnostics_survives_exhausted_chat_lane(ledger, mo
     monkeypatch.setattr(main, "db", ledger)
     monkeypatch.setattr(main, "ingress", admission.Ingress())
     monkeypatch.setattr(main.auth, "read_session_token", lambda *a, **kw: ("learner", 0))
-    monkeypatch.setattr(quota, "load_principal", lambda *a, **kw: quota.Principal("learner", 500, False))
+    ledger.store["users/learner"] = {"token_version": 0, quota.LIMIT_FIELD: 500}
     ledger.store[f"users/learner/admission/{quota.utc_day()}"] = {"requests": 2000}
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test") as client:
         headers = {"Authorization": "Bearer fake-session"}

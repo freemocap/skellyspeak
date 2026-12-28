@@ -1,6 +1,6 @@
-import type { SpeechAlignment, AudioInspection, DrillAttemptPage, DrillStorageView, DrillSessionView, DrillItemInput, DrillItemView } from '../../generated/contracts'
+import type { SpeechAlignment,AudioInspection,DrillAttemptPage,DrillStorageView,DrillItemInput,DrillItemView } from '../../generated/contracts'
 import { invoke } from './native'
-import { inspectionResource, invalidateInspectionResources } from '../audio/inspection-resource'
+import { inspectionResource,invalidateInspectionResources } from '../audio/inspection-resource'
 
 function invalidateAudio(itemId?: string, attemptId?: string) {
   invalidateInspectionResources(key => {
@@ -56,10 +56,6 @@ export function leaveDrillVisit(visitId: string): Promise<void> {
   return invoke('leave_drill_visit', { visitId })
 }
 
-/** Mechanical history; counts belong to visits, never a UI-local match counter. */
-export function drillSessions(language: string): Promise<DrillSessionView[]> {
-  return invoke('get_drill_sessions', { language })
-}
 
 export function drillStorage(): Promise<DrillStorageView> { return invoke('get_drill_storage') }
 export async function setDrillStorage(limitMb: number): Promise<DrillStorageView> {

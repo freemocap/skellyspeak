@@ -8,5 +8,7 @@ export type ReadingHelpResult = Omit<ReadingResult, 'gloss'> & {
 
 export interface ReadingLookupOptions {
   retry?: boolean
+  /** It goes on after whoever asked has stopped looking, and is shared with whoever asks the same. */
+  keep?: boolean
   selection?: { start: number; end: number }
 }

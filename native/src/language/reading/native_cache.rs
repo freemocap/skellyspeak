@@ -26,14 +26,14 @@ pub fn previous(db: &Connection, source: &str) -> Result<Option<text::Stored>> {
 pub fn retain(db: &Connection, run: &str, source: &str, stored: &text::Stored) -> Result<()> {
     let bytes = serde_json::to_vec(stored)?;
     let tx = db.unchecked_transaction()?;
-    if bytes.len() as u64 <= results::settings(&tx)?.capacity_bytes {
+    if bytes.len() as u64 <= results::capacity(&tx)? {
         let digest = results::digest(&bytes);
         tx.execute(
             "INSERT OR IGNORE INTO inference_blobs(digest,payload) VALUES(?1,?2)",
             params![digest, bytes],
         )?;
         tx.execute("INSERT INTO workspace_reading_cache(run_id,source_key,blob_digest,last_used) VALUES(?1,?2,?3,?4) ON CONFLICT(run_id) DO UPDATE SET blob_digest=excluded.blob_digest,last_used=excluded.last_used", params![run,source,digest,results::tick(&tx)?])?;
-        results::prune(&tx)?;
+        results::enforce_capacity(&tx)?;
     }
     tx.commit()?;
     Ok(())

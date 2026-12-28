@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-cantonese-2026-12-26
+language: bengali
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: >-
+      你向人介紹一個朋友。`ইনি` 有禮貌噉指住在場嘅人，`আমার বন্ধু` 講佢係你邊個。孟加拉語兩者之間唔使加「係」。
+    examples:
+      - text: "ইনি আমার বন্ধু।"
+        meaning: >-
+          呢位係我朋友。 `ইনি` 係呢位，`আমার` 係我嘅，`বন্ধু` 係朋友；成句冇一個詞代表「係」。
+        note: >-
+          試改成介紹你兄弟。答案：`ইনি আমার ভাই।` 淨係關係變咗。`আমার ভাই আছে` 係話你有兄弟，冇指住任何人。
+  - subskill_id: qualities_states
+    explanation: >-
+      有人問條巷係點樣嘅。細尾巴 `-টা` 標明係大家都知嗰條巷，`সরু` 直接跟住，唔使加「係」。
+    examples:
+      - text: "এই গলিটা সরু।"
+        meaning: >-
+          呢條巷好窄。 `এই গলিটা` 係呢條巷，`সরু` 講佢窄；形容詞唔跟名詞變。
+        note: >-
+          試形容一條闊路。答案：`এই রাস্তাটা চওড়া।` 兩個詞換咗，句式照舊。淨講 `এই গলিটা` 只係叫出條巷，未講佢點樣。
+  - subskill_id: location_movement
+    explanation: >-
+      你話人知張凳喺邊。`ঘর` 加 `-এ` 就係「喺入面」，`আছে` 講有樣嘢喺嗰度。
+    examples:
+      - text: "চেয়ারটা ঘরে আছে।"
+        meaning: >-
+          張凳喺房入面。 `চেয়ারটা` 係張凳，`ঘরে` 係喺房入面，`আছে` 係喺度；冇嘢郁緊。
+        note: >-
+          試將張凳擺喺房外面。答案：`চেয়ারটা ঘরের বাইরে আছে।` `বাইরে` 係外面，前面嘅房要加 `-এর`。`চেয়ারটা ঘর আছে` 漏咗講位置嘅尾巴。
+  - subskill_id: possession_relations
+    explanation: >-
+      喺售票處，你講自己身上有乜。`আমার কাছে` 係喺我度，`আছে` 講飛喺嗰度。
+    examples:
+      - text: "আমার কাছে দুটো টিকিট আছে।"
+        meaning: >-
+          我有兩張飛。 逐個詞講係：喺我度兩張飛有。`দুটো` 係「二」加埋數嘢用嘅尾巴。
+        note: >-
+          試講你有一張飛。答案：`আমার কাছে একটা টিকিট আছে।` 親人唔係「喺我度」：`আমার একজন বোন আছে` 先係話你有個姊妹。
+  - subskill_id: quantity_comparison
+    explanation: >-
+      你比較兩條巷，揀行邊條。用嚟比嗰樣嘢加 `-র` 或者 `-এর`，後面嘅 `চেয়ে` 係「比」。
+    examples:
+      - text: "এই গলিটা ওই গলির চেয়ে সরু।"
+        meaning: >-
+          呢條巷比嗰條窄。 `ওই গলির চেয়ে` 係比嗰條巷；`সরু` 本身唔變。
+        note: >-
+          試比較兩間房。答案：`এই ঘরটা ওই ঘরের চেয়ে ছোট।` 冇咗 `চেয়ে`，就只係話間房細。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching in Cantonese with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

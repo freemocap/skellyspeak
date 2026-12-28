@@ -8,13 +8,18 @@ import { I18nProvider } from '../../../components/localization/i18n'
 import { askingPrice } from '../../../domain/world/economy'
 import { asking, offering, phrasesFor } from '../../../domain/world/phrasebook'
 import { QUIET, type TalkMoment } from '../../../domain/world/talk'
+import type { TakeLine } from '../../../domain/conversation/answer-ways'
 import type { DeedKind } from '../../../generated/contracts'
 import { loadLanguages } from '../../../platform/ipc/tauri'
+import { useLineHelpStore } from '../../../state/settings/line-help'
 import { useWorldStore, type Coming } from '../../../state/world/world'
-import { PARTING_MS } from './Leaving'
+import { Leaving, PARTING_MS } from './Leaving'
 import { rangeOf } from './SaidWords'
-import { TalkAside } from './TalkAside'
 import { TalkHead } from './TalkHead'
+import { TalkIdeas, TalkLines } from './TalkLines'
+import { TalkNews } from './TalkNews'
+import { TalkScene } from './TalkScene'
+import { TalkStage } from './TalkStage'
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 
@@ -28,8 +33,9 @@ const price = askingPrice(policy, LOAF.base_cost)
 let stand: WorldStandIn
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 
-/** The top and the foot of a conversation's window, over whatever has been said in it. */
-async function talk(npcId: string, { inside = false, errand = null, difficulty = null, whole = false, bag = [], before = () => {}, ...options }: StandInOptions & Coming & { whole?: boolean; bag?: readonly string[]; before?: () => void } = {}) {
+/** Everything that a conversation held in the village puts into its window, around what is said in it. */
+async function talk(npcId: string, { inside = false, errand = null, difficulty = null, whole = false, ideas = true, bag = [], before = () => {}, ...options }: StandInOptions & Coming & { whole?: boolean; ideas?: boolean; bag?: readonly string[]; before?: () => void } = {}) {
+  useLineHelpStore.getState().show({ ideas })
   stand = createWorldStandIn({ villages: ['oaxaca-valley'], ...options })
   for (const item of bag) stand.carry(item)
   before()
@@ -37,11 +43,15 @@ async function talk(npcId: string, { inside = false, errand = null, difficulty =
   await loadLanguages()
   await useWorldStore.getState().load()
   await act(async () => { await useWorldStore.getState().talkTo('village-1', npcId, { inside, errand, difficulty }) })
-  const [onWrite, onLeave, onExpand] = [vi.fn<(text: string, whole: boolean) => void>(), vi.fn(), vi.fn()]
-  const both = (replies: number, moment: TalkMoment) => <I18nProvider locale="english">
+  const [onWrite, onLeave, onExpand] = [vi.fn<TakeLine>(), vi.fn(), vi.fn()]
+  const both = (replies: number, moment: TalkMoment) => <I18nProvider locale="english"><TalkStage replies={replies} said={moment.mine?.turn ?? null}>
     <TalkHead replies={replies} moment={moment} tools={null} whole={whole} expanded={false} onExpand={onExpand} onLeave={onLeave} />
-    <TalkAside replies={replies} moment={moment} onWrite={onWrite} onLeave={onLeave} />
-  </I18nProvider>
+    <TalkScene whole={whole} />
+    <TalkNews />
+    <TalkIdeas moment={moment} help={<button type="button">Meanings</button>} />
+    <TalkLines moment={moment} onWrite={onWrite} />
+    <Leaving doing={moment.doing} onLeave={onLeave} />
+  </TalkStage></I18nProvider>
   const view = render(both(0, QUIET))
   let replies = 0
   const mine = (turn: number) => turn > 0 ? { turn, text: 'Sí' } : null
@@ -55,11 +65,21 @@ async function talk(npcId: string, { inside = false, errand = null, difficulty =
     does: (kind: DeedKind, item: string, words: string) => reply(() => stand.does(npcId, kind, item, words)),
   }
 }
-const lines = () => screen.queryByRole('list')
-const offered = () => within(lines()!).getAllByRole('button').map(button => button.textContent)
+const lines = () => screen.queryByRole('list', { name: 'You could say' })
+/** What the talk is about: its first line, over everything that is said. */
+const scene = () => document.querySelector('.talk-scene')!
+/** Each thing that the last message has brought about. */
+const news = () => [...document.querySelectorAll('.talk-news')].map(line => line.textContent)
+/** And without the brambles, which every understood message moves. */
+const deeds = () => [...document.querySelectorAll('.talk-news:not(.talk-charge)')].map(line => line.textContent)
+const offered = () => [...lines()!.children].map(line => line.textContent)
+/** Takes one of the lines for the next message. */
+const take = (nth: number) => fireEvent.click(within(lines()!).getAllByRole('button', { name: /^Say: / })[nth])
+/** What goes along with it, to be shown under it. */
+const about = (meaning: string) => expect.objectContaining({ meaning })
 const pictured = () => [...lines()!.querySelectorAll('[data-pictured]')].map(line => line.textContent)
 const hostOf = (npcId: string) => stand.snapshot.villages[0].npcs.find(npc => npc.id === npcId)!
-/** The buttons for these phrases: the word, what it means, and what comes with it. */
+/** What these phrases look like: the word, what it means, and what comes with it. */
 const labels = (ids: readonly string[], more = '') => ids.map(id => phrases.phrase(id)!).map(({ text, meaning }) => text + meaning + more)
 const { coins_per_goodbye: BYE, coins_per_gift: GIFT } = policy.economy_rewards
 /** What there is to say once nothing more has to be said. */
@@ -68,17 +88,24 @@ const LOST = labels(['dont-understand'])
 /** The button that opens the first words. */
 const BOOK = ''
 
+/** The goodbye, over the answer. */
+const leaving = () => document.querySelector('.talk-leaving[role=status]')
+
 describe('a conversation in the village', () => {
-  it('says who it is with and what it is about, and nothing else once all places are open', async () => {
+  it('says who it is with and how hard it is in one row, and what it is about over everything that is said', async () => {
     const { reply } = await talk(GUIDE, { tiers: { cafe: 1, workshop: 1, garden: 1 } })
-    const top = () => screen.getByRole('banner').textContent
-    const said = `${nameOf('guide')}${nameOf('guide')} has never met a skeleton.`
-    expect(top()).toBe(said)
-    await reply()
-    expect(top()).toBe(said)
+    const top = screen.getByRole('banner')
+    expect(top).toHaveClass('one-row')
+    for (const nth of [0, 1]) {
+      if (nth) await reply()
+      expect(top.querySelector('.talk-name')).toHaveTextContent(new RegExp(`^${nameOf('guide')}$`))
+      expect(top.querySelector('.talk-tools')).toHaveTextContent('Absolute zero')
+      expect(top).not.toHaveTextContent('skeleton')
+      expect(scene()).toHaveTextContent(new RegExp(`^${nameOf('guide')} has never met a skeleton\\.$`))
+    }
   })
 
-  it('shows dynamic wilderness traveler scene titles in the talk header without crashing', async () => {
+  it('shows what a traveler out in the wild is about without crashing', async () => {
     stand = createWorldStandIn({ villages: ['oaxaca-valley'] })
     const wildSnapshot = () => {
       const snap = structuredClone(stand.snapshot)
@@ -100,8 +127,9 @@ describe('a conversation in the village', () => {
     await loadLanguages()
     await useWorldStore.getState().load()
     await act(async () => { await useWorldStore.getState().talkTo('village-1', KEEPER, { inside: false, errand: null, difficulty: null }) })
-    render(<I18nProvider locale="english"><TalkHead replies={0} moment={QUIET} tools={null} whole={false} expanded={false} onExpand={vi.fn()} onLeave={vi.fn()} /></I18nProvider>)
-    expect(screen.getByRole('banner')).toHaveTextContent('Paco is swaying in a brightly striped hammock.')
+    render(<I18nProvider locale="english"><TalkStage replies={0} said={null}><TalkHead replies={0} moment={QUIET} tools={null} whole={false} expanded={false} onExpand={vi.fn()} onLeave={vi.fn()} /><TalkScene whole={false} /></TalkStage></I18nProvider>)
+    expect(screen.getByRole('banner')).toHaveTextContent('Paco')
+    expect(scene()).toHaveTextContent('Paco is swaying in a brightly striped hammock.')
   })
 
   it('shows on a phone what they are talking about, because the room is out of sight there', async () => {
@@ -112,7 +140,7 @@ describe('a conversation in the village', () => {
       for (let said = 0; said < policy.visits.replies; said += 1) stand.understand(KEEPER)
     }
     await talk(KEEPER, { inside: true, before })
-    expect(screen.getByRole('banner')).toHaveTextContent('A box has come')
+    expect(scene()).toHaveTextContent('A box has come')
     expect(box()).not.toBeInTheDocument()
     cleanup()
     const { reply } = await talk(KEEPER, { inside: true, before, whole: true })
@@ -120,16 +148,19 @@ describe('a conversation in the village', () => {
     for (let said = 0; said <= policy.visits.replies; said += 1) { expect(box()).toBeInTheDocument(); await reply() }
   })
 
-  it('is over after the last thing somebody had to say', async () => {
-    const { reply, onLeave, onWrite } = await talk(GUIDE)
+  it('goes on after their story, and has the words for a goodbye among the others then', async () => {
+    const { reply, onLeave, onWrite, hears } = await talk(GUIDE)
     for (let said = 1; said <= policy.visits.guide_replies; said += 1) {
+      hears('¿Y qué más?')
       expect(offered()).not.toEqual(expect.arrayContaining(goodbyes))
       await reply()
     }
-    // What is left is to say goodbye, and saying it is up to the learner.
-    expect(offered()).toEqual([...goodbyes, BOOK])
-    fireEvent.click(within(lines()!).getAllByRole('button')[0])
-    expect(onWrite).toHaveBeenCalledExactlyOnceWith('Adiós', true)
+    // Nobody but the learner says that it is over. Until then there is something to answer.
+    hears('¿Te gusta la plaza?')
+    const answers = labels(hostOf(GUIDE).talk.onward)
+    expect(offered()).toEqual([...answers, ...LOST, ...goodbyes, BOOK])
+    take(answers.length + LOST.length)
+    expect(onWrite).toHaveBeenCalledExactlyOnceWith('Adiós', true, about('Goodbye'))
     expect(onLeave).not.toHaveBeenCalled()
   })
 
@@ -148,26 +179,52 @@ describe('a conversation in the village', () => {
     hears('¿Hablas español?')
     const open = () => { fireEvent.click(screen.getByRole('button', { name: 'First words' })); return screen.getByRole('dialog', { name: 'First words' }) }
     const words = open()
-    fireEvent.click(within(words).getByRole('button', { name: /^Mucho gusto/ }))
-    expect(onWrite).toHaveBeenLastCalledWith('Mucho gusto', true)
+    fireEvent.click(within(words).getByRole('button', { name: 'Say: Mucho gusto' }))
+    expect(onWrite).toHaveBeenLastCalledWith('Mucho gusto', true, about('Nice to meet you'))
     expect(words).not.toBeInTheDocument()
     // A line with a word missing at its end leaves the learner to finish it.
-    fireEvent.click(within(open()).getByRole('button', { name: /^Me llamo/ }))
-    expect(onWrite).toHaveBeenLastCalledWith('Me llamo …', false)
+    fireEvent.click(within(open()).getByRole('button', { name: /^Say: Me llamo/ }))
+    expect(onWrite).toHaveBeenLastCalledWith('Me llamo …', false, about('My name is …'))
   })
 })
 
 describe('what the learner could say', () => {
+  it('waits behind its key until somebody asks for it, and is put away again with the same key', async () => {
+    const key = () => screen.queryByRole('button', { name: 'Ideas' }), help = () => screen.queryByRole('button', { name: 'Meanings' })
+    const { hears } = await talk(GUIDE, { ideas: false })
+    // There is nothing to unfold until somebody has said something.
+    expect(key()).toBeNull()
+    hears('¡Ay, un esqueleto! ¿Hablas español?')
+    expect(key()).toHaveAttribute('aria-expanded', 'false')
+    expect([lines(), help()]).toEqual([null, null])
+    fireEvent.click(key()!)
+    expect(offered()).toEqual([...labels(['yes', 'a-little', 'no']), ...LOST, BOOK])
+    // What stands with each line can be switched as long as there are lines.
+    expect(help()).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('skellyspeak:line-help')!)).toMatchObject({ ideas: true })
+    fireEvent.click(key()!)
+    expect([lines(), help()]).toEqual([null, null])
+  })
+
+  it('is there without asking when it is what they came for, and only then', async () => {
+    const shop = await talk(KEEPER, { inside: true, errand: { kind: 'ask', item: LOAF.id }, coins: 200, ideas: false })
+    shop.hears('¡Hola! ¿Qué busca?')
+    expect(offered()).toEqual([expect.stringContaining(`Ask for it: ${LOAF.label}`)])
+    cleanup()
+    const { hears, reply } = await talk(GUIDE, { ideas: false })
+    for (let said = 1; said <= policy.visits.guide_replies; said += 1) { hears('¿Y qué más?'); expect(lines()).toBeNull(); await reply() }
+    expect(lines()).toBeNull()
+  })
+
   it('answers what was just asked, whoever wrote it, and goes along with the talk', async () => {
     const { hears, reply, onWrite } = await talk(GUIDE)
     const answers = () => hostOf(GUIDE).talk.answers
-    // It keeps its place until then, so that nothing jumps.
-    expect(lines()!.closest('[data-waiting]')).not.toBeNull()
+    // Until somebody has said something there is nothing to answer, and the row belongs to what the AI is at.
+    expect(lines()).toBeNull()
     hears('¡Ay, un esqueleto! ¿Hablas español?')
-    expect(lines()!.closest('[data-waiting]')).toBeNull()
     expect(offered()).toEqual([...labels(['yes', 'a-little', 'no']), ...LOST, BOOK])
-    fireEvent.click(within(lines()!).getAllByRole('button')[0])
-    expect(onWrite).toHaveBeenCalledExactlyOnceWith('Sí', true)
+    take(0)
+    expect(onWrite).toHaveBeenCalledExactlyOnceWith('Sí', true, about('Yes'))
     await reply()
     hears('Me llamo Itzel. ¿Y tú?')
     expect(answers()).toContain('my-name')
@@ -183,20 +240,19 @@ describe('what the learner could say', () => {
 
   it('shows what was decided until the learner says something else, whenever it is known', async () => {
     const { says, reply } = await talk(KEEPER)
-    const news = () => screen.queryByText('New in the village')
     await reply()
-    expect(news()).not.toBeInTheDocument()
+    expect(news()).not.toContain('New in the village')
     // The village can know of it before the answer is on the screen.
     says()
     stand.decide(KEEPER, 'blue')
     await act(async () => { await useWorldStore.getState().refresh() })
-    expect(news()).toBeInTheDocument()
+    expect(news()).toContain('New in the village')
     await reply()
-    expect(news()).toBeInTheDocument()
+    expect(news()).toContain('New in the village')
     says()
-    expect(news()).not.toBeInTheDocument()
+    expect(news()).not.toContain('New in the village')
     await reply()
-    expect(news()).not.toBeInTheDocument()
+    expect(news()).not.toContain('New in the village')
   })
 
   it('is their own business from the middle levels on', async () => {
@@ -211,28 +267,27 @@ describe('over the thorns', () => {
   const marks = (name: string) => screen.getByRole('banner').querySelectorAll(`[data-mark=${name}]`).length
 
   it('one lets go with every reply they understand, for as long as it takes', async () => {
-    const { reply, onWrite } = await talk(DIEGO)
-    expect(screen.getByRole('banner')).toHaveTextContent(`${nameOf('barista')} is stuck in the café.`)
+    const { reply, onWrite, hears } = await talk(DIEGO)
+    expect(scene()).toHaveTextContent(`${nameOf('barista')} is stuck in front of the café.`)
     for (let gone = 0; gone < thorns; gone += 1) {
       expect([marks('bloom'), marks('thorn')]).toEqual([gone, thorns - gone])
       expect(screen.getByRole('button', { name: `Brambles: ${gone} of ${thorns} patches gone` })).toBeInTheDocument()
+      hears('¿Quién es?')
       expect(offered()).not.toEqual(expect.arrayContaining(goodbyes))
       await reply()
     }
     // Then they are free: the hedge stays fully bloomed in the header with a ready-to-clear status.
     expect([marks('bloom'), marks('thorn')]).toEqual([thorns, 0])
-    expect(screen.getByRole('banner')).toHaveTextContent(`${nameOf('barista')} is stuck in the café.`)
-    expect(screen.getByText(`${templates.location_archetypes.find(place => place.id === 'cafe')!.tiers[0].name} is ready to open.`)).toBeInTheDocument()
-    expect(screen.getByText('Close the chat to push back the brambles.')).toBeInTheDocument()
-    expect(screen.getByText(`The brambles let go of ${nameOf('barista')}.`)).toBeInTheDocument()
+    expect(scene()).toHaveTextContent(`${nameOf('barista')} is stuck in front of the café.`)
+    expect(news()).toEqual([`${templates.location_archetypes.find(place => place.id === 'cafe')!.tiers[0].name} is ready to open.`, `The brambles let go of ${nameOf('barista')}.`])
     // Something to say to that, which lets them say what it is like.
-    const relief = screen.getByRole('button', { name: /^¡Felicidades!/ })
+    const relief = screen.getByRole('button', { name: 'Say: ¡Felicidades!' })
     fireEvent.click(relief)
-    expect(onWrite).toHaveBeenCalledExactlyOnceWith('¡Felicidades!', true)
+    expect(onWrite).toHaveBeenCalledExactlyOnceWith('¡Felicidades!', true, about('Congratulations'))
     expect(offered()).toEqual(expect.arrayContaining(goodbyes))
     await reply()
     expect(relief).not.toBeInTheDocument()
-    expect(offered()).toEqual([...goodbyes, BOOK])
+    expect(offered().slice(-goodbyes.length - 1)).toEqual([...goodbyes, BOOK])
   })
 
   it('shows and charges bramble progress across buildings when guide replies spill over', async () => {
@@ -242,12 +297,10 @@ describe('over the thorns', () => {
     expect([marks('bloom'), marks('thorn')]).toEqual([0, plaza.thorns])
     await reply()
     expect([marks('bloom'), marks('thorn')]).toEqual([1, plaza.thorns - 1])
-    expect(screen.getByText(`Brambles loosened: ${plaza.tiers[0].name} (1/${plaza.thorns})`)).toBeInTheDocument()
-    expect(screen.getByText('+1 charged')).toBeInTheDocument()
+    expect(news()).toEqual([`${plaza.tiers[0].name}: 1 of ${plaza.thorns} brambles gone`])
     // Second reply spills over to the next closed building once the square reaches `left_for_their_own_talk`.
     await reply()
-    expect(screen.getByText(`Brambles loosened: ${shop.tiers[0].name} (1/${shop.thorns})`)).toBeInTheDocument()
-    expect(screen.getByText('+2 charged')).toBeInTheDocument()
+    expect(news()).toEqual([`${shop.tiers[0].name}: 1 of ${shop.thorns} brambles gone`])
   })
 
   it('is no matter once every place in the village is open', async () => {
@@ -265,11 +318,12 @@ describe('in the shop', () => {
     hears('¡Hola! ¿Qué busca?')
     const shelf = templates.shop_items.filter(item => item.required_shop_tier === 1)
     const sentences = [LOAF, ...shelf.filter(item => item !== LOAF)].map(item => asking(phrasebook, 'spanish', 'spanish-mexico', item.id)!.text)
-    expect(pictured().map(line => sentences.findIndex(sentence => line!.startsWith(sentence)))).toEqual(sentences.map((_, nth) => nth))
+    // What answers the question itself comes after that, and can have a picture as well.
+    expect(pictured().slice(0, sentences.length).map(line => sentences.findIndex(sentence => line!.startsWith(sentence)))).toEqual(sentences.map((_, nth) => nth))
     // What it costs for whoever asks is on it.
     expect(pictured()[1]).toMatch(new RegExp(`${askingPrice(policy, shelf.find(item => item !== LOAF)!.base_cost)}$`))
-    fireEvent.click(within(lines()!).getAllByRole('button')[0])
-    expect(onWrite).toHaveBeenCalledExactlyOnceWith(text, true)
+    take(0)
+    expect(onWrite).toHaveBeenCalledExactlyOnceWith(text, true, about(`Ask for it: ${LOAF.label}`))
   })
 
   it('whoever has heard the price takes it or leaves it, and has it once they have said so', async () => {
@@ -279,12 +333,13 @@ describe('in the shop', () => {
     hears(`El pan cuesta ${price} monedas. ¿Lo quiere?`)
     expect(offered()).toEqual([...labels(phrasebook.suggestions.buying), ...LOST, BOOK])
     // Nothing has changed hands yet.
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
-    fireEvent.click(within(lines()!).getAllByRole('button')[1])
-    expect(onWrite).toHaveBeenLastCalledWith('Me lo llevo', true)
+    expect(news().filter(line => line!.includes('bag'))).toEqual([])
+    take(1)
+    expect(onWrite).toHaveBeenLastCalledWith('Me lo llevo', true, about('I’ll take it'))
     await does('purchase', LOAF.id, 'Me lo llevo')
-    expect(screen.getByRole('status')).toHaveTextContent(`In your bag: ${LOAF.label}-${price}`)
+    expect(news()).toContain(`In your bag: ${LOAF.label}-${price}`)
     // What they came for is done.
+    hears('Aquí tiene.')
     expect(offered().filter(line => line!.startsWith(text))).toHaveLength(1)
   })
 })
@@ -295,17 +350,17 @@ describe('in the café', () => {
 
   it('what is asked for is put down in front of them, for coins or without', async () => {
     const { does, hears } = await talk(DIEGO, { inside: true, tiers: { cafe: 1 }, coins: coffee.price })
-    expect(screen.getByRole('banner')).toHaveTextContent('is waiting for your order.')
+    expect(scene()).toHaveTextContent('is waiting for your order.')
     hears('¡Hola! ¿Café, té o chocolate?')
     expect(pictured()).toEqual(menu.map(({ phrase, price }) => labels([phrase])[0] + price))
     await does('order', coffee.phrase, 'Un café')
-    expect(screen.getByRole('status')).toHaveTextContent(`In front of you: Coffee-${coffee.price}`)
+    expect(deeds()).toEqual([`In front of you: Coffee-${coffee.price}`])
     // A visit pays, so that there is something to spend again.
     act(() => useWorldStore.getState().endVisit())
     cleanup()
     const poor = await talk(DIEGO, { inside: true, tiers: { cafe: 1 }, coins: -policy.economy_rewards.coins_per_message.typed })
     await poor.does('order', coffee.phrase, 'Un café')
-    expect(screen.getByRole('status')).toHaveTextContent('In front of you: CoffeeOn the house')
+    expect(deeds()).toEqual(['In front of you: CoffeeOn the house'])
   })
 })
 
@@ -318,13 +373,13 @@ describe('something from the bag', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Offer something from your bag' }))
     const bag = screen.getByRole('dialog', { name: 'In your bag' })
     // Two of a kind are one line.
-    const [offer, ...others] = within(bag).getAllByRole('button').filter(button => button.classList.contains('talk-line'))
+    const [offer, ...others] = within(bag).getAllByRole('button', { name: /^Say: / })
     expect(others).toEqual([])
     fireEvent.click(offer)
-    expect(onWrite).toHaveBeenCalledExactlyOnceWith(text, true)
+    expect(onWrite).toHaveBeenCalledExactlyOnceWith(text, true, about(LOAF.label))
     expect(bag).not.toBeInTheDocument()
     await does('gift', LOAF.id, 'un pan')
-    expect(screen.getByRole('status')).toHaveTextContent(`You gave away: ${LOAF.label}+${GIFT}`)
+    expect(news()).toContain(`You gave away: ${LOAF.label}+${GIFT}`)
   })
 
   it('leads the lines when it is what they came for, until it has been handed over', async () => {
@@ -332,8 +387,10 @@ describe('something from the bag', () => {
     hears('¡Hola!')
     expect(offered()[0]).toBe(`${text}Offer it: ${LOAF.label}`)
     await reply()
+    hears('¿Qué tal?')
     expect(offered()[0]).toBe(`${text}Offer it: ${LOAF.label}`)
     await does('gift', LOAF.id, 'un pan')
+    hears('¡Gracias!')
     expect(lines()).not.toBeInTheDocument()
   })
 
@@ -348,24 +405,28 @@ describe('what is news', () => {
   it('is the last thing that came true, whatever it was', async () => {
     const { does, reply } = await talk(KEEPER, { bag: [LOAF.id] })
     await does('gift', LOAF.id, 'un pan')
-    expect(screen.getByRole('status')).toHaveTextContent('You gave away')
+    expect(news().at(-1)).toContain('You gave away')
     await reply(() => stand.decide(KEEPER, 'blue'))
-    expect(screen.getByRole('status')).toHaveTextContent('New in the village')
+    expect(news().at(-1)).toBe('New in the village')
+    expect(news().join()).not.toContain('You gave away')
+    // It is read aloud as soon as it is there.
+    expect(document.querySelector('.talk-done')).toHaveAttribute('role', 'status')
   })
 
   it('is everything that one message has brought about, in its order', async () => {
     const { reply } = await talk(DIEGO, { inside: true, tiers: { cafe: 1 }, bag: [LOAF.id] })
     await reply(() => { stand.does(DIEGO, 'order', 'coffee', 'un café'); stand.does(DIEGO, 'order', 'bread', 'y pan') })
-    expect(screen.getAllByRole('status').map(news => news.textContent)).toEqual([expect.stringContaining('Coffee'), expect.stringContaining('Bread')])
+    expect(deeds()).toEqual([expect.stringContaining('Coffee'), expect.stringContaining('Bread')])
     // A goodbye takes nothing away from it.
     await reply(() => { stand.does(DIEGO, 'gift', LOAF.id, 'un pan para ti'); stand.does(DIEGO, 'goodbye', '', 'Adiós') })
-    expect(screen.getAllByRole('status').map(news => news.textContent)).toEqual([expect.stringContaining('You gave away'), expect.stringMatching(/^Adiós/)])
+    expect(deeds()).toEqual([expect.stringContaining('You gave away')])
+    expect(leaving()).toHaveTextContent(/^Adiós/)
   })
 
   it('is nothing that was there when the talk went on', async () => {
     const before = () => { stand.does(GUIDE, 'gift', LOAF.id, 'un pan') }
     await talk(GUIDE, { bag: [LOAF.id], before })
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(news()).toEqual([])
   })
 })
 
@@ -379,7 +440,7 @@ describe('saying goodbye', () => {
     await reply()
     await does('goodbye', '', '¡Adiós')
     hears('¡Adiós! ¡Hasta mañana!', 'speaking')
-    expect(screen.getByRole('status')).toHaveTextContent(`¡Adiós+${BYE}`)
+    expect(leaving()).toHaveTextContent(`¡Adiós+${BYE}`)
     expect(lines()).not.toBeInTheDocument()
     // They are heard out first.
     later(2 * PARTING_MS)
@@ -396,24 +457,25 @@ describe('saying goodbye', () => {
     await reply()
     await does('goodbye', '', 'Adiós')
     hears('¡Adiós!')
-    fireEvent.click(screen.getByRole('button', { name: 'Stay a little longer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Keep talking' }))
     later(2 * PARTING_MS)
     expect(onLeave).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: 'Leave' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'End conversation' })).toBeInTheDocument()
     says()
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(leaving()).toBeNull()
     await reply()
     hears('¿Sí?')
-    // It is over all the same, and nobody asks them anything new.
-    expect(offered()).toEqual([...labels(phrasebook.suggestions.leaving), BOOK])
+    // They can answer that, or take leave once more.
+    const leave = labels(phrasebook.suggestions.leaving)
+    expect(offered().slice(-leave.length - 1)).toEqual([...leave, BOOK])
     await does('goodbye', '', 'Adiós')
-    expect(screen.getByRole('status')).toHaveTextContent(/^Adiós(?!.*\+)/)
+    expect(leaving()).toHaveTextContent(/^Adiós(?!.*\+)/)
   })
 
   it('is no more than a word to somebody who has only just been greeted', async () => {
     const { does } = await talk(GUIDE)
     await does('goodbye', '', 'Adiós')
-    expect(screen.getByRole('status')).toHaveTextContent(/^Adiós(?!.*\+)/)
+    expect(leaving()).toHaveTextContent(/^Adiós(?!.*\+)/)
   })
 })
 

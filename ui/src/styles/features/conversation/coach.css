@@ -145,8 +145,6 @@
 
 .edit-feedback .coach-remark { font-size: var(--type-ui); }
 
-.coach-fixed { color: var(--success-ink); }
-
 /* Coaching uses compact phrases and the conversation's interactive reading blocks. */
 .coach-card blockquote { justify-self: start; margin: 0; padding: 0 var(--space-4); border-radius: var(--radius-sm); font-family: var(--font-serif); font-size: calc(var(--type-reading) * var(--reading-scale)); color: var(--ink); background: var(--warning-tint); }
 .coach-card-help blockquote { color: var(--warning-ink); }
@@ -158,8 +156,6 @@
 
 /* The coach's overall read on the message leads, above the details, on its
    own card so it stands apart from the recessed coach surface. */
-.coach-verdict { padding: var(--space-5) var(--space-7); border: var(--border-width) solid var(--coach-line); border-radius: var(--radius-lg); background: var(--sheet); box-shadow: var(--shadow-sm); }
-.coach-verdict .md-p { font-size: calc(var(--type-body) * var(--reading-scale)); color: var(--ink); line-height: var(--leading-normal); }
 
 .coach-assessment { display: grid; gap: var(--space-6); }
 /* Judgments share label/value columns; their optional evidence spans both. */
@@ -175,7 +171,6 @@
 /* Grammar and partner understanding as two separate tiles (ConversationFeedbackCard):
    the choice in its status colour, the saved distribution as a bar, and what the
    choice means in general. The colour always accompanies the word. */
-.coach-assessment-note { margin: var(--space-6) 0 0; color: var(--ink-3); font-size: var(--type-ui); }
 .coach-scores[data-layout=judgments] { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-6); }
 .coach-scores[data-layout=judgments] > .coach-score { grid-column: auto; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); padding: var(--space-6) var(--space-7); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-lg); background: var(--sheet); }
 .coach-scores[data-layout=judgments] > .coach-score > span:first-child { color: var(--ink-2); font-size: var(--type-ui); }
@@ -198,13 +193,6 @@
 .coach-meter[data-level=low] > [data-on=true] { background: var(--danger-ink); }
 .coach-meter[data-level=partial] > [data-on=true] { background: var(--warning-line); }
 .coach-meter[data-level=strong] > [data-on=true] { background: var(--success-ink); }
-
-.coach-wording { display: grid; gap: var(--space-3); }
-.coach-wording > span { font-size: var(--type-ui); font-weight: var(--weight-semibold); color: var(--ink-2); }
-.coach-wording ul { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.coach-wording li { padding: 0 var(--space-4); border-radius: var(--radius-sm); font-size: var(--type-ui); line-height: var(--leading-relaxed); }
-.coach-wording[data-kind=target] li { background: var(--success-tint); color: var(--success-ink); }
-.coach-wording[data-kind=native] li { background: var(--warning-tint); color: var(--warning-ink); }
 .live-coach-review { display: grid; gap: var(--space-6); }
 .live-coach-review > h3 { margin: 0; color: var(--interaction-ink); font-size: var(--type-body); }
 .live-coach-review > .detail-action, .live-coach-fix { justify-self: start; }

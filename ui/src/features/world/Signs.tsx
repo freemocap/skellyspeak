@@ -23,7 +23,7 @@ export function Friendship({ npc, name, policy }: { npc: VillageNpcView; name: s
   const points = (count: number) => tr.number(count, { signDisplay: 'always' })
   return <Sign label={tr('Friendship: {count} hearts', { count: npc.hearts })} title={tr('Your friendship with {name}', { name })} sign={<Hearts level={npc.hearts} />}>
     <Towards share={towards / heart}>{tr('{done} of {total} points to the next heart', { done: towards, total: heart })}</Towards>
-    <span>{tr('A reply they understand: {reply}. A finished visit: {visit}. Presents count too.', { reply: points(reply), visit: points(visit) })}</span>
+    <span>{tr('Reply understood {reply}, visit {visit}, presents too', { reply: points(reply), visit: points(visit) })}</span>
   </Sign>
 }
 
@@ -45,8 +45,8 @@ export function ThornsLeft({ village, npc, place: target, name, catalog, hedge =
   const label = tr('Brambles: {gone} of {all} patches gone', { gone, all })
   return <Sign label={label} title={tr('Babel brambles around: {place}', { place: tr(tierOf(archetypeOf(catalog, place.archetypeId), 1).name) })} sign={hedge ? <Hedge gone={gone} all={all} loose={village.loosened > 0} /> : <Patches gone={gone} all={all} />}>
     <Towards share={gone / all}>{label}</Towards>
-    <span>{tr('Every reply {name} understands makes one more patch let go.', { name })}</span>
-    {village.loosened > 0 && <span>{tr('The line you picked has loosened the next one. Another answer lets it go.')}</span>}
+    <span>{tr('Each reply {name} understands clears one.', { name })}</span>
+    {village.loosened > 0 && <span>{tr('The next one is loose: one more answer.')}</span>}
   </Sign>
 }
 

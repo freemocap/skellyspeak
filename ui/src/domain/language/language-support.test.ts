@@ -7,12 +7,12 @@ const tr = (key: string, vars?: Record<string, string | number>) => t('english',
 const support = (change: Partial<LanguageSupport>): LanguageSupport => ({ level: 'full', hears: 'well', misheard: 2.8, speaks: true, writes: true, ...change })
 
 it.each([
-  [support({}), 'Full support', 'The app hears you well: about 3 of 100 words come out wrong.', 'It reads aloud.'],
+  [support({}), 'Full support', 'Hears you well: about 3 of 100 words wrong', 'It reads aloud.'],
   // Nobody is told that nothing at all goes wrong.
-  [support({ misheard: 0.2 }), 'Full support', 'The app hears you well: about 1 of 100 words come out wrong.', 'It reads aloud.'],
-  [support({ level: 'partial', hears: 'unrated', misheard: null }), 'Partial support', 'The app hears you. Nobody has published how well.', 'It reads aloud.'],
-  [support({ level: 'text', hears: 'no', misheard: null, speaks: false }), 'Text only', 'The app does not hear this language. You type, build or pick your answers.', 'There is no voice that reads aloud.'],
-  [support({ level: 'unsupported', hears: 'no', misheard: null, speaks: false, writes: false }), 'Not supported', 'The app does not hear this language. You type, build or pick your answers.', 'There is no voice that reads aloud.'],
+  [support({ misheard: 0.2 }), 'Full support', 'Hears you well: about 1 of 100 words wrong', 'It reads aloud.'],
+  [support({ level: 'partial', hears: 'unrated', misheard: null }), 'Partial support', 'Hears you. No published figures.', 'It reads aloud.'],
+  [support({ level: 'text', hears: 'no', misheard: null, speaks: false }), 'Text only', 'Does not hear this language. Type, build or pick.', 'There is no voice that reads aloud.'],
+  [support({ level: 'unsupported', hears: 'no', misheard: null, speaks: false, writes: false }), 'Not supported', 'Does not hear this language. Type, build or pick.', 'There is no voice that reads aloud.'],
 ])('says what works in a language', (known, level, hearing, voice) => {
   expect([supportLevel(tr, known), hearingLine(tr, known), voiceLine(tr, known)]).toEqual([level, hearing, voice])
 })

@@ -43,8 +43,8 @@ it('listens before any sound arrives', () => {
 it('turns to Quiet and announces it after sustained silence', () => {
   const { container } = render(lamp({ phase: 'recording', health: { signal: 'quiet', level: 0.02, detected: true } }))
   expect(container.querySelector('.voice-lamp')).toHaveAttribute('data-tone', 'quiet')
-  expect(screen.getByRole('button', { name: 'Very little sound is reaching this microphone. Check mute or move closer.' })).toHaveTextContent('Quiet')
-  expect(container.querySelector('.voice-lamp-announce')).toHaveTextContent('Very little sound is reaching this microphone. Check mute or move closer.')
+  expect(screen.getByRole('button', { name: 'Very quiet. Check mute, or move closer.' })).toHaveTextContent('Quiet')
+  expect(container.querySelector('.voice-lamp-announce')).toHaveTextContent('Very quiet. Check mute, or move closer.')
 })
 
 it('turns to Stopped when samples stop arriving', () => {
@@ -56,10 +56,10 @@ it('turns to Stopped when samples stop arriving', () => {
 it('says Not connected while the saved device is absent, with the reason in the tooltip', () => {
   const { container } = render(lamp({ presence: { state: 'missing', label: 'USB headset', detail: 'The device is in use.' } }))
   expect(container.querySelector('.voice-lamp')).toHaveAttribute('data-tone', 'missing')
-  const button = screen.getByRole('button', { name: 'This microphone is not connected. Choose another in Recording settings.' })
+  const button = screen.getByRole('button', { name: 'Not connected. Choose another microphone.' })
   expect(button).toHaveTextContent('Not connected')
-  expect(button).toHaveAttribute('title', 'USB headset · This microphone is not connected. Choose another in Recording settings. · The device is in use.')
-  expect(container.querySelector('.voice-lamp-announce')).toHaveTextContent('This microphone is not connected.')
+  expect(button).toHaveAttribute('title', 'USB headset · Not connected. Choose another microphone. · The device is in use.')
+  expect(container.querySelector('.voice-lamp-announce')).toHaveTextContent('Not connected. Choose another microphone.')
 })
 
 it('lets a live recording outrank a stale missing device', () => {

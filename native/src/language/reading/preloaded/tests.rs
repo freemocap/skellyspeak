@@ -4,7 +4,10 @@ use super::*;
 fn every_bundled_entry_is_available_without_provider_execution() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::open(&dir.path().join("workspace")).unwrap();
-    for (_, json) in BUNDLED {
+    for json in BUNDLED
+        .iter()
+        .map(|name| crate::configuration::built_in(name).unwrap())
+    {
         let package: Package = serde_json::from_str(json).unwrap();
         for entry in package.entries {
             let query = SavedGlossQuery {

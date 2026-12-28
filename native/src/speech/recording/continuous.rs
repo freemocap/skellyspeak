@@ -22,6 +22,8 @@ pub struct ListeningTake {
     pub cut_seconds: f64,
     pub state: ListeningTakeState,
     pub failure: Option<AppError>,
+    /// What was understood, once it was.
+    pub text: Option<String>,
 }
 #[derive(Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -355,8 +357,11 @@ async fn listen(state: Arc<Application>, session: Arc<Session>, id: String) {
                         ListeningTakeState::Failed
                     };
                     take.failure = result.as_ref().err().cloned();
+                    take.text = result.as_ref().ok().map(|result| result.text.clone());
                 }
             }
+            // Whoever waits for it asks now, and not when their next look is due.
+            consumer_state.announce("take-finished", recording_id);
             if let Err(error) = result {
                 consumer_session.error(error);
             }
@@ -553,6 +558,7 @@ async fn listen(state: Arc<Application>, session: Arc<Session>, id: String) {
                 cut_seconds: clip.cut_seconds,
                 state: ListeningTakeState::Queued,
                 failure: None,
+                text: None,
             });
             status.queued += 1;
             accepted += 1;

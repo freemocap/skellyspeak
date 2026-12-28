@@ -19,6 +19,9 @@ from server.tests.accounting.test_quota import FakeDb
 @pytest_asyncio.fixture
 async def proxy(ledger: FakeDb, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[httpx.AsyncClient]:
     monkeypatch.setattr(main, "db", ledger)
+    # Whoever asks for a group is let in together with it, so there the account itself has to be on record.
+    main.app.dependency_overrides[main.signed_in] = lambda: main.Session("learner", 0)
+    ledger.store["users/learner"] = {"token_version": 0}
     main.app.dependency_overrides[main.current_user] = lambda: quota.Principal(
         user_id="learner", daily_limit=500_000, overridden=False)
     main.app.dependency_overrides[main.diagnostic_user] = main.app.dependency_overrides[main.current_user]
@@ -57,8 +60,9 @@ async def test_account_response_contract(proxy: httpx.AsyncClient) -> None:
 async def test_rejected_routing_never_reserves(proxy: httpx.AsyncClient, ledger: FakeDb) -> None:
     payload = request(stream=False)
     payload["models"] = ["unpriced/model"]
+    before = dict(ledger.store)
     assert (await proxy.post("/v1/chat/completions", json=payload)).status_code == 400
-    assert ledger.store == {}
+    assert ledger.store == before
 
 
 @pytest.mark.asyncio

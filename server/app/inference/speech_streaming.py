@@ -11,7 +11,31 @@ from server.app.diagnostics.provider_errors import sanitize
 MEDIA_TYPE = 'application/x-ndjson'
 
 
-def response(execute, slots, private):
+class Spoken(StreamingResponse):
+    """The money for it is set aside already. Whoever asks the provider settles that; if it never comes to it, because
+    the listener has gone, the money is given back here."""
+
+    def __init__(self, body, give_back):
+        super().__init__(body, media_type=MEDIA_TYPE, headers={'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no'})
+        self.asked = False
+        self.over = False
+        self.give_back = give_back
+
+    def ask(self):
+        """Whether the provider may still be asked. From then on the money is no concern of this answer."""
+        self.asked = not self.over
+        return self.asked
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self.over = True
+            if not self.asked:
+                await self.give_back()
+
+
+def response(execute, slots, private, give_back):
     async def body():
         queue = asyncio.Queue(maxsize=2)
         sequence = 0
@@ -26,6 +50,8 @@ def response(execute, slots, private):
             try:
                 async with slots:
                     await emit({'type': 'start', 'format': 'pcm_s16le', 'sample_rate': 24000, 'channels': 1})
+                    if not spoken.ask():
+                        return
                     result, usage = await execute(lambda chunk: emit({'type': 'audio', **chunk}))
                     await emit({'type': 'complete', 'usage': usage})
             except Exception as error:
@@ -55,5 +81,5 @@ def response(execute, slots, private):
             with contextlib.suppress(asyncio.CancelledError):
                 await task
 
-    return StreamingResponse(body(), media_type=MEDIA_TYPE,
-                             headers={'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no'})
+    spoken = Spoken(body(), give_back)
+    return spoken

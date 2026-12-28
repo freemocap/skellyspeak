@@ -34,19 +34,19 @@ it('uses the Cantonese edition for interface text, interpolation and Hong Kong f
   expect(requireUiLocale('cantonese')).toBe('cantonese')
   expect(browserLocale('cantonese')).toBe('yue-Hant-HK')
   expect(t('cantonese', 'Settings')).toBe('設定')
-  expect(t('cantonese', 'Search matches', { count: 2 })).not.toContain('{count}')
+  expect(t('cantonese', 'Fix count', { count: 2 })).not.toContain('{count}')
   expect(t('cantonese', 'Write in {value0}…', { value0: 'English' })).toContain('English')
   expect(formatNumber('cantonese', 1234.5)).toBe(new Intl.NumberFormat('yue-Hant-HK').format(1234.5))
 })
 
 it('selects locale plural categories and requires count', () => {
-  expect(t('german', 'Search matches', { count: 1 })).toBe('1 Ergebnis')
-  expect(t('german', 'Search matches', { count: 2 })).toBe('2 Ergebnisse')
-  expect(t('portuguese', 'Search matches', { count: 2 })).toBe('2 resultados')
-  expect(t('mandarin', 'Search matches', { count: 2 })).toBe('2 个结果')
-  expect(() => t('arabic', 'Search matches')).toThrow('count')
-  expect(() => t('arabic', 'Search matches', { count: NaN })).toThrow('count')
-  for (const count of [0, 1, 2, 3, 11, 100]) expect(t('arabic', 'Search matches', { count })).not.toContain('{count}')
+  expect(t('german', 'Suggestions found', { count: 1 })).toBe('1 Vorschlag')
+  expect(t('german', 'Suggestions found', { count: 2 })).toBe('2 Vorschläge')
+  expect(t('portuguese', 'Suggestions found', { count: 2 })).toBe('2 sugestões')
+  expect(t('mandarin', 'Suggestions found', { count: 2 })).toBe('2 条建议')
+  expect(() => t('arabic', 'Suggestions found')).toThrow('count')
+  expect(() => t('arabic', 'Suggestions found', { count: NaN })).toThrow('count')
+  for (const count of [0, 1, 2, 3, 11, 100]) expect(t('arabic', 'Suggestions found', { count })).not.toContain('{count}')
 })
 
 it('uses authored proper names without requiring a new interface catalog', () => {

@@ -5,31 +5,17 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
-const BUNDLED: &[(&str, &str)] = &[
-    (
-        "reading/preload-pilot.json",
-        include_str!("../../../../content/reading/preload-pilot.json"),
-    ),
-    (
-        "reading/english.json",
-        include_str!("../../../../content/reading/english.json"),
-    ),
-    (
-        "reading/spanish.json",
-        include_str!("../../../../content/reading/spanish.json"),
-    ),
-    (
-        "reading/french.json",
-        include_str!("../../../../content/reading/french.json"),
-    ),
-    (
-        "reading/arabic.json",
-        include_str!("../../../../content/reading/arabic.json"),
-    ),
+/// Among the files that came with the application.
+const BUNDLED: &[&str] = &[
+    "reading/preload-pilot.json",
+    "reading/english.json",
+    "reading/spanish.json",
+    "reading/french.json",
+    "reading/arabic.json",
 ];
 
 pub(crate) fn registered(path: &str) -> bool {
-    BUNDLED.iter().any(|(name, _)| *name == path)
+    BUNDLED.contains(&path)
 }
 
 #[derive(Deserialize, Serialize)]
@@ -144,17 +130,39 @@ fn decode(json: &str) -> Result<Package> {
     Ok(package)
 }
 
+/// What stands before the entries. Reading them takes a hundred times as long.
+fn head(json: &str) -> Option<Package> {
+    let (head, _) = json.split_once("\"entries\"")?;
+    serde_json::from_str(&format!("{head}\"entries\":[]}}")).ok()
+}
+
 pub(crate) fn install_bundled(db: &mut Connection, config: &Registry) -> Result<()> {
+    let packages = BUNDLED
+        .iter()
+        .map(|name| {
+            crate::configuration::built_in(name).ok_or_else(|| invalid("a package is missing."))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let installed = db
+        .prepare("SELECT id,version FROM reading_packages")?
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<HashSet<(String, String)>>>()?;
+    let there = |json: &&str| {
+        head(json).is_some_and(|package| installed.contains(&(package.id, package.version)))
+    };
+    if packages.iter().all(there) {
+        return Ok(());
+    }
     let mut ids = HashSet::new();
     // Validate the complete catalog before replacing any installed package.
-    for (_, json) in BUNDLED {
+    for json in &packages {
         let package = decode(json)?;
         validate(&package, Some(config))?;
         if !ids.insert(package.id) {
             return Err(invalid("duplicate bundled package identity."));
         }
     }
-    for (_, json) in BUNDLED {
+    for json in packages {
         install(db, config, json)?;
     }
     Ok(())

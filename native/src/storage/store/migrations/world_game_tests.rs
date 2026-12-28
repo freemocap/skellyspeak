@@ -398,4 +398,100 @@ fn how_fast_rings_fade_is_added_beside_everything_that_is_there() {
     assert_eq!(kept.map(|table| rows(&db, table)), before);
     let days: i64 = db.query_row(pace, [], |r| r.get(0)).unwrap();
     assert_eq!(days, 7);
+
+    // Speeds for each language are only a new optional preference: not one record changes.
+    let learner = rows(&db, "learner");
+    assert!(
+        run_chain(&mut db, 82, 83, &STEPS[..38], |_| Err(AppError::new(
+            ErrorCode::Storage,
+            "Injected validation failure."
+        )))
+        .is_err()
+    );
+    assert_eq!(version(&db), 82);
+    run_chain(&mut db, 82, 83, &STEPS[..38], v82_ring_pace::validate).unwrap();
+    assert_eq!(rows(&db, "learner"), learner);
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+}
+
+/// Whoever has talked already goes on at the level they were at, and nothing else changes.
+#[test]
+fn where_somebody_stands_is_carried_over_from_their_last_talk() {
+    assert_eq!(
+        include_str!("v84_pacing.sql").replace("\r\n", "\n"),
+        include_str!("../../schemas/pacing.sql").replace("\r\n", "\n")
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = with_coins(&dir.path().join("source"), 67);
+    run_chain(&mut db, 77, 83, &STEPS[..38], v82_ring_pace::validate).unwrap();
+    db.execute_batch(
+        "INSERT INTO personas(id,learner_id,language_id,revision,details)
+         SELECT spoken.value,learner.id,spoken.value,1,'{}' FROM learner,json_each('[\"spanish\",\"arabic\"]') AS spoken;
+         INSERT INTO contacts(id,learner_id,persona_id,archived,revision) SELECT id,learner_id,id,0,1 FROM personas;",
+    )
+    .unwrap();
+    for (id, language, variety, level, spoken) in [
+        ("old", "spanish", "spanish-mexico", "beginner", true),
+        ("new", "spanish", "spanish-spain", "advanced", true),
+        ("empty", "arabic", "arabic-levantine", "fluent", false),
+    ] {
+        db.execute(
+            "INSERT INTO conversations(id,contact_id,language_id,title,archived,revision,last_used)
+             VALUES(?1,?2,?2,'Talk',0,1,(SELECT COALESCE(MAX(last_used),0)+1 FROM conversations))",
+            [id, language],
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO conversation_settings(conversation_id,settings,revision)
+             VALUES(?1,json_object('varietyId',?2,'difficulty',?3),1)",
+            [id, variety, level],
+        )
+        .unwrap();
+        if spoken {
+            db.execute(
+                "INSERT INTO turns(id,conversation_id,state,paused,profile_revision,credential_id,route,model,context)
+                 VALUES(?1,?1,'completed',0,1,'credential','hosted','model','{}')",
+                [id],
+            )
+            .unwrap();
+            db.execute(
+                "INSERT INTO messages(id,conversation_id,turn_id,sequence,role,text) VALUES(?1,?1,?1,1,'user','Hola')",
+                [id],
+            )
+            .unwrap();
+        }
+    }
+    let kept = ["currency_ledger", "learner", "conversations", "messages"];
+    let before = kept.map(|table| rows(&db, table));
+    assert!(
+        run_chain(&mut db, 83, 84, &STEPS[..39], |_| Err(AppError::new(
+            ErrorCode::Storage,
+            "Injected validation failure."
+        )))
+        .is_err()
+    );
+    assert_eq!(version(&db), 83);
+    assert!(db.prepare("SELECT * FROM pacing_moves").is_err());
+    run_chain(&mut db, 83, 84, &STEPS[..39], v84_pacing::validate).unwrap();
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+    let stands: Vec<(String, String, String, u32)> = db
+        .prepare("SELECT language_id,variety_id,side,step FROM pacing_moves ORDER BY sequence")
+        .unwrap()
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    let spanish = |side: &str, step| {
+        (
+            "spanish".to_owned(),
+            "spanish-spain".to_owned(),
+            side.to_owned(),
+            step,
+        )
+    };
+    assert_eq!(
+        stands,
+        [spanish("understanding", 3), spanish("speaking", 2)]
+    );
+    assert!(rows(&db, "pacing_choices").is_empty());
 }

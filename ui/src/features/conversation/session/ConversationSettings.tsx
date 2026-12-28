@@ -7,6 +7,7 @@ import { useIsMobile } from '../../../components/layout/useIsMobile'
 import type { Settings } from '../../../types'
 
 type QuickSetting = 'auto_speak' | 'auto_send' | 'auto_translate' | 'always_romanize' | 'always_pronunciation' | 'fast_mode' | 'xp_effects'
+/// Its name, and what it does for whoever asks.
 type Toggle = [QuickSetting, string, string]
 
 /// The conversation's own settings: one icon button in the chat header, whose name
@@ -17,9 +18,14 @@ type Toggle = [QuickSetting, string, string]
 /// Both render into the body so no clipping or stacking context of the chat
 /// header can hide them.
 ///
+/// It is one thin row for each subject: its name, and beside it what can be set. What a
+/// setting does stands in its tooltip.
+///
 /// The toggles are the same Settings record the Settings modal edits — Rust owns
 /// it, and these are a second VIEW of one variable, not a copy.
-export function ConversationSettings({ summary, open, onOpenChange, settings, saving, onToggle, nativePicker, ways, difficulty, promptControls, showRomanization, exportDisabled, onExport }: {
+export function ConversationSettings({ visiting = false, summary, open, onOpenChange, settings, saving, onToggle, speed, nativePicker, ways, difficulty, promptControls, showRomanization, exportDisabled, onExport, restart, microphone }: {
+  /// In a village, where XP has no part in it.
+  visiting?: boolean
   /// The current settings in a few words ("Reading aloud"), shown on
   /// the button that changes them.
   summary?: string
@@ -27,7 +33,9 @@ export function ConversationSettings({ summary, open, onOpenChange, settings, sa
   onOpenChange: (open: boolean) => void
   settings: Settings | null
   saving: boolean
-  onToggle: (key: QuickSetting | 'tts_rate', value?: number) => Promise<void>
+  onToggle: (key: QuickSetting) => Promise<void>
+  /// How fast the language of this conversation is played.
+  speed: ReactNode
   nativePicker: ReactNode
   /// Which ways to answer the key beside the answer offers.
   ways: ReactNode
@@ -37,6 +45,10 @@ export function ConversationSettings({ summary, open, onOpenChange, settings, sa
   showRomanization: boolean
   exportDisabled: boolean
   onExport: () => void
+  /// Begins the conversation again, where the header has no room for that.
+  restart?: { disabled: boolean; run: () => void }
+  /// Opens the recording settings, where the recorder has no room for a button of its own.
+  microphone?: () => void
 }) {
   const tr = useI18n()
   const isMobile = useIsMobile()
@@ -78,54 +90,46 @@ export function ConversationSettings({ summary, open, onOpenChange, settings, sa
       ['auto_speak', 'Read aloud', 'Speak each reply automatically'],
       ['auto_send', 'Auto-send', 'Send speech transcriptions immediately'],
     ]],
-    ['Rewards', [
+    ...(visiting ? [] : [['Rewards', [
       ['xp_effects', messageKey('XP effects'), messageKey('Show XP badges, progress bars and reward sounds')],
       ['fast_mode', 'Fast mode', messageKey('Automatically dismiss new XP badges')],
-    ]],
+    ]] as [string, Toggle[]]]),
   ]
 
+  const row = (name: string, settings: ReactNode) => <section key={name} className="conversation-settings-group" aria-label={name}><h3>{name}</h3><div>{settings}</div></section>
   const sheet = open && createPortal(<>
     {isMobile && <div className="conversation-settings-scrim" aria-hidden="true" />}
     <div ref={panel} id="chat-settings" tabIndex={-1} role="dialog" aria-modal={isMobile} aria-labelledby="chat-settings-title"
       className={`conversation-settings ${isMobile ? 'conversation-settings-sheet' : 'conversation-settings-panel'}`}>
-      <div className="conversation-settings-head">
+      <div className="conversation-settings-head one-row">
         <h2 id="chat-settings-title">{tr("Conversation settings")}</h2>
         <button type="button" className="conversation-settings-close" aria-label={tr("Close")} title={tr("Close")} onClick={() => { close.current(); toggleButton.current?.focus() }}>
           <ToolbarIcon name="close" size={16} />
         </button>
       </div>
       <div className="conversation-settings-body">
-        {difficulty && <section className="conversation-settings-group" aria-label={tr("Difficulty")}>
-          <h3>{tr("Difficulty")}</h3>
-          <div className="conversation-settings-field">{difficulty}</div>
-        </section>}
-        <section className="conversation-settings-group" aria-label={tr("Languages")}>
-          <h3>{tr("Languages")}</h3>
-          <div className="conversation-settings-field">{nativePicker}</div>
-        </section>
-        <section className="conversation-settings-group" aria-label={tr("Ways to answer")}>
-          <h3>{tr("Ways to answer")}</h3>
-          <div className="conversation-settings-field">{ways}</div>
-        </section>
+        {difficulty && row(tr('Difficulty'), difficulty)}
+        {row(tr('Explain in'), nativePicker)}
+        {row(tr('Ways to answer'), ways)}
         {promptControls}
-        {groups.map(([heading, toggles]) => <section key={heading} className="conversation-settings-group" aria-label={tr(heading)}>
-          <h3>{tr(heading)}</h3>
-          {toggles.map(([key, label, description]) => <label key={key} className="conversation-setting">
-            <span><strong>{tr(label)}</strong><small>{tr(description)}</small></span>
+        {groups.map(([heading, toggles]) => row(tr(heading), <>
+          {toggles.map(([key, label, description]) => <label key={key} className="lit-switch" title={tr(description)}>
             <input type="checkbox" role="switch" checked={key === 'xp_effects' ? settings?.xp_effects !== false : settings?.[key] ?? false} disabled={!settings || saving}
-              onChange={() => void onToggle(key)} />
+              onChange={() => void onToggle(key)} />{tr(label)}
           </label>)}
-          {heading === 'Speech' && <label className="conversation-settings-field">
-            <span>{tr("Voice speed")}</span>
-            <select className="chat-language-picker" aria-label={tr("Voice playback speed")} value={settings?.tts_rate ?? 1} disabled={!settings || saving}
-              onChange={event => void onToggle('tts_rate', Number(event.target.value))}>
-              {[0.5, 0.65, 0.8, 1, 1.25, 1.5].map(rate => <option key={rate} value={rate}>{rate}×</option>)}
-            </select>
-          </label>}
-        </section>)}
-        <button type="button" className="conversation-settings-export" disabled={exportDisabled} onClick={() => { close.current(); onExport() }}>
-          <ToolbarIcon name="update" size={15} />{tr("Conversation YAML")}
+          {heading === 'Speech' && speed && <span className="conversation-speed"><span>{tr('Voice speed')}</span>{speed}</span>}
+        </>))}
+        <div className="conversation-settings-actions">
+        {microphone && <button type="button" className="conversation-settings-export" title={tr('Recording settings')} onClick={() => { close.current(); microphone() }}>
+          <ToolbarIcon name="mic" size={15} />{tr('Microphone')}
+        </button>}
+        {restart && <button type="button" className="conversation-settings-export" title={tr('Restart conversation')} disabled={restart.disabled} onClick={() => { close.current(); restart.run() }}>
+          <ToolbarIcon name="reload" size={15} />{tr('Start over')}
+        </button>}
+        <button type="button" className="conversation-settings-export" title={tr('Conversation YAML')} disabled={exportDisabled} onClick={() => { close.current(); onExport() }}>
+          <ToolbarIcon name="update" size={15} />{tr('Export')}
         </button>
+        </div>
       </div>
     </div>
   </>, document.body)

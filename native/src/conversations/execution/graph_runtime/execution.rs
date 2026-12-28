@@ -6,6 +6,19 @@ pub struct Claim {
     pub run: String,
     pub resource: Resource,
     pub invocation: Invocation,
+    /// The learner waits for this: the answer itself, or its sound.
+    pub urgent: bool,
+}
+
+/// How a run stood when there was nothing to do in it. As long as it stands like that, there is nothing to do.
+#[derive(PartialEq, Eq)]
+pub(super) struct Quiet {
+    revision: u64,
+    state: String,
+    paused: bool,
+    held: bool,
+    everything_paused: bool,
+    provider: bool,
 }
 
 /// A result that only waits to be taken over, unless the run is paused.
@@ -67,6 +80,9 @@ fn owner(
             let turn = graph_authority::answered_turn(db, &request.next.stamp().engine, authority)?;
             let heard = hearing_graph::heard(values).map_err(error)?;
             crate::world::hearing::record::keep(db, &turn, &heard)?;
+            if let Some((registry, _)) = learning {
+                crate::world::pace::known(db, registry, &turn)?;
+            }
         }
         CommitIntent::Adopt { .. }
             if work.is_some_and(|w| w.operation == written::operation_contract()) =>
@@ -264,13 +280,27 @@ impl Runtime {
         let global_pause = crate::ai::connections::configuration::config(db)?.paused;
         // Terminal coach runs have no automatic work. Keep cancelled/invalidated
         // runs eligible for core cancellation and retain every independent helper.
-        let rows=db.prepare("SELECT o.run_id,t.conversation_id,t.state,CASE WHEN o.channel IN ('speech','helper') THEN 0 ELSE t.paused END,t.refusal_hold IS NOT NULL,o.engine_id FROM turns t JOIN graph_conversation_runs o ON o.turn_id=t.id JOIN graph_engines e ON e.id=o.engine_id AND e.conversation_id=t.conversation_id WHERE o.channel<>'coach' OR t.state IN ('pending','assisting','cancelled','invalidated') OR EXISTS(SELECT 1 FROM graph_speech_requests WHERE run_id=o.run_id UNION ALL SELECT 1 FROM graph_helper_requests WHERE run_id=o.run_id) ORDER BY t.rowid")?
+        // The newest first: somebody waits for it.
+        let rows=db.prepare_cached("SELECT o.run_id,t.conversation_id,t.state,CASE WHEN o.channel IN ('speech','helper') THEN 0 ELSE t.paused END,t.refusal_hold IS NOT NULL,o.engine_id FROM turns t JOIN graph_conversation_runs o ON o.turn_id=t.id JOIN graph_engines e ON e.id=o.engine_id AND e.conversation_id=t.conversation_id WHERE o.channel<>'coach' OR t.state IN ('pending','assisting','cancelled','invalidated') OR EXISTS(SELECT 1 FROM graph_speech_requests WHERE run_id=o.run_id UNION ALL SELECT 1 FROM graph_helper_requests WHERE run_id=o.run_id) ORDER BY t.rowid DESC")?
             .query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,bool>(3)?,r.get::<_,bool>(4)?,r.get::<_,String>(5)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
         let mut pending: std::collections::VecDeque<_> = rows.into();
         while let Some((run, conversation, state, paused, held, engine_id)) = pending.pop_front() {
             let Some(engine) = self.engines.get(&engine_id) else {
                 continue;
             };
+            let stands = Quiet {
+                revision: engine.stamp().revision,
+                state: state.clone(),
+                paused,
+                held,
+                everything_paused: global_pause,
+                provider,
+            };
+            if self.quiet.get(&run) == Some(&stands) {
+                continue;
+            }
+            // Written down first and taken back by whatever happens: every change gives the engine a new revision.
+            self.quiet.insert(run.clone(), stands);
             let control = engine.run_control(&run).map_err(error)?;
             if matches!(state.as_str(), "cancelled" | "invalidated") {
                 if control.active {
@@ -422,6 +452,7 @@ impl Runtime {
                 run,
                 resource,
                 invocation,
+                urgent: claim_priority(&node) <= 1,
             }));
         }
         Ok(None)

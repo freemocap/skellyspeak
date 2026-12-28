@@ -73,6 +73,23 @@ fn lock_error(error: std::fs::TryLockError) -> AppError {
 }
 
 impl WorkspaceOwnership {
+    /// Whoever had the workspace may be about to leave: an application that is closed and opened again at once, or
+    /// updated. That takes a moment, and nobody has to be told about it.
+    pub(super) fn acquire_soon(path: &Path) -> Result<Self> {
+        let began = std::time::Instant::now();
+        loop {
+            match Self::acquire(path) {
+                Err(error)
+                    if error.code == ErrorCode::Conflict
+                        && began.elapsed() < std::time::Duration::from_millis(1_500) =>
+                {
+                    std::thread::sleep(std::time::Duration::from_millis(25));
+                }
+                result => return result,
+            }
+        }
+    }
+
     pub(crate) fn acquire(path: &Path) -> Result<Self> {
         let lock_path = path.with_extension("lock");
         if std::fs::symlink_metadata(&lock_path)

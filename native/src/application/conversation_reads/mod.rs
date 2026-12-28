@@ -8,9 +8,15 @@ use cache::Prepared;
 impl Application {
     pub(super) fn execute_command(&self, command: Command) -> Result<Receipt> {
         let navigation = matches!(command.action, model::Action::OpenConversation { .. });
+        let began = std::time::Instant::now();
+        let message = message(&command.action);
         let mut store = self.lock()?;
         let before = Version::of(&store);
         let receipt = store.execute(command)?;
+        if let Some((conversation, recordings)) = message {
+            self.timings
+                .begin(&receipt.entity_id, &conversation, &recordings, began);
+        }
         if navigation {
             self.learning_reads
                 .lock()
@@ -27,6 +33,30 @@ impl Application {
         }
         Ok(receipt)
     }
+}
+
+/// The talk and the recordings of a message that somebody waits for an answer to.
+fn message(action: &model::Action) -> Option<(String, Vec<String>)> {
+    let (conversation, input) = match action {
+        model::Action::SendMessage {
+            conversation_id,
+            input,
+            ..
+        }
+        | model::Action::ReviseTurn {
+            conversation_id,
+            input,
+            ..
+        } => (conversation_id, Some(input)),
+        model::Action::StartConversation {
+            conversation_id,
+            input,
+            ..
+        } => (conversation_id, input.as_ref()),
+        _ => return None,
+    };
+    let recordings = input.and_then(|input| input.recording_ids.clone());
+    Some((conversation.clone(), recordings.unwrap_or_default()))
 }
 
 pub(super) async fn read_conversation_since(

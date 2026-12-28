@@ -1,6 +1,7 @@
 //! Bounded NDJSON decoding. Valid item outcomes can be persisted before EOF.
 use crate::ai::transport::provider;
 use crate::ai::transport::provider::Completion;
+use crate::ai::transport::request_timing::Timing;
 use crate::model::AppError;
 use crate::model::ErrorCode;
 use crate::model::Result;
@@ -405,10 +406,12 @@ pub(super) async fn request_streaming_live(
     } else {
         request
     };
+    let mut timing = Timing::start();
     let mut response = request
         .send()
         .await
         .map_err(|error| network(&error, "grouped_request"))?;
+    timing.admitted(response.headers());
     if !response.status().is_success() {
         if let Some(message) = crate::ai::connections::auth_errors::message(
             first.route,
@@ -449,15 +452,22 @@ pub(super) async fn request_streaming_live(
             .position(|(id, _)| id == operation)
             .ok_or_else(unknown)
     };
-    while let Some(chunk) = response
-        .chunk()
-        .await
-        .map_err(|error| network(&error, "grouped_response"))?
+    while !decoder.complete
+        && let Some(chunk) = response
+            .chunk()
+            .await
+            .map_err(|error| network(&error, "grouped_response"))?
     {
         crate::ai::content::capture::chunk(&chunk)?;
         decoder.push_with_deltas(
             &chunk,
-            |operation, result| publish(index(operation)?, result),
+            |operation, mut result| {
+                timing.note(match &mut result {
+                    Ok(completion) => &mut completion.diagnostics,
+                    Err(error) => &mut error.diagnostics,
+                });
+                publish(index(operation)?, result)
+            },
             |operation, text| {
                 on_delta(index(operation)?, text);
                 Ok(())
@@ -465,7 +475,20 @@ pub(super) async fn request_streaming_live(
         )?;
     }
     crate::ai::content::capture::complete()?;
-    decoder.finish()
+    decoder.finish()?;
+    let_it_finish(response);
+    Ok(())
+}
+
+/// How long the server may take to close its books after the last answer.
+const CLOSING: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// Everything that was asked for is here, and nobody has to wait for the rest: the server only writes down what it has
+/// cost. It does so while the connection is open, which can be used again afterwards.
+fn let_it_finish(mut response: reqwest::Response) {
+    tokio::spawn(tokio::time::timeout(CLOSING, async move {
+        while let Ok(Some(_)) = response.chunk().await {}
+    }));
 }
 
 /// What a server says about itself, as far as a text request depends on it.
@@ -595,6 +618,10 @@ pub async fn complete_with_output(
     .await?;
     result.ok_or_else(unknown)?
 }
+
+#[cfg(test)]
+#[path = "grouped/closing_tests.rs"]
+mod closing_tests;
 
 #[cfg(test)]
 mod tests {
@@ -1087,7 +1114,7 @@ mod delta_tests {
         });
         url
     }
-    fn dispatch(url: String) -> crate::ai::transport::text_request::TextRequest {
+    pub(super) fn dispatch(url: String) -> crate::ai::transport::text_request::TextRequest {
         crate::ai::transport::text_request::TextRequest {
             temperature: 0.7,
             target: crate::ai::connections::access::ResolvedTarget {

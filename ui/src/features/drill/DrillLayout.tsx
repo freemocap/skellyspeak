@@ -32,7 +32,8 @@ export function DrillLayout({ items, empty, selectedId, locked, onSelect, rail, 
     const choices = items.filter(item => item.id !== selectedId)
     onSelect(choices[Math.floor(Math.random() * choices.length)].id)
   }}>{tr('Random card')}</button>
-  const navigationButtons = (measuring = false) => <>
+  // Nothing to move through before there is a card.
+  const navigationButtons = (measuring = false) => !empty && <>
     {/* At full width the cards are the side panel, and compact has their edge tab; narrow opens them from here. */}
     {tier === 'narrow' && <button className="btn drill-cards-open" type="button" aria-haspopup="dialog" aria-expanded={sheet === 'phrases'}
       aria-label={tr('Practice cards')} title={tr('Practice cards')} onClick={() => setSheet(sheet === 'phrases' ? null : 'phrases')}>
@@ -45,25 +46,24 @@ export function DrillLayout({ items, empty, selectedId, locked, onSelect, rail, 
       onClick={() => onSelect(items[index + 1].id)}>{tr('Next')}</button>
     </>
   // With no cards the desktop panel's own large button adds them; on narrower
-  // layouts the bar leads with Add, where it stays in view.
-  const actions = !addTargets ? [random] : !empty ? [random, addTargets] : mobile ? [addTargets, random] : [random]
-  const labels = [tr('Random card'), tr('Add practice cards…'), tr('Previous'), tr('Next'), index, items.length, tier].join('|')
+  // layouts the bar is that button.
+  const actions = [...!empty ? [{ name: tr('Random card'), button: random }] : [], ...addTargets && (mobile || !empty) ? [{ name: tr('Add practice cards…'), button: addTargets }] : []]
+  const labels = [...actions.map(({ name }) => name), tr('Previous'), tr('Next'), index, items.length, tier].join('|')
   const { bar, measure, visible } = useCardActionOverflow(actions.length, labels)
   const hasOverflow = visible < actions.length
   useEffect(() => { if (!hasOverflow && sheet === 'actions') setSheet(null) }, [hasOverflow, sheet])
-  const navigation = <nav ref={bar} className="drill-phrase-bar" aria-label={tr('Practice cards')}>
+  const navigation = (actions.length > 0 || !empty) && <nav ref={bar} className="drill-phrase-bar one-row" aria-label={tr('Practice cards')}>
     <span className="drill-card-navigation">{navigationButtons()}</span>
-    {actions.slice(0, visible).map((action, index) => <span className="drill-card-action" key={index}>{action}</span>)}
+    {actions.slice(0, visible).map(({ name, button }) => <span className="drill-card-action" key={name}>{button}</span>)}
     {hasOverflow && <button type="button" className="btn" aria-label={tr('More')} aria-haspopup="dialog" aria-expanded={sheet === 'actions'} onClick={() => setSheet('actions')}><ToolbarIcon name="more" size={18} /></button>}
-    {sheet === 'actions' && <DetailDialog title={tr('Practice cards')} capture="preserve" onClose={() => setSheet(null)}><div className="drill-actions" onClick={event => { if ((event.target as Element).closest('button:not(:disabled)')) setSheet(null) }}>{actions.slice(visible).map((action, index) => <span key={index}>{action}</span>)}</div></DetailDialog>}
+    {sheet === 'actions' && <DetailDialog title={tr('Practice cards')} capture="preserve" onClose={() => setSheet(null)}><div className="drill-actions" onClick={event => { if ((event.target as Element).closest('button:not(:disabled)')) setSheet(null) }}>{actions.slice(visible).map(({ name, button }) => <span key={name}>{button}</span>)}</div></DetailDialog>}
     {sheet === 'phrases' && <DetailDialog capture="preserve" title={tr('Practice cards')} placement={tier === 'narrow' ? 'bottom' : 'start'} className="drill-cards-dialog" onClose={() => setSheet(null)}>
       <div onClick={event => { if ((event.target as Element).closest('.drill-item:not(:disabled)')) setSheet(null) }}>{rail}</div>
       {addTargets && <div className="drill-dropdown-actions">{addTargets}</div>}
     </DetailDialog>}
     <span className="drill-card-measure" ref={measure} aria-hidden="true" inert>
       <span className="drill-card-navigation">{navigationButtons(true)}</span>
-      <span data-card-action><button className="btn" type="button" tabIndex={-1}>{tr('Random card')}</button></span>
-      {addTargets && <span data-card-action><button className="btn" type="button" tabIndex={-1}>{tr('Add practice cards…')}</button></span>}
+      {actions.map(({ name }) => <span data-card-action key={name}><button className="btn" type="button" tabIndex={-1}>{name}</button></span>)}
       <button data-card-more className="btn" type="button" tabIndex={-1}><ToolbarIcon name="more" size={18} /></button>
     </span>
   </nav>
@@ -71,12 +71,12 @@ export function DrillLayout({ items, empty, selectedId, locked, onSelect, rail, 
     // With no cards the panel stays open: it is where the first ones are added.
     const cards = empty
       ? <section className="drill-cards" aria-label={tr('Practice cards')}>
-        <header className="drill-cards-head"><h2><ToolbarIcon name="cards" size={16} />{tr('Practice cards')}</h2></header>
+        <header className="drill-cards-head one-row"><h2><ToolbarIcon name="cards" size={16} />{tr('Practice cards')}</h2></header>
         {rail}
       </section>
       : items.length === 0 ? null : cardsOpen
       ? <section className="drill-cards" aria-label={tr('Practice cards')}>
-        <header className="drill-cards-head">
+        <header className="drill-cards-head one-row">
           <h2><ToolbarIcon name="cards" size={16} />{tr('Practice cards')}</h2>
           <button type="button" className="drill-cards-fold" aria-label={tr('Close {value0}', { value0: tr('Practice cards') })} onClick={toggleCards}><ToolbarIcon name="chevron" size={16} /></button>
         </header>

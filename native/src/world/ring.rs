@@ -285,6 +285,13 @@ mod tests {
                 village: p.kind == PlaceKind::Village,
             })
             .collect();
+        for c in &registry.cities().cities {
+            sites.push(Site {
+                lat: c.lat,
+                lon: c.lon,
+                village: true,
+            });
+        }
         for p in &registry.chance_places().places {
             sites.push(Site {
                 lat: p.lat,

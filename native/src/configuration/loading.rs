@@ -1,5 +1,27 @@
 use super::*;
 use documents::*;
+use std::cell::Cell;
+
+thread_local! { static TRUSTED: Cell<bool> = const { Cell::new(false) }; }
+
+/// What is built into the application has been through every check before it was, and cannot change after that. So
+/// it is only read at the start. The tests and the tools check it, along with everything else.
+pub(super) fn trusted() -> bool {
+    TRUSTED.get()
+}
+
+fn trusting<T>(load: impl FnOnce() -> T) -> T {
+    TRUSTED.set(!cfg!(test));
+    let loaded = load();
+    TRUSTED.set(false);
+    loaded
+}
+
+/// One of the files that came with the application.
+pub(crate) fn built_in(name: &str) -> Option<&'static str> {
+    let index = SEEDS.binary_search_by(|(known, _)| known.cmp(&name)).ok()?;
+    Some(SEEDS[index].1)
+}
 
 pub(super) fn parse<T: DeserializeOwned>(
     files: &BTreeMap<String, String>,
@@ -8,8 +30,11 @@ pub(super) fn parse<T: DeserializeOwned>(
     let text = files
         .get(name)
         .ok_or_else(|| error(name, "missing", "Required content file is missing."))?;
-    let _: serde_yaml_ng::Value =
-        serde_yaml_ng::from_str(text).map_err(|e| error(name, "yaml", e))?;
+    if !trusted() {
+        // This is what finds a key that is there twice.
+        let _: serde_yaml_ng::Value =
+            serde_yaml_ng::from_str(text).map_err(|e| error(name, "yaml", e))?;
+    }
     serde_yaml_ng::from_str(text).map_err(|e| error(name, "yaml", e))
 }
 fn required_text<'a>(files: &'a BTreeMap<String, String>, name: &str) -> Result<&'a str> {
@@ -53,16 +78,26 @@ fn conversation_prompt(files: &BTreeMap<String, String>) -> Result<ConversationP
 }
 
 impl Registry {
+    /// A copy, for whoever wants to change something in it.
     pub fn bundled() -> Result<Self> {
-        static BUNDLED: std::sync::OnceLock<Result<Registry>> = std::sync::OnceLock::new();
+        Ok(Self::clone(&*Self::shared()?))
+    }
+    /// The one that everybody goes by.
+    pub fn shared() -> Result<std::sync::Arc<Self>> {
+        static BUNDLED: std::sync::OnceLock<Result<std::sync::Arc<Registry>>> =
+            std::sync::OnceLock::new();
         BUNDLED
             .get_or_init(|| {
-                Self::from_files(
-                    SEEDS
+                trusting(|| {
+                    // The dictionaries go from the application straight into the workspace.
+                    let read = SEEDS
                         .iter()
-                        .map(|(n, t)| (n.to_string(), t.to_string()))
-                        .collect(),
-                )
+                        .filter(|(name, _)| !trusted() || !name.starts_with("reading/"));
+                    let files = read.map(|(n, t)| (n.to_string(), t.to_string())).collect();
+                    let mut registry = Self::from_files(files)?;
+                    registry.known.shared = true;
+                    Ok(std::sync::Arc::new(registry))
+                })
             })
             .clone()
     }
@@ -96,9 +131,14 @@ impl Registry {
         let village_templates: world::VillageTemplates =
             parse(&files, "world/village-templates.yaml")?;
         let phrasebook: phrasebook::Phrasebook = parse(&files, "world/phrasebook.yaml")?;
+        let first_words: first_words::FirstWords = parse(&files, first_words::PATH)?;
         let stories: stories::Stories = parse(&files, "world/stories.yaml")?;
         let wild_catalog: wild::WildCatalog = parse(&files, "world/wild.yaml")?;
+        let local_stories: local_stories::LocalStories = parse(&files, "world/local-stories.yaml")?;
+        let guests: guests::Guests = parse(&files, "world/guests.yaml")?;
+        let areas: local_stories::Areas = parse(&files, "world/areas.yaml")?;
         let written_places: places::WrittenPlaces = parse(&files, "world/places.yaml")?;
+        let cities: places::Cities = parse(&files, "world/cities.yaml")?;
         let chance_places: places::ChancePlaces = parse(&files, "world/places-by-chance.yaml")?;
         let place_gazetteer: places::PlaceGazetteer = parse(&files, "world/place-gazetteer.yaml")?;
         let tongues: tongues::Tongues = parse(&files, "world/tongues.yaml")?;
@@ -173,9 +213,14 @@ impl Registry {
             world_regions,
             village_templates,
             phrasebook,
+            first_words,
             stories,
             wild_catalog,
+            local_stories,
+            guests,
+            areas,
             written_places,
+            cities,
             chance_places,
             place_gazetteer,
             tongues,
@@ -188,6 +233,7 @@ impl Registry {
             hash: String::new(),
             documents: BTreeMap::new(),
             source_files: files,
+            known: Known::default(),
         };
         registry
             .source_files
@@ -204,6 +250,26 @@ impl Registry {
             }
             registry.add_language(&format!("languages/{id}/{id}-language.yaml"), document)?;
         }
+        // These three put scenes together besides looking at them, so they are never left out.
+        registry
+            .wild_catalog
+            .validate(&registry.phrasebook, &registry.first_words)?;
+        registry.local_stories.validate(
+            &registry.phrasebook,
+            &registry.first_words,
+            places::KNOWN_ICONS,
+            registry.behavioral_shaping.visits.guide_replies,
+        )?;
+        registry.guests.validate(
+            &registry.world_regions,
+            &registry.village_templates,
+            &registry.first_words,
+            &registry.phrasebook,
+        )?;
+        if trusted() {
+            registry.hash = CONTENT_DIGEST.into();
+            return Ok(registry);
+        }
         registry.validate_starter_content()?;
         registry.validate_practice_content()?;
         registry.village_templates.validate()?;
@@ -216,16 +282,23 @@ impl Registry {
             &registry.village_templates.shop_items,
         )?;
         places::validate_places(&registry.written_places, &registry.chance_places)?;
+        places::validate_cities(
+            &registry.cities,
+            &registry.written_places,
+            &registry.chance_places,
+        )?;
         places::validate_gazetteer(&registry.place_gazetteer, &registry.chance_places)?;
         registry.tongues.validate()?;
         registry.behavioral_shaping.validate()?;
         registry.language_support.validate()?;
+        registry.first_words.validate()?;
         registry.stories.validate(
             &registry.village_templates,
             &registry.phrasebook,
+            &registry.first_words,
             &registry.behavioral_shaping.visits,
         )?;
-        registry.wild_catalog.validate(&registry.phrasebook)?;
+        registry.areas.validate()?;
         registry.validate(&bib).map_err(|mut e| {
             if let Some(path) = registry.entity_source(&e.path) {
                 e.path = path;
@@ -247,5 +320,73 @@ impl Registry {
         }
         registry.hash = fingerprint(&(&registry, &registry.documents, &speech, citations));
         Ok(registry)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_is_only_read_at_the_start_is_the_same_as_what_has_been_checked() {
+        let files = || {
+            let seeds = SEEDS.iter().map(|(n, t)| (n.to_string(), t.to_string()));
+            seeds.collect::<BTreeMap<_, _>>()
+        };
+        let told = |registry: &Registry| {
+            let mut parts = BTreeMap::new();
+            macro_rules! tell {
+                ($($part:ident),*) => {$(parts.insert(stringify!($part), format!("{:?}", registry.$part));)*};
+            }
+            tell!(
+                languages,
+                scripts,
+                orthographies,
+                romanizations,
+                traits,
+                families,
+                universal,
+                skills,
+                communication,
+                assessment_instructions,
+                feedback,
+                estimator,
+                game,
+                world_regions,
+                village_templates,
+                phrasebook,
+                first_words,
+                stories,
+                wild_catalog,
+                local_stories,
+                guests,
+                areas,
+                written_places,
+                cities,
+                chance_places,
+                tongues,
+                behavioral_shaping,
+                language_support,
+                speech,
+                topics,
+                conversation_prompt,
+                drill_instruction,
+                documents,
+                source_files
+            );
+            parts
+        };
+        let checked = Registry::from_files(files()).unwrap();
+        TRUSTED.set(true);
+        let read = Registry::from_files(files());
+        TRUSTED.set(false);
+        let read = read.unwrap();
+        let (read, checked) = (told(&read), told(&checked));
+        for (part, known) in &checked {
+            assert!(
+                read[part] == *known,
+                "{part} is another one when it is only read"
+            );
+        }
     }
 }

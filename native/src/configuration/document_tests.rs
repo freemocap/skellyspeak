@@ -175,6 +175,13 @@ fn language_without_browser_or_speech_mapping_loads_and_resolves() {
         region["default_language"] = json!("test-language");
         regions.push(region);
     });
+    // Guests come from every region, and each has something to tell about it.
+    edit(&mut source, "world/guests.yaml", |v| {
+        let homes = v["homes"].as_array_mut().expect("home list");
+        let mut home = homes[0].clone();
+        home["region"] = json!("test-region");
+        homes.push(home);
+    });
     let registry = Registry::from_files(source).unwrap();
     let context = registry.resolve("test-language", None, "english").unwrap();
     assert!(context.external_tags.is_empty());

@@ -35,6 +35,7 @@ import asyncio
 import math
 from collections.abc import AsyncIterator
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 import json
 import logging
 import time
@@ -57,6 +58,7 @@ import server.app.inference.audio_input as audio_input
 import server.app.inference.audio_service as audio_service
 import server.app.inference.http_pool as http_pool
 import server.app.admission.admission as admission
+import server.app.admission.entry as entry
 import server.app.inference.grouped as grouped
 import server.app.inference.model_routing as model_routing
 import server.app.admission.work_admission as work_admission
@@ -414,28 +416,41 @@ async def auth_exchange(request: Request) -> dict[str, str | int]:
         "expires_in": auth.SESSION_TTL_SECONDS,
     }
 
-def admitted_user(credentials: HTTPAuthorizationCredentials | None, lane: str) -> quota.Principal:
-    """Verify signature, bound database work, then check revocation and account scope."""
+@dataclass(frozen=True)
+class Session:
+    """What a signed token says. Whether that still holds, only the ledger knows."""
+    user_id: str
+    token_version: int
+
+
+SESSION_CLOSED = "Your session is no longer authorized."
+
+
+async def signed_in(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> Session:
+    """Verify the signature. That takes no database work, so nothing is counted yet."""
     if credentials is None:
         raise HTTPException(401, "Sign in to use the hosted service.")
     try:
-        user_id, token_version = auth.read_session_token(credentials.credentials, signing_key=CFG.jwt_signing_key)
+        return Session(*auth.read_session_token(credentials.credentials, signing_key=CFG.jwt_signing_key))
     except auth.AuthError as exc:
         raise HTTPException(401, "Your session is invalid.") from exc
-    admission.take(db, lane=lane, subject=user_id)
+
+
+def admitted_user(session: Session, lane: admission.Lane) -> quota.Principal:
+    """Bound database work, then check revocation and account scope."""
     try:
-        return quota.load_principal(db, user_id, token_version=token_version,
-                                    default_limit=CFG.free_daily_micros)
+        return admission.admit(db, lane=lane, user_id=session.user_id, token_version=session.token_version,
+                               default_limit=CFG.free_daily_micros)
     except quota.SessionRevoked as exc:
-        raise HTTPException(401, "Your session is no longer authorized.") from exc
+        raise HTTPException(401, SESSION_CLOSED) from exc
 
 
-def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> quota.Principal:
-    return admitted_user(credentials, "account")
+def current_user(session: Session = Depends(signed_in)) -> quota.Principal:
+    return admitted_user(session, "account")
 
 
-def diagnostic_user(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> quota.Principal:
-    return admitted_user(credentials, "diagnostics")
+def diagnostic_user(session: Session = Depends(signed_in)) -> quota.Principal:
+    return admitted_user(session, "diagnostics")
 
 
 @app.get("/v1/diagnostics")
@@ -590,9 +605,44 @@ def _reserve(who: quota.Principal, micros: int) -> budget.Reservation:
         return reservation
     except quota.QuotaExceeded as exc:
         runtime.emit("reservation_failed", micros=micros)
-        raise observability.Rejection(exc.code, str(exc), daily=exc.code != "SPENDING_PAUSED") from exc
+        raise entry.refusal(exc) from exc
     except BaseException:
         runtime.emit("reservation_failed", micros=micros)
+        raise
+
+
+def _reserve_sound(session: Session, micros: int) -> budget.Reservation:
+    """Count a request for sound, see whether its session still holds, and set its money aside, in one transaction."""
+    try:
+        runtime.emit("reservation_started", micros=micros)
+        reservation = entry.book(db, user_id=session.user_id, token_version=session.token_version,
+                                 default_limit=CFG.free_daily_micros, global_limit=CFG.global_daily_micros, micros=micros)
+        runtime.emit("reservation_finished", micros=micros)
+        return reservation
+    except BaseException as error:
+        runtime.emit("reservation_failed", micros=micros)
+        if isinstance(error, quota.SessionRevoked):
+            raise HTTPException(401, SESSION_CLOSED) from error
+        if isinstance(error, quota.QuotaExceeded):
+            raise entry.refusal(error) from error
+        raise
+
+
+async def _sound(serve: Callable[..., Awaitable[Response]], request: Request, session: Session) -> Response:
+    """Whatever is refused before its money is set aside counts like any other request, and a session that does not hold
+    any more hears of that first."""
+    counted = False
+
+    def reserve(micros: int) -> budget.Reservation:
+        nonlocal counted
+        counted = True
+        return _reserve_sound(session, micros)
+
+    try:
+        return await serve(request, CFG, reserve, _settle, read_capped_body)
+    except Exception:
+        if not counted:
+            await anyio.to_thread.run_sync(partial(admitted_user, session, "account"))
         raise
 
 
@@ -733,8 +783,8 @@ async def chat_completions(request: Request, who: quota.Principal = Depends(curr
 
 
 @app.post("/v1/audio/transcriptions")
-async def transcriptions(request: Request, who: quota.Principal = Depends(current_user)) -> Response:
-    return await audio_service.transcribe(request, who, CFG, _reserve, _settle, read_capped_body)
+async def transcriptions(request: Request, session: Session = Depends(signed_in)) -> Response:
+    return await _sound(audio_service.transcribe, request, session)
 
 
 class StreamFailure(HTTPException):
@@ -773,42 +823,57 @@ async def stream_grouped_item(client: httpx.AsyncClient, url: str, outbound: dic
     return accumulator
 
 
-async def execute_grouped_item(item: grouped.Item, held: work_admission.Claim,
+async def execute_grouped_item(item: grouped.Item, place: entry.Place,
                                on_delta: Callable[[dict], None] | None = None,
-                               *, who: quota.Principal) -> dict[str, object]:
+                               *, who: quota.Principal) -> grouped.Answer:
+    """Ask the AI, and hand its answer over together with what is still to be written down for it. Until that has
+    happened the whole reservation stays charged. Whatever goes wrong is settled here, as far as anything is known."""
     from server.app.inference import retry
+    held = place.claim
     state = "unknown"
-    try:
-        result = await retry.run(lambda: _execute_grouped_round(item, held, on_delta, who=who))
-        state = "succeeded"
+    bill: budget.Bill | None = None
+    # The first round has its money already. A provider that is asked once more is paid for once more.
+    reserved = place.reservation
+
+    async def round_() -> dict[str, object]:
+        nonlocal bill, reserved
+        mine, reserved = reserved, None
+        result, bill = await _execute_grouped_round(item, held, mine, on_delta, who=who)
         return result
+    try:
+        result = await retry.run(round_)
+        return grouped.Answer(result, partial(_close, held, bill))
     except HTTPException as error:
         if error.status_code < 500:
             state = "failed"
         raise
     finally:
+        if bill is None:
+            with anyio.CancelScope(shield=True):
+                await anyio.to_thread.run_sync(partial(work_admission.finish, db, claim=held, state=state))
+
+
+async def _close(held: work_admission.Claim, bill: budget.Bill, state: str = "succeeded") -> None:
+    async with runtime.phase("settlement", outcome="known", tokens=bill.tokens):
         with anyio.CancelScope(shield=True):
-            await anyio.to_thread.run_sync(partial(work_admission.finish, db, claim=held, state=state))
+            await anyio.to_thread.run_sync(partial(entry.leave, db, claim=held, bill=bill, state=state))
 
 
-async def _execute_grouped_round(item: grouped.Item, held: work_admission.Claim,
+async def _execute_grouped_round(item: grouped.Item, held: work_admission.Claim, reservation: budget.Reservation | None,
                                on_delta: Callable[[dict], None] | None = None,
-                               *, who: quota.Principal) -> dict[str, object]:
-    reservation: budget.Reservation | None = None
+                               *, who: quota.Principal) -> tuple[dict[str, object], budget.Bill]:
+    """One request to the provider. Its bill is left to the caller if it has been answered, and settled here if not."""
+    answered = False
     cost: int | None = 0
     tokens: int = 0
     provider_id: str = ""
     execution_error: BaseException | None = None
     accumulator: streaming.CompletionAccumulator | None = None
     try:
-        # Preparation cannot incur provider charges. Fail before reserving money.
-        try:
-            outbound = item.contract.payload
-            json.dumps(outbound, allow_nan=False)
-        except (ValueError, TypeError, KeyError, AttributeError) as error:
-            raise HTTPException(400, "Invalid structured request for the selected provider.") from error
-        with anyio.CancelScope(shield=True):
-            reservation = await anyio.to_thread.run_sync(partial(_reserve, who, item.contract.reserve_micros))
+        outbound = item.contract.payload
+        if reservation is None:
+            with anyio.CancelScope(shield=True):
+                reservation = await anyio.to_thread.run_sync(partial(_reserve, who, item.contract.reserve_micros))
         # Leave a full work deadline inside the lease, including after slow ledger work.
         if time.time() + work_admission.WORK_SECONDS >= held.expires_at:
             raise HTTPException(409, "Admission lease is too close to expiry.")
@@ -842,7 +907,12 @@ async def _execute_grouped_round(item: grouped.Item, held: work_admission.Claim,
         provider_id = str(payload.get("id", ""))
         cost, tokens = _usage_from(payload)
         # Native reconstructs streamed content and interprets ordinary responses.
-        return {"type": "result", "response": relay_payload.for_client(payload, (CFG.openrouter_key,))}
+        result = {"type": "result", "response": relay_payload.for_client(payload, (CFG.openrouter_key,))}
+        if cost is None:
+            raise UsageUnknown(f"Provider usage is unknown; reservation {reservation.request_id} requires reconciliation.")
+        bill = budget.Bill(reservation, cost, tokens, provider_id)
+        answered = True
+        return result, bill
     except BaseException as error:
         # Limit failures and the enclosing work timeout may bypass the normal
         # return from stream_grouped_item. Keep already received billing facts
@@ -864,32 +934,96 @@ async def _execute_grouped_round(item: grouped.Item, held: work_admission.Claim,
         execution_error = error
         raise
     finally:
-        with anyio.CancelScope(shield=True):
-            try:
-                if reservation is not None:
+        if not answered and reservation is not None:
+            with anyio.CancelScope(shield=True):
+                try:
                     await _settle(reservation, cost=cost, tokens=tokens, provider_id=provider_id)
-            except UsageUnknown:
-                # Keep the original execution failure after conservative settlement.
-                # Storage failures still propagate through the separate handler.
-                if execution_error is None:
-                    raise
+                except UsageUnknown:
+                    # Keep the original execution failure after conservative settlement.
+                    # Storage failures still propagate through the separate handler.
+                    if execution_error is None:
+                        raise
+
+
+def _attempt(item: grouped.Item) -> entry.Attempt:
+    # Preparation cannot incur provider charges. Fail before reserving money.
+    fault: HTTPException | None = None
+    try:
+        json.dumps(item.contract.payload, allow_nan=False)
+    except (ValueError, TypeError, KeyError, AttributeError) as error:
+        fault = HTTPException(400, "Invalid structured request for the selected provider.")
+        fault.__cause__ = error
+    return entry.Attempt(item.attempt_id, item.digest, item.contract.reserve_micros, fault)
+
+
+class GroupedResponse(StreamingResponse):
+    """The answers of a group. Its places are given up again if nobody is there any more when the first would go out."""
+
+    def __init__(self, items: list[grouped.Item], places: list[entry.Place], who: quota.Principal, *, request_id: str,
+                 opened_ms: float) -> None:
+        self._places = places
+        self._begun = False
+
+        async def lines() -> AsyncIterator[bytes]:
+            self._begun = True
+            async for line in grouped.results(items, places, request_id=request_id, execute=partial(execute_grouped_item, who=who)):
+                yield line
+
+        super().__init__(lines(), media_type="application/x-ndjson", headers={"Server-Timing": f"ledger;dur={opened_ms:.0f}"})
+
+    async def give_up(self) -> None:
+        for place in self._places:
+            if place.reservation is not None:
+                try:
+                    await _close(place.claim, budget.Bill(place.reservation, 0, 0, ""), state="failed")
+                except Exception:
+                    continue  # Recorded as settlement_failed. The other places are given up all the same.
+
+    async def __call__(self, scope, receive, send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            if not self._begun:
+                await self.give_up()
 
 
 @app.post("/v1/operations")
-async def operations(request: Request, who: quota.Principal = Depends(current_user)) -> Response:
-    body = await read_capped_body(request, MAX_JSON_BYTES, "Operation group")
+async def operations(request: Request, session: Session = Depends(signed_in)) -> Response:
     try:
-        payload = json.loads(body)
-    except (ValueError, UnicodeError, RecursionError) as error:
-        raise HTTPException(400, "Malformed operation group.") from error
-    items = grouped.parse(payload, max_tokens=CFG.max_completion_tokens)
-    return StreamingResponse(grouped.results(items, db=db, who=who, request_id=request.state.request_id,
-        execute=partial(execute_grouped_item, who=who)), media_type="application/x-ndjson")
+        body = await read_capped_body(request, MAX_JSON_BYTES, "Operation group")
+        try:
+            payload = json.loads(body)
+        except (ValueError, UnicodeError, RecursionError) as error:
+            raise HTTPException(400, "Malformed operation group.") from error
+        items = grouped.parse(payload, max_tokens=CFG.max_completion_tokens)
+    except Exception:
+        # It counts like any other, and a session that does not hold any more hears of that first.
+        await anyio.to_thread.run_sync(partial(admitted_user, session, "account"))
+        raise
+    started = time.monotonic()
+    # Shield transaction ownership transfer so disconnect cannot orphan places
+    # before the response gets its cleanup responsibility.
+    with anyio.CancelScope(shield=True):
+        try:
+            who, places = await anyio.to_thread.run_sync(partial(
+                entry.enter, db, user_id=session.user_id, token_version=session.token_version,
+                default_limit=CFG.free_daily_micros, global_limit=CFG.global_daily_micros,
+                attempts=[_attempt(item) for item in items]))
+        except quota.SessionRevoked as exc:
+            raise HTTPException(401, SESSION_CLOSED) from exc
+    response = GroupedResponse(items, places, who, request_id=request.state.request_id,
+                               opened_ms=(time.monotonic() - started) * 1000)
+    try:
+        await anyio.lowlevel.checkpoint()
+    except BaseException:
+        await response.give_up()
+        raise
+    return response
 
 
 @app.post("/v1/audio/speech")
-async def audio_speech(request: Request, who: quota.Principal = Depends(current_user)) -> Response:
-    return await audio_service.synthesize(request, who, CFG, _reserve, _settle, read_capped_body)
+async def audio_speech(request: Request, session: Session = Depends(signed_in)) -> Response:
+    return await _sound(audio_service.synthesize, request, session)
 
 
 @app.get("/v1/protocol")

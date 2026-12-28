@@ -10,18 +10,15 @@ export function AppearanceSettings({ settings, onChange }: { settings: Settings;
   const tr = useI18n()
   const value = settings.appearance ?? DEFAULT_APPEARANCE
   return <div className="appearance-settings">
-    <div className="appearance-options">
-      <div className="appearance-choice"><span>{tr('Theme')}</span>
-        <SegmentedChoice<Theme> label={tr('Theme')} value={settings.theme ?? 'light'} onChange={theme => onChange({ ...settings, theme })}
-          options={[['light', tr('Light')], ['dark', tr('Dark')], ['system', tr('System')]]} /></div>
-      <div className="appearance-choice"><span>{tr('Surface palette')}</span>
-        <SegmentedChoice<SurfacePalette> label={tr('Surface palette')} value={value.palette} onChange={palette => onChange({ ...settings, appearance: { ...value, palette } })}
-          options={[['cool', tr('Cool neutral')], ['warm', tr('Warm')]]} /></div>
-      <div className="appearance-choice appearance-motion"><span>{tr('Animation')}</span>
-        <SegmentedChoice<MotionPreference> label={tr('Animation')} value={value.motion} onChange={motion => onChange({ ...settings, appearance: { ...value, motion } })}
-          options={[['system', tr('Follow system')], ['full', tr('Full animation')], ['reduced', tr('Reduced motion')]]} /></div>
-    </div>
-    <div className="appearance-sample"><button type="button" className="btn">{tr('Sample button')}</button><p className="target-text">{tr('Reading preview')}</p><small>{tr('Appearance changes save automatically.')}</small></div>
+    <div className="form-row"><label>{tr('Theme')}</label>
+      <SegmentedChoice<Theme> label={tr('Theme')} value={settings.theme ?? 'light'} onChange={theme => onChange({ ...settings, theme })}
+        options={[['light', tr('Light')], ['dark', tr('Dark')], ['system', tr('System')]]} /></div>
+    <div className="form-row"><label>{tr('Surface palette')}</label>
+      <SegmentedChoice<SurfacePalette> label={tr('Surface palette')} value={value.palette} onChange={palette => onChange({ ...settings, appearance: { ...value, palette } })}
+        options={[['cool', tr('Cool neutral')], ['warm', tr('Warm')]]} /></div>
+    <div className="form-row"><label>{tr('Animation')}</label>
+      <SegmentedChoice<MotionPreference> label={tr('Animation')} value={value.motion} onChange={motion => onChange({ ...settings, appearance: { ...value, motion } })}
+        options={[['system', tr('System')], ['full', tr('Full')], ['reduced', tr('Reduced')]]} /></div>
     <button type="button" className="btn" onClick={() => onChange({ ...settings, theme: 'light', appearance: { ...DEFAULT_APPEARANCE } })}>{tr('Reset appearance')}</button>
   </div>
 }

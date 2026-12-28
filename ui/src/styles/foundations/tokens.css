@@ -278,11 +278,13 @@
   --label-room: 100vw;
   /* And of one pixel of the room somebody is met in. */
   --room-unit: 2px;
-  /* Where a clump of thorns stands in it, in those pixels, written by features/world/Room.tsx. */
+  /* Where a clump of brambles stands in it, in those pixels, written by features/world/Room.tsx. */
   --thorn-left: 0;
   --thorn-top: 0;
-  /* Whose turn it is to be heard from behind the thorns, counted from 0 by TownScene. */
+  /* Whose turn it is to be heard from among the brambles, counted from 0 by TownScene. */
   --label-turn: 0;
+  /* The color a language glows in on the globe, written wherever it is named (see overland/inks.ts). */
+  --tongue: var(--world-paper);
 
   /* ══ Depth ═══════════════════════════════════════════════════════════════
      Built from hard-edged lines, never blur, so a control or a dialog has the
@@ -321,7 +323,7 @@
      The characters scripts share (space, digits, ASCII punctuation) follow the
      direction of their text: the Latin face leads here, the script faces lead
      in right-to-left text (the :dir(rtl) rule at the end of this file). */
-  --font-scripts: 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
+  --font-scripts: 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
   --font-sans: 'IBM Plex Sans', var(--font-scripts), 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
   --font-serif: 'Newsreader', var(--font-scripts), 'Noto Sans', Georgia, 'Times New Roman', serif;
   --font-mono: 'IBM Plex Mono', var(--font-scripts), 'Noto Sans', ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
@@ -396,6 +398,13 @@
   --control-height: 40px;
   --control-height-lg: 40px;
   --touch-target: 44px;
+  /* One thin row of things: a header, what could be said, the switches under an answer (components/rows.css).
+     A finger needs it a little higher. */
+  --row: 36px;
+  /* A word on a piece of paper, for building with. */
+  --tile: 34px;
+  /* The recorder's face and the field to write in, until somebody has dragged them to another height. */
+  --face: 7rem;
   /* AI workspace geometry. The layout reads these resolved values, so drawn
      rows and computed connection anchors share one source. */
   --graph-card-width: 200px;
@@ -437,8 +446,7 @@
   --dur-loop-long: 5s;
 
   /* ── Layering ─────────────────────────────────────────────────────────────
-     The reward band sits above everything, including React Flow's own
-     panels, so an earned reward is never hidden behind the skill map. */
+     The reward band sits above everything, so an earned reward is never hidden. */
   --z-raised: 1;
   --z-sticky: 5;
   --z-dropdown: 30;
@@ -457,7 +465,9 @@
        --chat-share      guided split width       features/conversation/messages/PracticeDivider.tsx
        --node-color      skill-domain colour      components/learning/DomainEvidenceTree.tsx
        --live-wave-height  live waveform height    components/media/LiveRecording.tsx
-       --chat-voice-height dragged recording panel features/conversation/ConversationPage.tsx
+       --panel-height     dragged panel at a foot  components/layout/Resizable.tsx, features/world/map-pane.tsx
+       --kept-height      the last answer's       features/conversation/composer/ways/AnswerComposer.tsx
+       --panel-width      dragged panel over the map  features/world/map-pane.tsx
        --reply-help-height  dragged reply help     features/conversation/ConversationPage.tsx
        --ai-tray-height     dragged AI tray        features/activity/AiViewPanel.tsx
        --lamp-level      microphone level 0–1     components/media/MicrophoneLamp.tsx
@@ -477,7 +487,9 @@
   --live-wave-height: 48px;
   --drill-rail-width: 15rem;
   --drill-report-width: 24rem;
-  --chat-voice-height: auto;
+  --panel-height: auto;
+  --kept-height: 0px;
+  --panel-width: auto;
   --reply-help-height: min(320px, 38dvh);
   --ai-tray-height: min(260px, 34dvh);
   --lamp-level: 0;
@@ -675,7 +687,7 @@
 
 /* Controls never go below the platform touch minimum. */
 @media (pointer: coarse) {
-  :root { --control-height: var(--touch-target); --control-height-sm: var(--touch-target); --graph-footer: var(--touch-target); }
+  :root { --control-height: var(--touch-target); --control-height-sm: var(--touch-target); --graph-footer: var(--touch-target); --row: var(--touch-target); --tile: 40px; --face: 6rem; }
 }
 
 /* Phones: a 20px reading size times a script scale (1.5 for Arabic) filled the
@@ -783,6 +795,15 @@
 }
 
 @font-face {
+  font-family: 'Noto Sans Bengali';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/noto-sans-bengali.woff2) format('woff2');
+  unicode-range: U+0980-09FF, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7;
+}
+
+@font-face {
   font-family: 'Noto Sans Malayalam';
   font-style: normal;
   font-weight: 100 900;
@@ -808,42 +829,6 @@
   src: url(/fonts/noto-sans.woff2) format('woff2');
 }
 
-
-@font-face {
-  font-family: 'Scheherazade New';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(/fonts/scheherazade-new-400.woff2) format('woff2');
-  unicode-range: U+0020-0040, U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+10EC0-10EFF, U+1EE00-1EEFF;
-}
-
-@font-face {
-  font-family: 'Scheherazade New';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url(/fonts/scheherazade-new-500.woff2) format('woff2');
-  unicode-range: U+0020-0040, U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+10EC0-10EFF, U+1EE00-1EEFF;
-}
-
-@font-face {
-  font-family: 'Scheherazade New';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(/fonts/scheherazade-new-600.woff2) format('woff2');
-  unicode-range: U+0020-0040, U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+10EC0-10EFF, U+1EE00-1EEFF;
-}
-
-@font-face {
-  font-family: 'Scheherazade New';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(/fonts/scheherazade-new-700.woff2) format('woff2');
-  unicode-range: U+0020-0040, U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+10EC0-10EFF, U+1EE00-1EEFF;
-}
 
 /* Learner-selected +0.06em vowel outlines; original shaping tables retained. */
 @font-face {
@@ -922,16 +907,16 @@
    Reset at each explicit boundary so a nested Chinese quotation does not inherit
    a Japanese or Korean face. Latin roles keep their existing owners. */
 :where([lang]) {
-  --font-scripts: 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
+  --font-scripts: 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
   --font-sans: 'IBM Plex Sans', var(--font-scripts), 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
   --font-serif: 'Newsreader', var(--font-scripts), 'Noto Sans', Georgia, 'Times New Roman', serif;
   --font-mono: 'IBM Plex Mono', var(--font-scripts), 'Noto Sans', ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
 }
 :where([lang|="ja"]) {
-  --font-scripts: 'Noto Sans JP', 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
+  --font-scripts: 'Noto Sans JP', 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
 }
 :where([lang|="ko"]) {
-  --font-scripts: 'Noto Sans KR', 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
+  --font-scripts: 'Noto Sans KR', 'Skelly Arabic Reading', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Malayalam', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Cherokee', 'Noto Sans Thai';
 }
 
 /* Right-to-left text is set whole in its script's face, spaces and digits

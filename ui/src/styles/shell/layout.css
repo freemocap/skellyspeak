@@ -21,11 +21,8 @@
    open; the conversation, as home, leaves the bar plain. */
 .app[data-place='practice'] .topbar { box-shadow: inset 0 var(--border-width) var(--edge-lit), inset 0 calc(-1 * var(--border-width-strong)) var(--practice-mark); }
 
-/* Practice and Skills are destinations visited from the conversation, so they
-   sit with the bar's other controls rather than leading it as tabs. Each icon
-   carries its place's identity colour; the open destination reads as a pressed
-   control. The conversation has no button: the wordmark and each destination's
-   return strip lead back to it. */
+/* Everywhere to go: the world, the conversation, Practice and Progress. Each icon
+   carries its place's identity colour; the open one reads as a pressed control. */
 .destinations { display: flex; align-items: center; gap: var(--space-2); flex: none; }
 .destination {
   display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-height); padding: 0 var(--space-6);
@@ -34,19 +31,13 @@
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .destination:hover { color: var(--ink); background: var(--edge-worn); }
+.destination[data-place='world'] svg { color: var(--interaction-ink); }
 .destination[data-place='practice'] svg { color: var(--practice-ink); }
 .destination[data-place='skills'] svg { color: var(--progress-ink); }
 .destination[aria-current='page'] { color: var(--ink); background: var(--sheet); border-color: var(--edge); box-shadow: var(--shadow-sm); }
 
-/* The way back from a destination: one strip above its page. */
 .page-holder.destination-page { flex-direction: column; }
-.destination-page > .return-strip { align-self: stretch; }
 .destination-page > .skills-page, .destination-page > .drill-page { flex: 1; height: auto; min-height: 0; }
-.return-strip { display: flex; align-items: center; gap: var(--space-6); flex: none; padding: var(--space-5) var(--space-8) calc(var(--space-5) + var(--frame-pixel)); background: var(--sheet); box-shadow: inset 0 var(--frame-pixel) var(--edge-lit), inset 0 calc(-1 * var(--frame-pixel)) var(--frame); }
-/* Way-back buttons (Back to world, Back to conversation, All skills) are primary navigation:
-   the same raised buttons the village's own strip has, gold under the pointer. */
-:is(.return-strip > .btn, .skill-detail-page .return-to-conversation) { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-height); padding-inline: var(--space-5) var(--space-7); }
-:is(.return-strip > .btn, .skill-detail-page .return-to-conversation):hover:not(:disabled) { background: var(--interaction-fill); color: var(--ink-on-interaction); }
 
 .wordmark { font-weight: var(--weight-semibold); font-size: var(--type-title); letter-spacing: var(--tracking-tight); }
 
@@ -153,8 +144,7 @@
 }
 
 .chat-history-head {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
-  padding: var(--space-6) var(--space-6) var(--space-5); border-bottom: var(--border-width) solid var(--line-soft);
+  justify-content: space-between; padding: var(--space-2) var(--space-6); border-bottom: var(--border-width) solid var(--line-soft);
 }
 
 .chat-history-lang {
@@ -242,8 +232,7 @@
   .app:has(.composer :focus) .chat > .chat-head { display: none; }
 }
 
-.more-actions { display: flex; flex-direction: column; gap: var(--space-6); }
-
+.more-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
 .more-actions .btn { min-height: var(--touch-target); }
 
 .topbar-actions { display: flex; flex-wrap: nowrap; max-width: 100%; align-items: center; gap: var(--space-2); margin-inline-start: auto; flex: none; }
@@ -310,13 +299,6 @@
 @media (max-width: 860px) {
   .practice-divider { display: none; }
 }
-.partners-rail { flex: 0 0 200px; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--space-4); }
-.partners-list { flex: 1; min-height: 0; overflow: auto; }
-.partner-row { display: flex; align-items: center; width: 100%; min-height: 44px; gap: var(--space-4); padding: var(--space-4); text-align: start; border: var(--border-width) solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); cursor: pointer; }
-.partner-row[aria-pressed=true] { border-color: var(--interaction-ink); background: var(--sheet); }
-.partner-row > span { min-width: 0; }
-.partner-row strong { display: block; font-size: var(--type-ui); overflow-wrap: anywhere; }
-.partner-row small { display: block; font: var(--type-meta) var(--font-sans); color: var(--ink-3); }
 
 .practice-divider.dragging { background: var(--interaction-ink); }
 
@@ -324,10 +306,8 @@
 .profile-trigger { display: inline-flex; align-items: center; gap: var(--space-4); border: var(--border-width) solid var(--bubble-partner-line); border-radius: var(--radius-pill); background: var(--bubble-partner-bg); color: var(--ink); padding: 0 var(--space-7) 0 var(--space-5); font-size: var(--type-ui); cursor: pointer; min-height: var(--control-height); white-space: nowrap; }
 .profile-trigger:hover { border-color: var(--warning-line); }
 .profile-trigger strong { font-weight: var(--weight-semibold); }
-.profile-star { display: inline-flex; color: var(--warning-line); }
-.profile-star svg { fill: color-mix(in srgb, var(--warning-line) 45%, transparent); }
-/* The logo stays at every width; below 600px its name gives up the room. */
-@media (max-width: 600px) { .app-home > span { display: none; } }
+/* On a phone the globe among the places to go says where it leads. */
+@media (max-width: 600px) { .app-home { display: none; } }
 
 .topbar-language { flex: 0 1 280px; min-width: 140px; display: flex; align-items: center; gap: var(--space-2); }
 .topbar-language .language-dropdown { flex: 1; }
@@ -358,9 +338,6 @@
   .destination > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* XP loses its unit on the smallest screens. */
-@media (max-width: 400px) {
-  .topbar-actions .profile-unit { display: none; }
-}
 
 /* The progress pill: the skill level, then the language and all-languages XP,
    each its own button into the Progress page. */

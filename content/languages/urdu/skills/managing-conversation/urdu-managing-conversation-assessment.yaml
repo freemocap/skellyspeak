@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: urdu-skills-2026-12-26
+language: urdu
+skill_id: managing_conversation
+guidance: >-
+  Evaluate greeting, leave-taking, reception, clarification, reformulation, correction and the
+  taking of turns in their place in the exchange. السلام علیکم opens contact and is answered with
+  وعلیکم السلام; خدا حافظ closes it. اچھا after an explanation shows reception and not necessarily
+  agreement. ذرا دوبارہ کہیے asks for repetition; اس کا مطلب کیا ہے؟ asks for meaning. میرا مطلب بدھ
+  تھا، منگل نہیں repairs a misunderstanding. یعنی introduces a reformulation only if what follows
+  keeps the earlier meaning. کیا میں ایک بات کہوں؟ asks for a turn. Short fixed phrases can be
+  complete contributions.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Urdu, with original examples, informed by the cited source; no
+    independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

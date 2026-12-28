@@ -7,6 +7,7 @@ const backend = vi.hoisted(() => ({ invoke: vi.fn() }))
 vi.mock('@tauri-apps/api/core', () => backend)
 vi.mock('../diagnostics/log', () => ({ logDebug: vi.fn(), logDiagnostic: vi.fn(), logError: vi.fn(), logInfo: vi.fn(), logWarn: vi.fn() }))
 import { getSettings, saveSettings } from './tauri'
+import { noteCommand } from './changes'
 import { validateAudioVolumes } from '../../domain/audio/audio-settings'
 
 function directory(): Snapshot {
@@ -21,13 +22,21 @@ function directory(): Snapshot {
     })),
   }
 }
-it('shares a settings projection requested by multiple surfaces in the same burst', async () => {
+it('reads only what may have changed since it was read', async () => {
   await Promise.all([getSettings(), getSettings(), getSettings()])
   for (const command of ['get_snapshot', 'get_connection', 'get_access_settings', 'get_reward_settings', 'get_playback_rate', 'get_microphone']) {
     expect(backend.invoke.mock.calls.filter(([name]) => name === command)).toHaveLength(1)
   }
+  const read = (command: string) => backend.invoke.mock.calls.filter(([name]) => name === command).length
   await getSettings()
-  expect(backend.invoke.mock.calls.filter(([name]) => name === 'get_snapshot')).toHaveLength(2)
+  expect(read('get_snapshot')).toBe(1)
+  // Something was said, which changes no setting outside the conversation.
+  noteCommand('execute_command')()
+  await getSettings()
+  expect([read('get_snapshot'), read('get_microphone'), read('get_access_settings')]).toEqual([2, 1, 1])
+  noteCommand('save_microphone')()
+  await getSettings()
+  expect([read('get_snapshot'), read('get_microphone'), read('get_access_settings')]).toEqual([3, 2, 2])
 })
 
 let workspace: Snapshot
@@ -48,6 +57,7 @@ it('saves execution choices only on the learner and preserves concurrent changes
     preferences: { ...workspace.learner.preferences, execution: { ...DEFAULT_EXECUTION, reading: 'automatic', assessment: 'on_demand' } } })
 })
 beforeEach(() => {
+  noteCommand('open_workspace')()
   backend.invoke.mockReset()
   workspace = directory()
   microphone = null
@@ -124,6 +134,30 @@ describe('scoped native settings writes', () => {
     await saveSettings({ ...settings, text_size: 150, text_spacing: 4 })
     expect(commands()).toHaveLength(1)
     expect(commands()[0].action).toEqual({ kind: 'updateLearner', expectedRevision: 9, name: 'Learner', preferences: { ...workspace.learner.preferences, textSize: 150, textSpacing: 4 } })
+  })
+
+  it('keeps the learner’s own numbers for the difficulty, and lets go of them', async () => {
+    const settings = await getSettings()
+    expect(settings).not.toHaveProperty('pacing')
+    await saveSettings({ ...settings, pacing: { speed: 'fast' } })
+    expect(commands().at(-1)!.action).toEqual({ kind: 'updateLearner', expectedRevision: 9, name: 'Learner', preferences: { ...workspace.learner.preferences, pacing: { speed: 'fast' } } })
+    workspace.learner.preferences.pacing = { speed: 'fast' }
+    const { pacing, ...usual } = await getSettings()
+    expect(pacing).toEqual({ speed: 'fast' })
+    await saveSettings(usual)
+    expect(JSON.parse(JSON.stringify(commands().at(-1)!.action)).preferences).not.toHaveProperty('pacing')
+  })
+
+  it('keeps the speed of each language with the learner, and the one for all others on this device', async () => {
+    workspace.learner.preferences.voiceSpeeds = { spanish: 0.8 }
+    const settings = await getSettings()
+    expect(settings).toMatchObject({ tts_rate: 1, voice_speeds: { spanish: 0.8 } })
+    await saveSettings({ ...settings, voice_speeds: { spanish: 0.8, english: 1.5 } })
+    expect(commands().map(command => command.action)).toEqual([{ kind: 'updateLearner', expectedRevision: 9, name: 'Learner', preferences: { ...workspace.learner.preferences, voiceSpeeds: { spanish: 0.8, english: 1.5 } } }])
+    expect(backend.invoke).not.toHaveBeenCalledWith('save_playback_rate', expect.anything())
+    await saveSettings({ ...settings, tts_rate: 0.65 })
+    expect(commands()).toHaveLength(1)
+    expect(backend.invoke).toHaveBeenCalledWith('save_playback_rate', { rate: 0.65 })
   })
 
   it('saves the device-local microphone choice without a workspace command', async () => {

@@ -14,6 +14,7 @@ pub struct DrillVisitView {
     pub attempts: i64,
     pub exact_matches: i64,
 }
+#[cfg(test)]
 #[derive(Debug, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct DrillSessionView {
@@ -104,6 +105,7 @@ impl Store {
         self.connection.execute("UPDATE drill_visits SET left_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1 AND left_at IS NULL", [id])?;
         Ok(())
     }
+    #[cfg(test)]
     pub fn drill_sessions(&self, language: &str) -> Result<Vec<DrillSessionView>> {
         let mut sessions = self.connection.prepare("SELECT id,language_id,started_at,ended_at,end_reason FROM drill_sessions WHERE language_id=?1 ORDER BY rowid DESC LIMIT 100")?
             .query_map([language], |r| Ok(DrillSessionView { id:r.get(0)?,language:r.get(1)?,started_at:r.get(2)?,ended_at:r.get(3)?,end_reason:r.get(4)?,visits:vec![] }))?

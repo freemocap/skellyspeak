@@ -1,4 +1,4 @@
-import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from 'react'
 import { languageFor } from '../../platform/ipc/tauri'
 import type { Settings } from '../../types'
 
@@ -9,13 +9,14 @@ export const ReadingPreferencesContext = createContext<{ autoTranslate: boolean;
 })
 
 export function ReadingPreferencesProvider({ settings, children }: { settings: Settings | null; children: ReactNode }) {
-  return <ReadingPreferencesContext value={{
+  const value = useMemo(() => ({
     scriptScales: settings?.script_scales,
     supportsRomanization: settings != null && languageFor(settings.target_language, settings.target_variety)?.romanization != null,
     autoTranslate: settings?.auto_translate ?? false,
     alwaysPronunciation: settings?.always_pronunciation ?? false,
     alwaysRomanize: settings?.always_romanize ?? false,
-  }}>{children}</ReadingPreferencesContext>
+  }), [settings])
+  return <ReadingPreferencesContext value={value}>{children}</ReadingPreferencesContext>
 }
 
 export function useReadingPreferences() {

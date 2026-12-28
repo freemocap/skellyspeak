@@ -34,6 +34,9 @@ fn capture(value: &Value, private: &[&str]) -> ResponseEvidence {
             .get("message")
             .and_then(Value::as_str)
             .map(str::to_owned),
+        elapsed_ms: safe
+            .pointer("/diagnostics/timing/answered_ms")
+            .and_then(Value::as_u64),
         additional: BTreeMap::from([("transport".into(), EvidenceValue::ClassifiedJson(safe))]),
         ..Default::default()
     }

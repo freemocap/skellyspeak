@@ -1,4 +1,4 @@
-//! Thorns let go of a village one patch at a time, for every reply that was understood in it.
+//! Brambles let go of a village one patch at a time, for every reply that was understood in it.
 use super::*;
 
 fn place<'a>(village: &'a VillageView, archetype: &str) -> &'a VillageBuildingView {
@@ -68,7 +68,7 @@ fn a_new_village_is_shut_in_except_for_its_welcome_center() {
             ("cafe", 3, 0),
         ]
     );
-    // Everybody is there, stuck where they belong, and only the next one can be heard.
+    // Everybody is there, stuck where they belong.
     assert_eq!(village.npcs.len(), 7);
     let who = |of: &dyn Fn(&VillageNpcView) -> bool| -> Vec<&str> {
         let mut who: Vec<_> = village
@@ -82,7 +82,28 @@ fn a_new_village_is_shut_in_except_for_its_welcome_center() {
     };
     assert_eq!(who(&|npc| npc.free), ["guide"]);
     assert_eq!(who(&|npc| npc.asks), Vec::<&str>::new());
-    assert_eq!(who(&|npc| npc.within_reach), ["greeter-neighbor", "guide"]);
+}
+
+#[test]
+fn whoever_is_talked_with_first_is_the_first_to_be_free() {
+    let (_dir, workspace) = world();
+    let village = found_asleep(&workspace, "oaxaca-valley", None);
+    let barista = role(&village, "barista").id.clone();
+    let cafe = place(&village, "cafe").thorns;
+    let chat = talk(&workspace, &village.id, &barista).conversation_id;
+    understood(&workspace, &chat, cafe);
+    let village = here(&workspace);
+    assert_eq!(place(&village, "cafe").tier, 1);
+    assert_eq!(place(&village, "plaza").tier, 0, "the square can wait");
+    assert!(village.awake, "one of them is out");
+    assert!(role(&village, "barista").free);
+    let map = look_around(&workspace).overland;
+    let spot = map
+        .places
+        .iter()
+        .find(|spot| spot.id == "oaxaca-valley")
+        .unwrap();
+    assert!(spot.free, "and the village counts on the map");
 }
 
 #[test]
@@ -132,7 +153,6 @@ fn a_place_opens_with_its_last_patch_and_the_next_drop_goes_further() {
             ("workshop", 0)
         ]
     );
-    assert!(village.npcs.iter().all(|npc| npc.within_reach));
 }
 
 #[test]
@@ -262,12 +282,13 @@ fn a_place_that_needs_fewer_patches_than_are_gone_is_open() {
     );
 }
 
+/// The learner is a skeleton and walks right through, however far in somebody is.
 #[test]
-fn nobody_can_be_talked_with_over_the_thorns_of_two_places() {
+fn anybody_can_be_talked_with_at_any_time() {
     let (_dir, workspace) = world();
     let village = found_asleep(&workspace, "oaxaca-valley", None);
-    let open = |villager: &str| {
-        villagers::open_npc_conversation(
+    for villager in ["shopkeeper", "greeter-neighbor", "barista"] {
+        let opened = villagers::open_npc_conversation(
             &workspace.connection,
             &workspace.session_id,
             &workspace.config,
@@ -275,18 +296,12 @@ fn nobody_can_be_talked_with_over_the_thorns_of_two_places() {
             &role(&village, villager).id,
             false,
             None,
-        )
-    };
-    assert_eq!(
-        open("shopkeeper").unwrap_err().message,
-        "There are too many thorns between you."
-    );
-    assert!(open("greeter-neighbor").is_ok());
-    thorns::clear(&workspace.connection, &village.id, &["plaza"]);
-    assert!(open("shopkeeper").is_ok());
+        );
+        assert!(opened.is_ok(), "{villager}: {:?}", opened.err());
+    }
 }
 
-/// Before there were thorns, understanding was paid in coins, and most places stood open.
+/// Before there were brambles, understanding was paid in coins, and most places stood open.
 #[test]
 fn what_was_paid_for_before_the_thorns_came_clears_nothing() {
     let (_dir, workspace) = world();

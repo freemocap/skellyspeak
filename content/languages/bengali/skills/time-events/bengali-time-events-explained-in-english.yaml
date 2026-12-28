@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-english-2026-12-26
+language: bengali
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: >-
+      Somebody waits for tea, and you say what you are doing. The ending `-চ্ছি` shows that it is
+      going on right now.
+    examples:
+      - text: "আমি এখন চা বানাচ্ছি।"
+        meaning: >-
+          I am making tea now. `এখন` means now, and `বানাচ্ছি` means am making. The form is the same
+          for a man and a woman.
+        note: >-
+          Say that somebody else is making tea. Answer: `ও এখন চা বানাচ্ছে।` `আমি চা বানাই` tells of
+          a habit.
+  - subskill_id: past_events
+    explanation: >-
+      You say what you cooked yesterday. `গতকাল` is yesterday, and `করেছি` means that it is done.
+    examples:
+      - text: "আমি গতকাল খিচুড়ি রান্না করেছি।"
+        meaning: >-
+          I cooked khichuri yesterday. `রান্না করেছি` means have cooked. Nothing in the verb says
+          whether a man or a woman speaks.
+        note: >-
+          Say that you made tea yesterday. Answer: `আমি গতকাল চা বানিয়েছি।` `কাল` alone can be
+          yesterday or tomorrow, so the verb has to say which.
+  - subskill_id: future_events
+    explanation: >-
+      You arrange a visit for tomorrow. `কাল` means tomorrow here, because `আসব` looks ahead.
+    examples:
+      - text: "আমি কাল আসব।"
+        meaning: >-
+          I will come tomorrow. The ending `-ব` stands for what is still to come.
+        note: >-
+          Come the day after tomorrow instead. Answer: `আমি পরশু আসব।` `আমি কাল এসেছি` says that you
+          came yesterday.
+  - subskill_id: duration_frequency
+    explanation: >-
+      Somebody asks whether you are still reading. `ধরে` after a length of time means that it has
+      gone on for so long.
+    examples:
+      - text: "আমি দুই ঘণ্টা ধরে পড়ছি।"
+        meaning: >-
+          I have been reading for two hours. `দুই ঘণ্টা ধরে` means for two hours up to now, and
+          `পড়ছি` says that it goes on.
+        note: >-
+          Say that it has been three hours. Answer: `আমি তিন ঘণ্টা ধরে পড়ছি।` `আমি দুই ঘণ্টা
+          পড়েছি` says that it is over.
+  - subskill_id: event_sequence
+    explanation: >-
+      You explain how something is cooked. `আগে` opens the first step and `তারপর` the next one.
+    examples:
+      - text: "আগে চাল ধুয়ে নিন, তারপর পানি দিন।"
+        meaning: >-
+          First wash the rice, then add water. `ধুয়ে নিন` and `দিন` are polite instructions. In
+          India people say `জল` for water.
+        note: >-
+          Use lentils instead of rice. Answer: `আগে ডাল ধুয়ে নিন, তারপর পানি দিন।` The order stays
+          the same.
+  - subskill_id: event_phase
+    explanation: >-
+      You have finished a book. `শেষ করেছি` says that nothing of it is left.
+    examples:
+      - text: "আমি বইটা পড়ে শেষ করেছি।"
+        meaning: >-
+          I have finished reading the book. `পড়ে` is having read, and `শেষ করেছি` means have ended
+          it.
+        note: >-
+          Say that you are still reading it. Answer: `আমি বইটা এখনো পড়ছি।` `এখনো` means still.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-english-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

@@ -151,7 +151,7 @@ export function SettingsAccess({ onBusyChange, onChanged, refreshKey = 0 }: {
       <label htmlFor={`access-${provider}`}>{label}</label>
       <div className="key-row">
         <input data-reading-private id={`access-${provider}`} className="key-input" type="password" autoComplete="off"
-          value={keys[provider]} placeholder={access?.credentialPreviews?.[provider] ?? (configured ? tr("Saved — enter replacement") : label)}
+          value={keys[provider]} placeholder={access?.credentialPreviews?.[provider] ?? (configured ? tr("Saved. Type here to replace it.") : label)}
           disabled={busy || (dirty !== null && dirty !== provider)}
           onFocus={() => setEditingField(true)} onBlur={() => { setKeys(current => ({ ...current, [provider]: current[provider].trim() })); setEditingField(false) }}
           onChange={event => { setKeys(current => ({ ...current, [provider]: event.target.value.trim() })); edit(provider) }} />
@@ -227,14 +227,14 @@ export function SettingsAccess({ onBusyChange, onChanged, refreshKey = 0 }: {
       <div className="form-row"><label htmlFor="access-url">{tr("Server address")}</label>
         <input id="access-url" className="field" value={endpoint.baseUrl} onFocus={() => setEditingField(true)} onBlur={() => setEditingField(false)} disabled={busy}
           data-reading-private placeholder={tr("https://your-server.example/v1")} onChange={event => { setEndpoint({ ...endpoint, baseUrl: event.target.value }); edit('custom') }} />
-        <InfoTip>{tr("Self-hosted SkellySpeak server. Include /v1. HTTPS is required except on loopback.")}</InfoTip>
+        <InfoTip>{tr("Ends in /v1. HTTPS, except on this computer.")}</InfoTip>
       </div>
       <div className="form-row check-row"><label className="check-label"><input type="checkbox" checked={endpoint.bearerAuth} disabled={busy}
         onChange={event => { setEndpoint({ ...endpoint, bearerAuth: event.target.checked }); edit('custom') }} />{tr("Use server session token")}</label></div>
       {credential('custom', tr('Server session token'), access.customKeyConfigured)}
     </>}
     </div>
-    {dirty && <div className="access-pending"><span role="status">{busy ? tr("Saving…") : editingField ? tr("Editing — saves when you leave the field") : tr("Unsaved changes")}</span><button type="button" className="btn" disabled={busy} title={tr("Discard unsaved edits; saved credentials are kept")} onClick={discard}>{tr("Discard changes")}</button></div>}
+    {dirty && <div className="access-pending"><span role="status">{busy ? tr("Saving…") : editingField ? tr("Saves when you leave the field") : tr("Unsaved changes")}</span><button type="button" className="btn" disabled={busy} title={tr("Discard unsaved changes")} onClick={discard}>{tr("Discard changes")}</button></div>}
     {error && <ErrorNotice as="div" error={error}>{error}{dirty && <button className="btn" disabled={busy} onClick={() => void run(() => save(dirty))}>{tr("Retry save")}</button>}</ErrorNotice>}
     {status && <p role="status">{tr(status)}</p>}
   </section>

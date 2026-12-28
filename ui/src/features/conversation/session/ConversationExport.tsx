@@ -11,6 +11,6 @@ export function ConversationExport({ conversationId, onClose }: { conversationId
   return <YamlExport title={tr("Conversation YAML")} scope={JSON.stringify(options)}
     view={() => conversationYaml(options)} save={() => saveConversationYaml(options)} onClose={onClose}>
     <label><input type="checkbox" checked={includeCoach} onChange={event => setIncludeCoach(event.target.checked)} />{tr("Include coaching and private coach chat")}</label>
-    <label><input type="checkbox" checked={includeBackend} onChange={event => setIncludeBackend(event.target.checked)} />{tr("Include backend activity (models, requests and token use)")}</label>
+    <label><input type="checkbox" checked={includeBackend} onChange={event => setIncludeBackend(event.target.checked)} />{tr("Include AI requests")}</label>
   </YamlExport>
 }

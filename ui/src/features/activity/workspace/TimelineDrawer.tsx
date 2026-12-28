@@ -66,7 +66,7 @@ export function TimelineDrawer({ view, timeline, history, loading, error, select
   return <section className="ai-timeline-drawer" data-open={open} data-compact={compact} aria-label={tr('Run history')}>
     <div className="ai-timeline-row">
       <div className="ai-timeline-start">
-        <button type="button" className="ai-chip" aria-expanded={open} onClick={onToggle} title={tr('Every change this run went through, step by step')}>{open ? tr('Hide history') : tr('History')}</button>
+        <button type="button" className="ai-chip" aria-expanded={open} onClick={onToggle} title={tr('What happened, step by step')}>{open ? tr('Hide history') : tr('History')}</button>
         {open && <button type="button" className="ai-chip" disabled={loading || !!error || !timeline || timeline.revisions.length < 2} onClick={onPlay}>{playing ? tr('Stop') : tr('Play')}</button>}
         {open && history?.before != null && <button type="button" className="ai-chip" disabled={loading} onClick={onLoadEarlier}>{tr('Load earlier')}</button>}
       </div>
@@ -88,7 +88,7 @@ export function TimelineDrawer({ view, timeline, history, loading, error, select
       </div>
       <div className="ai-timeline-end">
         <span className="ai-timeline-label">{label}</span>
-        <button type="button" className="ai-chip" aria-pressed={selection.kind === 'structure'} onClick={() => onSelect({ kind: 'structure' })} title={tr('The steps and their connections, with no run overlaid')}>{tr('Map only')}</button>
+        <button type="button" className="ai-chip" aria-pressed={selection.kind === 'structure'} onClick={() => onSelect({ kind: 'structure' })} title={tr('Only the steps and their connections')}>{tr('Map only')}</button>
         <button type="button" className="ai-chip" aria-pressed={selection.kind === 'live'} disabled={liveRevision === null} onClick={() => onSelect({ kind: 'live' })}>{tr('Live')}</button>
       </div>
     </div>

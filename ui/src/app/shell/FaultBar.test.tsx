@@ -7,15 +7,19 @@ import { useFaultStore } from '../../platform/diagnostics/faults'
 vi.mock('../../components/feedback/ShareLogsButton', () => ({ ShareLogsButton: () => null }))
 beforeEach(() => useFaultStore.setState({ faults: [{ id: 1, context: 'Microphone', message: 'ElevenLabs system_busy', diagnostics: { status: 429, message: 'Heavy traffic. Try again.' } }] }))
 
-it('resizes the error panel by keyboard and keeps expanded diagnostics and dismissal available', () => {
+/** Opens one failure, as a press on its row does. */
+const open = (name: RegExp) => { const row = screen.getByText(name).closest('details')!; row.open = true; fireEvent(row, new Event('toggle')) }
+
+it('keeps a failure to one row, and opened it shows its diagnostics in a panel that can be resized', () => {
   render(<FaultBar />)
+  expect(screen.getByText('Microphone: The AI service is busy').closest('summary')).toHaveTextContent('Microphone: The AI service is busy Wait a few seconds, then try again.')
+  expect(screen.getByText('ElevenLabs system_busy')).not.toBeVisible()
+  // There is nothing to resize while there is nothing to read.
+  expect(screen.queryByRole('separator')).toBeNull()
+  open(/The AI service is busy/)
+  expect(screen.getByText('ElevenLabs system_busy')).toBeVisible()
   const handle = screen.getByRole('separator', { name: 'Resize panel' })
   const panel = handle.parentElement!
-  expect(screen.getByRole('alert')).toHaveTextContent('Microphone: The AI service is busy Wait a few seconds, then try again.')
-  expect(screen.getByText('ElevenLabs system_busy')).not.toBeVisible()
-  fireEvent.click(screen.getByText('Technical details'))
-  expect(screen.getByText('Technical details').parentElement).toHaveAttribute('open')
-  expect(screen.getByText('ElevenLabs system_busy')).toBeVisible()
   fireEvent.keyDown(handle, { key: 'End' })
   expect(panel.style.height).toBe(`${window.innerHeight * 0.85}px`)
   expect(screen.getByText(/Heavy traffic/)).toBeVisible()
@@ -23,24 +27,27 @@ it('resizes the error panel by keyboard and keeps expanded diagnostics and dismi
   expect(panel.style.height).toBe('80px')
   act(() => useFaultStore.getState().publish({ id: 2, context: 'Speech', message: 'Another failure' }))
   expect(panel.style.height).toBe('80px')
+  // The button for all of them is there as soon as there are several.
   fireEvent.click(screen.getByRole('button', { name: 'Dismiss all' }))
   expect(screen.queryByRole('separator')).toBeNull()
 })
 
-it('shows a readable message as written and folds only machine output', () => {
+it('shows a readable message as written and leaves machine output for whoever opens it', () => {
   useFaultStore.setState({ faults: [
     { id: 1, context: 'Saving settings', message: 'The settings file is read-only.' },
     { id: 2, context: 'Speech', message: 'speech_stream: schema_mismatch at $.items[0]' },
   ] })
   render(<FaultBar />)
-  expect(screen.getByText('The settings file is read-only.', { exact: false })).toBeVisible()
+  const rows = [...screen.getByRole('alert').querySelectorAll('summary')].map(row => row.textContent)
+  expect(rows).toEqual([expect.stringContaining('The settings file is read-only.'), 'Speech: Unknown error See the technical details for the cause.'])
   expect(screen.getByText('speech_stream: schema_mismatch at $.items[0]')).not.toBeVisible()
-  expect(screen.getAllByText('Technical details')).toHaveLength(1)
-  expect(screen.getByRole('alert')).toHaveTextContent('Speech: Something went wrong Try again, and open the details if it keeps happening.')
+  open(/Speech: Unknown error/)
+  expect(screen.getByText('speech_stream: schema_mismatch at $.items[0]')).toBeVisible()
 })
 
 it('supports pointer dragging with capture, and ignores movement before a drag', () => {
   render(<FaultBar />)
+  open(/The AI service is busy/)
   const handle = screen.getByRole('separator')
   const panel = handle.parentElement!
   let captured = false

@@ -1,5 +1,6 @@
 //! Host capabilities for executable conversation graphs. Native claim/settlement
 //! owns scheduling facts; this adapter owns permits, secrets and asynchronous I/O.
+use super::turn_timing::Stage;
 use super::*;
 use crate::ai::{
     graph,
@@ -11,6 +12,44 @@ fn fault() -> graph::Fault {
     graph::Fault {
         code: "conversation_provider_failed".into(),
         path: "provider".into(),
+    }
+}
+
+/// What was allowed to be sent in the moment in which its step was taken, for whoever sends it. The workspace is
+/// not asked a second time in between, which could mean waiting for somebody else.
+#[derive(Default)]
+pub(super) struct HandedOver(
+    Mutex<
+        Vec<(
+            graph::InvocationIdentity,
+            execution::graph_text_request::Prepared,
+        )>,
+    >,
+);
+
+impl HandedOver {
+    /// More than could ever be on their way at the same time.
+    const MOST: usize = 64;
+
+    fn give(
+        &self,
+        identity: graph::InvocationIdentity,
+        prepared: execution::graph_text_request::Prepared,
+    ) {
+        let mut waiting = self.0.lock().unwrap_or_else(|poison| poison.into_inner());
+        if waiting.len() == Self::MOST {
+            waiting.remove(0);
+        }
+        waiting.push((identity, prepared));
+    }
+
+    fn take(
+        &self,
+        identity: &graph::InvocationIdentity,
+    ) -> Option<execution::graph_text_request::Prepared> {
+        let mut waiting = self.0.lock().unwrap_or_else(|poison| poison.into_inner());
+        let index = waiting.iter().position(|(known, _)| known == identity)?;
+        Some(waiting.remove(index).1)
     }
 }
 
@@ -55,7 +94,10 @@ async fn provide_text(
                 .graph_runtime
                 .authorize_text(&store.connection, invocation.identity())
         };
-        let mut prepared = authorize()?;
+        let mut prepared = match state.handed_over.take(invocation.identity()) {
+            Some(prepared) => prepared,
+            None => authorize()?,
+        };
         model = Some(prepared.request.model.clone());
         private_content.extend(prepared.request.messages.iter().map(|m| m.content.clone()));
         if let Some(credential) = &prepared.request.target.credential {
@@ -83,6 +125,8 @@ async fn provide_text(
         let stream_preview = matches!(output, provider::RequestOutput::Prose);
         let delta_notify = stream_preview.then(|| Arc::new(tokio::sync::Notify::new()));
         let request = &prepared.request;
+        let reached = |stage| state.timings.reached(invocation.identity(), stage);
+        reached(Stage::FirstRequest);
         let transport = graph_request::execute_with_delta_notify(
             &client,
             &key,
@@ -99,7 +143,7 @@ async fn provide_text(
         tokio::pin!(transport);
         // Only prose replies stream visible provisional text to the learner.
         // Flush the first delta immediately and coalesce subsequent deltas to
-        // a 40 ms cadence so streaming feels instant without store lock spam.
+        // an 80 ms cadence so streaming feels instant without store lock spam.
         let outcome = if let Some(notify) = delta_notify {
             let mut retained = None;
             let mut last_flush: Option<std::time::Instant> = None;
@@ -130,6 +174,9 @@ async fn provide_text(
                 tokio::select! {
                     outcome = &mut transport => break outcome,
                     _ = notify.notified(), if !dirty => {
+                        if last_flush.is_none() {
+                            reached(Stage::FirstWords);
+                        }
                         dirty = true;
                     }
                     _ = tokio::time::sleep(remaining), if dirty => {}
@@ -138,6 +185,10 @@ async fn provide_text(
         } else {
             transport.await
         };
+        // A decision is no answer that anybody reads.
+        if stream_preview && request.decisions.is_none() {
+            reached(Stage::Answered);
+        }
         if outcome.capture_failure.is_some() {
             return Err(AppError::new(
                 ErrorCode::Storage,
@@ -176,7 +227,7 @@ async fn provide_text(
 }
 
 const SCHEDULE_BATCH_YIELD: usize = 16;
-const PROVISIONAL_FLUSH_INTERVAL: Duration = Duration::from_millis(40);
+const PROVISIONAL_FLUSH_INTERVAL: Duration = Duration::from_millis(80);
 
 fn finish_claim(
     state: &Arc<Application>,
@@ -311,7 +362,22 @@ async fn schedule_batch(state: &Arc<Application>, client: &reqwest::Client) -> R
             if claim.resource == graph::Resource::Local {
                 local_ready.push((claim, session.clone()));
             } else {
+                if let Some(identity) = claim.invocation.identity() {
+                    state.timings.belongs(identity.clone(), &claim.run);
+                    if let Ok(prepared) = store
+                        .graph_runtime
+                        .authorize_text(&store.connection, &identity)
+                    {
+                        state.handed_over.give(identity, prepared);
+                    }
+                }
+                // Somebody waits to read or to hear this. It is on its way before anything else is looked at.
+                let urgent = claim.urgent;
                 provider_ready.push((claim, permit.take(), session.clone()));
+                if urgent {
+                    more = true;
+                    break;
+                }
             }
             if local_ready.len() + provider_ready.len() >= SCHEDULE_BATCH_YIELD {
                 more = true;

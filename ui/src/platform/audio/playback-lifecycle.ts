@@ -92,13 +92,17 @@ export async function installNativePlaybackLifecycle(lifecycle: PlaybackLifecycl
   const { getCurrentWindow } = await import('@tauri-apps/api/window')
   const { TauriEvent } = await import('@tauri-apps/api/event')
   const appWindow = getCurrentWindow()
+  let told = false
   const listeners = await Promise.all([
     // No close-request listener, in any form: while the page listens for one, Tauri
     // holds the close and waits for the page to destroy the window, so the window
     // cannot be closed. Closing ends playback through `beforeunload` instead.
-    appWindow.onFocusChanged(event => lifecycle.focus(event.payload)),
+    appWindow.onFocusChanged(event => { told = true; lifecycle.focus(event.payload) }),
     appWindow.listen(TauriEvent.WINDOW_SUSPENDED, lifecycle.suspend),
     appWindow.listen(TauriEvent.WINDOW_RESUMED, lifecycle.resume),
   ])
+  // A window that has just been opened has the focus before anybody listens, and the page need not have heard of it.
+  // Without asking, the music of the first view would wait for the first press.
+  if (await appWindow.isFocused() && !told) lifecycle.focus(true)
   return () => { listeners.forEach(unlisten => unlisten()); lifecycle.dispose() }
 }

@@ -53,9 +53,7 @@ fn read_checkpoint(
         limits.bytes,
     )?;
     let checkpoint = Checkpoint::decode(&body, limits)?;
-    if checkpoint.stamp() != &expected
-        || catalog_id(checkpoint.artifact_ids())? != partition.catalog
-    {
+    if checkpoint.stamp() != &expected || !partition.holds(checkpoint.artifact_ids())? {
         return Err(fault("checkpoint_identity", "checkpoint"));
     }
     Ok(Some(checkpoint))
@@ -220,7 +218,8 @@ pub(super) fn blob(
     if usize::try_from(length).ok().is_none_or(|n| n > limit) {
         return Err(fault("record_byte_limit", "blob"));
     }
-    body.ok_or_else(|| fault("record_mismatch", "blob"))
+    let body = body.ok_or_else(|| fault("record_mismatch", "blob"))?;
+    packed::unpack(body, limit)
 }
 
 #[cfg(test)]

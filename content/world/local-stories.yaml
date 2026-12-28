@@ -1,0 +1,1608 @@
+# yaml-language-server: $schema=../rust-schemas/local-stories.yaml
+# What goes on somewhere in particular. stories.yaml has what goes on in every village; this has how somebody is met
+# where the learner comes for the first time, and who stands at something to see.
+#
+# Every scene is something that a sane grown-up says to a guest today, for a reason that anybody understands at once:
+# no riddles, no jokes, nobody who is confused. What makes one scene different from the next is the place, the hour,
+# the weather, the food and what people do for a living.
+#
+# `arrivals` are the first visit in a town of the map, with whoever runs the welcome center. The first two lines have
+# the greeting and both names. Then one ordinary thing gets done: the tea is on the table, the nights are written down,
+# the door has its color. The last line is the reason to go on: a neighbor who is stuck behind the brambles, and where.
+# Four beats, like every visit there.
+#
+# `sights` are the people who are really found at something to see: they sell the tickets, paint, fish, or wait for the
+# bus. `seen` is what lies or stands beside them, and both of them see it. The brambles hold them and keep them from
+# something they need, such as their work, their children or their bus. They say so, and they want to get out. Three
+# patches hold them, so they may be free after the third beat already: `free` has to follow from that one as well as
+# from the last. It is what they do first. `later` is for whoever comes back.
+#
+# `short` and `free_short` are the same for whoever knows almost nothing of the language yet: plain, complete sentences,
+# ten words at most, made of the words of first-words.yaml. What a scene needs besides them stands in its `words`,
+# three at most. See stories.yaml.
+#
+# `at` says where it may happen: any, or one of
+#   metropolis (3 million people), city (300,000), town, capital, coast, river, desert, mountain, cold, green, jungle,
+#   plain, snow (when there is some), night, told (somebody has sent the learner), and for sights the picture that
+#   they have on the map.
+# Only a scene with `snow` or `night` knows the weather or the hour, so no other claims one: the market is tomorrow, and
+# it rains a lot, but not now. The app takes what has been told least often, and nothing twice at one place.
+#
+# `seen` speaks to whoever is there, as you do in a beat. {village} is the place, {known} what it is known for, {who}
+# what people call whoever is speaking. {by}, {from} and {tie} are only for a place that somebody has told the learner
+# about: who it was, where, and what connects the two. The rules of stories.yaml hold here as well. The town, what it is
+# known for, what people eat and make around there, the time and the season come as facts of their own, so a beat may
+# say "something the town is known for".
+schema_version: 1
+revision: local-2026-12-27.3
+
+arrivals:
+  - id: arrive-tea
+    at: [any]
+    title: '{name} is making tea.'
+    scene: >-
+      You run the welcome center of {village}. The water is hot, and you are making tea at the small table by the
+      window, as you do for everybody who comes. A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest, say your name and that this is the welcome center. Say that they have come at a good
+          moment, because the water is just hot. Ask what their name is.
+        short: 'Hello! I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Welcome them by their name. Say that everybody who comes here has a cup of tea first, and how people drink
+          it here. Ask whether they would like some.
+        short: 'Welcome, [their name]! I am making tea. Do you want some?'
+        answers: ['yes', please, 'no']
+      - say: >-
+          Put the teapot on the table, and a jug of water beside it for whoever does not like tea. Say that people
+          from many places have sat here with you, and that you like to hear about all of them. Ask where they are
+          from.
+        short: 'Here is tea and water. Where are you from?'
+        answers: [i-am-from, its-far]
+      - say: >-
+          Say that it is good to have company again. Say that a neighbor of yours has had none for days,
+          because the brambles hold them. Say who it is and where, and ask whether they can go there and
+          help.
+        short: '[Neighbor] is in the brambles, at [place]. Can you help [neighbor]?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-coffee
+    at: [any]
+    title: '{name} has made coffee.'
+    scene: >-
+      You run the welcome center of {village}. A pot of fresh coffee stands on the table, with two cups, and beside it
+      a tin of tea. A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you have just made coffee, and that it tastes better in company.
+          Ask whether they like coffee.
+        short: 'Hello! I am [your name]. Do you like coffee?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that there is tea as well, for whoever does not like coffee or has had enough of it today. Ask what
+          their name is.
+        short: 'I have tea, too. What is your name?'
+        answers: [my-name]
+      - say: Call them by their name and put a cup in front of them. Ask what you may pour them, coffee or tea.
+        short: 'What do you want, [their name]: coffee or tea?'
+        answers: [coffee, tea]
+      - say: >-
+          Fill the cup with what they have chosen. Say that a neighbor of yours used to drink the second cup
+          with you every day, until the brambles grew. Say who it is and where, and ask whether they can go
+          there and help.
+        short: 'Here it is! [Neighbor] needs help, at [place]. Can you go?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-soup
+    at: [any]
+    title: '{name} is cooking soup.'
+    scene: >-
+      You run the welcome center of {village}. A big pot of soup is on the stove, because you cook for guests and
+      neighbors every day, and the whole room smells of it. A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that whoever comes here has usually been on the way for hours. Ask
+          whether they are hungry.
+        short: 'Hello! I am [your name]. Are you hungry?'
+        answers: [im-hungry, a-little, 'no']
+      - say: >-
+          Say that the soup needs a few more minutes, and what is in it. Say that there is a free chair at the table.
+          Ask what their name is.
+        short: 'The soup is ready soon. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that people here always eat soup with bread, and that the bread is from this morning. Ask whether they
+          like bread.
+        short: 'We eat soup with bread here. Do you like bread?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Put the soup on the table and say that it is best while it is hot. Say that a neighbor of yours
+          would be sitting here as well, if the brambles did not hold them. Say who it is and where, and ask
+          whether they can go there and help.
+        short: 'Here is soup! [Neighbor] needs help, at [place]. Can you go?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-room
+    at: [any]
+    title: '{name} has a room for you.'
+    scene: >-
+      You run the welcome center of {village}, and there is a small room for guests upstairs. You have just made the
+      bed and opened the window. A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest. Say that there is a room free upstairs, that the bed is made and that they can have it. Ask
+          what their name is, so that you can write it down.
+        short: 'Hello! I have a free room. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say your own name. Say that the room is small and quiet, and that one can see the garden from the bed. Ask
+          how many nights they would like to stay.
+        short: 'I am [your name]. How many nights are you staying?'
+        answers: [one-night, two-nights, a-week, i-dont-know]
+      - say: >-
+          Write the nights down. Say that you cook in the morning for everybody in the house. Ask when they would like
+          to eat, at seven or at eight.
+        short: 'I cook early. Do you eat at seven or eight?'
+        answers: [seven, eight]
+      - say: >-
+          Say that the food will be ready at the hour they chose, and what there is. Say that a neighbor of
+          yours always came by in the morning and ate with everybody, until the brambles grew. Say who it is
+          and where, and ask whether they can go there and help.
+        short: 'Good! My friend [neighbor] needs help, at [place]. Can you go?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-guest-book
+    at: [any]
+    title: '{name} writes every guest into a book.'
+    scene: >-
+      You run the welcome center of {village}. A thick guest book lies open on the table, with a pen beside it.
+      Everybody who has ever come is in it, with their name and where they are from. A guest whom you have never seen
+      before has just come in.
+    beats:
+      - say: >-
+          Greet the guest and show them the guest book. Say that everybody who comes here is in it, and that the first
+          page is older than you are. Ask what their name is.
+        short: 'Hello! This is the guest book. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Thank them and write their name down. Say your own, and that beside every name stands where somebody is
+          from. Ask where they are from.
+        short: 'Thank you! I am [your name]. Where are you from?'
+        answers: [i-am-from, its-far]
+      - say: >-
+          Write that down as well, and show them the line with their name. Say that most people come here in twos and
+          threes. Ask whether they are here with friends.
+        short: 'Here is your name. Are you here with friends?'
+        answers: [with-friends, with-my-family, alone, 'no']
+      - say: >-
+          Close the book. Say that a neighbor of yours likes to read in it and always wants to know who is
+          new in town, but is stuck behind the brambles. Say who it is and where, and ask whether they can
+          go there and help.
+        short: '[Neighbor] is in the brambles, at [place]. Can you go there?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-map
+    at: [any]
+    title: '{name} has a map of the town.'
+    scene: >-
+      You run the welcome center of {village}. A big map of the place hangs on the wall, and the spot where this house
+      stands is worn white from all the fingers that have pointed at it. A guest whom you have never seen before has
+      just come in.
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that it is easy to find one's way here once one has seen the streets
+          from above. Ask whether they need a map.
+        short: 'Hello! I am [your name]. Do you need a map?'
+        answers: ['yes', please, 'no']
+      - say: >-
+          Put your finger on the white spot on the wall, and say that this is where the two of you are. Say what is
+          right next door. Ask what their name is.
+        short: 'We are here, on the map. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Show them the square on the map, in the middle of town. Say that everybody met there in the evening before
+          the brambles grew. Ask whether they would like to see it.
+        short: 'This is our square. Do you want to see it?'
+        answers: ['yes', later, 'no']
+      - say: >-
+          Show them the way there with your finger, and say that it takes only a few minutes. Then show them
+          where a neighbor of yours is stuck behind the brambles. Say who it is and where, and ask whether
+          they can go there and help.
+        short: 'It is near. [Neighbor] needs help, at [place]. Can you go?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-first-time
+    at: [any]
+    title: '{name} tells you about the town.'
+    scene: >-
+      You run the welcome center of {village}. The place is known for {known}, and you like to tell people about it. A
+      guest whom you have never seen before has just come in and is looking around.
+    beats:
+      - say: >-
+          Welcome the guest to the town and say your name. Say that they may look around here as long as they like.
+          Ask what their name is.
+        short: 'Welcome to [town]! I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that some guests come back every year and know their way by now, and that others are new here. Ask
+          whether this is their first time.
+        short: 'Many guests come here. Is this your first time?'
+        answers: [first-time, 'yes', 'no']
+      - say: >-
+          Tell them what the town is known for, and what people here think of it themselves. Ask whether they had
+          heard of it.
+        short: 'We have [known] here. Do you know it?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that they will understand it best if they take their time. Say that a neighbor of yours is
+          stuck behind the brambles and misses everything that goes on in town. Say who it is and where, and
+          ask whether they can go there and help.
+        short: 'My friend [neighbor] needs help, at [place]. Can you go there?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-trip
+    at: [any]
+    title: '{name} asks about your trip.'
+    words: [foot]
+    scene: >-
+      You run the welcome center of {village}. Beside the door hangs a sheet with the hours of the buses, and under it
+      stands a bench for people who have only just arrived. A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest. Say that most people come here by bus, and that some walk the whole way. Ask how they have
+          come.
+        short: 'Hello! Did you come by bus or on foot?'
+        answers: [on-foot, by-bus, by-train, by-boat]
+      - say: Say that you are glad that they have arrived. Say your name, and ask what theirs is.
+        short: 'I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that you have hardly ever been further away than the next town, and that you like to hear where people
+          come from. Ask whether their home is far from here.
+        short: 'Is your home far from here, [their name]?'
+        answers: [its-far, its-near, 'yes', 'no']
+      - say: >-
+          Say that they can sit down on the bench first. Say that a neighbor of yours likes to hear about
+          other places, too, and is stuck behind the brambles. Say who it is and where, and ask whether they
+          can go there and help.
+        short: '[Neighbor] is in the brambles, at [place]. Can you go there?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-chair
+    at: [any]
+    title: '{name} has a chair for you.'
+    scene: >-
+      You run the welcome center of {village}. The best chair stands by the window, with a cushion on it, for whoever
+      comes in from the road. On the table are a jug of water and a jug of juice. A guest whom you have never seen
+      before has just come in.
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that the last bit of the way always feels the longest. Ask whether
+          they are tired.
+        short: 'Hello! I am [your name]. Are you tired?'
+        answers: [im-tired, a-little, 'no']
+      - say: >-
+          Show them the chair by the window. Say that it is the best one in the house, and that they can sit there as
+          long as they like. Ask what their name is.
+        short: 'Here is a good chair. What is your name?'
+        answers: [my-name]
+      - say: Say that there is cold water, and juice, and what the juice is made of. Ask what they would like.
+        short: 'I have water and juice, [their name]. What do you want?'
+        answers: [water, juice]
+      - say: >-
+          Put the glass down in front of them. Say that a neighbor of yours used to sit in this chair in the
+          evening, until the brambles grew. Say who it is and where, and ask whether they can go there and
+          help.
+        short: 'Drink first! [Neighbor] needs help, at [place]. Can you go later?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-early
+    at: [any]
+    title: '{name} is always up early.'
+    scene: >-
+      You run the welcome center of {village}. You are up before the sun every day, because you think that the place
+      is never more beautiful than then. A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that this door is open from early in the morning on. Ask what their
+          name is.
+        short: 'Hello! I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that you are up before the sun every day, when the streets are empty and it smells of fresh bread. Ask
+          whether they like to sleep long.
+        short: 'I am here early every day. Do you sleep long?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say from where one can see the sun come up best here, and that it is over after a few minutes. Ask whether
+          they can come early tomorrow to see it.
+        short: 'The morning is beautiful here. Can you come early tomorrow?'
+        answers: ['yes', 'no', i-dont-know]
+      - say: >-
+          Say that a neighbor of yours always went along in the morning, and cannot do so now, because the
+          brambles hold them. Say who it is and where, and ask whether they can go there and help.
+        short: 'My friend [neighbor] cannot come. Can you go to [place]?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-market
+    at: [any]
+    title: '{name} is going to the market tomorrow.'
+    scene: >-
+      You run the welcome center of {village}. Tomorrow is market day, and your empty basket already stands beside the
+      door. A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest. Say that tomorrow is market day, and that people come from far around. Ask whether they are
+          here for the market.
+        short: 'Hello! Are you here for the market?'
+        answers: ['yes', 'no', on-vacation]
+      - say: >-
+          Say that it begins tomorrow morning, and that today it is still quiet in town. Say your name, and ask what
+          theirs is.
+        short: 'It is tomorrow. I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Show them the empty basket. Say that you always buy fruit and bread there, and always too much of both. Ask
+          what they like.
+        short: 'I buy fruit and bread there. What do you like?'
+        answers: [fruit, bread]
+      - say: >-
+          Say that you will bring some of it for the table here. Say that a neighbor of yours goes to the
+          market with you every time and cannot come tomorrow, because the brambles hold them. Say who it is
+          and where, and ask whether they can go there and help.
+        short: '[Neighbor] cannot come to the market. Can you go to [place]?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-party
+    at: [any]
+    title: '{name} is getting ready for a party.'
+    scene: >-
+      You run the welcome center of {village}. Tomorrow evening there is a party in front of the house, as every year,
+      with music, cake and long tables. A box of paper lamps stands open on your desk. A guest whom you have never
+      seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest from behind the box of paper lamps. Say that there is a party in front of the house tomorrow
+          evening, as every year. Ask what their name is.
+        short: 'Hello! We have a party tomorrow. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say your own name. Say that the whole neighborhood sits at the long tables, and that guests are always
+          welcome there. Ask whether they can come.
+        short: 'I am [your name]. Can you come tomorrow, [their name]?'
+        answers: ['yes', 'no', i-dont-know]
+      - say: >-
+          Say that there is cake, and music until late, and what people here like to dance to. Ask whether they like
+          music.
+        short: 'We have music and cake. Do you like music?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that a neighbor of yours has never missed this party, and cannot come as long as the brambles
+          hold them. Say who it is and where, and ask whether they can go there and help.
+        short: '[Neighbor] cannot come to the party. Can you go to [place]?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-door
+    at: [any]
+    title: '{name} has a new door.'
+    scene: >-
+      You run the welcome center of {village}. The old door let in the rain, and since yesterday there is a new one,
+      of plain light wood. Two pots of paint stand beside it, a red one and a blue one. A guest whom you have never
+      seen before has just come in through it.
+    beats:
+      - say: >-
+          Greet the guest. Say that the door through which they have just come is new, and has been there only since
+          yesterday. Ask whether they like it.
+        short: 'Hello! This is my new door. Do you like it?'
+        answers: [i-like-it, very-good, a-little]
+      - say: >-
+          Say that the old one let in the rain and all the dust of the street, and that this one closes. Say your
+          name, and ask what theirs is.
+        short: 'I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Show them the two pots of paint. Say that the door still has no color, and that you want people to see it
+          from far away. Ask which one they would take, red or blue.
+        short: 'I need a color for my door: red or blue?'
+        answers: [red, blue]
+      - say: >-
+          Say that you will take that color and paint the door tomorrow. Say that a neighbor of yours wanted
+          to help you with it, and is stuck behind the brambles. Say who it is and where, and ask whether
+          they can go there and help.
+        short: 'I take [what they chose]! [Neighbor] needs help. Can you go to [place]?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-pictures
+    at: [any]
+    title: '{name} has pictures of all the guests.'
+    words: [pictures]
+    scene: >-
+      You run the welcome center of {village}. One wall is covered with photos of guests from many years, and a camera
+      lies on the table. A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that this is the welcome center, and that they may look around. Ask
+          what their name is.
+        short: 'Hello! I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Show them the wall with the photos. Say that all of these people have been guests here, and tell about two
+          of them who came by bicycle. Ask where they are from themselves.
+        short: 'These are pictures of our guests. Where are you from?'
+        answers: [i-am-from, its-far]
+      - say: >-
+          Say that there is one free spot left in the middle of the wall. Ask whether you may take a picture of them,
+          too.
+        short: 'Can I take a picture of you, too?'
+        answers: ['yes', please, 'no']
+      - say: >-
+          If you may, take the picture and say where it will hang; if not, say that this is fine. Say that a
+          neighbor of yours is on the wall as well, and is stuck behind the brambles. Say who it is and
+          where, and ask whether they can go there and help.
+        short: '[Neighbor] is in the brambles, at [place]. Can you help [neighbor]?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-late
+    at: [night]
+    title: '{name} is still awake.'
+    scene: >-
+      You run the welcome center of {village}. It is late at night, only one lamp is on, and you were about to lock
+      the door. A guest whom you have never seen before has just come in out of the dark.
+    beats:
+      - say: >-
+          Greet the guest quietly and say your name. Say that they have come just in time, because you were about to
+          lock the door. Ask whether they are tired.
+        short: 'Good evening! I am [your name]. Are you tired?'
+        answers: [im-tired, a-little, 'no']
+      - say: Say that there is a room free upstairs, and that the bed is made. Ask what their name is.
+        short: 'I have a room for you. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that the kitchen is closed by now, but that there is still bread, and that tea is quickly made. Ask
+          whether they are hungry.
+        short: 'I have bread and tea, [their name]. Are you hungry?'
+        answers: [im-hungry, a-little, 'no']
+      - say: >-
+          Put the bread on the table. Say that the room is theirs whenever they want to sleep. Say that a
+          neighbor of yours is awake as well, stuck behind the brambles, and still has a light on. Say who
+          it is and where, and ask whether they can go there and help.
+        short: 'Here is bread! [Neighbor] needs help, at [place]. Can you go?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-rain
+    at: [jungle]
+    title: 'It rains a lot where {name} lives.'
+    scene: >-
+      You run the welcome center of {village}. It rains here on most days, and a row of umbrellas stands beside the
+      door. A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that the umbrellas beside the door are for everybody, because nobody
+          here goes far without one. Ask what their name is.
+        short: 'Hello! I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that it rains here on most days, so hard that one can hardly hear anybody, and that an hour later the
+          sun is out again. Ask whether they like rain.
+        short: 'We have a lot of rain here. Do you like rain?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that your garden grows so fast that you have to cut the path free every week. Ask whether they have a
+          garden at home.
+        short: 'My garden is very green. Do you have a garden?'
+        answers: ['yes', 'no']
+      - say: >-
+          Say that no knife helps against the brambles, though, and that a neighbor of yours is stuck behind
+          them. Say who it is and where, and ask whether they can go there and help.
+        short: '[Neighbor] is in the brambles, at [place]. Can you go there?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-water
+    at: [desert]
+    title: '{name} has water for you.'
+    scene: >-
+      You run the welcome center of {village}. All around is dry land. The walls are thick, the shutters are half
+      closed, and a big clay jug of water stands in the shade for whoever comes. A guest whom you have never seen
+      before has just come in.
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that whoever comes here gets a glass of water before anything else.
+          Ask whether they are thirsty.
+        short: 'Hello! I am [your name]. Are you thirsty?'
+        answers: [im-thirsty, a-little, 'no']
+      - say: >-
+          Put a glass of water in front of them in any case. Say that the clay keeps it cool all day. Ask what their
+          name is.
+        short: 'Here is some water. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that the sun shines here on nearly every day of the year, and that people work early, sleep at noon and
+          sit outside in the evening. Ask whether they like so much sun.
+        short: 'We have a lot of sun here. Do you like it?'
+        answers: [i-like-it, a-little, 'no']
+      - say: >-
+          Say that they should drink before they go out again. Say that a neighbor of yours is stuck behind
+          the brambles. Say who it is and where, and ask whether they can go there and help.
+        short: 'Drink first! [Neighbor] needs help, at [place]. Can you go?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-snow
+    at: [snow]
+    title: '{name} keeps the room warm.'
+    scene: >-
+      You run the welcome center of {village}. There is snow outside, the stove is on, and wet gloves hang above it to
+      dry. A guest whom you have never seen before has just come in from the cold.
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that they can come close to the stove, which has been on since early
+          in the morning. Ask whether they are cold.
+        short: 'Hello! I am [your name]. Are you cold?'
+        answers: [im-cold, a-little, 'no']
+      - say: Say that whoever comes in here is warm again after five minutes. Ask what their name is.
+        short: 'It is warm in here. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that you have cleared the path to the door twice today already. Ask whether they have snow at home, too.
+        short: 'We have a lot of snow. Do you have snow?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that the path to the neighbors is clear as well. Say that one of them cannot come over to get
+          warm, because the brambles hold them. Say who it is and where, and ask whether they can go there
+          and help.
+        short: 'My friend [neighbor] is cold, at [place]. Can you go there?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-nights
+    at: [mountain, cold]
+    title: '{name} knows how cold the nights are.'
+    words: [jacket]
+    scene: >-
+      You run the welcome center of {village}. The way here is long, and the nights are cold even after a warm day, so
+      a pile of wool blankets lies on the bench for guests. A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest. Say that the way here is long, and that most people want to sit down first. Ask whether
+          they are tired.
+        short: 'Hello! The way here is long. Are you tired?'
+        answers: [im-tired, a-little, 'no']
+      - say: Say that there is room on the bench, beside the blankets. Say your name, and ask what theirs is.
+        short: 'Please sit! I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that it gets cold here as soon as the sun is gone, whatever the day was like. Ask whether they have a
+          warm jacket with them.
+        short: 'The nights are cold here. Do you have a jacket?'
+        answers: ['yes', 'no']
+      - say: >-
+          Say that they can sleep here, and that there is a blanket for everybody who needs one. Say that a
+          neighbor of yours is stuck behind the brambles, day and night. Say who it is and where, and ask
+          whether they can go there and help.
+        short: 'Sleep here! [Neighbor] needs help, at [place]. Can you go?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-boats
+    at: [coast, river]
+    title: '{name} sees every boat that comes in.'
+    scene: >-
+      You run the welcome center of {village}, close to the water. From your window one can see the boats come and go.
+      A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that from your window you see everybody who comes by water. Ask
+          whether they have come by boat.
+        short: 'Hello! I am [your name]. Did you come by boat?'
+        answers: [by-boat, by-bus, by-train, 'no']
+      - say: >-
+          Say that you have worked at this window for so long that you know every boat by its sound. Ask what their
+          name is.
+        short: 'I see every boat from here. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that the boats bring fish every morning, and how people here like to cook it. Ask whether they like
+          fish.
+        short: 'We eat a lot of fish here. Do you like fish?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that a neighbor of yours used to sit by the water with you every evening, until the brambles
+          grew. Say who it is and where, and ask whether they can go there and help.
+        short: '[Neighbor] cannot come to the water. Can you go to [place]?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-big-city
+    at: [metropolis]
+    title: '{name} knows the big city well.'
+    scene: >-
+      You run a welcome center in {village}, a very big city. Outside there are people and traffic at every hour, and
+      in here it is quiet. A guest whom you have never seen before has just come in from the street.
+    beats:
+      - say: >-
+          Welcome the guest to the city and say your name. Say that they can take a breath in here before they go out
+          again. Ask what their name is.
+        short: 'Welcome to [town]! I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that you have lived here all your life and still find streets that you do not know. Ask whether the
+          place where they live is big or small.
+        short: 'Our city is big. Is your town big or small?'
+        answers: [big, small]
+      - say: >-
+          Say that one gets everywhere by bus or by train, that the train is quicker, and that one sees more from the
+          bus. Ask which of the two they take.
+        short: 'Do you take the bus or the train here?'
+        answers: [by-bus, by-train, on-foot]
+      - say: >-
+          Say that for a start they need neither. A neighbor of yours, very close by, is stuck behind the
+          brambles. Say who it is and where, and ask whether they can go there and help.
+        short: 'My friend [neighbor] needs help, at [place]. Can you go there?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-capital
+    at: [capital]
+    title: '{name} welcomes you to the capital.'
+    scene: >-
+      You run the welcome center of {village}, the capital. Some of the people who come in are here for work, and
+      others to look around. A guest whom you have never seen before has just come in.
+    beats:
+      - say: >-
+          Welcome the guest to the capital and say your name. Say that you have lived here for a long time and like to
+          help people find their way. Ask what their name is.
+        short: 'Hello and welcome! I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that some guests come for work and go home again without having seen anything, which is a pity. Ask
+          whether they are on vacation.
+        short: 'Some guests come for work, [their name]. Are you on vacation?'
+        answers: [on-vacation, 'yes', 'no']
+      - say: Say what one should not miss here, something the town is known for. Ask how long they are staying.
+        short: 'There is a lot to see. How long are you staying?'
+        answers: [one-night, two-nights, a-week, i-dont-know]
+      - say: >-
+          Say that this is enough for a good beginning. Say that the best one is a visit to a neighbor of
+          yours, who is stuck behind the brambles. Say who it is and where, and ask whether they can go
+          there and help.
+        short: 'Begin at [place]. [Neighbor] needs help there. Can you go?'
+        answers: ['yes', ill-help, later, 'no']
+  - id: arrive-greetings
+    at: [told]
+    title: '{name} knows who has sent you.'
+    scene: >-
+      You run the welcome center of {village}. {by} from {from} is {tie}, and has let you know that a guest is on the
+      way. Now the guest has come in, and you have never seen them before.
+    beats:
+      - say: >-
+          Greet the guest. Say that you have been expecting them, because your friend has told you that they would
+          come; say the name of your friend. Ask what their own name is.
+        short: 'Hello! You know my friend [your friend]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Welcome them by their name and say yours. Say that it has been a long time since you last saw your friend.
+          Ask whether your friend has become a friend of theirs as well.
+        short: 'Welcome, [their name]! I am [your name]. Is [your friend] your friend, too?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you will write to your friend today, to say that the guest has arrived. Ask whether they like it
+          here, because your friend will want to know.
+        short: 'I am writing to [your friend]. Do you like it here?'
+        answers: [i-like-it, its-beautiful, a-little]
+      - say: >-
+          Say that you will write exactly that. Say that a neighbor of yours is stuck behind the brambles.
+          Say who it is and where, and ask whether they can go there and help.
+        short: 'Good! [Neighbor] needs help, at [place]. Can you go there?'
+        answers: ['yes', ill-help, later, 'no']
+sights:
+  - id: sight-tickets
+    at: [castle, ruins, pyramid, temple, pagoda, stones, balls, observatory, abbey, cave, cenote, pools]
+    title: '{name} sells the tickets here.'
+    prop: booth
+    seen: the small counter with a striped roof where you sell the tickets, a few steps away from you
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you sell the tickets here, in the little house beside the
+          entrance. Ask whether they would like one.
+        short: 'Hello! I am [your name]. Do you want a ticket?'
+        answers: ['yes', please, 'no']
+      - say: >-
+          Say that the tickets are in the little house, and that you have not been able to get to work since the
+          brambles grew. Ask whether they will help you get out.
+        short: 'I cannot go to work. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that you can see the door of your little house again, and that you will open the window first of all.
+          Ask how many they are, because then you know how many tickets you need.
+        short: 'I can open soon! How many people are you?'
+        answers: [alone, two, with-friends, with-my-family]
+      - say: >-
+          Say that there are few people here today, and that whoever takes their time sees the most. Ask whether they
+          are staying long.
+        short: 'It is quiet here today. Are you staying long?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can get to your little house again and open the window. Say that they do not need a ticket today,
+      because they have helped you, and that they should go in and look at everything.
+    free_short: 'Thank you! I can open now!'
+    later:
+      - say: >-
+          Say that you are glad to see them again, and that the window has been open every day since. Ask whether they
+          like it here.
+        short: 'Hello again! Do you like it here?'
+        answers: [i-like-it, its-beautiful, a-little]
+      - say: >-
+          Say that you like it best in the morning, before the first guests come, when one hears nothing but birds.
+          Ask when they are coming again.
+        short: 'I like the morning here. When are you coming again?'
+        answers: [tomorrow, in-the-morning, in-the-evening, i-dont-know]
+      - say: Say that you are here every day from morning to evening, and that you will know them at once.
+        short: 'I am here every day now.'
+  - id: sight-guide
+    at: [ruins, pyramid, temple, shrine, mosque, castle, abbey, pagoda, stones, balls, canyon, cave]
+    title: '{name} shows guests around here.'
+    prop: sign
+    seen: a small sign with the hours when the next walks for guests begin
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you show people around here, several times a day. Ask whether
+          this is their first day at this place.
+        short: 'Hello! I am [your name]. Is this your first day here?'
+        answers: [first-time, 'yes', 'no']
+      - say: >-
+          Say that a group of guests is waiting for you at the gate, and that the brambles do not let you go to them.
+          Ask whether they will help you get out.
+        short: 'My guests are waiting for me. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that it is getting better already. Tell them about the one thing here that nobody should miss, and why.
+          Ask whether they have heard of it.
+        short: 'We have [known] here. Do you know it?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you walk around here every day, and that you still notice something new now and then. Ask whether
+          they like to walk.
+        short: 'I walk here every day. Do you like to walk?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can go to your guests at last, who have waited long enough, and what you will show them first.
+      Thank the learner.
+    free_short: 'Thank you! Now I can go to my guests!'
+    later:
+      - say: >-
+          Say that it is good to see them here again, and that you had a whole school class today, with a hundred
+          questions. Ask whether they would like to see more of this place.
+        short: 'Hello again! Do you want to see more here?'
+        answers: ['yes', please, later, 'no']
+      - say: >-
+          Say that most guests go home before the evening and miss the best light. Say where one should stand then.
+          Ask whether they are staying long today.
+        short: 'The evening is beautiful here. Are you staying long?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that your next guests come later, so that you have time for them now.
+        short: 'My guests are coming later. I can stay with you.'
+  - id: sight-painter
+    at: [lake, mountain, dunes, island, forest, acacia, waterfall, arch, lighthouse, castle, abbey, ruins, canoe, bus]
+    title: '{name} is painting a picture here.'
+    prop: easel
+    seen: an easel with a picture of this place, which is nearly finished
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you have been painting this place for three days, and that the
+          picture is nearly finished. Ask whether they like it.
+        short: 'Hello! I am [your name]. Do you like my picture?'
+        answers: [i-like-it, its-beautiful, a-little, i-dont-like-it]
+      - say: >-
+          Say that you wanted to carry it home long ago, and that the brambles have grown around you while you were
+          painting. Ask whether they will help you get out.
+        short: 'I cannot go home. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that your hand is free again, so that you can go on with the picture. Only the evening sun is missing,
+          which is red on some days here and orange on others. Ask which of the two they would take.
+        short: 'I need a color for the sun: red or orange?'
+        answers: [red, orange]
+      - say: Put that color into the picture. Say what it changes, and ask whether it is good like this.
+        short: 'Look, my sun is [what they chose] now. Is it good?'
+        answers: [very-good, its-beautiful, a-little, 'no']
+    free: >-
+      Say that the picture is finished with that color, and that you can carry it home at last. Say where it will
+      hang, and thank the learner.
+    free_short: 'Thank you! Now my picture is ready!'
+    later:
+      - say: >-
+          Say that the first picture hangs in your kitchen, and that you have begun a new one of the same place. Ask
+          whether they find it beautiful.
+        short: 'Hello again! This is a new picture. Is it beautiful?'
+        answers: [its-beautiful, very-good, a-little, 'no']
+      - say: >-
+          Say that one sees how big everything is only when there is a person in the picture. Ask whether you may
+          paint them into it, quite small.
+        short: 'I want you in my picture. Is that good?'
+        answers: ['yes', very-good, 'no']
+      - say: Say that you need one more day for it, and that you are in no hurry.
+        short: 'The picture is ready tomorrow.'
+  - id: sight-photo
+    at: [mountain, canyon, arch, volcano, dunes, salt, lake, acacia, glacier, island, waterfall, quetzal]
+    title: '{name} is waiting for the evening light.'
+    words: [camera]
+    prop: camera
+    seen: a camera on three legs, a few steps away from you
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you have come a long way to take one good picture of this place.
+          Ask whether they like it here.
+        short: 'Hello! I am [your name]. Do you like it here?'
+        answers: [i-like-it, its-beautiful, a-little]
+      - say: >-
+          Say that your camera is over there, and that the brambles have grown between the two of you. Ask whether
+          they will help you get out.
+        short: 'I cannot go to my camera. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that you can see your camera again between the branches. Say that everything here turns gold in the
+          evening, for a few minutes only, and that this is what you are waiting for. Ask whether they are waiting for
+          it, too.
+        short: 'I am waiting for the evening sun. Are you waiting, too?'
+        answers: ['yes', 'no']
+      - say: Say that the picture is for a book about this part of the world. Ask whether they read much.
+        short: 'The picture is for a book. Do you read much?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can get to your camera at last, and that you will be ready when the light comes. Thank the learner.
+    free_short: 'Thank you! I can go to my camera now!'
+    later:
+      - say: >-
+          Say that you got your picture that evening, and show it to them. Say how long the light lasted. Ask whether
+          they like it.
+        short: 'Hello again! This is my picture. Do you like it?'
+        answers: [i-like-it, its-beautiful, a-little]
+      - say: >-
+          Say that there is hardly ever a person in your pictures, and that you would like to change that. Ask whether
+          you may take one of them.
+        short: 'My camera is ready. Can I take your picture?'
+        answers: ['yes', please, 'no']
+      - say: >-
+          If you may, take the picture and say that it is a good one; if not, say that this is fine. Say
+          that you are waiting for the evening light once more, because it is never the same twice.
+        short: 'Thank you! I am waiting for the evening sun again.'
+  - id: sight-family
+    at: [lake, forest, waterfall, island, oasis, turtle, pools, spring, canoe, ceiba]
+    title: '{name} has food for the whole family.'
+    prop: picnic
+    seen: a cloth on the ground with bread, cheese and fruit on it
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you have come here with your family for the day, and that you
+          have brought too much food, as always. Ask whether they are hungry.
+        short: 'Hello, I am [your name]! We have food. Are you hungry?'
+        answers: [im-hungry, a-little, 'no']
+      - say: >-
+          Say that there is enough for everybody, and that you are going to eat soon. Say that your children are
+          playing further on and must be hungry by now, and that you cannot get to them. Ask whether they will help
+          you get out.
+        short: 'My children are waiting for their food. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that the brambles are letting go, and that everybody will be glad. Say that you are ten people today,
+          with your parents and your sister's children. Ask whether their family is big, too.
+        short: 'We are a big family. Is your family big, too?'
+        answers: ['yes', 'no']
+      - say: Say that the bread is from this morning, and the fruit from your own tree. Ask whether they like fruit.
+        short: 'The fruit is from our tree. Do you like fruit?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can go and call the children at last, that everybody is going to eat now, and that there is a place
+      for the learner as well. Thank them.
+    free_short: 'Thank you! Now we can eat. Eat with us!'
+    later:
+      - say: >-
+          Say that the whole family is here again, because the children have asked for it all week. Ask whether they
+          are hungry this time.
+        short: 'Hello again! We eat here today, too. Are you hungry?'
+        answers: [im-hungry, a-little, 'no']
+      - say: >-
+          Say that your mother has made a cake, the same one that you got as a child, and that there is a piece for
+          them as well. Ask whether they like cake.
+        short: 'My mother has cake for you. Do you like cake?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that they should take whatever they like, because there is more than enough for everybody.
+        short: 'Please eat! There is a lot for you.'
+  - id: sight-hiker
+    at: [mountain, canyon, volcano, forest, glacier, ash, arch, dunes, waterfall]
+    title: '{name} is looking at the map.'
+    prop: map
+    seen: a big map, spread out on a flat stone, and your full backpack
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you have been walking for two days, with everything you need on
+          your back. Ask whether they walk here, too.
+        short: 'Hello! I am [your name]. Are you walking here, too?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you only sat down to look at the map, and that now you cannot get up and go on. Say that it is
+          easier to bear in company. Ask whether they will stay with you for a while.
+        short: 'I cannot go on. Can you stay with me?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that you can hold the map with both hands again. Show them where the two of you are, and where the road
+          must be, which you have not seen for two days. Ask whether it is far.
+        short: 'We are here, on my map. Is the road far?'
+        answers: [its-far, its-near, i-dont-know]
+      - say: >-
+          Say that you want to walk for three more days, and to sleep outside whenever the sky is clear. Ask how long
+          they are staying around here.
+        short: 'I am walking three more days. How long are you staying?'
+        answers: [one-night, two-nights, a-week, i-dont-know]
+    free: >-
+      Say that you can get up and walk on at last. Fold up the map, say that you are going down to the road first, and
+      thank the learner.
+    free_short: 'Thank you! Now I can go to the road!'
+    later:
+      - say: >-
+          Say that you have walked the whole way, with rain on the second day, and that you have come back to the
+          place you like best. Ask whether they are tired, too.
+        short: 'Hello again! It was a long way. Are you tired?'
+        answers: [im-tired, a-little, 'no']
+      - say: >-
+          Say that your friends would rather stay at home than walk for five days, and that you do not mind walking by
+          yourself. Ask whether they walk alone or with friends.
+        short: 'My friends are at home. Do you walk with friends?'
+        answers: [with-friends, with-my-family, alone]
+      - say: Say that you are going home tomorrow, and that your feet are glad about it.
+        short: 'I am going home tomorrow, and I am happy.'
+  - id: sight-bus
+    at: [bus, radio, ruins, canyon, salt, ash, castle, observatory]
+    title: '{name} is waiting for the bus.'
+    prop: busstop
+    seen: a bench at the side of the road, where the bus stops, with your bag on it
+    beats:
+      - say: >-
+          Greet the guest. Say that your bus comes in a few minutes, that it stops at the bench over there, and that
+          the brambles do not let you get to it. Ask whether they will help you.
+        short: 'Hello! My bus is coming soon. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: Say that you are glad that somebody has come by. Say your name, and ask what theirs is.
+        short: 'I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that the way to the bench is nearly clear. Say that you have worked here all week, and that your family
+          is waiting at home with the food tonight. Ask where their home is.
+        short: 'I am going home to my family. Where is your home?'
+        answers: [i-am-from, its-far, its-near]
+      - say: >-
+          Say that the bus is late again, and that you are glad about it for the first time. Ask whether they have a
+          long way home, too.
+        short: 'The bus is late today. Is your way long, too?'
+        answers: ['yes', its-far, 'no']
+    free: >-
+      Say that you can get to your stop in time after all, and that you will be home for the food tonight. Thank the
+      learner.
+    free_short: 'Thank you! Now I can go to my bus!'
+    later:
+      - say: >-
+          Say that you are at your stop again, as every week, and that the bus is late as always. Ask whether they are
+          waiting for it, too.
+        short: 'Hello again! The bus is late. Are you waiting, too?'
+        answers: ['yes', 'no', on-foot]
+      - say: >-
+          Say that you are going to see your sister this time, who has moved into a new house. Ask whether they have a
+          sister.
+        short: 'I am going to my sister. Do you have a sister?'
+        answers: ['yes', 'no']
+      - say: Say that she is making soup tonight, and that the bus is late again.
+        short: 'My sister is making soup today.'
+  - id: sight-boat
+    at: [island, lake, canoe, turtle, lighthouse]
+    title: '{name} is waiting for the boat.'
+    prop: landing
+    seen: a short wooden landing where the boat stops, with a full bag on it
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that the boat stops at this landing only once a day. Ask whether they
+          are waiting for it, too.
+        short: 'Hello! I am [your name]. Are you waiting for the boat?'
+        answers: ['yes', 'no']
+      - say: >-
+          Say that the bag on the landing is full of food for your mother, who lives across the water, and that the
+          brambles let you get neither to the bag nor to the boat. Ask whether they will help you get out.
+        short: 'I cannot go to the boat. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that the landing is nearly clear, and that the boat takes you right to your mother. Say that she has
+          lived near the water all her life, and does not want to live anywhere else. Ask where they live.
+        short: 'The boat goes to my mother. Where do you live?'
+        answers: [i-am-from, its-far]
+      - say: >-
+          Say what is in the bag, bread and fish above all, and that your mother will cook for the two of you tonight.
+          Ask whether they like to cook.
+        short: 'My mother cooks today. Do you like to cook?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can go to the landing at last, before the boat leaves, and that your mother will have her food
+      today. Thank the learner.
+    free_short: 'Thank you! Now I can go to my mother!'
+    later:
+      - say: >-
+          Say that you caught the boat that day, and that your mother sends them her thanks. Ask whether they like the
+          water here.
+        short: 'Hello again! Do you like the water here?'
+        answers: [i-like-it, its-beautiful, a-little]
+      - say: >-
+          Say that you are going over again today, because your mother's window does not close. Ask where their own
+          family is.
+        short: 'I can see my mother today. Where is your family?'
+        answers: [its-far, its-near]
+      - say: Say that the boat will not be here for another hour.
+        short: 'The boat comes in one hour.'
+  - id: sight-key
+    at: [castle, temple, shrine, pagoda, mosque, abbey, radio, observatory]
+    title: '{name} has the key to this place.'
+    prop: door
+    seen: a heavy door with a big lock, a few steps away from you
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you have the key, that you open here in the morning and close in
+          the evening. Ask whether they would like to go in.
+        short: 'Hello! I am [your name]. Do you want to go in?'
+        answers: ['yes', please, 'no']
+      - say: >-
+          Say that the key is in your pocket and the door is over there, and that the brambles do not let you get to
+          it. Ask whether they will help you get out.
+        short: 'I cannot go to the door. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that you can almost reach the door now. Say that you have looked after this place for twenty years, day
+          and night. Ask whether they work, too, or are on vacation.
+        short: 'I work here day and night. Do you work, too?'
+        answers: ['yes', 'no', on-vacation]
+      - say: >-
+          Say that at night it is so quiet here that you hear every step, and that you have come to like it. Ask
+          whether they like that.
+        short: 'It is quiet here at night. Do you like that?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can turn the key at last. The door is open, and they should go in and look around. Thank the
+      learner.
+    free_short: 'Thank you! Now I can open the door!'
+    later:
+      - say: >-
+          Say that the door has opened on time every morning since, and that they can go in whenever they like. Ask
+          how they are.
+        short: 'Hello again! The door is open today. How are you?'
+        answers: [im-fine, im-tired]
+      - say: >-
+          Say that you read at night, when nobody comes, and that you have finished two books this month. Ask whether
+          they read much, too.
+        short: 'I read here at night. Do you read much, too?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that the door is open until eight in the evening.
+        short: 'The door is open. I close at eight.'
+  - id: sight-garden
+    at: [temple, shrine, pagoda, mosque, abbey, castle, oasis, ceiba]
+    title: '{name} looks after the garden here.'
+    prop: sprouts
+    seen: a bed of young flowers, and a bucket of water a few steps away from you
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you have looked after this garden for many years, and that you
+          have planted most of it yourself. Ask whether they like it.
+        short: 'Hello! I am [your name]. Do you like this garden?'
+        answers: [i-like-it, its-beautiful, a-little]
+      - say: >-
+          Say that the flowers have had no water since yesterday. The bucket is over there, and the brambles do not
+          let you get to it. Ask whether they will help you get out.
+        short: 'I cannot go to the water. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that you can almost reach the bucket now. Say that the flowers are still young and need water every day,
+          not like the old trees. Ask whether they have flowers at home.
+        short: 'Flowers need a lot of water. Do you have flowers?'
+        answers: ['yes', 'no']
+      - say: >-
+          Say that you begin before the sun is hot, when there is nobody here but the birds. Ask whether they like the
+          early morning, too.
+        short: 'I work here every morning. Do you like the morning?'
+        answers: ['yes', a-little, 'no']
+    free: Say that you can get to the bucket at last, and which flowers get their water first. Thank the learner.
+    free_short: 'Thank you! Now my flowers have water!'
+    later:
+      - say: >-
+          Say that the flowers have opened since they were here, all of them in one week. Ask whether they like them.
+        short: 'Hello again! Look, new flowers! Do you like them?'
+        answers: [i-like-it, its-beautiful, a-little]
+      - say: >-
+          Say that you have planted tomatoes as well, in the corner with the most sun. Ask whether they like tomatoes.
+        short: 'I have tomatoes here, too. Do you like tomatoes?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that the gate of the garden is open every day, and that one always finds you here.
+        short: 'The garden is open every day.'
+  - id: sight-light
+    at: [lighthouse, island]
+    title: '{name} looks after the lamp for the boats.'
+    words: [lamp, boats]
+    prop: lantern
+    seen: a big lamp on a post at the water, the one that shows the boats the way at night
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you look after this lamp, which can be seen from far out on the
+          water. Ask whether they like the sea.
+        short: 'Hello! I am [your name]. Do you like the sea?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that the lamp has to be on when it gets dark, and that the brambles hold you here, a few steps away from
+          it. Ask whether they will help you get out.
+        short: 'The boats need my lamp. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that you can nearly reach the lamp again. Say that on some nights you see the lights of many boats out
+          there, and wonder where they are all going. Ask whether they like boats.
+        short: 'I see many boats here. Do you like boats?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that the sea is so loud at night that one cannot hear one's own steps. Ask whether they like that.
+        short: 'The sea is loud at night. Do you like that?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can get to the lamp at last, and that everybody out there will find the way home tonight. Thank
+      the learner.
+    free_short: 'Thank you! Now I can go to the lamp!'
+    later:
+      - say: >-
+          Say that the lamp has been on every night since, and that a fisher has come by to thank you for it. Ask
+          whether they can see it from here.
+        short: 'Hello again! The lamp works again. Do you see it?'
+        answers: ['yes', its-beautiful, 'no']
+      - say: >-
+          Say that the nights beside the lamp are long, and that you need a lot of coffee for them. Ask whether they
+          like coffee.
+        short: 'I need a lot of coffee here. Do you like coffee?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that the first boats are coming home soon, and that you can see them from here.
+        short: 'The boats are coming home soon. I see them from here.'
+  - id: sight-weather
+    at: [station, pole, glacier, volcano, observatory, ash, salt]
+    title: '{name} writes down the weather here.'
+    words: [weather]
+    prop: weatherbox
+    seen: a white box on a post, with instruments for wind and temperature in it, and a sheet of paper full of numbers
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you work here and write down the weather, every hour. Ask what
+          their name is.
+        short: 'Hello! I am [your name]. What is your name?'
+        answers: [my-name]
+      - say: >-
+          Say that the others are waiting for the sheet with the numbers of today, and that the brambles do not let
+          you go to them. Ask whether they will help you get out.
+        short: 'I cannot go to my friends. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that it is getting better already. Say that there is so much wind here on most days that you have to
+          hold the paper down while you write. Ask whether it is cold where they live.
+        short: 'I write down the weather here. Is your town cold?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that there are only twenty of you here, for months at a time, and that one gets to know everybody very
+          well. Ask whether the place where they live is big.
+        short: 'We are twenty people here. Is your town big?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can take the sheet to the others at last, and that they will be glad, because no hour is missing.
+      Thank the learner.
+    free_short: 'Thank you! Now I can go to my friends!'
+    later:
+      - say: >-
+          Say that it was a long night, and that you got up every hour to look at the instruments. Ask whether they
+          are tired, too.
+        short: 'Hello again! It was a long night. Are you tired?'
+        answers: [im-tired, a-little, 'no']
+      - say: >-
+          Say that nobody could do this work without hot tea, and that you drink it from morning to night. Ask whether
+          they like tea.
+        short: 'I drink hot tea all day. Do you like tea?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you will read the instruments again in an hour.
+        short: 'I am writing it down again in one hour.'
+  - id: sight-cook
+    at: [station, pole]
+    title: '{name} cooks for everybody here.'
+    prop: crate
+    seen: a box of tomatoes and corn, the first ones that a plane has brought in a month
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you are the cook here, and that there is soup every day, because
+          everybody comes in cold. Ask whether they like soup.
+        short: 'Hello! I am [your name]. Do you like soup?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that twenty people are waiting inside for their soup, and that the brambles hold you out here with the
+          box. Ask whether they will help you get out.
+        short: 'Twenty people are waiting for my soup. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that your hands are free again, and open the box. Say that nobody here has eaten anything fresh for a
+          month. Ask what they would put into the soup, tomatoes or corn.
+        short: 'I am making soup. Do you like tomatoes or corn?'
+        answers: [tomatoes, corn]
+      - say: >-
+          Say that it will be a soup of that, then, with bread that you baked this morning. Ask whether they like
+          bread.
+        short: 'We eat the soup with bread. Do you like bread?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can go in at last and put the pot on, for the soup that they have chosen, and that nobody has to
+      wait for long now. Thank the learner.
+    free_short: 'Thank you! Now I can make the soup!'
+    later:
+      - say: Say that everybody had a second plate of the soup that day. Ask whether they are hungry today.
+        short: 'Hello again! The soup was good. Are you hungry today?'
+        answers: [im-hungry, a-little, 'no']
+      - say: Say that the next plane is late, so that there is only rice and soup. Ask which of the two they like.
+        short: 'Today we have rice and soup. What do you like?'
+        answers: [rice, soup]
+      - say: Say that this is what you will cook tonight.
+        short: 'Good, I am cooking [what they chose] today.'
+  - id: sight-letter
+    at: [station, pole, lighthouse, island]
+    title: '{name} has written a letter home.'
+    words: [mailbox]
+    prop: mailbox
+    seen: a red mailbox on a post, a few steps away from you
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you have come here to work for a few months, and that your home
+          is far away. Ask where they are from.
+        short: 'Hello! I am [your name]. Where are you from?'
+        answers: [i-am-from, its-far]
+      - say: >-
+          Say that you have written to your mother, that the mail goes out today, and that the brambles do not let you
+          get to the mailbox. Ask whether they will help you get out.
+        short: 'I cannot go to the mailbox. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that the brambles are letting go, and that the letter may still go out today. Say that your mother waits
+          for every one and reads it out to the neighbors. Ask whether their own family is far away, too.
+        short: 'My mother lives far from here. Is your family far?'
+        answers: [its-far, its-near, 'yes', 'no']
+      - say: >-
+          Say that you write to her every week, about the weather, the food and the people here. Ask whether they
+          write much.
+        short: 'I write to her every week. Do you write much?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can get to the mailbox at last, and that the letter goes out today after all. Say that your next
+      one will be about the learner, and thank them.
+    free_short: 'Thank you! My letter goes home today!'
+    later:
+      - say: >-
+          Say that a letter from your mother has come, four pages long, and that you have been in a good mood ever
+          since. Ask how they are.
+        short: 'Hello again! I have a letter! How are you today?'
+        answers: [im-fine, im-tired]
+      - say: >-
+          Say what is in it: your mother has a dog now, who sleeps on your old bed. Ask whether they have one, too.
+        short: 'My mother has a dog. Do you have one, too?'
+        answers: ['yes', a-cat, 'no']
+      - say: Say that you will write back later, and that they will be in the letter.
+        short: 'I can write to my mother later.'
+  - id: sight-fishing
+    at: [lake, island, canoe, lighthouse]
+    title: '{name} is fishing here.'
+    prop: rod
+    seen: a fishing rod, and a bucket with fish in it
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you have been sitting here for hours. Ask whether they like
+          fish.
+        short: 'Hello! I am [your name]. Do you like fish?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that the fish in the bucket is for your family, who are waiting at home, and that the brambles do not
+          let you leave. Ask whether they will help you get out.
+        short: 'I cannot bring the fish home. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that you can move your feet again, and that there will be fish at home tonight. Say that you eat it with
+          rice, as always. Ask whether they like rice.
+        short: 'We eat fish with rice. Do you like rice?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that you come as much for the quiet as for the fish. Ask whether they like it when it is quiet.
+        short: 'It is quiet at the water. Do you like that?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can carry the fish home at last, while it is fresh, and how you will cook it. Thank the learner.
+    free_short: 'Thank you! Now I can bring the fish home!'
+    later:
+      - say: >-
+          Say that not a bit was left of the fish that evening, and that you have been lucky again today. Ask how they
+          are.
+        short: 'Hello again! I have good fish today. How are you?'
+        answers: [im-fine, im-hungry, im-tired]
+      - say: >-
+          Say that one can see right down to the ground today when one sits still for a while. Ask whether they want
+          to sit down, too.
+        short: 'It is beautiful here. Do you want to sit, too?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that the water is at its best in the evening, when the wind is gone.
+        short: 'The water is beautiful in the evening.'
+  - id: sight-goats
+    at: [mountain, acacia, dunes, oasis, salt, spring, canyon, volcano]
+    title: '{name} is here with the goats.'
+    prop: herd
+    seen: a white goat that eats grass a few steps away from you
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that this goat never leaves your side, while the others are eating
+          further on. Ask whether they like it.
+        short: 'Hello! I am [your name]. Do you like my goat?'
+        answers: [i-like-it, 'yes', a-little]
+      - say: >-
+          Say that you take your goats to the water every day, and that they do not go without you. Say that the
+          brambles hold you. Ask whether they will help you get out.
+        short: 'We cannot go to the water. Can you help us?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that the brambles are letting go, and that the goats will not have to wait for long. Say that they give
+          good milk, and that your children drink it warm in the morning. Ask whether they drink milk.
+        short: 'My goats give good milk. Do you drink milk?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that your sister makes cheese from the milk and sells it at the market. Ask whether they like cheese.
+        short: 'My sister makes cheese from it. Do you like cheese?'
+        answers: ['yes', a-little, 'no']
+    free: >-
+      Say that you can take the goats to the water at last, and that they know the way better than you do. Thank the
+      learner.
+    free_short: 'Thank you! Now my goats can go to the water!'
+    later:
+      - say: Say that the goats have had their water and are lying down to sleep. Ask whether they are tired, too.
+        short: 'Hello again! My goats sleep now. Are you tired, too?'
+        answers: [im-tired, a-little, 'no']
+      - say: >-
+          Say that you walk with them for four hours every day, and in spring even further. Ask whether they walk
+          much, too.
+        short: 'We walk far every day. Do you walk much, too?'
+        answers: ['yes', a-little, 'no']
+      - say: Say that the goats go home by themselves when it gets dark.
+        short: 'My goats know the way home.'
+  - id: sight-bath
+    at: [pools, spring, cenote, waterfall, turtle]
+    title: '{name} looks after the guests at the water.'
+    words: [towels]
+    prop: towels
+    seen: a chair with a pile of dry towels on it
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that people come here from far away because of the water. Ask whether
+          they like it.
+        short: 'Hello! I am [your name]. Do you like the water?'
+        answers: [i-like-it, its-beautiful, a-little]
+      - say: >-
+          Say that these towels are for the guests who are in the water, and that the brambles do not let you go to
+          them. Ask whether they will help you get out.
+        short: 'I cannot go to my guests. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that it is getting better already. Say that the water does tired people good, and that your grandmother
+          came here every week. Ask whether they are tired.
+        short: 'The water is good for tired people. Are you tired?'
+        answers: [im-tired, a-little, 'no']
+      - say: >-
+          Say that one can sit here all day, and that most people go home only when they are hungry. Ask whether they
+          are staying long.
+        short: 'You can sit here all day. Are you staying long?'
+        answers: ['yes', a-little, 'no']
+    free: Say that you can take the towels to your guests at last, before they are cold. Thank the learner.
+    free_short: 'Thank you! Now I can bring them the towels!'
+    later:
+      - say: Say that you are glad to see them, and that the water has been very clear all week. Ask how they are.
+        short: 'Hello again! The water is good today. How are you?'
+        answers: [im-fine, im-tired]
+      - say: >-
+          Say that there are many guests today, and that all of them want a warm towel at the same time. Ask whether
+          they are here with friends.
+        short: 'Many guests come here today. Are you here with friends?'
+        answers: [with-friends, with-my-family, alone, 'no']
+      - say: Say that you are here every day until the evening.
+        short: 'I am here every day.'
+  - id: sight-birds
+    at: [forest, quetzal, ceiba, acacia, canoe, island, lake]
+    title: '{name} watches the birds here.'
+    prop: book
+    seen: a thick notebook for drawings of birds, and a pencil on a string
+    beats:
+      - say: >-
+          Greet the guest and say your name. Say that you look after this place, and that you write down every bird
+          that you see here. Ask whether they like birds.
+        short: 'Hello! I am [your name]. Do you like birds?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that in the evening all the birds come to one big tree, not far from here, and that the brambles do not
+          let you go there. Ask whether they will help you get out.
+        short: 'I cannot go to the birds. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that your hands are free again, and open your notebook. Show them the drawing of the bird that you have
+          waited for the longest, and say how one knows it. Ask whether they find it beautiful.
+        short: 'I can open my book now! Is this bird beautiful?'
+        answers: [its-beautiful, 'yes', a-little]
+      - say: >-
+          Say that birds are awake before the sun, and that you have to be, too. Ask whether they like to sleep long.
+        short: 'I begin early, with the birds. Do you sleep long?'
+        answers: ['yes', a-little, 'no']
+    free: Say, a little more quietly, that you can go to the tree of the birds at last. Thank the learner.
+    free_short: 'Thank you! Now I can go to the birds!'
+    later:
+      - say: >-
+          Say that all the birds came to the tree that evening, and that you have two new pages in your notebook. Ask
+          whether there are birds in their town, too.
+        short: 'Hello again! Are there birds in your town, too?'
+        answers: ['yes', 'no']
+      - say: >-
+          Say that some of the birds stay here only for a few months, and then fly home over half the world. Ask when
+          they are going home themselves.
+        short: 'Some birds go home soon. When are you going home?'
+        answers: [today, tomorrow, later, i-dont-know]
+      - say: Say that you are staying, because somebody has to be here when they come back.
+        short: 'I am staying here with the birds.'
+  - id: sight-old-kitchen
+    at: [ruins, pyramid, cave, stones, balls, temple, cenote]
+    title: '{name} is digging for an old house.'
+    words: [cup, museum]
+    prop: oldcup
+    seen: a square pit with string around it, and in it the floor of a very old kitchen
+    beats:
+      - say: >-
+          Greet the guest and say your name. Hold up an old cup of clay that you have found in the pit today, all in
+          one piece. Ask whether they like it.
+        short: 'Hello! This cup is very old. Do you like it?'
+        answers: [i-like-it, its-beautiful, a-little]
+      - say: >-
+          Say that the cup has to go to the museum, where it is safe, and that the brambles do not let you get out.
+          Ask whether they will help you.
+        short: 'I cannot bring it to the museum. Can you help me?'
+        answers: [ill-help, 'yes', 'no']
+      - say: >-
+          Say that you can move again a little, and show them where the fire was. Say that a family cooked and ate
+          right here, a very long time ago. Ask whether they like to cook.
+        short: 'This was a kitchen. Do you like to cook?'
+        answers: ['yes', a-little, 'no']
+      - say: >-
+          Say that there must have been a garden behind the kitchen, because you have found the stones of fruit there.
+          Ask whether they have a garden.
+        short: 'There was a garden, too. Do you have a garden?'
+        answers: ['yes', 'no']
+    free: Say that you can take the cup to the museum at last, wrapped up in your jacket. Thank the learner.
+    free_short: 'Thank you! Now the cup can go to the museum!'
+    later:
+      - say: >-
+          Say that a second cup has come out of the ground, a smaller one, perhaps for a child. Ask whether they find
+          it beautiful.
+        short: 'Hello again! Here is one more cup. Is it beautiful?'
+        answers: [its-beautiful, 'yes', a-little]
+      - say: >-
+          Say that the first one stands behind glass in the museum now, and that this one goes there as well. Ask
+          whether they are going there, too.
+        short: 'It goes to the museum. Do you go there, too?'
+        answers: ['yes', later, 'no']
+      - say: Say that half of the house is still under the ground, and that you will be busy here for a long time.
+        short: 'I have a lot of work here.'
+# What connects somebody with a person at another place. It is the same seen from either side.
+ties:
+  - an old friend of yours
+  - a cousin of yours
+  - somebody you went to school with
+  - somebody who used to live next door to you
+  - somebody you have written letters to for years
+  - somebody you once worked with for a summer
+  - somebody you sing in a choir with
+  - somebody you play cards with
+  - somebody you met on a long bus ride
+  - somebody whose wedding you were at
+  - somebody you go hiking with
+  - somebody you have known since you were children
+
+# What people call whoever runs the welcome center of a small town that nobody has written about, by where it lies.
+locals:
+  - at: [any]
+    who:
+      - a baker who talks to the rising dough
+      - a potter with clay under every fingernail
+      - a tea drinker who remembers everybody's favorite cup
+      - a clock mender whose own watch is always slow
+      - a weaver who trades gossip for thread
+      - a cook who tastes the soup ten times before anybody else may
+      - a tailor with pins in both sleeves
+      - a carpenter who carries nails in every pocket
+      - a storyteller who leaves out the ending on purpose
+      - a shoemaker who has whistled the same tune since spring
+      - a jam maker with a secret jar in the back
+      - a teacher who corrects shop signs with chalk
+      - a barber who only knows one haircut
+      - a postman who reads out the postcards
+      - a librarian who laughs louder than anybody else
+      - a bus driver who greets every single stop
+      - a trumpet player who practices only when it rains
+      - a photographer who always cuts off the feet
+      - a grandmother who has won every arm wrestling match here
+      - a chess player who has been thinking since Tuesday
+      - a bicycle mender who goes everywhere on foot
+      - a painter who has painted the same wall for nine years
+      - a beekeeper who hums back
+      - a collector of buttons that have lost their coats
+      - a pharmacist who believes above all in soup
+      - a radio mender who knows every song and not one name
+      - a wedding cook who cries at every wedding
+      - a knitter who knits while walking
+      - a sign painter who has never learned to spell
+      - an umbrella mender who hopes for bad weather
+      - a goalkeeper who has let in only one goal and still talks about it
+      - a puppet maker whose puppets all look like the mayor
+      - a dog walker with eleven dogs and two hands
+      - a piano tuner who can hear if somebody is lying
+      - a street sweeper who dances with the broom
+      - an electrician who is afraid of the dark
+      - a twin whom everybody calls by the wrong name
+      - a stamp collector who has never sent a letter
+      - a poet who sells vegetables
+      - a judge of cakes who has never said no
+  - at: [coast, river]
+    who:
+      - a fisherman who gets seasick
+      - a boat builder who cannot swim
+      - a ferry pilot who knows every wave by name
+      - a net mender who tells long stories with short knots
+      - a swimmer who is never quite dry
+      - a collector of things that the water brings
+      - a diver who talks most under water
+      - a cook who can tell a fish's age by its look
+      - an oar carver who measures everything in arms
+      - a bird counter who has come to nine thousand
+      - a painter of boats who gives each of them a smile
+  - at: [desert]
+    who:
+      - a well keeper who can hear water
+      - a camel driver who loses every argument with the camel
+      - a tea pourer who has never missed the glass
+      - a sand sweeper who begins again every morning
+      - a date farmer who knows every palm since it was small
+      - a rug maker who weaves the wind into the corners
+      - a star reader who sleeps at noon
+      - a guide who navigates by smell
+      - a potter who dries everything in one hour
+      - a singer whose voice carries as far as the next well
+  - at: [mountain]
+    who:
+      - a shepherd who counts sheep and stays awake
+      - a cheese maker who sings to the cheese
+      - a climber who is afraid of ladders
+      - a bell maker who tunes the cows
+      - a road mender who knows every stone personally
+      - a wood carver who only makes spoons and bears
+      - a weather watcher who trusts nothing but goats
+      - a mule driver who walks more than the mule
+      - a stair builder with very strong knees
+      - an herb gatherer who smells of ten teas at once
+  - at: [cold]
+    who:
+      - a stove builder who always wears two hats
+      - a sled driver who talks to eight dogs and hardly to people
+      - an ice fisher with the patience of the ice
+      - a berry picker who guards the best place like a treasure
+      - a sauna heater who finds everything too cold
+      - a knitter of socks in only one size
+      - a ski maker who has never been in a hurry
+      - a lamp lighter who works all winter and sleeps all summer
+      - a reindeer herder who can tell each of them by the ears
+      - a baker whose window is the only warm place in town
+  - at: [green]
+    who:
+      - a mushroom picker who tells nobody where
+      - an apple grower who has named one hundred trees
+      - a gardener who argues with the weeds
+      - a cider maker who says it is only juice
+      - a forester who greets every tree twice
+      - a duck keeper who is followed everywhere
+      - a basket maker who finds everything too heavy
+      - a flower seller who gives the crooked ones away
+      - a miller who is white from head to toe
+      - a honey seller who has been stung four hundred times
+  - at: [jungle]
+    who:
+      - a fruit seller who can climb faster than the monkeys
+      - a hammock maker who tests every one of them for an hour
+      - a drummer who answers the rain
+      - a chocolate maker who grows the beans behind the house
+      - an orchid finder who walks with the nose first
+      - a frog listener who knows when it will rain
+      - a canoe maker who starts with a very big tree
+      - a cook who wraps everything in leaves
+      - a parrot owner whose parrot does the talking
+      - a coffee roaster who has not slept much
+  - at: [plain]
+    who:
+      - a horse trainer who whispers so that nobody hears it
+      - a wind mill keeper who misses every quiet day
+      - a grain farmer who can see visitors a day ahead
+      - a kite maker who never runs out of wind
+      - a cattle driver who knows a song for each cow
+      - a fence builder who likes gates best
+      - a hat maker who chases the hats as well
+      - a goat keeper whose goats have eaten the sign of the town
+      - a well digger who is always looking down
+      - a traveling dentist who has settled down for the quiet

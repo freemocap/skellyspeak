@@ -1,4 +1,4 @@
-import { createContext, useEffect } from 'react'
+import { createContext, useEffect, useMemo } from 'react'
 import { useSettingsStore } from '../settings/settings'
 import { useSkillEvidenceStore, type SkillEvidenceState } from './skill-evidence'
 import type { SkillSnapshot } from '../../domain/learning/evidence/skills'
@@ -47,5 +47,6 @@ export function useSkillEvidence() {
   const saving = useSkillEvidenceStore((state) => state.saving)
   const save = useSkillEvidenceStore((state) => state.save)
   const reload = useSkillEvidenceStore((state) => state.reload)
-  return { snapshot, error, saving, save, reload }
+  // It is handed down as a context, and everything under that would be drawn again for a new object.
+  return useMemo(() => ({ snapshot, error, saving, save, reload }), [snapshot, error, saving, save, reload])
 }

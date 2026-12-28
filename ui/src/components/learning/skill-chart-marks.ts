@@ -7,10 +7,11 @@ import type { SkillChartMarks } from './skill-chart-scale'
 
 type Translate = ReturnType<typeof useI18n>
 
-/** Under a skill's name: its level and points, or this conversation's points. */
+/** Under a skill's name: its level, once it has reached one, and its points, or this conversation's points. */
 export function markDetail(tr: Translate, marks: SkillChartMarks, skill: SkillLevel, index: number): string {
   if (marks.of === 'conversation') return tr('{value0} pt', { value0: marks.points[index] })
-  return tr('Lv {value0} · {value1}', { value0: skill.level, value1: `${tr.number(skill.points)}/${tr.number(skill.nextThreshold)}` })
+  const points = `${tr.number(skill.points)}/${tr.number(skill.nextThreshold)}`
+  return skill.level === 0 ? points : tr('Lv {value0} · {value1}', { value0: skill.level, value1: points })
 }
 
 /** A skill's accessible name on the chart. */

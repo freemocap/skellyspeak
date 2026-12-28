@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 mod commands;
 mod creation;
+pub(crate) mod log;
 mod migrations;
 mod schema;
 mod snapshot;
@@ -27,7 +28,7 @@ pub(crate) use workspace::{
 pub struct Store {
     pub(crate) workspace_graphs: crate::ai::workspace_graph::Runtime,
     pub(crate) graph_runtime: crate::conversations::execution::graph_runtime::Runtime,
-    pub(crate) config: crate::configuration::Registry,
+    pub(crate) config: std::sync::Arc<crate::configuration::Registry>,
     pub(crate) connection: Connection,
     pub(crate) session_id: String,
     pub(crate) credential_writes: std::collections::HashSet<String>,
@@ -38,6 +39,8 @@ pub struct Store {
     /// Where drill attempt audio is stored, beside the workspace database.
     pub(crate) drill_audio: std::path::PathBuf,
     ownership: WorkspaceOwnership,
+    /// A large file is looked through once the window is there; see `check_whole`.
+    pub(crate) unchecked: bool,
 }
 
 fn id() -> String {

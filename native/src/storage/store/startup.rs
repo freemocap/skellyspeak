@@ -1,10 +1,36 @@
 use super::*;
 
+/// How long each part of opening the workspace takes, for the log.
+struct Stages {
+    since: std::time::Instant,
+    reached: Vec<(&'static str, u64)>,
+}
+
+impl Stages {
+    fn begin() -> Self {
+        Self {
+            since: std::time::Instant::now(),
+            reached: Vec::new(),
+        }
+    }
+    fn reached(&mut self, stage: &'static str) {
+        let took = std::mem::replace(&mut self.since, std::time::Instant::now()).elapsed();
+        self.reached.push((stage, took.as_millis() as u64));
+    }
+    fn tell(self) {
+        #[cfg(not(test))]
+        crate::diagnostics::native_event("workspace_opened", &self.reached);
+        #[cfg(test)]
+        drop(self.reached);
+    }
+}
+
 impl Store {
     pub fn open(path: &Path) -> Result<Self> {
-        let ownership = WorkspaceOwnership::acquire(path)?;
+        let mut stages = Stages::begin();
+        let ownership = WorkspaceOwnership::acquire_soon(path)?;
         migrations::validate_registry()?;
-        let config = crate::configuration::Registry::bundled()
+        let config = crate::configuration::Registry::shared()
             .map_err(|e| AppError::new(ErrorCode::ConfigLoad, e.to_string()))?;
         #[cfg(unix)]
         {
@@ -30,9 +56,11 @@ impl Store {
                 )
             })?;
         }
+        stages.reached("content_ms");
         let mut connection = Connection::open(path)?;
         connection.pragma_update(None, "foreign_keys", true)?;
         connection.busy_timeout(std::time::Duration::from_secs(3))?;
+        log::remember_more(&connection)?;
         let version: i32 = connection.pragma_query_value(None, "user_version", |r| r.get(0))?;
         if version == 0 {
             let count: i32 = connection.query_row(
@@ -65,6 +93,8 @@ impl Store {
                 interface_locale: "english".into(),
                 target_varieties: Default::default(),
                 script_scales: None,
+                voice_speeds: None,
+                pacing: None,
                 my_languages: Vec::new(),
                 text_size: crate::model::TEXT_SIZE_DEFAULT,
                 text_spacing: 0,
@@ -81,10 +111,16 @@ impl Store {
             tx.commit()?;
         }
         migrations::upgrade(&mut connection, path, &config)?;
-        validate_database(&connection)?;
+        stages.reached("format_ms");
+        let unchecked = schema::validate_opened(&connection)?;
         validate_current_schema(&connection)?;
         crate::conversations::execution_owner::validate_complete(&connection)?;
+        // Only what is known to be a workspace of this app is written to differently.
+        log::write_ahead(&connection)?;
+        crate::ai::results::count_along(&connection)?;
+        stages.reached("check_ms");
         crate::language::reading::preloaded::install_bundled(&mut connection, &config)?;
+        stages.reached("dictionary_ms");
         let mut store = Self {
             workspace_graphs: Default::default(),
             graph_runtime: crate::conversations::execution::graph_runtime::Runtime::new()?,
@@ -96,10 +132,14 @@ impl Store {
             credential_index: path.with_file_name("credentials.index"),
             drill_audio: path.with_file_name("drill-audio"),
             ownership,
+            unchecked,
         };
+        stages.reached("graphs_ms");
         store.snapshot()?;
         crate::ai::results::recover(&store.connection)?;
+        stages.reached("results_ms");
         store.graph_runtime.recover(&mut store.connection)?;
+        stages.reached("recovery_ms");
         crate::drill::sessions::recover(&store.connection)?;
         crate::ai::generation::generation_receipts::recover(&store.connection)?;
         crate::language::reading::recover(&store.connection)?;
@@ -108,6 +148,8 @@ impl Store {
         store.reconcile_drill_audio()?;
         store.prune_drill_audio()?;
         store.connection.execute("DELETE FROM receipts", [])?;
+        stages.reached("rest_ms");
+        stages.tell();
         Ok(store)
     }
 

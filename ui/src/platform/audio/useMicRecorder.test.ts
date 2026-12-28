@@ -16,6 +16,8 @@ const fault = vi.hoisted(() => vi.fn())
 const browserStart = vi.hoisted(() => vi.fn())
 vi.mock('./browser-recording', () => ({ startBrowserRecording: browserStart }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke }))
+const words = vi.hoisted(() => ({ tell: (_recordingId: string, _text: string) => {} }))
+vi.mock('../ipc/recording-words', () => ({ onRecordingUnderstood: async (tell: (recordingId: string, text: string) => void) => { words.tell = tell; return () => {} } }))
 const noted = vi.hoisted(() => vi.fn())
 vi.mock('../diagnostics/faults', () => ({ reportFault: fault, noteFault: noted }))
 beforeEach(() => {
@@ -69,7 +71,7 @@ it('transcribes the recording ID once on explicit Stop', async () => {
   await act(async () => { await result.current.toggleMic() })
   await act(async () => { await result.current.toggleMic() })
   expect(invoke).toHaveBeenCalledWith('mic_transcribe', { recordingId: 'fixture-recording' })
-  expect(onTranscribe).toHaveBeenCalledExactlyOnceWith('fixture transcript', transcript)
+  expect(onTranscribe).toHaveBeenCalledExactlyOnceWith('fixture transcript', 'fixture-recording')
   expect(result.current.lastTranscription).toEqual(transcript)
 })
 it('holds a conversation take from Stop until its text arrives', async () => {
@@ -84,6 +86,40 @@ it('holds a conversation take from Stop until its text arrives', async () => {
   await waitFor(() => expect(result.current.pendingRecordings).toEqual([{ recordingId: 'fixture-recording', state: 'processing', failure: null }]))
   await act(async () => { finish(transcript); await stopping })
   expect(result.current.pendingRecordings).toEqual([{ recordingId: 'fixture-recording', state: 'completed', failure: null }])
+})
+it('passes the words on as soon as the core knows them, once, and before the sound has come across', async () => {
+  let finish!: (value: TranscriptionInspectionResult) => void, fail!: (error: unknown) => void
+  const original = invoke.getMockImplementation()!
+  invoke.mockImplementation((command: string, args: unknown) => command === 'mic_transcribe'
+    ? new Promise((resolve, reject) => { finish = resolve; fail = reject }) : original(command, args))
+  const { result, onTranscribe } = setup()
+  const speak = async () => {
+    await act(async () => { await result.current.toggleMic() })
+    let stopping!: Promise<void>
+    act(() => { stopping = result.current.toggleMic() })
+    await waitFor(() => expect(invoke).toHaveBeenLastCalledWith('mic_transcribe', { recordingId: 'fixture-recording' }))
+    return stopping
+  }
+  const first = await Promise.race([speak().then(() => 'over'), new Promise(resolve => setTimeout(resolve, 50, 'going on'))])
+  expect(first).toBe('going on')
+  act(() => words.tell('another-recording', 'something else'))
+  expect(onTranscribe).not.toHaveBeenCalled()
+  act(() => words.tell('fixture-recording', 'fixture transcript'))
+  expect(onTranscribe).toHaveBeenCalledExactlyOnceWith('fixture transcript', 'fixture-recording')
+  expect(result.current.pendingRecordings).toEqual([{ recordingId: 'fixture-recording', state: 'completed', failure: null }])
+  await act(async () => { finish(transcript) })
+  await waitFor(() => expect(result.current.transcribing).toBe(false))
+  expect(onTranscribe).toHaveBeenCalledOnce()
+  expect(result.current.lastTranscription).toEqual(transcript)
+  // What goes wrong afterwards takes nothing back of what was said.
+  void speak().catch(() => {})
+  await waitFor(() => expect(result.current.transcribing).toBe(true))
+  act(() => words.tell('fixture-recording', 'said again'))
+  await act(async () => { fail(new Error('no picture of it')) })
+  await waitFor(() => expect(result.current.transcribing).toBe(false))
+  expect(onTranscribe).toHaveBeenLastCalledWith('said again', 'fixture-recording')
+  expect(result.current.failure).toBeNull()
+  expect(noted).toHaveBeenCalled()
 })
 it('retries a failed take by sending its held audio again, and passes the text on as usual', async () => {
   const original = invoke.getMockImplementation()!
@@ -100,7 +136,7 @@ it('retries a failed take by sending its held audio again, and passes the text o
     ? Promise.resolve(retried) : original(command, args))
   await act(async () => { await result.current.retry('fixture-recording') })
   expect(invoke).toHaveBeenCalledWith('mic_retry_transcription', { recordingId: 'fixture-recording' })
-  expect(onTranscribe).toHaveBeenCalledExactlyOnceWith('fixture transcript', retried)
+  expect(onTranscribe).toHaveBeenCalledExactlyOnceWith('fixture transcript', 'fixture-recording-retry')
   expect(result.current.pendingRecordings).toEqual([{ recordingId: 'fixture-recording', state: 'completed', failure: null }])
   expect(result.current.lastTranscription).toEqual(retried)
   expect(result.current.failure).toBeNull()

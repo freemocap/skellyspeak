@@ -1,9 +1,19 @@
-import { createContext, Fragment, useContext, useMemo, type ReactNode } from 'react'
-import { t, requireUiLocale, formatNumber, formatDate, browserLocale } from '../../domain/localization'
+import { createContext, Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { t, requireUiLocale, formatNumber, formatDate, browserLocale, loadLocale, localeLoaded } from '../../domain/localization'
+import { reportFault } from '../../platform/diagnostics/faults'
 
 const LocaleContext = createContext('english')
+/** Everything under it is shown in one language. When that changes, the one before stays until the next has been read. */
 export function I18nProvider({ locale, children }: { locale: string; children: ReactNode }) {
-  return <LocaleContext value={requireUiLocale(locale)}>{children}</LocaleContext>
+  const wanted = requireUiLocale(locale)
+  const [shown, setShown] = useState(() => localeLoaded(wanted) ? wanted : null)
+  useEffect(() => {
+    let current = true
+    if (!localeLoaded(wanted)) void loadLocale(wanted).then(() => { if (current) setShown(wanted) }, (error: unknown) => reportFault('Loading language', error))
+    return () => { current = false }
+  }, [wanted])
+  const ready = localeLoaded(wanted) ? wanted : shown
+  return ready === null ? null : <LocaleContext value={ready}>{children}</LocaleContext>
 }
 export function useI18n() {
   const locale = useContext(LocaleContext)

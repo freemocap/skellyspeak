@@ -100,7 +100,7 @@ export function NewPersonaDialog({ language, romanized, busy, onCreate, onClose 
       {saveError && <ErrorDetails label={tr("Saving partner")} errorKey={saveError}>{saveError}<button type="button" className="btn" disabled={locked} onClick={create}>{tr("Retry save")}</button></ErrorDetails>}
       <div className="persona-generate">
         <textarea className="field" rows={3} aria-label={tr("Describe them")} maxLength={PERSONA_LIMITS.briefMax} value={brief} disabled={locked} dir="auto"
-          placeholder={tr("Describe them (optional), e.g. retired fisherman who distrusts tourists")}
+          placeholder={tr("E.g. a retired fisherman")}
           onChange={event => setBrief(event.target.value)} />
         <div className="persona-generate-actions">
           <button type="button" className="btn" disabled={locked || !brief.trim()} onClick={() => void generate(brief)}>{tr("Generate")}</button>

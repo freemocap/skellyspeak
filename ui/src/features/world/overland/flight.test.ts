@@ -15,22 +15,22 @@ describe('overland flight', () => {
     const base = baseScale(vp)
     const eye = { lat: 14.84, lon: -89.14, s: base * 2 }
     const to = { lat: 35.17, lon: -5.27 }
-    const flight = planFlight(vp, eye, to, base * 2, true)
+    const flight = planFlight(vp, eye, to, base * 2)
     expect(flight.dip).toBeGreaterThan(0.5)
 
     // Advance without target page: must pause at 0.72 and not complete.
     let lowestScale = eye.s
     for (let i = 0; i < 120; i += 1) {
-      const res = stepFlight(flight, 0.05, vp, eye, false)
+      const done = stepFlight(flight, 0.05, vp, eye, false)
       lowestScale = Math.min(lowestScale, eye.s)
-      expect(res.done).toBe(false)
+      expect(done).toBe(false)
     }
     expect(lowestScale).toBeLessThan(base)
 
     // Once target page is ready, finishes at exact destination and scale.
     let done = false
     for (let i = 0; i < 60 && !done; i += 1) {
-      done = stepFlight(flight, 0.05, vp, eye, true).done
+      done = stepFlight(flight, 0.05, vp, eye, true)
     }
     expect(done).toBe(true)
     expect(eye.lat).toBeCloseTo(to.lat, 2)

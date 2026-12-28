@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: urdu-skills-2026-12-26
+language: urdu
+skill_id: time_events
+guidance: >-
+  Distinguish the habitual کرتا ہے, the progressive کر رہا ہے, the perfective کیا and the future کرے
+  گا. میں نے کل کھچڑی پکائی reports a finished event, and the verb agrees with the unmarked object
+  and not with the speaker. Do not demand نے with verbs that take no object, nor with لانا, بھولنا
+  or ملنا. کل can be yesterday or tomorrow; the verb decides. دو گھنٹے سے with a progressive
+  measures how long something has lasted. پہلے and پھر order events, and چکا marks completion.
+  Agreement has to fit the construction, but an unrelated mistake does not erase an event that is
+  told correctly.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Urdu, with original examples, informed by the cited source; no
+    independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

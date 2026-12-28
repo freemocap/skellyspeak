@@ -5,7 +5,7 @@ export function AssessmentInfo() {
   const tr = useI18n()
   return <InfoTip>
     <strong>{tr('Jev Choice')}</strong><br />
-    {tr('Jev identifies direct or contextual skill use in your message. The app records experience and credits retained skills on changed retries as effort.')}<br /><br />
-    {tr('Correctness and assistance do not change XP. Category probabilities describe the assessment, not your proficiency.')}
+    {tr('Jev is an AI that finds which skills a message uses.')}<br /><br />
+    {tr('Mistakes and help do not lower your XP.')}
   </InfoTip>
 }

@@ -14,13 +14,17 @@ export function fastChecks(root = repositoryRoot): Check[] {
     { name: 'Rust formatting', command: 'cargo', args: ['fmt', '--manifest-path', resolve(root, 'native/Cargo.toml'), '--', '--check'] },
     node('Localization sources', 'tools/check-languages.ts', '--root', root),
     node('Localization usage', 'ui/tools/localization/usage.ts', '--root', root, '--check'),
+    node('Plain words', 'ui/tools/localization/plain-words.ts'),
     node('Diagnostic policy', 'tools/diagnostic-policy.ts', '--check'),
     node('Styles', 'ui/tools/check-styles.ts'),
+    node('Thin rows', 'ui/tools/check-rows.ts'),
     node('Validation tooling types', 'node_modules/typescript/bin/tsc', '-p', resolve(repositoryRoot, 'tools/tsconfig.validation.json')),
     { name: 'Validation regression tests', command: process.execPath, args: [
       '--test', ...readdirSync(resolve(repositoryRoot, 'ui/tools/localization'))
         .filter(file => file.endsWith('.test.ts')).sort()
         .map(file => resolve(repositoryRoot, 'ui/tools/localization', file)),
+      resolve(repositoryRoot, 'ui/tools/check-rows.test.ts'),
+      resolve(repositoryRoot, 'ui/tools/space/budgets.test.ts'),
       resolve(repositoryRoot, 'tools/check-fast.test.ts'),
       resolve(repositoryRoot, 'tools/ci/native-tests.test.ts'),
       resolve(repositoryRoot, 'tools/village-talks.test.ts'),

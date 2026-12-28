@@ -1,4 +1,5 @@
 //! Exercise the real RetryGloss command against adopted native results.
+use super::village_openings::greeted;
 use super::*;
 use crate::{
     ai::{graph::*, transport::provider::Completion},
@@ -192,4 +193,88 @@ async fn fresh_partial_gloss_reuses_operation_preserves_spans_and_rejects_replac
             })
             .is_err()
     );
+}
+
+/// Now and then the AI gives back the words themselves in place of what they mean. Nothing of that is kept, and it
+/// is asked once more while the talk goes on.
+#[tokio::test]
+async fn first_words_that_came_back_without_a_single_meaning_can_be_asked_about_again() {
+    let (_dir, mut store, _) = setup();
+    let asked = Arc::new(AtomicUsize::new(0));
+    let calls = asked.clone();
+    store.graph_runtime.partner.bind(
+        Arc::new(move |invocation| {
+            let calls = calls.clone();
+            Box::pin(async move {
+                let operation = &invocation.identity().operation;
+                let spans = |meanings: [&str; 4]| {
+                    let at = [("g0000", "g0003"), ("g0005", "g0009"), ("g0011", "g0017"), ("g0019", "g0022")];
+                    let rows = at.iter().zip(meanings).map(|((first, last), gloss)| {
+                        json!({"first": first, "last": last, "kind": "gloss", "gloss": gloss, "pronunciation": "a"})
+                    });
+                    json!({"spans": rows.collect::<Vec<_>>()}).to_string()
+                };
+                let text = if *operation == prose::operation_contract() {
+                    "Hola amigo quieres café".into()
+                } else if *operation == gloss_graph::operation_contract() {
+                    match calls.fetch_add(1, Ordering::SeqCst) {
+                        0 => spans(["Hola", "amigo", "quieres", "café"]),
+                        _ => spans(["hello", "friend", "you want", "coffee"]),
+                    }
+                } else {
+                    return Err(Fault {
+                        code: "unexpected_operation".into(),
+                        path: "fixture".into(),
+                    });
+                };
+                Ok(Completion {
+                    text,
+                    finish_reason: "stop".into(),
+                    actual_model: "fixture".into(),
+                    provider_id: "gloss-fixture".into(),
+                    input_tokens: Some(2),
+                    output_tokens: Some(3),
+                    diagnostics: None,
+                })
+            })
+        }),
+        Arc::new(|_, _| Box::pin(async { Ok(None) })),
+    );
+    // Whoever knows a little more is not met with a line that is written down.
+    let (chat, _) = greeted(
+        &mut store,
+        "oaxaca-valley",
+        "guide",
+        Difficulty::Intermediate,
+    );
+    let meanings = |store: &Store| -> (GlossCoverage, Vec<String>, String) {
+        let view = store.conversation_snapshot(&chat, None).unwrap();
+        let hello = view.messages.first().unwrap();
+        let gloss = hello.word_gloss.clone().unwrap();
+        let known = gloss.segments.into_iter().filter_map(|one| one.gloss);
+        (
+            gloss.coverage,
+            known.collect(),
+            hello.gloss_operation_id.clone().unwrap(),
+        )
+    };
+    for _ in 0..24 {
+        native_coach::tick(&mut store).await;
+    }
+    let (coverage, known, operation_id) = meanings(&store);
+    assert_eq!(known, Vec::<String>::new());
+    assert_eq!(coverage, GlossCoverage::Partial);
+    let again = store.execute(Command {
+        session_id: store.session_id.clone(),
+        action_id: id(),
+        action: Action::RetryGloss { operation_id },
+    });
+    assert!(again.unwrap().entity_id.starts_with("graph-helper:"));
+    for _ in 0..12 {
+        native_coach::tick(&mut store).await;
+    }
+    let (coverage, known, _) = meanings(&store);
+    assert_eq!(known, ["hello", "friend", "you want", "coffee"]);
+    assert_eq!(coverage, GlossCoverage::Complete);
+    assert_eq!(asked.load(Ordering::SeqCst), 2);
 }

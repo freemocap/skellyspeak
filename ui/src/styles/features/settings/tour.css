@@ -9,10 +9,8 @@
 .tour-overlay::backdrop { background: var(--scrim-strong); }
 
 .tour-head {
-  flex: none; z-index: var(--z-sticky); display: flex; align-items: center; gap: var(--space-5);
-  padding: var(--space-6) var(--space-8); background: var(--chrome); border-bottom: var(--border-width) solid var(--line);
+  flex: none; z-index: var(--z-sticky); padding: var(--space-2) var(--space-6); background: var(--chrome); border-bottom: var(--border-width) solid var(--line);
 }
-.tour-head-spacer { flex-grow: 1; }
 .tour-close {
   display: flex; align-items: center; justify-content: center; width: var(--control-height); height: var(--control-height);
   padding: 0; background: var(--sheet); border: var(--border-width) solid var(--edge); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); color: var(--ink-2);
@@ -70,4 +68,4 @@
   position: fixed; inset-inline: 0; bottom: 0; top: auto; width: auto; max-width: none;
   border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding-bottom: max(var(--space-8), env(safe-area-inset-bottom));
 }
-@media (max-width: 480px) { .tour-head { padding: var(--space-5); } .tour-map { padding: 0 var(--space-5) var(--space-8); } }
+@media (max-width: 480px) { .tour-map { padding: 0 var(--space-5) var(--space-8); } }

@@ -1,7 +1,9 @@
 //! Wilderness traveler stories (`content/world/wild.yaml`): who can be met when planting a flag
 //! anywhere on the overland map, their terrain affinity, their visible prop, and their beats.
+use super::first_words::FirstWords;
+use super::local_stories::{self, OutdoorScenes};
 use super::phrasebook::Phrasebook;
-use super::stories::{Beat, StoryScene};
+use super::stories::Beat;
 use super::{Result, error};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -21,6 +23,8 @@ pub struct WildTraveler {
     pub id: String,
     /// Terrain tags: `coast`, `plain`, `forest`, `mountain`, `desert`, `snow`, `river`, or `any`.
     pub land: Vec<String>,
+    /// What is going on, for whoever is about to walk up. Interface text; {name} is the traveler.
+    pub title: String,
     /// Name the flag takes once this traveler is freed (e.g., "The kite tree").
     pub flag: String,
     /// Short clause describing them (e.g., "whose kite is stuck in a tree").
@@ -29,60 +33,26 @@ pub struct WildTraveler {
     pub prop: String,
     /// Concrete visual fact injected into the AI visit prompt.
     pub seen: String,
+    /// Words besides those of `first-words.yaml` that they need with somebody who knows almost nothing.
+    #[serde(default)]
+    pub words: Vec<String>,
     /// Beats while clearing the Babel brambles around them.
     pub beats: Vec<Beat>,
+    /// What they do as the brambles let go of them.
+    pub free: String,
+    /// The same to somebody who knows almost nothing of the language.
+    pub free_short: String,
     /// Beats for return visits once free.
     pub later: Vec<Beat>,
     #[serde(skip)]
     #[schemars(skip)]
-    stuck_cached: Option<StoryScene>,
-    #[serde(skip)]
-    #[schemars(skip)]
-    later_cached: Option<StoryScene>,
+    scenes: Option<OutdoorScenes>,
 }
 
 impl WildTraveler {
-    fn build_stuck_scene(&self) -> StoryScene {
-        StoryScene {
-            id: format!("{}-stuck", self.id),
-            title: format!("{{name}} is {}.", self.who),
-            inside: false,
-            shows: Vec::new(),
-            scene: format!(
-                "Out in the wilderness beside {}. Babel brambles hold the spot while you talk.",
-                self.seen
-            ),
-            beats: self.beats.clone(),
-        }
-    }
-
-    fn build_later_scene(&self) -> StoryScene {
-        StoryScene {
-            id: format!("{}-later", self.id),
-            title: format!("{{name}} is at {}.", self.flag),
-            inside: false,
-            shows: Vec::new(),
-            scene: format!(
-                "Out in the wilderness at {}, beside {}. The Babel brambles are gone.",
-                self.flag, self.seen
-            ),
-            beats: self.later.clone(),
-        }
-    }
-
-    pub fn prepare(&mut self) {
-        self.stuck_cached = Some(self.build_stuck_scene());
-        self.later_cached = Some(self.build_later_scene());
-    }
-
-    /// Borrowed stuck `StoryScene` for `world::scenes::Telling`.
-    pub fn stuck_scene(&self) -> Option<&StoryScene> {
-        self.stuck_cached.as_ref()
-    }
-
-    /// Borrowed freed return-visit `StoryScene` for `world::scenes::Telling`.
-    pub fn later_scene(&self) -> Option<&StoryScene> {
-        self.later_cached.as_ref()
+    /// What they have to say, for `world::scenes::Telling`.
+    pub fn scenes(&self) -> Option<&OutdoorScenes> {
+        self.scenes.as_ref()
     }
 }
 
@@ -155,7 +125,7 @@ impl WildCatalog {
         pool.into_iter().take(count).collect()
     }
 
-    pub fn validate(&mut self, phrasebook: &Phrasebook) -> Result<()> {
+    pub fn validate(&mut self, phrasebook: &Phrasebook, first: &FirstWords) -> Result<()> {
         let base = "world/wild.yaml";
         if self.schema_version != 1 {
             return Err(error(base, "schema_version", "Expected schema_version 1."));
@@ -208,30 +178,30 @@ impl WildCatalog {
                     "Each wilderness traveler needs at least 3 stuck beats and 3 return beats.",
                 ));
             }
-            for (phase, list) in [("beats", &t.beats), ("later", &t.later)] {
-                for (i, beat) in list.iter().enumerate() {
-                    let bpath = format!("{path}.{phase}[{i}]");
-                    if beat.say.trim().is_empty() || beat.say.contains(['{', '}']) {
-                        return Err(error(
-                            &bpath,
-                            "invalid_beat",
-                            "Beat say must be non-empty and free of template braces.",
-                        ));
-                    }
-                    for phrase in &beat.answers {
-                        if !phrasebook.phrases.iter().any(|p| p.id == *phrase) {
-                            return Err(error(
-                                &bpath,
-                                "unknown_phrase",
-                                format!("Unknown phrasebook answer '{phrase}'."),
-                            ));
-                        }
-                    }
-                }
+            if !t.title.contains("{name}")
+                || t.free.trim().is_empty()
+                || t.free.contains(['{', '}'])
+            {
+                return Err(error(
+                    &path,
+                    "empty_field",
+                    "Say what is going on with {name}, and what they do once they are free.",
+                ));
             }
+            local_stories::first_words(
+                first,
+                &path,
+                &t.words,
+                [&t.beats, &t.later],
+                &t.free_short,
+            )?;
+            local_stories::beats(&path, &t.beats, phrasebook)?;
+            local_stories::beats(&format!("{path}.later"), &t.later, phrasebook)?;
         }
         for t in &mut self.travelers {
-            t.prepare();
+            t.scenes = Some(OutdoorScenes::new(
+                &t.id, &t.title, &t.seen, &t.beats, &t.later,
+            ));
         }
         Ok(())
     }

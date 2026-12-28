@@ -32,7 +32,7 @@ fn coins_build_but_they_never_open_what_thorns_have() {
     let village = found(&workspace, "levant-hills", None);
     save_up(&workspace, 230);
     let refused = build(&workspace, &village, "cafe", "bribe").unwrap_err();
-    assert_eq!(refused.message, "Thorns still have that place.");
+    assert_eq!(refused.message, "Brambles still have that place.");
     let built = build(&workspace, &village, "home", "one").unwrap();
     assert_eq!((built.new_tier, built.coins_spent), (2, 120));
     assert_eq!(built.snapshot.coin_balance, 110);
@@ -55,5 +55,8 @@ fn nobody_sells_anything_from_behind_the_thorns() {
         PurchaseMode::GestureAssisted,
         "a",
     );
-    assert_eq!(refused.unwrap_err().message, "Thorns still have the shop.");
+    assert_eq!(
+        refused.unwrap_err().message,
+        "Brambles still have the shop."
+    );
 }

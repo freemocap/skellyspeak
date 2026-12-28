@@ -1,9 +1,28 @@
 //! What somebody says next: one thing after the other, as long as the learner goes along with it.
 use super::*;
-use crate::conversations::visit_prompt::Cue;
+use crate::configuration::stories::Beat;
+use crate::conversations::visit_prompt::{Cue, Line};
+
+/// Which of the things that anybody would like to know they ask, by itself or `after` the end of their story.
+fn curious(workspace: &Store, cue: &Cue, after: Option<&Line>) -> usize {
+    let Cue::Say(line) = cue else {
+        panic!("{cue:?}")
+    };
+    let stories = workspace.config.stories();
+    let asked = |beat: &Beat| {
+        let own = Line::from(beat);
+        after.map_or(*line == own, |after| {
+            line.say == format!("{} {} {}", after.say, stories.onward, own.say)
+                && line.short == format!("{} {}", after.short, own.short)
+        })
+    };
+    let known = after.map_or(&stories.more, |_| &stories.then);
+    let known = known.iter().position(asked);
+    known.unwrap_or_else(|| panic!("{line:?}"))
+}
 
 /// What a scene has in store.
-fn told(workspace: &Store, villager: &str, scene: &str) -> Vec<String> {
+fn told(workspace: &Store, villager: &str, scene: &str) -> Vec<Line> {
     let story = workspace.config.stories().of(villager).unwrap();
     let mut scenes = story
         .first
@@ -12,7 +31,7 @@ fn told(workspace: &Store, villager: &str, scene: &str) -> Vec<String> {
         .chain(&story.freed)
         .chain(&story.later);
     let scene = scenes.find(|known| known.id == scene).unwrap();
-    scene.beats.iter().map(|beat| beat.say.clone()).collect()
+    scene.beats.iter().map(Line::from).collect()
 }
 
 struct Talk<'a> {
@@ -66,7 +85,7 @@ fn now(workspace: &Store, villager: &str) -> VillageNpcView {
 }
 
 #[test]
-fn a_scene_comes_one_beat_at_a_time_and_ends_with_the_visit() {
+fn a_scene_comes_one_beat_at_a_time_and_nobody_says_goodbye_before_the_learner() {
     let (_dir, workspace) = world();
     let village = found_asleep(&workspace, "oaxaca-valley", None);
     let told = told(&workspace, "guide", "guide-arrival");
@@ -75,11 +94,29 @@ fn a_scene_comes_one_beat_at_a_time_and_ends_with_the_visit() {
     assert_eq!(hello, Cue::Say(told[0].clone()));
     assert_eq!(talk.say("Sí", ""), Cue::Say(told[1].clone()));
     assert_eq!(talk.say("Me llamo Skelly", ""), Cue::Say(told[2].clone()));
-    let last = Cue::Goodbye(Some(told[3].clone()));
-    assert_eq!(talk.say("Te ayudo", ""), last);
-    assert_eq!(talk.say("Sí", ""), Cue::Staying);
-    // The learner's own goodbye is about nothing else.
+    assert_eq!(talk.say("Te ayudo", ""), Cue::Say(told[3].clone()));
+    // Their story has been told, and there is always something they would like to know, never the same thing twice.
+    let mut asked = std::collections::BTreeSet::new();
+    for _ in 0..workspace.config.stories().more.len() {
+        assert!(asked.insert(curious(&workspace, &talk.say("Sí", ""), None)));
+    }
+    // The learner's own goodbye is about nothing else, and whoever stays after that is only answered.
     assert_eq!(talk.say("Adiós", "goodbye"), Cue::Carry(None));
+    assert_eq!(talk.say("Sí", ""), Cue::Staying);
+}
+
+/// “Can you help me?” was asked twice in a row, because the villager had gone on and the app had not.
+#[test]
+fn what_was_asked_once_is_not_asked_again_after_a_question_of_the_learners() {
+    let (_dir, workspace) = world();
+    let village = found_asleep(&workspace, "oaxaca-valley", None);
+    let told = told(&workspace, "greeter-neighbor", "square-stuck");
+    let mut talk = Talk::with(&workspace, &village, "greeter-neighbor");
+    assert_eq!(talk.say("¿Quién eres?", "asks"), Cue::Say(told[1].clone()));
+    let answers = |workspace: &Store| now(workspace, "greeter-neighbor").talk.answers;
+    assert_eq!(answers(&workspace), ["ill-help", "yes", "a-little"]);
+    assert_eq!(talk.say("¿Qué es esto?", "asks"), Cue::Say(told[2].clone()));
+    assert_eq!(talk.say("Sí", ""), Cue::Say(told[3].clone()));
 }
 
 #[test]
@@ -91,8 +128,6 @@ fn a_beat_waits_until_it_was_understood_and_answered() {
     for _ in 0..3 {
         assert_eq!(talk.say("¿Puede repetir?", "lost"), Cue::Again);
     }
-    let still = Cue::Asked(told[0].clone());
-    assert_eq!(talk.say("¿Quién es?", "asks"), still);
     assert_eq!(talk.say("Estoy aquí", ""), Cue::Say(told[1].clone()));
     // Whoever answers and asks back has answered.
     let (both, does) = ("Me llamo Skelly. ¿Y tú?", "answers_and_asks");
@@ -101,23 +136,41 @@ fn a_beat_waits_until_it_was_understood_and_answered() {
     assert!(!coming(&workspace, &talk.chat, "Sí", "").asks());
 }
 
+/// “A little” was heard as “I did not understand”, and the villager had gone on all the same. Then they asked it twice.
+#[test]
+fn whoever_was_heard_as_lost_is_not_asked_again_what_they_have_answered() {
+    // What is said back to a turn has its name in it here, so that these are alike, or not at all.
+    let alike = "two";
+    let other = "something that has nothing to do with whatever was said before";
+    for (answer, next) in [(alike, 2), (other, 3)] {
+        let (_dir, workspace) = world();
+        let village = found_asleep(&workspace, "oaxaca-valley", None);
+        let told = told(&workspace, "greeter-neighbor", "square-stuck");
+        let greeter = role(&village, "greeter-neighbor").id.clone();
+        let chat = talk(&workspace, &village.id, &greeter);
+        exchange(&workspace, &chat, "one", "No", "");
+        exchange(&workspace, &chat, answer, "Un poco", "lost");
+        let cue = coming(&workspace, &chat, "Sí", "").cue;
+        assert_eq!(cue, Cue::Say(told[next].clone()), "{answer}");
+    }
+}
+
 #[test]
 fn a_question_is_waited_with_until_the_learner_has_chosen() {
     let (_dir, workspace) = world();
     let village = found(&workspace, "oaxaca-valley", None);
     let told = told(&workspace, "shopkeeper", "shop-awning");
     let mut first = Talk::with(&workspace, &village, "shopkeeper");
-    for (vague, does) in [
-        ("Hola", ""),
-        ("No sé", ""),
-        ("¿Rojo o verde?", "asks"),
-        ("No entiendo", "lost"),
-    ] {
+    for (vague, does) in [("Hola", ""), ("No sé", ""), ("¿Rojo o verde?", "asks")] {
         let still = Cue::Undecided(told[0].clone());
         assert_eq!(first.say(vague, does), still, "{vague}");
     }
+    // Whoever has not understood hears it once more in other words, and it is still to be decided.
+    assert_eq!(first.say("No entiendo", "lost"), Cue::Again);
     // They part without it, and the shop still needs one the next time.
-    assert_eq!(first.say("Sí", ""), Cue::Goodbye(None));
+    let still = Cue::Undecided(told[0].clone());
+    assert_eq!(first.say("Sí", ""), still);
+    assert_eq!(first.say("Adiós", "goodbye"), Cue::Carry(None));
     assert!(now(&workspace, "shopkeeper").asks);
     let mut second = Talk::with(&workspace, &village, "shopkeeper");
     assert_ne!(second.chat.conversation_id, first.chat.conversation_id);
@@ -141,8 +194,11 @@ fn a_decision_is_told_to_whoever_asked_for_it_and_known_from_then_on() {
     let (text, does) = ("Flores y música.", "choose flowers, several");
     let next = coming(&workspace, &talk.chat, text, does);
     assert_eq!(next.cue, Cue::Say(told[1].clone()));
-    let first = "The learner named more than one thing. There is room for one only, so it is the first: flowers.";
-    assert_eq!(next.doing, [flowers, first]);
+    let decided = next.heard.as_ref().unwrap().decided.as_ref().unwrap();
+    assert_eq!(
+        (decided.option.as_str(), decided.several),
+        ("flowers", true)
+    );
     talk.say(text, does);
     // Before the village shows it, and after.
     let known = || {
@@ -173,11 +229,26 @@ fn somebody_who_is_stuck_is_talked_with_until_they_are_free() {
     assert!(keeper.free);
     assert_eq!((keeper.talk.replies, keeper.talk.open), (Some(3), false));
     assert_eq!(finished(&look_around(&workspace)).len(), 1);
-    // They have not had a chance to say so yet.
-    let rescued = workspace.config.stories().rescued.say.clone();
-    let last = talk.say("¡Felicidades!", "");
-    assert_eq!(last, Cue::Goodbye(Some(rescued)));
-    assert_eq!(talk.say("Sí", ""), Cue::Staying);
+    // They have not had a chance to say so yet. Whoever is freed first knows somebody elsewhere, and tells about them.
+    let rescued = Line::from(&workspace.config.stories().rescued);
+    let Cue::Say(line) = talk.say("¡Felicidades!", "") else {
+        panic!("they are free")
+    };
+    assert!(line.say.starts_with(&rescued.say) && line.short.starts_with(&rescued.short));
+    assert!(line.short.ends_with("Can you go there?"), "{}", line.short);
+    // What the next visit would be about is known already, and what there is to answer now as well.
+    let keeper = now(&workspace, "shopkeeper").talk;
+    assert_eq!(keeper.onward, ["yes", "later", "no"]);
+    assert_eq!(keeper.answers, ["red", "blue", "green"]);
+    let asked = curious(&workspace, &talk.say("Sí", ""), None);
+    let more = &workspace.config.stories().more;
+    assert_eq!(
+        now(&workspace, "shopkeeper").talk.onward,
+        more[asked].answers
+    );
+    // After a goodbye nobody waits for an answer.
+    talk.say("Adiós", "goodbye");
+    assert!(now(&workspace, "shopkeeper").talk.onward.is_empty());
     let next = Talk::with(&workspace, &village, "shopkeeper");
     assert_ne!(next.chat.conversation_id, talk.chat.conversation_id);
     assert_eq!(
@@ -191,14 +262,14 @@ fn when_a_scene_has_run_out_and_the_thorns_have_not_they_still_talk() {
     let (_dir, workspace) = world();
     let village = awake(&workspace);
     let told = told(&workspace, "shopkeeper", "shop-stuck");
-    let waiting = workspace.config.stories().waiting.say.clone();
     let mut talk = Talk::with(&workspace, &village, "shopkeeper");
     for beat in &told[1..] {
         assert_eq!(talk.say("Sí", ""), Cue::Say(beat.clone()));
     }
     // Nobody judged any of it. After as many replies as a visit has, three patches let go all the same.
+    let mut asked = std::collections::BTreeSet::new();
     for _ in told.len()..10 {
-        assert_eq!(talk.say("Sí", ""), Cue::Say(waiting.clone()));
+        assert!(asked.insert(curious(&workspace, &talk.say("Sí", ""), None)));
         assert!(!now(&workspace, "shopkeeper").free);
     }
     talk.say("Sí", "");
@@ -211,10 +282,7 @@ fn whoever_comes_back_to_somebody_stuck_goes_on_where_they_left_off() {
     let village = awake(&workspace);
     let told = told(&workspace, "shopkeeper", "shop-stuck");
     let hello = now(&workspace, "shopkeeper").talk.first_line;
-    assert_eq!(
-        hello.as_deref(),
-        Some("¡Hola! ¡Estoy en la tienda! ¿Me oyes?")
-    );
+    assert_eq!(hello, Some(written(&workspace, "shop-stuck")));
     let mut first = Talk::with(&workspace, &village, "shopkeeper");
     first.say_well("Sí");
     wait(&workspace, 13 * 60);
@@ -223,7 +291,7 @@ fn whoever_comes_back_to_somebody_stuck_goes_on_where_they_left_off() {
     assert_ne!(second.chat.conversation_id, first.chat.conversation_id);
     let back = workspace.config.stories().back.clone();
     let hello = beginning(&workspace, &second.chat).cue;
-    assert_eq!(hello, Cue::Say(back.say.clone()));
+    assert_eq!(hello, Cue::Say(Line::from(&back)));
     let keeper = now(&workspace, "shopkeeper");
     assert_eq!(
         (keeper.talk.first_line, keeper.talk.answers),
@@ -250,9 +318,6 @@ fn the_phrases_at_hand_answer_what_was_said_last() {
     let answers = |villager: &str| now(&workspace, villager).talk.answers;
     assert_eq!(answers("guide"), ["yes", "a-little", "no"]);
     let mut talk = Talk::with(&workspace, &village, "guide");
-    // Whoever writes the villager's message knows them as people here say them.
-    let next = coming(&workspace, &talk.chat, "Sí", "");
-    assert_eq!(next.answers, ["Me llamo …", "Mucho gusto"]);
     talk.say("Sí", "");
     assert_eq!(answers("guide"), ["my-name", "nice-to-meet-you"]);
     talk.say("No entiendo", "lost");
@@ -263,22 +328,32 @@ fn the_phrases_at_hand_answer_what_was_said_last() {
         now(&workspace, "guide").talk.scene,
         "{name} knows who is still stuck."
     );
-    assert_eq!(answers("guide"), ["yes", "a-little", "no"]);
+    assert_eq!(answers("guide"), ["yes", "no", "who-is-it"]);
 }
 
+/// “Can you help me?” came back as “Let me help you” from a model that had been shown “I’ll help you” as an answer to it.
 #[test]
-fn whoever_writes_sentences_is_not_answered_as_if_they_could_not() {
+fn whoever_asks_for_help_is_given_the_sentence_and_not_what_could_be_answered() {
     let (_dir, workspace) = world();
-    let village = found(&workspace, "oaxaca-valley", None);
-    let mut talk = Talk::with(&workspace, &village, "guide");
-    let writes = |talk: &Talk, text: &str| coming(&workspace, &talk.chat, text, "").in_sentences;
-    // Not even with the longest phrase they were given.
-    for given in ["Sí", "Más despacio, por favor", "Te damos la bienvenida"] {
-        assert!(!writes(&talk, given), "{given}");
-    }
-    let own = "Hoy quiero comprar pan y té.";
-    assert!(writes(&talk, own));
-    talk.say(own, "");
-    // It stays that way for the rest of the visit.
-    assert!(writes(&talk, "Sí"));
+    let village = found_asleep(&workspace, "oaxaca-valley", None);
+    let mateo = Talk::with(&workspace, &village, "greeter-neighbor");
+    let next = coming(&workspace, &mateo.chat, "No", "");
+    let help = ("Can you help me?".to_owned(), "¿Me ayudas?".to_owned());
+    assert_eq!(next.named, [help]);
+    // Nobody names a “yes”, and what there is to choose from is called the same on both sides.
+    let book = workspace.config.phrasebook();
+    let named = |line: &str, answers: &[&str]| {
+        let answers: Vec<String> = answers.iter().map(|id| (*id).to_owned()).collect();
+        let named = book.named("spanish", "spanish-mexico", line, &answers);
+        named.into_iter().map(|(_, text)| text).collect::<Vec<_>>()
+    };
+    let roof = "Our market has no roof. Is there rain tomorrow?";
+    assert!(named(roof, &["yes", "no", "i-dont-know"]).is_empty());
+    assert!(named("Do you like fruit?", &["yes", "a-little"]).is_empty());
+    let coffee = "I have bread too. Do you want coffee or a cup of tea?";
+    let had = [
+        book.line("spanish", "spanish-mexico", "coffee").unwrap(),
+        book.line("spanish", "spanish-mexico", "tea").unwrap(),
+    ];
+    assert_eq!(named(coffee, &["coffee", "tea", "no"]), had);
 }

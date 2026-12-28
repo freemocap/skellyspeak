@@ -67,7 +67,7 @@ it('describes its own axes and reports when it cannot paint', () => {
   app(<Spectrogram data={analysis()} duration={0.05} zoom={1} scale={{ dbMin: -80, dbMax: -10 }} />)
   expect(screen.getByRole('status')).toHaveTextContent('Spectrogram rendering unavailable.')
   // The label states the shared scale it was given, not the analysis defaults.
-  expect(screen.getByRole('img')).toHaveAccessibleName('Spectrogram, 50 to 8,000 Hz on a mel scale, -80 to -10 dB')
+  expect(screen.getByRole('img')).toHaveAccessibleName('Mel spectrogram, 50–8,000 Hz, -80 to -10 dB')
 })
 
 it('says when a recording could not measure the whole grid', () => {
@@ -76,7 +76,7 @@ it('says when a recording could not measure the whole grid', () => {
   const limited = analysis({ measuredMaxFrequencyHz: 4000, bins: [[-90, -40, null, null], [-95, -30, null, null]] })
   app(<Spectrogram data={limited} duration={0.05} zoom={1} />)
   expect(screen.getByRole('img')).toHaveAccessibleName(
-    'Spectrogram, 50 to 8,000 Hz on a mel scale, measured to 4,000 Hz, -100 to 0 dB')
+    'Mel spectrogram, 50–8,000 Hz, measured to 4,000 Hz, -100 to 0 dB')
   // The grid itself is unchanged, so the axis still lines up with the other panel.
   expect(melAxisTicks(limited, 4)).toEqual(melAxisTicks(analysis(), 4))
 })
@@ -126,6 +126,6 @@ it('paints each live frame from the feed without a React render per frame', () =
     expect(putImageData).toHaveBeenCalledTimes(3)
     expect(renders).toHaveBeenCalledTimes(settled)
     expect(putImageData.mock.calls[2][0]).toBe(putImageData.mock.calls[1][0])
-    expect(screen.getByRole('img')).toHaveAccessibleName('Spectrogram, 50 to 8,000 Hz on a mel scale, -100 to 0 dB')
+    expect(screen.getByRole('img')).toHaveAccessibleName('Mel spectrogram, 50–8,000 Hz, -100 to 0 dB')
   } finally { mock.mockRestore(); token.mockRestore() }
 })

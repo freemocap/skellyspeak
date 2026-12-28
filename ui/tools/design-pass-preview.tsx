@@ -705,7 +705,7 @@ function VoicePanel({ context, narrow, transcripts = TRANSCRIPTS, onSend, onTake
   const finished = mode === 'auto' ? UTTERANCES.filter(item => item.end + 0.6 <= clock.seconds).length : 0
   const autoTakes: ListeningTake[] = cut.map((index, number) => ({
     recordingId: `take-${number + 1}`, number: number + 1, startSeconds: UTTERANCES[index].start, endSeconds: UTTERANCES[index].end,
-    cutSeconds: UTTERANCES[index].end + 0.6, state: 'completed', failure: null,
+    cutSeconds: UTTERANCES[index].end + 0.6, state: 'completed', failure: null, text: null,
   }))
   const nextTranscript = () => transcripts[heard.current++ % transcripts.length]
   const append = (text: string) => setDraft(current => current.trim() ? `${current.trim()} ${text}` : text)

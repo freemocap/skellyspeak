@@ -33,17 +33,19 @@ impl Runtime {
         } else {
             None
         };
-        let partition = Partition {
-            owner: graph_store::Owner::Conversation(request.conversation.clone()),
-            catalog: graph_store::catalog_id([graph.identity()]).map_err(error)?,
-        };
-        let existing: Option<String> = tx
+        let catalog = graph_store::catalog_id([graph.identity()]).map_err(error)?;
+        // What an earlier request has brought about already is only known where that has run.
+        let earlier: Option<String> = tx
             .query_row(
-                "SELECT id FROM graph_engines WHERE conversation_id=?1 AND catalog=?2",
-                params![request.conversation, partition.catalog],
+                "SELECT engine_id FROM graph_helper_requests WHERE scope=?1 ORDER BY rowid DESC LIMIT 1",
+                [&request.scope],
                 |r| r.get(0),
             )
             .optional()?;
+        let (existing, partition) = match earlier {
+            Some(engine) => (Some(engine.clone()), self.partition(&engine)?),
+            None => self.place(&tx, &request.conversation, &catalog)?,
+        };
         let operation = serde_json::to_string(&request.operation)?;
         let event = Event::Begin {
             run: request.run.clone(),

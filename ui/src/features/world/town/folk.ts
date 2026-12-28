@@ -1,8 +1,8 @@
 import type { Tile } from '../../../domain/world/route'
-import { canStand, type TownMap } from '../../../domain/world/town'
-import { advance, lookAt, nearestStand, newWalker, sendTo, standAt, tileAt, type Heading, type Point, type Walker } from '../../../domain/world/walker'
-import { PERSON, WALK_FRAMES, type Facing } from '../art/people'
-import { sprite, stamp, type Sprite } from '../art/pixels'
+import { canStand,type TownMap } from '../../../domain/world/town'
+import { advance,lookAt,nearestStand,newWalker,sendTo,tileAt,type Heading,type Point,type Walker } from '../../../domain/world/walker'
+import { PERSON,WALK_FRAMES,type Facing } from '../art/people'
+import { sprite,stamp,type Sprite } from '../art/pixels'
 
 /** The villagers: where they spend the day, when they stroll and how they react. */
 
@@ -100,4 +100,3 @@ export function figureSheet(draw: (facing: Facing, frame: number) => Sprite): Sp
   return sheet
 }
 
-export const homeOf = (folk: Folk): Point => standAt(folk.post)

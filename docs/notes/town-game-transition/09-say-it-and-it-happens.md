@@ -78,6 +78,9 @@ every answer is. Nothing knows any language, and nothing is looked up.
 | What they are to decide: which of these? | each option, none yet |
 | For each part of the message: what is it about? | taking leave, each of the things, none of it |
 
+> **Since 25 December the answer no longer waits for this.** Both are asked for at the same time. What that broke, and how whoever answers
+> knows what a message can be all the same, is in [26](26-talks-that-go-on.md).
+
 From there on it is code, the same every time: what the message does (`outcome.rs`), what whoever answers is told about it, and what
 changes in the village. The conclusion is kept in the workspace before anybody is asked for an answer.
 

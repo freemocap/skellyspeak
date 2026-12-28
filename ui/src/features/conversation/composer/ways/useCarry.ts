@@ -2,7 +2,7 @@ import { useRef, useState, type PointerEvent as ReactPointerEvent, type RefObjec
 import type { Placed } from '../../../../domain/conversation/building'
 
 /** A word that is being pulled, and where it is on the screen. */
-export interface Held { placed: Placed; left: number; top: number; width: number }
+export interface Held { placed: Placed; left: number; top: number }
 
 /** Lets a word be pulled into the line, along it and out of it. `onOver` says before how many other words it would
  * lie if it were let go now, or null where it is not over the line at all. */
@@ -19,7 +19,7 @@ export function useCarry({ area, row, rtl, disabled, onOver, onEnd }: {
   /** `take` says which word it is, as soon as it really moves. */
   const carry = (take: () => Placed) => (down: ReactPointerEvent<HTMLElement>) => {
     if (down.button !== 0 || disabled) return
-    const grip = down.currentTarget.getBoundingClientRect(), from = area.current!.getBoundingClientRect()
+    const grip = (down.currentTarget.closest('[data-tile]') ?? down.currentTarget).getBoundingClientRect(), from = area.current!.getBoundingClientRect()
     let placed: Placed | null = null
     pulled.current = false
     const move = (event: PointerEvent) => {
@@ -27,7 +27,7 @@ export function useCarry({ area, row, rtl, disabled, onOver, onEnd }: {
       if (!placed && Math.hypot(dx, dy) < 6) return
       placed ??= take()
       pulled.current = true
-      setHeld({ placed, left: grip.left - from.left + dx, top: grip.top - from.top + dy, width: grip.width })
+      setHeld({ placed, left: grip.left - from.left + dx, top: grip.top - from.top + dy })
       const box = row.current!.getBoundingClientRect()
       const before = [...row.current!.querySelectorAll<HTMLElement>('[data-tile]')].filter(node => {
         const { left, width, top, bottom } = node.getBoundingClientRect(), middle = left + width / 2

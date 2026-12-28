@@ -31,9 +31,8 @@ export function ChatDemo() {
           </MessageReadingScope>
         </div>
         <div className="composer">
-          <div className="composer-head"><div className="composer-activity"><AiStatus transcribing={false} scheduling={false} turns={[]} synthesizing={false} beside={null} /></div>
-            <AnswerSwitch here={ANSWERS} saying="heard" onChoose={noop} /></div>
-          <ComposerInput input="" onInput={noop} available sending={false} recording={false} transcribing={false} autoSend
+          <ComposerInput
+            controls={own => <><AnswerSwitch here={ANSWERS} saying="heard" onChoose={noop} />{own}<div className="composer-activity"><AiStatus transcribing={false} scheduling={false} turns={[]} synthesizing={false} beside={null} /></div></>} input="" onInput={noop} available sending={false} recording={false} transcribing={false} autoSend
             targetLanguageTag="es" targetLanguageName="Español" onSend={noop} onToggleRecording={noop} onDiscardRecording={noop} />
         </div>
       </section>

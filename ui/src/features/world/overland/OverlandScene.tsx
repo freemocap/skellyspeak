@@ -1,249 +1,260 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Gift } from '../../../components/controls/Gift'
+import { useI18n } from '../../../components/localization/i18n'
 import type { Globe } from '../../../domain/world/globe-grid'
 import type { At } from '../../../domain/world/land'
-import type { Tongue } from '../../../domain/world/tongues'
-import type { Camera } from './camera'
-import { createOverlandEngine, type OverlandEngine } from './engine'
-import PlaceCard, { type OverlandLabels } from './PlaceCard'
-import { OverlandWorld, type OverlandSpot } from './state'
+import { mapLanguages, nameIn, type MapLanguage } from '../../../domain/world/languages'
+import { heardAt } from '../../../domain/world/tongues'
+import { unlockRewardAudio } from '../../../platform/audio/reward-sounds'
+import { reportFault } from '../../../platform/diagnostics/faults'
+import { useEarthView } from '../../../state/world/sky'
+import { title } from '../art/title'
+import { GlobeSwitches } from '../Layers'
+import { Glyph, PixelArt } from '../PixelArt'
+import { Atlas, type Standing } from './Atlas'
+import { Beginnings, type BeginningPlace } from './Beginnings'
+import { NOTHING, roomBeside, type Camera, type Covered } from './camera'
+import { createOverlandEngine, type OverlandEngine, type OverlandWords } from './engine'
+import { inksFor } from './inks'
+import PlaceCard, { enterName, placeName } from './PlaceCard'
+import { whereIs, type OverlandSpot, type OverlandWorld } from './state'
+
+/** What the globe knows about the learner's languages. */
+export interface Tongues {
+  /** The ones they have chosen, by their codes on the map. They glow. */
+  favorites: readonly string[]
+  /** The language they read the app in. */
+  readIn: string | null
+  standing: (code: string) => Standing
+  /** What people speak with the learner where they would speak a language that the app does not know yet. */
+  instead: (code: string) => string | null
+  /** In which language people at a place will talk, and whether it is one of theirs. */
+  talkedAt: (at: At) => { language: string; theirs: boolean } | null
+  onFavorite: (code: string, on: boolean) => void
+  onChat: (code: string) => void
+}
 
 export interface OverlandSceneProps {
   globe: Globe
-  packedGlobe: Uint8Array
+  outlines: Uint8Array
   world: OverlandWorld
-  labels: OverlandLabels
+  tongues: Tongues
   initialHero: At
   initialEye?: Partial<Camera>
   skipIntro?: boolean
+  /** Opens on the whole globe and stays there. */
+  whole?: boolean
+  /** Somebody is back after a while: the name of the app stands over the globe, and the way to where they were last
+   * under it, until they do anything with it. */
+  welcome?: { name: string; place: string; onBack: () => void; onLooked: () => void } | null
+  /** Tells the story of the beginning once more. */
+  onReplay?: () => void
   still?: boolean
   active?: boolean
-  version?: number
   news?: string
-  onEnter?: (at: At, spot: OverlandSpot | null) => void
-  onClear?: (spot: OverlandSpot) => void
-  onAskAround?: (spot: OverlandSpot) => string
-  onPushToward?: (spot: OverlandSpot) => void
-  onLandHere?: (spot: OverlandSpot) => void
+  /** Good places to go first, for somebody who has not been anywhere. */
+  beginnings?: readonly BeginningPlace[]
+  onEnter: (at: At, spot: OverlandSpot | null) => void
   onNews?: (text: string) => void
   onReady?: () => void
   onEngineReady?: (engine: OverlandEngine) => void
-  children?: React.ReactNode
+  /** Controls of the page, over the top of the map. */
+  children?: ReactNode
 }
 
-export default function OverlandScene({
-  globe,
-  packedGlobe,
-  world,
-  labels,
-  initialHero,
-  initialEye,
-  skipIntro = false,
-  still = false,
-  active = true,
-  version = 0,
-  news = '',
-  onEnter,
-  onClear,
-  onAskAround,
-  onPushToward,
-  onLandHere,
-  onNews,
-  onReady,
-  onEngineReady,
-  children,
-}: OverlandSceneProps) {
-  const rootRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const tagsRef = useRef<HTMLDivElement>(null)
-  const engineRef = useRef<OverlandEngine | null>(null)
-  const tipRef = useRef<HTMLDivElement>(null)
+const MOST_CITIES = 8
+const NAME = title()
+
+export default function OverlandScene({ globe, outlines, world, tongues, initialHero, initialEye, skipIntro = false, whole = false, welcome = null, still = false, active = true, news = '', beginnings = [], onReplay, onEnter, onNews, onReady, onEngineReady, children }: OverlandSceneProps) {
+  const tr = useI18n()
+  const root = useRef<HTMLDivElement>(null)
+  const surface = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const tags = useRef<HTMLDivElement>(null)
+  const engine = useRef<OverlandEngine | null>(null)
 
   const [selected, setSelected] = useState<OverlandSpot | null>(null)
-  const [lastSaid, setLastSaid] = useState('')
   const [meter, setMeter] = useState(0)
   const [follow, setFollow] = useState(false)
-  const [activeTongue, setActiveTongue] = useState<string | null>(null)
+  const [far, setFar] = useState(true)
+  const [above, setAbove] = useState(true)
+  /** The whole globe is to be seen already. */
+  const [fits, setFits] = useState(true)
   const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null)
+  const [atlas, setAtlas] = useState(false)
+  const [layering, setLayering] = useState(false)
+  /** The language whose page is open, or that was pressed on a card. */
+  const [looked, setLooked] = useState<string | null>(null)
+  const [languages, setLanguages] = useState<ReadonlyMap<string, MapLanguage> | null>(null)
+  const [greeted, setGreeted] = useState(false)
+  /** Whether there is a globe yet that can make room for what lies over it. */
+  const [drawn, setDrawn] = useState(false)
 
-  const onEnterRef = useRef(onEnter)
-  const onNewsRef = useRef(onNews)
-  onEnterRef.current = onEnter
-  onNewsRef.current = onNews
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    const tagsHost = tagsRef.current
-    if (!canvas || !tagsHost) return
-
-    const engine = createOverlandEngine({
-      canvas,
-      tagsHost,
-      globe,
-      packedGlobe,
-      world,
-      initialHero,
-      initialEye,
-      skipIntro,
-      coveredRects: () => {
-        if (!rootRef.current) return []
-        return [...rootRef.current.querySelectorAll<HTMLElement>('.overland-panel')]
-          .filter(el => !el.hidden && el.offsetParent !== null)
-          .map(el => el.getBoundingClientRect())
-      },
-      callbacks: {
-        onSelect: spot => {
-          setSelected(spot)
-          setLastSaid('')
-        },
-        onEnter: (at, spot) => onEnterRef.current?.(at, spot),
-        onZoomChange: (nextMeter, nextFollow) => {
-          setMeter(prev => (Math.abs(prev - nextMeter) > 0.002 ? nextMeter : prev))
-          setFollow(prev => (prev === nextFollow ? prev : nextFollow))
-        },
-        onNews: text => onNewsRef.current?.(text),
-        onTooltip: next => setTip(next),
-      },
-    })
-
-    engineRef.current = engine
-    onEngineReady?.(engine)
-    onReady?.()
-    return () => {
-      engine.dispose()
-      engineRef.current = null
-    }
-    // Mount once for the loaded globe & world instance.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globe, world])
-
-  useEffect(() => {
-    engineRef.current?.setActive(active)
-  }, [active])
-
-  useEffect(() => {
-    engineRef.current?.setStill(still)
-  }, [still])
-
-  useEffect(() => {
-    if (version > 0) engineRef.current?.syncWorld(false)
-  }, [version])
-
-  const handleToggleTongue = useCallback((tongue: Tongue) => {
-    const now = engineRef.current?.lightTongue(tongue.code) ?? null
-    setActiveTongue(now)
-    onNewsRef.current?.(now ? labels.litUpTongue(tongue.own) : '')
-  }, [labels])
-
-  const handleCardLayout = useCallback((spot: OverlandSpot, rect: DOMRect) => {
-    engineRef.current?.makeRoomForCard(spot, rect)
-  }, [])
-
-  const handleAskAround = useCallback((spot: OverlandSpot) => {
-    if (!onAskAround) return ''
-    const quote = onAskAround(spot)
-    setLastSaid(quote)
-    return quote
-  }, [onAskAround])
-
-  const selectedVisibility = selected
-    ? (world.visibleSpots().find(v => v.s.place.id === selected.place.id)?.as ?? 'told')
-    : null
-  const short = selected ? world.short(selected.place) : null
-
-  // Position tooltip clamped inside viewport once rendered
-  let tipStyle: React.CSSProperties | undefined
-  if (tip) {
-    const w = tipRef.current?.offsetWidth ?? 180
-    const h = tipRef.current?.offsetHeight ?? 32
-    const tx = Math.max(6, Math.min(window.innerWidth - w - 6, tip.x + 14))
-    const ty = Math.max(6, Math.min(window.innerHeight - h - 6, tip.y + 18))
-    tipStyle = { transform: `translate(${tx}px,${ty}px)` }
+  const latest = useRef({ onEnter, onNews })
+  latest.current = { onEnter, onNews }
+  const tongue = useCallback((code: string, own: string) => {
+    const one = languages?.get(code)
+    return { name: one ? nameIn(one, tr.locale) : own, own, supported: tongues.standing(code) === 'villages' }
+  }, [languages, tongues, tr.locale])
+  const words = useRef<OverlandWords>(null!)
+  words.current = {
+    water: tr('That is water. Pick a place on land.'),
+    onceMore: tr('Zoom in once more to enter.'),
+    named: spot => placeName(tr, spot),
+    enter: spot => enterName(tr, spot),
+    everybody: tr('Every language'),
+    tongue,
+    inTheSky: thing => thing.kind === 'star' ? thing.name : thing.kind === 'figure' ? thing.names[tr.locale]
+      : { mercury: tr('Mercury'), venus: tr('Venus'), mars: tr('Mars'), jupiter: tr('Jupiter'), saturn: tr('Saturn'), uranus: tr('Uranus'), neptune: tr('Neptune') }[thing.id],
   }
 
-  return (
-    <div ref={rootRef} className="overland-root">
-      <canvas ref={canvasRef} className="overland-canvas" />
-      <div ref={tagsRef} className="overland-tags" />
+  useEffect(() => {
+    if (!surface.current || !canvas.current || !tags.current) return
+    const made = createOverlandEngine({
+      surface: surface.current, canvas: canvas.current, tagsHost: tags.current, globe, outlines, world, initialHero, initialEye, skipIntro, whole,
+      words: () => words.current,
+      coveredRects: () => root.current ? [...root.current.querySelectorAll<HTMLElement>('.overland-panel, .overland-hud > *, .overland-switches:not([data-away]) > *')].filter(element => !element.hidden && element.offsetParent !== null).map(element => element.getBoundingClientRect()) : [],
+      callbacks: {
+        onSelect: setSelected,
+        onEnter: (at, spot) => latest.current.onEnter(at, spot),
+        onZoomChange: now => {
+          setMeter(before => Math.abs(before - now.meter) > 0.002 ? now.meter : before)
+          setFollow(now.follow)
+          setFar(now.far)
+          setAbove(now.above)
+          setFits(now.whole)
+        },
+        onNews: text => latest.current.onNews?.(text),
+        onTooltip: setTip,
+      },
+    })
+    engine.current = made
+    setDrawn(true)
+    onEngineReady?.(made)
+    onReady?.()
+    return () => { made.dispose(); engine.current = null }
+    // Made once for this globe and this state of the world.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [globe, world])
+  useEffect(() => { engine.current?.setActive(active) }, [active])
+  useEffect(() => { engine.current?.setStill(still) }, [still])
 
-      {children}
+  // One language that is looked at glows alone. Otherwise the learner's own do, each in its color.
+  const { favorites } = tongues
+  const inks = useMemo(() => inksFor(looked ? [looked] : favorites), [looked, favorites])
+  useEffect(() => { engine.current?.light([...inks].map(([code, { tone }]) => ({ code, ink: tone }))) }, [inks, world])
 
-      <div className="overland-panel overland-zoom">
-        <button
-          type="button"
-          className="overland-btn overland-zoom-btn"
-          aria-label={labels.closer}
-          title={labels.closer}
-          onClick={() => engineRef.current?.zoomStep(1)}
-        >
-          +
-        </button>
-        <div className="overland-where" aria-hidden="true">
-          <span className="overland-where-thumb" style={{ bottom: `calc(${meter * 100}% - 3px)` }} />
-        </div>
-        <button
-          type="button"
-          className="overland-btn overland-zoom-btn"
-          aria-label={labels.farther}
-          title={labels.farther}
-          onClick={() => engineRef.current?.zoomStep(-1)}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          className="overland-btn overland-zoom-btn"
-          aria-label={labels.wholeGlobe}
-          title={labels.wholeGlobe}
-          onClick={() => engineRef.current?.flyGlobe()}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
-          </svg>
-        </button>
-        {!follow ? (
-          <button
-            type="button"
-            className="overland-btn overland-zoom-btn"
-            aria-label={labels.backToHero}
-            title={labels.backToHero}
-            onClick={() => engineRef.current?.flyHome()}
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 3a8 8 0 0 0-8 8c0 3 1.5 4.8 3 5.8V20h10v-3.2c1.5-1 3-2.8 3-5.8a8 8 0 0 0-8-8zM8.8 13.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm6.4 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" />
-            </svg>
-          </button>
-        ) : null}
-      </div>
+  // --- The Earth as it is, and what of it one wants to see ---
+  const earth = useEarthView(active)
+  // Whoever looks through all languages sees all of them, until one is looked at.
+  const languagesSeen = (atlas || earth.layers.languages) && !looked
+  useEffect(() => { engine.current?.view({ ...earth, layers: { ...earth.layers, languages: languagesSeen } }) }, [earth, languagesSeen, tongue, world])
 
-      {selected && selectedVisibility ? (
-        <PlaceCard
-          spot={selected}
-          visibility={selectedVisibility}
-          hero={engineRef.current?.hero ?? initialHero}
-          shortKm={short ? short.km : null}
-          reachable={engineRef.current?.isReachable(selected) ?? false}
-          activeTongue={activeTongue}
-          labels={labels}
-          lastSaid={lastSaid}
-          onClose={() => engineRef.current?.select(null)}
-          onEnter={spot => onEnter?.(spot.place, spot)}
-          onClear={onClear}
-          onAskAround={onAskAround ? handleAskAround : undefined}
-          onPushToward={onPushToward}
-          onWhoTold={at => {
-            const engine = engineRef.current
-            if (engine) engine.flyTo(at, Math.max(engine.eye.s, 32), false)
-          }}
-          onMoveHere={spot => engineRef.current?.walkOrFlyTo(spot)}
-          onLandHere={onLandHere}
-          onToggleTongue={handleToggleTongue}
-          onLayout={handleCardLayout}
-        />
-      ) : null}
+  useEffect(() => {
+    if (languages || (!languagesSeen && !atlas && !selected)) return
+    mapLanguages().then(setLanguages).catch((error: unknown) => reportFault('Reading the languages of the map', error))
+  }, [atlas, languages, languagesSeen, selected])
+  const look = useCallback((code: string | null) => {
+    setLooked(code)
+    if (code !== null) { engine.current?.select(null); engine.current?.turnTo(code) }
+  }, [])
+  const cities = useCallback((code: string) => world.spots
+    .filter(({ place }) => (place.city !== undefined || place.landing) && heardAt(whereIs(place).lat, whereIs(place).lon)[0]?.code === code)
+    .sort((a, b) => (a.place.city ?? -1) - (b.place.city ?? -1)).slice(0, MOST_CITIES).map(({ place }) => ({ id: place.id, name: place.name })), [world])
+  /** Turns the globe to a place, sends Skelly there and opens its card. */
+  const visit = (id: string) => {
+    const spot = world.get(id)
+    if (!spot || !engine.current) return
+    setAtlas(false)
+    setGreeted(true)
+    engine.current.visit(spot)
+  }
+  const greeting = far && beginnings.length > 0 && !greeted && !selected && !atlas
+  // Beside a panel, or above it, the globe has a middle of its own.
+  useLayoutEffect(() => {
+    const box = root.current, name = box?.querySelector<HTMLElement>('.overland-name')
+    const panel = box?.querySelector<HTMLElement>('.atlas') ?? box?.querySelector<HTMLElement>('.layers-panel') ?? box?.querySelector<HTMLElement>('.beginnings, .overland-welcome, .overland-card')
+    if (!box || !engine.current) return
+    const covered = (): Covered | null => {
+      const all = box.getBoundingClientRect(), over = panel?.getBoundingClientRect()
+      if (all.width === 0) return null
+      if (!over) return NOTHING
+      if (name) return { ...NOTHING, top: name.getBoundingClientRect().bottom - all.top, bottom: all.bottom - over.top }
+      // The card of a place stands in a corner, out of the way. On a phone it lies across the foot, and whoever walks there is above it.
+      if (panel?.matches('.overland-card')) return over.width > all.width * 0.7 ? { ...NOTHING, bottom: all.bottom - over.top } : NOTHING
+      return far ? roomBeside(all, over) : NOTHING
+    }
+    const measure = () => { const under = covered(); if (under) engine.current?.keepClear(under) }
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(box)
+    if (panel) watch.observe(panel)
+    if (name) watch.observe(name)
+    return () => watch.disconnect()
+  }, [drawn, atlas, layering, languages, greeting, far, world, welcome, selected])
 
-      {news ? <div className="overland-panel overland-news" role="status">{news}</div> : null}
-      {tip ? <div ref={tipRef} className="overland-tip" role="tooltip" style={tipStyle}>{tip.text}</div> : null}
+  // --- Coming back ---
+  const begun = useRef(false)
+  /** Whatever they do with the globe, they have looked at the name long enough. */
+  const onLooked = welcome?.onLooked
+  useEffect(() => { if (selected || atlas || layering) onLooked?.() }, [onLooked, selected, atlas, layering])
+  const goBack = () => {
+    if (!welcome || begun.current) return
+    begun.current = true
+    unlockRewardAudio()
+    const spot = world.get(welcome.place)
+    if (spot && engine.current) engine.current.goIn(spot, true); else welcome.onBack()
+  }
+
+  /** All languages to look through. Where they are spoken is only to be seen on the whole globe. */
+  const list = () => {
+    if (!atlas && !far) engine.current?.flyGlobe()
+    setAtlas(!atlas)
+    setLooked(null)
+  }
+
+  const layout = useCallback((spot: OverlandSpot, rect: DOMRect) => engine.current?.makeRoomForCard(spot, rect), [])
+
+  // It opens towards the middle of the window, so that it fits however long it is.
+  const tipStyle: React.CSSProperties | undefined = tip ? {
+    ...(tip.x > window.innerWidth / 2 ? { right: window.innerWidth - tip.x + 8 } : { left: tip.x + 14 }),
+    ...(tip.y > window.innerHeight * 0.8 ? { bottom: window.innerHeight - tip.y + 8 } : { top: tip.y + 18 }),
+  } : undefined
+  const lit = useMemo(() => new Map([...inks].map(([code, { css }]) => [code, css])), [inks])
+
+  return <div ref={root} className="overland-root" data-far={far ? '' : undefined} data-welcome={welcome ? '' : undefined}>
+    <div ref={surface} className="overland-map" role="application" aria-label={tr('World map')} tabIndex={0} onPointerDown={onLooked} onWheel={onLooked}>
+      <canvas ref={canvas} className="overland-canvas" />
+      <div ref={tags} className="overland-tags" />
     </div>
-  )
+    {children}
+    <GlobeSwitches away={!above} listed={atlas} onList={list} onLayers={setLayering} />
+
+    <div className="overland-panel world-frame overland-zoom">
+      <button type="button" className="world-button icon" aria-label={tr('Zoom in')} title={tr('Zoom in')} onClick={() => engine.current?.zoomStep(1)}>+</button>
+      <div className="overland-where" aria-hidden="true"><span className="overland-where-thumb" style={{ bottom: `calc(${meter * 100}% - 3px)` }} /></div>
+      <button type="button" className="world-button icon" aria-label={tr('Zoom out')} title={tr('Zoom out')} onClick={() => engine.current?.zoomStep(-1)}>−</button>
+      <button type="button" className="world-button icon" disabled={fits} aria-label={tr('The whole globe')} title={tr('The whole globe')} onClick={() => engine.current?.flyGlobe()}><Glyph name="map" /></button>
+      <button type="button" className="world-button icon" disabled={follow} aria-label={tr('Back to Skelly')} title={tr('Back to Skelly')} onClick={() => engine.current?.flyHome()}><Glyph name="home" /></button>
+    </div>
+
+    {welcome && <>
+      <h1 className="opening-title overland-name"><span className="sr-only">SkellySpeak</span><PixelArt art={NAME} style={{ width: undefined, height: undefined }} /></h1>
+      <footer className="opening-foot overland-welcome">
+        <div>
+          <button type="button" className="world-button primary opening-begin" autoFocus onClick={goBack}>{tr('Back to {village}', { village: welcome.name })}</button>
+          <button type="button" className="world-button" onClick={onReplay}>{tr('Replay intro')}</button>
+        </div>
+        <Gift />
+      </footer>
+    </>}
+    {atlas && languages && <Atlas languages={languages} readIn={tongues.readIn} favorites={favorites} standing={tongues.standing} instead={tongues.instead} looked={looked} ink={code => lit.get(code)} cities={cities} onLook={look}
+      onFavorite={tongues.onFavorite} onCity={visit} onChat={tongues.onChat} onClose={() => { setAtlas(false); setLooked(null) }} />}
+    {greeting && <Beginnings places={beginnings} onLook={visit} onReplay={onReplay} onClose={() => setGreeted(true)} />}
+    {selected && <PlaceCard spot={selected} visibility={world.look(selected)} talked={tongues.talkedAt(whereIs(selected.place))} lit={lit} called={tongue}
+      onClose={() => engine.current?.select(null)} onEnter={spot => engine.current?.goIn(spot)} onWhoTold={at => engine.current?.flyTo(at, Math.max(engine.current.eye.s, 32))}
+      onLanguage={tongue => { setAtlas(true); look(tongue.code) }} onLayout={layout} />}
+    {news && <div className="overland-panel world-frame overland-news" role="status">{news}</div>}
+    {tip && <div className="overland-tip" role="tooltip" style={tipStyle}>{tip.text}</div>}
+  </div>
 }

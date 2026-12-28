@@ -1,4 +1,4 @@
-"""Bounded grouped chat transport; each item owns admission and settlement."""
+"""Bounded grouped chat transport; each item owns its place and settlement."""
 from __future__ import annotations
 from server.app.diagnostics.exceptions import DiagnosticValueError
 
@@ -15,14 +15,12 @@ from functools import partial
 
 import anyio
 from fastapi import HTTPException
-from google.cloud import firestore
 
 from server.app.diagnostics.exceptions import describe
 from server.app.diagnostics.provider_errors import sanitize, request_strings
 import server.app.diagnostics.runtime as runtime
-import server.app.admission.admission as admission
+import server.app.admission.entry as entry
 import server.app.inference.contracts as contracts
-import server.app.accounting.quota as quota
 import server.app.admission.work_admission as work
 
 MAX_ITEMS = 8
@@ -116,13 +114,61 @@ def parse(payload: object, *, max_tokens: int) -> list[Item]:
     return result
 
 
-async def results(items: list[Item], *, db: firestore.Client, who: quota.Principal, request_id: str | None = None,
-                  execute: Callable[..., Awaitable[dict[str, object]]]) -> AsyncIterator[bytes]:
+@dataclass(frozen=True)
+class Answer:
+    """What came of an item, and what is left to do for it once that has gone out."""
+
+    event: dict[str, object]
+    close: Callable[[], Awaitable[None]]
+
+
+async def _perform(item_index: int, item: Item, place: entry.Place, *, request_id: str,
+                   execute: Callable[..., Awaitable[Answer]], deliver: Callable[[dict[str, object]], Awaitable[None]],
+                   on_delta: Callable[[dict], None] | None = None) -> None:
+    """One item, from its place to its answer. Somebody waits for the answer and nobody for the books, so those are closed
+    after it has gone out, even if nobody is there any more to read it."""
+    runtime.emit("operation_started", request_id=request_id, item_index=item_index)
+    event: dict[str, object] = {"operation_id": item.operation_id, "attempt_id": item.attempt_id}
+    close: Callable[[], Awaitable[None]] | None = None
+    try:
+        if place.refusal is not None:
+            raise place.refusal
+        runtime.emit("operation_claimed" if place.claim.acquired else "operation_duplicate", request_id=request_id, item_index=item_index)
+        if place.claim.acquired:
+            answer = await execute(item, place, on_delta)
+            event.update(answer.event)
+            close = answer.close
+        else:
+            event.update({"type": "duplicate", "state": place.claim.state})
+    except HTTPException as error:
+        record_failure(error.status_code, error, request_id=request_id, item_index=item_index)
+        event.update({"type": "error", "code": getattr(error, "code", "REQUEST_REJECTED"), "status": error.status_code, "diagnostics": failure_details(error, item.contract.payload), "request_id": request_id})
+        retry = (error.headers or {}).get("Retry-After", "")
+        if retry.isdigit() and 0 < int(retry) <= 604800:
+            event["retry_after"] = int(retry)
+    except Exception as error:
+        record_failure(500, error, request_id=request_id, item_index=item_index)
+        event.update({"type": "error", "code": "UNKNOWN_OUTCOME", "status": 500, "diagnostics": describe(error), "request_id": request_id})
+    runtime.emit("operation_finished", request_id=request_id, item_index=item_index)
+    try:
+        await deliver(event)
+    finally:
+        if close is not None:
+            with anyio.CancelScope(shield=True):
+                try:
+                    await close()
+                except Exception as error:
+                    # The answer is out. What was reserved for it stays charged in full until it has been reconciled.
+                    record_failure(500, error, request_id=request_id, item_index=item_index)
+
+
+async def results(items: list[Item], places: list[entry.Place], *, request_id: str | None = None,
+                  execute: Callable[..., Awaitable[Answer]]) -> AsyncIterator[bytes]:
     request_id = request_id or uuid.uuid4().hex
     if not re.fullmatch(r"[0-9a-f]{32}", request_id):
         raise DiagnosticValueError("Invalid server request ID.")
     if any(item.deltas for item in items):
-        async for line in _ordered_results(items, db=db, who=who, request_id=request_id, execute=execute):
+        async for line in _ordered_results(items, places, request_id=request_id, execute=execute):
             yield line
         return
     send, receive = anyio.create_memory_object_stream[dict[str, object]](1)
@@ -130,36 +176,9 @@ async def results(items: list[Item], *, db: firestore.Client, who: quota.Princip
     failures = 0
     complete = False
 
-    async def run(item_index: int, item: Item) -> None:
-        runtime.emit("operation_started", request_id=request_id, item_index=item_index)
-        event: dict[str, object] = {"operation_id": item.operation_id, "attempt_id": item.attempt_id}
-        try:
-            # Each item consumes infrastructure admission, including duplicates.
-            # Shield transaction ownership transfer so disconnect cannot orphan a
-            # completed claim before execution gets its cleanup responsibility.
-            with anyio.CancelScope(shield=True):
-                await anyio.to_thread.run_sync(partial(admission.take, db, lane="account", subject=who.user_id))
-                held = await anyio.to_thread.run_sync(partial(work.claim, db, user_id=who.user_id, attempt_id=item.attempt_id, digest=item.digest))
-            runtime.emit("operation_claimed" if held.acquired else "operation_duplicate", request_id=request_id, item_index=item_index)
-            if held.acquired:
-                event.update(await execute(item, held))
-            else:
-                event.update({"type": "duplicate", "state": held.state})
-        except HTTPException as error:
-            record_failure(error.status_code, error, request_id=request_id, item_index=item_index)
-            event.update({"type": "error", "code": getattr(error, "code", "REQUEST_REJECTED"), "status": error.status_code, "diagnostics": failure_details(error, item.contract.payload), "request_id": request_id})
-            retry = (error.headers or {}).get("Retry-After", "")
-            if retry.isdigit() and 0 < int(retry) <= 604800:
-                event["retry_after"] = int(retry)
-        except Exception as error:
-            record_failure(500, error, request_id=request_id, item_index=item_index)
-            event.update({"type": "error", "code": "UNKNOWN_OUTCOME", "status": 500, "diagnostics": describe(error), "request_id": request_id})
-        runtime.emit("operation_finished", request_id=request_id, item_index=item_index)
-        await send.send(event)
-
     async with send, receive, anyio.create_task_group() as tasks:
-        for item_index, item in enumerate(items):
-            tasks.start_soon(run, item_index, item)
+        for item_index, (item, place) in enumerate(zip(items, places, strict=True)):
+            tasks.start_soon(partial(_perform, item_index, item, place, request_id=request_id, execute=execute, deliver=send.send))
         try:
             for _ in items:
                 event = await receive.receive()
@@ -190,8 +209,8 @@ class _Outbound:
     finished: bool = False
 
 
-async def _ordered_results(items: list[Item], *, db: firestore.Client, who: quota.Principal, request_id: str,
-                           execute: Callable[..., Awaitable[dict[str, object]]]) -> AsyncIterator[bytes]:
+async def _ordered_results(items: list[Item], places: list[entry.Place], *, request_id: str,
+                           execute: Callable[..., Awaitable[Answer]]) -> AsyncIterator[bytes]:
     """Protocol version 3. Per item: original frames in order, frame offsets,
     pending frames flushed before the terminal event, and nothing
     for an item after its terminal event. Items are served round-robin, so a
@@ -205,36 +224,20 @@ async def _ordered_results(items: list[Item], *, db: firestore.Client, who: quot
     def notify() -> None:
         wake[0].set()
 
-    async def run(item_index: int, item: Item) -> None:
+    async def run(item_index: int, item: Item, place: entry.Place) -> None:
         state = states[item_index]
-        runtime.emit("operation_started", request_id=request_id, item_index=item_index)
-        event: dict[str, object] = {"operation_id": item.operation_id, "attempt_id": item.attempt_id}
 
         def on_delta(frame: dict) -> None:
             if state.terminal is None and frame is not None:
                 state.pending.append(frame)
                 notify()
-        try:
-            with anyio.CancelScope(shield=True):
-                await anyio.to_thread.run_sync(partial(admission.take, db, lane="account", subject=who.user_id))
-                held = await anyio.to_thread.run_sync(partial(work.claim, db, user_id=who.user_id, attempt_id=item.attempt_id, digest=item.digest))
-            runtime.emit("operation_claimed" if held.acquired else "operation_duplicate", request_id=request_id, item_index=item_index)
-            if held.acquired:
-                event.update(await execute(item, held, on_delta if item.deltas else None))
-            else:
-                event.update({"type": "duplicate", "state": held.state})
-        except HTTPException as error:
-            record_failure(error.status_code, error, request_id=request_id, item_index=item_index)
-            event.update({"type": "error", "code": getattr(error, "code", "REQUEST_REJECTED"), "status": error.status_code, "diagnostics": failure_details(error, item.contract.payload), "request_id": request_id})
-            retry = (error.headers or {}).get("Retry-After", "")
-            if retry.isdigit() and 0 < int(retry) <= 604800:
-                event["retry_after"] = int(retry)
-        except Exception as error:
-            record_failure(500, error, request_id=request_id, item_index=item_index)
-            event.update({"type": "error", "code": "UNKNOWN_OUTCOME", "status": 500, "diagnostics": describe(error), "request_id": request_id})
-        runtime.emit("operation_finished", request_id=request_id, item_index=item_index)
-        state.terminal = event
-        notify()
+
+        async def deliver(event: dict[str, object]) -> None:
+            state.terminal = event
+            notify()
+
+        await _perform(item_index, item, place, request_id=request_id, execute=execute, deliver=deliver,
+                       on_delta=on_delta if item.deltas else None)
 
     def delta_line(index: int) -> bytes:
         state = states[index]
@@ -246,8 +249,8 @@ async def _ordered_results(items: list[Item], *, db: firestore.Client, who: quot
         return (json.dumps(event, ensure_ascii=False) + "\n").encode()
 
     async with anyio.create_task_group() as tasks:
-        for item_index, item in enumerate(items):
-            tasks.start_soon(run, item_index, item)
+        for item_index, (item, place) in enumerate(zip(items, places, strict=True)):
+            tasks.start_soon(run, item_index, item, place)
         try:
             start = 0
             while delivered < len(items):

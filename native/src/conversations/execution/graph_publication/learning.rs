@@ -119,6 +119,7 @@ pub fn publish_assessment(
         )?;
         rewards::publish(db, &owner.turn, &receipt)?;
         crate::learning::effort::message(db, &owner.turn, kind)?;
+        crate::world::pace::known(db, registry, &owner.turn)?;
         let after = progression::snapshot_db(db, registry, session, &target)?;
         rewards::skill_level_events::synchronize(
             db,

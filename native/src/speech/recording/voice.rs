@@ -7,15 +7,6 @@ use crate::speech::recording::audio;
 use crate::speech::recording::owner::RecordingOwner;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-/// The complete retained recognition result, shared by recording consumers.
-#[tauri::command]
-pub fn get_transcription_result(
-    state: tauri::State<'_, Arc<Application>>,
-    recording_id: String,
-) -> Result<Option<crate::ai::audio::TranscriptionResult>> {
-    crate::speech::recording::results::result(&state.lock()?.connection, &recording_id)
-}
-
 pub struct Recording {
     id: String,
     install: String,
@@ -491,6 +482,20 @@ pub(crate) async fn transcribe_clip(
     Ok((id, transcribe_holding_failure(state, request, wav).await?))
 }
 
+async fn looked_at(
+    inspecting: tauri::async_runtime::JoinHandle<
+        Result<crate::speech::analysis::audio_inspection::AudioInspection>,
+    >,
+) -> Result<crate::speech::analysis::audio_inspection::AudioInspection> {
+    inspecting.await.map_err(|cause| {
+        crate::diagnostics::failures::join(
+            &cause,
+            "take_inspection",
+            fault("Audio processing stopped unexpectedly."),
+        )
+    })?
+}
+
 // Manual clips and segmented utterances share inspection, admission, receipts,
 // provider execution, and durable publication without a second attempt writer.
 pub(super) async fn transcribe(
@@ -499,6 +504,7 @@ pub(super) async fn transcribe(
     wav: Vec<u8>,
 ) -> Result<crate::speech::analysis::audio_inspection::TranscriptionInspectionResult> {
     let recording_id = recording.id.clone();
+    state.timings.said(&recording_id);
     let validate = || {
         let store = state.lock()?;
         if store.learner_id()? != recording.install {
@@ -510,9 +516,14 @@ pub(super) async fn transcribe(
         super::transcription::permitted(&store.connection, &recording.owner, &recording.target)
     };
     validate()?;
-    let mut inspection = state
-        .inspect_audio(wav.clone(), recording.id.clone(), recording.owner.clone())
-        .await?;
+    // Looking at the sound takes about as long as sending it off, and nobody has to wait for it to do that.
+    // Whatever is no sound at all is not sent.
+    crate::speech::analysis::audio_inspection::readable(&wav)?;
+    let inspecting = tauri::async_runtime::spawn({
+        let state = state.clone();
+        let (wav, id, owner) = (wav.clone(), recording.id.clone(), recording.owner.clone());
+        async move { state.inspect_audio(wav, id, owner).await }
+    });
     {
         let mut store = state.lock()?;
         if store.learner_id()? != recording.install {
@@ -575,19 +586,37 @@ pub(super) async fn transcribe(
             store.note_refusal(&recording.target, error)?;
         }
     }
+    // Only Practice judges by the picture of a sound. In a talk the words do not wait for it.
+    let practice = matches!(recording.owner, RecordingOwner::DrillItem(_));
+    let (early, late) = if practice || result.is_err() {
+        (Some(looked_at(inspecting).await), None)
+    } else {
+        (None, Some(inspecting))
+    };
+    let early = match early.transpose() {
+        Ok(inspection) => inspection,
+        Err(cause) => {
+            // Nobody can be shown this take. Its receipt says how it ended all the same.
+            let error = result.err().unwrap_or(cause);
+            state.lock()?.publish_recording_result(
+                &recording_id,
+                &recording.owner,
+                &recording.target,
+                Err(error.clone()),
+                None,
+                None,
+                None,
+            )?;
+            return Err(error);
+        }
+    };
     let mut diagnostics = result.as_ref().ok().and_then(|r| r.diagnostics.clone());
-    if result.is_ok() && matches!(recording.owner, RecordingOwner::DrillItem(_)) {
-        let reliability = crate::drill::reliability::assess(&inspection, diagnostics.as_ref());
+    if let (true, Some(inspection)) = (practice && result.is_ok(), &early) {
+        let reliability = crate::drill::reliability::assess(inspection, diagnostics.as_ref());
         diagnostics.get_or_insert_with(|| serde_json::json!({}))["drill_reliability"] =
             serde_json::to_value(reliability)?;
     }
-    let result = result.map(|response| {
-        crate::speech::analysis::audio_inspection::attach_words(
-            &mut inspection,
-            response.result.timing.as_ref(),
-        );
-        response.result
-    });
+    let result = result.map(|response| response.result);
     let evidence = result.as_ref().ok();
     let text = {
         let mut store = state.lock()?;
@@ -610,16 +639,38 @@ pub(super) async fn transcribe(
             evidence,
         )?
     };
-    {
-        let store = state.lock()?;
-        let digest = crate::ai::results::digest(&input.wav);
-        crate::speech::analysis::signal_cache::save(
-            &store.connection,
-            &digest,
-            &crate::speech::analysis::audio_inspection::AudioSignal::from_inspection(&inspection),
-        )?;
-        store.prune_drill_audio()?;
-    }
+    state.timings.understood(&recording_id);
+    // The words can be used from here on. The rest of the answer has the whole sound in it and takes longer.
+    state.announce(
+        "take-understood",
+        serde_json::json!({"recordingId": recording_id, "text": text}),
+    );
+    let mut inspection = match (early, late) {
+        (None, Some(inspecting)) => looked_at(inspecting).await?,
+        (inspection, _) => inspection.ok_or_else(|| fault("Audio processing is missing."))?,
+    };
+    crate::speech::analysis::audio_inspection::attach_words(
+        &mut inspection,
+        evidence.and_then(|understood| understood.timing.as_ref()),
+    );
+    // What was said is known now, and whoever waits for it hears it before the rest is put away.
+    tauri::async_runtime::spawn_blocking({
+        let signal =
+            crate::speech::analysis::audio_inspection::AudioSignal::from_inspection(&inspection);
+        let state = Arc::downgrade(&state);
+        move || {
+            let Some(state) = state.upgrade() else { return };
+            let kept = (|| -> Result<()> {
+                let digest = crate::ai::results::digest(&input.wav);
+                let store = state.lock()?;
+                crate::speech::analysis::signal_cache::save(&store.connection, &digest, &signal)?;
+                store.prune_drill_audio()
+            })();
+            if let Err(error) = kept {
+                crate::diagnostics::failures::report("take_put_away", &error);
+            }
+        }
+    });
     Ok(
         crate::speech::analysis::audio_inspection::TranscriptionInspectionResult {
             text,

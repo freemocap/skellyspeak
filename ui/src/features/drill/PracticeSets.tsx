@@ -11,13 +11,13 @@ import { languageFor } from '../../platform/ipc/tauri'
 import type { PracticeSet, DrillGenerationPreview, PracticeSetSummary, ReadingScope } from '../../generated/contracts'
 
 const CONTENT = {
-  absolute_zero: { description: messageKey('Single words and simple phrases'), action: messageKey('Add {value0} absolute zero phrases') },
-  beginner: { description: messageKey('Everyday short phrases'), action: messageKey('Add {value0} beginner phrases') },
-  intermediate: { description: messageKey('Fuller sentences to ask and explain'), action: messageKey('Add {value0} intermediate phrases') },
-  advanced: { description: messageKey('Longer, more natural speech'), action: messageKey('Add {value0} advanced phrases') },
-  social: { description: messageKey('Greetings, thanks and everyday social exchanges'), action: messageKey('Add {value0} social phrases') },
-  idiomatic: { description: messageKey('Idioms and familiar sayings'), action: messageKey('Add {value0} idiomatic phrases') },
-} satisfies Record<PracticeSet, { description: string; action: string }>
+  absolute_zero: messageKey('Add {value0} absolute zero phrases'),
+  beginner: messageKey('Add {value0} beginner phrases'),
+  intermediate: messageKey('Add {value0} intermediate phrases'),
+  advanced: messageKey('Add {value0} advanced phrases'),
+  social: messageKey('Add {value0} social phrases'),
+  idiomatic: messageKey('Add {value0} idiomatic phrases'),
+} satisfies Record<PracticeSet, string>
 const LEVELS = ['absolute_zero', 'beginner', 'intermediate', 'advanced'] as const
 
 /** Shared local-set actions. The first visit shows samples; the general dialog
@@ -77,7 +77,7 @@ export function PracticeSets({ scope, layout, disabled = false, onPreview, onBus
     className={`btn outline${layout === 'cards' ? ' drill-starter-action' : ''}`}
     disabled={disabled || pending !== null} aria-describedby={layout === 'cards' ? `${described}-${set}` : undefined}
     onClick={() => void add(set)}>
-    <ToolbarIcon name="deck-add" size={17} />{tr(CONTENT[set].action, { value0: count })}
+    <ToolbarIcon name="deck-add" size={17} />{tr(CONTENT[set], { value0: count })}
   </button>
 
   return <section className={`drill-bundled drill-bundled-${layout}`}>
@@ -89,12 +89,9 @@ export function PracticeSets({ scope, layout, disabled = false, onPreview, onBus
       ? <ul className="drill-starter-levels">{sets.map(summary => <li key={summary.set}
         className="drill-starter-level">
         <div className="drill-starter-about">
-          <header className="drill-starter-head">
-            <h3>{summary.set === 'social' || summary.set === 'idiomatic' ? <ToolbarIcon name="deck-add" size={17} /> : <LevelBars level={summary.set} />}
+          <h3>{summary.set === 'social' || summary.set === 'idiomatic' ? <ToolbarIcon name="deck-add" size={17} /> : <LevelBars level={summary.set} />}
               {tr(summary.set === 'social' ? 'Social phrases' : summary.set === 'idiomatic' ? 'Idiomatic phrases' : difficultyLabel(summary.set))}</h3>
-            <p id={`${described}-${summary.set}`}>{tr(CONTENT[summary.set].description)}</p>
-          </header>
-          <div className="drill-starter-sample">
+          <div className="drill-starter-sample" id={`${described}-${summary.set}`}>
             <TargetMessage provenance={null} addToDrill={false} layout="compact" text={summary.sample} segments={[]}
               segmentsKey={`practice-${scope.language}-${scope.variety}-${summary.set}`} translation={null} romanization={null} pronunciation={null}
               translateLabel={null} segmentsPending={false} lookupWords status={null} annotation={null} speech={null} analysis={null}

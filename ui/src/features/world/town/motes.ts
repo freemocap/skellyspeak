@@ -1,7 +1,7 @@
 import type { Point } from '../../../domain/world/walker'
 import { toCanvas } from '../art/canvas'
-import { ACCENTS, RAMPS, type Color, type Ramp } from '../art/palette'
-import { disc, fromRows, put, sprite, type Sprite } from '../art/pixels'
+import { ACCENTS,RAMPS,type Color,type Ramp } from '../art/palette'
+import { disc,fromRows,put,sprite,type Sprite } from '../art/pixels'
 
 /** Everything small that drifts, rises or scatters: smoke, dust, sparks, petals,
  * snow and the things that fly. Positions are world pixels, speeds a second. */
@@ -47,12 +47,6 @@ export function driftInPlace(motes: Mote[], seconds: number): void {
   motes.length = kept
 }
 
-/** Move everything on and drop what has finished. */
-export function drift(motes: Mote[], seconds: number): Mote[] {
-  const copy = motes.slice()
-  driftInPlace(copy, seconds)
-  return copy
-}
 
 /** Keep something that lives in the air inside the part being looked at. */
 export function stayAround(mote: Mote, view: { x: number; y: number; width: number; height: number }, margin = 24): void {

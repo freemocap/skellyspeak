@@ -3,11 +3,11 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { Snapshot } from '../../../generated/contracts'
 import { useConversationDetails } from './useConversationDetails'
-import { executeAction, readWorkspace } from '../../../platform/ipc/workspace'
-vi.mock('../../../platform/ipc/workspace', () => ({ readWorkspace: vi.fn(), executeAction: vi.fn(), nativeError: String }))
+import { currentWorkspace, executeAction, readWorkspace } from '../../../platform/ipc/workspace'
+vi.mock('../../../platform/ipc/workspace', () => ({ readWorkspace: vi.fn(), currentWorkspace: vi.fn(), executeAction: vi.fn(), nativeError: String }))
 const settings = { difficulty: 'beginner', translation: false, speechVoice: 'voice', explanationLanguage: 'english' }
 const directory = { sessionId: 'session', conversations: [{ id: 'chat', settingsRevision: 4, settings }], personas: [], contacts: [] } as unknown as Snapshot
-beforeEach(() => { vi.clearAllMocks(); vi.mocked(readWorkspace).mockResolvedValue(directory) })
+beforeEach(() => { vi.clearAllMocks(); vi.mocked(readWorkspace).mockResolvedValue(directory); vi.mocked(currentWorkspace).mockResolvedValue(directory) })
 
 it('only observes on mount; saves scoped settings and waits before admitting the next send', async () => {
   let resolve!: () => void

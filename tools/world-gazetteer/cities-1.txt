@@ -1,0 +1,187 @@
+# Large cities, west to east. One to a line: country code | name in GeoNames | name on the map | name in its own writing | known for | who
+# The second and third are the same where the third is empty; the fourth is left out where it is written like the third.
+US|New York City|New York||yellow taxis, water towers on the roofs and pizza by the slice|a taxi driver who knows every bridge by its hum
+US|Los Angeles|||palm trees along wide avenues and tacos from a truck at midnight|a taco cook who writes film scripts between orders
+US|Chicago|||deep-dish pizza, elevated trains and wind off the lake|a train conductor who tells jokes over the loudspeaker
+US|Houston|||rockets, bayous and very big lunches|an engineer who waters her tomatoes with a tiny robot
+US|Phoenix|||saguaro cacti and evenings that are warmer than most noons|a gardener who gives every cactus a hat
+US|Philadelphia|||a cracked bell and sandwiches with melted cheese|a baker who argues about the right way to slice a roll
+US|San Antonio|||a river walk under cypress trees|a boatman who sings to the ducks
+US|San Diego|||sea lions that sleep on the rocks by the beach|a surfer who mends boards for free
+US|Dallas|||tall glass towers and a giant fair every autumn|a hat maker who measures heads by eye
+US|Jacksonville|||long beaches and bridges over a slow wide river|a bridge painter who starts again as soon as they finish
+US|Fort Worth|||longhorn cattle that walk down the main street twice a day|a cowhand who is afraid of geese
+US|San Francisco|||cable cars, steep streets and fog that rolls in before supper|a cable car grip who can tell the weather by smell
+US|Washington|||cherry trees that bloom around the water in spring|a museum guard who talks to the dinosaurs at night
+US|Boston|||red brick streets and bowls of clam chowder|a librarian who sails to work
+US|Miami|||pastel houses by the beach and small strong coffees|a domino player who never loses before noon
+US|Atlanta|||peach trees and a city full of forest|a peach seller who hums while weighing
+US|Seattle|||rain, ferries and a fish market where the fish fly|a fishmonger with a very good throwing arm
+US|Detroit|||cars, music and a wide blue river|a mechanic who fixes jukeboxes on Sundays
+US|Minneapolis|||lakes in the middle of the city, frozen hard in winter|a skater who delivers letters across the ice
+US|Denver|||mountains at the end of every street|a cyclist who carries a trumpet in a backpack
+US|St. Louis|||a silver arch as tall as a hill beside the river|a steamboat cook who rings the dinner bell twice
+US|Baltimore|||blue crabs covered in spice|a crab cook with a hammer for every guest
+US|Tampa|||warm bay water and pressed Cuban sandwiches|a sandwich maker who keeps one parrot and two opinions
+US|Orlando|||oranges, lakes and a great many roller coasters|a fruit seller who juggles while you wait
+US|Charlotte|||fast cars and tall crape myrtles in pink|a race mechanic who grows roses
+US|Portland|||roses, bridges and bookshops as big as a block|a bookseller who recommends a book by your shoes
+US|Sacramento|||streets shaded by old trees and a golden bridge|a tree doctor who listens to trunks with a stethoscope
+US|Pittsburgh|||hundreds of bridges and little trains that climb the hills|a bridge keeper who counts them again every spring
+US|Las Vegas|||neon signs in the middle of the desert|a sign mender who dreams in pink light
+US|Austin|||live music and bats that fly out from under a bridge at dusk|a guitarist who plays for the bats
+US|Cincinnati|||chili over spaghetti and a blue bridge|a cook who guards a chili recipe with cinnamon in it
+US|Kansas City|||fountains and slow-smoked barbecue|a cook who has not left the smoker since yesterday
+US|Columbus|||big gardens and very serious ice cream|an ice cream maker who tastes with eyes closed
+US|Cleveland|||a lake like a sea and loud guitars|a drummer who practices on kitchen pots
+US|Indianapolis|||the loudest car race of the year|a flag maker who loves black and white squares
+US|Nashville|||country songs coming out of every door|a songwriter who needs one more rhyme
+US|San Jose|||orchards that turned into computer workshops|an inventor whose toaster answers questions
+US|Milwaukee|||cheese, custard and a museum with wings that open|a cheesemaker who names every wheel
+US|Salt Lake City|||a lake so salty that you float like a cork|a swimmer who reads the newspaper on the water
+US|Memphis|||the blues, and ducks that ride an elevator|a hotel porter who walks ducks on a red carpet
+US|New Orleans|||jazz, iron balconies and beignets under a snow of sugar|a trombone player with sugar on both sleeves
+US|Oklahoma City|||red earth and enormous skies|a kite flyer who waits for wind that is already there
+CA|Toronto|||a tower like a needle and streetcars that ring|a streetcar driver who greets in eleven languages
+CA|Montréal|||bagels baked over wood and staircases on the outside of houses|a baker who rolls bagels to the beat of the radio
+CA|Vancouver|||mountains above the harbor and seals below the docks|a dock worker who has a favorite seal
+CA|Calgary|||a rodeo with ten thousand hats|a rider whose horse has stage fright
+CA|Ottawa|||a canal that people skate to work on|a skater with a briefcase and a thermos
+CA|Edmonton|||a river valley full of ski trails and coyotes|a trail keeper who waxes skis for strangers
+MX|Mexico City||Ciudad de México|boats full of flowers and tacos on every corner|a boatman who paints a new name on his boat each week
+MX|Guadalajara|||mariachi music and tequila fields nearby|a trumpet player in a very heavy hat
+MX|Monterrey|||a mountain shaped like a saddle|a climber who carries lunch for everybody
+MX|Tijuana|||the first Caesar salad and murals along the border road|a muralist with paint in their eyebrows
+MX|Puebla|||blue and white tiles, and mole with twenty things in it|a potter who paints one tile a day, slowly
+MX|Ecatepec de Morelos|Ecatepec||a cable car that floats over the rooftops|a cable car rider who waves at every dog
+MX|Santiago de Querétaro|Querétaro||a tall old aqueduct with seventy-four arches|a guide who counts the arches and always gets seventy-five
+MX|León de los Aldama|León||shoes, boots and more shoes|a shoemaker who goes barefoot at home
+MX|Ciudad Juárez|||burritos and desert sunsets|a cook who rolls burritos like small pillows
+MX|Mérida|||white houses and hammocks in every room|a hammock weaver who tests each one with a nap
+MX|Mexicali|||heat, dates and noodles from a big Chinatown|a noodle cook who eats lunch in the freezer
+MX|Toluca|Toluca||a snowy volcano you can walk around and green sausages|a butcher who is proud of the color green
+MX|San Luis Potosí|||pink stone churches and a train museum|a stationmaster without any trains
+MX|Aguascalientes|||hot springs and a huge spring fair|a fairground painter who retouches the horses
+MX|Torreón|||a cable car up to a giant statue and cotton fields|a cotton farmer who has never seen snow
+MX|Chihuahua|||wide deserts, big hats and very small dogs|a rancher with the smallest dog in town
+MX|Cancún|||white sand and water in seven blues|a diver who gives names to the turtles
+GT|Guatemala City||Ciudad de Guatemala|painted buses with chrome and curtains|a bus painter who never repeats a pattern
+SV|San Salvador|||pupusas and a volcano at the end of the avenue|a pupusa cook with the fastest hands on the street
+HN|Tegucigalpa|||steep barrios and bridges over a brown river|a stair climber who delivers bread uphill
+HN|San Pedro Sula|||green mountains and tortillas folded around beans|a baleada seller who opens before the roosters
+NI|Managua|||two lakes and trees of colored lights|a poet who sells umbrellas when it rains
+CR|San José|||coffee, parks and painted oxcarts|a cart painter who has never owned an ox
+PA|Panama City||Ciudad de Panamá|ships that wait in line for the canal|a pilot who whispers to very large ships
+CU|Havana||La Habana|old cars in bright colors and a sea wall for sitting on|a mechanic who keeps a 1955 car alive with a spoon
+JM|Kingston|||reggae and blue mountains with coffee on them|a sound engineer with speakers taller than the house
+HT|Port-au-Prince||Pòtoprens|buses painted like carnivals|a painter who signs every bus with a hummingbird
+DO|Santo Domingo|||a cobbled street five hundred years old and merengue at noon|a dance teacher who counts in fruit
+DO|Santiago de los Caballeros|Santiago||cigars, baseball and mountain air|a baseball coach who only trains pitchers with patience
+PR|San Juan|||blue cobblestones and a fort above the sea|a kite seller who works on the fort's lawn
+VE|Caracas|||a green mountain wall and arepas at any hour|a cook who fills arepas until they will not close
+VE|Maracaibo|||a very long bridge and lightning almost every night|a fisher who reads by lightning
+VE|Valencia|Valencia||orange groves and an old aqueduct|an orange picker who sings to the ladders
+VE|Barquisimeto|||violins, cuatros and red sunsets|a violin maker who listens to trees
+CO|Bogotá|||cold mornings, chocolate with cheese and street murals|a cyclist who owns the avenue on Sundays
+CO|Medellín|||flowers, and escalators up the hillside|a flower carrier with a garden on their back
+CO|Cali|||salsa dancers who never seem to touch the floor|a dancer who practices at the bus stop
+CO|Barranquilla|||a carnival with masks, drums and cumbia|a mask carver who sneezes glitter
+CO|Cartagena|||balconies full of flowers inside old sea walls|a fruit seller who balances a whole breakfast
+CO|Bucaramanga|||parks, paragliders and roasted ants|a paraglider who is late whenever the wind is
+EC|Quito|||a white old town just beside the middle of the world|a bell ringer who has one foot in each hemisphere
+EC|Guayaquil|||iguanas that sunbathe in the park|a park keeper who knows the iguanas by name
+PE|Lima|||gray sea mist and lime-cured fish|a ceviche cook who is out of bed before the boats
+PE|Arequipa|||white volcanic stone and three volcanoes|a stonecutter who whistles at Misti
+PE|Trujillo|||reed boats and huge cities of mud brick nearby|a fisher who rides a boat made of reeds
+BO|La Paz|||a cable car over a bowl of brick houses|a hat seller who wears four at once
+BO|Santa Cruz de la Sierra|||wide ring roads, sloths in the trees and cheese bread|a baker who once found a sloth in the oven room
+BO|Cochabamba|||eternal spring and very large lunches|a cook who says a small plate is an insult
+PY|Asunción|||lapacho trees in pink and iced yerba mate|a mate seller who mixes herbs for every mood
+BR|São Paulo|||skyscrapers to the horizon and pizza on Sundays|a pizza maker who works above the clouds
+BR|Rio de Janeiro|||mountains in the sea and samba in the street|a samba drummer who taps on every table
+BR|Belo Horizonte|||cheese bread and bars on every corner|a baker who cannot say no to more cheese
+BR|Salvador|||drums, capoeira and an elevator between two halves of town|a drum teacher with twenty noisy pupils
+BR|Fortaleza|||sails of fishing rafts and strong wind|a raft builder who hates getting wet
+BR|Manaus|||an opera house in the middle of the rain forest|a singer who rehearses with the parrots
+BR|Brasília|||white curved buildings under a very big sky|an architect who draws only curves
+BR|Curitiba|||parks with capybaras and tube-shaped bus stops|a bus driver who brakes for capybaras
+BR|Recife|||bridges, rivers and frevo danced with little umbrellas|an umbrella maker for dancers
+BR|Goiânia|||tree-lined streets and corn cakes|a cook who wraps corn cakes like gifts
+BR|Belém|||a riverside market full of açaí and strange fish|a perfume seller who bottles the rain
+BR|Porto Alegre|||sunsets over the lake and grilled meat|a gaucho who grills under an umbrella
+BR|Maceió|||natural pools out by the reef|a raft guide who feeds nobody but knows every fish
+BR|Campinas|||coffee farms and clever machines|a coffee grower who builds robots at night
+BR|Natal|||dunes you can slide down into a lagoon|a buggy driver with sand in every pocket
+BR|São Luís|||houses covered in tiles and reggae by the sea|a tile mender with a box of old blues
+BR|João Pessoa|||the first sunrise in the Americas|a saxophone player who greets every sunset
+CL|Santiago|||snowy mountains above the avenues|a kite maker who waits all year for September
+CL|Valparaíso|||painted hills with little elevators|an elevator keeper who paints the walls between rides
+CL|Concepción|||rock bands and a rainy university|a drummer who studies thunder
+AR|Buenos Aires|||tango, bookshops and very late dinners|a tango teacher who also sells books
+AR|Córdoba|||old university courtyards and herbal soda|a student who has been studying for eleven years
+AR|Rosario|||a wide brown river and beaches on islands|a ferry captain who learned to swim last week
+AR|Mendoza|||vineyards watered by canals from the snow|a grape grower who opens the water gates by hand
+UY|Montevideo|||a long waterfront and everybody with a thermos|a mate drinker who can do everything with one hand
+IS|Reykjavík|||warm pools under a cold sky|a swimmer who solves problems in the hot tub
+PT|Lisbon||Lisboa|trams on steep hills and custard tarts|a tram driver who rings the bell for every cat
+PT|Porto|||a tall iron bridge and tiles in blue|a boat builder who only drinks coffee
+ES|Madrid|||fried squid sandwiches and evenings without end|a waiter who remembers every order for ten years
+ES|Barcelona|||houses that look like dragons and a church still being built|a stonemason whose great-grandfather began the same tower
+ES|Valencia|||paella and a park where a river used to be|a cook who will not talk about peas
+ES|Sevilla|||orange trees, and flamenco behind closed shutters|a guitar maker with very careful fingernails
+ES|Málaga|||sardines grilled in old boats on the beach|a sardine cook who smells of smoke and lemon
+ES|Bilbao|||a museum like a silver fish|a snack cook who builds tiny towers on bread
+MA|Casablanca||الدار البيضاء|white houses and a mosque that stands over the sea|a tram driver who drinks mint tea at every last stop
+MA|Rabat||الرباط|storks nesting on old towers|a gardener who talks with the storks
+MA|Fes||فاس|a maze of lanes and vats of dye in every color|a leather dyer with one yellow hand and one red
+MA|Tangier||طنجة|two seas that meet below the café terraces|a lighthouse keeper who says good night to both seas
+MA|Marrakesh||مراكش|a square that turns into a kitchen every evening|a storyteller who stops at the best part
+DZ|Algiers||الجزائر|white houses stacked above a blue bay|a stair sweeper who knows every shortcut
+DZ|Oran||وهران|raï music and a fort above the harbor|a singer who tests songs on taxi drivers
+TN|Tunis||تونس|jasmine flowers behind the ear and a market of red hats|a hat maker who works with steam and patience
+LY|Tripoli||طرابلس|a red castle by the sea and strong tea with peanuts|a coppersmith who hammers in rhythm
+LY|Benghazi||بنغازي|salt lakes and a long seaside road|a fisher who repairs nets with green thread
+SN|Dakar|||wooden boats in every color|a boat painter who paints eyes on the bow so that it can see
+SN|Touba|||a great mosque and café Touba with pepper in it|a coffee seller who pours from very high up
+MR|Nouakchott||نواكشوط|a beach full of long painted boats|a fisher who pulls the boat in with thirty friends
+GN|Conakry|||drums, mangoes and rain that means it|a drum maker who tunes with a hammer
+SL|Freetown|||a giant cotton tree and green hills over the beach|a tailor who sews to the sound of rain
+LR|Monrovia|||surf, pepper soup and a hill with a lighthouse|a surfer who teaches children before school
+CI|Abidjan|||lagoons, towers and grilled fish with attiéké|a cook who fans the fire with a hat
+ML|Bamako||Bamakɔ|the river Niger and the best guitar players around|a kora player with twenty-one strings to tune
+BF|Ouagadougou|||films, scooters and a very long name|a film lover who sells popcorn and opinions
+BF|Bobo-Dioulasso|||a mosque with wooden beams like a hedgehog|a drummer who rests only on Mondays
+GH|Accra||Accra|high life music and coffins shaped like fish|a carpenter who builds things in the shape of other things
+GH|Kumasi||Kumase|kente cloth and one of the largest markets anywhere|a weaver who can read patterns like letters
+TG|Lomé|||a beach at the end of the main street and scooters by the thousand|a scooter driver who has never been late
+BJ|Cotonou|||a town on stilts nearby and zem taxis in yellow|a taxi driver in a very yellow shirt
+NE|Niamey|||giraffes not far away and camels on the bridge|a camel driver who waits at the red light
+NG|Lagos||Lagos|yellow danfo buses and a bridge that never seems to end|a danfo conductor who sings the stops
+NG|Kano|||indigo dye pits five hundred years old|a dyer with blue arms up to the elbow
+NG|Ibadan|||brown roofs over seven hills|a drum teacher whose drums can talk
+NG|Abuja|||a huge rock at the edge of town|a kite flyer who uses the rock's shadow as a clock
+NG|Port Harcourt|||gardens, rivers and pepper soup|a cook who adds pepper and then asks
+NG|Kaduna|||a wide river full of crocodile stories|a storyteller who has never seen a crocodile
+NG|Benin City|||bronze casting and moats longer than a journey|a bronze caster who starts with wax
+NG|Onitsha|||a market so big that people get lost in it|a bookseller who draws maps of the market
+NG|Aba|||shoes and clothes made faster than you can choose|a shoemaker who can copy anything by lunch
+NG|Maiduguri|||neem trees that make shade over every road|a fish smoker from the lake road
+NG|Ilorin|||pots, drums and three languages in one street|a potter who builds without a wheel
+NG|Sokoto|||leather, camels and onions in heaps|a leather worker who makes red goatskin bags
+NG|Jos|||cool air, balancing rocks and potatoes|a potato farmer who wears a scarf
+NG|Enugu|||coal hills that turned green again|a former miner who grows pineapples
+NG|Zaria|||an old city wall and carved doorways|a wall painter who works with mud and fingers
+TD|N'Djamena||انجمينا|two rivers that meet and fish dried in the sun|a boat driver who asks the river for permission
+CM|Douala|||a busy port and grilled fish at night|a tailor who works beside the loudest road
+CM|Yaoundé|||seven hills and football on every flat spot|a referee who also sells oranges
+GA|Libreville|||beaches right beside the forest|a wood carver who finds faces in driftwood
+CF|Bangui|||rapids in the river and butterflies made into pictures|an artist who makes pictures out of fallen wings
+CG|Pointe-Noire|||surf and a red gorge near the sea|a train guard who loves the ocean line
+CD|Kinshasa|||rumba, and people dressed better than anywhere|a dandy in a pink suit who sweeps the street
+CD|Lubumbashi|||copper crosses and jacaranda trees|a coppersmith who makes bells for bicycles
+CD|Mbuji-Mayi|||diamonds, dust and bicycles loaded like trucks|a bicycle porter who can carry a wardrobe
+CD|Kisangani|||fishers who hang baskets in the rapids|a fisher who balances on poles above white water
+CD|Kananga|||wide roads between palm trees and choirs|a choir leader who conducts with a spoon
+CD|Bukavu|||a lake with green fingers of land|a cheese maker from the hills
+AO|Luanda|||a curved bay and kizomba until morning|a dancer who works at the harbor
+AO|Huambo|||high cool plains and an old railway|a railway worker who keeps a garden along the track

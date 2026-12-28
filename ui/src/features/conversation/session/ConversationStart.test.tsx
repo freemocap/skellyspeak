@@ -68,7 +68,7 @@ it('names each topic in the target language, set apart, then romanized and in th
 it('puts the options first, then the partner and every start', () => {
   render(<ConversationStart {...props} onStart={vi.fn()} />)
   const order = [screen.getByRole('button', { name: /^Options/ }), screen.getByRole('button', { name: 'Nūr starts' }), screen.getByRole('button', { name: /الطعام والشراب/ }),
-    screen.getByRole('textbox', { name: 'Your own topic' }), screen.getByRole('checkbox', { name: 'Save for later' }), screen.getByText('…or send a message to begin')]
+    screen.getByRole('textbox', { name: 'Your own topic' }), screen.getByRole('checkbox', { name: 'Save' }), screen.getByRole('button', { name: 'Start' })]
   for (let index = 1; index < order.length; index++) expect(Boolean(order[index - 1].compareDocumentPosition(order[index]) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
   // The field is named by its placeholder, with no heading of its own.
   expect(screen.getByRole('textbox', { name: 'Your own topic' })).toHaveAttribute('placeholder', 'Enter your own topic…')
@@ -96,7 +96,7 @@ it('starts with your own topic from its field, saving it for later when asked', 
   const field = screen.getByRole('textbox', { name: 'Your own topic' })
   expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled()
   fireEvent.change(field, { target: { value: '  Mi calle  ' } })
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Save for later' }))
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Save' }))
   // Enter in the field starts, as the button does.
   await act(async () => fireEvent.submit(field.closest('form')!))
   expect(workspace.execute).toHaveBeenCalledWith(expect.objectContaining({ revision: 4 }), { kind: 'saveTopics', additions: ['Mi calle'], deletions: [], expectedRevision: 4 })
@@ -113,7 +113,7 @@ it('does not save a topic that is already saved, and does not start with an inva
   expect(screen.getByRole('alert')).toHaveTextContent('Enter a topic of 1–500 characters.')
   expect(start).not.toHaveBeenCalled()
   fireEvent.change(field, { target: { value: 'Mi barrio' } })
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Save for later' }))
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Save' }))
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start' })))
   expect(workspace.execute).not.toHaveBeenCalled()
   expect(start).toHaveBeenCalledExactlyOnceWith(withTopic({ kind: 'custom', text: 'Mi barrio' }))
@@ -171,10 +171,6 @@ it('opens the partner profile and the partner picker from the partner card', () 
   fireEvent.click(screen.getByRole('button', { name: 'Change partner' }))
   expect(about).toHaveBeenCalledOnce()
   expect(change).toHaveBeenCalledOnce()
-})
-it('offers sending a message as the other way to begin', () => {
-  render(<ConversationStart {...props} onStart={vi.fn()} />)
-  expect(screen.getByText('…or send a message to begin')).toBeInTheDocument()
 })
 it('withholds every start while a draft or the microphone is in use', () => {
   const { rerender } = render(<ConversationStart {...props} onStart={vi.fn()} canPartnerStart={false} />)

@@ -24,8 +24,9 @@ it('sustains 48kHz capture when IPC acknowledgements are slower than individual 
   expect(fail).not.toHaveBeenCalled()
   expect(received).toHaveLength(500 * 2048)
   for (let frame = 0; frame < 500; frame++) {
-    expect(received[frame * 2048]).toBe(frame / 512)
-    expect(received[(frame + 1) * 2048 - 1]).toBe(frame / 512)
+    // As fine as the 16 bits it is kept in, and not finer.
+    expect(received[frame * 2048]).toBeCloseTo(frame / 512, 4)
+    expect(received[(frame + 1) * 2048 - 1]).toBeCloseTo(frame / 512, 4)
   }
   expect(Math.max(...sizes)).toBeLessThanOrEqual(8192)
   expect(sizes.some(size => size > 2048)).toBe(true)

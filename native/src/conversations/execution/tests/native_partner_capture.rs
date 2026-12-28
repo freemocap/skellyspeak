@@ -46,6 +46,27 @@ fn finalized_turn_projects_exact_sources_prompts_routes_and_activation_into_nati
     };
     let values = inputs(&captured);
     assert_eq!(values["reply_source_id"], "reserved-partner-source");
+    // How a message was made and what was looked up before it stay with the turn: no graph knows of them.
+    let mut made = captured.clone();
+    let flags =
+        serde_json::json!({"modality":"text","suggestion":true,"scaffold":false,"revision":false});
+    made["input"] = flags.clone();
+    for (field, value) in [
+        ("recording_ids", serde_json::json!(["recording"])),
+        ("way", "picked".into()),
+        ("missed", 0.into()),
+        (
+            "looked_up",
+            serde_json::json!({"words":2,"translation":true}),
+        ),
+    ] {
+        made["input"][field] = value;
+    }
+    let told: Vec<_> = inputs(&made)
+        .into_values()
+        .filter_map(|value| value.get("input").cloned())
+        .collect();
+    assert!(!told.is_empty() && told.iter().all(|told| *told == flags));
     for prefix in ["", "reading_", "brief_", "attribution_"] {
         assert_eq!(values[&format!("{prefix}target")]["model"], "captured-fast");
     }

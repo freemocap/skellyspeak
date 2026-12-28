@@ -40,6 +40,10 @@ mod v79_deeds;
 mod v80_heard;
 mod v81_overland;
 mod v82_ring_pace;
+mod v83_voice_speeds;
+mod v84_pacing;
+mod v85_packed;
+mod v86_engines;
 
 const MIN_VERSION: i32 = 45;
 const BASELINE: &str = include_str!("v45.sql");
@@ -236,6 +240,26 @@ const STEPS: &[Step] = &[
         from: 81,
         apply: v82_ring_pace::apply,
         validate: v82_ring_pace::validate,
+    },
+    Step {
+        from: 82,
+        apply: v83_voice_speeds::apply,
+        validate: v82_ring_pace::validate,
+    },
+    Step {
+        from: 83,
+        apply: v84_pacing::apply,
+        validate: v84_pacing::validate,
+    },
+    Step {
+        from: 84,
+        apply: v85_packed::apply,
+        validate: v85_packed::validate,
+    },
+    Step {
+        from: 85,
+        apply: v86_engines::apply,
+        validate: v86_engines::validate,
     },
 ];
 

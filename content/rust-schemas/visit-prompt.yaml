@@ -1,6 +1,20 @@
 $schema: http://json-schema.org/draft-07/schema#
 additionalProperties: false
 definitions:
+  VisitAsks:
+    additionalProperties: false
+    properties:
+      reason:
+        type: string
+      sentence:
+        type: string
+      word:
+        type: string
+    required:
+    - word
+    - sentence
+    - reason
+    type: object
   VisitDeeds:
     additionalProperties: false
     description: |-
@@ -10,11 +24,6 @@ definitions:
       carry:
         description: Introduces what they were about to say, where one of these comes first.
         type: string
-      empty_handed:
-        type: string
-      first_named:
-        description: Where the learner named more than one thing and there is room for one.
-        type: string
       gift:
         type: string
       gift_through_thorns:
@@ -22,8 +31,6 @@ definitions:
       goodbye:
         type: string
       goodbye_stuck:
-        type: string
-      intro:
         type: string
       offer:
         type: string
@@ -41,10 +48,8 @@ definitions:
       treat:
         type: string
     required:
-    - intro
     - gift
     - gift_through_thorns
-    - empty_handed
     - offer
     - request
     - short
@@ -54,7 +59,6 @@ definitions:
     - goodbye
     - goodbye_stuck
     - price
-    - first_named
     - carry
     type: object
   VisitFacts:
@@ -64,6 +68,9 @@ definitions:
       filled in by `world::facts`.
     properties:
       all_open:
+        type: string
+      brambles:
+        description: The word that people there have for the brambles.
         type: string
       closed:
         type: string
@@ -88,6 +95,12 @@ definitions:
         type: string
       season:
         type: string
+      seen:
+        description: What lies or stands beside somebody out in the open.
+        type: string
+      sent:
+        description: Who has sent the learner there.
+        type: string
       served:
         description: What stands in front of the learner, and what they have given the speaker.
         type: string
@@ -96,10 +109,17 @@ definitions:
         type: string
       time:
         type: string
+      typical:
+        description: What people have in that part of the world.
+        type: string
     required:
     - intro
     - time
     - season
+    - brambles
+    - seen
+    - typical
+    - sent
     - stuck
     - freed
     - let_go
@@ -112,26 +132,62 @@ definitions:
     - closed
     - all_open
     type: object
+  VisitInShort:
+    additionalProperties: false
+    description: What introduces a beat's `short`.
+    properties:
+      least:
+        description: For everybody else it is what may not be missing.
+        type: string
+      whole:
+        description: For somebody who knows almost nothing of the language it is all there is to say.
+        type: string
+    required:
+    - whole
+    - least
+    type: object
+  VisitTalk:
+    additionalProperties: false
+    description: One text for each level of `configuration::difficulty`.
+    properties:
+      absolute_zero:
+        type: string
+      advanced:
+        type: string
+      beginner:
+        type: string
+      fluent:
+        type: string
+      intermediate:
+        type: string
+    required:
+    - absolute_zero
+    - beginner
+    - intermediate
+    - advanced
+    - fluent
+    type: object
 description: How a villager behaves over one visit; see `world::visits`.
 properties:
   acquaintance:
     type: string
+  address:
+    description: How people there say “you”; {address} is the word.
+    type: string
   again:
     type: string
-  answer_first:
-    description: Said before what the message is for where the learner has asked something as well.
-    type: string
-  answers:
-    description: Introduces what the learner has at hand to answer with at the easiest.
-    type: string
-  asked:
-    type: string
+  ask:
+    allOf:
+    - $ref: '#/definitions/VisitAsks'
+    description: How much is asked of them.
   deeds:
     $ref: '#/definitions/VisitDeeds'
   facts:
     $ref: '#/definitions/VisitFacts'
-  first_steps:
-    description: Stands in for the easiest level, and for the one after it.
+  first:
+    description: |-
+      Whoever answers does so before it is known what the learner's message does. These introduce what else it can be:
+      what comes before all of that, and what takes its place.
     type: string
   friend:
     type: string
@@ -141,10 +197,17 @@ properties:
     type: integer
   goodbye:
     type: string
+  in_short:
+    allOf:
+    - $ref: '#/definitions/VisitInShort'
+    description: The same in the fewest words, which every beat has as well.
+  instead:
+    type: string
   interaction:
     description: 'Stands in for the messaging rules: the two are face to face.'
     type: string
-  next_steps:
+  named:
+    description: Introduces how people there put what the message names, for the easiest.
     type: string
   now:
     description: What the message is for. All but `again` and `staying` introduce what the story says.
@@ -166,6 +229,10 @@ properties:
   stranger:
     description: One of these three says how well they know each other.
     type: string
+  talk:
+    allOf:
+    - $ref: '#/definitions/VisitTalk'
+    description: How much the learner follows. Stands in for the levels that people who write from afar go by.
   undecided:
     type: string
 required:
@@ -173,19 +240,21 @@ required:
 - interaction
 - scene
 - opening
-- first_steps
-- next_steps
-- answers
+- talk
+- ask
+- named
 - stranger
 - acquaintance
 - friend
 - friend_from_hearts
 - remembered
-- answer_first
 - now
+- in_short
+- first
+- instead
 - again
-- asked
 - undecided
+- address
 - goodbye
 - staying
 - deeds

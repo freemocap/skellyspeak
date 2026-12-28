@@ -176,6 +176,19 @@ const cafe: Place = { around({ back, front }, plan, _accent, second, wood) {
   for (const x of [161, 169, 177]) { disc(front, x, TABLE - 5, 3.6, 3, RAMPS.ochre[3]); disc(front, x - 1, TABLE - 6, 1.8, 1.2, RAMPS.ochre[5]) }
 } }
 
+/** A table in the café, seen by somebody who stands in front of it. */
+const table: Place = { around({ back, front }, plan, _accent, second, wood) {
+  indoors(back, plan)
+  counter(front, wood, second)
+}, inside({ back, front }, plan, accent, second) {
+  lookout(back, RIGHT.from + 2, 12, 42, 34, plan, accent)
+  for (const x of [22, 176]) lantern(back, sprite(W, H), x, 7, second)
+  stamp(back, plant('bush', plan.seed + 2, 0.8), 190, 40)
+  mug(front, 122, TABLE + 1, RAMPS.white)
+  for (const [x, y] of [[125, 12], [127, 15], [125, 18], [129, 13], [131, 16]]) put(front, x, TABLE - y, RAMPS.white[4])
+  pot(front, 158, TABLE + 1, accent)
+} }
+
 const workshop: Place = { around({ back, front }, plan, _accent, _second, wood) {
   wall(back, 0, 0, WIDE, TABLE + 4, 'boards', RAMPS.wood, wood, plan.seed, 10)
   rect(back, 0, 0, WIDE, 3, wood[1])
@@ -278,9 +291,9 @@ const camp: Place = { around({ back, front }, plan) {
   disc(front, 180, TABLE + 2, 4, 2.4, stone[2])
 } }
 
-const ROOMS: Record<LocationRole, Place> = { welcome, plaza, shop, home, cafe, workshop, garden, camp, lot: plaza }
+const ROOMS: Record<LocationRole | 'table', Place> = { welcome, plaza, shop, home, cafe, table, workshop, garden, camp, lot: plaza }
 
-export function room(role: LocationRole, plan: RoomPlan): RoomArt {
+export function room(role: LocationRole | 'table', plan: RoomPlan): RoomArt {
   const { look } = plan
   const paints = [RAMPS[look.accents[0]], RAMPS[look.accents[look.accents.length - 1]], RAMPS[look.frame]] as const
   const { around, inside } = ROOMS[role]

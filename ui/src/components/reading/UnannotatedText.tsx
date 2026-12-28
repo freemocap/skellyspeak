@@ -4,8 +4,9 @@ import { ReadingTemplateContext, useReadingActions, useReadingScope, type Readin
 import { languageFor } from '../../platform/ipc/tauri'
 import { readingWords, readingPassage } from '../../domain/reading/word-boundaries'
 import { WordHoverHelp } from './WordHoverHelp'
+import { useWordLookedUp } from './looking-up'
 
-function ReadingWord({ text, selection }: { text: string; selection: ReadingSelection }) {
+function ReadingWord({ text, selection, whole, start }: { text: string; selection: ReadingSelection; whole: string; start: number }) {
   const anchor = useRef<HTMLSpanElement>(null)
   const [open, setOpen] = useState(false)
   const [pinned, setPinned] = useState(false)
@@ -13,6 +14,7 @@ function ReadingWord({ text, selection }: { text: string; selection: ReadingSele
   const cancel = useCallback(() => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null }, [])
   const close = useCallback(() => { cancel(); setOpen(false); setPinned(false) }, [cancel])
   useEffect(() => cancel, [cancel])
+  useWordLookedUp(whole, open && selection.aid !== 'completions' ? start : null, pinned)
   const enter = () => { cancel(); if (!open) timer.current = setTimeout(() => setOpen(true), 300) }
   const leave = () => { cancel(); if (!pinned) timer.current = setTimeout(close, 200) }
   const toggle = () => { cancel(); if (pinned) close(); else { setPinned(true); setOpen(true) } }
@@ -38,6 +40,6 @@ export function UnannotatedText({ text, interactive = true, inline = false, sour
   const parts = useMemo(() => readingWords(text, locale, template).map(part => ({ ...part, selection: scope ? { ...readingPassage(source?.text ?? text, (source?.start ?? 0) + part.start, (source?.start ?? 0) + part.end, locale), scope, ...(template && part.blank ? { aid: 'completions' as const } : {}) } : null })), [text, locale, scope, template, source?.text, source?.start])
   if (!interactive || !actions || !scope) return <SpeechFollowText text={text}><span data-speech-source className={inline ? undefined : "target-text"} dir={inline ? undefined : "auto"} lang={locale}>{text}</span></SpeechFollowText>
   return <SpeechFollowText text={text}><span className={inline ? undefined : "target-text"} dir={inline ? undefined : "auto"} lang={locale} data-reading-language={scope.language} data-reading-variety={scope.variety ?? undefined}>{parts.map(part => part.word || part.blank
-    ? <ReadingWord key={part.start} text={text.slice(part.start, part.end)} selection={part.selection!} />
+    ? <ReadingWord key={part.start} text={text.slice(part.start, part.end)} selection={part.selection!} whole={source?.text ?? text} start={(source?.start ?? 0) + part.start} />
     : <span data-speech-source key={part.start}>{text.slice(part.start, part.end)}</span>)}</span></SpeechFollowText>
 }

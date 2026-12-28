@@ -79,7 +79,7 @@ pub(super) fn read(
     }
     Ok(report)
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn get_effort_report(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     target: String,

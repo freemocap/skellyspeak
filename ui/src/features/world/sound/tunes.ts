@@ -1,4 +1,7 @@
+import { kmTo, type At } from '../../../domain/world/land'
+import type { WorldRegion } from '../../../generated/contracts'
 import type { Tune } from '../../../platform/audio/world/tune'
+import { TUNES_ABROAD } from './tunes-abroad'
 
 /** Music for the villages, written for this app in the manner of music from there. Bars are
  * written in steps; see `platform/audio/world/tune.ts`. Each still needs a listener from
@@ -102,11 +105,14 @@ export const TUNES: Readonly<Record<string, Tune>> = {
   'andalusia-coast': COAST,
   'levant-hills': HILLS,
   'maghreb-oasis': OASIS,
-  'provence-village': COAST,
-  'quebec-harbor': VALLEY,
-  'new-england-harbor': VALLEY,
-  'cotswolds-green': COAST,
+  ...TUNES_ABROAD,
   map: MAP,
 }
-/** Places that have no music of their own yet hear the map's. */
-export const tuneOf = (regionId: string): Tune => TUNES[regionId] ?? MAP
+
+/** What is played at a place: the music that was written for it, or else for the nearest one that has some. */
+export function tuneAt(at: At, regionId: string, regions: readonly Pick<WorldRegion, 'id' | 'coordinates'>[]): Tune {
+  const own = TUNES[regionId]
+  if (own) return own
+  const near = regions.filter(({ id }) => id in TUNES).map(({ id, coordinates }) => ({ id, km: kmTo(at, coordinates) })).sort((a, b) => a.km - b.km)[0]
+  return near ? TUNES[near.id] : MAP
+}

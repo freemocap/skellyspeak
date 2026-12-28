@@ -151,26 +151,27 @@ pub fn run() {
                 state.recover_credential_cleanup_with(credentials::remove)?;
                 state.lock()?.prepare_chat()?;
             }
+            let _ = state.window.set(app.handle().clone());
             app.manage(state.clone());
+            if state.lock().is_ok_and(|store| store.unchecked) {
+                super::scheduler::check_later(&state);
+            }
             tauri::async_runtime::spawn(scheduler(state.clone(), app.handle().clone()));
             open_main_window(app)?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(counted(tauri::generate_handler![
             super::workflow::workflow_control,
             commands::drill::start_drill_session,
             commands::drill::end_drill_session,
             commands::drill::enter_drill_visit,
             commands::drill::leave_drill_visit,
-            commands::drill::get_drill_sessions,
             commands::drill::get_drill_storage,
             commands::drill::set_drill_storage,
             commands::drill_generation::conversation_drill_candidates,
-            commands::drill_generation::get_drill_generation_activity,
             commands::drill_generation::begin_drill_preview,
             commands::drill_generation::cancel_drill_preview,
             commands::drill_generation::preview_drill_items,
-            commands::drill_generation::get_drill_preview,
             commands::drill_generation::accept_drill_items,
             commands::drill_generation::discard_drill_preview,
             commands::drill::create_drill_item,
@@ -201,7 +202,6 @@ pub fn run() {
             diagnostics::record_frontend_diagnostic,
             diagnostics::sharing::share_diagnostic_logs,
             diagnostics::sharing::save_diagnostic_logs,
-            diagnostics::read_frontend_diagnostics,
             crate::speech::recording::microphone::list_microphones,
             crate::speech::recording::microphone::get_microphone,
             crate::speech::recording::microphone::save_microphone,
@@ -222,7 +222,6 @@ pub fn run() {
             voice::mic_cancel,
             voice::mic_transcribe,
             voice::mic_retry_transcription,
-            voice::get_transcription_result,
             factory_reset::factory_reset,
             factory_reset::export_workspace,
             commands::workspace::get_startup_state,
@@ -241,7 +240,6 @@ pub fn run() {
             commands::connections::get_connection,
             commands::connections::save_models,
             commands::workspace::watch_conversation,
-            commands::workspace::get_message_history,
             commands::partners::begin_persona_generation,
             commands::partners::run_persona_generation,
             commands::partners::cancel_persona_generation,
@@ -252,9 +250,7 @@ pub fn run() {
             commands::hosted::cancel_sign_in,
             commands::connections::select_route,
             commands::workspace::get_profile,
-            commands::partners::get_persona_generation_activity,
             progression::get_skill_evidence,
-            learner_state::get_learner_state,
             learner_state::get_learner_profile,
             rewards::claim_reward_events,
             rewards::skill_level_events::initialize_skill_level_events,
@@ -273,7 +269,6 @@ pub fn run() {
             reward_settings::save_playback_rate,
             reward_settings::save_reward_settings,
             progression::save_skill_profile,
-            progression::get_practice_overview,
             progression::get_language_totals,
             commands::workspace::open_ai_window,
             commands::workspace::get_practice_view,
@@ -291,18 +286,68 @@ pub fn run() {
             commands::workspace::dock_ai_window,
             commands::workspace::set_ai_view_selection,
             commands::workspace::get_ai_view_selection,
+            crate::world::clouds::get_cloud_picture,
+            crate::world::weather::get_lightning_picture,
             crate::world::commands::get_world_catalog,
             crate::world::commands::get_world_snapshot,
-            crate::world::commands::create_village,
             crate::world::commands::enter_place,
             crate::world::commands::plant_flag,
             crate::world::commands::set_ring_pace,
+            crate::world::commands::get_pace,
+            crate::world::commands::steer_pace,
             crate::world::commands::build_on_lot,
             crate::world::commands::set_active_village,
             crate::world::commands::purchase_shop_item,
             crate::world::commands::upgrade_building,
             crate::world::commands::open_npc_conversation,
-        ])
-        .run(context)
-        .expect("SkellySpeak could not start; no reset or fallback was performed");
+            crate::statistics::storage::get_storage_report,
+            crate::statistics::storage::delete_update_copies,
+            super::turn_timing::get_turn_timings,
+            diagnostics::meter::get_busy_report,
+        ]))
+        .build(context)
+        .expect("SkellySpeak could not start; no reset or fallback was performed")
+        .run(|app, event| {
+            let away = matches!(event, tauri::RunEvent::Exit);
+            #[cfg(mobile)]
+            let away = away
+                || matches!(
+                    event,
+                    tauri::RunEvent::WindowEvent {
+                        event: tauri::WindowEvent::Suspended,
+                        ..
+                    }
+                );
+            if away && let Some(state) = app.try_state::<Arc<Application>>() {
+                put_away(state.inner(), matches!(event, tauri::RunEvent::Exit));
+            }
+        });
+}
+
+/// Counts what the screen asks for, by name.
+fn counted<R: tauri::Runtime>(
+    handler: impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static,
+) -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
+    move |invoke| {
+        diagnostics::meter::asked(invoke.message.command());
+        handler(invoke)
+    }
+}
+
+/// The system may end an application that nobody looks at without a word. Everything is in its place by then.
+fn put_away(state: &Arc<Application>, at_the_end: bool) {
+    let state = state.clone();
+    let work = move || {
+        // Whatever cannot be written now has stopped the application already, which said why.
+        let _ = state.flush_content();
+        let _ = state.settle_log(true);
+        if !at_the_end {
+            let _ = state.note_resources("in_the_background");
+        }
+    };
+    if at_the_end {
+        work();
+    } else {
+        tauri::async_runtime::spawn_blocking(work);
+    }
 }

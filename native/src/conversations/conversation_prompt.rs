@@ -1,11 +1,11 @@
 //! Pure prompt projection. Authored prose lives in content; execution owns capture.
 use super::direction::{ConversationStartConfig, PromptPreview, TimeReference};
-use super::visit_prompt::{Script, Visit, quoted};
+use super::visit_prompt::{Visit, quoted};
 use crate::{
     configuration::{ConversationPromptContent, LanguageContext, Registry},
     model::*,
 };
-pub(crate) const VERSION: &str = "conversation-48-village-hearing";
+pub(crate) const VERSION: &str = "conversation-49-follows-the-learner";
 
 /// What this one message is for, beyond the conversation's standing settings.
 #[derive(Default, Clone, Copy)]
@@ -97,17 +97,6 @@ fn render(
 }
 fn spoken(language: &LanguageContext) -> String {
     format!("{} ({})", language.target_name, language.variety_name)
-}
-/// What is still to be told to whoever answers a message at a visit, for everything it can turn out
-/// to do.
-pub(crate) fn script(
-    registry: &Registry,
-    language: &LanguageContext,
-    settings: &PracticeSettings,
-    visit: &Visit,
-) -> Option<Script> {
-    let content = registry.conversation_prompt();
-    visit.script(content, &spoken(language), &settings.difficulty)
 }
 pub(crate) fn system(
     registry: &Registry,

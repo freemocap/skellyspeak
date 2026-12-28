@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-english-2026-12-26
+language: bengali
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      A friend asks why you stayed inside. First comes what did not happen, and `কারণ` brings the
+      reason.
+    examples:
+      - text: "আমি বাইরে যাইনি, কারণ বৃষ্টি হচ্ছিল।"
+        meaning: >-
+          I did not go outside, because it was raining. `যাইনি` means did not go, and `বৃষ্টি
+          হচ্ছিল` means rain was falling.
+        note: >-
+          Give another reason: you were ill. Answer: `আমি বাইরে যাইনি, কারণ আমি অসুস্থ ছিলাম।` `আর`
+          instead of `কারণ` would only add another fact.
+  - subskill_id: consequences
+    explanation: >-
+      You explain why the group walked. `তাই` points back to the bus that did not come.
+    examples:
+      - text: "বাস আসেনি, তাই আমাদের হাঁটতে হয়েছে।"
+        meaning: >-
+          The bus did not come, so we had to walk. `আসেনি` means did not come, and `হাঁটতে হয়েছে`
+          means had to walk.
+        note: >-
+          Say that you had to wait. Answer: `বাস আসেনি, তাই আমাদের অপেক্ষা করতে হয়েছে।` `তারপর`
+          would only say what happened next.
+  - subskill_id: conditions
+    explanation: >-
+      You plan for rain that has not fallen. The ending `-লে` on `হলে` means if it is so.
+    examples:
+      - text: "বৃষ্টি হলে আমরা বাড়িতে থাকব।"
+        meaning: >-
+          If it rains, we will stay at home. `বৃষ্টি হলে` is the condition, and `থাকব` what follows
+          from it.
+        note: >-
+          Plan to go out if it does not rain. Answer: `বৃষ্টি না হলে আমরা বাইরে যাব।` Without the
+          condition, `আমরা বাড়িতে থাকব` is simply a plan.
+  - subskill_id: contrast
+    explanation: >-
+      A small room still has something good about it. `কিন্তু` sets the light against the size.
+    examples:
+      - text: "ঘরটা ছোট, কিন্তু অনেক আলো আছে।"
+        meaning: >-
+          The room is small, but there is a lot of light. `অনেক আলো` is much light. `কিন্তু` makes
+          it a contrast and not a list.
+        note: >-
+          Describe a large room that is dark. Answer: `ঘরটা বড়, কিন্তু অন্ধকার।` `আর` would only
+          add another quality.
+  - subskill_id: supporting_claims
+    explanation: >-
+      You conclude that the shop is open because you see people in it. Here `কারণ` brings what makes
+      you think so.
+    examples:
+      - text: "দোকানটা খোলা, কারণ ভেতরে লোক আছে।"
+        meaning: >-
+          The shop is open, because there are people inside. The people are not why it opened. They
+          are how you know.
+        note: >-
+          You see a lock on the door. Answer: `দোকানটা বন্ধ, কারণ দরজায় তালা দেওয়া।` The lock
+          supports the claim that it is closed.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-english-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

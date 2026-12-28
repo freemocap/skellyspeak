@@ -79,8 +79,6 @@
 @keyframes arrive-words { from { opacity: 0; transform: translateY(var(--space-7)); } }
 @keyframes speech-pop { from { opacity: 0; transform: translate(var(--label-lean), 6px) scale(0.86); } }
 @keyframes cue-bob { to { transform: translate(-50%, -4px); } }
-/* One turn of the repeating cloud front (features/world/Passage.tsx has six). */
-@keyframes cloud-drift { to { translate: 0 calc(-100% / 6); } }
 @keyframes panel-slide { from { opacity: 0; transform: translateX(var(--space-11)); } to { opacity: 1; transform: none; } }
 @keyframes strip-lower { from { opacity: 0; transform: translateY(calc(-1 * var(--space-8))); } to { opacity: 1; transform: none; } }
 @keyframes earned-hop { from { opacity: 0; transform: translateY(8px); } 45% { opacity: 1; transform: translateY(-6px); } to { transform: none; } }

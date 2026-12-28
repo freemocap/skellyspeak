@@ -19,11 +19,15 @@
 
 /* The overview and a skill's page share one centred column. */
 .skills-page > * { flex: none; box-sizing: border-box; width: 100%; max-width: 72rem; margin-inline: auto; }
-.skills-page-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
-.skills-page-head h1 { display: flex; align-items: center; gap: var(--space-4); margin: 0; font-size: var(--type-display); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+.skills-page-head { gap: var(--space-7); border-bottom: var(--border-width) solid var(--line); }
+.skills-page-head > h1 { flex: 0 1 auto; display: flex; align-items: center; gap: var(--space-4); min-width: 0; margin: 0; font-size: var(--type-title); font-weight: var(--weight-semibold); }
+.skills-page-head > h1 > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* On a phone the pressed key in the top bar says that this is the progress, and the badge whose. */
+@media (max-width: 600px) { .skills-page-head:has(> .progress-tabs) > h1 > span:last-child { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); } }
+.skills-page-keys { display: flex; gap: var(--space-1); margin-inline-start: auto; }
 .skills-page-demo { margin-block: 0; color: var(--warning-ink); font-size: var(--type-meta); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-tag); }
 .skills-page .skill-levels { padding: var(--space-9); border-radius: var(--radius-none); background: var(--sheet); box-shadow: var(--shadow-frame); }
-.skills-page .skill-levels-head { border-color: var(--progress-line); background: var(--progress-tint); }
+.skills-page .skill-levels-standing { border-color: var(--progress-line); background: var(--progress-tint); }
 
 /* Wide panes: one screen. The level header spans the top; the chart card
    (switches, chart, key and notes) holds the left column; the focused skill, the skills
@@ -31,18 +35,17 @@
 @media (min-width: 860px) {
   .skills-page .skill-levels { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; align-content: start; gap: var(--space-8) var(--space-11); }
   .skills-page .skill-levels > * { grid-column: 2; }
-  .skills-page .skill-levels > .skill-levels-head { grid-column: 1 / -1; }
+  .skills-page .skill-levels > .skill-levels-standing { grid-column: 1 / -1; }
   .skills-page .skill-levels > .skill-chart { grid-column: 1; grid-row: 2 / span 3; }
 }
 
-/* Skills · XP · Actions: underlined tabs under the heading; the panel's
+/* Skills · XP · Effort: underlined tabs beside the heading; the panel's
    content fades in when the tab changes. */
-.progress-tabs { display: flex; gap: var(--space-2); border-bottom: var(--border-width) solid var(--line); }
-.progress-tabs button { min-height: var(--control-height); padding: 0 var(--space-7); border: 0; border-bottom: var(--border-width-thick) solid transparent; margin-bottom: calc(-1 * var(--border-width)); background: transparent; color: var(--ink-2); font-size: var(--type-body); font-weight: var(--weight-semibold); cursor: pointer; transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.progress-tabs { align-self: stretch; display: flex; gap: var(--space-1); }
+.progress-tabs button { min-height: var(--row); padding: 0 var(--space-5); border: 0; border-bottom: var(--border-width-thick) solid transparent; margin-bottom: calc(-1 * var(--border-width)); background: transparent; color: var(--ink-2); font-size: var(--type-body); font-weight: var(--weight-semibold); cursor: pointer; transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
 .progress-tabs button:hover { color: var(--ink); }
 .progress-tabs button[aria-selected='true'] { border-bottom-color: var(--progress-mark); color: var(--ink); }
 .progress-tab-panel { display: flex; flex-direction: column; gap: var(--space-8); animation: hydrate-arrive var(--dur-base) var(--ease-out); }
-.progress-tab-lead { margin: 0; color: var(--ink-2); font-size: var(--type-body); line-height: var(--leading-normal); }
 
 /* The XP tab: all languages, then this language's XP as an equation
    (XP = Experience + Effort), its skills beside its history, then the footer.
@@ -95,17 +98,9 @@
 :where(:root[data-motion="reduced"]) .progress-tabs button, :where(:root[data-motion="reduced"]) .progress-xp-skill { transition: none; }
 
 /* One skill's page: back to the overview, then the skill (features/skills/evidence/SkillDetailContent.tsx). */
-.skill-detail-page { display: flex; flex-direction: column; gap: var(--space-8); }
-.skill-detail-back { align-self: flex-start; }
+.skill-detail-page { display: flex; flex-direction: column; gap: var(--space-6); }
+.skill-detail-page > .skills-page-head > h1 { margin-inline-end: auto; }
 
-.skills-page-explain { display: inline-flex; align-items: center; gap: var(--space-3); margin-inline-start: auto; }
-
-/* First-visit explainer (features/skills/SkillsIntro.tsx): four numbered points and one button. */
-.skills-intro h2 { margin: 0 0 var(--space-4); font-size: var(--type-display); }
-.skills-intro-lead { margin: 0 0 var(--space-8); color: var(--ink-2); }
-.skills-intro-steps { list-style: none; counter-reset: intro; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-5); }
-.skills-intro-steps li { counter-increment: intro; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-6); padding: var(--space-6) var(--space-7); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-lg); background: var(--sheet); }
-.skills-intro-steps li::before { content: counter(intro); grid-row: span 2; display: inline-flex; align-items: center; justify-content: center; width: var(--control-height-sm); height: var(--control-height-sm); border: var(--border-width) solid var(--progress-line); border-radius: var(--radius-pill); background: var(--progress-tint); color: var(--progress-ink); font: var(--weight-semibold) var(--type-ui) var(--font-mono); }
-.skills-intro-steps strong { font-size: var(--type-body); font-weight: var(--weight-semibold); }
-.skills-intro-steps span { color: var(--ink-2); font-size: var(--type-ui); line-height: var(--leading-normal); }
-.skills-intro-foot { display: flex; justify-content: flex-end; margin-top: var(--space-8); }
+/* How skills work, in four lines (features/skills/SkillsIntro.tsx). */
+.skills-intro h2 { margin: 0 0 var(--space-5); font-size: var(--type-title); }
+.skills-intro ul { display: grid; gap: var(--space-4); margin: 0; padding-inline-start: var(--space-9); line-height: var(--leading-snug); }

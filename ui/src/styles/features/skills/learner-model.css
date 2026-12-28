@@ -28,6 +28,4 @@
   .learner-model button, .learner-model select { min-height: var(--touch-target); }
 }
 
-.learner-model-lens th { text-align: start; color: var(--interaction-ink); background: var(--chrome); font-weight: var(--weight-semibold); }
-
 .learner-model-export-actions { display: inline-flex; flex-wrap: wrap; gap: var(--space-4); }

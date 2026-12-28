@@ -201,10 +201,11 @@ async fn format_nine_preserves_values_through_execution_compaction_and_recovery(
             panic!("format nine")
         };
         p.format = format;
-        cp.envelope.checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
+        let checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
+        cp.envelope.checksum = checksum;
         assert_eq!(
             Checkpoint::decode(
-                &serde_json::to_vec(&cp.envelope).unwrap(),
+                &serde_json::to_vec(&*cp.envelope).unwrap(),
                 limits().checkpoint
             )
             .err()

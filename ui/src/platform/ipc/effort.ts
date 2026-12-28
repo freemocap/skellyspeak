@@ -1,5 +1,5 @@
 import { publishEffortAwards } from './reward-origin'
-import { invoke } from '@tauri-apps/api/core'
+import { invoke } from './native'
 import type { EffortProgress } from '../../generated/contracts'
 import { effortPublished } from './effort-events'
 

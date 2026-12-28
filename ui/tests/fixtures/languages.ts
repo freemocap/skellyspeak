@@ -4,7 +4,7 @@ import type { Language } from '../../src/generated/contracts'
 /// Test and preview fixtures only: the bundled languages, read down to what a
 /// screen shows. Rust resolves and validates the full documents.
 const sources = import.meta.glob<string>('../../../content/languages/*/*-language.yaml', { query: '?raw', import: 'default', eager: true })
-const RIGHT_TO_LEFT = new Set(['arabic'])
+const RIGHT_TO_LEFT = new Set(['arabic', 'urdu'])
 
 interface Source {
   identity: { id: string; name: string; native_name: string }
@@ -18,7 +18,7 @@ export const bundledLanguages: Language[] = Object.entries(sources).filter(([pat
   const { identity, integrations, defaults, varieties, conversation } = parse(source) as Source
   const shared = {
     direction: RIGHT_TO_LEFT.has(identity.id) ? 'rtl' : 'ltr', fontScale: defaults.scalars?.font_scale ?? 1,
-    romanization: null, transcriptionLanguage: integrations.language_tag,
+    romanization: Object.keys(conversation.greeting.romanizations ?? {})[0] ?? null, transcriptionLanguage: integrations.language_tag,
   }
   return {
     ...shared, id: identity.id, name: identity.name, nativeName: identity.native_name, languageTag: integrations.language_tag, defaultVariety: defaults.variety,

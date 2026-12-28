@@ -388,7 +388,10 @@ pub fn factory_reset(
         ErrorCode::Internal,
         "Local data was deleted.",
     ));
-    drop(stores.take());
+    let store = stores.take();
+    drop(stores);
+    state.close_readers();
+    drop(store);
     erase(&data, &ownership, &ids, &mut |id| credentials::remove(id))?;
     app.exit(0);
     Ok(())

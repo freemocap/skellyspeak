@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../rust-schemas/first-words.yaml
+# The words that a talk at absolute zero is made of: what somebody meets on their first days in any language, in plain
+# English. Every `short` line of a scene uses these and nothing else, except for three words of its own at most, which the
+# scene lists as `words`. So nobody who knows nothing yet is met with carpets, scarecrows and speeches.
+#
+# "say" is missing on purpose, with "tell" and "sing": whoever asks somebody to say something has nothing to say themselves.
+# So is "goodbye": nobody takes leave before the learner does.
+schema_version: 1
+words:
+  - i you he she it we they me him her us them my your his our their
+  - this that these here there
+  - am is are was have has do does did can cannot will not no yes
+  - want need needs like eat drink go goes gone come comes see know live lives work works sleep sit stay help helps open buy make makes cook cooks
+  - should read write play walk wait look give take bring brings meet begin begins grow grows close
+  - who what where when how many much which
+  - and or but with without for from to in on at by of out up down a an the
+  - hello welcome please thank thanks good-morning good-evening
+  - name friend friends family mother father sister brother son daughter child children man woman people guest guests neighbor
+  - food water tea coffee milk sugar bread soup rice fish fruit apple apples tomato tomatoes corn cheese egg eggs meat chocolate cake juice ice cream
+  - house home room door window table chair bed bag key kitchen garden shop café market square street road way town city country village
+  - river sea lake mountain mountains hill beach forest tree trees flower flowers plant plants
+  - station stop bus train boat car bike map ticket
+  - day days night nights morning evening today tomorrow now later soon week hour hours minutes
+  - sun rain snow wind hot cold warm
+  - good bad big small new old nice beautiful free full tired hungry thirsty ready happy far near long short late early quiet loud
+  - red blue green black white yellow orange brown color
+  - one two three four five six seven eight nine ten twenty
+  - going coming waiting looking making cooking writing working walking staying taking growing learning drinking painting
+    fishing
+  - very lot little time vacation too also only again first last all every some more something nothing somebody nobody
+  - picture photo book letter paper phone music party birthday money coins price
+  - cat dog bird birds horse goat goats
+  - word words language brambles oh

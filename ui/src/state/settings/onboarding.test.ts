@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { DEFAULT_EXECUTION, DEFAULT_APPEARANCE, type Preferences, type Snapshot } from '../../generated/contracts'
 import { useOnboardingStore } from './onboarding'
 
-const mocks = vi.hoisted(() => ({ read: vi.fn(), update: vi.fn(), device: vi.fn(), refresh: vi.fn(), select: vi.fn(), save: vi.fn(), settings: vi.fn(), practice: vi.fn(), world: vi.fn() }))
+const mocks = vi.hoisted(() => ({ read: vi.fn(), update: vi.fn(), device: vi.fn(), refresh: vi.fn(), select: vi.fn(), save: vi.fn(), settings: vi.fn(), practice: vi.fn(), world: vi.fn(), mine: vi.fn() }))
 vi.mock('../navigation/navigation', () => ({ useNavigationStore: { getState: () => ({ setPracticeView: mocks.practice, openWorld: mocks.world }) } }))
 vi.mock('../../platform/ipc/workspace', () => ({ readWorkspace: mocks.read }))
 vi.mock('../../platform/ipc/onboarding', () => ({ updateOnboarding: mocks.update, deviceLanguages: mocks.device }))
@@ -10,7 +10,7 @@ vi.mock('../../platform/ipc/tauri', () => ({
   getSettings: mocks.settings,
   languages: () => ['english', 'spanish'].map(code => ({ code, defaultVariety: `${code}-default`, varieties: [{ id: `${code}-default` }] })),
 }))
-vi.mock('./settings', () => ({ useSettingsStore: { getState: () => ({ refresh: mocks.refresh, selectLanguageVariety: mocks.select, save: mocks.save }) } }))
+vi.mock('./settings', () => ({ useSettingsStore: { getState: () => ({ refresh: mocks.refresh, selectLanguageVariety: mocks.select, save: mocks.save, saveMyLanguage: mocks.mine }) } }))
 /** What somebody practises who would otherwise practise their own language. */
 const INSTEAD = { language: 'arabic', variety: 'arabic-default' }
 let preferences: Preferences
@@ -23,7 +23,7 @@ beforeEach(() => {
   mocks.device.mockResolvedValue(['es-MX'])
   mocks.update.mockImplementation(async change => { preferences = change(preferences); return preferences })
   mocks.settings.mockResolvedValue({ target_language: 'spanish', native_language: 'english' })
-  useOnboardingStore.setState({ preferences: null, busy: false })
+  useOnboardingStore.setState({ preferences: null, busy: false, retelling: false })
 })
 it('selects device language only for an untouched new workspace', async () => {
   await useOnboardingStore.getState().initialize()
@@ -67,6 +67,19 @@ it('has nobody start out practising the language they read the app in', async ()
   await useOnboardingStore.getState().finish(INSTEAD)
   expect(mocks.select).toHaveBeenCalledWith('arabic', 'arabic-default')
 })
+it('begins with the first language that was chosen, and keeps them all', async () => {
+  await useOnboardingStore.getState().initialize()
+  await useOnboardingStore.getState().finish(INSTEAD, [{ language: 'spanish', variety: 'spanish-default' }, { language: 'english', variety: 'english-default' }])
+  expect(mocks.select).toHaveBeenCalledExactlyOnceWith('spanish', 'spanish-default')
+  expect(mocks.mine.mock.calls).toEqual([['spanish', 'spanish-default'], ['english', 'english-default']])
+})
+it('adds what somebody chooses who hears the beginning again, and leaves alone what they practice', async () => {
+  Object.assign(preferences, { onboardingRequired: true, onboarding: 'completed', myLanguages: ['english'], targetVarieties: { english: 'english-default' } })
+  await useOnboardingStore.getState().initialize()
+  await useOnboardingStore.getState().finish(INSTEAD, [{ language: 'english', variety: 'english-default' }, { language: 'spanish', variety: 'spanish-default' }])
+  expect(mocks.select).not.toHaveBeenCalled()
+  expect(mocks.mine.mock.calls).toEqual([['spanish', 'spanish-default']])
+})
 it('still honours a language that an earlier version asked for and never got to use', async () => {
   Object.assign(preferences, { onboarding: 'in_progress', onboardingLanguage: 'spanish', targetVarieties: { spanish: 'spanish-mexico' } })
   mocks.read.mockResolvedValue({ learner: { revision: 3, preferences } })
@@ -86,11 +99,16 @@ it('can be finished again when it could not be saved', async () => {
 })
 it('tells the beginning once more without changing anything about the learner', async () => {
   Object.assign(preferences, { onboardingRequired: false, onboarding: 'completed', myLanguages: ['english'], targetVarieties: { english: 'english-default' } })
-  const before = { ...preferences }
   await useOnboardingStore.getState().initialize()
+  // They have put the app in another language since it was started.
+  preferences = { ...preferences, interfaceLocale: 'spanish' }
+  const before = { ...preferences }
   await useOnboardingStore.getState().tellAgain()
-  expect(preferences).toEqual({ ...before, onboardingRequired: true })
+  expect(useOnboardingStore.getState()).toMatchObject({ retelling: true, preferences: { interfaceLocale: 'spanish' } })
+  // Whoever closes the app in the middle of it is not somebody new the next time.
+  expect(mocks.update).not.toHaveBeenCalled()
   await useOnboardingStore.getState().finish(INSTEAD)
+  expect(useOnboardingStore.getState().retelling).toBe(false)
   expect(preferences).toEqual(before)
   expect(mocks.select).not.toHaveBeenCalled()
   expect(mocks.save).not.toHaveBeenCalled()

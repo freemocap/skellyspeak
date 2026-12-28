@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: urdu-teaching-english-2026-12-26
+language: urdu
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      You need somebody to put a book in one place. `رکھیے` asks politely, and `یہاں` says where.
+    examples:
+      - text: "کتاب یہاں رکھیے۔"
+        meaning: >-
+          Please put the book here. `کتاب` is the book, and `یہاں` means here. The ending of `رکھیے`
+          is polite without a word for “please”.
+        note: >-
+          Ask for the book to be put over there. Answer: `کتاب وہاں رکھیے۔` `کتاب یہاں ہے` only
+          reports where it is.
+  - subskill_id: offers_invitations
+    explanation: >-
+      Somebody struggles with a task. `کیا میں … کروں؟` puts your own action to them as a question.
+    examples:
+      - text: "کیا میں آپ کی مدد کروں؟"
+        meaning: >-
+          Shall I help you? `آپ کی مدد` is your help, and `کروں` means should I do. They can accept
+          or decline.
+        note: >-
+          Offer to bring tea instead. Answer: `کیا میں چائے لے آؤں؟` `آپ میری مدد کریں` would ask
+          the other person to help you.
+  - subskill_id: suggestions
+    explanation: >-
+      The group has been standing for a while. `چلیے` opens a proposal for everybody, and `بیٹھتے
+      ہیں` means that we sit, the speaker too.
+    examples:
+      - text: "چلیے، تھوڑی دیر بیٹھتے ہیں۔"
+        meaning: >-
+          Let us sit for a little while. `تھوڑی دیر` means a little while. After `چلیے` this is a
+          proposal and not a habit.
+        note: >-
+          Suggest walking for a while. Answer: `چلیے، تھوڑی دیر چلتے ہیں۔` `ہم روز بیٹھتے ہیں`
+          reports what you do every day.
+  - subskill_id: commitments
+    explanation: >-
+      While a group plans, you take on the tickets. `لے آؤں گی` looks ahead, and in this situation
+      it is a promise. A woman says it like this.
+    examples:
+      - text: "میں ٹکٹ لے آؤں گی۔"
+        meaning: >-
+          I will bring the tickets. `لے آؤں گی` means will take and come, which is bringing.
+        note: >-
+          Say the same as a man. Answer: `میں ٹکٹ لے آؤں گا۔` Only the ending changes. `شاید ٹکٹ مل
+          جائیں` only guesses that there will be tickets.
+  - subskill_id: accepting_declining
+    explanation: >-
+      Somebody invites you for today, but you cannot come. `معاف کیجیے` softens the answer, and the
+      rest says why.
+    examples:
+      - text: "معاف کیجیے، آج میرے پاس وقت نہیں ہے۔"
+        meaning: >-
+          Sorry, I have no time today. `آج` limits it to today, and `وقت نہیں ہے` means there is no
+          time. After an invitation this declines it.
+        note: >-
+          Decline because you are busy. Answer: `معاف کیجیے، آج میں مصروف ہوں۔` `جی ہاں، ضرور` would
+          accept.
+  - subskill_id: negotiating_plans
+    explanation: >-
+      Somebody proposes Tuesday, but Wednesday is better. `منگل نہیں` turns the day down, and `بدھ
+      کو ملتے ہیں` proposes the other one.
+    examples:
+      - text: "منگل نہیں، بدھ کو ملتے ہیں۔"
+        meaning: >-
+          Not Tuesday, let us meet on Wednesday. `کو` after the day means on. In this place `ملتے
+          ہیں` is a proposal.
+        note: >-
+          Propose Thursday instead. Answer: `منگل نہیں، جمعرات کو ملتے ہیں۔` `ہم ہر بدھ کو ملتے ہیں`
+          reports a habit.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Urdu teaching with original examples and practice; no independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-teaching-english-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

@@ -80,6 +80,15 @@ async fn execute(
     let duration = hound::WavReader::new(std::io::Cursor::new(&input.wav))
         .ok()
         .map(|reader| reader.duration() as f64 / reader.spec().sample_rate as f64);
+    // What is kept is the recording itself. What goes out is as much of it as a recognizer works with.
+    crate::ai::content::capture::source("transcription.audio", "audio/wav", wav, "")?;
+    let recorded = wav.len();
+    let small = crate::speech::sampling::for_recognition(wav);
+    let input = TranscriptionRequest {
+        wav: small.unwrap_or(input.wav),
+        ..input
+    };
+    let sent = serde_json::json!({"recorded_bytes": recorded, "sent_bytes": input.wav.len()});
     let form = Adapter::form(&target.model, input, key)?;
     let request = client.post(&target.url);
     let request = if key.is_empty() {
@@ -114,18 +123,13 @@ async fn execute(
         error
     })?;
     let mut result = Adapter::decode_with_duration(&bytes, duration);
-    match &mut result {
-        Ok(value) => {
-            value
-                .diagnostics
-                .get_or_insert_with(|| serde_json::json!({}))["http"] = http;
-        }
-        Err(error) => {
-            error
-                .diagnostics
-                .get_or_insert_with(|| serde_json::json!({}))["http"] = http;
-        }
+    let diagnostics = match &mut result {
+        Ok(value) => &mut value.diagnostics,
+        Err(error) => &mut error.diagnostics,
     }
+    .get_or_insert_with(|| serde_json::json!({}));
+    diagnostics["http"] = http;
+    diagnostics["audio"] = sent;
     result
 }
 
@@ -137,6 +141,9 @@ mod tests {
     #[tokio::test]
     async fn multipart_custom_transcription_sends_only_selected_auth_and_contract() {
         use std::io::{Read, Write};
+        let recorded = crate::speech::sampling::tone(48_000, 440.0, 0.1);
+        let small = crate::speech::sampling::for_recognition(&recorded).unwrap();
+        let sent = small.clone();
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!(
             "http://{}/v1/audio/transcriptions",
@@ -182,10 +189,12 @@ mod tests {
                 "Spanish — Spain",
                 "name=\"prompt\"",
                 "filename=\"audio.wav\"",
-                "RIFF-test-audio",
             ] {
                 assert!(body.contains(expected), "{expected}");
             }
+            let bytes = &bytes[end..];
+            assert!(bytes.windows(sent.len()).any(|part| part == sent));
+            assert!(bytes.len() < sent.len() + 2_000, "nothing else is sent");
             assert!(body.contains("name=\"response_format\"\r\n\r\nverbose_json"));
             assert!(body.contains("timestamp_granularities"));
             let body = r#"{"version":3,"response":{"text":"Hola, ¿cómo estás?"}}"#;
@@ -212,7 +221,7 @@ mod tests {
                 &target,
                 "",
                 TranscriptionRequest {
-                    wav: b"RIFF-test-audio".to_vec(),
+                    wav: recorded.clone(),
                     language: test_language("es"),
                     context: Some("Spanish — Spain".into()),
                 },
@@ -223,7 +232,12 @@ mod tests {
         .unwrap();
         assert_eq!(
             crate::ai::content::tests::captured(&events, "transcription.audio"),
-            b"RIFF-test-audio"
+            recorded,
+            "the recording itself is what is kept"
+        );
+        assert_eq!(
+            result.diagnostics.as_ref().unwrap()["audio"],
+            serde_json::json!({"recorded_bytes": recorded.len(), "sent_bytes": small.len()})
         );
         let fields = String::from_utf8(crate::ai::content::tests::captured(
             &events,

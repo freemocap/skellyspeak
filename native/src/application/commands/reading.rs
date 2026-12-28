@@ -54,7 +54,7 @@ fn cached_reading_audio(
     Ok(None)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn get_saved_gloss_sources(
     state: tauri::State<'_, Arc<Application>>,
     query: reading::saved::SavedGlossQuery,
@@ -74,7 +74,7 @@ pub(in crate::application) fn get_saved_gloss_sources(
     Ok(sources)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn begin_reading(
     state: tauri::State<'_, Arc<Application>>,
     input: reading::ReadingInput,
@@ -84,14 +84,14 @@ pub(in crate::application) fn begin_reading(
         .reading
         .begin_fresh(&*state.lock()?, input, fresh.unwrap_or(false))
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn cancel_reading(
     state: tauri::State<'_, Arc<Application>>,
     id: String,
 ) -> Result<()> {
     state.reading.cancel(&*state.lock()?, &id)
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn get_reading_activity(
     state: tauri::State<'_, Arc<Application>>,
 ) -> Result<Vec<serde_json::Value>> {

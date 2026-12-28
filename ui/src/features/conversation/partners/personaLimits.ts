@@ -40,9 +40,9 @@ type ListField = 'interests' | 'opinions' | 'interestingFacts' | 'favoriteBooks'
 /// The authored lists, with the label Rust uses in its own messages.
 export const PERSONA_LISTS: { key: ListField; label: string; hint: string; max: number }[] = [
   { key: 'interests', label: messageKey('Interests'), hint: messageKey('One per line'), max: PERSONA_LIMITS.interestsMax },
-  { key: 'opinions', label: messageKey('Opinions'), hint: messageKey('One per line. A stance, not a trait'), max: PERSONA_LIMITS.opinionsMax },
+  { key: 'opinions', label: messageKey('Opinions'), hint: messageKey('One opinion per line'), max: PERSONA_LIMITS.opinionsMax },
   { key: 'interestingFacts', label: messageKey('Interesting facts'), hint: messageKey('One per line'), max: PERSONA_LIMITS.factsMax },
-  { key: 'favoriteBooks', label: messageKey('Favorite books'), hint: messageKey('Title — Author'), max: PERSONA_LIMITS.booksMax },
+  { key: 'favoriteBooks', label: messageKey('Favorite books'), hint: messageKey('Title, author'), max: PERSONA_LIMITS.booksMax },
   { key: 'favoriteMovies', label: messageKey('Favorite movies'), hint: messageKey('Title (Year)'), max: PERSONA_LIMITS.moviesMax },
   { key: 'quirks', label: messageKey('Quirks'), hint: messageKey('One per line, at most {max}'), max: PERSONA_LIMITS.quirksMax },
 ]
@@ -79,11 +79,11 @@ function listObjection(values: string[], label: string, max: number, tr: Transla
 /// `romanized` says whether the persona's language has a romanization system, in
 /// which case the name must also be given in Latin letters.
 export function personaObjection(details: PersonaDetails, romanized: boolean, tr: Translate = english): string | null {
-  if (!details.name.trim() || details.name.length > PERSONA_LIMITS.nameMax) return tr('Name must be nonempty and be at most {max} characters.', { max: PERSONA_LIMITS.nameMax })
-  if (romanized && (!details.romanizedName?.trim() || details.romanizedName.length > PERSONA_LIMITS.nameMax)) return tr('Romanized name must be nonempty and be at most {max} characters.', { max: PERSONA_LIMITS.nameMax })
-  if (!romanized && details.romanizedName !== null) return tr('Romanized name is only used for languages written in a non-Latin script.')
+  if (!details.name.trim() || details.name.length > PERSONA_LIMITS.nameMax) return tr('Name: 1 to {max} characters', { max: PERSONA_LIMITS.nameMax })
+  if (romanized && (!details.romanizedName?.trim() || details.romanizedName.length > PERSONA_LIMITS.nameMax)) return tr('Name in Latin letters: 1 to {max} characters', { max: PERSONA_LIMITS.nameMax })
+  if (!romanized && details.romanizedName !== null) return tr('This language uses Latin letters already.')
   if (details.age !== null && (!Number.isInteger(details.age) || details.age < PERSONA_LIMITS.ageMin || details.age > PERSONA_LIMITS.ageMax)) {
-    return tr('Age must be blank or a whole number between {min} and {max}.', { min: PERSONA_LIMITS.ageMin, max: PERSONA_LIMITS.ageMax })
+    return tr('Age: {min} to {max}, or empty', { min: PERSONA_LIMITS.ageMin, max: PERSONA_LIMITS.ageMax })
   }
   const texts: [string, string, number][] = [
     [details.location, 'Location', PERSONA_LIMITS.locationMax],
@@ -103,7 +103,7 @@ export function personaObjection(details: PersonaDetails, romanized: boolean, tr
     return tr('Vibe needs between {min} and {max} emoji.', { min: PERSONA_LIMITS.vibeMin, max: PERSONA_LIMITS.vibeMax })
   }
   for (const symbol of details.vibe) {
-    if (!isEmoji(symbol)) return tr('Each Vibe entry must be one emoji. {symbol} is not an emoji.', { symbol })
+    if (!isEmoji(symbol)) return tr('{symbol} is not an emoji. Use one emoji each.', { symbol })
   }
   if (new Set(details.vibe).size !== details.vibe.length) return tr('Vibe symbols must be distinct.')
   return null

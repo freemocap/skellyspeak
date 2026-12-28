@@ -5,8 +5,9 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use sha2::{Digest, Sha256};
 
 mod detached;
+pub(crate) mod packed;
 mod reads;
-pub use detached::DetachedHistory;
+pub use detached::{DetachedEngine, DetachedHistory};
 #[cfg(test)]
 mod tests;
 pub use reads::{BorrowedReadStore, ReadStore};
@@ -31,6 +32,10 @@ impl Owner {
     }
 }
 impl Partition {
+    /// Whether an engine with these artifacts belongs under this key.
+    fn holds<'a>(&self, artifacts: impl IntoIterator<Item = &'a str>) -> Result<bool> {
+        Ok(artifacts_of(&catalog_id(artifacts)?) == artifacts_of(&self.catalog))
+    }
     fn engines(&self) -> &'static str {
         match self.owner {
             Owner::Conversation(_) => "graph_engines",
@@ -67,6 +72,68 @@ const HISTORY_EVENTS: usize = 1024;
 pub fn history_is_due(engine: &DurableEngine) -> bool {
     let (bytes, events) = engine.checkpoint_usage();
     bytes > HISTORY_BYTES || events > HISTORY_EVENTS
+}
+
+/// What an engine knows of its runs is written down with every step, and it knows more with each of them. So from this
+/// size on a new engine takes the next run, and begins with nothing to carry along.
+const FULL_BYTES: usize = 160 * 1024;
+
+pub fn is_full(engine: &DurableEngine) -> bool {
+    engine.checkpoint_usage().0 > FULL_BYTES
+}
+
+/// How much of a key says which artifacts an engine holds. The rest is the end of their digest for the first engine, and
+/// counts the ones after it.
+const ARTIFACTS: usize = 56;
+
+pub fn artifacts_of(key: &str) -> &str {
+    key.get(..ARTIFACTS).unwrap_or(key)
+}
+
+/// The engine that was begun last for an owner and these artifacts, and its key.
+pub fn newest(db: &Connection, owner: &Owner, catalog: &str) -> Result<Option<(String, String)>> {
+    let partition = Partition {
+        owner: owner.clone(),
+        catalog: catalog.into(),
+    };
+    db.prepare_cached(&format!(
+        "SELECT id,catalog FROM {} WHERE {}=?1 AND substr(catalog,1,{ARTIFACTS})=?2 ORDER BY rowid DESC LIMIT 1",
+        partition.engines(),
+        partition.owner_column()
+    ))
+    .map_err(|e| sql(e, "newest"))?
+    .query_row(params![owner.key(), artifacts_of(catalog)], |r| {
+        Ok((r.get(0)?, r.get(1)?))
+    })
+    .optional()
+    .map_err(|e| sql(e, "newest"))
+}
+
+/// The key for the engine that comes after all there are.
+pub fn following(db: &Connection, owner: &Owner, catalog: &str) -> Result<String> {
+    let partition = Partition {
+        owner: owner.clone(),
+        catalog: catalog.into(),
+    };
+    let known = |sql_text: &str, key: &str| -> Result<i64> {
+        db.prepare_cached(&format!(
+            "SELECT count(*) FROM {} WHERE {}=?1 AND {sql_text}=?2",
+            partition.engines(),
+            partition.owner_column()
+        ))
+        .map_err(|e| sql(e, "following"))?
+        .query_row(params![owner.key(), key], |r| r.get(0))
+        .map_err(|e| sql(e, "following"))
+    };
+    let artifacts = artifacts_of(catalog);
+    let mut number = known(&format!("substr(catalog,1,{ARTIFACTS})"), artifacts)?;
+    loop {
+        let key = format!("{artifacts}{number:08x}");
+        if known("catalog", &key)? == 0 {
+            return Ok(key);
+        }
+        number += 1;
+    }
 }
 
 /// Exact sorted artifact set, independent of registration order or app version.
@@ -146,7 +213,7 @@ where
             if !foreign_keys {
                 return Err(fault("graph_storage_foreign_keys_required", "transaction"));
             }
-            if catalog_id(request.next.artifact_ids())? != self.partition.catalog {
+            if !self.partition.holds(request.next.artifact_ids())? {
                 return Err(fault("artifact_mismatch", "catalog"));
             }
             match request.expected {
@@ -198,7 +265,7 @@ where
             }
             for row in request.records.iter() {
                 let key = encode(row.key(), "record_key")?;
-                let payload = row.bytes(self.record_bytes)?;
+                let payload = packed::pack(&row.bytes(self.record_bytes)?);
                 tx.execute(&format!("INSERT INTO {}(engine_id,key,payload) VALUES(?1,?2,?3) ON CONFLICT(engine_id,key) DO UPDATE SET payload=excluded.payload", self.partition.records()),
                     params![request.next.stamp().engine, key, payload]).map_err(|e| sql(e, "record_write"))?;
             }
@@ -247,7 +314,7 @@ fn retain_archive(db: &Connection, partition: &Partition, archive: &Checkpoint) 
                 archive.stamp().engine,
                 archive.stamp().checksum,
                 stamp,
-                archive.bytes()
+                packed::pack(archive.bytes())
             ],
         )
         .map_err(|e| sql(e, "archive_write"))?;

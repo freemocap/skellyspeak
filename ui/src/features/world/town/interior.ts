@@ -2,17 +2,17 @@ import { seedFrom } from '../../../domain/world/noise'
 import { DOORWAY, layInterior, type Fitting, type RoomRole } from '../../../domain/world/interior'
 import { darkness, sunHeight } from '../../../domain/world/sun'
 import { TILE } from '../../../domain/world/town'
-import type { PersonLook, VillageBuildingView, VillageNpcView, VillageView, WorldCatalog } from '../../../generated/contracts'
+import type { VillageBuildingView, VillageNpcView, VillageView, WorldCatalog } from '../../../generated/contracts'
 import { toCanvas } from '../art/canvas'
 import type { Sprite } from '../art/pixels'
 import { itemIcon } from '../art/icons'
 import { interior } from '../art/interiors'
 import { awningCloth } from '../art/wishes'
-import { guestsAt } from './guests'
+import { guestsIn, type Sitting } from './guests'
 import { extent, pickedOut, type Scenery, type Site, type Thing } from './scenery'
 
 /** What there is to see inside a building of a village at this moment. */
-export interface RoomPlan { role: RoomRole; slotId: string; seed: number; night: boolean; goods: readonly string[]; props: readonly Fitting[]; cat: string | null; cloth: string | undefined; served: readonly string[]; guests: readonly PersonLook[] }
+export interface RoomPlan { role: RoomRole; slotId: string; seed: number; night: boolean; goods: readonly string[]; props: readonly Fitting[]; cat: string | null; cloth: string | undefined; served: readonly string[]; guests: readonly Sitting[] }
 
 /** How many of the shop's goods fit on the shelf in the room; the newest are on it. */
 const SHELF = 4
@@ -23,7 +23,7 @@ export function roomPlan(role: RoomRole, building: VillageBuildingView, village:
   return {
     role, slotId: building.slotId, seed: seedFrom(village.id) % 1000, night: darkness(sunHeight(village.globeLat, village.globeLon, now)) > 0.6,
     goods: role === 'shop' ? catalog.templates.shop_items.filter(item => item.required_shop_tier <= building.tier).map(item => item.id).slice(-SHELF) : [],
-    props: (host?.room?.shows ?? []) as readonly Fitting[], served, guests: guestsAt(role, building, village, catalog, now).map(({ look }) => look),
+    props: (host?.room?.shows ?? []) as readonly Fitting[], served, guests: guestsIn(village, building.slotId),
     cat: role === 'home' ? wishes.cat ?? null : null, cloth: role === 'shop' ? awningCloth(wishes) : undefined,
   }
 }
@@ -33,7 +33,7 @@ export const roomKey = (plan: RoomPlan): string => JSON.stringify(plan)
 export function raiseRoom(plan: RoomPlan, village: VillageView, catalog: WorldCatalog): Scenery {
   const { role, goods, props, cat, cloth, served, guests } = plan
   const { look } = village
-  const laid = layInterior(role, { goods, props, cat: cat !== null, served, guests: guests.length })
+  const laid = layInterior(role, { goods, props, cat: cat !== null, served, guests })
   const category = (id: string) => catalog.templates.shop_items.find(item => item.id === id)?.category ?? ''
   const drawn = interior(role, laid, {
     look: cloth ? { ...look, accents: [cloth as typeof look.accents[number], ...look.accents.slice(1)] } : look, seed: plan.seed, night: plan.night,
@@ -48,7 +48,8 @@ export function raiseRoom(plan: RoomPlan, village: VillageView, catalog: WorldCa
   signs.set(DOORWAY, { x: out.x * TILE + TILE / 2, y: (out.y + 1) * TILE, box: { left: -16, top: -20, width: 32, height: 20 } })
   const land = toCanvas(drawn.land)
   return {
-    map: laid.map, land, bare: land, waves: [], waterBounds: null, things, ...pickedOut(things), signs, sites: signs, air: { snowy: false, petals: false, leaves: false, creatures: false },
-    overgrown: new Uint8Array(laid.map.width * laid.map.height), entry: laid.entry, road: [], stuck: new Map(), wilds: null, indoors: { keeper: laid.keeper, meet: laid.meet },
+    map: laid.map, roam: laid.map, land, bare: land, waves: [], waterBounds: null, things, ...pickedOut(things), signs, sites: signs, air: { snowy: false, petals: false, leaves: false, creatures: false },
+    overgrown: new Uint8Array(laid.map.width * laid.map.height), entry: laid.entry, stuck: new Map(), wilds: null,
+    indoors: { keeper: laid.keeper, meet: laid.meet, seated: new Map(laid.seated.map(({ id, x, y, flip, stop }) => [id, { at: { x, y }, looksLeft: flip, stop }])) },
   }
 }

@@ -1,7 +1,7 @@
 import type { useI18n } from '../../components/localization/i18n'
 import { translatedScene } from '../../domain/localization'
 import { talkIn } from '../../domain/world/talk'
-import type { BuildingTier, LocationArchetype, ShopItemArchetype, VillageBuildingView, VillageNpcView, VillageView, WorldCatalog, WorldRegion } from '../../generated/contracts'
+import type { BuildingTier,LocationArchetype,ShopItemArchetype,VillageBuildingView,VillageNpcView,VillageView,WorldCatalog,WorldRegion } from '../../generated/contracts'
 
 /** Who and what belongs to each part of a village, read from the bundled content. */
 
@@ -16,20 +16,21 @@ export const tierOf = (archetype: LocationArchetype, tier: number): BuildingTier
 
 export const keeperOf = (village: VillageView): VillageNpcView | undefined => village.npcs.find(npc => npc.role === 'shopkeeper')
 
+/** Whoever lives in a village. Its people include whoever is a guest there for the day. */
+export const villagersOf = (village: VillageView): VillageNpcView[] => village.npcs.filter(npc => !npc.guest)
+
+/** Where a guest is at home, as long as that place is bundled. */
+export const homeOfGuest = (catalog: WorldCatalog, { guest }: Pick<VillageNpcView, 'guest'>): WorldRegion | undefined =>
+  guest ? catalog.regions.regions.find(({ id }) => id === guest.regionId) : undefined
+
 /** What a sentence of the interface calls somebody: their name as its reader can say it.
- * Only a reader of the language it is in is sure to know those letters. */
-export const calledIn = (languageId: string, npc: Pick<VillageNpcView, 'displayName' | 'romanizedName'>, locale: string): string =>
-  languageId === locale ? npc.displayName : npc.romanizedName ?? npc.displayName
+ * Only a reader of the language it is in is sure to know those letters, and the name of a guest is in another one. */
+export const calledIn = (languageId: string, npc: Pick<VillageNpcView, 'displayName' | 'romanizedName'> & Partial<Pick<VillageNpcView, 'guest'>>, locale: string): string =>
+  languageId === locale && !npc.guest ? npc.displayName : npc.romanizedName ?? npc.displayName
 
 export const occupationOf = (catalog: WorldCatalog, npc: Pick<VillageNpcView, 'templateNpcId'>): string =>
   catalog.templates.villagers.find(entry => entry.id === npc.templateNpcId)?.occupation ?? ''
 
-/** Where a village stands. Its region supplies the look, the season and the clock. */
-export const regionOf = (catalog: WorldCatalog, village: VillageView): WorldRegion => {
-  const region = catalog.regions.regions.find(entry => entry.id === village.regionId)
-  if (!region) throw new Error(`The village ${village.name} stands in a region that is no longer bundled: ${village.regionId}`)
-  return region
-}
 
 /** One of these regions that speaks a language: in this variety if any does. */
 export function whereSpoken(regions: WorldRegion[], languageId: string, varietyId: string): WorldRegion | undefined {

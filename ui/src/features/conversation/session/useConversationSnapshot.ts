@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback,useEffect,useRef,useState } from 'react'
 import type { ConversationSnapshot } from '../../../generated/contracts'
-import { nativeError, watchConversation } from '../../../platform/ipc/workspace'
+import { keepList,keepSame } from '../../../domain/conversation/keep-same'
+import { nativeError,watchConversation } from '../../../platform/ipc/workspace'
 
 type Version = Pick<ConversationSnapshot, 'revision' | 'contentRevision'>
 function validateVersion(value: Version): void {
@@ -17,24 +18,6 @@ function compareVersion(a: Version, b: Version): number {
   return left < right ? -1 : left > right ? 1 : 0
 }
 
-/** Merge bounded pages by durable identity; newer page data wins independently of arrival order. */
-export function mergeConversationPages(pages: ConversationSnapshot[]): ConversationSnapshot {
-  if (!pages.length) throw new Error('No conversation page was returned.')
-  pages.forEach(validateVersion)
-  const latest = pages.reduce((a, b) => compareVersion(b, a) > 0 ? b : a)
-  const messages = new Map<string, ConversationSnapshot['messages'][number]>()
-  const turns = new Map<string, ConversationSnapshot['turns'][number]>()
-  for (const page of [...pages].sort((a, b) => compareVersion(a, b))) {
-    if (page.conversationId !== latest.conversationId || page.sessionId !== latest.sessionId) throw new Error('Conversation snapshot scope mismatch.')
-    for (const message of page.messages) messages.set(message.id, message)
-    for (const turn of page.turns) turns.set(turn.id, turn)
-  }
-  const ordered = [...messages.values()].sort((a, b) => a.sequence - b.sequence)
-  // The first page owns the live turn order, including coach turns without chat messages.
-  const ids = [...new Set(pages.flatMap(page => page.turns.map(turn => turn.id)))]
-  const oldest = pages.reduce((a, b) => (b.messages[0]?.sequence ?? Infinity) < (a.messages[0]?.sequence ?? Infinity) ? b : a)
-  return { ...latest, messages: ordered, turns: ids.map(id => turns.get(id)!), hasOlder: oldest.hasOlder }
-}
 
 type Observation = {
   active: boolean; stopped: boolean; chatId: string; snapshot: ConversationSnapshot | null
@@ -48,26 +31,30 @@ type Observation = {
 function observePage(current: Observation, page: ConversationSnapshot, replace = false): ConversationSnapshot {
   validateVersion(page)
   const source = current.snapshot
+  const known = <T,>(items: T[] | undefined, key: (value: T) => string) => new Map(items?.map(item => [key(item), item]))
   if (page.conversationId !== current.chatId || (source && page.sessionId !== source.sessionId)) throw new Error('Conversation snapshot scope mismatch.')
   if (replace) { current.messageRevisions.clear(); current.turnRevisions.clear(); current.suffixRevisions.clear() }
-  const merge = <T,>(previous: T[], incoming: T[], revisions: Map<string, Version>, key: (value: T) => string): T[] => {
-    const values = new Map(previous.map(value => [key(value), value]))
+  const merge = <T,>(before: T[] | undefined, incoming: T[], revisions: Map<string, Version>, key: (value: T) => string): T[] => {
+    const shown = known(before, key)
+    const values = new Map(replace ? [] : shown)
     for (const value of incoming) {
       const id = key(value)
       const previousVersion = revisions.get(id)
       if (previousVersion && compareVersion(page, previousVersion) < 0) continue
-      values.set(id, value); revisions.set(id, { revision: page.revision, contentRevision: page.contentRevision })
+      values.set(id, keepSame(shown.get(id), value)); revisions.set(id, { revision: page.revision, contentRevision: page.contentRevision })
     }
     return [...values.values()]
   }
-  const messages = merge(replace ? [] : source?.messages ?? [], page.messages, current.messageRevisions, value => value.id).sort((a, b) => a.sequence - b.sequence)
-  const turns = merge(replace ? [] : source?.turns ?? [], page.turns, current.turnRevisions, value => value.id)
-  const revisionSuffixCounts = merge(replace ? [] : source?.revisionSuffixCounts ?? [], page.revisionSuffixCounts, current.suffixRevisions, value => value.turnId)
+  const messages = keepList(source?.messages, merge(source?.messages, page.messages, current.messageRevisions, value => value.id).sort((a, b) => a.sequence - b.sequence))
+  const turns = merge(source?.turns, page.turns, current.turnRevisions, value => value.id)
+  const revisionSuffixCounts = keepList(source?.revisionSuffixCounts, merge(source?.revisionSuffixCounts, page.revisionSuffixCounts, current.suffixRevisions, value => value.turnId))
   const newest = !source || compareVersion(page, source) >= 0
   const order = [...new Set((newest ? [page.turns, turns] : [turns, page.turns]).flat().map(turn => turn.id))]
   const byId = new Map(turns.map(turn => [turn.id, turn]))
   const extendsHistory = !source?.messages.length || (page.messages[0]?.sequence ?? Infinity) <= source.messages[0].sequence
-  return { ...(newest || replace ? page : source!), messages, turns: order.map(id => byId.get(id)!), revisionSuffixCounts,
+  // Whatever else the page says about the conversation is mostly as it was, too.
+  const rest = newest || replace ? source ? keepSame(source, { ...page, messages, turns, revisionSuffixCounts }) : page : source!
+  return { ...rest, messages, turns: keepList(source?.turns, order.map(id => byId.get(id)!)), revisionSuffixCounts,
     hasOlder: replace || extendsHistory ? page.hasOlder : source!.hasOlder }
 }
 

@@ -130,7 +130,7 @@ export function AddPhrases({ scope, initialPreview, onAdded, onClose }: {
                 {tr(offer.asked ? "Generate again" : "Generate")}
               </button>}
             {lengths.length > 0 && !counted && count.trim() !== ''
-              && <p role="alert">{tr("Choose between {value0} and {value1} practice cards to generate.", {
+              && <p role="alert">{tr("Choose {value0} to {value1} cards.", {
                 value0: String(COUNT_MIN), value1: String(COUNT_MAX),
               })}</p>}
             {lengths.length === 0 && !chats && <p role="alert">{tr("Pick at least one thing to add.")}</p>}
@@ -146,7 +146,7 @@ export function AddPhrases({ scope, initialPreview, onAdded, onClose }: {
             {offer.offered.length > 0 && <>
               <RequestedCaption requested={offer.requested} />
               <div className="drill-add-actions">
-                <AddToPracticeHint message={messageKey("Click {value0} to add a phrase to your practice cards.")} />
+                <AddToPracticeHint message={messageKey("{value0} adds a phrase to your cards.")} />
                 <span className="drill-inspection-spacer" />
                 {keepable.length > 1 && <button type="button" className="btn" disabled={offer.adding || bundledAdding}
                   onClick={() => void offer.accept(keepable)}>
@@ -176,7 +176,7 @@ export function AddPhrases({ scope, initialPreview, onAdded, onClose }: {
                 : <div className="drill-add-placeholder">
                   {Array.from({ length: PLACEHOLDER_BUBBLES }, (_, index) => <span key={index} className="drill-add-ghost" aria-hidden="true" />)}
                   {!offer.running && <p className="drill-add-placeholder-note">{offer.asked
-                    ? tr("No practice cards were generated. Generate again or change the options.")
+                    ? tr("No cards came. Try again or change the options.")
                     : tr("Generated phrases will appear here.")}</p>}
                 </div>}
             </div>

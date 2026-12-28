@@ -33,6 +33,8 @@
 /* Every change of speaker, between turns and inside one (.turn-stack), gets
    the same room at every width. */
 .chat .stream {
+  /* However high the answer is dragged, the last thing that was said stays in sight. */
+  min-height: min(7rem, 16cqh);
   padding: var(--space-6) var(--space-8) var(--space-4);
   align-items: center;
   gap: var(--space-10);
@@ -72,7 +74,6 @@
   .mobile-conversation .chat { display: flex; flex: none; overflow: visible; min-height: 65dvh; }
   .mobile-conversation .stream {
     flex: 1;
-    min-height: 0;
     overflow-y: auto;
     /* The learner's side leaves room for a bubble's tail and its selection. */
     padding: var(--space-3);
@@ -83,12 +84,12 @@
     bottom: 0;
     z-index: var(--z-raised);
     position: static;
-    flex: none;
+    flex: 0 1 auto;
     min-height: 0;
     overflow: visible;
   }
   .mobile-conversation .break { flex: 0 1 35%; overflow: hidden; min-height: 0; display: none; }
-  .mobile-conversation > .chat:not(.mobile-composer) { flex: 1; min-height: 0; overflow: hidden; }
+  .mobile-conversation > .chat:not(.mobile-composer) { flex: 1; min-height: min(10rem, 30cqh); overflow: hidden; }
   /* Where the docked panel does not fit (compact and narrow), the coach is a
      full-screen modal: it has a chat box of its own, so it takes the whole
      window, the recorder included, rather than sharing it. It slides up over

@@ -1,7 +1,10 @@
-import type { Instruments } from './instruments'
+import { ring } from './grains'
+import { noise, type Instruments } from './instruments'
+import type { Sounding } from './sounding'
 
 /** What can be heard outdoors, from nothing (0) to close by (1). */
 export interface Surroundings {
+  /** Gusts, far apart. */
   wind: number
   /** A river, or a fountain. */
   water: number
@@ -14,114 +17,114 @@ export interface Surroundings {
 export const SILENCE: Surroundings = { wind: 0, water: 0, sea: 0, crickets: 0, birds: null }
 
 type Kind = 'wind' | 'water' | 'sea' | 'crickets'
-const FULL: Record<Kind, number> = { wind: 0.28, water: 0.18, sea: 0.5, crickets: 0.08 }
+/** How loud each is at the most. All of it lies well below the music, for whoever listens for it. */
+const FULL: Record<Kind, number> = { wind: 0.3, water: 0.1, sea: 0.3, crickets: 0.05 }
+
+/** What comes and goes, and for how many seconds it is quiet in between: at least, and at most as many more. Noise that
+ * never stops is static, whatever it is meant to be. */
+type Passing = Exclude<Kind, 'water'> | 'song' | 'doves'
+const QUIET: Record<Passing, readonly [number, number]> = { wind: [10, 14], sea: [5, 6], crickets: [1.6, 5], song: [3, 6], doves: [6, 11] }
 
 export interface Outdoors {
-  set: (next: Surroundings) => void
-  /** Lets birds sing and gusts pass, for the next while. Called again and again. */
-  tend: () => void
+  /** From a moment on, by a clock that also runs while nothing is played, as all moments here are. */
+  set: (next: Surroundings, now: number) => void
+  /** When something is to be heard next. */
+  due: () => number
+  /** Lets birds sing and gusts pass that are due. */
+  tend: (now: number) => void
 }
 
 const FADE_STOP_MS = 2200
+const BROOK_S = 9
+/** Where the crickets of the village sit, how high each one is beside the first, and how near. */
+const CRICKETS = [[-0.6, 1, 1], [0.7, 1.09, 0.6], [0.15, 0.93, 0.35]] as const
+
+/** Running water is drops: each closes a bubble of air, which rings the higher the smaller it is, and gets a little
+ * higher as it rises [@vandendoel2005liquid]. Its end runs into its beginning. */
+function brook(rate: number): Float32Array<ArrayBuffer> {
+  const random = noise(41)
+  const chance = () => (random() + 1) / 2
+  const length = Math.floor(rate * BROOK_S)
+  const samples = new Float32Array(length + Math.floor(rate * 0.3))
+  for (let drop = 0; drop < BROOK_S * 70; drop += 1) {
+    const at = chance() * BROOK_S
+    const [radius, flow] = [0.0021 + 0.0044 * chance() ** 1.6, 0.75 + 0.25 * Math.sin((Math.PI * 4 * at) / BROOK_S)]
+    const tone = 3 / radius
+    const dies = 0.043 * tone + 0.0014 * tone ** 1.5
+    ring(samples, rate, { at, tone, fades: 1 / dies, climbs: 0.1 * dies, loud: (radius / 0.0065) ** 1.2 * chance() ** 2.4 * flow })
+  }
+  for (let index = length; index < samples.length; index += 1) samples[index - length] += samples[index]
+  return samples.slice(0, length)
+}
+
+/** One chirp: three scrapes of a wing. */
+function chirp(rate: number): Float32Array<ArrayBuffer> {
+  const samples = new Float32Array(Math.floor(rate * 0.17))
+  const long = Math.floor(0.034 * rate)
+  for (let scrape = 0; scrape < 3; scrape += 1) {
+    const start = Math.floor(scrape * 0.052 * rate)
+    for (let index = 0; index < long; index += 1) samples[start + index] = Math.sin((Math.PI * 2 * 3050 * index) / rate) * Math.sin((Math.PI * index) / long) ** 2 * (0.7 + scrape * 0.15)
+  }
+  return samples
+}
 
 /** Wind, water and what lives there. Everything is noise and simple tones, shaped. */
-export function createOutdoors(context: AudioContext, out: AudioNode, instruments: Instruments): Outdoors {
-  const levels = {} as Record<Kind, GainNode>
-  const activeLoops = new Map<Kind, () => void>()
-  const stopTimers = new Map<Kind, ReturnType<typeof setTimeout>>()
-  let current = SILENCE
-  let singDue = 0
-  let gustDue = 0
+export function createOutdoors(context: AudioContext, out: AudioNode, instruments: Instruments, sounding: Sounding): Outdoors {
+  const level = (): GainNode => { const gain = context.createGain(); gain.gain.value = 0; gain.connect(out); return gain }
+  const levels: Record<Kind, GainNode> = { wind: level(), water: level(), sea: level(), crickets: level() }
+  /** When each is to be heard next, for as long as it is around. */
+  const due = new Map<Passing, number>()
 
-  const filtered = (type: BiquadFilterType, frequency: number, sharp: number, into: AudioNode) => {
-    const filter = context.createBiquadFilter()
-    filter.type = type; filter.frequency.value = frequency; filter.Q.value = sharp
-    filter.connect(into)
-    return filter
-  }
-  const running = (buffer: AudioBuffer, rate: number, into: readonly AudioNode[]) => {
+  // --- What runs without end ---
+  let stopRunning: (() => void) | null = null
+  let stopping: ReturnType<typeof setTimeout> | null = null
+  function run(): void {
+    if (stopping !== null) { clearTimeout(stopping); stopping = null }
+    if (stopRunning) return
     const source = context.createBufferSource()
-    source.buffer = buffer; source.loop = true; source.playbackRate.value = rate
-    for (const node of into) source.connect(node)
-    source.start(0, Math.random() * buffer.duration)
-    return () => {
-      try { source.stop() } catch { /* already stopped */ }
-      source.disconnect()
-      for (const node of into) node.disconnect()
-    }
+    source.buffer = instruments.keep('brook', () => brook(context.sampleRate)); source.loop = true
+    source.connect(levels.water)
+    sounding.play(source, context.currentTime, { from: Math.random() * BROOK_S, done: () => source.disconnect() })
+    stopRunning = () => source.stop()
   }
-  const level = (kind: Kind) => { const gain = context.createGain(); gain.gain.value = 0; gain.connect(out); levels[kind] = gain; return gain }
+  function runDry(): void {
+    if (!stopRunning || stopping !== null) return
+    stopping = setTimeout(() => { stopping = null; stopRunning?.(); stopRunning = null }, FADE_STOP_MS)
+  }
 
-  const gusts = context.createGain()
-  gusts.gain.value = 0.7
-  gusts.connect(level('wind'))
-  const water = level('water')
-  const sea = level('sea')
-  const crickets = level('crickets')
+  const aside = (into: AudioNode, side: number): AudioNode & { pan?: AudioParam } => {
+    if (!('createStereoPanner' in context)) return into
+    const place = context.createStereoPanner()
+    place.pan.value = side; place.connect(into)
+    return place
+  }
 
-  function startLoop(kind: Kind): void {
-    const pendingStop = stopTimers.get(kind)
-    if (pendingStop !== undefined) { clearTimeout(pendingStop); stopTimers.delete(kind) }
-    if (activeLoops.has(kind)) return
-    if (kind === 'wind') {
-      const filter = filtered('bandpass', 420, 0.5, gusts)
-      activeLoops.set(kind, running(instruments.hiss(), 0.7, [filter]))
-      return
-    }
-    if (kind === 'water') {
-      const high = filtered('bandpass', 1500, 0.8, water)
-      const low = filtered('bandpass', 520, 1.4, water)
-      activeLoops.set(kind, running(instruments.hiss(), 1, [high, low]))
-      return
-    }
-    if (kind === 'sea') {
-      // Waves come in and go out about every nine seconds.
-      const waves = context.createGain()
-      waves.gain.value = 0.5
-      waves.connect(sea)
-      const tide = context.createOscillator()
-      const pull = context.createGain()
-      tide.frequency.value = 0.11; pull.gain.value = 0.42
-      tide.connect(pull).connect(waves.gain); tide.start()
-      const low = filtered('lowpass', 520, 0.3, waves)
-      const stopNoise = running(instruments.hiss(), 0.5, [low])
-      activeLoops.set(kind, () => {
-        stopNoise()
-        try { tide.stop() } catch { /* already stopped */ }
-        tide.disconnect(); pull.disconnect(); waves.disconnect()
-      })
-      return
-    }
-    const cricketBuffer = instruments.keep('crickets', () => {
-      const { sampleRate } = context
-      const samples = new Float32Array(Math.floor(sampleRate * 2.6))
-      // Three short scrapes, a pause, and somebody farther off who answers.
-      for (const [from, tone, loud] of [[0.1, 4350, 1], [0.95, 4350, 0.9], [1.35, 4710, 0.4], [2.1, 4350, 1]]) for (let scrape = 0; scrape < 3; scrape += 1) {
-        const start = Math.floor((from + scrape * 0.052) * sampleRate)
-        const long = Math.floor(0.034 * sampleRate)
-        for (let index = 0; index < long; index += 1) samples[start + index] += Math.sin((2 * Math.PI * tone * index) / sampleRate) * Math.sin((Math.PI * index) / long) ** 2 * loud
-      }
-      return samples
-    })
+  /** Air or water that swells and goes back: noise so dark that nothing of it hisses, a little brighter the stronger it is. */
+  function swell(into: AudioNode, at: number, { long, rise, dark, bright, loud }: { long: number; rise: number; dark: number; bright: number; loud: number }): void {
     const source = context.createBufferSource()
-    source.buffer = cricketBuffer; source.loop = true; source.playbackRate.value = 1
-    source.connect(crickets)
-    source.start(0, Math.random() * cricketBuffer.duration)
-    activeLoops.set(kind, () => {
-      try { source.stop() } catch { /* already stopped */ }
-      source.disconnect()
-    })
-  }
-
-  function scheduleStopLoop(kind: Kind): void {
-    if (!activeLoops.has(kind) || stopTimers.has(kind)) return
-    const timer = setTimeout(() => {
-      stopTimers.delete(kind)
-      if (current[kind] > 0) return
-      const stop = activeLoops.get(kind)
-      if (stop) { activeLoops.delete(kind); stop() }
-    }, FADE_STOP_MS)
-    stopTimers.set(kind, timer)
+    source.buffer = instruments.hiss(); source.loop = true
+    const top = at + long * rise
+    let end: AudioNode = source
+    // Once is not enough: through a single filter the top of it still comes as a hiss.
+    for (let twice = 0; twice < 2; twice += 1) {
+      const filter = context.createBiquadFilter()
+      filter.type = 'lowpass'; filter.Q.value = -3
+      filter.frequency.setValueAtTime(dark, at)
+      filter.frequency.linearRampToValueAtTime(bright, top)
+      filter.frequency.setTargetAtTime(dark, top, long * 0.25)
+      end = end.connect(filter)
+    }
+    const gain = context.createGain()
+    gain.gain.setValueAtTime(0, at)
+    gain.gain.linearRampToValueAtTime(loud * 0.28, at + long * rise * 0.55)
+    gain.gain.linearRampToValueAtTime(loud, top)
+    gain.gain.setTargetAtTime(0, top, (long * (1 - rise)) / 4)
+    const from = Math.random() < 0.5 ? -0.5 : 0.5
+    const place = aside(into, from)
+    place.pan?.setValueAtTime(from, at)
+    place.pan?.linearRampToValueAtTime(-from, at + long)
+    end.connect(gain).connect(place)
+    sounding.play(source, at, { from: Math.random() * 3, until: at + long * 1.2, done: () => { gain.disconnect(); if (place !== into) place.disconnect() } })
   }
 
   /** One tone that bends from a pitch to another: the whole of a bird's language. */
@@ -134,58 +137,68 @@ export function createOutdoors(context: AudioContext, out: AudioNode, instrument
     gain.gain.linearRampToValueAtTime(loud, at + long * 0.3)
     gain.gain.linearRampToValueAtTime(0, at + long)
     tone.connect(gain).connect(into)
-    tone.onended = () => { gain.disconnect(); onDone?.() }
-    tone.start(at); tone.stop(at + long + 0.02)
+    sounding.play(tone, at, { until: at + long + 0.02, done: () => { gain.disconnect(); onDone?.() } })
+  }
+  function whistles(count: number): { into: AudioNode; far: number; done: () => void } {
+    const into = aside(out, Math.random() * 1.6 - 0.8)
+    let left = count
+    return { into, far: 0.35 + Math.random() * 0.65, done: () => { if (--left === 0 && into !== out) into.disconnect() } }
   }
 
-  function sing(kind: 'song' | 'doves', at: number): void {
-    const place = 'createStereoPanner' in context ? context.createStereoPanner() : null
-    if (place) { place.pan.value = Math.random() * 1.6 - 0.8; place.connect(out) }
-    const into = place ?? out
-    const far = 0.35 + Math.random() * 0.65
-    const finish = (count: number) => {
-      let left = count
-      return () => { if (--left === 0) place?.disconnect() }
-    }
-    if (kind === 'doves') {
+  /** What happens, and how many seconds it takes. */
+  const pass: Record<Passing, (at: number) => number> = {
+    wind: at => { const long = 4 + Math.random() * 3; swell(levels.wind, at, { long, rise: 0.45, dark: 140, bright: 300 + Math.random() * 140, loud: 0.6 + Math.random() * 0.4 }); return long },
+    sea: at => { const long = 5 + Math.random() * 2; swell(levels.sea, at, { long, rise: 0.32, dark: 200, bright: 520 + Math.random() * 200, loud: 0.6 + Math.random() * 0.4 }); return long },
+    crickets: at => {
+      const [side, tone, near] = CRICKETS[Math.floor(Math.random() * CRICKETS.length)]
+      const times = 1 + Math.floor(Math.random() * 3)
+      for (let time = 0; time < times; time += 1) {
+        const source = context.createBufferSource()
+        source.buffer = instruments.keep('chirp', () => chirp(context.sampleRate)); source.playbackRate.value = tone * (0.99 + Math.random() * 0.02)
+        const gain = context.createGain()
+        gain.gain.value = near * (0.8 + Math.random() * 0.2)
+        const place = aside(levels.crickets, side)
+        source.connect(gain).connect(place)
+        sounding.play(source, at + time * 0.62, { done: () => { gain.disconnect(); if (place !== levels.crickets) place.disconnect() } })
+      }
+      return times * 0.62
+    },
+    doves: at => {
       const low = 430 + Math.random() * 60
       const notes = [[0, 1, 0.28, 0.6], [0.36, 1.22, 0.5, 1], [0.98, 1.02, 0.34, 0.7]] as const
-      const done = finish(notes.length)
+      const { into, far, done } = whistles(notes.length)
       for (const [after, up, long, loud] of notes) whistle(at + after, low * up * 0.94, low * up, long, 0.11 * far * loud, into, done)
-      return
-    }
-    const base = 2500 + Math.random() * 1500
-    let when = at
-    const shape = 0.75 + Math.random() * 0.6
-    const count = 2 + Math.floor(Math.random() * 5)
-    const done = finish(count)
-    for (let note = 0; note < count; note += 1) {
-      const from = base * (0.86 + Math.random() * 0.3)
-      whistle(when, from, from * shape, 0.05 + Math.random() * 0.07, 0.11 * far, into, done)
-      when += 0.09 + Math.random() * 0.09
-    }
+      return 1.3
+    },
+    song: at => {
+      const base = 2500 + Math.random() * 1500
+      const shape = 0.75 + Math.random() * 0.6
+      const count = 2 + Math.floor(Math.random() * 5)
+      const { into, far, done } = whistles(count)
+      let when = at
+      for (let note = 0; note < count; note += 1) {
+        const from = base * (0.86 + Math.random() * 0.3)
+        whistle(when, from, from * shape, 0.05 + Math.random() * 0.07, 0.09 * far, into, done)
+        when += 0.09 + Math.random() * 0.09
+      }
+      return when - at
+    },
   }
 
   return {
-    set(next) {
-      current = next
-      for (const kind of Object.keys(FULL) as Kind[]) {
-        const target = FULL[kind] * next[kind]
-        if (target > 0) startLoop(kind)
-        else scheduleStopLoop(kind)
-        levels[kind].gain.setTargetAtTime(target, context.currentTime, 0.5)
-      }
+    set(next, now) {
+      const around = new Set<Passing>([...(['wind', 'sea', 'crickets'] as const).filter(kind => next[kind] > 0), ...(next.birds ? [next.birds] : [])])
+      for (const kind of due.keys()) if (!around.has(kind)) due.delete(kind)
+      // Whoever comes has a moment of quiet first.
+      for (const kind of around) if (!due.has(kind)) due.set(kind, now + QUIET[kind][0] * (0.3 + Math.random() * 0.7))
+      for (const kind of Object.keys(FULL) as Kind[]) levels[kind].gain.setTargetAtTime(FULL[kind] * next[kind], context.currentTime, 0.5)
+      if (next.water > 0) run(); else runDry()
     },
-    tend() {
-      const now = context.currentTime
-      if (current.wind > 0 && now > gustDue) {
-        const long = 2.5 + Math.random() * 4
-        gusts.gain.setTargetAtTime(0.35 + Math.random() * 0.65, now, long / 3)
-        gustDue = now + long
-      }
-      if (current.birds && now > singDue) {
-        if (singDue > 0) sing(current.birds, now + 0.05)
-        singDue = now + (current.birds === 'doves' ? 7 : 2.4) + Math.random() * (current.birds === 'doves' ? 12 : 6)
+    due: () => Math.min(...due.values()),
+    tend(now) {
+      for (const [kind, at] of due) if (now >= at) {
+        const [least, more] = QUIET[kind]
+        due.set(kind, now + pass[kind](context.currentTime + 0.05) + least + Math.random() * more)
       }
     },
   }

@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bengali-skills-2026-12-26
+language: bengali
+skill_id: feelings_viewpoints
+guidance: >-
+  Evaluate wishes, preferences, emotion, judgment and agreement as Bengali expresses them. আমি শিখতে
+  চাই puts the wish at the end, after a verb in -তে. আমার চা ভালো লাগে takes the person in the
+  genitive; আমি চা ভালো লাগে alone fails as this construction. আমি খুশি names a feeling, and আমার
+  মনে হয় introduces a judgment. একমত নই denies agreement, while বুঝেছি only acknowledges
+  understanding. চা can answer a question about which drink is preferred, but naming the drink
+  without that question expresses no liking. Keep a wish apart from a promise to act.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Bengali, with original examples, informed by the cited source;
+    no independent linguistic review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

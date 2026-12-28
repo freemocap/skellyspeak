@@ -1,7 +1,10 @@
+import { voiceSpeed } from '../../domain/language/voice-speed'
 import type { RunGuideAction } from '../../components/learning/GuideActions'
 import { ErrorNotice } from '../../components/feedback/ErrorNotice'
 import { ConversationErrorScope } from './reading/ConversationErrorScope'
 import { ConversationReadingProvider } from './reading/ConversationReadingProvider'
+import { useLookedUp } from './reading/useLookedUp'
+import { LookingUpContext } from '../../components/reading/looking-up'
 import { interruptSpeech } from '../../platform/audio/speech'
 import { ConversationDirectionSettings } from './session/ConversationDirectionSettings'
 import type { CoachControl, ConversationStartConfig } from '../../generated/contracts'
@@ -20,14 +23,17 @@ import { PersonaProfileDialog } from './partners/PersonaProfileDialog'
 import { DifficultySelect } from '../../components/controls/DifficultySelect'
 import { ConversationHeader, type DifficultyPlace } from './session/ConversationHeader'
 import { ConversationSettings } from './session/ConversationSettings'
+import { VoiceSpeed } from '../../components/controls/VoiceSpeed'
 import { ToolbarIcon } from '../../components/controls/ToolbarIcon'
 import { NewPersonaDialog } from './partners/NewPersonaDialog'
 import { PersonaPicker } from './partners/PersonaPicker'
 import { useConversationDetails } from './session/useConversationDetails'
 import { AnswerComposer } from './composer/ways/AnswerComposer'
 import { AnswerSwitch } from './composer/ways/AnswerSwitch'
-import type { WaysPay } from './composer/ways/AnswerSwitch'
+import { HelpSwitches } from './composer/HelpSwitches'
 import { useAnswering } from './composer/ways/useAnswering'
+import type { TakeLine } from '../../domain/conversation/answer-ways'
+import { ShownHelp, useLineHelpStore, useShownHelp } from '../../state/settings/line-help'
 import { WaysOffered } from './composer/ways/WaysOffered'
 import { ErrorDetails } from '../../components/feedback/ErrorDetails'
 import { RequestFailure } from './messages/RequestFailure'
@@ -43,9 +49,10 @@ import { AiStatus } from './composer/AiStatus'
 import { TurnReplyHelp } from './composer/TurnReplyHelp'
 import { useSkillNavigationStore } from '../../state/navigation/skill-navigation'
 import { aiTraySlot } from '../../state/navigation/ai-tray'
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { openOverlay } from '../../domain/input/back'
-import { conversationRevision, createContact as createContactRequest, executeAction, readWorkspace, nativeError } from '../../platform/ipc/workspace'
+import { createContact as createContactRequest, executeAction, executeFor, readWorkspace, nativeError } from '../../platform/ipc/workspace'
+import { whenQuiet } from '../../platform/ipc/when-quiet'
 import type { Settings, StoredTurn } from '../../types'
 import type { PersonaDetails } from '../../generated/contracts'
 import type { TalkMoment } from '../../domain/world/talk'
@@ -73,7 +80,8 @@ import { MicrophoneSelector } from '../../components/media/MicrophoneSelector'
 import { MicrophoneCheck } from '../../components/media/MicrophoneCheck'
 import { MicrophoneFailure } from '../../components/media/MicrophoneFailure'
 import { EditFeedback } from './coaching/EditFeedback'
-import { TurnView, type TurnShape } from './messages/TurnView'
+import { ConversationTurn, type TurnActions } from './messages/ConversationTurn'
+import type { TurnShape } from './messages/TurnView'
 import { DetailDialog } from '../../components/dialogs/DetailDialog'
 import { AnalysisContent } from './reading/AnalysisContent'
 import { PartnerMessageAnalysis } from './reading/PartnerMessageAnalysis'
@@ -94,6 +102,10 @@ import { needsProviderSetup } from '../../domain/access/providers'
 /// conversation/message styles and the --chat-stripe-* tokens in tokens.css.
 const CHAT_STRIPES = 5
 
+/** How long the steps after an answer have to rest before the village is read again, and how long that waits at most. */
+const WORLD_REST_MS = 300
+const WORLD_LATEST_MS = 1200
+
 /** What the partner has said in a turn, as far as it has arrived. */
 const spokenBy = (turn: StoredTurn): string => turn.assistant?.reply || turn.execution?.nativePreview?.capture?.text || ''
 
@@ -107,7 +119,6 @@ export default function ConversationPage({
   historyOpen = false,
   onHistoryOpenChange,
   onOpenSettings,
-  onNewChatReady,
   onSkillStartReady,
   onGuideActionReady,
   onOpenChatReady,
@@ -115,28 +126,37 @@ export default function ConversationPage({
   onWriteReady,
   layout = 'page',
   head,
+  scene,
+  news,
   aside,
+  lines,
+  ideas,
   overture,
   onMoment,
   onRestart,
-  pays = null,
 }: {
   active: boolean
   /// `visit` is the window a conversation with a villager is held in, over their village:
   /// only the conversation and the recorder, with `head` above them, which finds a place for
-  /// the chat's own tools, and `aside`, what the learner could say next, between them.
+  /// the chat's own tools. `scene` begins what is said, `news` ends it, `aside` lies between it
+  /// and the answer, and `lines` is what the learner could say next, above the answer.
   /// `overture` is what they are about to say, where that is written already: it can be read
   /// before there is any AI to talk with.
   layout?: 'page' | 'visit' | 'visit-roomy'
   head?: (tools: ReactNode) => ReactNode
+  scene?: ReactNode
+  news?: ReactNode
   aside?: ReactNode
+  lines?: ReactNode
+  /// The key that unfolds them, for the row of controls under the answer, and beside it the switches
+  /// for what stands with each of them, as long as they are there.
+  ideas?: (help: ReactNode) => ReactNode
   overture?: string | null
   /// What was said last and who is doing what, for the village to show.
   onMoment?: (moment: TalkMoment) => void
   /// Archives the current villager visit and opens a fresh conversation with them.
   onRestart?: () => Promise<void>
   /// What each way to answer brings, where messages bring anything.
-  pays?: WaysPay | null
   /// The explanation-language picker, kept in the conversation settings panel.
   nativePicker: ReactNode
   mobileSurface: MobileLocation
@@ -144,7 +164,6 @@ export default function ConversationPage({
   onHistoryOpenChange?: (open: boolean) => void
   /// Open the Settings modal. It lands on the AI provider section, which is
   /// where every "configure a provider" failure is asking the learner to go.
-  onNewChatReady?: (action: (() => void) | null) => void
   onGuideActionReady?: (action: RunGuideAction | null) => void
   onSkillStartReady?: (action: ((language: string, variety: string, skillId: string, subskillId?: string | null) => Promise<void>) | null) => void
   /// Opens a chat the learner has walked into: its partner speaks first when
@@ -155,7 +174,7 @@ export default function ConversationPage({
   onPartnerChange?: (open: OpenChat) => void
   /// Puts a line that help outside the page offered into the message being written:
   /// all of it, or only its start.
-  onWriteReady?: (action: ((text: string, whole: boolean) => void) | null) => void
+  onWriteReady?: (action: TakeLine | null) => void
   onOpenSettings?: () => void
 }) {
   const tr = useI18n()
@@ -326,7 +345,6 @@ export default function ConversationPage({
   function targetLanguageLabel(id: string) { return details.directory?.languages.find(item => item.id === id)?.name ?? id }
 
   useEffect(() => {
-    logInfo('[guided] page mounted, isTauri =', isTauri)
     // A settings **save** supersedes the missing-provider banner. The revision is
     // zero until a write lands, so a first read never clears a real failure.
     if (settingsVersion > 0 && errorRef.current && needsProviderSetup(errorRef.current)) {
@@ -343,7 +361,7 @@ export default function ConversationPage({
 
   const streamTail = pendingMessage ? `sending:${pendingMessage.key}:${pendingMessage.phase}`
     : (() => { const last = turns.filter(turn => !turn.replacedBy).at(-1); return last ? `${last.id}:${last.assistant ? 'reply' : 'pending'}` : null })()
-  const streamScroll = useConversationScroll(streamRef, currentChatId, snapshot?.messages[0]?.sequence, turns, streamTail, active)
+  const streamScroll = useConversationScroll(streamRef, currentChatId, snapshot?.messages[0]?.sequence, snapshot && turns, streamTail, active)
   // New messages go to the tail; revisions stay at the message being edited.
   const jumpToLatest = useRef(streamScroll.jumpToLatest)
   jumpToLatest.current = streamScroll.jumpToLatest
@@ -354,7 +372,6 @@ export default function ConversationPage({
   const visiting = layout !== 'page'
   // The window over the village is laid out like a phone until it is wide enough for both halves.
   const isMobile = visiting ? layout === 'visit' : tier !== 'full'
-  const compact = visiting && isMobile
   const turnTo = useCallback((surface: MobileLocation) => {
     const navigation = useNavigationStore.getState()
     if (visiting) navigation.turnTo(surface); else navigation.openConversation(surface)
@@ -431,10 +448,12 @@ export default function ConversationPage({
   /** Sends `text` as a new message, or as a revision of `editing`. It holds its
    * place from the first moment; a new message's text moves out of the draft
    * into its bubble, and if it is rejected the bubble keeps it with Retry. */
-  async function submitText(text: string, provenance: InputEvidence, revision?: number,
-    recording: string | null = provenance.modality === 'speech_transcript' ? draftRecording.current : null, editing: number | null = editingTurnId, fromDraft = true) {
+  async function submitText(text: string, made: InputEvidence, revision?: number,
+    recording: string | null = made.modality === 'speech_transcript' ? draftRecording.current : null, editing: number | null = editingTurnId, fromDraft = true) {
     if (acceptingSend.current) return
     acceptingSend.current = true
+    // What somebody had to look up before they answered. Putting an earlier message right answers nothing new.
+    const provenance = editing === null ? { ...looked.found(), ...made } : made
     const submittedChatId = currentChatId
     const submittedRecording = recording
     const edited = editing !== null ? turns.find(item => item.id === editing) : undefined
@@ -461,9 +480,8 @@ export default function ConversationPage({
         editedSource = turn.turnId
       } else if (snapshot && !snapshot.opening && turns.length === 0) {
         if (!startConfiguration) throw new Error('Conversation settings are unavailable.')
-        const latest = await readWorkspace()
-        if (selectedChatRef.current !== submittedChatId) return
-        acceptedTurnId = (await executeAction(latest, { kind: 'startConversation', conversationId: snapshot.conversationId, configuration: startConfiguration, message: text, input: provenance, expectedRevision: conversationRevision(latest, snapshot.conversationId) })).entityId
+        const { conversationId } = snapshot
+        acceptedTurnId = (await executeFor(conversationId, expectedRevision => ({ kind: 'startConversation', conversationId, configuration: startConfiguration, message: text, input: provenance, expectedRevision }), () => selectedChatRef.current === submittedChatId)).entityId
       } else acceptedTurnId = (await sendMessage(text, currentChatId, provenance)).entityId
       if (selectedChatRef.current !== submittedChatId) return
       if (submittedRecording && acceptedTurnId) {
@@ -507,6 +525,7 @@ export default function ConversationPage({
   const myTurn = pendingMessage?.text && !pendingMessage.editing ? saidTurns.length : latest(turn => turn.user !== null)
   const theirText = theirTurn < 0 ? null : spokenBy(saidTurns[theirTurn])
   const myText = myTurn < 0 ? null : saidTurns[myTurn]?.user ?? pendingMessage?.text ?? null
+  const looked = useLookedUp(visiting ? theirText : null)
   // Until the first line of somebody walked up to is on record, the chat still looks as
   // if nobody had begun it, and a message would try to begin it a second time.
   const occupied = sending || arriving
@@ -521,9 +540,8 @@ export default function ConversationPage({
     try {
       await details.beforeSend()
       if (selectedChatRef.current !== owner) throw new Error('The conversation changed before starting.')
-      const latest = await readWorkspace()
-      if (selectedChatRef.current !== owner) throw new Error('The conversation changed before starting.')
-      await executeAction(latest, { kind: 'startConversation', conversationId: reviewed.conversationId, configuration, message: null, input: null, expectedRevision: conversationRevision(latest, reviewed.conversationId) })
+      const { conversationId } = reviewed
+      await executeFor(conversationId, expectedRevision => ({ kind: 'startConversation', conversationId, configuration, message: null, input: null, expectedRevision }), () => selectedChatRef.current === owner)
     } catch (reason) {
       if (selectedChatRef.current === owner) setSending(false)
       throw reason
@@ -624,11 +642,6 @@ export default function ConversationPage({
     settings != null && languageFor(settings.target_language, settings.target_variety)?.direction === 'rtl'
 
   useEffect(() => {
-    onNewChatReady?.(settings && !sending ? () => { void startNewConversation() } : null)
-    return () => onNewChatReady?.(null)
-  }, [onNewChatReady, settings, sending, startNewConversation])
-
-  useEffect(() => {
     onOpenChatReady?.(async id => { await openChat(id); greet(id) })
     return () => onOpenChatReady?.(null)
   }, [onOpenChatReady, openChat, greet])
@@ -640,6 +653,7 @@ export default function ConversationPage({
 
   const savingReading = useSettingsStore((state) => state.savingPreference)
   const toggleSetting = useSettingsStore((state) => state.setPreference)
+  const setVoiceSpeed = useSettingsStore(state => state.setVoiceSpeed)
 
   const targetLanguage = settings ? languageFor(settings.target_language, settings.target_variety) : null
   const nativeLanguage = settings ? languageFor(settings.native_language, settings.native_variety) : null
@@ -650,14 +664,14 @@ export default function ConversationPage({
 
   const mic = useMicRecorder({
     owner: active && currentChatId ? { kind: 'conversation', id: currentChatId } : null,
-    onTranscribe: (text, result) => {
+    onTranscribe: (text, recordingId) => {
       if (text) {
-        draftRecording.current = result.inspection.recordingId
+        draftRecording.current = recordingId
         inputEvidence.current.modality = 'speech_transcript'
         const autoSend = settingsRef.current?.auto_send && (!occupied || editingTurnId !== null)
         inputEvidence.current.recording_ids = autoSend
-          ? [result.inspection.recordingId]
-          : [...new Set([...(inputEvidence.current.recording_ids ?? []), result.inspection.recordingId])]
+          ? [recordingId]
+          : [...new Set([...(inputEvidence.current.recording_ids ?? []), recordingId])]
         if (autoSend) {
           logInfo('[mic] auto-send enabled — sending transcription')
           void sendRef.current(text)
@@ -689,7 +703,7 @@ export default function ConversationPage({
     else pending.release(take.recordingId, 'transcribing')
   }, [takeKey])
   const takeFailed = take?.state === 'failed' ? take : null
-  const speech = useMessageSpeech(snapshot, currentChatId, Boolean(settings?.auto_speak), active, settings?.tts_rate ?? 1, (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000, mic.recording || mic.transcribing)
+  const speech = useMessageSpeech(snapshot, currentChatId, Boolean(settings?.auto_speak), active, voiceSpeed(settings), (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000, mic.recording || mic.transcribing)
   stopSpeechRef.current = () => { speech.stop(); interruptSpeech() }
   const doing = mic.recording ? 'recording' : speech.phase === 'playing' ? 'speaking' : unanswerable ? null : occupied || pendingReply || mic.transcribing ? 'thinking' : answering.puzzled ? 'puzzled' : null
   useEffect(() => {
@@ -699,9 +713,12 @@ export default function ConversationPage({
   const settledWorldRevision = snapshot && snapshot.turns.some(turn => turn.state === 'succeeded') && !snapshot.turns.some(turn => turn.state === 'pending')
     ? snapshot.revision
     : null
-  useEffect(() => {
-    if (visiting && settledWorldRevision !== null) void useWorldStore.getState().refresh()
-  }, [visiting, settledWorldRevision])
+  const [worldSoon] = useState(() => whenQuiet(() => { void useWorldStore.getState().refresh() }, WORLD_REST_MS, WORLD_LATEST_MS))
+  // What the answer itself was good for is seen at once. What comes of it later comes in steps, and is read once they rest.
+  const settledTurns = settledWorldRevision === null ? 0 : snapshot!.turns.filter(turn => turn.state === 'succeeded').length
+  useEffect(() => { if (visiting && settledTurns) void useWorldStore.getState().refresh() }, [visiting, settledTurns])
+  useEffect(() => { if (visiting && settledWorldRevision !== null) worldSoon.ask() }, [visiting, settledWorldRevision, worldSoon])
+  useEffect(() => () => worldSoon.stop(), [worldSoon])
   const toggleMic = () => { stopSpeechRef.current(); void mic.toggleMic() }
   // Tap or Hold: in Hold the microphone records while the pad is held down.
   const [voiceMode, setVoiceMode] = useState<'tap' | 'hold'>('tap')
@@ -721,9 +738,9 @@ export default function ConversationPage({
     })
   }
   toggleMicRef.current = toggleMic
-  // The recording panel keeps the height the learner drags it to; the stream takes the rest.
-  const [voiceHeight, setVoiceHeight] = useStoredSize('chat-voice')
-  // Opened reply help keeps a dragged height too, so the learner decides how much it takes.
+  const [recordingSettings, setRecordingSettings] = useState(false)
+  // Opened reply help keeps the height it is dragged to, so the learner decides how much it takes.
+  const [helpPlace, setHelpPlace] = useState<HTMLElement | null>(null)
   const [replyHelpHeight, setReplyHelpHeight] = useStoredSize('reply-help')
   const uiDirection = useUiDirection()
   const recorder = useRecorderLayout('chat', uiDirection)
@@ -755,13 +772,13 @@ export default function ConversationPage({
   const inspectLatest = () => useNavigationStore.getState().inspectAi({ conversationId: snapshot?.conversationId ?? null, turnId: latestTurn?.turnId ?? null, operationKind: null })
   const replyHelp = (turn = latestTurn, inline = false) => (
     <ConversationErrorScope conversationId={snapshot?.conversationId} turn={turn?.execution}>
-      <TurnReplyHelp inline={inline} turn={turn} conversationId={snapshot?.conversationId} onAsk={askCoach} busy={sending}
+      <TurnReplyHelp inline={inline} place={inline ? null : helpPlace} turn={turn} conversationId={snapshot?.conversationId} onAsk={askCoach} busy={sending}
         onUse={answering.use} />
     </ConversationErrorScope>
   )
   // A new conversation's voice panel suggests the authored greeting to say.
   const greeting = turns.length === 0 && snapshot && !snapshot.opening ? snapshot.starterGreeting : null
-  const greetingPrompt = greeting ? tr.rich('Say {greeting} to start', { greeting: <>
+  const greetingPrompt = greeting ? tr.rich('Say {greeting}', { greeting: <>
     <b className="target-word" lang={targetLanguage?.languageTag}><bdi dir={rtl ? 'rtl' : 'ltr'}>{greeting.text}</bdi></b>
     {greeting.romanized && <> (<bdi dir="ltr">{greeting.romanized}</bdi>)</>}
   </> }) : undefined
@@ -775,17 +792,29 @@ export default function ConversationPage({
   const traySlot = <div className="ai-tray-slot" ref={active && !coachCovers ? aiTraySlot : undefined} />
   const coachButton = <button type="button" className="chat-coach" aria-label={tr("Coach")} aria-expanded={coachCovers} onClick={() => openCoach()}>
     <ToolbarIcon name="idea" size={15} /><span>{tr("Coach")}</span></button>
-  const answerSwitch = <AnswerSwitch here={{ ...answering.here, way: answering.way }} saying={answering.saying} pays={pays} small={isMobile} disabled={mic.recording || mic.transcribing || mic.starting} onChoose={answering.choose} />
+  const answerSwitch = <AnswerSwitch here={{ ...answering.here, way: answering.way }} saying={answering.saying} small={isMobile} disabled={mic.recording || mic.transcribing || mic.starting} onChoose={answering.choose} />
   // On the very first level everything says what it means.
-  const easy = details.conversation?.settings.difficulty === 'absolute_zero'
+  // Whoever is at the beginning gets every help with what they can say, until they turn it off.
+  const beginning = ['absolute_zero', 'beginner'].includes(details.conversation?.settings.difficulty ?? '')
+  const shownHelp = useShownHelp({ meanings: beginning, sounds: showRomanization && (beginning || settings?.always_romanize === true) })
+  const helpSwitches = <HelpSwitches shown={shownHelp} onShow={useLineHelpStore.getState().show} letters={showRomanization} />
   const microphoneBusy = !settings || mic.starting || mic.recording || mic.transcribing
+  const { way } = answering
+  // The switches for what stands with a line are there as long as there are lines: one to read aloud, those the answer is
+  // made of, or those that were unfolded. While what was heard waits to be sent, there are none.
+  const waits = way === 'said' && !mic.recording && input.length > 0
+  const help = waits ? null : way === 'said' && answering.offered !== null ? helpSwitches : way === 'picked' ? <>{ideas?.(null)}{helpSwitches}</> : ideas?.(helpSwitches)
+  // One thin row for everything else. On a phone the help makes room for what the AI is at, which nobody needs it for.
+  const working = isMobile && doing === 'thinking'
+  // Words to build with bring ideas of their own, which are behind the same key.
+  const controls = (own?: ReactNode) => <>{answerSwitch}{!working && (way === 'built' ? <>{own ?? ideas?.(null)}{helpSwitches}</> : <>{help}{own}</>)}{composerActivity}
+    {isMobile && <span className="composer-more">{replyHelp()}{coachButton}</span>}</>
   const chatComposer = (
-        <div className="composer" data-editing={editingTurnId !== null ? "" : undefined} ref={composer}
-          data-voice-sized={voiceHeight === null ? undefined : ""} style={voiceHeight === null ? undefined : { '--chat-voice-height': `${Math.round(voiceHeight)}px` } as CSSProperties}>
+        <div className="composer" data-editing={editingTurnId !== null ? "" : undefined} ref={composer}>
           {editingTurnId !== null && (
             <div className="edit-banner">
               <ToolbarIcon name="edit" size={15} />
-              <strong>{acceptedEditSource ? tr("Edit saved — updating conversation…") : tr("Fix your message")}</strong>
+              <strong>{acceptedEditSource ? tr("Edit saved. Updating…") : tr("Fix your message")}</strong>
               {!acceptedEditSource && editingTurn?.user != null && <span className="edit-banner-changes">{editChanges === 0
                 ? tr("Sending replaces your message") : tr("Changes from your original", { count: editChanges })}</span>}
               <button type="button" disabled={acceptedEditSource !== null} onClick={cancelEdit}>
@@ -793,33 +822,28 @@ export default function ConversationPage({
             </div>
           )}
           {editingTurn && !acceptedEditSource && <EditFeedback onControl={editingTurn.turnId ? control => coachControl(editingTurn.turnId!, control) : undefined} key={editingTurn.id} decision={editingTurn.coachDecision} feedback={editingTurn.coach} error={editingTurn.coachError} reviewing={reviewing.has(editingTurn.id)} />}
-          {!isMobile && <div className="composer-head">{composerActivity}{answerSwitch}</div>}
           {/* A failed take offers Retry, which sends its audio again; its message's
               bubble shows it when Auto-send had sent it. */}
           {mic.failure != null && !(takeFailed && pendingMessage?.key === takeFailed.recordingId) && <MicrophoneFailure failure={mic.failure} busy={mic.recording || mic.transcribing || signingIn}
             onRetry={takeFailed ? () => mic.retry(takeFailed.recordingId) : undefined} onRecordAgain={toggleMic} onSignIn={() => void startHostedSignIn()}
             onUseDefault={() => void useSettingsStore.getState().update(current => ({ ...current, microphone_device_id: null }), 'Changing microphone').then(() => toggleMicRef.current())} />}
-          {/* Stacked, one row above the answer holds reply help, the status line and
-              the coach, instead of a row each. */}
-          {compact && traySlot}
-          {isMobile && !visiting && <div className="composer-assist" data-help-sized={replyHelpHeight === null ? undefined : ''}
+          {/* Help that is open lies over the whole width, above the answer. Its top edge is a grip. */}
+          <div className="composer-help" ref={setHelpPlace} data-sized={replyHelpHeight === null ? undefined : ''}
             style={replyHelpHeight === null ? undefined : { '--reply-help-height': `${Math.round(replyHelpHeight)}px` } as CSSProperties}>
-            {/* Opened reply help's top edge; the handle hides while help is folded. */}
             <ResizeHandle className="reply-help-resize" label={tr("Resize the reply help panel")} axis="y" grow={-1} size={replyHelpHeight}
               min={120} max={Math.round(window.innerHeight * 0.8)} onResize={setReplyHelpHeight}
-              measure={() => composer.current?.querySelector('.composer-assist .reply-help')?.getBoundingClientRect().height ?? 0} />
-            {/* The AI View's tray rises here, right above the pill that opens it,
-                while this conversation shows and the coach does not cover it. */}
-            {replyHelp()}{traySlot}{composerActivity}{coachButton}{answerSwitch}</div>}
-          {/* The divider is the recording panel's own top edge; everything above it
-              stays with the conversation. */}
-          <ResizeHandle className="composer-voice-resize" label={tr("Resize the recording panel")} axis="y" grow={-1} size={voiceHeight} min={150} max={640}
-            measure={() => composer.current?.querySelector('.composer-voice')?.getBoundingClientRect().height ?? 0} onResize={setVoiceHeight} />
-          <AnswerComposer answering={answering} active={active} busy={occupied} pays={pays}
+              measure={() => composer.current?.querySelector('.composer-help .reply-help')?.getBoundingClientRect().height ?? 0} />
+          </div>
+          {/* The AI View's tray rises here, right above the pill that opens it, while this conversation
+              shows and the coach does not cover it. */}
+          {isMobile && traySlot}
+          <AnswerComposer answering={answering} active={active} busy={occupied}
             message={latestTurn?.assistant?.messageId ? { id: latestTurn.assistant.messageId, lines: latestTurn.assistant.lines } : null}
-            script={{ lang: targetLanguage?.languageTag, dir: rtl ? 'rtl' : 'ltr', latin: showRomanization && (easy || settings?.always_romanize === true) }} easy={easy}
-            greeting={greeting ?? null} beside={compact && <>{answerSwitch}{composerActivity}{replyHelp()}{coachButton}</>} voice={{
-              simple: compact, prompt: greetingPrompt, stream: mic.recording ? <LiveRecording source={mic.waveSource} spectrum={mic.spectrum} time={recorder.time} /> : null,
+            script={{ lang: targetLanguage?.languageTag, dir: rtl ? 'rtl' : 'ltr' }} shown={shownHelp}
+            greeting={greeting ?? null} lead={lines} controls={controls} voice={{
+              settingsOpen: recordingSettings, onSettings: setRecordingSettings, prompt: greetingPrompt,
+              // The picture goes as soon as the message is on its way, or lies there as a draft.
+              stream: mic.starting || mic.recording || (mic.transcribing && !autoSends) ? <LiveRecording active={mic.recording} source={mic.waveSource} spectrum={mic.spectrum} time={recorder.time} /> : null,
               layout: recorder, mode: voiceMode, onMode: setVoiceMode, onHoldStart: holdStart, onHoldEnd: holdEnd, autoSend: settings?.auto_send ?? false, onAutoSend: () => void toggleSetting('auto_send'),
               microphoneSelector: <MicrophoneSelector value={settings?.microphone_device_id ?? null} disabled={microphoneBusy}
                 onChange={microphone_device_id => { void useSettingsStore.getState().update(current => ({ ...current, microphone_device_id }), 'Changing microphone') }} />,
@@ -833,65 +857,57 @@ export default function ConversationPage({
         </div>
   )
 
-  // Both surfaces share message capabilities, availability and action handlers.
-  const renderTurn = (turn: typeof activeTurns[number], onlySide?: 'user' | 'assistant') => (
-    <ConversationErrorScope key={onlySide ? `message:${onlySide}:${turn.turnId ?? turn.id}` : turn.turnId ? turnDisplayKeys.get(turn.turnId) : turn.id} conversationId={snapshot?.conversationId} turn={turn.execution}><TurnView
-      onlySide={onlySide}
-      // A visit is no place to branch off into another chat, and its bubbles are narrow.
-      onStartPhrase={visiting ? undefined : startFromPhrase}
-      turn={turn}
+  // Both surfaces share message capabilities, availability and action handlers. What a message can do stays the same
+  // object, so that a message is drawn again only when something about it has changed.
+  const handlers = useRef<TurnActions | null>(null)
+  handlers.current = {
+    startPhrase: startFromPhrase,
+    showActivity: turnId => useNavigationStore.getState().inspectAi({ conversationId: snapshot?.conversationId ?? null, turnId, operationKind: null }),
+    controlReply: async (turnId, control) => { await executeAction(await readWorkspace(), { kind: 'controlTurn', turnId, control }) },
+    retryGloss: async operationId => { await executeAction(await readWorkspace(), { kind: 'retryGloss', operationId }) },
+    askCoach, select: selectMessage, tap: onBubbleTap,
+    play: speech.resume, seek: speech.seek, stop: speech.stop,
+    expandRecording: () => setInspectionOpen(true),
+    addContext: async (turnId, note) => { await executeAction(await readWorkspace(), { kind: 'reassessFeedback', turnId, note }) },
+    retryHelp: async turnId => { await executeAction(await readWorkspace(), { kind: 'controlTurn', turnId, control: 'retry' }) },
+    coach: coachControl, edit: startEdit,
+  }
+  const [act] = useState(() => Object.fromEntries((Object.keys(handlers.current!) as (keyof TurnActions)[])
+    .map(name => [name, (...args: unknown[]) => (handlers.current![name] as (...args: unknown[]) => unknown)(...args)])) as unknown as TurnActions)
+  const quiet = mic.recording || mic.transcribing
+  const renderTurn = (turn: typeof activeTurns[number], onlySide?: 'user' | 'assistant') => {
+    const messageId = turn.assistant?.messageId, own = Boolean(messageId) && speech.messageId === messageId, retained = messageId && speech.retained?.audio.messageId === messageId ? speech.retained : null
+    return <ConversationTurn key={onlySide ? `message:${onlySide}:${turn.turnId ?? turn.id}` : turn.turnId ? turnDisplayKeys.get(turn.turnId) : turn.id}
+      turn={turn} conversationId={snapshot?.conversationId} onlySide={onlySide} visiting={visiting} native={isTauri}
       pendingEdit={pendingMessage?.editing?.id === turn.id ? pendingMessage : undefined}
-      editing={turn.id === editingTurnId}
-      onActivity={() => useNavigationStore.getState().inspectAi({ conversationId: snapshot?.conversationId ?? null, turnId: turn.turnId ?? null, operationKind: null })}
-      onReplyControl={turn.turnId ? async control => { await executeAction(await readWorkspace(), { kind: 'controlTurn', turnId: turn.turnId!, control }) } : undefined}
-      onRetryGloss={async operationId => { await executeAction(await readWorkspace(), { kind: 'retryGloss', operationId }) }}
+      editing={turn.id === editingTurnId} editable={canEdit(turn)} editDisabled={editBlocked}
       reviewing={turn.analysisState === 'pending' || reviewing.has(turn.id)}
-      onAskCoach={askCoach}
-      onSelectMessage={selectMessage}
-      selectedSide={selectedTurn?.id === turn.id && (!compact || coachCovers) ? selectedSide : undefined}
-      focused={!compact && (pinnedId ?? latestAssistantId) === turn.id}
-      ttsReady={isTauri && Boolean(turn.assistant?.messageId)}
-      speaking={Boolean(turn.assistant?.messageId && speech.messageId === turn.assistant.messageId && speech.phase === 'playing')}
-      speechError={speech.failure?.messageId === turn.assistant?.messageId ? speech.failure ?? undefined : undefined}
-      onSpeak={() => { if (turn.assistant?.messageId) speech.resume(turn.assistant.messageId) }}
-      partnerSpeech={isTauri && turn.assistant?.messageId ? {
-        retained: speech.retained?.audio.messageId === turn.assistant.messageId ? speech.retained : null,
-        time: speech.retained?.audio.messageId === turn.assistant.messageId ? speech.time : 0,
-        playing: speech.messageId === turn.assistant.messageId && speech.phase === 'playing',
-        preparing: speech.messageId === turn.assistant.messageId && (speech.phase === 'preparing' || speech.phase === 'buffering'),
-        enabled: active && !mic.recording && !mic.transcribing,
-        rate: settings?.tts_rate ?? 1, volume: (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000,
-        seek: seconds => speech.seek(turn.assistant!.messageId!, seconds), stop: speech.stop,
-        toggle: () => speech.resume(turn.assistant!.messageId!),
-      } : undefined}
-      recording={turn.id === recordingTurnId && mic.lastTranscription ? { result: mic.lastTranscription, rate: settings?.tts_rate ?? 1,
-        volume: (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000, enabled: !mic.recording && !mic.transcribing,
-        onExpand: () => setInspectionOpen(true) } : undefined}
-      rtl={rtl}
-      onBubbleTap={onBubbleTap}
-      onAddContext={turn.turnId && !turn.replacedBy ? async note => { await executeAction(await readWorkspace(), {kind:'reassessFeedback', turnId:turn.turnId!, note}) } : undefined}
-      onRetryHelp={turn.turnId ? async () => { await executeAction(await readWorkspace(), {kind:'controlTurn', turnId:turn.turnId!, control:'retry'}) } : undefined}
-      onCoachControl={turn.turnId ? async (selected, control) => {
-        if (!selected.turnId) throw new Error('Coaching source is unavailable.')
-        await coachControl(selected.turnId, control)
-      } : undefined}
-      editDisabled={editBlocked}
-      onEditUser={canEdit(turn) ? startEdit : undefined}
-    />
-    </ConversationErrorScope>
-  )
+      selectedSide={selectedTurn?.id === turn.id && (!visiting || !isMobile || coachCovers) ? selectedSide : undefined}
+      focused={!(visiting && isMobile) && (pinnedId ?? latestAssistantId) === turn.id}
+      speechError={speech.failure?.messageId === messageId ? speech.failure ?? undefined : undefined}
+      retained={retained} time={retained ? speech.time : 0} playing={own && speech.phase === 'playing'} preparing={own && (speech.phase === 'preparing' || speech.phase === 'buffering')}
+      quiet={quiet} active={active} rate={voiceSpeed(settings)} volume={(settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000}
+      recording={turn.id === recordingTurnId ? mic.lastTranscription : null}
+      rtl={rtl} act={act} />
+  }
+
+  const practised = settings?.target_language, selectedSkill = skillSelection && skillSelection.target === practised ? skillSelection.skillId : null
+  const practising = useMemo(() => ({ chatId: currentChatId, selectionVersion, selected: selectedSkill, select: (skillId: string) => { if (!practised) throw new Error('Settings are not loaded'); selectSkill({ target: practised, skillId }) } }),
+    [currentChatId, selectionVersion, selectedSkill, practised, selectSkill])
 
   // The coach: beside the conversation at full width; a full-screen modal where
   // the docked panel does not fit (compact and narrow).
+  const coachSeen = useRef(false)
+  coachSeen.current ||= active && (isMobile ? coachCovers : breakOpen)
   const coachPanel = (
       <section
         className={`break ${breakOpen || isMobile ? '' : 'collapsed'}`}
         ref={breakRef}
       >
-        {!breakOpen && !isMobile && <button type="button" className="break-head" onClick={toggleBreak} aria-expanded={false}><ToolbarIcon name="idea" size={16} /><span>{tr("Coach")}</span></button>}
+        {!breakOpen && !isMobile && <button type="button" className="break-edge" onClick={toggleBreak} aria-expanded={false}><ToolbarIcon name="idea" size={16} /><span>{tr("Coach")}</span></button>}
 
-        {/* Private coaching and message assessment. */}
-        {currentChatId && <CoachAnalysisPanel
+        {/* Private coaching and message assessment, from when somebody first looks. */}
+        {currentChatId && coachSeen.current && <CoachAnalysisPanel
           targetLanguageName={targetLanguage ? translatedName(tr.locale, targetLanguage.name) : ''}
           key={`${currentChatId}:${settings?.target_language}:${settings?.native_language}:${threadReload}`}
           coachingContent={<>{selectedTurn && renderTurn(selectedTurn, selectedSide)}{selectedTurn && selectedSide === 'assistant' ? <AnalysisContent showMessages={false} replyHelp={replyHelp(selectedTurn, true)} partnerOnly requestOnOpen={false} key={selectedTurn.turnId} turn={selectedTurn} conversationId={snapshot?.conversationId} onAsk={askCoach} nativeLanguageName={nativeLanguageName} showRomanization={showRomanization} rtl={rtl} /> : <>
@@ -920,7 +936,7 @@ export default function ConversationPage({
   // The difficulty select sits beside the partner whenever the header has room
   // for it. The header measures its own room and says when the select has to
   // lead the settings sheet instead; it is never wrapped onto a second row.
-  const difficultyControl = details.conversation && <DifficultySelect value={!snapshot?.opening && startConfiguration ? startConfiguration.difficulty : details.conversation.settings.difficulty} saving={details.saving} onChange={async difficulty => { if (!snapshot?.opening && startConfiguration && currentChatId) setStartDraft({ id: currentChatId, value: { ...startConfiguration, difficulty } }); else { await details.saveDifficulty(difficulty); if (visiting) void useWorldStore.getState().refresh() } }} />
+  const difficultyControl = !visiting && details.conversation && <DifficultySelect value={!snapshot?.opening && startConfiguration ? startConfiguration.difficulty : details.conversation.settings.difficulty} saving={details.saving} onChange={async difficulty => { if (!snapshot?.opening && startConfiguration && currentChatId) setStartDraft({ id: currentChatId, value: { ...startConfiguration, difficulty } }); else await details.saveDifficulty(difficulty) }} />
 
   const restartConversation = useCallback(async () => {
     if (!onRestart || restarting) return
@@ -930,19 +946,21 @@ export default function ConversationPage({
     catch (cause) { reportFault('Restarting conversation', nativeError(cause)) }
     finally { setRestarting(false) }
   }, [onRestart, restarting])
+  const cannotRestart = sending || pendingReply || restarting || !currentChatId
   const restartButton = visiting && onRestart && (
     <button type="button" className="world-button icon talk-restart" aria-label={tr('Restart conversation')} title={tr('Restart conversation')}
-      disabled={sending || pendingReply || restarting || !currentChatId} onClick={() => void restartConversation()}>
+      disabled={cannotRestart} onClick={() => void restartConversation()}>
       <ToolbarIcon name="reload" size={15} />
     </button>
   )
 
-  const conversationSettings = <ConversationSettings summary={settings?.auto_speak ? tr("Reading aloud") : undefined} open={settingsOpen} onOpenChange={setSettingsOpen} settings={settings} saving={savingReading} onToggle={toggleSetting}
-    nativePicker={nativePicker} ways={<WaysOffered />} difficulty={(visiting ? compact : difficultyPlace === 'settings') ? difficultyControl : undefined} showRomanization={showRomanization} exportDisabled={!currentChatId} onExport={() => setExportOpen(true)}
+  const conversationSettings = <ConversationSettings visiting={visiting} summary={settings?.auto_speak ? tr("Reading aloud") : undefined} open={settingsOpen} onOpenChange={setSettingsOpen} settings={settings} saving={savingReading} onToggle={toggleSetting}
+    speed={settings && <VoiceSpeed label={tr('Voice speed in {language}', { language: targetLanguageLabel(settings.target_language) })} speed={voiceSpeed(settings)} disabled={savingReading} className="chat-language-picker" onChange={speed => void setVoiceSpeed(settings.target_language, speed)} />}
+    nativePicker={nativePicker} ways={<WaysOffered />} difficulty={difficultyPlace === 'settings' && difficultyControl ? difficultyControl : undefined} restart={isMobile && restartButton ? { disabled: cannotRestart, run: () => void restartConversation() } : undefined} microphone={isMobile && answering.way === 'said' ? () => setRecordingSettings(true) : undefined} showRomanization={showRomanization} exportDisabled={!currentChatId} onExport={() => setExportOpen(true)}
     promptControls={!visiting && snapshot?.opening && details.conversation && <ConversationDirectionSettings conversationId={snapshot.conversationId} topics={snapshot.topicChoices} direction={details.conversation.settings.direction} />} />
 
   return (
-    <ConversationReadingProvider snapshot={snapshot} conversation={details.conversation}><AskCoachContext value={askCoach}><ReadingPreferencesProvider settings={settings}><RewardPresentationProvider enabled={settings?.xp_effects !== false} chatId={currentChatId} active={active}><PracticeContext value={{ chatId: currentChatId, selectionVersion, selected: skillSelection && skillSelection.target === settings?.target_language ? skillSelection.skillId : null, select: skillId => { if (!settings) throw new Error('Settings are not loaded'); selectSkill({ target: settings.target_language, skillId }) } }}>
+    <ConversationReadingProvider snapshot={snapshot} conversation={details.conversation}><ShownHelp value={shownHelp}><LookingUpContext value={visiting ? looked.lookingUp : null}><AskCoachContext value={act.askCoach}><ReadingPreferencesProvider settings={settings}><RewardPresentationProvider enabled={settings?.xp_effects !== false} chatId={currentChatId} active={active}><PracticeContext value={practising}>
     <div className="guided-workspace">
     <div
       ref={workspace}
@@ -961,7 +979,7 @@ export default function ConversationPage({
       />
       {/* ── Chat half (paper) ─────────────────────────────────────────── */}
       <section className="chat" data-stripe={Array.from(currentChatId ?? '').reduce((sum, char) => sum + char.charCodeAt(0), 0) % CHAT_STRIPES}>
-        {visiting ? <div className="talk-head">{head?.(<>{difficultyControl}{restartButton}{conversationSettings}</>)}</div> : <ConversationHeader leading={<button type="button" className="chat-conversations" aria-label={tr("Conversations")} title={tr("Conversations")}
+        {visiting ? <div className="talk-head">{head?.(<>{!isMobile && restartButton}{conversationSettings}</>)}</div> : <ConversationHeader leading={<button type="button" className="chat-conversations" aria-label={tr("Conversations")} title={tr("Conversations")}
             aria-expanded={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}><ToolbarIcon name="menu" size={17} /></button>}
           persona={<PersonaPicker choices={contactChoices} currentId={activeContactId} open={partnerMenuOpen} onOpenChange={setPartnerMenuOpen}
           busy={creatingConversation} onSelect={id => { void chooseContact(id) }} onEdit={() => setEditingPersonaId(details.persona?.id ?? null)} onCreate={() => setNewPersonaOpen(true)} />} error={details.error}
@@ -974,6 +992,7 @@ export default function ConversationPage({
         </ConversationHeader>}
         <SkillRewards chatId={currentChatId} active={active} />
         <div className="stream" data-editing={editingTurnId !== null ? '' : undefined} ref={streamRef} onScroll={streamScroll.onScroll}>
+          {visiting && scene}
           {readError && <ErrorNotice as="div" error={readError}><p>{tr("Conversation updates stopped.")} {readError}</p><button type="button" onClick={retryRead}>{tr("Retry reading conversation")}</button></ErrorNotice>}
           {snapshot?.hasOlder && <button type="button" disabled={loadingOlder} onClick={() => void loadOlder()}>{loadingOlder ? tr("Loading older messages…") : tr("Load older messages")}</button>}
           {olderError && <ErrorNotice as="p" error={olderError}>{olderError}</ErrorNotice>}
@@ -985,9 +1004,10 @@ export default function ConversationPage({
             snapshot && (snapshot.opening || arriving ? <OpeningStatus snapshot={snapshot} starting={arriving} onActivity={() => useNavigationStore.getState().showOverlay('activity')} /> : startConfiguration && <ConversationStart conversationId={snapshot.conversationId} value={startConfiguration} onChange={value => setStartDraft({ id: snapshot.conversationId, value })} partnerSymbol={contactChoices.find(choice => choice.id === activeContactId)?.symbol} partnerName={details.persona ? personaName(details.persona.details) : undefined} key={snapshot.conversationId} topics={snapshot.topicChoices} busy={sending || pendingReply} onStart={startConversation} targetTag={targetLanguage?.languageTag ?? undefined} targetDir={rtl ? 'rtl' : 'ltr'} recording={mic.recording} transcribing={mic.transcribing} canPartnerStart={!input.trim() && !mic.recording && !mic.transcribing} onChangePartner={() => setPartnerMenuOpen(true)} onAboutPartner={details.persona ? () => setEditingPersonaId(details.persona!.id) : undefined} />)
           )}
           {snapshot?.phraseSeed && !visiting && <details><summary>{tr('Starting phrase')}</summary><p dir="auto">{snapshot.phraseSeed}</p></details>}
-          {activeTurns.map(turn => renderTurn(turn))}
+          {activeTurns.map(turn => <Fragment key={turn.turnId ? turnDisplayKeys.get(turn.turnId) ?? turn.turnId : turn.id}>{renderTurn(turn)}</Fragment>)}
           {pendingMessage && !pendingMessage.editing && <PendingTurn key={pendingMessage.key} message={pendingMessage} rtl={rtl} onOpenSettings={onOpenSettings}
             onDismiss={() => releasePending(pendingMessage.key)} />}
+          {visiting && news}
           {streamScroll.unseen && <button type="button" className="stream-jump" onClick={streamScroll.jumpToLatest}>{tr("New messages")}</button>}
           {error && <RequestFailure error={error} onOpenSettings={onOpenSettings} />}
         </div>
@@ -997,7 +1017,7 @@ export default function ConversationPage({
 
       {!isMobile && breakOpen && <PracticeDivider workspace={workspace} />}
 
-      {isMobile && !(visiting && unanswerable) && <div className="chat mobile-composer">{aside}{chatComposer}</div>}
+      {isMobile && !(visiting && unanswerable) && <div className="chat mobile-composer">{visiting && aside}{chatComposer}</div>}
       {coachCovers && <div className="coach-scrim" aria-hidden="true" onClick={closeCoach} />}
 
       {coachPanel}
@@ -1009,10 +1029,10 @@ export default function ConversationPage({
         onCreate={createPersona} onClose={() => setNewPersonaOpen(false)} />}
       {editingPersona && <PersonaProfileDialog key={editingPersona.id} persona={editingPersona} language={targetLanguageLabel(editingPersona.languageId)} romanized={Boolean(languageFor(editingPersona.languageId)?.romanization)} onSave={details.savePersona} onNewPersona={() => { setEditingPersonaId(null); setNewPersonaOpen(true) }} onClose={() => setEditingPersonaId(null)} />}
       {inspectionOpen && mic.lastTranscription && <TranscriptionInspector key={mic.lastTranscription.inspection.recordingId} result={mic.lastTranscription}
-        rate={settings?.tts_rate ?? 1} volume={(settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000} enabled={!mic.recording && !mic.transcribing}
+        rate={voiceSpeed(settings)} volume={(settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000} enabled={!mic.recording && !mic.transcribing}
         onClose={() => setInspectionOpen(false)} />}
       {revisionConfirmation && <DetailDialog title={tr("Revise earlier message")} onClose={() => setRevisionConfirmation(null)}>
-        <p>{tr("This revision removes ")}{revisionConfirmation.exchangeCount} {tr(" later conversation turns. Your edited message replaces the original; private coach history is kept.")}</p>
+        <p>{tr("This revision removes ")}{revisionConfirmation.exchangeCount} {tr(" later turns. Coach history is kept.")}</p>
         <div className="detail-actions">
           <button type="button" onClick={() => setRevisionConfirmation(null)}>{tr("Cancel")}</button>
           <button type="button" disabled={acceptingSend.current || acceptedEditSource !== null} onClick={() => void submitText(revisionConfirmation.text, revisionConfirmation.input, revisionConfirmation.revision)}>{tr("Revise and remove later turns")}</button>
@@ -1021,10 +1041,10 @@ export default function ConversationPage({
       {exportOpen && currentChatId && <ConversationExport key={currentChatId} conversationId={currentChatId} onClose={() => setExportOpen(false)} />}
       {analysisOpen && (pinnedTurn?.assistant ? <PartnerMessageAnalysis key={pinnedTurn.turnId} assistant={pinnedTurn.assistant} conversationId={snapshot?.conversationId} onClose={() => setAnalysisOpen(false)} /> : <DetailDialog title={tr("Message analysis")} onClose={() => setAnalysisOpen(false)}>
         <h2>{tr("Message analysis")}</h2>
-        <p>{tr("Select Analysis on a conversation reply to inspect that message.")}</p>
+        <p>{tr("Press Analysis on a reply.")}</p>
       </DetailDialog>)}
 
     </div>
-    </PracticeContext></RewardPresentationProvider></ReadingPreferencesProvider></AskCoachContext></ConversationReadingProvider>
+    </PracticeContext></RewardPresentationProvider></ReadingPreferencesProvider></AskCoachContext></LookingUpContext></ShownHelp></ConversationReadingProvider>
   )
 }

@@ -100,6 +100,13 @@ headers, tokens, bodies and exception messages. They do not claim that a streame
 response finished successfully. Cloud Run's separately managed request logs have
 Google's own fields and retention; these application changes do not configure them.
 
+Every ledger transaction leaves a `ledger_finished` event with its `stage`
+(`opening`, `closing`, `admission`, `reservation`, …), how many `attempts` it took,
+how long it was (`duration_ms`) and how much of that it waited for other requests of
+the same instance (`waited_ms`). A grouped response also says so itself, in
+`Server-Timing: ledger;dur=…`, and the app keeps that with its own times beside each
+answer.
+
 `/health` remains lightweight liveness, not account/Firestore/provider readiness.
 The learner diagnostics endpoints do not expose resets or administrative data.
 The separate owner-only administration surface is documented below.
@@ -157,6 +164,30 @@ The Firestore emulator tests and Docker container startup remained CI gates and
 were not run locally in that pass. Live IAM, logging policy, candidate startup and hosted inference
 still need verification. See [the historical, unaudited review](https://github.com/freemocap/skellyspeak/blob/d16874e0a59ee00772ef0952751ac35d9e6e6d78/old/notes/SERVER-REVIEW.md) for findings,
 remaining operational checks and supporting Google/OWASP guidance.
+
+## One trip to the ledger before an answer, and one after it
+
+A trip to Firestore takes about 13 ms from Cloud Run, and one learner's message sets
+off six requests at once. Whatever a request needs from the ledger is therefore read
+together and written together:
+
+- **Opening** ([entry.py](app/admission/entry.py), `enter`): the request and each of
+  its items are counted, the session is checked, every item gets its claim, and the
+  money for it is reserved. One transaction for the whole group.
+- **Closing** (`leave`): what the answer has cost, and the end of the claim. One
+  transaction for each item, after its answer has gone out. The response ends once
+  all items are closed, so a client that has everything it asked for should leave the
+  connection open instead of cancelling it. Until then the whole reservation stays
+  charged, and it does so for good if closing fails.
+
+The rules live where they always did, in `admission.count`, `work_admission.admit`
+and `release`, and `budget.hold` and `correct`. Each works on a set of `Records`
+([transactions.py](app/transactions.py)), in a transaction of its own (`take`,
+`claim`, `finish`, `reserve`, `settle`) or shared with others. A new rule that needs
+another document adds it to the references of its stage and never reads it by itself.
+Failures, cancelled requests and audio settle in transactions of their own. Sound has no
+turn to wait for: `book` counts a request for it and sets its money aside in one
+transaction, before anything is sent, so a refusal is an answer of its own.
 
 ## Grouped-work admission module
 
@@ -234,7 +265,7 @@ No live deployment, native-client or full HTTP disconnect interoperability is cl
 
 ## Verified local emulator setup
 
-The local Firestore suite passes all seven tests, including admission from separate
+The local Firestore suite passed all seven tests it had then, including admission from separate
 processes, using Google Cloud CLI 584.0.0 / Firestore emulator 1.22.0 and Homebrew
 OpenJDK 21.0.12.1. The CLI is isolated under
 `/private/tmp/skellyspeak-emulator-tools/google-cloud-sdk`; its config is under that

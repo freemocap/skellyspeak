@@ -42,7 +42,7 @@ export function PersonaForm({ draft, romanized, onChange, onCommit, disabled, re
     for (const { key } of PERSONA_LISTS) next[key] = linesToItems(lists[key])
     const value = vibeDraft.trim()
     if (value) {
-      const reason = !isEmoji(value) ? tr('Each Vibe entry must be one emoji. {symbol} is not an emoji.', { symbol: value })
+      const reason = !isEmoji(value) ? tr('{symbol} is not an emoji. Use one emoji each.', { symbol: value })
         : next.vibe.includes(value) ? tr('Vibe symbols must be distinct.')
           : next.vibe.length >= PERSONA_LIMITS.vibeMax ? tr('Vibe needs between {min} and {max} emoji.', { min: PERSONA_LIMITS.vibeMin, max: PERSONA_LIMITS.vibeMax }) : null
       if (reason) { setVibeError(reason); throw new Error(reason) }

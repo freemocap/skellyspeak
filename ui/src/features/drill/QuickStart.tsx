@@ -16,11 +16,11 @@ export function QuickStart({ scope, showAgain, onShowAgain, onPreview, onClose }
 }) {
   const tr = useI18n()
   return (
-    <DetailDialog title={tr("Add practice cards to get started")} size="wide" className="drill-starter" onClose={onClose}>
-      <h2>{tr("Add practice cards to get started")}</h2>
+    <DetailDialog title={tr("Choose your first cards")} size="wide" className="drill-starter" onClose={onClose}>
+      <h2>{tr("Choose your first cards")}</h2>
       <PracticeSets key={JSON.stringify(scope)} scope={scope} layout="cards" onPreview={onPreview} />
       <AddToPracticeHint lead={<ToolbarIcon name="idea" size={16} />}
-        message={messageKey("Tip: click {value0} on any phrase in the app to add it to your practice cards.")} />
+        message={messageKey("{value0} on any phrase adds it to your cards.")} />
       <div className="drill-starter-foot">
         <div className="check-row">
           <label className="check-label"><input type="checkbox" checked={!showAgain} onChange={onShowAgain} />{tr("Don’t show this again")}</label>

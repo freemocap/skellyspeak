@@ -114,11 +114,11 @@ function watchTheme(paint: () => void): () => void {
 
 function spectrogramLabel(tr: ReturnType<typeof useI18n>, data: InspectionSpectrogram, dbMin: number, dbMax: number) {
   return data.measuredMaxFrequencyHz < data.maxFrequencyHz
-    ? tr("Spectrogram, {value0} to {value1} Hz on a mel scale, measured to {value2} Hz, {value3} to {value4} dB", {
+    ? tr("Mel spectrogram, {value0}–{value1} Hz, measured to {value2} Hz, {value3} to {value4} dB", {
         value0: Math.round(data.minFrequencyHz), value1: Math.round(data.maxFrequencyHz),
         value2: Math.round(data.measuredMaxFrequencyHz), value3: dbMin, value4: dbMax,
       })
-    : tr("Spectrogram, {value0} to {value1} Hz on a mel scale, {value2} to {value3} dB", {
+    : tr("Mel spectrogram, {value0}–{value1} Hz, {value2} to {value3} dB", {
         value0: Math.round(data.minFrequencyHz), value1: Math.round(data.maxFrequencyHz), value2: dbMin, value3: dbMax,
       })
 }

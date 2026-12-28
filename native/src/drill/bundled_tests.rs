@@ -150,6 +150,8 @@ fn previews_preserve_scripts_and_selected_variety_without_writes() {
         "malayalam",
         "irish",
         "ukrainian",
+        "bengali",
+        "urdu",
     ] {
         let preview = store
             .preview_practice_set(scope(language), PracticeSet::Idiomatic)

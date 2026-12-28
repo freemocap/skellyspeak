@@ -26,7 +26,7 @@ export function TakeQueue({ takes, attempts, onRecordAgain, recordingBusy, compa
       const busy = take.state === 'queued' || take.state === 'processing'
       return <li key={take.recordingId} className="drill-take-arrival" data-recording-id={take.recordingId}>
           <article className="drill-take-pending" data-state={take.state} aria-busy={busy}>
-            <div className="drill-attempt-head"><strong>{'number' in take ? tr('Attempt {value0}', { value0: take.number }) : tr('Recording')}</strong>
+            <div className="drill-take-name"><strong>{'number' in take ? tr('Attempt {value0}', { value0: take.number }) : tr('Recording')}</strong>
               {'endSeconds' in take && <span className="drill-chip">{tr('{value0} seconds', { value0: tr.number(take.endSeconds - take.startSeconds, { maximumFractionDigits: 1 }) })}</span>}</div>
             <p role="status">{take.state === 'processing' && <span className="activity-spinner" aria-hidden="true" />}{take.state === 'queued' ? tr('Queued') : take.state === 'processing' ? tr('Transcribing…') : take.state === 'failed' ? tr('Attempt failed') : tr('Loading result…')}</p>
             <div className="drill-take-progress" aria-hidden="true">{busy && <span />}</div>

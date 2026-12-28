@@ -1,29 +1,18 @@
-import { GH, GW, unpackGlobe, type Globe } from '../../../domain/world/globe-grid'
 import { hash2 } from '../../../domain/world/noise'
-import { toCanvas } from '../art/canvas'
-import { RAMPS, color } from '../art/palette'
+import { STROKES, afloat, boat, boatside } from '../art/boat'
+import { css, drawing, letGo, toCanvas } from '../art/canvas'
+import { cityscape, type CityLook, type CitySize } from '../art/cityscape'
+import { flag } from '../art/ornaments'
+import { ACCENTS, RAMPS, color } from '../art/palette'
 import { WALK_FRAMES, skelly, type Facing } from '../art/people'
-import { fromRows, outline, sprite, stamp, type Sprite } from '../art/pixels'
-import { sightSmall, twice, type Sight } from '../art/sights'
+import { framesOf, landmark, type Landmark } from '../art/landmarks'
+import { fromRows, outline, sprite, stamp, twice } from '../art/pixels'
 import { snare } from '../art/snared'
-import { flag, hamlet } from '../globe/ornaments'
 
 /** Overland place sprites (free, snared, blossoming, globe markers) and `land.png` loader. */
 
-const PAINTS = ['ochre', 'rose', 'white', 'mint', 'cobalt', 'cream'] as const
-const ROOFS = ['clay', 'clay', 'teal', 'slate', 'thatch'] as const
 const FLOWERS = [RAMPS.pink, RAMPS.gold, RAMPS.white]
 const CLOTHS = ['red', 'gold', 'teal', 'violet', 'orange', 'cobalt'] as const
-
-const halved = (s: Sprite): Sprite => {
-  const out = sprite(Math.ceil(s.width / 2), Math.ceil(s.height / 2))
-  for (let y = 0; y < out.height; y += 1) {
-    for (let x = 0; x < out.width; x += 1) {
-      out.data[y * out.width + x] = s.data[Math.min(s.height - 1, y * 2) * s.width + Math.min(s.width - 1, x * 2)]
-    }
-  }
-  return out
-}
 
 export interface PlaceLooks {
   free: HTMLCanvasElement[]
@@ -32,8 +21,6 @@ export interface PlaceLooks {
   dy: number
   w: number
   h: number
-  small: HTMLCanvasElement
-  smallSnared: HTMLCanvasElement
   going: () => HTMLCanvasElement[]
 }
 
@@ -43,53 +30,63 @@ export interface LookInput {
   lon: number
   icon: string | null
   isFlag: boolean
+  size: CitySize
+  look: CityLook
+  /** What grows there. */
+  land: string
 }
 
-const made = new Map<string, PlaceLooks>()
+/** How tall a sight is on the map. */
+const HIGH = 28
+
+/** The places that were looked at last, and more of them than there is ever room for on a screen. Whoever walks around the
+ * world would otherwise have thousands with them by the end. */
+const MOST_LOOKS = 140
+const made = new Map<string, PlaceLooks & { /** When somebody wanted it last. */ used: number }>()
+let asked = 0
+/** Whether a place has been drawn already. The first time takes a while. */
+export const looksReady = (id: string): boolean => made.has(id)
 
 export function looksOf(place: LookInput, order: number): PlaceLooks {
   const known = made.get(place.id)
-  if (known) return known
+  if (known) { known.used = asked += 1; return known }
+  if (made.size >= MOST_LOOKS) made.delete([...made].reduce((oldest, one) => one[1].used < oldest[1].used ? one : oldest)[0])
   const n = Math.abs(Math.round(place.lat * 173 + place.lon * 311))
   const pick = <X>(k: number, list: readonly X[]) => list[Math.floor(hash2(n, k, 3) * list.length)]
 
   if (place.isFlag) {
     const cloth = CLOTHS[order % CLOTHS.length]
     const free = [0, 1, 2, 3].map(f => toCanvas(twice(flag(cloth, f))))
-    const small = toCanvas(flag(cloth, 0))
-    const looks: PlaceLooks = {
+    const looks = {
+      used: asked += 1,
       free,
       snared: free[0],
       dx: 0,
       dy: 0,
       w: 26,
       h: 32,
-      small,
-      smallSnared: small,
       going: () => [],
     }
     made.set(place.id, looks)
     return looks
   }
 
-  const little = place.icon
-    ? sightSmall(place.icon as Sight)
-    : hamlet(pick(1, PAINTS), pick(2, ROOFS), 1 + Math.floor(hash2(n, 3, 3) * 3), false)
-  const art = twice(little)
-  const caught = snare(art, (n % 97) + 3)
+  // Somebody is up in every one of them, so there is light in the windows.
+  const sight = (frame = 0) => landmark(place.icon as Landmark, HIGH, n, { look: place.look, warm: Math.abs(place.lat) < 30, land: place.land }, frame)
+  const art = place.icon ? sight() : cityscape(n % 997, place.size, place.look)
+  const caught = snare(art, (n % 97) + 3, { much: place.icon ? 1 : place.size })
   let going: HTMLCanvasElement[] | null = null
-  const looks: PlaceLooks = {
-    free: [toCanvas(art)],
+  const looks = {
+    used: asked += 1,
+    free: place.icon ? Array.from({ length: framesOf(place.icon as Landmark) }, (_, frame) => toCanvas(sight(frame))) : [toCanvas(art)],
     snared: toCanvas(caught.art),
     dx: caught.dx,
     dy: caught.dy,
     w: art.width,
     h: art.height,
-    small: toCanvas(little),
-    smallSnared: toCanvas(halved(caught.art)),
     going: () => {
       going ??= [1, 0.8, 0.55, 0.3, 0.12].map(grown =>
-        toCanvas(snare(art, (n % 97) + 3, { bloom: pick(4, FLOWERS), grown }).art),
+        toCanvas(snare(art, (n % 97) + 3, { much: place.icon ? 1 : place.size, bloom: pick(4, FLOWERS), grown }).art),
       )
       return going
     },
@@ -106,17 +103,47 @@ const mark = (rows: string[], key: Record<string, number>, dark: string): HTMLCa
   return toCanvas(art)
 }
 
+/** The larger the city, the more of a star it is. */
+const LIGHTS = [['y'], ['yY', 'yy'], ['.y.', 'yYy', '.y.'], ['.yy.', 'yYYy', 'yYYy', '.yy.'], ['..y..', '.yYy.', 'yYYYy', '.yYy.', '..y..'], ['...y...', '...y...', '..yYy..', 'yyYYYyy', '..yYy..', '...y...', '...y...']]
+const RING = ['...wwwww...', '.ww.....ww.', '.w.......w.', 'w.........w', 'w.........w', 'w.........w', 'w.........w', 'w.........w', '.w.......w.', '.ww.....ww.', '...wwwww...']
+
+/** The shine around a light, soft on purpose: it is air and not a thing. */
+function halo(): HTMLCanvasElement {
+  const { art: canvas, paint: paper } = drawing(48, 48)
+  if (!paper) return canvas
+  const shine = paper.createRadialGradient(24, 24, 2, 24, 24, 24)
+  shine.addColorStop(0, css(color('ffe9a0')))
+  shine.addColorStop(0.35, css(color('ffc24a', 130)))
+  shine.addColorStop(1, css(color('ff9a2a', 0)))
+  paper.fillStyle = shine
+  paper.fillRect(0, 0, 48, 48)
+  return canvas
+}
+
 const HOUSE = ['..r..', '.rrr.', 'rrrrr', '.www.', '.wdw.']
+/** A capital, as on any map. From far off there is only room for its middle. */
+const STAR = ['...y...', '...y...', 'yyyYyyy', '.yYYYy.', '..yYy..', '.yy.yy.', '.y...y.'], SPECK = ['.y.', 'yYy', '.y.']
 
 let marksCache: {
   free: HTMLCanvasElement
   sight: HTMLCanvasElement
-  caught: HTMLCanvasElement
+  dimSight: HTMLCanvasElement
   flag: HTMLCanvasElement
-  told: HTMLCanvasElement
+  /** A hut on legs. */
+  station: HTMLCanvasElement
+  star: HTMLCanvasElement
+  speck: HTMLCanvasElement
+  /** People live there: a light that shines through the brambles, by how large the place is. */
+  lights: readonly HTMLCanvasElement[]
+  /** The same where none of the languages is spoken that somebody is looking for. */
+  dim: readonly HTMLCanvasElement[]
+  halo: HTMLCanvasElement
+  /** Around the one that was pressed. */
+  ring: HTMLCanvasElement
   asking: HTMLCanvasElement
-  boat: HTMLCanvasElement
   skelly: Record<Facing, HTMLCanvasElement[]>
+  /** What he crosses the water in: with nobody in it, only its side in front of him, and with him, stroke by stroke. */
+  boat: Record<Facing, { empty: HTMLCanvasElement; side: HTMLCanvasElement; rowed: HTMLCanvasElement[] }>
 } | null = null
 
 export function getMarks() {
@@ -128,46 +155,54 @@ export function getMarks() {
 
   const buildFacing = (facing: Facing) =>
     Array.from({ length: WALK_FRAMES }, (_, frame) => toCanvas(skelly(facing, frame)))
+  const launched = (facing: Facing) => ({ empty: toCanvas(boat(facing)), side: toCanvas(boatside(facing)), rowed: Array.from({ length: STROKES }, (_, stroke) => toCanvas(afloat(facing, stroke))) })
 
   marksCache = {
     free: mark(HOUSE, { r: RAMPS.clay[4], w: RAMPS.cream[5], d: RAMPS.wood[1] }, '4a2a10'),
     sight: mark(['..y..', '.yYy.', 'yYYYy', '.yYy.', '..y..'], { y: RAMPS.gold[3], Y: RAMPS.gold[5] }, '4a2a10'),
-    caught: mark(HOUSE, { r: RAMPS.bramble[4], w: RAMPS.bramble[5], d: RAMPS.bramble[1] }, '1a0f2e'),
+    dimSight: mark(['..y..', '.yYy.', 'yYYYy', '.yYy.', '..y..'], { y: color('7d6590'), Y: color('a08ab5') }, '1c1036'),
     flag: mark(['wrrr.', 'wrrrr', 'wrrr.', 'w....', 'w....'], { r: RAMPS.red[3], w: RAMPS.cream[5] }, '2a1020'),
-    told: mark(['.yyy.', 'yy.yy', '...yy', '..yy.', '..yy.', '.....', '..yy.'], { y: RAMPS.gold[4] }, '3a2410'),
+    station: mark(['....m', 'rrrrm', 'rwrwr', 'rrrrr', 'l...l'], { r: RAMPS.red[3], w: ACCENTS.windowHot, m: RAMPS.silver[4], l: RAMPS.black[3] }, '2a1020'),
+    star: mark(STAR, { y: color('ffffff'), Y: color('fff1b8') }, '4a2208'),
+    speck: mark(SPECK, { y: color('ffffff'), Y: color('fff1b8') }, '4a2208'),
+    lights: LIGHTS.map(rows => mark(rows, { y: color('ffc94d'), Y: color('fff6cf'), w: color('ffffff') }, '4a2208')),
+    dim: LIGHTS.map(rows => mark(rows, { y: color('6f5b9a'), Y: color('8f7cb8'), w: color('a897cc') }, '1c1036')),
+    halo: halo(),
+    ring: mark(RING, { w: color('ffffff') }, '4a2208'),
     asking: toCanvas(twice(f)),
-    boat: toCanvas(twice(sightSmall('canoe'))),
     skelly: {
       down: buildFacing('down'),
       up: buildFacing('up'),
       side: buildFacing('side'),
     },
+    boat: { down: launched('down'), up: launched('up'), side: launched('side') },
   }
   return marksCache
 }
 
 /** Loads `/world/land.png` via `<img>` (allowed by Tauri `img-src`, no `fetch` or
  * `DecompressionStream`) and decodes it into a `Globe` plus 3-byte RGB buffer for workers. */
-export async function loadGlobeImage(url = '/world/land.png'): Promise<{ globe: Globe; packed: Uint8Array }> {
+/** The bytes that a picture holds in its red, green and blue. */
+export async function bytesInPicture(url: string): Promise<Uint8Array> {
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image()
     el.onload = () => resolve(el)
-    el.onerror = () => reject(new Error(`Could not load globe image from ${url}.`))
+    el.onerror = () => reject(new Error(`Could not load ${url}.`))
     el.src = url
   })
   const canvas = document.createElement('canvas')
-  canvas.width = GW
-  canvas.height = GH
+  canvas.width = img.naturalWidth
+  canvas.height = img.naturalHeight
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) throw new Error('2D canvas unavailable for decoding globe image.')
+  if (!ctx) throw new Error(`2D canvas unavailable for decoding ${url}.`)
   ctx.drawImage(img, 0, 0)
-  const rgba = ctx.getImageData(0, 0, GW, GH).data
-  const globe = unpackGlobe(rgba)
-  const packed = new Uint8Array(GW * GH * 3)
-  for (let i = 0; i < GW * GH; i += 1) {
-    packed[i * 3] = rgba[i * 4]
-    packed[i * 3 + 1] = rgba[i * 4 + 1]
-    packed[i * 3 + 2] = rgba[i * 4 + 2]
+  const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+  const bytes = new Uint8Array(rgba.length / 4 * 3)
+  for (let from = 0, to = 0; from < rgba.length; from += 4) {
+    bytes[to++] = rgba[from]
+    bytes[to++] = rgba[from + 1]
+    bytes[to++] = rgba[from + 2]
   }
-  return { globe, packed }
+  letGo(canvas)
+  return bytes
 }

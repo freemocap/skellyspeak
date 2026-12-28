@@ -28,7 +28,7 @@ export function StartupRefusal({ error }: { error: AppError }) {
     <ErrorNotice as="p" error={error}>{error.message}</ErrorNotice>
     {!ownedElsewhere && <SaveDataCopy />}
     <button type="button" className="btn danger" disabled={busy || ownedElsewhere}
-      title={tr("Deletes all local data, including conversations, editable configuration files and saved keys, then closes the app.")}
+      title={tr("Deletes everything on this device and closes the app.")}
       onClick={() => { void reset() }}>
       {busy ? tr("Resetting…") : tr("Factory Reset")}
     </button>

@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bengali-skills-2026-12-26
+language: bengali
+skill_id: possibilities_constraints
+guidance: >-
+  Look for ability, permission, necessity, possibility and certainty. A verb in -তে with পারা
+  expresses ability, permission or practical possibility; the situation decides which. আমাকে যেতে
+  হবে expresses necessity, with the person in -কে and হবে in the third person; আমি যেতে হবে alone
+  fails as this construction. উচিত gives advice. হয়তো keeps a claim open, and জানি না … কি না
+  limits knowledge. হ্যাঁ from the responsible person can grant a permission that was asked for.
+  Doubt between ability and permission does not make a correct form unclear.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Bengali, with original examples, informed by the cited source;
+    no independent linguistic review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { StreakSnapshot } from '../../generated/contracts'
 import { refreshStreaks } from '../../platform/ipc/streaks'
 import { errorMessage } from '../../platform/diagnostics/error-details'
@@ -51,7 +51,14 @@ export function useStreakProgress(sessionId: string, effects: boolean) {
     document.addEventListener('visibilitychange', focus)
     document.addEventListener('pointerdown', interaction)
     document.addEventListener('keydown', interaction)
-    const timer = window.setInterval(() => { if (foreground()) void refresh(false) }, 30000)
+    // Nothing but another day changes it while nobody does anything.
+    let day = new Date().toDateString()
+    const timer = window.setInterval(() => {
+      const today = new Date().toDateString()
+      if (today === day || !foreground()) return
+      day = today
+      void refresh(false)
+    }, 30000)
     void refresh(foreground())
     return () => {
       alive = false
@@ -62,5 +69,5 @@ export function useStreakProgress(sessionId: string, effects: boolean) {
       document.removeEventListener('keydown', interaction)
     }
   }, [sessionId])
-  return { ...(state.key === sessionId ? state : { value: null, error: null }), effects }
+  return useMemo(() => ({ ...(state.key === sessionId ? state : { value: null, error: null }), effects }), [state, sessionId, effects])
 }

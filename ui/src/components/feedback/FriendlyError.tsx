@@ -16,18 +16,18 @@ export function useFriendlyCopy(friendly: FriendlyError): { title: string; body:
   switch (friendly.kind) {
     case 'credits': return { title: tr("You're out of credits for today"),
       body: tr('You get new credits at {time}.', { time: tr.date(friendly.resetAt, { hour: 'numeric', minute: '2-digit' }) }) }
-    case 'shared-credits': return { title: tr('The free service is out of credits for today'),
-      body: tr("It isn't your usage. New credits arrive at {time}.", { time: tr.date(friendly.resetAt, { hour: 'numeric', minute: '2-digit' }) }) }
+    case 'shared-credits': return { title: tr('No free credits left today'),
+      body: tr("Shared by all. New ones come at {time}.", { time: tr.date(friendly.resetAt, { hour: 'numeric', minute: '2-digit' }) }) }
     case 'service-paused': return { title: tr('The AI service is paused'), body: tr("It isn't something you did. Try again later.") }
     case 'signed-out': return { title: tr("You've been signed out"), body: tr('Sign in again to keep going.') }
     case 'busy': return { title: tr('The AI service is busy'), body: tr('Wait a few seconds, then try again.') }
-    case 'silent-microphone': return { title: tr("The microphone didn't pick anything up"), body: tr("Check that it's allowed and not muted, then try again.") }
-    case 'missing-microphone': return { title: tr("That microphone isn't connected"), body: tr('Plug it back in, or record with another one.') }
+    case 'silent-microphone': return { title: tr("The microphone didn't pick anything up"), body: tr("Check its permission and the mute switch.") }
+    case 'missing-microphone': return { title: tr("That microphone isn't connected"), body: tr('Plug it in, or use another one.') }
     case 'stopped': return { title: tr('Stopped before it finished'), body: tr('Start it again if you still want it.') }
     case 'offline': return { title: tr("Can't reach the AI service"), body: tr('Check your connection, then try again.') }
     case 'dropped': return { title: tr('The connection dropped'), body: tr("The answer didn't make it back. Try again.") }
     case 'unusable-answer': return { title: tr("The AI's answer wasn't usable"), body: tr('Try again.') }
-    case 'unknown': return { title: tr('Something went wrong'), body: friendly.explanation ?? tr('Try again, and open the details if it keeps happening.') }
+    case 'unknown': return { title: tr('Unknown error'), body: friendly.explanation ?? tr('See the technical details for the cause.') }
   }
 }
 

@@ -68,13 +68,7 @@ the learner model adds its own boxed inspection variant in skills/learner-model.
   margin-top: var(--space-7);
 }
 
-.practice-credit header {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  font-size: var(--type-ui);
-}
+.practice-credit header { justify-content: space-between; font-size: var(--type-ui); }
 
 .practice-credit time, .practice-credit small {
   color: var(--ink-2);
@@ -157,7 +151,6 @@ the learner model adds its own boxed inspection variant in skills/learner-model.
 .effort-report-title { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--type-title); font-weight: var(--weight-semibold); }
 .effort-stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-5); }
 .effort-stat-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6) var(--space-7); border: var(--border-width) solid color-mix(in srgb, currentColor 30%, var(--line-soft)); border-top: var(--border-width-thick) solid currentColor; border-radius: var(--radius-lg); background: color-mix(in srgb, currentColor 6%, var(--sheet)); box-shadow: var(--shadow-surface); }
-.effort-stat-card header { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
 .effort-stat-icon { display: inline-flex; align-items: center; justify-content: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: var(--radius-pill); background: color-mix(in srgb, currentColor 16%, var(--sheet)); }
 .effort-stat-card h3 { margin: 0; color: var(--ink); font-size: var(--type-body); font-weight: var(--weight-semibold); }
 .effort-stat-total { font: var(--weight-bold) var(--type-display)/var(--leading-none) var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -167,14 +160,14 @@ the learner model adds its own boxed inspection variant in skills/learner-model.
 .effort-stat-card dt { color: var(--ink-2); }
 .effort-stat-card dd { margin: 0; color: var(--ink); font-family: var(--font-mono); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
 .effort-history { display: flex; flex-direction: column; border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-xl); background: var(--sheet); box-shadow: var(--shadow-surface); overflow: hidden; }
-.effort-history-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-5) var(--space-7); border-bottom: var(--border-width) solid var(--line-soft); background: var(--chrome); font-size: var(--type-meta); }
+.effort-history-heading { justify-content: space-between; padding: var(--space-2) var(--space-7); border-bottom: var(--border-width) solid var(--line-soft); background: var(--chrome); font-size: var(--type-meta); }
 .effort-history-heading h3 { margin: 0; font-size: var(--type-body); font-weight: var(--weight-semibold); }
 .effort-history-scroll { max-height: 28rem; overflow-y: auto; overscroll-behavior: contain; }
 .effort-history-scroll > p { margin: 0; padding: var(--space-7); color: var(--ink-3); }
 .effort-history-scroll > .btn { margin: var(--space-5) var(--space-7); }
 .effort-history-list { list-style: none; padding: 0; margin: 0; }
 .effort-history-list li { padding: var(--space-4) var(--space-7); border-bottom: var(--border-width) solid var(--line-soft); border-inline-start: var(--border-width-thick) solid currentColor; }
-.effort-history-list header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); font-size: var(--type-meta); }
+.effort-history-list header { font-size: var(--type-meta); }
 .effort-history-kind { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-4); border-radius: var(--radius-pill); background: color-mix(in srgb, currentColor 14%, var(--sheet)); font-weight: var(--weight-semibold); }
 .effort-history-list header strong { font-family: var(--font-mono); }
 .effort-history-list time { margin-inline-start: auto; color: var(--ink-3); font-family: var(--font-mono); }

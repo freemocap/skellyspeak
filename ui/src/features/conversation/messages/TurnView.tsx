@@ -233,7 +233,7 @@ function TurnContents({
         <div className="learner-turn" data-said={turn.turnId}>
           {editing && <span className="learner-turn-editing"><ToolbarIcon name="edit" size={12} />{tr("Fixing this message")}</span>}
           {pendingEdit ? <PendingLearner message={pendingEdit} rtl={rtl} /> : <>
-          <MessageFeedback picked={turn.way === 'picked'} graphTargets={{ feedback: graphTarget('coach_feedback'), assessment: graphTarget('skill_assessment') }} requests={turn.userMessageId && !turn.replacedBy && !['cancelled', 'invalidated'].includes(turn.execution?.state ?? '') ? <MessageAssessmentRequests messageId={turn.userMessageId} execution={turn.execution} assessmentState={turn.assessmentState} assessmentError={turn.assessmentError} feedbackState={turn.feedbackState} feedbackError={turn.coachError} assessed={Boolean(turn.conversationFeedback)} coached={Boolean(turn.coach)} /> : undefined} onAddContext={onAddContext} feedbackContext={turn.feedbackContext} conversationFeedback={turn.conversationFeedback} onRetry={onRetryHelp} analysis={<AnalysisSentence label={tr("Your message")} text={turn.user} translation={userTranslation} gloss={turn.userSavedGloss} tokens={assistant?.user_tokens} />} skills={<MessageSkillAnalysis graphTarget={graphTarget('attribution')} messageId={turn.id} source={turn.user} />} id={turn.id} text={turn.user} feedback={turn.coach} decision={turn.coachDecision} onControl={onCoachControl ? control => onCoachControl(turn, control) : undefined} error={turn.coachError} reviewing={coachingPending} onEdit={!editDisabled && onEditUser ? () => onEditUser(turn) : undefined} onAsk={onAskCoach}
+          <MessageFeedback graphTargets={{ feedback: graphTarget('coach_feedback'), assessment: graphTarget('skill_assessment') }} requests={turn.userMessageId && !turn.replacedBy && !['cancelled', 'invalidated'].includes(turn.execution?.state ?? '') ? <MessageAssessmentRequests messageId={turn.userMessageId} execution={turn.execution} assessmentState={turn.assessmentState} assessmentError={turn.assessmentError} feedbackState={turn.feedbackState} feedbackError={turn.coachError} assessed={Boolean(turn.conversationFeedback)} coached={Boolean(turn.coach)} /> : undefined} onAddContext={onAddContext} feedbackContext={turn.feedbackContext} conversationFeedback={turn.conversationFeedback} onRetry={onRetryHelp} analysis={<AnalysisSentence label={tr("Your message")} text={turn.user} translation={userTranslation} gloss={turn.userSavedGloss} tokens={assistant?.user_tokens} />} skills={<MessageSkillAnalysis graphTarget={graphTarget('attribution')} messageId={turn.id} source={turn.user} />} id={turn.id} text={turn.user} feedback={turn.coach} decision={turn.coachDecision} onControl={onCoachControl ? control => onCoachControl(turn, control) : undefined} error={turn.coachError} reviewing={coachingPending} onEdit={!editDisabled && onEditUser ? () => onEditUser(turn) : undefined} onAsk={onAskCoach}
             reward={<>{(turn.fixes ?? 0) > 0 && <FixCount count={turn.fixes!} />}<MessageXpButton messageId={turn.id} source={turn.user} /></>}
             bubble={coachTool => (
               <div
@@ -249,7 +249,7 @@ function TurnContents({
                 {showUserTranslation && userTranslation && <div className="trans" dir="auto" {...graphTarget('learner.translation')}>{userTranslation}</div>}
                 <TranslationStatus state={turn.userTranslationState} shown={showUserTranslation && !userTranslation} />
                 {userReading.status}
-                <GlossAssistance assistant={{ savedGloss: turn.userSavedGloss, glossState: turn.userGlossState, glossError: turn.userGlossError, glossOperationId: turn.userGlossOperationId }} onRetryGloss={onRetryGloss} />
+                <GlossAssistance text={turn.user!} assistant={{ savedGloss: turn.userSavedGloss, glossState: turn.userGlossState, glossError: turn.userGlossError, glossOperationId: turn.userGlossOperationId }} onRetryGloss={onRetryGloss} />
                 <EvidenceMappingNotice snapshot={snapshot} chatId={practice?.chatId ?? null} messageId={turn.id} />
                 {inspectable && inspectorOpen && <CompactInspection inspection={inspectable.result.inspection} playback={recordingPlayback}
                   enabled={inspectable.enabled} onExpand={inspectable.onExpand} />}
@@ -292,7 +292,7 @@ function TurnContents({
             pronunciation={null}
             annotation={null}
             translationState={assistant.translationState}
-            status={<><GlossAssistance assistant={assistant} onRetryGloss={onRetryGloss} />{partnerReading.status}</>}
+            status={<><GlossAssistance text={assistant.reply} assistant={assistant} onRetryGloss={onRetryGloss} />{partnerReading.status}</>}
             speech={ttsReady && onSpeak ? { speaking, preparing: partnerSpeech?.preparing, disabled: partnerSpeech && !partnerSpeech.enabled, onToggle: () => onSpeak(assistant.reply, turn.id), error: speechError ?? null } : null}
             analysis={{ pending: false, onOpen: () => onBubbleTap(turn.id) }}
             inspect={partnerSpeech ? { kind: 'available', open: partnerInspectorOpen, disabled: !partnerSpeech.enabled, onToggle: () => {

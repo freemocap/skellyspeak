@@ -4,7 +4,7 @@ import { useVisibleEffort } from '../../../state/learning/EffortProgressContext'
 import { useConversationEffort } from '../../../state/learning/useEffortProgress'
 import { useContext, useRef, type ReactNode, type RefObject } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
-import { useOverlayLayer } from '../../../components/dialogs/useOverlayLayer'
+import { ActiveSurfaceContext, useOverlayLayer } from '../../../components/dialogs/useOverlayLayer'
 import { useHoverCard } from '../../../components/learning/useHoverCard'
 import { SkillEvidenceContext } from '../../../state/learning/useSkillEvidence'
 import { conversationEvidence, type SkillSnapshot } from '../../../domain/learning/evidence/skills'
@@ -27,7 +27,7 @@ export function XpChip({ chatId, onOpen }: { chatId: string | null; onOpen: (sec
   const tr = useI18n()
   const shell = useVisibleEffort()
   const { snapshot } = useContext(SkillEvidenceContext)
-  const effort = useConversationEffort(snapshot?.target ?? '', chatId, shell.value)
+  const effort = useConversationEffort(snapshot?.target ?? '', chatId, shell.value, useContext(ActiveSurfaceContext))
   const card = useHoverCard(() => onOpen('xp'))
   const anchor = useRef<HTMLDivElement>(null)
   if (!snapshot || !chatId) return null

@@ -1,6 +1,9 @@
 //! What a welcome center teaches somebody who arrives knowing none of the language:
 //! the first things to be able to say, and what the shop's goods are called.
-use super::{Language, Registry, Result, error, identity::ReviewStatus, world::ShopItemArchetype};
+use super::{
+    Language, Registry, Result, error, first_words::words, identity::ReviewStatus,
+    world::ShopItemArchetype,
+};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -74,6 +77,9 @@ pub struct PhrasebookLanguage {
     pub review: ReviewStatus,
     /// What somebody who has never met the language should know first. Interface text.
     pub notes: Vec<String>,
+    /// How people in the villages say “you”, where there is more than one way. The lines below do, and so does the AI.
+    #[serde(default)]
+    pub address: Option<String>,
     pub lines: BTreeMap<String, PhrasebookLine>,
     pub goods: BTreeMap<String, PhrasebookLine>,
     pub things: BTreeMap<String, PhrasebookLine>,
@@ -122,6 +128,21 @@ pub struct Phrasebook {
 }
 
 const FILE: &str = "world/phrasebook.yaml";
+/// A phrase with so many words is a sentence, and belongs to whoever says it.
+const SENTENCE: usize = 3;
+/// What only answers something, such as “yes”. Nobody names it for somebody to choose.
+const ANSWERING: &str = "answering";
+
+/// Whether these words stand in the line one after the other. “A cup” is there where “the cup” is.
+fn names(line: &[String], phrase: &str) -> bool {
+    let phrase = words(phrase);
+    let article = |word: &String| matches!(word.as_str(), "a" | "an" | "the");
+    let phrase = match phrase.split_first() {
+        Some((first, rest)) if article(first) => rest,
+        _ => &phrase,
+    };
+    !phrase.is_empty() && line.windows(phrase.len()).any(|part| part == phrase)
+}
 
 /// Every expected line is there, nothing else is, and each is shown the way its
 /// variety is.
@@ -173,6 +194,19 @@ impl Phrasebook {
             .or_else(|| spoken.openers.get(scene))
     }
 
+    /// How people in the villages say “you”, where there is more than one way.
+    pub fn address(&self, language: &str) -> Option<&str> {
+        self.languages.get(language)?.address.as_deref()
+    }
+
+    /// What a thing is called where this variety is spoken.
+    pub fn thing(&self, language: &str, variety: &str, id: &str) -> Option<&PhrasebookLine> {
+        let spoken = self.languages.get(language)?;
+        let own = spoken.varieties.get(variety);
+        own.and_then(|own| own.things.get(id))
+            .or_else(|| spoken.things.get(id))
+    }
+
     /// Every way in which this phrase is given to a learner here: as this variety and as the whole
     /// language put it, in either writing.
     pub fn ways(&self, language: &str, variety: &str, phrase: &str) -> Vec<&str> {
@@ -206,6 +240,31 @@ impl Phrasebook {
         own.and_then(|own| own.lines.get(phrase))
             .or_else(|| spoken.lines.get(phrase))
             .map(|line| line.text.as_str())
+    }
+
+    /// How people here put what a plain English line names: which of the `answers` it gives somebody to choose from, and
+    /// every whole sentence that is a phrase of its own. What else could be answered is left out. A small model that
+    /// reads “I’ll help you” beside “Can you help me?” offers its own help.
+    pub fn named<'b>(
+        &'b self,
+        language: &str,
+        variety: &str,
+        line: &str,
+        answers: &[String],
+    ) -> Vec<(&'b str, &'b str)> {
+        let line = words(line);
+        self.phrases
+            .iter()
+            .filter(|phrase| phrase.group != ANSWERING && !phrase.meaning.contains('…'))
+            .filter(|phrase| {
+                answers.contains(&phrase.id) || words(&phrase.meaning).len() >= SENTENCE
+            })
+            .filter(|phrase| names(&line, &phrase.meaning))
+            .filter_map(|phrase| {
+                let text = self.line(language, variety, &phrase.id)?;
+                Some((phrase.meaning.as_str(), text))
+            })
+            .collect()
     }
 
     fn validate_openers(&self) -> Result<()> {
@@ -307,6 +366,17 @@ impl Phrasebook {
                     &path,
                     "invalid_notes",
                     "Say what a newcomer should know about the language.",
+                ));
+            }
+            if spoken
+                .address
+                .as_ref()
+                .is_some_and(|word| word.trim().is_empty())
+            {
+                return Err(error(
+                    &path,
+                    "invalid_address",
+                    "Say how people say “you”, or leave it out where there is only one way.",
                 ));
             }
             if let Some(unknown) = spoken

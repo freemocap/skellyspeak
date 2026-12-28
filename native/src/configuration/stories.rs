@@ -4,6 +4,7 @@ use super::{
     Result,
     behavioral_shaping::VisitPolicy,
     error,
+    first_words::{Ending, FirstWords, question, words},
     phrasebook::Phrasebook,
     world::{VILLAGE_NAME_MAX, VillageTemplates},
 };
@@ -18,6 +19,9 @@ use ts_rs::TS;
 pub struct Beat {
     /// What they tell the learner, and what they ask.
     pub say: String,
+    /// The same to somebody who knows almost nothing of the language: whole, in the fewest words, and with a
+    /// name for whatever it is about. What stands in square brackets is filled in by the AI.
+    pub short: String,
     /// Phrases of the phrasebook that answer it, the likeliest first.
     #[serde(default)]
     pub answers: Vec<String>,
@@ -50,8 +54,11 @@ pub struct StoryScene {
     pub inside: bool,
     #[serde(default)]
     pub shows: Vec<SceneProp>,
-    /// What they say, one message after the other. The first begins the visit and the last ends it,
-    /// except where somebody is stuck: that visit ends once they are free.
+    /// Words besides those of `first-words.yaml` that it needs with somebody who knows almost nothing.
+    #[serde(default)]
+    pub words: Vec<String>,
+    /// What they say, one message after the other. The first begins the visit. With the last their story has been told,
+    /// and the talk goes on with something else.
     pub beats: Vec<Beat>,
 }
 
@@ -94,11 +101,16 @@ pub struct Wish {
 pub struct Stories {
     pub schema_version: u32,
     pub revision: String,
-    /// What anybody says who is stuck: as the learner comes back to them, once their scene has run
-    /// out, and when they are free at last.
+    /// What anybody says who is stuck: as the learner comes back to them, and when they are free at last.
     pub back: Beat,
-    pub waiting: Beat,
     pub rescued: Beat,
+    /// Leads over from the end of a story to the learner, in the same message.
+    pub onward: String,
+    /// What anybody asks a guest once something is done: nothing but a question.
+    pub then: Vec<Beat>,
+    /// What anybody would like to know about the learner once their story has run out. It is the learner who says that
+    /// a talk is over.
+    pub more: Vec<Beat>,
     pub villagers: Vec<VillagerStory>,
     pub wishes: Vec<Wish>,
 }
@@ -115,6 +127,19 @@ pub struct Standing {
 }
 
 const FILE: &str = "world/stories.yaml";
+/// Nobody asks the same thing twice before so many others.
+const MOST_ASKED: usize = 16;
+
+/// Whether the last of these messages leaves nothing to answer, so that whoever says it goes on with something else.
+pub fn ends(beats: &[Beat]) -> bool {
+    beats.last().is_some_and(|last| last.answers.is_empty())
+}
+
+/// Words that say nothing about what a line is about.
+const EMPTY_WORDS: &[&str] = &[
+    "hello", "again", "oh", "do", "you", "want", "like", "which", "what", "or", "and", "a", "an",
+    "the", "is", "it", "this", "that", "one", "now", "please", "yes", "no", "look", "good", "ones",
+];
 
 impl StoryScene {
     /// The scene as this village has it, with what its shop can sell and what its café serves.
@@ -207,6 +232,7 @@ impl Stories {
         &self,
         templates: &VillageTemplates,
         book: &Phrasebook,
+        first_words: &FirstWords,
         visits: &VisitPolicy,
     ) -> Result<()> {
         if self.schema_version != 1 {
@@ -215,12 +241,33 @@ impl Stories {
         if self.revision.trim().is_empty() {
             return Err(error(FILE, "empty_revision", "Expected non-empty text."));
         }
-        for (name, beat) in [
-            ("back", &self.back),
-            ("waiting", &self.waiting),
-            ("rescued", &self.rescued),
+        for (name, beat, ending) in [
+            ("back", &self.back, Ending::Asks),
+            ("rescued", &self.rescued, Ending::Closes),
         ] {
-            beat.validate(&format!("{FILE}#{name}"), book)?;
+            let path = format!("{FILE}#{name}");
+            beat.validate(&path, book)?;
+            first_words.line(&path, &beat.short, &[], ending)?;
+        }
+        let alone = |beat: &Beat| question(&beat.short) == beat.short;
+        if self.more.len() < MOST_ASKED
+            || self.then.is_empty()
+            || !self.then.iter().all(alone)
+            || self.onward.trim().is_empty()
+        {
+            return Err(error(
+                format!("{FILE}#more"),
+                "nothing_to_say",
+                format!(
+                    "Talks go on for as long as the learner likes. So there is a question or more under `then`, with nothing before it, a sentence that leads over to it, and {MOST_ASKED} things to ask after that at least."
+                ),
+            ));
+        }
+        for (name, beats) in [("then", &self.then), ("more", &self.more)] {
+            first_words.part(&format!("{FILE}#{name}"), beats, &[], false)?;
+            for (nth, beat) in beats.iter().enumerate() {
+                beat.validate(&format!("{FILE}#{name}.{}", nth + 1), book)?;
+            }
         }
         let told: Vec<&str> = self.villagers.iter().map(|s| s.villager.as_str()).collect();
         let wanted: BTreeSet<&str> = templates.villagers.iter().map(|v| v.id.as_str()).collect();
@@ -268,9 +315,13 @@ impl Stories {
             }
             for scene in story.scenes() {
                 scene.validate(&path, templates, book)?;
+                let stuck = !story.always_free() && story.thorns.contains(scene);
                 for (nth, beat) in scene.beats.iter().enumerate() {
                     let path = format!("{path}.{}.beats.{}", scene.id, nth + 1);
                     beat.validate(&path, book)?;
+                    if nth == 0 {
+                        beat.validate_first(&path, book)?;
+                    }
                     if beat.wares && !(scene.inside && templates.sells(&story.villager).is_some()) {
                         return Err(error(
                             path,
@@ -279,7 +330,6 @@ impl Stories {
                         ));
                     }
                 }
-                let stuck = !story.always_free() && story.thorns.contains(scene);
                 if (scene.inside && (stuck || !has_room))
                     || (!scene.shows.is_empty() && !scene.inside)
                 {
@@ -306,6 +356,14 @@ impl Stories {
                 if !scenes.insert(scene.id.as_str()) {
                     return Err(error(&path, "duplicate_id", "Duplicate scene id."));
                 }
+                // Whoever is stuck goes on talking until they are free, so none of their messages ends the story.
+                let own = format!("{path}.{}", scene.id);
+                first_words.talk(
+                    &own,
+                    &scene.beats,
+                    &scene.words,
+                    !stuck && ends(&scene.beats),
+                )?;
             }
             // Whoever is only beginning meets everybody with a line that was written for them.
             if let Some(silent) = story
@@ -332,6 +390,21 @@ impl Stories {
                 "unknown_scene",
                 format!("The first line '{}' belongs to no scene.", stray.id),
             ));
+        }
+        // Whoever wrote it in other languages and whoever chose the answers has to mean the same line.
+        for opener in &book.openers {
+            let mut stories = self.villagers.iter();
+            let scene = stories.find_map(|story| story.find(&opener.id));
+            if scene.is_some_and(|scene| scene.beats[0].short != opener.meaning) {
+                return Err(error(
+                    FILE,
+                    "other_first_line",
+                    format!(
+                        "'{}' begins with “{}” in phrasebook.yaml, and its first beat has to be that in short.",
+                        opener.id, opener.meaning
+                    ),
+                ));
+            }
         }
         if let Some(unknown) = templates
             .menu
@@ -390,9 +463,59 @@ impl Stories {
 }
 
 impl Beat {
-    fn validate(&self, path: &str, book: &Phrasebook) -> Result<()> {
+    /// What a phrase is called where a line offers it to choose from: a thing, a color, a number.
+    fn choice<'b>(book: &'b Phrasebook, answer: &str) -> Option<&'b str> {
+        let phrase = book.phrases.iter().find(|phrase| phrase.id == answer)?;
+        matches!(phrase.group.as_str(), "choosing" | "counting" | "eating")
+            .then(|| phrase.meaning.trim_start_matches("A "))
+    }
+
+    /// Whoever has only just come can tell from the first line what the talk is about. “Red, blue or green?” is
+    /// no way to begin one.
+    pub(super) fn validate_first(&self, path: &str, book: &Phrasebook) -> Result<()> {
+        let choices: Vec<String> = self
+            .answers
+            .iter()
+            .filter_map(|answer| Self::choice(book, answer))
+            .flat_map(words)
+            .collect();
+        let about = words(&self.short)
+            .into_iter()
+            .filter(|word| !choices.contains(word) && !EMPTY_WORDS.contains(&word.as_str()));
+        if about.count() == 0 {
+            return Err(error(
+                path,
+                "nothing_to_talk_about",
+                "Nobody can tell what this is about. The first line names it before it asks.",
+            ));
+        }
+        Ok(())
+    }
+
+    pub(super) fn validate(&self, path: &str, book: &Phrasebook) -> Result<()> {
         if self.say.trim().is_empty() || self.say.contains(['{', '}']) {
             return Err(error(path, "invalid_beat", "Say what this beat is for."));
+        }
+        let choices: Vec<&str> = self
+            .answers
+            .iter()
+            .filter_map(|answer| Self::choice(book, answer))
+            .collect();
+        let said = self.short.to_lowercase();
+        let named = choices.iter().filter(|choice| {
+            let choice = choice.to_lowercase();
+            said.contains(choice.strip_suffix('s').unwrap_or(&choice))
+        });
+        let chooses = !choices.is_empty() && choices.len() == self.answers.len();
+        if chooses && named.count() < 2 {
+            return Err(error(
+                path,
+                "nothing_to_choose",
+                format!(
+                    "Whoever is to choose hears between what: {}.",
+                    choices.join(", ")
+                ),
+            ));
         }
         if let Some(unknown) = self
             .answers

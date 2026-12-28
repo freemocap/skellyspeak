@@ -14,6 +14,7 @@ import { ToolbarIcon } from '../src/components/controls/ToolbarIcon'
 import { DifficultySelect } from '../src/components/controls/DifficultySelect'
 import { ConversationHeader, type DifficultyPlace } from '../src/features/conversation/session/ConversationHeader'
 import { ConversationSettings } from '../src/features/conversation/session/ConversationSettings'
+import { VoiceSpeed } from '../src/components/controls/VoiceSpeed'
 import { WaysOffered } from '../src/features/conversation/composer/ways/WaysOffered'
 import { XpChip } from '../src/features/conversation/progress/XpChip'
 import { SkillEvidenceContext } from '../src/state/learning/useSkillEvidence'
@@ -47,9 +48,12 @@ import { useNavigationStore } from '../src/state/navigation/navigation'
 import { useSettingsStore } from '../src/state/settings/settings'
 import { useSkillEvidenceStore } from '../src/state/learning/skill-evidence'
 import { AiStatus } from '../src/features/conversation/composer/AiStatus'
+import { AnswerSwitch } from '../src/features/conversation/composer/ways/AnswerSwitch'
+import { waysHere } from '../src/domain/conversation/answer-ways'
+import definition from '../src/generated/coach-graph.json'
+import type { InspectionSnapshot } from '../src/generated/graph-contracts'
 import { useSessionStore } from '../src/state/session/session'
 import { useConnectionHealth } from '../src/state/session/connection-health'
-import { useAttemptStreams } from '../src/state/session/attempt-streams'
 import { PREVIEW_SETTINGS } from './preview-settings'
 import { DEFAULT_APPEARANCE } from '../src/generated/contracts'
 import type { ConversationFeedback, ConversationStartConfig, TopicCard, TurnView as RecordedTurn } from '../src/generated/contracts'
@@ -136,40 +140,29 @@ function sampleWave(): WaveSource {
 // A real native spectrogram from the shared fixture, fed in 50 ms slices the way
 // the recorder's polling delivers live frames, through the same spectrum feed.
 const sample = (spectra as unknown as AudioInspection[])[1].spectrogram
-// The composer's AI status line, driven by recorded-turn fixtures instead of a
-// workspace: each scene is one moment of a turn, in the order a turn runs.
-type AiScene = 'idle' | 'transcribe' | 'schedule' | 'context' | 'request' | 'stream' | 'review' | 'gloss' | 'speech' | 'check' | 'offline' | 'failed'
-const AI_SCENES: AiScene[] = ['idle', 'transcribe', 'schedule', 'context', 'request', 'stream', 'review', 'gloss', 'speech', 'check', 'offline', 'failed']
-const AI_TURN_PLAY: [AiScene, number][] = [['transcribe', 1600], ['schedule', 500], ['context', 500], ['request', 1400], ['stream', 2200], ['review', 1600], ['gloss', 1800], ['speech', 1600], ['idle', 0]]
-const previewAt = (seconds: number) => new Date(Date.UTC(2026, 8, 30, 10, 0, seconds)).toISOString()
-function previewTurn(operations: [kind: string, state: string, started?: number][]): RecordedTurn {
-  return { id: 'preview-turn', state: 'assisting', paused: false, hold: null, route: 'hosted', replacesTurnId: null, replacedBy: null,
-    operations: operations.map(([kind, state]) => ({ id: kind, kind, state, dependencies: [], role: 'standard', contractVersion: 1, sourceMessageId: null })),
-    attempts: operations.filter(([, state]) => !['ready', 'waiting_dependencies'].includes(state)).map(([kind, state, started = 0]) => ({
-      id: `attempt-${kind}`, operationId: kind, state, requestedModel: kind === 'persona_speech' ? 'openai/gpt-audio-mini' : 'standard-model', actualModel: null, providerId: null,
-      startedAt: previewAt(started), finishedAt: state === 'running' ? null : previewAt(started + 1), inputTokens: null, outputTokens: null, error: state === 'failed' ? 'Sample failure' : null, unpublishedText: null })) }
-}
-const replied: [string, string, number][] = [['persona_context', 'succeeded', 0], ['persona_reply', 'succeeded', 1]]
+// The composer's AI status line, driven by fixtures instead of a workspace: each scene is one moment of a turn, in the
+// order a turn runs. The steps of a reply are read from a real graph, the coach's own.
+type AiScene = 'idle' | 'transcribe' | 'schedule' | 'context' | 'reply' | 'speech' | 'check' | 'offline'
+const AI_SCENES: AiScene[] = ['idle', 'transcribe', 'schedule', 'context', 'reply', 'speech', 'check', 'offline']
+const AI_TURN_PLAY: [AiScene, number][] = [['transcribe', 1600], ['schedule', 500], ['context', 500], ['reply', 3600], ['speech', 1600], ['idle', 0]]
+const previewTurn = (nodes: InspectionSnapshot['nodes']): RecordedTurn => ({
+  id: 'preview-turn', state: 'assisting', paused: false, hold: null, route: 'hosted', replacesTurnId: null, replacedBy: null,
+  nativeGraph: { ...definition, artifact: definition.artifact as InspectionSnapshot['artifact'], engine: 'preview', revision: '1', run: 'preview', nodes, activation: {},
+    paused: false, active: true, stepping: null, step_available: false, attempts: {}, reasons: {} },
+})
 const AI_SCENE_TURNS: Partial<Record<AiScene, RecordedTurn>> = {
-  context: previewTurn([['persona_context', 'running', 0], ['persona_reply', 'waiting_dependencies']]),
-  request: previewTurn([['persona_context', 'succeeded', 0], ['persona_reply', 'running', 1]]),
-  stream: previewTurn([['persona_context', 'succeeded', 0], ['persona_reply', 'running', 1]]),
-  review: previewTurn([...replied, ['coach_feedback', 'running', 2], ['conversation_feedback', 'running', 3]]),
-  gloss: previewTurn([...replied, ['reply_translation', 'running', 4], ['persona_word_gloss', 'running', 5]]),
-  speech: previewTurn([...replied, ['persona_speech', 'running', 6]]),
-  failed: previewTurn([...replied, ['persona_word_gloss', 'failed', 5]]),
+  context: previewTurn({ context: 'Running', reply: 'Waiting' }), reply: previewTurn({ context: 'Adopted', reply: 'Running' }),
 }
 function useAiScene(scene: AiScene) {
   useEffect(() => {
     useSessionStore.setState({ connection: { route: 'hosted', signedIn: true, email: '', revision: 1, configured: scene !== 'offline', assessmentAdapter: 'jev_choice', standardModel: 'standard', fastModel: 'fast',
       audio: { transcription: { model: 'whisper-large-v3' }, speech: { model: 'openai/gpt-audio-mini' } }, paused: false } })
     useConnectionHealth.setState({ routes: scene === 'offline' ? {} : { hosted: { revision: 1, status: scene === 'check' ? 'checking' : 'connected', checkedAt: scene === 'check' ? null : Date.now(), error: null } } })
-    useAttemptStreams.setState({ generation: 1, entries: scene !== 'stream' ? {} : { 'attempt-persona_reply': { generation: 1, attemptId: 'attempt-persona_reply', conversationId: 'preview',
-      turnId: 'preview-turn', operationId: 'persona_reply', kind: 'persona_reply', seq: 1, text: 'Hola, ¿qué tal?', terminal: null } } })
   }, [scene])
   const turn = AI_SCENE_TURNS[scene]
-  return { transcribing: scene === 'transcribe', scheduling: scene === 'schedule', synthesizing: false, turns: turn ? [turn] : [], latest: scene === 'failed' ? turn : undefined }
+  return { transcribing: scene === 'transcribe', scheduling: scene === 'schedule', synthesizing: scene === 'speech', turns: turn ? [turn] : [], beside: null }
 }
+const ANSWERS = waysHere({ used: [], hidden: [] }, 'heard')
 type MessageSide = 'user' | 'assistant'
 /** One selected bubble at a time; choosing another moves the selection. */
 function useSelectedMessage(): [{ id: number; side: MessageSide }, (id: number, side: MessageSide) => void] {
@@ -203,7 +196,7 @@ function Preview() {
   const micDevice = micScene === 'missing' ? 'Unplugged USB microphone' : null
   const micHealth = recording ? { signal: micScene === 'missing' ? 'sound' as const : micScene, level: micScene === 'sound' || micScene === 'missing' ? micLevel : micScene === 'quiet' ? 0.03 : 0, detected: true } : null
   const wave = useMemo(() => recording ? sampleWave() : null, [recording])
-  const [voiceHeight, setVoiceHeight] = useStoredSize('chat-voice')
+  const [helpPlace, setHelpPlace] = useState<HTMLElement | null>(null)
   const [replyHelpHeight, setReplyHelpHeight] = useStoredSize('reply-help')
   const breakRef = useRef<HTMLElement>(null)
   const [feed] = useState(createSpectrumFeed)
@@ -274,22 +267,20 @@ function Preview() {
   // Production phone structure: the composer follows the conversation; the coach
   // is a full-screen modal over both.
   const composerBlock = (
-        <div className="composer" ref={composer} data-voice-sized={voiceHeight === null ? undefined : ''}
-          style={voiceHeight === null ? undefined : { '--chat-voice-height': `${Math.round(voiceHeight)}px` } as React.CSSProperties}>
-          {!mobile && aiStatus}
-          {mobile && <div className="composer-assist" data-help-sized={replyHelpHeight === null ? undefined : ''}
+        <div className="composer" ref={composer}>
+          <div className="composer-help" ref={setHelpPlace} data-sized={replyHelpHeight === null ? undefined : ''}
             style={replyHelpHeight === null ? undefined : { '--reply-help-height': `${Math.round(replyHelpHeight)}px` } as React.CSSProperties}>
             <ResizeHandle className="reply-help-resize" label="Resize the reply help panel" axis="y" grow={-1} size={replyHelpHeight} min={120} max={Math.round(window.innerHeight * 0.8)}
-              onResize={setReplyHelpHeight} measure={() => composer.current?.querySelector('.composer-assist .reply-help')?.getBoundingClientRect().height ?? 0} />
-            {!opening &&<MessageReadingScope scope={{language:'mandarin',variety:'mandarin-mainland',explanation:'english',explanationVariety:'english-united-states'}}><ReplyHelp {...replyHelpFixture} busy={false} errors={[]} onUse={setInput} /></MessageReadingScope>}
-            <div className="ai-tray-slot" ref={surface === 'panel' ? undefined : aiTraySlot} />{aiStatus}
-            <button type="button" className="chat-coach" aria-expanded={surface === 'panel'} onClick={() => useNavigationStore.getState().openConversation('panel')}><ToolbarIcon name="idea" size={15} /><span>Coach</span></button></div>}
-          <ResizeHandle className="composer-voice-resize" label="Resize the recording panel" axis="y" grow={-1} size={voiceHeight} min={150} max={640}
-            measure={() => composer.current?.querySelector('.composer-voice')?.getBoundingClientRect().height ?? 0} onResize={setVoiceHeight} />
+              onResize={setReplyHelpHeight} measure={() => composer.current?.querySelector('.composer-help .reply-help')?.getBoundingClientRect().height ?? 0} />
+          </div>
+          {mobile && <div className="ai-tray-slot" ref={surface === 'panel' ? undefined : aiTraySlot} />}
           <ComposerInput input={input} onInput={setInput} available sending={false} recording={recording} transcribing={false} autoSend={autoSend} onAutoSend={setAutoSend} layout={recorder}
             mode={voiceMode} onMode={setVoiceMode} onHoldStart={() => setRecording(true)} onHoldEnd={stopRecording}
-            stream={wave && <LiveRecording source={wave} spectrum={feed} time={recorder.time} />}
-            prompt={opening ? <>Say <b className="target-word" lang="es">hola</b> to start</> : undefined}
+            stream={recording ? <LiveRecording active={recording} source={wave} spectrum={feed} time={recorder.time} /> : null}
+            prompt={opening ? <>Say <b className="target-word" lang="es">hola</b></> : undefined}
+            controls={own => <><AnswerSwitch here={ANSWERS} saying="heard" small={mobile} onChoose={way => setNotice(`${way}: a way to answer, sample only`)} />{own}{aiStatus}{mobile && <span className="composer-more">
+              {!opening && <MessageReadingScope scope={{language:'mandarin',variety:'mandarin-mainland',explanation:'english',explanationVariety:'english-united-states'}}><ReplyHelp {...replyHelpFixture} place={helpPlace} busy={false} errors={[]} onUse={setInput} /></MessageReadingScope>}
+              <button type="button" className="chat-coach" aria-expanded={surface === 'panel'} onClick={() => useNavigationStore.getState().openConversation('panel')}><ToolbarIcon name="idea" size={15} /><span>Coach</span></button></span>}</>}
             microphoneSelector={<MicrophoneSelector value={micDevice} onChange={() => setNotice('Microphone choice — sample only')} />}
             microphoneCheck={<MicrophoneCheck device={micDevice} disabled={recording} />} device={micDevice}
             health={micHealth} deviceLabel={recording ? 'Sample microphone' : null}
@@ -299,7 +290,7 @@ function Preview() {
   )
   const coachPanel = (
       <section className={`break ${coach || mobile ? '' : 'collapsed'}`} ref={breakRef}>
-        {!coach && !mobile && <button className="break-head" onClick={() => setCoach(true)}><ToolbarIcon name="idea" size={16} /><span>Coach</span></button>}
+        {!coach && !mobile && <button className="break-edge" onClick={() => setCoach(true)}><ToolbarIcon name="idea" size={16} /><span>Coach</span></button>}
         <CoachPanelTabs tab={tab} onTab={setTab} onCollapse={mobile ? () => useNavigationStore.getState().openConversation('chat') : () => setCoach(false)} />
         <CoachChatLayout hidden={tab !== 'coaching'} content={!opening && tab === 'coaching' && <>{!mobile && <MessageReadingScope scope={{language:'mandarin',variety:'mandarin-mainland',explanation:'english',explanationVariety:'english-united-states'}}><ReplyHelp {...replyHelpFixture} busy={false} errors={[]} onUse={setInput} /></MessageReadingScope>}<h3 className="coach-group-label">On your message</h3><ConversationFeedbackCard feedback={feedback} /></>} thread={<div className="coach-thread" aria-label="Coach conversation" />} composer={<form className="coach-input-row" onSubmit={event=>event.preventDefault()}><textarea className="coach-input" placeholder="Ask about a message…" aria-label="Message your coach" rows={2}/><button className="coach-send" disabled aria-label="Send to coach">↑</button></form>} />
       </section>
@@ -312,7 +303,8 @@ function Preview() {
         <ConversationHeader error={null} leading={<button type="button" className="chat-conversations" aria-label="Conversations" title="Conversations" onClick={() => setNotice('Conversations')}><ToolbarIcon name="menu" size={17} /></button>} persona={<PersonaPicker choices={[{id:'uxia',name:'Uxía Castro',symbol:'🌺'}]} currentId="uxia" busy={false} open={partnerMenu} onOpenChange={setPartnerMenu} onSelect={() => {}} onEdit={() => setNotice('Partner profile')} onCreate={() => setNotice('New partner')} />}
           difficulty={difficulty} onDifficultyPlace={setDifficultyPlace}>
           <div className="chat-heading-actions"><SkillEvidenceContext value={{ snapshot: skillDemo, error: null }}><XpChip chatId="preview-conversation" onOpen={section => setNotice(`Progress: ${section}`)} /></SkillEvidenceContext><ConversationSettings summary={quick.auto_speak ? 'Reading aloud' : undefined} open={configOpen} onOpenChange={setConfigOpen} settings={quick} saving={false} ways={<WaysOffered />} showRomanization
-            onToggle={async (key, value) => setQuick(current => ({ ...current, [key]: value ?? !current[key] }))}
+            onToggle={async key => setQuick(current => ({ ...current, [key]: !current[key] }))}
+            speed={<VoiceSpeed label="Voice speed in Spanish" speed={quick.voice_speeds?.spanish ?? quick.tts_rate} className="chat-language-picker" onChange={spanish => setQuick(current => ({ ...current, voice_speeds: { spanish } }))} />}
             nativePicker={<label><span>Explanation language</span><select className="chat-language-picker"><option>English</option></select></label>} difficulty={difficultyPlace === 'settings' ? difficulty : undefined}
             exportDisabled={false} onExport={() => setNotice('Conversation YAML')} /><button type="button" className="chat-new" aria-label="New conversation" title="New conversation" onClick={() => setOpening(true)}><ToolbarIcon name="plus" size={17} /></button></div>
         </ConversationHeader>

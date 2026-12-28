@@ -29,8 +29,7 @@ beforeEach(() => { vi.useFakeTimers(); recordCanvases() })
 afterEach(() => { for (const town of running.splice(0)) town.dispose(); vi.useRealTimers(); vi.restoreAllMocks() })
 const pass = (seconds: number) => { vi.advanceTimersByTime(seconds * 1000) }
 
-function open() {
-  const { village, keeper, place, room } = plan()
+function open({ village, keeper, place, room }: Pick<ReturnType<typeof plan>, 'village' | 'keeper' | 'place' | 'room'> = plan()) {
   const layer = document.createElement('div')
   const events = { near: vi.fn(), reached: vi.fn<(target: Target) => void>(), greeting: vi.fn(), walking: vi.fn(), step: vi.fn(), water: vi.fn(), away: vi.fn() }
   const town = createTownEngine({ canvas: layOut(document.createElement('canvas'), { width: 900, height: 600 }), layer, events })
@@ -43,13 +42,15 @@ function open() {
   const at = (pin: (element: HTMLElement | null) => void): Point => {
     const element = layOut(document.createElement('div'), { width: 20, height: 20 })
     pin(element)
-    vi.advanceTimersToNextFrame()
+    // While nothing goes anywhere, only every second frame has a picture.
+    for (let tries = 0; tries < 3 && !element.style.transform; tries += 1) vi.advanceTimersToNextFrame()
     const zoom = Number.parseFloat(layer.style.getPropertyValue('--world-unit'))
     const [x, y] = [...element.style.transform.matchAll(/(-?[\d.e-]+)px/g)].map(([, value]) => Number(value) / zoom)
     pin(null)
     return { x, y }
   }
-  return { village, place, keeper, cast, town, events, scenery, hero: () => at(town.pinHero), host: () => at(element => town.pin({ kind: 'villager', id: keeper.id }, element)) }
+  const whereIs = (id: string) => at(element => town.pin({ kind: 'villager', id }, element))
+  return { village, place, keeper, cast, town, events, scenery, whereIs, hero: () => at(town.pinHero), host: () => whereIs(keeper.id) }
 }
 const apart = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 
@@ -107,10 +108,42 @@ describe('the café', () => {
   const barista = village.npcs.find(npc => npc.slotId === place.slotId)!
   const room = (served: string[] = [], now = NOW) => roomPlan('cafe', place, village, worldCatalog, barista, now, served)
 
-  it('has its guests among the things that can be walked up to', () => {
-    expect(room().guests).toHaveLength(4)
-    expect([...raiseRoom(room(), village, worldCatalog).signs.keys()]).toEqual(expect.arrayContaining(['guest-0', 'guest-1', 'guest-2', 'guest-3']))
-    expect(roomPlan('shop', place, village, worldCatalog, barista, NOW).guests).toEqual([])
+  const guests = village.npcs.filter(npc => npc.guest)
+
+  it('has its guests on their chairs, among its people and not among its things', () => {
+    expect(room().guests.map(({ id }) => id)).toEqual(guests.map(({ id }) => id))
+    const { signs, indoors } = raiseRoom(room(), village, worldCatalog)
+    expect([...indoors!.seated.keys()]).toEqual(guests.map(({ id }) => id))
+    for (const { id } of guests) expect(signs.has(id)).toBe(false)
+    const shop = village.buildings.find(entry => entry.archetypeId === 'shop')!
+    expect(roomPlan('shop', shop, village, worldCatalog, undefined, NOW).guests).toEqual([])
+  })
+
+  it('lets the learner walk up to every one of them, and to whoever works there', () => {
+    const { town, events, scenery, hero, whereIs } = open({ village, place, keeper: barista, room: room() })
+    pass(4)
+    for (const { id } of [...guests, barista]) {
+      const target: Target = { kind: 'villager', id }
+      town.approach(target)
+      pass(6)
+      expect(events.reached).toHaveBeenLastCalledWith(target)
+      // Whoever is beside them is the one that is talked with next, however close the tables stand.
+      expect(events.near).toHaveBeenLastCalledWith(target)
+      expect(apart(hero(), whereIs(id)), id).toBeLessThan(44)
+    }
+    // It is the same with things, also right beside somebody.
+    for (const { slotId } of scenery.map.plots) {
+      const target: Target = { kind: 'building', id: slotId }
+      town.approach(target)
+      pass(6)
+      expect(events.near, slotId).toHaveBeenLastCalledWith(target)
+    }
+    // Going into a talk with one of them, the learner joins them at their table.
+    town.join({ kind: 'villager', id: guests[2].id })
+    town.attend({ kind: 'villager', id: guests[2].id })
+    town.speak(guests[2].id)
+    pass(6)
+    expect(apart(hero(), standAt(scenery.indoors!.seated.get(guests[2].id)!.stop))).toBeLessThan(2)
   })
 
   it('has what was ordered on the counter', () => {

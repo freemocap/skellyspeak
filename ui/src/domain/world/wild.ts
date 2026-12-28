@@ -29,6 +29,8 @@ export interface WildAsk {
   river: number
   /** Western hemisphere flag (cactus/agave flora in arid biomes). */
   west: boolean
+  /** Something large that stands behind the clearing: how many tiles it takes from left to right. */
+  sight?: number
   /** Slot ids of people to place in this clearing (1..=3). */
   slots: readonly { slotId: string; archetypeId: string; tier: number; thorns?: { gone: number; all: number } }[]
 }
@@ -40,6 +42,8 @@ export interface WildLayout {
   posts: ReadonlyMap<string, Tile>
   middle: Tile
   exit: Tile
+  /** Where the foot of what stands behind the clearing is, in its middle. */
+  sight: Tile | null
 }
 
 type Grass = RegionLook['grass']
@@ -152,6 +156,11 @@ export function layWild(ask: WildAsk): WildLayout {
     }
   }
 
+  // What there is to see stands on ground of its own, where nobody walks and nothing else grows.
+  const site = ask.sight ? { x: middle.x, y: middle.y - 4 } : null, half = Math.ceil((ask.sight ?? 0) / 2)
+  const onSite = (x: number, y: number, more = 0) => site !== null && Math.abs(x - site.x) <= half + more && y <= site.y + more && y > site.y - 3 - more
+  if (site) for (let y = site.y - 4; y <= site.y + 1; y += 1) for (let x = site.x - half - 1; x <= site.x + half + 1; x += 1) if (within(x, y)) ground[cell(x, y)] = ask.kind === 'desert' ? 'sand' : 'grass'
+
   // Ensure the center landing tile and immediate ring stay dry walkable ground.
   for (let dy = -1; dy <= 1; dy += 1) {
     for (let dx = -1; dx <= 1; dx += 1) {
@@ -180,7 +189,7 @@ export function layWild(ask: WildAsk): WildLayout {
       to,
       (x, y) => {
         const g = ground[cell(x, y)]
-        if (g === 'cliff') return Infinity
+        if (g === 'cliff' || onSite(x, y, 1)) return Infinity
         if (g === 'path' || g === 'stairs' || g === 'dock') return 0.5
         return (g === 'water' ? 6 : 1.2) + noise2(x / 3, y / 3, seed + 5) * 2.4
       },
@@ -214,7 +223,7 @@ export function layWild(ask: WildAsk): WildLayout {
 
   const blocked = new Uint8Array(W * H)
   for (let i = 0; i < blocked.length; i += 1) {
-    if (ground[i] === 'water' || ground[i] === 'cliff') blocked[i] = 1
+    if (ground[i] === 'water' || ground[i] === 'cliff' || onSite(i % W, Math.floor(i / W))) blocked[i] = 1
   }
 
   // BFS reachability from `middle` so every person stands on reachable dry ground.
@@ -301,6 +310,8 @@ export function layWild(ask: WildAsk): WildLayout {
       const row = Math.min(H - 1, Math.max(0, Math.floor(wy - 0.01)))
       const here = ground[cell(x, row)]
       if (keep.some(k => Math.abs(k.x + 0.5 - wx) < 2.4 && wy > k.y - 1.4 && wy < k.y + 4)) continue
+      // Nothing grows in it, and nothing right in front of it that would hide it.
+      if (site && Math.abs(wx - site.x) < half + 1 && wy > site.y - 4 && wy < site.y + 2.4) continue
       if (here === 'sand' && chance > 0.965 && !crowded(wx, wy, 1.4)) {
         put('rock', wx, wy, Math.floor(chance * 900), true)
         continue
@@ -387,5 +398,5 @@ export function layWild(ask: WildAsk): WildLayout {
     plaza: middle,
     arrival: middle,
   }
-  return { map, look, snowy: Boolean(grows.snowy), posts, middle, exit }
+  return { map, look, snowy: Boolean(grows.snowy), posts, middle, exit, sight: site }
 }

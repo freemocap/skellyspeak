@@ -3,10 +3,12 @@
 from __future__ import annotations
 from server.app.diagnostics.exceptions import DiagnosticValueError
 
-from server.app.accounting import usage_limits
+from server.app.accounting import admin_controls, usage_limits
 
 import time
 from collections import deque, OrderedDict
+from dataclasses import dataclass
+from functools import partial
 from threading import Lock
 from typing import Literal
 
@@ -80,36 +82,78 @@ class AuthenticatedIngress:
             self._total.take()
 
 
-def take(db: firestore.Client, *, lane: Literal["auth", "account", "diagnostics"], subject: str) -> None:
-    """Count attempts, including later failures; never refund infrastructure work."""
+Lane = Literal["auth", "account", "diagnostics"]
+
+
+@dataclass(frozen=True)
+class Counters:
+    """Where the attempts of a day are counted, for everybody and for one account, and what the owner has set the limits to."""
+
+    lane: Lane
+    policy: firestore.DocumentReference
+    shared: firestore.DocumentReference
+    personal: firestore.DocumentReference | None
+
+    @property
+    def references(self) -> list[firestore.DocumentReference]:
+        return [reference for reference in (self.policy, self.shared, self.personal) if reference is not None]
+
+
+def counters(db: firestore.Client, *, lane: Lane, subject: str) -> Counters:
     if lane not in {"auth", "account", "diagnostics"} or not subject or "/" in subject:
         raise DiagnosticValueError("Invalid admission identity.")
     day: str = quota.utc_day()
-    shared: firestore.DocumentReference = db.collection(ADMISSION).document(day)
-    personal: firestore.DocumentReference = db.collection(quota.USERS).document(subject).collection(ADMISSION).document(day)
+    personal = db.collection(quota.USERS).document(subject).collection(ADMISSION).document(day)
+    return Counters(lane, admin_controls.policy(db), db.collection(ADMISSION).document(day),
+                    personal if lane != "auth" else None)
 
-    @firestore.transactional
-    def apply(transaction: firestore.Transaction) -> None:
-        from server.app.accounting.admin_controls import stored
-        policy = stored(db, transaction)
-        global_data: dict[str, object] = shared.get(transaction=transaction).to_dict() or {}
-        user_data: dict[str, object] = (personal.get(transaction=transaction).to_dict() or {}) if lane != "auth" else {}
-        field: str = f"{lane}_requests"
-        total: int = int(global_data.get(field, 0))
-        limit: int = {"auth": AUTH_PER_DAY, "account": GLOBAL_REQUESTS_PER_DAY,
-                      "diagnostics": GLOBAL_DIAGNOSTICS_PER_DAY}[lane]
-        personal_limit = DIAGNOSTICS_PER_DAY if lane == "diagnostics" else ACCOUNT_REQUESTS_PER_DAY
-        limit = policy.get({'auth': 'auth_requests', 'account': 'global_requests', 'diagnostics': 'global_diagnostics'}[lane], limit)
-        personal_limit = policy.get('diagnostics_requests' if lane == 'diagnostics' else 'account_requests', personal_limit)
-        personal_field = "diagnostics_requests" if lane == "diagnostics" else "requests"
-        if usage_limits.enforced(db) and total >= limit:
-            raise Rejection(f"SHARED_{lane.upper()}_DAILY_LIMIT",
-                            "Daily request limit reached. Resets at 00:00 UTC.", daily=True)
-        if usage_limits.enforced(db) and lane != "auth" and max(0, int(user_data.get(personal_field, 0)) - int(user_data.get(personal_field + "_credit", 0))) >= personal_limit:
-            raise Rejection(f"PERSONAL_{lane.upper()}_DAILY_LIMIT",
-                            "Daily request limit reached. Resets at 00:00 UTC.", daily=True)
-        transaction.set(shared, {field: firestore.Increment(1), "ttl": quota.ttl_after(2)}, merge=True)
-        if lane != "auth":
-            transaction.set(personal, {personal_field: firestore.Increment(1), "ttl": quota.ttl_after(2)}, merge=True)
 
-    transactions.run(db, apply)
+def count(records: transactions.Records, kept: Counters, *, enforced: bool) -> None:
+    """Count an attempt, including one that fails later; never refund infrastructure work."""
+    lane = kept.lane
+    policy = records.get(kept.policy) or {}
+    global_data = records.get(kept.shared) or {}
+    user_data = (records.get(kept.personal) or {}) if kept.personal is not None else {}
+    field: str = f"{lane}_requests"
+    total: int = int(global_data.get(field, 0))
+    limit: int = {"auth": AUTH_PER_DAY, "account": GLOBAL_REQUESTS_PER_DAY,
+                  "diagnostics": GLOBAL_DIAGNOSTICS_PER_DAY}[lane]
+    personal_limit = DIAGNOSTICS_PER_DAY if lane == "diagnostics" else ACCOUNT_REQUESTS_PER_DAY
+    limit = policy.get({'auth': 'auth_requests', 'account': 'global_requests', 'diagnostics': 'global_diagnostics'}[lane], limit)
+    personal_limit = policy.get('diagnostics_requests' if lane == 'diagnostics' else 'account_requests', personal_limit)
+    personal_field = "diagnostics_requests" if lane == "diagnostics" else "requests"
+    if enforced and total >= limit:
+        raise Rejection(f"SHARED_{lane.upper()}_DAILY_LIMIT",
+                        "Daily request limit reached. Resets at 00:00 UTC.", daily=True)
+    if enforced and lane != "auth" and max(0, int(user_data.get(personal_field, 0)) - int(user_data.get(personal_field + "_credit", 0))) >= personal_limit:
+        raise Rejection(f"PERSONAL_{lane.upper()}_DAILY_LIMIT",
+                        "Daily request limit reached. Resets at 00:00 UTC.", daily=True)
+    records.set(kept.shared, {field: firestore.Increment(1), "ttl": quota.ttl_after(2)}, merge=True)
+    if kept.personal is not None:
+        records.set(kept.personal, {personal_field: firestore.Increment(1), "ttl": quota.ttl_after(2)}, merge=True)
+
+
+def take(db: firestore.Client, *, lane: Lane, subject: str) -> None:
+    """Count one attempt in a transaction of its own."""
+    kept = counters(db, lane=lane, subject=subject)
+    transactions.on(db, kept.references, partial(count, kept=kept, enforced=usage_limits.enforced(db)), stage="admission")
+
+
+def admit(db: firestore.Client, *, lane: Lane, user_id: str, token_version: int, default_limit: int) -> quota.Principal:
+    """Count one attempt of an account, and see whether its session still holds and what it may spend."""
+    kept = counters(db, lane=lane, subject=user_id)
+    account = db.collection(quota.USERS).document(user_id)
+    enforced = usage_limits.enforced(db)
+
+    def look(records: transactions.Records) -> quota.Principal | quota.SessionRevoked:
+        count(records, kept, enforced=enforced)
+        try:
+            return quota.principal(records.get(account), records.get(kept.policy), user_id=user_id,
+                                   token_version=token_version, default_limit=default_limit)
+        except quota.SessionRevoked as closed:
+            return closed  # The attempt counts all the same.
+
+    found = transactions.on(db, [*kept.references, account], look, stage="admission")
+    if isinstance(found, quota.SessionRevoked):
+        raise found
+    return found

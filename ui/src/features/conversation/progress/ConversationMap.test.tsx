@@ -16,9 +16,9 @@ it('keeps practice selection in the radar panel and opens a skill on the Progres
   expect(document.querySelectorAll('[data-reward-skill]')).toHaveLength(8)
   fireEvent.click(document.querySelector('[data-reward-skill="possibilities_constraints"]')!)
   expect(select).not.toHaveBeenCalled()
-  fireEvent.click(screen.getByRole('button', { name: 'Use this in a Spanish conversation' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Practice in chat' }))
   expect(select).toHaveBeenCalledWith('possibilities_constraints')
-  fireEvent.click(screen.getByRole('button', { name: 'Possibilities and constraints in Spanish' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Open guide' }))
   expect(useSkillNavigationStore.getState().mapRequest?.location).toEqual({ target: skillDemo.target, skillId: 'possibilities_constraints' })
 })
 

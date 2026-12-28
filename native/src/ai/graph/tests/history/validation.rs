@@ -85,10 +85,13 @@ fn historical_reader_audits_all_evidence_even_after_the_requested_cut() {
     payload.base.state = crate::ai::graph::checkpoint_format::SavedState::Records(
         serde_json::from_value(state).unwrap(),
     );
-    checkpoint.envelope.checksum =
-        crate::ai::graph::compile::digest(&checkpoint.envelope.payload).unwrap();
-    let forged =
-        Checkpoint::decode(&serde_json::to_vec(&checkpoint.envelope).unwrap(), bounds()).unwrap();
+    let checksum = crate::ai::graph::compile::digest(&checkpoint.envelope.payload).unwrap();
+    checkpoint.envelope.checksum = checksum;
+    let forged = Checkpoint::decode(
+        &serde_json::to_vec(&*checkpoint.envelope).unwrap(),
+        bounds(),
+    )
+    .unwrap();
     let before = store.bytes();
     assert_eq!(
         forged
@@ -163,7 +166,7 @@ fn recorded_structure_is_validated_without_a_registry_or_panicking_on_missing_bi
     )
     .unwrap();
     for event in events.into_iter().take(3) {
-        engine.apply(event).unwrap();
+        engine.apply(Event::clone(&event)).unwrap();
     }
     let execution = engine.inspect("a").unwrap().attempts["first"]
         .last()

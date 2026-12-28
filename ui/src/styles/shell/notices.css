@@ -15,36 +15,30 @@
 
 .update-bar b { color: var(--interaction-ink); }
 
-.fault-panel {
-  position: relative;
-  flex: none; min-height: 80px; max-height: 85dvh; min-width: 0;
-  display: flex; flex-direction: column; overflow: hidden;
-}
-
-.fault-bar {
-  flex: 1 1 auto; min-height: 0; background: var(--fault-bar-bg); border-bottom: var(--border-width) solid var(--fault-bar-line);
-  color: var(--fault-bar-ink); padding: var(--space-5) var(--space-7); font-size: var(--type-ui); line-height: var(--leading-normal);
-  display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start;
-  overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
-}
-
-.fault-panel .fault-bar { padding-inline-end: calc(var(--touch-target) * 2); }
-.fault-export { position: absolute; inset-inline-end: var(--touch-target); top: 0; z-index: var(--z-raised); }
-.fault-export > .error-notice { position: fixed; inset-inline: var(--space-5); top: var(--space-12); background: var(--sheet); color: var(--danger-ink); }
-.log-export-compact { display: grid; place-items: center; width: var(--touch-target); height: var(--touch-target); padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; }
+/* A failure is one thin row until somebody opens it. */
+.fault-panel { position: relative; flex: none; max-height: 85dvh; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; background: var(--fault-bar-bg); border-bottom: var(--border-width) solid var(--fault-bar-line); color: var(--fault-bar-ink); font-size: var(--type-ui); line-height: var(--leading-snug); }
+.fault-bar { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.fault { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.fault + .fault { border-top: var(--border-width) solid var(--fault-bar-line); }
+.fault > details { min-width: 0; padding-inline-start: var(--space-7); overflow-wrap: anywhere; }
+.fault > details > summary { cursor: pointer; }
+.fault > details > summary > b { color: var(--fault-bar-strong); }
+.fault > details > summary > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fault > details > p { margin: 0 0 var(--space-3); }
+.fault > details > pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: var(--space-3) 0; }
+.fault > .error-dismiss { position: static; height: var(--row); }
+.fault-tools { display: flex; align-items: flex-start; padding-inline-end: var(--space-3); }
+.fault-tools > .world-link { min-height: var(--row); color: inherit; }
+.fault-tools > .error-notice { position: fixed; inset-inline: var(--space-5); top: var(--space-12); background: var(--sheet); color: var(--danger-ink); }
+.log-export-compact { display: grid; place-items: center; width: var(--row); height: var(--row); padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; }
 .log-export-compact:disabled { opacity: 0.5; cursor: wait; }
-.fault-dismiss-all { z-index: var(--z-raised); color: var(--fault-bar-ink); background: var(--fault-bar-bg); }
-
-.fault-bar .fault { margin: 0; padding-inline-end: var(--touch-target); min-height: var(--touch-target); position: relative; width: 100%; }
-
-.fault-bar .fault b { color: var(--fault-bar-strong); }
 
 .update-controls { display: flex; align-items: center; gap: var(--space-4); }
 
 .update-controls .btn { padding: var(--space-3) var(--space-5); }
 
 /* Outside the scrolling content: always reachable with mouse, touch or keyboard. */
-.fault-resize { flex: none; height: 16px; display: grid; place-items: center; cursor: ns-resize; touch-action: none; background: var(--fault-bar-bg); }
+.fault-resize { grid-column: 1 / -1; height: 16px; display: grid; place-items: center; cursor: ns-resize; touch-action: none; background: var(--fault-bar-bg); }
 .fault-resize > span { width: 48px; height: 3px; border-radius: var(--radius-sm); background: var(--fault-bar-line); }
 .fault-resize:hover > span, .fault-resize:focus-visible > span { background: var(--fault-bar-strong); }
 @media (pointer: coarse) { .fault-resize { height: var(--touch-target); } }

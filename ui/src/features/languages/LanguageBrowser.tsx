@@ -94,7 +94,7 @@ export function LanguageBrowser({ onClose, initialLanguage }: { onClose: () => v
         </nav>
         <section className="language-browser-detail" aria-label={selected.name}>
           <div className="language-browser-overview">
-          <header className="language-browser-hero">
+          <header className="language-browser-hero one-row">
             <LanguageBadge languageTag={selected.languageTag} endonym={selected.endonym} large />
             <h3><span dir="auto" lang={selected.languageTag}>{selected.endonym}</span><InspectText text={selected.endonym} language={selected.code} variety={variety} />{selected.endonym !== translatedName(tr.locale, selected.name) && <small>{translatedName(tr.locale, selected.name)}</small>}</h3>
           </header>

@@ -191,6 +191,21 @@ impl Payload {
             Self::Snapshot(p) => p.format == p.base.state.format(),
         }
     }
+    /// Whether this event can follow without anything before it being written differently.
+    pub fn continues_with(&self, event: &Event) -> bool {
+        let needs = if matches!(event, Event::Step { .. }) {
+            8
+        } else if event.has_structured_evidence() {
+            7
+        } else if event.provisional().is_some() {
+            6
+        } else if event.evidence_identity().is_some() {
+            5
+        } else {
+            0
+        };
+        needs <= self.evidence_format()
+    }
     pub fn engine(&self) -> &str {
         match self {
             Self::Evidence(p) => &p.engine,

@@ -67,8 +67,10 @@ impl<'a> Shop<'a> {
     }
 }
 
-fn says(coming: &Coming, part: &str) -> bool {
-    coming.doing.iter().any(|line| line.contains(part))
+/// Whether the learner's message does this, and what it costs.
+fn did(coming: &Coming, kind: DeedKind, item: &str, price: u32) -> bool {
+    let mut deeds = coming.deeds().iter();
+    deeds.any(|deed| (deed.kind, deed.item.as_str(), deed.price) == (kind, item, price))
 }
 
 fn has(questions: &[String], question: &str) -> bool {
@@ -83,8 +85,7 @@ fn a_present_is_given_by_offering_it() {
     shop.put_in_the_bag("warm-loaf");
     let mateo = shop.with("greeter-neighbor", false);
     let given = shop.say(&mateo, "Hola, ¿quieres este pan?", "gift warm-loaf, asks");
-    let line = "giving you a present that they had with them: loaf of bread.";
-    assert!(says(&given, line));
+    assert!(did(&given, DeedKind::Gift, "warm-loaf", 0));
     // The question was the offer, and what they were about to say can wait.
     assert!(!given.asks() && matches!(given.cue, Cue::Carry(Some(_))));
     let world = look_around(&workspace);
@@ -116,8 +117,6 @@ fn only_what_is_in_the_bag_can_be_given_and_only_where_nothing_is_in_the_way() {
     let mateo = shop.with("greeter-neighbor", false);
     let none = shop.say(&mateo, "¿Quieres pan?", "none warm-loaf");
     assert_eq!(none.deeds()[0].refusal, Some(Refusal::EmptyHanded));
-    let line = "something they do not have with them: loaf of bread.";
-    assert!(says(&none, line));
 
     shop.put_in_the_bag("painted-mug");
     let xochitl = shop.with("artisan", false);
@@ -126,7 +125,8 @@ fn only_what_is_in_the_bag_can_be_given_and_only_where_nothing_is_in_the_way() {
     assert!(shown.deeds().is_empty());
     let through = shop.say(&xochitl, "Esta taza es para ti", "thorns painted-mug");
     assert_eq!(through.deeds()[0].refusal, Some(Refusal::Thorns));
-    assert!(says(&through, "does not fit between the"));
+    let held = "The brambles hold your arms";
+    assert!(through.ending(&workspace).contains(held));
     assert_eq!(shop.bag(), ["painted-mug"]);
 }
 
@@ -138,10 +138,11 @@ fn speaking_of_something_in_the_bag_gets_asked_whether_it_is_for_them() {
     let mateo = shop.with("greeter-neighbor", false);
     let spoken = shop.say(&mateo, "Tengo pan.", "offer warm-loaf");
     assert_eq!(spoken.deeds()[0].kind, DeedKind::Offer);
-    let answers = vec!["Sí".to_owned(), "No".to_owned()];
+    assert_eq!(spoken.cue, Cue::Carry(None));
+    let village = look_around(&workspace).villages.remove(0);
     assert_eq!(
-        (&spoken.cue, &spoken.answers),
-        (&Cue::Carry(None), &answers)
+        role(&village, "greeter-neighbor").talk.answers,
+        ["yes", "no"]
     );
     // It is not theirs yet, and a no keeps it that way.
     assert_eq!(shop.bag(), ["warm-loaf"]);
@@ -165,9 +166,8 @@ fn in_the_shop_somebody_asks_hears_the_price_and_takes_it() {
     save_up(&workspace, 10);
     let carmen = shop.with("shopkeeper", true);
     let asked = shop.say(&carmen, "Quiero un pan.", "request warm-loaf");
-    assert!(says(&asked, "loaf of bread. It costs 8 coins."));
+    assert!(did(&asked, DeedKind::Request, "warm-loaf", 8));
     assert_eq!(asked.cue, Cue::Carry(None));
-    assert_eq!(asked.answers, ["Sí", "Me lo llevo", "No"]);
     let counter = |world: &WorldSnapshot| {
         let keeper = role(&world.villages[0], "shopkeeper").clone();
         keeper.room.unwrap()
@@ -178,7 +178,7 @@ fn in_the_shop_somebody_asks_hears_the_price_and_takes_it() {
     assert!(!at.asks_for_wares);
     assert!(shop.bag().is_empty());
     let sold = shop.say(&carmen, "Ok, sí.", "purchase warm-loaf");
-    assert!(says(&sold, "has paid 8 coins for it: loaf of bread."));
+    assert!(did(&sold, DeedKind::Purchase, "warm-loaf", 8));
     assert!(matches!(sold.cue, Cue::Say(_)));
     assert_eq!(shop.bag(), ["warm-loaf"]);
     let world = look_around(&workspace);
@@ -191,7 +191,8 @@ fn in_the_shop_somebody_asks_hears_the_price_and_takes_it() {
     // What costs more than there is stays on the shelf.
     let dear = shop.say(&carmen, "Quiero el farol de papel", "request paper-lantern");
     assert_eq!(dear.deeds()[0].refusal, Some(Refusal::Short));
-    assert!(says(&dear, "It costs 18 coins, and they have only 12"));
+    assert!(did(&dear, DeedKind::Refused, "paper-lantern", 18));
+    assert_eq!(dear.heard.as_ref().unwrap().coins, 12);
     assert!(!has(&shop.asks(&carmen), "priced:paper-lantern"));
     assert_eq!(shop.bag(), ["warm-loaf"]);
 }
@@ -207,8 +208,7 @@ fn in_the_cafe_what_is_ordered_is_served_and_paid() {
         "order coffee, answers_and_asks",
     );
     let ordered = shop.say(&diego, text, does);
-    assert!(says(&ordered, "has ordered this: coffee."));
-    assert!(says(&ordered, "costs 4 coins"));
+    assert!(did(&ordered, DeedKind::Order, "coffee", 4));
     // The order is no question, and how he is one.
     assert!(ordered.asks() && matches!(ordered.cue, Cue::Say(_)));
     let next = shop.say(&diego, "Con leche", "");
@@ -216,11 +216,9 @@ fn in_the_cafe_what_is_ordered_is_served_and_paid() {
     assert!(next.facts.iter().any(|fact| fact == served));
     // Whoever only asks what something costs is told, and has not bought it.
     let price = shop.say(&diego, "¿Cuánto cuesta el helado?", "price ice-cream, asks");
-    assert!(says(
-        &price,
-        "asking what this costs: ice cream. It costs 6 coins."
-    ));
-    assert!(price.deeds().is_empty() && matches!(price.cue, Cue::Asked(_)));
+    let asked = &price.heard.as_ref().unwrap().prices[0];
+    assert_eq!((asked.item.as_str(), asked.price), ("ice-cream", 6));
+    assert!(price.deeds().is_empty() && matches!(price.cue, Cue::Say(_)));
     let both = shop.say(
         &diego,
         "Pan y otro café, por favor",
@@ -258,7 +256,6 @@ fn nobody_goes_thirsty_for_want_of_coins() {
     let treat = shop.say(&diego, "Chocolate", "order chocolate");
     let deed = &treat.deeds()[0];
     assert_eq!((deed.kind, deed.price), (DeedKind::Order, 0));
-    assert!(says(&treat, "they do not have to pay for it"));
     let world = look_around(&workspace);
     assert_eq!((world.coin_balance, world.recent_deeds.len()), (5, 1));
     // And what somebody drinks is not what goes on the sign.
@@ -273,8 +270,8 @@ fn whoever_says_goodbye_ends_the_visit_and_gets_something_for_it() {
     let chat = shop.with("greeter-neighbor", false);
     shop.say(&chat, "Flores", "choose flowers");
     let bye = shop.say(&chat, "Muchas gracias, me retiro", "goodbye");
-    assert!(says(&bye, "is saying goodbye"));
-    assert_eq!((&bye.cue, bye.answers.len()), (&Cue::Carry(None), 0));
+    assert!(did(&bye, DeedKind::Goodbye, "", 0));
+    assert_eq!((&bye.cue, bye.named.len()), (&Cue::Carry(None), 0));
     let world = look_around(&workspace);
     let goodbyes = |world: &WorldSnapshot| {
         let entries = world.recent_ledger.iter();
@@ -303,10 +300,11 @@ fn whoever_is_left_among_the_thorns_asks_them_to_come_back() {
     let stuck = shop.with("artisan", false);
     shop.say(&stuck, "نعم", "");
     let bye = shop.say(&stuck, "بخاطرك", "goodbye");
-    assert!(says(&bye, "ask them to come back soon"));
+    let back = "ask them to come back soon";
+    assert!(bye.ending(&workspace).contains(back));
     let again = shop.with("artisan", false);
     assert_ne!(again.conversation_id, stuck.conversation_id);
-    let back = workspace.config.stories().back.say.clone();
+    let back = (&workspace.config.stories().back).into();
     assert_eq!(beginning(&workspace, &again).cue, Cue::Say(back));
 }
 
@@ -328,7 +326,7 @@ fn saying_it_differently_does_not_do_it_again() {
     shop.put_in_the_bag("warm-loaf");
     let text = "Este pan es para ti";
     let again = visit(&workspace, &mateo, Some("first"), Some(text));
-    let again = listened(again, &workspace, "gift warm-loaf");
+    let again = listened(again, "gift warm-loaf");
     assert_eq!(again.deeds()[0].kind, DeedKind::Gift);
     answer_with(&workspace, &mateo.conversation_id, "better", text);
     let replace = "UPDATE turns SET replaces_turn_id='first' WHERE id='better'";

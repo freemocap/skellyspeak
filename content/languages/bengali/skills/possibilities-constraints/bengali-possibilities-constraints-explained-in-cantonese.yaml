@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-cantonese-2026-12-26
+language: bengali
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: >-
+      上游水堂，你講自己識做乜。`পারি` 前面嘅動詞加尾巴 `-তে`。
+    examples:
+      - text: "আমি সাঁতার কাটতে পারি।"
+        meaning: >-
+          我識游水。 `সাঁতার কাটতে` 係去游水，`পারি` 係可以；學識咗同而家做得到，都係用同一句。
+        note: >-
+          試講你識煮嘢食。答案：`আমি রান্না করতে পারি।` `আমি সাঁতার কাটি` 淨係話你有游水。
+  - subskill_id: permission
+    explanation: >-
+      坐個吉位之前，你問一聲。`আমি` 後面加 `কি`，「可以」就變成請求准許。
+    examples:
+      - text: "আমি কি এখানে বসতে পারি?"
+        meaning: >-
+          我可唔可以坐喺度？ `এখানে` 係呢度，`বসতে পারি` 係可以坐；俾人問嗰個可以批准。
+        note: >-
+          試問可唔可以而家走。答案：`আমি কি এখন যেতে পারি?` 冇咗 `কি`，就係話你可以走。
+  - subskill_id: obligation
+    explanation: >-
+      你日日都要食藥。要做嗰個人加 `-কে`，動詞加 `-তে` 後面嘅 `হবে` 講一定要做。
+    examples:
+      - text: "আমাকে আজ ওষুধ খেতে হবে।"
+        meaning: >-
+          我今日要食藥。 `খেতে` 係食，孟加拉語同廣東話一樣講「食藥」；`হবে` 令佢變成一定要。
+        note: >-
+          試講今日要食兩粒。答案：`আমাকে আজ দুটো বড়ি খেতে হবে।` `আমি ওষুধ খাব` 係話會食，唔係一定要。
+  - subskill_id: possibility
+    explanation: >-
+      你未去睇間舖開咗未。`হয়তো` 留返餘地。
+    examples:
+      - text: "দোকানটা হয়তো এখনো খোলা।"
+        meaning: >-
+          間舖可能仲開緊。 `এখনো` 係仲，`খোলা` 係開住；`হয়তো` 表示只係估。
+        note: >-
+          試講可能已經閂咗。答案：`দোকানটা হয়তো এখন বন্ধ।` `দোকানটা খোলা` 就係當事實噉講。
+  - subskill_id: certainty
+    explanation: >-
+      有人問間舖開咗未，你唔知。句尾嘅 `কি না` 係「定唔係」。
+    examples:
+      - text: "আমি জানি না দোকানটা খোলা কি না।"
+        meaning: >-
+          我唔知間舖開咗未。 `জানি না` 係唔知；`কি না` 兩個答案都有可能。
+        note: >-
+          試講你唔知係咪閂咗。答案：`আমি জানি না দোকানটা বন্ধ কি না।` 呢句講嘅係事實，唔係有個詞聽唔到。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching in Cantonese with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

@@ -129,6 +129,8 @@ pub struct LinesMoment {
     pub chat: String,
     pub who: String,
     pub place: String,
+    /// Where that is as long as the brambles have whoever the learner talks with.
+    pub caught: String,
     pub bag: String,
     pub wares: String,
     pub nothing: String,
@@ -201,6 +203,7 @@ impl LinesPrompt {
             ("moment.chat", &moment.chat),
             ("moment.who", &moment.who),
             ("moment.place", &moment.place),
+            ("moment.caught", &moment.caught),
             ("moment.bag", &moment.bag),
             ("moment.wares", &moment.wares),
             ("moment.nothing", &moment.nothing),

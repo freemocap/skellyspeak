@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
-import { buildGraph, PRODUCTION_ROOTS, reachable } from '../../../tools/import-graph'
+import { buildGraph, PRODUCTION_ROOTS, reachable, unreachableModules } from '../../../tools/import-graph'
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))
 const graph = buildGraph(repositoryRoot)
@@ -28,4 +28,12 @@ it('reaches the application from its entry points', () => {
   expect(graph.unresolved, 'unresolvable relative imports').toEqual([])
   expect(graph.edges.some(edge => edge.from === 'ui/src/app/main.tsx' && edge.to === 'ui/src/styles/index.css'),
     'the startup stylesheet side-effect import must be part of the graph').toBe(true)
+})
+
+/// What only tests need, and what declares types for the compiler.
+const NOT_SHIPPED = /\.fixtures\.ts$|\.d\.ts$/
+
+it('has no module that nothing leads to', () => {
+  const unused = unreachableModules(graph, PRODUCTION_ROOTS).filter(module => module.startsWith('ui/src/') && !module.startsWith('ui/src/features/admin/') && !NOT_SHIPPED.test(module))
+  expect(unused, 'use these, or take them out together with their tests, styles and texts').toEqual([])
 })

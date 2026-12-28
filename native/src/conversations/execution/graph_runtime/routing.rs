@@ -114,7 +114,7 @@ impl Runtime {
     pub(crate) fn register_artifact(&mut self, graph: Arc<Executable>) -> Result<String> {
         let catalog = graph_store::catalog_id([graph.identity()]).map_err(error)?;
         self.catalogs
-            .entry(catalog.clone())
+            .entry(graph_store::artifacts_of(&catalog).to_owned())
             .or_insert_with(|| vec![graph]);
         Ok(catalog)
     }
@@ -128,6 +128,30 @@ impl Runtime {
             "SELECT o.engine_id FROM graph_conversation_runs o JOIN turns t ON t.id=o.turn_id JOIN graph_engines e ON e.id=o.engine_id WHERE o.run_id=?1 AND t.conversation_id=?2 AND e.conversation_id=?2",
             params![run, conversation], |r| r.get(0),
         ).map_err(Into::into)
+    }
+
+    /// Where the next run of a talk goes: to the last engine that has these artifacts, or to a new one once that is full.
+    pub(super) fn place(
+        &self,
+        db: &Connection,
+        conversation: &str,
+        catalog: &str,
+    ) -> Result<(Option<String>, Partition)> {
+        let owner = graph_store::Owner::Conversation(conversation.into());
+        let (engine, catalog) = match graph_store::newest(db, &owner, catalog).map_err(error)? {
+            Some((id, _)) if self.engines.get(&id).is_some_and(graph_store::is_full) => (
+                None,
+                graph_store::following(db, &owner, catalog).map_err(error)?,
+            ),
+            Some((id, key)) => (Some(id), key),
+            None => (None, catalog.into()),
+        };
+        Ok((engine, Partition { owner, catalog }))
+    }
+
+    /// The graphs that an engine under this key needs to go on.
+    pub(super) fn graphs(&self, key: &str) -> Option<&Vec<Arc<Executable>>> {
+        self.catalogs.get(graph_store::artifacts_of(key))
     }
 
     pub(super) fn partition(&self, engine: &str) -> Result<Partition> {

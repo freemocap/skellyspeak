@@ -11,10 +11,14 @@ pub(crate) mod content_files;
 pub mod difficulty;
 mod documents;
 pub mod execution;
+pub mod first_words;
+pub mod guests;
 pub(crate) mod guide_translation;
 pub mod guides;
 pub(crate) mod hearing;
 pub(crate) mod lines;
+pub mod local_stories;
+pub mod pacing;
 pub mod phrasebook;
 pub mod places;
 pub mod practice;
@@ -34,6 +38,7 @@ pub(crate) mod identity;
 mod inspection;
 mod linking;
 mod loading;
+pub(crate) use loading::built_in;
 mod resolution;
 mod types;
 pub use inspection::{
@@ -89,9 +94,14 @@ pub struct Registry {
     world_regions: world::WorldRegions,
     village_templates: world::VillageTemplates,
     phrasebook: phrasebook::Phrasebook,
+    first_words: first_words::FirstWords,
     stories: stories::Stories,
     wild_catalog: wild::WildCatalog,
+    local_stories: local_stories::LocalStories,
+    guests: guests::Guests,
+    areas: local_stories::Areas,
     written_places: places::WrittenPlaces,
+    cities: places::Cities,
     chance_places: places::ChancePlaces,
     place_gazetteer: places::PlaceGazetteer,
     tongues: tongues::Tongues,
@@ -107,6 +117,23 @@ pub struct Registry {
     documents: BTreeMap<String, documents::LanguageDocument>,
     #[serde(skip)]
     source_files: BTreeMap<String, String>,
+    #[serde(skip)]
+    known: Known,
+}
+
+/// Fingerprints of parts of this registry, each made the first time somebody asks. Only the one that everybody
+/// shares remembers them: nobody can change it, and a copy may be changed at any time.
+#[derive(Debug, Default)]
+struct Known {
+    shared: bool,
+    learning: std::sync::OnceLock<String>,
+    game: std::sync::OnceLock<String>,
+    skills: std::sync::Mutex<BTreeMap<(String, String), String>>,
+}
+impl Clone for Known {
+    fn clone(&self) -> Self {
+        Self::default()
+    }
 }
 include!(concat!(env!("OUT_DIR"), "/config_seeds.rs"));
 
@@ -120,7 +147,12 @@ impl Registry {
         &self.hash
     }
     pub fn learning_content_hash(&self) -> String {
-        fingerprint(&self.authored.definitions)
+        let made = || fingerprint(&self.authored.definitions);
+        if self.known.shared {
+            self.known.learning.get_or_init(made).clone()
+        } else {
+            made()
+        }
     }
     pub fn skill_definition(&self, id: &str) -> Result<&authoring::Definition> {
         self.authored
@@ -132,7 +164,12 @@ impl Registry {
         &self.game
     }
     pub fn game_hash(&self) -> String {
-        fingerprint(&self.game)
+        let made = || fingerprint(&self.game);
+        if self.known.shared {
+            self.known.game.get_or_init(made).clone()
+        } else {
+            made()
+        }
     }
     pub fn estimator_policy(&self) -> &EstimatorPolicy {
         &self.estimator
@@ -158,8 +195,34 @@ impl Registry {
     pub fn wild_catalog(&self) -> &wild::WildCatalog {
         &self.wild_catalog
     }
+    pub fn local_stories(&self) -> &local_stories::LocalStories {
+        &self.local_stories
+    }
+    pub fn first_words(&self) -> &first_words::FirstWords {
+        &self.first_words
+    }
+    /// Who comes to a café from somewhere else, and what they talk about.
+    pub fn guests(&self) -> &guests::Guests {
+        &self.guests
+    }
+    pub fn areas(&self) -> &local_stories::Areas {
+        &self.areas
+    }
+    /// What somebody out in the open has to say to whoever comes back, by the id of the scene.
+    pub fn back_outdoors(&self, scene: &str) -> Option<&stories::StoryScene> {
+        let id = scene.strip_suffix("-later")?;
+        let wild = self.wild_catalog.get(id).map(local_stories::Outdoors::Wild);
+        let sight = || {
+            let story = self.local_stories.sight_of(scene)?;
+            Some(local_stories::Outdoors::Sight(story))
+        };
+        wild.or_else(sight)?.later()
+    }
     pub fn written_places(&self) -> &places::WrittenPlaces {
         &self.written_places
+    }
+    pub fn cities(&self) -> &places::Cities {
+        &self.cities
     }
     pub fn chance_places(&self) -> &places::ChancePlaces {
         &self.chance_places
@@ -476,6 +539,17 @@ impl Registry {
                     )
                     .into());
                 }
+            }
+        }
+        for (language, speed) in preferences.voice_speeds.iter().flatten() {
+            self.language(language)?;
+            if !model::is_voice_speed(*speed) {
+                return Err(error(
+                    "preferences.voice_speeds",
+                    "invalid_speed",
+                    "Voice speed must be between 0.5 and 1.5.",
+                )
+                .into());
             }
         }
         for (language, variety) in &preferences.target_varieties {

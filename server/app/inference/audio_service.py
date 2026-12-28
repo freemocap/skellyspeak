@@ -37,16 +37,28 @@ def _configured(cfg, *, speech=False):
         raise AudioRejection(503, "AUDIO_NOT_CONFIGURED", "ElevenLabs audio is not configured on this server.")
 
 
-async def _execute(who, reserve, settle, amount, invoke, *, provider, label, create,
-                   reservation=None, raise_cancelled_unknown=False, progress=None):
+async def _give_back(settle, reservation):
+    """Nothing was asked of a provider."""
+    await settle(reservation, cost=0, tokens=0, provider_id="", cost_basis="estimate", raise_unknown=False)
+
+
+async def _set_aside(reserve, settle, amount):
+    """The money for a request. It is given back if nobody waits for the answer any more by the time it is there."""
+    with anyio.CancelScope(shield=True):
+        reservation = await anyio.to_thread.run_sync(partial(reserve, amount))
+    try:
+        await anyio.lowlevel.checkpoint()
+    except BaseException:
+        await _give_back(settle, reservation)
+        raise
+    return reservation
+
+
+async def _execute(reservation, settle, amount, invoke, *, provider, label, create, raise_cancelled_unknown=False, progress=None):
     cost = 0
     cancelled = False
     provider_id = provider
     try:
-        if reservation is None:
-            with anyio.CancelScope(shield=True):
-                reservation = await anyio.to_thread.run_sync(partial(reserve, who, amount))
-        await anyio.lowlevel.checkpoint()
         async with http_pool.provider_client(60) as client:
             cost = None
             async with runtime.phase("provider", provider=provider.upper()):
@@ -83,10 +95,9 @@ async def _execute(who, reserve, settle, amount, invoke, *, provider, label, cre
         cancelled = True
         raise
     finally:
-        if reservation is not None:
-            provider_id = (progress or {}).get('request_id') or provider_id
-            await settle(reservation, cost=cost, tokens=0, provider_id=provider_id,
-                         cost_basis="estimate", raise_unknown=cancelled and raise_cancelled_unknown)
+        provider_id = (progress or {}).get('request_id') or provider_id
+        await settle(reservation, cost=cost, tokens=0, provider_id=provider_id,
+                     cost_basis="estimate", raise_unknown=cancelled and raise_cancelled_unknown)
 
 
 def _usage(result, allowance):
@@ -95,7 +106,7 @@ def _usage(result, allowance):
             "allowance_micros": allowance, "allowance_basis": "estimate", "diagnostics": result.receipt.diagnostics}
 
 
-async def synthesize(request, who, cfg, reserve, settle, read_body):
+async def synthesize(request, cfg, reserve, settle, read_body):
     _configured(cfg, speech=True)
     if _slots.locked():
         raise observability.Rejection("TRANSCRIPTION_BUSY", "Audio is busy. Try again shortly.", retry=5)
@@ -129,6 +140,8 @@ async def synthesize(request, who, cfg, reserve, settle, read_body):
         # [@elevenlabs_api_pricing20261005] Regular rates; never assume promotional billing.
         rate = cfg.tts_turbo_micros_per_character if model == "eleven_v4_turbo" else cfg.tts_micros_per_character
         amount = len(text) * rate
+        # Before anything is sent, so that a refusal is an answer of its own and no broken stream.
+        reservation = await _set_aside(reserve, settle, amount)
         if request.headers.get('accept') == 'application/x-ndjson':
             from server.app.inference.speech_streaming import response
 
@@ -139,21 +152,21 @@ async def synthesize(request, who, cfg, reserve, settle, read_body):
                     progress.update(chunk['receipt'])
                     await emit(chunk)
 
-                result = await _execute(who, reserve, settle, amount,
+                result = await _execute(reservation, settle, amount,
                     lambda adapter: adapter.synthesize(source, on_audio=forward),
                     provider="elevenlabs", label="ElevenLabs",
                     create=lambda client: ElevenLabs(client, api_key=cfg.elevenlabs_key),
                     raise_cancelled_unknown=True, progress=progress)
                 return result, _usage(result, amount)
 
-            return response(execute_stream, _slots, (text, cfg.elevenlabs_key))
-        result = await _execute(who, reserve, settle, amount, lambda adapter: adapter.synthesize(source),
+            return response(execute_stream, _slots, (text, cfg.elevenlabs_key), partial(_give_back, settle, reservation))
+        result = await _execute(reservation, settle, amount, lambda adapter: adapter.synthesize(source),
                                 provider="elevenlabs", label="ElevenLabs",
                                 create=lambda client: ElevenLabs(client, api_key=cfg.elevenlabs_key))
         return JSONResponse({"version": 3, "response": result.response, "usage": _usage(result, amount)})
 
 
-async def transcribe(request, who, cfg, reserve, settle, read_body):
+async def transcribe(request, cfg, reserve, settle, read_body):
     if _slots.locked():
         raise observability.Rejection("TRANSCRIPTION_BUSY", "Audio is busy. Try again shortly.", retry=5)
     async with _slots:
@@ -161,12 +174,9 @@ async def transcribe(request, who, cfg, reserve, settle, read_body):
         if not content_type.startswith("multipart/form-data"):
             raise HTTPException(400, "Audio must be multipart/form-data.")
         # Spending admission precedes decoding. A conservative reservation covers either adapter.
-        reservation, transferred = None, False
+        reservation = await _set_aside(reserve, settle, math.ceil(audio_input.MAX_SECONDS * MAX_MICROS_PER_HOUR / 3600))
+        transferred = False
         try:
-            maximum = math.ceil(audio_input.MAX_SECONDS * MAX_MICROS_PER_HOUR / 3600)
-            with anyio.CancelScope(shield=True):
-                reservation = await anyio.to_thread.run_sync(partial(reserve, who, maximum))
-            await anyio.lowlevel.checkpoint()
             raw = await read_body(request, 8 * 1024 * 1024, "Recording")
             audio = await anyio.to_thread.run_sync(partial(audio_input.decode_upload, raw,
                 content_type=content_type, language_code_width=3))
@@ -180,9 +190,9 @@ async def transcribe(request, who, cfg, reserve, settle, read_body):
             amount = math.ceil(max(10, math.ceil(duration)) * binding.micros_per_hour / 3600)
             source = TranscriptionRequest(audio.wav, language, {k: v for k, v in audio.fields.items() if k not in {"model", "language"}})
             transferred = True
-            result = await _execute(who, reserve, settle, amount, lambda transcribe: transcribe(source),
-                                    provider=binding.provider, label=binding.label, create=binding.create, reservation=reservation, raise_cancelled_unknown=True)
+            result = await _execute(reservation, settle, amount, lambda transcribe: transcribe(source),
+                                    provider=binding.provider, label=binding.label, create=binding.create, raise_cancelled_unknown=True)
             return JSONResponse({"version": 3, "response": result.response, "usage": _usage(result, amount)})
         finally:
-            if reservation is not None and not transferred:
-                await settle(reservation, cost=0, tokens=0, provider_id="", cost_basis="estimate", raise_unknown=False)
+            if not transferred:
+                await _give_back(settle, reservation)

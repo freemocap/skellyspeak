@@ -1,32 +1,64 @@
-/* What somebody new sees before the map: the world as it was, how the brambles came, and the
-   village they set out from. */
+/* What somebody new sees before the map: the world, and who is larger than it and sends them down there. */
 
 .opening { display: grid; grid-template-rows: auto 1fr auto; padding: var(--space-8); pointer-events: none; }
 .opening > :not(canvas) { z-index: var(--z-raised); pointer-events: auto; }
+.opening > canvas { pointer-events: auto; }
 /* The name lies over the corner where the language is chosen, and lets every press through. */
 .opening > .opening-title { pointer-events: none; }
-.opening-head { display: flex; justify-content: flex-end; gap: var(--space-8); }
+.opening-head { justify-content: flex-end; gap: var(--space-4); }
+/* Only what can be pressed gets in the way of a hand that spins the world. */
+.opening > .opening-head, .opening > .opening-foot { pointer-events: none; }
+.opening-head > *, .opening-foot :is(button, select) { pointer-events: auto; }
+/* What opens from up there lies over the name. */
+.opening > .opening-head { position: relative; z-index: var(--z-sticky); }
 .opening-locale { padding-inline-end: var(--space-3); }
+@media (max-width: 480px) { .opening-head .layers-panel { inset-inline: 0; width: auto; } }
+@media (max-width: 400px) { .opening { padding: var(--space-6); } .opening-locale > canvas { display: none; } }
 .opening-locale > select { min-height: var(--control-height-sm); border: 0; border-radius: 0; color: inherit; background: transparent; font: inherit; cursor: pointer; }
 .opening-locale > select:focus-visible { outline: var(--focus-width) solid var(--focus-ring); }
 
 /* The name stands in the sky above the world, drawn as large as whole pixels allow. */
-.opening-title { position: absolute; inset: 0 0 auto; height: 46%; display: grid; place-content: center; margin: 0; padding-bottom: calc(18 * var(--world-pixel)); transition: opacity var(--dur-deliberate) var(--ease-out); }
+.opening-title { position: absolute; inset: 0 0 auto; height: 45%; display: grid; place-content: center; margin: 0; padding-bottom: calc(22 * var(--world-pixel)); transition: opacity var(--dur-deliberate) var(--ease-out); }
 /* The drawing is 117 pixels wide. */
 .opening-title > canvas { width: calc(117 * var(--world-pixel)); height: auto; }
 @container world (min-width: 560px) { .opening-title > canvas { width: calc(117 * 2 * var(--world-pixel-fine)); } }
 @container world (min-width: 900px) and (min-height: 560px) { .opening-title > canvas { width: calc(117 * 2 * var(--world-pixel)); } }
 .opening[data-telling] > .opening-title { opacity: 0; }
-.opening-begin { grid-row: 3; justify-self: center; min-width: calc(4 * var(--touch-target)); min-height: var(--control-height-lg); margin-bottom: 8cqb; font-size: var(--type-title); }
-.opening-story { grid-row: 3; justify-self: center; display: flex; align-items: center; gap: var(--space-11); width: fit-content; max-width: min(640px, 100% - 2 * var(--space-6)); margin-bottom: max(var(--space-8), 5cqb); padding: var(--space-9) var(--space-10); animation: panel-rise var(--dur-slow) var(--ease-out); }
-.opening-story > p { margin: 0; font-size: var(--type-title); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-wrap: pretty; }
+.opening-foot { grid-row: 3; justify-self: center; display: grid; justify-items: center; gap: var(--space-8); margin-bottom: max(var(--space-6), 2cqb); }
+.opening-foot > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-7); padding-inline: var(--space-6); }
+.opening-begin { min-width: calc(3 * var(--touch-target)); min-height: var(--control-height-lg); font-size: var(--type-title); }
+/* Whose work it is, on the plain sky. */
+.opening-foot .gift { justify-content: center; color: var(--world-on-scene); text-shadow: 0 var(--space-hairline) var(--space-1) var(--world-space); }
+.opening-foot .gift .md-term { color: var(--world-gold-lit); }
+
+/* Over the map, for whoever is back: the name under the bar of the map, and the way to where they were under the globe. */
+.overland-name { inset: calc(var(--control-height) + 2 * var(--space-9)) 0 auto; z-index: var(--z-raised); height: auto; padding: 0; pointer-events: none; animation: panel-rise var(--dur-slow) var(--ease-out); }
+@container world (min-width: 900px) and (min-height: 560px) { .overland-name > canvas { width: calc(117 * 2 * var(--world-pixel-fine)); } }
+/* There is nothing to zoom out of yet, and the globe comes closer by itself. */
+.overland-root[data-welcome] > .overland-zoom { display: none; }
+.overland-welcome { position: absolute; inset: auto 0 0; z-index: var(--z-raised); justify-self: stretch; margin-bottom: max(var(--space-6), 2cqb); pointer-events: none; }
+.overland-welcome :is(button, .gift) { pointer-events: auto; }
+
+.tongue-names { position: absolute; inset: 0; overflow: clip; }
+.opening-story { grid-row: 3; justify-self: center; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-6) var(--space-11); width: min(720px, 100% - 2 * var(--space-6)); margin-bottom: max(var(--space-6), 3cqb); padding: var(--space-9) var(--space-10); animation: panel-rise var(--dur-slow) var(--ease-out); }
+.opening-story > .spoken-line { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--type-title); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-wrap: pretty; }
 .opening-story > button { flex: none; }
 
-.home-skip { flex: none; }
-.dialogue > .home-says { font-size: var(--type-body); }
+/* Which languages: each in the color it glows in on the world above. */
+.opening-story[data-choosing] > :is(.spoken-line, .opening-choice) { flex-basis: 100%; }
+.opening-choice > p { margin: var(--space-7) 0 var(--space-5); color: var(--world-ink-soft); }
+.opening-story > .md-term { margin-inline-end: auto; }
+.choice-list { display: flex; flex-wrap: wrap; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.choice-list button { gap: var(--space-5); }
+.choice-list button > i { flex: none; width: var(--space-7); height: var(--space-7); background: var(--world-paper-worn); box-shadow: 0 0 0 var(--space-hairline) var(--world-edge); }
+.choice-list button[aria-pressed='true'] { background: color-mix(in srgb, var(--tongue) 34%, var(--world-paper-lit)); }
+.choice-list button[aria-pressed='true'] > i { background: var(--tongue); }
+.choice-list button > small { color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-medium); }
 
 @container world (max-width: 560px) {
-  .opening-story { flex-direction: column; align-items: stretch; gap: var(--space-8); }
+  .opening-story { padding: var(--space-7) var(--space-8); }
+  .opening-story > .spoken-line { flex-basis: 100%; }
+  .choice-list { gap: var(--space-5); }
 }
 
 :where(:root[data-motion='reduced']) .opening-story { animation: none; }

@@ -38,13 +38,12 @@ fn title(workspace: &Store, conversation: &str) -> String {
 }
 
 #[test]
-fn a_visit_ends_in_a_goodbye_and_the_next_one_remembers_it() {
+fn a_visit_is_whole_after_a_while_and_the_next_one_remembers_it() {
     let (_dir, workspace) = world();
     let village = found(&workspace, "oaxaca-valley", None);
     let neighbor = role(&village, "greeter-neighbor");
     assert_eq!((neighbor.visits, neighbor.talk.replies), (0, Some(5)));
     let first = talk(&workspace, &village.id, &neighbor.id);
-    let mut ends = Vec::new();
     for said in 0..6 {
         // Whoever has said what they want there is told about it.
         let (text, does) = if said == 0 {
@@ -52,12 +51,9 @@ fn a_visit_ends_in_a_goodbye_and_the_next_one_remembers_it() {
         } else {
             (format!("user in turn-{said}"), "")
         };
-        ends.push(match coming(&workspace, &first, &text, does).cue {
-            Cue::Say(_) => "goes on",
-            Cue::Goodbye(Some(_)) => "goodbye",
-            Cue::Staying => "stays",
-            other => panic!("{other:?}"),
-        });
+        // It goes on for as long as the learner likes.
+        let next = coming(&workspace, &first, &text, does).cue;
+        assert!(matches!(next, Cue::Say(_)), "{next:?}");
         if said < 5 {
             // The visit is still going, so walking up again carries on with it.
             let again = talk(&workspace, &village.id, &neighbor.id);
@@ -66,12 +62,6 @@ fn a_visit_ends_in_a_goodbye_and_the_next_one_remembers_it() {
             exchange(&workspace, &first, &turn, &text, does);
         }
     }
-    assert_eq!(
-        ends,
-        [
-            "goes on", "goes on", "goes on", "goes on", "goodbye", "stays"
-        ]
-    );
     let met = look_around(&workspace);
     let met = role(&met.villages[0], "greeter-neighbor");
     assert_eq!((met.visits, met.talk.open), (1, false));
@@ -173,16 +163,12 @@ fn saying_something_differently_does_not_use_up_a_reply() {
     let chat = talk(&workspace, &village.id, &guide.id);
     answer(&workspace, &chat.conversation_id, "one");
     answer(&workspace, &chat.conversation_id, "two");
-    let next = |replaced: Option<&str>| {
-        listened(
-            visit(&workspace, &chat, replaced, Some("Sí")),
-            &workspace,
-            "",
-        )
-        .cue
-    };
-    assert!(matches!(next(None), Cue::Goodbye(_)));
-    assert!(matches!(next(Some("two")), Cue::Say(_)));
+    let next =
+        |replaced: Option<&str>| listened(visit(&workspace, &chat, replaced, Some("Sí")), "").cue;
+    let stories = workspace.config.stories();
+    let scene = &stories.of("guide").unwrap().first.as_ref().unwrap().beats;
+    assert_eq!(next(None), Cue::Say((&scene[3]).into()));
+    assert_eq!(next(Some("two")), Cue::Say((&scene[2]).into()));
 }
 
 #[test]
@@ -228,9 +214,11 @@ fn the_first_conversation_starts_from_zero_and_the_level_follows_the_learner() {
         assert!(!first.translation && !first.romanization);
         // What helped goes along to the next person, once there is something to help with.
         let mut changed = first;
-        changed.difficulty = Difficulty::Intermediate;
         changed.romanization = true;
         keep(&workspace, &chat, &changed);
+        // A level that is chosen in one talk holds for everybody who speaks the same.
+        let (db, chosen) = (&workspace.connection, Difficulty::Intermediate);
+        pace::chosen_in_a_talk(db, &workspace.config, &chat, &chosen).unwrap();
         let (unspoken, _) = level("home-neighbor");
         assert_eq!(unspoken.difficulty, Difficulty::Intermediate);
         assert!(!unspoken.romanization);
@@ -253,6 +241,8 @@ fn the_first_conversation_starts_from_zero_and_the_level_follows_the_learner() {
 
 #[test]
 fn the_empty_chat_that_setup_leaves_behind_makes_nobody_experienced() {
+    // Whoever set a level for a chat, or has talked in one, is talked with at the level it has. Nobody has
+    // done either in the empty one, so it says nothing.
     for (chosen, spoken, expected) in [
         (None, false, Difficulty::AbsoluteZero),
         (
@@ -260,6 +250,7 @@ fn the_empty_chat_that_setup_leaves_behind_makes_nobody_experienced() {
             false,
             Difficulty::Intermediate,
         ),
+        (Some(Difficulty::Advanced), true, Difficulty::Advanced),
         (None, true, Difficulty::Beginner),
     ] {
         let (_dir, mut workspace) = world();
@@ -312,13 +303,11 @@ fn villagers_go_on_speaking_the_way_their_village_does() {
     // The language picker changes the variety of whichever chat was open last.
     let mut elsewhere = begun.clone();
     elsewhere.variety_id = "spanish-spain".into();
-    elsewhere.difficulty = Difficulty::Advanced;
     keep(&workspace, &chat, &elsewhere);
     let again = talk(&workspace, &village.id, &neighbor);
     assert_eq!(again.conversation_id, chat);
     let after = settings(&workspace, &chat);
     assert_eq!(after.variety_id, "spanish-mexico");
-    assert_eq!(after.difficulty, Difficulty::Advanced);
     assert_eq!(after.direction, begun.direction);
 }
 

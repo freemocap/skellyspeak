@@ -124,7 +124,7 @@ function Preview() {
   // The same stored recording-panel height as the page, with its divider.
   const [dockHeight, setDockHeight] = useStoredSize('drill-dock')
   const dockPane = useRef<HTMLDivElement>(null)
-  const takes: ListeningTake[] = [{ recordingId: 'take-8', number: 8, startSeconds: 2, endSeconds: 4, cutSeconds: 4.8, state: 'processing', failure: null }]
+  const takes: ListeningTake[] = [{ recordingId: 'take-8', number: 8, startSeconds: 2, endSeconds: 4, cutSeconds: 4.8, state: 'processing', failure: null, text: null }]
   const status: ListeningStatus = {
     recordingId: 'fixture', listening: true, speaking: level > -40, queued: 0, processing: true, completed: 7, failure: null, takes,
     settings, levelDb: level, noiseFloorDb: -54 + 4 * Math.sin(Date.now() / 700), thresholdDb: settings.thresholdDb, ignoredTakes: 2,

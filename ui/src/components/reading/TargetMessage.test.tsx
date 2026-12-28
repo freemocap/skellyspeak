@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import { TargetMessage, type TargetMessageProps } from './TargetMessage'
 import { ReadingPreferencesContext } from './ReadingPreferences'
-import { ReadingLookupContext, ReadingScopeContext } from './ReadingContext'
+import { ReadingActionsContext, ReadingLookupContext, ReadingScopeContext } from './ReadingContext'
 import type { ReadingResult } from '../../generated/contracts'
 
 /** Opens every message's ⋯ menu, where Words, Analysis and Pronunciation live. */
@@ -200,6 +201,13 @@ it('bulk phonetics reuse complete saved aids without requesting them again', () 
   expect(read).not.toHaveBeenCalled()
 })
 
+it('is drawn with what its list shows from the beginning', () => {
+  const drawn = renderToString(<TargetMessage {...passage({ text: 'Hola', translation: 'Hello', romanization: 'oh-la', bulkReading: { translations: true, phonetics: true } })} />)
+  expect(drawn).toContain('Hello')
+  expect(drawn).toContain('oh-la')
+  expect(renderToString(<TargetMessage {...passage({ text: 'Hola', translation: 'Hello', romanization: 'oh-la', bulkReading: { translations: false, phonetics: null } })} />)).not.toMatch(/Hello|oh-la/)
+})
+
 it('bulk cancellation and source changes abort old work and ignore late results', async () => {
   const pending: {signal:AbortSignal; resolve:(value:ReadingResult)=>void}[] = []
   const read: ReadingServicesRead = (_, signal) => new Promise(resolve => pending.push({signal,resolve}))
@@ -249,6 +257,14 @@ it('requests whole-passage meanings when saved meanings cover only part of the t
   fireEvent.click(screen.getByRole('button',{name:'Words'}))
   expect(read).toHaveBeenCalledOnce()
   view.unmount()
+})
+
+it('says which language its letters are in, with the meanings of its words and without', () => {
+  const view = render(lookupSource(vi.fn(), spain, passage({text:'Hola'})))
+  expect(view.container.querySelector('.target-text')).toHaveAttribute('lang', 'es')
+  view.rerender(lookupSource(vi.fn(), spain, passage({text:'Hola', segments:[{start:0,end:4,kind:'gloss',gloss:'hello'}]})))
+  expect(view.container.querySelector('.target-text')).toBeNull()
+  expect(view.container.querySelector('.w')).toHaveAttribute('lang', 'es')
 })
 
 it('never looks meanings up for an owner that does not allow lookup, even with partial meanings', () => {
@@ -410,6 +426,17 @@ it('with automatic translation on, a failed request is retried by one more click
   await waitFor(() => expect(screen.getByText('Hello')).toBeVisible())
   expect(view.container).not.toHaveTextContent('Translation refused')
   expect(read).toHaveBeenCalledTimes(2)
+})
+
+it('offers analysis of any text that can be looked up, unless its owner has none', () => {
+  const inspect = vi.fn()
+  const source = (analysis: TargetMessageProps['analysis']) => <ReadingActionsContext value={{ inspect, speak: vi.fn(), stop: vi.fn(), speaking: null }}>{lookupSource(vi.fn(), spain, passage({ text: 'Hola', analysis }))}</ReadingActionsContext>
+  const view = render(source(null))
+  fireEvent.click(screen.getByRole('button', { name: 'Analysis' }))
+  expect(inspect).toHaveBeenCalledOnce()
+  view.rerender(source(false))
+  expect(screen.queryByRole('button', { name: 'Analysis' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Words' })).toBeEnabled()
 })
 
 it('puts an owner-supplied practice action in place of the shared Add to Practice button', () => {

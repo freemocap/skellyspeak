@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baseScale, geoAt, isFlat, measureViewport, nextZoomStop, pinPoint, projectPoint, snapZoom, zoomMeter, zoomStops } from './camera'
+import { NOTHING, baseScale, closest, farthest, geoAt, isFlat, isWhole, measureViewport, nearness, nextZoomStop, outOfPicture, pinPoint, projectPoint, restingZoom, turnAlong, zoomMeter, zoomStops } from './camera'
 import { pageNear } from './page'
 
 describe('overland camera', () => {
@@ -9,12 +9,21 @@ describe('overland camera', () => {
     const stops = zoomStops(vp)
     expect(stops.length).toBeGreaterThan(4)
     for (let i = 1; i < stops.length; i += 1) expect(stops[i]).toBeGreaterThan(stops[i - 1])
-    expect(stops[0]).toBeCloseTo(vp.fit, 6)
+    // Two of them are farther away than the whole globe.
+    expect(stops[0]).toBeCloseTo(farthest(vp), 6)
+    expect(stops[2]).toBeCloseTo(vp.fit, 6)
+    expect(farthest(vp)).toBeLessThan(vp.fit * 0.3)
+    expect(closest(vp) / farthest(vp)).toBeGreaterThan(200)
     expect(stops[stops.length - 1]).toBe(16 * vp.kmax)
     expect(nextZoomStop(vp, stops[0], 1)).toBe(stops[1])
     expect(nextZoomStop(vp, stops[1], -1)).toBe(stops[0])
     expect(zoomMeter(vp, stops[0])).toBeCloseTo(0, 6)
     expect(zoomMeter(vp, stops[stops.length - 1])).toBeCloseTo(1, 6)
+  })
+
+  it('tells the whole globe from what is farther away and from what is closer', () => {
+    expect(isWhole(vp, vp.fit)).toBe(true)
+    for (const stop of zoomStops(vp)) expect(isWhole(vp, stop)).toBe(Math.abs(stop - vp.fit) < 1e-9)
   })
 
   it('projects and unprojects points consistently on both globe and flat overland views', () => {
@@ -49,9 +58,56 @@ describe('overland camera', () => {
     expect(under.lon).toBeCloseTo(target.lon, 2)
   })
 
-  it('snaps overland scales to whole-number zoom stops', () => {
+  it('turns along with somebody who would leave the picture, and not before', () => {
+    // From here the picture is about 45 degrees wide.
+    const cam = { lat: 10, lon: 0, s: vp.fit * 4 }, who = { lat: 10, lon: 5 }, moved: number[] = []
+    for (let nth = 0; nth < 240; nth += 1) {
+      const before = cam.lon
+      who.lon += 0.25
+      turnAlong(vp, cam, who, NOTHING, 1 / 60)
+      moved.push(cam.lon - before)
+      const { x } = projectPoint(vp, cam, null, who)
+      expect(x).toBeLessThan(vp.width + 10)
+    }
+    // It stands still at first, sets off softly, and then keeps up with them.
+    const first = moved.findIndex(by => by !== 0)
+    expect(first).toBeGreaterThan(30)
+    expect(moved[first]).toBeLessThan(0.06)
+    expect(moved[239]).toBeCloseTo(0.25, 1)
+    // Once they stand still, so does the globe, with all of them in the picture.
+    let turns = 0
+    while (turnAlong(vp, cam, who, NOTHING, 1 / 60)) turns += 1
+    expect(turns).toBeLessThan(90)
+    expect(projectPoint(vp, cam, null, who).x).toBeLessThan(vp.width - 30)
+    expect(outOfPicture(vp, cam, who, NOTHING)).toBeLessThan(1)
+    // A panel is no part of the picture.
+    expect(outOfPicture(vp, cam, who, { ...NOTHING, right: 200 })).toBeCloseTo(200, -1)
+    expect(turnAlong(vp, cam, who, { ...NOTHING, right: 200 }, 1 / 60)).toBe(true)
+  })
+
+  it('turns with somebody who would go behind the globe, and leaves whoever is there already', () => {
+    const cam = { lat: 0, lon: 0, s: vp.fit }, who = { lat: 0, lon: 60 }
+    for (let nth = 0; nth < 200; nth += 1) { who.lon += 0.5; turnAlong(vp, cam, who, NOTHING, 1 / 60); expect(projectPoint(vp, cam, null, who).front).toBeGreaterThan(0) }
+    expect(cam.lon).toBeGreaterThan(60)
+    const far = { lat: 0, lon: 0, s: vp.fit }
+    expect(outOfPicture(vp, far, { lat: 0, lon: 150 }, NOTHING)).toBe(Infinity)
+    expect(turnAlong(vp, far, { lat: 0, lon: 150 }, NOTHING, 1 / 60)).toBe(false)
+    expect(far).toEqual({ lat: 0, lon: 0, s: vp.fit })
+  })
+
+  it('says how near one is, from all of the globe down to the map', () => {
+    expect([farthest(vp), vp.fit, baseScale(vp), closest(vp)].map(s => nearness(vp, s))).toEqual([0, 0, 1, 1])
+    expect(nearness(vp, Math.sqrt(vp.fit * baseScale(vp)))).toBeCloseTo(0.5, 6)
+  })
+
+  it('comes to rest on the globe or on the map, never on both, and moves nothing else by itself', () => {
     const base = baseScale(vp)
-    expect(snapZoom(vp, base * 1.05)).toBe(base)
-    expect(snapZoom(vp, vp.fit * 1.2)).toBeNull()
+    expect(restingZoom(vp, base * 0.9)).toBe(base)
+    expect(restingZoom(vp, base * 0.7)).toBeCloseTo(base * 0.66, 6)
+    // So near to whole pixels that nobody sees it move.
+    expect(restingZoom(vp, base * 1.05)).toBe(base)
+    expect(restingZoom(vp, base * 1.25)).toBeNull()
+    expect(restingZoom(vp, vp.fit * 1.2)).toBeNull()
+    expect(restingZoom(vp, farthest(vp))).toBeNull()
   })
 })

@@ -50,7 +50,7 @@ it('leads the control row with the microphone lamp, which opens Recording settin
 it('shows the saved device as not connected when it is missing from the list', async () => {
   list.mockResolvedValue({ source: 'native', devices: [] })
   render(panel({ device: 'usb' }))
-  expect(await screen.findByRole('button', { name: /not connected/ })).toHaveTextContent('Not connected')
+  expect(await screen.findByRole('button', { name: /^Not connected/ })).toHaveTextContent('Not connected')
 })
 
 it('keeps the recorder free of device and signal prose while recording; the lamp carries them', () => {
@@ -63,7 +63,7 @@ it('keeps the recorder free of device and signal prose while recording; the lamp
 it('bands the quiet warning across the stream while recording, and only then', () => {
   const { container, rerender } = render(panel({ phase: 'recording', health: { signal: 'quiet', level: 0.02, detected: true } }))
   const band = container.querySelector('.voice-face .voice-face-notice')
-  expect(band).toHaveTextContent('No sound. Check mute or move closer.')
+  expect(band).toHaveTextContent('No sound: check mute, or move closer')
   expect(band).toHaveAttribute('aria-hidden', 'true')
   rerender(panel({ phase: 'recording', health: { signal: 'sound', level: 0.5, detected: true } }))
   expect(container.querySelector('.voice-face-notice')).toBeNull()
@@ -74,7 +74,7 @@ it('offers the check over the face after a silent recording and starts it in Rec
   const onDismiss = vi.fn()
   const { container } = render(panel({ silentTake: true, onDismissSilentTake: onDismiss, microphoneCheck: <MicrophoneCheck device={null} /> }))
   const card = container.querySelector('.voice-grid > .voice-face-card')!
-  expect(card).toHaveTextContent('It sounds like nothing reached your microphone.')
+  expect(card).toHaveTextContent('Nothing heard')
   fireEvent.click(within(card as HTMLElement).getByRole('button', { name: 'Check microphone' }))
   expect(onDismiss).toHaveBeenCalledOnce()
   const dialog = screen.getByRole('dialog', { name: 'Recording settings' })

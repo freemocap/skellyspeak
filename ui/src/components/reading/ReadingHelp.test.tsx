@@ -143,7 +143,7 @@ it('does not show a selection popup or request help when selecting text or click
   expect(field.value).toBe('key: Hola')
 })
 
-it('closes pending work and offers speech even when word meanings fail', async () => {
+it('offers speech even when word meanings fail', async () => {
   vi.mocked(services.read).mockRejectedValue({message:'Provider refused',diagnostics:{request_id:'failed-1'}})
   app(<TargetText text="Hola" />)
   fireEvent.click(screen.getByRole('button', { name:'Hola' }))
@@ -154,8 +154,24 @@ it('closes pending work and offers speech even when word meanings fail', async (
   expect(screen.queryByRole('dialog')).toBeNull()
   fireEvent.click(within(helper).getByRole('button',{name:'Read aloud: Hola'}))
   await waitFor(() => expect(services.speak).toHaveBeenCalledOnce())
-  fireEvent.click(screen.getByRole('button',{name:'Hola'}))
-  expect(vi.mocked(services.read).mock.calls[0][1].aborted).toBe(true)
+})
+
+it('goes on looking a word up when its card closes, and has the answer for whoever comes back', async () => {
+  let finish!: (value: ReadingResult) => void
+  vi.mocked(services.read).mockImplementation(() => new Promise(resolve => { finish = resolve }))
+  app(<TargetText text="Hola" />)
+  const word = screen.getByRole('button', { name: 'Hola' })
+  fireEvent.click(word)
+  await waitFor(() => expect(services.read).toHaveBeenCalledOnce())
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(screen.queryByRole('group', { name: 'Word help' })).toBeNull()
+  expect(vi.mocked(services.read).mock.calls[0][1].aborted).toBe(false)
+  // The same question is not asked twice while the first answer is on its way.
+  fireEvent.click(word)
+  await act(async () => {})
+  expect(services.read).toHaveBeenCalledOnce()
+  await act(async () => finish(result))
+  expect(screen.getByRole('group', { name: 'Word help' })).toHaveTextContent('hello')
 })
 
 

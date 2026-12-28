@@ -1,12 +1,14 @@
 import { bindRewardOrigin, captureRewardOrigin, inheritRewardOrigin } from '../ipc/reward-origin'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { invoke } from '../ipc/native'
+import { onRecordingUnderstood } from '../ipc/recording-words'
 import { noteFault, reportFault } from '../diagnostics/faults'
 import { startBrowserRecording, type BrowserRecording } from './browser-recording'
 import { MicrophoneMonitor, type MicrophoneHealth } from '../../domain/audio/microphone-health'
 import { recordingPublished } from './recording-events'
 import { beginCapture, endCapture } from './speech'
 import type { LiveSpectrogram, ListeningMode, ListeningSettings, ListeningStatus, RecordingOwner, RecordingStarted, TranscriptionInspectionResult } from '../../generated/contracts'
+import { setMicrophoneLevel } from './microphone-level'
 import type { WaveSource } from '../../domain/audio/waveform'
 import { createSpectrumFeed, mergeSpectrum } from '../../domain/audio/spectrum-feed'
 
@@ -26,7 +28,8 @@ interface MicRecorderOptions {
   /** Present for a continuous microphone with independently controlled clip boundaries. */
   listening?: ListeningSettings
   captureMode?: ListeningMode
-  onTranscribe: (text: string, result: TranscriptionInspectionResult) => void
+  /** Told once for each recording, at the first moment its words are known. */
+  onTranscribe: (text: string, recordingId: string) => void
 }
 
 /** Recording is native-owned and bound to its owner. Native clip receipts precede transcription. */
@@ -48,7 +51,11 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
   const publications = useRef(0)
   const startingRef = useRef(false)
   const monitor = useRef<MicrophoneMonitor | null>(null)
-  const [health, setHealth] = useState<MicrophoneHealth | null>(null)
+  const [health, setShownHealth] = useState<MicrophoneHealth | null>(null)
+  const setHealth = useCallback((next: MicrophoneHealth | null) => {
+    setMicrophoneLevel(next?.level ?? null)
+    setShownHealth(shown => shown && next && shown.signal === next.signal && shown.detected === next.detected ? shown : next)
+  }, [])
   /** The last manual recording never rose above the floor; cleared by the next recording or Dismiss. */
   const [silentTake, setSilentTake] = useState<{ recordingId: string } | null>(null)
   const [deviceLabel, setDeviceLabel] = useState<string | null>(null)
@@ -63,6 +70,14 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
   const generation = useRef(0)
   const callback = useRef(onTranscribe)
   callback.current = onTranscribe
+  const awaited = useRef<{ recordingId: string; understood: (text: string) => void } | null>(null)
+  useEffect(() => {
+    let gone = false
+    let stop: (() => void) | undefined
+    void onRecordingUnderstood((recordingId, text) => { if (awaited.current?.recordingId === recordingId) awaited.current.understood(text) })
+      .then(unlisten => { if (gone) unlisten(); else stop = unlisten }, (error: unknown) => reportFault('Microphone', error))
+    return () => { gone = true; stop?.() }
+  }, [])
   // Read when listening starts; later changes go to native through `tune`.
   const listeningSettings = useRef(listening)
   listeningSettings.current = listening
@@ -147,7 +162,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
       }).finally(() => { polling = false })
     }, 100)
     return () => clearInterval(timer)
-  }, [recording, transcribing, cancel, release])
+  }, [recording, transcribing, cancel, release, setHealth])
 
   // Spectrogram computation can be slow. Never let it hold up take receipts.
   useEffect(() => {
@@ -183,8 +198,8 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
         setFailure(error); noteFault('Microphone', error); cancel()
       }
     }, 250)
-    return () => clearInterval(timer)
-  }, [recording, cancel])
+    return () => { clearInterval(timer); setMicrophoneLevel(null) }
+  }, [recording, cancel, setHealth])
 
   const dismissSilentTake = useCallback(() => setSilentTake(null), [])
 
@@ -194,6 +209,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
     const scope = generation.current
     working.current = true
     let stoppedRecordingId: string | null = null
+    let known = false
     try {
       const recordingId = active.current
       if (recordingId && continuous.current) {
@@ -222,7 +238,15 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
         try { audioBase64 = await capture?.finish() }
         catch (error) { await stopNative(recordingId); throw error }
         if (generation.current !== scope) { await stopNative(recordingId); return }
-        const result = await invoke<TranscriptionInspectionResult>('mic_transcribe', { recordingId, ...(audioBase64 ? { audioBase64 } : {}) }).catch(error => {
+        const understood = (text: string) => {
+          if (known || generation.current !== scope) return
+          known = true
+          setPendingRecordings(takes => takes.map(take => take.recordingId === recordingId ? { ...take, state: 'completed' } : take))
+          if (text.trim()) callback.current(text, recordingId)
+        }
+        const waiting = { recordingId, understood }
+        awaited.current = waiting
+        const result = await invoke<TranscriptionInspectionResult>('mic_transcribe', { recordingId, ...(audioBase64 ? { audioBase64 } : {}) }).finally(() => { if (awaited.current === waiting) awaited.current = null }).catch(error => {
           // A post-publication storage cleanup can fail after the attempt is durable.
           // Refresh its owner even on failure; never repeat provider work to save it.
           if (owner?.kind === 'drillItem') recordingPublished(owner)
@@ -233,9 +257,8 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
         if (result.inspection.recordingId !== recordingId || `${result.inspection.owner.kind}:${result.inspection.owner.id}` !== ownerKey) {
           throw new Error('Recording inspection belongs to a different recording or owner.')
         }
-        setPendingRecordings(takes => takes.map(take => take.recordingId === recordingId ? { ...take, state: 'completed' } : take))
         setLastTranscription(result)
-        if (result.text.trim()) callback.current(result.text, result)
+        understood(result.text)
       } else {
         startingRef.current = true
         setStarting(true)
@@ -290,8 +313,10 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
     } catch (error) {
       release()
       if (generation.current === scope) {
-        if (stoppedRecordingId) setPendingRecordings(takes => takes.map(take => take.recordingId === stoppedRecordingId ? { ...take, state: 'failed', failure: error } : take))
-        setFailure(error); noteFault('Microphone', error)
+        // A picture of the sound that did not come about takes nothing back of what was said.
+        if (stoppedRecordingId && !known) setPendingRecordings(takes => takes.map(take => take.recordingId === stoppedRecordingId ? { ...take, state: 'failed', failure: error } : take))
+        if (!known) setFailure(error)
+        noteFault('Microphone', error)
       }
     }
     finally {
@@ -301,7 +326,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
       if (!active.current) release()
       if (!continuous.current) setTranscribing(false)
     }
-  }, [ownerKey, cancel, release, stopNative, spectrum])
+  }, [ownerKey, cancel, release, stopNative, spectrum, setHealth])
 
   const stopMic = useCallback(async () => {
     // Releasing Hold during setup discards the pending capture, never an empty take.
@@ -331,7 +356,7 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
       if (`${result.inspection.owner.kind}:${result.inspection.owner.id}` !== ownerKey) throw new Error('Recording inspection belongs to a different owner.')
       mark({ state: 'completed' })
       setLastTranscription(result)
-      if (result.text.trim()) callback.current(result.text, result)
+      if (result.text.trim()) callback.current(result.text, result.inspection.recordingId)
     } catch (error) {
       if (generation.current === scope) { mark({ state: 'failed', failure: error }); setFailure(error); noteFault('Microphone', error) }
     } finally {

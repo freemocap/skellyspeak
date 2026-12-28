@@ -29,7 +29,7 @@ export function TownHud({ village, catalog, now, timeZone, night, coins, bagCoun
   const { open, all } = openPlaces(village)
   const [arrivedAt] = useState(open)
   const time = tr.date(now, { hour: 'numeric', minute: '2-digit', timeZone })
-  return <header className="town-hud">
+  return <header className="town-hud one-row">
     <button type="button" className="world-button icon town-map" disabled={busy} aria-label={tr('World map')} onClick={onMap}><Glyph name="map" /></button>
     <div className="world-chip town-plate">
       <strong dir="auto">{village.name}</strong>

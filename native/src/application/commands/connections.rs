@@ -2,14 +2,14 @@ use super::*;
 use crate::model::AssessmentAdapter;
 use crate::model::AudioSettings;
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn get_connection(
     state: tauri::State<'_, Arc<Application>>,
 ) -> Result<ConnectionConfig> {
     state.lock()?.connection_config()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn save_models(
     state: tauri::State<'_, Arc<Application>>,
     expected_revision: i32,
@@ -35,7 +35,7 @@ pub(in crate::application) fn save_models(
     Ok(config)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn select_route(
     state: tauri::State<'_, Arc<Application>>,
     expected_revision: i32,

@@ -10,9 +10,9 @@ it('explains points, levels and the weakest-skill rule, and closes from its butt
   const close = vi.fn()
   render(<SkillsIntro onClose={close} />)
   expect(screen.getByRole('heading', { name: 'How skills work', level: 2 })).toBeVisible()
-  expect(screen.getAllByRole('listitem')).toHaveLength(4)
-  expect(screen.getByText('Your level is your weakest skill')).toBeVisible()
-  fireEvent.click(screen.getByRole('button', { name: 'Got it' }))
+  // One fact in a line.
+  expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(['Use a skill well in a reply: it gets a point.', 'Levels come at 1, 2, 3, 5, 8… points.', 'Your level is your weakest skill.', 'The gold ring is the next level.', 'Open a skill for its guide and your best replies.'])
+  fireEvent.click(screen.getByRole('button', { name: 'Close How skills work' }))
   expect(close).toHaveBeenCalled()
 })
 

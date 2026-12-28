@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: urdu-skills-2026-12-26
+language: urdu
+skill_id: feelings_viewpoints
+guidance: >-
+  Evaluate wishes, preferences, emotion, judgment and agreement as Urdu expresses them. میں سیکھنا
+  چاہتی ہوں is a woman’s wish, with the infinitive before چاہنا. مجھے چائے پسند ہے puts the person
+  in the dative; میں چائے پسند ہے alone fails as this construction. میں خوش ہوں names a feeling, and
+  میرے خیال میں introduces a judgment. متفق نہیں denies agreement, while سمجھ میں آیا only
+  acknowledges understanding. چائے can answer a question about which drink is preferred, but naming
+  the drink without that question expresses no liking. Keep a wish apart from a promise to act.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Urdu, with original examples, informed by the cited source; no
+    independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

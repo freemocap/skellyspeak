@@ -14,9 +14,14 @@ pub(super) fn require_files(files: &BTreeMap<String, String>) -> Result<()> {
         "world/world-regions.yaml",
         "world/village-templates.yaml",
         "world/phrasebook.yaml",
+        crate::configuration::first_words::PATH,
         "world/stories.yaml",
         "world/wild.yaml",
+        "world/local-stories.yaml",
+        "world/guests.yaml",
+        "world/areas.yaml",
         "world/places.yaml",
+        "world/cities.yaml",
         "world/places-by-chance.yaml",
         "world/place-gazetteer.yaml",
         "world/tongues.yaml",
@@ -107,14 +112,30 @@ pub(super) fn validate_file(files: &BTreeMap<String, String>, path: &str) -> Res
         "world/phrasebook.yaml" => {
             let _: crate::configuration::phrasebook::Phrasebook = parse(files, path)?;
         }
+        crate::configuration::first_words::PATH => {
+            let words: crate::configuration::first_words::FirstWords = parse(files, path)?;
+            words.validate()?;
+        }
         "world/stories.yaml" => {
             let _: crate::configuration::stories::Stories = parse(files, path)?;
         }
         "world/wild.yaml" => {
             let _: crate::configuration::wild::WildCatalog = parse(files, path)?;
         }
+        "world/local-stories.yaml" => {
+            let _: crate::configuration::local_stories::LocalStories = parse(files, path)?;
+        }
+        "world/guests.yaml" => {
+            let _: crate::configuration::guests::Guests = parse(files, path)?;
+        }
+        "world/areas.yaml" => {
+            let _: crate::configuration::local_stories::Areas = parse(files, path)?;
+        }
         "world/places.yaml" => {
             let _: crate::configuration::places::WrittenPlaces = parse(files, path)?;
+        }
+        "world/cities.yaml" => {
+            let _: crate::configuration::places::Cities = parse(files, path)?;
         }
         "world/places-by-chance.yaml" => {
             let _: crate::configuration::places::ChancePlaces = parse(files, path)?;

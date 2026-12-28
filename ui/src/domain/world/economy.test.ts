@@ -37,4 +37,7 @@ describe('the improvement to aim for', () => {
 it('counts the places that are open', () => {
   expect(openPlaces(village({}, true))).toEqual({ open: 1, all: 7 })
   expect(openPlaces(village({}))).toEqual({ open: 4, all: 7 })
+  // Where a village has empty lots, nobody has to be got out of those.
+  const { buildings } = village({}, true)
+  expect(openPlaces({ buildings: buildings.map((place, nth) => nth > 4 ? { ...place, archetypeId: 'lot', tier: 1 } : place) })).toEqual({ open: 1, all: 5 })
 })

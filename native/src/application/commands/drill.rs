@@ -16,7 +16,7 @@ pub(in crate::application) async fn get_practice_sets(
     .map_err(|cause| crate::diagnostics::failures::join(&cause, "get_practice_sets", internal()))?
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn preview_practice_set(
     state: tauri::State<'_, Arc<Application>>,
     scope: crate::language::reading::ReadingScope,
@@ -25,7 +25,7 @@ pub(in crate::application) fn preview_practice_set(
     state.lock()?.preview_practice_set(scope, set)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn accept_practice_phrases(
     state: tauri::State<'_, Arc<Application>>,
     scope: crate::language::reading::ReadingScope,
@@ -38,7 +38,7 @@ pub(in crate::application) fn accept_practice_phrases(
         .accept_practice_phrases(scope, set, &request_id, candidate_ids)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn create_drill_item(
     state: tauri::State<'_, Arc<Application>>,
     input: DrillItemInput,
@@ -72,7 +72,7 @@ pub(in crate::application) async fn get_last_drill_item(
         })?
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn delete_drill_item(
     state: tauri::State<'_, Arc<Application>>,
     item_id: String,
@@ -81,7 +81,7 @@ pub(in crate::application) fn delete_drill_item(
 }
 
 /// Delete one take and its audio.
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn delete_drill_attempt(
     state: tauri::State<'_, Arc<Application>>,
     attempt_id: String,
@@ -90,7 +90,7 @@ pub(in crate::application) fn delete_drill_attempt(
 }
 
 /// Delete a phrase's takes from `since` on, or all of them; returns how many.
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn clear_drill_attempts(
     state: tauri::State<'_, Arc<Application>>,
     item_id: String,
@@ -190,21 +190,21 @@ pub(in crate::application) async fn inspect_drill_audio(
 #[path = "../tests/drill.rs"]
 mod tests;
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn start_drill_session(
     state: tauri::State<'_, Arc<Application>>,
     language: String,
 ) -> Result<String> {
     state.lock()?.start_drill_session(&language)
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn end_drill_session(
     state: tauri::State<'_, Arc<Application>>,
     session_id: String,
 ) -> Result<()> {
     state.lock()?.end_drill_session(&session_id)
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn enter_drill_visit(
     state: tauri::State<'_, Arc<Application>>,
     session_id: String,
@@ -212,28 +212,21 @@ pub(in crate::application) fn enter_drill_visit(
 ) -> Result<String> {
     state.lock()?.enter_drill_visit(&session_id, &item_id)
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn leave_drill_visit(
     state: tauri::State<'_, Arc<Application>>,
     visit_id: String,
 ) -> Result<()> {
     state.lock()?.leave_drill_visit(&visit_id)
 }
-#[tauri::command]
-pub(in crate::application) fn get_drill_sessions(
-    state: tauri::State<'_, Arc<Application>>,
-    language: String,
-) -> Result<Vec<crate::drill::sessions::DrillSessionView>> {
-    state.lock()?.drill_sessions(&language)
-}
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn get_drill_storage(
     state: tauri::State<'_, Arc<Application>>,
 ) -> Result<crate::drill::retention::DrillStorageView> {
     state.lock()?.drill_storage()
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn set_drill_storage(
     state: tauri::State<'_, Arc<Application>>,
     limit_mb: i32,
@@ -241,7 +234,7 @@ pub(in crate::application) fn set_drill_storage(
     state.lock()?.set_drill_storage(limit_mb)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(in crate::application) fn drill_attempts(
     state: tauri::State<'_, Arc<Application>>,
     item_id: String,

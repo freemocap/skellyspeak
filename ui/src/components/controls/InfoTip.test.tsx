@@ -58,3 +58,14 @@ it('uses an unclipped fixed tooltip when the WebView has no popover API', () => 
   expect(screen.queryByRole('tooltip')).toBeNull()
   view.unmount()
 })
+
+it('does what it is a button for when it is pressed, and says what that is to whoever points at it', () => {
+  const press = vi.fn()
+  render(<InfoTip label="Difficulty: Beginner" trigger="▂▄▆" onPress={press}>Press for details</InfoTip>)
+  const button = screen.getByRole('button', { name: 'Difficulty: Beginner' })
+  fireEvent.mouseEnter(button)
+  expect(button).toHaveAttribute('aria-expanded', 'true')
+  fireEvent.click(button)
+  expect(press).toHaveBeenCalledOnce()
+  expect(button).toHaveAttribute('aria-expanded', 'false')
+})

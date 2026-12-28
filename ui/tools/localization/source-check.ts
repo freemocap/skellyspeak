@@ -3,7 +3,7 @@ import { isQuotedText, withSource } from '../../../tools/read-source.ts'
 
 // Brand names, measurement symbols and diagnostic field identifiers retain
 // their exact spelling. This is not an exemption for user-facing prose.
-const literalTerms = new Set(['AI', 'XP', 'SKELLYSPEAK', 'SkellySpeak', 'npm run tauri dev', 's', 'px', '· HTTP', 'avg_logprob', 'no_speech_prob'])
+const literalTerms = new Set(['AI', 'XP', 'SKELLYSPEAK', 'SkellySpeak', 'GitHub', 'npm run tauri dev', 's', 'px', '· HTTP', 'avg_logprob', 'no_speech_prob'])
 const textAttributes = new Set(['title', 'placeholder', 'aria-label', 'aria-valuetext', 'aria-description', 'alt', 'label'])
 
 /** Inspect only rendered expressions: conditions, IDs and CSS are not prose. */

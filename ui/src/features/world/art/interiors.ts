@@ -234,17 +234,17 @@ export interface InteriorArt { land: Sprite; items: StageItem[] }
 const mirrored = (art: Sprite): Sprite => { const turned = sprite(art.width, art.height); stamp(turned, art, 0, 0, true); return turned }
 
 /** The whole room: its floor and walls as one picture, and everything somebody can walk around.
- * `guests` are the people at the tables, by their number. */
-export function interior(role: RoomRole, laid: Interior, plan: RoomPlan, { guests = [], ...wishes }: { cat?: string; guests?: readonly PersonLook[] } = {}): InteriorArt {
-  let nth = 0
+ * `guests` are the people at the tables, who can be picked out like anybody else. */
+export function interior(role: RoomRole, laid: Interior, plan: RoomPlan, { guests = [], ...wishes }: { cat?: string; guests?: readonly { id: string; look: PersonLook }[] } = {}): InteriorArt {
   const items = laid.fittings.flatMap(({ kind, x, y, flip, of }, index): StageItem[] => {
-    const sits = kind === 'guest' && guests[nth] ? guest(guests[nth], nth++) : null
+    const nth = kind === 'guest' ? guests.findIndex(({ id }) => id === of) : -1
+    const sits = nth >= 0 ? guest(guests[nth].look, nth) : null
     const single = kind === 'served' ? served(of!) : fitted(kind, role, plan, wishes)
     const prop = sits ?? (single && { frames: [single.art], anchor: single.anchor })
     if (!prop) return []
     const other = new Map<Sprite, Sprite>()
     const turn = (art: Sprite) => { if (!flip) return art; if (!other.has(art)) other.set(art, mirrored(art)); return other.get(art)! }
-    return [{ key: `${kind}-${of ?? index}`, frames: prop.frames.map(turn), glow: null, x, y: Math.floor(y), depth: y, anchor: prop.anchor, sway: 0, shade: 0, light: 0, lightRise: 0, bobbing: false, slotId: null, sign: false, smoke: null, flowering: null }]
+    return [{ key: `${kind}-${of ?? index}`, frames: prop.frames.map(turn), glow: null, x, y: Math.floor(y), depth: y, anchor: prop.anchor, sway: 0, shade: 0, light: 0, lightRise: 0, bobbing: false, slotId: sits ? of! : null, sign: sits !== null, smoke: null, flowering: null }]
   })
   return { land: floor(role, plan), items: items.sort((a, b) => a.depth - b.depth) }
 }

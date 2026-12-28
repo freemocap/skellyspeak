@@ -47,8 +47,21 @@ impl Application {
                 "Recording must contain audio and be at most 25 MB.",
             ));
         }
-        crate::ai::content::save_recording(&self.lock()?.connection, consumer, &input.wav)?;
         audio::validate_transcription_language(&target, &input.language)?;
+        // The recording is put away while it is on its way, and nobody has to wait for that before.
+        let keeping = tauri::async_runtime::spawn_blocking({
+            let (state, recording, wav) = (self.clone(), consumer.to_owned(), input.wav.clone());
+            move || -> Result<()> {
+                let packed = crate::speech::packed::pack(&wav);
+                let store = state.lock()?;
+                crate::ai::content::save_packed_recording(
+                    &store.connection,
+                    &recording,
+                    &wav,
+                    packed.as_deref(),
+                )
+            }
+        });
         let key = results::transcription::request_key(&target, &input, &install)?;
         let (subscription, producer) = self.transcription_pending.subscribe(key.clone())?;
         if let Some(producer) = producer {
@@ -78,6 +91,9 @@ impl Application {
             tokio::select! {
                 result = &mut result => {
                     validate_consumer()?;
+                    keeping.await.map_err(|cause| {
+                        crate::diagnostics::failures::join(&cause, "recording_kept", internal())
+                    })??;
                     return result;
                 },
                 _ = tokio::time::sleep(Duration::from_millis(50)) => validate_consumer()?,

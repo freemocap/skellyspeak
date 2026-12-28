@@ -45,7 +45,7 @@ pub(super) fn next(
         .collect::<rusqlite::Result<Vec<_>>>()?;
     let mut well = 0;
     for (conversation, role, replies, understood) in &had {
-        let mostly = understood * 2 > visits::length(config, role).min(*replies);
+        let mostly = understood * 2 > visits::length(config, role, None).min(*replies);
         if mostly && visits::finished(db, config, conversation, role, *replies)? {
             well += 1;
         }

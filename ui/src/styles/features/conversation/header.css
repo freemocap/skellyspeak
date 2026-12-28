@@ -7,12 +7,9 @@
   background: var(--sheet);
   color: var(--ink);
   border-bottom: var(--border-width) solid var(--line);
-  flex-shrink: 0;
-  padding: var(--space-2) var(--space-6);
-  text-transform: none; letter-spacing: normal; font-family: var(--font-sans);
-  gap: var(--space-4);
-  flex-wrap: nowrap;
-  min-width: 0;
+  flex-shrink: 0; justify-content: space-between; gap: var(--space-4);
+  padding: var(--space-1) var(--space-6);
+  font: var(--weight-semibold) var(--type-meta) var(--font-sans);
 }
 
 .chat-heading-actions { display: flex; align-items: center; gap: var(--space-3); flex: none; }
@@ -91,7 +88,7 @@
 }
 
 /* ── Conversation settings ──────────────────────────────────────────────
-   Desktop: a panel on the inline end, below the top bar, beside the chat.
+   Desktop: a card at the inline end, as high as what is in it.
    Phone: a bottom sheet over a scrim. Rendered into the body. */
 .conversation-settings {
   position: fixed; z-index: var(--z-drawer);
@@ -102,11 +99,7 @@
   outline: none;
 }
 
-.conversation-settings-panel {
-  top: 0; bottom: 0; inset-inline-end: 0;
-  width: min(360px, 92vw);
-  border-inline-start: var(--border-width) solid var(--line);
-}
+.conversation-settings-panel { top: var(--space-13); inset-inline-end: var(--space-8); width: min(400px, 92vw); max-height: calc(100dvh - 2 * var(--space-13)); }
 
 .conversation-settings-sheet {
   inset-inline: 0; bottom: 0;
@@ -124,91 +117,38 @@
 
 .conversation-settings-scrim { position: fixed; inset: 0; z-index: var(--z-scrim); background: var(--scrim); }
 
-.conversation-settings-head {
-  flex: none; display: flex; align-items: center; gap: var(--space-4);
-  padding: var(--space-6) var(--space-5) var(--space-6) var(--space-10);
-  border-bottom: var(--border-width) solid var(--line-soft);
-}
+.conversation-settings-head { padding: var(--space-1) var(--space-3) var(--space-1) var(--space-8); border-bottom: var(--border-width) solid var(--line-soft); }
 
 .conversation-settings-head h2 { flex: 1; margin: 0; font-size: var(--type-title); font-weight: var(--weight-semibold); }
 
 .conversation-settings-close {
   display: inline-flex; align-items: center; justify-content: center;
-  width: var(--touch-target); height: var(--touch-target); padding: 0;
+  width: var(--row); height: var(--row); padding: 0;
   border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink-2); cursor: pointer;
 }
 
 .conversation-settings-close:hover { background: var(--line-soft); color: var(--ink); }
 
-.conversation-settings-body {
-  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  display: flex; flex-direction: column; gap: var(--space-10);
-  padding: var(--space-8) var(--space-10) var(--space-10);
-}
+.conversation-settings-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3) var(--space-8) var(--space-6); }
 
-.conversation-settings-group { display: flex; flex-direction: column; }
+/* One row for each subject: its name, and what can be set about it. */
+.conversation-settings-group { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: baseline; gap: var(--space-5); padding-block: var(--space-3); border-bottom: var(--border-width) solid var(--line-soft); }
+.conversation-settings-group > h3 { margin: 0; color: var(--ink-2); font-size: var(--type-ui); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
+.conversation-settings-group > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }
+/* The row has its name already. */
+.conversation-settings-group > div > label:not(.lit-switch) { display: contents; }
+.conversation-settings-group > div > label:not(.lit-switch) > span { display: none; }
+.conversation-settings-group .chat-language-picker { width: auto; min-width: 5rem; max-width: 100%; min-height: var(--control-height-sm); border-color: var(--line); background: var(--field); font: var(--type-ui) var(--font-sans); }
 
-.conversation-settings-group h3 {
-  margin: 0 0 var(--space-3);
-  font-size: var(--type-meta); font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tag); text-transform: uppercase; color: var(--ink-3);
-}
-
-.conversation-settings-field, .conversation-settings-field > label {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
-  min-height: var(--touch-target); font-size: var(--type-body);
-}
-
-.conversation-settings-field > label { flex: 1; }
-
-.conversation-settings-field .chat-language-picker {
-  width: 170px; min-height: var(--control-height);
-  border-color: var(--line); background: var(--field);
-  font: var(--type-ui) var(--font-sans);
-}
-
-.conversation-setting {
-  display: flex; align-items: center; gap: var(--space-5);
-  min-height: var(--touch-target); padding-block: var(--space-3);
-  border-bottom: var(--border-width) solid var(--line-soft);
-  cursor: pointer;
-}
-
-.conversation-setting:last-of-type { border-bottom: 0; }
-
-.conversation-setting > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-hairline); }
-.conversation-setting strong { font-size: var(--type-body); font-weight: var(--weight-regular); }
-.conversation-setting small { font-size: var(--type-meta); color: var(--ink-3); line-height: var(--leading-snug); }
-
-/* A switch built on the native checkbox, so it keeps its keyboard and form semantics. */
-.conversation-setting input[role=switch] {
-  appearance: none; flex: none; position: relative; margin: 0;
-  width: 40px; height: 24px; border-radius: var(--radius-pill);
-  background: var(--track); border: var(--border-width) solid var(--line);
-  cursor: pointer; transition: background var(--dur-fast) var(--ease-out);
-}
-
-.conversation-setting input[role=switch]::after {
-  content: ''; position: absolute; top: 2px; inset-inline-start: 2px;
-  width: 16px; height: 16px; border-radius: var(--radius-xs);
-  background: var(--field); box-shadow: 0 0 0 var(--border-width) var(--edge), inset 0 calc(-1 * var(--border-width)) var(--edge-worn);
-  transition: inset-inline-start var(--dur-fast) var(--ease-out);
-}
-
-.conversation-setting input[role=switch]:checked { background: var(--interaction-fill); border-color: var(--edge); }
-.conversation-setting input[role=switch]:checked::after { inset-inline-start: 18px; }
-.conversation-setting input[role=switch]:disabled { opacity: .5; cursor: default; }
-
+.conversation-speed { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--ink-2); font: var(--type-ui) var(--font-sans); }
+.conversation-settings-actions { display: flex; flex-wrap: wrap; gap: 0 var(--space-9); padding-block-start: var(--space-3); }
 .conversation-settings-export {
-  align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-3);
-  min-height: var(--touch-target); padding: 0; border: 0; background: transparent;
+  display: inline-flex; align-items: center; gap: var(--space-3);
+  min-height: var(--row); padding: 0; border: 0; background: transparent;
   color: var(--interaction-ink); font: var(--weight-semibold) var(--type-ui) var(--font-sans); cursor: pointer;
 }
-
 .conversation-settings-export:hover:not(:disabled) { text-decoration: underline; }
 .conversation-settings-export:disabled { opacity: .5; cursor: default; }
-
-:where(:root[data-motion="reduced"]) .conversation-setting input[role=switch], :where(:root[data-motion="reduced"]) .conversation-setting input[role=switch]::after { transition: none; }
 
 .chat-head .persona-picker-toggle { max-width: 100%; border: 0; border-radius: var(--radius-pill); background: transparent; gap: var(--space-4); padding: var(--space-1) var(--space-2); height: auto; }
 .chat-head .persona-picker-toggle:hover { background: var(--interaction-tint); }

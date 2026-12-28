@@ -1,11 +1,13 @@
 # Answering without a microphone
 
 - **Status:** Steps A to C are in `main` since 2026-12-25 (`87e51d7f`), after 5.1.0. **Building and the way to change between the four were made anew** later that
-  day, on the branch `more-to-build-with`, which is in `main` as well. [Step D](#what-is-left) is not built.
+  day, on the branch `more-to-build-with`, which is in `main` as well. **How the words look and are handled was made anew once more** on 26 December, after that was
+  played; not in a release yet. [Step D](#what-is-left) is not built.
 - **How it was decided:** [try-it.html](answering-without-a-microphone/try-it.html), a sketch of one visit to the café, was "pretty good as a starting point". A row
   of tabs of its own above the answer was turned down, because it takes up room. The key that stood in its place was played for an evening and was "dumb and ugly and not
   obvious". Building was "only giving me exactly the words necessary to construct a single response", with nothing to turn. So now there are
-  [a switch](#a-switch-that-shows-all-four) and [a table full of words](#the-four-ways).
+  [a switch](#a-switch-that-shows-all-four) and [a table full of words](#the-four-ways). About those words: "right now you're just showing flat text of the word plus the
+  translation", they should be the app's own words, which open when they are pressed, with "a drag point" to pull them by, and all of it "takes up too much of the screen".
 - **Comes from:** "quiet mode" in [the vision](01-vision-and-behavioral-architecture.md), 3.5. Its flag in the save and its block in the policy are still read by nobody.
 - **Goes with:** [talks](09-say-it-and-it-happens.md), and `11-difficulty-that-follows-you.md` on `wip/dark-patterns-skelly-speak-a588b1`.
 
@@ -59,20 +61,26 @@ All four ways lie side by side, the one in use is lit, and one press goes to any
 - **A wrong one is not sent.** They look puzzled, with a question mark over their head, and the line says what it means and which question it answers. Then you pick again.
 - **What only you know is left open.** To "What's your name?" one line is "My name is …": pressing it goes over to typing, with that beginning. The other is something
   anybody could say.
+- The words of a line open like the words of any message. The arrow beside it says the line.
 - On the easiest level the meaning stands under each line. On the others "What they mean" shows it. Latin letters stand under every line where a language has them.
 - There can be fewer than four. The check throws out a wrong line that might be an answer after all.
 
 **Build it**
 
-- **About 25 words for this very moment,** many more than any one answer needs, in five rows: short answers, doing, things, how and when, little words. They stay there
+- **About 25 words for this very moment,** many more than any one answer needs: short answers, doing, things, how and when, little words. They stay there
   however often they are used. On a phone the color of their edge keeps them together, and there are no names beside them.
-- **Every form of every word.** Press a word, and it lies in the line. Right under the line lie its forms, at once and with what each of them means: *quiero* I want,
+- **Each of them is a word like any other in the app** (`SavedGlossText`). Pressed, it opens and shows what it means, how it sounds, all of its forms and the way into the
+  line. A mouse that rests on it gets the meaning alone, and nothing is in its way.
+- **Beside each word is a grip of six dots.** Pressed, the word goes into the line, or out of it again. Pulled, it goes where one wants it, also with a finger.
+- **It is small.** Three rows of words are in sight, and the rest is a short way down. On a phone of 390 by 844 the whole answer takes 281 pixels; it took about 500.
+  What takes room is a switch beside the words, and the device remembers it: **Meanings** under every word, **Letters** for how it is read, **Ideas**, and **More** words at once.
+- **Every form of every word.** They are in the card of the word, with what each of them means: *quiero* I want,
   *quieres* you want, *quiere* he, she wants. One press turns it. Verbs also have **Before** and **Later**. "Forms" are whatever the language has: persons in
   Spanish, genders and joined articles in Arabic, all the articles in German, 了 and 会 in Mandarin. A word that never changes says so.
 - **Which form a verb lies there in goes by the level.** Somebody who has just begun gets "I want" and can say something right away. Everybody else gets "to want" and has to turn it.
-- **Ideas,** in one's own language, for whoever does not know what to say: "With milk, please". Pressing one keeps it above the line as something to find the words for, and it
+- **Ideas,** in one's own language, for whoever does not know what to say: "With milk, please". They take the place of the words while one looks for one. Pressing one keeps it above the line as something to find the words for, and it
   gets a tick when it is said. Only ideas that these words are enough for are shown. What only you know is left open in them: "My name is …".
-- **A blank paper, "Your own word",** for what does not lie there: a name, a place. It goes into the line like any other, and is written on right under it.
+- **A blank paper, "Your own word",** for what does not lie there: a name, a place. It goes into the line like any other, and is written on right there.
 - **Any line can be sent,** also one nobody thought of. They decide whether they understood, as always.
 - **The marks come by themselves.** The last paper of a line turns between saying and asking, *.* and *¿?*. What is said by itself is set off with a pause, which can be taken
   away: "No, quiero pan" and "No quiero pan" are the same words and opposite answers.
@@ -92,8 +100,8 @@ are not shown to somebody who picks or builds, because they have lines made for 
 | | Said | Typed | Built | Picked |
 | --- | --- | --- | --- | --- |
 | Skill XP | As before | As before | As before | None: the words were ours. It is assessed only when asked for |
-| Difficulty (`11`, not built), understanding | Good | Good | Good | Good, or too hard after a wrong one |
-| Difficulty, speaking | Good, or too hard | Good, or too hard | Nothing | Nothing |
+| [Difficulty](19-difficulty-follows-you.md), comprehension | Good | Good | Good | Good, or wrong after a line that does not answer |
+| Difficulty, speaking | Good, or wrong where nobody can make it out | The same | With help, which counts for nothing | The same |
 
 Every message records how it was made (`way` in `InputEvidence`, and `missed` for a picked one), and so does the ledger of coins. Messages from before have
 nothing there and are paid as before.
@@ -143,7 +151,7 @@ had a fault. Four whole boxes of words, as they came, are in [words to build wit
 | Piece | Where |
 | --- | --- |
 | The switch, picking, building | `ui/src/features/conversation/composer/ways/`, and their rules in `ui/src/domain/conversation/` (`answer-ways`, `building`, `answer-lines`) |
-| What was chosen | `ui/src/state/settings/answer-ways.ts` |
+| What was chosen, and how the words lie there | `ui/src/state/settings/{answer-ways,build-view}.ts` |
 | The same in the guide and in the tour | `ui/tools/docs-demo/ChatExample.tsx` with fixed lines, `ui/src/app/tour/demo/ChatDemo.tsx` |
 | The instructions, the limits of the check | `content/prompts/conversation/lines.yaml` |
 | Writing and checking | `native/src/learning/coaching/answer_lines/`: `picks/`, `words/` and `graph/`, four operations in two graphs with a run of their own, asked for by the action `requestAnswerLines` |

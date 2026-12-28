@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bengali-skills-2026-12-26
+language: bengali
+skill_id: information_exchange
+guidance: >-
+  Look for a real need to know, a relevant answer, the checking of a fact or useful detail. দোকানটা
+  কটায় খোলে? asks for a time, with the question word before the verb. কি after the first part of a
+  sentence makes a yes-or-no question, whereas কী means what. আটটায় answers an identified question
+  about the hour. তাই না? at the end asks for confirmation. জানালাটা খুলবেন? in a cooperative
+  setting asks for action, not for facts. পেছনের দরজাটা tells which door is meant. A copied question
+  word without a recoverable question is absent.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored guidance for judging Bengali, with original examples, informed by the cited source;
+    no independent linguistic review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-skills-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

@@ -68,7 +68,7 @@ export function ChatHistory({
     <>
       <div className="drawer-scrim" onClick={onClose} aria-hidden="true" />
       <aside className="chat-history" aria-label={tr("All conversations")}>
-        <div className="chat-history-head">
+        <div className="chat-history-head one-row">
           <span className="chat-history-lang">{languageName}</span>
           <button type="button" className="chat-history-new" onClick={onNewChat}>
             <ToolbarIcon name="plus" size={14} />{tr("New conversation")}</button>

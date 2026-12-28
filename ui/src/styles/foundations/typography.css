@@ -16,6 +16,11 @@
 }
 
 .md-term:hover { color: var(--interaction-ink); text-decoration-style: solid; }
+/* Whose work this is, wherever it is said. */
+.gift { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-5); margin: 0; font-size: var(--type-meta); }
+.gift .md-term { font-size: inherit; }
+.gift-heart { color: var(--danger-ink); }
+.opening-foot .gift-heart { color: inherit; }
 
 .md-list { margin: var(--space-2) 0; padding-inline-start: var(--space-10); }
 

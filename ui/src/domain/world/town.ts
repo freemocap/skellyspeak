@@ -1,3 +1,4 @@
+import { leftOf, placeGrand, type Grand, type Stood } from './grand'
 import { hash2, noise2 } from './noise'
 import { findRoute, type Tile } from './route'
 
@@ -46,9 +47,11 @@ export interface TownMap {
   props: Placed[]
   plaza: Tile
   arrival: Tile
+  /** The building that the whole world knows this city by. */
+  grand?: Stood
 }
 
-export interface TownPlan { setting: TownSetting; slots: readonly Slot[]; seed: number }
+export interface TownPlan { setting: TownSetting; slots: readonly Slot[]; seed: number; /** In how large a building that the whole world knows can be drawn, the largest first. */ grand?: readonly Grand[] }
 
 const { width: W, height: H } = TOWN_SIZE
 const cell = (x: number, y: number) => y * W + x
@@ -128,6 +131,9 @@ export function layTown(plan: TownPlan): TownMap {
     }
   }
 
+  const grand = plan.grand ? placeGrand(plan.grand, { width: W, height: H, ground, reserved, plots, plaza }) : null
+  if (grand) for (let y = Math.max(0, grand.y - 2); y < grand.y; y += 1) for (let x = leftOf(grand); x < leftOf(grand) + grand.wide; x += 1) reserved[cell(x, y)] = 1
+
   // Paths take the easy way round buildings and slopes, wandering a little.
   const layPath = (from: Tile, to: Tile, wide: boolean) => {
     const route = findRoute(W, H, from, to, (x, y) => {
@@ -152,6 +158,7 @@ export function layTown(plan: TownPlan): TownMap {
   layPath(setting === 'harbor' ? { x: W - 1, y: plaza.y - 3 } : { x: W - 1, y: plaza.y + 1 }, middle, true)
   if (setting !== 'harbor') layPath({ x: 0, y: plaza.y + 3 }, middle, true)
   for (const plot of plots) if (plot !== square) layPath(plot.door, middle, true)
+  if (grand) { layPath(grand, middle, true); for (let x = grand.x - 1; x <= grand.x + 2; x += 1) if (ground[cell(x, grand.y)] === 'grass') ground[cell(x, grand.y)] = 'path' }
   if (setting === 'harbor') for (let y = plaza.y + 3; y < H - 1; y += 1) for (let x = plaza.x - 1; x <= plaza.x + 1; x += 1) {
     const here = ground[cell(x, y)]
     if (here === 'water') ground[cell(x, y)] = 'dock'
@@ -172,9 +179,9 @@ export function layTown(plan: TownPlan): TownMap {
   dressShore(setting, plaza, ground, stand)
   const stages = everyStage(plots, ground, reserved)
   lightPaths(ground, reserved, plots, stages, seed, stand)
-  plantWild({ setting, seed, ground, reserved, plots, stages, props, stand })
+  plantWild({ setting, seed, ground, reserved, plots, stages, props, stand, grand })
   for (const plot of plots) dress(plot, { ground, reserved, yards: stages.yards }, standFor(plot.slotId), block)
-  return { width: W, height: H, setting, ground, blocked, plots, props, plaza, arrival }
+  return { width: W, height: H, setting, ground, blocked, plots, props, plaza, arrival, ...grand ? { grand } : {} }
 }
 
 /** Water's edge steps from one row to the next, and planks laid only over water would
@@ -325,17 +332,17 @@ function lightPaths(ground: Ground[], reserved: Uint8Array, plots: readonly Plot
   }
 }
 
-interface Wild { setting: TownSetting; seed: number; ground: Ground[]; reserved: Uint8Array; plots: Plot[]; stages: Stages; props: Placed[]; stand: Stand }
+interface Wild { setting: TownSetting; seed: number; ground: Ground[]; reserved: Uint8Array; plots: Plot[]; stages: Stages; props: Placed[]; stand: Stand; grand: Stood | null }
 
-function plantWild({ setting, seed, ground, reserved, plots, stages, props, stand }: Wild): void {
+function plantWild({ setting, seed, ground, reserved, plots, stages, props, stand, grand }: Wild): void {
   const near = (x: number, y: number, reach: number, test: (ground: Ground) => boolean) => {
     for (let dy = -reach; dy <= reach; dy += 1) for (let dx = -reach; dx <= reach; dx += 1)
       if (within(x + dx, y + dy) && test(ground[cell(x + dx, y + dy)])) return true
     return false
   }
   const walked = (kind: Ground) => kind === 'path' || kind === 'plaza' || kind === 'stairs' || kind === 'dock'
-  // Keep tall things from hiding a front door or the sign above it.
-  const hides = (x: number, y: number) => plots.some(plot => {
+  // Keep tall things from hiding a front door or the sign above it, or the building everybody comes to see.
+  const hides = (x: number, y: number) => (grand !== null && Math.abs(x - grand.x) < grand.wide / 2 + 1 && y > grand.y - grand.high * 0.6 && y < grand.y + 3.4) || plots.some(plot => {
     const square = plot.archetypeId === 'plaza'
     return Math.abs(x - plot.door.x) < (square ? 8 : 6.4) && y > plot.door.y - (square ? 5 : 3.4) && y < plot.door.y + (square ? 6 : 4.4)
   })

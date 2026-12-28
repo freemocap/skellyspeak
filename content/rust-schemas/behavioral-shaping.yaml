@@ -1,26 +1,42 @@
 $schema: http://json-schema.org/draft-07/schema#
 additionalProperties: false
 definitions:
-  DifficultyPacingPolicy:
+  AfterABreak:
     additionalProperties: false
     properties:
-      post_repair_payoff_window_turns:
+      days:
         format: uint32
         minimum: 0
         type: integer
-      rescue_triggers:
-        $ref: '#/definitions/RescueTriggers'
-      session_arc:
-        items:
-          $ref: '#/definitions/SessionArcBand'
-        type: array
-      step_up_triggers:
-        $ref: '#/definitions/StepUpTriggers'
+      steps:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
     required:
-    - session_arc
-    - rescue_triggers
-    - step_up_triggers
-    - post_repair_payoff_window_turns
+    - days
+    - steps
+    type: object
+  DifficultyPolicy:
+    additionalProperties: false
+    description: How hard talks are, by how the learner's own talks have gone.
+    properties:
+      after_a_break:
+        $ref: '#/definitions/AfterABreak'
+      new_variety_below:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      speeds:
+        $ref: '#/definitions/Speeds'
+      whole_sentence:
+        $ref: '#/definitions/WholeSentence'
+    required:
+    - speeds
+    - after_a_break
+    - new_variety_below
+    - whole_sentence
     type: object
   EconomyRewardsPolicy:
     additionalProperties: false
@@ -188,45 +204,6 @@ definitions:
     - allow_text_and_listening_checkin
     - counts_toward_streak
     type: object
-  RescueTriggers:
-    additionalProperties: false
-    properties:
-      consecutive_struggle_turns:
-        format: uint32
-        minimum: 0
-        type: integer
-      discarded_recordings_in_turn:
-        format: uint32
-        minimum: 0
-        type: integer
-      hints_used_in_turn:
-        format: uint32
-        minimum: 0
-        type: integer
-    required:
-    - consecutive_struggle_turns
-    - discarded_recordings_in_turn
-    - hints_used_in_turn
-    type: object
-  SessionArcBand:
-    additionalProperties: false
-    properties:
-      max_turn:
-        format: uint32
-        minimum: 0
-        type:
-        - integer
-        - 'null'
-      min_turn:
-        format: uint32
-        minimum: 0
-        type: integer
-      target_band:
-        $ref: '#/definitions/TurnChallengeBand'
-    required:
-    - min_turn
-    - target_band
-    type: object
   ShopPricingPolicy:
     additionalProperties: false
     properties:
@@ -250,43 +227,37 @@ definitions:
     - target_language_friendship_bonus
     - gesture_friendship_bonus
     type: object
-  SoftReentryPolicy:
+  Speeds:
     additionalProperties: false
     properties:
-      async_event_min_hours_away:
-        format: uint32
-        minimum: 0
-        type: integer
-      friction_sessions_for_warmup:
-        format: uint32
-        minimum: 0
-        type: integer
-      gap_days_for_warmup:
-        format: uint32
-        minimum: 0
-        type: integer
-      warmup_target_band:
-        $ref: '#/definitions/TurnChallengeBand'
-      warmup_turns:
-        format: uint32
-        minimum: 0
-        type: integer
+      fast:
+        $ref: '#/definitions/TalksForAStep'
+      normal:
+        $ref: '#/definitions/TalksForAStep'
+      slow:
+        $ref: '#/definitions/TalksForAStep'
     required:
-    - gap_days_for_warmup
-    - friction_sessions_for_warmup
-    - warmup_turns
-    - warmup_target_band
-    - async_event_min_hours_away
+    - slow
+    - normal
+    - fast
     type: object
-  StepUpTriggers:
+  TalksForAStep:
     additionalProperties: false
+    description: So many talks in a row that went well are worth a step up, and so many hard ones a step down.
     properties:
-      consecutive_independent_turns:
-        format: uint32
+      good_talks:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      hard_talks:
+        format: uint8
+        maximum: 255
         minimum: 0
         type: integer
     required:
-    - consecutive_independent_turns
+    - good_talks
+    - hard_talks
     type: object
   ThornsPolicy:
     additionalProperties: false
@@ -329,13 +300,6 @@ definitions:
     - learner_inspectable
     - summary
     type: object
-  TurnChallengeBand:
-    enum:
-    - easy_win
-    - flow
-    - stretch
-    - challenge
-    type: string
   VariableRewardDrop:
     additionalProperties: false
     description: A chance of extra coins for a message to a villager.
@@ -406,9 +370,24 @@ definitions:
     - next_level_after
     - goodbye_after
     type: object
+  WholeSentence:
+    additionalProperties: false
+    properties:
+      letters:
+        format: uint32
+        minimum: 0
+        type: integer
+      words:
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - words
+    - letters
+    type: object
 properties:
-  difficulty_pacing:
-    $ref: '#/definitions/DifficultyPacingPolicy'
+  difficulty:
+    $ref: '#/definitions/DifficultyPolicy'
   economy_rewards:
     $ref: '#/definitions/EconomyRewardsPolicy'
   growth:
@@ -429,8 +408,6 @@ properties:
     type: integer
   shop_pricing:
     $ref: '#/definitions/ShopPricingPolicy'
-  soft_reentry:
-    $ref: '#/definitions/SoftReentryPolicy'
   thorns:
     $ref: '#/definitions/ThornsPolicy'
   transparency:
@@ -444,16 +421,15 @@ required:
 - revision
 - policy_id
 - transparency
-- difficulty_pacing
 - onboarding
 - visits
-- soft_reentry
 - shop_pricing
 - thorns
 - economy_rewards
 - growth
 - near_miss
 - variable_rewards
+- difficulty
 - quiet_mode
 title: BehavioralShapingPolicy
 type: object

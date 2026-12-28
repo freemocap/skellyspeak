@@ -205,7 +205,7 @@ export function* underBrambles(items: readonly StageItem[], thickets: readonly T
     const shown = flowering ? hedge() : bare
     all.push({
       // A creeper lies on the ground, under whatever stands on it.
-      key: `bramble-${x}-${y}`, frames: [shown.art], glow: null, x, y, depth: kind === 'creeper' ? 0 : y, anchor: shown.anchor, sway: 0, shade: kind === 'creeper' ? 0 : Math.round(shown.art.width * 0.7),
+      key: `bramble-${x}-${y}`, frames: [shown.art], glow: shown.glow, x, y, depth: kind === 'creeper' ? 0 : y, anchor: shown.anchor, sway: 0, shade: kind === 'creeper' ? 0 : Math.round(shown.art.width * 0.7),
       light: 0, lightRise: 0, bobbing: false, slotId: null, sign: false, smoke: null, flowering: kind === 'creeper' ? bare.art : hedge().art,
     })
   }

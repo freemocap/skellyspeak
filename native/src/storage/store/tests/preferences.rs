@@ -412,6 +412,45 @@ fn an_old_not_started_flag_does_not_force_setup() {
 }
 
 #[test]
+fn each_language_keeps_a_voice_speed_of_its_own() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("voice-speeds.sqlite3");
+    let mut store = Store::open(&path).unwrap();
+    store.prepare_chat().unwrap();
+    let before = store.snapshot().unwrap();
+    assert_eq!(before.learner.preferences.voice_speeds, None);
+    let with = |speeds: &[(&str, f64)]| {
+        let mut preferences = before.learner.preferences.clone();
+        preferences.voice_speeds = Some(speeds.iter().map(|(l, s)| ((*l).into(), *s)).collect());
+        preferences
+    };
+    apply(
+        &mut store,
+        Action::UpdateLearner {
+            expected_revision: before.learner.revision,
+            name: before.learner.name.clone(),
+            preferences: with(&[("english", 1.5), ("french", 0.8)]),
+        },
+    );
+    drop(store);
+    let saved = Store::open(&path).unwrap().snapshot().unwrap();
+    let speeds = saved.learner.preferences.voice_speeds.unwrap();
+    assert_eq!(
+        speeds.into_iter().collect::<Vec<_>>(),
+        [("english".to_owned(), 1.5), ("french".to_owned(), 0.8)]
+    );
+    let registry = crate::configuration::Registry::bundled().unwrap();
+    for wrong in [
+        ("english", 0.4),
+        ("english", 1.6),
+        ("english", f64::NAN),
+        ("missing", 1.0),
+    ] {
+        assert!(registry.validate_preferences(&with(&[wrong])).is_err());
+    }
+}
+
+#[test]
 fn script_scale_preferences_survive_restart_and_reject_invalid_values() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("script-scales.sqlite3");

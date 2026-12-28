@@ -1,5 +1,8 @@
 # Plan: Central America, and then the globe
 
+> Since 2026-12-26 the land comes from real measurements; see [21-the-real-earth.md](21-the-real-earth.md). What is said here about `survey-globe.ts` and the
+> shape of the land is superseded.
+
 - **Status:** Plan, 2026-12-25, for approval. Nothing of it is built.
 - **Design:** [A world of villages](10-a-world-of-villages.md). Play it in
   [ring-sketch.html](a-world-of-villages/ring-sketch.html).

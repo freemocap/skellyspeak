@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: urdu-teaching-english-2026-12-26
+language: urdu
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: >-
+      You introduce a friend to somebody. `یہ` points to the person, and `میری دوست` says who that
+      is to you. The word for my follows the friend, not you.
+    examples:
+      - text: "یہ میری دوست ہے۔"
+        meaning: >-
+          This is my friend, a woman. `یہ` means this person, `میری` is my in its feminine form, and
+          `ہے` means is. The verb stands at the end.
+        note: >-
+          Introduce your brother instead. Answer: `یہ میرا بھائی ہے۔` `میرا` goes with a man. `میری
+          بھائی` would not fit together.
+  - subskill_id: qualities_states
+    explanation: >-
+      Someone asks what the lane is like. `تنگ` gives the quality and is one of the words that never
+      change.
+    examples:
+      - text: "یہ گلی تنگ ہے۔"
+        meaning: >-
+          This lane is narrow. `یہ گلی` is this lane, and `تنگ ہے` says that it is narrow.
+        note: >-
+          Describe a wide road. Answer: `یہ سڑک چوڑی ہے۔` `چوڑی` ends in `ی` because the road is
+          feminine. `یہ گلی` alone says nothing about the lane.
+  - subskill_id: location_movement
+    explanation: >-
+      You tell somebody where the chair is. Little words like `میں`, in, come after the thing, and
+      `کمرہ` before it becomes `کمرے`.
+    examples:
+      - text: "کرسی کمرے میں ہے۔"
+        meaning: >-
+          The chair is in the room. `کرسی` is the chair, and `کمرے میں` means in the room. Nothing
+          is moving.
+        note: >-
+          Place the chair outside the room. Answer: `کرسی کمرے کے باہر ہے۔` `کے باہر` means outside.
+          `کرسی کمرہ میں ہے` leaves the room in the wrong form.
+  - subskill_id: possession_relations
+    explanation: >-
+      At the ticket counter you say what you have with you. `میرے پاس` means with me, and `ہیں` goes
+      with more than one.
+    examples:
+      - text: "میرے پاس دو ٹکٹ ہیں۔"
+        meaning: >-
+          I have two tickets. Word for word it is: with me two tickets are.
+        note: >-
+          Say that you have one ticket. Answer: `میرے پاس ایک ٹکٹ ہے۔` Relatives are not “with me”:
+          `میری ایک بہن ہے` says that you have a sister.
+  - subskill_id: quantity_comparison
+    explanation: >-
+      You compare two lanes to choose the way. What it is compared with stands before `سے`, which
+      means than here.
+    examples:
+      - text: "یہ گلی دوسری گلی سے تنگ ہے۔"
+        meaning: >-
+          This lane is narrower than the other one. `دوسری گلی سے` means than the other lane. `تنگ`
+          itself does not change.
+        note: >-
+          Compare two rooms. Answer: `یہ کمرہ دوسرے کمرے سے چھوٹا ہے۔` Without `سے` it would only
+          say that the room is small.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Urdu teaching with original examples and practice; no independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-teaching-english-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1

@@ -13,12 +13,11 @@
 .language-badge { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--line-soft); color: var(--ink-2); font: var(--weight-medium) var(--type-title)/1 var(--font-serif); }
 .language-badge.large { width: 64px; height: 64px; border-radius: var(--radius-xl); font-size: var(--type-hero); background: color-mix(in srgb, var(--interaction-ink) 12%, transparent); color: var(--interaction-ink); }
 .language-browser-detail { min-width: 0; display: flex; flex-direction: column; gap: var(--space-6); }
-.language-browser-hero { display: flex; align-items: center; gap: var(--space-8); }
-.language-browser-hero h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-5); margin: 0; font-size: var(--type-hero); font-weight: var(--weight-semibold); letter-spacing: -0.02em; line-height: var(--leading-tight); }
-.language-browser-hero h3 small { font-size: var(--type-body); font-weight: var(--weight-regular); color: var(--ink-3); letter-spacing: normal; }
+.language-browser-hero { gap: var(--space-6); }
+.language-browser-hero h3 { margin: 0; font-size: var(--type-title); font-weight: var(--weight-semibold); letter-spacing: -0.02em; line-height: var(--leading-tight); }
+.language-browser-hero h3 small { margin-inline-start: var(--space-4); font-size: var(--type-body); font-weight: var(--weight-regular); color: var(--ink-3); letter-spacing: normal; }
 .language-browser-detail label { display: grid; gap: var(--space-3); max-width: 360px; margin: 0; font-size: var(--type-ui); font-weight: var(--weight-semibold); color: var(--ink-2); }
 .language-browser-detail label .field { font-size: var(--type-body); font-weight: var(--weight-regular); color: var(--ink); }
-.language-browser-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .language-status { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; }
 .language-status > span { padding: 0 var(--space-4); border-radius: var(--radius-sm); font-size: var(--type-ui); line-height: var(--leading-relaxed); background: var(--line-soft); color: var(--ink-2); text-transform: capitalize; }
 .language-status > [data-review=needs_review] { background: var(--warning-tint); color: var(--warning-ink); text-transform: none; }

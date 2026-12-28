@@ -33,8 +33,9 @@ fn forged_native_state_is_rejected_even_with_a_recomputed_integrity_hash() {
         p.base.state = crate::ai::graph::checkpoint_format::SavedState::Commitments(
             serde_json::from_value(state).unwrap(),
         );
-        cp.envelope.checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
-        let bytes = serde_json::to_vec(&cp.envelope).unwrap();
+        let checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
+        cp.envelope.checksum = checksum;
+        let bytes = serde_json::to_vec(&*cp.envelope).unwrap();
         let cp = Checkpoint::decode(&bytes, limits().checkpoint).unwrap();
         assert_eq!(
             DurableEngine::recover(cp, [graph], limits(), &mut store)

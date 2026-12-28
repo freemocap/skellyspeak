@@ -222,6 +222,8 @@
    line wraps on every delta. Excerpts keep their content-sized layout. */
 .turn-stack .learner-turn > .msg.chat-message.me { width: 80%; }
 .message-feedback-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); max-width: 80%; min-width: 0; font: var(--type-meta)/var(--leading-snug) var(--font-sans); }
+/* With no verdict, no fix and no XP there is nothing to say. */
+.message-feedback-line[data-quiet]:not(:has(.message-xp:not([data-none]), .feedback-fixes)) { display: none; }
 .message-feedback-line > .feedback-badge {
   display: inline-flex; column-gap: var(--space-2); min-width: 0; max-width: 100%; overflow: hidden;
   min-height: 0; padding: var(--space-1) var(--space-3); border: var(--border-width) solid transparent; border-radius: var(--radius-sm);
@@ -277,8 +279,10 @@
   margin-inline-end: calc(-1 * var(--space-2));
 }
 .message-feedback-line :is(.feedback-badge, .feedback-fix, .message-xp) > svg { align-self: center; }
-.message-feedback-line .message-fixed { margin: 0; }
-@media (pointer: coarse) { .message-feedback-line > .feedback-badge, .message-feedback-line > .feedback-badge[data-verdict], .message-xp, .feedback-fix { min-height: var(--touch-target); } }
+@media (pointer: coarse) {
+  .message-feedback-line { margin-block: calc(-1 * var(--space-4)); }
+  .message-feedback-line > .feedback-badge, .message-feedback-line > .feedback-badge[data-verdict], .message-xp, .feedback-fix { min-height: var(--touch-target); }
+}
 @media (max-width: 860px) and (pointer: coarse) {
   /* Match the compact composer pills while retaining the full tap area. */
   .message-feedback-line > .feedback-badge[data-verdict] { position: relative; isolation: isolate; border-color: transparent; background: transparent; }
@@ -292,9 +296,6 @@
   .message-feedback-line > .feedback-badge[data-verdict=clear]:hover::after { border-color: var(--success-ink); }
   .message-feedback-line > .feedback-badge[data-verdict] > :is(svg, span) { position: relative; z-index: var(--z-raised); }
 }
-
-
-.message-feedback { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; max-width: 85%; min-width: 0; }
 /* Toggles show state with colour (above), not checkbox glyphs. */
 
 /* Conversation assistance is a bubble-owned footer. Its divider and wrapping
@@ -308,7 +309,6 @@
   .partner-turn { width: calc(80% + var(--touch-target) + var(--space-2)); }
   .partner-reaction-slot { width: var(--touch-target); }
 }
-.msg.chat-message .message-feedback { max-width: none; align-items: stretch; font: var(--type-ui)/var(--leading-snug) var(--font-sans); text-align: start; }
 .msg.chat-message .message-actions {
   justify-content: flex-start;
   margin-block-start: var(--space-4);
@@ -321,11 +321,11 @@
 }
 
 .msg.chat-message .message-tools { flex-wrap: nowrap; gap: var(--space-1); margin-block-start: var(--space-2); padding-block-start: 0; border-block-start: 0; white-space: nowrap; }
-/* Touch targets supply their own spacing; extra gaps hide tools prematurely. */
-@media (pointer: coarse) {
-  .msg.chat-message .message-tools { gap: 0; }
-}
 @media (max-width: 860px) { .msg.chat-message .message-tools { margin-block-start: 0; overflow-x: auto; scrollbar-width: none; } }
+/* What a finger hits is higher than what is drawn, and reaches into the room above and below the row. */
+@media (pointer: coarse) {
+  .msg.chat-message .message-tools { gap: 0; margin-block: calc(-1 * var(--space-3)); }
+}
 
 /* While a message is being fixed, it carries a dashed coach outline and a tag;
    the rest of the thread fades so the message in question stands out. */

@@ -239,6 +239,13 @@
   used-by = {server/audio_input.py; fluency timing transport foundation}
 }
 
+@misc{groq_transcription_input,
+  author = {{Groq}}, title = {Speech to text}, year = {2026},
+  url = {https://console.groq.com/docs/speech-to-text},
+  review = {full-text}, review-notes = {Section on audio preprocessing read 2026-12-27.}, claim = {The models downsample every recording to 16 kHz mono before transcribing, which is optimal for speech recognition, and a client can do so itself to send less.},
+  used-by = {native/src/speech/sampling.rs}
+}
+
 @inproceedings{koenecke2024,
   author = {Koenecke, Allison and Choi, Anna Seo Gyeong and Mei, Katelyn X. and Schellmann, Hilke and Sloane, Mona}, title = {Careless Whisper: Speech-to-Text Hallucination Harms},
   booktitle = {Proceedings of ACM FAccT}, year = {2024}, doi = {10.1145/3630106.3658996},
@@ -3729,4 +3736,112 @@
   journal = {Journal of Research on Technology in Education}, year = {2021}, volume = {54}, number = {4}, pages = {599--616},
   url = {https://doi.org/10.1080/15391523.2021.1906362},
   review = {abstract}, claim = {Of 81 learners those who typed in a chat for six weeks and those who talked in one both spoke better afterward; only the typing group had become less afraid.}, used-by = {coins_per_message: typing brings nearly as much as speaking}
+}
+
+@misc{ala_lc_bengali2017,
+  author = {{Library of Congress}},
+  title = {ALA-LC Bengali Romanization Table},
+  year = {2017},
+  url = {https://www.loc.gov/catdir/cpso/romanization/bengali.pdf},
+  review = {full-text},
+  claim = {Transliteration by spelling: a is supplied after every consonant and cluster unless another vowel sign or hasanta stands there; ba is transliterated va as a later consonant of a cluster; candrabindu is n with candrabindu before velar, palatal, retroflex and dental stops and m with candrabindu elsewhere.}
+}
+
+@misc{ala_lc_urdu2013,
+  author = {{Library of Congress}},
+  title = {ALA-LC Urdu Romanization Table},
+  year = {2013},
+  url = {https://www.loc.gov/catdir/cpso/romanization/urdu.pdf},
+  review = {full-text},
+  claim = {Short vowels are left out in ordinary writing and supplied in romanization; final h is kept though it is not pronounced; hamzah inside a word is written as alif; izafat is joined with -i or -yi.}
+}
+
+@misc{wikipedia_bengali_grammar2026,
+  author = {{Wikipedia contributors}},
+  title = {Bengali grammar},
+  year = {2026},
+  url = {https://en.wikipedia.org/wiki/Bengali_grammar},
+  review = {reviewed},
+  claim = {No copula in the simple present; ach- for location, existence and possession; classifiers between number and noun; endings by person and politeness, not by number or gender; -ni negates finished events and nei existence. Consulted 2026-12-26 as a cross-check; it does not validate the original teaching examples.}
+}
+
+@misc{wikipedia_hindustani_grammar2026,
+  author = {{Wikipedia contributors}},
+  title = {Hindustani grammar},
+  year = {2026},
+  url = {https://en.wikipedia.org/wiki/Hindustani_grammar},
+  review = {reviewed},
+  claim = {Postpositions with the oblique case; adjectives and verbs agree in gender and number; ne marks the agent of transitive perfectives, whose verb agrees with the unmarked object; three levels of politeness in the imperative; in Urdu the future ending is written as a word of its own. Consulted 2026-12-26 as a cross-check; it does not validate the original teaching examples.}
+}
+
+@article{levitt1971,
+  author = {Levitt, H.}, title = {Transformed Up-Down Methods in Psychoacoustics},
+  journal = {The Journal of the Acoustical Society of America}, year = {1971}, volume = {49}, number = {2B}, pages = {467--477},
+  url = {https://doi.org/10.1121/1.1912375},
+  review = {abstract}, claim = {A step back after everything that was too hard and a step forward after n good ones in a row settles where p to the power of n is one half: 71 of 100 go well for two in a row, 79 for three and 84 for four. The shares follow from the formula; the paper's own table was not checked.}, used-by = {difficulty: speeds}
+}
+
+@article{vanzeeland_schmitt2013,
+  author = {van Zeeland, Hilde and Schmitt, Norbert}, title = {Lexical Coverage in L1 and L2 Listening Comprehension: The Same or Different from Reading Comprehension?},
+  journal = {Applied Linguistics}, year = {2013}, volume = {34}, number = {4}, pages = {457--479},
+  url = {https://doi.org/10.1093/applin/ams074},
+  review = {abstract}, claim = {Most people followed a spoken story when they knew 90 of 100 of its words; with 95 they did well and differed less.}, used-by = {docs/notes/town-game-transition/19-difficulty-follows-you.md}
+}
+
+@inproceedings{xue_et_al2017,
+  author = {Xue, Su and Wu, Meng and Kolen, John and Aghdaie, Navid and Zaman, Kazi A.}, title = {Dynamic Difficulty Adjustment for Maximized Engagement in Digital Games},
+  booktitle = {Proceedings of the 26th International Conference on World Wide Web Companion}, year = {2017}, pages = {465--471},
+  url = {https://doi.org/10.1145/3041021.3054170},
+  review = {abstract}, claim = {Electronic Arts set the difficulty of its own games so that people stay as long as possible, and reports up to 9 percent more engagement with a neutral effect on what it earned.}, used-by = {the difficulty screen, which says what the trick is for elsewhere}
+}
+
+% ---------------------------------------------------------------- Sounds that are worked out, 2026-12-27
+@article{nordahl2011footsteps,
+  author = {Nordahl, Rolf and Turchet, Luca and Serafin, Stefania}, title = {Sound Synthesis and Evaluation of Interactive Footsteps and Environmental Sounds Rendering for Virtual Reality Applications}, journal = {IEEE Transactions on Visualization and Computer Graphics}, year = {2011}, volume = {17}, number = {9}, pages = {1234--1244}, doi = {10.1109/TVCG.2011.30},
+  url = {https://www.lucaturchet.it/PUBLIC_DOWNLOADS/publications/journals/Sound_synthesis_and_evaluation_of_interactive_footsteps_and_environmental_sounds_rendering_for_virtual_reality_applications.pdf},
+  review = {reviewed}, claim = {Footsteps on solid ground are worked out as something struck, and on loose ground such as sand, snow or leaves as many small impacts at random moments, most of them faint. People recognized most of the surfaces by such sounds alone, and mixed up similar ones.}, used-by = {ui/src/platform/audio/world/footsteps.ts}
+}
+@article{vandendoel2005liquid,
+  author = {van den Doel, Kees}, title = {Physically Based Models for Liquid Sounds}, journal = {ACM Transactions on Applied Perception}, year = {2005}, volume = {2}, number = {4}, pages = {534--546}, doi = {10.1145/1101530.1101554},
+  url = {http://persianney.com/kvdoelcsubc/publications/tap05.pdf},
+  review = {reviewed}, claim = {Running water is the sound of many bubbles: each rings at about 3 divided by its radius in Hz, dies away the faster the higher it is, and gets higher as it rises.}, used-by = {ui/src/platform/audio/world/surroundings.ts}
+}
+
+% ---------------------------------------------------------------- space and words on the screen
+@misc{nielsen1997concise,
+  author = {Morkes, John and Nielsen, Jakob}, title = {Concise, SCANNABLE, and Objective: How to Write for the Web}, year = {1997},
+  url = {https://www.nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web/},
+  review = {reviewed}, claim = {The same site was 58 percent more usable with half the words, 47 percent with a layout that can be scanned, 27 percent in plain instead of promotional language, and 124 percent with all three. One site about Nebraska in 1997.}, used-by = {ui/README.md: Words; plain-words.ts}
+}
+@misc{nielsen2008reading,
+  author = {Nielsen, Jakob}, title = {How Little Do Users Read?}, year = {2008},
+  url = {https://www.nngroup.com/articles/how-little-do-users-read/},
+  review = {reviewed}, claim = {On an average page visit people have time for at most 28 percent of the words; 20 percent is more likely. Estimated from browsing data, for web pages.}, used-by = {ui/README.md: Words; plain-words.ts}
+}
+@misc{budiu2014ratio,
+  author = {Budiu, Raluca}, title = {Maximize the Content-to-Chrome Ratio, Not the Amount of Content on Screen}, year = {2014},
+  url = {https://www.nngroup.com/articles/content-chrome-ratio/},
+  review = {reviewed}, claim = {What counts is how much of the screen the content has beside the controls. On a small screen hiding controls wins a lot; on a large one it wins little and makes them harder to find.}, used-by = {ui/README.md: Space; budgets.ts}
+}
+@misc{nielsen2006progressive,
+  author = {Nielsen, Jakob}, title = {Progressive Disclosure}, year = {2006},
+  url = {https://www.nngroup.com/articles/progressive-disclosure/},
+  review = {reviewed}, claim = {Show the few most important options first and the rest on request; designs with more than two levels tend to be hard to use.}, used-by = {ui/README.md: Space}
+}
+@article{rosenholtz2007clutter,
+  author = {Rosenholtz, Ruth and Li, Yuanzhen and Nakano, Lisa}, title = {Measuring Visual Clutter},
+  journal = {Journal of Vision}, year = {2007}, volume = {7}, number = {2}, pages = {17},
+  url = {https://doi.org/10.1167/7.2.17},
+  review = {abstract}, claim = {Clutter can be measured from a picture, and more of it goes with slower search.}, used-by = {docs/notes/town-game-transition/20-less-on-the-screen.md}
+}
+@article{cowan2001,
+  author = {Cowan, Nelson}, title = {The Magical Number 4 in Short-Term Memory: A Reconsideration of Mental Storage Capacity},
+  journal = {Behavioral and Brain Sciences}, year = {2001}, volume = {24}, number = {1}, pages = {87--114},
+  url = {https://doi.org/10.1017/S0140525X01003922},
+  review = {abstract}, claim = {People hold about four things in mind at once.}, used-by = {docs/notes/town-game-transition/20-less-on-the-screen.md}
+}
+@misc{wikipedia2026aiwriting,
+  author = {{Wikipedia contributors}}, title = {Wikipedia:Signs of AI writing}, year = {2026},
+  url = {https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing},
+  review = {reviewed}, claim = {A field guide by editors who clean such text up: negative parallelisms, trailing participles, dashes, vague attributions, promotional and inflated words. The signs are frequent in such text and prove nothing alone.}, used-by = {plain-words.ts: TELLTALES}
 }

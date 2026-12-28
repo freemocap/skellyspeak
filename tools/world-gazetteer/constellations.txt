@@ -1,0 +1,90 @@
+# The 88 constellations: the sign of each, its official Latin name, and what it is called in the languages of the app.
+# sign | Latin | Spanish | French | German | Portuguese | Arabic | Mandarin | Cantonese
+And | Andromeda | Andrómeda | Andromède | Andromeda | Andrômeda | المرأة المسلسلة | 仙女座 | 仙女座
+Ant | Antlia | Máquina Neumática | Machine pneumatique | Luftpumpe | Máquina Pneumática | مفرغة الهواء | 唧筒座 | 唧筒座
+Aps | Apus | Ave del Paraíso | Oiseau de paradis | Paradiesvogel | Ave-do-Paraíso | طائر الفردوس | 天燕座 | 天燕座
+Aqr | Aquarius | Acuario | Verseau | Wassermann | Aquário | الدلو | 宝瓶座 | 寶瓶座
+Aql | Aquila | Águila | Aigle | Adler | Águia | العقاب | 天鹰座 | 天鷹座
+Ara | Ara | Altar | Autel | Altar | Altar | المجمرة | 天坛座 | 天壇座
+Ari | Aries | Aries | Bélier | Widder | Áries | الحمل | 白羊座 | 白羊座
+Aur | Auriga | Cochero | Cocher | Fuhrmann | Cocheiro | ممسك الأعنة | 御夫座 | 御夫座
+Boo | Boötes | Boyero | Bouvier | Bärenhüter | Boieiro | العواء | 牧夫座 | 牧夫座
+Cae | Caelum | Cincel | Burin | Grabstichel | Buril | آلة النقاش | 雕具座 | 雕具座
+Cam | Camelopardalis | Jirafa | Girafe | Giraffe | Girafa | الزرافة | 鹿豹座 | 鹿豹座
+Cnc | Cancer | Cáncer | Cancer | Krebs | Câncer | السرطان | 巨蟹座 | 巨蟹座
+CVn | Canes Venatici | Lebreles | Chiens de chasse | Jagdhunde | Cães de Caça | السلوقيان | 猎犬座 | 獵犬座
+CMa | Canis Major | Can Mayor | Grand Chien | Großer Hund | Cão Maior | الكلب الأكبر | 大犬座 | 大犬座
+CMi | Canis Minor | Can Menor | Petit Chien | Kleiner Hund | Cão Menor | الكلب الأصغر | 小犬座 | 小犬座
+Cap | Capricornus | Capricornio | Capricorne | Steinbock | Capricórnio | الجدي | 摩羯座 | 摩羯座
+Car | Carina | Quilla | Carène | Kiel des Schiffs | Quilha | القاعدة | 船底座 | 船底座
+Cas | Cassiopeia | Casiopea | Cassiopée | Kassiopeia | Cassiopeia | ذات الكرسي | 仙后座 | 仙后座
+Cen | Centaurus | Centauro | Centaure | Zentaur | Centauro | قنطورس | 半人马座 | 半人馬座
+Cep | Cepheus | Cefeo | Céphée | Kepheus | Cefeu | الملتهب | 仙王座 | 仙王座
+Cet | Cetus | Ballena | Baleine | Walfisch | Baleia | قيطس | 鲸鱼座 | 鯨魚座
+Cha | Chamaeleon | Camaleón | Caméléon | Chamäleon | Camaleão | الحرباء | 蝘蜓座 | 蝘蜓座
+Cir | Circinus | Compás | Compas | Zirkel | Compasso | البيكار | 圆规座 | 圓規座
+Col | Columba | Paloma | Colombe | Taube | Pomba | الحمامة | 天鸽座 | 天鴿座
+Com | Coma Berenices | Cabellera de Berenice | Chevelure de Bérénice | Haar der Berenike | Cabeleira de Berenice | الهلبة | 后发座 | 后髮座
+CrA | Corona Australis | Corona Austral | Couronne australe | Südliche Krone | Coroa Austral | الإكليل الجنوبي | 南冕座 | 南冕座
+CrB | Corona Borealis | Corona Boreal | Couronne boréale | Nördliche Krone | Coroa Boreal | الإكليل الشمالي | 北冕座 | 北冕座
+Crv | Corvus | Cuervo | Corbeau | Rabe | Corvo | الغراب | 乌鸦座 | 烏鴉座
+Crt | Crater | Copa | Coupe | Becher | Taça | الباطية | 巨爵座 | 巨爵座
+Cru | Crux | Cruz del Sur | Croix du Sud | Kreuz des Südens | Cruzeiro do Sul | صليب الجنوب | 南十字座 | 南十字座
+Cyg | Cygnus | Cisne | Cygne | Schwan | Cisne | الدجاجة | 天鹅座 | 天鵝座
+Del | Delphinus | Delfín | Dauphin | Delphin | Golfinho | الدلفين | 海豚座 | 海豚座
+Dor | Dorado | Dorado | Dorade | Schwertfisch | Dourado | أبو سيف | 剑鱼座 | 劍魚座
+Dra | Draco | Dragón | Dragon | Drache | Dragão | التنين | 天龙座 | 天龍座
+Equ | Equuleus | Caballito | Petit Cheval | Füllen | Cavalo Menor | قطعة الفرس | 小马座 | 小馬座
+Eri | Eridanus | Erídano | Éridan | Eridanus | Erídano | النهر | 波江座 | 波江座
+For | Fornax | Horno | Fourneau | Chemischer Ofen | Fornalha | الكور | 天炉座 | 天爐座
+Gem | Gemini | Géminis | Gémeaux | Zwillinge | Gêmeos | التوأمان | 双子座 | 雙子座
+Gru | Grus | Grulla | Grue | Kranich | Grou | الكركي | 天鹤座 | 天鶴座
+Her | Hercules | Hércules | Hercule | Herkules | Hércules | الجاثي | 武仙座 | 武仙座
+Hor | Horologium | Reloj | Horloge | Pendeluhr | Relógio | الساعة | 时钟座 | 時鐘座
+Hya | Hydra | Hidra | Hydre | Wasserschlange | Hidra | الشجاع | 长蛇座 | 長蛇座
+Hyi | Hydrus | Hidra Macho | Hydre mâle | Kleine Wasserschlange | Hidra Macho | حية الماء | 水蛇座 | 水蛇座
+Ind | Indus | Indio | Indien | Indianer | Índio | الهندي | 印第安座 | 印第安座
+Lac | Lacerta | Lagarto | Lézard | Eidechse | Lagarto | العظاءة | 蝎虎座 | 蠍虎座
+Leo | Leo | Leo | Lion | Löwe | Leão | الأسد | 狮子座 | 獅子座
+LMi | Leo Minor | León Menor | Petit Lion | Kleiner Löwe | Leão Menor | الأسد الأصغر | 小狮座 | 小獅座
+Lep | Lepus | Liebre | Lièvre | Hase | Lebre | الأرنب | 天兔座 | 天兔座
+Lib | Libra | Libra | Balance | Waage | Libra | الميزان | 天秤座 | 天秤座
+Lup | Lupus | Lobo | Loup | Wolf | Lobo | السبع | 豺狼座 | 豺狼座
+Lyn | Lynx | Lince | Lynx | Luchs | Lince | الوشق | 天猫座 | 天貓座
+Lyr | Lyra | Lira | Lyre | Leier | Lira | القيثارة | 天琴座 | 天琴座
+Men | Mensa | Mesa | Table | Tafelberg | Mesa | الجبل | 山案座 | 山案座
+Mic | Microscopium | Microscopio | Microscope | Mikroskop | Microscópio | المجهر | 显微镜座 | 顯微鏡座
+Mon | Monoceros | Unicornio | Licorne | Einhorn | Unicórnio | وحيد القرن | 麒麟座 | 麒麟座
+Mus | Musca | Mosca | Mouche | Fliege | Mosca | الذبابة | 苍蝇座 | 蒼蠅座
+Nor | Norma | Escuadra | Règle | Winkelmaß | Esquadro | مربع النجار | 矩尺座 | 矩尺座
+Oct | Octans | Octante | Octant | Oktant | Oitante | الثمن | 南极座 | 南極座
+Oph | Ophiuchus | Ofiuco | Ophiuchus | Schlangenträger | Ofiúco | الحواء | 蛇夫座 | 蛇夫座
+Ori | Orion | Orión | Orion | Orion | Órion | الجبار | 猎户座 | 獵戶座
+Pav | Pavo | Pavo | Paon | Pfau | Pavão | الطاووس | 孔雀座 | 孔雀座
+Peg | Pegasus | Pegaso | Pégase | Pegasus | Pégaso | الفرس الأعظم | 飞马座 | 飛馬座
+Per | Perseus | Perseo | Persée | Perseus | Perseu | حامل رأس الغول | 英仙座 | 英仙座
+Phe | Phoenix | Fénix | Phénix | Phönix | Fênix | العنقاء | 凤凰座 | 鳳凰座
+Pic | Pictor | Pintor | Peintre | Maler | Pintor | آلة الرسام | 绘架座 | 繪架座
+Psc | Pisces | Piscis | Poissons | Fische | Peixes | الحوت | 双鱼座 | 雙魚座
+PsA | Piscis Austrinus | Pez Austral | Poisson austral | Südlicher Fisch | Peixe Austral | الحوت الجنوبي | 南鱼座 | 南魚座
+Pup | Puppis | Popa | Poupe | Achterdeck | Popa | الكوثل | 船尾座 | 船尾座
+Pyx | Pyxis | Brújula | Boussole | Schiffskompass | Bússola | بيت الإبرة | 罗盘座 | 羅盤座
+Ret | Reticulum | Retículo | Réticule | Netz | Retículo | الشبكة | 网罟座 | 網罟座
+Sge | Sagitta | Flecha | Flèche | Pfeil | Flecha | السهم | 天箭座 | 天箭座
+Sgr | Sagittarius | Sagitario | Sagittaire | Schütze | Sagitário | الرامي | 人马座 | 人馬座
+Sco | Scorpius | Escorpio | Scorpion | Skorpion | Escorpião | العقرب | 天蝎座 | 天蠍座
+Scl | Sculptor | Escultor | Sculpteur | Bildhauer | Escultor | معمل النحات | 玉夫座 | 玉夫座
+Sct | Scutum | Escudo | Écu | Schild | Escudo | الترس | 盾牌座 | 盾牌座
+Ser | Serpens | Serpiente | Serpent | Schlange | Serpente | الحية | 巨蛇座 | 巨蛇座
+Sex | Sextans | Sextante | Sextant | Sextant | Sextante | السدس | 六分仪座 | 六分儀座
+Tau | Taurus | Tauro | Taureau | Stier | Touro | الثور | 金牛座 | 金牛座
+Tel | Telescopium | Telescopio | Télescope | Teleskop | Telescópio | المرقب | 望远镜座 | 望遠鏡座
+Tri | Triangulum | Triángulo | Triangle | Dreieck | Triângulo | المثلث | 三角座 | 三角座
+TrA | Triangulum Australe | Triángulo Austral | Triangle austral | Südliches Dreieck | Triângulo Austral | المثلث الجنوبي | 南三角座 | 南三角座
+Tuc | Tucana | Tucán | Toucan | Tukan | Tucano | الطوقان | 杜鹃座 | 杜鵑座
+UMa | Ursa Major | Osa Mayor | Grande Ourse | Großer Bär | Ursa Maior | الدب الأكبر | 大熊座 | 大熊座
+UMi | Ursa Minor | Osa Menor | Petite Ourse | Kleiner Bär | Ursa Menor | الدب الأصغر | 小熊座 | 小熊座
+Vel | Vela | Vela | Voiles | Segel | Vela | الشراع | 船帆座 | 船帆座
+Vir | Virgo | Virgo | Vierge | Jungfrau | Virgem | العذراء | 室女座 | 室女座
+Vol | Volans | Pez Volador | Poisson volant | Fliegender Fisch | Peixe Voador | السمكة الطائرة | 飞鱼座 | 飛魚座
+Vul | Vulpecula | Zorra | Petit Renard | Fuchs | Raposa | الثعلب | 狐狸座 | 狐狸座

@@ -23,9 +23,16 @@ function conversationWith(points: number[]): ConversationSkillPoints {
 const focusHeading = () => document.querySelector('.skill-levels-focus h3')?.textContent
 
 describe('SkillLevelsPanel', () => {
+  it('writes a level under a skill only once it has reached one', () => {
+    render(<SkillLevelsPanel languageName="Spanish" snapshot={snapshotWithPoints([0, 6, 0, 0, 0, 0, 0, 0])} conversation={null} onInspect={null} />)
+    const details = [...document.querySelectorAll('.skill-radar-label')].map(label => label.textContent)
+    expect(details.filter(text => text?.includes('0/1') && !text.includes('Lv'))).toHaveLength(7)
+    expect(details.filter(text => /Lv [1-9]/.test(text ?? ''))).toHaveLength(1)
+  })
+
   it('names every arm on the chart and shows a pressed arm right under it', () => {
     render(<SkillLevelsPanel languageName="Spanish" snapshot={snapshotWithPoints([9, 6, 11, 5, 7, 5, 13, 8])} conversation={null} onInspect={null} />)
-    expect(screen.getByText('Spanish skill level 4')).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Spanish skill level 4' })).toBeTruthy()
     expect(document.querySelectorAll('.skill-radar-label')).toHaveLength(8)
     expect(screen.queryByText(/Lv 5 goal/)).toBeNull()
     const goal = document.querySelectorAll('.skill-radar-ring-hit')
@@ -50,12 +57,12 @@ describe('SkillLevelsPanel', () => {
     render(<SkillLevelsPanel languageName="Spanish" snapshot={snapshotWithPoints([1, 1, 1, 1, 1, 1, 1, 1])} conversation={null} onInspect={inspect} />)
     const next = screen.getByRole('heading', { name: 'To reach level 2' }).parentElement!
     fireEvent.click(within(next).getByRole('button', { name: /Possibilities and constraints/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Possibilities and constraints in Spanish' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open guide' }))
     expect(inspect).toHaveBeenCalledWith('possibilities_constraints')
   })
-  it('tells a new learner how to reach level 1', () => {
+  it('tells a new learner how far it is to the first level', () => {
     render(<SkillLevelsPanel languageName="Spanish" snapshot={skillDemo} conversation={null} onInspect={null} />)
-    expect(screen.getByText('Get a skill point in each skill to reach level 1.')).toBeTruthy()
+    expect(screen.getByText('Next level: 0 of 8 skills')).toBeTruthy()
   })
   it('keeps one selected skill that hover never changes, marked on the chart, the lists and the card', () => {
     render(<SkillLevelsPanel languageName="Spanish" snapshot={snapshotWithPoints([9, 6, 11, 5, 7, 5, 13, 8])} conversation={null} onInspect={null} />)
@@ -136,10 +143,10 @@ describe('SkillLevelsPanel', () => {
     expect(within(shown).getByRole('button', { name: 'Both' })).toHaveAttribute('aria-pressed', 'true')
     expect(document.querySelector('.skill-radar-conversation')).not.toBeNull()
     expect(screen.getByText('Your points')).toBeTruthy()
-    expect(screen.getByText(/^This conversation: 7 skill points/)).toBeTruthy()
+    expect(screen.getByText(/^This conversation: 7 points/)).toBeTruthy()
     fireEvent.click(within(shown).getByRole('button', { name: 'Language' }))
     expect(document.querySelector('.skill-radar-conversation')).toBeNull()
-    expect(screen.queryByText(/^This conversation: 7 skill points/)).toBeNull()
+    expect(screen.queryByText(/^This conversation: 7 points/)).toBeNull()
     expect(screen.getByRole('button', { name: /^Information exchange: skill level 5, 11 points/ })).toBeTruthy()
     fireEvent.click(within(shown).getByRole('button', { name: 'Conversation' }))
     // Alone, the conversation is the shape: its points name each arm, no earned rings, busiest skill on the gold ring.
@@ -149,7 +156,7 @@ describe('SkillLevelsPanel', () => {
     expect(screen.getByText('This conversation')).toBeTruthy()
     expect(screen.getByText('Busiest skill in this conversation')).toBeTruthy()
     expect(screen.queryByText('Levels reached')).toBeNull()
-    expect(screen.getByText(/^This conversation: 7 skill points, scaled so its busiest skill/)).toBeTruthy()
+    expect(screen.getByText(/^This conversation: 7 points, scaled to the gold ring/)).toBeTruthy()
     unmount()
     render(<SkillLevelsPanel languageName="Spanish" snapshot={snapshotWithPoints([9, 6, 11, 5, 7, 5, 13, 8])} conversation={conversation} onInspect={null} />)
     expect(screen.getByRole('button', { name: 'Conversation' })).toHaveAttribute('aria-pressed', 'true')

@@ -1,6 +1,8 @@
 //! What a villager knows as they speak: how things stand in the village at that moment. It is what
 //! keeps a conversation about this place, whatever the learner has made of it so far.
+use super::guests::GUEST;
 use super::here::Here;
+use super::scenes;
 use super::thorns::Place;
 use crate::configuration::{Registry, VisitFacts, stories::Wish, world::LocationRole};
 use crate::model::Result;
@@ -20,7 +22,7 @@ pub(super) struct Speaker<'a> {
     pub chosen: Option<(&'a Wish, String)>,
 }
 
-fn lower_first(text: &str) -> String {
+pub(super) fn lower_first(text: &str) -> String {
     let mut letters = text.chars();
     letters.next().map_or_else(String::new, |first| {
         first.to_lowercase().collect::<String>() + letters.as_str()
@@ -63,7 +65,7 @@ pub(super) fn named(config: &Registry, here: &Here, item: &str) -> String {
 
 /// The time of day by the sun, which is also what lights the village on screen, and the season
 /// where there are four.
-fn moment(
+pub(super) fn moment(
     latitude: f64,
     longitude: f64,
     hour: f64,
@@ -93,6 +95,20 @@ fn moment(
     (time, (latitude.abs() >= 23.5).then_some(season))
 }
 
+/// How warm it is by day somewhere at this time of the year. That goes by the sun alone: the further from the equator, the
+/// colder it is, and the more the seasons differ.
+pub(super) fn warmth(latitude: f64, month: u32) -> &'static str {
+    let away = latitude.abs();
+    // In the south the year runs half a turn ahead.
+    let summer = if latitude < 0.0 { 1.0 } else { 7.0 };
+    let season = ((f64::from(month) - summer) / 12.0 * std::f64::consts::TAU).cos();
+    match 31.0 - 0.008 * away * away + 0.25 * away * season {
+        degrees if degrees < 14.0 => "cold",
+        degrees if degrees < 25.0 => "warm",
+        _ => "hot",
+    }
+}
+
 /// Everything that is true right now, one line each, the speaker's own place first.
 pub(super) fn known(
     db: &Connection,
@@ -102,35 +118,17 @@ pub(super) fn known(
 ) -> Result<Vec<String>> {
     let words: &VisitFacts = &config.conversation_prompt().visit.facts;
     let places = &here.places;
-    let (name, region_id, seed, latitude, longitude, hour, month): (
-        String,
-        String,
-        u32,
-        f64,
-        f64,
-        f64,
-        u32,
-    ) = db.query_row(
-        "SELECT name,region_id,seed,globe_lat,globe_lon,
+    let (name, latitude, longitude, hour, month): (String, f64, f64, f64, u32) = db.query_row(
+        "SELECT name,globe_lat,globe_lon,
                 CAST(strftime('%H','now') AS REAL)+CAST(strftime('%M','now') AS REAL)/60.0,
                 CAST(strftime('%m','now') AS INTEGER)
          FROM villages WHERE id=?1",
         [&here.village],
-        |r| {
-            Ok((
-                r.get(0)?,
-                r.get(1)?,
-                r.get(2)?,
-                r.get(3)?,
-                r.get(4)?,
-                r.get(5)?,
-                r.get(6)?,
-            ))
-        },
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
     )?;
     let people = db
-        .prepare("SELECT slot_id,display_name FROM village_npcs WHERE village_id=?1")?
-        .query_map([&here.village], |r| {
+        .prepare("SELECT slot_id,display_name FROM village_npcs WHERE village_id=?1 AND role<>?2")?
+        .query_map([here.village.as_str(), GUEST], |r| {
             Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -168,30 +166,50 @@ pub(super) fn known(
             .replace("{village}", display_place),
     );
     facts.extend(season.map(|season| words.season.replace("{season}", season)));
-    if here.kind == "flag"
-        && let Some(traveler) = here
-            .wild_slots
-            .get(speaker.home)
-            .and_then(|wid| config.wild_catalog().get(wid))
-    {
-        facts.push(format!(
-            "Right beside you both can be seen: {}.",
-            traveler.seen
-        ));
+    let book = config.phrasebook();
+    let brambles = book.thing(&here.language, &here.variety, "brambles");
+    facts.extend(brambles.map(|name| words.brambles.replace("{name}", &name.text)));
+    let gifts = gifts(db, config, speaker.contact)?;
+    // Whoever is here for the day knows little of the village, and a lot about where they are from.
+    if let Some(guest) = here.guest(speaker.villager) {
+        let own = &config.guests().words;
+        facts.extend([&own.visitor, &own.table, &own.at_home].map(|fact| guest.fill(fact)));
+        facts.extend(gifts);
+        return Ok(facts);
     }
-    if let Some(flavor) = super::overland::place_flavor(config, &region_id, seed) {
+    if let Some(outdoors) = scenes::outdoors(config, here, speaker.home) {
+        facts.push(words.seen.replace("{seen}", outdoors.seen()));
+    }
+    let nth = here.homes.iter().position(|home| home == speaker.home);
+    if let Some(area) = config.areas().of(latitude, longitude) {
+        let [one, other] = area.two(here.seed, nth.unwrap_or(0));
+        facts.push(
+            words
+                .typical
+                .replace("{one}", one)
+                .replace("{other}", other),
+        );
+    }
+    // Whoever is met first at a place knows who has sent the learner there.
+    if let Some(sent) = here
+        .sent
+        .as_ref()
+        .filter(|_| speaker.villager == "guide" || (here.kind == "sight" && nth == Some(0)))
+    {
+        facts.push(
+            words
+                .sent
+                .replace("{by}", &sent.by)
+                .replace("{from}", &sent.from)
+                .replace("{tie}", &sent.tie),
+        );
+    }
+    if let Some(flavor) = &here.flavor {
         if !flavor.known_for.is_empty() {
             if generic_name {
                 facts.push(format!("This village is known for {}.", flavor.known_for));
             } else {
                 facts.push(format!("{name} is known for {}.", flavor.known_for));
-            }
-        }
-        if !flavor.who.is_empty() {
-            if speaker.villager == "guide" {
-                facts.push(format!("Around here you are known as {}.", flavor.who));
-            } else {
-                facts.push(format!("A well-known local here is {}.", flavor.who));
             }
         }
         if !flavor.gives.is_empty() && !flavor.gives.contains(':') {
@@ -227,28 +245,17 @@ pub(super) fn known(
             }
         }
     }
-    let had = |kind: &str, same: &str, from: &str| -> Result<Vec<String>> {
-        let items = db
-            .prepare(&format!(
-                "SELECT item_id FROM village_deeds d
-                 WHERE d.kind=?1 AND d.done_at IS NOT NULL AND {same} ORDER BY d.sequence DESC LIMIT 4"
-            ))?
-            .query_map(params![kind, from], |r| r.get::<_, String>(0))?
-            .collect::<rusqlite::Result<Vec<_>>>()?;
-        Ok(items.iter().rev().map(|item| thing(config, item)).collect())
-    };
-    let served = had("order", "d.conversation_id=?2", speaker.conversation)?;
+    let served = had(
+        db,
+        config,
+        "order",
+        "d.conversation_id=?2",
+        speaker.conversation,
+    )?;
     if !served.is_empty() {
         facts.push(words.served.replace("{items}", &served.join(", ")));
     }
-    let gifts = had(
-        "gift",
-        "d.npc_id=(SELECT id FROM village_npcs WHERE contact_id=?2)",
-        speaker.contact,
-    )?;
-    if !gifts.is_empty() {
-        facts.push(words.gifts.replace("{items}", &gifts.join(", ")));
-    }
+    facts.extend(gifts);
     let cleared = db
         .prepare(
             "SELECT slot_id,COUNT(*) FROM village_dewdrops
@@ -283,6 +290,37 @@ pub(super) fn known(
     }
     facts.extend(chosen(config, here, speaker));
     Ok(facts)
+}
+
+/// The last things of one `kind` that came true, by whatever is the `same` about them.
+fn had(
+    db: &Connection,
+    config: &Registry,
+    kind: &str,
+    same: &str,
+    from: &str,
+) -> Result<Vec<String>> {
+    let items = db
+        .prepare(&format!(
+            "SELECT item_id FROM village_deeds d
+             WHERE d.kind=?1 AND d.done_at IS NOT NULL AND {same} ORDER BY d.sequence DESC LIMIT 4"
+        ))?
+        .query_map(params![kind, from], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(items.iter().rev().map(|item| thing(config, item)).collect())
+}
+
+/// What the learner has given somebody.
+fn gifts(db: &Connection, config: &Registry, contact: &str) -> Result<Option<String>> {
+    let gifts = had(
+        db,
+        config,
+        "gift",
+        "d.npc_id=(SELECT id FROM village_npcs WHERE contact_id=?2)",
+        contact,
+    )?;
+    let words = &config.conversation_prompt().visit.facts;
+    Ok((!gifts.is_empty()).then(|| words.gifts.replace("{items}", &gifts.join(", "))))
 }
 
 /// What the learner has decided for people here, a moment ago or before.
@@ -331,6 +369,28 @@ mod tests {
         // Noon in London is before dawn in Oaxaca and evening in Kyoto.
         assert_eq!(moment(17.0, -96.7, 12.0, 7).0, "early morning");
         assert_eq!(moment(35.0, 135.7, 12.0, 7).0, "evening");
+    }
+
+    #[test]
+    fn it_is_as_warm_by_day_as_the_season_makes_it_there() {
+        let [january, july] = [1, 7];
+        // Suzdal, Québec, Galway, Kyoto, Málaga, Oaxaca, Jaipur and Bali.
+        for (latitude, month, warmth) in [
+            (56.4, january, "cold"),
+            (56.4, july, "warm"),
+            (46.8, january, "cold"),
+            (53.3, july, "warm"),
+            (35.0, january, "cold"),
+            (35.0, july, "hot"),
+            (36.7, january, "cold"),
+            (17.1, january, "warm"),
+            (26.9, january, "warm"),
+            (-8.5, january, "hot"),
+            (-40.0, january, "hot"),
+            (-40.0, july, "cold"),
+        ] {
+            assert_eq!(super::warmth(latitude, month), warmth, "{latitude} {month}");
+        }
     }
 
     #[test]

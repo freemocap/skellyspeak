@@ -74,6 +74,16 @@ describe('friendlyError', () => {
       expect(friendlyError(error, NOW)).toEqual({ kind: 'unknown', level: 'broke', resetAt: null, explanation: null })
   })
 
+  it('finds the cause of work that did not come about in what its steps recorded', () => {
+    const observed = (observation: object) => JSON.stringify({ message: 'Requested assistance did not complete.', diagnostics: { engine: 'e', run: 'r', node: 'words', state: 'Failed',
+      responses: [{ node: 'words', execution: 1, observations: [{ status: null, finish_reason: 'stop', error_code: null, redacted_reason: null }, observation], complete: true }] } })
+    expect(friendlyError(observed({ error_code: 'validation', redacted_reason: 'What was written to answer with could not be used.', additional: { transport: { ClassifiedJson: { code: 'validation', diagnostics: { validation: { stage: 'answer_lines', path: 'says', expected: 'marks' } } } } } }), NOW))
+      .toEqual({ kind: 'unusable-answer', level: 'passing', resetAt: null })
+    expect(friendlyError(observed({ status: 429, error_code: 'rate_limit', redacted_reason: null }), NOW).kind).toBe('busy')
+    expect(friendlyError(observed({ error_code: 'provider', redacted_reason: 'Could not reach the AI server.' }), NOW).kind).toBe('offline')
+    expect(friendlyError(observed({ error_code: 'provider', redacted_reason: 'Something new.' }), NOW)).toMatchObject({ kind: 'unknown', explanation: null })
+  })
+
   it('reads codes from envelopes only, not from request content', () => {
     expect(friendlyError({ message: 'Saved.', messages: [{ code: 'PERSONAL_ALLOWANCE_EXHAUSTED' }], prompt: { status: 429 } }, NOW).kind).toBe('unknown')
   })

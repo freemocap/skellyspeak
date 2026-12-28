@@ -40,7 +40,7 @@ impl Checkpoint {
         graphs: impl IntoIterator<Item = Arc<Executable>>,
         limits: HistoryLimits,
         state: StateLimits,
-        store: &mut impl CommitStore,
+        store: &mut impl HistoryStore,
     ) -> Result<(Engine, HistoryUsage)> {
         if self.archive_parent().is_none() {
             return Ok((self.replay(graphs, state)?, HistoryUsage::default()));

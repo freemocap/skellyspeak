@@ -5,7 +5,7 @@ export function NotTauriNotice() {
   const tr = useI18n()
   return (
     <div className="not-tauri">
-      {tr("This is the SkellySpeak desktop app UI. Run it with")}{' '}
-      <b>npm run tauri dev</b> {tr(" from the repo root — the interface needs the Rust core for AI calls, storage, and speech-to-text.")}</div>
+      {tr("This is the desktop interface. Run")}{' '}
+      <b>npm run tauri dev</b> {tr(" from the repo root. The interface needs the Rust core.")}</div>
   )
 }

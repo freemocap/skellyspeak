@@ -1,14 +1,15 @@
 import type { MicrophoneHealth } from '../../domain/audio/microphone-health'
-import { useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { SegmentedChoice } from '../../components/controls/SegmentedChoice'
 import { useI18n } from '../../components/localization/i18n'
 import { LiveRecording } from '../../components/media/LiveRecording'
+import { useHeard } from '../../components/media/useHeard'
 import { VoicePanel } from '../../components/media/VoicePanel'
 import type { RecorderLayout } from '../../components/media/useRecorderLayout'
 import { CONTINUOUS_RECORDING_POLICY } from '../../generated/contracts'
 import type { ListeningSettings, ListeningStatus } from '../../generated/contracts'
 import type { WaveSource } from '../../domain/audio/waveform'
-import { noSpectrum, type SpectrumFeed } from '../../domain/audio/spectrum-feed'
+import type { SpectrumFeed } from '../../domain/audio/spectrum-feed'
 
 /** Which of the four things the microphone is doing right now. */
 export type DockPhase = 'preparing' | 'ready' | 'recording' | 'working'
@@ -82,25 +83,24 @@ export function RecordDock({ microphoneSelector, microphoneCheck, device, silent
     preparing: { headline: tr("Preparing the session"), detail: tr("Recording starts once the practice session is open.") },
     ready: {
       tap: { headline: tr("Ready to record"), detail: tr("Tap to start, tap again to stop.") },
-      hold: { headline: tr("Hold to talk"), detail: tr("Hold the button, or focus it and hold Space. Letting go ends the attempt.") },
-      live: { headline: tr("Ready to listen"), detail: auto ? tr("Say the card, pause, and say it again. Each pause ends an attempt.") : tr("Listening without making attempts.") },
+      hold: { headline: tr("Hold to talk"), detail: tr("Hold the button or the space bar. Let go to end.") },
+      live: { headline: tr("Ready to listen"), detail: auto ? tr("Say it, pause, say it again. A pause ends an attempt.") : tr("Listening without making attempts.") },
     }[mode],
     recording: {
       tap: { headline: tr("Recording an attempt"), detail: tr("Tap to start, tap again to stop.") },
       hold: { headline: tr("Recording an attempt"), detail: tr("Let go when you finish.") },
       live: {
         headline: listeningStatus?.speaking ? tr("Recording an attempt") : tr("Listening"),
-        detail: auto ? tr("Repeat the card with pauses. Stop finishes the current attempt; queued attempts keep processing.") : tr("Listening without making attempts."),
+        detail: auto ? tr("Repeat it with pauses. Stop ends the last attempt.") : tr("Listening without making attempts."),
       },
     }[mode],
-    working: { headline: tr("Transcribing…"), detail: tr("You can leave this card; the attempt is stored by the app.") },
+    working: { headline: tr("Transcribing…"), detail: tr("Saved. You can go on.") },
   }[phase]
 
-  const feed = spectrum ?? noSpectrum
-  const hasSpectrum = useSyncExternalStore(feed.subscribe, () => feed.get() !== null)
+  const heard = useHeard(spectrum)
   // The line is drawn for sight; the same words are the announced status.
   const face = empty ? <p className="drill-voice-note" aria-hidden="true">{copy.headline}</p>
-    : phase === 'recording' || hasSpectrum
+    : phase === 'recording' || heard
     ? <LiveRecording time={layout?.time} active={phase === 'recording'} source={waveSource} spectrum={spectrum} takes={listeningStatus?.takes ?? []} />
     : null
   const padLabel = mode === 'hold' ? tr("Hold to record") : phase === 'recording' ? tr("Stop recording") : tr("Start recording")
@@ -168,7 +168,7 @@ function LevelMeter({ level, noise, threshold, decibels, onThreshold }: {
   }
   const summary = level === null
     ? tr("Attempts start above {value0}", { value0: decibels(threshold) })
-    : tr("{value0}; attempts start above {value1}", { value0: decibels(level), value1: decibels(threshold) })
+    : tr("{value0}. Attempts start above {value1}.", { value0: decibels(level), value1: decibels(threshold) })
   return <div ref={track} className="drill-meter" data-above={level !== null && level > threshold} title={summary}
     onPointerDown={event => {
       if (event.button !== 0) return

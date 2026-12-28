@@ -1,12 +1,17 @@
 import { invoke as callNative } from '@tauri-apps/api/core'
 import { logDiagnostic } from '../diagnostics/log'
+import { noteRequest } from '../diagnostics/requests'
+import { noteCommand } from './changes'
 
-/** Record each rejection immediately; durable delivery does not delay the caller. */
+/** Record each rejection immediately; durable delivery does not delay the caller. What succeeds is only counted. */
 export async function invoke<T>(command: string, args?: Parameters<typeof callNative>[1], signal?: AbortSignal): Promise<T> {
   // Installed only by an explicitly attached development recorder. The probe
   // receives a command name and completion boundary, never arguments/content.
   const finish = (globalThis as typeof globalThis & { __workflowIpc?: (command: string) => (() => void) | undefined }).__workflowIpc?.(command)
-  try { return await callNative<T>(command, args) }
+  const written = noteCommand(command)
+  const began = performance.now()
+  let answer: T | undefined
+  try { return answer = await callNative<T>(command, args) }
   catch (error) {
     const context = command.startsWith('mic_') ? 'microphone'
       : command.includes('speech') ? 'speech'
@@ -18,5 +23,9 @@ export async function invoke<T>(command: string, args?: Parameters<typeof callNa
     void logDiagnostic(context, error, undefined, 'native_command_failed', cancelled ? 'info' : 'error', { command })
     throw error
   }
-  finally { finish?.() }
+  finally {
+    written()
+    noteRequest(command, performance.now() - began, args, answer)
+    finish?.()
+  }
 }

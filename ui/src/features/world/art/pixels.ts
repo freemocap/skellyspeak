@@ -103,3 +103,14 @@ export function fromRows(rows: readonly string[], key: Record<string, Color>): S
   }))
   return result
 }
+
+/** The same in pixels that are `n` times as large. */
+export function twice(s: Sprite, n = 2): Sprite {
+  const out = sprite(s.width * n, s.height * n)
+  for (let y = 0; y < out.height; y += 1) {
+    for (let x = 0; x < out.width; x += 1) {
+      put(out, x, y, at(s, Math.floor(x / n), Math.floor(y / n)))
+    }
+  }
+  return out
+}

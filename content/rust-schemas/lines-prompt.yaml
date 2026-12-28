@@ -151,6 +151,9 @@ definitions:
         type: string
       before:
         type: string
+      caught:
+        description: Where that is as long as the brambles have whoever the learner talks with.
+        type: string
       chat:
         type: string
       nothing:
@@ -174,6 +177,7 @@ definitions:
     - chat
     - who
     - place
+    - caught
     - bag
     - wares
     - nothing

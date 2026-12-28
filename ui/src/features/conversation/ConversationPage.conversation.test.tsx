@@ -12,7 +12,7 @@ import spectra from '../../../tools/spectrogram-fixture.json'
 vi.mock('../../platform/audio/microphones', () => ({ listMicrophones: vi.fn().mockResolvedValue({ source: 'native', devices: [{ id: 'built-in', label: 'Built-in microphone', isDefault: true, channels: 1, sampleRate: 48_000, unavailable: null }] }) }))
 
 const ipc = vi.hoisted(() => ({ invoke: vi.fn(), fault: vi.fn() }))
-const microphone = vi.hoisted(() => ({ transcribe: (_text: string) => {}, recording: false, spectrum: null as SpectrumFeed | null, lastTranscription: null as TranscriptionInspectionResult | null,
+const microphone = vi.hoisted(() => ({ transcribe: (_text: string) => {}, recording: false, transcribing: false, spectrum: null as SpectrumFeed | null, lastTranscription: null as TranscriptionInspectionResult | null,
   pendingRecordings: [] as { recordingId: string; state: 'processing' | 'completed' | 'failed'; failure: unknown }[], retry: vi.fn() }))
 const chrome = vi.hoisted(() => ({ getSettings: vi.fn(), saveSettings: vi.fn() }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke: ipc.invoke }))
@@ -26,7 +26,7 @@ vi.mock('../../platform/ipc/tauri', () => ({
   languageFor: (code: string) => ({ ...(code === 'english' ? { code: 'english', name: 'English', endonym: 'English' } : { code: 'spanish', name: 'Spanish', endonym: 'Español' }), support: { level: 'full', hears: 'well', misheard: 3, speaks: true, writes: true } }),
 }))
 vi.mock('../../platform/audio/reward-sounds', () => ({ configureRewardSounds: vi.fn(), stopRewardSounds: vi.fn() }))
-vi.mock('../../platform/audio/useMicRecorder', () => ({ useMicRecorder: ({ onTranscribe }: { onTranscribe: (text: string, result: TranscriptionInspectionResult) => void }) => { microphone.transcribe = text => onTranscribe(text, microphone.lastTranscription ?? { inspection: { recordingId: 'recording' } } as TranscriptionInspectionResult); return { lastTranscription: microphone.lastTranscription, recording: microphone.recording, transcribing: false, waveSource: null, spectrum: microphone.spectrum, pendingRecordings: microphone.pendingRecordings, retry: microphone.retry, toggleMic: vi.fn(), cancel: vi.fn() } } }))
+vi.mock('../../platform/audio/useMicRecorder', () => ({ useMicRecorder: ({ onTranscribe }: { onTranscribe: (text: string, recordingId: string) => void }) => { microphone.transcribe = text => onTranscribe(text, microphone.lastTranscription?.inspection.recordingId ?? 'recording'); return { lastTranscription: microphone.lastTranscription, silentTake: null, recording: microphone.recording, transcribing: microphone.transcribing, waveSource: null, spectrum: microphone.spectrum, pendingRecordings: microphone.pendingRecordings, retry: microphone.retry, toggleMic: vi.fn(), cancel: vi.fn() } } }))
 vi.mock('./coaching/CoachAnalysisPanel', () => ({ CoachAnalysisPanel: ({ coachingContent, tab }: { coachingContent: React.ReactNode; tab: string }) => tab === 'coaching' ? coachingContent : null }))
 vi.mock('./progress/RewardPresentation', () => ({ RewardPresentationProvider: ({ children }: { children: React.ReactNode }) => children }))
 vi.mock('./progress/XpChip', () => ({ XpChip: () => null }))
@@ -197,18 +197,23 @@ describe('native conversation ownership', () => {
     expect(new Set(ipc.invoke.mock.calls.map(([name]) => name))).toEqual(new Set(['get_snapshot', 'watch_conversation']))
   })
 
-  it('Send uses fresh native session/revision once and waits for the durable snapshot', async () => {
+  it('Send uses the native session and revision it knows, fresh ones if those are refused, and waits for the durable snapshot', async () => {
     const { result } = renderHook(() => useSubject())
     await waitFor(() => expect(watches).toHaveLength(1))
+    const known = { sessionId: workspace.sessionId, expectedRevision: workspace.conversations[0].revision }
     workspace = { ...workspace, sessionId: 'current-session', conversations: workspace.conversations.map(c => ({ ...c, revision: 42 })) }
+    const accept = submit
+    submit = async command => { if (command.sessionId !== 'current-session') throw { code: 'session_expired', message: 'The application session changed.' }; return accept(command) }
     await act(async () => result.current.sendMessage('  Sí, 你好 👩🏽‍💻\n'))
-    expect(commands()).toHaveLength(1)
-    expect(commands()[0]).toEqual({ sessionId: 'current-session', actionId: expect.any(String), action: { kind: 'sendMessage', input: { modality: 'text', suggestion: false, scaffold: false, revision: false }, conversationId: 'a', expectedRevision: 42, text: '  Sí, 你好 👩🏽‍💻\n' } })
-    expect(commands()[0].actionId).not.toBe('')
+    expect(commands()).toHaveLength(2)
+    expect(commands()[0]).toMatchObject({ sessionId: known.sessionId, action: { expectedRevision: known.expectedRevision } })
+    expect(commands()[1]).toEqual({ sessionId: 'current-session', actionId: expect.any(String), action: { kind: 'sendMessage', input: { modality: 'text', suggestion: false, scaffold: false, revision: false }, conversationId: 'a', expectedRevision: 42, text: '  Sí, 你好 👩🏽‍💻\n' } })
+    expect(commands()[1].actionId).not.toBe('')
+    expect(commands()[1].actionId).not.toBe(commands()[0].actionId)
     expect(result.current.turns).toEqual([])
     await act(async () => watches[0].resolve(snapshot('a', 12, 'Durably accepted')))
     expect(result.current.turns[0].user).toBe('Durably accepted')
-    expect(commands()).toHaveLength(1)
+    expect(commands()).toHaveLength(2)
   })
 
   it('ignores an old watcher after explicit conversation switch', async () => {
@@ -344,11 +349,11 @@ it('opens the conversation list from the chat header and lets the coach cover th
   await act(async () => watches[0].resolve(snapshot()))
   fireEvent.click(screen.getByRole('button', { name: 'Conversations' }))
   expect(onHistory).toHaveBeenCalledWith(true)
-  // Narrow: the coach opens from the row just above the answer, not the header, and
+  // Narrow: the coach opens from the row under the answer, not the header, and
   // covers the conversation, which stays mounted beneath it.
   const coach = screen.getByRole('button', { name: 'Coach' })
   expect(coach).toHaveAttribute('aria-expanded', 'true')
-  expect(coach.closest('.composer-assist')).not.toBeNull()
+  expect(coach.closest('.voice-controls.one-row')).not.toBeNull()
   expect(document.querySelector('.chat-head .chat-coach, .chat-coach-edge')).toBeNull()
   expect(document.querySelector('.split.mobile-coach .coach-scrim')).not.toBeNull()
   expect((await draftField())).toBeInTheDocument()
@@ -392,19 +397,29 @@ it('keeps difficulty in the one-row header while it fits there at any window wid
     width.mockRestore()
   }
 })
-it('puts the recording panel’s divider on the panel’s own edge, with the row above it outside the panel', async () => {
+it('answers on a phone with the whole recorder and one thin row under it, and nothing over them', async () => {
   const media = vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList)
-  const view = render(<ConversationPage nativePicker={null} mobileSurface="chat" active />)
-  await waitFor(() => expect(watches).toHaveLength(1))
-  await act(async () => watches[0].resolve(snapshot()))
-  const divider = screen.getByRole('separator', { name: 'Resize the recording panel' })
-  // The divider is the recording panel's top edge: the panel follows it directly…
-  expect(divider.nextElementSibling).toHaveClass('composer-voice')
-  // …and the row of reply help, status and coach stays above it, with the conversation.
-  const assist = document.querySelector('.composer-assist')!
-  expect(assist.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  view.unmount()
-  media.mockRestore()
+  try {
+    const view = render(<ConversationPage nativePicker={null} mobileSurface="chat" active />)
+    await waitFor(() => expect(watches).toHaveLength(1))
+    await act(async () => watches[0].resolve(exchangeSnapshot()))
+    const panel = document.querySelector<HTMLElement>('.composer .composer-voice')!
+    const row = () => within(document.querySelector<HTMLElement>('.composer .voice-controls.one-row')!)
+    expect([...panel.querySelector('.voice-grid')!.children].map(part => part.classList[0])).toEqual(['voice-face', 'voice-pad', 'voice-controls'])
+    expect(document.querySelector('.composer-ideas')).toBeNull()
+    expect(row().getByRole('radiogroup', { name: 'How to answer' })).toBeInTheDocument()
+    for (const name of ['Help with this reply', 'Coach']) expect(row().getByRole('button', { name })).toBeInTheDocument()
+    // There are no lines yet that anything could stand with.
+    expect(row().queryByRole('group', { name: 'Help' })).toBeNull()
+    // However somebody answers, that can be dragged higher and lower.
+    expect(screen.getByRole('separator', { name: 'Resize the answer' })).toBeInTheDocument()
+    fireEvent.click(row().getByRole('radio', { name: 'Type it' }))
+    expect(row().getByRole('button', { name: 'Help with this reply' })).toBeInTheDocument()
+    expect(screen.getByRole('separator', { name: 'Resize the answer' })).toBeInTheDocument()
+    view.unmount()
+  } finally {
+    media.mockRestore()
+  }
 })
 it('opens the coach on phones as a full-screen modal, over the recorder, without moving focus into it', async () => {
   const media = vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList)
@@ -440,8 +455,8 @@ it('gives the AI tray its place on phones, right above the AI pill, and takes it
     await act(async () => watches[0].resolve(snapshot()))
     const slot = useAiTrayStore.getState().slot!
     expect(slot).not.toBeNull()
-    expect(slot.parentElement).toHaveClass('composer-assist')
-    expect(slot.nextElementSibling).toHaveClass('composer-activity')
+    expect(slot.parentElement).toHaveClass('composer')
+    expect(slot.compareDocumentPosition(slot.parentElement!.querySelector('.voice-controls > .composer-activity')!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     // The full-screen coach covers the recording panel; a tray there would be hidden.
     view.rerender(<ConversationPage nativePicker={null} mobileSurface="panel" active />)
     expect(useAiTrayStore.getState().slot).toBeNull()
@@ -463,12 +478,13 @@ it('lets opened reply help on phones be dragged to a height it keeps', async () 
     const view = render(<ConversationPage nativePicker={null} mobileSurface="chat" active />)
     await waitFor(() => expect(watches).toHaveLength(1))
     await act(async () => watches[0].resolve(exchangeSnapshot()))
-    const assist = document.querySelector<HTMLElement>('.composer-assist')!
-    fireEvent.click(await within(assist).findByRole('button', { name: 'Help with this reply' }))
+    // Opened, it lies over the whole width, above the answer.
+    const assist = document.querySelector<HTMLElement>('.composer-help')!
+    fireEvent.click(await screen.findByRole('button', { name: 'Help with this reply' }))
     const tray = assist.querySelector<HTMLElement>('.reply-help')!
     vi.spyOn(tray, 'getBoundingClientRect').mockReturnValue({ height: 200 } as DOMRect)
     fireEvent.keyDown(within(assist).getByRole('separator', { name: 'Resize the reply help panel' }), { key: 'ArrowUp' })
-    expect(assist).toHaveAttribute('data-help-sized')
+    expect(assist).toHaveAttribute('data-sized')
     expect(assist.style.getPropertyValue('--reply-help-height')).toBe('216px')
     expect(localStorage.getItem('skellyspeak_pane_reply-help')).toBe('216')
     view.unmount()
@@ -477,7 +493,7 @@ it('lets opened reply help on phones be dragged to a height it keeps', async () 
     localStorage.removeItem('skellyspeak_pane_reply-help')
   }
 })
-it('opens the coach from the row above the answer in the compact layout, as on phones', async () => {
+it('opens the coach from the row under the answer in the compact layout, as on phones', async () => {
   const media = vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: query === '(max-width: 860px)', media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList)
   try {
     useNavigationStore.getState().openConversation('chat')
@@ -485,11 +501,11 @@ it('opens the coach from the row above the answer in the compact layout, as on p
     await waitFor(() => expect(watches).toHaveLength(1))
     await act(async () => watches[0].resolve(snapshot()))
     // Once the docked panel no longer fits, there is one way to the coach at
-    // every width: the button in the row above the answer, not a tab on the
+    // every width: the button in the row under the answer, not a tab on the
     // conversation's edge.
     const coach = screen.getByRole('button', { name: 'Coach' })
     expect(coach).toHaveClass('chat-coach')
-    expect(coach.closest('.composer-assist')).not.toBeNull()
+    expect(coach.closest('.voice-controls.one-row')).not.toBeNull()
     expect(document.querySelector('.chat-coach-edge')).toBeNull()
     expect(coach).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(coach)
@@ -502,7 +518,7 @@ it('opens the coach from the row above the answer in the compact layout, as on p
     media.mockRestore()
   }
 })
-it('keeps a dragged recording panel height and draws the live spectrogram while recording', async () => {
+it('draws the live spectrogram over the whole face of the recorder, and clears it once what was said is written down', async () => {
   const fixture = (await import('../../../tools/spectrogram-fixture.json')).default[0].spectrogram
   const feed = createSpectrumFeed()
   feed.set({ endSeconds: 1, data: fixture } as never)
@@ -512,25 +528,61 @@ it('keeps a dragged recording panel height and draws the live spectrogram while 
     const view = render(<ConversationPage nativePicker={null} mobileSurface="chat" active />)
     await waitFor(() => expect(watches).toHaveLength(1))
     await act(async () => watches[0].resolve(snapshot()))
-    // The stream is the same waveform-over-spectrogram as Practice.
-    const face = document.querySelector('.composer .voice-face')!
-    expect(face.querySelector('.live-recording')).not.toBeNull()
-    expect(face.querySelector('.inspection-spectrogram')).not.toBeNull()
-    // The divider above the panel sets its height and keeps it.
-    const divider = screen.getByRole('separator', { name: 'Resize the recording panel' })
-    const composer = divider.closest('.composer')!
-    expect(composer).not.toHaveAttribute('data-voice-sized')
-    fireEvent.keyDown(divider, { key: 'ArrowUp' })
-    expect(composer).toHaveAttribute('data-voice-sized')
-    expect((composer as HTMLElement).style.getPropertyValue('--chat-voice-height')).toBe('150px')
-    expect(localStorage.getItem('skellyspeak_pane_chat-voice')).toBe('150')
+    // The stream is the same waveform-over-spectrogram as Practice, and nothing shares its place.
+    const face = document.querySelector('.composer .voice-face')!, stream = face.querySelector('.live-recording')
+    expect(stream?.querySelector('.inspection-spectrogram')).toBeInTheDocument()
+    expect(face.querySelector('.composer-ideas, .talk-lines')).toBeNull()
+    expect(document.querySelector('.composer .voice-controls')).not.toBeNull()
+    // It stays for as long as that takes. Then there is nothing but the way to the microphone again.
+    microphone.recording = false
+    microphone.transcribing = true
+    view.rerender(<ConversationPage nativePicker={null} mobileSurface="chat" active overture={null} />)
+    expect(document.querySelector('.composer .voice-face .live-recording')).toBe(stream)
+    microphone.transcribing = false
+    view.rerender(<ConversationPage nativePicker={null} mobileSurface="chat" active />)
+    expect(document.querySelector('.live-recording')).toBeNull()
+    expect(document.querySelector('.composer .voice-face .voice-arrow')).toBeInTheDocument()
     // Recording inspection opens from the message bubble, not a button above the panel.
     expect(screen.queryByRole('button', { name: 'Inspect recording' })).toBeNull()
     view.unmount()
   } finally {
     microphone.recording = false
+    microphone.transcribing = false
     microphone.spectrum = null
   }
+})
+it('clears it right away when the recording is a message that sends itself', async () => {
+  chrome.getSettings.mockResolvedValue({ ...SETTINGS, auto_send: true })
+  microphone.recording = true
+  try {
+    const view = render(page())
+    await waitFor(() => expect(watches).toHaveLength(1))
+    await act(async () => watches[0].resolve(exchangeSnapshot()))
+    expect(document.querySelector('.composer .voice-face .live-recording')).toBeInTheDocument()
+    microphone.recording = false
+    microphone.transcribing = true
+    microphone.pendingRecordings = [{ recordingId: 'take', state: 'processing', failure: null }]
+    view.rerender(page())
+    // The message is there by now, and says that it is being written down.
+    expect([...document.querySelectorAll('.stream .msg.me')].at(-1)).toHaveTextContent('Transcribing…')
+    expect(document.querySelector('.live-recording')).toBeNull()
+  } finally {
+    microphone.recording = false
+    microphone.transcribing = false
+  }
+})
+
+it('has the key for ideas and what stands with each of them until something heard waits to be sent', async () => {
+  render(<ConversationPage nativePicker={null} mobileSurface="chat" active lines={<p>What could be said</p>} ideas={help => <><button type="button">Ideas</button>{help}</>} />)
+  await waitFor(() => expect(watches).toHaveLength(1))
+  await act(async () => watches[0].resolve(exchangeSnapshot()))
+  const there = () => [screen.queryByText('What could be said'), screen.queryByRole('button', { name: 'Ideas' }), screen.queryByRole('group', { name: 'Help' })].map(part => part !== null)
+  expect(there()).toEqual([true, true, true])
+  act(() => microphone.transcribe('Fui al mercado.'))
+  expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Fui al mercado.')
+  expect(there()).toEqual([false, false, false])
+  fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+  expect(there()).toEqual([true, true, true])
 })
 
 it('offers AI access settings alongside hosted sign-in on an unconfigured conversation', async () => {
@@ -544,7 +596,7 @@ it('offers AI access settings alongside hosted sign-in on an unconfigured conver
   await act(async () => watches[0].resolve(snapshot()))
   expect(screen.getByText('Choose how to connect to AI.')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Or set up AI access in another way' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Another way to connect' }))
   expect(openSettings).toHaveBeenCalledOnce()
 })
 describe('native composer admission', () => {
@@ -805,7 +857,7 @@ it('edits through the real page handler, sends durable identity and renders reta
     { kind: 'requestMessageHelp', messageId: initial.messages[0].id, help: 'assessment', retry: false },
     { kind: 'requestMessageHelp', messageId: initial.messages[0].id, help: 'coaching', retry: false },
   ])
-  expect(screen.getByText('Edit saved — updating conversation…')).toBeVisible()
+  expect(screen.getByText('Edit saved. Updating…')).toBeVisible()
   expect(commands().find(command => command.action.kind === 'reviseTurn')?.action).toEqual({ kind: 'reviseTurn', conversationId: 'a', turnId: 'a-turn', text: 'Yo fui ayer', expectedRevision: 31, input: { modality: 'text', suggestion: false, scaffold: false, revision: true, way: 'typed' } })
   const revised: ConversationSnapshot = { ...initial, revision: 32, contentRevision: '32', messages: [
     ...initial.messages.map(message => ({ ...message, replacedBy: 'repair' })),
@@ -818,14 +870,14 @@ it('edits through the real page handler, sends durable identity and renders reta
   await act(async () => watches[1].resolve(pendingRevision))
   expect(document.querySelector('.stream .turn-stack')).toBe(presentationSlot)
   expect(screen.getAllByText('Yo fui ayer').some(element => element.closest('.msg.me'))).toBe(true)
-  expect(screen.queryByText('Edit saved — updating conversation…')).not.toBeInTheDocument()
+  expect(screen.queryByText('Edit saved. Updating…')).not.toBeInTheDocument()
   expect(screen.queryByText('Yo fue ayer')).not.toBeInTheDocument()
   expect(screen.queryByText('¿Adónde fuiste?')).not.toBeInTheDocument()
   await waitFor(() => expect(watches).toHaveLength(3))
   await act(async () => watches[2].resolve({ ...revised, revision: 33, contentRevision: '33' }))
   expect(document.querySelector('.stream .turn-stack')).toBe(presentationSlot)
   expect(screen.getAllByText('Yo fui ayer').some(element => element.closest('.msg.me'))).toBe(true)
-  expect(screen.queryByText('Edit saved — updating conversation…')).not.toBeInTheDocument()
+  expect(screen.queryByText('Edit saved. Updating…')).not.toBeInTheDocument()
   expect(screen.queryByText('Yo fue ayer')).not.toBeInTheDocument()
   expect(screen.queryByText('Earlier version')).not.toBeInTheDocument()
   openMenus()
@@ -847,7 +899,7 @@ it('confirms native suffix scope and retains the edit draft after a stale admiss
   stream.scrollTop = 100
   fireEvent.scroll(stream)
   fireEvent.click(screen.getByRole('button', { name: 'Send' }))
-  expect(screen.getByRole('dialog', { name: 'Revise earlier message' })).toHaveTextContent('1 later conversation turns. Your edited message replaces the original; private coach history is kept.')
+  expect(screen.getByRole('dialog', { name: 'Revise earlier message' })).toHaveTextContent('This revision removes 1 later turns. Coach history is kept.')
   expect(commands()).toHaveLength(0)
   fireEvent.click(screen.getByRole('button', { name: 'Revise and remove later turns' }))
   expect(stream.scrollTop).toBe(100)
@@ -874,15 +926,14 @@ it('allows editing and replacing a pending partner reply', async () => {
 it.each(['resolve', 'reject'] as const)('ignores late revision %s after switching conversations', async outcome => {
   const pending = deferred<Receipt>()
   submit = async command => command.action.kind === 'reviseTurn' ? pending.promise : { actionId: command.actionId, entityId: 'b', revision: 40 }
-  let newChat: (() => void) | null = null
-  render(<ConversationPage nativePicker={null} mobileSurface="chat" active onNewChatReady={action => { if (action) newChat = action }} />)
+  render(page())
   await waitFor(() => expect(watches).toHaveLength(1))
   await act(async () => watches[0].resolve(exchangeSnapshot()))
   openMenus()
   fireEvent.click(screen.getByRole('button', { name: 'Edit message' }))
   fireEvent.click(screen.getByRole('button', { name: 'Send' }))
   await waitFor(() => expect(commands()).toHaveLength(1))
-  await act(async () => newChat!())
+  fireEvent.click(screen.getAllByRole('button', { name: 'New conversation' })[0])
   await waitFor(() => expect(watches.some(watch => watch.conversationId === 'b')).toBe(true))
   const composer = (await draftField())
   fireEvent.change(composer, { target: { value: 'New conversation draft' } })
@@ -1063,10 +1114,11 @@ it('suggests the authored greeting in a new conversation, set apart as target-la
   await act(async () => watches[0].resolve(snapshot('a', 41)))
   const greeting = await screen.findByText('hola')
   expect(greeting.closest('.target-word')).not.toBeNull()
-  expect(greeting.closest('.voice-prompt')).toHaveTextContent('Say hola to start')
-  // Once there is a conversation, the prompt is the plain one again.
+  expect(greeting.closest('.voice-face .voice-prompt')).toHaveTextContent('Say hola')
+  // Once there is a conversation, nobody needs to be told how to begin.
   await act(async () => watches[1].resolve(exchangeSnapshot()))
-  expect(screen.queryByText('Say hola to start')).toBeNull()
+  expect(document.querySelector('.voice-face .voice-prompt')).toHaveTextContent('')
+  expect(screen.queryByText('hola')).toBeNull()
 })
 
 it('captures tense and difficulty with the real first learner message', async () => {

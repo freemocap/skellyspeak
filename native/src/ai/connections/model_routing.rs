@@ -1,5 +1,6 @@
 //! Task policy captured with each turn, independent of prompt wording.
 use crate::ai::connections::access::ResolvedTarget;
+use crate::model::Difficulty;
 pub fn target(base: &ResolvedTarget, role: &str, fast: &str) -> ResolvedTarget {
     let mut target = base.clone();
     target.model = if role == "fast" {
@@ -17,6 +18,16 @@ pub fn reply_role(villager: bool) -> &'static str {
 }
 /// Sampling policy for structured tasks, shared by all consumers.
 pub const TASK_TEMPERATURE: f64 = 0.7;
+/// How freely a conversation partner writes. The one for chats was chosen among several; see
+/// docs/notes/conversation-prompts. A villager has something particular to say, and at absolute zero only puts a line
+/// that is there already into their language: at 1.1 “Will you help me?” came back as “Do I help you?”.
+pub fn reply_temperature(villager: bool, level: &Difficulty) -> f64 {
+    match (villager, level) {
+        (false, _) => 1.1,
+        (true, Difficulty::AbsoluteZero) => 0.3,
+        (true, _) => TASK_TEMPERATURE,
+    }
+}
 /// Model role for text-to-audio requests.
 pub(crate) const SPEECH_ROLE: &str = "speech";
 
@@ -44,5 +55,13 @@ mod tests {
     #[test]
     fn villagers_have_more_to_keep_in_mind_than_partners_in_a_chat() {
         assert_eq!((reply_role(true), reply_role(false)), ("standard", "fast"));
+    }
+    #[test]
+    fn whoever_only_puts_a_line_into_their_language_takes_no_liberties() {
+        let zero = reply_temperature(true, &Difficulty::AbsoluteZero);
+        let later = reply_temperature(true, &Difficulty::Fluent);
+        assert!(zero < later && later < reply_temperature(false, &Difficulty::Fluent));
+        let chat = |level| reply_temperature(false, &level);
+        assert_eq!(chat(Difficulty::AbsoluteZero), chat(Difficulty::Advanced));
     }
 }

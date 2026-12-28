@@ -22,8 +22,8 @@ export function ConnectionHealthPanel({ health, bearerAuth, disabled, onCheck }:
   const labels: Record<string, string> = { accepted: tr('Accepted'), rejected: tr('Rejected'), unreachable: tr('Unreachable'),
     invalid_response: tr('Invalid response'), checking: tr('Checking…'), unchecked: tr('Not checked'), disabled: tr('Disabled') }
   return <section className="connection-health-panel" aria-label={tr('Connection health')} aria-busy={checking}>
-    <div className="connection-health-heading">
-      <strong>{tr('Connection health')}</strong>
+    <div className="connection-health-heading one-row">
+      <strong className="row-name">{tr('Connection health')}</strong>
       <button type="button" className="btn" disabled={disabled || checking} onClick={onCheck}>
         <span aria-hidden="true">↻</span> {tr('Check connection')}
       </button>

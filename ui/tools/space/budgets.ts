@@ -1,0 +1,99 @@
+/** What one screen showed. */
+export interface Measured {
+  /** Every thin row on it: its height within its edges, and by how much its parts are wider than itself, in CSS pixels. */
+  rows: { name: string; height: number; over: number }[]
+  /** What can be pressed and lies partly under something else or outside of the window. */
+  covered: string[]
+  /** Words that end on another line than they begin on. */
+  broken: string[]
+  /** Text with a line over the edge of the box it stands in. */
+  outOfBox: string[]
+  /** Words to build with and lines to say that are cut through at the edge of their list, or lie over one another. */
+  cut: string[]
+  /** The sizes of the lines to pick from, when they are not all the same: of their letters and of their boxes. */
+  uneven: string[]
+  /** Words that can be read, without what is only read aloud. */
+  words: number
+  /** How much of the talk its messages have, from 0 to 1, or null when there is no talk. */
+  messages: number | null
+  /** How high the recorder's picture of what is said is, in CSS pixels, and how much of the recorder's width it has, or
+   * null when nothing can be recorded. */
+  picture: { height: number; share: number } | null
+  /** By how much the page is wider than the window. */
+  over: number
+}
+
+/** One line of controls: --row, and a frame or a shadow of one of them. */
+const ROW: Record<'phone' | 'desktop', number> = { phone: 50, desktop: 42 }
+
+export type Size = 'phone' | 'desktop'
+type Each = Record<Size, number>
+
+/** The picture of what is said, the waveform over the spectrogram, is what somebody looks at while they speak. Until they
+ * drag it lower themselves, it is never lower than this and has never less of the width, at rest as well as while it records,
+ * and nothing takes its place. */
+const PICTURE = { height: 88, share: 0.72 }
+
+/** How many words a screen may have, in English, and how much of a talk belongs to what is said in it. Both are what the
+ * screens had on 26 December 2026, with a little room: they may get smaller, and a screen that needs more has too much on
+ * it. A talk counts everything that is offered to say with its sound and its meaning, and on a desktop the village around it.
+ * How much an answer takes was set anew on 27 December, when the panels had become too small to work in: words to build
+ * with are counted here with as many as there can be, and every panel can be dragged lower. */
+export const SCREENS: Record<string, { words: Each; messages?: Each; records?: true }> = {
+  title: { words: { phone: 18, desktop: 18 } },
+  // On 27 December 2026 the beginning could be asked for again from here, which takes two words.
+  start: { words: { phone: 22, desktop: 28 } },
+  layers: { words: { phone: 31, desktop: 50 } },
+  map: { words: { phone: 25, desktop: 35 } },
+  place: { words: { phone: 45, desktop: 70 } },
+  // Every language stands there twice, in the reader's words and in its own. That was asked for on 27 December 2026.
+  languages: { words: { phone: 70, desktop: 150 } },
+  language: { words: { phone: 70, desktop: 148 } },
+  town: { words: { phone: 30, desktop: 45 } },
+  bag: { words: { phone: 22, desktop: 38 } },
+  rules: { words: { phone: 57, desktop: 65 } },
+  card: { words: { phone: 28, desktop: 42 } },
+  'talk by voice': { words: { phone: 45, desktop: 90 }, messages: { phone: 0.72, desktop: 0.71 }, records: true },
+  'talk with ideas': { words: { phone: 60, desktop: 105 }, messages: { phone: 0.5, desktop: 0.6 }, records: true },
+  'talk while recording': { words: { phone: 45, desktop: 90 }, messages: { phone: 0.72, desktop: 0.71 }, records: true },
+  'talk by typing': { words: { phone: 50, desktop: 90 }, messages: { phone: 0.7, desktop: 0.71 } },
+  'talk by building': { words: { phone: 120, desktop: 240 }, messages: { phone: 0.36, desktop: 0.38 } },
+  'talk by picking': { words: { phone: 130, desktop: 155 }, messages: { phone: 0.38, desktop: 0.62 } },
+  difficulty: { words: { phone: 100, desktop: 138 } },
+  chat: { words: { phone: 48, desktop: 60 } },
+  'practice at first': { words: { phone: 70, desktop: 126 } },
+  'practice with cards': { words: { phone: 37, desktop: 74 } },
+  practice: { words: { phone: 18, desktop: 54 } },
+  progress: { words: { phone: 96, desktop: 155 } },
+  settings: { words: { phone: 25, desktop: 38 } },
+}
+
+/** What is wrong with a screen. Words are only counted in English: other languages need more of them for the same thing. */
+export function faultsOf(screen: string, size: Size, measured: Measured, english: boolean): string[] {
+  const budget = SCREENS[screen]
+  if (!budget) throw new Error(`No budget for the screen ${screen}`)
+  const faults: string[] = []
+  for (const { name, height, over } of measured.rows) {
+    if (height > ROW[size]) faults.push(`the row ${name} is ${height} px high, ${ROW[size]} at most`)
+    if (over > 1) faults.push(`the row ${name} is ${over} px too narrow for what stands in it`)
+  }
+  for (const name of measured.covered) faults.push(`"${name}" is partly covered`)
+  for (const word of measured.broken) faults.push(`"${word}" is broken in two`)
+  for (const text of measured.outOfBox) faults.push(`"${text}" goes over the edge of its box`)
+  for (const text of measured.cut) faults.push(`"${text}" is cut through or lies over something`)
+  if (measured.uneven.length) faults.push(`the lines to pick from have different sizes: ${measured.uneven.join(', ')}`)
+  if (measured.over > 1) faults.push(`the page is ${measured.over} px wider than the window`)
+  if (english && measured.words > budget.words[size]) faults.push(`${measured.words} words, ${budget.words[size]} at most`)
+  if (budget.messages) {
+    if (measured.messages === null) faults.push('no talk to measure')
+    else if (measured.messages < budget.messages[size]) faults.push(`the messages have ${Math.round(measured.messages * 100)} % of the talk, at least ${Math.round(budget.messages[size] * 100)} % is theirs`)
+  }
+  if (budget.records) {
+    if (measured.picture === null) faults.push('nothing to record with')
+    else {
+      if (measured.picture.height < PICTURE.height) faults.push(`the picture of what is said is ${Math.round(measured.picture.height)} px high, at least ${PICTURE.height} are its own`)
+      if (measured.picture.share < PICTURE.share) faults.push(`the picture of what is said has ${Math.round(measured.picture.share * 100)} % of the width, at least ${Math.round(PICTURE.share * 100)} % is its own`)
+    }
+  }
+  return faults
+}

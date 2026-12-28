@@ -1,0 +1,137 @@
+# Large cities, the middle: Europe, the Arab world, eastern and southern Africa. One to a line, as in cities-1.txt.
+IE|Dublin||Baile Átha Cliath|painted front doors and stories that get longer|a storyteller who never tells it the same way twice
+GB|London|||red buses, wet umbrellas and tea at any hour|a bus driver who apologizes to pigeons
+GB|Birmingham|||canals, and curry cooked in small steel bowls|a canal boat owner who lives in a very thin house
+GB|Manchester|||guitars, rain and bees on every wall|a beekeeper on the roof of a factory
+GB|Leeds|||glass-roofed arcades with clocks that move|a clock mender who is always five minutes early
+GB|Glasgow||Glaschu|music in every cellar and jokes in every queue|a piper who practices under a bridge
+FR|Paris|||bakeries, bridges and a tower that sparkles on the hour|a baker who carries bread like an umbrella
+FR|Marseille|||fish soup and soap in big green cubes|a soap maker with the cleanest hands in the harbor
+FR|Lyon|||secret passages between the houses and puppets|a puppeteer whose puppet is braver than he is
+FR|Lille|||waffles, and a flea market that takes two days|a collector of teapots without lids
+FR|Toulouse|||pink brick, violets and airplanes|a violet grower who waves at every plane
+FR|Nice|||blue chairs by the sea and chickpea pancakes|a pancake cook who counts sails
+FR|Bordeaux|||a mirror of water in front of old stone houses|a cork maker who collects barefoot prints
+BE|Brussels||Bruxelles|fried potatoes, comic books and waffles|a comic artist who draws on napkins
+NL|Amsterdam|||bicycles, canals and houses that lean|a bicycle mechanic who fishes bikes out of the water
+NL|Rotterdam|||cube houses that stand on one corner|a crane driver who sees the sea from work
+DE|Berlin|||currywurst, clubs and a lake at the end of the train line|a DJ who also fixes accordions
+DE|Hamburg|||harbor cranes, bridges and fish on Sunday mornings|a harbor pilot who loves model ships
+DE|Munich||München|brass bands, pretzels and surfers in a park river|a surfer in leather shorts
+DE|Köln|Cologne|Köln|a cathedral with two black towers and a silly carnival|a carnival costume maker who works all year
+DE|Frankfurt am Main|Frankfurt||tall towers and cider in blue pitchers|a cider pourer who fears heights
+DE|Stuttgart|||vineyards inside the city and noodles like pillows|a noodle maker who hides the filling
+DE|Düsseldorf|||children who do cartwheels in the street|a cartwheel teacher
+CH|Zürich|||a clean lake that people swim in after work|a watch maker who swims exactly nine minutes
+AT|Vienna||Wien|waltzes, chocolate cake and very old coffee houses|a waiter who lets you sit all day with one cup
+CZ|Prague||Praha|a clock where little figures walk at noon|a clockkeeper who dusts the skeleton on the clock
+PL|Warsaw||Warszawa|dumplings, piano music on park benches and a mermaid|a pianist who plays with gloves on in winter
+PL|Kraków|||a trumpet that stops in the middle of its tune|a trumpeter who never gets to finish
+PL|Katowice|||a concert hall where the mine used to be|a miner who sings bass
+HU|Budapest|||hot baths where people play chess in the water|a chess player with wrinkled fingers
+RO|Bucharest||București|wide avenues and cheese pastries still warm|a pastry seller who keeps one for the birds
+BG|Sofia||София|warm springs in the street and a mountain close by|a hiker who fills bottles at the hot spring
+RS|Belgrade||Београд|two rivers, a white fort and music on boats|a boat musician who never gets seasick
+HR|Zagreb|||a very short cable railway and gingerbread hearts|a gingerbread baker who writes tiny mirrors into hearts
+GR|Athens||Αθήνα|marble on the hill and coffee that takes three hours|a coffee maker who has an opinion on every column
+GR|Thessaloníki|Thessaloniki|Θεσσαλονίκη|a seaside walk and sesame rings|a sesame ring seller with a tower on their head
+AL|Tirana||Tirana|houses painted in stripes and checks|a house painter who hates gray
+IT|Rome||Roma|fountains, cats among columns and artichokes|a cat feeder who knows an emperor when she sees one
+IT|Milan||Milano|trams, fine coats and rice with saffron|a tailor who can hear a crooked seam
+IT|Naples||Napoli|pizza, laundry across the lane and a volcano|a pizza maker who sings to the oven
+IT|Turin||Torino|chocolate, vermouth and arcades for rainy days|a chocolate maker with a sweet tooth and no regrets
+IT|Palermo|||market shouts and fried rice balls|a fish seller who shouts in rhyme
+SE|Stockholm|||islands, bridges and cinnamon buns|a ferry captain who eats a bun at every stop
+NO|Oslo|||skis on the tram and ships built by Vikings|a skier who commutes
+DK|Copenhagen||København|bicycles and rye bread piled high|a baker who builds sandwiches like houses
+FI|Helsinki|||saunas, sea ice and strawberries in July|a sauna keeper who rolls in the snow
+LV|Riga||Rīga|houses with faces on them and black bread|a stone carver who gives every face a mood
+LT|Vilnius|||old roofs and pink soup|a cook who makes the pinkest soup
+BY|Minsk||Мінск|potato pancakes and very wide streets|a cook who grates potatoes to music
+UA|Kyiv||Київ|golden domes, chestnut trees and a river with beaches|a chestnut seller who learned to juggle them
+UA|Kharkiv||Харків|one of the widest squares there is and stubborn students|a chess teacher with forty pupils
+UA|Odesa||Одеса|a great staircase to the sea and jokes on April first|a comedian who sells melons
+UA|Dnipro||Дніпро|a river as wide as a lake and rockets in the park|a rocket museum guide who wanted to fly
+UA|Lviv||Львів|coffee, chocolate and lions carved in stone|a coffee roaster who counts lions
+RU|Moscow||Москва|metro stations like palaces and mushroom soup|a metro singer with the best echo in town
+RU|Saint Petersburg||Санкт-Петербург|bridges that open at night and summer nights that stay light|a bridge keeper who sleeps in the daytime
+RU|Nizhniy Novgorod|Nizhny Novgorod|Нижний Новгород|a cable car over two great rivers|a painter of spoons in red and gold
+RU|Kazan||Казань|honey cake and a white fort by the river|a baker who stacks honey balls into mountains
+RU|Samara||Самара|a long river beach and rocket engines|a swimmer who practices beside the rockets
+RU|Ufa||Уфа|honey from the forest and hills above the river|a beekeeper who climbs trees for honey
+RU|Yekaterinburg||Екатеринбург|gemstones and a line between Europe and Asia|a stone cutter with a foot on each side
+RU|Chelyabinsk||Челябинск|steel, and a stone that once fell from the sky|a smith who keeps a piece of the sky
+RU|Perm||Пермь|ballet, and wooden giants in a museum|a ballet dancer who comes from a family of boatmen
+RU|Voronezh||Воронеж|black earth and a kitten made of bronze|a gardener with the blackest fingernails
+RU|Rostov-on-Don||Ростов-на-Дону|crayfish by the river and sunflower fields|a crayfish cook who has been pinched often
+RU|Volgograd||Волгоград|a tall statue on a hill and mustard oil|a mustard maker who cries while working
+RU|Krasnodar||Краснодар|parks with streets shaded by plane trees|a melon farmer who knocks on every melon
+RU|Saratov||Саратов|a very long bridge over the Volga and accordions with bells|an accordion player whose bells are out of tune
+RU|Omsk||Омск|a river port in the middle of Siberia|a captain who waits all winter
+RU|Novosibirsk||Новосибирск|a huge opera house and scientists in the woods|a scientist who trains foxes to be polite
+RU|Krasnoyarsk||Красноярск|rock pillars in the forest above the city|a climber who makes tea on top
+TR|Istanbul||İstanbul|ferries between two continents and tea in tulip glasses|a ferry captain who throws bread to the gulls
+TR|Ankara||Ankara|long-haired goats and an old castle on a hill|a wool spinner with a very vain goat
+TR|Bursa||Bursa|silk, chestnuts and a cable car to the snow|a silk weaver who talks to the worms
+TR|İzmir|Izmir|İzmir|a waterfront walk and mussels with lemon|a mussel seller with the quickest knife on the shore
+TR|Konya||Konya|dancers who turn in white skirts|a cook who bakes bread a meter long
+TR|Antalya||Antalya|orange trees and waterfalls that drop into the sea|an orange grower who lives above a waterfall
+TR|Adana||Adana|spicy kebab and a very old stone bridge|a kebab cook with a mustache like a bridge
+TR|Kayseri||Kayseri|a white volcano and dumplings so small that forty fit a spoon|a dumpling maker with tiny fingers and a big laugh
+TR|Gaziantep||Gaziantep|pistachio baklava with forty layers|a pastry maker who can roll dough thin as paper
+TR|Diyarbakır||Diyarbakır|black stone walls and enormous watermelons|a farmer who needs help lifting a melon
+CY|Nicosia||Λευκωσία|a round wall like a star and cats everywhere|a lace maker with a cat on every chair
+GE|Tbilisi||თბილისი|wooden balconies, sulfur baths and dumplings with a knob|a dumpling cook who counts the folds
+AM|Yerevan||Երևան|pink stone and a snowy mountain on the horizon|a carpet weaver who ties the mountain into every rug
+AZ|Baku||Bakı|a windy sea front and flames that never go out|a kite maker who never runs out of wind
+EG|Cairo||القاهرة|pyramids at the end of the bus line and koshari|a koshari cook who plays the pots like drums
+EG|Alexandria||الإسكندرية|a library by the sea and fishing before sunrise|a fisher who reads on the breakwater
+JO|Amman||عمّان|white houses on steep hills and sweet cheese pastry|a pastry cook who stretches cheese like string
+LB|Beirut||بيروت|sea rocks shaped like arches and breakfast with thyme|a flatbread baker who starts at four
+SY|Damascus||دمشق|courtyards with lemon trees and roses|a sweets maker who beats ice cream with a pole
+SY|Aleppo||حلب|green soap stacked like towers|a soap maker who stamps each bar by hand
+IL|Jerusalem||القدس|stairs of pale stone and bread rings sold from carts|a baker who opens before every prayer
+IL|Tel Aviv|||white houses, ball games on the beach and hummus|a hummus cook who closes when the pot is empty
+IQ|Baghdad||بغداد|a street of bookshops and carp grilled beside the river|a bookseller who leaves the books outside at night
+IQ|Mosul||الموصل|a leaning tower and poets by the Tigris|a stone mason who can read broken walls
+IQ|Erbil||هەولێر|a town on top of a hill that is itself a town|a carpet seller who serves tea first
+IQ|Basrah|Basra|البصرة|canals, date palms and wooden boats|a boat builder who only uses his eye to measure
+IQ|Karbala||كربلاء|gold domes, and tea for everybody who walks there|a tea maker with the biggest pot in town
+IQ|Kirkuk||كركوك|a flame in the ground that has burned for ages|a singer who knows songs in three languages
+KW|Kuwait City||مدينة الكويت|blue towers like drops and a fish market at dawn|a pearl diver's grandchild who keeps the old nose clip
+BH|Manama||المنامة|pearls and a tree alone in the desert|a pearl sorter with very good eyes
+QA|Doha||الدوحة|falcons, and wooden boats beside glass towers|a falcon trainer who is scared of pigeons
+AE|Dubai||دبي|water taxis and a tower that pokes the clouds|a water taxi driver who has never been up the tower
+AE|Abu Dhabi||أبوظبي|white domes and mangroves full of birds|a kayak guide who whispers to flamingos
+AE|Sharjah||الشارقة|books, museums and calligraphy|a calligrapher who sharpens reeds all morning
+OM|Muscat||مسقط|low white houses, incense and brown mountains|an incense seller who smells like a cathedral
+SA|Riyadh||الرياض|palm groves and an old mud-brick fort|a date seller who names forty kinds
+SA|Jeddah||جدة|houses of coral stone with wooden windows|a window carver who works in lattice
+SA|Makkah|Mecca|مكة|people arriving from every corner of the world|a host who pours water for travelers
+SA|Madinah|Medina|المدينة|date gardens and very kind shopkeepers|a date farmer who gives the first one away
+SA|Dammam||الدمام|a long seaside walk and bridges to the islands|a fisher who works by the light of the bridge
+YE|Sanaa||صنعاء|tall houses with white patterns like icing|a builder who paints windows with gypsum
+YE|Aden||عدن|a harbor inside an old volcano|a tea seller who adds milk and cardamom
+SD|Khartoum||الخرطوم|two Niles that meet, one blue and one white|a boatman who can tell the two apart in the dark
+ET|Addis Ababa||አዲስ አበባ|coffee roasted in front of you and cool mountain air|a coffee maker who fans the smoke toward the guests
+ER|Asmara||ኣስመራ|macchiato, cycling and a gas station like an airplane|a cyclist who trains before the first coffee
+SO|Mogadishu||Muqdisho|white walls and bananas eaten with rice|a cook who puts a banana beside everything
+SO|Hargeysa|Hargeisa|Hargeysa|camels, and money counted by the brick|a camel trader who shakes hands under a cloth
+KE|Nairobi|||giraffes with skyscrapers behind them|a matatu painter who paints singers on buses
+KE|Mombasa||Mombasa|carved doors and coconut in the rice|a door carver who knocks on his own work
+UG|Kampala||Kampala|seven hills and rolled eggs in flatbread|a rolex cook with a very hot pan
+RW|Kigali||Kigali|clean streets over a thousand hills|a basket weaver who finishes one before the rain
+BI|Bujumbura|||drummers who carry the drums on their heads|a drummer who dances under his drum
+TZ|Dar es Salaam|||dhows, a busy fish market and grilled corn|a sailor who mends his sail on the beach
+TZ|Mwanza|||round rocks stacked in the lake|a fisher who lives beside a balancing rock
+MW|Lilongwe|||markets on both sides of a small river|a tobacco farmer who switched to paprika
+MW|Blantyre|||mountains good for a walk and green tea fields|a tea picker with a song for every row
+ZM|Lusaka|||jacarandas, and music from every minibus|a minibus painter with a love of slogans
+ZW|Harare|||stone sculpture and purple trees in October|a sculptor who finds a face in every stone
+MZ|Maputo|||prawns, and a railway station like a palace|a prawn cook with a secret sauce
+MG|Antananarivo|||pink houses on steep hills and stairs everywhere|a stair porter with calves like drums
+ZA|Johannesburg|||old gold hills and purple trees|a radio host who plays the city awake
+ZA|Pretoria|||seventy thousand jacarandas|a sweeper who swims in purple every October
+ZA|Cape Town|||a flat mountain with a cloud for a tablecloth|a gardener who grows things found nowhere else
+ZA|Durban||eThekwini|curry in a loaf of bread and warm waves|a surfer who lives on bunny chow
+ZA|Gqeberha|||penguins on an island and wind every day|a sailor who has never needed a motor

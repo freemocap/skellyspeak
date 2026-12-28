@@ -1,0 +1,167 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  Beat:
+    additionalProperties: false
+    description: One thing a villager says. The AI finds the words for it.
+    properties:
+      answers:
+        default: []
+        description: Phrases of the phrasebook that answer it, the likeliest first.
+        items:
+          type: string
+        type: array
+      say:
+        description: What they tell the learner, and what they ask.
+        type: string
+      short:
+        description: |-
+          The same to somebody who knows almost nothing of the language: whole, in the fewest words, and with a
+          name for whatever it is about. What stands in square brackets is filled in by the AI.
+        type: string
+      wares:
+        default: false
+        description: |-
+          It asks what the learner would like to have, so naming something that is sold here is enough
+          to ask for it.
+        type: boolean
+    required:
+    - say
+    - short
+    type: object
+  GuestHome:
+    additionalProperties: false
+    properties:
+      eat:
+        description: What people often eat there, as something to like as well.
+        type: string
+      likes:
+        type: string
+      near:
+        description: 'What they live near, and the same as something to like: “a river” and “rivers”.'
+        type: string
+      region:
+        type: string
+    required:
+    - region
+    - near
+    - likes
+    - eat
+    type: object
+  GuestNeed:
+    description: What has to be the case for a scene to be told.
+    oneOf:
+    - const: shop
+      description: The brambles have let go of the shop.
+      type: string
+    - const: learned
+      description: They come from where something else is spoken, so they have learned the language of the village.
+      type: string
+  GuestScene:
+    additionalProperties: false
+    description: One talk with a guest. The app fills in what stands in braces.
+    properties:
+      again:
+        default: false
+        description: It is told to whoever has talked with them before. The others are for a first meeting.
+        type: boolean
+      beats:
+        items:
+          $ref: '#/definitions/Beat'
+        type: array
+      id:
+        type: string
+      needs:
+        default: []
+        items:
+          $ref: '#/definitions/GuestNeed'
+        type: array
+      scene:
+        description: The same for the AI that speaks for them.
+        type: string
+      title:
+        description: What is going on, for whoever is about to walk up. Interface text; {name} is the guest.
+        type: string
+      words:
+        default: []
+        description: Words besides those of `first-words.yaml` that it needs with somebody who knows almost nothing.
+        items:
+          type: string
+        type: array
+    required:
+    - id
+    - title
+    - scene
+    - beats
+    type: object
+  GuestWords:
+    additionalProperties: false
+    description: What the AI is told about a guest, in place of what it is told about somebody who lives in the village.
+    properties:
+      at_home:
+        type: string
+      living:
+        description: Who they are, for whoever finds out what a message does; see prompts/conversation/hearing.yaml.
+        type: string
+      table:
+        type: string
+      visitor:
+        description: What is true about them, one fact each; see prompts/conversation/visit.yaml.
+        type: string
+    required:
+    - living
+    - visitor
+    - table
+    - at_home
+    type: object
+properties:
+  at_first:
+    description: |-
+      So many sit at the tables of a café that has just been opened. With every improvement there is one more, as
+      long as there are chairs.
+    format: uint32
+    minimum: 0
+    type: integer
+  chairs:
+    format: uint32
+    minimum: 0
+    type: integer
+  drinks:
+    description: What stands in front of them, by the phrases of the menu.
+    items:
+      type: string
+    type: array
+  homes:
+    description: What the guests of each place tell about it, for every region of `world-regions.yaml`.
+    items:
+      $ref: '#/definitions/GuestHome'
+    type: array
+  neighbors:
+    description: So many of them come from where the language of the village is spoken. They have the first table.
+    format: uint32
+    minimum: 0
+    type: integer
+  revision:
+    type: string
+  scenes:
+    items:
+      $ref: '#/definitions/GuestScene'
+    type: array
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+  words:
+    $ref: '#/definitions/GuestWords'
+required:
+- schema_version
+- revision
+- at_first
+- chairs
+- neighbors
+- drinks
+- words
+- homes
+- scenes
+title: Guests
+type: object

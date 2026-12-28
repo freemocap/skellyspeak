@@ -1,3 +1,4 @@
+import { loadLocale, UI_LOCALE_METADATA } from '../src/domain/localization'
 import { clearInspectionResources } from '../src/platform/audio/inspection-resource'
 // Testing Library's DOM matchers (toBeInTheDocument, toBeDisabled, ...). The
 // `/vitest` entry both extends `expect` and declares the matcher types, so
@@ -15,6 +16,9 @@ vi.mock('zustand', async () => ({
   ...await vi.importActual<typeof import('zustand')>('zustand'),
   ...await import('./mocks/zustand'),
 }))
+
+// A test shows any language at once, while the app reads only the one that is shown.
+await Promise.all(Object.keys(UI_LOCALE_METADATA).map(loadLocale))
 
 if (typeof document !== 'undefined') {
   const { cleanup } = await import('@testing-library/react')

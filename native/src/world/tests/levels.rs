@@ -1,5 +1,8 @@
-//! When people offer to talk at the next level, and what happens to whoever takes them up.
+//! When people offer to talk at the next level to somebody who has chosen one, and what happens to whoever
+//! takes them up. Whoever is followed is offered nothing; see `pacing`.
 use super::*;
+use crate::learning::learner::pacing::record::Spot;
+use pace::Steer;
 
 /// A whole visit, with this many of its replies understood.
 fn visit(workspace: &Store, village: &VillageView, villager: &str, understood: usize) -> String {
@@ -16,6 +19,18 @@ fn visit(workspace: &Store, village: &VillageView, villager: &str, understood: u
     chat
 }
 
+/// Talks stay at this level from now on.
+fn stay(workspace: &Store, village: &VillageView, level: Difficulty) {
+    let learner = store::learner_id(&workspace.connection).unwrap();
+    let spot = Spot {
+        learner: &learner,
+        language: &village.language_id,
+        variety: &village.variety_id,
+    };
+    let steer = Steer::Stay { level };
+    pace::steer(&workspace.connection, &workspace.config, spot, &steer).unwrap();
+}
+
 fn levels(workspace: &Store) -> (Difficulty, Option<Difficulty>) {
     let village = look_around(workspace).villages.remove(0);
     (village.difficulty, village.next_difficulty)
@@ -25,6 +40,7 @@ fn levels(workspace: &Store) -> (Difficulty, Option<Difficulty>) {
 fn three_visits_that_went_well_open_the_next_level() {
     let (_dir, workspace) = world();
     let village = found(&workspace, "levant-hills", None);
+    stay(&workspace, &village, Difficulty::AbsoluteZero);
     assert_eq!(levels(&workspace), (Difficulty::AbsoluteZero, None));
     visit(&workspace, &village, "guide", 3);
     visit(&workspace, &village, "greeter-neighbor", 6);
@@ -53,6 +69,7 @@ fn three_visits_that_went_well_open_the_next_level() {
 fn visits_that_were_not_understood_do_not_count_toward_the_next_level() {
     let (_dir, workspace) = world();
     let village = found(&workspace, "oaxaca-valley", None);
+    stay(&workspace, &village, Difficulty::AbsoluteZero);
     for villager in ["guide", "greeter-neighbor", "home-neighbor"] {
         visit(&workspace, &village, villager, 1);
     }

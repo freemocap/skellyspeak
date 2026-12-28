@@ -19,13 +19,6 @@
 
 .modal h2 { margin: 0 0 var(--space-2); font-size: var(--type-title); }
 
-.modal .sub {
-  color: var(--ink-2);
-  font-size: var(--type-ui);
-  margin-bottom: var(--space-6);
-  line-height: var(--leading-normal);
-}
-
 .modal-actions {
   display: flex;
   flex-wrap: wrap;

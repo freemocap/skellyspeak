@@ -258,17 +258,8 @@ impl Runtime {
                 inputs,
             } => {
                 let graph = self.partner.playback.clone();
-                let partition = Partition {
-                    owner: crate::ai::graph_store::Owner::Conversation(conversation.clone()),
-                    catalog: graph_store::catalog_id([graph.identity()]).map_err(error)?,
-                };
-                let existing: Option<String> = tx
-                    .query_row(
-                        "SELECT id FROM graph_engines WHERE conversation_id=?1 AND catalog=?2",
-                        params![conversation, partition.catalog],
-                        |r| r.get(0),
-                    )
-                    .optional()?;
+                let catalog = graph_store::catalog_id([graph.identity()]).map_err(error)?;
+                let (existing, partition) = self.place(&tx, &conversation, &catalog)?;
                 let event = Event::Begin {
                     run: run.clone(),
                     artifact: graph.identity().into(),

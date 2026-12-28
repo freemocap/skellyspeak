@@ -14,18 +14,22 @@
   user-select: none;
 }
 
+/* The map with everything on it that can be pressed or pulled. */
+.overland-map {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.overland-map:active { cursor: grabbing; }
+.overland-map:focus-visible { outline: var(--focus-width) solid var(--world-focus); outline-offset: calc(-2 * var(--focus-width)); }
+
 .overland-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  touch-action: none;
-  cursor: grab;
   image-rendering: pixelated;
-}
-
-.overland-canvas:active {
-  cursor: grabbing;
 }
 
 .overland-tags {
@@ -35,17 +39,27 @@
   pointer-events: none;
 }
 
-.overland-tags b {
-  position: absolute;
-  left: 0;
-  top: 0;
+/* The name of a place is the way in, so every one of them can be pressed. */
+.place-name { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: auto; cursor: pointer; animation: hydrate-arrive var(--dur-base) var(--ease-out); }
+.place-name[hidden] { display: none; }
+.place-name:not(.world-button) {
+  min-height: 0;
   padding: var(--space-1) var(--space-5) var(--space-2);
+  border: 0;
   border-radius: var(--radius-pill);
-  font-size: var(--type-meta);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  white-space: nowrap;
-  pointer-events: none;
+  font: var(--weight-semibold) var(--type-meta) / var(--leading-tight) var(--font-sans);
+}
+/* The one that is pointed at can be read on any ground. A press right beside it counts as well. */
+.place-name.world-button { z-index: var(--z-raised); min-height: 0; margin-top: var(--space-1); padding: var(--space-1) var(--space-5) var(--space-2); line-height: var(--leading-tight); }
+.place-name.world-button::after { content: ''; position: absolute; inset: calc(-1 * var(--space-3)); }
+/* It stays where it is while it is pressed: at its edge the press would end beside it, and count for nothing. */
+.place-name.world-button:active:not(:disabled) { transform: none; }
+/* Where Skelly is, it says that this is the way in. */
+.place-name.is-here { padding: var(--space-2) var(--space-6) var(--space-3); }
+/* The way back is under the name of the app, and nothing else is on the globe yet. */
+.overland-root[data-welcome] .place-name { visibility: hidden; }
+@media (pointer: coarse) {
+  .place-name.world-button { min-height: 2.25rem; padding-inline: var(--space-7); }
 }
 
 .overland-tags .is-free {
@@ -65,66 +79,57 @@
   color: var(--world-on-scene);
 }
 
-.overland-tags .is-told {
-  background: var(--world-gold);
-  color: var(--world-gold-ink);
+/* The more people live there, the larger the name; the engine measures them in the same sizes. */
+.overland-tags .size-0 { font-weight: var(--weight-medium); opacity: 0.86; }
+.overland-tags .size-3 { font-size: calc(var(--type-meta) * 1.17); }
+.overland-tags .size-4 { font-size: calc(var(--type-meta) * 1.33); font-weight: var(--weight-bold); }
+.overland-tags .size-5 { font-size: calc(var(--type-meta) * 1.58); font-weight: var(--weight-bold); letter-spacing: 0.02em; }
+/* Something to see is written in gold, and not on a plate like a town. */
+.overland-tags .is-sight { opacity: 1; background: none; color: var(--world-gold-lit); text-shadow: 0 0 var(--space-2) var(--world-space), 0 var(--space-hairline) var(--space-1) var(--world-space), 0 0 var(--space-1) var(--world-space); }
+.overland-tags .is-sight::before { content: '✦ '; }
+
+/* From space a name is only writing under its light, with a dark edge to stand out from land and sea. */
+.overland-tags .is-far {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--world-on-scene);
+  line-height: var(--leading-none);
+  text-shadow: 0 0 var(--space-2) var(--world-space), 0 var(--space-hairline) var(--space-1) var(--world-space), 0 0 var(--space-1) var(--world-space);
 }
+.overland-tags .is-far.is-free { color: var(--world-gold-lit); }
 
 .overland-panel {
   position: absolute;
   z-index: var(--z-sticky);
-  color: var(--world-ink);
-  background: var(--world-paper);
-  border: var(--world-pixel) solid var(--world-wood-worn);
-  border-radius: var(--radius-md);
-  box-shadow: 0 var(--world-pixel) 0 var(--world-edge), 0 var(--space-5) var(--space-10) var(--world-shade);
 }
+.overland-panel p { margin: 0 0 var(--space-4); }
 
-.overland-btn {
-  font-family: var(--font-sans);
-  font-size: var(--type-ui);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  color: var(--world-on-scene);
-  background: var(--world-wood);
-  border: var(--world-pixel-fine) solid var(--world-edge);
-  border-radius: var(--radius-sm);
-  padding: var(--space-3) var(--space-7);
-  min-height: var(--control-height);
-  cursor: pointer;
-}
+/* A panel that can be dragged larger and smaller (features/world/map-pane.tsx). What is too much for it scrolls,
+   between a head and buttons that stay. */
+.map-pane { display: flex; flex-direction: column; max-width: calc(100cqw - 2 * var(--space-10)); max-height: calc(100cqh - var(--control-height) - 4 * var(--space-10)); }
+.map-pane > * { flex: none; }
+/* The wooden edges of what is in there lie around it, and are not cut off. */
+.map-pane > .map-pane-body { flex: 0 1 auto; min-height: 0; margin: calc(-1 * var(--space-2)); padding: var(--space-2); overflow: hidden auto; overscroll-behavior: contain; }
+.map-pane[data-wide] { width: var(--panel-width); }
+.map-pane:is(.overland-card, .beginnings)[data-tall] { height: var(--panel-height); }
+.map-pane[data-tall] > .map-pane-body { flex: 1 1 0; }
 
-.overland-btn:hover {
-  background: var(--world-wood-lit);
-  color: var(--world-edge);
-}
+/* Its edges towards the middle of the window: a bar on the wood of the frame. */
+.map-grip { position: absolute; margin: 0; }
+.map-grip::after { background: none; }
+.map-grip::before { border-radius: 0; background: var(--world-paper-worn); }
+.map-grip:is(:hover, :focus-visible, :active)::before { background: var(--world-gold-lit); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); }
+/* The bar shows by itself that it has the focus. */
+.map-grip:focus-visible { outline: none; }
+.map-grip[data-axis='y'] { inset-inline: 0; top: calc(var(--world-pixel) / -2); margin-block: 0; translate: 0 -50%; }
+.map-grip[data-axis='x'] { inset-block: 0; margin-inline: calc(var(--space-8) / -2 - var(--world-pixel) / 2); }
+.map-grip.at-start { inset-inline-start: 0; }
+.map-grip.at-end { inset-inline-end: 0; }
+/* These hang from above or stand from top to bottom, so there is nothing to pull there. */
+:is(.atlas, .layers-panel) > .map-grip[data-axis='y'] { display: none; }
 
-.overland-btn:focus-visible {
-  outline: var(--focus-width) solid var(--world-focus);
-  outline-offset: var(--world-pixel-fine);
-}
-
-.overland-quiet {
-  background: var(--world-paper-worn);
-  color: var(--world-ink);
-  border-color: var(--world-wood);
-}
-
-.overland-quiet:hover {
-  background: var(--world-paper-lit);
-  color: var(--world-ink);
-}
-
-.overland-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5);
-  align-items: center;
-}
-
-.overland-panel p {
-  margin: 0 0 var(--space-4);
-}
+.overland-row { display: flex; flex-wrap: wrap; gap: var(--space-7); align-items: center; }
 
 .overland-hud {
   position: absolute;
@@ -141,6 +146,10 @@
   pointer-events: auto;
 }
 
+/* The way back gives up its name first, and never what is beside it. */
+.overland-hud > .world-button { flex: 0 1 auto; min-width: var(--control-height); max-width: calc(50% - 14rem); }
+.overland-hud > .world-button > span { overflow: hidden; text-overflow: ellipsis; }
+
 .overland-hud-actions {
   margin-inline-start: auto;
   display: flex;
@@ -149,117 +158,84 @@
 }
 
 .overland-zoom {
-  inset-inline-end: var(--space-7);
-  top: calc(var(--control-height) + var(--space-10));
-  padding: var(--space-4);
+  inset-inline-end: var(--space-9);
+  top: calc(var(--control-height) + 2 * var(--space-10));
+  padding: var(--space-5);
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-6);
   justify-items: center;
 }
-
-.overland-zoom-btn {
-  width: var(--control-height);
-  height: var(--control-height);
-  padding: 0;
-  font-size: var(--type-title);
-  display: grid;
-  place-items: center;
-}
-
-.overland-zoom-btn svg {
-  width: var(--space-9);
-  height: var(--space-9);
-}
+.overland-zoom > .world-button { font-size: var(--type-title); }
 
 .overland-where {
   width: var(--space-5);
-  height: calc(2.75 * var(--control-height));
-  border-radius: var(--radius-sm);
+  height: calc(2 * var(--control-height));
   background: linear-gradient(var(--world-leaf), var(--world-gold) 70%, var(--world-space));
   position: relative;
 }
-
 .overland-where-thumb {
   position: absolute;
   left: calc(-1 * var(--space-3));
   right: calc(-1 * var(--space-3));
   height: var(--space-4);
-  border-radius: var(--radius-xs);
   background: var(--world-paper-lit);
   border: var(--world-pixel-fine) solid var(--world-edge);
 }
 
-.overland-card {
-  inset-inline-end: var(--space-7);
-  bottom: var(--space-7);
-  width: min(380px, calc(100% - 2 * var(--space-7)));
-  padding: var(--space-7) var(--space-8) var(--space-8);
+/* Two fingers do that better, and what is left of it is small. */
+@media (pointer: coarse) {
+  .overland-zoom { gap: var(--space-4); padding: var(--space-3); }
+  .overland-zoom > .world-button { width: 2.25rem; min-height: 2.25rem; }
+  .overland-where { display: none; }
 }
 
-.overland-card h2 {
-  margin: 0 var(--space-12) var(--space-2) 0;
-  font-size: var(--type-title);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-tight);
-}
+/* A card that has only just opened may lie under the second of two presses, and that one is meant for the map. */
+.overland-card { inset-inline-end: var(--space-10); bottom: var(--space-11); width: min(380px, 100% - 2 * var(--space-10)); padding: var(--space-3) var(--space-7) var(--space-7); animation: card-lets-through var(--dur-slow); }
+@keyframes card-lets-through { from, to { pointer-events: none; } }
+.overland-card > header > h2 { flex: 0 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; }
+/* What people there call it, which may be written the other way round. So there is room on both sides. */
+.overland-card > header > h2 > small { margin-inline: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-medium); }
+.overland-card > header > button { width: var(--control-height-xs); min-height: 0; height: var(--control-height-xs); margin-inline-start: auto; }
+.overland-about { display: grid; gap: var(--space-2); margin-block-end: var(--space-5); line-height: var(--leading-snug); }
+.overland-about > p { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.overland-about > p + p { font-weight: var(--weight-semibold); }
+/* Whoever makes it larger wants to read all of it. */
+.overland-card[data-tall] .overland-about > p { display: block; overflow: visible; }
+.overland-card > .map-pane-body:empty { display: none; }
 
-.overland-said {
-  background: var(--world-paper-lit);
-  border-radius: var(--radius-sm);
-  padding: var(--space-4) var(--space-6);
-}
+.overland-said { margin: 0 0 var(--space-6); padding: var(--space-5) var(--space-6); background: var(--world-paper-lit); }
+.overland-said > blockquote { margin: 0; }
+.overland-said > figcaption { color: var(--world-ink-soft); font-size: var(--type-meta); }
 
-.overland-close {
-  position: absolute;
-  inset-inline-end: var(--space-5);
-  top: var(--space-5);
-  min-height: var(--control-height-xs);
-  padding: 0 var(--space-5);
-}
-
-.overland-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-  margin: var(--space-3) 0 var(--space-6);
-}
-
-.overland-chips-label {
-  font-size: var(--type-meta);
-  color: var(--world-ink-soft);
-}
-
+/* The languages of a place beside the ways to go there. */
+.overland-chips { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); margin-inline-start: auto; }
 .overland-chip {
-  min-height: var(--control-height-xs);
-  padding: 0 var(--space-5);
-  background: var(--world-paper-worn);
-  color: var(--world-ink);
-  border: var(--border-width) solid var(--world-wood);
+  display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-sm); padding: 0 var(--space-5);
+  color: var(--world-ink); background: var(--world-paper-worn); border: 0; border-radius: 0; font: var(--weight-semibold) var(--type-ui) var(--font-sans); cursor: pointer;
 }
+.overland-chip:hover { background: var(--world-paper-lit); }
+.overland-chip > small { color: var(--world-ink-soft); font-size: var(--type-meta); font-weight: var(--weight-medium); }
+.overland-chip:focus-visible, .atlas-row:focus-visible { outline: var(--focus-width) solid var(--focus-ring); }
 
-.overland-chip:hover,
-.overland-chip.is-lit {
-  background: var(--world-gold-lit);
-  color: var(--world-gold-ink);
+/* The dot a language has wherever it is named: in the color it glows in on the globe. */
+.overland-chip > i, .atlas-row > i, .atlas-head > i, .beginnings li i {
+  flex: none; width: var(--space-6); height: var(--space-6);
+  background: var(--tongue); box-shadow: 0 0 0 var(--space-hairline) var(--world-edge);
 }
 
 .overland-news {
-  inset-inline-start: var(--space-7);
-  bottom: var(--space-8);
+  inset-inline-start: var(--space-10);
+  bottom: var(--space-11);
   padding: var(--space-5) var(--space-8);
-  max-width: min(460px, calc(100% - 2 * var(--space-7)));
+  max-width: min(460px, 100% - 2 * var(--space-10));
   font-weight: var(--weight-semibold);
   pointer-events: none;
 }
 
 .overland-tip {
   position: fixed;
-  left: 0;
-  top: 0;
-  max-width: 280px;
+  max-width: min(300px, 50vw);
   padding: var(--space-3) var(--space-6);
-  border-radius: var(--radius-sm);
   background: var(--world-veil);
   color: var(--world-on-scene);
   font-size: var(--type-ui);
@@ -267,38 +243,157 @@
   z-index: var(--z-dropdown);
 }
 
+/* ── What is laid over the globe ────────────────────────────────────────── */
+/* In the middle of the bar, and on a small screen where a thumb gets to it. */
+.overland-switches { position: absolute; z-index: var(--z-sticky); inset: var(--space-7) 0 auto; display: flex; justify-content: center; gap: var(--space-6); width: fit-content; margin-inline: auto; transition: opacity var(--dur-slow) var(--ease-out); }
+/* They go as one comes down to the map, and come again on the way back up. */
+.overland-switches[data-away] { opacity: 0; visibility: hidden; transition: opacity var(--dur-base) var(--ease-out), visibility var(--dur-base); }
+.overland-switches > span { display: flex; gap: var(--world-pixel-fine); }
+.overland-switches > span > .icon { width: var(--control-height-sm); }
+.overland-switches .world-button[aria-pressed='true'] { color: var(--world-gold-ink); background: var(--world-gold); }
+/* The globe goes to the other side of it. */
+.overland-switches .layers-panel { inset-inline: 0 auto; }
+
+/* The Earth on one side and the sky on the other, and under both the clock. */
+.layers-panel { width: 340px; padding: var(--space-6) var(--space-8) var(--space-7); color: var(--world-ink); }
+.layers-panel > .map-pane-body { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-content: space-between; gap: var(--space-5) var(--space-6); }
+.layers-group { margin: 0; padding: 0; list-style: none; }
+.layers-group > li { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-sm); }
+.layers-group > li:first-child { min-height: 0; color: var(--world-ink-soft); font: var(--weight-semibold) var(--type-meta) var(--font-sans); }
+.layers-group label { flex: 1 1 0; display: flex; align-items: center; gap: var(--space-5); min-width: 0; min-height: inherit; font-weight: var(--weight-medium); cursor: pointer; }
+.layers-group label:has(:disabled) { color: var(--world-ink-soft); cursor: default; }
+.layers-group label > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layers-group label > strong { color: var(--world-heart); }
+.layers-group input { flex: none; }
+.layers-group .info-tip { flex: none; margin: 0; color: var(--world-ink-soft); }
+.layers-about { display: grid; gap: var(--space-3); }
+.layers-about > span { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
+.layers-clock { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-4) var(--space-7); }
+.layers-clock > output { min-width: 7ch; font-variant-numeric: tabular-nums; }
+.layers-clock > input { width: 100%; margin: 0; accent-color: var(--world-gold-worn); }
+.layers-clock > .one-row { grid-column: 1 / -1; justify-content: space-between; }
+/* It is right now already. The room for the button stays, so that nothing moves under a hand that turns the clock. */
+.layers-clock .world-button:disabled { visibility: hidden; }
 @media (pointer: coarse) {
-  .overland-btn,
-  .overland-zoom-btn {
-    min-height: var(--touch-target);
-  }
-  .overland-zoom-btn {
-    width: var(--touch-target);
-    height: var(--touch-target);
-  }
+  .layers-group > li:not(:first-child) { min-height: var(--touch-target); }
+  .layers-clock > input { min-height: var(--touch-target); }
+  .layers-group .info-tip > button { min-width: 2.25rem; }
+}
+
+@container world (max-width: 900px) {
+  .overland-switches { inset: auto var(--space-8) var(--space-8); width: auto; pointer-events: none; }
+  .overland-switches > * { pointer-events: auto; }
+  .overland-switches > .layers-control { position: static; }
+  .overland-switches .layers-panel { inset: auto 0 calc(100% + var(--space-7)); margin-inline: auto; }
+  .overland-switches .layers-panel[data-tall] { height: var(--panel-height); }
+  .overland-switches .layers-panel > .map-grip { display: none; }
+  .overland-switches .layers-panel > .map-grip[data-axis='y'] { display: block; }
+  /* What opens at the bottom lies in the same place. */
+  .overland-root:has(.atlas, .beginnings, .overland-card) > .overland-switches { display: none; }
+  .overland-root > .overland-welcome { margin-bottom: calc(var(--control-height) + 3 * var(--space-8)); }
+  .overland-news { bottom: calc(var(--control-height) + 3 * var(--space-8)); }
+  .overland-hud > .world-button { max-width: none; }
+}
+@container world (max-width: 420px) { .overland-switches .world-button:not(.icon) > canvas { display: none; } }
+
+/* ── Where to begin ─────────────────────────────────────────────────────── */
+.beginnings { inset-inline-start: var(--space-11); bottom: var(--space-11); width: min(360px, 100% - 2 * var(--space-10)); padding: var(--space-3) var(--space-6) var(--space-6); animation: panel-rise var(--dur-slow) var(--ease-out); }
+.beginnings > header > h2 { flex: 0 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; }
+.beginnings > header > button { width: var(--control-height-xs); min-height: 0; height: var(--control-height-xs); margin-inline-start: auto; }
+.beginnings > ul { display: grid; align-content: start; gap: var(--space-5); list-style: none; }
+.beginnings > header { margin-block-end: var(--space-3); }
+.beginnings li > button { width: 100%; justify-content: flex-start; min-height: var(--control-height-lg); text-align: start; }
+.beginnings li > button > span { margin-inline-start: auto; color: var(--world-ink-soft); font-weight: var(--weight-medium); }
+.beginnings > .md-term { align-self: center; margin-block-start: var(--space-5); }
+
+/* ── The languages of the map ───────────────────────────────────────────── */
+.atlas {
+  inset-inline-start: var(--space-11); top: calc(var(--control-height) + 2 * var(--space-10)); bottom: var(--space-11);
+  width: min(380px, 100% - 2 * var(--space-10)); max-height: none;
+}
+.atlas > .map-pane-body { flex: 1 1 0; margin: 0; padding: 0 var(--space-8) var(--space-8); }
+.atlas-head { gap: var(--space-5); padding: var(--space-4) var(--space-6); }
+.atlas-head > h2 { flex: 0 1 auto; min-width: 0; margin: 0; overflow: hidden; font-size: var(--type-title); text-overflow: ellipsis; }
+.atlas-head > h2 > small { margin-inline: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-medium); }
+.atlas-head > .world-button { width: var(--control-height-xs); min-width: 0; height: var(--control-height-xs); min-height: 0; }
+.atlas-back > canvas { transform: scaleX(-1); }
+.atlas-back:dir(rtl) > canvas { transform: none; }
+.atlas-head > .atlas-close { margin-inline-start: auto; }
+.atlas-search { flex: 1 1 0; min-width: 0; height: var(--control-height-sm); min-height: 0; padding-block: 0; }
+@media (pointer: coarse) { .atlas-head > .world-button { width: 2.25rem; height: 2.25rem; } }
+.atlas h3 { margin: var(--space-7) 0 var(--space-3); color: var(--world-ink-soft); font: var(--weight-semibold) var(--type-meta) var(--font-sans); }
+.atlas-list { margin: 0; padding: 0; list-style: none; }
+.atlas-list > li { display: flex; align-items: center; gap: var(--space-4); content-visibility: auto; contain-intrinsic-height: auto var(--control-height); }
+.atlas-row {
+  flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) 5ch; align-items: center; gap: var(--space-5); min-width: 0; min-height: var(--control-height); padding: var(--space-3) var(--space-4);
+  color: inherit; background: none; border: 0; border-radius: 0; font: inherit; text-align: start; cursor: pointer;
+}
+.atlas-row:hover { background: var(--world-paper-lit); }
+.atlas-row > small { text-align: end; }
+.atlas-row > :is(strong, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atlas-row > :is(span, small) { color: var(--world-ink-soft); font-size: var(--type-meta); }
+.atlas-row > i:not([data-lit]) { background: var(--world-paper-worn); box-shadow: none; }
+.atlas-star { flex: none; min-width: var(--control-height); background: none; box-shadow: none; }
+.atlas-page > p { margin-block: var(--space-5); }
+.atlas-cities, .atlas-kin { display: flex; flex-wrap: wrap; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+/* Whether the app supports it is the first thing to be seen, and looks like nothing else on the page. */
+.atlas-support { display: grid; gap: var(--space-5); margin-block: var(--space-3) var(--space-6); padding: var(--space-6) var(--space-8); color: var(--world-on-scene); background: var(--world-wood-worn); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); }
+.atlas-support[data-standing='villages'] { background: color-mix(in srgb, var(--world-leaf) 72%, var(--world-space)); }
+.atlas-support > p:first-child { display: flex; align-items: center; gap: var(--space-6); margin: 0; font-size: var(--type-title); line-height: var(--leading-none); }
+.atlas-support > ul { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-8); margin: 0; padding: 0; list-style: none; }
+.atlas-support li { display: flex; align-items: center; gap: var(--space-5); }
+.atlas-support li:not([data-done]) { opacity: 0.78; }
+.atlas-support li > i { position: relative; flex: none; width: var(--space-9); height: var(--space-9); background: var(--world-paper); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); }
+.atlas-support li[data-done] > i::after { content: ''; position: absolute; inset: 15% 30% 25%; border: solid var(--world-leaf); border-width: 0 var(--space-2) var(--space-2) 0; transform: rotate(40deg); }
+.atlas-support > .world-note { margin: 0; color: inherit; }
+.atlas-support > .world-note:empty { display: none; }
+.atlas-support > .world-button { justify-self: start; }
+
+.atlas-ability > ul { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.atlas-ability li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-6); padding-inline-start: var(--space-6); border-inline-start: var(--space-2) solid var(--world-wood-worn); }
+.atlas-ability li[data-can='well'] { border-color: var(--world-leaf); }
+.atlas-ability li[data-can='poorly'] { border-color: var(--world-gold); }
+/* No figure stands there without the page it is from, right beside it. */
+.atlas-figure { display: inline-flex; align-items: center; }
+.atlas-figure > b { font-size: var(--type-title); font-variant-numeric: tabular-nums; line-height: var(--leading-none); }
+.atlas-figure > .info-tip { margin-inline-end: 0; }
+.atlas-meter { grid-column: 1 / -1; display: flex; gap: var(--space-1); }
+.atlas-meter > i { flex: 1; height: var(--space-5); background: var(--world-paper-worn); }
+.atlas-meter > i[data-on] { background: var(--world-leaf); }
+.atlas-ability li[data-can='poorly'] .atlas-meter > i[data-on] { background: var(--world-gold); }
+
+/* The language itself first, large, and what there is to say about it below. */
+.atlas-sayings { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.atlas-sayings > li { display: grid; gap: var(--space-4); padding: var(--space-7) var(--space-8); background: var(--world-paper-lit); box-shadow: inset 0 0 0 var(--space-hairline) var(--world-wood-worn); }
+.atlas-sayings p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-6); margin: 0; }
+.atlas-sayings p > strong { font-size: var(--type-title); font-weight: var(--weight-semibold); }
+.atlas-sayings p > em { color: var(--world-ink-soft); font-family: var(--font-reading-aid); font-style: normal; }
+.atlas-sayings p > span { margin-inline-start: auto; color: var(--world-ink-soft); }
+.atlas-sayings small { font-size: var(--type-ui); }
+.atlas-source { margin-block: var(--space-7) 0; }
+/* A filled mark for what is supported, and an empty one for what is not. */
+.atlas-row > i[data-standing]:not([data-standing='villages']):not([data-lit]) { background: none; box-shadow: inset 0 0 0 var(--world-pixel-fine) var(--world-wood-worn); }
+.atlas-row > i[data-standing='villages']:not([data-lit]) { background: var(--world-leaf); }
+.atlas-page dl { display: grid; gap: var(--space-4); margin: 0 0 var(--space-8); }
+.atlas-page dl > div { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
+.atlas-page dt { color: var(--world-ink-soft); }
+.atlas-page dd { margin: 0; }
+
+@media (pointer: coarse) {
+  .overland-chip, .atlas-row { min-height: var(--touch-target); }
 }
 
 @container world (max-width: 700px) {
-  .overland-card {
-    inset-inline: var(--space-5);
-    bottom: var(--space-5);
-    width: auto;
-    max-height: 46%;
-    overflow: auto;
-  }
-
-  .overland-where {
-    height: calc(1.5 * var(--control-height));
-  }
-
-  .overland-zoom {
-    inset-inline-end: var(--space-5);
-  }
-
-  .overland-news {
-    inset-inline-start: var(--space-5);
-    bottom: auto;
-    top: calc(var(--control-height) + var(--space-10));
-    max-width: calc(100% - var(--control-height) - 4 * var(--space-7));
-  }
+  .overland-card, .beginnings { inset-inline: var(--space-8); bottom: var(--space-9); width: auto; max-height: 52%; }
+  /* The globe has to stay in sight above it, because it shows what the list is about. */
+  .atlas { inset-inline: var(--space-8); top: auto; bottom: var(--space-9); width: auto; height: 54%; }
+  /* They lie across the foot of the window: only how high they are can be changed. */
+  .overland-root > .map-pane[data-wide] { width: auto; }
+  .overland-root > .map-pane[data-tall] { height: var(--panel-height); max-height: calc(100cqh - var(--control-height) - 4 * var(--space-10)); }
+  .overland-root > .map-pane > .map-grip[data-axis='x'] { display: none; }
+  .atlas > .map-grip[data-axis='y'] { display: block; }
+  .overland-zoom { inset-inline-end: var(--space-8); }
+  .overland-news { inset-inline: var(--space-8); bottom: auto; top: calc(var(--control-height) + 2 * var(--space-10)); max-width: none; }
 }
+
+:where(:root[data-motion='reduced']) .beginnings { animation: none; }

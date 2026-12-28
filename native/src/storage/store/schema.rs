@@ -2,10 +2,28 @@ use super::*;
 
 /// Workspace format, including persisted JSON; every bump requires a migration.
 /// Bump when required stored fields or their meaning change, not only for SQL DDL.
-pub(crate) const SCHEMA_VERSION: i32 = 82;
+pub(crate) const SCHEMA_VERSION: i32 = 86;
 pub(super) const GENERATION_SCHEMA: &str = include_str!("../schemas/generation_schema.sql");
 
-pub(crate) fn validate_database(connection: &Connection) -> Result<()> {
+/// A file up to this size is looked through before anything else happens, which takes a few milliseconds.
+const SMALL: i64 = 8 * 1024 * 1024;
+
+/// Whether this is a workspace, and whether it is whole. Returns whether the second is still to be found out.
+pub(super) fn validate_opened(connection: &Connection) -> Result<bool> {
+    let bytes: i64 = connection.query_row(
+        "SELECT page_count*page_size FROM pragma_page_count(),pragma_page_size()",
+        [],
+        |r| r.get(0),
+    )?;
+    if bytes <= SMALL {
+        validate_database(connection)?;
+        return Ok(false);
+    }
+    validate_identity(connection)?;
+    Ok(true)
+}
+
+fn validate_identity(connection: &Connection) -> Result<()> {
     let application_id: i32 =
         connection.pragma_query_value(None, "application_id", |r| r.get(0))?;
     if application_id != 1397443659 {
@@ -14,6 +32,11 @@ pub(crate) fn validate_database(connection: &Connection) -> Result<()> {
             "Unexpected database identity.",
         ));
     }
+    Ok(())
+}
+
+pub(crate) fn validate_database(connection: &Connection) -> Result<()> {
+    validate_identity(connection)?;
     let integrity: String = connection.query_row("PRAGMA quick_check", [], |r| r.get(0))?;
     if integrity != "ok" {
         return Err(AppError::new(ErrorCode::Storage, integrity));
@@ -65,6 +88,7 @@ pub(super) fn create_extensions(connection: &Connection) -> Result<()> {
         include_str!("../schemas/village_heard.sql"),
         include_str!("../schemas/overland.sql"),
         include_str!("../schemas/ring_pace.sql"),
+        include_str!("../schemas/pacing.sql"),
     ] {
         connection.execute_batch(sql)?;
     }

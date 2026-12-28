@@ -85,7 +85,7 @@ export const TOUR_VIEWS: readonly TourView[] = [
   {
     id: 'progress', label: tr => tr('Progress'), Demo: ProgressDemo,
     stops: [
-      { key: 'level', selector: '.skill-levels-head',
+      { key: 'level', selector: '.skill-levels-standing',
         title: tr => tr('Skill level'),
         text: tr => tr('Your level is your weakest skill’s level. Replies earn skill points, and each skill levels up as its points grow.') },
       { key: 'chart', selector: '.skill-chart',

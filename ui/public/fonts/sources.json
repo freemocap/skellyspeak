@@ -48,59 +48,13 @@
       "license": "noto-sans-OFL.txt"
     },
     {
-      "file": "scheherazade-new-400.woff2",
-      "sha256": "fd12c322cd8a0033d5c30b0a9fc0432e1d51288cd065f3f04a85a7974f1de3b7",
-      "sourceSha256": "fd12c322cd8a0033d5c30b0a9fc0432e1d51288cd065f3f04a85a7974f1de3b7",
-      "bytes": 124783,
-      "codepoints": 800,
-      "source": "https://github.com/silnrsi/font-scheherazade/releases/download/v4.500/ScheherazadeNew-4.500.zip",
-      "archivePath": "ScheherazadeNew-4.500/web/ScheherazadeNew-Regular.woff2",
-      "version": "4.500",
-      "license": "scheherazade-new-OFL.txt",
-      "conversion": "None; original upstream web font"
-    },
-    {
-      "file": "scheherazade-new-500.woff2",
-      "sha256": "ce963bf18a1c1d391b24db4108259ed74e5048ea5cb70c9e727575a608ad41d5",
-      "sourceSha256": "ce963bf18a1c1d391b24db4108259ed74e5048ea5cb70c9e727575a608ad41d5",
-      "bytes": 151323,
-      "codepoints": 800,
-      "source": "https://github.com/silnrsi/font-scheherazade/releases/download/v4.500/ScheherazadeNew-4.500.zip",
-      "archivePath": "ScheherazadeNew-4.500/web/ScheherazadeNew-Medium.woff2",
-      "version": "4.500",
-      "license": "scheherazade-new-OFL.txt",
-      "conversion": "None; original upstream web font"
-    },
-    {
-      "file": "scheherazade-new-600.woff2",
-      "sha256": "a857024fda7acac48d8b77e8f6b9d9c2783c13ff1f5739923ff6fc287c5f06a0",
-      "sourceSha256": "a857024fda7acac48d8b77e8f6b9d9c2783c13ff1f5739923ff6fc287c5f06a0",
-      "bytes": 153607,
-      "codepoints": 800,
-      "source": "https://github.com/silnrsi/font-scheherazade/releases/download/v4.500/ScheherazadeNew-4.500.zip",
-      "archivePath": "ScheherazadeNew-4.500/web/ScheherazadeNew-SemiBold.woff2",
-      "version": "4.500",
-      "license": "scheherazade-new-OFL.txt",
-      "conversion": "None; original upstream web font"
-    },
-    {
-      "file": "scheherazade-new-700.woff2",
-      "sha256": "c769d2526655afccadc7201fbc05eae222d3f9982d4da47c3d6ddc3c2f97e926",
-      "sourceSha256": "c769d2526655afccadc7201fbc05eae222d3f9982d4da47c3d6ddc3c2f97e926",
-      "bytes": 137067,
-      "codepoints": 800,
-      "source": "https://github.com/silnrsi/font-scheherazade/releases/download/v4.500/ScheherazadeNew-4.500.zip",
-      "archivePath": "ScheherazadeNew-4.500/web/ScheherazadeNew-Bold.woff2",
-      "version": "4.500",
-      "license": "scheherazade-new-OFL.txt",
-      "conversion": "None; original upstream web font"
-    },
-    {
       "file": "skelly-arabic-reading-400.woff2",
       "sha256": "9b9040c266257b14d39054188e3b1fdab19087f2a7aa24215ae2b5f9f147afd7",
       "sourceSha256": "fd12c322cd8a0033d5c30b0a9fc0432e1d51288cd065f3f04a85a7974f1de3b7",
       "bytes": 125155,
-      "source": "scheherazade-new-400.woff2",
+      "source": "https://github.com/silnrsi/font-scheherazade/releases/download/v4.500/ScheherazadeNew-4.500.zip",
+      "archivePath": "ScheherazadeNew-4.500/web/ScheherazadeNew-Regular.woff2",
+      "version": "4.500",
       "license": "scheherazade-new-OFL.txt",
       "conversion": "Renamed OFL derivative; 25 vowel glyph outlines translated +123/2048 em; GPOS and GSUB unchanged. Recipe: docs/notes/arabic-mark-offset-2026-09-20.md"
     },
@@ -109,7 +63,9 @@
       "sha256": "6f620588462515a2875f822c9f2b7450a8f905f6567edfda15c441d24ee54f5e",
       "sourceSha256": "ce963bf18a1c1d391b24db4108259ed74e5048ea5cb70c9e727575a608ad41d5",
       "bytes": 151543,
-      "source": "scheherazade-new-500.woff2",
+      "source": "https://github.com/silnrsi/font-scheherazade/releases/download/v4.500/ScheherazadeNew-4.500.zip",
+      "archivePath": "ScheherazadeNew-4.500/web/ScheherazadeNew-Medium.woff2",
+      "version": "4.500",
       "license": "scheherazade-new-OFL.txt",
       "conversion": "Renamed OFL derivative; 25 vowel glyph outlines translated +123/2048 em; GPOS and GSUB unchanged. Recipe: docs/notes/arabic-mark-offset-2026-09-20.md"
     },
@@ -118,7 +74,9 @@
       "sha256": "f0d52a91dfd002cb38364ad06188ae4eebaf02f0b94c6635145283735b77d727",
       "sourceSha256": "a857024fda7acac48d8b77e8f6b9d9c2783c13ff1f5739923ff6fc287c5f06a0",
       "bytes": 153815,
-      "source": "scheherazade-new-600.woff2",
+      "source": "https://github.com/silnrsi/font-scheherazade/releases/download/v4.500/ScheherazadeNew-4.500.zip",
+      "archivePath": "ScheherazadeNew-4.500/web/ScheherazadeNew-SemiBold.woff2",
+      "version": "4.500",
       "license": "scheherazade-new-OFL.txt",
       "conversion": "Renamed OFL derivative; 25 vowel glyph outlines translated +123/2048 em; GPOS and GSUB unchanged. Recipe: docs/notes/arabic-mark-offset-2026-09-20.md"
     },
@@ -127,7 +85,9 @@
       "sha256": "ccdd96ab934557a601d3b0216fb4489542da322d550ec72717b2337ea0ed98ea",
       "sourceSha256": "c769d2526655afccadc7201fbc05eae222d3f9982d4da47c3d6ddc3c2f97e926",
       "bytes": 136975,
-      "source": "scheherazade-new-700.woff2",
+      "source": "https://github.com/silnrsi/font-scheherazade/releases/download/v4.500/ScheherazadeNew-4.500.zip",
+      "archivePath": "ScheherazadeNew-4.500/web/ScheherazadeNew-Bold.woff2",
+      "version": "4.500",
       "license": "scheherazade-new-OFL.txt",
       "conversion": "Renamed OFL derivative; 25 vowel glyph outlines translated +123/2048 em; GPOS and GSUB unchanged. Recipe: docs/notes/arabic-mark-offset-2026-09-20.md"
     },
@@ -167,6 +127,16 @@
       "source": "https://github.com/google/fonts/blob/e44c4b011a820c2cbe2fd2cfa8052037d7edb571/ofl/notosansthai/NotoSansThai[wdth,wght].ttf",
       "license": "noto-sans-thai-OFL.txt",
       "conversion": "fontTools 4.66.1 TTFont flavor=woff2; no subsetting or table edits."
+    },
+    {
+      "file": "noto-sans-bengali.woff2",
+      "sha256": "5a35a61041d2973ee7665ae852c360e077b86633395f665d92be8b33be40b45e",
+      "sourceSha256": "dcd42978094e584a849c84a51450eeac40c8826057d566ea6d4b9627a403a05a",
+      "bytes": 244212,
+      "codepoints": 444,
+      "source": "https://github.com/google/fonts/blob/e44c4b011a820c2cbe2fd2cfa8052037d7edb571/ofl/notosansbengali/NotoSansBengali[wdth,wght].ttf",
+      "license": "noto-sans-bengali-OFL.txt",
+      "conversion": "fontTools 4.69.1 TTFont flavor=woff2; no subsetting or table edits."
     }
   ]
 }

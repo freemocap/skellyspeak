@@ -183,7 +183,7 @@ fn replay_never_dispatches_and_unknown_work_never_automatically_replays() {
     begin(&mut engine, &graph, "run", 1);
     advance(&mut engine, capacity(1));
     let json = serde_json::to_string(engine.journal()).unwrap();
-    let journal: Vec<Event> = serde_json::from_str(&json).unwrap();
+    let journal: Vec<Arc<Event>> = serde_json::from_str(&json).unwrap();
     let mut recovered = Engine::restore([graph.clone()], &journal).unwrap();
     assert_eq!(
         recovered.disposition("run", "first").unwrap(),

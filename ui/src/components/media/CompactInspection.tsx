@@ -20,7 +20,7 @@ export function CompactInspection({ inspection, playback, enabled, onExpand }: {
   const stop = (event: { stopPropagation: () => void }) => event.stopPropagation()
   const seek = enabled ? playback.seek : undefined
   return <section className="compact-inspection" aria-label={tr("Recording inspection")} dir="ltr" onClick={stop} onDoubleClick={stop}>
-    <div className="compact-inspection-head">
+    <div className="compact-inspection-head one-row">
       <PlaybackProgress time={playback.time} duration={inspection.duration} direction="ltr" label={tr("Playback position")}
         onSeek={seek} scrub={playback.scrub} />
       <button type="button" className="message-tools-icon" aria-label={tr("Recording inspection")} title={tr("Recording inspection")}

@@ -7,9 +7,7 @@ import { useStreakProgress } from '../state/learning/useStreakProgress'
 import { StreakProgressContext } from '../state/learning/StreakProgressContext'
 import { onReadingQuestion } from '../platform/ipc/window'
 import { Beginning } from '../features/world/beginning/Beginning'
-import { Tour } from './tour/Tour'
 import { TOUR_ENABLED, useOnboardingStore } from '../state/settings/onboarding'
-import { LanguageBrowser } from '../features/languages/LanguageBrowser'
 import { useAppearance } from '../platform/appearance/useAppearance'
 import { CredentialCleanup } from '../features/startup/CredentialCleanup'
 import { I18nProvider } from '../components/localization/i18n'
@@ -23,17 +21,16 @@ import { useSessionStore } from '../state/session/session'
 import { openOverlay } from '../domain/input/back'
 import { reportFault } from '../platform/diagnostics/faults'
 import { SHORTCUT_DEFAULTS } from '../domain/input/keyboard'
-import { AiViewPanel } from '../features/activity/AiViewPanel'
 import { GraphHoverOverlay } from './shell/GraphHoverOverlay'
 import { useAiWindowSync } from './useAiWindowSync'
 import { ReadingTools } from './ReadingTools'
-import { SettingsModal } from '../features/settings/SettingsModal'
 import { UpdateBanner } from './shell/UpdateBanner'
 import { FaultBar } from './shell/FaultBar'
 import { MoreDialog } from './shell/MoreDialog'
 import { PageBoundary } from './shell/PageBoundary'
 import { SurfaceHost } from './shell/SurfaceHost'
 import { TopBar } from './shell/TopBar'
+import { AiViewPanel, LanguageBrowser, SettingsModal, Tour, useDialogsAhead } from './shell/dialogs'
 import { useConnectionHealthChecks } from './useConnectionHealthChecks'
 import { useAppShortcuts } from './shortcuts/useAppShortcuts'
 
@@ -61,6 +58,7 @@ export function AppShell() {
   const shortcuts = useSettingsStore((state) => state.settings?.shortcuts ?? SHORTCUT_DEFAULTS)
 
   const onboarding = useOnboardingStore(state => state.preferences)
+  const retelling = useOnboardingStore(state => state.retelling)
   // The village is paper and wood, whatever the rest of the app is made of.
   useAppearance(settings, page === 'world' ? 'warm' : undefined)
 
@@ -80,6 +78,7 @@ export function AppShell() {
   // themselves, so the shell only has to say which language is current.
   useConnectionHealthChecks()
   useAiWindowSync()
+  useDialogsAhead()
   useLoadSkillEvidence()
   const evidence = useSkillEvidence()
   // The one owner of level celebrations for the active language.
@@ -99,7 +98,7 @@ export function AppShell() {
   }, [])
 
 
-  if (onboarding?.onboardingRequired) return <I18nProvider locale={onboarding.interfaceLocale}>
+  if (onboarding && (onboarding.onboardingRequired || retelling)) return <I18nProvider locale={onboarding.interfaceLocale}>
     <div className="app" data-place="world"><FaultBar /><PageBoundary><Beginning /></PageBoundary></div>
   </I18nProvider>
 

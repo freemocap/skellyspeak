@@ -10,7 +10,7 @@ The coach helps you understand and improve your language while the conversation 
 ## Ask a question
 
 1. Open **Coach** while viewing the conversation you want to discuss.
-2. Enter a question in **Message your coach**, such as “Why is this word used here?” or “How could I make my last reply more polite?”
+2. Enter a question under **Ask the coach…**, such as “Why is this word used here?” or “How could I make my last reply more polite?”
 3. Select **Send to coach** and wait for the answer.
 4. Ask a follow-up if the explanation does not address what you meant.
 

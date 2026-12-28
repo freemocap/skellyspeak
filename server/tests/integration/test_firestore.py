@@ -17,6 +17,7 @@ from google.cloud import firestore
 from fastapi import HTTPException
 
 import server.app.admission.admission as admission
+import server.app.admission.entry as entry
 import server.app.identity.auth as auth
 import server.app.identity.auth_store as auth_store
 import server.app.accounting.budget as budget
@@ -199,3 +200,47 @@ def test_installation_eviction_is_atomic_under_concurrent_registration(database)
     rows = list(database.collection(quota.USERS).document('learner').collection(quota.DEVICES).stream())
     assert len(rows) == quota.MAX_DEVICES
     assert {str(UUID(int=number)) for number in range(101, 109)} <= {row.id for row in rows}
+
+
+def _enter(client, user: str, index: int, *, limit: int) -> entry.Place:
+    attempt = entry.Attempt(f"{int(time.time())}-{index:032x}", "a" * 64, 100)
+    [place] = entry.enter(client, user_id=user, token_version=0, default_limit=1000, global_limit=limit, attempts=[attempt])[1]
+    return place
+
+
+def process_answer(project: str, index: int) -> bool:
+    if os.environ.get('FIRESTORE_EMULATOR_HOST') != '127.0.0.1:8787':
+        raise RuntimeError('Only the local emulator is permitted')
+    db = firestore.Client(project=project)
+    try:
+        place = _enter(db, f'learner-{index % 3}', index, limit=600)
+        if place.reservation is None:
+            assert place.refusal.code == 'SHARED_ALLOWANCE_EXHAUSTED'
+        return place.reservation is not None
+    finally:
+        db.close()
+
+
+def test_independent_processes_share_one_ceiling_when_everything_is_opened_at_once(database) -> None:
+    db = database
+    for number in range(3):
+        db.collection(quota.USERS).document(f'learner-{number}').set({'token_version': 0})
+    with process_pool() as pool:
+        assert sum(pool.map(process_answer, [db.project] * 12, range(12))) == 6
+    day = quota.utc_day()
+    assert db.collection(quota.GLOBAL_USAGE).document(day).get().to_dict()['micros'] == 600
+    assert db.collection(admission.ADMISSION).document(day).get().to_dict()['account_requests'] == 24
+
+
+def test_an_answer_is_opened_and_closed_once(database) -> None:
+    db = database
+    db.collection(quota.USERS).document('learner').set({'token_version': 0})
+    place = _enter(db, 'learner', 1, limit=5000)
+    bill = budget.Bill(place.reservation, 35, 7, 'generation')
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(lambda _: entry.leave(db, claim=place.claim, bill=bill, state='succeeded'), range(4)))
+    balance = quota.read_balance(db, 'learner', limit=1000)
+    assert (balance.used, balance.tokens, balance.requests) == (35, 7, 1)
+    assert db.collection(quota.USERS).document('learner').collection('work_control').document('slots').get().to_dict() == {'active': {}}
+    chart = [row.to_dict() for row in db.collection('usage_timeline').stream()]
+    assert [(row['micros'], row['tokens'], row['requests']) for row in chart] == [(35, 7, 1)] * 2

@@ -46,7 +46,7 @@ it('keeps the take frame while its recording loads', () => {
   const { container } = render(view({ attemptLabel: 'Attempt 2' }))
   const frames = container.querySelectorAll('.drill-plot-frame')
   expect(frames).toHaveLength(2)
-  expect(frames[0]).toHaveTextContent('Play the reference to compare it with this attempt.')
+  expect(frames[0]).toHaveTextContent('Play the reference to compare.')
   expect(frames[1]).toHaveAttribute('data-state', 'loading')
 })
 
@@ -89,14 +89,14 @@ it('aligns the word track, preserves playback, and resets the view when timing d
   await waitFor(() => expect(container.querySelectorAll('.timed-words[data-placement="overlay"]')[1].firstElementChild).toHaveStyle({ left: '10%' }))
   expect(container.querySelectorAll('.timed-word[data-outcome="same"]')).toHaveLength(2)
   expect(container.querySelector('.drill-word-slot')).toBeNull()
-  expect(screen.getByText(/Word-aligned display; playback uses original timing/)).not.toBeVisible()
+  expect(screen.getByText(/Lined up by word. Playback keeps its timing/)).not.toBeVisible()
   fireEvent.click(screen.getAllByText('i')[0])
-  expect(screen.getByText(/Word-aligned display; playback uses original timing/)).toBeVisible()
+  expect(screen.getByText(/Lined up by word. Playback keeps its timing/)).toBeVisible()
   fireEvent.click(screen.getByRole('button', { name: 'Play yours' }))
   expect(onPlayAttempt).toHaveBeenCalledOnce()
   rerender(view({ ...props, attempt: inspection, timeScale: 'words' }))
   expect(screen.getByRole('radio', { name: 'Align words' })).toBeDisabled()
-  expect(screen.queryByText(/Word-aligned display; playback uses original timing/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/Lined up by word. Playback keeps its timing/)).not.toBeInTheDocument()
 })
 
 it('leaves uncertain recognition orange and never warps its timing', () => {

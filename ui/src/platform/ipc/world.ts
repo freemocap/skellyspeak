@@ -1,27 +1,28 @@
 import type {
   BuildOnLotInput,
   BuildOnLotResult,
-  CreateVillageInput,
   Difficulty,
   EnterPlaceInput,
   EnterPlaceResult,
   OpenNpcConversationResult,
+  PaceReport,
   PlantFlagInput,
   PurchaseShopItemInput,
   PurchaseShopItemResult,
+  SteerPaceInput,
   UpgradeBuildingInput,
   UpgradeBuildingResult,
   WorldCatalog,
   WorldSnapshot,
 } from '../../generated/contracts'
+import { batchRead } from './batch-read'
 import { invoke } from './native'
 
 export const getWorldCatalog = () => invoke<WorldCatalog>('get_world_catalog')
 
-export const getWorldSnapshot = () => invoke<WorldSnapshot>('get_world_snapshot')
+/** Several parts of the screen ask for it at the same moment, and share the answer. */
+export const getWorldSnapshot = batchRead(() => invoke<WorldSnapshot>('get_world_snapshot'))
 
-export const createVillage = (sessionId: string, input: CreateVillageInput) =>
-  invoke<WorldSnapshot>('create_village', { sessionId, input })
 
 export const enterPlace = (sessionId: string, input: EnterPlaceInput) =>
   invoke<EnterPlaceResult>('enter_place', { sessionId, input })
@@ -31,6 +32,11 @@ export const plantFlag = (sessionId: string, input: PlantFlagInput) =>
 
 export const setRingPace = (sessionId: string, paceDays: number) =>
   invoke<WorldSnapshot>('set_ring_pace', { sessionId, paceDays })
+
+/** How talks follow the learner in one variety, with everything that moved them. */
+export const getPace = (languageId: string, varietyId: string) => invoke<PaceReport>('get_pace', { languageId, varietyId })
+
+export const steerPace = (sessionId: string, input: SteerPaceInput) => invoke<PaceReport>('steer_pace', { sessionId, input })
 
 export const setActiveVillage = (sessionId: string, villageId: string) =>
   invoke<WorldSnapshot>('set_active_village', { sessionId, villageId })

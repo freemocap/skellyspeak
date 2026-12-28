@@ -1,0 +1,40 @@
+# Research stations of Antarctica that people live and work in. One to a line:
+# name | latitude | longitude | languages of the people who run it, by their codes in tongues.yaml | known for | who
+# Where they lie: Wikidata (CC0). At the pole everybody's language is spoken: a star.
+King George Island|-62.20|-58.93|es,ru,zh,ko|stations of nine countries side by side, and a wooden church|a cook who can say good morning in nine languages
+Admiralty Bay|-62.12|-58.43|pt,pl,es|the southernmost lighthouse, which is Polish, and a Brazilian station on legs|a lighthouse keeper who waves at every ship
+Livingston Island|-62.65|-60.38|bg,es|glaciers with Bulgarian names and one of the smallest chapels anywhere|a mapmaker who has a name for every rock
+Mendel Station|-63.80|-57.88|cs|a small wooden house full of solar panels, on an island full of fossils|a botanist who counts lichens by hand
+Esperanza|-63.40|-57.00|es|families who stay for a year, a school and a radio station|a teacher with five pupils and a radio show
+Marambio|-64.24|-56.62|es|an airfield on frozen ground, and fossils of giant penguins|a pilot who reads the wind from a sock
+Port Lockroy|-64.83|-63.49|en|the southernmost post office, with penguins at the door|a postmaster who sweeps penguins off the steps
+Palmer Station|-64.77|-64.05|en|penguins on the next island, counted every summer|a diver who warms up with cocoa
+Vernadsky Station|-65.25|-64.26|uk|a little wooden bar, and an instrument that watches the ozone layer|a weather watcher who plays billiards at night
+Rothera|-67.57|-68.13|en,nl|a gravel runway, a wharf, and Dutch laboratories inside shipping containers|a pilot of a small red plane on skis
+Horseshoe Island|-67.83|-67.24|tr|a Turkish camp beside a British hut that was left as it was in the fifties|a seismologist who listens to the ground over a glass of tea
+Union Glacier|-79.78|-82.88|en|a summer camp of tents, from where climbers fly to the highest mountain|a pilot who waits for the wind and tells stories meanwhile
+Belgrano II|-77.87|-34.63|es|four months of night, and a chapel cut into the ice|a cook who bakes pizza on the longest night
+Orcadas|-60.74|-44.74|es|the oldest station of all, and weather written down since 1903|a weather watcher who writes with a fountain pen
+Halley|-75.57|-25.47|en|houses on skis, which can be towed when the ice cracks|a tractor driver who once moved a whole station
+Wasa and Aboa|-73.04|-13.41|sv,fi|a Swedish and a Finnish station two hundred meters apart, and a sauna|a geologist who knocks on the neighbor's door for sugar
+Neumayer Station|-70.67|-8.28|de|a station on sixteen legs that lifts itself above the snow|a scientist who listens to whales through the ice
+SANAE|-71.67|-2.84|af,en|three houses on legs at the edge of a high cliff|a mechanic who plays rugby in the snow
+Troll|-72.01|2.53|no|a runway of blue ice, and antennas that talk with satellites|an antenna keeper who skis to work
+Schirmacher Oasis|-70.77|11.75|hi,ru|more than a hundred small lakes, between an Indian and a Russian station|a cook whose curry is famous on both sides of the lake
+Princess Elisabeth|-71.95|23.35|fr,nl|a station like a spaceship that runs on wind and sun|an engineer who says thank you to the wind
+Jinnah Station|-70.40|25.75|ur|a small summer station in front of a wall of mountains|a surveyor who sends postcards that take a year
+Syowa Station|-69.00|39.58|ja|two sled dogs, Taro and Jiro, who waited here for a whole year|a cook who grows fresh salad under lamps
+Dome Fuji|-77.32|39.70|ja|ice three kilometers deep, with very old air in it|a driller who keeps the oldest snow in a freezer
+Vechernyaya|-67.66|46.15|be,ru|a young Belarusian station on granite hills above the sea|a chess player who looks for somebody to play
+Mawson|-67.60|62.87|en|the station below the polar circle that has been open the longest, and a lot of wind|a carpenter who ties everything down twice
+Larsemann Hills|-69.38|76.38|zh,ru,hi,ro|four stations on a few bare hills: Chinese, Russian, Indian and Romanian|a neighbor who brings dumplings to everybody's New Year
+Davis|-68.58|77.97|en|hills without ice, salty lakes and seals on the beach|a lake scientist who skis from lake to lake
+Kunlun|-80.42|77.12|zh|telescopes near the highest point of the ice, where the stars hardly twinkle|an astronomer who never sees a cloud
+Mirny|-66.55|93.01|ru|the oldest Russian station, with emperor penguins for neighbors|a tractor driver who has crossed the ice nine times
+Vostok|-78.46|106.84|ru|the coldest night ever measured, 89.2 degrees below zero, over a lake under the ice|a driller who can read the weather of a hundred thousand years ago
+Casey|-66.28|110.53|en|a hall called the Red Shed, and thick green moss|a plumber who keeps the water from freezing
+Concordia|-75.10|123.33|fr,it|two round towers that France and Italy share, and nine months without a visitor|a cook who makes pasta on Monday and quiche on Tuesday
+Dumont d’Urville|-66.66|140.00|fr|the emperor penguins of a famous film, right next door|a biologist who knows the penguins by their voices
+Terra Nova Bay|-74.65|164.15|it,ko,de|Italian, Korean and German stations around a bay that hardly ever freezes|a diver who trades espresso for kimchi
+McMurdo|-77.85|166.67|en|the largest station of all, with a harbor, a fire brigade and a volcano behind it|a baker who makes bread for a thousand people
+South Pole|-90|0|*|one sunrise and one sunset a year, and north in every direction|an astronomer whose telescope is a cube of ice

@@ -25,6 +25,7 @@ mod helper_requests;
 pub use help::HelpRequest;
 mod execution;
 mod message_view;
+pub use message_view::SourceStatus;
 mod partner_host;
 mod playback;
 mod speech_requests;
@@ -55,6 +56,7 @@ pub struct Runtime {
     catalogs: BTreeMap<String, Vec<Arc<Executable>>>,
     partitions: BTreeMap<String, Partition>,
     engines: BTreeMap<String, DurableEngine>,
+    quiet: BTreeMap<String, execution::Quiet>,
     audio: BTreeMap<String, speech::PendingAudio>,
     audio_delivery: crate::speech::delivery::DeliveryBuffer,
 }
@@ -122,6 +124,7 @@ impl Runtime {
             catalog,
             provider,
             engines: BTreeMap::new(),
+            quiet: BTreeMap::new(),
             audio: BTreeMap::new(),
             audio_delivery: Default::default(),
         };
@@ -218,11 +221,15 @@ impl Runtime {
 
     pub fn prune(&mut self, db: &Connection) -> Result<()> {
         let existing = db
-            .prepare("SELECT id FROM graph_engines")?
+            .prepare_cached("SELECT id FROM graph_engines")?
             .query_map([], |r| r.get::<_, String>(0))?
-            .collect::<rusqlite::Result<Vec<_>>>()?;
+            .collect::<rusqlite::Result<std::collections::HashSet<_>>>()?;
+        let known = self.engines.len();
         self.engines.retain(|key, _| existing.contains(key));
         self.partitions.retain(|key, _| existing.contains(key));
+        if self.engines.len() != known {
+            self.quiet.clear();
+        }
         Ok(())
     }
 }

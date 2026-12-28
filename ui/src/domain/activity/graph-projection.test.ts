@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { describe,expect,it } from 'vitest'
 import type { DefinitionSnapshot } from '../../generated/graph-contracts'
-import { PIPELINE_NODES, pipelineArtifact, pipelineSnapshot } from '../../../tests/fixtures/graph-artifacts'
-import { groupMembers, projectGraph } from './graph-projection'
+import { PIPELINE_NODES,pipelineArtifact,pipelineSnapshot } from '../../../tests/fixtures/graph-artifacts'
+import { projectGraph } from './graph-projection'
 
 const view = () => projectGraph({ artifact_id: 'artifact-pipeline', artifact: pipelineArtifact() })
 
@@ -45,14 +45,6 @@ describe('projectGraph', () => {
     expect(projected.edges.filter(edge => edge.kind === 'guard')).toHaveLength(1)
   })
 
-  it('derives composition membership from exported boundaries, including nesting', () => {
-    const { groups, operations } = view()
-    expect(groups.pack).toEqual({ id: 'pack', parent: null, artifact: 'a:pack', members: ['pack/first', 'pack/second'], children: ['pack/inner'] })
-    expect(groups['pack/inner']).toEqual({ id: 'pack/inner', parent: 'pack', artifact: 'a:inner', members: ['pack/inner/deep'], children: [] })
-    expect(operations['pack/inner/deep']).toMatchObject({ group: 'pack/inner', name: 'deep' })
-    expect(operations.read).toMatchObject({ group: null, name: 'read' })
-    expect(groupMembers(view(), 'pack')).toEqual(['pack/first', 'pack/inner/deep', 'pack/second'])
-  })
 
   it('is independent of any run overlay (G2)', () => {
     const idle = projectGraph(pipelineSnapshot())

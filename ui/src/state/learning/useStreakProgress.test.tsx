@@ -48,11 +48,14 @@ it('coalesces pending events, preserving a foreground signal received during a r
   expect(refreshStreaks).toHaveBeenLastCalledWith('s', true)
 })
 
-it('timers never record activity; effects disabled still consume claims without replay', async () => {
+it('timers read again only on another day and never record activity; effects disabled still consume claims without replay', async () => {
   vi.useFakeTimers()
+  vi.setSystemTime(new Date(2026, 9, 11, 23, 58))
   const { result, rerender, unmount } = renderHook(({ effects }) => useStreakProgress('s', effects), { initialProps: { effects: false } })
   await act(async () => {})
-  await act(async () => vi.advanceTimersByTime(30000))
+  await act(async () => vi.advanceTimersByTime(90000))
+  expect(refreshStreaks).toHaveBeenCalledTimes(1)
+  await act(async () => vi.advanceTimersByTime(60000))
   expect(refreshStreaks).toHaveBeenLastCalledWith('s', false)
   expect(result.current.value?.app.celebration).toBeNull()
   rerender({ effects: true })

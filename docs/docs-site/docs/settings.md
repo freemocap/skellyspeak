@@ -15,15 +15,19 @@ In **More → Browse languages**, select a language to inspect it. Use **Script 
 
 Changing the explanation language does not transfer your progress to a different learning language. Each learning language keeps its own evidence and totals.
 
+**Story** tells how the brambles came over the world once more.
+
 ## Reading and appearance
 
-Use **Reading & display** for text size, spacing and reading aids. Translation shows meaning, romanization represents text in another writing system, and pronunciation provides an approximate sound guide. These settings serve different purposes and can be adjusted independently where offered.
+Use **Reading & display** for reading aids and the effects of rewards. Translation shows meaning, romanization represents text in another writing system, and pronunciation provides an approximate sound guide. These settings serve different purposes and can be adjusted independently where offered.
 
-Use **Appearance** for colors, surfaces, spacing and depth. Theme and palette controls also appear in the top bar when there is room. Reading size controls the learning text; it is separate from general interface spacing.
+Use **Appearance** for the theme, the palette, animation, text size and word spacing. Theme and palette also appear in the top bar when there is room.
 
 ## Audio & Voice
 
 Choose the microphone and run its check before recording. Adjust **Overall volume**, **Voice volume** and **Sound effects volume** to balance speech and feedback sounds.
+
+**Voice speed** is set for each language on its own. English at one and a half does not make French any faster. **Every other language** covers the ones without a speed of their own. The same setting is in a conversation's settings and in Practice.
 
 **Read aloud** controls automatic speech playback. **Auto-send** controls whether a completed chat transcript sends immediately or remains an editable draft. Reward sounds can follow speech playback preferences or be turned on or off separately.
 

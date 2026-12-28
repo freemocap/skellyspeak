@@ -17,12 +17,14 @@ from google.cloud import firestore
 
 import server.app.accounting.quota as quota
 import server.app.accounting.budget as budget
+import server.app.admission.admission as admission
 
 
 class FakeSnapshot:
-    def __init__(self, data: dict | None, document_id: str = ""):
+    def __init__(self, data: dict | None, document_id: str = "", reference: "FakeDocRef | None" = None):
         self._data = data
         self.id = document_id
+        self.reference = reference
 
     @property
     def exists(self) -> bool:
@@ -53,7 +55,7 @@ class FakeDocRef:
         self.path = path
 
     def get(self, transaction=None) -> FakeSnapshot:
-        return FakeSnapshot(self._store.get(self.path))
+        return FakeSnapshot(self._store.get(self.path), self.path.rsplit("/", 1)[-1], self)
 
     def collection(self, name: str) -> "FakeCollection":
         return FakeCollection(self._store, f"{self.path}/{name}")
@@ -111,6 +113,10 @@ class FakeTransaction:
             return iter(ref_or_query)
         return ref_or_query.get()
 
+    def get_all(self, references):
+        """Several documents in one trip. Firestore gives them back in any order."""
+        return iter([reference.get() for reference in reversed(list(references))])
+
     def set(self, ref: FakeDocRef, data: dict, merge: bool = False) -> None:
         ref.set(data, merge=merge)
 
@@ -131,6 +137,11 @@ def db(monkeypatch):
     # Pass-through: run the transaction body directly against the fake.
     monkeypatch.setattr(firestore, "transactional", lambda fn: fn)
     return FakeDb()
+
+
+def principal(db, user_id: str, **options) -> quota.Principal:
+    """Who somebody is once they have been let in, as every signed-in route asks for it."""
+    return admission.admit(db, lane="account", user_id=user_id, **options)
 
 
 def signup(db, n: int, *, max_users: int) -> None:
@@ -412,9 +423,7 @@ class TestSessionRevocation:
     """
 
     def valid(self, db, version=0, default=500_000):
-        return quota.load_principal(
-            db, "google:1", token_version=version, default_limit=default
-        )
+        return principal(db, "google:1", token_version=version, default_limit=default)
 
     def test_a_current_session_is_accepted(self, db):
         signup(db, 1, max_users=6)
@@ -422,9 +431,7 @@ class TestSessionRevocation:
 
     def test_a_deleted_account_cannot_keep_using_its_token(self, db):
         with pytest.raises(quota.SessionRevoked):
-            quota.load_principal(
-                db, "google:ghost", token_version=0, default_limit=1
-            )
+            principal(db, "google:ghost", token_version=0, default_limit=1)
 
     def test_bumping_the_token_version_invalidates_older_sessions(self, db):
         signup(db, 1, max_users=6)
@@ -443,9 +450,7 @@ class TestPerAccountLimits:
     """
 
     def principal(self, db, default=500_000):
-        return quota.load_principal(
-            db, "google:1", token_version=0, default_limit=default
-        )
+        return principal(db, "google:1", token_version=0, default_limit=default)
 
     def test_an_account_with_no_override_gets_the_service_default(self, db):
         signup(db, 1, max_users=6)
@@ -460,9 +465,7 @@ class TestPerAccountLimits:
         assert self.principal(db).daily_limit == 10_000_000
         assert self.principal(db).overridden is True
         # The other account is untouched.
-        other = quota.load_principal(
-            db, "google:2", token_version=0, default_limit=500_000
-        )
+        other = principal(db, "google:2", token_version=0, default_limit=500_000)
         assert other.daily_limit == 500_000
         assert other.overridden is False
 
@@ -531,9 +534,7 @@ class TestDocumentsWrittenBeforeTheFieldsExisted:
     def test_an_account_without_a_token_version_still_loads(self, db):
         # Exactly the shape of the oldest account: no token_version at all.
         db.store["users/google:old"] = {"email": "a@b.c", "name": "A"}
-        who = quota.load_principal(
-            db, "google:old", token_version=0, default_limit=500_000
-        )
+        who = principal(db, "google:old", token_version=0, default_limit=500_000)
         assert who.user_id == "google:old"
         assert who.daily_limit == 500_000
         assert who.overridden is False
@@ -541,9 +542,7 @@ class TestDocumentsWrittenBeforeTheFieldsExisted:
     def test_an_account_without_a_custom_limit_still_loads(self, db):
         db.store["users/google:old"] = {"email": "a@b.c", "token_version": 0}
         assert (
-            quota.load_principal(
-                db, "google:old", token_version=0, default_limit=7
-            ).daily_limit
+            principal(db, "google:old", token_version=0, default_limit=7).daily_limit
             == 7
         )
 

@@ -1,11 +1,11 @@
-import { t } from '../domain/localization'
+import { loadLocale, t } from '../domain/localization'
 import { reportDiagnosticBridgeFailure, reportFault, reportUnhandledError } from '../platform/diagnostics/faults'
-import { installDiagnosticCapture, logDiagnostic } from '../platform/diagnostics/log'
+import { installDiagnosticCapture, logDiagnostic, logInfo } from '../platform/diagnostics/log'
 import { guardDevelopmentMeasures } from '../platform/diagnostics/development-measures'
+import { installInterfaceResources, noteAppMounted } from '../platform/diagnostics/interface-resources'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import { CrashBoundary } from './CrashBoundary'
-import DevWindow from './windows/DevWindow'
 import { isTauri, invoke, loadLanguages } from '../platform/ipc/tauri'
 import type { AppError, StartupState } from '../generated/contracts'
 import { useCredentialCleanup } from '../features/startup/CredentialCleanup'
@@ -13,9 +13,14 @@ import { StartupRefusal } from '../features/startup/StartupRefusal'
 import '../styles/index.css'
 import { installNativePlaybackLifecycle, installPlaybackLifecycle } from '../platform/audio/playback-lifecycle'
 import { currentWindowLabel } from '../platform/ipc/window'
+import { currentWorkspace } from '../platform/ipc/workspace'
 import { initStores } from '../state/init'
+import { useNavigationStore } from '../state/navigation/navigation'
+import { useOnboardingStore } from '../state/settings/onboarding'
+import { useSettingsStore } from '../state/settings/settings'
 
 installDiagnosticCapture()
+if (isTauri) installInterfaceResources()
 // React's development build keeps a props diff for every render; see the module.
 if (import.meta.env.DEV) guardDevelopmentMeasures()
 window.addEventListener('diagnostic-bridge-failed', reportDiagnosticBridgeFailure)
@@ -39,9 +44,12 @@ async function isDevWindow(): Promise<boolean> {
   return await currentWindowLabel() === DEV_WINDOW_LABEL
 }
 
-function mount(dev: boolean) {
+async function mount(dev: boolean) {
+  const Shown = dev ? (await import('./windows/DevWindow')).default : App
+  noteAppMounted()
+  logInfo('[app] mounted')
   const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
-  root.render(<CrashBoundary>{dev ? <DevWindow /> : <App />}</CrashBoundary>)
+  root.render(<CrashBoundary><Shown /></CrashBoundary>)
 }
 
 /// A refused workspace has no store, so the shell cannot mount. The reason and
@@ -63,10 +71,14 @@ async function start() {
     if (startup.cleanup) reportFault('Finishing the factory reset', new Error(startup.cleanup.message))
     useCredentialCleanup.setState({ error: startup.credentialCleanup })
     await loadLanguages()
-    await initStores()
+    // The first picture is in the learner's language, the only one that is read. That is known by now, except of somebody new.
+    await Promise.all([initStores(), currentWorkspace().then(({ learner }) => loadLocale(learner.preferences.interfaceLocale))])
+    const { preferences } = useOnboardingStore.getState()
+    await loadLocale(preferences?.onboardingRequired ? preferences.interfaceLocale : useSettingsStore.getState().settings?.interface_locale)
+    useNavigationStore.getState().arrive()
   }
   if (isTauri && dev) await loadLanguages()
-  mount(dev)
+  await mount(dev)
 }
 void start().catch(async (error: unknown) => {
   await logDiagnostic('startup', error)

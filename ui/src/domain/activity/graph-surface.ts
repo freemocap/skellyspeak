@@ -68,11 +68,6 @@ export function parseGraphHoverReply(value: unknown): GraphHoverReply {
   return { session: text(reply.session, 'session'), seq: count(reply.seq, 'sequence'), matched: count(reply.matched, 'match count'), visible: count(reply.visible, 'visible count') }
 }
 
-export function sameSurface(a: GraphSurfaceKey, b: GraphSurfaceKey): boolean {
-  if (a.scope === 'conversation' && b.scope === 'conversation') return a.conversationId === b.conversationId && a.turnId === b.turnId
-  if (a.scope === 'workspace' && b.scope === 'workspace') return a.engine === b.engine && a.run === b.run
-  return false
-}
 
 /// Data attributes that mark an element as displaying the named results of one run.
 export function graphTargetAttributes(key: GraphSurfaceKey, results: readonly string[]): Record<string, string> {

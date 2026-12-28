@@ -18,7 +18,7 @@ export function XpLedger({ snapshot, chatId, onInspectMessage }: {
   const messages = new Set(rows.map(row => row.record.message_id)).size
   const total = rows.reduce((sum, row) => sum + row.credit.xp, 0)
   return <section className="xp-ledger" aria-label={tr('Conversation XP')}>
-    <header className="xp-ledger-heading">
+    <header className="xp-ledger-heading one-row">
       <h2>{tr('Conversation XP')}</h2>
       <strong>{tr.number(total)}{tr(' XP')}</strong>
     </header>

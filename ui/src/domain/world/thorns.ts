@@ -18,8 +18,11 @@ export interface Thicket {
 }
 
 export interface Overgrown {
-  /** The village as it can be walked now. Whoever is stuck is talked with from the edge of the thorns. */
+  /** The village as everybody who lives there can walk it: the brambles are in their way. */
   map: TownMap
+  /** The same for the learner. The brambles find nothing on a skeleton to hold on to, so they are in
+   * nobody's way there. Whoever is stuck is talked with from right beside them. */
+  roam: TownMap
   thickets: Thicket[]
   /** 1 on every tile the brambles have. */
   tiles: Uint8Array
@@ -29,21 +32,22 @@ export interface Overgrown {
 
 /** The square is larger than a house, so more of the land is its own. */
 const OWN: Record<string, number> = { plaza: 3 }
-/** One thicket to so many pixels, across and down. */
-const APART = { x: 35, y: 22 }
+/** One thicket to so many pixels, across and down: far enough apart for each to be seen as one. */
+const APART = { x: 56, y: 42 }
 const PAVED: ReadonlySet<string> = new Set(['path', 'plaza', 'stairs', 'dock'])
 /** How far a bramble hides whoever stands behind it, to each side of its foot and up from it. */
 const HIDES = { low: { half: 26, up: 26 }, high: { half: 42, up: 46 } }
-/** How many tiles farther from a closed place it is worth standing to be seen there. */
-const WORTH = 3
+/** How many tiles farther from whoever is stuck it is worth standing to be seen from head to foot. Behind a
+ * bramble the learner is seen through a hole in it, so that is not much. */
+const WORTH = 0.8
 /** How far from a front wall a house still has to be seen, in pixels. */
 const FRONT = { half: 48, above: 56, below: 46 }
 
-/** Every place but these is closed at first: this is where thorns let go before anything else does. */
+/** Every place but these is closed at first: this is where the brambles let go before anything else does. */
 const BEFORE: readonly string[] = ['welcome', 'plaza']
 
 /** Let the brambles have the land of every closed place, as far as they still hold it. `stuck` is
- * where whoever belongs to a closed place is waiting. They are seen in spite of the thorns. */
+ * where whoever belongs to a closed place is waiting. They are seen in spite of the brambles. */
 export function overgrow(map: TownMap, seed: number, stuck: ReadonlyMap<string, Tile> = new Map()): Overgrown {
   const { width, height, plots } = map
   const cell = (x: number, y: number) => y * width + x
@@ -63,7 +67,7 @@ export function overgrow(map: TownMap, seed: number, stuck: ReadonlyMap<string, 
   const { tiles, owners } = campOnly
     ? heldKnots(map, seed, people, plot => plot.thorns !== undefined)
     : held(map, seed, people, plot => plot.thorns !== undefined)
-  if (!plots.some(plot => plot.thorns)) return { map, thickets: [], tiles, entry }
+  if (!plots.some(plot => plot.thorns)) return { map, roam: map, thickets: [], tiles, entry }
 
   const sight = [...stuck.values()]
   const whole = thickets(map, tiles, tiles, seed, false, sight)
@@ -88,75 +92,23 @@ export function overgrow(map: TownMap, seed: number, stuck: ReadonlyMap<string, 
     const [px, py] = [at.x * TILE + TILE / 2, at.y * TILE + 11]
     return grown.some(({ kind, x, y }) => kind !== 'creeper' && y >= py && y < py + HIDES[kind].up && Math.abs(x - px) < HIDES[kind].half)
   }
-  /** As close as anybody gets to whoever is stuck, and where they can be seen if that is near by. */
-  const edgeOf = (plot: Plot): Tile => {
+  /** Beside whoever is stuck, to their left or right, and where they can be seen if that is near by. */
+  const beside = (plot: Plot): Tile => {
     const to = stuck.get(plot.slotId) ?? plot.door
-    let best = map.arrival
+    let best = plot.stop
     let least = Infinity
-    for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) {
-      const away = Math.hypot(x - to.x, y - to.y)
-      if (!reached[cell(x, y)] || away >= least) continue
-      const cost = hidden({ x, y }) ? away + WORTH : away
+    for (let y = Math.max(0, to.y - 3); y <= Math.min(height - 1, to.y + 3); y += 1) for (let x = Math.max(0, to.x - 3); x <= Math.min(width - 1, to.x + 3); x += 1) {
+      if ((x === to.x && y === to.y) || map.blocked[cell(x, y)]) continue
+      const cost = Math.hypot(x - to.x, (y - to.y) * 1.6) + (hidden({ x, y }) ? WORTH : 0)
       if (cost < least) { best = { x, y }; least = cost }
     }
     return best
   }
-  return {
-    map: { ...map, blocked, plots: plots.map(plot => plot.thorns ? { ...plot, stop: edgeOf(plot) } : plot) },
-    thickets: grown, tiles, entry,
-  }
+  const placed = plots.map(plot => plot.thorns ? { ...plot, stop: beside(plot) } : plot)
+  return { map: { ...map, blocked, plots: placed }, roam: { ...map, plots: placed }, thickets: grown, tiles, entry }
 }
 
-/** The place everybody comes from: nobody is stuck in it, but thorns are all around it and have the
- * road out. `edge` is as far along the road as anybody gets, and `road` goes on from there. */
-export interface Hemmed extends Overgrown { edge: Tile; road: readonly Tile[] }
-
-/** How much room there is in front of them for people to stand and look, in tiles. */
-const ROOM = 2.6
-
-export function hemIn(map: TownMap, seed: number): Hemmed {
-  const { width, height, plots, plaza, arrival } = map
-  const cell = (x: number, y: number) => y * width + x
-  const entry = { x: plaza.x, y: plaza.y + 3 }
-  const tiles = new Uint8Array(width * height)
-  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) {
-    const near = Math.min(...plots.map(plot => Math.hypot(x - plot.door.x, (y - plot.door.y + 1) * 1.1) - (OWN[plot.archetypeId] ?? 0)))
-    const rim = Math.min(x, y, width - 1 - x, height - 1 - y)
-    if (near + (noise2(x / 3, y / 3, seed + 61) - 0.5) * 3.4 > 4.3 || rim < 2) tiles[cell(x, y)] = 1
-  }
-  const clear = (at: Tile, reach: number) => {
-    for (let y = Math.floor(at.y - reach); y <= at.y + reach; y += 1) for (let x = Math.floor(at.x - reach); x <= at.x + reach; x += 1)
-      if (x >= 0 && y >= 0 && x < width && y < height && Math.hypot(x - at.x, y - at.y) <= reach) tiles[cell(x, y)] = 0
-  }
-  // Below a path they stay farther away, or whoever walks there would be hidden behind them.
-  const path = (steps: readonly Tile[]) => { for (const { x, y } of steps) { clear({ x, y }, 1.5); clear({ x, y: y + 2 }, 1.5) } }
-  const cost = (x: number, y: number) => canStand(map, x, y) ? (PAVED.has(groundAt(map, x, y)) ? 1 : 1.6) : Infinity
-  for (const plot of plots) { path(findRoute(width, height, entry, plot.stop, cost) ?? []); clear(plot.stop, 2.2) }
-  clear({ x: entry.x, y: entry.y + 1 }, 3)
-  const out = findRoute(width, height, entry, arrival, cost) ?? [entry]
-  // A few steps of the road are still open, so that there is somewhere to stand in front of them.
-  let open = 0
-  out.forEach((step, index) => { if (!tiles[cell(step.x, step.y)]) open = index })
-  const last = Math.max(Math.min(3, out.length - 1), Math.min(out.length - 5, open))
-  path(out.slice(0, last + 1))
-  const edge = out[last]
-  clear(edge, ROOM)
-  const wall = new Set<number>()
-  for (const step of out.slice(last + 3)) for (let dy = -1; dy <= 1; dy += 1) for (let dx = -3; dx <= 3; dx += 1) {
-    const [x, y] = [step.x + dx, step.y + dy]
-    if (x < 0 || x >= width || y < 0 || y >= height || Math.hypot(x - edge.x, y - edge.y) <= ROOM) continue
-    tiles[cell(x, y)] = 1
-    wall.add(cell(x, y))
-  }
-  const reached = walkable(map, tiles, entry)
-  for (let index = 0; index < tiles.length; index += 1) if (!reached[index] && map.blocked[index] === 0) tiles[index] = 1
-  const blocked = map.blocked.map((shut, index) => shut || tiles[index] ? 1 : 0)
-  // Whoever is there, and whoever stands to either side of them, can be seen.
-  const sight = [entry, edge, { x: edge.x - 2, y: edge.y + 1 }, { x: edge.x + 2, y: edge.y + 1 }]
-  return { map: { ...map, blocked }, thickets: thickets(map, tiles, reached, seed, false, sight, wall), tiles, entry, edge, road: out.slice(last + 1) }
-}
-
-/** How somebody would walk to whoever is stuck at a place, if there were no thorns: to the square from
+/** How somebody would walk to whoever is stuck at a place, if there were no brambles: to the square from
  * the welcome center, and to everywhere else from the square (or from `arrival` in open wilderness). */
 function wayTo(map: TownMap, plot: Plot, person: Tile, fromArrival = false): readonly Tile[] {
   const welcome = map.plots.find(other => other.archetypeId === 'welcome')
@@ -169,7 +121,7 @@ function wayTo(map: TownMap, plot: Plot, person: Tile, fromArrival = false): rea
 }
 /** How far to each side of that way the land belongs to the same place, whoever is nearer. */
 const VERGE = 1.6
-/** How far around whoever is stuck there are thorns, whatever is open next to them. */
+/** How far around whoever is stuck there are brambles, whatever is open next to them. */
 const GRIP = 1.5
 /** Radius of one wilderness bramble knot around each trapped traveler, in tiles. */
 const KNOT_RADIUS = 3.2
@@ -281,11 +233,11 @@ function distances(marked: Uint8Array, width: number): Uint16Array {
   return steps
 }
 
-/** Every tile that somebody can get to, coming up the road or `from` somewhere else. */
-function walkable(map: TownMap, tiles: Uint8Array, from: Tile = map.arrival): Uint8Array {
-  const { width, height } = map
+/** Every tile that somebody can get to, coming up the road. */
+function walkable(map: TownMap, tiles: Uint8Array): Uint8Array {
+  const { width, height, arrival } = map
   const reached = new Uint8Array(width * height)
-  const ahead = [from.y * width + from.x]
+  const ahead = [arrival.y * width + arrival.x]
   reached[ahead[0]] = 1
   for (let at = ahead.pop(); at !== undefined; at = ahead.pop()) {
     const x = at % width
@@ -301,13 +253,12 @@ function walkable(map: TownMap, tiles: Uint8Array, from: Tile = map.arrival): Ui
 }
 
 /** Where the brambles stand. A village asleep under them has to stay recognizable: its houses,
- * its well, part of its paving and whoever lives there can be seen. On the tiles of a `wall` they
- * stand high and close together, whatever is under them. */
-function thickets(map: TownMap, tiles: Uint8Array, reached: Uint8Array, seed: number, stirring: boolean, sight: readonly Tile[], wall: ReadonlySet<number> = new Set()): Thicket[] {
+ * its well, part of its paving and whoever lives there can be seen. */
+function thickets(map: TownMap, tiles: Uint8Array, reached: Uint8Array, seed: number, stirring: boolean, sight: readonly Tile[]): Thicket[] {
   const { width, height, plots } = map
   const has = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height && tiles[y * width + x] === 1
   const beside = (x: number, y: number) => {
-    for (let dy = -2; dy <= 2; dy += 1) for (let dx = -2; dx <= 2; dx += 1)
+    for (let dy = -3; dy <= 3; dy += 1) for (let dx = -3; dx <= 3; dx += 1)
       if (x + dx >= 0 && y + dy >= 0 && x + dx < width && y + dy < height && reached[(y + dy) * width + x + dx]) return true
     return false
   }
@@ -323,12 +274,6 @@ function thickets(map: TownMap, tiles: Uint8Array, reached: Uint8Array, seed: nu
     if (!has(at.x, at.y)) continue
     const ground = groundAt(map, at.x, at.y)
     if (ground === 'water' || ground === 'cliff') continue
-    if (wall.has(at.y * width + at.x)) {
-      const covers = ({ half, up }: { half: number; up: number }) => people.some(person => Math.abs(x - person.x) < half && y > person.y - 2 && y < person.y + up)
-      const kind = !covers(HIDES.high) ? 'high' : !covers(HIDES.low) ? 'low' : null
-      if (kind) grown.push({ kind, x, y, variant: Math.floor(roll(7) * 1000), flowering: false })
-      continue
-    }
     if (people.some(person => Math.abs(x - person.x) < 24 && y > person.y - 2 && y < person.y + 34)) continue
     const paved = PAVED.has(ground)
     let low = false

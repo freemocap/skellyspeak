@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { parse } from 'yaml'
 import { CLEAR } from './palette'
 import { sightThingFor, THINGS, thingSprite } from './things'
 
@@ -15,6 +17,11 @@ describe('world props art (things.ts)', () => {
       const solid = frame.data.some(px => px !== CLEAR)
       expect(solid, `${kind} should draw pixels`).toBe(true)
     }
+  })
+
+  it('has a picture of what everybody out in the open talks about', () => {
+    const read = (file: string) => parse(readFileSync(new URL(`../../../../../content/world/${file}.yaml`, import.meta.url), 'utf8')) as Record<'travelers' | 'sights', { id: string; prop: string }[]>
+    for (const { id, prop } of [...read('wild').travelers, ...read('local-stories').sights]) expect(THINGS, id).toContain(prop)
   })
 
   it('maps sight icons and place descriptions to valid prop keys', () => {

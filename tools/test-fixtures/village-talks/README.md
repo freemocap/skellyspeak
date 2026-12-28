@@ -43,6 +43,33 @@ When a talk no longer plays, the test says what the app has asked for and nobody
 A request is recognized by what it is for, not by how it is put, so a different prompt still
 gets the recorded answer. Whether a new prompt gets *better* answers is seen only by recording it again.
 
+## Listening to many of them
+
+The app cannot tell whether what a villager says makes sense. Somebody has to read it. After a change to the scenes
+(`content/world`) or to `content/prompts/conversation/visit.yaml`, have a round of visits:
+
+1. Write a file with one visit to a line, for example `.local/village-talks/visits.yaml`:
+
+   ```yaml
+   - { with: guide, scene: arrive-riddle, language: french }
+   - { with: barista, at: city-lisbon }
+   - { with: sight-a, scene: sight-camel-stuck, language: arabic }
+   - { with: guide, scene: arrive-queue, language: spanish, level: beginner, says: ['Tengo el número siete.', dont-understand] }
+   ```
+
+   `with` is a role (`guide`, `greeter-neighbor`, `shopkeeper`, `home-neighbor`, `barista`, `artisan`, `gardener`), or
+   `sight-a` for whoever is held at something to see. `at` is a place of the map. Without it the first one is taken where
+   somebody like that speaks the language and tells the scene. `says` is what the learner answers, as it is or by the name
+   of a phrase; after that they take what the app offers them. `Visit` in
+   [listening.rs](../../../native/src/application/tests/village_talks/listening.rs) has everything else.
+2. Run `npm run server:local` in another terminal.
+3. Run `npm run talks -- listen .local/village-talks/visits.yaml --spend 0.25`. A visit is about half a cent, because
+   only what villagers say and what they hear is asked for. `--spend` is what all of it may cost in dollars. What was spent
+   stands in `spent.txt` beside the file and counts the next time as well, so a second round needs a higher number.
+4. **Read all of them**, as somebody who has just walked up to that person and knows nothing. Does the first line say what
+   it is about? Could anybody answer the question? Does it stay with its thing? What is odd is corrected in the scene and
+   not in one language, and then heard again.
+
 ## The sentences
 
 - Add sentences to `sentences.yaml`; it explains its own form. A sentence that people could read in two ways

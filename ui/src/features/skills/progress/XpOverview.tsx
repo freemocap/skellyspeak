@@ -32,19 +32,19 @@ export function XpOverview({ snapshot, languageName, onInspect }: {
   const [evidenceOpen, setEvidenceOpen] = useState(false)
   return <div className="progress-xp">
     <section className="progress-section" aria-labelledby="progress-xp-languages">
-      <h2 id="progress-xp-languages">{tr('All languages')}<InfoTip>{tr('Each language keeps its own XP and effort; the globe total is the sum of their XP.')}</InfoTip></h2>
+      <h2 id="progress-xp-languages">{tr('All languages')}<InfoTip>{tr('The globe adds up the XP of all languages.')}</InfoTip></h2>
       {totals.error && <ErrorNotice error={totals.error}>{totals.error}</ErrorNotice>}
       {totals.rows ? <LanguageTable rows={totals.rows} active={snapshot.target} compact={false} onSelect={target => void openLanguageProgress(target, 'xp')} /> : !totals.error && <p role="status">{tr('Loading…')}</p>}
     </section>
 
     <section className="progress-section" aria-labelledby="progress-xp-language">
-      <h2 id="progress-xp-language">{tr('{value0} XP', { value0: languageName })}<InfoTip>{tr('XP is skill XP plus effort XP. Effort counts on the Effort tab (Understood, Fixes and the rest) are counted apart from this number.')}</InfoTip></h2>
+      <h2 id="progress-xp-language">{tr('{value0} XP', { value0: languageName })}<InfoTip>{tr('XP is skill XP plus effort XP.')}</InfoTip></h2>
       <dl className="progress-xp-equation">
         <div data-total="xp"><dt>{tr('XP')}</dt><dd>{tr.number(snapshot.profile.xp)}</dd></div>
         <span className="progress-xp-operator" aria-hidden="true">=</span>
-        <div data-kind="experience"><dt>{tr('Skill XP')}<InfoTip>{tr('1 XP for each skill a message uses for the first time.')}</InfoTip></dt><dd>{tr.number(stats.experience)}</dd></div>
+        <div data-kind="experience"><dt>{tr('Skill XP')}<InfoTip>{tr('1 XP for each skill in a message')}</InfoTip></dt><dd>{tr.number(stats.experience)}</dd></div>
         <span className="progress-xp-operator" aria-hidden="true">+</span>
-        <div data-kind="effort"><dt>{tr('Effort XP')}<InfoTip>{tr('1 XP for each skill a changed retry keeps.')}</InfoTip></dt><dd>{tr.number(stats.effort)}</dd></div>
+        <div data-kind="effort"><dt>{tr('Effort XP')}<InfoTip>{tr('1 XP for each skill a retry keeps')}</InfoTip></dt><dd>{tr.number(stats.effort)}</dd></div>
       </dl>
       <p className="progress-section-note">{tr('From {value0} of your messages.', { value0: tr.number(stats.contributingMessages) })}</p>
       <div className="progress-xp-columns">
@@ -73,9 +73,9 @@ export function XpOverview({ snapshot, languageName, onInspect }: {
       <ProgressRules />
       <div className="progress-xp-evidence">
         <button type="button" className="btn" onClick={() => setEvidenceOpen(true)}>{tr('Your learning evidence')}</button>
-        <InfoTip>{tr('Every assessment behind these numbers, by partner, with YAML export.')}</InfoTip>
+        <InfoTip>{tr('Every assessment, by partner')}</InfoTip>
       </div>
     </footer>
-    {evidenceOpen && <LearnerModel target={snapshot.target} languageName={languageName} onClose={() => setEvidenceOpen(false)} />}
+    {evidenceOpen && <LearnerModel target={snapshot.target} onClose={() => setEvidenceOpen(false)} />}
   </div>
 }

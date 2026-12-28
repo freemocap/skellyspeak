@@ -230,10 +230,11 @@ async fn preview_encoding_is_versioned_and_cannot_leak_into_the_public_projectio
     };
     assert_eq!(payload.format, 6);
     payload.format = 5;
-    cp.envelope.checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
+    let checksum = crate::ai::graph::compile::digest(&cp.envelope.payload).unwrap();
+    cp.envelope.checksum = checksum;
     assert_eq!(
         Checkpoint::decode(
-            &serde_json::to_vec(&cp.envelope).unwrap(),
+            &serde_json::to_vec(&*cp.envelope).unwrap(),
             limits().checkpoint
         )
         .err()
@@ -269,10 +270,10 @@ async fn preview_encoding_is_versioned_and_cannot_leak_into_the_public_projectio
     };
     assert!(p.events.is_empty());
     p.format = 5;
-    downgraded.envelope.checksum =
-        crate::ai::graph::compile::digest(&downgraded.envelope.payload).unwrap();
+    let checksum = crate::ai::graph::compile::digest(&downgraded.envelope.payload).unwrap();
+    downgraded.envelope.checksum = checksum;
     let downgraded = Checkpoint::decode(
-        &serde_json::to_vec(&downgraded.envelope).unwrap(),
+        &serde_json::to_vec(&*downgraded.envelope).unwrap(),
         limits().checkpoint,
     )
     .unwrap();

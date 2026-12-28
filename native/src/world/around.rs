@@ -6,6 +6,7 @@ use super::here::Here;
 use super::scenes::Telling;
 use super::visits;
 use crate::configuration::Registry;
+use crate::configuration::hearing::fill;
 use crate::learning::coaching::answer_lines::moment::Around;
 use crate::model::Result;
 use rusqlite::Connection;
@@ -22,18 +23,20 @@ pub(crate) fn around(
     };
     let here = Here::look(db, config, &villager.village)?;
     let own = here.place(&villager.home);
-    let visits = visits::recorded(db, config, contact, &villager.role, own)?;
+    let visits = visits::recorded(db, config, &here, contact, villager.who())?;
     let telling = Telling::new(config, &here, &villager.id, &villager.home, &visits)?;
     let playing = telling.during(conversation)?;
     let named = |item: &String| facts::named(config, &here, item);
+    let words = &config.conversation_prompt().lines.moment;
+    let place = match own {
+        Some(own) if own.closed() => fill(&words.caught, &[("place", &facts::called(own))]),
+        _ => Circumstances::place(config, own, playing.inside),
+    };
     let bag = deeds::bag(db, &super::store::learner_id(db)?, None)?;
+    let (called, living) = villager.introduced(config, &here);
     Ok(Some(Around {
-        place: Some(Circumstances::place(config, own, playing.inside)),
-        who: format!(
-            "{}, {}",
-            villager.name,
-            visits::occupation(config, &villager.id)
-        ),
+        place: Some(place),
+        who: format!("{called}, {living}"),
         bag: bag.iter().map(named).collect(),
         wares: playing.wares.iter().map(|ware| named(&ware.id)).collect(),
     }))

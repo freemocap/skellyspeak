@@ -95,6 +95,23 @@ fn storage(error: rusqlite::Error) -> Fault {
     graph_store::sql(error, "workspace_transaction")
 }
 
+/// The key of the engine that has this run, if it holds these artifacts and still has room for another one.
+fn holder(db: &Connection, run: &str, artifacts: &str) -> Result<Option<String>> {
+    use rusqlite::OptionalExtension;
+    let found: Option<(String, i64)> = db
+        .prepare_cached("SELECT e.catalog,(SELECT count(*) FROM workspace_graph_runs WHERE engine_id=e.id) FROM workspace_graph_runs r JOIN workspace_graph_engines e ON e.id=r.engine_id WHERE r.run_id=?1")
+        .map_err(storage)?
+        .query_row([run], |r| Ok((r.get(0)?, r.get(1)?)))
+        .optional()
+        .map_err(storage)?;
+    Ok(found
+        .filter(|(catalog, runs)| {
+            graph_store::artifacts_of(catalog) == graph_store::artifacts_of(artifacts)
+                && *runs + 1 < limits().state.runs as i64
+        })
+        .map(|(catalog, _)| catalog))
+}
+
 pub fn error(fault: Fault) -> crate::model::AppError {
     crate::model::AppError::new(
         if fault.code.starts_with("graph_storage_") {
@@ -169,10 +186,18 @@ impl Runtime {
         context: &serde_json::Value,
         mut owner: impl FnMut(&Connection, &CommitRequest<'_>) -> Result<()>,
     ) -> Result<String> {
-        let catalog = graph_store::catalog_id([graph.identity()])?;
+        let owned_by = Owner::Workspace(workspace.into());
+        let artifacts = graph_store::catalog_id([graph.identity()])?;
+        // Whoever asks for something once more finds it where it was made. Everything else goes to the last engine.
+        let shared = holder(db, reuse_scope, &artifacts)?;
+        let mut catalog = match &shared {
+            Some(catalog) => catalog.clone(),
+            None => graph_store::newest(db, &owned_by, &artifacts)?
+                .map_or_else(|| artifacts.clone(), |(_, catalog)| catalog),
+        };
         if !self.engines.contains_key(&catalog) {
             let partition = Partition {
-                owner: Owner::Workspace(workspace.into()),
+                owner: owned_by.clone(),
                 catalog: catalog.clone(),
             };
             let checkpoint = graph_store::ReadStore::new(db, partition.clone())?
@@ -188,6 +213,10 @@ impl Runtime {
                     DurableEngine::recover(checkpoint, [graph.clone()], limits(), &mut adapter)?;
                 self.engines.insert(catalog.clone(), (partition, engine));
             }
+        }
+        let full = |(_, engine): &(Partition, DurableEngine)| graph_store::is_full(engine);
+        if shared.is_none() && self.engines.get(&catalog).is_some_and(full) {
+            catalog = graph_store::following(db, &owned_by, &artifacts)?;
         }
         let mut publish = |db: &Connection, request: &CommitRequest<'_>| {
             if let CommitIntent::Begin { authority, .. } = &request.intent {
@@ -212,7 +241,7 @@ impl Runtime {
             engine.apply(event, &mut adapter)?;
         } else {
             let partition = Partition {
-                owner: Owner::Workspace(workspace.into()),
+                owner: owned_by,
                 catalog: catalog.clone(),
             };
             let mut adapter = TransactionStore::new(
@@ -323,6 +352,23 @@ impl Runtime {
         capacity: Capacity,
         mut owner: impl FnMut(&Connection, &CommitRequest<'_>) -> Result<()>,
     ) -> Result<Progress> {
+        // A result that has just been taken over is looked at in the same breath.
+        loop {
+            if let Some(progress) = self.step(db, catalog, run, capacity, &mut owner)? {
+                return Ok(progress);
+            }
+        }
+    }
+
+    /// Nothing when a result has been taken over, which happens once for each.
+    fn step(
+        &mut self,
+        db: &mut Connection,
+        catalog: &str,
+        run: &str,
+        capacity: Capacity,
+        owner: &mut impl FnMut(&Connection, &CommitRequest<'_>) -> Result<()>,
+    ) -> Result<Option<Progress>> {
         let (partition, engine) = self.engines.get_mut(catalog).ok_or_else(fault)?;
         if graph_store::history_is_due(engine) {
             let mut adapter = TransactionStore::new(
@@ -337,7 +383,7 @@ impl Runtime {
         {
             let mut reader = graph_store::ReadStore::new(db, partition.clone())?;
             if let Some(values) = engine.read_outputs(run, &mut reader)? {
-                return Ok(Progress::Complete(values));
+                return Ok(Some(Progress::Complete(values)));
             }
         }
         if view
@@ -345,14 +391,14 @@ impl Runtime {
             .values()
             .any(|state| *state == Disposition::Unknown)
         {
-            return Ok(Progress::Unknown);
+            return Ok(Some(Progress::Unknown));
         }
         if view
             .nodes
             .values()
             .any(|state| *state == Disposition::Cancelled)
         {
-            return Ok(Progress::Cancelled);
+            return Ok(Some(Progress::Cancelled));
         }
         if let Some(cause) = view
             .attempts
@@ -366,7 +412,7 @@ impl Runtime {
                 }
             })
         {
-            return Ok(Progress::Failed(cause));
+            return Ok(Some(Progress::Failed(cause)));
         }
         let available = view.attempts.iter().find_map(|(node, attempts)| {
             attempts
@@ -379,10 +425,10 @@ impl Runtime {
                 db.transaction().map_err(storage)?,
                 partition.clone(),
                 limits().checkpoint.bytes,
-                &mut owner,
+                &mut *owner,
             );
             engine.adopt(run, &node, attempt, &mut adapter)?;
-            return Ok(Progress::Waiting);
+            return Ok(None);
         }
         if view
             .nodes
@@ -393,13 +439,13 @@ impl Runtime {
                 db.transaction().map_err(storage)?,
                 partition.clone(),
                 limits().checkpoint.bytes,
-                &mut owner,
+                &mut *owner,
             );
             engine.apply(Event::Advance(capacity), &mut adapter)?;
         }
         let view = engine.inspect(run)?;
         if capacity.provider == 0 && view.nodes.values().any(|state| *state == Disposition::Held) {
-            return Ok(Progress::Held);
+            return Ok(Some(Progress::Held));
         }
         let prepared = view.attempts.iter().find_map(|(node, attempts)| {
             attempts
@@ -416,13 +462,17 @@ impl Runtime {
             );
             return engine
                 .claim(run, &node, attempt, &mut adapter)
-                .map(Progress::Invoke);
+                .map(|invocation| Some(Progress::Invoke(invocation)));
         }
-        Ok(Progress::Waiting)
+        Ok(Some(Progress::Waiting))
     }
 }
 
 pub(crate) mod history;
+#[cfg(test)]
+mod many_runs_tests;
 #[cfg(any(test, feature = "workflow-capture"))]
 pub(crate) use history::inspection;
-pub use history::{execution_receipt, receipt, usage, usage_for_kind};
+#[cfg(test)]
+pub(crate) use history::usage_for_kind;
+pub use history::{execution_receipt, receipt, usage};

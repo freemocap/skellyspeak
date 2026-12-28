@@ -1,8 +1,7 @@
-import { expect, it } from 'vitest'
+import { expect,it } from 'vitest'
 import { skillDemo } from './skillDemo'
-import { createSkillCatalog, evidenceForSkill, skillIndex } from './skill-index'
-import { createMessageEvidenceSelector } from '../evidence/message-evidence'
-import { unreportedInput, type SkillSnapshot } from '../evidence/skills'
+import { createSkillCatalog,evidenceForSkill,skillIndex } from './skill-index'
+import { unreportedInput,type SkillSnapshot } from '../evidence/skills'
 
 function snapshot(size: number): SkillSnapshot {
   const value = structuredClone(skillDemo)
@@ -27,18 +26,4 @@ it('refuses evidence written by another catalog instead of hiding it', () => {
   const value = snapshot(1)
   value.records[0].catalog_version = 2
   expect(() => skillIndex(value)).toThrow('Evidence uses catalog 2')
-})
-it('indexes long histories once and retains unchanged message ranges across refreshes', () => {
-  const value = snapshot(10000)
-  const start = performance.now()
-  const index = skillIndex(value)
-  expect(skillIndex(value)).toBe(index)
-  const selectors = Array.from({ length: 100 }, () => createMessageEvidenceSelector())
-  const initial = selectors.map((select, i) => select(value, 'chat', i, value.records[i].source))
-  const changed = structuredClone(value)
-  changed.profile.choices.excluded_attempts = ['a-9999']
-  const next = selectors.map((select, i) => select(changed, 'chat', i, changed.records[i].source))
-  next.forEach((ranges, i) => expect(ranges).toBe(initial[i]))
-  expect(index.messages.get(JSON.stringify(['chat', 42]))).toHaveLength(1)
-  console.info(`Evidence indexing: 10,000 records, two snapshots, 100 mounted selectors: ${(performance.now() - start).toFixed(1)} ms`)
 })

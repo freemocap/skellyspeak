@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { I18nProvider, useI18n } from '../src/components/localization/i18n'
 import { UI_LOCALE_METADATA } from '../src/domain/localization'
-import { SkillList } from '../src/components/learning/SkillList'
 import { SkillOverview } from '../src/features/skills/overview/SkillOverview'
-import { RewardBadge } from '../src/features/conversation/progress/RewardBadge'
 import { Markdown } from '../src/components/reading/Markdown'
 import { skillDemo } from '../src/domain/learning/catalog/skillDemo'
 import '../src/styles/index.css'
@@ -13,14 +11,11 @@ const snapshot = structuredClone(skillDemo)
 snapshot.profile.skills.find(item => item.skill_id === 'referent')!.xp = 1234
 function Samples() {
   const tr = useI18n()
-  const [selected, select] = useState('referent')
-  const node = snapshot.catalog.find(item => item.id === selected)!
+  const node = snapshot.catalog.find(item => item.id === 'referent')!
   return <main className="skills-page" style={{ maxWidth: 920, margin: 'auto', padding: 24, height: 'auto', overflow: 'visible' }}>
     <h1>{tr('Skills')}</h1>
-    <SkillOverview node={node} snapshot={snapshot} />
-    <RewardBadge domainId="reference" label="Identify a referent" xp={1234} quote="Ese café está cerca de aquí." creditKind="stored" />
+    <SkillOverview node={node} snapshot={snapshot}>{null}</SkillOverview>
     <Markdown text={'[[Ese café]]'} onTerm={() => {}} />
-    <SkillList snapshot={snapshot} selected={selected} onSelect={select} />
   </main>
 }
 function Preview() {

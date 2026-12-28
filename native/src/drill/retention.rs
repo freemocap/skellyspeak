@@ -80,6 +80,7 @@ impl Store {
     /// Called after committed publication/settings changes and on startup. No
     /// provider work is repeated when cleanup fails; receipts/attempts stay saved.
     pub(crate) fn prune_drill_audio(&self) -> Result<()> {
+        let changes = self.connection.total_changes();
         let tx = self.connection.unchecked_transaction()?;
         mark(&tx)?;
         tx.commit()?;
@@ -95,7 +96,11 @@ impl Store {
                 [&id],
             )?;
         }
-        self.reclaim_drill_audio_pages()
+        // Usually nothing has gone, and this is called after everything that somebody says.
+        if self.connection.total_changes() != changes {
+            self.reclaim_drill_audio_pages()?;
+        }
+        Ok(())
     }
     pub(crate) fn reclaim_drill_audio_pages(&self) -> Result<()> {
         // This pragma yields once per reclaimed page; stepping only once leaves

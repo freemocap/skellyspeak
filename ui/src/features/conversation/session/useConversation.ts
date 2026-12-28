@@ -4,15 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChatSummary, Settings, StoredTurn } from '../../../types'
 import type { ConversationSnapshot, Snapshot } from '../../../generated/contracts'
 import { conversationTurns } from '../../../domain/conversation/conversation-view'
+import { keepList, keepSame } from '../../../domain/conversation/keep-same'
 import { replyState } from '../../../domain/conversation/reply-state'
-import { executeAction, nativeError, readWorkspace, selectedConversation } from '../../../platform/ipc/workspace'
+import { currentWorkspace, executeAction, executeFor, knownWorkspace, nativeError, readWorkspace, selectedConversation } from '../../../platform/ipc/workspace'
 import { unreportedInput, type InputEvidence } from '../../../domain/learning/evidence/skills'
 import { learnedSince } from '../../../domain/learning/evidence/learned-since'
 import { reportFault } from '../../../platform/diagnostics/faults'
 import { useConversationSnapshot } from './useConversationSnapshot'
 
-/** How often a message is tried when the chat keeps changing under it. */
-const SEND_ATTEMPTS = 4
+/** What was learned comes in steps. It is read once, when none has come for so long. */
+const LEARNED_REST_MS = 700
 
 export type Turn = StoredTurn & { pendingText: string }
 interface Options {
@@ -29,13 +30,22 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
   const [openingFailed, setOpeningFailed] = useState(false)
   const observation = useConversationSnapshot(currentChatId, active)
   const { snapshot } = observation
-  const turns = useMemo(() => snapshot ? conversationTurns(snapshot).map(t => ({ ...t, pendingText: '' })) : [], [snapshot?.messages, snapshot?.turns, snapshot?.connection])
+  const shownTurns = useRef<Turn[]>([])
+  const turns = useMemo(() => {
+    const before = new Map(shownTurns.current.map(turn => [turn.turnId, turn]))
+    return keepList(shownTurns.current, snapshot ? conversationTurns(snapshot).map(turn => keepSame(before.get(turn.turnId), { ...turn, pendingText: '' })) : [])
+  }, [snapshot?.messages, snapshot?.turns, snapshot?.connection])
+  shownTurns.current = turns
   const seen = useRef<ConversationSnapshot | null>(null)
+  const learned = useRef(false)
   useEffect(() => {
     if (!snapshot) return
-    const before = seen.current
+    learned.current ||= learnedSince(seen.current, snapshot)
     seen.current = snapshot
-    if (learnedSince(before, snapshot)) useSkillEvidenceStore.getState().reload()
+    // As long as somebody waits for an answer the core has better things to do than to go through all that is known.
+    if (!learned.current || snapshot.turns.some(turn => turn.state === 'pending')) return
+    const timer = setTimeout(() => { learned.current = false; useSkillEvidenceStore.getState().reload() }, LEARNED_REST_MS)
+    return () => clearTimeout(timer)
   }, [snapshot])
   const turnsRef = useRef<Turn[]>([])
   turnsRef.current = turns
@@ -47,8 +57,8 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
   const target = settings?.target_language
   const native = settings?.native_language
 
-  const refresh = useCallback(async () => {
-    const directory = await readWorkspace()
+  const refresh = useCallback(async (read = currentWorkspace) => {
+    const directory = await read()
     directoryRef.current = directory
     setChats(directory.conversations.filter(c => !c.archived && (!target || c.languageId === target))
       .sort((a, b) => b.lastUsed - a.lastUsed)
@@ -83,10 +93,13 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
   }, [target, native, refresh])
 
   const openChat = useCallback(async (id: string) => {
-    const directory = await refresh()
-    const conversation = directory.conversations.find(c => c.id === id && !c.archived)
+    // Somebody met before is opened by what is known of them. The list of all the others is read when they are there.
+    const here = (directory: Snapshot | null) => directory?.conversations.find(c => c.id === id && !c.archived)
+    const known = knownWorkspace(), met = here(known)
+    const directory = met ? known! : await refresh(readWorkspace), conversation = met ?? here(directory)
     if (!conversation) throw new Error('Conversation is unavailable.')
     await executeAction(directory, { kind: 'openConversation', conversationId: id })
+    if (met) void refresh().catch(error => reportFault('Loading conversations', nativeError(error)))
     resetRef.current()
     chatIdRef.current = { id, target: conversation.languageId, native: conversation.settings.explanationLanguage }
     setCurrentChatId(id)
@@ -97,7 +110,7 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
     if (actionPending.current) return
     actionPending.current = true
     try {
-      const directory = await refresh()
+      const directory = await refresh(readWorkspace)
       const owner = directory.conversations.find(c => c.id === chatIdRef.current?.id)
       const receipt = await executeAction(directory, owner
         ? { kind: 'createConversation', contactId: owner.contactId, title: 'Conversation' }
@@ -114,7 +127,7 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
     actionPending.current = true
     const owner = chatIdRef.current
     try {
-      const directory = await refresh()
+      const directory = await refresh(readWorkspace)
       if (!owner || chatIdRef.current?.id !== owner.id) throw new Error('The conversation changed before starting.')
       const conversation = directory.conversations.find(c => c.id === owner.id)
       if (!conversation) throw new Error('Conversation is unavailable.')
@@ -129,7 +142,7 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
     actionPending.current = true
     const owner = chatIdRef.current
     try {
-      const directory = await refresh()
+      const directory = await refresh(readWorkspace)
       if (!owner || chatIdRef.current?.id !== owner.id) throw new Error('The conversation changed before starting.')
       const receipt = await executeAction(directory, { kind: 'startSkillConversation', sourceConversationId: owner.id, language, variety, skillId, subskillId, expectedRevision: directory.revision })
       if (chatIdRef.current?.id === owner.id) await openChat(receipt.entityId)
@@ -142,7 +155,7 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
     actionPending.current = true
     const owner = chatIdRef.current
     try {
-      const directory = await refresh()
+      const directory = await refresh(readWorkspace)
       if (!owner || chatIdRef.current?.id !== owner.id) throw new Error('The conversation changed before continuing.')
       const conversation = directory.conversations.find(c => c.id === owner.id)
       if (!conversation) throw new Error('Conversation is unavailable.')
@@ -157,7 +170,7 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
   }, [openChat, refresh])
 
   const removeChat = useCallback(async (id: string) => {
-    const directory = await refresh()
+    const directory = await refresh(readWorkspace)
     const conversation = directory.conversations.find(c => c.id === id)
     if (!conversation) throw new Error('Conversation is unavailable.')
     await executeAction(directory, { kind: 'deleteConversation', conversationId: id, expectedRevision: conversation.revision })
@@ -175,19 +188,7 @@ export function useConversation({ settings, setHistoryOpen, resetView, active = 
     const owner = chatIdRef.current
     if (!owner) throw new Error('No conversation is open.')
     if (expectedConversationId !== undefined && owner.id !== expectedConversationId) throw new Error('The conversation changed before sending.')
-    for (let attempt = 1; ; attempt += 1) {
-      const directory = await readWorkspace()
-      const conversation = directory.conversations.find(c => c.id === owner.id)
-      if (!conversation) throw new Error('Conversation is unavailable.')
-      try {
-        return await executeAction(directory, { kind: 'sendMessage', conversationId: owner.id, expectedRevision: conversation.revision, text, input })
-      } catch (error) {
-        // Word meanings and feedback are filed while the learner writes. One of them
-        // arriving between the read and the send refuses the message before anything is
-        // recorded. It overwrites nothing, so it can go again on top of what arrived.
-        if ((error as { code?: string } | null)?.code !== 'conflict' || attempt === SEND_ATTEMPTS) throw error
-      }
-    }
+    return executeFor(owner.id, expectedRevision => ({ kind: 'sendMessage', conversationId: owner.id, expectedRevision, text, input }))
   }, [])
 
   return { ...observation, turns, turnsRef, chats, currentChatId, openingFailed, chatIdRef, openChat, startNew, startFromPhrase, startFromSkill, runGuideAction, removeChat, sendMessage,

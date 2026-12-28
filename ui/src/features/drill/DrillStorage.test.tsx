@@ -38,7 +38,7 @@ it('refuses to send a limit that is not a whole number in range', async () => {
   open()
   await waitFor(() => expect(field()).toHaveValue(500))
   fireEvent.change(field(), { target: { value: '12.5' } })
-  expect(await screen.findByRole('alert')).toHaveTextContent('whole number of megabytes')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Megabytes: 0 to 100,000')
   expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled()
   fireEvent.change(field(), { target: { value: '100001' } })
   expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled()

@@ -40,7 +40,7 @@ infrastructure.
 | --- | --- |
 | `app/` | `shell/`, `windows/`, `navigation/`, `shortcuts/`; startup and composition remain at the root |
 | `features/conversation/` | `session/`, `messages/`, `composer/`, `reading/`, `coaching/`, `partners/`, `progress/`, `speech/`; composed by `ConversationPage.tsx` |
-| `features/world/` | The home screen: `globe/`, `town/` and the pixel-art `art/` they are drawn with; `WorldPage.tsx` moves between them and `VisitStrip.tsx` sits over a villager's chat |
+| `features/world/` | The home screen: `beginning/`, `overland/` (the globe and the map), `town/`, `pace/` (how hard talks are: the sign and the page about it) and the pixel-art `art/` they are drawn with; `WorldPage.tsx` moves between them and `VisitStrip.tsx` sits over a villager's chat |
 | `features/drill/` | Manual phrase/attempt composition, session/visit lifecycle and recording storage controls; uses shared reading components and `platform/audio/` |
 | `features/skills/` | `overview/`, `evidence/`, `learner/`; composed by `SkillsPage.tsx` |
 | `features/settings/` | `access/`, `appearance/`, `language/`, `workspace/`; composed by the settings dialog/modal |
@@ -76,11 +76,13 @@ components is separate work. `src/vite-env.d.ts` provides frontend type declarat
 
 ## Globe and village
 
-`domain/world/` decides where things stand, outside and in people's rooms, and where
-thorns grow, how people walk, where the coast and the sun are, and what a price is. `features/world/art/` paints sprites into plain
+`domain/world/` decides where things stand, outside and in people's rooms, where
+brambles grow, how people walk, where the coast, the sun and the planets are, and what a price is. `features/world/art/` paints sprites into plain
 arrays from a region's authored look; it touches no canvas, so it is tested
-directly. `globe/engine.ts` and `town/engine.ts` own their canvas and animation
-frame and stop while the page is hidden. React owns everything that is text or a
+directly. `beginning/cosmos.ts`, `overland/engine.ts` and `town/engine.ts` own their
+canvas and animation frame and stop while the page is hidden. On the map nothing pops up and nothing jumps:
+`overland/presence.ts` says which places are on the screen and how much of each, and `overland/motion.ts` how
+things come and how the zoom glides. React owns everything that is text or a
 button. Rust decides what is paid and charged; `state/world/world.ts` holds its
 latest snapshot and drops an answer that a later one has overtaken.
 
@@ -88,6 +90,23 @@ Entering a village makes its language the practised one
 (`state/settings/practised-language.ts`). Choosing a language while the world is
 on screen goes to where it is spoken (`features/world/useLanguageChoice.ts`).
 Returning from Chat changes neither, so an open conversation stays open.
+
+Brambles are in nobody's way who is a skeleton: `Overgrown.roam` is the village as the
+learner walks it and `Overgrown.map` as everybody else does, and on the map one walks and
+rows anywhere. They stay where they are, and both scenes cut an X-ray hole into them
+around the learner. A press on the map sends Skelly there and never moves the camera instead:
+`overland/journey.ts` is the whole of his way, with the land and the water that are drawn
+there, and `overland/traveller.ts` draws him on it, on foot and in his boat. The languages of
+the map (`domain/world/languages.json`) are written by `node ui/tools/survey-languages.ts`.
+
+Whatever is drawn here is light. A scene gives its memory back the moment it goes (`letGo()` in `art/canvas.ts`), because
+the browser keeps a canvas for as long as it likes, and every cache has a bound. Sprites stay in ordinary memory
+(`drawing()`): only the canvas of the scene lies on the graphics chip, so a village is there again by itself when the chip
+starts anew. No canvas has more pixels than its art needs (`sharpness()` on the map, `grainOf()` in a village), and pages of
+the map are numbers into a palette. Everything large says its name and its bytes with `countsFor()`
+(`platform/diagnostics/resources.ts`), which go into the log. `npm run memory:check` walks from the globe into a village and
+back and holds all of it to a budget. `content/world/tongues.yaml` is turned into `domain/world/tongues.json` by
+`node ui/tools/survey-tongues.ts`; the interface brings no YAML library.
 
 Colors for pixel art live in `art/palette.ts`, because a canvas cannot read
 stylesheet tokens per pixel. Panels and controls around the scenes use tokens as
@@ -102,7 +121,9 @@ everywhere else. See the
 `state/settings/answer-ways.ts`. Lines to pick and words to build with come with the partner's message. They are
 asked for once, while somebody answers in one of these ways (`useAnswerLines.ts`). `BuildLine.tsx` is the line being built,
 with the forms of its chosen word (`WordForms.tsx`) and all the words under it (`WordTray.tsx`); what becomes of them is
-decided in `domain/conversation/building.ts`, which knows no language.
+decided in `domain/conversation/building.ts`, which knows no language. A line to pick is a `TargetMessage` in its smallest
+form, with the tools of any message (`components/reading/MessageToSay.tsx`), and so is the line to read aloud above the
+recorder. The ideas are many short lines side by side, each in one row (`components/reading/LineToSay.tsx`).
 
 `features/conversation/composer/TurnReplyHelp.tsx` binds the automatic brief and
 explicit grammar/suggestion requests to their accepted partner message. The
@@ -149,6 +170,26 @@ persistence, without generating again. Closing during generation cancels ownersh
 and prevents a late result from creating a partner; closing is blocked while the
 creation request is saving. Existing partner edits retain their autosave behavior.
 
+## Requests, memory and time
+
+The core answers one request after the other, so a request that nobody needs holds up the ones that somebody waits for.
+
+- What has been read stays true until something is written (`platform/ipc/changes.ts`). `getSettings()` and
+  `currentWorkspace()` read again only then, or when a conversation reports a newer revision. `readWorkspace()` always
+  reads; use it right before a command that is checked against the whole workspace.
+- What is checked against one conversation goes through `executeFor`: at once by what is known, and again on a fresh read
+  when the core refuses it.
+- A talk moves on some forty times over one message. `whenQuiet` waits for the end of it, and nothing is read while an
+  answer is on its way. `keepSame` gives back what has not changed, so that a message is drawn again only for a reason of
+  its own.
+- What is pressed shows at once (`useSettingsStore.update`), before anything is saved.
+- `app/shell/dialogs.tsx` holds what the first picture does not need. The app reads one interface language.
+
+No request has a record of its own unless it fails. Once a minute, if anything has happened, one record
+`interface_resources` says for each command how often, how long and about how much, and the memory, long tasks and pictures
+per second of the interface. Whatever holds memory, a cache or a canvas, says so with
+`countsFor(name, () => bytes)` from `platform/diagnostics/resources.ts`, and takes it back with what that returns.
+
 ## Commands
 
 From the repository root, `npm ci` installs the UI workspace and development tools.
@@ -163,7 +204,7 @@ under root `tools/` because they resolve references across layers.
 Run `npm run previews:check` from the repository root to type-check all design
 previews against current production components. The conversation preview is at
 `/tools/conversation-preview.html`; its sample controls do not perform native
-operations or AI requests. `/tools/world-preview.html` shows the globe and
+operations or AI requests. `/tools/world-preview.html` shows the map and
 villages on bundled content, and `/tools/app-preview.html` runs the whole app on an
 in-memory workspace; the first lines of each `.tsx` list their query options.
 
@@ -227,6 +268,65 @@ from this package and must follow it, never lead it:
 - `npm run design-system:check` fails when a generated file is stale. A new shared
   component gets an entry in `previews.tsx` and a `components/<Name>/README.md`.
 
+## Space
+
+A screen belongs to what somebody came for. In a talk that is what the two of them say, and everything around it is as
+thin as it can be. Before something is added to a screen, ask in this order: can it stay out; does a sign with a name do;
+is there room in a row that is there already; can it wait behind one press?
+
+| Need | Use |
+| --- | --- |
+| A header, or a bar of controls | One thin row: `.one-row` ([rows.css](src/styles/components/rows.css)), as high as `--row` (36px, 44px for a finger). It never wraps, at any width and in any language. |
+| Too little room in it | The name gives way with an ellipsis (a heading, or `.row-name`), a list scrolls sideways (`.row-scroll`), and the owner leaves something out with a container query. |
+| A key in such a row | `.row-key`: a sign with its name in `aria-label` and `title`, at most one word beside it. |
+| Something that is on or off | `.lit-switch`: a pill that lights up, with its own name on it. |
+| Explanations and lists of facts | `.folds`: closed, one open at a time. Nothing that somebody can do without stands open. |
+| A setting | The name and the control beside each other, one row for each subject, and no sentence under it. |
+| A panel to work in, whichever it is | It can be resized. `Resizable` ([Resizable.tsx](src/components/layout/Resizable.tsx)) is dragged higher and lower at its top edge and keeps the height under an `id` of its own, so every way to answer has its own, and the ideas above it as well. All of it goes to what somebody works with there: the picture, the field, the words, the lines. Until it is dragged it has a height that is comfortable to work in, not the least one. |
+| Speaking | The picture of what is said, the waveform over the spectrogram, has the whole face of the recorder (`VoicePanel.tsx`): 112px, or 96px on a phone, at rest as well as while it records, and never under 88px by itself. Nothing is ever put in its place. It goes as soon as the message is on its way, and only the arrow to the microphone is there again. |
+| Writing, building or picking an answer | The answer in the recorder's place and with its measures, and one row of `controls` under it (`AnswerPanel.tsx`), so that nothing jumps from one way to the other. The messages have the rest, and never less than the last thing that was said. |
+| Many things of several kinds | Every kind has rows of its own behind its name, with a line between them (`WordTray.tsx`). Where there is less than 540px, the names are tabs. A name never stands among the things. |
+| A list that scrolls in such a panel | `.whole-rows` with `useWholeRows`: a row is there as a whole or not at all, it scrolls from row to row, and a sign under it says when there are more. |
+| Suggestions, and any help that not everybody wants | Closed, behind a key with a name in the row of controls (`IdeasKey.tsx`). Opened, they lie above the answer, over the room of the messages. |
+| Something that failed | `ErrorDetails` with what could not be done as its `label` ("Couldn't load the words"), and with what was recorded as its `cause`, so that it can say why. Retry stands beside it. |
+| A phone | The same rows. The names go under the signs or away; no row is split in two. On a desktop they stay beside the signs: hiding them there wins little room and makes them hard to find. |
+
+`npm run rows:check` holds every `<header>` and everything named `-head`, `-heading` or `-toolbar` to one row, and finds
+styles that would take a row apart. It is part of `check:fast`. `npm run space:check` opens the real app on a phone and
+on a desktop, in English, German and Arabic, walks through 24 screens, and measures rows that are too narrow, buttons
+that are covered, words that are broken in two, text that goes over the edge of its box, words and lines in an answer that
+are cut through or lie over one another, lines of different sizes, the words on each screen and how much of a talk its
+messages have ([budgets.ts](tools/space/budgets.ts)). It takes under a minute and needs an installed
+Chrome, Edge or Chromium. Run it after a change to anything that can be seen; `-- --pictures DIR` keeps
+the pictures. A budget may get smaller. It grows only when somebody has agreed to it.
+
+## Words
+
+People take in about a fifth of the words on a page, and half the words made a site 58 % more usable
+([the note](../docs/notes/town-game-transition/20-less-on-the-screen.md)). So the best text is the one that is not there:
+
+1. Leave out what the screen shows already, what somebody did a moment ago, and how good the app is.
+2. Name the thing: "Loading its forms…", "No free credits left today", "All runs of the app".
+3. One fact in a line. Two facts are two lines, or one too many.
+4. Say what somebody can do. Then stop.
+
+| Where a text stands | Words at most |
+| --- | --- |
+| A label: a button, a heading, a tab, a choice | 6 |
+| A tip | 9 |
+| A note under something, or running text | 12 |
+| Only read aloud | 14 |
+
+Some ways of writing give away that nobody read the text again. These are not used, in no language: "not X but Y"; dashes
+and semicolons between sentences; a place hung on at the end, as in "These numbers, on GitHub"; a tail with "making" or
+"helping"; things that "let you" or "help you"; "somebody" where it is known who; "Here's"; "Oops", "please" and "sorry";
+praise and exclamation marks; "journey", "unlock", "discover", "seamless"; "really", "simply", "just". The list with the
+reason for each is `TELLTALES` in [plain-words.ts](tools/localization/plain-words.ts).
+
+`npm run words:check` counts and looks for them, and is part of `check:fast`. A text that has to be longer goes into
+`ALLOWED` there with its reason, and has to leave again when it is not needed. Skelly's story is the only text that talks as
+it likes.
+
 ## Shared style vocabulary
 
 The reviewed explorer is in `docs/notes/style-guide/`. The real-component fixture
@@ -282,8 +382,7 @@ avoid identical declarations in the base and variant.
 
 - Conversation owns `coaching-dock.css`, `explanations.css`, `coach.css` and
   `start.css` for conversation choices and the prompt creator; shared compact actions live in component styles.
-- `progress-map.css`, `progress-report.css` and `reward-presentation.css`
-  separate maps, numeric reports and reward presentation.
+- `progress-report.css` and `reward-presentation.css` separate numeric reports and reward presentation.
 - `features/skills/{learner-model,evidence}.css` owns learner tables and evidence.
 - `features/conversation/speech-inspection.css` owns audio timeline inspection.
 - Shared error details, YAML viewing and `inspection-action` controls live in
@@ -299,21 +398,18 @@ learning meaning remain separate from general surface depth.
 ### Settings and Skills composition
 
 Settings styles separate `settings.css` (shell/navigation/scrolling/footer),
-`access.css`, `audio.css`, `reset.css`, `forms.css` and `appearance.css`.
+`access.css`, `audio.css`, `reset.css`, `forms.css`, `usage.css` (storage, memory, response times) and `appearance.css`.
 Joined route tabs and destructive reset confirmation are intentional variants.
 Mobile shell rules own footer/scroll geometry; form rules own control spacing.
 
-Skills styles separate `skills.css` (page, toolbar and list), `graph.css`
-(nodes and scoped React Flow overrides), `inspector.css` and `review.css`.
+Skills styles separate `skills.css` (page, toolbar and list), `inspector.css` and `review.css`.
 Evidence and learner-model styles keep their existing feature owners.
-The review inspector's recessed well remains distinct from the graph sheet.
 Page-level font inheritance has low specificity so explicit control roles win.
 
 ### Style review tools
 
 With `npm run dev` running, open `/tools/style-preview.html` for shared app
-components or `/tools/detail-style-preview.html` for language and reward details.
-Both use production CSS and sample data; they do not save workspace settings.
+components. It uses production CSS and sample data and does not save workspace settings.
 Experimental choices are labeled and scoped to the preview. Keep review-only
 layout and controls under `ui/tools/`, and record decisions in `docs/notes/`.
 

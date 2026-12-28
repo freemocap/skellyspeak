@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-cantonese-2026-12-26
+language: bengali
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: >-
+      你要知一間舖幾點開。`কটায়` 問幾點鐘，擺喺動詞前面。
+    examples:
+      - text: "দোকানটা কটায় খোলে?"
+        meaning: >-
+          間舖幾點開？ `দোকানটা` 係間舖，`কটায়` 係幾點，`খোলে` 係開；次序同普通句子一樣。
+        note: >-
+          試問佢幾點閂。答案：`দোকানটা কটায় বন্ধ হয়?` `দোকানটা কি খোলা?` 係問開咗未。
+  - subskill_id: answering_information
+    explanation: >-
+      有人問間舖幾點開。淨係答時間就夠：數字加 `-টায়` 就係幾點鐘。
+    examples:
+      - text: "আটটায়।"
+        meaning: >-
+          八點。 `আট` 係八，`-টায়` 係嗰個鐘數；問題已經講咗係間舖開門。
+        note: >-
+          試答九點。答案：`নয়টায়।` `আট ঘণ্টা` 係八個鐘頭咁長，答唔到呢條問題。
+  - subskill_id: checking_facts
+    explanation: >-
+      你以為間舖八點開，想確認下。當普通句子講，後面加 `তাই না?`。
+    examples:
+      - text: "দোকানটা আটটায় খোলে, তাই না?"
+        meaning: >-
+          間舖八點開，係咪？ `তাই না?` 係「唔係咩」，請對方確認。
+        note: >-
+          試確認係咪九點開。答案：`দোকানটা নয়টায় খোলে, তাই না?` `দোকানটা কটায় খোলে?` 係問你唔知嘅時間。
+  - subskill_id: useful_detail
+    explanation: >-
+      訪客見到幾道門，要搵啱嗰道。`পেছনের` 揀出後面嗰道，顏色幫手認。
+    examples:
+      - text: "পেছনের দরজাটা নীল।"
+        meaning: >-
+          後面嗰道門係藍色嘅。 `পেছনের` 係後面嘅，`দরজাটা` 係道門，`নীল` 係藍色。
+        note: >-
+          試指出後面有道紅色門。答案：`পেছনের দরজাটা লাল।` `দরজাটা নীল` 冇講係邊道門。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching in Cantonese with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

@@ -30,8 +30,8 @@ export function CoachIntentTip({ conversationId, configuration }: { conversation
     return () => { current = false }
   }, [open, conversationId, key])
   return <InfoTip onOpenChange={setOpen}>
-    {tr('Choose from recorded experience and retry effort, not correctness.')}
-    <br />{tr('Explore uses skills with little recorded experience. Continue practicing uses skills with retry effort. Coach’s choice mixes both.')}
+    {tr('Chosen from what you have used and retried')}
+    <br />{tr('Explore: skills you rarely use. Continue: skills you retried. Coach’s choice: both.')}
     {open && !choices && <span role="status">{tr('Updating preview…')}</span>}
     {choices?.map(({ mode, focus, error }) => <span key={mode}>
       <br /><strong>{tr(labels[mode])}</strong>{': '}

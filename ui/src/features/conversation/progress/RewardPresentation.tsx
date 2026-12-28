@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { RewardInspectionContext } from './RewardInspectionContext'
 import { XpArrivalContext, type XpArrival } from './XpArrivalContext'
 import { SkillEvidenceContext } from '../../../state/learning/useSkillEvidence'
@@ -7,6 +7,7 @@ import type { MessageEvidence } from '../../../domain/learning/evidence/message-
 
 export const XP_PAYOUT_STEP_MS = 120
 export const XP_PAYOUT_LIFETIME_MS = 650
+const NOTHING: XpArrival[] = []
 
 /** Saved awards pay out at their message counter without holding up conversation. */
 export function RewardPresentationProvider({ children, chatId, active, enabled }: { children: ReactNode; chatId: string | null; active: boolean; enabled: boolean }) {
@@ -49,8 +50,10 @@ export function RewardPresentationProvider({ children, chatId, active, enabled }
       }
     }
   }, [enabled, active])
-  const shown = active && enabled ? arrivals : []
-  return <RewardInspectionContext value={{ enabled, arrive, beginClaim, presenting: enabled && (arrivals.length > 0 || pendingClaims > 0) }}>
-    <XpArrivalContext value={{ arrivals: shown }}>{children}</XpArrivalContext>
+  const shown = active && enabled && arrivals.length > 0 ? arrivals : NOTHING, presenting = enabled && (arrivals.length > 0 || pendingClaims > 0)
+  const inspection = useMemo(() => ({ enabled, arrive, beginClaim, presenting }), [enabled, arrive, beginClaim, presenting])
+  const payout = useMemo(() => ({ arrivals: shown }), [shown])
+  return <RewardInspectionContext value={inspection}>
+    <XpArrivalContext value={payout}>{children}</XpArrivalContext>
   </RewardInspectionContext>
 }

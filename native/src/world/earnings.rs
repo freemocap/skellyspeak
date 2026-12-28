@@ -5,7 +5,7 @@
 //! The ledger allows one entry per source and reason, so settling is safe to repeat and does not
 //! depend on which screen was open. Its `reason` is one of a few broad words that the workspace
 //! format fixes; `kind` in the details says exactly what an entry was for.
-use super::{deeds, thorns, visits, wishes};
+use super::{deeds, pace, thorns, visits, wishes};
 use crate::configuration::Registry;
 use crate::learning::coaching::AnswerWay;
 use crate::model::{Difficulty, Result};
@@ -156,7 +156,11 @@ fn settle_visits(db: &Connection, learner: &str, config: &Registry) -> Result<()
         if !visits::finished(db, config, conversation, role, *replies)? {
             continue;
         }
-        let level: Difficulty = serde_json::from_value(level.as_str().into())?;
+        // A talk that got easier on the way pays for the hardest part of it.
+        let level: Difficulty = match pace::best_of(db, conversation)? {
+            Some(best) => best,
+            None => serde_json::from_value(level.as_str().into())?,
+        };
         let paid = record(
             db,
             learner,

@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-cantonese-2026-12-26
+language: bengali
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      你想人將本書擺喺一個位。`রাখুন` 尾嘅 `-উন` 係有禮貌噉請求，`এখানে` 講擺喺邊。
+    examples:
+      - text: "বইটা এখানে রাখুন।"
+        meaning: >-
+          唔該將本書擺喺度。 `বইটা` 係本書，`এখানে` 係呢度，`রাখুন` 請對方放低；動詞本身已經有禮貌，唔使另外講「唔該」。
+        note: >-
+          試請人將本書擺去嗰邊。答案：`বইটা ওখানে রাখুন।` `বইটা এখানে আছে` 淨係講本書喺邊。
+  - subskill_id: offers_invitations
+    explanation: >-
+      有人做緊一件吃力嘅事。`আমি কি … করব?` 將你自己會做嘅事變成問題，由對方決定受唔受。
+    examples:
+      - text: "আমি কি আপনাকে সাহায্য করব?"
+        meaning: >-
+          使唔使我幫你？ `আপনাকে` 係有禮貌嘅「你」，`সাহায্য করব` 係會幫手；細細個 `কি` 令成句變成問句。
+        note: >-
+          試改成話幫手攞茶嚟。答案：`আমি কি চা নিয়ে আসব?` `আমাকে সাহায্য করুন` 就係叫對方幫你。
+  - subskill_id: suggestions
+    explanation: >-
+      大家企咗好耐。`চলুন` 開頭向所有人提議，`বসি` 係我哋坐，連講嘢嗰個都計埋。
+    examples:
+      - text: "চলুন, একটু বসি।"
+        meaning: >-
+          不如坐一陣啦。 `একটু` 講時間好短；喺 `চলুন` 後面，`বসি` 係提議，唔係習慣。
+        note: >-
+          試提議行一陣。答案：`চলুন, একটু হাঁটি।` `আমরা রোজ বসি` 係講你哋日日都做嘅事。
+  - subskill_id: commitments
+    explanation: >-
+      大家安排緊，你話飛由你負責。`আসব` 尾嘅 `-ব` 講將來，喺呢個情境就係應承。
+    examples:
+      - text: "আমি টিকিট নিয়ে আসব।"
+        meaning: >-
+          飛我會帶嚟。 `নিয়ে আসব` 係攞咗過嚟，即係帶嚟；男人女人講都一樣。
+        note: >-
+          試改成負責食物。答案：`আমি খাবার নিয়ে আসব।` `টিকিট হয়তো পাওয়া যাবে` 淨係估會買到飛。
+  - subskill_id: accepting_declining
+    explanation: >-
+      有人約你今日，但係你去唔到。`মাফ করবেন` 令回答婉轉啲，`নেই` 講冇時間。
+    examples:
+      - text: "মাফ করবেন, আজ আমার সময় নেই।"
+        meaning: >-
+          唔好意思，今日我冇時間。 `আজ` 講明係今日；`নেই` 係 `আছে` 嘅相反。人哋邀請之後噉講，就係推辭。
+        note: >-
+          試用好忙嚟推辭。答案：`মাফ করবেন, আজ আমি ব্যস্ত।` `হ্যাঁ, অবশ্যই` 就係答應。
+  - subskill_id: negotiating_plans
+    explanation: >-
+      有人提議星期二，但係星期三好啲。日子後面嘅 `না` 推卻嗰日，`দেখা করি` 提議另一日見。
+    examples:
+      - text: "মঙ্গলবার না, বুধবার দেখা করি।"
+        meaning: >-
+          星期二唔得，星期三見啦。 日子前後唔使加「喺」；喺呢度 `দেখা করি` 係提議。
+        note: >-
+          試改成提議星期四。答案：`মঙ্গলবার না, বৃহস্পতিবার দেখা করি।` `আমরা প্রতি বুধবার দেখা করি` 係講習慣。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching in Cantonese with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

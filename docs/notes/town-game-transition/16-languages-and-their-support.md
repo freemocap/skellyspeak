@@ -84,6 +84,10 @@ any. The model may have met the sentences before, the listed languages just as w
   chosen begins by typing.
 - **The lists of voices are the official ones** (finding 1 below). Irish is read aloud by Eleven v4 Turbo now, which lists it, and no longer by v3.
 
+- **The page of a language shows only what the makers publish,** since 2026-12-27, with an **i** right beside each figure that leads to the maker's page. Where nobody publishes
+  anything it says "Not listed". Before that it showed the share of our own test wherever no maker lists a language, for up to 124 of them and out of 5 to 42 sentences: for Aymara 31 %
+  out of 8, with a link to our own repository. That is no source. The test still helps to decide what is open in the app, and nothing more.
+
 ## What this shows about the app today
 
 | | Finding | What to do |

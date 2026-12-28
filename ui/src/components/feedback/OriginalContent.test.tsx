@@ -22,7 +22,7 @@ it('does not show another source after an out-of-order response', async () => {
   api.listOriginalContent.mockReturnValueOnce(new Promise(resolve => { finish = resolve })).mockResolvedValueOnce([])
   const view = render(<OriginalContent playback={{ rate: 1, volume: 0 }} source={{ recording: 'old' }} />)
   view.rerender(<OriginalContent playback={{ rate: 1, volume: 0 }} source={{ recording: 'new' }} />)
-  await screen.findByText('No original transport content was retained for this source.')
+  await screen.findByText('Nothing was kept.')
   await act(async () => finish([record]))
   expect(api.readOriginalContent).not.toHaveBeenCalled()
 })

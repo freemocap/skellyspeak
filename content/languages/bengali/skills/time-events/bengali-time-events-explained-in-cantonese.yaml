@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bengali-teaching-cantonese-2026-12-26
+language: bengali
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: >-
+      有人等緊茶，你講你做緊乜。尾巴 `-চ্ছি` 表示呢刻做緊。
+    examples:
+      - text: "আমি এখন চা বানাচ্ছি।"
+        meaning: >-
+          我而家沖緊茶。 `এখন` 係而家，`বানাচ্ছি` 係整緊；男人女人講都一樣。
+        note: >-
+          試講第二個人沖緊茶。答案：`ও এখন চা বানাচ্ছে।` `আমি চা বানাই` 係講習慣。
+  - subskill_id: past_events
+    explanation: >-
+      你講尋日煮咗乜。`গতকাল` 係尋日，`করেছি` 係已經做咗。
+    examples:
+      - text: "আমি গতকাল খিচুড়ি রান্না করেছি।"
+        meaning: >-
+          我尋日煮咗 khichuri（扁豆燴飯）。 `রান্না করেছি` 係煮咗；睇動詞睇唔出係男定女講。
+        note: >-
+          試講你尋日沖咗茶。答案：`আমি গতকাল চা বানিয়েছি।` 淨係一個 `কাল` 可以係尋日或者聽日，所以要靠動詞分。
+  - subskill_id: future_events
+    explanation: >-
+      你約定聽日去探人。呢度 `কাল` 係聽日，因為 `আসব` 講將來。
+    examples:
+      - text: "আমি কাল আসব।"
+        meaning: >-
+          我聽日嚟。 尾巴 `-ব` 代表仲未發生嘅事。
+        note: >-
+          試改成後日嚟。答案：`আমি পরশু আসব।` `আমি কাল এসেছি` 係話你尋日嚟咗。
+  - subskill_id: duration_frequency
+    explanation: >-
+      有人問你係咪仲睇緊書。時間後面嘅 `ধরে` 表示已經做咗咁耐。
+    examples:
+      - text: "আমি দুই ঘণ্টা ধরে পড়ছি।"
+        meaning: >-
+          我睇咗兩個鐘頭書，而家仲睇緊。 `দুই ঘণ্টা ধরে` 係到而家為止兩個鐘，`পড়ছি` 講仲繼續緊。
+        note: >-
+          試講已經三個鐘。答案：`আমি তিন ঘণ্টা ধরে পড়ছি।` `আমি দুই ঘণ্টা পড়েছি` 係話已經睇完。
+  - subskill_id: event_sequence
+    explanation: >-
+      你解釋點樣煮嘢。`আগে` 帶出第一步，`তারপর` 帶出下一步。
+    examples:
+      - text: "আগে চাল ধুয়ে নিন, তারপর পানি দিন।"
+        meaning: >-
+          先洗米，跟住加水。 `ধুয়ে নিন` 同 `দিন` 都係有禮貌嘅指示；喺印度，水係講 `জল`。
+        note: >-
+          試將米改做扁豆。答案：`আগে ডাল ধুয়ে নিন, তারপর পানি দিন।` 次序照舊。
+  - subskill_id: event_phase
+    explanation: >-
+      你睇完一本書。`শেষ করেছি` 講已經冇剩。
+    examples:
+      - text: "আমি বইটা পড়ে শেষ করেছি।"
+        meaning: >-
+          我睇完本書喇。 `পড়ে` 係睇咗，`শেষ করেছি` 係完成咗。
+        note: >-
+          試講你仲睇緊。答案：`আমি বইটা এখনো পড়ছি।` `এখনো` 係仲。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Bengali teaching in Cantonese with original examples and practice; no independent linguistic
+    review.
+  sources:
+    - wikipedia_bengali_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bengali-teaching-cantonese-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  bengali-bangladesh:
+    disposition: use_core
+    provenance: *a1

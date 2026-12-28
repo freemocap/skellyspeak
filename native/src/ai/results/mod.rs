@@ -7,6 +7,7 @@ use ts_rs::TS;
 
 pub mod pending;
 pub mod speech;
+pub(crate) mod tidy;
 pub mod transcription;
 
 #[derive(Clone)]
@@ -132,19 +133,41 @@ pub fn settings(db: &Connection) -> Result<CacheSettings> {
     })
 }
 
+/// Adds up once what is kept and counts along from then on, for as long as this connection is open. Adding up
+/// thousands of sizes after every piece of an answer took longer than writing the piece.
+pub(crate) fn count_along(db: &Connection) -> Result<()> {
+    db.execute_batch(
+        "CREATE TEMP TABLE kept_bytes(blobs INTEGER NOT NULL);
+         INSERT INTO kept_bytes SELECT COALESCE(SUM(length(payload)),0) FROM main.inference_blobs;
+         CREATE TEMP TRIGGER kept_bytes_more AFTER INSERT ON main.inference_blobs
+         BEGIN UPDATE kept_bytes SET blobs=blobs+length(NEW.payload); END;
+         CREATE TEMP TRIGGER kept_bytes_less AFTER DELETE ON main.inference_blobs
+         BEGIN UPDATE kept_bytes SET blobs=blobs-length(OLD.payload); END;",
+    )?;
+    Ok(())
+}
+
+pub fn capacity(db: &Connection) -> Result<u64> {
+    Ok(db
+        .prepare_cached("SELECT capacity_bytes FROM inference_cache_settings WHERE singleton=1")?
+        .query_row([], |r| r.get::<_, i64>(0))? as u64)
+}
+
+fn blob_bytes(db: &Connection) -> Result<i64> {
+    // Only the connection that writes counts along.
+    if let Ok(mut counted) = db.prepare_cached("SELECT blobs FROM temp.kept_bytes") {
+        return Ok(counted.query_row([], |r| r.get(0))?);
+    }
+    Ok(db.query_row(
+        "SELECT COALESCE(SUM(length(payload)),0) FROM inference_blobs",
+        [],
+        |r| r.get(0),
+    )?)
+}
+
 fn byte_usage(db: &Connection) -> Result<(u64, u64)> {
-    Ok((
-        db.query_row(
-            "SELECT capacity_bytes FROM inference_cache_settings WHERE singleton=1",
-            [],
-            |r| r.get::<_, i64>(0),
-        )? as u64,
-        (db.query_row(
-            "SELECT COALESCE(SUM(length(payload)),0) FROM inference_blobs",
-            [],
-            |r| r.get::<_, i64>(0),
-        )? + crate::speech::analysis::signal_cache::bytes(db, "inference")?) as u64,
-    ))
+    let signals = crate::speech::analysis::signal_cache::bytes(db, "inference")?;
+    Ok((capacity(db)?, (blob_bytes(db)? + signals) as u64))
 }
 
 /// Add-only writes need eviction only when the byte budget is exceeded. Startup,

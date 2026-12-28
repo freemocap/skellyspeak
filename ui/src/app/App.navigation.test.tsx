@@ -51,29 +51,29 @@ it('keeps navigation reachable and preserves the mounted page stub across destin
   HTMLDialogElement.prototype.close = function () { this.open = false }
   render(<App />)
   const nav = screen.getByRole('navigation', { name: 'Main navigation' })
-  expect(within(nav).getAllByRole('button').map(button => button.textContent)).toEqual(['Chat', 'Practice', 'Progress'])
+  expect(within(nav).getAllByRole('button').map(button => button.textContent)).toEqual(['World', 'Chat', 'Practice', 'Progress'])
   expect(screen.getByText('World surface')).toBeInTheDocument()
   expect(screen.queryByText('Guided conversation')).not.toBeInTheDocument()
   // Open legacy Chat workspace from the top bar and preserve its draft across destinations.
   fireEvent.click(within(nav).getByRole('button', { name: 'Chat' }))
   fireEvent.change(screen.getByLabelText('Draft'), { target: { value: 'Keep my words' } })
-  // Progress and back keeps the conversation mounted; the return strip leads back.
+  // Progress and back keeps the conversation mounted; every place is one press away from every other.
   fireEvent.click(within(nav).getByRole('button', { name: 'Progress' }))
   await screen.findByRole('button', { name: 'Practice this skill' })
   expect(within(nav).getByRole('button', { name: 'Progress' })).toHaveAttribute('aria-current', 'page')
-  fireEvent.click(screen.getByRole('button', { name: 'Back to conversation' }))
+  fireEvent.click(within(nav).getByRole('button', { name: 'Chat' }))
   expect(within(nav).getByRole('button', { name: 'Chat' })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByLabelText('Draft')).toHaveValue('Keep my words')
   expect(screen.getByText('Practice surface: chat')).toBeInTheDocument()
   // The wordmark returns to World home while keeping the conversation mounted underneath.
   act(() => useNavigationStore.getState().openConversation('panel'))
   expect(screen.getByText('Practice surface: panel')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'SkellySpeak home — World' }))
+  fireEvent.click(screen.getByRole('button', { name: 'SkellySpeak' }))
   expect(useNavigationStore.getState().page).toBe('world')
   expect(screen.getByLabelText('Draft')).toHaveValue('Keep my words')
   fireEvent.click(screen.getByRole('button', { name: 'More' }))
   fireEvent.click(screen.getByRole('button', { name: 'AI activity' }))
-  expect(screen.getByText('Live operations')).toBeInTheDocument()
+  expect(await screen.findByText('Live operations')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Close AI activity' }))
   expect(screen.queryByText('Live operations')).not.toBeInTheDocument()
   expect(screen.getByLabelText('Draft')).toHaveValue('Keep my words')
@@ -82,7 +82,7 @@ it('keeps navigation reachable and preserves the mounted page stub across destin
 // The phone sheet's close control lives in the view's own header actions.
 vi.mock('../features/activity/AiView', () => ({ AiView: ({ actions }: { actions: React.ReactNode }) => <><p role="status">Live operations</p>{actions}</> }))
 
-it('opens Practice over the mounted conversation, saves the destination and returns from its strip', async () => {
+it('opens Practice over the mounted conversation, saves the destination and returns to the panel that was open', async () => {
   render(<App />)
   const switcher = screen.getByRole('navigation', { name: 'Main navigation' })
   fireEvent.change(screen.getByLabelText('Draft'), { target: { value: 'Still here' } })
@@ -94,7 +94,7 @@ it('opens Practice over the mounted conversation, saves the destination and retu
   expect(holder(screen.getByLabelText('Draft'))).toHaveAttribute('aria-hidden', 'true')
   expect(localStorage.getItem('skellyspeak.practice-view')).toBe('drill')
 
-  fireEvent.click(screen.getByRole('button', { name: 'Back to conversation' }))
+  fireEvent.click(within(switcher).getByRole('button', { name: 'Chat' }))
   expect(holder(screen.getByLabelText('Draft'))).not.toHaveAttribute('aria-hidden', 'true')
   expect(screen.getByLabelText('Draft')).toHaveValue('Still here')
   expect(screen.getByText('Practice surface: panel')).toBeInTheDocument()

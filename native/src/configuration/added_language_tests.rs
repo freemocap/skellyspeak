@@ -14,6 +14,8 @@ fn added_languages_resolve_through_the_standard_registry() {
         ("turkish", "tr", "latin", false),
         ("russian", "ru", "cyrillic", true),
         ("ukrainian", "uk", "cyrillic", true),
+        ("bengali", "bn", "bengali", true),
+        ("urdu", "ur", "arabic", true),
     ] {
         let language = registry.language(id).unwrap();
         assert_eq!(language.language_tag.as_deref(), Some(tag));

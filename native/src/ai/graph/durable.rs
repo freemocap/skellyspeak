@@ -221,6 +221,20 @@ impl DurableEngine {
         limits: DurableLimits,
         store: &mut impl CommitStore,
     ) -> Result<Self> {
+        // One allowance for both halves.
+        let store = &mut BudgetedStore::new(store, limits.record_reads);
+        let host = Self::replayed(checkpoint, graphs, limits, store)?;
+        host.settled(store)
+    }
+
+    /// The audit half of recovery: the whole history is replayed and every record compared. Nothing is written,
+    /// so several engines can be audited at the same time.
+    pub fn replayed(
+        checkpoint: Checkpoint,
+        graphs: impl IntoIterator<Item = Arc<Executable>>,
+        limits: DurableLimits,
+        store: &mut (impl HistoryStore + RecordStore),
+    ) -> Result<Self> {
         let store = &mut BudgetedStore::new(store, limits.record_reads);
         limits.validate()?;
         let (engine, history_usage) =
@@ -236,22 +250,26 @@ impl DurableEngine {
             checkpoint.stamp(),
             limits.checkpoint.bytes,
         )?;
-        let mut host = Self {
+        Ok(Self {
             engine,
             evidence,
             checkpoint,
             limits,
             poisoned: false,
             history_usage,
-        };
-        if host.engine.needs_recovery()? {
-            host.apply(Event::Recover, store)?;
+        })
+    }
+
+    /// The other half: whatever was under way is uncertain now, and is written down as that.
+    pub fn settled(mut self, store: &mut impl CommitStore) -> Result<Self> {
+        if self.engine.needs_recovery()? {
+            self.apply(Event::Recover, store)?;
         } else {
             // Recheck caller limits even when recovery is already a fixed point.
-            let checked = Checkpoint::decode(host.checkpoint.bytes(), limits.checkpoint)?;
-            limits.reserve(&host.engine, &checked)?;
+            let checked = Checkpoint::decode(self.checkpoint.bytes(), self.limits.checkpoint)?;
+            self.limits.reserve(&self.engine, &checked)?;
         }
-        Ok(host)
+        Ok(self)
     }
 
     pub fn stamp(&self) -> &Stamp {

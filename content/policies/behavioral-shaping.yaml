@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../rust-schemas/behavioral-shaping.yaml
 schema_version: 1
-revision: behavioral-shaping-2026-12-25.9
-policy_id: open-book-town-v9
+revision: behavioral-shaping-2026-12-26.10
+policy_id: open-book-town-v11
 transparency:
   open_book: true
   no_deception: true
@@ -23,8 +23,8 @@ onboarding:
 # a goodbye. One with somebody who is stuck goes on until they are free, however many replies
 # that takes. The learner may talk on afterward. Walking back in continues a visit that
 # is not over yet, unless it was left alone for too long; otherwise a new one begins.
-# After this many finished visits at one level, on which most replies were understood,
-# people offer to talk at the next one. Only the learner ever changes the level.
+# Somebody who has chosen a fixed level is offered the next one after this many finished visits at it on
+# which most replies were understood.
 visits:
   replies: 5
   guide_replies: 3
@@ -34,7 +34,7 @@ visits:
   goodbye_after: 1
 # There are two kinds of reward, and neither can be turned into the other.
 #
-# Being understood is worth a dewdrop, and a dewdrop makes one patch of thorns let go, there and
+# Being understood is worth a dewdrop, and a dewdrop makes one patch of brambles let go, there and
 # then: at the place of whoever understood, or at the next closed one if theirs is open already.
 # How many patches a place has is in world/village-templates.yaml. Drops cannot be saved or spent.
 #
@@ -104,34 +104,27 @@ variable_rewards:
       probability: 0.08
       coin_amount: 15
 
-# Planned. Nothing reads these blocks yet, so the rules view leaves them out.
-difficulty_pacing:
-  session_arc:
-    - min_turn: 1
-      max_turn: 2
-      target_band: easy_win
-    - min_turn: 3
-      max_turn: 3
-      target_band: flow
-    - min_turn: 4
-      max_turn: 5
-      target_band: stretch
-    - min_turn: 6
-      max_turn: null
-      target_band: challenge
-  rescue_triggers:
-    consecutive_struggle_turns: 2
-    discarded_recordings_in_turn: 2
-    hints_used_in_turn: 2
-  step_up_triggers:
-    consecutive_independent_turns: 3
-  post_repair_payoff_window_turns: 2
-soft_reentry:
-  gap_days_for_warmup: 2
-  friction_sessions_for_warmup: 1
-  warmup_turns: 2
-  warmup_target_band: easy_win
-  async_event_min_hours_away: 3
+# Talks follow whoever is talking, one step at most from one talk to the next and never in the middle of one. Hearing tests
+# find a threshold like this [@levitt1971]. A talk went well when nothing in it went wrong and at least half of it needed no
+# help, and badly when more went wrong than right. Asking for help is never held against anybody: words that are looked up,
+# a translation, “I do not understand”, lines and words that are given. What goes wrong is only a message that nobody can make
+# out, and a picked line that does not answer. Every variety of every language has steps of its own. How fast it goes is the
+# learner's to set, or they stay at a level of their choice.
+difficulty:
+  # So many good talks in a row are worth a step up, and so many hard ones a step down.
+  speeds:
+    slow: { good_talks: 3, hard_talks: 3 }
+    normal: { good_talks: 2, hard_talks: 2 }
+    fast: { good_talks: 1, hard_talks: 1 }
+  # After so many days without a word in a variety, the first talk is so much easier.
+  after_a_break: { days: 14, steps: 1 }
+  # A variety that is new to somebody begins so far below the one they are best at.
+  new_variety_below: 2
+  # As long as their place is a guess, one good talk with a whole sentence of their own is worth a step. So many words and
+  # letters make one, in any writing system.
+  whole_sentence: { words: 5, letters: 12 }
+
+# Planned. Nothing reads this block yet, so the rules view leaves it out.
 quiet_mode:
   enabled: true
   allow_text_and_listening_checkin: true

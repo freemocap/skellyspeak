@@ -21,9 +21,7 @@ import { useUiDirection } from '../../../components/localization/useUiDirection'
  * feedback; under the bubble, one quiet line holds the verdict (how many
  * errors the coach flagged, or Clean), Fix it and `reward` (the message's
  * XP). The verdict opens the same feedback. */
-export function MessageFeedback({ picked = false, graphTargets, requests, id, text, conversationFeedback, feedback, decision, error, reviewing, onEdit, onAsk, onControl, bubble, reward, analysis, skills, onRetry, feedbackContext, onAddContext }: {
-  /** The words are not the learner's, so nobody looks at them unless they ask. */
-  picked?: boolean
+export function MessageFeedback({ graphTargets, requests, id, text, conversationFeedback, feedback, decision, error, reviewing, onEdit, onAsk, onControl, bubble, reward, analysis, skills, onRetry, feedbackContext, onAddContext }: {
   graphTargets?: { feedback?: Record<string, string>; assessment?: Record<string, string> }
   requests?: ReactNode
   feedbackContext?: string
@@ -84,15 +82,17 @@ export function MessageFeedback({ picked = false, graphTargets, requests, id, te
   const judged = Boolean(conversationFeedback || (decision && feedback))
   const clear = Boolean(feedback && decision && !flags.length && !feedback.notes.length && feedback.meaningRecovered === 'full')
   const verdict = flags.length ? 'suggestions' : clear ? 'clear' : 'open'
+  // Nobody has looked at it, and nobody will unless they are asked to, which the bubble's own tool does.
+  const quiet = !error && !judged && !decision && !reviewing && Boolean(requests)
   return <>
     {bubble(messageTools.coach({ disabled: busy, onSelect: () => void openCard() }))}
-    <div className="message-feedback-line" dir={uiDirection} onDoubleClick={event => event.stopPropagation()}>
-    <button type="button" data-feedback-state={error ? 'failed' : judged ? 'complete' : reviewing ? 'pending' : 'unavailable'} className={`feedback-badge${error ? ' feedback-error' : ''}`} data-verdict={judged && !error ? verdict : undefined} aria-haspopup="dialog" aria-label={tr("Coach feedback for message {value0}", { value0: String(id) })} disabled={busy} onClick={() => void openCard()}>
+    <div className="message-feedback-line" data-quiet={quiet || undefined} dir={uiDirection} onDoubleClick={event => event.stopPropagation()}>
+    {!quiet && <button type="button" data-feedback-state={error ? 'failed' : judged ? 'complete' : reviewing ? 'pending' : 'unavailable'} className={`feedback-badge${error ? ' feedback-error' : ''}`} data-verdict={judged && !error ? verdict : undefined} aria-haspopup="dialog" aria-label={tr("Coach feedback for message {value0}", { value0: String(id) })} disabled={busy} onClick={() => void openCard()}>
         {error ? tr("Feedback failed") : judged ? <>
           {verdict !== 'open' && <ToolbarIcon name={verdict === 'suggestions' ? 'idea' : 'clean'} size={14} />}
           <span className="feedback-verdict">{verdict === 'suggestions' ? tr("Suggestions found", { count: flags.length }) : verdict === 'clear' ? tr("Clean") : tr("Feedback")}</span>
-        </> : label ?? (reviewing ? <ActivityIndicator label={tr("Analyzing…")} /> : requests ? picked ? tr('A line you picked') : tr("Not assessed") : tr("Feedback unavailable"))}<ToolbarIcon name="chevron" size={14} />
-      </button>
+        </> : label ?? (reviewing ? <ActivityIndicator label={tr("Analyzing…")} /> : tr("Feedback unavailable"))}<ToolbarIcon name="chevron" size={14} />
+      </button>}
     {flags.length > 0 && onEdit && <button type="button" className="feedback-fix" disabled={busy} onClick={onEdit}><ToolbarIcon name="edit" size={12} />{tr("Fix it")}</button>}
     {reward}
     </div>

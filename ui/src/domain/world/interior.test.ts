@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { worldCatalog } from '../../../tests/fixtures/world'
-import { DOORWAY, guestId, hasRoom, layInterior, ROOMED, seatsIn } from './interior'
+import { guestBook, worldCatalog } from '../../../tests/fixtures/world'
+import { DOORWAY, hasRoom, layInterior, ROOMED, seatsIn } from './interior'
 import { canStand } from './town'
 import { newWalker, sendTo, standAt } from './walker'
 
 const goods = worldCatalog.templates.shop_items.slice(0, 4).map(item => item.id)
 const known = new Set(worldCatalog.phrasebook.things.map(thing => thing.id))
 
+/** Somebody on each of the first so many chairs. */
+const sitting = (count: number) => Array.from({ length: count }, (_, seat) => ({ id: `guest ${seat}`, seat }))
+
 describe.each(ROOMED.map(role => [role] as const))('the room of the %s', role => {
-  const guests = Array.from({ length: seatsIn(role) }, (_, nth) => guestId(nth))
-  const laid = layInterior(role, { goods: role === 'shop' ? goods : [], props: ['box', 'letter', 'glass'], cat: role === 'home', guests: guests.length })
+  const guests = sitting(seatsIn(role))
+  const laid = layInterior(role, { goods: role === 'shop' ? goods : [], props: ['box', 'letter', 'glass'], cat: role === 'home', guests })
 
   it('can be walked all over, from the door to everything in it', () => {
     const { map, entry, meet, keeper } = laid
@@ -21,8 +24,19 @@ describe.each(ROOMED.map(role => [role] as const))('the room of the %s', role =>
     expect(map.plots.at(-1)!.slotId).toBe(DOORWAY)
   })
 
+  it('has somewhere to stand beside everybody who sits there', () => {
+    const { map, seated } = laid
+    expect(seated.map(({ id }) => id)).toEqual(guests.map(({ id }) => id))
+    for (const { id, x, y, stop } of seated) {
+      expect(sendTo(map, newWalker(map.arrival, 80), stop), id).toBe(true)
+      const at = standAt(stop)
+      expect(Math.hypot(at.x - x, at.y - y), id).toBeLessThan(40)
+    }
+    expect(new Set(seated.map(({ stop }) => `${stop.x} ${stop.y}`)).size).toBe(seated.length)
+  })
+
   it('has a word for everything that can be walked up to', () => {
-    for (const { id } of laid.named) expect(known.has(id) || goods.includes(id) || guests.includes(id), id).toBe(true)
+    for (const { id } of laid.named) expect(known.has(id) || goods.includes(id), id).toBe(true)
     const ids = laid.named.map(({ id }) => id)
     expect(new Set(ids).size).toBe(ids.length)
   })
@@ -43,11 +57,13 @@ it('only what has walls has a room', () => {
 
 describe('the tables of the café', () => {
   it('seat whoever is there, each by themselves, looking at the table', () => {
-    const sitting = (guests: number) => layInterior('cafe', { guests }).fittings.filter(({ kind }) => kind === 'guest')
-    expect(sitting(0)).toEqual([])
-    expect(sitting(3).map(({ of }) => of)).toEqual(['guest-0', 'guest-1', 'guest-2'])
-    const all = sitting(99)
+    const drawn = (guests: number) => layInterior('cafe', { guests: sitting(guests) }).fittings.filter(({ kind }) => kind === 'guest')
+    expect(drawn(0)).toEqual([])
+    expect(drawn(3).map(({ of }) => of)).toEqual(['guest 0', 'guest 1', 'guest 2'])
+    const all = drawn(99)
     expect(all).toHaveLength(seatsIn('cafe'))
+    // There is a chair for everybody whom the app can have come.
+    expect(seatsIn('cafe')).toBeGreaterThanOrEqual(guestBook.chairs)
     expect(new Set(all.map(({ x, y }) => `${x} ${y}`)).size).toBe(all.length)
     const tables = layInterior('cafe').fittings.filter(({ kind }) => kind === 'round-table')
     for (const { x, y, flip } of all) {

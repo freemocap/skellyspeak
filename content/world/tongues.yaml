@@ -1912,3 +1912,125 @@ tongues:
     name: "Juǀʼhoan"
     own: "Juǀʼhoansi"
     from: [{ lat: -19.8, lon: 21, reach: 210, strength: 0.85 }]
+  # Antarctica. Nobody is at home there: at every station people speak what they brought along.
+  # Written by tools/world-gazetteer/build_cities.py from stations.txt.
+  - id: "es-antarctica"
+    code: "es"
+    name: "Spanish"
+    own: "español"
+    from: [{ lat: -62.2, lon: -58.93, reach: 45, strength: 1 }, { lat: -62.12, lon: -58.43, reach: 45, strength: 0.8 }, { lat: -62.65, lon: -60.38, reach: 45, strength: 0.9 }, { lat: -63.4, lon: -57, reach: 45, strength: 1 }, { lat: -64.24, lon: -56.62, reach: 45, strength: 1 }, { lat: -77.87, lon: -34.63, reach: 45, strength: 1 }, { lat: -60.74, lon: -44.74, reach: 45, strength: 1 }]
+  - id: "ru-antarctica"
+    code: "ru"
+    name: "Russian"
+    own: "русский"
+    from: [{ lat: -62.2, lon: -58.93, reach: 45, strength: 0.9 }, { lat: -70.77, lon: 11.75, reach: 45, strength: 0.9 }, { lat: -67.66, lon: 46.15, reach: 45, strength: 0.9 }, { lat: -69.38, lon: 76.38, reach: 45, strength: 0.9 }, { lat: -66.55, lon: 93.01, reach: 45, strength: 1 }, { lat: -78.46, lon: 106.84, reach: 45, strength: 1 }]
+  - id: "zh-antarctica"
+    code: "zh"
+    name: "Mandarin"
+    own: "中文"
+    from: [{ lat: -62.2, lon: -58.93, reach: 45, strength: 0.8 }, { lat: -69.38, lon: 76.38, reach: 45, strength: 1 }, { lat: -80.42, lon: 77.12, reach: 45, strength: 1 }]
+  - id: "ko-antarctica"
+    code: "ko"
+    name: "Korean"
+    own: "한국어"
+    from: [{ lat: -62.2, lon: -58.93, reach: 45, strength: 0.7 }, { lat: -74.65, lon: 164.15, reach: 45, strength: 0.9 }]
+  - id: "pt-antarctica"
+    code: "pt"
+    name: "Portuguese"
+    own: "português"
+    from: [{ lat: -62.12, lon: -58.43, reach: 45, strength: 1 }]
+  - id: "pl-antarctica"
+    code: "pl"
+    name: "Polish"
+    own: "polski"
+    from: [{ lat: -62.12, lon: -58.43, reach: 45, strength: 0.9 }]
+  - id: "bg-antarctica"
+    code: "bg"
+    name: "Bulgarian"
+    own: "български"
+    from: [{ lat: -62.65, lon: -60.38, reach: 45, strength: 1 }]
+  - id: "cs-antarctica"
+    code: "cs"
+    name: "Czech"
+    own: "čeština"
+    from: [{ lat: -63.8, lon: -57.88, reach: 45, strength: 1 }]
+  - id: "en-antarctica"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: -64.83, lon: -63.49, reach: 45, strength: 1 }, { lat: -64.77, lon: -64.05, reach: 45, strength: 1 }, { lat: -67.57, lon: -68.13, reach: 45, strength: 1 }, { lat: -79.78, lon: -82.88, reach: 45, strength: 1 }, { lat: -75.57, lon: -25.47, reach: 45, strength: 1 }, { lat: -71.67, lon: -2.84, reach: 45, strength: 0.9 }, { lat: -67.6, lon: 62.87, reach: 45, strength: 1 }, { lat: -68.58, lon: 77.97, reach: 45, strength: 1 }, { lat: -66.28, lon: 110.53, reach: 45, strength: 1 }, { lat: -77.85, lon: 166.67, reach: 45, strength: 1 }]
+  - id: "uk-antarctica"
+    code: "uk"
+    name: "Ukrainian"
+    own: "українська"
+    from: [{ lat: -65.25, lon: -64.26, reach: 45, strength: 1 }]
+  - id: "nl-antarctica"
+    code: "nl"
+    name: "Dutch"
+    own: "Nederlands"
+    from: [{ lat: -67.57, lon: -68.13, reach: 45, strength: 0.9 }, { lat: -71.95, lon: 23.35, reach: 45, strength: 0.9 }]
+  - id: "tr-antarctica"
+    code: "tr"
+    name: "Turkish"
+    own: "Türkçe"
+    from: [{ lat: -67.83, lon: -67.24, reach: 45, strength: 1 }]
+  - id: "sv-antarctica"
+    code: "sv"
+    name: "Swedish"
+    own: "svenska"
+    from: [{ lat: -73.04, lon: -13.41, reach: 45, strength: 1 }]
+  - id: "fi-antarctica"
+    code: "fi"
+    name: "Finnish"
+    own: "suomi"
+    from: [{ lat: -73.04, lon: -13.41, reach: 45, strength: 0.9 }]
+  - id: "de-antarctica"
+    code: "de"
+    name: "German"
+    own: "Deutsch"
+    from: [{ lat: -70.67, lon: -8.28, reach: 45, strength: 1 }, { lat: -74.65, lon: 164.15, reach: 45, strength: 0.8 }]
+  - id: "af-antarctica"
+    code: "af"
+    name: "Afrikaans"
+    own: "Afrikaans"
+    from: [{ lat: -71.67, lon: -2.84, reach: 45, strength: 1 }]
+  - id: "no-antarctica"
+    code: "no"
+    name: "Norwegian"
+    own: "norsk"
+    from: [{ lat: -72.01, lon: 2.53, reach: 45, strength: 1 }]
+  - id: "hi-antarctica"
+    code: "hi"
+    name: "Hindi"
+    own: "हिन्दी"
+    from: [{ lat: -70.77, lon: 11.75, reach: 45, strength: 1 }, { lat: -69.38, lon: 76.38, reach: 45, strength: 0.8 }]
+  - id: "fr-antarctica"
+    code: "fr"
+    name: "French"
+    own: "français"
+    from: [{ lat: -71.95, lon: 23.35, reach: 45, strength: 1 }, { lat: -75.1, lon: 123.33, reach: 45, strength: 1 }, { lat: -66.66, lon: 140, reach: 45, strength: 1 }]
+  - id: "ur-antarctica"
+    code: "ur"
+    name: "Urdu"
+    own: "اردو"
+    from: [{ lat: -70.4, lon: 25.75, reach: 45, strength: 1 }]
+  - id: "ja-antarctica"
+    code: "ja"
+    name: "Japanese"
+    own: "日本語"
+    from: [{ lat: -69, lon: 39.58, reach: 45, strength: 1 }, { lat: -77.32, lon: 39.7, reach: 45, strength: 1 }]
+  - id: "be-antarctica"
+    code: "be"
+    name: "Belarusian"
+    own: "беларуская"
+    from: [{ lat: -67.66, lon: 46.15, reach: 45, strength: 1 }]
+  - id: "ro-antarctica"
+    code: "ro"
+    name: "Romanian"
+    own: "română"
+    from: [{ lat: -69.38, lon: 76.38, reach: 45, strength: 0.7 }]
+  - id: "it-antarctica"
+    code: "it"
+    name: "Italian"
+    own: "italiano"
+    from: [{ lat: -75.1, lon: 123.33, reach: 45, strength: 0.9 }, { lat: -74.65, lon: 164.15, reach: 45, strength: 1 }]

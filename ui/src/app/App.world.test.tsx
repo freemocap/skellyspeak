@@ -16,6 +16,7 @@ import { bindRewardOrigin, publishEffortAwards } from '../platform/ipc/reward-or
 import { loadLanguages } from '../platform/ipc/tauri'
 import { initStores } from '../state/init'
 import { useNavigationStore } from '../state/navigation/navigation'
+import { useLineHelpStore } from '../state/settings/line-help'
 import { useOnboardingStore } from '../state/settings/onboarding'
 import { useSettingsStore } from '../state/settings/settings'
 import { useWorldStore } from '../state/world/world'
@@ -26,18 +27,12 @@ import App from './App'
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 vi.setConfig({ testTimeout: 60_000 })
-// Painting the planet takes a while, and nothing here looks at the paint.
-vi.mock('../features/world/globe/studio', async () => {
-  const { buildAtlas } = await import('../domain/world/atlas')
-  const atlas = buildAtlas(180, 90)
-  return { drawPlanet: async () => ({ atlas, planet: { paint() {}, overgrow: () => () => false, overrun: () => () => () => false } }) }
-})
 vi.mock('../features/world/overland/project', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../features/world/overland/project')>()
   const ground = new Uint8Array(GW * GH).fill(4)
   const height = new Uint8Array(GW * GH).fill(20)
   const river = new Uint8Array(GW * GH)
-  const packed = new Uint8Array(GW * GH * 3)
+  const packed = { land: new Uint8Array(GW * GH * 3), outlines: new Uint8Array([0]) }
   return {
     ...actual,
     loadOverlandGlobe: async () => ({ globe: { ground, height, river }, packed }),
@@ -74,6 +69,7 @@ beforeEach(() => {
   capturedEngine = null
   capturedWorld = null
   vi.useFakeTimers()
+  useLineHelpStore.setState(useLineHelpStore.getInitialState())
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   // Every native call leaves two lines in the development log.
   vi.spyOn(console, 'debug').mockImplementation(() => {})
@@ -107,8 +103,8 @@ async function talkTo(somebody: string, how = 'Talk') {
   await until(() => expect(chat()).not.toHaveAttribute('aria-hidden', 'true'))
 }
 /** The line that takes leave, once there is nothing more that has to be said. */
-const goodbye = () => within(chat()).queryByRole('button', { name: /^Adiós/ })
-const toReadOut = () => chat().querySelector<HTMLElement>('.voice-script')
+const goodbye = () => within(chat()).queryByRole('button', { name: 'Say: Adiós' })
+const toReadOut = () => chat().querySelector<HTMLElement>('.voice-offered')
 const draft = () => chat().querySelector<HTMLTextAreaElement>('.composer-input')
 /** Write something in the open chat and send it. */
 function say(text: string) {
@@ -116,6 +112,42 @@ function say(text: string) {
   fireEvent.change(draft()!, { target: { value: text } })
   fireEvent.click(within(chat()).getByRole('button', { name: 'Send' }))
 }
+
+it('starts on the globe that somebody has made what it is, and goes back down to where they were', async () => {
+  useNavigationStore.getState().arrive()
+  await start({ language: 'spanish', world: createWorldStandIn({ villages: ['oaxaca-valley'], tiers: { welcome: 1 } }) })
+  const back = await until(() => screen.getByRole('button', { name: 'Back to Oaxaca Valley' }))
+  expect(back).toHaveFocus()
+  expect(screen.getByRole('heading', { name: 'SkellySpeak' })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Oaxaca Valley' })).not.toBeInTheDocument()
+  fireEvent.click(back)
+  await until(() => expect(town()).toBeInTheDocument())
+  expect(useNavigationStore.getState().arriving).toBe(false)
+})
+
+it('takes the name off the globe as soon as somebody does anything with it, and keeps the way back', async () => {
+  useNavigationStore.getState().arrive()
+  await start({ language: 'spanish', world: createWorldStandIn({ villages: ['oaxaca-valley'], tiers: { welcome: 1 } }) })
+  await until(() => screen.getByRole('heading', { name: 'SkellySpeak' }))
+  act(() => capturedEngine!.select(capturedWorld!.spots.find(({ place }) => place.name === 'Paris')!))
+  await until(() => expect(screen.queryByRole('heading', { name: 'SkellySpeak' })).not.toBeInTheDocument())
+  expect(screen.getByRole('region', { name: 'Paris' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Back to Oaxaca Valley' })).toBeInTheDocument()
+})
+
+it('replays the intro from the view it starts on, and is back on that view afterwards', async () => {
+  useNavigationStore.getState().arrive()
+  await start({ language: 'spanish', world: createWorldStandIn({ villages: ['oaxaca-valley'], tiers: { welcome: 1 } }) })
+  const before = structuredClone(useOnboardingStore.getState().preferences)
+  await press('Replay intro')
+  await until(() => expect(document.querySelector('.opening-story')).toHaveTextContent('Hello! We are Skelly.'))
+  await press('Skip')
+  await until(() => screen.getByRole('button', { name: 'Back to Oaxaca Valley' }))
+  expect(screen.getByRole('heading', { name: 'SkellySpeak' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Replay intro' })).toBeEnabled()
+  expect(useOnboardingStore.getState().preferences).toEqual(before)
+  expect(useNavigationStore.getState().arriving).toBe(true)
+})
 
 it('goes from the village into a conversation, and home with what it earned', async () => {
   // The learner was practising something else before they came here.
@@ -162,25 +194,25 @@ it('holds a talk without a word aloud, by picking and by building', async () => 
   const lines = await until(() => within(chat()).getByRole('list', { name: 'Lines to pick from' }))
   expect(within(chat()).queryByRole('button', { name: /^Un poco/ })).not.toBeInTheDocument()
   // One of them answers something else. They look puzzled, and nothing is sent.
-  fireEvent.click(within(lines).getByRole('button', { name: /^Es café/ }))
+  fireEvent.click(within(lines).getByRole('button', { name: /^Say: Es café/ }))
   expect(chat().querySelector('.talk-puzzled')).toBeInTheDocument()
   await until(() => expect(chat().querySelector('.talk-puzzled')).not.toBeInTheDocument())
   expect(said(talk)).toHaveLength(1)
-  fireEvent.click(within(lines).getByRole('button', { name: /^Un café/ }))
+  fireEvent.click(within(lines).getByRole('button', { name: /^Say: Un café/ }))
   await until(() => expect(said(talk)).toHaveLength(3))
   expect(said(talk)[1]).toBe('Un café americano, por favor.')
-  await until(() => within(chat()).getByRole('button', { name: /^Coach feedback/ }))
-  expect(within(chat()).getByRole('button', { name: /^Coach feedback/ })).toHaveTextContent('A line you picked')
+  // Nobody judges a line that was written for them, and nothing is shown for it.
+  expect(within(chat()).queryByRole('button', { name: /^Coach feedback/ })).toBeNull()
 
   // The next message is made in the same way, until another one is chosen.
   await until(() => expect(within(chat()).getByRole('list', { name: 'Lines to pick from' })).toBeInTheDocument())
   answer('Build it')
   const tray = await until(() => within(chat()).getByRole('group', { name: 'Words to build with' }))
-  fireEvent.click(within(tray).getByRole('button', { name: /^querer/ }))
-  // Its forms come a moment after the words, and lie right under the line.
-  const turns = await until(() => within(chat()).getByRole('group', { name: 'Its other forms' }))
+  // A word opens like any other. Its forms are in there, and come a moment after the words.
+  fireEvent.click(within(tray).getByRole('button', { name: 'querer' }))
+  const turns = await until(() => screen.getByRole('group', { name: 'Its other forms' }))
   fireEvent.click(within(turns).getByRole('button', { name: /^quiero/ }))
-  fireEvent.click(within(tray).getByRole('button', { name: /^chocolate/ }))
+  fireEvent.click(within(tray).getByRole('button', { name: 'Add chocolate' }))
   fireEvent.click(within(chat()).getByRole('button', { name: 'Send this line' }))
   await until(() => expect(said(talk)).toHaveLength(5))
   expect(said(talk)[3]).toBe('Quiero chocolate.')
@@ -191,13 +223,27 @@ it('holds a talk without a word aloud, by picking and by building', async () => 
   await until(() => within(town()).getByRole('button', { name: `Bag and coins: ${coins} coins` }))
 })
 
-it('has the level of a talk in its settings, where the window has no room for it beside the name', async () => {
-  await start({ world: createWorldStandIn({ villages: ['oaxaca-valley'] }) })
+it('gets harder after three good answers, says so and why, and lets the learner decide otherwise', async () => {
+  const world = createWorldStandIn({ villages: ['oaxaca-valley'], stands: [1, 0] })
+  await start({ world })
   await talkTo(named('home-neighbor'))
-  await until(() => expect(said('conversation-village-1:home-neighbor')).toHaveLength(1))
-  fireEvent.click(within(chat()).getByRole('button', { name: 'Conversation settings' }))
-  const settings = await until(() => screen.getByRole('dialog', { name: 'Conversation settings' }))
-  expect(within(within(settings).getByRole('region', { name: 'Difficulty' })).getByRole('combobox', { name: 'Difficulty' })).toBeInTheDocument()
+  const talk = 'conversation-village-1:home-neighbor'
+  await until(() => expect(said(talk)).toHaveLength(1))
+  const sign = () => within(chat()).getByRole('button', { name: /^Difficulty: / })
+  // It stays where it began, and nothing is said about it between the messages.
+  expect(sign()).toHaveAccessibleName('Difficulty: Beginner')
+  for (let answer = 1; answer <= 3; answer += 1) {
+    say('Sí.')
+    await until(() => expect(said(talk)).toHaveLength(1 + 2 * answer))
+    expect(sign()).toHaveAccessibleName('Difficulty: Beginner')
+  }
+  expect(within(chat()).queryByText(/^(Harder|Easier) now/)).not.toBeInTheDocument()
+  fireEvent.click(sign())
+  const page = await until(() => within(screen.getByRole('dialog', { name: 'Difficulty' })).getByRole('radiogroup', { name: 'Comprehension' }).closest('dialog')!)
+  expect(page).toHaveTextContent('Good talks: 1 of 2')
+  // Whoever puts themselves somewhere is there at once.
+  fireEvent.click(within(within(page).getByRole('radiogroup', { name: 'Comprehension' })).getByRole('radio', { name: 'Absolute zero' }))
+  await until(() => expect(sign()).toHaveAccessibleName('Difficulty: Absolute zero'))
 })
 
 it('holds a whole visit, from the first hello to the goodbye', async () => {
@@ -208,14 +254,19 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
   await talkTo(guide)
   await until(() => expect(said(first)).toHaveLength(1))
 
+  // Whoever does not know what to say asks for it. Until then nothing is in the way of the recorder.
+  expect(within(chat()).queryByRole('button', { name: /^Say: / })).not.toBeInTheDocument()
+  fireEvent.click(within(chat()).getByRole('button', { name: 'Ideas' }))
   // Whoever answers aloud gets a line from the first words to read out, and finishes it themselves.
   fireEvent.click(within(chat()).getByRole('button', { name: 'First words' }))
-  fireEvent.click(within(screen.getByRole('dialog', { name: 'First words' })).getByRole('button', { name: /^Me llamo/ }))
-  expect(toReadOut()).toHaveTextContent(/^Me llamo$/)
-  // So they do an answer to what was just asked. That one can be sent as it is as well.
+  fireEvent.click(within(screen.getByRole('dialog', { name: 'First words' })).getByRole('button', { name: /^Say: Me llamo/ }))
+  expect(toReadOut()).toHaveTextContent('Me llamo')
+  // So they do an answer to what was just asked, once this one is put away. That one can be sent as it is as well.
   expect(within(chat()).queryByRole('button', { name: 'Send it without saying it' })).not.toBeInTheDocument()
-  fireEvent.click(within(chat()).getByRole('button', { name: /^Un poco/ }))
-  expect(toReadOut()).toHaveTextContent(/^Un poco$/)
+  fireEvent.click(within(chat()).getByRole('button', { name: 'Say something else' }))
+  expect(toReadOut()).toBeNull()
+  fireEvent.click(within(chat()).getByRole('button', { name: 'Say: Un poco' }))
+  expect(toReadOut()).toHaveTextContent('Un poco')
   expect(within(chat()).getByRole('button', { name: 'Send it without saying it' })).toBeEnabled()
 
   for (let reply = 1; reply <= visits.guide_replies; reply += 1) {
@@ -231,7 +282,7 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
 
   // It is noticed, and ends the talk by itself. Nobody says it twice, and the village sends the
   // learner to whoever needs them.
-  await until(() => within(chat()).getByRole('button', { name: 'Stay a little longer' }))
+  await until(() => within(chat()).getByRole('button', { name: 'Keep talking' }))
   // Those very words are marked in their message.
   expect([...marks.get('said-and-done') ?? []].map(String)).toEqual(['Adiós'])
   await until(() => expect(town()).not.toHaveAttribute('data-talking'))
@@ -298,7 +349,7 @@ it('practises the language of the village it is in, and goes where a chosen one 
   await arrived()
   act(() => { capturedEngine!.select(capturedWorld!.get('madaba')!) })
   const card = await until(() => screen.getByRole('region', { name: 'Madaba' }))
-  fireEvent.click(within(card).getByRole('button', { name: 'Start here' }))
+  fireEvent.click(within(card).getByRole('button', { name: 'Enter Madaba' }))
   await until(() => screen.getByRole('region', { name: 'Madaba' }))
   await arrived()
   expect(practised()).toMatchObject({ target_language: 'arabic', target_variety: 'arabic-levantine', my_languages: expect.arrayContaining(['spanish', 'arabic']) })
@@ -318,22 +369,16 @@ const press = async (name: string | RegExp) => { fireEvent.click(await until(() 
 it('takes a new learner through the beginning to the map, and asks for a sign-in when somebody waits for an answer', async () => {
   await start({ preferences: NEW, signedOut: true })
   await press('Begin')
-  expect(screen.getByText('One night, people stopped understanding each other.')).toBeVisible()
-  await press('Continue')
-  expect(screen.getByText(/By morning they had the whole world/)).toBeVisible()
-  await press('Continue')
-
-  // Where they come from everybody speaks their language, so nothing lets go.
-  await until(() => screen.getByRole('region', { name: 'Maple Harbor' }))
-  await press('See what June has found')
-  const june = await until(() => screen.getByRole('dialog', { name: 'June' }))
-  expect(june).toHaveTextContent('The road is gone.')
-  await press('Continue')
-  await press('Pour the dew')
-  await until(() => expect(june).toHaveTextContent('Nothing. They only let go where somebody is understood'))
+  const story = () => document.querySelector('.opening-story')
+  expect(story()).toHaveTextContent('Hello! We are Skelly.')
   await press('Continue')
   await press('Continue')
-  await press('Walk into the brambles')
+  expect(story()).toHaveTextContent('Oh no. Babel brambles!')
+  await press('Continue')
+  await press('Continue')
+  await press('Continue')
+  await press(/^Español/)
+  await press('Jump down')
 
   const map = await until(() => screen.getByRole('region', { name: 'World map' }))
   await until(() => expect(map).toBeVisible())
@@ -344,12 +389,12 @@ it('takes a new learner through the beginning to the map, and asks for a sign-in
   const picker = screen.getByRole('button', { name: 'Target language' })
   await until(() => {
     expect(capturedEngine).not.toBeNull()
-    expect(capturedWorld?.get('barichara')).toBeDefined()
+    expect(capturedWorld?.get('oaxaca-valley')).toBeDefined()
   })
-  act(() => { capturedEngine!.select(capturedWorld!.get('barichara')!) })
-  const baricharaCard = await until(() => within(map).getByRole('region', { name: 'Barichara' }))
-  fireEvent.click(within(baricharaCard).getByRole('button', { name: 'Start here' }))
-  await until(() => screen.getByRole('region', { name: 'Barichara' }))
+  act(() => { capturedEngine!.select(capturedWorld!.get('oaxaca-valley')!) })
+  const card = await until(() => within(map).getByRole('region', { name: 'Oaxaca Valley' }))
+  fireEvent.click(within(card).getByRole('button', { name: 'Enter Oaxaca Valley' }))
+  await until(() => screen.getByRole('region', { name: 'Oaxaca Valley' }))
   await until(() => expect(picker).toHaveTextContent('Mexico'))
   expect(useSettingsStore.getState().settings).toMatchObject({ target_language: 'spanish', target_variety: 'spanish-mexico' })
 
@@ -358,10 +403,10 @@ it('takes a new learner through the beginning to the map, and asks for a sign-in
   fireEvent.click(within(await until(() => screen.getByRole('dialog', { name: guide }))).getByRole('button', { name: 'Talk' }))
   const offer = await until(() => screen.getByRole('region', { name: `Sign in to answer ${guide}` }))
   expect(chat()).toHaveClass('visiting')
-  expect(screen.getByRole('region', { name: 'Barichara' })).toHaveAttribute('data-talking')
+  expect(screen.getByRole('region', { name: 'Oaxaca Valley' })).toHaveAttribute('data-talking')
   const hello = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!.openers.find(opener => opener.id === 'guide-arrival')!.text
   expect(chat()).toHaveTextContent(hello)
-  await until(() => expect(screen.getByRole('region', { name: 'Barichara' }).querySelector('.speech')?.textContent).toBe(hello))
+  await until(() => expect(screen.getByRole('region', { name: 'Oaxaca Valley' }).querySelector('.speech')?.textContent).toBe(hello))
   expect(chat().querySelector('.composer')).toBeNull()
   expect(starts()).toHaveLength(0)
   // Signing in is all it takes: then they really say it, and can be answered.
@@ -377,17 +422,18 @@ it('skips the beginning on request, and has nobody start out practising their ow
   await press('Saltar')
   const map = await until(() => screen.getByRole('region', { name: 'Mapa del mundo' }))
   expect(map).toBeVisible()
-  expect(useSettingsStore.getState().settings).toMatchObject({ target_language: 'arabic', native_language: 'spanish', interface_locale: 'spanish' })
-  // Arabic landing places are available on the overland map.
-  expect(useWorldStore.getState().snapshot?.overland.places.some(p => p.languages.some(t => t.code === 'ar'))).toBe(true)
+  expect(useSettingsStore.getState().settings).toMatchObject({ target_language: 'english', native_language: 'spanish', interface_locale: 'spanish' })
+  // There are places on the map to talk it in.
+  expect(useWorldStore.getState().snapshot?.overland.places.some(p => p.languages.some(t => t.code === 'en'))).toBe(true)
 })
 
-it('tells the beginning again without touching anything, in whatever language is chosen there', async () => {
+it('tells the beginning again without touching anything, in whatever language the app is by then', async () => {
   await start({ world: createWorldStandIn({ villages: ['oaxaca-valley'] }) })
   await until(town)
-  await act(async () => { await useOnboardingStore.getState().tellAgain() })
-  fireEvent.change(await until(() => screen.getByRole('combobox', { name: 'App language' })), { target: { value: 'german' } })
-  await press('Anfangen')
+  await act(async () => {
+    await useOnboardingStore.getState().speak('german')
+    await useOnboardingStore.getState().tellAgain()
+  })
   await press('Überspringen')
   await until(() => expect(town()).toBeVisible())
   expect(useSettingsStore.getState().settings).toMatchObject({ target_language: 'spanish', native_language: 'german', interface_locale: 'german' })

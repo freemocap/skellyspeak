@@ -234,6 +234,18 @@ fn settled_open_world_performs_no_database_writes() {
         before,
         "repeated open_world reads must not execute writes when nothing needs settling"
     );
+    // So it can be looked at from a connection that cannot write.
+    let reader = workspace.reader().unwrap();
+    let seen = crate::world::snapshot::read_world_snapshot(
+        &reader.connection,
+        &reader.session_id,
+        &reader.config,
+    )
+    .unwrap();
+    assert_eq!(
+        serde_json::to_value(seen).unwrap(),
+        serde_json::to_value(snapshot).unwrap()
+    );
 }
 
 #[test]
@@ -245,7 +257,11 @@ fn every_open_place_has_villagers_who_open_on_a_valid_scene() {
         .iter()
         .filter(|region| world.open(&region.default_language))
         .collect();
-    assert_eq!(open.len(), 8);
+    // Every one of the twelve languages that villagers speak has a place of its own, and some have two.
+    assert_eq!(open.len(), 16);
+    let spoken: std::collections::BTreeSet<_> =
+        open.iter().map(|region| &region.default_language).collect();
+    assert_eq!(spoken.len(), world.open_languages.len());
     for region in open {
         let village = found(&workspace, &region.id, None);
         assert_eq!(village.npcs.len(), 7);

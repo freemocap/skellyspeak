@@ -3,10 +3,11 @@
 use super::{earnings, ring, snapshot, store, villagers, visits};
 use crate::configuration::{
     Registry,
-    places::{LandKind, PlaceKind},
+    places::{ChancePlace, LandKind, PlaceKind},
     world::{VILLAGE_NAME_MAX, WorldRegion},
     world_look::RegionLook,
 };
+use crate::conversations::visit_prompt::Line;
 use crate::model::{AppError, ErrorCode, Result};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
@@ -126,8 +127,124 @@ pub struct EnterPlaceResult {
     pub village_id: String,
 }
 
-/// Unified metadata for a place resolved from `places.yaml`, `places-by-chance.yaml`, or
-/// legacy `world-regions.yaml`.
+/// How far around a large city no smaller place is offered: it would only stand in its way.
+const OUTSKIRTS_KM: f64 = 26.0;
+
+/// Everywhere there is somebody to talk with: the large cities, the capitals, the stations of
+/// Antarctica, what has been written, and the smaller places between them.
+pub(crate) fn everywhere(config: &Registry) -> Vec<super::WorldPlace> {
+    use super::{WorldPlace, WorldPlaceKind};
+    let cities = &config.cities().cities;
+    let named: HashMap<&str, &crate::configuration::places::GazetteerPlace> = config
+        .place_gazetteer()
+        .places
+        .iter()
+        .map(|place| (place.id.as_str(), place))
+        .collect();
+    let mut all: Vec<WorldPlace> = cities
+        .iter()
+        .map(|city| WorldPlace {
+            id: city.id.clone(),
+            name: city.name.clone(),
+            own: city.own.clone(),
+            lat: city.lat,
+            lon: city.lon,
+            kind: if city.icon.is_some() {
+                WorldPlaceKind::Sight
+            } else {
+                WorldPlaceKind::City
+            },
+            icon: city.icon.clone(),
+            known_for: city.known_for.clone(),
+            who: city.who.clone(),
+            landing: false,
+            people: Some(city.people).filter(|people| *people > 0),
+            capital: city.capital,
+        })
+        .collect();
+    // The villages that were written first, wherever people speak a language that is open.
+    let regions = config.world_regions();
+    all.extend(
+        regions
+            .regions
+            .iter()
+            .filter(|region| regions.open(&region.default_language))
+            .map(|region| WorldPlace {
+                id: region.id.clone(),
+                name: region.label.clone(),
+                own: String::new(),
+                lat: region.coordinates.lat,
+                lon: region.coordinates.lon,
+                kind: WorldPlaceKind::Village,
+                icon: None,
+                known_for: region.architecture_seed.to_lowercase(),
+                who: region
+                    .residents
+                    .iter()
+                    .find(|resident| resident.villager == "guide")
+                    .map(|guide| guide.romanized_name.clone().unwrap_or(guide.name.clone()))
+                    .unwrap_or_default(),
+                landing: true,
+                people: None,
+                capital: false,
+            }),
+    );
+    // Nothing that was settled by chance lies right on top of any of these.
+    let towns: Vec<(f64, f64)> = all.iter().map(|place| (place.lat, place.lon)).collect();
+    all.extend(config.written_places().places.iter().map(|p| WorldPlace {
+        id: p.id.clone(),
+        name: p.name.clone(),
+        own: String::new(),
+        lat: p.lat,
+        lon: p.lon,
+        kind: match p.kind {
+            PlaceKind::Village => WorldPlaceKind::Village,
+            PlaceKind::Sight => WorldPlaceKind::Sight,
+        },
+        icon: p.icon.clone(),
+        known_for: p.known_for.clone(),
+        who: p.who.clone(),
+        landing: p.landing,
+        people: None,
+        capital: false,
+    }));
+    all.extend(
+        config
+            .chance_places()
+            .places
+            .iter()
+            .filter(|p| {
+                !towns.iter().any(|town| {
+                    (town.0 - p.lat).abs() < 0.3 && ring::km(*town, (p.lat, p.lon)) < OUTSKIRTS_KM
+                })
+            })
+            .map(|p| {
+                let text = named.get(p.id.as_str());
+                WorldPlace {
+                    id: p.id.clone(),
+                    name: text.map(|t| t.name.clone()).unwrap_or_default(),
+                    own: String::new(),
+                    lat: p.lat,
+                    lon: p.lon,
+                    kind: if p.icon.is_some() {
+                        WorldPlaceKind::Sight
+                    } else {
+                        WorldPlaceKind::Village
+                    },
+                    icon: p.icon.clone(),
+                    known_for: text.map(|t| t.known_for.clone()).unwrap_or_default(),
+                    who: text.map(|t| t.who.clone()).unwrap_or_default(),
+                    landing: false,
+                    people: text.and_then(|t| t.people),
+                    capital: false,
+                }
+            }),
+    );
+    all
+}
+
+/// Unified metadata for a place resolved from `cities.yaml`, `places.yaml`,
+/// `places-by-chance.yaml`, or legacy `world-regions.yaml`.
 #[derive(Debug, Clone)]
 pub(crate) struct ResolvedPlace {
     pub id: String,
@@ -167,6 +284,26 @@ pub(crate) fn resolve_place(config: &Registry, place_id: &str) -> Option<Resolve
             tale: p.tale.clone(),
             landing: p.landing,
             land: None,
+        });
+    }
+    if let Some(city) = config.cities().cities.iter().find(|c| c.id == place_id) {
+        return Some(ResolvedPlace {
+            id: city.id.clone(),
+            name: city.name.clone(),
+            kind: if city.icon.is_some() {
+                "sight"
+            } else {
+                "village"
+            },
+            lat: city.lat,
+            lon: city.lon,
+            known_for: city.known_for.clone(),
+            icon: city.icon.clone(),
+            who: city.who.clone(),
+            gives: String::new(),
+            tale: None,
+            landing: false,
+            land: Some(city.land),
         });
     }
     if let Some(p) = config
@@ -237,99 +374,227 @@ fn mix_flavor(mut x: u32) -> u32 {
     x ^ (x >> 16)
 }
 
-fn chance_flavor(seed: u32, land: LandKind, icon: Option<&str>) -> PlaceFlavor {
-    const DRY_KNOWN: &[&str] = &[
-        "clay ovens that stay warm all night",
-        "painted gourds dried on the rooftops",
-        "honey from wild hillside hives",
-        "sun-dried fruit sold by the basket",
-        "tall wind chimes woven from reeds",
-        "roasted squash seeds seasoned with salt",
-        "hand-shaped straw hats for the noon sun",
-        "a dawn cart market where everyone swaps news",
-    ];
-    const GREEN_KNOWN: &[&str] = &[
-        "wild mushrooms gathered right after rain",
-        "herbal tea hung to dry under the eaves",
-        "carved wooden spoons and bowls",
-        "smoked cheese aged in cool stone cellars",
-        "hand-bound notebooks stitched with twine",
-        "cider pressed in a shaded courtyard",
-        "bright woven blankets hung out to air",
-        "sweet spiced bread baked before sunrise",
-    ];
-    const HIGH_KNOWN: &[&str] = &[
-        "thick wool blankets dyed with mountain berries",
-        "steep stone stairways warmed by lanterns",
-        "hot broth ladled from a giant copper pot",
-        "slate roofs that sing when the wind rises",
-        "pine-resin candles that smell of forest",
-        "cured cheeses carried down from the ridge",
-    ];
-    const DESERT_KNOWN: &[&str] = &[
-        "cool shaded courtyards tucked behind high walls",
-        "sweet dates packed in woven palm baskets",
-        "pierced brass lanterns lit at dusk",
-        "spiced flatbread baked on hot stones",
-        "mint tea poured high into small glasses",
-        "indigo and ochre pigments ground by hand",
-    ];
-    const WHO_POOL: &[&str] = &[
-        "a baker who talks to the rising dough",
-        "a potter with clay forever under their fingernails",
-        "a lantern keeper who hates the dark",
-        "a tea-seller who remembers everyone's favorite cup",
-        "a mapmaker who refuses to use a ruler",
-        "a clock-mender whose own watch is always slow",
-        "a weaver who trades gossip for thread",
-        "a bird-watcher who names every sparrow on the roof",
-        "a gardener who argues loudly with the weeds",
-        "a cook who tastes the soup ten times before serving",
-        "a tailor with extra pins tucked into their sleeve",
-        "a carpenter who keeps stray nails in every pocket",
-        "a storyteller who leaves endings unfinished on purpose",
-        "a cobbler who whistles the same tune all morning",
-        "a bell-ringer who is always two minutes early",
-        "a jam-maker who guards a secret jar in the back",
-    ];
+/// What people say of a sight that nobody has written about, by what it is.
+fn known_sight(icon: &str) -> &'static [&'static str] {
+    match icon {
+        "abbey" => &[
+            "quiet courtyards, and bells at every hour",
+            "old books and a herb garden",
+        ],
+        "acacia" => &[
+            "herds at the water hole at dawn",
+            "long grass under a wide sky",
+        ],
+        "arch" => &[
+            "a rock that wind and rain have shaped",
+            "stone that looks different from every side",
+        ],
+        "ash" => &["a black slope that one can slide down"],
+        "balls" => &["stone balls that nobody can explain"],
+        "bus" => &["a painted bus that stopped here for good"],
+        "canoe" => &[
+            "a river that is the only road",
+            "canoes tied along the bank",
+        ],
+        "canyon" => &[
+            "walls of stone in more colors than one can count",
+            "a river far down between two walls",
+        ],
+        "castle" => &[
+            "walls as thick as a room, and a view over everything",
+            "a tower that one can climb",
+        ],
+        "cave" => &[
+            "cool air that streams out of the rock",
+            "stone that has grown drop by drop",
+        ],
+        "ceiba" => &["one enormous tree, and everything that lives in it"],
+        "cenote" => &["a round pool deep down in the rock"],
+        "dunes" => &[
+            "dunes that are somewhere else every year",
+            "sand that sings when the wind is right",
+        ],
+        "forest" => &[
+            "trees so old that they have names",
+            "animals that come out at dusk",
+            "paths that only the deer know",
+        ],
+        "glacier" => &["blue ice that creaks", "ice that moves a little every day"],
+        "island" => &[
+            "a path all the way around the shore",
+            "one boat a day and a lot of time",
+        ],
+        "lake" => &[
+            "the sky, twice, on still mornings",
+            "a boat that anybody may borrow",
+            "ice in winter and swimmers in summer",
+        ],
+        "lighthouse" => &[
+            "a lamp that turns every night",
+            "a stair with more steps than anybody remembers",
+        ],
+        "mosque" => &["blue tiles, and a courtyard that is cool at noon"],
+        "mountain" => &[
+            "a way to the top that takes a whole day",
+            "clouds that get caught on the summit",
+            "snow that stays longer than anywhere else",
+        ],
+        "oasis" => &[
+            "palms, shade and a deep well in the middle of the sand",
+            "dates, and stories from everybody who passes through",
+        ],
+        "observatory" => &[
+            "a dome that opens at night",
+            "a very dark sky and very strong coffee",
+        ],
+        "pools" => &["rock pools that have the color of the sky"],
+        "pyramid" => &["stones that were here before any street"],
+        "quetzal" => &["a green bird that shows itself only to the patient"],
+        "radio" => &["a mast that sends music over the whole valley"],
+        "ruins" => &[
+            "streets of a city that nobody lives in any more",
+            "columns in the grass",
+            "walls that are older than anybody can say",
+        ],
+        "salt" => &[
+            "salt as far as one can see",
+            "hills of salt that glitter at noon",
+        ],
+        "shrine" => &[
+            "incense, bells and a great many steps",
+            "carvings that tell a whole story",
+        ],
+        "spring" => &[
+            "warm water that steams in the morning",
+            "a pool as hot as a bath",
+        ],
+        "stones" => &["standing stones, and many ideas about who put them there"],
+        "temple" => &["a temple whose steps go up above the trees"],
+        "turtle" => &["sea turtles, and coral in every color"],
+        "volcano" => &[
+            "warm ground and a mountain that smokes now and then",
+            "black sand, and a mountain that rumbles at night",
+        ],
+        "waterfall" => &[
+            "water that one hears long before one sees it",
+            "a rainbow in the spray on sunny mornings",
+        ],
+        _ => &[],
+    }
+}
 
-    let icon_known = match icon {
-        Some("spring") => Some("a warm mineral spring that steams at sunrise"),
-        Some("cave") => Some("echoing limestone caves just beyond the last houses"),
-        Some("lighthouse") => Some("an old coastal lighthouse whose lamp turns every evening"),
-        Some("bus") => Some("a brightly painted hillside bus that arrives whenever it pleases"),
-        Some("pools") => Some("terraced rock pools that catch the color of the sky"),
-        Some("volcano") => Some("rich volcanic soil and a distant smoking peak"),
-        Some("canoe") => Some("hand-hollowed river canoes tied along the bank"),
-        Some("radio") => Some("a hilltop radio mast that plays music for the whole valley"),
-        Some("turtle") => Some("sea turtles that come ashore on quiet nights"),
-        _ => None,
+fn land_name(land: LandKind) -> &'static str {
+    match land {
+        LandKind::Jungle => "jungle",
+        LandKind::Temperate => "temperate",
+        LandKind::Taiga => "taiga",
+        LandKind::Savanna => "savanna",
+        LandKind::Steppe => "steppe",
+        LandKind::Desert => "desert",
+        LandKind::Tundra => "tundra",
+        LandKind::Rock => "rock",
+        LandKind::Snowcap => "snowcap",
+        LandKind::Ice => "ice",
+    }
+}
+
+/// What the land around a place is called in `local-stories.yaml`.
+fn land_tags(land: &str) -> &'static [&'static str] {
+    match land {
+        "jungle" => &["jungle"],
+        "savanna" | "steppe" => &["plain"],
+        "desert" => &["desert"],
+        "rock" => &["mountain"],
+        "snowcap" => &["mountain", "cold"],
+        "taiga" | "tundra" | "ice" => &["cold"],
+        _ => &["green"],
+    }
+}
+
+/// From this many thousand people on a place is a city, and from there on a metropolis.
+const CITY: u32 = 300;
+const METROPOLIS: u32 = 3000;
+/// Higher up than this, by the relief of the map, one is among mountains.
+const HIGH: f64 = 0.45;
+/// Further from the equator than this there is snow in winter.
+const SNOWY: f64 = 52.0;
+
+/// What a place is like now, in the words of `local-stories.yaml`. `saved` is what the village keeps
+/// about the land it stands on.
+pub(super) fn tags(
+    config: &Registry,
+    region_id: &str,
+    saved: &serde_json::Value,
+    latitude: f64,
+    (time, season): (&str, Option<&str>),
+) -> Vec<&'static str> {
+    let city = config.cities().cities.iter().find(|c| c.id == region_id);
+    let land = saved["land"].as_str().unwrap_or("temperate");
+    let people = city.map_or(0, |city| city.people);
+    let mut tags = vec![
+        "any",
+        if people >= METROPOLIS {
+            "metropolis"
+        } else if people >= CITY {
+            "city"
+        } else {
+            "town"
+        },
+    ];
+    tags.extend(land_tags(land));
+    let mut also = |tag: &'static str, holds: bool| {
+        if holds && !tags.contains(&tag) {
+            tags.push(tag);
+        }
     };
+    also("capital", city.is_some_and(|city| city.capital));
+    also("coast", saved["sea"].is_object());
+    also(
+        "river",
+        saved["river"].as_u64().is_some_and(|river| river > 0),
+    );
+    also(
+        "mountain",
+        saved["high"].as_f64().is_some_and(|high| high > HIGH),
+    );
+    let winter = season == Some("winter");
+    let cold = matches!(land, "taiga" | "tundra") || latitude.abs() > SNOWY;
+    also(
+        "snow",
+        matches!(land, "ice" | "snowcap") || (winter && cold),
+    );
+    also("night", time == "night");
+    tags
+}
 
-    let h1 = mix_flavor(seed.wrapping_add(0x9e37_79b9));
-    let h2 = mix_flavor(h1.wrapping_add(0x517c_c1b7));
-    let known_for = icon_known.unwrap_or_else(|| {
-        let list = match land {
-            LandKind::Savanna | LandKind::Steppe => DRY_KNOWN,
-            LandKind::Desert => DESERT_KNOWN,
-            LandKind::Rock
-            | LandKind::Snowcap
-            | LandKind::Taiga
-            | LandKind::Tundra
-            | LandKind::Ice => HIGH_KNOWN,
-            _ => GREEN_KNOWN,
-        };
-        list[(h1 as usize) % list.len()]
-    });
-    let who = WHO_POOL[(h2 as usize) % WHO_POOL.len()];
+/// A place that nobody has written about is known for what is typical of its part of the world.
+fn chance_flavor(config: &Registry, place: &ChancePlace, seed: u32) -> PlaceFlavor {
+    const ANYWHERE: &[&str] = &[
+        "a great deal of sky",
+        "wind from every side",
+        "evenings on which one hears everything",
+    ];
+    let lot = mix_flavor(seed.wrapping_add(0x9e37_79b9)) as usize;
+    let sights = place.icon.as_deref().map_or(&[][..], known_sight);
+    let known_for = match sights.get(lot % sights.len().max(1)) {
+        Some(sight) => (*sight).to_owned(),
+        None => match config.areas().of(place.lat, place.lon) {
+            Some(area) => area.typical[lot % area.typical.len()].clone(),
+            None => ANYWHERE[lot % ANYWHERE.len()].to_owned(),
+        },
+    };
     PlaceFlavor {
-        known_for: known_for.to_owned(),
-        who: who.to_owned(),
+        known_for,
+        who: config
+            .local_stories()
+            .local(land_tags(land_name(place.land)), seed)
+            .to_owned(),
         gives: String::new(),
     }
 }
 
-/// Returns local place flavor for overland places (`places.yaml` or `places-by-chance.yaml`).
+/// Returns local place flavor for overland places (`cities.yaml`, `places.yaml` or
+/// `places-by-chance.yaml`).
 /// Returns `None` for legacy `world-regions.yaml` regions.
 pub(crate) fn place_flavor(config: &Registry, region_id: &str, seed: u32) -> Option<PlaceFlavor> {
     if let Some(p) = config
@@ -347,6 +612,13 @@ pub(crate) fn place_flavor(config: &Registry, region_id: &str, seed: u32) -> Opt
             gives: p.gives.clone(),
         });
     }
+    if let Some(city) = config.cities().cities.iter().find(|c| c.id == region_id) {
+        return Some(PlaceFlavor {
+            known_for: city.known_for.clone(),
+            who: city.who.clone(),
+            gives: String::new(),
+        });
+    }
     if let Some(p) = config
         .chance_places()
         .places
@@ -354,7 +626,7 @@ pub(crate) fn place_flavor(config: &Registry, region_id: &str, seed: u32) -> Opt
         .find(|p| p.id == region_id)
     {
         let effective_seed = if seed > 0 { seed } else { place_seed(&p.id) };
-        let fallback = chance_flavor(effective_seed, p.land, p.icon.as_deref());
+        let fallback = chance_flavor(config, p, effective_seed);
         if let Some(gaz) = config.place_gazetteer().get(&p.id) {
             return Some(PlaceFlavor {
                 known_for: if gaz.known_for.is_empty() {
@@ -447,6 +719,8 @@ fn tongue_code_to_language(code: &str) -> Option<&'static str> {
         "th" => Some("thai"),
         "tr" => Some("turkish"),
         "vi" => Some("vietnamese"),
+        "bn" => Some("bengali"),
+        "ur" => Some("urdu"),
         "uk" => Some("ukrainian"),
         "ru" => Some("russian"),
         "en" => Some("english"),
@@ -454,7 +728,7 @@ fn tongue_code_to_language(code: &str) -> Option<&'static str> {
     }
 }
 
-fn choose_open_language(
+pub(crate) fn choose_open_language(
     config: &Registry,
     place: &ResolvedPlace,
     preferred: Option<&str>,
@@ -469,13 +743,20 @@ fn choose_open_language(
         );
     }
 
-    let picked_lang = config
-        .tongues()
-        .heard_at(place.lat, place.lon)
-        .into_iter()
-        .filter_map(|t| tongue_code_to_language(&t.code))
-        .find(|lang| regions.open(lang))
+    // At the pole people of all countries work side by side, and somebody speaks what the visitor does.
+    let everybody = place.icon.as_deref() == Some("pole");
+    let own = preferred.filter(|lang| everybody && regions.open(lang));
+    let picked_lang = own
         .map(str::to_owned)
+        .or_else(|| {
+            config
+                .tongues()
+                .heard_at(place.lat, place.lon)
+                .into_iter()
+                .filter_map(|t| tongue_code_to_language(&t.code))
+                .find(|lang| regions.open(lang))
+                .map(str::to_owned)
+        })
         .or_else(|| {
             preferred
                 .filter(|lang| regions.open(lang))
@@ -894,7 +1175,7 @@ fn way_to(from: (f64, f64), to: (f64, f64)) -> &'static str {
 
 /// Settles overland `place_marks` during `store::open_world`:
 /// - Ensures every non-archived village/sight/flag is marked `seen` (with the first as heart).
-/// - Marks any village whose square (`plaza`) is open—or sight/flag with an open clearing—as `freed`
+/// - Marks any village where somebody has been got out—or sight/flag with an open clearing—as `freed`
 ///   (and recovers a previously `lost` place once the learner gets a new understood reply there).
 /// - Runs living-ring decay (`settle_ring_decay_at`) when idle past the learner's pace setting.
 /// - Marks any place inside `ring::sees` of active holds as `seen`.
@@ -925,7 +1206,10 @@ pub(crate) fn settle_at(
             "SELECT v.id, v.region_id, v.name, v.kind,
                     CASE WHEN v.kind='village' THEN
                         EXISTS(SELECT 1 FROM village_buildings b
-                               WHERE b.village_id=v.id AND b.archetype_id='plaza' AND b.tier>0)
+                               WHERE b.village_id=v.id AND b.tier>0
+                                 AND (b.archetype_id='plaza'
+                                      OR EXISTS(SELECT 1 FROM village_dewdrops d
+                                                WHERE d.village_id=b.village_id AND d.slot_id=b.slot_id)))
                     ELSE
                         EXISTS(SELECT 1 FROM village_buildings b
                                WHERE b.village_id=v.id AND b.archetype_id='camp' AND b.tier>0)
@@ -1053,12 +1337,24 @@ pub(crate) fn settle_at(
                 newly_seen.push(p.id.as_str());
             }
         }
-        for p in &config.chance_places().places {
-            if records.get(&p.id).is_some_and(|r| r.seen) {
+        for (id, lat, lon) in config
+            .cities()
+            .cities
+            .iter()
+            .map(|c| (&c.id, c.lat, c.lon))
+            .chain(
+                config
+                    .chance_places()
+                    .places
+                    .iter()
+                    .map(|p| (&p.id, p.lat, p.lon)),
+            )
+        {
+            if records.get(id).is_some_and(|r| r.seen) {
                 continue;
             }
-            if ring::sees(&holds, (p.lat, p.lon)) {
-                newly_seen.push(p.id.as_str());
+            if ring::sees(&holds, (lat, lon)) {
+                newly_seen.push(id.as_str());
             }
         }
         for place_id in newly_seen {
@@ -1183,19 +1479,119 @@ fn settle_ring_decay_at(
     Ok(())
 }
 
-/// Picks the nearest unseen, untold place within 900 km of `from`.
-pub(crate) fn next_place_to_tell(
-    db: &Connection,
-    config: &Registry,
-    learner: &str,
+/// As many places as are near enough to be told about.
+const NEAR_ENOUGH: usize = 12;
+
+/// A place of the map that somebody could tell about.
+struct Spot<'a> {
+    id: &'a str,
+    name: &'a str,
+    at: (f64, f64),
+    /// Something to see, and no town.
+    sight: bool,
+}
+
+fn spots(config: &Registry) -> impl Iterator<Item = Spot<'_>> {
+    let cities = config.cities().cities.iter().map(|city| Spot {
+        id: &city.id,
+        name: &city.name,
+        at: (city.lat, city.lon),
+        sight: city.icon.is_some(),
+    });
+    let written = config.written_places().places.iter();
+    let written = written.filter(|place| !place.landing).map(|place| Spot {
+        id: &place.id,
+        name: &place.name,
+        at: (place.lat, place.lon),
+        sight: place.kind == PlaceKind::Sight,
+    });
+    let chance = config.chance_places().places.iter().filter_map(|place| {
+        Some(Spot {
+            id: &place.id,
+            name: &config.place_gazetteer().get(&place.id)?.name,
+            at: (place.lat, place.lon),
+            sight: place.icon.is_some(),
+        })
+    });
+    cities.chain(written).chain(chance)
+}
+
+/// Those with a name that the learner has not been to, heard about or freed the land around, the
+/// nearest first.
+fn unknown_near<'a>(
+    config: &'a Registry,
+    records: &BTreeMap<String, PlaceRecord>,
+    holds: &[ring::Hold],
     from: (f64, f64),
-) -> Result<Option<(ResolvedPlace, f64)>> {
-    let marks = read_marks(db, learner)?;
-    let records = replay_marks(&marks);
-    let flags = read_flag_info(db, learner, config)?;
-    let active = active_holds(config, &flags, &records);
-    let holds: Vec<ring::Hold> = active.iter().map(|(_, _, h)| *h).collect();
-    Ok(find_untold_near(config, &records, &holds, from, None, true))
+) -> Vec<(f64, Spot<'a>)> {
+    let mut near: Vec<(f64, Spot<'a>)> = spots(config)
+        .filter(|spot| !spot.name.is_empty())
+        .map(|spot| (ring::km(from, spot.at), spot))
+        .filter(|(far, spot)| {
+            let known = records
+                .get(spot.id)
+                .is_some_and(|rec| rec.seen || rec.freed || rec.told.is_some());
+            (1.0..=TIP_RANGE_KM).contains(far) && !known && !ring::sees(holds, spot.at)
+        })
+        .collect();
+    near.sort_by(|a, b| a.0.total_cmp(&b.0));
+    near
+}
+
+/// Whether a small place is left out of the map because a city is right beside it.
+fn in_outskirts(config: &Registry, place: &ResolvedPlace) -> bool {
+    let small = config
+        .chance_places()
+        .places
+        .iter()
+        .any(|p| p.id == place.id);
+    small
+        && config.cities().cities.iter().any(|city| {
+            (city.lat - place.lat).abs() < 0.3
+                && ring::km((city.lat, city.lon), (place.lat, place.lon)) < OUTSKIRTS_KM
+        })
+}
+
+/// A place that somebody here has a friend at: something to see for whoever lives in a town, and a
+/// town for whoever is met out in the open. It has a name, and it is not further than people go.
+fn friend_at(
+    config: &Registry,
+    records: &BTreeMap<String, PlaceRecord>,
+    holds: &[ring::Hold],
+    from: (f64, f64),
+    here: &str,
+) -> Option<(ResolvedPlace, f64)> {
+    let near = unknown_near(config, records, holds, from);
+    let mut near = near.into_iter().filter_map(|(far, spot)| {
+        let mut place = resolve_place(config, spot.id)?;
+        if in_outskirts(config, &place) {
+            return None;
+        }
+        place.known_for = place_flavor(config, spot.id, place_seed(spot.id))?.known_for;
+        Some((place, far, spot.sight))
+    });
+    let mut first = None;
+    for (place, far, sight) in near.by_ref().take(NEAR_ENOUGH) {
+        if sight != (here == "sight") {
+            return Some((place, far));
+        }
+        first.get_or_insert((place, far));
+    }
+    first
+}
+
+/// Whether anybody at a place has told the learner about another one.
+fn has_told(db: &Connection, village: &str) -> Result<bool> {
+    Ok(db.query_row(
+        "SELECT EXISTS(
+            SELECT 1 FROM place_marks m
+            JOIN turns t ON t.id=m.told_turn_id
+            JOIN conversations c ON c.id=t.conversation_id
+            JOIN village_npcs n ON n.contact_id=c.contact_id
+            WHERE m.kind='told' AND n.village_id=?1)",
+        [village],
+        |r| r.get(0),
+    )?)
 }
 
 fn mentions_place(said_words: &[String], place_name: &str) -> bool {
@@ -1208,152 +1604,80 @@ fn mentions_place(said_words: &[String], place_name: &str) -> bool {
         .any(|window| window == needle.as_slice())
 }
 
-fn find_untold_near(
+/// The nearest place that somebody has just named, and that the learner has not been to or heard about.
+fn named_in(
     config: &Registry,
     records: &BTreeMap<String, PlaceRecord>,
     holds: &[ring::Hold],
     from: (f64, f64),
-    mentioned_in: Option<&str>,
-    allow_fallback: bool,
-) -> Option<(ResolvedPlace, f64)> {
-    let said_words = mentioned_in.map(super::said::words);
-    let mut best_mentioned: Option<(ResolvedPlace, f64)> = None;
-    let mut best_any: Option<(ResolvedPlace, f64)> = None;
-
-    let is_excluded = |id: &str, lat: f64, lon: f64| {
-        if let Some(rec) = records.get(id)
-            && (rec.seen || rec.freed || rec.told.is_some())
-        {
-            return true;
-        }
-        ring::sees(holds, (lat, lon))
-    };
-
-    for p in &config.written_places().places {
-        let dist = ring::km(from, (p.lat, p.lon));
-        if dist > TIP_RANGE_KM || dist < 1.0 || is_excluded(&p.id, p.lat, p.lon) {
-            continue;
-        }
-        let resolved = ResolvedPlace {
-            id: p.id.clone(),
-            name: p.name.clone(),
-            kind: match p.kind {
-                PlaceKind::Village => "village",
-                PlaceKind::Sight => "sight",
-            },
-            lat: p.lat,
-            lon: p.lon,
-            known_for: p.known_for.clone(),
-            icon: p.icon.clone(),
-            who: p.who.clone(),
-            gives: p.gives.clone(),
-            tale: p.tale.clone(),
-            landing: p.landing,
-            land: None,
-        };
-        if let Some(ref words) = said_words
-            && !p.name.is_empty()
-            && mentions_place(words, &p.name)
-            && best_mentioned.as_ref().is_none_or(|(_, d)| dist < *d)
-        {
-            best_mentioned = Some((resolved.clone(), dist));
-        }
-        if allow_fallback && best_any.as_ref().is_none_or(|(_, d)| dist < *d) {
-            best_any = Some((resolved, dist));
-        }
-    }
-
-    for p in &config.chance_places().places {
-        let dist = ring::km(from, (p.lat, p.lon));
-        if dist > TIP_RANGE_KM || dist < 1.0 || is_excluded(&p.id, p.lat, p.lon) {
-            continue;
-        }
-        let gaz = config.place_gazetteer().get(&p.id);
-        let name = gaz.map(|g| g.name.clone()).unwrap_or_default();
-        let known_for = gaz.map(|g| g.known_for.clone()).unwrap_or_default();
-        let who = gaz.map(|g| g.who.clone()).unwrap_or_default();
-        let resolved = ResolvedPlace {
-            id: p.id.clone(),
-            name: name.clone(),
-            kind: if p.icon.is_some() { "sight" } else { "village" },
-            lat: p.lat,
-            lon: p.lon,
-            known_for,
-            icon: p.icon.clone(),
-            who,
-            gives: String::new(),
-            tale: None,
-            landing: false,
-            land: Some(p.land),
-        };
-        if let Some(ref words) = said_words
-            && !name.is_empty()
-            && mentions_place(words, &name)
-            && best_mentioned.as_ref().is_none_or(|(_, d)| dist < *d)
-        {
-            best_mentioned = Some((resolved.clone(), dist));
-        }
-        if allow_fallback && best_any.as_ref().is_none_or(|(_, d)| dist < *d) {
-            best_any = Some((resolved, dist));
-        }
-    }
-
-    best_mentioned.or(best_any)
+    said: &str,
+) -> Option<ResolvedPlace> {
+    let words = super::said::words(said);
+    let near = unknown_near(config, records, holds, from);
+    near.into_iter()
+        .filter(|(_, spot)| mentions_place(&words, spot.name))
+        .filter_map(|(_, spot)| resolve_place(config, spot.id))
+        .find(|place| !in_outskirts(config, place))
 }
 
-/// One line given to a villager at the end of a talk so they mention the nearest unseen, untold
-/// place.
-pub(crate) fn tip_for_goodbye(
+/// Somebody whom a villager knows at another place, as they tell it.
+pub(super) struct Friend {
+    /// Once they are free, with the question whether the learner can go there.
+    pub tells: Line,
+    /// To a learner who takes leave at that very moment.
+    pub greets: Line,
+}
+
+/// Whoever is the first to be freed at a place knows somebody elsewhere, and says so at once: who that is and where
+/// they are. Nobody else there does.
+pub(super) fn friend_elsewhere(
     db: &Connection,
     config: &Registry,
     learner: &str,
     village_id: &str,
-) -> Result<Option<String>> {
-    let at: Option<(f64, f64)> = db
-        .query_row(
-            "SELECT globe_lat, globe_lon FROM villages WHERE id=?1",
-            [village_id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
-        )
-        .optional()?;
-    let Some(from) = at else {
+) -> Result<Option<Friend>> {
+    if has_told(db, village_id)? {
         return Ok(None);
-    };
-    let Some((place, dist)) = next_place_to_tell(db, config, learner, from)? else {
-        return Ok(None);
-    };
-    let km_rounded = ((dist / 10.0).round() * 10.0).max(10.0) as u32;
-    let way = way_to(from, (place.lat, place.lon));
-    let line = if !place.name.is_empty() && !place.known_for.is_empty() {
-        format!(
-            "Also mention in one short line that you heard of {} ({}), about {} km to the {}.",
-            place.name, place.known_for, km_rounded, way
-        )
-    } else if !place.name.is_empty() {
-        format!(
-            "Also mention in one short line that you heard of {}, about {} km to the {}.",
-            place.name, km_rounded, way
-        )
-    } else {
-        let what = if place.kind == "sight" {
-            "place"
-        } else {
-            "village"
-        };
-        format!(
-            "Also mention in one short line that you heard of a quiet {} about {} km to the {}.",
-            what, km_rounded, way
-        )
-    };
-    Ok(Some(line))
+    }
+    let (lat, lon, kind): (f64, f64, String) = db.query_row(
+        "SELECT globe_lat,globe_lon,kind FROM villages WHERE id=?1",
+        [village_id],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?;
+    let from = (lat, lon);
+    let records = replay_marks(&read_marks(db, learner)?);
+    let flags = read_flag_info(db, learner, config)?;
+    let active = active_holds(config, &flags, &records);
+    let holds: Vec<ring::Hold> = active.iter().map(|(_, _, hold)| *hold).collect();
+    Ok(friend_at(config, &records, &holds, from, &kind).map(|(place, far)| {
+        let km = ((far / 10.0).round() * 10.0).max(10.0) as u32;
+        let way = way_to(from, (place.lat, place.lon));
+        let tie = config.local_stories().tie(place_seed(&place.id));
+        let ResolvedPlace {
+            name, known_for, ..
+        } = &place;
+        let who = format!("{tie}, who is at {name}, about {km} km to the {way}");
+        Friend {
+            tells: Line {
+                say: format!(
+                    "Then tell the learner about somebody you know elsewhere: {who}. Say in a few words what one finds there: {known_for}. Ask whether they can go there one day."
+                ),
+                short: format!("My friend is at {name}. Can you go there?"),
+            },
+            greets: Line {
+                say: format!("Ask the learner to greet somebody for you: {who}."),
+                short: format!("Say hello to my friend at {name}, please!"),
+            },
+        }
+    }))
 }
 
-/// Records at most one `told` mark per finished villager conversation, from the turn where the
-/// villager actually gave their closing goodbye tip (or explicitly named an untold place).
+/// Records at most one `told` mark per finished conversation: of the place that somebody asked the
+/// learner to greet a friend at as they were freed, or of one that they named by themselves.
 fn settle_tips(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
     let finished_visits = db
         .prepare(&format!(
-            "SELECT c.id, n.role, n.display_name, v.name, v.globe_lat, v.globe_lon,
+            "SELECT c.id, n.role, n.display_name, v.name, v.globe_lat, v.globe_lon, v.id, v.kind,
                     (SELECT COUNT(*) FROM turns t WHERE t.conversation_id=c.id AND {ans}),
                     (SELECT t.id FROM turns t WHERE t.conversation_id=c.id AND {ans}
                      ORDER BY t.rowid DESC LIMIT 1),
@@ -1365,6 +1689,9 @@ fn settle_tips(db: &Connection, learner: &str, config: &Registry) -> Result<()> 
              FROM conversations c
              JOIN village_npcs n ON n.contact_id=c.contact_id
              JOIN villages v ON v.id=n.village_id AND v.learner_id=?1 AND v.archived=0
+             -- What was said before has been looked through already, and a guest is no neighbor of anybody around here.
+             WHERE n.role<>'guest' AND EXISTS(SELECT 1 FROM turns t WHERE t.conversation_id=c.id
+                            AND julianday('now')-julianday(t.created_at)<0.5)
              ORDER BY c.rowid ASC",
             ans = visits::ANSWERED
         ))?
@@ -1376,11 +1703,13 @@ fn settle_tips(db: &Connection, learner: &str, config: &Registry) -> Result<()> 
                 r.get::<_, String>(3)?,
                 r.get::<_, f64>(4)?,
                 r.get::<_, f64>(5)?,
-                r.get::<_, u32>(6)?,
-                r.get::<_, Option<String>>(7)?,
-                r.get::<_, Option<String>>(8)?,
-                r.get::<_, Option<u32>>(9)?,
+                r.get::<_, String>(6)?,
+                r.get::<_, String>(7)?,
+                r.get::<_, u32>(8)?,
+                r.get::<_, Option<String>>(9)?,
                 r.get::<_, Option<String>>(10)?,
+                r.get::<_, Option<u32>>(11)?,
+                r.get::<_, Option<String>>(12)?,
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -1392,6 +1721,8 @@ fn settle_tips(db: &Connection, learner: &str, config: &Registry) -> Result<()> 
         village_name,
         lat,
         lon,
+        village,
+        kind,
         replies,
         last_turn,
         opened_at,
@@ -1430,15 +1761,13 @@ fn settle_tips(db: &Connection, learner: &str, config: &Registry) -> Result<()> 
         let Some((said, created_at)) = assistant else {
             continue;
         };
-        // Determine whether this turn is the exact turn on which `Cue::Goodbye` (and therefore
-        // `tip_for_goodbye`) ran. Free visits fire goodbye on `replies == length`; rescue visits
-        // fire goodbye one turn AFTER the rescuing dewdrop (`replies == while_stuck + 1`).
+        // They tell about their friend with the answer after the one that freed them.
         let is_rescue = building_tier.unwrap_or(1) > 0
             && opened_at
                 .as_deref()
                 .zip(begun_at.as_deref())
                 .is_some_and(|(opened, begun)| begun <= opened);
-        let is_goodbye_turn = if is_rescue {
+        let greets = is_rescue && !has_told(db, &village)? && {
             let while_stuck: u32 = db.query_row(
                 &format!(
                     "SELECT COUNT(*) FROM turns t
@@ -1451,22 +1780,20 @@ fn settle_tips(db: &Connection, learner: &str, config: &Registry) -> Result<()> 
                 |r| r.get(0),
             )?;
             replies == while_stuck + 1
-        } else {
-            replies == visits::length(config, &role)
         };
         let marks = read_marks(db, learner)?;
         let records = replay_marks(&marks);
         let flags = read_flag_info(db, learner, config)?;
         let active = active_holds(config, &flags, &records);
         let holds: Vec<ring::Hold> = active.iter().map(|(_, _, h)| *h).collect();
-        let Some((place, _)) = find_untold_near(
-            config,
-            &records,
-            &holds,
-            (lat, lon),
-            Some(&said),
-            is_goodbye_turn,
-        ) else {
+        let from = (lat, lon);
+        let friend = || friend_at(config, &records, &holds, from, &kind).map(|(place, _)| place);
+        let told = if greets {
+            friend()
+        } else {
+            named_in(config, &records, &holds, from, &said)
+        };
+        let Some(place) = told else {
             continue;
         };
         db.execute(
@@ -1784,20 +2111,7 @@ pub fn enter_place(
         .land
         .as_deref()
         .filter(|s| !s.is_empty() && *s != "sea")
-        .or_else(|| {
-            place.land.map(|k| match k {
-                LandKind::Jungle => "jungle",
-                LandKind::Temperate => "temperate",
-                LandKind::Taiga => "taiga",
-                LandKind::Savanna => "savanna",
-                LandKind::Steppe => "steppe",
-                LandKind::Desert => "desert",
-                LandKind::Tundra => "tundra",
-                LandKind::Rock => "rock",
-                LandKind::Snowcap => "snowcap",
-                LandKind::Ice => "ice",
-            })
-        })
+        .or_else(|| place.land.map(land_name))
         .unwrap_or("temperate");
     let sea_json = match (input.sea_dx, input.sea_dy, input.sea_near) {
         (Some(dx), Some(dy), near) => serde_json::json!({

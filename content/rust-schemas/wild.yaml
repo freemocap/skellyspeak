@@ -14,6 +14,11 @@ definitions:
       say:
         description: What they tell the learner, and what they ask.
         type: string
+      short:
+        description: |-
+          The same to somebody who knows almost nothing of the language: whole, in the fewest words, and with a
+          name for whatever it is about. What stands in square brackets is filled in by the AI.
+        type: string
       wares:
         default: false
         description: |-
@@ -22,6 +27,7 @@ definitions:
         type: boolean
     required:
     - say
+    - short
     type: object
   WildTraveler:
     additionalProperties: false
@@ -33,6 +39,12 @@ definitions:
         type: array
       flag:
         description: Name the flag takes once this traveler is freed (e.g., "The kite tree").
+        type: string
+      free:
+        description: What they do as the brambles let go of them.
+        type: string
+      free_short:
+        description: The same to somebody who knows almost nothing of the language.
         type: string
       id:
         type: string
@@ -52,17 +64,29 @@ definitions:
       seen:
         description: Concrete visual fact injected into the AI visit prompt.
         type: string
+      title:
+        description: What is going on, for whoever is about to walk up. Interface text; {name} is the traveler.
+        type: string
       who:
         description: Short clause describing them (e.g., "whose kite is stuck in a tree").
         type: string
+      words:
+        default: []
+        description: Words besides those of `first-words.yaml` that they need with somebody who knows almost nothing.
+        items:
+          type: string
+        type: array
     required:
     - id
     - land
+    - title
     - flag
     - who
     - prop
     - seen
     - beats
+    - free
+    - free_short
     - later
     type: object
 properties:

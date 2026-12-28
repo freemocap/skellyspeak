@@ -11,7 +11,7 @@
 #
 # Every line still needs a speaker's review.
 schema_version: 1
-revision: phrasebook-2026-12-25.8
+revision: phrasebook-2026-12-27.2
 # The lines a shop item's name completes, to ask for it and to hand it over, and what villagers
 # say when somebody is new and as the learner leaves.
 request: i-would-like
@@ -43,6 +43,16 @@ groups:
     label: When it goes too fast
   - id: counting
     label: Counting
+  - id: feeling
+    label: How you are
+  - id: on-the-way
+    label: On the way
+  - id: when
+    label: When
+  - id: eating
+    label: Eating and drinking
+  - id: with-whom
+    label: With whom
 phrases:
   - id: welcome
     group: meeting
@@ -68,6 +78,21 @@ phrases:
   - id: see-you-tomorrow
     group: meeting
     meaning: See you tomorrow
+  - id: i-am-from
+    group: meeting
+    meaning: I am from …
+  - id: first-time
+    group: meeting
+    meaning: It is my first time here
+  - id: on-vacation
+    group: meeting
+    meaning: I am on vacation
+  - id: good-morning
+    group: meeting
+    meaning: Good morning
+  - id: good-evening
+    group: meeting
+    meaning: Good evening
   - id: yes
     group: answering
     meaning: 'Yes'
@@ -101,6 +126,9 @@ phrases:
   - id: im-here
     group: helping
     meaning: I’m here
+  - id: help-me
+    group: helping
+    meaning: 'Can you help me?'
   - id: ill-help
     group: helping
     meaning: I’ll help you
@@ -269,11 +297,133 @@ phrases:
   - id: ten
     group: counting
     meaning: Ten
-# What villagers say first to somebody who is only beginning, word for word: always at the
-# easiest level, and at the next one when they first meet. Each belongs to the scene of that id
-# in stories.yaml. Scenes without a line, and every other level, are left to the AI. No line asks
-# for a name or how somebody is: something is going on, and that is what they talk about.
-# `answers` are the phrases that answer it, the likeliest first.
+  - id: im-hungry
+    group: feeling
+    meaning: I am hungry
+  - id: im-thirsty
+    group: feeling
+    meaning: I am thirsty
+  - id: im-tired
+    group: feeling
+    meaning: I am tired
+  - id: im-cold
+    group: feeling
+    meaning: I am cold
+  - id: its-beautiful
+    group: feeling
+    meaning: It is beautiful
+  - id: by-bus
+    group: on-the-way
+    meaning: By bus
+  - id: by-train
+    group: on-the-way
+    meaning: By train
+  - id: by-boat
+    group: on-the-way
+    meaning: By boat
+  - id: by-bike
+    group: on-the-way
+    meaning: By bike
+  - id: on-foot
+    group: on-the-way
+    meaning: On foot
+  - id: one-night
+    group: on-the-way
+    meaning: One night
+  - id: two-nights
+    group: on-the-way
+    meaning: Two nights
+  - id: a-week
+    group: on-the-way
+    meaning: A week
+  - id: a-room
+    group: on-the-way
+    meaning: A room
+  - id: a-map
+    group: on-the-way
+    meaning: A map
+  - id: a-ticket
+    group: on-the-way
+    meaning: A ticket
+  - id: its-near
+    group: on-the-way
+    meaning: It is near
+  - id: its-far
+    group: on-the-way
+    meaning: It is far
+  - id: to-the-left
+    group: on-the-way
+    meaning: To the left
+  - id: to-the-right
+    group: on-the-way
+    meaning: To the right
+  - id: straight-on
+    group: on-the-way
+    meaning: Straight on
+  - id: the-market
+    group: on-the-way
+    meaning: The market
+  - id: the-square
+    group: on-the-way
+    meaning: The square
+  - id: the-river
+    group: on-the-way
+    meaning: The river
+  - id: the-sea
+    group: on-the-way
+    meaning: The sea
+  - id: the-mountains
+    group: on-the-way
+    meaning: The mountains
+  - id: now
+    group: when
+    meaning: Now
+  - id: later
+    group: when
+    meaning: Later
+  - id: in-the-morning
+    group: when
+    meaning: In the morning
+  - id: in-the-evening
+    group: when
+    meaning: In the evening
+  - id: water
+    group: eating
+    meaning: Water
+  - id: soup
+    group: eating
+    meaning: Soup
+  - id: fruit
+    group: eating
+    meaning: Fruit
+  - id: cheese
+    group: eating
+    meaning: Cheese
+  - id: rice
+    group: eating
+    meaning: Rice
+  - id: cake
+    group: eating
+    meaning: Cake
+  - id: juice
+    group: eating
+    meaning: Juice
+  # To eat. `fish` is an animal, which is another word in Spanish.
+  - id: fish-to-eat
+    group: eating
+    meaning: Fish
+  - id: alone
+    group: with-whom
+    meaning: Alone
+  - id: with-friends
+    group: with-whom
+    meaning: With friends
+  - id: with-my-family
+    group: with-whom
+    meaning: With my family
+  - id: for-me
+    group: with-whom
+    meaning: For me
 # What stands in people's rooms, where each thing can be walked up to. Its place there is in
 # ui/src/domain/world/interior.ts.
 things:
@@ -333,31 +483,42 @@ things:
     meaning: The letter
   - id: glass
     meaning: The glass
+  # What has grown over the villages. People say it in nearly every talk, and a small model that is not told the word
+  # says "vegetables".
+  - id: brambles
+    meaning: The brambles
+# What villagers say first to somebody who is only beginning, word for word: always at the
+# easiest level, and at the next one when they first meet. Each belongs to the scene of that id
+# in stories.yaml, and `meaning` is the first `short` of that scene, letter for letter. Scenes
+# without a line, and every other level, are left to the AI. A line tells one thing and asks one
+# question that anybody can answer. Men and women say the same line, so nothing in it depends on
+# who says it. Whoever is stuck stands in front of their place, held by brambles, and the learner
+# stands right beside them: nobody is behind a door.
 openers:
   - id: guide-arrival
     meaning: 'Oh, a skeleton! Do you speak our language?'
   - id: square-stuck
-    meaning: 'Hello! Is anybody there?'
+    meaning: 'Hello! Nobody comes here now. Do you live here?'
   - id: square-party
-    meaning: 'The square is empty. What shall we put here? Flowers, lights or music?'
+    meaning: 'We need something for the square: flowers, lights or music?'
   - id: shop-stuck
-    meaning: 'Hello! I am in the shop! Do you hear me?'
+    meaning: 'Hello! I cannot open my shop. Can you help me?'
   - id: shop-awning
     meaning: 'I need a new awning. Red, blue or green?'
   - id: home-stuck
-    meaning: 'Hello! Who is there? I cannot come out!'
+    meaning: 'Hello! This is my house. Do you live here too?'
   - id: home-cat
     meaning: 'I want a cat. Black, white or orange?'
   - id: cafe-stuck
-    meaning: 'Hello! I am in the café! Is anybody there?'
+    meaning: 'Hello! This is my café. Do you like coffee?'
   - id: cafe-sign
     meaning: 'I am painting a new sign. Coffee, chocolate or ice cream?'
   - id: workshop-stuck
     meaning: 'Hello! I cannot come out! Will you help me?'
   - id: workshop-vane
-    meaning: 'I am making something for the roof. A rooster, a fish or a star?'
+    meaning: 'I am making a weathervane. Rooster, fish or star?'
   - id: garden-stuck
-    meaning: 'Hello! I am in the garden! Do you see me?'
+    meaning: 'Hello! This is my garden. Do you like flowers?'
   - id: garden-seeds
     meaning: 'I have seeds. Corn, tomatoes or flowers?'
 languages:
@@ -406,6 +567,7 @@ languages:
       a-little: { text: 'شْوَي', romanized: 'shway' }
       i-dont-know: { text: 'مَا بَعْرِف', romanized: 'mā ba‘rif' }
       im-here: { text: 'أَنَا هُون', romanized: 'anā hūn' }
+      help-me: { text: 'بِتْسَاعِدْنِي؟', romanized: 'bitsā‘idnī?' }
       ill-help: { text: 'رَح سَاعْدَك', romanized: 'raḥ sā‘dak' }
       over-there: { text: 'هُونِيك', romanized: 'hūnīk' }
       who-is-it: { text: 'مِين هَاد؟', romanized: 'mīn hād?' }
@@ -445,6 +607,53 @@ languages:
       a-cup: { text: 'فِنْجَان', romanized: 'finjān' }
       a-cat: { text: 'قُطّ', romanized: 'quṭṭ' }
       a-dog: { text: 'كَلْب', romanized: 'kalb' }
+      i-am-from: { text: 'أَنَا مِنْ …', romanized: 'anā min …' }
+      first-time: { text: 'أَوَّل مَرَّة بِجِي لَهُون', romanized: 'awwal marrah bijī la-hūn' }
+      on-vacation: { text: 'أَنَا بِإِجَازِة', romanized: 'anā bi-ijāzih' }
+      good-morning: { text: 'صَبَاح الخَيْر', romanized: 'ṣabāḥ al-khayr' }
+      good-evening: { text: 'مَسَا الخَيْر', romanized: 'masā al-khayr' }
+      im-hungry: { text: 'جُعْت', romanized: 'ju‘t' }
+      im-thirsty: { text: 'عْطِشْت', romanized: '‘ṭisht' }
+      im-tired: { text: 'تْعِبْت', romanized: 't‘ibt' }
+      im-cold: { text: 'بَرَدْت', romanized: 'baradt' }
+      its-beautiful: { text: 'كْتِير حِلُو', romanized: 'ktīr ḥilū' }
+      by-bus: { text: 'بِالبَاص', romanized: 'bil-bāṣ' }
+      by-train: { text: 'بِالقِطَار', romanized: 'bil-qiṭār' }
+      by-boat: { text: 'بِالقَارِب', romanized: 'bil-qārib' }
+      by-bike: { text: 'عَالبِسِكْلَيْت', romanized: '‘al-bisiklayt' }
+      on-foot: { text: 'مَشِي', romanized: 'mashī' }
+      one-night: { text: 'لَيْلِة وَحْدِة', romanized: 'laylih waḥdih' }
+      two-nights: { text: 'لَيْلْتَيْن', romanized: 'layltayn' }
+      a-week: { text: 'أُسْبُوع', romanized: 'usbū‘' }
+      a-room: { text: 'غُرْفِة', romanized: 'ghurfih' }
+      a-map: { text: 'خَرِيطَة', romanized: 'kharīṭah' }
+      a-ticket: { text: 'تَذْكَرَة', romanized: 'tadhkarah' }
+      its-near: { text: 'قَرِيب مِن هُون', romanized: 'qarīb min hūn' }
+      its-far: { text: 'بْعِيد عَن هُون', romanized: 'b‘īd ‘an hūn' }
+      to-the-left: { text: 'عَالشِّمَال', romanized: '‘al-shimāl' }
+      to-the-right: { text: 'عَاليَمِين', romanized: '‘al-yamīn' }
+      straight-on: { text: 'دُغْرِي', romanized: 'dughrī' }
+      the-market: { text: 'السُّوق', romanized: 'al-sūq' }
+      the-square: { text: 'السَّاحَة', romanized: 'al-sāḥah' }
+      the-river: { text: 'النَّهِر', romanized: 'al-nahir' }
+      the-sea: { text: 'البَحِر', romanized: 'al-baḥir' }
+      the-mountains: { text: 'الجْبَال', romanized: 'al-jbāl' }
+      now: { text: 'هَلَّأ', romanized: 'halla’' }
+      later: { text: 'بَعْدَيْن', romanized: 'ba‘dayn' }
+      in-the-morning: { text: 'الصُّبُح', romanized: 'al-ṣubuḥ' }
+      in-the-evening: { text: 'المَسَا', romanized: 'al-masā' }
+      water: { text: 'مَيّ', romanized: 'mayy' }
+      soup: { text: 'شُورْبَة', romanized: 'shūrbah' }
+      fruit: { text: 'فْوَاكِه', romanized: 'fwākih' }
+      cheese: { text: 'جِبْنِة', romanized: 'jibnih' }
+      rice: { text: 'رُزّ', romanized: 'ruzz' }
+      cake: { text: 'كَيْك', romanized: 'kayk' }
+      juice: { text: 'عَصِير', romanized: '‘aṣīr' }
+      fish-to-eat: { text: 'سَمَك', romanized: 'samak' }
+      alone: { text: 'لَحَالِي', romanized: 'la-ḥālī' }
+      with-friends: { text: 'مَع أَصْحَابِي', romanized: 'ma‘ aṣḥābī' }
+      with-my-family: { text: 'مَع عَيْلْتِي', romanized: 'ma‘ ‘ayltī' }
+      for-me: { text: 'إِلِي', romanized: 'ilī' }
     goods:
       warm-loaf: { text: 'رَغِيف خُبْز', romanized: 'raghīf khubz' }
       herbal-tea-tin: { text: 'عِلْبِة شَاي', romanized: '‘ilbit shāy' }
@@ -484,19 +693,20 @@ languages:
       box: { text: 'الصَّنْدُوق', romanized: 'al-ṣandūq' }
       letter: { text: 'المَكْتُوب', romanized: 'al-maktūb' }
       glass: { text: 'الكَاسِة', romanized: 'al-kāsih' }
+      brambles: { text: 'العُلَّيْق', romanized: 'al-‘ullayq' }
     openers:
       guide-arrival: { text: 'يِي، هَيْكَل عَظْمِي! بْتِحْكِي عَرَبِي؟', romanized: 'yī, haykal ‘aẓmī! btiḥkī ‘arabī?' }
-      square-stuck: { text: 'مَرْحَبًا! فِي حَدَا هُون؟', romanized: 'marḥaban! fī ḥadā hūn?' }
-      square-party: { text: 'السَّاحَة فَاضْيِة. شُو مْنحُطّ هُون؟ وَرْد، أَضْوِيِة، وَلَّا مُوسِيقَى؟', romanized: 'al-sāḥah fāḍyih. shū mnḥuṭṭ hūn? ward, aḍwiyih, wallā mūsīqá?' }
-      shop-stuck: { text: 'مَرْحَبًا! أَنَا بِالدِّكَّان! سَامِعْنِي؟', romanized: 'marḥaban! anā bil-dikkān! sāmi‘nī?' }
-      shop-awning: { text: 'بِدِّي مَظَلِّة جْدِيدِة. أَحْمَر، أَزْرَق، وَلَّا أَخْضَر؟', romanized: 'biddī maẓallih jdīdih. aḥmar, azraq, wallā akhḍar?' }
-      home-stuck: { text: 'مَرْحَبًا! مِين هُون؟ مَا فِينِي إِطْلَع!', romanized: 'marḥaban! mīn hūn? mā fīnī iṭla‘!' }
+      square-stuck: { text: 'مَرْحَبًا! مَا عَاد حَدَا يِجِي لَهُون. إِنْتَ سَاكِن هُون؟', romanized: 'marḥaban! mā ‘ād ḥadā yijī la-hūn. inta sākin hūn?' }
+      square-party: { text: 'بِدْنَا شِي لَلسَّاحَة. وَرْد، أَضْوِيِة، وَلَّا مُوسِيقَى؟', romanized: 'bidnā shī lal-sāḥah. ward, aḍwiyih, wallā mūsīqá?' }
+      shop-stuck: { text: 'مَرْحَبًا! مَا فِينِي إِفْتَح دِكَّانِي. بِتْسَاعِدْنِي؟', romanized: 'marḥaban! mā fīnī iftaḥ dikkānī. bitsā‘idnī?' }
+      shop-awning: { text: 'بِدِّي مَظَلِّة جْدِيدِة لَلدِّكَّان. أَحْمَر، أَزْرَق، وَلَّا أَخْضَر؟', romanized: 'biddī maẓallih jdīdih lal-dikkān. aḥmar, azraq, wallā akhḍar?' }
+      home-stuck: { text: 'مَرْحَبًا! هَاد بَيْتِي. إِنْتَ كَمَان سَاكِن هُون؟', romanized: 'marḥaban! hād baytī. inta kamān sākin hūn?' }
       home-cat: { text: 'بِدِّي قُطّ. أَسْوَد، أَبْيَض، وَلَّا بُرْتُقَالِي؟', romanized: 'biddī quṭṭ. aswad, abyaḍ, wallā burtuqālī?' }
-      cafe-stuck: { text: 'مَرْحَبًا! أَنَا بِالقَهْوِة! فِي حَدَا هُون؟', romanized: 'marḥaban! anā bil-qahwih! fī ḥadā hūn?' }
+      cafe-stuck: { text: 'مَرْحَبًا! هَاد المَقْهَى إِلِي. بِتْحِبّ القَهْوِة؟', romanized: 'marḥaban! hād al-maqhá ilī. bitḥibb al-qahwih?' }
       cafe-sign: { text: 'عَمْ إِرْسُم لَافِتِة جْدِيدِة. قَهْوِة، شُوكُولَا، وَلَّا بُوظَة؟', romanized: '‘am irsum lāfitih jdīdih. qahwih, shūkūlā, wallā būẓah?' }
       workshop-stuck: { text: 'مَرْحَبًا! مَا فِينِي إِطْلَع! بِتْسَاعِدْنِي؟', romanized: 'marḥaban! mā fīnī iṭla‘! bitsā‘idnī?' }
-      workshop-vane: { text: 'عَمْ أَعْمِل شِي لَلسَّطِح. دِيك، سَمَكِة، وَلَّا نِجْمِة؟', romanized: '‘am a‘mil shī lal-saṭiḥ. dīk, samakih, wallā nijmih?' }
-      garden-stuck: { text: 'مَرْحَبًا! أَنَا بِالجْنَيْنِة! شَايِفْنِي؟', romanized: 'marḥaban! anā bil-jnaynih! shāyifnī?' }
+      workshop-vane: { text: 'عَمْ أَعْمِل دَوَّارِةْ هَوَا. دِيك، سَمَكِة، وَلَّا نِجْمِة؟', romanized: '‘am a‘mil dawwārit hawā. dīk, samakih, wallā nijmih?' }
+      garden-stuck: { text: 'مَرْحَبًا! هَالجْنَيْنِة إِلِي. بِتْحِبّ الوَرْد؟', romanized: 'marḥaban! hal-jnaynih ilī. bitḥibb al-ward?' }
       garden-seeds: { text: 'عِنْدِي بْزُور. دُرَة، بَنَدُورَة، وَلَّا وَرْد؟', romanized: '‘indī bzūr. durah, banadūrah, wallā ward?' }
     varieties:
       arabic-levantine:
@@ -533,6 +743,7 @@ languages:
           a-little: { text: 'قَلِيلًا', romanized: 'qalīlan' }
           i-dont-know: { text: 'لَا أَعْرِف', romanized: 'lā a‘rif' }
           im-here: { text: 'أَنَا هُنَا', romanized: 'anā hunā' }
+          help-me: { text: 'هَلْ تُسَاعِدُنِي؟', romanized: 'hal tusā‘idunī?' }
           ill-help: { text: 'سَأُسَاعِدُكَ', romanized: 'sa-usā‘iduka' }
           over-there: { text: 'هُنَاكَ', romanized: 'hunāka' }
           who-is-it: { text: 'مَنْ هٰذَا؟', romanized: 'man hādhā?' }
@@ -558,6 +769,43 @@ languages:
           big: { text: 'كَبِير', romanized: 'kabīr' }
           small: { text: 'صَغِير', romanized: 'ṣaghīr' }
           a-cat: { text: 'قِطّ', romanized: 'qiṭṭ' }
+          first-time: { text: 'هٰذِهِ أَوَّلُ مَرَّةٍ لِي هُنَا', romanized: 'hādhihi awwalu marratin lī hunā' }
+          on-vacation: { text: 'أَنَا فِي إِجَازَة', romanized: 'anā fī ijāzah' }
+          good-evening: { text: 'مَسَاء الخَيْر', romanized: 'masā’ al-khayr' }
+          im-hungry: { text: 'أَشْعُرُ بِالجُوع', romanized: 'ash‘uru bil-jū‘' }
+          im-thirsty: { text: 'أَشْعُرُ بِالعَطَش', romanized: 'ash‘uru bil-‘aṭash' }
+          im-tired: { text: 'أَشْعُرُ بِالتَّعَب', romanized: 'ash‘uru bil-ta‘ab' }
+          im-cold: { text: 'أَشْعُرُ بِالبَرْد', romanized: 'ash‘uru bil-bard' }
+          its-beautiful: { text: 'إِنَّهُ جَمِيل', romanized: 'innahu jamīl' }
+          by-bus: { text: 'بِالحَافِلَة', romanized: 'bil-ḥāfilah' }
+          by-bike: { text: 'بِالدَّرَّاجَة', romanized: 'bil-darrājah' }
+          on-foot: { text: 'سَيْرًا عَلَى الأَقْدَام', romanized: 'sayran ‘alá al-aqdām' }
+          one-night: { text: 'لَيْلَة وَاحِدَة', romanized: 'laylah wāḥidah' }
+          two-nights: { text: 'لَيْلَتَيْن', romanized: 'laylatayn' }
+          a-room: { text: 'غُرْفَة', romanized: 'ghurfah' }
+          a-ticket: { text: 'تَذْكِرَة', romanized: 'tadhkirah' }
+          its-near: { text: 'إِنَّهُ قَرِيب', romanized: 'innahu qarīb' }
+          its-far: { text: 'إِنَّهُ بَعِيد', romanized: 'innahu ba‘īd' }
+          to-the-left: { text: 'إِلَى اليَسَار', romanized: 'ilá al-yasār' }
+          to-the-right: { text: 'إِلَى اليَمِين', romanized: 'ilá al-yamīn' }
+          straight-on: { text: 'إِلَى الأَمَام', romanized: 'ilá al-amām' }
+          the-river: { text: 'النَّهْر', romanized: 'al-nahr' }
+          the-sea: { text: 'البَحْر', romanized: 'al-baḥr' }
+          the-mountains: { text: 'الجِبَال', romanized: 'al-jibāl' }
+          now: { text: 'الآن', romanized: 'al-ān' }
+          later: { text: 'لَاحِقًا', romanized: 'lāḥiqan' }
+          in-the-morning: { text: 'فِي الصَّبَاح', romanized: 'fī al-ṣabāḥ' }
+          in-the-evening: { text: 'فِي المَسَاء', romanized: 'fī al-masā’' }
+          water: { text: 'مَاء', romanized: 'mā’' }
+          soup: { text: 'حَسَاء', romanized: 'ḥasā’' }
+          fruit: { text: 'فَوَاكِه', romanized: 'fawākih' }
+          cheese: { text: 'جُبْن', romanized: 'jubn' }
+          rice: { text: 'أَرُزّ', romanized: 'aruzz' }
+          cake: { text: 'كَعْكَة', romanized: 'ka‘kah' }
+          alone: { text: 'وَحْدِي', romanized: 'waḥdī' }
+          with-friends: { text: 'مَعَ أَصْدِقَائِي', romanized: 'ma‘a aṣdiqā’ī' }
+          with-my-family: { text: 'مَعَ عَائِلَتِي', romanized: 'ma‘a ‘ā’ilatī' }
+          for-me: { text: 'لِي', romanized: 'lī' }
         goods:
           herbal-tea-tin: { text: 'عُلْبَة شَاي', romanized: '‘ulbat shāy' }
           paper-lantern: { text: 'فَانُوس وَرَقِيّ', romanized: 'fānūs waraqī' }
@@ -584,17 +832,17 @@ languages:
           glass: { text: 'الكَأْس', romanized: 'al-ka’s' }
         openers:
           guide-arrival: { text: 'يَا لَلْعَجَب، هَيْكَل عَظْمِيّ! هَلْ تَتَكَلَّمُ العَرَبِيَّة؟', romanized: 'yā lal-‘ajab, haykal ‘aẓmī! hal tatakallamu al-‘arabīyah?' }
-          square-stuck: { text: 'مَرْحَبًا! هَلْ مِنْ أَحَدٍ هُنَا؟', romanized: 'marḥaban! hal min aḥadin hunā?' }
-          square-party: { text: 'السَّاحَة فَارِغَة. مَاذَا نَضَعُ هُنَا؟ زُهُور أَمْ أَضْوَاء أَمْ مُوسِيقَى؟', romanized: 'al-sāḥah fārighah. mādhā naḍa‘u hunā? zuhūr am aḍwā’ am mūsīqá?' }
-          shop-stuck: { text: 'مَرْحَبًا! أَنَا فِي المَتْجَر! هَلْ تَسْمَعُنِي؟', romanized: 'marḥaban! anā fī al-matjar! hal tasma‘unī?' }
-          shop-awning: { text: 'أَحْتَاجُ مِظَلَّةً جَدِيدَة. أَحْمَر أَمْ أَزْرَق أَمْ أَخْضَر؟', romanized: 'aḥtāju miẓallatan jadīdah. aḥmar am azraq am akhḍar?' }
-          home-stuck: { text: 'مَرْحَبًا! مَنْ هُنَا؟ لَا أَسْتَطِيعُ الخُرُوج!', romanized: 'marḥaban! man hunā? lā astaṭī‘u al-khurūj!' }
+          square-stuck: { text: 'مَرْحَبًا! لَا أَحَدَ يَأْتِي إِلَى هُنَا هٰذِهِ الأَيَّام. هَلْ تَسْكُنُ هُنَا؟', romanized: 'marḥaban! lā aḥada ya’tī ilá hunā hādhihi al-ayyām. hal taskunu hunā?' }
+          square-party: { text: 'نُرِيدُ شَيْئًا لِلسَّاحَة. زُهُور أَمْ أَضْوَاء أَمْ مُوسِيقَى؟', romanized: 'nurīdu shay’an lil-sāḥah. zuhūr am aḍwā’ am mūsīqá?' }
+          shop-stuck: { text: 'مَرْحَبًا! لَا أَسْتَطِيعُ أَنْ أَفْتَحَ مَتْجَرِي. هَلْ تُسَاعِدُنِي؟', romanized: 'marḥaban! lā astaṭī‘u an aftaḥa matjarī. hal tusā‘idunī?' }
+          shop-awning: { text: 'أَحْتَاجُ إِلَى مِظَلَّةٍ جَدِيدَةٍ لِلمَتْجَر. أَحْمَر أَمْ أَزْرَق أَمْ أَخْضَر؟', romanized: 'aḥtāju ilá miẓallatin jadīdatin lil-matjar. aḥmar am azraq am akhḍar?' }
+          home-stuck: { text: 'مَرْحَبًا! هٰذَا بَيْتِي. هَلْ تَسْكُنُ هُنَا أَيْضًا؟', romanized: 'marḥaban! hādhā baytī. hal taskunu hunā ayḍan?' }
           home-cat: { text: 'أُرِيدُ قِطًّا. أَسْوَد أَمْ أَبْيَض أَمْ بُرْتُقَالِي؟', romanized: 'urīdu qiṭṭan. aswad am abyaḍ am burtuqālī?' }
-          cafe-stuck: { text: 'مَرْحَبًا! أَنَا فِي المَقْهَى! هَلْ مِنْ أَحَدٍ هُنَا؟', romanized: 'marḥaban! anā fī al-maqhá! hal min aḥadin hunā?' }
+          cafe-stuck: { text: 'مَرْحَبًا! هٰذَا المَقْهَى لِي. هَلْ تُحِبُّ القَهْوَة؟', romanized: 'marḥaban! hādhā al-maqhá lī. hal tuḥibbu al-qahwah?' }
           cafe-sign: { text: 'أَرْسُمُ لَافِتَةً جَدِيدَة. قَهْوَة أَمْ شُوكُولَاتَة أَمْ مُثَلَّجَات؟', romanized: 'arsumu lāfitatan jadīdah. qahwah am shūkūlātah am muthallajāt?' }
           workshop-stuck: { text: 'مَرْحَبًا! لَا أَسْتَطِيعُ الخُرُوج! هَلْ تُسَاعِدُنِي؟', romanized: 'marḥaban! lā astaṭī‘u al-khurūj! hal tusā‘idunī?' }
-          workshop-vane: { text: 'أَصْنَعُ شَيْئًا لِلسَّطْح. دِيك أَمْ سَمَكَة أَمْ نَجْمَة؟', romanized: 'aṣna‘u shay’an lil-saṭḥ. dīk am samakah am najmah?' }
-          garden-stuck: { text: 'مَرْحَبًا! أَنَا فِي الحَدِيقَة! هَلْ تَرَانِي؟', romanized: 'marḥaban! anā fī al-ḥadīqah! hal tarānī?' }
+          workshop-vane: { text: 'أَصْنَعُ دَوَّارَةَ رِيَاح. دِيك أَمْ سَمَكَة أَمْ نَجْمَة؟', romanized: 'aṣna‘u dawwārata riyāḥ. dīk am samakah am najmah?' }
+          garden-stuck: { text: 'مَرْحَبًا! هٰذِهِ حَدِيقَتِي. هَلْ تُحِبُّ الزُّهُور؟', romanized: 'marḥaban! hādhihi ḥadīqatī. hal tuḥibbu al-zuhūr?' }
           garden-seeds: { text: 'عِنْدِي بُذُور. ذُرَة أَمْ طَمَاطِم أَمْ زُهُور؟', romanized: '‘indī budhūr. dhurah am ṭamāṭim am zuhūr?' }
   spanish:
     review: needs_review
@@ -604,11 +852,13 @@ languages:
       - A question starts with ¿ and ends with ?.
       - Things are either “un” or “una”. Learn the little word together with the thing.
       - The end of a verb tells who is doing it, so the words for “I” and “you” are often left out.
+      - Men say “cansado” for “tired” and “solo” for “alone”, and women say “cansada” and “sola”.
+    address: tú
     lines:
       welcome: { text: 'Te damos la bienvenida' }
       my-name: { text: 'Me llamo …' }
       nice-to-meet-you: { text: 'Mucho gusto' }
-      how-are-you: { text: '¿Cómo está?' }
+      how-are-you: { text: '¿Cómo estás?' }
       im-fine: { text: 'Bien, gracias' }
       goodbye: { text: 'Adiós' }
       see-you-later: { text: 'Hasta luego' }
@@ -626,7 +876,7 @@ languages:
       what-is-this: { text: '¿Qué es esto?' }
       where-is: { text: '¿Dónde está …?' }
       dont-understand: { text: 'No entiendo' }
-      say-again: { text: '¿Puede repetir?' }
+      say-again: { text: '¿Puedes repetir?' }
       slowly: { text: 'Más despacio, por favor' }
       one: { text: 'Uno' }
       two: { text: 'Dos' }
@@ -641,6 +891,7 @@ languages:
       a-little: { text: 'Un poco' }
       i-dont-know: { text: 'No sé' }
       im-here: { text: 'Estoy aquí' }
+      help-me: { text: '¿Me ayudas?' }
       ill-help: { text: 'Te ayudo' }
       over-there: { text: 'Allí' }
       who-is-it: { text: '¿Quién es?' }
@@ -680,6 +931,53 @@ languages:
       a-cup: { text: 'Una taza' }
       a-cat: { text: 'Un gato' }
       a-dog: { text: 'Un perro' }
+      i-am-from: { text: 'Soy de …' }
+      first-time: { text: 'Es mi primera vez aquí' }
+      on-vacation: { text: 'Estoy de vacaciones' }
+      good-morning: { text: 'Buenos días' }
+      good-evening: { text: 'Buenas noches' }
+      im-hungry: { text: 'Tengo hambre' }
+      im-thirsty: { text: 'Tengo sed' }
+      im-tired: { text: 'Estoy cansado' }
+      im-cold: { text: 'Tengo frío' }
+      its-beautiful: { text: 'Es muy bonito' }
+      by-bus: { text: 'En autobús' }
+      by-train: { text: 'En tren' }
+      by-boat: { text: 'En barco' }
+      by-bike: { text: 'En bicicleta' }
+      on-foot: { text: 'A pie' }
+      one-night: { text: 'Una noche' }
+      two-nights: { text: 'Dos noches' }
+      a-week: { text: 'Una semana' }
+      a-room: { text: 'Una habitación' }
+      a-map: { text: 'Un mapa' }
+      a-ticket: { text: 'Un boleto' }
+      its-near: { text: 'Está cerca' }
+      its-far: { text: 'Está lejos' }
+      to-the-left: { text: 'A la izquierda' }
+      to-the-right: { text: 'A la derecha' }
+      straight-on: { text: 'Todo derecho' }
+      the-market: { text: 'El mercado' }
+      the-square: { text: 'La plaza' }
+      the-river: { text: 'El río' }
+      the-sea: { text: 'El mar' }
+      the-mountains: { text: 'Las montañas' }
+      now: { text: 'Ahora' }
+      later: { text: 'Más tarde' }
+      in-the-morning: { text: 'Por la mañana' }
+      in-the-evening: { text: 'Por la noche' }
+      water: { text: 'Agua' }
+      soup: { text: 'Sopa' }
+      fruit: { text: 'Fruta' }
+      cheese: { text: 'Queso' }
+      rice: { text: 'Arroz' }
+      cake: { text: 'Pastel' }
+      juice: { text: 'Jugo' }
+      fish-to-eat: { text: 'Pescado' }
+      alone: { text: 'Solo' }
+      with-friends: { text: 'Con amigos' }
+      with-my-family: { text: 'Con mi familia' }
+      for-me: { text: 'Para mí' }
     goods:
       warm-loaf: { text: 'un pan' }
       herbal-tea-tin: { text: 'una lata de té' }
@@ -719,37 +1017,40 @@ languages:
       box: { text: 'la caja' }
       letter: { text: 'la carta' }
       glass: { text: 'el vaso' }
+      brambles: { text: 'las zarzas' }
     openers:
       guide-arrival: { text: '¡Ay, un esqueleto! ¿Hablas español?' }
-      square-stuck: { text: '¡Hola! ¿Hay alguien ahí?' }
-      square-party: { text: 'La plaza está vacía. ¿Qué ponemos aquí? ¿Flores, luces o música?' }
-      shop-stuck: { text: '¡Hola! ¡Estoy en la tienda! ¿Me oyes?' }
+      square-stuck: { text: '¡Hola! Ya no viene nadie por aquí. ¿Vives aquí?' }
+      square-party: { text: 'Necesitamos algo para la plaza. ¿Flores, luces o música?' }
+      shop-stuck: { text: '¡Hola! No puedo abrir mi tienda. ¿Me ayudas?' }
       shop-awning: { text: 'Necesito un toldo nuevo. ¿Rojo, azul o verde?' }
-      home-stuck: { text: '¡Hola! ¿Quién es? ¡No puedo salir!' }
+      home-stuck: { text: '¡Hola! Esta es mi casa. ¿Tú también vives aquí?' }
       home-cat: { text: 'Quiero un gato. ¿Negro, blanco o naranja?' }
-      cafe-stuck: { text: '¡Hola! ¡Estoy en el café! ¿Hay alguien ahí?' }
-      cafe-sign: { text: 'Pinto un letrero nuevo. ¿Café, chocolate o helado?' }
+      cafe-stuck: { text: '¡Hola! Esta es mi cafetería. ¿Te gusta el café?' }
+      cafe-sign: { text: 'Estoy pintando un letrero nuevo. ¿Café, chocolate o helado?' }
       workshop-stuck: { text: '¡Hola! ¡No puedo salir! ¿Me ayudas?' }
-      workshop-vane: { text: 'Hago algo para el techo. ¿Un gallo, un pez o una estrella?' }
-      garden-stuck: { text: '¡Hola! ¡Estoy en el huerto! ¿Me ves?' }
+      workshop-vane: { text: 'Estoy haciendo una veleta. ¿Un gallo, un pez o una estrella?' }
+      garden-stuck: { text: '¡Hola! Este es mi jardín. ¿Te gustan las flores?' }
       garden-seeds: { text: 'Tengo semillas. ¿Maíz, tomates o flores?' }
     varieties:
       spanish-mexico:
         lines:
           tomatoes: { text: 'Jitomates' }
+          in-the-morning: { text: 'En la mañana' }
+          in-the-evening: { text: 'En la noche' }
         openers:
           garden-seeds: { text: 'Tengo semillas. ¿Maíz, jitomates o flores?' }
       spanish-spain:
         lines:
-          how-are-you: { text: '¿Cómo estás?' }
-          say-again: { text: '¿Puedes repetir?' }
+          a-ticket: { text: 'Un billete' }
+          straight-on: { text: 'Todo recto' }
+          cake: { text: 'Tarta' }
+          juice: { text: 'Zumo' }
         things:
           bench: { text: 'el banco' }
           stove: { text: 'la cocina' }
           menu: { text: 'la carta' }
           pastry: { text: 'los bollos' }
-        openers:
-          workshop-vane: { text: 'Hago algo para el tejado. ¿Un gallo, un pez o una estrella?' }
         goods:
           warm-loaf: { text: 'una barra de pan' }
           paper-lantern: { text: 'un farolillo de papel' }
@@ -797,6 +1098,7 @@ languages:
       a-little: { text: 'A little' }
       i-dont-know: { text: 'I don’t know' }
       im-here: { text: 'I’m here' }
+      help-me: { text: 'Can you help me?' }
       ill-help: { text: 'I’ll help you' }
       over-there: { text: 'Over there' }
       who-is-it: { text: 'Who is it?' }
@@ -836,6 +1138,53 @@ languages:
       a-cup: { text: 'A cup' }
       a-cat: { text: 'A cat' }
       a-dog: { text: 'A dog' }
+      i-am-from: { text: 'I’m from …' }
+      first-time: { text: 'It’s my first time here' }
+      on-vacation: { text: 'I’m on vacation' }
+      good-morning: { text: 'Good morning' }
+      good-evening: { text: 'Good evening' }
+      im-hungry: { text: 'I’m hungry' }
+      im-thirsty: { text: 'I’m thirsty' }
+      im-tired: { text: 'I’m tired' }
+      im-cold: { text: 'I’m cold' }
+      its-beautiful: { text: 'It’s beautiful' }
+      by-bus: { text: 'By bus' }
+      by-train: { text: 'By train' }
+      by-boat: { text: 'By boat' }
+      by-bike: { text: 'By bike' }
+      on-foot: { text: 'On foot' }
+      one-night: { text: 'One night' }
+      two-nights: { text: 'Two nights' }
+      a-week: { text: 'A week' }
+      a-room: { text: 'A room' }
+      a-map: { text: 'A map' }
+      a-ticket: { text: 'A ticket' }
+      its-near: { text: 'It’s near here' }
+      its-far: { text: 'It’s far from here' }
+      to-the-left: { text: 'To the left' }
+      to-the-right: { text: 'To the right' }
+      straight-on: { text: 'Straight ahead' }
+      the-market: { text: 'The market' }
+      the-square: { text: 'The square' }
+      the-river: { text: 'The river' }
+      the-sea: { text: 'The sea' }
+      the-mountains: { text: 'The mountains' }
+      now: { text: 'Now' }
+      later: { text: 'Later' }
+      in-the-morning: { text: 'In the morning' }
+      in-the-evening: { text: 'In the evening' }
+      water: { text: 'Water' }
+      soup: { text: 'Soup' }
+      fruit: { text: 'Fruit' }
+      cheese: { text: 'Cheese' }
+      rice: { text: 'Rice' }
+      cake: { text: 'Cake' }
+      juice: { text: 'Juice' }
+      fish-to-eat: { text: 'Fish' }
+      alone: { text: 'Alone' }
+      with-friends: { text: 'With friends' }
+      with-my-family: { text: 'With my family' }
+      for-me: { text: 'For me' }
     goods:
       warm-loaf: { text: 'a loaf of bread' }
       herbal-tea-tin: { text: 'a tin of tea' }
@@ -875,22 +1224,26 @@ languages:
       box: { text: 'the box' }
       letter: { text: 'the letter' }
       glass: { text: 'the glass' }
+      brambles: { text: 'the brambles' }
     openers:
       guide-arrival: { text: 'Oh, a skeleton! Do you speak English?' }
-      square-stuck: { text: 'Hello! Is anybody there?' }
-      square-party: { text: 'The square is empty. What should we put here? Flowers, lights, or music?' }
-      shop-stuck: { text: 'Hello! I am in the shop! Can you hear me?' }
+      square-stuck: { text: 'Hello! Nobody comes here now. Do you live here?' }
+      square-party: { text: 'We need something for the square: flowers, lights, or music?' }
+      shop-stuck: { text: 'Hello! I cannot open my shop. Can you help me?' }
       shop-awning: { text: 'I need a new awning. Red, blue, or green?' }
-      home-stuck: { text: 'Hello! Who is there? I cannot come out!' }
+      home-stuck: { text: 'Hello! This is my house. Do you live here too?' }
       home-cat: { text: 'I want a cat. Black, white, or orange?' }
-      cafe-stuck: { text: 'Hello! I am in the café! Is anybody there?' }
+      cafe-stuck: { text: 'Hello! This is my café. Do you like coffee?' }
       cafe-sign: { text: 'I am painting a new sign. Coffee, chocolate, or ice cream?' }
       workshop-stuck: { text: 'Hello! I cannot come out! Will you help me?' }
-      workshop-vane: { text: 'I am making something for the roof. A rooster, a fish, or a star?' }
-      garden-stuck: { text: 'Hello! I am in the garden! Can you see me?' }
+      workshop-vane: { text: 'I am making a weathervane. A rooster, a fish, or a star?' }
+      garden-stuck: { text: 'Hello! This is my garden. Do you like flowers?' }
       garden-seeds: { text: 'I have seeds. Corn, tomatoes, or flowers?' }
     varieties:
       english-united-kingdom:
+        lines:
+          on-vacation: { text: 'I’m on holiday' }
+          straight-on: { text: 'Straight on' }
         things:
           wrench: { text: 'the spanner' }
   french:
@@ -899,6 +1252,8 @@ languages:
       - Final consonants are often silent, unless the next word starts with a vowel sound.
       - Accent marks change how a vowel sounds, as in “café” and “très”.
       - Things are either “un” or “une”, and “vous” is the polite way to address someone new.
+      - Women write “enchantée” and “fatiguée”, men “enchanté” and “fatigué”. Both sound the same.
+    address: vous
     lines:
       welcome: { text: 'Bienvenue' }
       my-name: { text: 'Je m’appelle …' }
@@ -936,6 +1291,7 @@ languages:
       a-little: { text: 'Un peu' }
       i-dont-know: { text: 'Je ne sais pas' }
       im-here: { text: 'Je suis là' }
+      help-me: { text: 'Vous pouvez m’aider ?' }
       ill-help: { text: 'Je vais vous aider' }
       over-there: { text: 'Là-bas' }
       who-is-it: { text: 'Qui est-ce ?' }
@@ -975,6 +1331,53 @@ languages:
       a-cup: { text: 'Une tasse' }
       a-cat: { text: 'Un chat' }
       a-dog: { text: 'Un chien' }
+      i-am-from: { text: 'Je viens de …' }
+      first-time: { text: 'C’est la première fois que je viens ici' }
+      on-vacation: { text: 'Je suis en vacances' }
+      good-morning: { text: 'Bonjour' }
+      good-evening: { text: 'Bonsoir' }
+      im-hungry: { text: 'J’ai faim' }
+      im-thirsty: { text: 'J’ai soif' }
+      im-tired: { text: 'Je suis fatigué' }
+      im-cold: { text: 'J’ai froid' }
+      its-beautiful: { text: 'C’est très beau' }
+      by-bus: { text: 'En bus' }
+      by-train: { text: 'En train' }
+      by-boat: { text: 'En bateau' }
+      by-bike: { text: 'À vélo' }
+      on-foot: { text: 'À pied' }
+      one-night: { text: 'Une nuit' }
+      two-nights: { text: 'Deux nuits' }
+      a-week: { text: 'Une semaine' }
+      a-room: { text: 'Une chambre' }
+      a-map: { text: 'Une carte' }
+      a-ticket: { text: 'Un billet' }
+      its-near: { text: 'C’est près d’ici' }
+      its-far: { text: 'C’est loin d’ici' }
+      to-the-left: { text: 'À gauche' }
+      to-the-right: { text: 'À droite' }
+      straight-on: { text: 'Tout droit' }
+      the-market: { text: 'Le marché' }
+      the-square: { text: 'La place' }
+      the-river: { text: 'La rivière' }
+      the-sea: { text: 'La mer' }
+      the-mountains: { text: 'La montagne' }
+      now: { text: 'Maintenant' }
+      later: { text: 'Plus tard' }
+      in-the-morning: { text: 'Le matin' }
+      in-the-evening: { text: 'Le soir' }
+      water: { text: 'De l’eau' }
+      soup: { text: 'De la soupe' }
+      fruit: { text: 'Des fruits' }
+      cheese: { text: 'Du fromage' }
+      rice: { text: 'Du riz' }
+      cake: { text: 'Du gâteau' }
+      juice: { text: 'Du jus' }
+      fish-to-eat: { text: 'Du poisson' }
+      alone: { text: 'Seul' }
+      with-friends: { text: 'Avec des amis' }
+      with-my-family: { text: 'Avec ma famille' }
+      for-me: { text: 'Pour moi' }
     goods:
       warm-loaf: { text: 'un pain' }
       herbal-tea-tin: { text: 'une boîte de thé' }
@@ -1014,23 +1417,1520 @@ languages:
       box: { text: 'la boîte' }
       letter: { text: 'la lettre' }
       glass: { text: 'le verre' }
+      brambles: { text: 'les ronces' }
     openers:
       guide-arrival: { text: 'Oh, un squelette ! Vous parlez français ?' }
-      square-stuck: { text: 'Bonjour ! Il y a quelqu’un ?' }
-      square-party: { text: 'La place est vide. Qu’est-ce qu’on met ici ? Des fleurs, des lumières ou de la musique ?' }
-      shop-stuck: { text: 'Bonjour ! Je suis dans la boutique ! Vous m’entendez ?' }
-      shop-awning: { text: 'J’ai besoin d’un nouvel auvent. Rouge, bleu ou vert ?' }
-      home-stuck: { text: 'Bonjour ! Qui est là ? Je ne peux pas sortir !' }
-      home-cat: { text: 'Je veux un chat. Noir, blanc ou roux ?' }
-      cafe-stuck: { text: 'Bonjour ! Je suis dans le café ! Il y a quelqu’un ?' }
+      square-stuck: { text: 'Bonjour ! Plus personne ne vient ici. Vous habitez ici ?' }
+      square-party: { text: 'Il nous faut quelque chose pour la place. Des fleurs, des lumières ou de la musique ?' }
+      shop-stuck: { text: 'Bonjour ! Je ne peux pas ouvrir ma boutique. Vous pouvez m’aider ?' }
+      shop-awning: { text: 'J’ai besoin d’un nouveau store pour la boutique. Rouge, bleu ou vert ?' }
+      home-stuck: { text: 'Bonjour ! Voici ma maison. Vous habitez ici aussi ?' }
+      home-cat: { text: 'Je voudrais un chat. Noir, blanc ou roux ?' }
+      cafe-stuck: { text: 'Bonjour ! Ici, c’est mon café. Vous aimez le café ?' }
       cafe-sign: { text: 'Je peins une nouvelle enseigne. Café, chocolat ou glace ?' }
       workshop-stuck: { text: 'Bonjour ! Je ne peux pas sortir ! Vous pouvez m’aider ?' }
-      workshop-vane: { text: 'Je fabrique quelque chose pour le toit. Un coq, un poisson ou une étoile ?' }
-      garden-stuck: { text: 'Bonjour ! Je suis dans le jardin ! Vous me voyez ?' }
+      workshop-vane: { text: 'Je fabrique une girouette. Un coq, un poisson ou une étoile ?' }
+      garden-stuck: { text: 'Bonjour ! Voici mon jardin. Vous aimez les fleurs ?' }
       garden-seeds: { text: 'J’ai des graines. Du maïs, des tomates ou des fleurs ?' }
     varieties:
       french-canada:
         lines:
           ice-cream: { text: 'De la crème glacée' }
+          by-bus: { text: 'En autobus' }
         openers:
           cafe-sign: { text: 'Je peins une nouvelle enseigne. Café, chocolat ou crème glacée ?' }
+          shop-awning: { text: 'J’ai besoin d’un nouvel auvent pour la boutique. Rouge, bleu ou vert ?' }
+  bengali:
+    review: needs_review
+    notes:
+      - The line along the top holds the letters of a word together.
+      - A consonant is said with a short vowel between “a” and “o”, unless a sign beside it gives it another one.
+      - 'The verb comes last: “I bread eat.”'
+      - Things have no gender, and verbs do not change with one or many.
+      - Each line also stands in Latin letters. In speech, the last “a” of a word is mostly silent.
+    address: আপনি
+    lines:
+      welcome: { text: 'স্বাগতম', romanized: 'svāgatama' }
+      my-name: { text: 'আমার নাম …', romanized: 'āmāra nāma …' }
+      nice-to-meet-you: { text: 'দেখা হয়ে ভালো লাগলো', romanized: 'dekhā haẏe bhālo lāgalo' }
+      how-are-you: { text: 'কেমন আছেন?', romanized: 'kemana āchena?' }
+      im-fine: { text: 'ভালো আছি, ধন্যবাদ', romanized: 'bhālo āchi, dhanyabāda' }
+      goodbye: { text: 'বিদায়', romanized: 'bidāẏa' }
+      see-you-later: { text: 'আবার দেখা হবে', romanized: 'ābāra dekhā habe' }
+      see-you-tomorrow: { text: 'কাল দেখা হবে', romanized: 'kāla dekhā habe' }
+      for-you: { text: '… আপনার জন্য', romanized: '… āpanāra janya' }
+      here-you-are: { text: 'এই নিন', romanized: 'ei nina' }
+      do-you-want: { text: 'আপনি … চান?', romanized: 'āpani … cāna?' }
+      yes: { text: 'হ্যাঁ', romanized: 'hyām̐' }
+      no: { text: 'না', romanized: 'nā' }
+      please: { text: 'দয়া করে', romanized: 'daẏā kare' }
+      thank-you: { text: 'ধন্যবাদ', romanized: 'dhanyabāda' }
+      i-would-like: { text: 'আমি … চাই', romanized: 'āmi … cāi' }
+      how-much: { text: 'এটার দাম কত?', romanized: 'eṭāra dāma kata?' }
+      i-take-it: { text: 'এটা নেব', romanized: 'eṭā neba' }
+      what-is-this: { text: 'এটা কী?', romanized: 'eṭā kī?' }
+      where-is: { text: '… কোথায়?', romanized: '… kothāẏa?' }
+      dont-understand: { text: 'বুঝতে পারছি না', romanized: 'bujhate pārachi nā' }
+      say-again: { text: 'আবার বলুন', romanized: 'ābāra baluna' }
+      slowly: { text: 'আস্তে বলুন', romanized: 'āste baluna' }
+      one: { text: 'এক', romanized: 'eka' }
+      two: { text: 'দুই', romanized: 'dui' }
+      three: { text: 'তিন', romanized: 'tina' }
+      four: { text: 'চার', romanized: 'cāra' }
+      five: { text: 'পাঁচ', romanized: 'pān̐ca' }
+      six: { text: 'ছয়', romanized: 'chaẏa' }
+      seven: { text: 'সাত', romanized: 'sāta' }
+      eight: { text: 'আট', romanized: 'āṭa' }
+      nine: { text: 'নয়', romanized: 'naẏa' }
+      ten: { text: 'দশ', romanized: 'daśa' }
+      a-little: { text: 'একটু', romanized: 'ekaṭu' }
+      i-dont-know: { text: 'জানি না', romanized: 'jāni nā' }
+      im-here: { text: 'আমি এখানে', romanized: 'āmi ekhāne' }
+      help-me: { text: 'আমাকে সাহায্য করবেন?', romanized: 'āmāke sāhāyya karabena?' }
+      ill-help: { text: 'আমি সাহায্য করব', romanized: 'āmi sāhāyya karaba' }
+      over-there: { text: 'ওই দিকে', romanized: 'oi dike' }
+      who-is-it: { text: 'কে?', romanized: 'ke?' }
+      red: { text: 'লাল', romanized: 'lāla' }
+      blue: { text: 'নীল', romanized: 'nīla' }
+      green: { text: 'সবুজ', romanized: 'sabuja' }
+      black: { text: 'কালো', romanized: 'kālo' }
+      white: { text: 'সাদা', romanized: 'sādā' }
+      orange: { text: 'কমলা', romanized: 'kamalā' }
+      flowers: { text: 'ফুল', romanized: 'phula' }
+      lights: { text: 'বাতি', romanized: 'bāti' }
+      music: { text: 'গান', romanized: 'gāna' }
+      coffee: { text: 'কফি', romanized: 'kaphi' }
+      chocolate: { text: 'চকলেট', romanized: 'cakaleṭa' }
+      ice-cream: { text: 'আইসক্রিম', romanized: 'āisakrima' }
+      rooster: { text: 'একটা মোরগ', romanized: 'ekaṭā moraga' }
+      fish: { text: 'একটা মাছ', romanized: 'ekaṭā mācha' }
+      star: { text: 'একটা তারা', romanized: 'ekaṭā tārā' }
+      corn: { text: 'ভুট্টা', romanized: 'bhuṭṭā' }
+      tomatoes: { text: 'টমেটো', romanized: 'ṭameṭo' }
+      very-good: { text: 'খুব ভালো', romanized: 'khuba bhālo' }
+      congratulations: { text: 'অভিনন্দন!', romanized: 'abhinandana!' }
+      i-like-it: { text: 'আমার ভালো লাগে', romanized: 'āmāra bhālo lāge' }
+      i-dont-like-it: { text: 'আমার ভালো লাগে না', romanized: 'āmāra bhālo lāge nā' }
+      by-day: { text: 'এখন দিন', romanized: 'ekhana dina' }
+      by-night: { text: 'এখন রাত', romanized: 'ekhana rāta' }
+      today: { text: 'আজ', romanized: 'āja' }
+      tomorrow: { text: 'কাল', romanized: 'kāla' }
+      bread: { text: 'রুটি', romanized: 'ruṭi' }
+      tea: { text: 'চা', romanized: 'cā' }
+      with-milk: { text: 'দুধ দিয়ে', romanized: 'dudha diẏe' }
+      with-sugar: { text: 'চিনি দিয়ে', romanized: 'cini diẏe' }
+      hot: { text: 'গরম', romanized: 'garama' }
+      cold: { text: 'ঠাণ্ডা', romanized: 'ṭhāṇḍā' }
+      big: { text: 'বড়', romanized: 'baṛa' }
+      small: { text: 'ছোট', romanized: 'choṭa' }
+      a-cup: { text: 'এক কাপ', romanized: 'eka kāpa' }
+      a-cat: { text: 'একটা বিড়াল', romanized: 'ekaṭā biṛāla' }
+      a-dog: { text: 'একটা কুকুর', romanized: 'ekaṭā kukura' }
+      i-am-from: { text: 'আমি … থেকে এসেছি', romanized: 'āmi … theke esechi' }
+      first-time: { text: 'আমি এখানে প্রথমবার এসেছি', romanized: 'āmi ekhāne prathamabāra esechi' }
+      on-vacation: { text: 'আমি ছুটিতে আছি', romanized: 'āmi chuṭite āchi' }
+      good-morning: { text: 'শুভ সকাল', romanized: 'śubha sakāla' }
+      good-evening: { text: 'শুভ সন্ধ্যা', romanized: 'śubha sandhyā' }
+      im-hungry: { text: 'আমার ক্ষুধা লেগেছে', romanized: 'āmāra kshudhā legeche' }
+      im-thirsty: { text: 'আমার পিপাসা লেগেছে', romanized: 'āmāra pipāsā legeche' }
+      im-tired: { text: 'আমি ক্লান্ত', romanized: 'āmi klānta' }
+      im-cold: { text: 'আমার শীত লাগছে', romanized: 'āmāra śīta lāgache' }
+      its-beautiful: { text: 'খুব সুন্দর', romanized: 'khuba sundara' }
+      by-bus: { text: 'বাসে', romanized: 'bāse' }
+      by-train: { text: 'ট্রেনে', romanized: 'ṭrene' }
+      by-boat: { text: 'নৌকায়', romanized: 'naukāẏa' }
+      by-bike: { text: 'সাইকেলে', romanized: 'sāikele' }
+      on-foot: { text: 'হেঁটে', romanized: 'hen̐ṭe' }
+      one-night: { text: 'এক রাত', romanized: 'eka rāta' }
+      two-nights: { text: 'দুই রাত', romanized: 'dui rāta' }
+      a-week: { text: 'এক সপ্তাহ', romanized: 'eka saptāha' }
+      a-room: { text: 'একটা রুম', romanized: 'ekaṭā ruma' }
+      a-map: { text: 'একটা মানচিত্র', romanized: 'ekaṭā mānacitra' }
+      a-ticket: { text: 'একটা টিকিট', romanized: 'ekaṭā ṭikiṭa' }
+      its-near: { text: 'কাছেই', romanized: 'kāchei' }
+      its-far: { text: 'অনেক দূর', romanized: 'aneka dūra' }
+      to-the-left: { text: 'বাম দিকে', romanized: 'bāma dike' }
+      to-the-right: { text: 'ডান দিকে', romanized: 'ḍāna dike' }
+      straight-on: { text: 'সোজা', romanized: 'sojā' }
+      the-market: { text: 'বাজার', romanized: 'bājāra' }
+      the-square: { text: 'চত্বর', romanized: 'catvara' }
+      the-river: { text: 'নদী', romanized: 'nadī' }
+      the-sea: { text: 'সমুদ্র', romanized: 'samudra' }
+      the-mountains: { text: 'পাহাড়', romanized: 'pāhāṛa' }
+      now: { text: 'এখন', romanized: 'ekhana' }
+      later: { text: 'পরে', romanized: 'pare' }
+      in-the-morning: { text: 'সকালে', romanized: 'sakāle' }
+      in-the-evening: { text: 'সন্ধ্যায়', romanized: 'sandhyāẏa' }
+      water: { text: 'পানি', romanized: 'pāni' }
+      soup: { text: 'স্যুপ', romanized: 'syupa' }
+      fruit: { text: 'ফল', romanized: 'phala' }
+      cheese: { text: 'পনির', romanized: 'panira' }
+      rice: { text: 'ভাত', romanized: 'bhāta' }
+      cake: { text: 'কেক', romanized: 'keka' }
+      juice: { text: 'জুস', romanized: 'jusa' }
+      fish-to-eat: { text: 'মাছ', romanized: 'mācha' }
+      alone: { text: 'একা', romanized: 'ekā' }
+      with-friends: { text: 'বন্ধুদের সাথে', romanized: 'bandhudera sāthe' }
+      with-my-family: { text: 'পরিবারের সাথে', romanized: 'paribārera sāthe' }
+      for-me: { text: 'আমার জন্য', romanized: 'āmāra janya' }
+    goods:
+      warm-loaf: { text: 'একটা পাউরুটি', romanized: 'ekaṭā pāuruṭi' }
+      herbal-tea-tin: { text: 'এক কৌটা চা', romanized: 'eka kauṭā cā' }
+      painted-mug: { text: 'একটা রঙিন কাপ', romanized: 'ekaṭā raṅina kāpa' }
+      paper-lantern: { text: 'একটা কাগজের লণ্ঠন', romanized: 'ekaṭā kāgajera laṇṭhana' }
+      woven-basket: { text: 'একটা ঝুড়ি', romanized: 'ekaṭā jhuṛi' }
+      spice-jar-set: { text: 'এক সেট মসলা', romanized: 'eka seṭa masalā' }
+      brass-watering-can: { text: 'একটা ঝাঁঝরি', romanized: 'ekaṭā jhān̐jhari' }
+      festival-banner: { text: 'একটা মেলার নিশান', romanized: 'ekaṭā melāra niśāna' }
+      artisan-keepsake: { text: 'একটা স্মৃতির বাক্স', romanized: 'ekaṭā smr̥tira bāksa' }
+    things:
+      window: { text: 'জানালা', romanized: 'jānālā' }
+      map: { text: 'মানচিত্র', romanized: 'mānacitra' }
+      books: { text: 'বইগুলো', romanized: 'baigulo' }
+      book: { text: 'অতিথিদের খাতা', romanized: 'atithidera khātā' }
+      bell: { text: 'ঘণ্টা', romanized: 'ghaṇṭā' }
+      flag: { text: 'পতাকা', romanized: 'patākā' }
+      bench: { text: 'বেঞ্চ', romanized: 'beñca' }
+      plant: { text: 'গাছ', romanized: 'gācha' }
+      picture: { text: 'ছবিগুলো', romanized: 'chabigulo' }
+      stove: { text: 'চুলা', romanized: 'culā' }
+      pot: { text: 'হাঁড়ি', romanized: 'hām̐ṛi' }
+      table: { text: 'টেবিল', romanized: 'ṭebila' }
+      chair: { text: 'চেয়ার', romanized: 'ceẏāra' }
+      bed: { text: 'বিছানা', romanized: 'bichānā' }
+      cups: { text: 'কাপগুলো', romanized: 'kāpagulo' }
+      menu: { text: 'মেনু', romanized: 'menu' }
+      cup: { text: 'কাপ', romanized: 'kāpa' }
+      pastry: { text: 'মিষ্টি', romanized: 'miṣṭi' }
+      lamp: { text: 'বাতি', romanized: 'bāti' }
+      hammer: { text: 'হাতুড়ি', romanized: 'hātuṛi' }
+      saw: { text: 'করাত', romanized: 'karāta' }
+      wrench: { text: 'রেঞ্চ', romanized: 'reñca' }
+      paint: { text: 'রং', romanized: 'raṃ' }
+      wood: { text: 'কাঠ', romanized: 'kāṭha' }
+      cat: { text: 'বিড়াল', romanized: 'biṛāla' }
+      box: { text: 'বাক্স', romanized: 'bāksa' }
+      letter: { text: 'চিঠি', romanized: 'ciṭhi' }
+      glass: { text: 'গ্লাস', romanized: 'glāsa' }
+      brambles: { text: 'কাঁটালতা', romanized: 'kān̐ṭālatā' }
+    openers:
+      guide-arrival: { text: 'ওমা, একটা কঙ্কাল! আপনি বাংলা বলতে পারেন?', romanized: 'omā, ekaṭā kaṅkāla! āpani bāṃlā balate pārena?' }
+      square-stuck: { text: 'হ্যালো! এখন আর কেউ এখানে আসে না। আপনি কি এখানে থাকেন?', romanized: 'hyālo! ekhana āra keu ekhāne āse nā. āpani ki ekhāne thākena?' }
+      square-party: { text: 'চত্বরের জন্য কিছু একটা দরকার। ফুল, বাতি, না গান?', romanized: 'catvarera janya kichu ekaṭā darakāra. phula, bāti, nā gāna?' }
+      shop-stuck: { text: 'হ্যালো! আমি দোকান খুলতে পারছি না। সাহায্য করবেন?', romanized: 'hyālo! āmi dokāna khulate pārachi nā. sāhāyya karabena?' }
+      shop-awning: { text: 'দোকানের জন্য একটা নতুন ছাউনি দরকার। লাল, নীল, না সবুজ?', romanized: 'dokānera janya ekaṭā natuna chāuni darakāra. lāla, nīla, nā sabuja?' }
+      home-stuck: { text: 'হ্যালো! এটা আমার বাড়ি। আপনিও কি এখানে থাকেন?', romanized: 'hyālo! eṭā āmāra bāṛi. āpanio ki ekhāne thākena?' }
+      home-cat: { text: 'আমি একটা বিড়াল চাই। কালো, সাদা, না কমলা?', romanized: 'āmi ekaṭā biṛāla cāi. kālo, sādā, nā kamalā?' }
+      cafe-stuck: { text: 'হ্যালো! এটা আমার ক্যাফে। আপনি কি কফি পছন্দ করেন?', romanized: 'hyālo! eṭā āmāra kyāphe. āpani ki kaphi pachanda karena?' }
+      cafe-sign: { text: 'নতুন সাইনবোর্ড আঁকছি। কফি, চকলেট, না আইসক্রিম?', romanized: 'natuna sāinaborḍa ān̐kachi. kaphi, cakaleṭa, nā āisakrima?' }
+      workshop-stuck: { text: 'হ্যালো! আমি বের হতে পারছি না! সাহায্য করবেন?', romanized: 'hyālo! āmi bera hate pārachi nā! sāhāyya karabena?' }
+      workshop-vane: { text: 'বায়ু-নির্দেশক বানাচ্ছি। মোরগ, মাছ, না তারা?', romanized: 'bāẏu-nirdeśaka bānācchi. moraga, mācha, nā tārā?' }
+      garden-stuck: { text: 'হ্যালো! এটা আমার বাগান। আপনি কি ফুল পছন্দ করেন?', romanized: 'hyālo! eṭā āmāra bāgāna. āpani ki phula pachanda karena?' }
+      garden-seeds: { text: 'আমার কাছে বীজ আছে। ভুট্টা, টমেটো, না ফুল?', romanized: 'āmāra kāche bīja āche. bhuṭṭā, ṭameṭo, nā phula?' }
+  german:
+    review: needs_review
+    notes:
+      - Things are “der”, “die” or “das”. Learn the little word together with the thing.
+      - Every noun begins with a capital letter, also in the middle of a sentence.
+      - '“ä”, “ö” and “ü” are vowels of their own, and “ß” is a sharp s.'
+      - 'Two words are often put together to make a new one: “Hand” and “Schuh” make “Handschuh”, a glove.'
+    address: du
+    lines:
+      welcome: { text: 'Herzlich willkommen' }
+      my-name: { text: 'Ich heiße …' }
+      nice-to-meet-you: { text: 'Freut mich' }
+      how-are-you: { text: 'Wie geht es dir?' }
+      im-fine: { text: 'Gut, danke' }
+      goodbye: { text: 'Auf Wiedersehen' }
+      see-you-later: { text: 'Bis später' }
+      see-you-tomorrow: { text: 'Bis morgen' }
+      for-you: { text: '… für dich' }
+      here-you-are: { text: 'Hier, bitte' }
+      do-you-want: { text: 'Möchtest du …?' }
+      yes: { text: 'Ja' }
+      no: { text: 'Nein' }
+      please: { text: 'Bitte' }
+      thank-you: { text: 'Danke' }
+      i-would-like: { text: 'Ich möchte …' }
+      how-much: { text: 'Was kostet das?' }
+      i-take-it: { text: 'Ich nehme es' }
+      what-is-this: { text: 'Was ist das?' }
+      where-is: { text: 'Wo ist …?' }
+      dont-understand: { text: 'Ich verstehe nicht' }
+      say-again: { text: 'Noch einmal, bitte' }
+      slowly: { text: 'Langsamer, bitte' }
+      one: { text: 'Eins' }
+      two: { text: 'Zwei' }
+      three: { text: 'Drei' }
+      four: { text: 'Vier' }
+      five: { text: 'Fünf' }
+      six: { text: 'Sechs' }
+      seven: { text: 'Sieben' }
+      eight: { text: 'Acht' }
+      nine: { text: 'Neun' }
+      ten: { text: 'Zehn' }
+      a-little: { text: 'Ein bisschen' }
+      i-dont-know: { text: 'Ich weiß nicht' }
+      im-here: { text: 'Ich bin hier' }
+      help-me: { text: 'Kannst du mir helfen?' }
+      ill-help: { text: 'Ich helfe dir' }
+      over-there: { text: 'Da drüben' }
+      who-is-it: { text: 'Wer ist da?' }
+      red: { text: 'Rot' }
+      blue: { text: 'Blau' }
+      green: { text: 'Grün' }
+      black: { text: 'Schwarz' }
+      white: { text: 'Weiß' }
+      orange: { text: 'Orange' }
+      flowers: { text: 'Blumen' }
+      lights: { text: 'Lichter' }
+      music: { text: 'Musik' }
+      coffee: { text: 'Kaffee' }
+      chocolate: { text: 'Schokolade' }
+      ice-cream: { text: 'Eis' }
+      rooster: { text: 'Ein Hahn' }
+      fish: { text: 'Ein Fisch' }
+      star: { text: 'Ein Stern' }
+      corn: { text: 'Mais' }
+      tomatoes: { text: 'Tomaten' }
+      very-good: { text: 'Sehr gut' }
+      congratulations: { text: 'Herzlichen Glückwunsch!' }
+      i-like-it: { text: 'Das gefällt mir' }
+      i-dont-like-it: { text: 'Das gefällt mir nicht' }
+      by-day: { text: 'Es ist Tag' }
+      by-night: { text: 'Es ist Nacht' }
+      today: { text: 'Heute' }
+      tomorrow: { text: 'Morgen' }
+      bread: { text: 'Brot' }
+      tea: { text: 'Tee' }
+      with-milk: { text: 'Mit Milch' }
+      with-sugar: { text: 'Mit Zucker' }
+      hot: { text: 'Heiß' }
+      cold: { text: 'Kalt' }
+      big: { text: 'Groß' }
+      small: { text: 'Klein' }
+      a-cup: { text: 'Eine Tasse' }
+      a-cat: { text: 'Eine Katze' }
+      a-dog: { text: 'Ein Hund' }
+      i-am-from: { text: 'Ich komme aus …' }
+      first-time: { text: 'Ich bin zum ersten Mal hier' }
+      on-vacation: { text: 'Ich mache Urlaub' }
+      good-morning: { text: 'Guten Morgen' }
+      good-evening: { text: 'Guten Abend' }
+      im-hungry: { text: 'Ich habe Hunger' }
+      im-thirsty: { text: 'Ich habe Durst' }
+      im-tired: { text: 'Ich bin müde' }
+      im-cold: { text: 'Mir ist kalt' }
+      its-beautiful: { text: 'Das ist schön' }
+      by-bus: { text: 'Mit dem Bus' }
+      by-train: { text: 'Mit dem Zug' }
+      by-boat: { text: 'Mit dem Boot' }
+      by-bike: { text: 'Mit dem Fahrrad' }
+      on-foot: { text: 'Zu Fuß' }
+      one-night: { text: 'Eine Nacht' }
+      two-nights: { text: 'Zwei Nächte' }
+      a-week: { text: 'Eine Woche' }
+      a-room: { text: 'Ein Zimmer' }
+      a-map: { text: 'Eine Karte' }
+      a-ticket: { text: 'Eine Fahrkarte' }
+      its-near: { text: 'Es ist in der Nähe' }
+      its-far: { text: 'Es ist weit weg' }
+      to-the-left: { text: 'Nach links' }
+      to-the-right: { text: 'Nach rechts' }
+      straight-on: { text: 'Geradeaus' }
+      the-market: { text: 'Der Markt' }
+      the-square: { text: 'Der Platz' }
+      the-river: { text: 'Der Fluss' }
+      the-sea: { text: 'Das Meer' }
+      the-mountains: { text: 'Die Berge' }
+      now: { text: 'Jetzt' }
+      later: { text: 'Später' }
+      in-the-morning: { text: 'Am Morgen' }
+      in-the-evening: { text: 'Am Abend' }
+      water: { text: 'Wasser' }
+      soup: { text: 'Suppe' }
+      fruit: { text: 'Obst' }
+      cheese: { text: 'Käse' }
+      rice: { text: 'Reis' }
+      cake: { text: 'Kuchen' }
+      juice: { text: 'Saft' }
+      fish-to-eat: { text: 'Fisch' }
+      alone: { text: 'Allein' }
+      with-friends: { text: 'Mit Freunden' }
+      with-my-family: { text: 'Mit meiner Familie' }
+      for-me: { text: 'Für mich' }
+    goods:
+      warm-loaf: { text: 'ein Brot' }
+      herbal-tea-tin: { text: 'eine Dose Tee' }
+      painted-mug: { text: 'eine bemalte Tasse' }
+      paper-lantern: { text: 'eine Papierlaterne' }
+      woven-basket: { text: 'ein Korb' }
+      spice-jar-set: { text: 'ein Gewürzset' }
+      brass-watering-can: { text: 'eine Gießkanne' }
+      festival-banner: { text: 'eine Festfahne' }
+      artisan-keepsake: { text: 'ein Andenkenkästchen' }
+    things:
+      window: { text: 'das Fenster' }
+      map: { text: 'die Landkarte' }
+      books: { text: 'die Bücher' }
+      book: { text: 'das Gästebuch' }
+      bell: { text: 'die Glocke' }
+      flag: { text: 'die Fahne' }
+      bench: { text: 'die Bank' }
+      plant: { text: 'die Pflanze' }
+      picture: { text: 'die Bilder' }
+      stove: { text: 'der Herd' }
+      pot: { text: 'der Topf' }
+      table: { text: 'der Tisch' }
+      chair: { text: 'der Stuhl' }
+      bed: { text: 'das Bett' }
+      cups: { text: 'die Tassen' }
+      menu: { text: 'die Speisekarte' }
+      cup: { text: 'die Tasse' }
+      pastry: { text: 'das Gebäck' }
+      lamp: { text: 'die Lampe' }
+      hammer: { text: 'der Hammer' }
+      saw: { text: 'die Säge' }
+      wrench: { text: 'der Schraubenschlüssel' }
+      paint: { text: 'die Farbe' }
+      wood: { text: 'das Holz' }
+      cat: { text: 'die Katze' }
+      box: { text: 'die Kiste' }
+      letter: { text: 'der Brief' }
+      glass: { text: 'das Glas' }
+      brambles: { text: 'die Ranken' }
+    openers:
+      guide-arrival: { text: 'Oh, ein Skelett! Sprichst du Deutsch?' }
+      square-stuck: { text: 'Hallo! Hier kommt niemand mehr vorbei. Wohnst du hier?' }
+      square-party: { text: 'Wir brauchen etwas für den Platz. Blumen, Lichter oder Musik?' }
+      shop-stuck: { text: 'Hallo! Ich kann meinen Laden nicht öffnen. Hilfst du mir?' }
+      shop-awning: { text: 'Ich brauche eine neue Markise. Rot, blau oder grün?' }
+      home-stuck: { text: 'Hallo! Das ist mein Haus. Wohnst du auch hier?' }
+      home-cat: { text: 'Ich möchte eine Katze. Schwarz, weiß oder orange?' }
+      cafe-stuck: { text: 'Hallo! Das ist mein Café. Magst du Kaffee?' }
+      cafe-sign: { text: 'Ich male ein neues Schild. Kaffee, Schokolade oder Eis?' }
+      workshop-stuck: { text: 'Hallo! Ich kann nicht raus! Hilfst du mir?' }
+      workshop-vane: { text: 'Ich mache eine Wetterfahne. Einen Hahn, einen Fisch oder einen Stern?' }
+      garden-stuck: { text: 'Hallo! Das ist mein Garten. Magst du Blumen?' }
+      garden-seeds: { text: 'Ich habe Samen für ein Beet. Mais, Tomaten oder Blumen?' }
+  hindi:
+    review: needs_review
+    notes:
+      - The line along the top holds the letters of a word together.
+      - A consonant is said with a short “a”, unless a sign beside it gives it another vowel.
+      - 'The verb comes last: “I bread eat.”'
+      - 'Little words like “in” come after the thing: “the café in”.'
+      - Each line also stands in Latin letters. In speech, the “a” at the end of a word is mostly silent.
+    address: आप
+    lines:
+      welcome: { text: 'आपका स्वागत है', romanized: 'āpakā svāgata hai' }
+      my-name: { text: 'मेरा नाम … है', romanized: 'merā nāma … hai' }
+      nice-to-meet-you: { text: 'आपसे मिलकर खुशी हुई', romanized: 'āpase milakara khuśī huī' }
+      how-are-you: { text: 'आप कैसे हैं?', romanized: 'āpa kaise haiṃ?' }
+      im-fine: { text: 'मैं ठीक हूँ, धन्यवाद', romanized: 'maiṃ ṭhīka hūm̐, dhanyavāda' }
+      goodbye: { text: 'अलविदा', romanized: 'alavidā' }
+      see-you-later: { text: 'फिर मिलेंगे', romanized: 'phira mileṅge' }
+      see-you-tomorrow: { text: 'कल मिलते हैं', romanized: 'kala milate haiṃ' }
+      for-you: { text: '… आपके लिए', romanized: '… āpake lie' }
+      here-you-are: { text: 'यह लीजिए', romanized: 'yaha lījie' }
+      do-you-want: { text: 'आपको … चाहिए?', romanized: 'āpako … cāhie?' }
+      yes: { text: 'हाँ', romanized: 'hām̐' }
+      no: { text: 'नहीं', romanized: 'nahīṃ' }
+      please: { text: 'कृपया', romanized: 'kr̥payā' }
+      thank-you: { text: 'धन्यवाद', romanized: 'dhanyavāda' }
+      i-would-like: { text: 'मुझे … चाहिए', romanized: 'mujhe … cāhie' }
+      how-much: { text: 'यह कितने का है?', romanized: 'yaha kitane kā hai?' }
+      i-take-it: { text: 'यह दे दीजिए', romanized: 'yaha de dījie' }
+      what-is-this: { text: 'यह क्या है?', romanized: 'yaha kyā hai?' }
+      where-is: { text: '… कहाँ है?', romanized: '… kahām̐ hai?' }
+      dont-understand: { text: 'मुझे समझ नहीं आया', romanized: 'mujhe samajha nahīṃ āyā' }
+      say-again: { text: 'कृपया फिर से कहिए', romanized: 'kr̥payā phira se kahie' }
+      slowly: { text: 'कृपया धीरे बोलिए', romanized: 'kr̥payā dhīre bolie' }
+      one: { text: 'एक', romanized: 'eka' }
+      two: { text: 'दो', romanized: 'do' }
+      three: { text: 'तीन', romanized: 'tīna' }
+      four: { text: 'चार', romanized: 'cāra' }
+      five: { text: 'पाँच', romanized: 'pām̐ca' }
+      six: { text: 'छह', romanized: 'chaha' }
+      seven: { text: 'सात', romanized: 'sāta' }
+      eight: { text: 'आठ', romanized: 'āṭha' }
+      nine: { text: 'नौ', romanized: 'nau' }
+      ten: { text: 'दस', romanized: 'dasa' }
+      a-little: { text: 'थोड़ा', romanized: 'thoṛā' }
+      i-dont-know: { text: 'मुझे नहीं पता', romanized: 'mujhe nahīṃ patā' }
+      im-here: { text: 'मैं यहाँ हूँ', romanized: 'maiṃ yahām̐ hūm̐' }
+      help-me: { text: 'क्या आप मेरी मदद करेंगे?', romanized: 'kyā āpa merī madada kareṅge?' }
+      ill-help: { text: 'मैं मदद के लिए हूँ', romanized: 'maiṃ madada ke lie hūm̐' }
+      over-there: { text: 'वहाँ', romanized: 'vahām̐' }
+      who-is-it: { text: 'कौन है?', romanized: 'kauna hai?' }
+      red: { text: 'लाल', romanized: 'lāla' }
+      blue: { text: 'नीला', romanized: 'nīlā' }
+      green: { text: 'हरा', romanized: 'harā' }
+      black: { text: 'काला', romanized: 'kālā' }
+      white: { text: 'सफ़ेद', romanized: 'safeda' }
+      orange: { text: 'नारंगी', romanized: 'nāraṅgī' }
+      flowers: { text: 'फूल', romanized: 'phūla' }
+      lights: { text: 'बत्तियाँ', romanized: 'battiyām̐' }
+      music: { text: 'संगीत', romanized: 'saṅgīta' }
+      coffee: { text: 'कॉफ़ी', romanized: 'kôfī' }
+      chocolate: { text: 'चॉकलेट', romanized: 'côkaleṭa' }
+      ice-cream: { text: 'आइसक्रीम', romanized: 'āisakrīma' }
+      rooster: { text: 'एक मुर्गा', romanized: 'eka murgā' }
+      fish: { text: 'एक मछली', romanized: 'eka machalī' }
+      star: { text: 'एक तारा', romanized: 'eka tārā' }
+      corn: { text: 'मक्का', romanized: 'makkā' }
+      tomatoes: { text: 'टमाटर', romanized: 'ṭamāṭara' }
+      very-good: { text: 'बहुत अच्छा', romanized: 'bahuta acchā' }
+      congratulations: { text: 'बधाई हो!', romanized: 'badhāī ho!' }
+      i-like-it: { text: 'मुझे पसंद है', romanized: 'mujhe pasanda hai' }
+      i-dont-like-it: { text: 'मुझे पसंद नहीं है', romanized: 'mujhe pasanda nahīṃ hai' }
+      by-day: { text: 'अभी दिन है', romanized: 'abhī dina hai' }
+      by-night: { text: 'अभी रात है', romanized: 'abhī rāta hai' }
+      today: { text: 'आज', romanized: 'āja' }
+      tomorrow: { text: 'कल', romanized: 'kala' }
+      bread: { text: 'ब्रेड', romanized: 'breḍa' }
+      tea: { text: 'चाय', romanized: 'cāya' }
+      with-milk: { text: 'दूध के साथ', romanized: 'dūdha ke sātha' }
+      with-sugar: { text: 'चीनी के साथ', romanized: 'cīnī ke sātha' }
+      hot: { text: 'गरम', romanized: 'garama' }
+      cold: { text: 'ठंडा', romanized: 'ṭhaṇḍā' }
+      big: { text: 'बड़ा', romanized: 'baṛā' }
+      small: { text: 'छोटा', romanized: 'choṭā' }
+      a-cup: { text: 'एक प्याला', romanized: 'eka pyālā' }
+      a-cat: { text: 'एक बिल्ली', romanized: 'eka billī' }
+      a-dog: { text: 'एक कुत्ता', romanized: 'eka kuttā' }
+      i-am-from: { text: 'मैं … से हूँ', romanized: 'maiṃ … se hūm̐' }
+      first-time: { text: 'यहाँ पहली बार आना हुआ है', romanized: 'yahām̐ pahalī bāra ānā huā hai' }
+      on-vacation: { text: 'मैं छुट्टी पर हूँ', romanized: 'maiṃ chuṭṭī para hūm̐' }
+      good-morning: { text: 'सुप्रभात', romanized: 'suprabhāta' }
+      good-evening: { text: 'शुभ संध्या', romanized: 'śubha sandhyā' }
+      im-hungry: { text: 'मुझे भूख लगी है', romanized: 'mujhe bhūkha lagī hai' }
+      im-thirsty: { text: 'मुझे प्यास लगी है', romanized: 'mujhe pyāsa lagī hai' }
+      im-tired: { text: 'मुझे थकान हो रही है', romanized: 'mujhe thakāna ho rahī hai' }
+      im-cold: { text: 'मुझे ठंड लग रही है', romanized: 'mujhe ṭhaṇḍa laga rahī hai' }
+      its-beautiful: { text: 'बहुत सुंदर है', romanized: 'bahuta sundara hai' }
+      by-bus: { text: 'बस से', romanized: 'basa se' }
+      by-train: { text: 'ट्रेन से', romanized: 'ṭrena se' }
+      by-boat: { text: 'नाव से', romanized: 'nāva se' }
+      by-bike: { text: 'साइकिल से', romanized: 'sāikila se' }
+      on-foot: { text: 'पैदल', romanized: 'paidala' }
+      one-night: { text: 'एक रात', romanized: 'eka rāta' }
+      two-nights: { text: 'दो रातें', romanized: 'do rāteṃ' }
+      a-week: { text: 'एक हफ़्ता', romanized: 'eka haftā' }
+      a-room: { text: 'एक कमरा', romanized: 'eka kamarā' }
+      a-map: { text: 'एक नक़्शा', romanized: 'eka naqśā' }
+      a-ticket: { text: 'एक टिकट', romanized: 'eka ṭikaṭa' }
+      its-near: { text: 'पास में है', romanized: 'pāsa meṃ hai' }
+      its-far: { text: 'दूर है', romanized: 'dūra hai' }
+      to-the-left: { text: 'बाईं तरफ़', romanized: 'bāīṃ tarafa' }
+      to-the-right: { text: 'दाईं तरफ़', romanized: 'dāīṃ tarafa' }
+      straight-on: { text: 'सीधे', romanized: 'sīdhe' }
+      the-market: { text: 'बाज़ार', romanized: 'bāzāra' }
+      the-square: { text: 'चौक', romanized: 'cauka' }
+      the-river: { text: 'नदी', romanized: 'nadī' }
+      the-sea: { text: 'समुद्र', romanized: 'samudra' }
+      the-mountains: { text: 'पहाड़', romanized: 'pahāṛa' }
+      now: { text: 'अभी', romanized: 'abhī' }
+      later: { text: 'बाद में', romanized: 'bāda meṃ' }
+      in-the-morning: { text: 'सुबह', romanized: 'subaha' }
+      in-the-evening: { text: 'शाम को', romanized: 'śāma ko' }
+      water: { text: 'पानी', romanized: 'pānī' }
+      soup: { text: 'सूप', romanized: 'sūpa' }
+      fruit: { text: 'फल', romanized: 'phala' }
+      cheese: { text: 'पनीर', romanized: 'panīra' }
+      rice: { text: 'चावल', romanized: 'cāvala' }
+      cake: { text: 'केक', romanized: 'keka' }
+      juice: { text: 'जूस', romanized: 'jūsa' }
+      fish-to-eat: { text: 'मछली', romanized: 'machalī' }
+      alone: { text: 'अकेले', romanized: 'akele' }
+      with-friends: { text: 'दोस्तों के साथ', romanized: 'dostoṃ ke sātha' }
+      with-my-family: { text: 'परिवार के साथ', romanized: 'parivāra ke sātha' }
+      for-me: { text: 'मेरे लिए', romanized: 'mere lie' }
+    goods:
+      warm-loaf: { text: 'एक ब्रेड', romanized: 'eka breḍa' }
+      herbal-tea-tin: { text: 'चाय का एक डिब्बा', romanized: 'cāya kā eka ḍibbā' }
+      painted-mug: { text: 'एक रंगीन प्याला', romanized: 'eka raṅgīna pyālā' }
+      paper-lantern: { text: 'काग़ज़ की लालटेन', romanized: 'kāg͟haza kī lālaṭena' }
+      woven-basket: { text: 'एक टोकरी', romanized: 'eka ṭokarī' }
+      spice-jar-set: { text: 'मसालों का सेट', romanized: 'masāloṃ kā seṭa' }
+      brass-watering-can: { text: 'एक हज़ारा', romanized: 'eka hazārā' }
+      festival-banner: { text: 'मेले का झंडा', romanized: 'mele kā jhaṇḍā' }
+      artisan-keepsake: { text: 'यादगार का डिब्बा', romanized: 'yādagāra kā ḍibbā' }
+    things:
+      window: { text: 'खिड़की', romanized: 'khiṛakī' }
+      map: { text: 'नक़्शा', romanized: 'naqśā' }
+      books: { text: 'किताबें', romanized: 'kitābeṃ' }
+      book: { text: 'मेहमानों की किताब', romanized: 'mehamānoṃ kī kitāba' }
+      bell: { text: 'घंटी', romanized: 'ghaṇṭī' }
+      flag: { text: 'झंडा', romanized: 'jhaṇḍā' }
+      bench: { text: 'बेंच', romanized: 'beñca' }
+      plant: { text: 'पौधा', romanized: 'paudhā' }
+      picture: { text: 'तस्वीरें', romanized: 'tasvīreṃ' }
+      stove: { text: 'चूल्हा', romanized: 'cūlhā' }
+      pot: { text: 'पतीला', romanized: 'patīlā' }
+      table: { text: 'मेज़', romanized: 'meza' }
+      chair: { text: 'कुर्सी', romanized: 'kursī' }
+      bed: { text: 'पलंग', romanized: 'palaṅga' }
+      cups: { text: 'प्याले', romanized: 'pyāle' }
+      menu: { text: 'मेन्यू', romanized: 'menyū' }
+      cup: { text: 'प्याला', romanized: 'pyālā' }
+      pastry: { text: 'मिठाइयाँ', romanized: 'miṭhāiyām̐' }
+      lamp: { text: 'लैंप', romanized: 'laimpa' }
+      hammer: { text: 'हथौड़ा', romanized: 'hathauṛā' }
+      saw: { text: 'आरी', romanized: 'ārī' }
+      wrench: { text: 'पाना', romanized: 'pānā' }
+      paint: { text: 'रंग', romanized: 'raṅga' }
+      wood: { text: 'लकड़ी', romanized: 'lakaṛī' }
+      cat: { text: 'बिल्ली', romanized: 'billī' }
+      box: { text: 'डिब्बा', romanized: 'ḍibbā' }
+      letter: { text: 'चिट्ठी', romanized: 'ciṭṭhī' }
+      glass: { text: 'गिलास', romanized: 'gilāsa' }
+      brambles: { text: 'झाड़ियाँ', romanized: 'jhāṛiyām̐' }
+    openers:
+      guide-arrival: { text: 'अरे, एक कंकाल! क्या आप हिंदी बोलते हैं?', romanized: 'are, eka kaṅkāla! kyā āpa hindī bolate haiṃ?' }
+      square-stuck: { text: 'नमस्ते! अब यहाँ कोई नहीं आता। क्या आप यहाँ रहते हैं?', romanized: 'namaste! aba yahām̐ koī nahīṃ ātā. kyā āpa yahām̐ rahate haiṃ?' }
+      square-party: { text: 'हमें चौक के लिए कुछ चाहिए। फूल, बत्तियाँ या संगीत?', romanized: 'hameṃ cauka ke lie kucha cāhie. phūla, battiyām̐ yā saṅgīta?' }
+      shop-stuck: { text: 'नमस्ते! मेरी दुकान नहीं खुल रही है। क्या आप मदद करेंगे?', romanized: 'namaste! merī dukāna nahīṃ khula rahī hai. kyā āpa madada kareṅge?' }
+      shop-awning: { text: 'मुझे दुकान के लिए नया तिरपाल चाहिए। लाल, नीला या हरा?', romanized: 'mujhe dukāna ke lie nayā tirapāla cāhie. lāla, nīlā yā harā?' }
+      home-stuck: { text: 'नमस्ते! यह मेरा घर है। क्या आप भी यहाँ रहते हैं?', romanized: 'namaste! yaha merā ghara hai. kyā āpa bhī yahām̐ rahate haiṃ?' }
+      home-cat: { text: 'मुझे एक बिल्ली चाहिए। काली, सफ़ेद या नारंगी?', romanized: 'mujhe eka billī cāhie. kālī, safeda yā nāraṅgī?' }
+      cafe-stuck: { text: 'नमस्ते! यह मेरा कैफ़े है। क्या आपको कॉफ़ी पसंद है?', romanized: 'namaste! yaha merā kaife hai. kyā āpako kôfī pasanda hai?' }
+      cafe-sign: { text: 'यह नया बोर्ड है। इस पर क्या बनाएँ? कॉफ़ी, चॉकलेट या आइसक्रीम?', romanized: 'yaha nayā borḍa hai. isa para kyā banāem̐? kôfī, côkaleṭa yā āisakrīma?' }
+      workshop-stuck: { text: 'नमस्ते! मुझसे निकला नहीं जा रहा है! क्या आप मदद करेंगे?', romanized: 'namaste! mujhase nikalā nahīṃ jā rahā hai! kyā āpa madada kareṅge?' }
+      workshop-vane: { text: 'पवन-सूचक बनाना है। मुर्गा, मछली या तारा?', romanized: 'pavana-sūcaka banānā hai. murgā, machalī yā tārā?' }
+      garden-stuck: { text: 'नमस्ते! यह मेरा बगीचा है। क्या आपको फूल पसंद हैं?', romanized: 'namaste! yaha merā bagīcā hai. kyā āpako phūla pasanda haiṃ?' }
+      garden-seeds: { text: 'मेरे पास बीज हैं। मक्का, टमाटर या फूल?', romanized: 'mere pāsa bīja haiṃ. makkā, ṭamāṭara yā phūla?' }
+  indonesian:
+    review: needs_review
+    notes:
+      - Words are said the way they are written, and each letter always has the same sound.
+      - 'There is no “the” and no “a”: “roti” is bread, a bread and the bread.'
+      - Verbs never change. “Yesterday” or “tomorrow” says when something happens.
+      - 'Saying a word twice means more than one: “buku” is a book, and “buku-buku” are books.'
+    address: kamu
+    lines:
+      welcome: { text: 'Selamat datang' }
+      my-name: { text: 'Nama saya …' }
+      nice-to-meet-you: { text: 'Senang bertemu denganmu' }
+      how-are-you: { text: 'Apa kabar?' }
+      im-fine: { text: 'Baik, terima kasih' }
+      goodbye: { text: 'Sampai jumpa' }
+      see-you-later: { text: 'Sampai nanti' }
+      see-you-tomorrow: { text: 'Sampai besok' }
+      for-you: { text: '… untukmu' }
+      here-you-are: { text: 'Ini, silakan' }
+      do-you-want: { text: 'Kamu mau …?' }
+      yes: { text: 'Ya' }
+      no: { text: 'Tidak' }
+      please: { text: 'Tolong' }
+      thank-you: { text: 'Terima kasih' }
+      i-would-like: { text: 'Saya mau …' }
+      how-much: { text: 'Berapa harganya?' }
+      i-take-it: { text: 'Saya ambil' }
+      what-is-this: { text: 'Apa ini?' }
+      where-is: { text: 'Di mana …?' }
+      dont-understand: { text: 'Saya tidak mengerti' }
+      say-again: { text: 'Bisa diulang?' }
+      slowly: { text: 'Tolong pelan-pelan' }
+      one: { text: 'Satu' }
+      two: { text: 'Dua' }
+      three: { text: 'Tiga' }
+      four: { text: 'Empat' }
+      five: { text: 'Lima' }
+      six: { text: 'Enam' }
+      seven: { text: 'Tujuh' }
+      eight: { text: 'Delapan' }
+      nine: { text: 'Sembilan' }
+      ten: { text: 'Sepuluh' }
+      a-little: { text: 'Sedikit' }
+      i-dont-know: { text: 'Saya tidak tahu' }
+      im-here: { text: 'Saya di sini' }
+      help-me: { text: 'Bisa bantu saya?' }
+      ill-help: { text: 'Saya bantu' }
+      over-there: { text: 'Di sana' }
+      who-is-it: { text: 'Siapa itu?' }
+      red: { text: 'Merah' }
+      blue: { text: 'Biru' }
+      green: { text: 'Hijau' }
+      black: { text: 'Hitam' }
+      white: { text: 'Putih' }
+      orange: { text: 'Oranye' }
+      flowers: { text: 'Bunga' }
+      lights: { text: 'Lampu' }
+      music: { text: 'Musik' }
+      coffee: { text: 'Kopi' }
+      chocolate: { text: 'Cokelat' }
+      ice-cream: { text: 'Es krim' }
+      rooster: { text: 'Ayam jago' }
+      fish: { text: 'Ikan' }
+      star: { text: 'Bintang' }
+      corn: { text: 'Jagung' }
+      tomatoes: { text: 'Tomat' }
+      very-good: { text: 'Bagus sekali' }
+      congratulations: { text: 'Selamat!' }
+      i-like-it: { text: 'Saya suka' }
+      i-dont-like-it: { text: 'Saya tidak suka' }
+      by-day: { text: 'Sekarang siang' }
+      by-night: { text: 'Sekarang malam' }
+      today: { text: 'Hari ini' }
+      tomorrow: { text: 'Besok' }
+      bread: { text: 'Roti' }
+      tea: { text: 'Teh' }
+      with-milk: { text: 'Dengan susu' }
+      with-sugar: { text: 'Dengan gula' }
+      hot: { text: 'Panas' }
+      cold: { text: 'Dingin' }
+      big: { text: 'Besar' }
+      small: { text: 'Kecil' }
+      a-cup: { text: 'Secangkir' }
+      a-cat: { text: 'Seekor kucing' }
+      a-dog: { text: 'Seekor anjing' }
+      i-am-from: { text: 'Saya dari …' }
+      first-time: { text: 'Saya baru pertama kali ke sini' }
+      on-vacation: { text: 'Saya sedang liburan' }
+      good-morning: { text: 'Selamat pagi' }
+      good-evening: { text: 'Selamat malam' }
+      im-hungry: { text: 'Saya lapar' }
+      im-thirsty: { text: 'Saya haus' }
+      im-tired: { text: 'Saya capek' }
+      im-cold: { text: 'Saya kedinginan' }
+      its-beautiful: { text: 'Indah sekali' }
+      by-bus: { text: 'Naik bus' }
+      by-train: { text: 'Naik kereta' }
+      by-boat: { text: 'Naik kapal' }
+      by-bike: { text: 'Naik sepeda' }
+      on-foot: { text: 'Jalan kaki' }
+      one-night: { text: 'Satu malam' }
+      two-nights: { text: 'Dua malam' }
+      a-week: { text: 'Seminggu' }
+      a-room: { text: 'Kamar' }
+      a-map: { text: 'Peta' }
+      a-ticket: { text: 'Tiket' }
+      its-near: { text: 'Dekat dari sini' }
+      its-far: { text: 'Jauh dari sini' }
+      to-the-left: { text: 'Ke kiri' }
+      to-the-right: { text: 'Ke kanan' }
+      straight-on: { text: 'Lurus terus' }
+      the-market: { text: 'Pasar' }
+      the-square: { text: 'Alun-alun' }
+      the-river: { text: 'Sungai' }
+      the-sea: { text: 'Laut' }
+      the-mountains: { text: 'Gunung' }
+      now: { text: 'Sekarang' }
+      later: { text: 'Nanti' }
+      in-the-morning: { text: 'Pagi hari' }
+      in-the-evening: { text: 'Malam hari' }
+      water: { text: 'Air' }
+      soup: { text: 'Sup' }
+      fruit: { text: 'Buah' }
+      cheese: { text: 'Keju' }
+      rice: { text: 'Nasi' }
+      cake: { text: 'Kue' }
+      juice: { text: 'Jus' }
+      fish-to-eat: { text: 'Ikan' }
+      alone: { text: 'Sendiri' }
+      with-friends: { text: 'Dengan teman-teman' }
+      with-my-family: { text: 'Dengan keluarga saya' }
+      for-me: { text: 'Untuk saya' }
+    goods:
+      warm-loaf: { text: 'sebuah roti' }
+      herbal-tea-tin: { text: 'sekaleng teh' }
+      painted-mug: { text: 'sebuah cangkir lukis' }
+      paper-lantern: { text: 'sebuah lampion kertas' }
+      woven-basket: { text: 'sebuah keranjang' }
+      spice-jar-set: { text: 'satu set bumbu' }
+      brass-watering-can: { text: 'sebuah penyiram tanaman' }
+      festival-banner: { text: 'sebuah bendera pesta' }
+      artisan-keepsake: { text: 'sebuah kotak kenangan' }
+    things:
+      window: { text: 'jendela' }
+      map: { text: 'peta' }
+      books: { text: 'buku-buku' }
+      book: { text: 'buku tamu' }
+      bell: { text: 'lonceng' }
+      flag: { text: 'bendera' }
+      bench: { text: 'bangku' }
+      plant: { text: 'tanaman' }
+      picture: { text: 'gambar-gambar' }
+      stove: { text: 'kompor' }
+      pot: { text: 'panci' }
+      table: { text: 'meja' }
+      chair: { text: 'kursi' }
+      bed: { text: 'tempat tidur' }
+      cups: { text: 'cangkir-cangkir' }
+      menu: { text: 'menu' }
+      cup: { text: 'cangkir' }
+      pastry: { text: 'kue' }
+      lamp: { text: 'lampu' }
+      hammer: { text: 'palu' }
+      saw: { text: 'gergaji' }
+      wrench: { text: 'kunci inggris' }
+      paint: { text: 'cat' }
+      wood: { text: 'kayu' }
+      cat: { text: 'kucing' }
+      box: { text: 'kotak' }
+      letter: { text: 'surat' }
+      glass: { text: 'gelas' }
+      brambles: { text: 'semak berduri' }
+    openers:
+      guide-arrival: { text: 'Wah, kerangka! Kamu bisa bahasa Indonesia?' }
+      square-stuck: { text: 'Halo! Sekarang tidak ada lagi yang datang ke sini. Kamu tinggal di sini?' }
+      square-party: { text: 'Kita butuh sesuatu untuk alun-alun. Bunga, lampu, atau musik?' }
+      shop-stuck: { text: 'Halo! Saya tidak bisa membuka toko saya. Bisa bantu saya?' }
+      shop-awning: { text: 'Saya butuh kanopi baru untuk toko. Merah, biru, atau hijau?' }
+      home-stuck: { text: 'Halo! Ini rumah saya. Kamu juga tinggal di sini?' }
+      home-cat: { text: 'Saya mau kucing. Hitam, putih, atau oranye?' }
+      cafe-stuck: { text: 'Halo! Ini kafe saya. Kamu suka kopi?' }
+      cafe-sign: { text: 'Saya melukis papan nama baru. Kopi, cokelat, atau es krim?' }
+      workshop-stuck: { text: 'Halo! Saya tidak bisa keluar! Bisa bantu saya?' }
+      workshop-vane: { text: 'Saya membuat penunjuk arah angin. Ayam jago, ikan, atau bintang?' }
+      garden-stuck: { text: 'Halo! Ini kebun saya. Kamu suka bunga?' }
+      garden-seeds: { text: 'Saya punya benih. Jagung, tomat, atau bunga?' }
+  mandarin:
+    review: needs_review
+    notes:
+      - Every sign is one syllable, and most words have one or two of them.
+      - The mark over a vowel shows its melody. Said with another melody, a syllable is another word.
+      - Under each line is the same line in Latin letters, which is called pinyin.
+      - Verbs never change, and neither do nouns. A small word or the situation says when, and how many.
+      - 'No word for yes or no fits every question. People like to repeat the verb: “喜欢吗？”, “Do you like it?”, “喜欢” or “不喜欢”.'
+    address: 你
+    lines:
+      welcome: { text: '欢迎你', romanized: 'huānyíng nǐ' }
+      my-name: { text: '我叫…', romanized: 'wǒ jiào …' }
+      nice-to-meet-you: { text: '很高兴认识你', romanized: 'hěn gāoxìng rènshi nǐ' }
+      how-are-you: { text: '你好吗？', romanized: 'nǐ hǎo ma?' }
+      im-fine: { text: '我很好，谢谢', romanized: 'wǒ hěn hǎo, xièxie' }
+      goodbye: { text: '再见', romanized: 'zàijiàn' }
+      see-you-later: { text: '回头见', romanized: 'huítóu jiàn' }
+      see-you-tomorrow: { text: '明天见', romanized: 'míngtiān jiàn' }
+      for-you: { text: '送给你…', romanized: 'sòng gěi nǐ …' }
+      here-you-are: { text: '给你', romanized: 'gěi nǐ' }
+      do-you-want: { text: '你要…吗？', romanized: 'nǐ yào … ma?' }
+      yes: { text: '对', romanized: 'duì' }
+      no: { text: '不', romanized: 'bù' }
+      please: { text: '请', romanized: 'qǐng' }
+      thank-you: { text: '谢谢', romanized: 'xièxie' }
+      i-would-like: { text: '我想要…', romanized: 'wǒ xiǎng yào …' }
+      how-much: { text: '多少钱？', romanized: 'duōshao qián?' }
+      i-take-it: { text: '我买这个', romanized: 'wǒ mǎi zhège' }
+      what-is-this: { text: '这是什么？', romanized: 'zhè shì shénme?' }
+      where-is: { text: '…在哪里？', romanized: '… zài nǎlǐ?' }
+      dont-understand: { text: '我不懂', romanized: 'wǒ bù dǒng' }
+      say-again: { text: '请再说一遍', romanized: 'qǐng zài shuō yī biàn' }
+      slowly: { text: '请说慢一点', romanized: 'qǐng shuō màn yīdiǎn' }
+      one: { text: '一', romanized: 'yī' }
+      two: { text: '二', romanized: 'èr' }
+      three: { text: '三', romanized: 'sān' }
+      four: { text: '四', romanized: 'sì' }
+      five: { text: '五', romanized: 'wǔ' }
+      six: { text: '六', romanized: 'liù' }
+      seven: { text: '七', romanized: 'qī' }
+      eight: { text: '八', romanized: 'bā' }
+      nine: { text: '九', romanized: 'jiǔ' }
+      ten: { text: '十', romanized: 'shí' }
+      a-little: { text: '一点点', romanized: 'yīdiǎndiǎn' }
+      i-dont-know: { text: '我不知道', romanized: 'wǒ bù zhīdào' }
+      im-here: { text: '我在这里', romanized: 'wǒ zài zhèlǐ' }
+      help-me: { text: '你能帮我吗？', romanized: 'nǐ néng bāng wǒ ma?' }
+      ill-help: { text: '我来帮你', romanized: 'wǒ lái bāng nǐ' }
+      over-there: { text: '在那边', romanized: 'zài nàbiān' }
+      who-is-it: { text: '是谁？', romanized: 'shì shéi?' }
+      red: { text: '红色', romanized: 'hóngsè' }
+      blue: { text: '蓝色', romanized: 'lánsè' }
+      green: { text: '绿色', romanized: 'lǜsè' }
+      black: { text: '黑色', romanized: 'hēisè' }
+      white: { text: '白色', romanized: 'báisè' }
+      orange: { text: '橙色', romanized: 'chéngsè' }
+      flowers: { text: '花', romanized: 'huā' }
+      lights: { text: '灯', romanized: 'dēng' }
+      music: { text: '音乐', romanized: 'yīnyuè' }
+      coffee: { text: '咖啡', romanized: 'kāfēi' }
+      chocolate: { text: '巧克力', romanized: 'qiǎokèlì' }
+      ice-cream: { text: '冰淇淋', romanized: 'bīngqílín' }
+      rooster: { text: '一只公鸡', romanized: 'yī zhī gōngjī' }
+      fish: { text: '一条鱼', romanized: 'yī tiáo yú' }
+      star: { text: '一颗星星', romanized: 'yī kē xīngxing' }
+      corn: { text: '玉米', romanized: 'yùmǐ' }
+      tomatoes: { text: '西红柿', romanized: 'xīhóngshì' }
+      very-good: { text: '很好', romanized: 'hěn hǎo' }
+      congratulations: { text: '恭喜！', romanized: 'gōngxǐ!' }
+      i-like-it: { text: '我喜欢', romanized: 'wǒ xǐhuan' }
+      i-dont-like-it: { text: '我不喜欢', romanized: 'wǒ bù xǐhuan' }
+      by-day: { text: '现在是白天', romanized: 'xiànzài shì báitiān' }
+      by-night: { text: '现在是晚上', romanized: 'xiànzài shì wǎnshang' }
+      today: { text: '今天', romanized: 'jīntiān' }
+      tomorrow: { text: '明天', romanized: 'míngtiān' }
+      bread: { text: '面包', romanized: 'miànbāo' }
+      tea: { text: '茶', romanized: 'chá' }
+      with-milk: { text: '加牛奶', romanized: 'jiā niúnǎi' }
+      with-sugar: { text: '加糖', romanized: 'jiā táng' }
+      hot: { text: '热的', romanized: 'rè de' }
+      cold: { text: '冷的', romanized: 'lěng de' }
+      big: { text: '大的', romanized: 'dà de' }
+      small: { text: '小的', romanized: 'xiǎo de' }
+      a-cup: { text: '一杯', romanized: 'yī bēi' }
+      a-cat: { text: '一只猫', romanized: 'yī zhī māo' }
+      a-dog: { text: '一只狗', romanized: 'yī zhī gǒu' }
+      i-am-from: { text: '我来自…', romanized: 'wǒ láizì …' }
+      first-time: { text: '我第一次来这里', romanized: 'wǒ dì-yī cì lái zhèlǐ' }
+      on-vacation: { text: '我在度假', romanized: 'wǒ zài dùjià' }
+      good-morning: { text: '早上好', romanized: 'zǎoshang hǎo' }
+      good-evening: { text: '晚上好', romanized: 'wǎnshang hǎo' }
+      im-hungry: { text: '我饿了', romanized: 'wǒ è le' }
+      im-thirsty: { text: '我渴了', romanized: 'wǒ kě le' }
+      im-tired: { text: '我累了', romanized: 'wǒ lèi le' }
+      im-cold: { text: '我很冷', romanized: 'wǒ hěn lěng' }
+      its-beautiful: { text: '很漂亮', romanized: 'hěn piàoliang' }
+      by-bus: { text: '坐公交车', romanized: 'zuò gōngjiāochē' }
+      by-train: { text: '坐火车', romanized: 'zuò huǒchē' }
+      by-boat: { text: '坐船', romanized: 'zuò chuán' }
+      by-bike: { text: '骑自行车', romanized: 'qí zìxíngchē' }
+      on-foot: { text: '走路', romanized: 'zǒulù' }
+      one-night: { text: '一晚', romanized: 'yī wǎn' }
+      two-nights: { text: '两晚', romanized: 'liǎng wǎn' }
+      a-week: { text: '一个星期', romanized: 'yī gè xīngqī' }
+      a-room: { text: '一个房间', romanized: 'yī gè fángjiān' }
+      a-map: { text: '一张地图', romanized: 'yī zhāng dìtú' }
+      a-ticket: { text: '一张票', romanized: 'yī zhāng piào' }
+      its-near: { text: '很近', romanized: 'hěn jìn' }
+      its-far: { text: '很远', romanized: 'hěn yuǎn' }
+      to-the-left: { text: '往左走', romanized: 'wǎng zuǒ zǒu' }
+      to-the-right: { text: '往右走', romanized: 'wǎng yòu zǒu' }
+      straight-on: { text: '一直走', romanized: 'yīzhí zǒu' }
+      the-market: { text: '市场', romanized: 'shìchǎng' }
+      the-square: { text: '广场', romanized: 'guǎngchǎng' }
+      the-river: { text: '河边', romanized: 'hébiān' }
+      the-sea: { text: '海边', romanized: 'hǎibiān' }
+      the-mountains: { text: '山里', romanized: 'shān lǐ' }
+      now: { text: '现在', romanized: 'xiànzài' }
+      later: { text: '晚一点', romanized: 'wǎn yīdiǎn' }
+      in-the-morning: { text: '早上', romanized: 'zǎoshang' }
+      in-the-evening: { text: '晚上', romanized: 'wǎnshang' }
+      water: { text: '水', romanized: 'shuǐ' }
+      soup: { text: '汤', romanized: 'tāng' }
+      fruit: { text: '水果', romanized: 'shuǐguǒ' }
+      cheese: { text: '奶酪', romanized: 'nǎilào' }
+      rice: { text: '米饭', romanized: 'mǐfàn' }
+      cake: { text: '蛋糕', romanized: 'dàngāo' }
+      juice: { text: '果汁', romanized: 'guǒzhī' }
+      fish-to-eat: { text: '鱼', romanized: 'yú' }
+      alone: { text: '一个人', romanized: 'yī gè rén' }
+      with-friends: { text: '和朋友一起', romanized: 'hé péngyou yīqǐ' }
+      with-my-family: { text: '和家人一起', romanized: 'hé jiārén yīqǐ' }
+      for-me: { text: '给我的', romanized: 'gěi wǒ de' }
+    goods:
+      warm-loaf: { text: '一个面包', romanized: 'yī gè miànbāo' }
+      herbal-tea-tin: { text: '一罐茶叶', romanized: 'yī guàn cháyè' }
+      painted-mug: { text: '一个彩绘杯子', romanized: 'yī gè cǎihuì bēizi' }
+      paper-lantern: { text: '一盏纸灯笼', romanized: 'yī zhǎn zhǐ dēnglong' }
+      woven-basket: { text: '一个篮子', romanized: 'yī gè lánzi' }
+      spice-jar-set: { text: '一套香料', romanized: 'yī tào xiāngliào' }
+      brass-watering-can: { text: '一把洒水壶', romanized: 'yī bǎ sǎshuǐhú' }
+      festival-banner: { text: '一面彩旗', romanized: 'yī miàn cǎiqí' }
+      artisan-keepsake: { text: '一个纪念盒', romanized: 'yī gè jìniànhé' }
+    things:
+      window: { text: '窗户', romanized: 'chuānghu' }
+      map: { text: '地图', romanized: 'dìtú' }
+      books: { text: '书', romanized: 'shū' }
+      book: { text: '留言簿', romanized: 'liúyánbù' }
+      bell: { text: '铃铛', romanized: 'língdang' }
+      flag: { text: '旗子', romanized: 'qízi' }
+      bench: { text: '长椅', romanized: 'chángyǐ' }
+      plant: { text: '盆栽', romanized: 'pénzāi' }
+      picture: { text: '画', romanized: 'huà' }
+      stove: { text: '炉子', romanized: 'lúzi' }
+      pot: { text: '锅', romanized: 'guō' }
+      table: { text: '桌子', romanized: 'zhuōzi' }
+      chair: { text: '椅子', romanized: 'yǐzi' }
+      bed: { text: '床', romanized: 'chuáng' }
+      cups: { text: '杯子', romanized: 'bēizi' }
+      menu: { text: '菜单', romanized: 'càidān' }
+      cup: { text: '茶杯', romanized: 'chábēi' }
+      pastry: { text: '点心', romanized: 'diǎnxin' }
+      lamp: { text: '台灯', romanized: 'táidēng' }
+      hammer: { text: '锤子', romanized: 'chuízi' }
+      saw: { text: '锯子', romanized: 'jùzi' }
+      wrench: { text: '扳手', romanized: 'bānshou' }
+      paint: { text: '油漆', romanized: 'yóuqī' }
+      wood: { text: '木头', romanized: 'mùtou' }
+      cat: { text: '猫', romanized: 'māo' }
+      box: { text: '箱子', romanized: 'xiāngzi' }
+      letter: { text: '信', romanized: 'xìn' }
+      glass: { text: '玻璃杯', romanized: 'bōlibēi' }
+      brambles: { text: '荆棘', romanized: 'jīngjí' }
+    openers:
+      guide-arrival: { text: '哎呀，是个骷髅！你会说中文吗？', romanized: 'āiyā, shì gè kūlóu! nǐ huì shuō Zhōngwén ma?' }
+      square-stuck: { text: '你好！现在没有人来这里了。你住在这里吗？', romanized: 'nǐ hǎo! xiànzài méiyǒu rén lái zhèlǐ le. nǐ zhù zài zhèlǐ ma?' }
+      square-party: { text: '我们想给广场添点东西。花、灯还是音乐？', romanized: 'wǒmen xiǎng gěi guǎngchǎng tiān diǎn dōngxi. huā, dēng háishi yīnyuè?' }
+      shop-stuck: { text: '你好！我的店开不了门。你能帮我吗？', romanized: 'nǐ hǎo! wǒ de diàn kāi bu liǎo mén. nǐ néng bāng wǒ ma?' }
+      shop-awning: { text: '我需要一个新的遮阳篷。红色、蓝色还是绿色？', romanized: 'wǒ xūyào yī gè xīn de zhēyángpéng. hóngsè, lánsè háishi lǜsè?' }
+      home-stuck: { text: '你好！这是我的家。你也住在这里吗？', romanized: 'nǐ hǎo! zhè shì wǒ de jiā. nǐ yě zhù zài zhèlǐ ma?' }
+      home-cat: { text: '我想要一只猫。黑色、白色还是橙色？', romanized: 'wǒ xiǎng yào yī zhī māo. hēisè, báisè háishi chéngsè?' }
+      cafe-stuck: { text: '你好！这是我的咖啡馆。你喜欢喝咖啡吗？', romanized: 'nǐ hǎo! zhè shì wǒ de kāfēiguǎn. nǐ xǐhuan hē kāfēi ma?' }
+      cafe-sign: { text: '我在画新招牌。咖啡、巧克力还是冰淇淋？', romanized: 'wǒ zài huà xīn zhāopai. kāfēi, qiǎokèlì háishi bīngqílín?' }
+      workshop-stuck: { text: '你好！我出不去！你能帮我吗？', romanized: 'nǐ hǎo! wǒ chū bu qù! nǐ néng bāng wǒ ma?' }
+      workshop-vane: { text: '我在做风向标。公鸡、鱼还是星星？', romanized: 'wǒ zài zuò fēngxiàngbiāo. gōngjī, yú háishi xīngxing?' }
+      garden-stuck: { text: '你好！这是我的花园。你喜欢花吗？', romanized: 'nǐ hǎo! zhè shì wǒ de huāyuán. nǐ xǐhuan huā ma?' }
+      garden-seeds: { text: '我有一些种子。种玉米、西红柿还是花？', romanized: 'wǒ yǒu yīxiē zhǒngzi. zhòng yùmǐ, xīhóngshì háishi huā?' }
+  portuguese:
+    review: needs_review
+    notes:
+      - '“ã” and “õ” are said partly through the nose, as in “pão”, bread.'
+      - An accent mark, as in “café”, shows which part of a word to stress.
+      - Things are either “um” or “uma”. Learn the little word together with the thing.
+      - Men say “obrigado” for “thank you”, and women say “obrigada”.
+    address: você
+    lines:
+      welcome: { text: 'Boas-vindas' }
+      my-name: { text: 'Meu nome é …' }
+      nice-to-meet-you: { text: 'Prazer em conhecer você' }
+      how-are-you: { text: 'Como vai?' }
+      im-fine: { text: 'Bem, obrigado' }
+      goodbye: { text: 'Tchau' }
+      see-you-later: { text: 'Até logo' }
+      see-you-tomorrow: { text: 'Até amanhã' }
+      for-you: { text: '… para você' }
+      here-you-are: { text: 'Aqui está' }
+      do-you-want: { text: 'Você quer …?' }
+      yes: { text: 'Sim' }
+      no: { text: 'Não' }
+      please: { text: 'Por favor' }
+      thank-you: { text: 'Obrigado' }
+      i-would-like: { text: 'Eu queria …' }
+      how-much: { text: 'Quanto custa?' }
+      i-take-it: { text: 'Vou levar' }
+      what-is-this: { text: 'O que é isto?' }
+      where-is: { text: 'Onde fica …?' }
+      dont-understand: { text: 'Não entendo' }
+      say-again: { text: 'Pode repetir?' }
+      slowly: { text: 'Mais devagar, por favor' }
+      one: { text: 'Um' }
+      two: { text: 'Dois' }
+      three: { text: 'Três' }
+      four: { text: 'Quatro' }
+      five: { text: 'Cinco' }
+      six: { text: 'Seis' }
+      seven: { text: 'Sete' }
+      eight: { text: 'Oito' }
+      nine: { text: 'Nove' }
+      ten: { text: 'Dez' }
+      a-little: { text: 'Um pouco' }
+      i-dont-know: { text: 'Não sei' }
+      im-here: { text: 'Estou aqui' }
+      help-me: { text: 'Você me ajuda?' }
+      ill-help: { text: 'Eu ajudo você' }
+      over-there: { text: 'Ali' }
+      who-is-it: { text: 'Quem é?' }
+      red: { text: 'Vermelho' }
+      blue: { text: 'Azul' }
+      green: { text: 'Verde' }
+      black: { text: 'Preto' }
+      white: { text: 'Branco' }
+      orange: { text: 'Laranja' }
+      flowers: { text: 'Flores' }
+      lights: { text: 'Luzes' }
+      music: { text: 'Música' }
+      coffee: { text: 'Café' }
+      chocolate: { text: 'Chocolate' }
+      ice-cream: { text: 'Sorvete' }
+      rooster: { text: 'Um galo' }
+      fish: { text: 'Um peixe' }
+      star: { text: 'Uma estrela' }
+      corn: { text: 'Milho' }
+      tomatoes: { text: 'Tomates' }
+      very-good: { text: 'Muito bom' }
+      congratulations: { text: 'Parabéns!' }
+      i-like-it: { text: 'Eu gosto' }
+      i-dont-like-it: { text: 'Eu não gosto' }
+      by-day: { text: 'É dia' }
+      by-night: { text: 'É noite' }
+      today: { text: 'Hoje' }
+      tomorrow: { text: 'Amanhã' }
+      bread: { text: 'Pão' }
+      tea: { text: 'Chá' }
+      with-milk: { text: 'Com leite' }
+      with-sugar: { text: 'Com açúcar' }
+      hot: { text: 'Quente' }
+      cold: { text: 'Frio' }
+      big: { text: 'Grande' }
+      small: { text: 'Pequeno' }
+      a-cup: { text: 'Uma xícara' }
+      a-cat: { text: 'Um gato' }
+      a-dog: { text: 'Um cachorro' }
+      i-am-from: { text: 'Sou de …' }
+      first-time: { text: 'É minha primeira vez aqui' }
+      on-vacation: { text: 'Estou de férias' }
+      good-morning: { text: 'Bom dia' }
+      good-evening: { text: 'Boa noite' }
+      im-hungry: { text: 'Estou com fome' }
+      im-thirsty: { text: 'Estou com sede' }
+      im-tired: { text: 'Estou cansado' }
+      im-cold: { text: 'Estou com frio' }
+      its-beautiful: { text: 'É lindo' }
+      by-bus: { text: 'De ônibus' }
+      by-train: { text: 'De trem' }
+      by-boat: { text: 'De barco' }
+      by-bike: { text: 'De bicicleta' }
+      on-foot: { text: 'A pé' }
+      one-night: { text: 'Uma noite' }
+      two-nights: { text: 'Duas noites' }
+      a-week: { text: 'Uma semana' }
+      a-room: { text: 'Um quarto' }
+      a-map: { text: 'Um mapa' }
+      a-ticket: { text: 'Uma passagem' }
+      its-near: { text: 'É perto' }
+      its-far: { text: 'É longe' }
+      to-the-left: { text: 'À esquerda' }
+      to-the-right: { text: 'À direita' }
+      straight-on: { text: 'Sempre em frente' }
+      the-market: { text: 'O mercado' }
+      the-square: { text: 'A praça' }
+      the-river: { text: 'O rio' }
+      the-sea: { text: 'O mar' }
+      the-mountains: { text: 'As montanhas' }
+      now: { text: 'Agora' }
+      later: { text: 'Mais tarde' }
+      in-the-morning: { text: 'De manhã' }
+      in-the-evening: { text: 'À noite' }
+      water: { text: 'Água' }
+      soup: { text: 'Sopa' }
+      fruit: { text: 'Frutas' }
+      cheese: { text: 'Queijo' }
+      rice: { text: 'Arroz' }
+      cake: { text: 'Bolo' }
+      juice: { text: 'Suco' }
+      fish-to-eat: { text: 'Peixe' }
+      alone: { text: 'Sozinho' }
+      with-friends: { text: 'Com amigos' }
+      with-my-family: { text: 'Com minha família' }
+      for-me: { text: 'Para mim' }
+    goods:
+      warm-loaf: { text: 'um pão' }
+      herbal-tea-tin: { text: 'uma lata de chá' }
+      painted-mug: { text: 'uma xícara pintada' }
+      paper-lantern: { text: 'uma lanterna de papel' }
+      woven-basket: { text: 'uma cesta' }
+      spice-jar-set: { text: 'um kit de temperos' }
+      brass-watering-can: { text: 'um regador' }
+      festival-banner: { text: 'uma faixa de festa' }
+      artisan-keepsake: { text: 'uma caixinha de lembranças' }
+    things:
+      window: { text: 'a janela' }
+      map: { text: 'o mapa' }
+      books: { text: 'os livros' }
+      book: { text: 'o livro de visitas' }
+      bell: { text: 'o sino' }
+      flag: { text: 'a bandeira' }
+      bench: { text: 'o banco' }
+      plant: { text: 'a planta' }
+      picture: { text: 'os quadros' }
+      stove: { text: 'o fogão' }
+      pot: { text: 'a panela' }
+      table: { text: 'a mesa' }
+      chair: { text: 'a cadeira' }
+      bed: { text: 'a cama' }
+      cups: { text: 'as xícaras' }
+      menu: { text: 'o cardápio' }
+      cup: { text: 'a xícara' }
+      pastry: { text: 'os doces' }
+      lamp: { text: 'a luminária' }
+      hammer: { text: 'o martelo' }
+      saw: { text: 'o serrote' }
+      wrench: { text: 'a chave inglesa' }
+      paint: { text: 'a tinta' }
+      wood: { text: 'a madeira' }
+      cat: { text: 'o gato' }
+      box: { text: 'a caixa' }
+      letter: { text: 'a carta' }
+      glass: { text: 'o copo' }
+      brambles: { text: 'as sarças' }
+    openers:
+      guide-arrival: { text: 'Nossa, um esqueleto! Você fala português?' }
+      square-stuck: { text: 'Olá! Ninguém mais vem aqui. Você mora aqui?' }
+      square-party: { text: 'Precisamos de alguma coisa para a praça. Flores, luzes ou música?' }
+      shop-stuck: { text: 'Olá! Não consigo abrir minha loja. Você me ajuda?' }
+      shop-awning: { text: 'Preciso de um toldo novo. Vermelho, azul ou verde?' }
+      home-stuck: { text: 'Olá! Esta é minha casa. Você também mora aqui?' }
+      home-cat: { text: 'Quero um gato. Preto, branco ou laranja?' }
+      cafe-stuck: { text: 'Olá! Esta é minha cafeteria. Você gosta de café?' }
+      cafe-sign: { text: 'Estou pintando uma placa nova. Café, chocolate ou sorvete?' }
+      workshop-stuck: { text: 'Olá! Não consigo sair! Você me ajuda?' }
+      workshop-vane: { text: 'Estou fazendo um cata-vento. Um galo, um peixe ou uma estrela?' }
+      garden-stuck: { text: 'Olá! Este é meu jardim. Você gosta de flores?' }
+      garden-seeds: { text: 'Tenho sementes. Milho, tomates ou flores?' }
+  russian:
+    review: needs_review
+    notes:
+      - 'Some letters look like Latin ones and stand for another sound: “в” is v, “н” is n, “р” is r and “с” is s.'
+      - Under each line is the same line in Latin letters.
+      - 'There is no “the” and no “a”, and no “is” either: “This is bread” is said “This bread”.'
+      - Word endings change with the role in the sentence, so one word has several forms.
+      - '“Ты” is “you” for people you know, and “вы” is polite.'
+      - Men say “устал” for “tired” and “один” for “alone”, and women say “устала” and “одна”.
+    address: ты
+    lines:
+      welcome: { text: 'Добро пожаловать', romanized: 'Dobro pozhalovatʹ' }
+      my-name: { text: 'Меня зовут …', romanized: 'Meni͡a zovut …' }
+      nice-to-meet-you: { text: 'Очень приятно', romanized: 'Ochenʹ prii͡atno' }
+      how-are-you: { text: 'Как дела?', romanized: 'Kak dela?' }
+      im-fine: { text: 'Хорошо, спасибо', romanized: 'Khorosho, spasibo' }
+      goodbye: { text: 'До свидания', romanized: 'Do svidanii͡a' }
+      see-you-later: { text: 'До встречи', romanized: 'Do vstrechi' }
+      see-you-tomorrow: { text: 'До завтра', romanized: 'Do zavtra' }
+      for-you: { text: '… для тебя', romanized: '… dli͡a tebi͡a' }
+      here-you-are: { text: 'Вот, пожалуйста', romanized: 'Vot, pozhaluĭsta' }
+      do-you-want: { text: 'Хочешь …?', romanized: 'Khocheshʹ …?' }
+      yes: { text: 'Да', romanized: 'Da' }
+      no: { text: 'Нет', romanized: 'Net' }
+      please: { text: 'Пожалуйста', romanized: 'Pozhaluĭsta' }
+      thank-you: { text: 'Спасибо', romanized: 'Spasibo' }
+      i-would-like: { text: 'Можно мне …?', romanized: 'Mozhno mne …?' }
+      how-much: { text: 'Сколько стоит?', romanized: 'Skolʹko stoit?' }
+      i-take-it: { text: 'Я это возьму', romanized: 'I͡a ėto vozʹmu' }
+      what-is-this: { text: 'Что это?', romanized: 'Chto ėto?' }
+      where-is: { text: 'Где …?', romanized: 'Gde …?' }
+      dont-understand: { text: 'Я не понимаю', romanized: 'I͡a ne ponimai͡u' }
+      say-again: { text: 'Повтори, пожалуйста', romanized: 'Povtori, pozhaluĭsta' }
+      slowly: { text: 'Помедленнее, пожалуйста', romanized: 'Pomedlennee, pozhaluĭsta' }
+      one: { text: 'Один', romanized: 'Odin' }
+      two: { text: 'Два', romanized: 'Dva' }
+      three: { text: 'Три', romanized: 'Tri' }
+      four: { text: 'Четыре', romanized: 'Chetyre' }
+      five: { text: 'Пять', romanized: 'Pi͡atʹ' }
+      six: { text: 'Шесть', romanized: 'Shestʹ' }
+      seven: { text: 'Семь', romanized: 'Semʹ' }
+      eight: { text: 'Восемь', romanized: 'Vosemʹ' }
+      nine: { text: 'Девять', romanized: 'Devi͡atʹ' }
+      ten: { text: 'Десять', romanized: 'Desi͡atʹ' }
+      a-little: { text: 'Немного', romanized: 'Nemnogo' }
+      i-dont-know: { text: 'Я не знаю', romanized: 'I͡a ne znai͡u' }
+      im-here: { text: 'Я здесь', romanized: 'I͡a zdesʹ' }
+      help-me: { text: 'Поможешь мне?', romanized: 'Pomozheshʹ mne?' }
+      ill-help: { text: 'Я помогу', romanized: 'I͡a pomogu' }
+      over-there: { text: 'Вон там', romanized: 'Von tam' }
+      who-is-it: { text: 'Кто там?', romanized: 'Kto tam?' }
+      red: { text: 'Красный', romanized: 'Krasnyĭ' }
+      blue: { text: 'Синий', romanized: 'Siniĭ' }
+      green: { text: 'Зелёный', romanized: 'Zelënyĭ' }
+      black: { text: 'Чёрный', romanized: 'Chërnyĭ' }
+      white: { text: 'Белый', romanized: 'Belyĭ' }
+      orange: { text: 'Оранжевый', romanized: 'Oranzhevyĭ' }
+      flowers: { text: 'Цветы', romanized: 'T͡svety' }
+      lights: { text: 'Огни', romanized: 'Ogni' }
+      music: { text: 'Музыка', romanized: 'Muzyka' }
+      coffee: { text: 'Кофе', romanized: 'Kofe' }
+      chocolate: { text: 'Шоколад', romanized: 'Shokolad' }
+      ice-cream: { text: 'Мороженое', romanized: 'Morozhenoe' }
+      rooster: { text: 'Петух', romanized: 'Petukh' }
+      fish: { text: 'Рыба', romanized: 'Ryba' }
+      star: { text: 'Звезда', romanized: 'Zvezda' }
+      corn: { text: 'Кукуруза', romanized: 'Kukuruza' }
+      tomatoes: { text: 'Помидоры', romanized: 'Pomidory' }
+      very-good: { text: 'Очень хорошо', romanized: 'Ochenʹ khorosho' }
+      congratulations: { text: 'Поздравляю!', romanized: 'Pozdravli͡ai͡u!' }
+      i-like-it: { text: 'Мне нравится', romanized: 'Mne nravitsi͡a' }
+      i-dont-like-it: { text: 'Мне не нравится', romanized: 'Mne ne nravitsi͡a' }
+      by-day: { text: 'Сейчас день', romanized: 'Seĭchas denʹ' }
+      by-night: { text: 'Сейчас ночь', romanized: 'Seĭchas nochʹ' }
+      today: { text: 'Сегодня', romanized: 'Segodni͡a' }
+      tomorrow: { text: 'Завтра', romanized: 'Zavtra' }
+      bread: { text: 'Хлеб', romanized: 'Khleb' }
+      tea: { text: 'Чай', romanized: 'Chaĭ' }
+      with-milk: { text: 'С молоком', romanized: 'S molokom' }
+      with-sugar: { text: 'С сахаром', romanized: 'S sakharom' }
+      hot: { text: 'Горячий', romanized: 'Gori͡achiĭ' }
+      cold: { text: 'Холодный', romanized: 'Kholodnyĭ' }
+      big: { text: 'Большой', romanized: 'Bolʹshoĭ' }
+      small: { text: 'Маленький', romanized: 'Malenʹkiĭ' }
+      a-cup: { text: 'Чашка', romanized: 'Chashka' }
+      a-cat: { text: 'Кошка', romanized: 'Koshka' }
+      a-dog: { text: 'Собака', romanized: 'Sobaka' }
+      i-am-from: { text: 'Я из …', romanized: 'I͡a iz …' }
+      first-time: { text: 'Я здесь впервые', romanized: 'I͡a zdesʹ vpervye' }
+      on-vacation: { text: 'Я в отпуске', romanized: 'I͡a v otpuske' }
+      good-morning: { text: 'Доброе утро', romanized: 'Dobroe utro' }
+      good-evening: { text: 'Добрый вечер', romanized: 'Dobryĭ vecher' }
+      im-hungry: { text: 'Я хочу есть', romanized: 'I͡a khochu estʹ' }
+      im-thirsty: { text: 'Я хочу пить', romanized: 'I͡a khochu pitʹ' }
+      im-tired: { text: 'Я устал', romanized: 'I͡a ustal' }
+      im-cold: { text: 'Мне холодно', romanized: 'Mne kholodno' }
+      its-beautiful: { text: 'Очень красиво', romanized: 'Ochenʹ krasivo' }
+      by-bus: { text: 'На автобусе', romanized: 'Na avtobuse' }
+      by-train: { text: 'На поезде', romanized: 'Na poezde' }
+      by-boat: { text: 'На лодке', romanized: 'Na lodke' }
+      by-bike: { text: 'На велосипеде', romanized: 'Na velosipede' }
+      on-foot: { text: 'Пешком', romanized: 'Peshkom' }
+      one-night: { text: 'На одну ночь', romanized: 'Na odnu nochʹ' }
+      two-nights: { text: 'На две ночи', romanized: 'Na dve nochi' }
+      a-week: { text: 'На неделю', romanized: 'Na nedeli͡u' }
+      a-room: { text: 'Комната', romanized: 'Komnata' }
+      a-map: { text: 'Карта', romanized: 'Karta' }
+      a-ticket: { text: 'Билет', romanized: 'Bilet' }
+      its-near: { text: 'Это близко', romanized: 'Ėto blizko' }
+      its-far: { text: 'Это далеко', romanized: 'Ėto daleko' }
+      to-the-left: { text: 'Налево', romanized: 'Nalevo' }
+      to-the-right: { text: 'Направо', romanized: 'Napravo' }
+      straight-on: { text: 'Прямо', romanized: 'Pri͡amo' }
+      the-market: { text: 'Рынок', romanized: 'Rynok' }
+      the-square: { text: 'Площадь', romanized: 'Ploshchadʹ' }
+      the-river: { text: 'Река', romanized: 'Reka' }
+      the-sea: { text: 'Море', romanized: 'More' }
+      the-mountains: { text: 'Горы', romanized: 'Gory' }
+      now: { text: 'Сейчас', romanized: 'Seĭchas' }
+      later: { text: 'Позже', romanized: 'Pozzhe' }
+      in-the-morning: { text: 'Утром', romanized: 'Utrom' }
+      in-the-evening: { text: 'Вечером', romanized: 'Vecherom' }
+      water: { text: 'Вода', romanized: 'Voda' }
+      soup: { text: 'Суп', romanized: 'Sup' }
+      fruit: { text: 'Фрукты', romanized: 'Frukty' }
+      cheese: { text: 'Сыр', romanized: 'Syr' }
+      rice: { text: 'Рис', romanized: 'Ris' }
+      cake: { text: 'Торт', romanized: 'Tort' }
+      juice: { text: 'Сок', romanized: 'Sok' }
+      fish-to-eat: { text: 'Рыба', romanized: 'Ryba' }
+      alone: { text: 'Один', romanized: 'Odin' }
+      with-friends: { text: 'С друзьями', romanized: 'S druzʹi͡ami' }
+      with-my-family: { text: 'С семьёй', romanized: 'S semʹëĭ' }
+      for-me: { text: 'Для меня', romanized: 'Dli͡a meni͡a' }
+    goods:
+      warm-loaf: { text: 'буханка хлеба', romanized: 'bukhanka khleba' }
+      herbal-tea-tin: { text: 'банка чая', romanized: 'banka chai͡a' }
+      painted-mug: { text: 'расписная чашка', romanized: 'raspisnai͡a chashka' }
+      paper-lantern: { text: 'бумажный фонарик', romanized: 'bumazhnyĭ fonarik' }
+      woven-basket: { text: 'корзина', romanized: 'korzina' }
+      spice-jar-set: { text: 'набор специй', romanized: 'nabor spet͡siĭ' }
+      brass-watering-can: { text: 'лейка', romanized: 'leĭka' }
+      festival-banner: { text: 'праздничный флаг', romanized: 'prazdnichnyĭ flag' }
+      artisan-keepsake: { text: 'шкатулка на память', romanized: 'shkatulka na pami͡atʹ' }
+    things:
+      window: { text: 'окно', romanized: 'okno' }
+      map: { text: 'карта', romanized: 'karta' }
+      books: { text: 'книги', romanized: 'knigi' }
+      book: { text: 'гостевая книга', romanized: 'gostevai͡a kniga' }
+      bell: { text: 'колокольчик', romanized: 'kolokolʹchik' }
+      flag: { text: 'флаг', romanized: 'flag' }
+      bench: { text: 'скамейка', romanized: 'skameĭka' }
+      plant: { text: 'растение', romanized: 'rastenie' }
+      picture: { text: 'картины', romanized: 'kartiny' }
+      stove: { text: 'плита', romanized: 'plita' }
+      pot: { text: 'кастрюля', romanized: 'kastri͡uli͡a' }
+      table: { text: 'стол', romanized: 'stol' }
+      chair: { text: 'стул', romanized: 'stul' }
+      bed: { text: 'кровать', romanized: 'krovatʹ' }
+      cups: { text: 'чашки', romanized: 'chashki' }
+      menu: { text: 'меню', romanized: 'meni͡u' }
+      cup: { text: 'чашка', romanized: 'chashka' }
+      pastry: { text: 'выпечка', romanized: 'vypechka' }
+      lamp: { text: 'лампа', romanized: 'lampa' }
+      hammer: { text: 'молоток', romanized: 'molotok' }
+      saw: { text: 'пила', romanized: 'pila' }
+      wrench: { text: 'гаечный ключ', romanized: 'gaechnyĭ kli͡uch' }
+      paint: { text: 'краска', romanized: 'kraska' }
+      wood: { text: 'дерево', romanized: 'derevo' }
+      cat: { text: 'кот', romanized: 'kot' }
+      box: { text: 'коробка', romanized: 'korobka' }
+      letter: { text: 'письмо', romanized: 'pisʹmo' }
+      glass: { text: 'стакан', romanized: 'stakan' }
+      brambles: { text: 'заросли', romanized: 'zarosli' }
+    openers:
+      guide-arrival: { text: 'Ой, скелет! Ты говоришь по-русски?', romanized: 'Oĭ, skelet! Ty govorishʹ po-russki?' }
+      square-stuck: { text: 'Привет! Сюда больше никто не приходит. Ты здесь живёшь?', romanized: 'Privet! Si͡uda bolʹshe nikto ne prikhodit. Ty zdesʹ zhivëshʹ?' }
+      square-party: { text: 'Нам нужно что-нибудь для площади. Цветы, огни или музыка?', romanized: 'Nam nuzhno chto-nibudʹ dli͡a ploshchadi. T͡svety, ogni ili muzyka?' }
+      shop-stuck: { text: 'Привет! Я не могу открыть свой магазин. Поможешь мне?', romanized: 'Privet! I͡a ne mogu otkrytʹ svoĭ magazin. Pomozheshʹ mne?' }
+      shop-awning: { text: 'Мне нужен новый навес. Красный, синий или зелёный?', romanized: 'Mne nuzhen novyĭ naves. Krasnyĭ, siniĭ ili zelënyĭ?' }
+      home-stuck: { text: 'Привет! Это мой дом. Ты тоже здесь живёшь?', romanized: 'Privet! Ėto moĭ dom. Ty tozhe zdesʹ zhivëshʹ?' }
+      home-cat: { text: 'Хочу кота. Чёрного, белого или рыжего?', romanized: 'Khochu kota. Chërnogo, belogo ili ryzhego?' }
+      cafe-stuck: { text: 'Привет! Это моё кафе. Ты любишь кофе?', romanized: 'Privet! Ėto moë kafe. Ty li͡ubishʹ kofe?' }
+      cafe-sign: { text: 'Рисую новую вывеску. Кофе, шоколад или мороженое?', romanized: 'Risui͡u novui͡u vyvesku. Kofe, shokolad ili morozhenoe?' }
+      workshop-stuck: { text: 'Привет! Я не могу выйти! Поможешь мне?', romanized: 'Privet! I͡a ne mogu vyĭti! Pomozheshʹ mne?' }
+      workshop-vane: { text: 'Делаю флюгер. Петуха, рыбу или звезду?', romanized: 'Delai͡u fli͡uger. Petukha, rybu ili zvezdu?' }
+      garden-stuck: { text: 'Привет! Это мой сад. Ты любишь цветы?', romanized: 'Privet! Ėto moĭ sad. Ty li͡ubishʹ t͡svety?' }
+      garden-seeds: { text: 'У меня есть семена. Кукуруза, помидоры или цветы?', romanized: 'U meni͡a estʹ semena. Kukuruza, pomidory ili t͡svety?' }
+  urdu:
+    review: needs_review
+    notes:
+      - Urdu is written and read from right to left, and its letters hang down from each other.
+      - Short vowels are not written. Under each line is the same line in Latin letters, with all of its vowels.
+      - 'The verb comes last: “I bread eat.”'
+      - 'Little words like “in” come after the thing: “the café in”.'
+      - Spoken Urdu and Hindi are very close. They are written in different scripts.
+    address: آپ
+    lines:
+      welcome: { text: 'خوش آمدید', romanized: 'k͟hush āmdīd' }
+      my-name: { text: 'میرا نام … ہے', romanized: 'merā nām … hai' }
+      nice-to-meet-you: { text: 'آپ سے مل کر خوشی ہوئی', romanized: 'āp se mil kar k͟hushī huʼī' }
+      how-are-you: { text: 'آپ کیسے ہیں؟', romanized: 'āp kaise hain̲?' }
+      im-fine: { text: 'میں ٹھیک ہوں، شکریہ', romanized: 'main̲ ṭhīk hūn̲, shukriyah' }
+      goodbye: { text: 'خدا حافظ', romanized: 'k͟hudā ḥāfiz̤' }
+      see-you-later: { text: 'پھر ملیں گے', romanized: 'phir milen̲ ge' }
+      see-you-tomorrow: { text: 'کل ملتے ہیں', romanized: 'kal milte hain̲' }
+      for-you: { text: '… آپ کے لیے', romanized: '… āp ke liye' }
+      here-you-are: { text: 'یہ لیجیے', romanized: 'yih lījiye' }
+      do-you-want: { text: 'آپ کو … چاہیے؟', romanized: 'āp ko … cāhiye?' }
+      yes: { text: 'جی ہاں', romanized: 'jī hān̲' }
+      no: { text: 'نہیں', romanized: 'nahīn̲' }
+      please: { text: 'براہِ مہربانی', romanized: 'barāh-i mihrbānī' }
+      thank-you: { text: 'شکریہ', romanized: 'shukriyah' }
+      i-would-like: { text: 'مجھے … چاہیے', romanized: 'mujhe … cāhiye' }
+      how-much: { text: 'یہ کتنے کا ہے؟', romanized: 'yih kitne kā hai?' }
+      i-take-it: { text: 'یہ دے دیجیے', romanized: 'yih de dījiye' }
+      what-is-this: { text: 'یہ کیا ہے؟', romanized: 'yih kyā hai?' }
+      where-is: { text: '… کہاں ہے؟', romanized: '… kahān̲ hai?' }
+      dont-understand: { text: 'مجھے سمجھ نہیں آئی', romanized: 'mujhe samajh nahīn̲ āʼī' }
+      say-again: { text: 'پھر سے کہیے', romanized: 'phir se kahiye' }
+      slowly: { text: 'آہستہ بولیے', romanized: 'āhistah boliye' }
+      one: { text: 'ایک', romanized: 'ek' }
+      two: { text: 'دو', romanized: 'do' }
+      three: { text: 'تین', romanized: 'tīn' }
+      four: { text: 'چار', romanized: 'cār' }
+      five: { text: 'پانچ', romanized: 'pānc' }
+      six: { text: 'چھ', romanized: 'chah' }
+      seven: { text: 'سات', romanized: 'sāt' }
+      eight: { text: 'آٹھ', romanized: 'āṭh' }
+      nine: { text: 'نو', romanized: 'nau' }
+      ten: { text: 'دس', romanized: 'das' }
+      a-little: { text: 'تھوڑا سا', romanized: 'thoṛā sā' }
+      i-dont-know: { text: 'مجھے نہیں پتا', romanized: 'mujhe nahīn̲ patā' }
+      im-here: { text: 'میں یہاں ہوں', romanized: 'main̲ yahān̲ hūn̲' }
+      help-me: { text: 'کیا آپ میری مدد کریں گے؟', romanized: 'kyā āp merī madad karen̲ ge?' }
+      ill-help: { text: 'میں مدد کے لیے ہوں', romanized: 'main̲ madad ke liye hūn̲' }
+      over-there: { text: 'وہاں', romanized: 'vahān̲' }
+      who-is-it: { text: 'کون ہے؟', romanized: 'kaun hai?' }
+      red: { text: 'لال', romanized: 'lāl' }
+      blue: { text: 'نیلا', romanized: 'nīlā' }
+      green: { text: 'ہرا', romanized: 'harā' }
+      black: { text: 'کالا', romanized: 'kālā' }
+      white: { text: 'سفید', romanized: 'safed' }
+      orange: { text: 'نارنجی', romanized: 'nāranjī' }
+      flowers: { text: 'پھول', romanized: 'phūl' }
+      lights: { text: 'بتیاں', romanized: 'battiyān̲' }
+      music: { text: 'موسیقی', romanized: 'mūsīqī' }
+      coffee: { text: 'کافی', romanized: 'kāfī' }
+      chocolate: { text: 'چاکلیٹ', romanized: 'cākleṭ' }
+      ice-cream: { text: 'آئس کریم', romanized: 'āʼis krīm' }
+      rooster: { text: 'ایک مرغا', romanized: 'ek murg͟hā' }
+      fish: { text: 'ایک مچھلی', romanized: 'ek machlī' }
+      star: { text: 'ایک ستارہ', romanized: 'ek sitārah' }
+      corn: { text: 'مکئی', romanized: 'makaʼī' }
+      tomatoes: { text: 'ٹماٹر', romanized: 'ṭamāṭar' }
+      very-good: { text: 'بہت اچھا', romanized: 'bahut acchā' }
+      congratulations: { text: 'مبارک ہو!', romanized: 'mubārak ho!' }
+      i-like-it: { text: 'مجھے پسند ہے', romanized: 'mujhe pasand hai' }
+      i-dont-like-it: { text: 'مجھے پسند نہیں', romanized: 'mujhe pasand nahīn̲' }
+      by-day: { text: 'ابھی دن ہے', romanized: 'abhī din hai' }
+      by-night: { text: 'ابھی رات ہے', romanized: 'abhī rāt hai' }
+      today: { text: 'آج', romanized: 'āj' }
+      tomorrow: { text: 'کل', romanized: 'kal' }
+      bread: { text: 'روٹی', romanized: 'roṭī' }
+      tea: { text: 'چائے', romanized: 'cāʼe' }
+      with-milk: { text: 'دودھ کے ساتھ', romanized: 'dūdh ke sāth' }
+      with-sugar: { text: 'چینی کے ساتھ', romanized: 'cīnī ke sāth' }
+      hot: { text: 'گرم', romanized: 'garm' }
+      cold: { text: 'ٹھنڈا', romanized: 'ṭhanḍā' }
+      big: { text: 'بڑا', romanized: 'baṛā' }
+      small: { text: 'چھوٹا', romanized: 'choṭā' }
+      a-cup: { text: 'ایک پیالی', romanized: 'ek piyālī' }
+      a-cat: { text: 'ایک بلی', romanized: 'ek billī' }
+      a-dog: { text: 'ایک کتا', romanized: 'ek kuttā' }
+      i-am-from: { text: 'میں … سے ہوں', romanized: 'main̲ … se hūn̲' }
+      first-time: { text: 'یہاں پہلی بار آنا ہوا ہے', romanized: 'yahān̲ pahlī bār ānā huʼā hai' }
+      on-vacation: { text: 'میں چھٹی پر ہوں', romanized: 'main̲ chuṭṭī par hūn̲' }
+      good-morning: { text: 'صبح بخیر', romanized: 'ṣubḥ bak͟hair' }
+      good-evening: { text: 'شام بخیر', romanized: 'shām bak͟hair' }
+      im-hungry: { text: 'مجھے بھوک لگی ہے', romanized: 'mujhe bhūk lagī hai' }
+      im-thirsty: { text: 'مجھے پیاس لگی ہے', romanized: 'mujhe pyās lagī hai' }
+      im-tired: { text: 'مجھے تھکن ہو رہی ہے', romanized: 'mujhe thakan ho rahī hai' }
+      im-cold: { text: 'مجھے سردی لگ رہی ہے', romanized: 'mujhe sardī lag rahī hai' }
+      its-beautiful: { text: 'بہت خوبصورت ہے', romanized: 'bahut k͟hūbṣūrat hai' }
+      by-bus: { text: 'بس سے', romanized: 'bas se' }
+      by-train: { text: 'ٹرین سے', romanized: 'ṭren se' }
+      by-boat: { text: 'کشتی سے', romanized: 'kashtī se' }
+      by-bike: { text: 'سائیکل پر', romanized: 'sāʼīkal par' }
+      on-foot: { text: 'پیدل', romanized: 'paidal' }
+      one-night: { text: 'ایک رات', romanized: 'ek rāt' }
+      two-nights: { text: 'دو راتیں', romanized: 'do rāten̲' }
+      a-week: { text: 'ایک ہفتہ', romanized: 'ek haftah' }
+      a-room: { text: 'ایک کمرہ', romanized: 'ek kamrah' }
+      a-map: { text: 'ایک نقشہ', romanized: 'ek naqshah' }
+      a-ticket: { text: 'ایک ٹکٹ', romanized: 'ek ṭikaṭ' }
+      its-near: { text: 'قریب ہی ہے', romanized: 'qarīb hī hai' }
+      its-far: { text: 'دور ہے', romanized: 'dūr hai' }
+      to-the-left: { text: 'بائیں طرف', romanized: 'bāʼīn̲ t̤araf' }
+      to-the-right: { text: 'دائیں طرف', romanized: 'dāʼīn̲ t̤araf' }
+      straight-on: { text: 'سیدھا', romanized: 'sīdhā' }
+      the-market: { text: 'بازار', romanized: 'bāzār' }
+      the-square: { text: 'چوک', romanized: 'cauk' }
+      the-river: { text: 'دریا', romanized: 'daryā' }
+      the-sea: { text: 'سمندر', romanized: 'samandar' }
+      the-mountains: { text: 'پہاڑ', romanized: 'pahāṛ' }
+      now: { text: 'ابھی', romanized: 'abhī' }
+      later: { text: 'بعد میں', romanized: 'baʻd men̲' }
+      in-the-morning: { text: 'صبح', romanized: 'ṣubḥ' }
+      in-the-evening: { text: 'شام کو', romanized: 'shām ko' }
+      water: { text: 'پانی', romanized: 'pānī' }
+      soup: { text: 'سوپ', romanized: 'sūp' }
+      fruit: { text: 'پھل', romanized: 'phal' }
+      cheese: { text: 'پنیر', romanized: 'panīr' }
+      rice: { text: 'چاول', romanized: 'cāval' }
+      cake: { text: 'کیک', romanized: 'kek' }
+      juice: { text: 'جوس', romanized: 'jūs' }
+      fish-to-eat: { text: 'مچھلی', romanized: 'machlī' }
+      alone: { text: 'اکیلے', romanized: 'akele' }
+      with-friends: { text: 'دوستوں کے ساتھ', romanized: 'doston̲ ke sāth' }
+      with-my-family: { text: 'گھر والوں کے ساتھ', romanized: 'ghar vālon̲ ke sāth' }
+      for-me: { text: 'میرے لیے', romanized: 'mere liye' }
+    goods:
+      warm-loaf: { text: 'ایک ڈبل روٹی', romanized: 'ek ḍabal roṭī' }
+      herbal-tea-tin: { text: 'چائے کا ایک ڈبہ', romanized: 'cāʼe kā ek ḍibbah' }
+      painted-mug: { text: 'ایک رنگین پیالی', romanized: 'ek rangīn piyālī' }
+      paper-lantern: { text: 'کاغذ کی لالٹین', romanized: 'kāg͟haẕ kī lālṭen' }
+      woven-basket: { text: 'ایک ٹوکری', romanized: 'ek ṭokrī' }
+      spice-jar-set: { text: 'مسالوں کا سیٹ', romanized: 'masālon̲ kā seṭ' }
+      brass-watering-can: { text: 'پانی دینے کا فوارہ', romanized: 'pānī dene kā favvārah' }
+      festival-banner: { text: 'میلے کا جھنڈا', romanized: 'mele kā jhanḍā' }
+      artisan-keepsake: { text: 'یادگار ڈبہ', romanized: 'yādgār ḍibbah' }
+    things:
+      window: { text: 'کھڑکی', romanized: 'khiṛkī' }
+      map: { text: 'نقشہ', romanized: 'naqshah' }
+      books: { text: 'کتابیں', romanized: 'kitāben̲' }
+      book: { text: 'مہمانوں کی کتاب', romanized: 'mihmānon̲ kī kitāb' }
+      bell: { text: 'گھنٹی', romanized: 'ghanṭī' }
+      flag: { text: 'جھنڈا', romanized: 'jhanḍā' }
+      bench: { text: 'بینچ', romanized: 'benc' }
+      plant: { text: 'پودا', romanized: 'paudā' }
+      picture: { text: 'تصویریں', romanized: 'taṣvīren̲' }
+      stove: { text: 'چولہا', romanized: 'cūlhā' }
+      pot: { text: 'پتیلی', romanized: 'patīlī' }
+      table: { text: 'میز', romanized: 'mez' }
+      chair: { text: 'کرسی', romanized: 'kursī' }
+      bed: { text: 'پلنگ', romanized: 'palang' }
+      cups: { text: 'پیالیاں', romanized: 'piyāliyān̲' }
+      menu: { text: 'مینیو', romanized: 'menyū' }
+      cup: { text: 'پیالی', romanized: 'piyālī' }
+      pastry: { text: 'مٹھائیاں', romanized: 'miṭhāʼiyān̲' }
+      lamp: { text: 'لیمپ', romanized: 'laimp' }
+      hammer: { text: 'ہتھوڑا', romanized: 'hathauṛā' }
+      saw: { text: 'آری', romanized: 'ārī' }
+      wrench: { text: 'پانا', romanized: 'pānā' }
+      paint: { text: 'رنگ', romanized: 'rang' }
+      wood: { text: 'لکڑی', romanized: 'lakṛī' }
+      cat: { text: 'بلی', romanized: 'billī' }
+      box: { text: 'ڈبہ', romanized: 'ḍibbah' }
+      letter: { text: 'خط', romanized: 'k͟hat̤' }
+      glass: { text: 'گلاس', romanized: 'gilās' }
+      brambles: { text: 'جھاڑیاں', romanized: 'jhāṛiyān̲' }
+    openers:
+      guide-arrival: { text: 'ارے، ایک ڈھانچہ! کیا آپ اردو بولتے ہیں؟', romanized: 'are, ek ḍhāncah! kyā āp urdū bolte hain̲?' }
+      square-stuck: { text: 'السلام علیکم! اب یہاں کوئی نہیں آتا۔ کیا آپ یہاں رہتے ہیں؟', romanized: 'assalāmu ʻalaikum! ab yahān̲ koʼī nahīn̲ ātā. kyā āp yahān̲ rahte hain̲?' }
+      square-party: { text: 'ہمیں چوک کے لیے کچھ چاہیے۔ پھول، بتیاں یا موسیقی؟', romanized: 'hamen̲ cauk ke liye kuch cāhiye. phūl, battiyān̲ yā mūsīqī?' }
+      shop-stuck: { text: 'السلام علیکم! میری دکان نہیں کھل رہی ہے۔ کیا آپ مدد کریں گے؟', romanized: 'assalāmu ʻalaikum! merī dukān nahīn̲ khul rahī hai. kyā āp madad karen̲ ge?' }
+      shop-awning: { text: 'مجھے دکان کے لیے نیا سائبان چاہیے۔ لال، نیلا یا ہرا؟', romanized: 'mujhe dukān ke liye nayā sāʼibān cāhiye. lāl, nīlā yā harā?' }
+      home-stuck: { text: 'السلام علیکم! یہ میرا گھر ہے۔ کیا آپ بھی یہاں رہتے ہیں؟', romanized: 'assalāmu ʻalaikum! yih merā ghar hai. kyā āp bhī yahān̲ rahte hain̲?' }
+      home-cat: { text: 'مجھے ایک بلی چاہیے۔ کالی، سفید یا نارنجی؟', romanized: 'mujhe ek billī cāhiye. kālī, safed yā nāranjī?' }
+      cafe-stuck: { text: 'السلام علیکم! یہ میرا کیفے ہے۔ کیا آپ کو کافی پسند ہے؟', romanized: 'assalāmu ʻalaikum! yih merā kaife hai. kyā āp ko kāfī pasand hai?' }
+      cafe-sign: { text: 'یہ نیا بورڈ ہے۔ اس پر کیا بنائیں؟ کافی، چاکلیٹ یا آئس کریم؟', romanized: 'yih nayā borḍ hai. is par kyā banāʼen̲? kāfī, cākleṭ yā āʼis krīm?' }
+      workshop-stuck: { text: 'السلام علیکم! مجھ سے نکلا نہیں جا رہا ہے! کیا آپ مدد کریں گے؟', romanized: 'assalāmu ʻalaikum! mujh se niklā nahīn̲ jā rahā hai! kyā āp madad karen̲ ge?' }
+      workshop-vane: { text: 'بادنما بنانا ہے۔ مرغا، مچھلی یا ستارہ؟', romanized: 'bād-numā banānā hai. murg͟hā, machlī yā sitārah?' }
+      garden-stuck: { text: 'السلام علیکم! یہ میرا باغ ہے۔ کیا آپ کو پھول پسند ہیں؟', romanized: 'assalāmu ʻalaikum! yih merā bāg͟h hai. kyā āp ko phūl pasand hain̲?' }
+      garden-seeds: { text: 'میرے پاس بیج ہیں۔ مکئی، ٹماٹر یا پھول؟', romanized: 'mere pās bīj hain̲. makaʼī, ṭamāṭar yā phūl?' }

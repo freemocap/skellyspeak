@@ -4,8 +4,9 @@ import { useI18n } from '../localization/i18n'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 /** A top-layer popover escapes scroll clipping and remains usable by touch/keyboard. It hangs
- * on a sign of its own, or on whatever `trigger` shows, which `label` then names. */
-export function InfoTip({ children, label, trigger, onOpenChange }: { children: ReactNode; label?: string; trigger?: ReactNode; onOpenChange?: (open: boolean) => void }) {
+ * on a sign of its own, or on whatever `trigger` shows, which `label` then names. With `onPress` pressing it does
+ * that, and the tip is only for whoever points at it. */
+export function InfoTip({ children, label, trigger, onOpenChange, onPress }: { children: ReactNode; label?: string; trigger?: ReactNode; onOpenChange?: (open: boolean) => void; onPress?: () => void }) {
   const tr = useI18n()
   const nativePopover = supportsPopover()
   const [open, setOpen] = useState(false)
@@ -39,7 +40,7 @@ export function InfoTip({ children, label, trigger, onOpenChange }: { children: 
   }, [open, children])
   const content = <span ref={tip} id={id} className="info-tip-content" role="tooltip" popover={nativePopover ? "manual" : undefined} hidden={!nativePopover && !open}>{children}</span>
   return <span className={trigger ? 'info-tip on-sign' : 'info-tip'} onMouseEnter={() => setOpen(true)} onMouseLeave={() => { if (!pinned.current) setOpen(false) }}>
-    <button ref={anchor} type="button" aria-label={label ?? tr("Information")} aria-describedby={open ? id : undefined} aria-expanded={open} onFocus={() => setOpen(true)} onBlur={event => { if (!tip.current?.contains(event.relatedTarget as Node)) close() }} onClick={() => { pinned.current = !pinned.current; setOpen(pinned.current) }} onKeyDown={event => { if (event.key === 'Escape') close() }}>{trigger ?? 'ⓘ'}</button>
+    <button ref={anchor} type="button" aria-label={label ?? tr("Information")} aria-describedby={open ? id : undefined} aria-expanded={open} onFocus={() => setOpen(true)} onBlur={event => { if (!tip.current?.contains(event.relatedTarget as Node)) close() }} onClick={() => { if (onPress) { close(); onPress(); return } pinned.current = !pinned.current; setOpen(pinned.current) }} onKeyDown={event => { if (event.key === 'Escape') close() }}>{trigger ?? 'ⓘ'}</button>
     {nativePopover || !open ? content : createPortal(content, anchor.current?.closest('dialog[open]') ?? document.body)}
   </span>
 }

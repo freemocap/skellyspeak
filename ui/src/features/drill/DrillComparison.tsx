@@ -32,7 +32,7 @@ export type TimeScale = 'fit' | 'shared' | 'words'
  * can be read against each other. Each recording has its own play control
  * beside its own timeline, the way a media player does. */
 export function DrillComparison({ target, reference, referenceTime, onSeekReference, onPlayReference, playingReference, referenceNote, referenceFailure,
-  attempt, attemptAudioReady = attempt !== null, preview, comparisonAccepted = true, attemptTime = 0, attemptLabel, attemptFailure, onRetryAttempt, attemptUnavailable, direction, onDirection, timeScale, onTimeScale,
+  attempt, attemptAudioReady = attempt !== null, preview, comparisonAccepted = true, attemptTime = 0, attemptLabel, attemptFailure, onRetryAttempt, attemptUnavailable, direction, rtl = false, onDirection, timeScale, onTimeScale,
   holding, playingAttempt, onPlayAttempt, playbackSpeed, onSeekAttempt, referenceScrub, attemptScrub }: {
   /** The phrase itself, in its reading bubble, or null when no card is
    * selected: the bubble area says so, the plots stay empty frames and
@@ -61,6 +61,8 @@ export function DrillComparison({ target, reference, referenceTime, onSeekRefere
   /** Why the selected take has no audio to show, when it has none. */
   attemptUnavailable: string | null
   direction: TimeDirection
+  /** Whether the phrase is written from right to left. Only then is there a choice of which way time runs. */
+  rtl?: boolean
   onDirection: (direction: TimeDirection) => void
   timeScale: TimeScale
   onTimeScale: (scale: TimeScale) => void
@@ -108,13 +110,13 @@ export function DrillComparison({ target, reference, referenceTime, onSeekRefere
         <div className="drill-timing-controls">
           <SegmentedChoice label={tr("Time scale")} value={effectiveScale} onChange={onTimeScale} options={[
             ['fit', tr("Fit"), tr("Each recording fills the width")],
-            ['shared', tr("Same scale"), tr("One time scale and one colour scale for both")],
+            ['shared', tr("Same scale"), tr("Same scale for both")],
             ['words', tr("Align words"), tr("Requires matching word timestamps in both recordings"), !alignment],
           ]} />
-          <SegmentedChoice label={tr("Time direction")} value={direction} onChange={onDirection} options={[
+          {rtl && <SegmentedChoice label={tr("Time direction")} value={direction} onChange={onDirection} options={[
             ['ltr', tr("Time →"), tr("Time runs left to right")],
             ['rtl', tr("← Time"), tr("Time runs right to left")],
-          ]} />
+          ]} />}
         </div>
   </>
 
@@ -124,7 +126,7 @@ export function DrillComparison({ target, reference, referenceTime, onSeekRefere
       <div className="drill-reference">
       <div className="drill-target-card">{target ?? <p className="drill-target-none">{tr("No card selected")}</p>}</div>
 
-      <div className="drill-media">
+      <div className="drill-media one-row">
         <button type="button" className="btn drill-play" aria-label={tr(playingReference ? (mobile && reference ? "Pause" : "Stop") : "Play reference")} disabled={holding || !card} onClick={onPlayReference} title={referenceNote}>
           <ToolbarIcon name={playingReference ? (mobile && reference ? "pause" : "stop") : "play"} size={14} />{tr("Reference")}
         </button>
@@ -146,7 +148,7 @@ export function DrillComparison({ target, reference, referenceTime, onSeekRefere
         </div> : <div className="drill-track" ref={referenceTrack}>
           <div className="drill-plot-frame" data-state={referenceFailure ? 'failed' : playingReference ? 'loading' : 'empty'}>
             {referenceFailure ?? (card && <p role="status">{playingReference ? <ActivityIndicator announce={false} label={tr("Loading reference…")} />
-              : attemptLabel ? tr("Play the reference to compare it with this attempt.") : tr("Play the reference once to draw it here.")}</p>)}
+              : attemptLabel ? tr("Play the reference to compare.") : tr("Play the reference once to draw it here.")}</p>)}
           </div>
         </div>}
         <ResizeHandle className="drill-plot-resize drill-reference-resize" label={tr("Resize the reference")} axis="y" grow={1}
@@ -155,7 +157,7 @@ export function DrillComparison({ target, reference, referenceTime, onSeekRefere
       </div>
       <div className="drill-timelines" data-time={direction}>
         <>
-          <div className="drill-media drill-media-take">
+          <div className="drill-media drill-media-take one-row">
             <button type="button" className="btn drill-play" aria-label={tr(playingAttempt ? (mobile ? "Pause" : "Stop") : "Play yours")} disabled={!attemptAudioReady || holding} onClick={onPlayAttempt}>
               <ToolbarIcon name={playingAttempt ? (mobile ? "pause" : "stop") : "play"} size={14} />{tr("Attempt")}
             </button>
@@ -184,10 +186,10 @@ export function DrillComparison({ target, reference, referenceTime, onSeekRefere
       {attemptFailure != null && <ErrorNotice as="p" error={attemptFailure}>{errorMessage(attemptFailure)}
         <button type="button" className="btn" onClick={onRetryAttempt}>{tr("Try again")}</button></ErrorNotice>}
       <div className="drill-comparison-foot">{attempt && <details className="drill-info"><summary aria-label={tr("Detection details")}><span aria-hidden="true">i</span></summary><div dir="auto">
-        {matches && <p>{aligned && <>{tr("Word-aligned display; playback uses original timing.")}{' '}</>}{tr("Alignment matching ignores case and punctuation.")}</p>}
+        {matches && <p>{aligned && <>{tr("Lined up by word. Playback keeps its timing.")}{' '}</>}{tr("Case and punctuation are ignored.")}</p>}
         {attempt.activity.regions.length > 1 && <p>{tr(" · {value0} speech segments", { value0: String(attempt.activity.regions.length) })}</p>}
         <DetectionDetails activity={attempt.activity} spectrogram={attempt.spectrogram}>
-          <p>{tr("This recording is kept until the storage limit removes it.")}</p>
+          <p>{tr("Kept as long as there is space")}</p>
         </DetectionDetails>
       </div></details>}</div>
     </section>

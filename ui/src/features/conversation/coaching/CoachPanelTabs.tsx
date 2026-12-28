@@ -6,7 +6,7 @@ export function CoachPanelTabs({ tab, onTab, onCollapse }: {
   onCollapse?: () => void
 }) {
   const tr = useI18n()
-  return <div className="coach-heading">
+  return <div className="coach-heading one-row">
     <div className="panel-tabs" role="tablist" aria-label={tr("Learning panel")}>
       <button type="button" role="tab" aria-selected={tab === 'coaching'} className={`panel-tab ${tab === 'coaching' ? 'active' : ''}`} onClick={() => onTab('coaching')}>{tr("Coach")}</button>
       <button type="button" role="tab" aria-selected={tab === 'progress'} className={`panel-tab ${tab === 'progress' ? 'active' : ''}`} onClick={() => onTab('progress')}>{tr("Progress")}</button>

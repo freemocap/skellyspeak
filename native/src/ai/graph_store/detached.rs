@@ -90,6 +90,25 @@ impl DetachedHistory {
         &self.expected
     }
 
+    /// Together with its records it is everything that recovery reads.
+    pub fn with_records(self, db: &Connection, partition: &Partition) -> Result<DetachedEngine> {
+        let mut query = db
+            .prepare_cached(&format!(
+                "SELECT key,payload FROM {} WHERE engine_id=?1",
+                partition.records()
+            ))
+            .map_err(|e| sql(e, "record_list"))?;
+        let records = query
+            .query_map([&self.expected.engine], |r| Ok((r.get(0)?, r.get(1)?)))
+            .map_err(|e| sql(e, "record_list"))?
+            .collect::<rusqlite::Result<_>>()
+            .map_err(|e| sql(e, "record_list"))?;
+        Ok(DetachedEngine {
+            history: self,
+            records,
+        })
+    }
+
     /// Cache hits require identical source bytes, not merely a claimed SQL stamp.
     /// Hash outside the store guard; a modified/corrupt body must be revalidated.
     pub fn cache_identity(&self) -> Result<String> {
@@ -108,11 +127,61 @@ impl DetachedHistory {
     pub fn checkpoint(&self, limits: CheckpointLimits) -> Result<Checkpoint> {
         let checkpoint = Checkpoint::decode(&self.checkpoint, limits)?;
         if checkpoint.stamp() != &self.expected
-            || catalog_id(checkpoint.artifact_ids())? != self.catalog
+            || artifacts_of(&catalog_id(checkpoint.artifact_ids())?) != artifacts_of(&self.catalog)
         {
             return Err(fault("checkpoint_identity", "checkpoint"));
         }
         Ok(checkpoint)
+    }
+}
+
+/// One engine as it was stored, to be audited away from the workspace.
+pub struct DetachedEngine {
+    history: DetachedHistory,
+    records: BTreeMap<String, Vec<u8>>,
+}
+
+impl DetachedEngine {
+    pub fn checkpoint(&self, limits: CheckpointLimits) -> Result<Checkpoint> {
+        self.history.checkpoint(limits)
+    }
+}
+
+impl HistoryStore for DetachedEngine {
+    fn read_archive(&mut self, expected: &Stamp, max_bytes: usize) -> Result<Vec<u8>> {
+        self.history.read_archive(expected, max_bytes)
+    }
+}
+
+impl RecordStore for DetachedEngine {
+    fn record_count(&mut self, expected: &Stamp) -> Result<usize> {
+        self.check(expected)?;
+        Ok(self.records.len())
+    }
+    fn read_record(
+        &mut self,
+        expected: &Stamp,
+        key: &RecordKey,
+        max_bytes: usize,
+    ) -> Result<Vec<u8>> {
+        self.check(expected)?;
+        let bytes = self
+            .records
+            .get(&encode(key, "record_key")?)
+            .ok_or_else(|| fault("record_missing", "blob"))?;
+        if bytes.len() > max_bytes {
+            return Err(fault("record_byte_limit", "blob"));
+        }
+        packed::unpack(bytes.clone(), max_bytes)
+    }
+}
+
+impl DetachedEngine {
+    fn check(&self, expected: &Stamp) -> Result<()> {
+        if self.history.stamp() != expected {
+            return Err(fault("record_stamp", "checkpoint"));
+        }
+        Ok(())
     }
 }
 

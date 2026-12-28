@@ -8,7 +8,7 @@ import type { Covered } from '../covered'
 import { FirstWords } from '../FirstWords'
 import { Glyph } from '../PixelArt'
 import { Portrait } from '../Portrait'
-import { archetypeOf, calledIn, goingOn, tierOf } from '../residents'
+import { archetypeOf, calledIn, goingOn, tierOf, villagersOf } from '../residents'
 import { Room } from '../Room'
 import { ScenePanel } from '../ScenePanel'
 import { pitchOf } from '../sound/voices'
@@ -40,7 +40,7 @@ export function WelcomePanel({ building, village, catalog, language, phrases, no
   const guide = village.npcs.find(npc => npc.role === 'guide')
   // Until they have met, there is one thing to do here. Building comes after.
   const met = guide === undefined || guide.visits > 0
-  const others = village.npcs.filter(npc => npc !== guide && npc.withinReach)
+  const others = villagersOf(village).filter(npc => npc !== guide)
   const [speaking, setSpeaking] = useState(true)
   const spokenOut = useCallback(() => setSpeaking(false), [])
   return <ScenePanel label={title} onClose={onClose} onCover={onCover} heading={<h2 className="world-heading">{title}</h2>}

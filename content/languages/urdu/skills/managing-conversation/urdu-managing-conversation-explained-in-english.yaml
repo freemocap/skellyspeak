@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: urdu-teaching-english-2026-12-26
+language: urdu
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: >-
+      You leave after a visit. `خدا حافظ` takes leave, and `پھر ملیں گے` looks forward to the next
+      time.
+    examples:
+      - text: "خدا حافظ، پھر ملیں گے۔"
+        meaning: >-
+          Goodbye, see you again. `پھر` means again, and `ملیں گے` means we will meet.
+        note: >-
+          Open a visit instead. Answer: `السلام علیکم، آپ کیسے ہیں؟` The other person answers
+          `وعلیکم السلام`.
+  - subskill_id: acknowledging
+    explanation: >-
+      Somebody has explained something difficult. `اچھا` shows that you have listened, and `اب سمجھ
+      میں آیا` that you understand it now.
+    examples:
+      - text: "اچھا، اب سمجھ میں آیا۔"
+        meaning: >-
+          I see, now I understand. Word for word the end is: now it came into understanding. It does
+          not say yet that you agree.
+        note: >-
+          Say that it is still not clear. Answer: `اچھا، ابھی سمجھ میں نہیں آیا۔` `میں متفق ہوں`
+          would say that you agree.
+  - subskill_id: clarification
+    explanation: >-
+      You did not catch what was said. `ذرا` softens it, `دوبارہ` means again, and `کہیے` asks
+      politely for it to be said.
+    examples:
+      - text: "ذرا دوبارہ کہیے۔"
+        meaning: >-
+          Please say that again. It repairs what you did not hear. A question about `مطلب` would ask
+          what it means.
+        note: >-
+          Ask for the meaning instead. Answer: `اس کا مطلب کیا ہے؟` If you did not hear it, stay
+          with `ذرا دوبارہ کہیے۔`
+  - subskill_id: rephrasing
+    explanation: >-
+      Somebody is not sure what an earlier permission meant. `یعنی` announces the same thing in
+      other words.
+    examples:
+      - text: "یعنی ہم شام تک رک سکتے ہیں۔"
+        meaning: >-
+          In other words, we can stay until evening. `شام تک` means until evening, and `رک سکتے ہیں`
+          means can stay.
+        note: >-
+          Suppose the permission ended at five. Answer: `یعنی ہم پانچ بجے تک رک سکتے ہیں۔` It only
+          says the same again if five was the hour from the beginning.
+  - subskill_id: correcting_misunderstanding
+    explanation: >-
+      The listener heard Tuesday, but you meant Wednesday. `میرا مطلب` is what you meant, and `نہیں`
+      takes the wrong day away.
+    examples:
+      - text: "میرا مطلب بدھ تھا، منگل نہیں۔"
+        meaning: >-
+          I meant Wednesday, not Tuesday. `تھا` means was and goes with `مطلب`. Naming both days
+          makes it clear what is being repaired.
+        note: >-
+          Correct Thursday to Friday. Answer: `میرا مطلب جمعہ تھا، جمعرات نہیں۔`
+  - subskill_id: turns_topics
+    explanation: >-
+      You want to say something while others are talking. `کیا میں … کہوں؟` asks for your turn.
+    examples:
+      - text: "کیا میں ایک بات کہوں؟"
+        meaning: >-
+          May I say something? `ایک بات` is one thing to say.
+        note: >-
+          Ask to put one question. Answer: `کیا میں ایک سوال پوچھوں؟` `میں ایک بات کہوں گا`
+          announces it and does not ask.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored Urdu teaching with original examples and practice; no independent linguistic review.
+  sources:
+    - wikipedia_hindustani_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: urdu-teaching-english-2026-12-26
+    scope: >-
+      The entire document, with its examples, meanings and explanations. No speaker has read it yet,
+      and reading about a language does not make an example right.
+varieties:
+  urdu-pakistan:
+    disposition: use_core
+    provenance: *a1
