@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: czech-teaching-cantonese-2026-12-27
+language: czech
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 個轆要整，有人想知你識唔識。`umím` 係我識，後面嘅技能用動詞原形。佢講學識嘅嘢，冇講今日有冇工具或者時間。
+    examples:
+      - text: Umím opravit kolo.
+        meaning: 意思係「我識整轆」。`Umím` 講你識，`opravit` 係整，`kolo` 係轆。`Kolo` 亦係單車嘅日常講法。
+        note: >-
+          **比較。** `Dneska můžu opravit kolo` 係今日做得到。`Neumím opravit kolo` 係唔識。
+
+
+          **試吓。** 講佢（女）識整轆。答案：`Umí opravit kolo`。`Umí` 男女都啱用；唔清楚講邊個先至加 `ona`。
+  - subskill_id: permission
+    explanation: 將個袋放喺人哋間房之前，要問一聲。`můžu` 用喺問句，係問你自己可唔可以做。動作用原形跟住。
+    examples:
+      - text: Můžu si tu nechat tašku?
+        meaning: 意思係「我可唔可以將個袋放喺度？」`Můžu` 係我可唔可以，`nechat` 係留低，`tu` 係呢度，`tašku` 係個袋，來自 `taška`。`Si`
+          講係為自己，所以唔使講「我嘅」。
+        note: >-
+          **比較。** `Můžeš tu nechat tašku?` 係請對方留低個袋。`Smím si tu nechat tašku?` 係正式啲嘅問准。
+
+
+          **試吓。** 用 `kabát` 問可唔可以將外套放喺度。答案：`Můžu si tu nechat kabát?`。呢個詞做賓語唔變。
+  - subskill_id: obligation
+    explanation: 喺入口，個個都要出示門票。`musíme` 係我哋一定要，動作用原形跟住。句子講規則，情境話你知係邊個定嘅。
+    examples:
+      - text: Musíme ukázat lístky u vchodu.
+        meaning: 意思係「我哋要喺入口出示門票」。`Musíme` 係我哋一定要，`ukázat` 係出示，`lístky` 係門票。`U vchodu` 係喺入口，來自 `vchod`。
+        note: >-
+          **比較。** `Musím ukázat lístek` 講我同一張門票。`Nemusíme ukazovat lístky` 係唔使出示。`Nesmíme`
+          就唔同：係我哋唔准。
+
+
+          **試吓。** 講我哋要出示證件 `doklad`。答案：`Musíme ukázat doklad`。一份證件，人仍然係我哋。
+  - subskill_id: possibility
+    explanation: 你諗緊去一間舖，佢可能仲開住。`možná` 係可能，放喺句首，標明係估計。動詞 `je` 緊跟喺後面。
+    examples:
+      - text: Možná je obchod ještě otevřený.
+        meaning: 意思係「可能間舖仲開住」。`Možná` 係可能，`obchod` 係間舖，`ještě` 係仲，`otevřený` 係開住，用陽性詞尾。
+        note: >-
+          **比較。** 冇咗 `možná` 就係肯定陳述：`Obchod je ještě otevřený`。`Obchod už je zavřený` 係已經閂咗。
+
+
+          **試吓。** 用 `lékárna` 講藥房可能仲開住。答案：`Možná je lékárna ještě otevřená`。藥房係陰性，所以 `otevřená` 以
+          `-á` 收尾。
+  - subskill_id: certainty
+    explanation: 你講唔到間舖開唔開。`nevím` 係我唔知，`jestli` 引出唔知嘅內容。咁講唔等於話間舖閂咗。
+    examples:
+      - text: Nevím, jestli je obchod otevřený.
+        meaning: 意思係「我唔知間舖開唔開」。`Nevím` 係我唔知，一個字講晒。`Jestli` 係「係咪」，前面有逗號，`je` 緊跟喺後面。
+        note: >-
+          **比較。** `Jestli je obchod otevřený, půjdeme dovnitř` 用同一個字講條件：如果開就入去。`Vím, že je obchod
+          otevřený` 係你知道。
+
+
+          **試吓。** 你唔知課程係咪九點開始。答案：`Nevím, jestli kurz začíná v devět`。換 `jestli` 後面嘅問題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - nesc_cs_clitics2026
+    - nesc_cs_aspect2026
+    - ujc_cs_commas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: belarusian-skills-2026-12-27
+language: belarusian
+skill_id: people_places
+guidance: Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. Гэта мая калега Святлана identifies a person without a
+  verb, and a missing word for is is correct. Вокны адчынены attributes a state with plural
+  agreement, while вокны адчынена fails to agree. Аптэка каля вакзала locates a place with the
+  genitive, and я іду на вакзал gives a destination with the accusative. У маёй сястры ёсць машына
+  and мая сястра мае машыну both state possession. Чатыры крэслы has the plural after four, and
+  чатыры крэсла follows the Russian pattern and leaves the amount clear. Лягчэйшае за іншыя
+  compares, and лягчэйшае, чым іншыя is just as good, while вельмі лёгкае only describes. Гэта and
+  гэтае крэсла are both in use. After Чыя гэта сумка?, Святланы answers with ownership. A copied
+  list of nouns shows none of these relations.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

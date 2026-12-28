@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-english-2026-12-27
+language: danish
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: If you plan to attend a course, its starting time is a useful missing detail.
+      `Hvornår`, when, is the usual way to ask for a clock time too. The verb comes next and the
+      subject after it, so no extra word like English does is needed.
+    examples:
+      - text: Hvornår begynder kurset i morgen?
+        meaning: “What time does the course start tomorrow?” `Hvornår` asks for the time. `Begynder` means
+          starts; `kurset` names the event and `i morgen` the day. The question word has taken first
+          place, so the verb stands before `kurset`.
+        note: >-
+          **Compare.** `Hvor er kurset?` asks where. `Hvilken dag er kurset?` asks which day. `Hvad
+          er klokken?` asks what time it is now.
+
+
+          **Try it.** Ask what time the meeting starts with `mødet`. Answer: `Hvornår begynder
+          mødet?`. Replace the event and keep the order.
+  - subskill_id: answering_information
+    explanation: After a question about a start time, a short time phrase can answer without repeating
+      the whole event. `Klokken`, literally the clock, stands in front of the hour and covers
+      English at. The earlier question supplies what starts and on which day.
+    examples:
+      - text: Klokken ni.
+        meaning: “At nine o’clock.” `Klokken` introduces the time and `ni` gives the hour. After `Hvornår
+          begynder kurset?`, the listener understands that the course starts at nine.
+        note: >-
+          **Adapt it.** `Klokken ti` changes the answer to ten. Be careful with the half hour: `halv
+          ti` is half past nine, because Danish counts towards the next hour.
+
+
+          **Try it.** Answer with half past eight, using `halv ni`. Answer: `Halv ni`. With `halv`,
+          `klokken` is often left out.
+  - subskill_id: checking_facts
+    explanation: If you remember a course starting at nine, you can ask someone to confirm that detail.
+      A statement followed by `ikke`, literally not, proposes the information and invites agreement
+      or correction.
+    examples:
+      - text: Kurset begynder klokken ni, ikke?
+        meaning: “The course starts at nine, right?” `Kurset begynder klokken ni` states the expected time
+          in the order of a statement. `Ikke?` at the end asks the listener to confirm it or give
+          another time.
+        note: >-
+          **Compare.** `Hvornår begynder kurset?` does not propose a time. `Nej, klokken ti`
+          corrects the guess directly. `Ikke også?` is a longer form of the same tag.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `Mødet begynder klokken ti,
+          ikke?`. Put the proposed fact first and the tag last.
+  - subskill_id: useful_detail
+    explanation: Someone arriving at an unfamiliar building may need more than its address. Naming the
+      side of the entrance and a landmark next to it helps them choose the right way in. Two place
+      phrases can follow each other.
+    examples:
+      - text: Indgangen er på bagsiden, ved siden af parkeringspladsen.
+        meaning: “The entrance is at the back, next to the car park.” `Indgangen` is the entrance. `På
+          bagsiden` locates it at the back, and `ved siden af parkeringspladsen` gives a landmark.
+          `Ved siden af`, by the side of, always stays together.
+        note: >-
+          **Adapt it.** `Ved siden af stationen` changes the landmark to the station. A longer
+          answer is useful when each added detail helps to find the entrance.
+
+
+          **Try it.** Say the entrance is opposite the station with `over for`. Answer: `Indgangen
+          er over for stationen`. The place words go before the landmark.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - sproget_dk_ikke_test2026
+    - sproget_dk_twenties2026
+    - ku_dk_noun_gender2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: You introduce a friend. `Ovo je` points to the person, and the relationship follows.
+      `Prijateljica` is a friend who is a woman, and `moja` matches her. The name comes last.
+    examples:
+      - text: Ovo je moja prijateljica Ana.
+        meaning: “This is my friend Ana.” `Ovo je` is this is, `moja` is my, and `prijateljica` is the word
+          for a woman. Both words end in `-a`.
+        note: >-
+          **Adapt it.** `Ovo je moj prijatelj Ivan` introduces a man. When you call him, the name
+          changes its ending: `Ivane!`. Names such as `Ana` stay as they are.
+
+
+          **Try it.** Introduce your friend Maja. Answer: `Ovo je moja prijateljica Maja`. Only the
+          name is new.
+  - subskill_id: qualities_states
+    explanation: Before you leave, you look whether the windows are open. The describing word follows
+      `su`, are, and has to match the thing it describes. One window, several windows and a post
+      office each take a form of their own.
+    examples:
+      - text: Prozori su otvoreni.
+        meaning: “The windows are open.” `Prozori` is the plural of `prozor`, `su` is are, and `otvoreni` is
+          open. The ending `-i` marks several masculine things.
+        note: >-
+          **Adapt it.** `Prozor je otvoren` is about one window. `Prozori su zatvoreni` says that
+          they are closed. The word for door, `vrata`, is always plural: `Vrata su otvorena`.
+
+
+          **Try it.** Say that the post office is open, with `pošta`. Answer: `Pošta je otvorena`.
+          One feminine thing takes `je` and the ending `-a`.
+  - subskill_id: location_movement
+    explanation: Somebody is looking for the post office. Name something big that is easy to find and
+      say that the post office is next to it. `Pored` means next to, and the place after it changes
+      its ending.
+    examples:
+      - text: Pošta je pored stanice.
+        meaning: "“The post office is next to the station.” `Pošta` is the post office, and `je` says where
+          it is. `Stanice` is a form of `stanica`, the station: after `pored`, `-a` becomes `-e`."
+        note: >-
+          **Compare.** `Idem na stanicu` says that you are on your way to the station, and `Na
+          stanici sam` that you are there. The ending tells the two apart.
+
+
+          **Try it.** Put the post office next to the museum, `muzej`. Answer: `Pošta je pored
+          muzeja`. Masculine words such as `muzej` add `-a`.
+  - subskill_id: possession_relations
+    explanation: You want to borrow a drill and know who has one. `Ima` means has. What somebody has is
+      the object of the sentence, and words in `-a` end in `-u` there.
+    examples:
+      - text: Moja sestra ima bušilicu.
+        meaning: “My sister has a drill.” `Moja sestra` is my sister and `ima` is has. `Bušilicu` comes from
+          `bušilica`, a drill.
+        note: >-
+          **Compare.** `Moja sestra nema bušilicu` says that she has none: `nema`, does not have, is
+          one word. `To je bušilica moje sestre` says whose it is.
+
+
+          **Try it.** Say that your brother has a drill, with `moj brat`. Answer: `Moj brat ima
+          bušilicu`. The owner changes and the rest stays.
+  - subskill_id: quantity_comparison
+    explanation: You count chairs and compare how heavy they are. After two, three and four the thing
+      takes one form, and from five on another. `Od` introduces what you compare with.
+    examples:
+      - text: Imamo četiri stolice. Ova stolica je lakša od ostalih.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Imamo četiri stolice` gives
+          the number. `Lakša` is lighter, and `od ostalih` is than the others.
+        note: >-
+          **Adapt it.** `Imamo pet stolica` is five chairs. It looks like the word for one chair,
+          and the number tells the difference. `Lakša nego ostale` says the same as `lakša od
+          ostalih`.
+
+
+          **Try it.** Say that this chair is heavier than the others, with `teža`. Answer: `Ova
+          stolica je teža od ostalih`. Only the quality changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**In Croatia.** A woman you work with is `kolegica`. The pharmacy is `ljekarna`, a shop is
+      `trgovina` or `dućan`, and the railway station is `kolodvor`."
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**In Serbia.** A woman you work with is `koleginica`. The pharmacy is `apoteka`, a shop is
+      `prodavnica` or `radnja`, and the railway station is `železnička stanica`."
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**In Bosnia and Herzegovina.** A woman you work with is `kolegica`. The pharmacy is
+      `apoteka`, a shop is `prodavnica` or `radnja`, and the railway station is `željeznička
+      stanica`."
+    provenance: *a1

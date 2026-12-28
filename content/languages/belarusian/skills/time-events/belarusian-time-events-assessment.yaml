@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: belarusian-skills-2026-12-27
+language: belarusian
+skill_id: time_events
+guidance: Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Цяпер я парадкую інструменты presents an activity in progress, and the
+  same present serves for habits. Учора я купіў два пэндзлі reports a finished event, and a woman
+  says купіла. Учора я купляю, meant as that report, is unsuccessful alone. Купляў suits a repeated
+  or unfinished action. Заўтра курс пачынаецца а дзявятай refers to the future with a present verb.
+  Я намалюю is future although its endings are those of the present, and я буду намаляваць mixes two
+  patterns and fails. Я працую тут ужо шэсць месяцаў measures a situation that still continues.
+  Спачатку, а потым orders steps without claiming a cause. Я ўжо пафарбаваў дзверы marks completion,
+  я яшчэ фарбую work in progress, and я перастаў фарбаваць an interruption. After Калі ты званіў?,
+  Учора ўвечары answers with past time.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - mayo_be_grammar2026
+    - mdu_be_time2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

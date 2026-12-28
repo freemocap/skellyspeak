@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-english-2026-12-27
+language: macedonian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: When it is time to go, say so and add a goodbye. `До утре`, until tomorrow, also tells
+      the other person that you will see each other again.
+    examples:
+      - text: Морам да одам. До утре!
+        meaning: “I have to go. See you tomorrow!” `Морам` is I must, and `да одам` is to go, both in the I
+          form. `До утре` is the usual goodbye between people who meet again the next day.
+        note: >-
+          **Compare.** `Се гледаме!` is see you and names no day. `Здраво` is hello among friends,
+          and `чао` is bye.
+
+
+          **Try it.** Say goodbye without naming a day. One answer: `Морам да одам. Се гледаме!`.
+          The reason stays and the goodbye changes.
+  - subskill_id: acknowledging
+    explanation: After an explanation you can show that it has reached you. `Разбрав` is I have
+      understood, and it does not say that you agree. What you understood is definite, so a short
+      word before the verb repeats it.
+    examples:
+      - text: Сега ја разбрав разликата.
+        meaning: “Now I understand the difference.” `Сега` is now. `Разбрав` is the past form for a finished
+          event. `Ја` and `разликата` both name the difference, which is feminine.
+        note: >-
+          **Compare.** `Се согласувам` is I agree. `Не разбрав` says that you did not understand,
+          and the other person can explain again.
+
+
+          **Try it.** Say that you now understand the explanation, `објаснувањето`. Answer: `Сега го
+          разбрав објаснувањето`. The explanation is neuter, so `ја` becomes `го`.
+  - subskill_id: clarification
+    explanation: A neighbor calls an arrangement temporary and you are not sure what that means here.
+      Repeat the word and ask what they are thinking of. That is more exact than asking to hear
+      everything again.
+    examples:
+      - text: На што мислиш кога велиш „привремено“?
+        meaning: “What do you mean by ‘temporary’?” `На што мислиш` is what are you thinking of. `Кога
+          велиш` is when you say. `Привремено` is temporary, in Macedonian quotation marks.
+        note: >-
+          **Compare.** `Можеш ли да повториш?` asks to hear it again. `На што мислите кога велите
+          „привремено“?` is the same question in polite address.
+
+
+          **Try it.** Ask about `по желба`, optional. Answer: `На што мислиш кога велиш „по
+          желба“?`. Only the quoted words change.
+  - subskill_id: rephrasing
+    explanation: An explanation about booking was hard to follow. `Со други зборови`, in other words,
+      announces a second try. After it comes the same message in a shorter form, with the steps in
+      order.
+    examples:
+      - text: Со други зборови, мораме да потврдиме пред да резервираме.
+        meaning: “In other words, we have to confirm before we book.” `Мораме да потврдиме` is we have to
+          confirm. `Пред да резервираме` is before we book. All three verbs have `-ме`, the ending
+          for we.
+        note: >-
+          **Compare.** `Прво резервираме, потоа потврдуваме` puts the steps the other way round. A
+          good rephrasing keeps the message as it was.
+
+
+          **Try it.** Say that we have to pay first, with `платиме`. Answer: `Со други зборови,
+          мораме да платиме пред да резервираме`. The frame of the sentence stays.
+  - subskill_id: correcting_misunderstanding
+    explanation: A friend thinks of the parking lot and you meant the courtyard. `Мислев на`, I was
+      thinking of, looks back at what you said. Name the right place first and then the wrong one
+      after `а не`.
+    examples:
+      - text: Мислев на дворот, а не на паркингот.
+        meaning: “I meant the courtyard, not the parking lot.” `Мислев` is the past form of `мислам`, I
+          think. `На дворот` is of the courtyard. `А не на паркингот` is and not of the parking lot.
+        note: >-
+          **Compare.** `Мислам на дворот` says what you mean now. A bare `не` rejects the wrong
+          place and does not name the right one.
+
+
+          **Try it.** You meant the garden, `градината`, and your friend thought of the courtyard.
+          Answer: `Мислев на градината, а не на дворот`. The right place comes first, and `на`
+          stands before both.
+  - subskill_id: turns_topics
+    explanation: In a discussion you want to say something about the price. `Може да` with a verb in the
+      I form asks for a turn in a friendly way. Naming the topic shows the others where you are
+      going.
+    examples:
+      - text: Може да додадам нешто за цената?
+        meaning: “May I add something about the price?” `Може да додадам` is may I add. `Нешто` is
+          something, and `за цената` is about the price.
+        note: >-
+          **Adapt it.** `Може да додадам нешто за програмата?` moves to the program. The question
+          only asks for the turn. Your opinion comes after it.
+
+
+          **Try it.** Ask to add something about the course, `курсот`. Answer: `Може да додадам
+          нешто за курсот?`. Replace the topic and keep the question.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - gjurkova_mk_objects2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

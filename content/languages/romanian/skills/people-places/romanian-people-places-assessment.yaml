@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: romanian-skills-2026-12-27
+language: romanian
+skill_id: people_places
+guidance: "Look for identifying people and things, qualities or states, place and movement,
+  belonging and relationships, and amounts or comparison. Ea e colega mea identifies a person;
+  ferestrele sunt deschise gives a state, with the form for several feminine or neuter things.
+  Ferestrele sunt deschis fails as that description when no other relation is expressed. The article
+  is an ending: casă is house and casa is the house. After most prepositions a noun without further
+  description drops it, so lângă gară is right, and lângă gara is a small error that leaves the
+  place clear. Merg la gară gives a destination, sunt la gară a location. Possessives follow the
+  noun and agree with it: colega mea, colegul meu. Am două pensule states possession and number;
+  autobuzul doi only names a line. Mai ușor decât celelalte compares. A Sarei after a question about
+  the owner can answer in context. Numbers from twenty on take de, as in douăzeci de scaune; a
+  missing de does not hide the amount. A copied list of nouns expresses none of these relations."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - dexonline_ro_morphology2026
+    - dexonline_ro_letters2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

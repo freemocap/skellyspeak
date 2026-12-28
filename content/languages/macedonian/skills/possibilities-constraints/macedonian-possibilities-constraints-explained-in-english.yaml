@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-english-2026-12-27
+language: macedonian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A bicycle has a flat tire and a friend asks whether you know what to do. `Знам да`, I
+      know how to, is about something you have learned. `Можам да` is about whether it works out
+      today.
+    examples:
+      - text: Знам да лепам гуми.
+        meaning: “I know how to patch tires.” `Знам` is I know, and `да лепам` is to patch. `Гуми` is tires,
+          without an article because none in particular is meant.
+        note: >-
+          **Compare.** `Денес можам да ја залепам гумата` says that you can patch this tire today.
+          `Залепам` means patching it to the end, while `лепам` names the activity.
+
+
+          **Try it.** Say that she knows how to patch tires. Answer: `Таа знае да лепи гуми`. Both
+          verbs take the form for she.
+  - subskill_id: permission
+    explanation: The bag is heavy and the room belongs to a neighbor, so you ask first. `Може да` asks
+      whether something is allowed and never changes. The next verb shows that you mean yourself.
+    examples:
+      - text: Може да ја оставам чантата тука?
+        meaning: “May I leave the bag here?” `Може` is it is possible. `Да ја оставам чантата` is for me to
+          leave the bag, and `ја` repeats the feminine word. `Тука` is here.
+        note: >-
+          **Compare.** `Ќе ја оставиш чантата тука?` asks about the other person. The ending of the
+          verb shows who is meant.
+
+
+          **Try it.** Ask whether you may leave the coat here, `палтото`. Answer: `Може да го
+          оставам палтото тука?`. The coat is neuter, so `ја` becomes `го`.
+  - subskill_id: obligation
+    explanation: At the entrance all of you have to show a ticket. `Мораме`, we must, has a form for
+      every person, and so does the verb after `да`. The tickets are definite, so `ги`, them, comes
+      before the verb.
+    examples:
+      - text: Мораме да ги покажеме билетите на влезот.
+        meaning: “We have to show the tickets at the entrance.” `Мораме` is we must. `Да ги покажеме
+          билетите` is to show the tickets. `На влезот` is at the entrance.
+        note: >-
+          **Adapt it.** `Морам да го покажам билетот` is about me and one ticket. `Не мора да го
+          покажеш` says that you do not need to show it.
+
+
+          **Try it.** Say that we have to show the document, `документот`. Answer: `Мораме да го
+          покажеме документот`. One masculine thing takes `го`.
+  - subskill_id: possibility
+    explanation: You want to go to a shop and do not know whether it is open. `Можеби`, maybe, before
+      the sentence turns a statement into a guess. The rest of the sentence stays as it is.
+    examples:
+      - text: Можеби продавницата уште е отворена.
+        meaning: “Maybe the shop is still open.” `Можеби` is maybe, written as one word. `Продавницата` is
+          the shop, `уште` is still, and `е отворена` is is open.
+        note: >-
+          **Compare.** `Продавницата уште е отворена` states it as a fact. `Продавницата веќе е
+          затворена` says that it is already closed.
+
+
+          **Try it.** Say that maybe the pharmacy is still open, `аптеката`. Answer: `Можеби
+          аптеката уште е отворена`. Only the noun changes, because both are feminine.
+  - subskill_id: certainty
+    explanation: You cannot say whether the shop is open. `Не знам дали` introduces the open question,
+      and `дали` is whether. It does not claim that the shop is closed. No comma stands before
+      `дали`.
+    examples:
+      - text: Не знам дали продавницата е отворена.
+        meaning: “I don’t know whether the shop is open.” `Не знам` is I do not know. `Дали продавницата е
+          отворена` is the question that stays open.
+        note: >-
+          **Compare.** `Ако продавницата е отворена, влегуваме` sets a condition with `ако`, if.
+          `Знам дека продавницата е отворена` says that you know it, with `дека` for that.
+
+
+          **Try it.** Say that you do not know whether the course starts at nine. Answer: `Не знам
+          дали курсот почнува во девет`. Keep the opening and change the question.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - gjurkova_mk_objects2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

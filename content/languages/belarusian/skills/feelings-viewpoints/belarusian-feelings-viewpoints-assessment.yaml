@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: belarusian-skills-2026-12-27
+language: belarusian
+skill_id: feelings_viewpoints
+guidance: Identify wants or intentions, preference, emotional states, personal evaluations and
+  agreement or disagreement. Я хачу запісацца на курс expresses a wish and promises no enrolment. Я
+  больш люблю хадзіць пешшу, чым ездзіць на аўтобусе selects one option, while я люблю хадзіць пешшу
+  only reports liking. Я вельмі задаволена вынікам expresses a feeling with a form for a woman, and
+  задаволены is for a man. The cause stands in the instrumental, so задаволена выніку is an error of
+  form that leaves the feeling clear. На маю думку, праект занадта дарагі frames an evaluation, and
+  a price alone need not express an opinion. Я не згодны needs a position that is being disputed.
+  Мне падабаецца takes the person in the dative and the thing as its subject, so мне падабаюцца
+  кветкі has a plural verb. Так after a judgment can align, after an invitation accept, and after an
+  explanation only acknowledge. Never infer a feeling from punctuation or from the partner's
+  evaluation alone.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-cantonese-2026-12-27
+language: polish
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹同事時，`to` 指住嗰個人，後面講關係。解「係」嘅 `jest` 可以省略。`koleżanka` 係一齊返工或者讀書嘅女仔，`moja` 配合佢。
+    examples:
+      - text: To moja koleżanka Zosia.
+        meaning: 意思係「呢位係我同事 Zosia」。`To` 係呢位，`moja koleżanka` 係我嘅同事，名放最後。兩個字都以 `-a` 收尾，因為 Zosia 係女性。加咗 `jest`
+          就係 `To jest moja koleżanka Zosia`，意思一樣。
+        note: >-
+          **改一改。** `To mój kolega Marek` 介紹男同事：`moja` 換成 `mój`，`koleżanka` 換成
+          `kolega`。名行先嘅話，詞尾會變：`Zosia jest moją koleżanką`。
+
+
+          **試吓。** 介紹女同事 Ania。答案：`To moja koleżanka Ania`。只係換名。
+  - subskill_id: qualities_states
+    explanation: 走之前，你睇吓啲窗開住未。形容詞跟喺 `są`（複數嘅「係」）後面，要配合所講嘅嘢。舖頭、藥房同窗各有自己嘅詞尾。
+    examples:
+      - text: Okna są otwarte.
+        meaning: 意思係「啲窗開住」。`Okna` 係 `okno` 嘅複數，`są` 係複數嘅係，`otwarte` 係開住，用複數詞尾 `-e`。講舖頭會用 `-y`，講藥房會用 `-a`。
+        note: >-
+          **改一改。** `Okno jest otwarte` 講一隻窗；中性單數啱啱好用同一個詞尾。`Okna są zamknięte` 係閂咗。解「門」嘅 `drzwi`
+          永遠係複數：`Drzwi są otwarte`。
+
+
+          **試吓。** 用 `sklep` 講間舖開住。答案：`Sklep jest otwarty`。一間舖用 `jest` 同陽性詞尾 `-y`。
+  - subskill_id: location_movement
+    explanation: 有人搵緊藥房。講一個大而易搵嘅地方，再話藥房喺佢隔籬。`obok` 係隔籬，後面嘅地方要改詞尾。
+    examples:
+      - text: Apteka jest obok dworca.
+        meaning: 意思係「藥房喺車站隔籬」。`Apteka` 係藥房，`jest` 喺度解喺。`Dworca` 係 `dworzec`（車站大樓）嘅變化形式：`obok` 後面，陽性詞以 `-a`
+          或者 `-u` 收尾。
+        note: >-
+          **比較。** `Idę na dworzec` 係你去緊車站，`Jestem na dworcu` 係你已經喺車站。靠詞尾分開兩個意思。
+
+
+          **試吓。** 將藥房放喺博物館 `muzeum` 隔籬。答案：`Apteka jest obok muzeum`。`-um` 收尾嘅詞單數唔變。
+  - subskill_id: possession_relations
+    explanation: 你想借嘢，又知道邊個有。`ma` 係有。有嘅嘢做賓語要改詞尾，`-a` 收尾嘅詞就變成 `-ę`。
+    examples:
+      - text: Moja siostra ma maszynę do szycia.
+        meaning: 意思係「我姊妹有部衣車」。`Moja siostra` 係我姊妹，`ma` 係有。`Maszynę` 來自 `maszyna`（機器），`do szycia` 講用嚟做乜：縫衫。
+        note: >-
+          **比較。** `Moja siostra nie ma maszyny do szycia` 係話佢冇：`nie` 後面，`maszynę` 變成 `maszyny`。`To
+          maszyna mojej siostry` 講部機係邊個嘅。
+
+
+          **試吓。** 用 `mój brat` 講你兄弟有衣車。答案：`Mój brat ma maszynę do szycia`。換主人，其他唔變。
+  - subskill_id: quantity_comparison
+    explanation: 你數櫈，再比較重量。二、三、四後面用普通複數，由五開始就用另一個形式。`niż` 係比，引出同乜嘢比較。
+    examples:
+      - text: Mamy cztery krzesła. To krzesło jest lżejsze niż tamte.
+        meaning: 意思係「我哋有四張櫈。呢張櫈比嗰啲輕」。`Mamy cztery krzesła` 講數量。`Lżejsze` 係輕啲，來自 `lekkie`（輕）。`Niż tamte`
+          係比嗰啲。
+        note: >-
+          **改一改。** `Mamy pięć krzeseł` 係五張櫈，用另一個形式。`Lżejsze od tamtych` 同 `lżejsze niż tamte` 意思一樣。
+
+
+          **試吓。** 用 `cięższe` 講呢張櫈比嗰啲重。答案：`To krzesło jest cięższe niż tamte`。只係換特徵。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

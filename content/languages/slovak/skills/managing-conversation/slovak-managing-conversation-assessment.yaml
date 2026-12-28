@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: slovak-skills-2026-12-27
+language: slovak
+skill_id: managing_conversation
+guidance: Look for opening or closing contact, receipt or understanding, clarification,
+  reformulation, repair of an interpretation and management of turns or topics. Vidíme sa zajtra can
+  close an encounter while pointing to the next; quoting ahoj as vocabulary greets nobody. Ahoj
+  opens and closes informal contact, so its role depends on where it stands. Teraz už ten rozdiel
+  chápem registers understanding after an explanation without endorsing its claim. Čo myslíš tým
+  dočasne? asks for the meaning of a preceding word; a new factual question is not automatically
+  clarification. Inými slovami, musíme to potvrdiť, skôr ako to zarezervujeme reformulates an
+  identifiable earlier requirement; the marker alone restates nothing. Myslela som dvor, nie
+  parkovisko corrects the interpretation received; men say myslel som. Môžem niečo dodať k cene? can
+  ask for the floor without testing ability. Jasné, aha, dobre and no jasné after an explanation can
+  acknowledge contextually; no in Slovak means well or yeah and is not a refusal, while nie is no.
+  Resolve the antecedent; use unclear only when the evidence fails to establish correct group use,
+  not merely because a marker has several possible functions.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - slovake_sk_pronouns2026
+    - juls_sk_spelling2026
+    - slovake_sk_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

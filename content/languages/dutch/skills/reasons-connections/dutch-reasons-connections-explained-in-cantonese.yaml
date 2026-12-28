@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-cantonese-2026-12-27
+language: dutch
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 有人問點解搭巴士，天氣可以解釋。`omdat` 引出原因，並且將自己嗰句嘅動詞推去句尾。`want` 都係因為，但後面用返普通句子嘅次序。
+    examples:
+      - text: Ik neem de bus omdat het regent.
+        meaning: 意思係「我搭巴士，因為落雨」。`Ik neem de bus` 講行動，`omdat het regent` 講原因。`Het regent` 一定要有 `het`，好似英文 it
+          rains 咁。
+        note: >-
+          **比較。** `Ik neem de bus, want het regent hard` 同 `Ik neem de bus omdat het hard regent`
+          意思一樣。睇個動詞：`omdat` 後面佢擺最尾。
+
+
+          **試吓。** 用 `ik blijf thuis` 講因為落雨所以留喺屋企。答案：`Ik blijf thuis omdat het regent`。先講行動，再用
+          `omdat` 講原因。
+  - subskill_id: consequences
+    explanation: 條橋封咗，可能要改路。`dus` 將呢個情況同結果連埋。第二句係對封橋嘅回應，唔止係之後發生嘅事。
+    examples:
+      - text: De brug is dicht, dus nemen we een andere weg.
+        meaning: 意思係「條橋封咗，所以我哋行另一條路」。`De brug is dicht` 講障礙。`Dus` 引出結果，`nemen we een andere weg`
+          講我哋點做。呢度動詞行先過 `we`。
+        note: >-
+          **比較。** `Dus we nemen een andere weg` 一樣得：`dus` 後面兩種次序都有人用。`Daarna nemen we een andere
+          weg` 淨係講之後發生。
+
+
+          **試吓。** 用 `de winkel is dicht` 同 `naar huis` 講間舖閂咗所以返屋企。答案：`De winkel is dicht, dus gaan
+          we naar huis`。第二截係對第一截嘅回應。
+  - subskill_id: conditions
+    explanation: 去唔去散步可以睇聽日天氣。`als` 引出條件，嗰句嘅動詞去到最尾。另一句就由動詞開始，因為成個條件佔咗第一位。
+    examples:
+      - text: Als het morgen regent, stellen we de wandeling uit.
+        meaning: 意思係「如果聽日落雨，我哋就推遲散步」。`Als het morgen regent` 講條件。`Stellen … uit` 係動詞 `uitstellen`（推遲），拆開兩截夾住
+          `de wandeling`。兩個動詞都用現在式。
+        note: >-
+          **比較。** `Het regent, dus stellen we de wandeling uit` 將落雨當做事實。`Als` 亦可以解「嗰陣」，所以 `als ik
+          thuiskom` 係我返到屋企嗰陣。
+
+
+          **試吓。** 用 `als het droog blijft` 同 `gaan we wandelen` 講唔落雨就去散步。答案：`Als het droog blijft,
+          gaan we wandelen`。第二句由動詞開始。
+  - subskill_id: contrast
+    explanation: 短啲嘅路線聽落易行，但斜路可以係缺點。`maar` 標出優點同困難嘅對比。荷蘭文好多時加 `wel`，強調第二點都係真。
+    examples:
+      - text: De route is korter, maar wel heel steil.
+        meaning: 意思係「條路線短啲，不過好斜」。`De route is korter` 講優點，同另一條路比。`Maar` 引出缺點，`heel` 係好。`Wel`
+          喺呢度冇直接對應嘅字，用嚟強調另一面。
+        note: >-
+          **比較。** `En` 淨係加多個描述。`Korter` 比較兩條路，`heel steil` 淨係講呢條好斜。
+
+
+          **試吓。** 用 `langer` 同 `minder steil` 講條路長啲但冇咁斜。答案：`De route is langer, maar minder
+          steil`。兩樣都係同另一條路比。
+  - subskill_id: supporting_claims
+    explanation: 推薦一間工作坊，具體經驗可以解釋點解信佢。先講判斷，再講觀察，對方就可以衡量你嘅理由。觀察支持判斷，但唔保證次次都係咁。
+    examples:
+      - text: "Deze werkplaats is betrouwbaar: het werk is altijd op tijd klaar."
+        meaning: 意思係「呢間工作坊信得過：啲嘢次次都準時做好」。`Deze werkplaats is betrouwbaar` 講判斷。`Het werk is altijd op tijd
+          klaar` 講背後嘅經驗：`op tijd` 係準時，`klaar` 係做好。
+        note: >-
+          **比較。** `De werkplaats is heel betrouwbaar` 語氣強啲，但冇新觀察。`Altijd` 係講次次都係咁；`één keer` 淨係講一次。
+
+
+          **試吓。** 用 `de prijzen zijn duidelijk` 支持呢個判斷。答案：`Deze werkplaats is betrouwbaar: de
+          prijzen zijn duidelijk`。第二句提供判斷嘅根據。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching in Cantonese with original examples and practice, informed by
+    the cited sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

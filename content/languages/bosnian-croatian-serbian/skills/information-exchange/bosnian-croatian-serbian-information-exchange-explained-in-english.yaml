@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: You want to join a workshop and need to know when it starts. `U koliko sati` asks at
+      how many hours. Name the day and the event, so that the other person knows which start you
+      mean.
+    examples:
+      - text: U koliko sati sutra počinje radionica?
+        meaning: “What time does the workshop start tomorrow?” `U koliko sati` is at what time, `sutra` is
+          tomorrow, and `počinje` is starts. `Radionica` comes last because it is what the question
+          is about. No extra verb is needed to ask.
+        note: >-
+          **Compare.** `Kada počinje radionica?` asks when, which a date can answer too. The word
+          for “where” is not the same everywhere; yours stands at the end of this page.
+
+
+          **Try it.** Ask what time the meeting starts, with `sastanak`. Answer: `U koliko sati
+          počinje sastanak?`. The question stays and the event changes.
+  - subskill_id: answering_information
+    explanation: After a question about the time, the time is enough. The question has already said what
+      starts and on which day. `U` means at, and the number follows. `Sati`, hours, can be added or
+      left out.
+    examples:
+      - text: U devet.
+        meaning: “At nine.” `U` is at and `devet` is nine. After `U koliko sati počinje radionica?` it says
+          when the workshop starts. The long form is `U devet sati`.
+        note: >-
+          **Adapt it.** `U deset` is at ten. `U pola deset` is half past nine: it counts half of the
+          tenth hour. An hour alone would not answer the question where the workshop takes place.
+
+
+          **Try it.** Say that it starts at one, `jedan`. Answer: `U jedan`. The number stays as it
+          is.
+  - subskill_id: checking_facts
+    explanation: You remember that the workshop starts at nine and want to be sure. Say what you believe
+      and add `zar ne?` at the end. The other person can confirm it or put it right.
+    examples:
+      - text: Radionica počinje u devet, zar ne?
+        meaning: “The workshop starts at nine, right?” `Radionica počinje u devet` states what you expect.
+          `Zar ne?` is word for word “isn’t it” and asks for confirmation. A comma stands before it.
+        note: >-
+          **Compare.** `Počinje li radionica u devet?` asks without assuming an answer: the verb
+          comes first and `li` follows it. `Ne, u deset` corrects you.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `Sastanak počinje u deset, zar
+          ne?`. First the fact, then the check.
+  - subskill_id: useful_detail
+    explanation: Somebody who comes to a building for the first time needs more than the address. Say on
+      which side the entrance is and what stands next to it. Two short details describe the same
+      door more exactly.
+    examples:
+      - text: Ulaz je iza, pored garaže.
+        meaning: "“The entrance is at the back, next to the garage.” `Ulaz` is the entrance and `iza` is
+          behind or at the back. `Pored` is next to, and the word after it changes its ending:
+          `garaža` becomes `garaže`."
+        note: >-
+          **Adapt it.** `Pored parka` puts the park in that place. A longer answer is only better
+          when every detail helps to find the door.
+
+
+          **Try it.** Say that the entrance is next to the school, `škola`. Answer: `Ulaz je pored
+          škole`. The ending changes in the same way as with `garaža`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**In Croatia.** The question words are `što`, what, `tko`, who, and `gdje`, where. A yes or
+      no question puts the verb first and `li` after it: `Počinje li radionica u devet?`. Questions
+      with `da li` are heard but are not standard here."
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**In Serbia.** The question words are `šta`, what, `ko`, who, and `gde`, where. A yes or no
+      question mostly begins with `da li`: `Da li radionica počinje u devet?`."
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**In Bosnia and Herzegovina.** The question words are `šta`, what, `ko`, who, and `gdje`,
+      where. A yes or no question has `li` after the verb, `Počinje li radionica u devet?`, and you
+      will also hear `da li` at the beginning."
+    provenance: *a1

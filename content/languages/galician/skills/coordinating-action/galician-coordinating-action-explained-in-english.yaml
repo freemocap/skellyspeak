@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-english-2026-12-27
+language: galician
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: When a room is cold, you can ask somebody to close the window. A question with `podes`
+      is a usual way to ask a person you know. The action follows directly in the infinitive, the
+      form that stands in the dictionary.
+    examples:
+      - text: Podes pechar a ventá, por favor?
+        meaning: "“Can you close the window, please?” `Podes` means you can and speaks to one person
+          informally, as `ti`. `Pechar` is close, and `a ventá` is the window: `a` is the whole word
+          for “the” with one feminine thing. `Por favor` is please."
+        note: >-
+          **Adapt it.** `Pode pechar a ventá, por favor?` is the polite form that goes with
+          `vostede`. People who know each other also ask with the verb alone: `Pechas a ventá?`.
+
+
+          **Try it.** Ask somebody you know to open the door with `abrir a porta`. Answer: `Podes
+          abrir a porta, por favor?`. `Podes` stays, the action changes.
+  - subskill_id: offers_invitations
+    explanation: An invitation gives somebody the chance to join in. `Queres` asks whether the other
+      person wants to, and the activity follows in the infinitive. The place and `connosco` make
+      clear what you are inviting to.
+    examples:
+      - text: Queres vir ao obradoiro connosco?
+        meaning: "“Would you like to come to the workshop with us?” `Queres` is you want, and `vir` is come.
+          `Ao` joins `a` and `o`: to the. `Obradoiro` is the workshop. With us is one word in
+          Galician: `connosco`."
+        note: >-
+          **Compare.** `Queres vir?` leaves the place to the situation. `Tes que vir` says that you
+          have to come and is no invitation.
+
+
+          **Try it.** Invite somebody to the beach with `a praia`. Answer: `Queres vir á praia
+          connosco?`. `A` and `a` join to `á`, with an accent.
+  - subskill_id: suggestions
+    explanation: "A break is one thing you could do next. `Podiamos` puts it forward as a possibility
+      and leaves room for other ideas. It looks like a past form, but it speaks of now: that makes
+      the proposal softer."
+    examples:
+      - text: Podiamos facer un descanso no xardín.
+        meaning: "“We could take a break in the garden.” `Podiamos` is we could, from `poder`. `Facer un
+          descanso` means take a break, word for word make a rest. `No` joins `en` and `o`: in the.
+          `Xardín` is the garden; its `x` is said sh."
+        note: >-
+          **Compare.** `Facemos un descanso?` asks more directly: shall we take a break? `Temos que
+          facer un descanso` says that it is necessary.
+
+
+          **Try it.** Suggest a coffee with `tomar un café`. Answer: `Podiamos tomar un café`. The
+          opening stays, the activity changes.
+  - subskill_id: commitments
+    explanation: When people share out the work, you can say what you will bring. The present is enough
+      for that. `Eu`, I, is normally left out; here it says that you are the one who takes the task
+      on.
+    examples:
+      - text: Eu levo os pinceis para todos.
+        meaning: “I’ll bring the brushes for everyone.” `Levo` means I take along. `Os pinceis` is the
+          brushes; one brush is `pincel`. `Para todos` means for everyone. The talk about who does
+          what makes it a promise.
+        note: >-
+          **Compare.** `Levo os pinceis todas as semanas` describes a habit. `Prométocho` says
+          openly I promise it to you: `cho` is to you and it in one word.
+
+
+          **Try it.** Take on the paints with `as pinturas`. Answer: `Eu levo as pinturas para
+          todos`. Only the thing you bring changes.
+  - subskill_id: accepting_declining
+    explanation: Somebody has invited you, and you cannot come. Thank them first, then say what stands
+      in the way. That is friendly and clear, and no long explanation is needed.
+    examples:
+      - text: Grazas, pero mañá non podo ir.
+        meaning: "“Thank you, but I can’t come tomorrow.” `Grazas` answers the invitation. `Pero` turns to
+          the refusal, and `mañá` names the day. `Non podo ir` is word for word I cannot go: whoever
+          is invited says go, where English says come."
+        note: >-
+          **Compare.** `Si, claro que vou` accepts gladly. `Non quero ir` says that you do not want
+          to, which is something else.
+
+
+          **Try it.** Decline for Friday with `o venres`. Answer: `Grazas, pero o venres non podo
+          ir`. The article does the work of on.
+  - subskill_id: negotiating_plans
+    explanation: Friday does not work for you. Say so and offer another day in the same breath. The
+      question with `podemos` leaves the decision to everybody.
+    examples:
+      - text: O venres non podo. Podemos pasar a reunión para o sábado?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `O venres non podo` rules the day
+          out. `Podemos` is can we. `Pasar` often means pass; with a meeting and a day it means
+          move. `Para o sábado` gives the new day.
+        note: >-
+          **Compare.** `A reunión é o sábado` announces the day and asks nothing. `Non podo` alone
+          leaves the others without a new proposal.
+
+
+          **Try it.** Friday does not work; propose Sunday with `o domingo`. Answer: `O venres non
+          podo. Podemos pasar a reunión para o domingo?`. Only the new day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - xunta_gl_celga4_2026
+    - rag_gl_normas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-cantonese-2026-12-27
+language: danish
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嗰陣，講聲要走再加道別，就清楚完結。`vi ses` 係「我哋再見面」，係講下次見面嘅慣常講法。兩句短句結束今次見面。
+    examples:
+      - text: Jeg er nødt til at gå. Vi ses i morgen!
+        meaning: 意思係「我要走喇。聽日見！」`Jeg er nødt til at` 逐個字係「我被迫要」，但日常丹麥文就係咁講要做一件事。`Ses` 本身已經係「互相見到」。`I morgen`
+          講邊日。
+        note: |-
+          **比較。** `Vi ses snart` 係遲啲見，冇講邊日。`Farvel` 係中性嘅再見。`Hej` 係打招呼，講兩次 `hej hej` 就變拜拜。
+
+          **試吓。** 道別但唔講邊日。一個答案：`Jeg er nødt til at gå. Vi ses snart!`。保留離開嘅原因，揀冇咁具體嘅道別。
+  - subskill_id: acknowledging
+    explanation: 人哋解釋完一個分別，你可以話而家清楚喇。`nu` 擺句首標出轉變。動詞要企第二位，所以 `jeg` 去咗佢後面。
+    examples:
+      - text: Nu forstår jeg forskellen.
+        meaning: 意思係「而家我明白個分別喇」。`Nu` 係而家，`forstår` 係明白，`forskellen` 係個分別。平時係 `jeg forstår`，因為 `nu` 行先，所以掉轉。
+        note: |-
+          **比較。** `Det er jeg enig i` 係同意，唔止係明白。`Det forstår jeg ikke` 係唔明，可以跟住再問。
+
+          **試吓。** 用 `forklaringen` 講而家明白個解釋。答案：`Nu forstår jeg forklaringen`。換明白咗嘅嘢，次序唔變。
+  - subskill_id: clarification
+    explanation: 對方話安排係暫時，你唔肯定佢點解，可以問返嗰個字。`hvad mener du med` 問對方心入面想講乜，修補對已經講咗嘅說話嘅理解。
+    examples:
+      - text: Hvad mener du med ”midlertidig”?
+        meaning: 意思係「你講暫時係咩意思？」`Hvad` 問乜；`mener du` 係你想講，動詞行先。`Med ”midlertidig”` 指住嗰個字，佢解暫時。
+        note: |-
+          **比較。** `Hvad betyder ”midlertidig”?` 問個字本身嘅意思。`Kan du sige det igen?` 淨係請人再講一次，未必解決到意思唔明。
+
+          **試吓。** 用 `frivillig` 問對方講自願係咩意思。答案：`Hvad mener du med ”frivillig”?`。淨係換要解釋嘅字。
+  - subskill_id: rephrasing
+    explanation: 訂位嘅解釋唔清楚，講返實際要做乜就明白啲。`med andre ord` 話畀人知，你會用另一個講法講同一件事。佢算係句子第一部分，所以動詞即刻跟住。
+    examples:
+      - text: Med andre ord skal vi beslutte os, før vi bestiller.
+        meaning: 意思係「即係話，我哋要決定咗先好訂」。`Skal vi` 係我哋要，因為開頭有字，所以掉轉咗。`Beslutte os` 係決定，逐個字係「決定我哋自己」。`Før` 係之前，引出
+          `vi bestiller`。
+        note: >-
+          **比較。** `Først bestiller vi, så beslutter vi os` 就掉轉次序。有用嘅重述保留原意，再講清楚一點。
+
+
+          **試吓。** 用 `betale` 講清楚要先畀錢後訂位。答案：`Med andre ord skal vi betale, før vi
+          bestiller`。換要做嘅事，次序唔變。
+  - subskill_id: correcting_misunderstanding
+    explanation: 有人將庭院聽成停車場，可以講返啱嗰個同錯嗰個。`jeg mente` 回頭講你嗰陣想講乜。兩個字都以 `pladsen` 結尾，所以好易搞錯。
+    examples:
+      - text: Jeg mente gårdspladsen, ikke parkeringspladsen.
+        meaning: 意思係「我指庭院，唔係停車場」。`Mente` 係 `mene` 嘅過去式，邊個講都一樣。`Gårdspladsen` 係啱嘅地方；`ikke parkeringspladsen`
+          排除錯嗰個。
+        note: |-
+          **比較。** `Jeg mener gårdspladsen` 講而家嘅意思。淨係講 `nej` 就否定咗，但冇講正確答案。
+
+          **試吓。** 對方以為係庭院，你其實指花園 `haven`。答案：`Jeg mente haven, ikke gårdspladsen`。先講啱嘅，後講唔啱嘅。
+  - subskill_id: turns_topics
+    explanation: 討論嗰陣，你可能想補充一點關於價錢嘅嘢。`må jeg` 係問准，即係想攞機會講，唔係問自己識唔識講。講明主題，大家就知點樣連起嚟。
+    examples:
+      - text: Må jeg sige noget om prisen?
+        meaning: 意思係「我可唔可以講吓個價錢？」`Må jeg` 係為自己問准。`Sige noget` 係講啲嘢，`om prisen` 講主題：`om` 係關於。
+        note: |-
+          **改一改。** `Må jeg sige noget om programmet?` 將主題換成流程。呢個請求冇講意見，輪到你先講。
+
+          **試吓。** 問可唔可以講吓個課程。答案：`Må jeg sige noget om kurset?`。換主題，保留問句。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - sproget_dk_ikke_test2026
+    - sproget_dk_terms2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

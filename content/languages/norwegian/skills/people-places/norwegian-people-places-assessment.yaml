@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: norwegian-skills-2026-12-27
+language: norwegian
+skill_id: people_places
+guidance: Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. Dette er kollegaen min, Sara identifies a person, and
+  min kollega Sara does so as well; vinduene er åpne attributes a state, with plural agreement.
+  Vinduene er åpen has the wrong ending but still conveys the state; judge whether the relation is
+  understood. Apoteket ligger ved siden av stasjonen locates a place, and er is possible too; jeg
+  går til stasjonen gives a destination. Søsteren min har en symaskin states possession; buss to can
+  merely name a route. Lettere enn de andre compares weight rather than expressing a preference.
+  Boka and boken are both right, and so are ei bok and en bok. A definite ending that is missing, as
+  in den store stol, does not by itself hide the relation. After Hvem sin er veska?, Saras can
+  complete ownership contextually. A copied noun list establishes none of these relations. Recover
+  referents from the exchange; do not treat a wrong en or et as a failure to identify the thing.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Norwegian, with original examples, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_nouns2026
+    - ntnu_no_perfect_adjectives2026
+    - sprakradet_no_gender2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

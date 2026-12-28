@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-cantonese-2026-12-27
+language: estonian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 想去上課，就要知道幾時開始。`Mis kell` 係幾點，逐字係「乜嘢鐘」。疑問詞擺最前，問句入面嘅動詞好多時去到句尾。
+    examples:
+      - text: Mis kell kursus homme algab?
+        meaning: 意思係「聽日個課程幾點開始？」`Mis kell` 係幾點。`Kursus` 係課程，`homme` 係聽日，`algab` 係開始，擺喺最後。
+        note: |-
+          **比較。** `Kus kursus on?` 問喺邊度。`Millal kursus algab?` 問幾時，所以亦可以答日期。
+
+          **試吓。** 用 `koosolek` 問會議幾點開始。答案：`Mis kell koosolek algab?`。動詞保持喺句尾。
+  - subskill_id: answering_information
+    explanation: 人哋問時間，答兩個字就完整。`Kell` 係鐘，跟住直接講數字，數字唔使變，亦唔使加「喺」。
+    examples:
+      - text: Kell üheksa.
+        meaning: 意思係「九點」。`Kell` 係點鐘，`üheksa` 係九。問完 `Mis kell kursus algab?`，大家都知九點開始嘅係乜。
+        note: |-
+          **改一改。** `Kell kümme` 係十點。半點要小心：`kell pool kümme` 係九點半，因為愛沙尼亞文係數去緊十點嘅一半。
+
+          **試吓。** 同一條問題，用 `üks` 答一點。答案：`Kell üks`。只換數字。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，但想肯定。用陳述句講，再加 `eks ole`，係咪？對方可以話係，或者畀正確時間你。
+    examples:
+      - text: Kursus algab kell üheksa, eks ole?
+        meaning: 意思係「課程九點開始，係咪？」`Kursus algab kell üheksa` 係你記得嘅內容，動詞排第二。`Eks ole` 想對方答係。
+        note: >-
+          **比較。** `Mis kell kursus algab?` 冇提時間，完全開放。`Ei, kell kümme` 就更正咗個估計。
+
+
+          **試吓。** 用 `koosolek` 核實會議十點開始。答案：`Koosolek algab kell kümme, eks ole?`。前面講乜都好，`eks ole`
+          都唔變。
+  - subskill_id: useful_detail
+    explanation: 第一次去一棟樓嘅人，淨係有地址可能唔夠。講入口喺邊一面，再講隔籬有乜容易見到嘅嘢。
+    examples:
+      - text: Sissepääs on taga, parkla kõrval.
+        meaning: 意思係「入口喺後面，喺停車場隔籬」。`Sissepääs` 係入口，`taga` 係喺後面。`Kõrval` 係隔籬；佢擺喺名詞 `parkla`，停車場，後面。
+        note: >-
+          **改一改。** `Ees` 係喺前面。`Parkla taga` 係停車場後面：同一個 `taga`，今次前面有名詞。
+
+
+          **試吓。** 用 `jaama`（由 `jaam` 變出嚟）講入口喺前面，喺車站隔籬。答案：`Sissepääs on ees, jaama kõrval`。喺 `kõrval`
+          前面，名詞用呢個形式。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

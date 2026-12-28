@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-english-2026-12-27
+language: macedonian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: You are thinking about a drawing course and want to say so. `Сакам да` is followed by a
+      verb in the I form, because the same person wants and acts. The wish alone does not mean that
+      you have signed up.
+    examples:
+      - text: Сакам да се запишам на курс по цртање.
+        meaning: “I want to sign up for a drawing course.” `Сакам` is I want. `Да се запишам` is to sign up,
+          and `се` belongs to the verb. `На курс` is for a course, and `по цртање` says in what.
+        note: >-
+          **Compare.** `Се запишав на курс по цртање` says that you have signed up. The small word
+          `се` stands before the verb, also at the beginning of a sentence.
+
+
+          **Try it.** Say the same about a photography course, `курс по фотографија`. Answer: `Сакам
+          да се запишам на курс по фотографија`. Only the subject of the course changes.
+  - subskill_id: preferences
+    explanation: Two ways to travel are possible and you like one better. `Повеќе сакам да`, I more like
+      to, names your choice. `Отколку`, than, introduces the other way.
+    examples:
+      - text: Повеќе сакам да одам пеш отколку со автобус.
+        meaning: “I’d rather walk than take the bus.” `Повеќе сакам` is I prefer. `Одам пеш` is I go on
+          foot. `Отколку со автобус` is than by bus, and the verb does not need to be repeated.
+        note: >-
+          **Compare.** `Сакам да одам пеш` says that you like walking or want to walk, and it
+          compares nothing. `Претпочитам` also means I prefer and sounds more formal.
+
+
+          **Try it.** Prefer reading to watching television, with `читам` and `гледам телевизија`.
+          Answer: `Повеќе сакам да читам отколку да гледам телевизија`. The second verb is
+          different, so it is named.
+  - subskill_id: emotions
+    explanation: A piece of work is finished and you like how it turned out. `Задоволна` is pleased,
+      said by a woman, and a man says `задоволен`. The word `сум`, am, follows the first word of the
+      sentence.
+    examples:
+      - text: Многу сум задоволна од резултатот.
+        meaning: “I am very pleased with the result.” A woman is speaking. `Многу` is very, `сум` is I am,
+          and `задоволна` is pleased. `Од резултатот` names what you are pleased with.
+        note: >-
+          **Adapt it.** A man says `Многу сум задоволен од резултатот`. Without `многу` the
+          adjective comes first: `Задоволен сум од резултатот`.
+
+
+          **Try it.** Say that we are very pleased with the result. Answer: `Многу сме задоволни од
+          резултатот`. `Сме` is we are, and `задоволни` is the plural.
+  - subskill_id: opinions
+    explanation: When people talk about the price of a project, you can say that a judgment is yours.
+      `Според мене`, in my opinion, opens the sentence and is followed by a comma. The small `пре-`
+      before an adjective means too.
+    examples:
+      - text: Според мене, овој проект е прескап.
+        meaning: “In my opinion, this project is too expensive.” `Овој проект` is this project. `Скап` is
+          expensive, and `прескап` is too expensive, in one word.
+        note: >-
+          **Compare.** `Проектот чини сто евра` gives a price and no opinion. `Според нас` is in our
+          opinion.
+
+
+          **Try it.** Say the same about this course, `овој курс`. Answer: `Според мене, овој курс е
+          прескап`. The noun changes and the frame stays.
+  - subskill_id: agreement_disagreement
+    explanation: A friend recommends a route and you see it differently. `Не се согласувам` says that
+      you do not agree, and it is the same for men and women. The reason follows after the colon.
+    examples:
+      - text: "Не се согласувам: патот е предолг."
+        meaning: "“I don’t agree: the route is too long.” `Се согласувам` is I agree, and `не` before it
+          says no. `Патот` is the route. `Предолг` is too long, made from `пре-` and `долг`."
+        note: >-
+          **Adapt it.** `Се согласувам со тебе` is I agree with you. `Разбирам` says that you
+          understand and leaves open whether you agree.
+
+
+          **Try it.** Disagree because the route is too steep, `престрмен`. Answer: `Не се
+          согласувам: патот е престрмен`. Keep the opening and change the reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

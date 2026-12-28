@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-cantonese-2026-12-27
+language: estonian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 覺得畫班幾好，可以用 `tahaksin`，我想。佢係 `tahan`，我要，加咗令語氣軟啲嘅 `-ks-`。想做嘅嘢擺喺句尾。呢個願望冇話你已經報咗名。
+    examples:
+      - text: Tahaksin joonistuskursusele minna.
+        meaning: 意思係「我想去上畫班」。`Tahaksin` 係我想，`minna` 係去。`Joonistuskursusele` 係一個長字：`joonistus` 係畫畫，`kursus`
+          係課程，`-le` 係去。
+        note: >-
+          **比較。** `Tahan joonistuskursusele minna` 語氣堅定啲：我要去。`Registreerusin joonistuskursusele`
+          係話你已經報咗名。
+
+
+          **試吓。** 用 `fotokursus` 講想去上攝影班。答案：`Tahaksin fotokursusele minna`。課程要加 `-le`。
+  - subskill_id: preferences
+    explanation: 兩個方法都去到，但你鍾意其中一個多啲。`Pigem` 係寧願，`kui` 係過於。愛沙尼亞文講「搭巴士」只用一個字：喺巴士後面加 `-ga`，用。
+    examples:
+      - text: Ma lähen pigem jala kui bussiga.
+        meaning: 意思係「我寧願行路，多過搭巴士」。`Ma lähen` 係我去，`pigem` 係寧願，`jala` 係行路。`Kui bussiga` 係多過搭巴士。
+        note: >-
+          **比較。** `Mulle meeldib jalutada` 只講你鍾意行路。`Ma lähen pigem bussiga` 就揀巴士。
+
+
+          **試吓。** 用 `rongiga` 同 `autoga` 講寧願搭火車多過揸車。答案：`Ma lähen pigem rongiga kui autoga`。兩個都加
+          `-ga`。
+  - subskill_id: emotions
+    explanation: 完成一件嘢，可以講結果令你有咩感受。愛沙尼亞文唔係講「我開心」，而係講「我有好心情」：`mul on hea meel`。關於乜嘢，就擺喺 `üle` 前面。
+    examples:
+      - text: Mul on hea meel tulemuse üle.
+        meaning: 意思係「我對個結果好開心」。`Mul on` 係我有。`Hea meel` 係開心，逐字係好心情。`Tulemuse üle` 係對個結果，由 `tulemus` 變出嚟。
+        note: |-
+          **改一改。** `Meil on hea meel tulemuse üle` 講我哋：只將 `mul` 換成 `meil`。`Ma olen kurb` 係我好難過。
+
+          **試吓。** 用 `kirja`（由 `kiri` 變出嚟）講你收到封信好開心。答案：`Mul on hea meel kirja üle`。`Üle` 保持喺名詞後面。
+  - subskill_id: opinions
+    explanation: 講一個計劃要幾多錢嗰陣，可以講明係你自己嘅睇法。`Minu meelest` 係我認為。跟住就係動詞：愛沙尼亞文陳述句嘅動詞鍾意排第二，唔理邊樣嘢排第一。
+    examples:
+      - text: Minu meelest on see plaan liiga kallis.
+        meaning: 意思係「我認為呢個計劃太貴」。`Minu meelest` 係我認為。`On` 係「係」，`see plaan` 係呢個計劃，`liiga kallis` 係太貴。
+        note: |-
+          **比較。** `Plaan maksab sada eurot` 只報價錢，冇判斷。`Meie meelest` 係我哋認為，`sinu meelest` 係你認為。
+
+          **試吓。** 用 `kursus` 講你覺得課程太貴。答案：`Minu meelest on see kursus liiga kallis`。`On` 保持排第二。
+  - subskill_id: agreement_disagreement
+    explanation: 有人推薦一條路，你可能有第二個睇法，可以講埋原因。`Nõus olema` 係同意，逐字係「處於同意」。講埋原因就唔會咁硬。
+    examples:
+      - text: "Ma ei ole nõus: see tee on liiga pikk."
+        meaning: 意思係「我唔同意：呢條路太長」。`Ma ei ole` 係我唔係，`nõus` 係同意嘅狀態。`See tee` 係呢條路，`liiga pikk` 係太長。
+        note: |-
+          **改一改。** `Ma olen sinuga nõus` 係我同意你：`sinuga` 係同你。`Ma saan aru` 只係話你明，冇話同意。
+
+          **試吓。** 用 `järsk` 講因為條路太斜所以唔同意。答案：`Ma ei ole nõus: see tee on liiga järsk`。只換原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_tables2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

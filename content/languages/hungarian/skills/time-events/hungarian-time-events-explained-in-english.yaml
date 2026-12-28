@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-english-2026-12-27
+language: hungarian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Somebody asks what you are doing. Hungarian has one present and no special form like “I
+      am doing”. `Éppen`, just now, says that it is happening at this moment.
+    examples:
+      - text: Éppen pakolom a szerszámokat.
+        meaning: “I’m putting the tools away right now.” `Éppen` is right now. `Pakolom` is I put away, in
+          the form for a definite object, because `a szerszámokat` are certain tools.
+        note: >-
+          **Compare.** `Minden este elpakolom a szerszámokat` tells about every evening. The `el-`
+          says that the tools really end up put away.
+
+
+          **Try it.** Say that we are putting the tools away right now. Answer: `Éppen pakoljuk a
+          szerszámokat`. `Pakolom` becomes `pakoljuk`.
+  - subskill_id: past_events
+    explanation: After shopping for a painting class, you can say what you bought. Hungarian has one
+      past tense, made with `-t` or `-tt` before the ending for the person. It covers both I bought
+      and I have bought.
+    examples:
+      - text: Tegnap vettem két ecsetet.
+        meaning: “Yesterday I bought two paintbrushes.” `Tegnap` is yesterday. `Vettem` is I bought, from
+          `venni`, to buy. `Két ecsetet` is two brushes, with the noun in the singular after the
+          number.
+        note: >-
+          **Adapt it.** `Tegnap vettünk két ecsetet` is about us. `Megvettem az ecseteket` is about
+          certain brushes that you had meant to buy: now you have them.
+
+
+          **Try it.** Say that you bought one paintbrush yesterday with `egy`. Answer: `Tegnap
+          vettem egy ecsetet`. Only the number changes.
+  - subskill_id: future_events
+    explanation: A timetable tells about something that is still to come. With a word like `holnap`,
+      tomorrow, the present is enough in Hungarian.
+    examples:
+      - text: Holnap kilenckor kezdődik a tanfolyam.
+        meaning: “Tomorrow the course starts at nine.” `Holnap` is tomorrow and `kilenckor` is at nine.
+          `Kezdődik` is starts, in the present. The time stands right before the verb, because it is
+          the news.
+        note: >-
+          **Compare.** `A tanfolyam holnap fog kezdődni` uses `fog`, will, and puts weight on
+          tomorrow. Only the verb for be has a future of its own: `Holnap itthon leszek`, tomorrow I
+          will be at home.
+
+
+          **Try it.** Say that tomorrow the course starts at ten. Answer: `Holnap tízkor kezdődik a
+          tanfolyam`. The present stays.
+  - subskill_id: duration_frequency
+    explanation: How long have you worked here? If you still do, Hungarian uses the present. The time
+      takes an ending, here `-ja`, which says that it has lasted until now.
+    examples:
+      - text: Hat hónapja dolgozom itt.
+        meaning: “I have been working here for six months.” `Hat` is six and `hónapja` is months, counted up
+          to now. `Dolgozom` is I work, in the present, and `itt` is here.
+        note: >-
+          **Compare.** `Hat hónapig dolgoztam itt` is over: I worked here for six months. `Minden
+          pénteken itt dolgozom` says how often: every Friday.
+
+
+          **Try it.** Say that you started here two months ago and still work here with `két`.
+          Answer: `Két hónapja dolgozom itt`. The noun stays in the singular after the number.
+  - subskill_id: event_sequence
+    explanation: Getting a table ready has an order. `Először` is first and `aztán` is then. Both verbs
+      say we by their ending, so the two sentences tell everybody what to do together.
+    examples:
+      - text: Először letöröljük az asztalt, aztán kitesszük a tányérokat.
+        meaning: “First we wipe the table, then we put out the plates.” `Letöröljük` is we wipe it and
+          `kitesszük` is we put them out. `Az asztalt` and `a tányérokat` are what it is done to, so
+          both end in `-t`.
+        note: >-
+          **Compare.** `Először kitesszük a tányérokat, aztán letöröljük az asztalt` turns the order
+          around. `Ezért` is that is why; `aztán` only says what comes next.
+
+
+          **Try it.** After wiping the table, put out the glasses with `a poharakat`. Answer:
+          `Először letöröljük az asztalt, aztán kitesszük a poharakat`. Only the last thing changes.
+  - subskill_id: event_phase
+    explanation: Is the door painted, or are you still at it? Hungarian shows the difference with a
+      prefix. `Lefestettem` has `le-` and says that the work is done; the bare `festem` says that it
+      is going on.
+    examples:
+      - text: Lefestettem az ajtót.
+        meaning: “I have painted the door.” `Le-` makes the painting complete, `festettem` is I painted it,
+          and `az ajtót` is the door. The door is finished.
+        note: >-
+          **Compare.** `Festettem az ajtót` says that you were painting the door and leaves open
+          whether it is finished. `Kész vagyok` is I am done.
+
+
+          **Try it.** Say that you have painted the window with `az ablak`. Answer: `Lefestettem az
+          ablakot`. Keep `le-`, because the work is done.
+      - text: Még festem az ajtót.
+        meaning: “I’m still painting the door.” `Még` is still. `Festem` has no prefix and is in the
+          present, so the work is going on.
+        note: >-
+          **Adapt it.** `Még festjük az ajtót` is about us; only the end of the verb changes.
+
+
+          **Try it.** Say that she is still painting the door. Answer: `Még festi az ajtót`. The
+          ending `-i` is he or she, with a definite object.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a1grammar2026
+    - magyarok_hu_a2grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

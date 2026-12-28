@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: hungarian-skills-2026-12-27
+language: hungarian
+skill_id: information_exchange
+guidance: "Assess information questions, relevant answers, checking a proposition and helpful
+  precision. Hány órakor kezdődik a tanfolyam? asks for an unknown time; a tanfolyam kilenckor
+  kezdődik, ugye? checks a proposed time. Hungarian questions need no auxiliary, and a yes-or-no
+  question can have exactly the words of the statement, so its function comes from the exchange and
+  the question mark together. The question word normally stands right before the verb; another order
+  is not wrong as long as the missing piece is clear. In an ordinary exchange, becsuknád az ablakot?
+  primarily requests action rather than missing information. A copied hány órakor with no
+  intelligible information need is absent. Kilenckor after a question about the start time can
+  answer contextually without a full clause. Short answers need their actual question: do not infer
+  a time or place from an isolated igen. A bejárat hátul van, a parkoló mellett supplies useful
+  detail when someone needs the entrance; verbosity alone is not precision. Mit értesz azon, hogy
+  ideiglenes? can repair understanding of the partner's word rather than check a fact."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - magyarok_hu_a1grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

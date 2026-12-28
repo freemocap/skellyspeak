@@ -1,0 +1,157 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: estonian
+  name: Estonian
+  native_name: Eesti keel
+  family: uralic
+  review: needs_review
+integrations:
+  language_tag: et
+  transcription: et
+definitions:
+  orthographies:
+    standard-estonian:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Estonian spelling with õ, ä, ö and ü as letters of their own; õ and ö are
+            different vowels, and none of the four is replaced by o, a or u. Keep š and ž in
+            loanwords. Write long vowels double, as in saar, and set quotations in „…“. Preserve
+            quoted source spelling exactly.
+          sources:
+            - eki_et_handbook2026
+        - scope: explanation_writing
+          text: Use standard Estonian spelling with õ, ä, ö and ü as letters of their own; õ and ö are
+            different vowels, and none of the four is replaced by o, a or u. Keep š and ž in
+            loanwords. Write long vowels double, as in saar, and set quotations in „…“. Preserve
+            quoted source spelling exactly.
+          sources:
+            - eki_et_handbook2026
+  romanization_schemes: {}
+defaults:
+  variety: estonian-estonia
+  orthography:
+    local: standard-estonian
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: estonian-estonia
+    name: Estonia
+    description: Contemporary Estonian in Estonia, using standard written Estonian without prescribing
+      one regional accent.
+    review: needs_review
+    sources:
+      - eki_et_handbook2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Distinguish standard written Estonian from regional and informal usage. The third degree of
+      length is mostly not shown in writing, so do not infer a pronunciation error from spelling
+      alone.
+    sources:
+      - eki_et_tables2026
+conversation:
+  greeting:
+    text: tere
+    romanizations: {}
+  default_partner:
+    name: Maarja
+    romanizedName: null
+    age: 31
+    location: Viljandi, Estonia
+    occupation: Weaves and mends blankets at a cooperative workshop
+    background: Grew up on Hiiumaa and studied textiles in Viljandi. Rents half of a wooden house, and a
+      loom fills most of it.
+    currentSituation: Finishing a striped blanket for a wedding and getting her bicycle ready for a trip
+      along the coast.
+    interests:
+      - folk dancing
+      - swimming in bog lakes
+    opinions:
+      - A mended blanket is warmer than a new one.
+      - Every village should have a swing.
+    interestingFacts:
+      - Knows from the stripes of a skirt which parish it comes from.
+      - Once rowed to a neighboring island for a birthday cake.
+    favoriteBooks:
+      - Kevade — Oskar Luts
+      - Mees, kes teadis ussisõnu — Andrus Kivirähk
+    favoriteMovies:
+      - Kevade (1969)
+      - Mandariinid (2013)
+    manner: Friendly and direct. Asks short questions and listens to the whole answer.
+    quirks:
+      - Counts threads under her breath.
+      - Dries mushrooms on the loom.
+    vibe:
+      - 🧶
+      - 🚲
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Jah.
+      - Ei.
+      - Vett, palun.
+      - Ma olen siin.
+      - Siin on palav.
+      - Mul on kõht tühi.
+      - Mis see on?
+      - Ma ei tea.
+    beginner:
+      - Ma olen arst.
+      - Tuba on vaikne.
+      - Mul on jalgratas.
+      - See on minu õde.
+      - Meil on vaja kolme tooli.
+      - Palun mulle natuke vett.
+      - Ma töötan siin.
+      - Ma loen raamatut.
+    intermediate:
+      - Ma tulin eile.
+      - Vihma sadas, kui me teele asusime.
+      - Ma lähen homme.
+      - Me jõuame esmaspäeval kohale.
+      - Mulle meeldib süüa teha.
+      - Ma sooviksin kohvi.
+      - Ma oskan ujuda.
+      - Ma pean minema.
+    advanced:
+      - Kui ma oleksin teadnud, et koosolek nii kaua kestab, oleksin varem koju läinud.
+      - Kõige rohkem teeb mulle muret see, kuidas otsus mõjutab neid, kellelt midagi ei küsitud.
+      - Kuigi ettepanek tundub paljulubav, tasuks selle võimalikud tagajärjed hoolikalt läbi mõelda.
+      - Pigem lükkaksin reisi edasi, kui teeksin rutaka otsuse.
+      - Mida rohkem ma aruannet loen, seda vähem veenavad mind selle järeldused.
+      - Projekti õnnestumine sõltub eelkõige sellest, kuidas me vastutuse omavahel ära jagame.
+      - Ma ei ole selle mõtte vastu, ma lihtsalt ei ole kindel, kas praegu on õige aeg.
+      - Selleks ajaks, kui me mõistsime, mis oli juhtunud, oli olukorda juba raske parandada.
+    social:
+      - Tere!
+      - Tere hommikust!
+      - Tere päevast!
+      - Tere õhtust!
+      - Kuidas läheb?
+      - Hästi, aitäh.
+      - Mis su nimi on?
+      - Meeldiv tutvuda.
+      - Suur aitäh.
+      - Pole tänu väärt.
+      - Vabandust.
+      - Mul on kahju.
+      - Head aega!
+      - Ilusat päeva!
+    idiomatic:
+      - Kivi kotti!
+      - Kus suitsu, seal tuld.
+      - Tasa sõuad, kaugele jõuad.
+      - Hommik on õhtust targem.
+      - Oma silm on kuningas.
+      - Hirmul on suured silmad.
+      - See on puder ja kapsad.
+      - Rääkimine hõbe, vaikimine kuld.
+  varieties: {}

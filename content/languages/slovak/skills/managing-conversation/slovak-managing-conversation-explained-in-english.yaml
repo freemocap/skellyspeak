@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-english-2026-12-27
+language: slovak
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: When you have to leave, say so and add a farewell. `Vidíme sa zajtra` means we see each
+      other tomorrow, so it also says when you will meet again. The two short sentences close the
+      talk without a long explanation.
+    examples:
+      - text: Už musím ísť. Vidíme sa zajtra!
+        meaning: "“I have to go. See you tomorrow!” `Musím ísť` is I have to go, and `už`, already, says
+          that it is time now. `Vidíme sa` is we see each other: `sa` makes it mutual."
+        note: >-
+          **Compare.** `Tak zatiaľ` is see you, without a day. `Ahoj` is used among people who know
+          each other, both as hello and as bye. `Dovidenia` is the polite goodbye.
+
+
+          **Try it.** Leave without naming a day. One answer: `Už musím ísť. Tak zatiaľ!`. The
+          reason stays and the farewell changes.
+  - subskill_id: acknowledging
+    explanation: Somebody has explained a difference to you, and now it is clear. `Chápem` means I
+      understand or I get it. `Teraz už`, now at last, says that it was not clear before. It leaves
+      open whether you share the other person’s view.
+    examples:
+      - text: Teraz už ten rozdiel chápem.
+        meaning: “Now I understand the difference.” `Teraz` is now and `už` is already. `Ten rozdiel` is the
+          difference that was explained, and `chápem` comes last because it carries the news.
+        note: >-
+          **Compare.** `Nechápem ten rozdiel` says that you do not understand it. `Rozumiem` also
+          means I understand, and after it the thing takes another ending: `Rozumiem tomu`, I
+          understand that. `Súhlasím` means that you agree.
+
+
+          **Try it.** Say that you now understand the rule, `to pravidlo`. Answer: `Teraz už to
+          pravidlo chápem`. Only the thing changes.
+  - subskill_id: clarification
+    explanation: Somebody calls an arrangement temporary and you are not sure what that is supposed to
+      mean. `Čo myslíš tým` asks what the person means by it, and the word itself follows in
+      quotation marks.
+    examples:
+      - text: Čo myslíš tým „dočasne“?
+        meaning: "“What do you mean by ‘temporarily’?” `Čo` is what, `myslíš` is you think or mean, and
+          `tým` is by that. `Dočasne` is temporarily. Slovak quotation marks open at the bottom and
+          close at the top: „…“."
+        note: >-
+          **Compare.** `Môžeš to zopakovať?` asks to hear it again, which does not always make it
+          clearer. `Čo to znamená?` asks what a word means. The polite form is `Čo tým myslíte?`.
+
+
+          **Try it.** Ask what the other person means by ‘optionally’, `nepovinne`. Answer: `Čo
+          myslíš tým „nepovinne“?`. Only the quoted word changes.
+  - subskill_id: rephrasing
+    explanation: An explanation about a booking was confusing. `Inými slovami`, in other words,
+      announces that you say the same thing again, more simply. The sentence after it has to bring
+      the new wording.
+    examples:
+      - text: Inými slovami, musíme to potvrdiť, skôr ako to zarezervujeme.
+        meaning: "“In other words, we have to confirm it before we book it.” `Musíme to potvrdiť` is we have
+          to confirm it. `Skôr ako` is before, word for word “sooner than”, and a comma stands in
+          front of it. `Zarezervujeme` is we book: the verb looks forward by itself."
+        note: >-
+          **Compare.** `Najprv rezervujeme, potom potvrdíme` turns the order round. A good rewording
+          keeps the message and makes it easier to follow.
+
+
+          **Try it.** Make clear that paying comes before booking, with `zaplatiť`. Answer: `Inými
+          slovami, musíme zaplatiť, skôr ako to zarezervujeme`. The required action changes and the
+          order stays.
+  - subskill_id: correcting_misunderstanding
+    explanation: The other person thinks of the car park, but you were talking about the yard. `Myslela
+      som`, I meant, looks back. A woman says it this way; a man says `Myslel som`. Name the right
+      place first and then the wrong one.
+    examples:
+      - text: Myslela som dvor, nie parkovisko.
+        meaning: “I meant the yard, not the car park.” `Myslela` is the past of `myslieť`, to think or mean,
+          and `som` adds I. `Dvor` is the yard. `Nie parkovisko` rules out the car park; here “not”
+          is a word of its own.
+        note: >-
+          **Compare.** `Myslím dvor` says what you mean now. A bare `Nie` rejects the mistake and
+          leaves the right place open.
+
+
+          **Try it.** A man meant the garden, `záhrada`, and the other person understood the yard.
+          Answer: `Myslel som záhradu, nie dvor`. `Záhrada` becomes `záhradu` as the object.
+  - subskill_id: turns_topics
+    explanation: In a discussion you want to add something about the price. `Môžem niečo dodať` asks the
+      others to let you speak. When you name the topic, they know how it fits in.
+    examples:
+      - text: Môžem niečo dodať k cene?
+        meaning: "“May I add something about the price?” `Môžem` is may I, `niečo` is something, and `dodať`
+          is to add. `K cene` is to the price: `cena` becomes `cene` after `k`."
+        note: >-
+          **Adapt it.** `Môžem niečo dodať k programu?` changes the topic to the programme. The
+          question only asks for your turn: what you think comes in the next sentence.
+
+
+          **Try it.** Ask to add something about the course, `kurz`. In front of a word with k, `k`
+          becomes `ku`. Answer: `Môžem niečo dodať ku kurzu?`. The topic changes its ending too.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_pronouns2026
+    - juls_sk_spelling2026
+    - slovake_sk_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

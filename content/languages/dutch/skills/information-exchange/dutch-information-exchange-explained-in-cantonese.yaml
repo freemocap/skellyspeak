@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-cantonese-2026-12-27
+language: dutch
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 打算去上堂，幾點開始就係要問嘅資料。`hoe laat` 逐個字係「幾遲」，用嚟問幾點。動詞即刻跟住，主語喺後面，唔使好似英文咁加 do。
+    examples:
+      - text: Hoe laat begint de cursus morgen?
+        meaning: 意思係「聽日個課程幾點開始？」`Hoe laat` 問鐘點。`Begint` 係開始，`de cursus` 講活動，`morgen` 講日子。疑問詞佔咗第一位，所以動詞行先過
+          `de cursus`。
+        note: |-
+          **比較。** `Waar begint de cursus?` 問喺邊。`Wanneer begint de cursus?` 問幾時，範圍闊啲，可以答日期。
+
+          **試吓。** 用 `de vergadering` 問會議幾點開始。答案：`Hoe laat begint de vergadering?`。換活動，次序唔變。
+  - subskill_id: answering_information
+    explanation: 人哋問幾點開始，答一個時間短語就得，唔使重複成件事。荷蘭文喺鐘點前面加 `om`。之前條問題已經講咗乜嘢同邊日。
+    examples:
+      - text: Om negen uur.
+        meaning: 意思係「九點」。`Om` 擺喺鐘點前面；`negen` 係九，`uur` 係點鐘。聽完 `Hoe laat begint de cursus?`，對方就明白課程九點開始。
+        note: |-
+          **改一改。** `Om tien uur` 係十點。半點鐘要小心：`om half tien` 係九點半，因為荷蘭文係數住去下一個鐘頭。
+
+          **試吓。** 用 `half negen` 答八點半。答案：`Om half negen`。`Half` 嗰句唔使講 `uur`。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，可以請人確認。陳述後面加 `toch`，就係提出資料，等對方同意或者更正。字序同陳述句一樣。
+    examples:
+      - text: De cursus begint om negen uur, toch?
+        meaning: 意思係「課程九點開始，係咪？」`De cursus begint om negen uur` 講你預期嘅時間。`Toch` 喺呢度係「係咪」，請對方確認或者講另一個時間。
+        note: >-
+          **比較。** `Hoe laat begint de cursus?` 冇提出時間。`Nee, om tien uur` 直接更正。輕鬆傾偈嗰陣，句尾嘅 `hè?` 同
+          `toch?` 作用一樣。
+
+
+          **試吓。** 確認會議十點開始。答案：`De vergadering begint om tien uur, toch?`。先講資料，`toch` 擺最後。
+  - subskill_id: useful_detail
+    explanation: 第一次去一座樓，淨係有地址未必夠。講入口喺邊一面，再加隔籬嘅地標，人哋先搵到啱嘅門口。兩個地方短語可以一個跟一個。
+    examples:
+      - text: De ingang is aan de achterkant, naast de parkeerplaats.
+        meaning: 意思係「入口喺後面，喺停車場隔籬」。`De ingang` 係入口。`Aan de achterkant` 講喺後面，`naast de parkeerplaats`
+          提供地標。`Naast` 已經係「喺隔籬」，唔使再加其他字。
+        note: |-
+          **改一改。** `Naast het station` 將地標換成車站，`station` 係 `het` 類名詞。答長啲要每樣資料都幫到手搵入口先有用。
+
+          **試吓。** 用 `tegenover` 講入口喺車站對面。答案：`De ingang is tegenover het station`。位置詞擺喺地標前面。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching in Cantonese with original examples and practice, informed by
+    the cited sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

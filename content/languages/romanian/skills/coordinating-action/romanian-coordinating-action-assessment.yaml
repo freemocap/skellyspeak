@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: romanian-skills-2026-12-27
+language: romanian
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and changes to shared plans. Poți să închizi fereastra, te rog? asks for an action and
+  does not test an ability. Poți să închide fereastra fails as this request, because the verb after
+  să needs the form for tu; a plain infinitive after a putea, as in poți închide fereastra, is
+  correct too. Vrei să vii la atelier cu noi? can invite; am putea să facem o pauză and hai să facem
+  o pauză propose. Aduc eu pensulele takes a task on when a group is sharing out work, although the
+  verb is present. A forecast for tomorrow promises nothing. Cu plăcere can accept an invitation;
+  after thanks it only means you are welcome. Mulțumesc alone may acknowledge without accepting.
+  Putem să mutăm întâlnirea pe sâmbătă? renegotiates only when another day was planned. Accept
+  imperatives, questions and conditionals that suit the relationship; tu and dumneavoastră are both
+  possible. Do not invent a commitment where no plan is being made.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_morphology2026
+    - dexonline_ro_questions2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

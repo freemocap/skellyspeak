@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: romanian-skills-2026-12-27
+language: romanian
+skill_id: reasons_connections
+guidance: "Assess reasons, results, conditions, contrast and support for a claim. Iau autobuzul
+  pentru că plouă gives a reason; pentru că copied from a list gives none. De ce asks why and never
+  means because, so a question with de ce states no reason. Podul e închis, așa că mergem pe alt
+  drum gives a consequence and not just what comes next. Dacă plouă mâine, amânăm plimbarea sets an
+  open condition; Romanian also allows a future form after dacă, as in dacă o să plouă, so do not
+  import a restriction from another language. Drumul e mai scurt, dar e abrupt contrasts two facts.
+  Atelierul acesta e de încredere: lucrările sunt mereu gata la timp supports a judgement with
+  experience and does not prove it beyond doubt. After De ce iei autobuzul?, Plouă can give the
+  reason in context. Distinguish dacă as whether in nu știu dacă from dacă as if. A connector
+  between unrelated statements is not a successful connection; look at the relationship that is
+  conveyed."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - dexonline_ro_comma2026
+    - dexonline_ro_questions2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

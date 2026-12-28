@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: estonian-skills-2026-12-27
+language: estonian
+skill_id: information_exchange
+guidance: "Assess information questions, relevant answers, checking a proposition and helpful
+  precision. Mis kell kursus algab? asks for an unknown time; kursus algab kell üheksa, eks ole?
+  checks a proposed time. A yes-or-no question opens with kas or puts the verb first, as in algab
+  kursus kell üheksa?; in speech the melody alone can do it. In an ordinary exchange, kas sa
+  paneksid akna kinni? primarily requests action rather than missing information. A copied mis kell
+  with no intelligible information need is absent. Kell üheksa after a question about the start time
+  can answer contextually without a full clause. Short answers need their actual question: do not
+  infer a time or place from an isolated jah. Sissepääs on taga, parkla kõrval supplies useful
+  detail when someone needs the entrance; verbosity alone is not precision. Mida sa mõtled sõnaga
+  ajutine? can repair understanding of the partner's word rather than check a fact. A confirmation
+  question is direct when it clearly presents the proposition being checked; question punctuation
+  alone does not establish the intended function."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - eki_et_handbook2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

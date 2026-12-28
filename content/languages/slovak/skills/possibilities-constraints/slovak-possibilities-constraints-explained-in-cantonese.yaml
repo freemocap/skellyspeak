@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-cantonese-2026-12-27
+language: slovak
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 個轆要整，有人想知你識唔識。`viem` 係我知道、我識，後面用動詞原形講技能。佢講學識嘅嘢，冇講今日有冇工具或者時間。
+    examples:
+      - text: Viem opraviť koleso.
+        meaning: 意思係「我識整轆」。`Viem` 講你識，`opraviť` 係整，`koleso` 係轆。兩個動詞之間唔使加字。
+        note: >-
+          **比較。** `Dnes môžem opraviť koleso` 係今日做得到。`Neviem opraviť koleso` 係唔識。
+
+
+          **試吓。** 講佢（女）識整轆。答案：`Vie opraviť koleso`。`Vie` 男女都啱用；唔清楚講邊個先至加 `ona`。
+  - subskill_id: permission
+    explanation: 將個袋放喺人哋間房之前，要問一聲。`môžem` 用喺問句，係問你自己可唔可以做。動作用原形跟住。
+    examples:
+      - text: Môžem si tu nechať tašku?
+        meaning: 意思係「我可唔可以將個袋放喺度？」`Môžem` 係我可唔可以，`nechať` 係留低，`tu` 係呢度，`tašku` 係個袋，來自 `taška`。`Si`
+          講係為自己，所以唔使講「我嘅」。
+        note: >-
+          **比較。** `Môžeš tu nechať tašku?` 係請對方留低個袋。`Smiem si tu nechať tašku?` 係正式啲嘅問准。
+
+
+          **試吓。** 用 `kabát` 問可唔可以將外套放喺度。答案：`Môžem si tu nechať kabát?`。呢個詞做賓語唔變。
+  - subskill_id: obligation
+    explanation: 喺入口，個個都要出示門票。`musíme` 係我哋一定要，動作用原形跟住。句子講規則，情境話你知係邊個定嘅。
+    examples:
+      - text: Musíme ukázať lístky pri vchode.
+        meaning: 意思係「我哋要喺入口出示門票」。`Musíme` 係我哋一定要，`ukázať` 係出示，`lístky` 係門票。`Pri vchode` 係喺入口，來自 `vchod`。
+        note: >-
+          **比較。** `Musím ukázať lístok` 講我同一張門票。`Nemusíme ukazovať lístky` 係唔使出示。`Nesmieme`
+          就唔同：係我哋唔准。
+
+
+          **試吓。** 講我哋要出示證件 `doklad`。答案：`Musíme ukázať doklad`。一份證件，人仍然係我哋。
+  - subskill_id: possibility
+    explanation: 你諗緊去一間舖，佢可能仲開住。`možno` 係可能，放喺句首，標明係估計。動詞 `je` 緊跟喺後面。
+    examples:
+      - text: Možno je obchod ešte otvorený.
+        meaning: 意思係「可能間舖仲開住」。`Možno` 係可能，`obchod` 係間舖，`ešte` 係仲，`otvorený` 係開住，用陽性詞尾。
+        note: >-
+          **比較。** 冇咗 `možno` 就係肯定陳述：`Obchod je ešte otvorený`。`Obchod je už zatvorený` 係已經閂咗。
+
+
+          **試吓。** 用 `lekáreň` 講藥房可能仲開住。答案：`Možno je lekáreň ešte otvorená`。藥房係陰性，所以 `otvorená` 以
+          `-á` 收尾。
+  - subskill_id: certainty
+    explanation: 你講唔到間舖開唔開。`neviem` 係我唔知，`či` 引出唔知嘅內容。咁講唔等於話間舖閂咗。
+    examples:
+      - text: Neviem, či je obchod otvorený.
+        meaning: 意思係「我唔知間舖開唔開」。`Neviem` 係我唔知，一個字講晒。`Či` 係「係咪」，前面有逗號，`je` 緊跟喺後面。
+        note: >-
+          **比較。** `Ak je obchod otvorený, pôjdeme dnu` 係條件：如果開就入去。同中文嘅「係咪」同「如果」一樣，斯洛伐克文分開 `či` 同
+          `ak`。`Viem, že je obchod otvorený` 係你知道。
+
+
+          **試吓。** 你唔知課程係咪九點開始。答案：`Neviem, či kurz začína o deviatej`。換 `či` 後面嘅問題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_verbs2026
+    - juls_sk_spelling2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

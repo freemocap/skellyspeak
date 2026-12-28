@@ -1,0 +1,159 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: polish
+  name: Polish
+  native_name: Polski
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: pl
+  transcription: pl
+definitions:
+  orthographies:
+    standard-polish:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Polish spelling with all nine marked letters, ą, ć, ę, ł, ń, ó, ś, ź and ż, which
+            are letters of their own and never optional. Put a comma before a subordinate clause, as
+            before że, żeby, bo and jeśli. Preserve quoted source spelling exactly.
+          sources:
+            - swan_pl_grammar2026
+            - pwn_pl_commas2026
+        - scope: explanation_writing
+          text: Use standard Polish spelling with all nine marked letters, ą, ć, ę, ł, ń, ó, ś, ź and ż, which
+            are letters of their own and never optional. Put a comma before a subordinate clause, as
+            before że, żeby, bo and jeśli. Preserve quoted source spelling exactly.
+          sources:
+            - swan_pl_grammar2026
+            - pwn_pl_commas2026
+  romanization_schemes: {}
+defaults:
+  variety: polish-poland
+  orthography:
+    local: standard-polish
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: polish-poland
+    name: Poland
+    description: Contemporary Polish in Poland, with standard spelling and everyday conversation; no
+      single regional accent is prescribed.
+    review: needs_review
+    sources:
+      - swan_pl_grammar2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Past and conditional forms show whether a man or a woman speaks, as in kupiłem and kupiłam. Do
+      not mark either as wrong unless the exchange shows who is speaking. Distinguish standard
+      written Polish from regional and colloquial usage, and do not infer a pronunciation error from
+      spelling alone.
+    sources:
+      - swan_pl_grammar2026
+conversation:
+  greeting:
+    text: cześć
+    romanizations: {}
+  default_partner:
+    name: Marta
+    romanizedName: null
+    age: 41
+    location: Poznań, Poland
+    occupation: Repairs old radios in a small shop
+    background: Grew up in a village near Gniezno and learned soldering from her grandfather. Lives with
+      her teenage son.
+    currentSituation: Restoring a radio from the 1960s for a neighbour and looking for one missing knob.
+    interests:
+      - short-wave radio
+      - picking mushrooms
+    opinions:
+      - A thing that can be opened can usually be repaired.
+      - Breakfast is better without a screen.
+    interestingFacts:
+      - Keeps a list of every radio station she has heard at night.
+      - Learned to sail on a lake where her aunt rents out boats.
+    favoriteBooks:
+      - Cyberiada — Stanisław Lem
+      - Prawiek i inne czasy — Olga Tokarczuk
+    favoriteMovies:
+      - Rejs (1970)
+      - Perfect Days (2023)
+    manner: Calm and direct. Asks short questions and waits for the whole answer.
+    quirks:
+      - Keeps screws in old jam jars.
+      - Writes shopping lists on the back of receipts.
+    vibe:
+      - 📻
+      - 🍄
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Tak.
+      - Nie.
+      - Poproszę wodę.
+      - Jestem tutaj.
+      - Jest gorąco.
+      - Chce mi się jeść.
+      - Co to jest?
+      - Nie wiem.
+    beginner:
+      - Ona jest lekarką.
+      - Ten pokój jest cichy.
+      - Mam rower.
+      - To moja siostra.
+      - Potrzebujemy trzech krzeseł.
+      - Mam mało czasu.
+      - Pracuję tutaj.
+      - Teraz czytam.
+    intermediate:
+      - Wczoraj czytałam cały wieczór.
+      - Przeczytałam tę książkę.
+      - Jutro będę pracować.
+      - Przeczytam ten list jutro.
+      - Lubię gotować.
+      - Chcę iść do domu.
+      - Umiem pływać.
+      - Muszę już iść.
+    advanced:
+      - Gdybym wiedziała, że zebranie potrwa tak długo, wróciłabym do domu wcześniej.
+      - Najbardziej martwi mnie to, jak ta decyzja wpłynie na ludzi, których nikt nie zapytał o
+        zdanie.
+      - Chociaż propozycja brzmi obiecująco, warto najpierw zastanowić się nad jej skutkami.
+      - Wolałabym, żebyśmy przełożyli wyjazd, niż żebyśmy podjęli pochopną decyzję.
+      - Im dłużej czytam ten raport, tym mniej przekonują mnie jego wnioski.
+      - Powodzenie projektu będzie zależało przede wszystkim od tego, jak podzielimy się obowiązkami.
+      - Nie chodzi o to, że jestem przeciwna temu pomysłowi; po prostu nie jestem pewna, czy to
+        dobry moment.
+      - Kiedy zrozumieliśmy, co się stało, trudno już było cokolwiek naprawić.
+    social:
+      - Cześć!
+      - Dzień dobry!
+      - Dobry wieczór!
+      - Co słychać?
+      - Dobrze, dziękuję.
+      - Jak masz na imię?
+      - Miło mi.
+      - Bardzo dziękuję.
+      - Nie ma za co.
+      - Przepraszam.
+      - Smacznego!
+      - Do widzenia!
+      - Do zobaczenia!
+      - Miłego dnia!
+    idiomatic:
+      - Trzymam kciuki!
+      - To bułka z masłem.
+      - Nie mój cyrk, nie moje małpy.
+      - Co ma piernik do wiatraka?
+      - Nie chwal dnia przed zachodem słońca.
+      - Mam to na końcu języka.
+      - Nie rób z igły wideł.
+      - Kuj żelazo, póki gorące.
+  varieties: {}

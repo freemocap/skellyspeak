@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-cantonese-2026-12-27
+language: romanian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 你要走，想友善咁結束傾偈。講你要走，再加句道別。`Pe mâine` 已經望住聽日。
+    examples:
+      - text: Trebuie să plec. Pe mâine!
+        meaning: 意思係「我要走喇。聽日見！」`Trebuie` 係有必要，邊個都用同一個形式。`Să plec` 先講到邊個走：`plec` 係我走。`Pe mâine` 係固定講法，即係聽日見。
+        note: |-
+          **比較。** `Pe curând` 係遲啲見，冇講邊日。`La revedere` 係平時嘅再見，`Bună` 就係見面打招呼。
+
+          **試吓。** 唔講日子咁道別。一個答案：`Trebuie să plec. Pe curând!`。原因照講，道別唔定日子。
+  - subskill_id: acknowledging
+    explanation: 有人同你解釋咗個分別。`Acum înțeleg` 話你而家明喇。佢表示你有聽入耳，但冇話你同唔同意背後嘅意見。
+    examples:
+      - text: Acum înțeleg diferența.
+        meaning: 意思係「而家我明白個分別喇」。`Acum` 係而家。`Înțeleg` 係我明白，來自 `a înțelege`。`Diferența` 係嗰個分別；`o diferență`
+          就係一個分別，之前未提過嘅。
+        note: |-
+          **比較。** `Sunt de acord` 係我同意。`Nu înțeleg` 係唔明，要人幫；`Am înțeles` 係我明咗。
+
+          **試吓。** 用 `explicația` 講你而家明個解釋。答案：`Acum înțeleg explicația`。只換明白咗嘅嘢。
+  - subskill_id: clarification
+    explanation: 對方用咗個字，你唔肯定係咩意思。`Ce vrei să spui prin` 就係問嗰個字嘅意思。呢條問題返去之前講過嘅嘢，唔係問新資料。
+    examples:
+      - text: Ce vrei să spui prin „provizoriu”?
+        meaning: 意思係「你講『暫時』係咩意思？」`Ce vrei să spui` 逐字係「你想講乜」。`Prin` 呢度係「用（呢個字）」。`Provizoriu`
+          係要解釋嘅字：暫時嘅。羅馬尼亞文嘅開引號喺下面。
+        note: |-
+          **比較。** `Poți să repeți?` 係想再聽一次，冇問意思。`Ce vreți să spuneți prin „provizoriu”?` 係禮貌講法。
+
+          **試吓。** 問 `opțional` 係咩意思。答案：`Ce vrei să spui prin „opțional”?`。只換要問嘅字。
+  - subskill_id: rephrasing
+    explanation: 之前解釋得唔清楚，就換個講法再講。`Cu alte cuvinte` 預告你會重講。最重要係後面嗰句，直接講要做乜。
+    examples:
+      - text: Cu alte cuvinte, trebuie să confirmăm înainte să rezervăm.
+        meaning: 意思係「即係話，我哋要先確認，再訂位」。`Cu alte cuvinte` 係換句話講。`Trebuie să confirmăm` 係我哋要確認。`Înainte să
+          rezervăm` 係訂位之前；第二個動詞都要 `să`。
+        note: >-
+          **比較。** `Întâi rezervăm, apoi confirmăm` 次序掉轉。好嘅重述會保留意思，將一點講得清楚啲。
+
+
+          **試吓。** 用 `a plăti` 講要先畀錢再訂位。答案：`Cu alte cuvinte, trebuie să plătim înainte să
+          rezervăm`。只換第一個行動。
+  - subskill_id: correcting_misunderstanding
+    explanation: 對方以為係停車場，其實你講嘅係院子。`Mă refeream la` 返去講你嗰陣指乜。先講啱嘅地方，再用 `nu` 講錯嗰個。
+    examples:
+      - text: Mă refeream la curte, nu la parcare.
+        meaning: 意思係「我指院子，唔係停車場」。`Mă refeream` 係我嗰陣指，來自 `a se referi`，用表示持續嘅過去式。`La curte` 係指院子，`nu la
+          parcare` 係唔係指停車場。`La` 要講兩次。
+        note: |-
+          **比較。** `Mă refer la curte` 講你而家嘅意思。淨係講 `Nu`，只係否定，冇講返啱嗰個。
+
+          **試吓。** 你指花園 `grădină`，唔係院子。答案：`Mă refeream la grădină, nu la curte`。啱嘅地方先講。
+  - subskill_id: turns_topics
+    explanation: 幾個人傾緊，你想補充價錢嘅嘢。`Pot să adaug` 係攞發言機會。講明主題，大家就知你嘅話同討論有咩關係。
+    examples:
+      - text: Pot să adaug ceva despre preț?
+        meaning: 意思係「我可唔可以補充少少關於價錢嘅嘢？」`Pot` 係我可以。`Să adaug` 係 `a adăuga`（加）嘅我形式。`Ceva` 係啲嘢，`despre preț`
+          係關於價錢；呢度 `despre` 後面嘅名詞冇定冠詞。
+        note: |-
+          **改一改。** `Pot să adaug ceva despre program?` 換成流程。呢句只係攞發言機會，你嘅內容喺下一句先講。
+
+          **試吓。** 用 `curs` 問可唔可以補充課程嘅嘢。答案：`Pot să adaug ceva despre curs?`。只換主題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_questions2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

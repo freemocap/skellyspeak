@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-cantonese-2026-12-27
+language: estonian
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 有人問你點解搭巴士，天氣就係原因。`Sest` 係因為。佢帶住原因出場，前面有逗號，原因擺喺要解釋嗰句後面。
+    examples:
+      - text: Ma lähen bussiga, sest sajab vihma.
+        meaning: 意思係「我搭巴士，因為落雨」。`Ma lähen bussiga` 係我搭巴士去，`sest` 係因為。`Sajab vihma` 逐字係「落 雨」，同中文一樣，唔使主語。
+        note: >-
+          **比較。** `Miks sa bussiga lähed?` 係問句：你點解搭巴士？`Kuna sajab, lähen bussiga` 將原因擺先；咁就要用 `kuna`。
+
+
+          **試吓。** 用 `ma jään koju` 講因為落雨所以留喺屋企。答案：`Ma jään koju, sest sajab vihma`。先講做乜，再用 `sest`
+          講原因。
+  - subskill_id: consequences
+    explanation: 條橋封咗，就要行第二條路。`Seepärast` 係所以。動詞即刻跟住佢，後面講嘅係結果，唔只係時間上跟住發生。
+    examples:
+      - text: Sild on suletud, seepärast läheme teist teed.
+        meaning: 意思係「條橋封咗，所以我哋行第二條路」。`Sild on suletud` 係條橋封咗。`Seepärast` 係所以，`läheme teist teed`
+          係我哋行第二條路；動詞尾嘅 `-me` 係我哋。
+        note: >-
+          **比較。** `Siis läheme teist teed` 只話跟住先發生。`Läheme teist teed, sest sild on suletud`
+          先講結果，再講原因。
+
+
+          **試吓。** 用 `pood on kinni` 同 `läheme koju` 講間舖閂咗，所以我哋返屋企。答案：`Pood on kinni, seepärast
+          läheme koju`。第二部分係第一部分嘅結果。
+  - subskill_id: conditions
+    explanation: 去唔去散步，可能要睇聽日天氣。`Kui` 係如果。愛沙尼亞文冇將來式，所以兩邊都用現在式，逗號之後動詞行先。
+    examples:
+      - text: Kui homme sajab, lükkame jalutuskäigu edasi.
+        meaning: 意思係「如果聽日落雨，我哋就改期散步」。`Kui homme sajab` 係條件。`Lükkame edasi` 係我哋推遲，`edasi` 去到句尾。`Jalutuskäigu`
+          係散步，由 `jalutuskäik` 變出嚟。
+        note: >-
+          **比較。** `Sajab, seepärast lükkame jalutuskäigu edasi` 將落雨當成事實。`Kui`
+          亦可以係當……嗰陣；係如果定係當，就睇你知道啲乜。
+
+
+          **試吓。** 用 `ei saja` 同 `läheme jalutama` 講如果聽日唔落雨就去散步。答案：`Kui homme ei saja, läheme
+          jalutama`。`Ei saja` 係唔落雨。
+  - subskill_id: contrast
+    explanation: 短啲嘅路聽落容易，但斜坡會好煞風景。`Aga` 係但係，將兩樣嘢對比，前面要有逗號。兩樣都係真。
+    examples:
+      - text: See tee on lühem, aga väga järsk.
+        meaning: 意思係「呢條路短啲，但係好斜」。`Lühem` 係短啲，由 `lühike` 變出嚟，同大家都知嘅另一條路比較。`Väga järsk` 係好斜。動詞 `on` 唔使講兩次。
+        note: >-
+          **比較。** `Ja`，同埋，只會加多一樣嘢。`Kuid` 都係但係，書面啲：`See tee on lühem, kuid väga järsk`。
+
+
+          **試吓。** 用 `pikem` 同 `vähem järsk` 講呢條路長啲但冇咁斜。答案：`See tee on pikem, aga vähem
+          järsk`。`Vähem` 係少啲、冇咁。
+  - subskill_id: supporting_claims
+    explanation: 推薦一間工作坊，可以講你喺嗰度見到嘅嘢。先講判斷，再講成日都係點，對方就有理由信你。呢樣唔保證以後每單都一樣。
+    examples:
+      - text: "See töökoda on usaldusväärne: töö saab alati õigeks ajaks valmis."
+        meaning: 意思係「呢間工作坊信得過：啲嘢次次都準時整好」。`Usaldusväärne` 係信得過。`Töö` 係份工，`alati` 係次次都。`Saab valmis`
+          係完成，`õigeks ajaks` 係喺講好嘅時間之前。
+        note: >-
+          **比較。** `See töökoda on väga usaldusväärne` 只係講得重啲，冇畀理由。`Üks kord` 係一次，只會講單一次經驗。
+
+
+          **試吓。** 用 `nad peavad alati tähtaegadest kinni`，佢哋次次都守期限，支持同一個判斷。答案：`See töökoda on
+          usaldusväärne: nad peavad alati tähtaegadest kinni`。第二部分就係理由。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_comma2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

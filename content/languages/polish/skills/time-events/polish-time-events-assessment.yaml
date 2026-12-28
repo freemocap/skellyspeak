@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: polish-skills-2026-12-27
+language: polish
+skill_id: time_events
+guidance: "Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Właśnie porządkuję narzędzia presents an activity in progress; the same
+  present also covers habits, so use the adverb and the context. Wczoraj kupiłam dwa pędzle reports
+  a finished event. Men say kupiłem and women kupiłam: do not mark either as wrong unless the
+  exchange shows who speaks. Wczoraj kupić is unsuccessful alone as a past. Kupowałam describes the
+  activity or a repetition and is not an error by itself; judge whether the aspect fits the meaning.
+  Jutro kupię farby and jutro będę malować both refer to the future, while będę kupić is not formed.
+  Jutro kurs zaczyna się o dziewiątej schedules with a present form. Pracuję tu od sześciu miesięcy
+  measures a situation that goes on; pracowałam tu sześć miesięcy can be over. W każdy piątek marks
+  recurrence. Najpierw and potem order actions without claiming a cause. Skończyłam malować drzwi
+  marks completion; przestałam only says that it stopped. After Kiedy dzwoniłeś?, Wczoraj wieczorem
+  completes earlier reference contextually."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - swan_pl_grammar2026
+    - wsjp_pl_aspekt2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

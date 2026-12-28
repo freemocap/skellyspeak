@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-english-2026-12-27
+language: dutch
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: If someone asks why you take the bus, the weather can explain your choice. `Omdat`
+      introduces the reason and sends the verb of its clause to the end. `Want` means because as
+      well, but after it the order stays that of a normal sentence.
+    examples:
+      - text: Ik neem de bus omdat het regent.
+        meaning: “I take the bus because it is raining.” `Ik neem de bus` gives the action; `omdat het
+          regent` gives the reason. `Het regent` needs its `het`, just as English needs it in it
+          rains.
+        note: >-
+          **Compare.** `Ik neem de bus, want het regent hard` and `Ik neem de bus omdat het hard
+          regent` say the same. Look at the verb: after `omdat` it comes last.
+
+
+          **Try it.** Explain that you stay at home because it rains, using `ik blijf thuis`.
+          Answer: `Ik blijf thuis omdat het regent`. Put the action first and its reason after
+          `omdat`.
+  - subskill_id: consequences
+    explanation: A closed bridge can force a change of route. `Dus` connects that situation to what
+      follows from it. The second clause gives the response to the closure, not just something that
+      happens later.
+    examples:
+      - text: De brug is dicht, dus nemen we een andere weg.
+        meaning: “The bridge is closed, so we take another road.” `De brug is dicht` gives the obstacle.
+          `Dus` introduces the consequence, and `nemen we een andere weg` says what we do. The verb
+          stands before `we` here.
+        note: >-
+          **Compare.** `Dus we nemen een andere weg` is just as good: after `dus` both orders are
+          used. `Daarna nemen we een andere weg` only says that it happens afterwards.
+
+
+          **Try it.** A closed shop means you go home, using `de winkel is dicht` and `naar huis`.
+          Answer: `De winkel is dicht, dus gaan we naar huis`. The second part gives the response to
+          the first.
+  - subskill_id: conditions
+    explanation: A walk can depend on tomorrow’s weather. `Als` introduces the condition, and its verb
+      goes to the end. The other clause then begins with its verb, because the whole condition fills
+      the first place.
+    examples:
+      - text: Als het morgen regent, stellen we de wandeling uit.
+        meaning: “If it rains tomorrow, we will postpone the walk.” `Als het morgen regent` states the
+          condition. `Stellen … uit` is the verb `uitstellen`, postpone, split in two around `de
+          wandeling`. Both verbs are in the present.
+        note: >-
+          **Compare.** `Het regent, dus stellen we de wandeling uit` treats the rain as a fact.
+          `Als` can also mean when, so `als ik thuiskom` is when I get home.
+
+
+          **Try it.** Make the walk depend on dry weather, using `als het droog blijft` and `gaan we
+          wandelen`. Answer: `Als het droog blijft, gaan we wandelen`. The second clause starts with
+          its verb.
+  - subskill_id: contrast
+    explanation: A shorter route may sound easier, but a steep slope can be a drawback. `Maar` marks the
+      contrast between the advantage and the difficulty. Dutch often adds `wel` to stress that the
+      second point is true as well.
+    examples:
+      - text: De route is korter, maar wel heel steil.
+        meaning: "“The route is shorter, but very steep.” `De route is korter` gives the advantage and
+          compares it with another route. `Maar` introduces the drawback; `heel` means very. `Wel`
+          has no English word here: it underlines the other side."
+        note: >-
+          **Compare.** `En` would simply add the second description. `Korter` compares two routes,
+          while `heel steil` only says that this one is very steep.
+
+
+          **Try it.** Say the route is longer but less steep with `langer` and `minder steil`.
+          Answer: `De route is langer, maar minder steil`. Both qualities now compare it with
+          another route.
+  - subskill_id: supporting_claims
+    explanation: When recommending a workshop, a concrete experience can explain why you trust it. A
+      judgment followed by an observation helps the listener weigh your reason. The observation
+      supports the judgment without guaranteeing every future job.
+    examples:
+      - text: "Deze werkplaats is betrouwbaar: het werk is altijd op tijd klaar."
+        meaning: "“This workshop is reliable: the work is always ready on time.” `Deze werkplaats is
+          betrouwbaar` gives the judgment. `Het werk is altijd op tijd klaar` gives the experience
+          behind it: `op tijd` means on time and `klaar` ready."
+        note: >-
+          **Compare.** `De werkplaats is heel betrouwbaar` is stronger but adds no observation.
+          `Altijd` claims a regular pattern; `één keer` would describe a single occasion.
+
+
+          **Try it.** Support the judgment with clear prices, using `de prijzen zijn duidelijk`.
+          Answer: `Deze werkplaats is betrouwbaar: de prijzen zijn duidelijk`. The second clause
+          supplies the ground for the judgment.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

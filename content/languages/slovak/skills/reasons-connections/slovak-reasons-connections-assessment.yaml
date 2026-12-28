@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: slovak-skills-2026-12-27
+language: slovak
+skill_id: reasons_connections
+guidance: "Assess reasons, consequences, contingencies, contrast and grounds for a claim. Idem
+  autobusom, lebo prší states a reason; lebo copied from a list states none. Lebo, pretože, keďže
+  and keď can introduce grounds. Most je zatvorený, takže pôjdeme inou cestou presents a
+  consequence, and so can preto; potom pôjdeme inou cestou only gives an order in time. Ak bude
+  zajtra pršať, prechádzku odložíme sets an open condition with the future in both parts: do not
+  mark bude after ak as an error. Keby with a past form, and by in the other part, makes the
+  condition unreal or unlikely. Tá trasa je kratšia, ale veľmi strmá opposes two properties. Tá
+  dielňa je spoľahlivá: vždy dokončí opravy načas links a judgment to experience without proving it.
+  After Prečo ideš autobusom?, Prší can supply the reason contextually. Keep prečo, why, apart from
+  preto, that is why, and či, whether, apart from ak, if. A missing comma does not undo a relation
+  that is clear. A connector between unrelated statements is not automatically a logical connection;
+  inspect the relationship conveyed."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - juls_sk_spelling2026
+    - slovake_sk_verbs2026
+    - slovake_sk_adjectives2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

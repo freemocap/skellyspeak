@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-cantonese-2026-12-27
+language: catalan
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，可以請人閂窗。用 `pots` 問，係向熟人提出請求嘅常用講法。後面直接放不定式，即係字典入面嗰個形式。
+    examples:
+      - text: Pots tancar la finestra, si us plau?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Pots` 係你可以，對一個熟人講。`Tancar` 係閂，`la finestra` 係隻窗。`Si us plau`
+          係唔該，逐字係「如果你鍾意」，對熟人同陌生人都咁講。
+        note: >-
+          **改一改。** `Pot tancar la finestra, si us plau?` 係配合 `vostè` 嘅禮貌講法。`Podries tancar la
+          finestra?` 問得婉轉啲。
+
+
+          **試吓。** 用 `obrir la porta` 請熟人開門。答案：`Pots obrir la porta, si us plau?`。`Pots` 唔變，換動作。
+  - subskill_id: offers_invitations
+    explanation: 邀請就係畀機會對方參加。`Vols` 問對方想唔想，活動用不定式跟喺後面。地方同 `amb nosaltres` 講清楚係邀請做乜。
+    examples:
+      - text: Vols venir al taller amb nosaltres?
+        meaning: 意思係「你想唔想同我哋嚟工作坊？」`Vols` 係你想，`venir` 係嚟。`Al` 由 `a` 同 `el` 合成。`Taller` 係工作坊，`amb nosaltres`
+          係同我哋。
+        note: >-
+          **比較。** `Vols venir?` 由情境交代地方。`Has de venir` 係話你一定要嚟，唔係邀請。
+
+
+          **試吓。** 用 `la platja` 邀請人去沙灘。答案：`Vols venir a la platja amb nosaltres?`。`A la` 係兩個字，只有 `a`
+          同 `el` 先會合成一個。
+  - subskill_id: suggestions
+    explanation: 休息係下一步可以做嘅事。`Podríem` 當係一個可能提出嚟，留返空間畀人講其他意見。詞尾 `-íem` 包括一齊做嘢嘅所有人。
+    examples:
+      - text: Podríem fer una pausa al jardí.
+        meaning: 意思係「我哋可以喺花園休息吓」。`Podríem` 係我哋可以，來自 `poder`。`Fer una pausa` 係休息一陣，逐字係「做一個休息」。`Al jardí`
+          係喺花園：`a` 可以講喺邊度發生，亦可以講去邊度。
+        note: |-
+          **比較。** `Fem una pausa!` 係日常直接嘅講法：我哋休息吓啦。`Hem de fer una pausa` 就話有必要休息。
+
+          **試吓。** 用 `fer un cafè` 提議飲咖啡。答案：`Podríem fer un cafè`。加泰隆尼亞文講去飲咖啡，係「做」一杯咖啡。
+  - subskill_id: commitments
+    explanation: 大家分工嗰陣，可以講自己會帶乜，用現在式就得。前面加 `ja`，動詞後面加 `jo`，就變成幫大家攬起件事：交畀我啦。
+    examples:
+      - text: Ja porto jo els pinzells per a tothom.
+        meaning: 意思係「我會帶畫筆畀大家」。`Porto` 係我帶。`Ja` 平時係已經；呢度係叫其他人唔使擔心。`Jo` 係我，因為邊個做好緊要，先至講出嚟。`Els pinzells`
+          係啲畫筆，`per a tothom` 係畀所有人。
+        note: |-
+          **比較。** `Porto els pinzells cada setmana` 講習慣。`T’ho prometo` 就明講承諾。
+
+          **試吓。** 用 `les pintures` 攬起帶顏料。答案：`Ja porto jo les pintures per a tothom`。只換要帶嘅嘢。
+  - subskill_id: accepting_declining
+    explanation: 有人邀請你，但你嚟唔到。先多謝，再講點解唔得。咁樣又客氣又清楚，唔使長篇解釋。
+    examples:
+      - text: Gràcies, però demà no puc venir.
+        meaning: 意思係「多謝，但聽日我嚟唔到」。`Gràcies` 回應邀請。`Però` 轉去拒絕，`demà` 指日子。`No puc venir` 係我嚟唔到；`no` 放喺動詞前面。
+        note: |-
+          **比較。** `Sí, vinc amb molt de gust` 係樂意接受。`No vull venir` 係唔想嚟，係另一回事。
+
+          **試吓。** 用 `divendres` 推星期五。答案：`Gràcies, però divendres no puc venir`。日子前面唔使加介詞。
+  - subskill_id: negotiating_plans
+    explanation: 星期五你唔得。講明之後即刻提出另一日。用 `podem` 問，就由大家一齊決定。
+    examples:
+      - text: Divendres no puc. Podem passar la reunió a dissabte?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將會議改到星期六？」`Divendres no puc` 排除嗰日。`Podem` 係我哋可唔可以。`Passar`
+          好多時係「過」；同會議同日子一齊用就係改期。`A dissabte` 講新日子。
+        note: >-
+          **比較。** `La reunió és dissabte` 只係公佈日子，冇問乜。淨係講 `No puc`，其他人就冇新提議。
+
+
+          **試吓。** 星期五唔得，用 `diumenge` 提議星期日。答案：`Divendres no puc. Podem passar la reunió a
+          diumenge?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching in Cantonese with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_verbs2026
+    - ub_ca_obligation2026
+    - uoc_ca_pronouns2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: norwegian-teaching-english-2026-12-27
+language: norwegian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A wheel needs repair, and someone wants to know whether you have the skill to do it.
+      `Kan` covers both a skill you have learned and what is possible today. The next verb follows
+      directly in its basic form, without `å`.
+    examples:
+      - text: Jeg kan reparere et hjul.
+        meaning: “I can repair a wheel.” `Jeg kan` is I can; the form is the same for every person.
+          `Reparere` means repair, and `et hjul` is a wheel, an `et` word.
+        note: >-
+          **Compare.** `Jeg vet hvordan man reparerer et hjul` stresses the knowledge: I know how to
+          repair a wheel. `Jeg kan ikke reparere et hjul` denies the skill. With languages `kan`
+          needs no second verb: `Jeg kan norsk`.
+
+
+          **Try it.** Say she can repair a wheel. Answer: `Hun kan reparere et hjul`. Only the
+          person changes.
+  - subskill_id: permission
+    explanation: Before leaving a bag in someone else’s space, you may need their permission. `Få lov
+      til å` means be allowed to, literally get leave to. A question with it asks for permission and
+      cannot be mistaken for one about ability.
+    examples:
+      - text: Får jeg lov til å sette igjen veska her?
+        meaning: “May I leave the bag here?” `Får jeg lov til å` is am I allowed to. `Sette igjen` means
+          leave something standing, `veska` is the bag, and `her` this place. Asked of the person
+          responsible for the space, it seeks permission.
+        note: >-
+          **Compare.** `Kan jeg sette igjen veska her?` is shorter and just as common. `Ja, det kan
+          du` gives permission, and `nei, det går ikke` refuses it.
+
+
+          **Try it.** Ask permission to leave your jacket here with `jakka`. Answer: `Får jeg lov
+          til å legge igjen jakka her?`. A jacket lies and a bag stands, so the verb becomes
+          `legge`.
+  - subskill_id: obligation
+    explanation: At an event entrance, checking tickets may be a requirement for everyone in your group.
+      `Må` says that something is necessary. When it is not necessary, say `trenger ikke å`, because
+      `må ikke` can also be heard as must not.
+    examples:
+      - text: Vi må vise billettene ved inngangen.
+        meaning: "“We have to show the tickets at the entrance.” `Vi må` states the requirement, and `vise`
+          means show. `Billettene` is the tickets: `-er` would make the plural, and `-ene` the
+          tickets. `Ved inngangen` gives the place."
+        note: >-
+          **Compare.** `Vi trenger ikke å vise billettene` says that it is not necessary. `Du har
+          ikke lov til å parkere her` says that something is forbidden. The two are different
+          things.
+
+
+          **Try it.** Say we have to show the passports with `passene`. Answer: `Vi må vise
+          passene`. Replace the object; the people remain we.
+  - subskill_id: possibility
+    explanation: When deciding whether to visit a shop, you may think it could still be open without
+      knowing for sure. `Kanskje` marks the statement as a possibility. It usually stands after the
+      verb, like `ikke`, and it can also open the sentence.
+    examples:
+      - text: Butikken er kanskje fortsatt åpen.
+        meaning: “The shop is perhaps still open.” `Butikken` is the shop. `Kanskje` expresses uncertainty,
+          `fortsatt` means still, and `åpen` agrees with `butikken`, an `en` word.
+        note: >-
+          **Compare.** `Butikken er fortsatt åpen` is an assertion rather than a guess. `Butikken er
+          allerede stengt` means it is already closed, with `allerede` for already.
+
+
+          **Try it.** Say perhaps the pharmacy is still open with `apoteket`. Answer: `Apoteket er
+          kanskje fortsatt åpent`. `Apotek` is an `et` word, so `åpen` becomes `åpent`.
+  - subskill_id: certainty
+    explanation: Sometimes you lack the information to confirm whether a shop is open. `Jeg vet ikke om`
+      introduces the open question. `Om` is whether here, and in the clause after it the subject
+      stays before the verb.
+    examples:
+      - text: Jeg vet ikke om butikken er åpen.
+        meaning: "“I do not know whether the shop is open.” `Jeg vet ikke` means I do not know. `Om butikken
+          er åpen` supplies what is unknown. In such a clause `ikke` would stand before the verb:
+          `om butikken ikke er åpen`."
+        note: >-
+          **Compare.** `Hvis butikken er åpen, går vi inn` is a condition: if the shop is open, we
+          go in. The usual word for that if is `hvis`. `Jeg vet at butikken er åpen` claims
+          knowledge, with `at` for that.
+
+
+          **Try it.** Say you do not know whether the course starts at nine. Answer: `Jeg vet ikke
+          om kurset begynner klokka ni`. Keep the beginning and replace the question.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Norwegian teaching with original examples and practice, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+    - ntnu_no_perfect_adjectives2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

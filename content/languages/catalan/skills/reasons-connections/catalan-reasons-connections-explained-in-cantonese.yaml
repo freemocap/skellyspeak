@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-cantonese-2026-12-27
+language: catalan
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 有人問你點解搭巴士。`Perquè` 係因為，喺你做嘅事後面引出原因。分開兩個字寫嘅 `per què` 就係問點解。
+    examples:
+      - text: Agafo l’autobús perquè plou.
+        meaning: 意思係「我搭巴士，因為落雨」。`Agafo` 係我搭，`l’autobús` 係架巴士。`Perquè` 引出原因。`Plou` 係落雨，唔使加主語。
+        note: >-
+          **比較。** `Per què agafes l’autobús?` 問點解。`Com que plou, agafo l’autobús` 先講原因，嗰陣就用 `com
+          que`。
+
+
+          **試吓。** 用 `em quedo a casa` 講因為落雨所以留喺屋企。答案：`Em quedo a casa perquè plou`。原因留喺後面。
+  - subskill_id: consequences
+    explanation: 條橋封咗，你要行另一條路。`Així que` 係所以，將發生咗嘅事同結果連埋。前面要有逗號。
+    examples:
+      - text: El pont està tancat, així que canviem de camí.
+        meaning: 意思係「條橋封咗，所以我哋改行另一條路」。`El pont està tancat` 係障礙。`Així que` 引出結果。`Canviem de camí`
+          係我哋改路；`canviar` 後面要加 `de`。
+        note: >-
+          **比較。** `Després canviem de camí` 只係講跟住做乜。`Canviem de camí perquè el pont està tancat`
+          就先講結果。
+
+
+          **試吓。** 間舖閂咗，所以返屋企，用 `anem a casa`。答案：`La botiga està tancada, així que anem a
+          casa`。後半句回應前半句。
+  - subskill_id: conditions
+    explanation: 散步要睇天氣。`Si` 講條件，另一半講到時會點。就算講聽日，`si` 後面都用現在式，唔用將來式。
+    examples:
+      - text: Si demà plou, ajornem la passejada.
+        meaning: 意思係「如果聽日落雨，我哋就押後散步」。`Si demà plou` 係條件。`Ajornem` 係我哋押後，來自 `ajornar`；`la passejada`
+          係嗰次散步。兩半中間有逗號。
+        note: |-
+          **比較。** `Plou, així que ajornem la passejada` 係已經落緊雨。後半句可以用將來式：`ajornarem la passejada`。
+
+          **試吓。** 用 `anem a passejar` 講唔落雨就去散步。答案：`Si demà no plou, anem a passejar`。`No` 放喺動詞前面。
+  - subskill_id: contrast
+    explanation: 短嗰條路聽落好，但有缺點。`Però` 將兩樣對比，兩樣都係真。前面要有逗號。
+    examples:
+      - text: El camí és més curt, però és molt costerut.
+        meaning: 意思係「條路短啲，但係好斜」。`Més curt` 同你哋都知嘅另一條路比。`Però` 係但係。`Molt costerut` 係好斜，冇比較。
+        note: >-
+          **比較。** `I` 只係加多個事實。`Encara que és més curt, el camí és costerut` 就用「雖然」開頭。
+
+
+          **試吓。** 用 `més llarg` 同 `menys costerut` 講條路長啲但冇咁斜。答案：`El camí és més llarg, però és menys
+          costerut`。`Menys` 嘅用法同 `més` 一樣。
+  - subskill_id: supporting_claims
+    explanation: 你推薦一間工作坊。先講判斷，再講你親眼見過嘅嘢。第二部分畀人理由信第一部分，但唔保證將來。
+    examples:
+      - text: "Aquest taller és de confiança: sempre acaben la feina a temps."
+        meaning: 意思係「呢間工作坊信得過：佢哋次次都準時做完嘢」。`De confiança` 係信得過，唔會變形。`Sempre` 係次次。`Acaben la feina` 係佢哋做完啲嘢，`a
+          temps` 係準時。
+        note: >-
+          **比較。** `És molt de confiança` 只係講得大聲啲。`Una vegada` 係得一次，`sempre` 係一向都係。
+
+
+          **試吓。** 用 `sempre compleixen els terminis`（一向守期限）嚟支持。答案：`Aquest taller és de confiança:
+          sempre compleixen els terminis`。主角仍然係工作坊啲人。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching in Cantonese with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_conjunctions2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

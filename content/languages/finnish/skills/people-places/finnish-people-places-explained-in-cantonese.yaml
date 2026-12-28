@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-cantonese-2026-12-27
+language: finnish
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹人嗰陣，`tämä on` 係呢位係。「我嘅」喺芬蘭文係詞尾：名詞後面加 `-ni`。日常講嘢好多人唔加，改為喺名詞前面講 `mun`。
+    examples:
+      - text: Tämä on kollegani Sara.
+        meaning: 意思係「呢位係我同事 Sara」。`Tämä` 係呢位，`on` 係「係」。`Kollegani` 係我同事，跟住講名。`Kollega` 男女都一樣。
+        note: >-
+          **改一改。** `Hän on naapurini Antti` 係佢係我鄰居 Antti；`hän` 係佢，男女都用。日常會聽到 `Tämä on mun kollega
+          Sara`。
+
+
+          **試吓。** 用 `naapuri` 介紹鄰居 Anna。答案：`Tämä on naapurini Anna`。詞尾 `-ni` 加喺名詞度，唔係加喺個名度。
+  - subskill_id: qualities_states
+    explanation: 離開間房之前，要知道啲窗開住定閂咗。`Auki` 係開住，永遠唔變。只有名詞同動詞睇得出有幾隻窗。
+    examples:
+      - text: Ikkunat ovat auki.
+        meaning: 意思係「啲窗開住」。`Ikkunat` 係啲窗，`-t` 表示多過一隻。`Ovat` 係眾數動詞，`auki` 係開住。
+        note: |-
+          **比較。** `Ikkunat ovat isoja` 係話啲窗好大，嗰度形容詞就會變：`iso` 變成 `isoja`。`Kiinni` 係閂咗，好似 `auki` 咁唔變。
+
+          **試吓。** 用 `ovi` 講道門開住。答案：`Ovi on auki`。一道門用 `on`。
+  - subskill_id: location_movement
+    explanation: 搵藥房嘅人需要地標。芬蘭文「隔籬」擺喺名詞後面，名詞要加 `-n`：車站嘅隔籬，同中文次序一樣。
+    examples:
+      - text: Apteekki on aseman vieressä.
+        meaning: 意思係「藥房喺車站隔籬」。`Apteekki` 係藥房，`on` 係喺。`Aseman vieressä` 係車站隔籬：`asema` 係車站，`vieressä` 係隔籬。
+        note: |-
+          **比較。** `Menen asemalle` 係我去車站。方向睇詞尾：`asemalle` 係去車站，`asemalla` 係喺車站，`asemalta` 係由車站嚟。
+
+          **試吓。** 用 `museo` 講藥房喺博物館隔籬。答案：`Apteekki on museon vieressä`。博物館要加 `-n`。
+  - subskill_id: possession_relations
+    explanation: 芬蘭文冇「擁有」呢個動詞。嘢係「喺人嗰度」：物主加 `-lla` 或者 `-llä`，動詞用 `on`。逐字就係：我姊妹嗰度有一部衣車。
+    examples:
+      - text: Siskollani on ompelukone.
+        meaning: 意思係「我姊妹有一部衣車」。`Siskollani` 包咗三樣嘢：`sisko` 係姊妹，`-lla` 係喺嗰度，`-ni` 係我嘅。`On` 係有，`ompelukone`
+          係一部衣車。
+        note: |-
+          **比較。** `Minulla on ompelukone` 係我有衣車。`Minulla ei ole ompelukonetta` 係我冇；否定之後，嗰樣嘢嘅詞尾會變。
+
+          **試吓。** 用 `veljelläni`，我兄弟嗰度，講你兄弟有衣車。答案：`Veljelläni on ompelukone`。物主係邊個都好，動詞都係 `on`。
+  - subskill_id: quantity_comparison
+    explanation: 揀櫈嗰陣，可能先數有幾多張，再比較。芬蘭文數字後面嘅名詞用單數，仲要加詞尾，好多時係 `-a`。比較就用 `-mpi` 同 `kuin`，過。
+    examples:
+      - text: Meillä on neljä tuolia. Tämä tuoli on kevyempi kuin muut.
+        meaning: 意思係「我哋有四張櫈。呢張輕過其他」。`Meillä on` 係我哋有，`neljä tuolia` 係四張櫈，由 `tuoli` 變出嚟。`Kevyempi` 係輕啲，由
+          `kevyt` 變出嚟，`kuin muut` 係比起其他。
+        note: |-
+          **改一改。** `Tämä tuoli on muita kevyempi` 唔用 `kuin` 都講到同一個意思：「其他」擺喺形容詞前面，再加詞尾。
+
+          **試吓。** 用 `painavampi` 講呢張櫈重過其他。答案：`Tämä tuoli on painavampi kuin muut`。比較方法唔變，只換特徵。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_object2026
+    - kotus_fi_comparison2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

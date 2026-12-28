@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-cantonese-2026-12-27
+language: galician
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 你要走，想友善咁結束傾偈。講你要走，再加句道別。`Ata mañá` 已經望住聽日。
+    examples:
+      - text: Teño que marchar. Ata mañá!
+        meaning: 意思係「我要走喇。聽日見！」`Teño que` 係我要，來自 `ter que`。`Marchar` 係離開。`Ata mañá` 逐字係「直到聽日」。
+        note: |-
+          **比較。** `Ata logo` 係遲啲見，冇講邊日。`Adeus` 係再見，`Ola` 就係見面打招呼。
+
+          **試吓。** 唔講日子咁道別。一個答案：`Teño que marchar. Ata logo!`。原因照講，道別唔定日子。
+  - subskill_id: acknowledging
+    explanation: 有人同你解釋咗個分別。`Agora entendo` 話你而家明喇。佢表示你收到個解釋，但冇話你同唔同意背後嘅意見。
+    examples:
+      - text: Agora entendo a diferenza.
+        meaning: 意思係「而家我明白個分別喇」。`Agora` 係而家。`Entendo` 係我明白，來自 `entender`。`A diferenza` 係啱啱解釋嘅嗰個分別。
+        note: |-
+          **比較。** `Estou de acordo` 係我同意。`Non entendo` 係唔明，要人幫；`Xa entendo` 係我明喇。
+
+          **試吓。** 用 `a explicación` 講你而家明個解釋。答案：`Agora entendo a explicación`。只換明白咗嘅嘢。
+  - subskill_id: clarification
+    explanation: 對方用咗個字，你唔肯定係咩意思。`Que queres dicir con` 就係問嗰個字嘅意思。呢條問題返去之前講過嘅嘢，唔係問新資料。
+    examples:
+      - text: Que queres dicir con «provisional»?
+        meaning: 意思係「你講『暫時』係咩意思？」`Que queres dicir` 逐字係「你想講乜」。`Con` 係用。`Provisional` 係要解釋嘅字：暫時嘅。
+        note: |-
+          **比較。** `Podes repetir?` 係想再聽一次，冇問意思。`Que significa «provisional»?` 問個字一般嚟講係咩意思，邊個用都一樣。
+
+          **試吓。** 問 `opcional` 係咩意思。答案：`Que queres dicir con «opcional»?`。只換要問嘅字。
+  - subskill_id: rephrasing
+    explanation: 之前解釋得唔清楚，就換個講法再講。`Dito doutro xeito` 預告你會重講。最重要係後面嗰句，直接講要做乜。
+    examples:
+      - text: Dito doutro xeito, temos que confirmar antes de reservar.
+        meaning: 意思係「即係話，我哋要先確認，再訂位」。`Dito doutro xeito` 係換句話講；`doutro` 由 `de` 同 `outro` 合成。`Temos que
+          confirmar` 係我哋要確認。`Antes de reservar` 係訂位之前。
+        note: >-
+          **比較。** `Primeiro reservamos e despois confirmamos` 次序掉轉。`É dicir` 係短啲嘅開頭，作用一樣。
+
+
+          **試吓。** 用 `pagar` 講要先畀錢再訂位。答案：`Dito doutro xeito, temos que pagar antes de
+          reservar`。只換第一個行動。
+  - subskill_id: correcting_misunderstanding
+    explanation: 對方以為係停車場，其實你講嘅係院子。`Referíame a` 返去講你嗰陣指乜。先講啱嘅地方，再用 `non` 講錯嗰個。
+    examples:
+      - text: Referíame ao patio, non ao aparcamento.
+        meaning: 意思係「我指院子，唔係停車場」。`Referíame` 係我嗰陣指，來自 `referirse`；`me` 黐住動詞尾。`Ao patio` 係指院子，`non ao
+          aparcamento` 係唔係指停車場。`Ao` 要講兩次。
+        note: |-
+          **比較。** `Refírome ao patio` 講你而家嘅意思。淨係講 `Non`，只係否定，冇講返啱嗰個。
+
+          **試吓。** 你指花園 `o xardín`，唔係院子。答案：`Referíame ao xardín, non ao patio`。啱嘅地方先講。
+  - subskill_id: turns_topics
+    explanation: 幾個人傾緊，你想補充價錢嘅嘢。`Podo engadir` 係攞發言機會。講明主題，大家就知你嘅話同討論有咩關係。
+    examples:
+      - text: Podo engadir unha cousa sobre o prezo?
+        meaning: 意思係「我可唔可以補充少少關於價錢嘅嘢？」`Podo` 係我可以。`Engadir` 係加。`Unha cousa` 係一樣嘢；`unha` 入面嘅 `nh` 讀法似英文 sing
+          嘅 ng。`Sobre o prezo` 係關於價錢。
+        note: |-
+          **改一改。** `Podo engadir unha cousa sobre o programa?` 換成流程。呢句只係攞發言機會，你嘅內容喺下一句先講。
+
+          **試吓。** 用 `o curso` 問可唔可以補充課程嘅嘢。答案：`Podo engadir unha cousa sobre o curso?`。只換主題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - xunta_gl_celga4_2026
+    - rag_gl_normas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

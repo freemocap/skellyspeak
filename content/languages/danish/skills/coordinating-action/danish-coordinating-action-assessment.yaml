@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: danish-skills-2026-12-27
+language: danish
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Vil du lige lukke vinduet? can request an action in a
+  cooperative exchange rather than ask about a wish. Vil du lukker vinduet unsuccessfully forms that
+  request when no separate successful action move occurs, because the verb after vil keeps its basic
+  form. Vil du med på værkstedet? can invite participation, and no verb of going is needed; skal vi
+  holde en pause i haven? proposes an option. Jeg tager pensler med undertakes a contribution in a
+  supplies discussion, even with a present verb. A prediction about tomorrow's rain undertakes
+  nothing. Meget gerne after an invitation can accept contextually; nej tak refuses, and tak alone
+  may only acknowledge. Kan vi flytte mødet til lørdag? negotiates a change when another day has
+  been proposed. A wish stated with jeg vil gerne does not itself settle coordinated action. Tak
+  after something ordered is please and not thanks. Du is the ordinary address and is not impolite.
+  Without context, do not invent a commitment from a report about the future.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Danish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - sproget_dk_ikke_test2026
+    - sproget_dk_capitals2026
+    - sproget_dk_terms2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-english-2026-12-27
+language: macedonian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: You introduce a woman you work with. `Ова е` points to a person or a thing and stays
+      the same for men, women and groups. In `мојата колешка` the article sits on my, because it
+      goes on the first word of the group.
+    examples:
+      - text: Ова е мојата колешка Јана.
+        meaning: “This is my colleague Jana.” `Ова е` is this is. `Мојата` is my, for a feminine word and
+          with the article `-та`. `Колешка` is a woman you work with.
+        note: >-
+          **Adapt it.** `Ова е мојот колега Петар` introduces a man. With family the pattern is
+          different: `Ова е сестра ми` is this is my sister.
+
+
+          **Try it.** Introduce your colleague Ana, `Ана`. Answer: `Ова е мојата колешка Ана`. Only
+          the name changes.
+  - subskill_id: qualities_states
+    explanation: Before you leave a room, it matters whether the windows are open. The adjective after
+      `се`, are, follows the noun in number, and in the singular also in gender. Here it takes the
+      plural ending `-и`.
+    examples:
+      - text: Прозорците се отворени.
+        meaning: “The windows are open.” `Прозорците` is the windows, with the plural article `-те`. `Се` is
+          are, and `отворени` is open in the plural.
+        note: >-
+          **Adapt it.** `Прозорецот е отворен` describes one window. `Прозорците се затворени` says
+          that they are closed.
+
+
+          **Try it.** Say that the door is open, `вратата`. Answer: `Вратата е отворена`. The door
+          is feminine, so the adjective ends in `-а`.
+  - subskill_id: location_movement
+    explanation: A visitor is looking for the pharmacy. The station is easy to find, so it serves as a
+      landmark. `До` before a place means next to it. The article can also show distance. `Аптекава`
+      is the pharmacy here by me, and `аптекана` is the one over there.
+    examples:
+      - text: Аптеката е до станицата.
+        meaning: “The pharmacy is next to the station.” `Аптеката` is the pharmacy, with the neutral article
+          `-та`. `Е` is is, and `до станицата` is next to the station.
+        note: >-
+          **Compare.** `Одам на станица` says that you are going to the station. With a verb of
+          movement `до` means as far as: `Одам до станицата`.
+
+
+          **Try it.** Say that the pharmacy is next to the museum, `музејот`. Answer: `Аптеката е до
+          музејот`. The masculine word has `-от`.
+  - subskill_id: possession_relations
+    explanation: You need a machine and know who owns one. `Има` is she has or he has. With close
+      relatives in the singular, `ми`, my, follows the noun and there is no article.
+    examples:
+      - text: Сестра ми има машина за шиење.
+        meaning: “My sister has a sewing machine.” `Сестра ми` is my sister. `Има` is has. `Машина за шиење`
+          is a machine for sewing, and Macedonian needs no word for a.
+        note: >-
+          **Compare.** `Моите сестри` is my sisters, with the full word for my and its article. The
+          same goes for other people, as in `мојата колешка`.
+
+
+          **Try it.** Say that your brother has a sewing machine, `брат ми`. Answer: `Брат ми има
+          машина за шиење`. `Има` stays the same for him.
+  - subskill_id: quantity_comparison
+    explanation: Choosing furniture takes a number and a comparison. After a number, a masculine word
+      can have a form of its own, the count form. `Столови` is chairs, and four chairs are `четири
+      стола`. To compare, write `по` together with the adjective, and put `од` before the other
+      things.
+    examples:
+      - text: Имаме четири стола. Овој стол е полесен од другите.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Имаме` is we have, and
+          `стола` is the count form. `Лесен` is light, and `полесен` is lighter. `Од другите` is
+          than the others.
+        note: >-
+          **Adapt it.** `Имаме четири маси. Оваа маса е полесна од другите` is about tables.
+          Feminine words have no count form, and the adjective ends in `-а`.
+
+
+          **Try it.** Say that this chair is heavier than the others, `тежок`. Answer: `Овој стол е
+          потежок од другите`. Put `по` before the new adjective, without a space.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

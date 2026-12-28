@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-cantonese-2026-12-27
+language: polish
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 你見到一個畫畫班，想參加。`chcę` 後面加動詞原形，講你自己想做乜。呢個係願望，未講你報咗名未。
+    examples:
+      - text: Chcę zapisać się na kurs rysunku.
+        meaning: 意思係「我想報名參加畫畫班」。`Chcę` 係我想，`zapisać się` 係報名，細詞 `się` 係佢嘅一部分。`Na kurs` 講報邊樣，`rysunku`
+          講學乜：畫畫。
+        note: >-
+          **比較。** 男士講 `Chciałbym`，女士講 `Chciałabym`，願望就婉轉啲。`Zapisałam się na kurs` 係女士話已經報咗名；男士講
+          `Zapisałem się`。
+
+
+          **試吓。** 講你想報攝影班 `kurs fotografii`。答案：`Chcę zapisać się na kurs fotografii`。只係換課程。
+  - subskill_id: preferences
+    explanation: 去一個地方有兩個方法，你鍾意其中一個多啲。`wolę` 講你揀邊樣，`niż` 引出另一個可能。波蘭文行路去用 `iść`，搭車去用另一個動詞 `jechać`。
+    examples:
+      - text: Wolę iść pieszo niż jechać autobusem.
+        meaning: 意思係「我寧願行路，唔搭巴士」。`Wolę` 係寧願，`iść pieszo` 係行路去。`Niż` 係比起。`Jechać autobusem` 係搭巴士去：`autobus`
+          嘅詞尾 `-em` 就表示用咩交通工具。
+        note: >-
+          **比較。** `Lubię chodzić pieszo` 只係話平時鍾意行路，冇第二個選擇。`Wolę herbatę niż kawę` 比較兩樣嘢，唔係兩個活動。
+
+
+          **試吓。** 你寧願睇書，唔睇電視：`czytać`、`oglądać telewizję`。答案：`Wolę czytać niż oglądać
+          telewizję`。兩個動詞都保持原形。
+  - subskill_id: emotions
+    explanation: 你完成咗一個項目，對結果好開心。`cieszyć się` 係開心，`z` 引出為乜開心。感受已經喺動詞入面，唔使用跟你性別變嘅形容詞。
+    examples:
+      - text: Cieszę się z wyniku.
+        meaning: 意思係「我對個結果好開心」。`Cieszę się` 係我好開心。`Z wyniku` 係為咗個結果；`wynik` 喺 `z` 後面變成 `wyniku`。`się`
+          係動詞嘅一部分，喺度冇獨立意思。
+        note: >-
+          **比較。** `Jestem zadowolona z wyniku` 意思差唔多，男士講 `Jestem zadowolony`。`Jest mi smutno`
+          係我好難過，逐個字係「對我嚟講係難過」。
+
+
+          **試吓。** 講我哋對個結果開心。答案：`Cieszymy się z wyniku`。動詞詞尾換成 `-my`，`się` 保留。
+  - subskill_id: opinions
+    explanation: 講到項目嘅價錢，可以講明判斷係你自己嘅。`moim zdaniem` 係依我睇，放喺句首。後面係你嘅評價，唔係中性報價。
+    examples:
+      - text: Moim zdaniem ten projekt kosztuje za dużo.
+        meaning: 意思係「依我睇，呢個項目太貴」。`Moim zdaniem` 係固定講法，後面冇逗號。`Ten projekt` 係呢個項目，`kosztuje` 係要幾多錢，`za dużo`
+          係太多。
+        note: >-
+          **比較。** `Projekt kosztuje sto złotych` 報一個價錢，冇判斷貴唔貴。`Naszym zdaniem` 講我哋嘅意見，`Twoim
+          zdaniem?` 問你嘅意見。
+
+
+          **試吓。** 用 `ten kurs` 講依你睇呢個課程太貴。答案：`Moim zdaniem ten kurs kosztuje za dużo`。開頭保留，換主語。
+  - subskill_id: agreement_disagreement
+    explanation: 有人推薦一條路線，你有第二個睇法。`zgadzam się` 係我同意，前面加 `nie` 就相反。之後加一個短原因，對方會明白多啲。
+    examples:
+      - text: "Nie zgadzam się: ta trasa jest za długa."
+        meaning: 意思係「我唔同意：呢條路線太長」。`Nie zgadzam się` 講唔同意。`Ta trasa` 係呢條路線，`za długa` 係太長。`Długa` 以 `-a`
+          收尾，因為 `trasa` 係陰性。
+        note: >-
+          **比較。** `Zgadzam się z tobą` 係同意你。`Rozumiem` 只係話明白，未到同意。
+
+
+          **試吓。** 因為路線太斜 `stroma` 而唔同意。答案：`Nie zgadzam się: ta trasa jest za stroma`。原因換咗，仍然用陰性詞尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+    - wsjp_pl_wolec2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

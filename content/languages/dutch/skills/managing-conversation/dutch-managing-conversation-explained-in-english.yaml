@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-english-2026-12-27
+language: dutch
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: When you need to leave, naming that need and adding a farewell makes the ending clear.
+      Dutch farewells often begin with `tot`, until, and then say when you meet again. The two short
+      sentences close this encounter and look ahead to the next.
+    examples:
+      - text: Ik moet gaan. Tot morgen!
+        meaning: “I have to go. See you tomorrow!” `Ik moet gaan` explains that you need to leave. `Tot
+          morgen` is literally until tomorrow and is said only if you really expect to meet then.
+        note: >-
+          **Compare.** `Tot gauw` says see you soon without choosing a day. `Doei` is a cheerful bye
+          among people who know each other, and `tot ziens` is neutral.
+
+
+          **Try it.** Close the encounter without naming a day. One answer: `Ik moet gaan. Tot
+          gauw!`. Keep the reason for leaving and choose the less specific farewell.
+  - subskill_id: acknowledging
+    explanation: After someone explains a distinction, you can say that it has become clear. `Nu` at the
+      beginning marks the change, and the verb then comes before `ik`. This shows that you received
+      the explanation, without agreeing with every opinion in it.
+    examples:
+      - text: Nu begrijp ik het verschil.
+        meaning: “Now I understand the difference.” `Nu` means now, `begrijp` understand, and `het verschil`
+          is the difference. The normal order `ik begrijp` turns round because `nu` stands first.
+        note: >-
+          **Compare.** `Daar ben ik het mee eens` expresses agreement, not simply understanding. `Ik
+          begrijp het niet` says you did not understand and can lead to a question.
+
+
+          **Try it.** Say that you understand the explanation now, with `de uitleg`. Answer: `Nu
+          begrijp ik de uitleg`. Replace the thing understood and keep the order.
+  - subskill_id: clarification
+    explanation: If a speaker calls an arrangement temporary and you are unsure what they mean, you can
+      ask about that exact word. `Wat bedoel je met` asks what somebody has in mind. It repairs the
+      understanding of something already said.
+    examples:
+      - text: Wat bedoel je met ‘voorlopig’?
+        meaning: “What do you mean by temporary?” `Wat` asks what; `bedoel je` is do you mean, with the verb
+          first and `je` after it. `Met ‘voorlopig’` points to the quoted word, which means for the
+          time being.
+        note: >-
+          **Compare.** `Wat betekent ‘voorlopig’?` asks for the meaning of the word itself. `Wat
+          bedoelt u met ‘voorlopig’?` is the polite form. `Kun je dat herhalen?` only asks for
+          repetition.
+
+
+          **Try it.** Ask what the speaker means by optional, `facultatief`. Answer: `Wat bedoel je
+          met ‘facultatief’?`. Replace only the word whose meaning needs explaining.
+  - subskill_id: rephrasing
+    explanation: If a booking explanation was confusing, stating its practical consequence can make it
+      clearer. `Met andere woorden` announces that you will say the same thing in another way. The
+      clause after it gives the new wording.
+    examples:
+      - text: Met andere woorden, we moeten eerst overleggen en dan pas boeken.
+        meaning: “In other words, we must talk it over first and only then book.” `We moeten` gives the
+          requirement. `Eerst` marks the first step, and `dan pas` says only after that.
+          `Overleggen`, talk something over, and `boeken` keep their basic form, each at the end of
+          its part.
+        note: >-
+          **Compare.** `Eerst boeken we, dan overleggen we` reverses that order. A useful
+          reformulation keeps the earlier message and makes one point clearer.
+
+
+          **Try it.** Clarify that payment must come before booking with `betalen`. Answer: `Met
+          andere woorden, we moeten eerst betalen en dan pas boeken`. Replace the required action
+          and keep the order.
+  - subskill_id: correcting_misunderstanding
+    explanation: If someone mistakes a courtyard for a car park, you can name both the intended place
+      and the mistaken one. `Ik bedoelde` looks back to what you meant when you spoke. Both words
+      end in `plaats`, so the mistake is easily made.
+    examples:
+      - text: Ik bedoelde de binnenplaats, niet de parkeerplaats.
+        meaning: “I meant the courtyard, not the car park.” `Bedoelde` is the simple past of `bedoelen`,
+          with the ending `-de`. `De binnenplaats` names the right place; `niet de parkeerplaats`
+          excludes the wrong one.
+        note: >-
+          **Compare.** `Ik bedoel de binnenplaats` states what you mean now. A bare `nee` rejects
+          the interpretation without showing the replacement.
+
+
+          **Try it.** Correct somebody who thinks of the courtyard when you meant the garden, `de
+          tuin`. Answer: `Ik bedoelde de tuin, niet de binnenplaats`. Put the intended place before
+          the rejected one.
+  - subskill_id: turns_topics
+    explanation: In a discussion, you may want a turn to add a point about the price. `Mag ik` asks for
+      permission, so it asks for room to speak and not whether you are able to. Naming the subject
+      helps the others see how your point connects.
+    examples:
+      - text: Mag ik iets zeggen over de prijs?
+        meaning: “May I say something about the price?” `Mag ik` asks permission for the speaker. `Iets`
+          means something and `zeggen` say. `Over de prijs` names the topic; such a phrase may
+          follow the verb at the end.
+        note: >-
+          **Adapt it.** `Mag ik iets zeggen over het programma?` changes the subject to the
+          programme. The request itself states no opinion; that comes once you have the turn.
+
+
+          **Try it.** Ask to say something about the course. Answer: `Mag ik iets zeggen over de
+          cursus?`. Replace the topic and keep the question.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+    - taaladvies_nl_past_tenses2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

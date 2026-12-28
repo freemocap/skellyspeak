@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-cantonese-2026-12-27
+language: slovak
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，可以請熟人閂窗。`môžeš` 問句係向一個熟人提出請求嘅常見方式，後面嘅動詞用原形。斯洛伐克文有兩個動詞解「閂」，`zavrieť` 講做一次就做完，呢度要嘅就係呢個。
+    examples:
+      - text: Môžeš zavrieť okno, prosím?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Môžeš` 對一個熟人講，`zavrieť` 係閂，`okno` 係窗。斯洛伐克文冇冠詞。`Prosím` 係唔該，亦可以放喺句首。
+        note: >-
+          **改一改。** `Môžete zavrieť okno, prosím?` 係有禮貌嘅講法，對幾個人都用佢。`Mohol by si zavrieť okno?`
+          婉轉啲；對女士就講 `Mohla by si`。
+
+
+          **試吓。** 用 `otvoriť dvere` 請熟人開門。答案：`Môžeš otvoriť dvere, prosím?`。換動作同物件，保留 `môžeš`。
+  - subskill_id: offers_invitations
+    explanation: 邀請就係畀對方機會一齊參加。`chceš` 問句問對方想唔想。活動前面用 `na`：去課程係 `na kurz`，去音樂會係 `na koncert`。
+    examples:
+      - text: Chceš ísť s nami na kurz maľovania?
+        meaning: 意思係「你想唔想同我哋去畫畫班？」`Chceš` 問一個熟人想唔想，`ísť` 係去，`s nami` 係同我哋。`Na kurz`
+          指出活動，`maľovania`（畫畫嘅）講係邊種。
+        note: >-
+          **比較。** `Chceš ísť?` 留畀情境交代去邊。`Musíš ísť` 係話對方一定要去，唔係邀請。
+
+
+          **試吓。** 請熟人去公園。去地方通常用 `do`，詞尾要改，呢度係 `do parku`。答案：`Chceš ísť s nami do parku?`。邀請保留，目的地換咗。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢時，休息可以係下一步。斯洛伐克文用「我哋」形式嘅簡單問句嚟提議。`dať si` 可以講休息，亦可以講食嘢飲嘢。
+    examples:
+      - text: Dáme si prestávku v záhrade?
+        meaning: 意思係「不如我哋去花園休息吓？」`Dáme si` 係我哋會要，`prestávku` 係休息，`v záhrade` 係喺花園。動詞本身已經向前望，所以唔使加字。短詞 `si`
+          放喺第二位。
+        note: >-
+          **比較。** `Musíme si dať prestávku` 講一定要休息。`Dajme si prestávku` 係較直接嘅「休息吓啦」。
+
+
+          **試吓。** 提議飲咖啡，`kávu`。答案：`Dáme si kávu?`。講法保留，換物件。
+  - subskill_id: commitments
+    explanation: 大家分配帶乜嘢時，講自己會帶乜就係承擔一個任務。`prinesiem` 來自 `priniesť`，即係帶一次。呢類動詞本身向前望：現在形式解「我會」，所以好自然用嚟應承。
+    examples:
+      - text: Prinesiem štetce pre všetkých.
+        meaning: 意思係「我會帶畫筆畀大家」。`Prinesiem` 係我會帶嚟，`štetce` 係畫筆，`pre všetkých` 係畀所有人。詞尾 `-em` 已經講明係我，唔使加 `ja`。
+        note: >-
+          **比較。** `Každý týždeň nosím štetce` 用另一個動詞 `nosiť` 講習慣。`Sľubujem, že prinesiem štetce`
+          直接講出承諾。
+
+
+          **試吓。** 承擔帶顏料，`farby`。答案：`Prinesiem farby pre všetkých`。只係換物件。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚嘅答案。先多謝，再講邊一日嚟唔到。「唔」通常唔係獨立嘅字：`ne-` 放喺動詞前面，連埋一齊寫。
+    examples:
+      - text: Ďakujem, ale zajtra nemôžem prísť.
+        meaning: 意思係「多謝，但係我聽日嚟唔到」。`Ďakujem` 係多謝，`ale` 係但係，`zajtra` 係聽日。`Nemôžem` 係我唔得，來自
+          `môžem`（我可以），`prísť` 係嚟。`ale` 前面有逗號。
+        note: >-
+          **比較。** 男士樂意接受講 `Rád prídem`，女士講 `Rada prídem`。`Nechcem prísť` 係唔想嚟，同嚟唔到係兩回事。
+
+
+          **試吓。** 講星期五 `v piatok` 嚟唔到。答案：`Ďakujem, ale v piatok nemôžem prísť`。只係換日子。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，就講出問題再提出另一日。`presunúť` 係搬動或者改期，新日子前面用 `na`。`môžeme` 問句將決定留畀大家。
+    examples:
+      - text: V piatok nemôžem. Môžeme presunúť stretnutie na sobotu?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將會面改到星期六？」`V piatok nemôžem` 排除星期五。`Môžeme presunúť stretnutie`
+          問可唔可以改會面，`na sobotu` 講新日子；`sobota` 變成 `sobotu`。
+        note: >-
+          **比較。** `Stretnutie je v sobotu` 只係宣布日子：`v sobotu` 係喺星期六，`na sobotu` 係改到星期六。淨係講 `Nemôžem`
+          就冇提供出路。
+
+
+          **試吓。** 星期五唔得，提議星期日 `nedeľa`。答案：`V piatok nemôžem. Môžeme presunúť stretnutie na
+          nedeľu?`。日子又改詞尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_verbs2026
+    - slovake_sk_pronouns2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

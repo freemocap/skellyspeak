@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-english-2026-12-27
+language: macedonian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: A room is cold and a friend sits next to the window. `Можеш ли да` asks for a favor.
+      Macedonian names a definite object twice. The short `го`, it, stands before the verb, and
+      `прозорецот`, the window, comes after it. There is no infinitive, so both verbs show the
+      person.
+    examples:
+      - text: Можеш ли да го затвориш прозорецот, те молам?
+        meaning: “Can you close the window, please?” `Можеш` is you can, and `ли` makes the question. `Да го
+          затвориш прозорецот` is to close the window, word for word it close the window. The ending
+          `-от` is the, and `те молам` is please.
+        note: >-
+          **Adapt it.** `Можете ли да го затворите прозорецот, ве молам?` is for several people or
+          for polite address. `Затвори го прозорецот, те молам` is a command form, and there `го`
+          follows the verb.
+
+
+          **Try it.** Ask a friend to open the door, with `отвориш` and `вратата`. Answer: `Можеш ли
+          да ја отвориш вратата, те молам?`. The door is feminine, so `го` becomes `ја`.
+  - subskill_id: offers_invitations
+    explanation: An invitation gives the other person a choice. `Сакаш да`, do you want to, needs no
+      question word in a talk, because the rising voice makes the question. `Со нас`, with us, says
+      who else is going.
+    examples:
+      - text: Сакаш да дојдеш со нас во работилницата?
+        meaning: “Do you want to come to the workshop with us?” `Сакаш` is you want, and `да дојдеш` is for
+          you to come. `Во работилницата` gives the place, and its ending `-та` means the.
+        note: >-
+          **Compare.** `Дали сакаш да дојдеш?` asks the same with a question word in front, which is
+          clearer in writing. `Треба да дојдеш` says that you ought to come and is no invitation.
+
+
+          **Try it.** Invite a friend to the park, `паркот`. Answer: `Сакаш да дојдеш со нас во
+          паркот?`. Replace the place and keep the rest.
+  - subskill_id: suggestions
+    explanation: During shared work, a break is one possible next step. `Ајде да`, let’s, opens a
+      suggestion that includes you. The verb stands in the we form with its ending `-ме`.
+    examples:
+      - text: Ајде да направиме пауза во градината.
+        meaning: “Let’s take a break in the garden.” `Ајде да` is let’s. `Направиме пауза` is we take a
+          break, and `во градината` is in the garden.
+        note: >-
+          **Compare.** `Треба да направиме пауза` says that we need a break. `Можеме да направиме
+          пауза` names it as something we could do.
+
+
+          **Try it.** Suggest having coffee, with `пиеме кафе`. Answer: `Ајде да пиеме кафе`. Keep
+          the opening and use the we form of the new verb.
+  - subskill_id: commitments
+    explanation: When a group divides up the supplies, saying what you will bring makes it your task.
+      `Ќе` before the verb makes the future and never changes. The brushes are definite, so the
+      short `ги`, them, stands between `ќе` and the verb.
+    examples:
+      - text: Јас ќе ги донесам четките за сите.
+        meaning: “I will bring the brushes for everyone.” `Ќе ги донесам` is I will bring them. `Четките` is
+          the brushes, and `за сите` is for everyone. `Јас`, I, stresses that you are the one.
+        note: >-
+          **Compare.** `Секогаш ги носам четките` says that you always bring the brushes and
+          promises nothing new. `Ветувам дека ќе ги донесам четките` makes the promise explicit.
+
+
+          **Try it.** Take on the paints, `боите`. Answer: `Јас ќе ги донесам боите за сите`. Both
+          words are plural, so `ги` stays.
+  - subskill_id: accepting_declining
+    explanation: Whoever invites you needs a clear answer. `Благодарам` thanks them, `но` is but, and
+      `не можам` says that you cannot. The day names what stands in the way.
+    examples:
+      - text: Благодарам, но утре не можам да дојдам.
+        meaning: “Thank you, but I can’t come tomorrow.” `Утре` is tomorrow. `Не можам` is I cannot, and `да
+          дојдам` is to come. The ending `-ам` on both verbs means I.
+        note: >-
+          **Compare.** `Да, со задоволство!` accepts gladly. `Не сакам да дојдам` says that you do
+          not want to come, which is a different message.
+
+
+          **Try it.** Decline for Friday, `во петок`. Answer: `Благодарам, но во петок не можам да
+          дојдам`. Only the day changes.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, another day keeps the plan alive. The first sentence names
+      the problem. `Може да` then asks whether something is possible, and it stays the same for
+      every person.
+    examples:
+      - text: Во петок не можам. Може да го преместиме состанокот за сабота?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `Преместиме` is we move. `Го` and
+          `состанокот` both name the meeting. `За сабота` gives the new day.
+        note: >-
+          **Compare.** `Состанокот е во сабота` announces the day and asks nothing. `Не можам` alone
+          offers no other way.
+
+
+          **Try it.** Friday is impossible, so suggest Sunday, `недела`. Answer: `Во петок не можам.
+          Може да го преместиме состанокот за недела?`. Only the new day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - gjurkova_mk_objects2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

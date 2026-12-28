@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: finnish-skills-2026-12-27
+language: finnish
+skill_id: time_events
+guidance: "Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Järjestän juuri työkaluja presents an activity in progress; olen
+  järjestämässä työkaluja is possible, too, and neither form is required. Ostin eilen kaksi
+  sivellintä reports a past event; eilen ostan kaksi sivellintä, intended as that past, is
+  unsuccessful alone. Kurssi alkaa huomenna yhdeksältä expresses future scheduling in the present,
+  since Finnish has no future tense. Olen ollut täällä töissä kuusi kuukautta measures a situation
+  continuing now; joka perjantai marks recurrence. Ensin pyyhimme pöydän, sitten tuomme lautaset
+  orders actions, without asserting causation. The case of the object can show the phase: maalasin
+  oven reports a finished door, and maalasin ovea leaves the end open. After Milloin soitit?, Eilen
+  illalla completes earlier-event reference contextually. A property statement with on alone need
+  not establish temporal meaning. A conditional used to soften a current request is not past-event
+  evidence."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - kotus_fi_object2026
+    - kotus_fi_moods2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

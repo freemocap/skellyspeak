@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bulgarian-skills-2026-12-27
+language: bulgarian
+skill_id: managing_conversation
+guidance: Look for opening or closing contact, receipt or understanding, clarification,
+  reformulation, repair of an interpretation and management of turns or topics. До утре closes a
+  meeting and looks ahead to the next one. Чао closes and hardly ever opens, unlike its Italian
+  source, and здравей quoted as a word greets nobody. Сега разбрах registers understanding without
+  endorsing a claim. Какво имаш предвид, като казваш „временно“? asks about a word the partner used,
+  and a new factual question is not automatically clarification. С други думи, трябва да потвърдим,
+  преди да резервираме restates an earlier requirement, while the opening phrase alone restates
+  nothing. Имах предвид двора, а не паркинга corrects what the partner understood. Може ли да добавя
+  нещо за цената? asks for a turn. Да after an explanation can acknowledge, after an invitation
+  accept, and after a judgment agree. Find what it answers. Use unclear only when the evidence does
+  not settle the function, never because a word can do several things.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_polite2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

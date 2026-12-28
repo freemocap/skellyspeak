@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-english-2026-12-27
+language: polish
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: You introduce a colleague. `To` points to the person, and the relationship follows. The
+      word for “is”, `jest`, can be left out. `Koleżanka` is a woman you work or study with, and
+      `moja` matches her.
+    examples:
+      - text: To moja koleżanka Zosia.
+        meaning: “This is my colleague Zosia.” `To` is this, `moja koleżanka` is my colleague, and the name
+          comes last. Both words end in `-a` because Zosia is a woman. With `jest` it would be `To
+          jest moja koleżanka Zosia`, which means the same.
+        note: >-
+          **Adapt it.** `To mój kolega Marek` introduces a man: `mój` in place of `moja`, `kolega`
+          in place of `koleżanka`. When the name comes first, the ending changes: `Zosia jest moją
+          koleżanką`.
+
+
+          **Try it.** Introduce your colleague Ania, a woman. Answer: `To moja koleżanka Ania`. Only
+          the name is new.
+  - subskill_id: qualities_states
+    explanation: Before you leave, you look whether the windows are open. The describing word follows
+      `są`, are, and has to match the thing it describes. A shop, a pharmacy and a window each take
+      an ending of their own.
+    examples:
+      - text: Okna są otwarte.
+        meaning: “The windows are open.” `Okna` is the plural of `okno`, `są` is are, and `otwarte` is open
+          with the plural ending `-e`. The same word would end in `-y` for a shop and in `-a` for a
+          pharmacy.
+        note: >-
+          **Adapt it.** `Okno jest otwarte` is about one window; the neuter singular happens to have
+          the same ending. `Okna są zamknięte` says that they are closed. The word for door,
+          `drzwi`, is always plural: `Drzwi są otwarte`.
+
+
+          **Try it.** Say that the shop is open, with `sklep`. Answer: `Sklep jest otwarty`. One
+          shop takes `jest` and the masculine ending `-y`.
+  - subskill_id: location_movement
+    explanation: Somebody is looking for the pharmacy. Name something big that is easy to find and say
+      that the pharmacy is next to it. `Obok` means next to, and the place after it changes its
+      ending.
+    examples:
+      - text: Apteka jest obok dworca.
+        meaning: "“The pharmacy is next to the station.” `Apteka` is the pharmacy, and `jest` says where it
+          is. `Dworca` is a form of `dworzec`, the station building: after `obok`, masculine words
+          end in `-a` or `-u`."
+        note: >-
+          **Compare.** `Idę na dworzec` says that you are on your way to the station, and `Jestem na
+          dworcu` that you are there. The ending tells the two apart.
+
+
+          **Try it.** Put the pharmacy next to the museum, `muzeum`. Answer: `Apteka jest obok
+          muzeum`. Words in `-um` do not change in the singular.
+  - subskill_id: possession_relations
+    explanation: You want to borrow something and know who has it. `Ma` means has. What somebody has
+      takes the ending of an object, which for words in `-a` is `-ę`.
+    examples:
+      - text: Moja siostra ma maszynę do szycia.
+        meaning: "“My sister has a sewing machine.” `Moja siostra` is my sister and `ma` is has. `Maszynę`
+          comes from `maszyna`, machine, and `do szycia` says what it is for: for sewing."
+        note: >-
+          **Compare.** `Moja siostra nie ma maszyny do szycia` says that she has none: after `nie`,
+          `maszynę` becomes `maszyny`. `To maszyna mojej siostry` says whose it is.
+
+
+          **Try it.** Say that your brother has a sewing machine, with `mój brat`. Answer: `Mój brat
+          ma maszynę do szycia`. The owner changes and the rest stays.
+  - subskill_id: quantity_comparison
+    explanation: You count chairs and compare how heavy they are. After two, three and four the thing
+      stands in the ordinary plural. From five on, it takes another form. `Niż` means than and
+      introduces what you compare with.
+    examples:
+      - text: Mamy cztery krzesła. To krzesło jest lżejsze niż tamte.
+        meaning: “We have four chairs. This chair is lighter than those.” `Mamy cztery krzesła` gives the
+          number. `Lżejsze` is lighter, from `lekkie`, light. `Niż tamte` is than those.
+        note: >-
+          **Adapt it.** `Mamy pięć krzeseł` is five chairs, with the other form. `Lżejsze od
+          tamtych` says the same as `lżejsze niż tamte`.
+
+
+          **Try it.** Say that this chair is heavier than those, with `cięższe`. Answer: `To krzesło
+          jest cięższe niż tamte`. Only the quality changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

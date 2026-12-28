@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-cantonese-2026-12-27
+language: belarusian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 你想去上堂，但係唔知幾點開始。`А каторай гадзіне` 問鐘點，逐字係「喺第幾個鐘」。問題講出活動同日子，主語好多時放最尾。
+    examples:
+      - text: А каторай гадзіне заўтра пачынаецца курс?
+        meaning: 意思係「個課程聽日幾點開始？」`А каторай гадзіне` 係幾點。`Заўтра` 係聽日。`Пачынаецца` 係開始，`курс` 係個課程。
+        note: |-
+          **比較。** `Дзе пачынаецца курс?` 問喺邊度。`Калі пачынаецца курс?` 問幾時，可以用日期回答。
+
+          **試吓。** 用 `сустрэча` 問會面幾點開始。答案：`А каторай гадзіне пачынаецца сустрэча?`。換活動，動詞唔變。
+  - subskill_id: answering_information
+    explanation: 呢度短答就夠。白俄羅斯文用次序數鐘點，九點就係第九個鐘。`А` 加序數講幾點，「鐘」字可以唔講。
+    examples:
+      - text: А дзявятай.
+        meaning: 意思係「九點」。`А` 係喺，`дзявятай` 係第九。因為 `гадзіна`，即係鐘頭，係陰性，所以用陰性。接住條問題，就清楚係嗰陣開始。
+        note: >-
+          **改一改。** `А палове на дзясятую` 係九點半，逐字係「去緊第十嘅一半」。長啲嘅 `а дзявятай гадзіне` 同 `а дзявятай`
+          意思一樣。
+
+
+          **試吓。** 用一點回答。答案：`А першай`。`Першая` 係第一。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，想確認吓。講出你記得嘅嘢，最尾加 `праўда?`，即係啱唔啱。對方可以話啱，亦可以更正你。
+    examples:
+      - text: Курс пачынаецца а дзявятай, праўда?
+        meaning: 意思係「課程九點開始，係咪？」`Курс пачынаецца а дзявятай` 講你估計嘅時間。`Праўда?` 令佢變成確認，永遠唔變。
+        note: |-
+          **比較。** `Ці пачынаецца курс а дзявятай?` 用 `ці` 開頭，純粹發問。`Не, а дзясятай` 係更正你。
+
+          **試吓。** 確認會面十點開始。答案：`Сустрэча пачынаецца а дзясятай, праўда?`。先講事實，再加 `праўда?`。
+  - subskill_id: useful_detail
+    explanation: 第一次嚟嘅人，淨係有地址唔夠。一個字講喺棟樓邊一面，第二樣資料講附近有乜。`Каля` 係近住，後面嘅地標用屬格。
+    examples:
+      - text: Уваход ззаду, каля стаянкі.
+        meaning: 意思係「入口喺後面，近停車場」。`Уваход` 係個入口，`ззаду` 係喺後面。`Стаянка` 係停車場，`каля` 後面變成 `стаянкі`。
+        note: |-
+          **改一改。** `Уваход спераду, каля пошты` 話入口喺前面，近郵局。`Пошта` 一樣咁變成 `пошты`。
+
+          **試吓。** 用 `вакзал` 講入口近車站。答案：`Уваход каля вакзала`。呢個陽性詞嘅屬格字尾係 `-а`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - mdu_be_time2026
+    - tsbm_be_ci2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

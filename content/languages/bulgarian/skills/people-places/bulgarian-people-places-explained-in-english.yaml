@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-english-2026-12-27
+language: bulgarian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: You introduce a woman you work with. `Това е` points to a person or a thing and stays
+      the same for men, women and groups. The small word `ми`, my, comes after the noun, and the
+      noun keeps its article.
+    examples:
+      - text: Това е колежката ми Рая.
+        meaning: “This is my colleague Raya.” `Това е` is this is. `Колежката ми` is my colleague. The
+          article `-та` is on the noun and `ми` follows it. A man is `колегата ми`.
+        note: >-
+          **Adapt it.** `Това е колегата ми Иван` introduces a man. `Това е моята колежка` also
+          means my colleague and puts weight on my.
+
+
+          **Try it.** Introduce your colleague Anna, `Анна`. Answer: `Това е колежката ми Анна`.
+          Only the name changes.
+  - subskill_id: qualities_states
+    explanation: Before you leave a room, it matters whether the windows are open. The adjective after
+      `са`, are, follows the noun in number, and in the singular also in gender. Here it takes the
+      plural ending `-и`.
+    examples:
+      - text: Прозорците са отворени.
+        meaning: “The windows are open.” `Прозорците` is the windows, with the plural article `-те`. `Са` is
+          are, and `отворени` is open in the plural.
+        note: >-
+          **Adapt it.** `Прозорецът е отворен` describes one window. `Прозорците са затворени` says
+          that they are closed.
+
+
+          **Try it.** Say that the door is open, `вратата`. Answer: `Вратата е отворена`. The door
+          is feminine, so the adjective ends in `-а`.
+  - subskill_id: location_movement
+    explanation: A visitor is looking for the pharmacy. The station is easy to find, so it serves as a
+      landmark. `До` before a place means next to it.
+    examples:
+      - text: Аптеката е до гарата.
+        meaning: “The pharmacy is next to the station.” `Аптеката` is the pharmacy, `е` is is, and `до
+          гарата` is next to the station. Both nouns have the article `-та`.
+        note: >-
+          **Compare.** `Отивам на гарата` says that you are going to the station. With a verb of
+          movement `до` means as far as: `Вървя до гарата`.
+
+
+          **Try it.** Say that the pharmacy is next to the museum, `музея`. Answer: `Аптеката е до
+          музея`. The masculine word takes the short article `-я`.
+  - subskill_id: possession_relations
+    explanation: You need a machine and know who owns one. `Има` is she has or he has. With close
+      relatives in the singular, `ми` follows the noun and the article disappears.
+    examples:
+      - text: Сестра ми има шевна машина.
+        meaning: “My sister has a sewing machine.” `Сестра ми` is my sister, without an article. `Има` is
+          has. `Шевна машина` is a sewing machine, and Bulgarian needs no word for a.
+        note: >-
+          **Compare.** `Сестрите ми` is my sisters, and in the plural the article returns. Other
+          people keep it in the singular too, as in `колежката ми`.
+
+
+          **Try it.** Say that your brother has a sewing machine, `брат ми`. Answer: `Брат ми има
+          шевна машина`. `Има` stays the same for him.
+  - subskill_id: quantity_comparison
+    explanation: Choosing furniture takes a number and a comparison. After a number, a masculine word
+      for a thing has a form of its own, the count form. `Столове` is chairs, but four chairs are
+      `четири стола`. To compare, put `по-` before the adjective and `от` before the other things.
+    examples:
+      - text: Имаме четири стола. Този стол е по-лек от другите.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Имаме` is we have, and
+          `стола` is the count form. `По-лек` is lighter. `От другите` is than the others.
+        note: >-
+          **Adapt it.** `Имаме четири маси. Тази маса е по-лека от другите` is about tables.
+          Feminine words have no count form, and the adjective ends in `-а`.
+
+
+          **Try it.** Say that this chair is heavier than the others, `тежък`. Answer: `Този стол е
+          по-тежък от другите`. Put `по-` before the new adjective.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_count2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

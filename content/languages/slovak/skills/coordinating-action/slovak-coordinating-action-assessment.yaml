@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: slovak-skills-2026-12-27
+language: slovak
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Môžeš zavrieť okno, prosím? asks for an action in a
+  cooperative exchange and does not test ability; Zavrieš okno? does the same with a perfective
+  future, and Mohol by si or Mohla by si zavrieť okno? softens it according to whom it addresses.
+  Môžeš zavrieš okno is unsuccessful when no separate request occurs. Chceš ísť s nami na kurz? can
+  invite participation; Dáme si prestávku? proposes an option although it looks like a question
+  about the future. Prinesiem štetce in a supplies discussion undertakes a contribution, because a
+  perfective verb in its present form refers to the future. Zajtra bude pršať undertakes nothing.
+  Rád or rada after an invitation can accept contextually; nech sa páči offers or hands over, and
+  prosím alone can offer, ask or answer thanks, so look at the exchange. Môžeme presunúť stretnutie
+  na sobotu? negotiates a change when another day has been proposed. Accept ty and vy forms
+  according to relationship and do not require one polite formula. A wrong case ending that leaves
+  the request clear is a language error and not a missing request.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - slovake_sk_verbs2026
+    - slovake_sk_pronouns2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

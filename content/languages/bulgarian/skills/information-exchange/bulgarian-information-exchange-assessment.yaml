@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bulgarian-skills-2026-12-27
+language: bulgarian
+skill_id: information_exchange
+guidance: Assess information questions, relevant answers, checking a proposition and helpful
+  precision. В колко часа започва курсът? asks for an unknown time, and курсът започва в девет,
+  нали? checks a proposed one. A yes or no question takes ли after the word that is asked about, so
+  курсът в девет ли започва? doubts the hour and започва ли курсът? the event. A rising voice alone
+  can also ask in speech. Можеш ли да затвориш прозореца? asks for an action and no information. В
+  девет after a question about the start answers fully without a clause. Do not infer a time or a
+  place from an isolated да. Входът е отзад, до паркинга gives useful detail when someone needs the
+  entrance, and many words alone are no precision. A question about the meaning of a word the
+  partner used repairs understanding and does not check a fact. Курса where writing has курсът as
+  the subject is a matter of spelling and does not spoil the question.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

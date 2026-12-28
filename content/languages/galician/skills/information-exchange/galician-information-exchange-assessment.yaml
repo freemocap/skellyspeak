@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: galician-skills-2026-12-27
+language: galician
+skill_id: information_exchange
+guidance: Assess questions for information, relevant answers, checking a fact, and useful detail. A
+  que hora empeza o curso? asks for an unknown time; O curso empeza ás nove, non si? checks a time
+  that is already proposed. A yes-or-no question keeps the words of a statement; one question mark
+  at the end is enough, and an opening one is allowed. Podes pechar a ventá? normally asks for an
+  action and not for information. A copied a que hora without a recognizable need for information is
+  absent. Ás nove after a question about the time is a full answer in context. Galician often says
+  yes by repeating the verb, so Vivo after Vives aquí? is a complete answer. Do not infer a time or
+  place from si alone. A entrada está na parte de atrás, a carón do aparcamento gives useful detail
+  to somebody who needs the entrance; length alone is not precision. Que significa «provisional»?
+  repairs the understanding of a word rather than checking a fact. A question mark alone does not
+  show which function was meant.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - rag_gl_normas2026
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

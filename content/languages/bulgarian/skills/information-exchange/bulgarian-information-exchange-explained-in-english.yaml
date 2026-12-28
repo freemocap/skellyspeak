@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-english-2026-12-27
+language: bulgarian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: You want to go to a course and the starting time is missing. `В колко часа` asks for
+      the time on the clock. The question names the event and the day, so the other person knows
+      what you need. Word order is free here, and the subject often follows the verb.
+    examples:
+      - text: В колко часа започва курсът утре?
+        meaning: “What time does the course start tomorrow?” `В колко часа` is at what hour. `Започва` is
+          starts. `Курсът` is the course, with the full article because it is the subject. `Утре` is
+          tomorrow.
+        note: >-
+          **Compare.** `Къде започва курсът?` asks where. `Кога започва курсът?` asks when, and a
+          date can answer it.
+
+
+          **Try it.** Ask what time the meeting starts, `срещата`. Answer: `В колко часа започва
+          срещата?`. Replace the event and keep the verb.
+  - subskill_id: answering_information
+    explanation: A short answer is enough here. The question has already named the course and the day,
+      so only the hour is missing. `В` before a number gives the time on the clock.
+    examples:
+      - text: В девет.
+        meaning: “At nine.” `В` is at, and `девет` is nine. After `В колко часа започва курсът утре?` it is
+          clear that the course starts at nine.
+        note: >-
+          **Adapt it.** `В девет и половина` is at half past nine. The longer `в девет часа` means
+          the same as `в девет`.
+
+
+          **Try it.** Answer with one o’clock. Answer: `В един`. The hour is masculine, so one is
+          `един`.
+  - subskill_id: checking_facts
+    explanation: You remember that the course starts at nine and want to be sure. Say what you remember
+      and add `нали?` at the end. The other person can agree or correct you.
+    examples:
+      - text: Курсът започва в девет, нали?
+        meaning: “The course starts at nine, right?” `Курсът започва в девет` states what you expect.
+          `Нали?` turns it into a check and stays the same for every person and every verb.
+        note: >-
+          **Compare.** `Курсът в девет ли започва?` puts `ли` right after the detail you doubt and
+          asks whether nine is correct. `Не, в десет` corrects you.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `Срещата започва в десет,
+          нали?`. First comes the fact, then `нали?`.
+  - subskill_id: useful_detail
+    explanation: A visitor who comes for the first time needs more than an address. One word gives the
+      side of the building and a second detail gives a landmark. Together they lead to the right
+      door.
+    examples:
+      - text: Входът е отзад, до паркинга.
+        meaning: “The entrance is at the back, next to the parking lot.” `Входът` is the entrance, the
+          subject with its full article. `Отзад` is at the back. `До паркинга` is next to the
+          parking lot, with the short article after `до`.
+        note: >-
+          **Adapt it.** `Входът е отпред, до пощата` puts the entrance at the front, next to the
+          post office. Feminine words have one article, `-та`, in every role.
+
+
+          **Try it.** Say that the entrance is next to the station, `гарата`. Answer: `Входът е до
+          гарата`. Keep `до` and change the landmark.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

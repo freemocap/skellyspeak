@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-skills-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: information_exchange
+guidance: "Assess information questions, relevant answers, checking a proposition and helpful
+  precision. U koliko sati počinje radionica? asks for an unknown time; radionica počinje u devet,
+  zar ne? checks a proposed one. Počinje li radionica u devet?, da li radionica počinje u devet? and
+  the statement with a question mark are all complete yes or no questions; which of them is standard
+  differs by country and never makes the question fail. In an ordinary exchange, možeš li zatvoriti
+  prozor? primarily requests an action. U devet after a question about the start time answers
+  contextually without a full clause. U pola deset means half past nine, so do not read it as half
+  past ten. Short answers need their actual question: do not infer a time or place from an isolated
+  da. Ulaz je iza, pored garaže supplies useful detail when somebody is looking for the entrance;
+  length alone is not precision. Kako misliš privremeno? can repair understanding of the partner's
+  word rather than check a fact. Što and šta, tko and ko, gdje and gde are the same question words
+  in different standards."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: Što, tko and gdje are the standard question words here, and počinje li is the standard form of
+      a yes or no question. Da li is outside the standard and still asks the question successfully.
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: Šta, ko and gde are the standard question words here. Da li radionica počinje u devet? is the
+      usual yes or no question, and počinje li is correct too.
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: Šta, ko and gdje are the standard question words here. Both počinje li and da li ask a yes or
+      no question.
+    provenance: *a1

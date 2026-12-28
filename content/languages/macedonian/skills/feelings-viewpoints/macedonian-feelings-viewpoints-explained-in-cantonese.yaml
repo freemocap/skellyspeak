@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-cantonese-2026-12-27
+language: macedonian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 你諗緊上畫畫班，想講出嚟。`Сакам да` 後面嘅動詞用我嘅形式，因為想嘅人同做嘅人係同一個。淨係講想，唔代表已經報咗名。
+    examples:
+      - text: Сакам да се запишам на курс по цртање.
+        meaning: 意思係「我想報名上畫畫班」。`Сакам` 係我想。`Да се запишам` 係報名，`се` 屬於個動詞。`На курс` 係報個課程，`по цртање` 講學乜。
+        note: >-
+          **比較。** `Се запишав на курс по цртање` 話你已經報咗名。細細個嘅 `се` 放喺動詞前面，做句子開頭都得。
+
+
+          **試吓。** 講攝影班，用 `курс по фотографија`。答案：`Сакам да се запишам на курс по
+          фотографија`。只換課程內容。
+  - subskill_id: preferences
+    explanation: 有兩個方法去，你鍾意其中一個多啲。`Повеќе сакам да` 逐字係我更加鍾意，講你揀嘅方法。`Отколку` 係比起，引出另一個方法。
+    examples:
+      - text: Повеќе сакам да одам пеш отколку со автобус.
+        meaning: 意思係「我寧願行路，唔搭巴士」。`Повеќе сакам` 係我寧願。`Одам пеш` 係我行路去。`Отколку со автобус` 係比起搭巴士，動詞唔使重複。
+        note: >-
+          **比較。** `Сакам да одам пеш` 話你鍾意行路或者想行路，冇比較。`Претпочитам` 都係我寧願，聽落正式啲。
+
+
+          **試吓。** 用 `читам` 同 `гледам телевизија` 講寧願睇書唔睇電視。答案：`Повеќе сакам да читам отколку да
+          гледам телевизија`。第二個動詞唔同，所以要講出嚟。
+  - subskill_id: emotions
+    explanation: 做完件事，你好滿意個結果。`Задоволна` 係女人講嘅滿意，男人講 `задоволен`。`Сум` 係我係，跟喺句子第一個字後面。
+    examples:
+      - text: Многу сум задоволна од резултатот.
+        meaning: 意思係「我對個結果好滿意」，講嘅係女人。`Многу` 係好，`сум` 係我係，`задоволна` 係滿意。`Од резултатот` 講你對乜滿意。
+        note: >-
+          **改一改。** 男人講 `Многу сум задоволен од резултатот`。冇 `многу` 嘅話，形容詞行先：`Задоволен сум од
+          резултатот`。
+
+
+          **試吓。** 講我哋對個結果好滿意。答案：`Многу сме задоволни од резултатот`。`Сме` 係我哋係，`задоволни` 係複數。
+  - subskill_id: opinions
+    explanation: 大家傾緊個項目幾錢，你可以講明係自己嘅睇法。`Според мене` 係我認為，放喺句子開頭，後面有逗號。形容詞前面細細個嘅 `пре-` 就係太。
+    examples:
+      - text: Според мене, овој проект е прескап.
+        meaning: 意思係「我認為呢個項目太貴」。`Овој проект` 係呢個項目。`Скап` 係貴，`прескап` 係太貴，寫成一個字。
+        note: |-
+          **比較。** `Проектот чини сто евра` 只係報價錢，冇意見。`Според нас` 係我哋認為。
+
+          **試吓。** 用 `овој курс` 講呢個課程。答案：`Според мене, овој курс е прескап`。換名詞，句型唔變。
+  - subskill_id: agreement_disagreement
+    explanation: 朋友推薦一條路，你睇法唔同。`Не се согласувам` 係我唔同意，男女都一樣講。冒號後面就係原因。
+    examples:
+      - text: "Не се согласувам: патот е предолг."
+        meaning: 意思係「我唔同意，條路太長」。`Се согласувам` 係我同意，前面加 `не` 就係唔同意。`Патот` 係條路。`Предолг` 係太長，由 `пре-` 同
+          `долг` 組成。
+        note: |-
+          **改一改。** `Се согласувам со тебе` 係我同意你。`Разбирам` 話你明，但係冇講同唔同意。
+
+          **試吓。** 因為條路太斜，用 `престрмен` 講唔同意。答案：`Не се согласувам: патот е престрмен`。開頭唔變，換原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

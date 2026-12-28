@@ -94,15 +94,15 @@ it('lets the learner choose the languages they would like, and begins with the f
   // It can be taken back.
   fireEvent.click(choice(/French/))
   expect(choice(/French/)).toHaveAttribute('aria-pressed', 'false')
-  // Those without villages are there for whoever asks for them.
-  expect(screen.queryByRole('button', { name: /Japanese/ })).not.toBeInTheDocument()
+  // Whatever is not among the first is there for whoever asks for it.
+  expect(screen.queryByRole('button', { name: /Irish/ })).not.toBeInTheDocument()
   await press('More languages')
-  fireEvent.click(choice(/Japanese/))
+  fireEvent.click(choice(/Irish/))
   await press('Jump down')
   await until(() => expect(useOnboardingStore.getState().preferences?.onboardingRequired).toBe(false))
   const { settings } = useSettingsStore.getState()
   expect(settings?.target_language).toBe('arabic')
-  expect([...settings!.my_languages].sort()).toEqual(['arabic', 'japanese', 'spanish'])
+  expect([...settings!.my_languages].sort()).toEqual(['arabic', 'irish', 'spanish'])
 })
 
 it('has the languages there already that somebody chose before, when they hear it again', async () => {

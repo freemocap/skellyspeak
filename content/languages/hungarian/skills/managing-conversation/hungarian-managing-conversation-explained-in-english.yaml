@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-english-2026-12-27
+language: hungarian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: When you have to leave, say so and add when you will meet again. In `mennem kell` the
+      word for have to never changes; the person sits on the other verb. The second sentence is how
+      friends say goodbye until tomorrow.
+    examples:
+      - text: Mennem kell. Holnap találkozunk!
+        meaning: "“I have to go. See you tomorrow!” `Menni` is go, and `mennem` is my going: the `-em` says
+          that it is about you. `Kell` is it is necessary. `Holnap találkozunk` is, word for word,
+          tomorrow we meet."
+        note: >-
+          **Compare.** `Hamarosan találkozunk!` is see you soon and names no day. `Szia` opens a
+          talk with a friend, and it closes it, too.
+
+
+          **Try it.** Take leave without naming a day. One answer: `Mennem kell. Hamarosan
+          találkozunk!`. Keep the reason and choose the open goodbye.
+  - subskill_id: acknowledging
+    explanation: After somebody has explained a difference, you can show that it is clear now. `Értem`
+      is I understand it. It says that the explanation has arrived, and nothing about whether you
+      share an opinion.
+    examples:
+      - text: Most már értem a különbséget.
+        meaning: “Now I understand the difference.” `Most már` is now, after not understanding for a while.
+          `Értem` is I understand it, in the form for a definite object, and `a különbséget` is the
+          difference, with the object ending `-et`.
+        note: >-
+          **Compare.** `Egyetértek` is I agree, which is more than understanding. `Nem értem` says
+          that you don’t understand, and it can lead to a question.
+
+
+          **Try it.** Say that you understand the explanation now with `a magyarázat`. Answer: `Most
+          már értem a magyarázatot`. The explanation takes `-ot`.
+  - subskill_id: clarification
+    explanation: Somebody calls a plan temporary, and you are not sure what that means here. Ask about
+      exactly that word. `Mit értesz azon, hogy` is what do you mean by, and the unclear word
+      follows in quotation marks.
+    examples:
+      - text: Mit értesz azon, hogy „ideiglenes”?
+        meaning: “What do you mean by ‘temporary’?” `Mit értesz` is what do you understand, said to one
+          person you know. `Azon, hogy` points ahead to the word in question, and `ideiglenes` is
+          temporary.
+        note: >-
+          **Compare.** `Megismételnéd?` asks the other person to say it again, which does not always
+          help with the meaning. `Mit ért azon, hogy „ideiglenes”?` is the formal way to ask.
+
+
+          **Try it.** Ask what somebody means by optional, `választható`. Answer: `Mit értesz azon,
+          hogy „választható”?`. Only the word in question changes.
+  - subskill_id: rephrasing
+    explanation: If an explanation about booking was confusing, say once more what it comes to. `Más
+      szóval` is in other words. The sentence after it has to carry the meaning; the announcement
+      alone explains nothing.
+    examples:
+      - text: Más szóval előbb egyeztetünk, és csak utána foglalunk.
+        meaning: “In other words, first we agree on the details, and only then do we book.” `Előbb` is
+          first, before something else, and `csak utána` is only after that. `Egyeztetünk` is we
+          check with each other, and `foglalunk` is we book.
+        note: >-
+          **Compare.** `Előbb foglalunk, és csak utána egyeztetünk` turns the order around. `Vagyis`
+          is a shorter way to begin: that is.
+
+
+          **Try it.** Make clear that paying comes before booking with `fizetünk`. Answer: `Más
+          szóval előbb fizetünk, és csak utána foglalunk`. Keep the two words that make the order.
+  - subskill_id: correcting_misunderstanding
+    explanation: Somebody thinks that you were talking about the car park, but you meant the courtyard.
+      Name both, the right place and the wrong one. With `gondolni`, to think of, both get the
+      ending `-ra` or `-re`.
+    examples:
+      - text: Az udvarra gondoltam, nem a parkolóra.
+        meaning: “I meant the courtyard, not the car park.” `Gondoltam` is I was thinking, `az udvarra` is
+          of the courtyard, and `nem a parkolóra` puts the car park aside. The right place stands
+          first, right before the verb.
+        note: >-
+          **Compare.** `Nem a parkolóra gondoltam, hanem az udvarra` says the same the other way
+          round: `nem … hanem` is not … but. A bare `nem` would only say that something is wrong.
+
+
+          **Try it.** You meant the garden, `a kert`, and not the courtyard. Answer: `A kertre
+          gondoltam, nem az udvarra`. `Kert` takes `-re`, because its vowel is a front one.
+  - subskill_id: turns_topics
+    explanation: In a discussion you may want to add something about the price. `Mondhatnék` is could I
+      say. It asks for a turn, and naming the subject shows the others where you are going.
+    examples:
+      - text: Mondhatnék még valamit az árról?
+        meaning: “Could I say something more about the price?” `Mond` is say, `-hat` is can, and `-nék`
+          makes it I could. `Még valamit` is something more, and `az árról` is about the price, with
+          `-ról` for about.
+        note: >-
+          **Adapt it.** `Mondhatnék még valamit a programról?` moves to the programme. When the
+          others nod, the next sentence says what you have to say; the question alone gives no
+          opinion.
+
+
+          **Try it.** Ask to add something about the course with `a tanfolyam`. Answer: `Mondhatnék
+          még valamit a tanfolyamról?`. Only the word before `-ról` changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a1grammar2026
+    - magyarok_hu_a2grammar2026
+    - elte_hu_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

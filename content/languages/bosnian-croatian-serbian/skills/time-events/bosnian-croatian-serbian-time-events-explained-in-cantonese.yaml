@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 有人問你而家做緊乜。「我執」同「我執緊」用同一個現在形式。`upravo` 係啱啱而家，講清楚係呢一刻。
+    examples:
+      - text: Upravo sređujem alat.
+        meaning: 意思係「我執緊啲工具」。`Sređujem` 係我執緊，詞尾 `-em` 係我。`Alat` 係成套工具嘅統稱。講做緊嘅事，唔使加第二個動詞。
+        note: >-
+          **比較。** `Svaki dan sređujem alat` 用同一個動詞形式講日日做嘅事。分別喺時間詞。
+
+
+          **試吓。** 講我哋執緊啲工具。答案：`Upravo sređujemo alat`。`sređujem` 變成 `sređujemo`。
+  - subskill_id: past_events
+    explanation: 你講為畫班買咗乜。過去式有兩部分：`sam` 係我，另一部分顯示係男定女做。女士講 `kupila`，男士講 `kupio`。`sam` 放第二位，喺日子後面。
+    examples:
+      - text: U petak sam kupila četiri olovke.
+        meaning: 意思係「星期五我買咗四支鉛筆」。`U petak` 係喺星期五，`sam kupila` 係我買咗，由女士講，`četiri olovke` 係四支鉛筆。`Kupiti`
+          係買一次、買完嘅動詞。
+        note: >-
+          **比較。** `U petak sam kupovala olovke` 講你嗰日忙緊買鉛筆，冇講買唔買到。唔講日子，次序就反轉：`Kupila sam četiri
+          olovke`。
+
+
+          **試吓。** 男士講星期五買咗一支鉛筆 `jednu olovku`。答案：`U petak sam kupio jednu olovku`。動詞形式顯示講者係男。
+  - subskill_id: future_events
+    explanation: 時間表可以用現在式講聽日。`sutra` 講清楚件事仲未到。講自己打算做乜，就有用 `ću`（我會）嘅將來式。
+    examples:
+      - text: Sutra radionica počinje u devet.
+        meaning: 意思係「聽日工作坊九點開始」。`Sutra` 係聽日，`radionica počinje` 係工作坊開始，`u devet` 係九點。動詞形式同講今日一樣。
+        note: >-
+          **比較。** `Sutra ću kupiti boje` 係我聽日會買顏料：短詞 `ću` 標示將來，放第二位。
+
+
+          **試吓。** 講工作坊聽日十點開始。答案：`Sutra radionica počinje u deset`。只係換鐘點。
+  - subskill_id: duration_frequency
+    explanation: 有人問你喺度做咗幾耐。份工仲做緊，所以用現在式。`već`（已經）講一直到而家。時間直接跟住，唔使加介詞。
+    examples:
+      - text: Radim tu već godinu dana.
+        meaning: 意思係「我喺度做咗一年，而家仲做緊」。`Radim` 係我做嘢，`tu` 係呢度，`već` 係已經。`Godinu dana` 係一年，逐個字係「一年嘅日子」。
+        note: >-
+          **比較。** `Radila sam tu godinu dana` 係女士講一年，可能已經完咗。`Radim tu svaki petak` 講幾常：逢星期五。
+
+
+          **試吓。** 你開始咗三年（`tri godine`），而家仲喺度做。答案：`Radim tu već tri godine`。現在式保留，只係換時間。
+  - subskill_id: event_sequence
+    explanation: 客人嚟之前有幾樣嘢要做。`prvo` 係首先，講第一步，`onda` 係然後，加下一步。用「我哋」嘅動詞，就成為大家嘅計劃。
+    examples:
+      - text: Prvo peremo voće, onda pravimo sok.
+        meaning: 意思係「我哋先洗生果，然後整果汁」。`Peremo` 同 `pravimo` 都以 `-mo`（我哋）收尾。`Voće` 係生果，`sok` 係果汁。
+        note: >-
+          **比較。** `Prvo pravimo sok, onda peremo voće` 將次序反轉。`Zato` 會令第二步成為結果；`onda` 只係話之後先做。
+
+
+          **試吓。** 洗完生果之後整蛋糕 `tortu`。答案：`Prvo peremo voće, onda pravimo tortu`。只係換最後一個字。
+  - subskill_id: event_phase
+    explanation: 有人問你幅畫畫成點。畫完同仲畫緊係兩個答案。`završiti` 係完成，完成咗嘅嘢可以直接跟喺後面。`još` 係仲，講工夫仲做緊。
+    examples:
+      - text: Završila sam crtež.
+        meaning: 意思係「我畫完幅畫」。`Završila sam` 係我完成咗，由女士講；男士講 `Završio sam`。`Crtež` 係幅畫。
+        note: >-
+          **比較。** `Prestala sam crtati` 係你停咗手，幅畫可能得一半。
+
+
+          **試吓。** 男士寫完封信 `pismo`。答案：`Završio sam pismo`。第一個動詞顯示講者係男。
+      - text: Još radim na crtežu.
+        meaning: 意思係「我仲畫緊幅畫」。`Još` 係仲，`radim na` 係我做緊。`Crtež` 喺 `na` 後面變成 `crtežu`。句子冇話幅畫已經完成。
+        note: >-
+          **改一改。** `Još radimo na crtežu` 換成我哋。
+
+
+          **試吓。** 講佢（女）仲畫緊幅畫。答案：`Još radi na crtežu`。動詞由 `radim` 變成 `radi`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - gramatika_hr_aspect2026
+    - gramatika_hr_future2026
+    - pismenica_sr_da_present2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**喺克羅地亞。** 尋日係 `jučer`，星期係 `tjedan`，月係 `mjesec`。將來式行先，就分開兩個字寫，冇咗最尾嘅 `-i`：`Kupit ću
+      boje`。月份有自己嘅名，例如一月係 `siječanj`。"
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**喺塞爾維亞。** 尋日係 `juče`，星期係 `nedelja` 或者 `sedmica`，月係 `mesec`。將來式行先，就寫成一個字：`Kupiću
+      boje`。「我停咗畫畫」多數講 `prestala sam da crtam`。"
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**喺波斯尼亞和黑塞哥維那。** 尋日係 `jučer`，星期係 `sedmica`，月係 `mjesec`。將來式行先，就分開兩個字寫，冇咗最尾嘅 `-i`：`Kupit ću
+      boje`。"
+    provenance: *a1

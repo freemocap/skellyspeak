@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-skills-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Zatvori prozor, molim te asks for an action; the
+  imperative with molim te is friendly among people who know each other and no order. Možeš li
+  zatvoriti prozor? and možeš li da zatvoriš prozor? ask the same and do not test ability. Hoćeš li
+  s nama na radionicu? can invite participation; hajde da napravimo pauzu proposes an option. Ja
+  donosim boje in a supplies discussion undertakes a contribution, and so does a future with ću.
+  Sutra pada kiša undertakes nothing. Rado or može after an invitation can accept contextually;
+  hvala alone can thank or decline, so look at the exchange. U petak ne mogu. Može u subotu?
+  negotiates a change when another day has been proposed. Može with a noun also orders and offers,
+  as in može čaj. Accept ti and vi forms according to relationship, and accept the infinitive and da
+  with a present form after verbs such as mogu and želim in every variety. A wrong case ending that
+  leaves the request clear is a language error and not a missing request.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - izj_bs_standards2026
+    - pismenica_sr_da_present2026
+    - gramatika_hr_aspect2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: The infinitive after modal verbs is standard here, as in možeš li zatvoriti prozor and ne mogu
+      doći. Da with a present form is understood; treat it as local usage from elsewhere and never
+      as a failed request. The future donijet ću is written in two words.
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: Da with a present form after modal verbs is the usual choice here, as in možeš li da zatvoriš
+      prozor and ne mogu da dođem, and the infinitive is equally correct. Ekavian forms are the ones
+      expected. The future doneću is one word; ću da donesem is colloquial and still undertakes the
+      task.
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: The infinitive after modal verbs is preferred here, as in možeš li zatvoriti prozor, and da
+      with a present form is widely heard as well. The future donijet ću is written in two words.
+      Forms known from Croatian or Serbian do not make a move fail.
+    provenance: *a1

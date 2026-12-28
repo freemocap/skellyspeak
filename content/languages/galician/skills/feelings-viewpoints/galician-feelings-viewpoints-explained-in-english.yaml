@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-english-2026-12-27
+language: galician
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: You are thinking of a drawing course. `Quero` says what you want, and the activity
+      follows in the infinitive, because the same person wants it and does it. Wanting does not yet
+      say that you have signed up.
+    examples:
+      - text: Quero facer un curso de debuxo.
+        meaning: “I want to take a drawing course.” `Quero` is I want, from `querer`. `Facer` means do or
+          make and is also used for taking a course. In `un curso de debuxo` the small word `de`
+          joins the two nouns.
+        note: >-
+          **Compare.** `Gustaríame facer un curso` is softer: I would like to. `Apunteime ao curso`
+          says that you have already signed up.
+
+
+          **Try it.** Say that you want to take a photography course with `fotografía`. Answer:
+          `Quero facer un curso de fotografía`. Only the last word changes.
+  - subskill_id: preferences
+    explanation: You can walk or take the bus, and one of the two suits you better. `Prefiro` names the
+      choice. The other one follows after a single `a`, the same small word that means to.
+    examples:
+      - text: Prefiro camiñar a coller o autobús.
+        meaning: “I prefer walking to taking the bus.” `Prefiro` is I prefer, from `preferir`. `Camiñar` is
+          walk, and `coller o autobús` is take the bus. Both activities stand in the infinitive.
+        note: >-
+          **Compare.** `Gústame camiñar` only says that you like walking. `Gústame máis camiñar ca
+          coller o autobús` says the same as the example with more and than: `máis` and `ca`.
+
+
+          **Try it.** Say that you prefer reading to watching television, with `ler` and `ver a
+          televisión`. Answer: `Prefiro ler a ver a televisión`. The frame stays.
+  - subskill_id: emotions
+    explanation: "The work is finished, and it turned out well. `Estou` with a word for the feeling says
+      how you are at the moment. That word follows the person who speaks: a man says `contento`, and
+      a woman says `contenta`."
+    examples:
+      - text: Estou moi contento co resultado.
+        meaning: "“I’m very happy with the result.” `Estou` is I am, for the moment. `Moi` means very.
+          `Contento` is pleased, said by a man. `Co` joins `con` and `o`: with the. `Resultado` is
+          the result."
+        note: >-
+          **Adapt it.** `Estamos moi contentos co resultado` speaks for several people. `Estou
+          triste` is I am sad and is the same for men and women.
+
+
+          **Try it.** Say as a woman that you are very happy with the course, `o curso`. Answer:
+          `Estou moi contenta co curso`. The ending and the thing change.
+  - subskill_id: opinions
+    explanation: When you talk about a price, you can make clear that the judgement is yours. `Paréceme
+      que`, it seems to me that, is what people say every day. A whole sentence with your opinion
+      follows it.
+    examples:
+      - text: Paréceme que este curso é caro de máis.
+        meaning: “I think this course is too expensive.” `Paréceme` joins `parece`, it seems, and `me`, to
+          me. `Este curso` is this course, and `é` is is. `Caro` means expensive, and `de máis`
+          after it means too.
+        note: >-
+          **Compare.** `O curso custa cen euros` only names a price. `Creo que` and `na miña
+          opinión` also lead to an opinion.
+
+
+          **Try it.** Say that this workshop is too small with `este obradoiro` and `pequeno`.
+          Answer: `Paréceme que este obradoiro é pequeno de máis`. The opening stays the same.
+  - subskill_id: agreement_disagreement
+    explanation: Somebody recommends a way, and you see it differently. `Estou de acordo` means I agree,
+      and `non` before it turns it round. A short reason makes the answer useful.
+    examples:
+      - text: "Non estou de acordo: o camiño é longo de máis."
+        meaning: "“I don’t agree: the way is too long.” `Non estou de acordo` rejects the view; `de acordo`
+          never changes, whoever speaks. `O camiño` is the way, and `longo de máis` means too long."
+        note: >-
+          **Adapt it.** `Estou de acordo contigo` agrees with the other person; with you is one
+          word, `contigo`. `Enténdote` only says that you have understood.
+
+
+          **Try it.** Disagree because the way is too steep with `empinado`. Answer: `Non estou de
+          acordo: o camiño é empinado de máis`. Only the reason changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - rag_gl_gustar2026
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

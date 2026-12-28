@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 架單車要整，有人想知你識唔識。`znam` 係我知道、我識，後面用動詞原形講技能。佢講學識嘅嘢，冇講今日有冇工具或者時間。
+    examples:
+      - text: Znam popraviti bicikl.
+        meaning: 意思係「我識整單車」。`Znam` 講你識，`popraviti` 係整，`bicikl` 係單車。兩個動詞之間唔使加字。
+        note: >-
+          **比較。** `Danas mogu popraviti bicikl` 係今日做得到。`Ne znam popraviti bicikl` 係唔識。
+
+
+          **試吓。** 講佢（女）識整單車。答案：`Zna popraviti bicikl`。`Zna` 男女都啱用；唔清楚講邊個先至加 `ona`。
+  - subskill_id: permission
+    explanation: 將個袋放喺人哋間房之前，要問一聲。`mogu li` 係問你自己可唔可以做。動作用原形跟住。
+    examples:
+      - text: Mogu li tu ostaviti torbu?
+        meaning: 意思係「我可唔可以將個袋放喺度？」`Mogu` 係我可以，`li` 令佢變成問句。`Tu` 係呢度，`ostaviti` 係留低，`torbu` 係個袋，來自
+          `torba`。清楚係邊個嘅袋，就唔使講「我嘅」。
+        note: >-
+          **比較。** `Možeš li tu ostaviti torbu?` 係請對方留低個袋。`Je li dozvoljeno?` 問一般准唔准。
+
+
+          **試吓。** 用 `kaput` 問可唔可以將外套放喺度。答案：`Mogu li tu ostaviti kaput?`。呢個詞做賓語唔變。
+  - subskill_id: obligation
+    explanation: 喺入口，個個都要出示門票。`moramo` 係我哋一定要，動作用原形跟住。句子講規則，情境話你知係邊個定嘅。
+    examples:
+      - text: Moramo pokazati karte na ulazu.
+        meaning: 意思係「我哋要喺入口出示門票」。`Moramo` 係我哋一定要，`pokazati` 係出示，`karte` 係門票。`Na ulazu` 係喺入口，來自 `ulaz`。
+        note: >-
+          **比較。** `Moram pokazati kartu` 講我同一張門票。`Ne moramo pokazati karte` 係唔使出示；佢冇禁止任何嘢。
+
+
+          **試吓。** 講我哋要出示文件 `dokument`。答案：`Moramo pokazati dokument`。一份文件，人仍然係我哋。
+  - subskill_id: possibility
+    explanation: 你諗緊去一間博物館，佢可能仲開住。`možda` 係可能，放喺句首，標明係估計。短動詞 `je` 緊跟喺後面。
+    examples:
+      - text: Možda je muzej još otvoren.
+        meaning: 意思係「可能博物館仲開住」。`Možda` 係可能，`muzej` 係博物館，`još` 係仲，`otvoren` 係開住，用一樣陽性嘢嘅形式。
+        note: >-
+          **比較。** 冇咗 `možda` 就係肯定陳述：`Muzej je još otvoren`。`Muzej je već zatvoren` 係已經閂咗。
+
+
+          **試吓。** 用 `pošta` 講郵局可能仲開住。答案：`Možda je pošta još otvorena`。郵局係陰性，所以 `otvorena` 以 `-a` 收尾。
+  - subskill_id: certainty
+    explanation: 你講唔到博物館開唔開。`ne znam` 係我唔知，答唔到嘅問題用 `je li` 跟住。咁講唔等於話博物館閂咗。
+    examples:
+      - text: Ne znam je li muzej otvoren.
+        meaning: 意思係「我唔知博物館開唔開」。`Ne znam` 係我唔知。`Je li` 開始個問題，同獨立問一樣：`Je li muzej otvoren?`。兩部分之間冇逗號。
+        note: >-
+          **比較。** `Ako je muzej otvoren, ulazimo` 係條件：如果開，我哋就入去。`Znam da je muzej otvoren` 係你知道。
+
+
+          **試吓。** 你唔知工作坊係咪九點開始。用其他動詞時，動詞行先，後面加 `li`。答案：`Ne znam počinje li radionica u devet`。換 `ne
+          znam` 後面嘅問題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - pismenica_sr_da_present2026
+    - izj_bs_standards2026
+    - gramatika_hr_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**喺克羅地亞。** `mogu`、`moram` 同 `želim` 後面用動詞原形。問「准唔准我」亦可以用 `smijem li`，「唔准」係 `ne smijem`。"
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**喺塞爾維亞。** 大家多數用 `da` 加一個有自己詞尾嘅動詞：`Moram da idem`、`Mogu li da ostavim torbu?`。「識得做」多數用
+      `umem`：`Umem da popravim bicikl`。「係咪」多數用 `da li`：`Ne znam da li je muzej otvoren`。「唔准」係 `ne
+      smem`。"
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**喺波斯尼亞和黑塞哥維那。** `mogu`、`moram` 同 `želim` 後面多數用動詞原形，用 `da` 嘅講法都聽得到。「唔准」係 `ne smijem`。「係咪」用
+      `je li` 或者 `da li`。"
+    provenance: *a1

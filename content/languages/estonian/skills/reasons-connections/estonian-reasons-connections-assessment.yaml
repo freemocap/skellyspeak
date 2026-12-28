@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: estonian-skills-2026-12-27
+language: estonian
+skill_id: reasons_connections
+guidance: "Assess reasons, consequences, contingencies, contrast and grounds for a claim. Ma lähen
+  bussiga, sest sajab vihma states a reason; sest alone copied from a list states none. Sild on
+  suletud, seepärast läheme teist teed presents a consequence rather than mere chronological order.
+  Kui homme sajab, lükkame jalutuskäigu edasi establishes an open condition with two present forms;
+  there is no future tense to expect. See tee on lühem, aga väga järsk presents opposed properties.
+  See töökoda on usaldusväärne: töö saab alati õigeks ajaks valmis links a judgment to supporting
+  experience, without proving it beyond doubt. After Miks sa bussiga lähed?, Sajab vihma can supply
+  the reason contextually without spelling out the causal relationship. Distinguish miks, why, from
+  sest and kuna, because; kui is if, when and than, and kas is whether. A grammatical connector
+  attached to unrelated statements is not automatically a successful logical connection; inspect the
+  relationship conveyed."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_comma2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

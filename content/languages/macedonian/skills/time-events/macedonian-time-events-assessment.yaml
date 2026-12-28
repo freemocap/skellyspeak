@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: macedonian-skills-2026-12-27
+language: macedonian
+skill_id: time_events
+guidance: Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Сега ги средувам алатките presents an activity in progress, and the same
+  present serves for habits. Вчера купив две четки reports a finished event, and вчера купувам,
+  meant as that report, is unsuccessful alone. The imperfect купував suits a background or a
+  repeated action. Тој купил две четки can report hearsay, which is no error of tense. Утре курсот
+  почнува во девет and утре курсот ќе почне во девет both refer to the future, and the negative is
+  нема да почне. Работам тука веќе шест месеци measures a situation that still continues. Прво,
+  потоа orders steps without claiming a cause. Веќе ја обоив вратата and вратата ја имам обоено mark
+  completion, уште ја бојам work in progress, and престанав да ја бојам an interruption. After Кога
+  се јави?, Синоќа answers with past time.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - friedman_mk_grammar2026
+    - gjurkova_mk_objects2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

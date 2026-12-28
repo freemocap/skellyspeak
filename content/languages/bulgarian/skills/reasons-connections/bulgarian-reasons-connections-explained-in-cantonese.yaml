@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-cantonese-2026-12-27
+language: bulgarian
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 朋友問你點解搭巴士。`Защото` 係因為，將原因同你做嘅事連埋一齊。書寫嗰陣前面要有逗號。
+    examples:
+      - text: Взимам автобуса, защото вали.
+        meaning: 意思係「我搭巴士，因為落雨」。`Взимам автобуса` 係我搭巴士。`Вали` 係落緊雨，一個字，冇主語。落雪都用呢個字。
+        note: |-
+          **比較。** `Защо взимаш автобуса?` 問點解。問嘅字係 `защо`，答就用 `защото` 開頭。
+
+          **試吓。** 用 `оставам вкъщи` 講因為落雨所以留喺屋企。答案：`Оставам вкъщи, защото вали`。先講做乜，再講原因。
+  - subskill_id: consequences
+    explanation: 條橋封咗，要行第二條路。`Затова` 係所以，由原因帶去你點樣應付。
+    examples:
+      - text: Мостът е затворен, затова минаваме по друг път.
+        meaning: 意思係「條橋封咗，所以我哋行第二條路」。`Мостът е затворен` 講原因。`Затова` 係所以。`Минаваме по друг път` 係我哋行另一條路。
+        note: >-
+          **比較。** `После минаваме по друг път` 只講之後發生乜。`Минаваме по друг път, защото мостът е
+          затворен` 先講結果，再講原因。
+
+
+          **試吓。** 間舖頭閂咗，所以大家返屋企，用 `прибираме се`。答案：`Магазинът е затворен, затова се
+          прибираме`。`Затова` 後面，細細個嘅 `се` 走去動詞前面。
+  - subskill_id: conditions
+    explanation: 去唔去散步要睇天氣。`Ако` 係如果，引出條件，後面嘅動詞用現在式。另一半有 `ще`，因為係講將來。
+    examples:
+      - text: Ако утре вали, ще отложим разходката.
+        meaning: 意思係「如果聽日落雨，我哋就押後散步」。`Ако утре вали` 係如果聽日落雨。`Ще отложим` 係我哋會押後，`разходката` 係次散步。
+        note: >-
+          **比較。** `Вали, затова отлагаме разходката` 講依家落緊嘅雨。用 `ако`，就可能落亦可能唔落。
+
+
+          **試吓。** 講唔落雨先去散步，用 `ще се разходим`。答案：`Ако утре не вали, ще се разходим`。條件入面，`не`
+          放喺動詞前面。
+  - subskill_id: contrast
+    explanation: 短啲嘅路聽落好啲，但係有個缺點。`Но` 係但係，將兩個事實對比，兩個都係真。
+    examples:
+      - text: Този път е по-кратък, но е много стръмен.
+        meaning: 意思係「呢條路短啲，但係好斜」。`По-кратък` 係短啲，同另一條路比。`Но` 係但係。`Много стръмен` 係好斜。
+        note: >-
+          **比較。** `И` 只係加多個事實，冇對比。`По-` 比較兩條路，`много` 只講呢條有幾斜。
+
+
+          **試吓。** 用 `по-дълъг` 同 `не е толкова стръмен` 講條路長啲但冇咁斜。答案：`Този път е по-дълъг, но не е
+          толкова стръмен`。今次優點排第二。
+  - subskill_id: supporting_claims
+    explanation: 你推薦一間工作坊，講埋原因就有用啲。先講判斷，冒號後面講你見過嘅事。動詞用佢哋形式，因為係講喺嗰度做嘢嘅人。
+    examples:
+      - text: "Тази работилница е надеждна: винаги предават поръчките навреме."
+        meaning: 意思係「呢間工作坊信得過，佢哋成日準時交貨」。`Надеждна` 係可靠。`Винаги` 係永遠。`Предават поръчките` 係佢哋交貨，`навреме`
+          係準時。
+        note: >-
+          **比較。** `Наистина е надеждна` 只係重複判斷，冇講原因。`Веднъж` 就只係講一次。
+
+
+          **試吓。** 用 `спазват сроковете`，即係守期限，做理由。答案：`Тази работилница е надеждна: винаги спазват
+          сроковете`。後半句一樣係原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_nyama2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

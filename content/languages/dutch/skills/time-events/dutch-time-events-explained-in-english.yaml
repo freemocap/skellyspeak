@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-english-2026-12-27
+language: dutch
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: During a workshop, someone may ask what you are doing right now. `Zijn` with `aan het`
+      and a verb presents an activity in progress. What you are working on stands between the two
+      parts.
+    examples:
+      - text: Ik ben het gereedschap aan het opruimen.
+        meaning: “I am tidying up the tools.” `Ik ben … aan het opruimen` says that the tidying is going on.
+          `Het gereedschap` means the tools; it is a singular word for the whole set.
+        note: >-
+          **Compare.** `Ik ruim elke avond het gereedschap op` describes a routine. The plain
+          present can describe a current action too: `Ik ruim op` may be all you need.
+
+
+          **Try it.** Say we are tidying up the tools. Answer: `We zijn het gereedschap aan het
+          opruimen`. Change `ik ben` to `we zijn`; the rest stays.
+  - subskill_id: past_events
+    explanation: "After shopping for a painting class, you can report a completed purchase. In
+      conversation Dutch mostly uses the perfect for a single finished event: `hebben` in second
+      place and the participle at the end."
+    examples:
+      - text: Gisteren heb ik twee kwasten gekocht.
+        meaning: “Yesterday I bought two paintbrushes.” `Gisteren` places the purchase yesterday, so `heb`
+          comes before `ik`. `Gekocht` is the participle of `kopen`, buy, and `twee kwasten` are the
+          things bought.
+        note: >-
+          **Compare.** Verbs of going somewhere use `zijn` instead: `Ik ben naar de winkel gegaan`.
+          The simple past `kocht` is used more for telling a story in several steps.
+
+
+          **Try it.** Say you bought one paintbrush yesterday. Answer: `Gisteren heb ik een kwast
+          gekocht`. Keep `heb` and `gekocht` and change the object.
+  - subskill_id: future_events
+    explanation: A timetable can tell you about an event that is still ahead. Dutch normally uses the
+      present tense when a time word makes the future clear. If that time word comes first, the verb
+      follows it directly.
+    examples:
+      - text: Morgen begint de cursus om negen uur.
+        meaning: “Tomorrow the course starts at nine.” `Morgen` sets the day. `Begint` is an ordinary
+          present form, `de cursus` names the event, and `om negen uur` gives the time.
+        note: >-
+          **Compare.** `Ik ga morgen een kwast kopen` uses `gaan` for something you intend to do.
+          `Het zal morgen regenen` uses `zullen` for a prediction.
+
+
+          **Try it.** Say tomorrow’s course starts at ten. Answer: `Morgen begint de cursus om tien
+          uur`. The time changes; the present tense can stay.
+  - subskill_id: duration_frequency
+    explanation: When someone asks how long you have worked somewhere, you can measure a situation that
+      started earlier and continues now. Dutch uses the present tense for this, often with `al`,
+      already. The sentence does not say that the job has ended.
+    examples:
+      - text: Ik werk hier al zes maanden.
+        meaning: “I have been working here for six months.” `Ik werk` is a plain present form; `hier` means
+          here. `Al zes maanden` measures the time up to now, with no separate word for English for.
+        note: >-
+          **Compare.** `Ik heb hier zes maanden gewerkt` describes six months that are over. `Ik
+          werk hier elke vrijdag` gives a frequency: every Friday.
+
+
+          **Try it.** Say you still work here and started two months ago. Answer: `Ik werk hier al
+          twee maanden`. Keep the present tense and `al`.
+  - subskill_id: event_sequence
+    explanation: Preparing a meal involves actions in a useful order. `Eerst` introduces the earlier
+      step and `dan` the next one. Both words take first place in their clause, so the verb comes
+      before `we` each time.
+    examples:
+      - text: Eerst maken we de tafel schoon, dan zetten we de borden neer.
+        meaning: “First we clean the table, then we put out the plates.” `Maken … schoon` is `schoonmaken`,
+          clean, and `zetten … neer` is `neerzetten`, put down. Each verb is split around its
+          object.
+        note: >-
+          **Compare.** `Eerst zetten we de borden neer, dan maken we de tafel schoon` reverses the
+          order. `Dus` would present a consequence, whereas `dan` simply marks the later step.
+
+
+          **Try it.** After cleaning the table, put out the glasses with `de glazen`. Answer: `Eerst
+          maken we de tafel schoon, dan zetten we de glazen neer`. Replace only the object of the
+          second step.
+  - subskill_id: event_phase
+    explanation: When checking how a painting job is going, finished and still underway are different
+      answers. `Klaar met` says that a task is over. `Nog` with `aan het` says that it continues.
+    examples:
+      - text: Ik ben klaar met schilderen.
+        meaning: “I have finished painting.” `Ik ben klaar` means I am done. `Met schilderen` names the
+          finished activity; the verb stands there in its basic form.
+        note: >-
+          **Compare.** `Ik ben gestopt met schilderen` says that you stopped, which does not promise
+          that the work is done. Completion is the point of `klaar`.
+
+
+          **Try it.** Say you have finished cleaning with `schoonmaken`. Answer: `Ik ben klaar met
+          schoonmaken`. Keep `klaar met` and change the activity.
+      - text: Ik ben de deur nog aan het schilderen.
+        meaning: “I am still painting the door.” `Nog` means still, and `aan het schilderen` shows the work
+          in progress. So this does not report a finished door.
+        note: >-
+          **Adapt it.** `We zijn de deur nog aan het schilderen` changes the workers to we. `De deur
+          is bijna klaar` says that the door is almost finished.
+
+
+          **Try it.** Say she is still painting the door. Answer: `Ze is de deur nog aan het
+          schilderen`. Change `ik ben` to `ze is` and keep the rest.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - taaladvies_nl_past_tenses2026
+    - onzetaal_nl_movement_auxiliary2026
+    - onzetaal_nl_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

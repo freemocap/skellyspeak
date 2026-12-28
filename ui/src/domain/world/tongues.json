@@ -221,7 +221,7 @@
 {"id":"fo","code":"fo","name":"Faroese","own":"føroyskt","from":[[62,-6.9,90,1]]},
 {"id":"pl","code":"pl","name":"Polish","own":"polski","from":[[52,19.3,420,1],[50.5,20,260,1]]},
 {"id":"cs","code":"cs","name":"Czech","own":"čeština","from":[[49.8,15.3,240,1]]},
-{"id":"sk","code":"sk","name":"Slovak","own":"slovenčina","from":[[48.7,19.4,200,1]]},
+{"id":"sk","code":"sk","name":"Slovak","own":"slovenčina","from":[[48.16,17.15,48,1],[48.7,19.4,200,1]]},
 {"id":"hu","code":"hu","name":"Hungarian","own":"magyar","from":[[47.1,19.4,260,1],[46.4,25.4,130,0.85]]},
 {"id":"sl","code":"sl","name":"Slovene","own":"slovenščina","from":[[46.1,14.7,120,1]]},
 {"id":"sh","code":"hr","name":"Bosnian, Croatian, Serbian","own":"bosanski · hrvatski · српски","from":[[45.2,16.5,240,1],[44.2,20.7,240,1],[43.3,17.6,190,1]]},

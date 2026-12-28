@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: czech-teaching-cantonese-2026-12-27
+language: czech
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹同事時，`to je` 指住嗰個人，後面講關係。`kolegyně` 係女同事，`moje` 配合佢。名放最後，用原本嘅形式。
+    examples:
+      - text: To je moje kolegyně Jana.
+        meaning: 意思係「呢位係我同事 Jana」。`To je` 係呢位係，`moje` 係我嘅，`kolegyně` 係講女性嘅字。大部分職業，捷克文男女各有一個字。
+        note: >-
+          **改一改。** `To je můj kolega Petr` 介紹男同事。嗌人嗰陣，個名要改詞尾：`Jano!`、`Petře!`。
+
+
+          **試吓。** 介紹女同事 Eva。答案：`To je moje kolegyně Eva`。只係換名；嗌佢就要講 `Evo!`。
+  - subskill_id: qualities_states
+    explanation: 走之前，你睇吓啲窗開住未。形容詞跟喺 `jsou`（複數嘅「係」）後面，要配合所講嘅嘢。舖頭、藥房同窗各有自己嘅詞尾。
+    examples:
+      - text: Okna jsou otevřená.
+        meaning: 意思係「啲窗開住」。`Okna` 係 `okno` 嘅複數，`jsou` 係複數嘅係，`otevřená` 係開住。詞尾 `-á` 屬於 `okno` 呢類中性詞嘅複數。
+        note: >-
+          **改一改。** `Okno je otevřené` 講一隻窗。`Okna jsou zavřená` 係閂咗。解「門」嘅 `dveře` 永遠係複數：`Dveře jsou
+          otevřené`。
+
+
+          **試吓。** 用 `obchod` 講間舖開住。答案：`Obchod je otevřený`。一間舖用 `je` 同陽性詞尾 `-ý`。
+  - subskill_id: location_movement
+    explanation: 有人搵緊藥房。講一個大而易搵嘅地方，再話藥房喺佢隔籬。`vedle` 係隔籬，後面嘅地方通常要改詞尾。
+    examples:
+      - text: Lékárna je vedle nádraží.
+        meaning: 意思係「藥房喺車站隔籬」。`Lékárna` 係藥房，`je` 講佢喺邊。`Nádraží` 係車站，呢類詞幾乎喺每個角色都一樣。
+        note: >-
+          **比較。** `Jdu do lékárny` 係你去緊藥房，`Jsem v lékárně` 係你已經喺藥房。靠前面嘅細詞同詞尾分開兩個意思。
+
+
+          **試吓。** 將藥房放喺博物館 `muzeum` 隔籬。答案：`Lékárna je vedle muzea`。`-um` 收尾嘅詞喺度變成 `-a`。
+  - subskill_id: possession_relations
+    explanation: 你想借嘢，又知道邊個有。`má` 係有，元音要讀長。有嘅嘢係句子嘅賓語，`stroj` 呢類陽性物件唔使變。
+    examples:
+      - text: Moje sestra má šicí stroj.
+        meaning: 意思係「我姊妹有部衣車」。`Moje sestra` 係我姊妹，`má` 係有。`Stroj` 係機器，`šicí` 講用嚟做乜：縫衫。
+        note: >-
+          **比較。** `Moje sestra nemá šicí stroj` 係話佢冇：`ne-` 放喺 `má` 前面。`To je stroj mojí sestry`
+          講部機係邊個嘅。
+
+
+          **試吓。** 用 `můj bratr` 講你兄弟有衣車。答案：`Můj bratr má šicí stroj`。換主人，其他唔變。
+  - subskill_id: quantity_comparison
+    explanation: 你數櫈，再比較重量。二、三、四後面用普通複數，由五開始就用另一個形式。`než` 係比，引出同乜嘢比較。
+    examples:
+      - text: Máme čtyři židle. Tahle židle je lehčí než ostatní.
+        meaning: 意思係「我哋有四張櫈。呢張櫈比其他輕」。`Máme čtyři židle` 講數量。`Lehčí` 係輕啲，來自 `lehký`（輕）。`Než ostatní` 係比其他。
+        note: >-
+          **改一改。** `Máme pět židlí` 係五張櫈，用另一個形式。`Lehčí` 配陽性、陰性同中性詞都一樣。
+
+
+          **試吓。** 用 `těžší` 講呢張櫈比其他重。答案：`Tahle židle je těžší než ostatní`。只係換特徵。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - ujc_cs_address2026
+    - nesc_cs_clitics2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

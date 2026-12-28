@@ -217,7 +217,7 @@ export type PhrasebookVariety = {
 /**
  * Told after what is true of the whole language.
  */
-notes: Array<string>, lines: { [key in string]: PhrasebookLine }, goods: { [key in string]: PhrasebookLine }, things: { [key in string]: PhrasebookLine }, openers: { [key in string]: PhrasebookLine }, };
+notes: Array<string>, lines: { [key in string]: PhrasebookLine }, goods: { [key in string]: PhrasebookLine }, asked: { [key in string]: PhrasebookLine }, things: { [key in string]: PhrasebookLine }, openers: { [key in string]: PhrasebookLine }, };
 export type PhrasebookLanguage = { review: ReviewStatus,
 /**
  * What somebody who has never met the language should know first. Interface text.
@@ -226,7 +226,11 @@ notes: Array<string>,
 /**
  * How people in the villages say “you”, where there is more than one way. The lines below do, and so does the AI.
  */
-address: string | null, lines: { [key in string]: PhrasebookLine }, goods: { [key in string]: PhrasebookLine }, things: { [key in string]: PhrasebookLine }, openers: { [key in string]: PhrasebookLine },
+address: string | null, lines: { [key in string]: PhrasebookLine }, goods: { [key in string]: PhrasebookLine },
+/**
+ * The goods whose name changes where somebody asks for them, as in “Poproszę konewkę”.
+ */
+asked: { [key in string]: PhrasebookLine }, things: { [key in string]: PhrasebookLine }, openers: { [key in string]: PhrasebookLine },
 /**
  * Only what a variety says differently.
  */

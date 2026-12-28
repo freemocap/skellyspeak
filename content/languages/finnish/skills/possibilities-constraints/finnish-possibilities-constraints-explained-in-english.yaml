@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-english-2026-12-27
+language: finnish
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A bicycle is broken, and somebody wants to know whether you can repair it. `Osata` is
+      to know how, for things that one has learned. For having the time or the tools there is
+      another verb, `voida`.
+    examples:
+      - text: Osaan korjata pyörän.
+        meaning: “I know how to repair a bicycle.” `Osaan` is I know how, and `korjata` is repair. `Pyörän`
+          is a bicycle, from `pyörä`, with `-n` because the whole of it gets repaired.
+        note: >-
+          **Compare.** `Voin korjata pyörän tänään` says that it is possible today. `En osaa korjata
+          pyörää` says that you don’t know how, and after the no the bicycle ends in `-ä`.
+
+
+          **Try it.** Say that she knows how to repair a bicycle. Answer: `Hän osaa korjata pyörän`.
+          `Hän` has to be there, because `osaa` alone does not say who.
+  - subskill_id: permission
+    explanation: "Before you leave your bag in somebody’s shop, ask. `Saada` is to get, and with another
+      verb it is to be allowed: do I get to leave it?"
+    examples:
+      - text: Saanko jättää laukun tähän?
+        meaning: “May I leave my bag here?” `Saanko` is may I, and `jättää` is leave. `Laukun` is the bag,
+          from `laukku`, and `tähän` is here, to this spot. That it is your bag goes without saying.
+        note: >-
+          **Compare.** `Voisitko jättää laukun tähän?` asks the other person to leave a bag.
+          `Saisinko jättää laukun tähän?` is a little more careful than `saanko`.
+
+
+          **Try it.** Ask whether you may leave your coat here with `takin`, from `takki`. Answer:
+          `Saanko jättää takin tähän?`. Only the thing changes.
+  - subskill_id: obligation
+    explanation: "At the door everybody in your group has to show a ticket. `Täytyy` is it is necessary
+      and never changes. Who has to do it stands before it and ends in `-n`: `meidän` is, word for
+      word, of us."
+    examples:
+      - text: Meidän täytyy näyttää liput ovella.
+        meaning: “We have to show the tickets at the door.” `Meidän täytyy` is we have to, and `näyttää` is
+          show. `Liput` is the tickets, from `lippu`, and `ovella` is at the door, from `ovi`.
+        note: >-
+          **Adapt it.** `Minun täytyy näyttää lippu` is about me and one ticket, and after `täytyy`
+          the ticket has no ending. `Meidän ei tarvitse näyttää lippuja` says that we don’t have to;
+          it does not forbid it.
+
+
+          **Try it.** Say that we have to show the identity card with `henkilökortti`. Answer:
+          `Meidän täytyy näyttää henkilökortti`. The card stays in its basic form.
+  - subskill_id: possibility
+    explanation: You would like to go to a shop, and you think that it could still be open. `Ehkä` is
+      perhaps. It turns the statement into a guess and changes nothing else.
+    examples:
+      - text: Kauppa on ehkä vielä auki.
+        meaning: “Perhaps the shop is still open.” `Kauppa` is the shop and `on` is is. `Ehkä` is perhaps,
+          `vielä` is still and `auki` is open.
+        note: >-
+          **Compare.** Without `ehkä`, the sentence `Kauppa on vielä auki` is a statement and no
+          guess. `Kauppa on jo kiinni` says that it is already closed. `Kauppa saattaa olla vielä
+          auki` is another way to guess: it may be.
+
+
+          **Try it.** Say that the pharmacy is perhaps still open with `apteekki`. Answer: `Apteekki
+          on ehkä vielä auki`. `Ehkä` stays behind the verb.
+  - subskill_id: certainty
+    explanation: Sometimes you just don’t know whether a shop is open. English says whether; Finnish
+      uses the same `-ko` or `-kö` as in a question. `Jos` is if and would make it a condition.
+    examples:
+      - text: En tiedä, onko kauppa auki.
+        meaning: “I don’t know whether the shop is open.” `En tiedä` is I don’t know. `Onko kauppa auki` has
+          the words of a question, is the shop open, with a comma before it and no question mark
+          after it.
+        note: >-
+          **Compare.** `Jos kauppa on auki, menemme sisään` is a condition: if it is open, we go in.
+          `Tiedän, että kauppa on auki` says that you do know.
+
+
+          **Try it.** Say that you don’t know whether the course starts at nine with `alkaa`.
+          Answer: `En tiedä, alkaako kurssi yhdeksältä`. The verb comes first and takes `-ko`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_object2026
+    - kotus_fi_requests2026
+    - kotus_fi_moods2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

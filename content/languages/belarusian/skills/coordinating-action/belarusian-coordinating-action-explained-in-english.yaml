@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-english-2026-12-27
+language: belarusian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: A room is cold and a friend sits next to the window. `Можаш` with an infinitive asks
+      for a favor. `Зачыніць` is perfective, the kind of verb for one action with a result. The
+      voice rises on the word that matters, so no question word is needed.
+    examples:
+      - text: Можаш зачыніць акно, калі ласка?
+        meaning: “Can you close the window, please?” `Можаш` is you can, and `зачыніць` is to close. `Акно`
+          is the window, without any word for the. `Калі ласка` is please, written as two words.
+        note: >-
+          **Adapt it.** `Можаце зачыніць акно, калі ласка?` is for several people or for polite
+          address. `Зачыні акно, калі ласка` is a command form and still friendly.
+
+
+          **Try it.** Ask a friend to open the door, with `адчыніць` and `дзверы`. Answer: `Можаш
+          адчыніць дзверы, калі ласка?`. `Дзверы` is always plural, also for one door.
+  - subskill_id: offers_invitations
+    explanation: An invitation gives the other person a choice. `Хочаш` with an infinitive asks whether
+      a friend wants to do something. With a verb of going, `ў` and the accusative give the goal,
+      and the ending `-ю` in `майстэрню` shows it.
+    examples:
+      - text: Хочаш пайсці з намі ў майстэрню?
+        meaning: “Do you want to go to the workshop with us?” `Хочаш` is you want, and `пайсці` is to go. `З
+          намі` is with us, and `ў майстэрню` is to the workshop. After a vowel `у` becomes `ў`.
+        note: >-
+          **Compare.** `Пойдзеш з намі?` asks more directly whether you will come along. `Табе трэба
+          пайсці з намі` says that you have to go and is no invitation.
+
+
+          **Try it.** Invite a friend to the park, `парк`. Answer: `Хочаш пайсці з намі ў парк?`.
+          Masculine things keep their form here.
+  - subskill_id: suggestions
+    explanation: During shared work, a break is one possible next step. `Давай`, let’s, speaks to one
+      friend, and `давайце` to several people. The verb after it stands in the we form of the
+      future.
+    examples:
+      - text: Давай зробім перапынак у садзе.
+        meaning: “Let’s take a break in the garden.” `Давай` is let’s. `Зробім перапынак` is we will take a
+          break. `У садзе` is in the garden, with the ending `-е` for a place.
+        note: >-
+          **Compare.** `Нам трэба зрабіць перапынак` says that we need a break. `Мы можам зрабіць
+          перапынак` names it as something we could do.
+
+
+          **Try it.** Suggest having coffee, with `вып’ем кавы`. Answer: `Давай вып’ем кавы`. `Кавы`
+          is some coffee, in the genitive.
+  - subskill_id: commitments
+    explanation: When a group divides up the supplies, saying what you will bring makes it your task.
+      `Прынясу` is a perfective verb with present endings, and such a form speaks of the future. No
+      extra word for will is needed.
+    examples:
+      - text: Я прынясу пэндзлі для ўсіх.
+        meaning: “I will bring the brushes for everyone.” `Я прынясу` is I will bring. `Пэндзлі` is the
+          brushes, and `для ўсіх` is for everyone.
+        note: >-
+          **Compare.** `Я прыношу пэндзлі кожны тыдзень` has the imperfective verb and tells of a
+          habit. `Абяцаю прынесці пэндзлі` makes the promise explicit.
+
+
+          **Try it.** Take on the paints, `фарбы`. Answer: `Я прынясу фарбы для ўсіх`. The thing
+          changes, and the promise stays the same.
+  - subskill_id: accepting_declining
+    explanation: Whoever invites you needs a clear answer. `Дзякуй` thanks them, `але` is but, and `не
+      змагу` says that you will not be able to. The day names what stands in the way.
+    examples:
+      - text: Дзякуй, але заўтра я не змагу прыйсці.
+        meaning: “Thank you, but I won’t be able to come tomorrow.” `Заўтра` is tomorrow. `Не змагу` is I
+          will not be able to, and `прыйсці` is to come.
+        note: >-
+          **Compare.** `Так, з задавальненнем!` accepts gladly. `Я не хачу ісці` says that you do
+          not want to go, which is a different message.
+
+
+          **Try it.** Decline for Friday, `у пятніцу`. Answer: `Дзякуй, але ў пятніцу я не змагу
+          прыйсці`. After the vowel in `але` the `у` becomes `ў`.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, another day keeps the plan alive. `Ці` at the beginning
+      marks a yes or no question, and `можна` asks whether something is possible. It names no
+      person.
+    examples:
+      - text: У пятніцу я не магу. Ці можна перанесці сустрэчу на суботу?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `Перанесці` is to move.
+          `Сустрэчу` is the meeting, with the accusative ending `-у`. `На суботу` gives the new day.
+        note: >-
+          **Compare.** `Сустрэча ў суботу` announces the day and asks nothing. `Я не магу` alone
+          offers no other way.
+
+
+          **Try it.** Friday is impossible, so suggest Sunday, `нядзелю`. Answer: `У пятніцу я не
+          магу. Ці можна перанесці сустрэчу на нядзелю?`. Only the new day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+    - tsbm_be_ci2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

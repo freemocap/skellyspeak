@@ -1,0 +1,154 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: swedish
+  name: Swedish
+  native_name: Svenska
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: sv
+  transcription: sv
+definitions:
+  orthographies:
+    standard-swedish:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use current standard Swedish spelling. Keep å, ä and ö, which are letters of their own and stand in
+            that order at the end of the alphabet, and write compounds as one word. Preserve quoted source
+            spelling exactly.
+          sources:
+            - isof_sv_alphabet2026
+        - scope: explanation_writing
+          text: Use current standard Swedish spelling. Keep å, ä and ö, which are letters of their own and stand in
+            that order at the end of the alphabet, and write compounds as one word. Preserve quoted source
+            spelling exactly.
+          sources:
+            - isof_sv_alphabet2026
+  romanization_schemes: {}
+defaults:
+  variety: swedish-sweden
+  orthography:
+    local: standard-swedish
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: swedish-sweden
+    name: Sweden
+    description: Contemporary Swedish in Sweden, in standard spelling and everyday conversation with du as the
+      ordinary address, without prescribing one regional accent. Finland Swedish is not covered.
+    review: needs_review
+    sources:
+      - isof_sv_du_ni2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Distinguish careful writing from speech. Main-clause word order after att is very common in conversation,
+      and kommer without att is no longer counted as an error.
+    sources:
+      - isof_sv_inte_order2026
+      - isof_sv_kommer_att2026
+conversation:
+  greeting:
+    text: hej
+    romanizations: {}
+  default_partner:
+    name: Henrik
+    romanizedName: null
+    age: 41
+    location: Umeå, Sweden
+    occupation: Drives night trains
+    background: Grew up on the coast near Härnösand and moved north for a job on the railway. Lives with his
+      partner and an old dog.
+    currentSituation: Building a small sauna behind the house and learning to bake flatbread from a neighbour.
+    interests:
+      - cross-country skiing
+      - picking berries
+    opinions:
+      - A good coffee break saves most days.
+      - Silence between two people is not a problem.
+    interestingFacts:
+      - Has seen the northern lights from the driver’s cab more often than he can count.
+      - Writes down the date of the first snow every year.
+    favoriteBooks:
+      - Kallocain — Karin Boye
+      - Mio, min Mio — Astrid Lindgren
+    favoriteMovies:
+      - Det sjunde inseglet (1957)
+      - Mitt liv som hund (1985)
+    manner: Calm and a little dry. Listens first and then asks one good question.
+    quirks:
+      - Checks the weather in three places at once.
+      - Never leaves home without a thermos.
+    vibe:
+      - 🚆
+      - ☕
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Ja.
+      - Nej.
+      - Vatten, tack.
+      - Jag är här.
+      - Det är varmt.
+      - Jag är hungrig.
+      - Vad är det?
+      - Jag vet inte.
+    beginner:
+      - Jag är läkare.
+      - Rummet är tyst.
+      - Jag har en cykel.
+      - Det här är min syster.
+      - Vi behöver tre stolar.
+      - Jag vill ha lite vatten.
+      - Jag jobbar här.
+      - Jag sitter och läser.
+    intermediate:
+      - Jag kom i går.
+      - Det regnade när vi åkte.
+      - Jag åker i morgon.
+      - Vi kommer fram på måndag.
+      - Jag tycker om att laga mat.
+      - Jag skulle vilja ha en kopp kaffe.
+      - Jag kan simma.
+      - Jag måste gå.
+    advanced:
+      - Om jag hade vetat att mötet skulle bli så långt hade jag gått hem tidigare.
+      - Det som oroar mig mest är vad beslutet betyder för dem som inte har blivit tillfrågade.
+      - Även om förslaget låter lovande borde vi först fundera på vad det kan leda till.
+      - Jag skjuter hellre upp resan än fattar ett förhastat beslut.
+      - Ju fler gånger jag läser rapporten, desto mindre övertygad blir jag.
+      - Om projektet lyckas beror framför allt på hur vi delar upp arbetet.
+      - Det är inte så att jag är emot idén, jag undrar bara om det här är rätt tillfälle.
+      - När vi förstod vad som hade hänt var det redan svårt att göra något åt det.
+    social:
+      - Hej!
+      - God morgon!
+      - God kväll!
+      - Hur mår du?
+      - Bra, tack.
+      - Vad heter du?
+      - Trevligt att träffas!
+      - Tack så mycket.
+      - Varsågod.
+      - Ursäkta.
+      - Förlåt.
+      - Hej då!
+      - Vi ses snart!
+      - Ha en bra dag!
+    idiomatic:
+      - Det är ingen ko på isen.
+      - Nu trillade polletten ner.
+      - Jag anar ugglor i mossen.
+      - Köp inte grisen i säcken.
+      - Borta bra men hemma bäst.
+      - Det är ingen fara på taket.
+      - Nu är det kokta fläsket stekt.
+      - Lägg benen på ryggen!
+  varieties: {}

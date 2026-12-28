@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: norwegian-teaching-cantonese-2026-12-27
+language: norwegian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 打算去上堂，幾點開始就係要問嘅資料。`når` 本身解幾時，問鐘點通常都用佢。跟住係動詞，然後先到主語，唔使好似英文咁加 does。
+    examples:
+      - text: Når begynner kurset i morgen?
+        meaning: 意思係「聽日個課程幾點開始？」`Når` 問時間。`Begynner` 係開始，`kurset` 講活動，`i morgen` 講日子。疑問詞佔咗第一位，所以動詞行先過
+          `kurset`。
+        note: |-
+          **比較。** `Hvor er kurset?` 問喺邊。`Hvilken dag er kurset?` 問邊一日。`Hva er klokka?` 問而家幾點。
+
+          **試吓。** 用 `møtet` 問會議幾點開始。答案：`Når begynner møtet?`。換活動，次序唔變。
+  - subskill_id: answering_information
+    explanation: 人哋問幾點開始，答一個時間短語就得，唔使重複成件事。`klokka` 本身解個鐘，擺喺鐘點前面，已經包埋英文嘅 at。之前條問題已經講咗乜嘢同邊日。
+    examples:
+      - text: Klokka ni.
+        meaning: 意思係「九點」。`Klokka` 引出時間，`ni` 係九。聽完 `Når begynner kurset?`，對方就明白課程九點開始。
+        note: |-
+          **改一改。** `Klokka ti` 係十點。半點鐘要小心：`halv ti` 係九點半，因為挪威文係數住去下一個鐘頭。
+
+          **試吓。** 用 `halv ni` 答八點半。答案：`Halv ni`。有 `halv` 嗰陣，好多時唔講 `klokka`。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，可以請人確認。陳述後面加 `ikke sant`（逐個字係「唔係真」），就係提出資料，等對方同意或者更正。
+    examples:
+      - text: Kurset begynner klokka ni, ikke sant?
+        meaning: 意思係「課程九點開始，係咪？」`Kurset begynner klokka ni` 用陳述句嘅次序講你預期嘅時間。`Ikke sant?` 請對方確認或者講另一個時間。
+        note: >-
+          **比較。** `Når begynner kurset?` 冇提出時間。`Nei, klokka ti` 直接更正。單獨講 `Ikke sant!`
+          就係另一回事：即係「係囉」，同意對方。
+
+
+          **試吓。** 確認會議十點開始。答案：`Møtet begynner klokka ti, ikke sant?`。先講資料，確認語擺最後。
+  - subskill_id: useful_detail
+    explanation: 第一次去一座樓，淨係有地址未必夠。講入口喺邊一面，再加隔籬嘅地標，人哋先搵到啱嘅門口。兩個地方短語可以一個跟一個。
+    examples:
+      - text: Inngangen er på baksiden, ved siden av parkeringsplassen.
+        meaning: 意思係「入口喺後面，喺停車場隔籬」。`Inngangen` 係入口。`På baksiden` 講喺後面，`ved siden av parkeringsplassen`
+          提供地標。`Ved siden av`（喺旁邊）三個字要一齊用。
+        note: |-
+          **改一改。** `Ved siden av stasjonen` 將地標換成車站。答長啲要每樣資料都幫到手搵入口先有用。
+
+          **試吓。** 用 `overfor` 講入口喺車站對面。答案：`Inngangen er overfor stasjonen`。位置詞擺喺地標前面。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Norwegian teaching in Cantonese with original examples and practice,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+    - ntnu_no_nouns2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

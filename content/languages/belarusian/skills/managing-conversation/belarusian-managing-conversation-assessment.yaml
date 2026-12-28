@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: belarusian-skills-2026-12-27
+language: belarusian
+skill_id: managing_conversation
+guidance: Look for opening or closing contact, receipt or understanding, clarification,
+  reformulation, repair of an interpretation and management of turns or topics. Да заўтра closes a
+  meeting and looks ahead to the next one, and прывітанне quoted as a word greets nobody. Цяпер я
+  разумею registers understanding without endorsing a claim. Што ты маеш на ўвазе, калі кажаш
+  «часова»? asks about a word the partner used, and a new factual question is not automatically
+  clarification. Інакш кажучы, спачатку трэба пацвердзіць, а потым браніраваць restates an earlier
+  requirement, while the opening phrase alone restates nothing. Я меў на ўвазе двор, а не стаянку
+  corrects what the partner understood, and a woman says мела. Можна дадаць нешта пра цану? asks for
+  a turn. Так after an explanation can acknowledge, after an invitation accept, and after a judgment
+  agree. Find what it answers. Use unclear only when the evidence does not settle the function,
+  never because a word can do several things.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+    - tsbm_be_ci2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

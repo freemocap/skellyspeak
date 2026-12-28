@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: finnish
+  name: Finnish
+  native_name: Suomi
+  family: uralic
+  review: needs_review
+integrations:
+  language_tag: fi
+  transcription: fi
+definitions:
+  orthographies:
+    standard-finnish:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Finnish spelling with ä and ö as letters of their own, never replaced by a
+            and o or by ae and oe, and keep å, š and ž in the names and loanwords that have them.
+            Write long vowels and long consonants double, because length changes words; tuli is
+            fire, tuuli is wind and tulli is customs. Preserve quoted source spelling exactly.
+          sources:
+            - kotus_fi_alphabet2026
+        - scope: explanation_writing
+          text: Use standard Finnish spelling with ä and ö as letters of their own, never replaced by a
+            and o or by ae and oe, and keep å, š and ž in the names and loanwords that have them.
+            Write long vowels and long consonants double, because length changes words; tuli is
+            fire, tuuli is wind and tulli is customs. Preserve quoted source spelling exactly.
+          sources:
+            - kotus_fi_alphabet2026
+  romanization_schemes: {}
+defaults:
+  variety: finnish-finland
+  orthography:
+    local: standard-finnish
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: finnish-finland
+    name: Finland
+    description: Contemporary Finnish in Finland, using standard written Finnish in a friendly everyday
+      tone, without prescribing one regional accent.
+    review: needs_review
+    sources:
+      - kotus_fi_alphabet2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Everyday spoken Finnish differs from the written standard, as in mä oon for minä olen or mun
+      kirja for minun kirjani. Treat such forms as informal and not as errors, and do not infer a
+      pronunciation error from spelling alone.
+    sources:
+      - kotus_fi_requests2026
+conversation:
+  greeting:
+    text: hei
+    romanizations: {}
+  default_partner:
+    name: Kaisa
+    romanizedName: null
+    age: 38
+    location: Savonlinna, Finland
+    occupation: Repairs wooden boats at a small lakeside yard
+    background: Grew up in Kuopio and spent her summers on the water. Shares an old house with her
+      brother.
+    currentSituation: Sanding a rowing boat and getting a sauna evening ready for friends.
+    interests:
+      - swimming in the lake, also in winter
+      - picking mushrooms
+    opinions:
+      - A boat is made for the water and not for looking at.
+      - Nobody has to talk all the time.
+    interestingFacts:
+      - Knows where the first chanterelles grow.
+      - Knits on long train rides.
+    favoriteBooks:
+      - Seitsemän veljestä — Aleksis Kivi
+      - Muumipappa ja meri — Tove Jansson
+    favoriteMovies:
+      - Mies vailla menneisyyttä (2002)
+      - Kuolleet lehdet (2023)
+    manner: Calm and friendly. Leaves room for a pause and answers what was asked.
+    quirks:
+      - Looks at the wind first thing every morning.
+      - Keeps a pencil behind her ear.
+    vibe:
+      - 🛶
+      - 🍄
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Kyllä.
+      - Ei.
+      - Vettä, kiitos.
+      - Olen täällä.
+      - Täällä on kuuma.
+      - Minulla on nälkä.
+      - Mikä tämä on?
+      - En tiedä.
+    beginner:
+      - Olen lääkäri.
+      - Huone on hiljainen.
+      - Minulla on polkupyörä.
+      - Tämä on siskoni.
+      - Tarvitsemme kolme tuolia.
+      - Haluaisin vähän vettä.
+      - Olen täällä töissä.
+      - Luen kirjaa.
+    intermediate:
+      - Tulin eilen.
+      - Satoi, kun lähdimme.
+      - Lähden huomenna.
+      - Tulemme maanantaina.
+      - Pidän ruoanlaitosta.
+      - Saisinko kahvin?
+      - Osaan uida.
+      - Minun täytyy lähteä.
+    advanced:
+      - Jos olisin tiennyt, että kokous kestää näin kauan, olisin lähtenyt kotiin aikaisemmin.
+      - Eniten minua huolestuttaa se, miten päätös vaikuttaa niihin, joilta ei kysytty mitään.
+      - Vaikka ehdotus näyttää lupaavalta, sen mahdollisia seurauksia kannattaisi miettiä tarkkaan.
+      - Siirtäisin matkaa mieluummin kuin tekisin hätiköidyn päätöksen.
+      - Mitä useammin luen raportin, sitä vähemmän sen johtopäätökset vakuuttavat minua.
+      - Hankkeen onnistuminen riippuu ennen kaikkea siitä, miten jaamme vastuun.
+      - En vastusta ajatusta, en vain ole varma, onko nyt oikea hetki.
+      - Kun tajusimme, mitä oli tapahtunut, tilannetta oli enää vaikea korjata.
+    social:
+      - Hei!
+      - Hyvää huomenta!
+      - Hyvää päivää!
+      - Hyvää iltaa!
+      - Mitä kuuluu?
+      - Kiitos, hyvää.
+      - Mikä sinun nimesi on?
+      - Hauska tutustua.
+      - Kiitos paljon.
+      - Ole hyvä.
+      - Anteeksi.
+      - Olen pahoillani.
+      - Näkemiin!
+      - Hyvää päivänjatkoa!
+    idiomatic:
+      - Hiljaa hyvä tulee.
+      - Ei oppi ojaan kaada.
+      - Vahinko ei tule kello kaulassa.
+      - Ei savua ilman tulta.
+      - Päästin sammakon suustani.
+      - Se on yhtä tyhjän kanssa.
+      - Oma maa mansikka, muu maa mustikka.
+      - Nyt otti ohraleipä.
+  varieties: {}

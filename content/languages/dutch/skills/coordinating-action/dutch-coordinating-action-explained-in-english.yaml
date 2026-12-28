@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-english-2026-12-27
+language: dutch
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: If a room is cold, asking a person to close the window gives them a clear action to
+      take. A question with `kun je` is a common informal request to one person. The second verb
+      moves to the very end of the question. `Alsjeblieft` makes it friendly.
+    examples:
+      - text: Kun je het raam dichtdoen, alsjeblieft?
+        meaning: “Can you close the window, please?” `Kun je` addresses one person informally; `het raam` is
+          the window. `Dichtdoen` means close. It waits at the end, because a second verb in Dutch
+          comes last, in its basic form without endings.
+        note: >-
+          **Compare.** `Kunt u het raam dichtdoen, alstublieft?` is the polite version with `u`.
+          `Doe het raam even dicht` is a direct instruction. There the verb splits, and `dicht` goes
+          to the end.
+
+
+          **Try it.** Ask someone informally to open the door with `de deur` and `opendoen`. Answer:
+          `Kun je de deur opendoen, alsjeblieft?`. Keep the second verb at the end.
+  - subskill_id: offers_invitations
+    explanation: An invitation offers someone the chance to join an activity. `Heb je zin om` asks
+      whether somebody feels like doing something, and it leaves them free to say no. What they
+      would do comes after it, with `te` before the last verb.
+    examples:
+      - text: Heb je zin om mee te gaan naar de werkplaats?
+        meaning: "“Do you feel like coming along to the workshop?” `Heb je zin` is literally do you have
+          desire. `Om mee te gaan` means to come along: `meegaan` is one verb, and `te` stands
+          between its two parts. `Naar de werkplaats` gives the destination."
+        note: >-
+          **Compare.** `Ga je mee?` leaves the destination to the context and is the shortest
+          invitation. `Je moet meegaan` expresses a requirement instead of an invitation.
+
+
+          **Try it.** Invite someone to come along to the park, `het park`. Answer: `Heb je zin om
+          mee te gaan naar het park?`. Replace the destination and keep the invitation.
+  - subskill_id: suggestions
+    explanation: During shared work, a break may be one possible next step. `Zullen we` asks the group
+      whether to do something together. It belongs to `zullen`, which speaks about what lies ahead,
+      and here it puts a plan up for discussion.
+    examples:
+      - text: Zullen we even pauzeren in de tuin?
+        meaning: “Shall we take a short break in the garden?” `Zullen we` includes the speaker. `Even` means
+          for a moment and makes the proposal light. `Pauzeren` is take a break, and `in de tuin`
+          gives the place.
+        note: >-
+          **Compare.** `We moeten pauzeren` says that a break is necessary. `We kunnen pauzeren`
+          names a break as something possible, and `zullen we` asks for agreement.
+
+
+          **Try it.** Suggest having a coffee together with `een kop koffie drinken`. Answer:
+          `Zullen we een kop koffie drinken?`. Keep `zullen we` and replace the activity.
+  - subskill_id: commitments
+    explanation: When a group is dividing up supplies, stating what you will bring can take
+      responsibility for a task. Dutch often uses the present tense for this. The same words outside
+      that exchange could simply describe a routine.
+    examples:
+      - text: Ik neem de kwasten mee voor iedereen.
+        meaning: “I will bring the paintbrushes for everyone.” `Meenemen` means bring along. Its first part,
+          `mee`, breaks off and comes after the object, so the verb stands around `de kwasten`.
+          `Voor iedereen` means for everyone.
+        note: >-
+          **Compare.** `Ik neem elke week de kwasten mee` describes a habit. `Ik beloof dat ik de
+          kwasten meeneem` makes the promise explicit, and after `dat` the verb is whole again and
+          stands at the end.
+
+
+          **Try it.** Take responsibility for the paint with `de verf`. Answer: `Ik neem de verf mee
+          voor iedereen`. Change the supplies and keep `mee` after them.
+  - subskill_id: accepting_declining
+    explanation: A person inviting you to a workshop needs a clear answer. Thanking them and saying that
+      you cannot on that day declines the invitation while acknowledging it. If the day comes first,
+      the verb still keeps second place and `ik` moves behind it.
+    examples:
+      - text: Dank je, maar morgen kan ik niet.
+        meaning: “Thank you, but I cannot tomorrow.” `Dank je` acknowledges the invitation, and `maar`
+          introduces the refusal. After `morgen` comes the verb `kan`, and only then `ik`. `Niet`
+          stands at the end, and what you cannot do is left unsaid.
+        note: >-
+          **Compare.** `Ja, leuk, ik kom graag` accepts willingly. `Ik wil niet komen` says that you
+          do not want to come, which differs from being unable to.
+
+
+          **Try it.** Decline because you cannot on Friday with `vrijdag`. Answer: `Dank je, maar
+          vrijdag kan ik niet`. Replace the day and keep the verb in second place.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, suggesting Saturday gives the group a way forward. A useful
+      negotiation names the problem and proposes a specific change. A question with `zullen we`
+      keeps the alternative open for everyone to agree on.
+    examples:
+      - text: Vrijdag kan ik niet. Zullen we de afspraak verzetten naar zaterdag?
+        meaning: “I cannot on Friday. Shall we move the appointment to Saturday?” `Vrijdag kan ik niet`
+          gives the unavailable day. `De afspraak` is the appointment or meeting, `verzetten` means
+          move to another time, and `naar zaterdag` gives the new day.
+        note: >-
+          **Compare.** `De afspraak is op zaterdag` announces a day rather than proposing one. A
+          bare `Ik kan niet` offers no alternative.
+
+
+          **Try it.** Friday is unavailable; suggest Sunday with `zondag`. Answer: `Vrijdag kan ik
+          niet. Zullen we de afspraak verzetten naar zondag?`. Change only the proposed day.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+    - taaladvies_nl_hoeven_moeten2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

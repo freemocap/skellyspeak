@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-english-2026-12-27
+language: slovak
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: You introduce a colleague. `To je` points to the person, and the relationship follows.
+      `Kolegyňa` is a woman you work with, and `moja` matches her. The name comes last.
+    examples:
+      - text: To je moja kolegyňa Jana.
+        meaning: “This is my colleague Jana.” `To je` is this is, `moja` is my, and `kolegyňa` is the word
+          for a woman. Slovak has a separate word for women and men in most jobs.
+        note: >-
+          **Adapt it.** `To je môj kolega Peter` introduces a man: `môj` in place of `moja`,
+          `kolega` in place of `kolegyňa`. When you call somebody, the name stays as it is: `Jana!`,
+          `Peter!`.
+
+
+          **Try it.** Introduce your colleague Eva. Answer: `To je moja kolegyňa Eva`. Only the name
+          is new.
+  - subskill_id: qualities_states
+    explanation: Before you leave, you look whether the windows are open. The describing word follows
+      `sú`, are, and has to match the thing it describes. A shop, a pharmacy and a window each take
+      an ending of their own.
+    examples:
+      - text: Okná sú otvorené.
+        meaning: “The windows are open.” `Okná` is the plural of `okno`, with a long `á` at the end. `Sú` is
+          are, and `otvorené` is open. The same word ends in `-ý` for a shop and in `-á` for a
+          pharmacy.
+        note: >-
+          **Adapt it.** `Okno je otvorené` is about one window; the ending happens to be the same.
+          `Okná sú zatvorené` says that they are closed. The word for door, `dvere`, is always
+          plural: `Dvere sú otvorené`.
+
+
+          **Try it.** Say that the shop is open, with `obchod`. Answer: `Obchod je otvorený`. One
+          shop takes `je` and the masculine ending `-ý`.
+  - subskill_id: location_movement
+    explanation: Somebody is looking for the pharmacy. Name something big that is easy to find and say
+      that the pharmacy is next to it. `Vedľa` means next to, and the place after it changes its
+      ending.
+    examples:
+      - text: Lekáreň je vedľa stanice.
+        meaning: "“The pharmacy is next to the station.” `Lekáreň` is the pharmacy, and `je` says where it
+          is. `Stanice` is a form of `stanica`, the station: after `vedľa`, its last letter changes
+          from `-a` to `-e`."
+        note: >-
+          **Compare.** `Idem na stanicu` says that you are on your way to the station, and `Som na
+          stanici` that you are there. The ending tells the two apart.
+
+
+          **Try it.** Put the pharmacy next to the museum, `múzeum`. Answer: `Lekáreň je vedľa
+          múzea`. Words in `-um` end in `-a` here.
+  - subskill_id: possession_relations
+    explanation: You want to borrow something and know who has it. `Má` means has, with a long vowel.
+      What somebody has is the object of the sentence, and masculine things such as `stroj` keep
+      their form.
+    examples:
+      - text: Moja sestra má šijací stroj.
+        meaning: "“My sister has a sewing machine.” `Moja sestra` is my sister, and `má` is has. `Stroj` is
+          a machine, and `šijací` says what it is for: for sewing."
+        note: >-
+          **Compare.** `Moja sestra nemá šijací stroj` says that she has none: `ne-` goes in front
+          of `má`. `To je stroj mojej sestry` says whose it is.
+
+
+          **Try it.** Say that your brother has a sewing machine, with `môj brat`. Answer: `Môj brat
+          má šijací stroj`. The owner changes and the rest stays.
+  - subskill_id: quantity_comparison
+    explanation: You count chairs and compare how heavy they are. After two, three and four the thing
+      stands in the ordinary plural. From five on, it takes another form. `Ako` means than and
+      introduces what you compare with.
+    examples:
+      - text: Máme štyri stoličky. Táto stolička je ľahšia ako ostatné.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Máme štyri stoličky` gives
+          the number. `Ľahšia` is lighter, from `ľahká`, light, and matches the feminine `stolička`.
+          `Ako ostatné` is than the others.
+        note: >-
+          **Adapt it.** `Máme päť stoličiek` is five chairs, with the other form. `Ľahšia než
+          ostatné` says the same as `ľahšia ako ostatné`.
+
+
+          **Try it.** Say that this chair is heavier than the others, with `ťažšia`. Answer: `Táto
+          stolička je ťažšia ako ostatné`. Only the quality changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_adjectives2026
+    - slovake_sk_pronouns2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

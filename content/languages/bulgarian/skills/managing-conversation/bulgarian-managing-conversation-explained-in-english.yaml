@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-english-2026-12-27
+language: bulgarian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: When it is time to go, say so and add a goodbye. `До утре`, until tomorrow, also tells
+      the other person that you will see each other again.
+    examples:
+      - text: Трябва да тръгвам. До утре!
+        meaning: “I have to go. See you tomorrow!” `Трябва да тръгвам` is I have to be on my way. `До утре`
+          is the usual goodbye between people who meet again the next day.
+        note: >-
+          **Compare.** `До скоро!` is see you soon and names no day. `Здравей` only opens a talk,
+          and `чао` only closes one.
+
+
+          **Try it.** Say goodbye without naming a day. One answer: `Трябва да тръгвам. До скоро!`.
+          The reason stays and the goodbye changes.
+  - subskill_id: acknowledging
+    explanation: After an explanation you can show that it has reached you. `Разбрах` is I have
+      understood, and it does not say that you agree. Say it aloud, because many people in Bulgaria
+      nod for no and shake their head for yes.
+    examples:
+      - text: Сега разбрах разликата.
+        meaning: “Now I understand the difference.” `Сега` is now. `Разбрах` is the past form for a finished
+          event, because the moment of understanding has come. `Разликата` is the difference.
+        note: >-
+          **Compare.** `Съгласна съм` is I agree, said by a woman. `Не разбрах` says that you did
+          not understand, and the other person can explain again.
+
+
+          **Try it.** Say that you now understand the explanation, `обяснението`. Answer: `Сега
+          разбрах обяснението`. Only the thing you understood changes.
+  - subskill_id: clarification
+    explanation: A neighbor calls an arrangement temporary and you are not sure what that means here.
+      Repeat the word and ask what they have in mind. That is more exact than asking to hear
+      everything again.
+    examples:
+      - text: Какво имаш предвид, като казваш „временно“?
+        meaning: “What do you mean by ‘temporary’?” `Какво имаш предвид` is what do you have in mind. `Като
+          казваш` is when you say. `Временно` is temporary, in Bulgarian quotation marks.
+        note: >-
+          **Compare.** `Можеш ли да повториш?` asks to hear it again. `Какво имате предвид, като
+          казвате „временно“?` is the same question in polite address.
+
+
+          **Try it.** Ask about `по желание`, optional. Answer: `Какво имаш предвид, като казваш „по
+          желание“?`. Only the quoted words change.
+  - subskill_id: rephrasing
+    explanation: An explanation about booking was hard to follow. `С други думи`, in other words,
+      announces a second try. After it comes the same message in a shorter form, with the steps in
+      order.
+    examples:
+      - text: С други думи, трябва да потвърдим, преди да резервираме.
+        meaning: “In other words, we have to confirm before we book.” `Трябва да потвърдим` is we have to
+          confirm. `Преди да резервираме` is before we book. `Трябва` never changes, and the verbs
+          after `да` show that it is about us.
+        note: >-
+          **Compare.** `Първо резервираме, после потвърждаваме` puts the steps the other way round.
+          A good rephrasing keeps the message as it was.
+
+
+          **Try it.** Say that we have to pay first, with `платим`. Answer: `С други думи, трябва да
+          платим, преди да резервираме`. The frame of the sentence stays.
+  - subskill_id: correcting_misunderstanding
+    explanation: A friend thinks of the parking lot and you meant the courtyard. `Имах предвид`, I had
+      in mind, looks back at what you said. Name the right place first and then the wrong one after
+      `а не`.
+    examples:
+      - text: Имах предвид двора, а не паркинга.
+        meaning: “I meant the courtyard, not the parking lot.” `Имах предвид` is I meant. `Двора` is the
+          courtyard and `паркинга` the parking lot. Neither is the subject, so both have the short
+          article `-а`. `А не` is and not.
+        note: >-
+          **Compare.** `Имам предвид двора` says what you mean now. A bare `не` rejects the wrong
+          place and does not name the right one.
+
+
+          **Try it.** You meant the garden, `градината`, and your friend thought of the courtyard.
+          Answer: `Имах предвид градината, а не двора`. The right place comes first.
+  - subskill_id: turns_topics
+    explanation: In a discussion you want to say something about the price. `Може ли да` asks for a turn
+      in a friendly way. Naming the topic shows the others where you are going.
+    examples:
+      - text: Може ли да добавя нещо за цената?
+        meaning: “May I add something about the price?” `Може ли да добавя` is may I add. `Нещо` is
+          something, and `за цената` is about the price.
+        note: >-
+          **Adapt it.** `Може ли да добавя нещо за програмата?` moves to the program. The question
+          only asks for the turn. Your opinion comes after it.
+
+
+          **Try it.** Ask to add something about the course, `курса`. Answer: `Може ли да добавя
+          нещо за курса?`. After `за` a masculine word takes the short article.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_polite2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

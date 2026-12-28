@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: hungarian-skills-2026-12-27
+language: hungarian
+skill_id: feelings_viewpoints
+guidance: Identify wants or intentions, preference, emotional states, personal evaluations and
+  agreement or disagreement. Szeretnék rajztanfolyamra járni expresses a wish; it does not promise
+  participation. Inkább gyalog megyek, mint busszal selects a preference; szeretek gyalogolni
+  describes liking without a comparison. Inkább gyalog megyek, mint busz lacks the ending that the
+  comparison needs and is unsuccessful if no separate correct viewpoint function occurs. Örülök az
+  eredménynek expresses emotion. Szerintem ez a terv túl drága frames an evaluation; an ordinary
+  factual assertion alone need not express a personal opinion. Nem értek egyet needs a recoverable
+  position being disputed, and értem only reports understanding. Igen after an evaluative claim can
+  align contextually, but after an invitation may accept action and after an explanation may merely
+  acknowledge. Tetszik judges something that is being looked at, while szeretem names a lasting
+  liking. The same wording can have more than one supported function, but never infer feelings from
+  punctuation or the partner's evaluation alone.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - magyarok_hu_a1grammar2026
+    - magyarok_hu_a2grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

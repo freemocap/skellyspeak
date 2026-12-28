@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-english-2026-12-27
+language: finnish
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: When you have to leave, say so and add when you will meet again. In `minun täytyy` the
+      word for have to never changes; the person stands before it and ends in `-n`. `Nähdään` is
+      let’s see each other.
+    examples:
+      - text: Minun täytyy lähteä. Nähdään huomenna!
+        meaning: “I have to go. See you tomorrow!” `Minun` is, word for word, of me, and `täytyy` is it is
+          necessary. `Lähteä` is leave, in its basic form. `Nähdään huomenna` is see you tomorrow.
+        note: >-
+          **Compare.** `Nähdään pian!` is see you soon and names no day. `Hei` opens a talk, and
+          said twice, `hei hei`, it closes one.
+
+
+          **Try it.** Take leave without naming a day. One answer: `Minun täytyy lähteä. Nähdään
+          pian!`. Keep the reason and choose the open goodbye.
+  - subskill_id: acknowledging
+    explanation: After somebody has explained a difference, you can show that it is clear now.
+      `Ymmärrän` is I understand. It says that the explanation has arrived, and nothing about
+      whether you share an opinion.
+    examples:
+      - text: Nyt ymmärrän eron.
+        meaning: “Now I understand the difference.” `Nyt` is now and `ymmärrän` is I understand. `Eron` is
+          the difference, from `ero`, with `-n` because you have understood all of it.
+        note: >-
+          **Compare.** `Olen samaa mieltä` is I agree, which is more than understanding. `En ymmärrä
+          eroa` says that you don’t understand it, and after the no the difference ends in `-a`.
+
+
+          **Try it.** Say that you understand the explanation now with `selityksen`, from `selitys`.
+          Answer: `Nyt ymmärrän selityksen`. Only the thing understood changes.
+  - subskill_id: clarification
+    explanation: Somebody calls a plan temporary, and you are not sure what that means here. Ask about
+      exactly that word. `Mitä tarkoitat sanalla` is what do you mean by the word, and the unclear
+      word follows in quotation marks.
+    examples:
+      - text: Mitä tarkoitat sanalla ”väliaikainen”?
+        meaning: “What do you mean by the word ‘temporary’?” `Mitä` is what and `tarkoitat` is you mean.
+          `Sanalla` is with the word, from `sana`, and `väliaikainen` is temporary.
+        note: >-
+          **Compare.** `Voisitko toistaa?` asks the other person to say it again, which does not
+          always help with the meaning. `Mitä tarkoitatte sanalla ”väliaikainen”?` is the formal way
+          to ask.
+
+
+          **Try it.** Ask what somebody means by optional, `valinnainen`. Answer: `Mitä tarkoitat
+          sanalla ”valinnainen”?`. Only the word in question changes.
+  - subskill_id: rephrasing
+    explanation: If an explanation about booking was confusing, say once more what it comes to. `Toisin
+      sanoen` is in other words. The sentence after it has to carry the meaning; the announcement
+      alone explains nothing.
+    examples:
+      - text: Toisin sanoen ensin sovimme päivän ja vasta sitten varaamme huoneen.
+        meaning: “In other words, first we agree on the day, and only then do we book the room.” `Ensin` is
+          first and `vasta sitten` is only then. `Sovimme` is we agree on, and `varaamme` is we
+          book. `Päivän`, the day, and `huoneen`, the room, both end in `-n`.
+        note: >-
+          **Compare.** `Ensin varaamme huoneen ja vasta sitten sovimme päivän` turns the order
+          around. `Eli` is a shorter way to begin: that is.
+
+
+          **Try it.** Make clear that paying comes before booking with `maksamme`. Answer: `Toisin
+          sanoen ensin maksamme ja vasta sitten varaamme huoneen`. Keep the words that make the
+          order.
+  - subskill_id: correcting_misunderstanding
+    explanation: Somebody thinks that you were talking about the car park, but you meant the courtyard.
+      Name both, the right place and the wrong one. With `tarkoittaa`, to mean, both take the ending
+      `-a`.
+    examples:
+      - text: Tarkoitin pihaa, en parkkipaikkaa.
+        meaning: “I meant the courtyard, not the car park.” `Tarkoitin` is I meant. `Pihaa` is the
+          courtyard, from `piha`. `En` is not, in the form for I, and `parkkipaikkaa` is the car
+          park.
+        note: >-
+          **Compare.** `En tarkoittanut parkkipaikkaa vaan pihaa` says the same the other way round:
+          `en … vaan` is not … but. A bare `ei` would only say that something is wrong.
+
+
+          **Try it.** You meant the garden, `puutarha`, and not the courtyard. Answer: `Tarkoitin
+          puutarhaa, en pihaa`. The right place comes first.
+  - subskill_id: turns_topics
+    explanation: In a discussion you may want to add something about the price. `Voisinko` is could I.
+      It asks for a turn, and naming the subject shows the others where you are going.
+    examples:
+      - text: Voisinko lisätä jotain hinnasta?
+        meaning: "“Could I add something about the price?” `Voisinko` is could I: `-isi-` softens it, and
+          `-ko` asks. `Lisätä` is add and `jotain` is something. `Hinnasta` is about the price, from
+          `hinta`, with `-sta` for about."
+        note: >-
+          **Adapt it.** `Voisinko lisätä jotain ohjelmasta?` moves to the programme. When the others
+          nod, the next sentence says what you have to say; the question alone gives no opinion.
+
+
+          **Try it.** Ask to add something about the course with `kurssi`. Answer: `Voisinko lisätä
+          jotain kurssista?`. The subject takes `-sta`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_object2026
+    - kotus_fi_requests2026
+    - kotus_fi_moods2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

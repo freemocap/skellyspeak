@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-english-2026-12-27
+language: finnish
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Somebody asks what you are doing. The Finnish present covers both I do and I am doing.
+      `Juuri`, just now, says that it is this moment, and the ending of the tools says that you are
+      in the middle of it.
+    examples:
+      - text: Järjestän juuri työkaluja.
+        meaning: “I’m just putting the tools in order.” `Järjestän` is I put in order and `juuri` is just
+          now. `Työkaluja` is tools, in the form for something that is not finished yet.
+        note: >-
+          **Compare.** `Järjestän työkalut joka ilta` tells about every evening. `Työkalut` is all
+          the tools, so the job gets done each time.
+
+
+          **Try it.** Say that we are putting the tools in order. Answer: `Järjestämme juuri
+          työkaluja`. The ending `-n` becomes `-mme`.
+  - subskill_id: past_events
+    explanation: "After shopping for a painting class, you can say what you bought. The Finnish past has
+      an `-i-` before the ending for the person: `ostan` is I buy, and `ostin` is I bought."
+    examples:
+      - text: Ostin eilen kaksi sivellintä.
+        meaning: "“Yesterday I bought two paintbrushes.” `Ostin` is I bought and `eilen` is yesterday.
+          `Kaksi sivellintä` is two brushes: after the number the noun stays in the singular and
+          takes an ending."
+        note: >-
+          **Adapt it.** `Ostimme eilen kaksi sivellintä` is about us. `Olen ostanut kaksi
+          sivellintä` is I have bought: it says that you have them now, and not when you got them.
+
+
+          **Try it.** Say that you bought one paintbrush yesterday with `yhden siveltimen`. Answer:
+          `Ostin eilen yhden siveltimen`. One whole brush takes `-n`, and so does its number.
+  - subskill_id: future_events
+    explanation: A timetable tells about something that is still to come. Finnish has no future tense.
+      The present and a word like `huomenna`, tomorrow, are enough.
+    examples:
+      - text: Kurssi alkaa huomenna yhdeksältä.
+        meaning: “The course starts tomorrow at nine.” `Kurssi alkaa` is the course starts. `Huomenna` is
+          tomorrow and `yhdeksältä` is at nine.
+        note: >-
+          **Compare.** `Kurssi alkoi eilen yhdeksältä` is about yesterday; the verb and the day show
+          it. `Olen huomenna kotona` is tomorrow I will be at home, again in the present.
+
+
+          **Try it.** Say that the course starts tomorrow at ten with `kymmeneltä`. Answer: `Kurssi
+          alkaa huomenna kymmeneltä`. The present stays.
+  - subskill_id: duration_frequency
+    explanation: How long have you worked here? If you still do, Finnish uses `olen ollut`, I have been.
+      The length of time follows, and there is no extra word for for.
+    examples:
+      - text: Olen ollut täällä töissä kuusi kuukautta.
+        meaning: “I have been working here for six months.” `Olen ollut töissä` is I have been at work, and
+          `täällä` is here. `Kuusi kuukautta` is six months, with the noun in the singular after the
+          number.
+        note: >-
+          **Compare.** `Olin täällä töissä kuusi kuukautta` is over: I worked here for six months.
+          `Olen täällä töissä joka perjantai` says how often: every Friday.
+
+
+          **Try it.** Say that you started here two months ago and still work here with `kaksi`.
+          Answer: `Olen ollut täällä töissä kaksi kuukautta`. Only the number changes.
+  - subskill_id: event_sequence
+    explanation: Getting a table ready has an order. `Ensin` is first and `sitten` is then. The ending
+      `-mme` on both verbs is we, so the two parts tell everybody what to do together.
+    examples:
+      - text: Ensin pyyhimme pöydän, sitten tuomme lautaset.
+        meaning: “First we wipe the table, then we bring the plates.” `Pyyhimme` is we wipe and `pöydän` is
+          the table, from `pöytä`. `Tuomme` is we bring, and `lautaset` is the plates, with `-t` for
+          more than one.
+        note: >-
+          **Compare.** `Ensin tuomme lautaset, sitten pyyhimme pöydän` turns the order around.
+          `Siksi` is that is why; `sitten` only says what comes next.
+
+
+          **Try it.** After wiping the table, bring the glasses with `lasit`. Answer: `Ensin
+          pyyhimme pöydän, sitten tuomme lasit`. Only the last thing changes.
+  - subskill_id: event_phase
+    explanation: Is the door painted, or are you still at it? In Finnish the ending of the door tells.
+      With `-n` it is the whole door, and the work is done; with `-a` the work is still open.
+    examples:
+      - text: Maalasin oven.
+        meaning: "“I painted the door.” `Maalasin` is I painted. `Oven` is the door, from `ovi`, with `-n`:
+          all of it, so it is finished."
+        note: >-
+          **Compare.** `Maalasin ovea` says that you were painting the door and leaves open whether
+          it is finished. `Olen valmis` is I am done.
+
+
+          **Try it.** Say that you painted the window, and that it is finished, with `ikkuna`.
+          Answer: `Maalasin ikkunan`. The `-n` says that nothing is left to do.
+      - text: Maalaan vielä ovea.
+        meaning: “I’m still painting the door.” `Maalaan` is I paint and `vielä` is still. `Ovea` is the
+          door, with `-a`, because the work is not finished.
+        note: >-
+          **Adapt it.** `Maalaamme vielä ovea` is about us; only the ending of the verb changes.
+
+
+          **Try it.** Say that she is still painting the door. Answer: `Hän maalaa vielä ovea`. The
+          door keeps its `-a`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_object2026
+    - kotus_fi_moods2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

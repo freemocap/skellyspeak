@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: hungarian-skills-2026-12-27
+language: hungarian
+skill_id: reasons_connections
+guidance: "Assess reasons, consequences, contingencies, contrast and grounds for a claim. Busszal
+  megyek, mert esik az eső states a reason; mert alone copied from a list states none. A híd le van
+  zárva, ezért másik úton megyünk presents a consequence rather than mere chronological order. Ha
+  holnap esik az eső, elhalasztjuk a sétát establishes an open condition with two present forms; a
+  future with fog or lesz is possible as well and is no error. Ez az út rövidebb, de nagyon meredek
+  presents opposed properties. Ez a műhely megbízható: mindig időben elkészülnek a munkával links a
+  judgment to supporting experience, without proving it beyond doubt. After Miért mész busszal?,
+  Esik az eső can supply the reason contextually without spelling out the causal relationship.
+  Distinguish miért, why, and mert, because; azért points ahead to a reason and ezért back to one;
+  ha is if, while the particle -e is whether. A grammatical connector attached to unrelated
+  statements is not automatically a successful logical connection; inspect the relationship
+  conveyed."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - magyarok_hu_a2grammar2026
+    - magyarok_hu_a1grammar2026
+    - enyelv_hu_causes2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: macedonian-skills-2026-12-27
+language: macedonian
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Можеш ли да го затвориш прозорецот? can ask for an action,
+  and both verbs carry the person. The short го repeats the definite object. Можеш ли да затвориш
+  прозорецот leaves it out, an error of form that keeps the request clear. Сакаш да дојдеш со нас?
+  can invite by intonation alone, and ајде да направиме пауза proposes a shared step. Јас ќе ги
+  донесам четките undertakes a contribution while tasks are being divided, and утре ќе врне only
+  predicts. Благодарам, но утре не можам declines, and благодарам alone may just acknowledge. Може
+  да го преместиме состанокот за сабота? negotiates a change once another day is at issue. A bare
+  сакам states a wish and settles no joint action. Accept commands, clauses with да as softer
+  requests, and polite plural forms according to relationship and setting. Without context, do not
+  turn a report about the future into a promise.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - friedman_mk_grammar2026
+    - gjurkova_mk_objects2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

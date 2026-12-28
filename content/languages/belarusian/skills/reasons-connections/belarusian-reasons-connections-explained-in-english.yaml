@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-english-2026-12-27
+language: belarusian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: A friend asks why you are taking the bus. The short word `бо`, because, joins your
+      reason to what you do. It comes after the main part, and a comma stands before it.
+    examples:
+      - text: Я еду на аўтобусе, бо ідзе дождж.
+        meaning: “I’m going by bus because it’s raining.” `Я еду на аўтобусе` is I am going by bus. `Ідзе
+          дождж` is it is raining, word for word rain goes.
+        note: >-
+          **Compare.** `Чаму ты едзеш на аўтобусе?` asks why. `Таму што` also means because and is
+          longer.
+
+
+          **Try it.** Say that you are staying home because it is raining, with `застаюся дома`.
+          Answer: `Я застаюся дома, бо ідзе дождж`. First comes what you do, then the reason.
+  - subskill_id: consequences
+    explanation: The bridge is closed and you need another way. `Таму`, that is why, leads from the
+      cause to what you do about it. The road you take stands in the instrumental and needs no word
+      for by.
+    examples:
+      - text: Мост закрыты, таму мы едзем іншай дарогай.
+        meaning: “The bridge is closed, so we’re taking another road.” `Мост закрыты` gives the cause.
+          `Таму` is so. `Мы едзем` is we are driving, and `іншай дарогай` is by another road.
+        note: >-
+          **Compare.** `Потым мы едзем іншай дарогай` only says what happens next. `Мы едзем іншай
+          дарогай, бо мост закрыты` begins with the result and gives the cause after it.
+
+
+          **Try it.** The shop is closed, so you all go home, with `мы ідзём дадому`. Answer: `Крама
+          зачынена, таму мы ідзём дадому`. The first half is the cause again.
+  - subskill_id: conditions
+    explanation: The walk depends on the weather. `Калі`, if, opens the condition. In Belarusian both
+      halves stand in the future, because both are about tomorrow.
+    examples:
+      - text: Калі заўтра будзе дождж, мы перанясём прагулку.
+        meaning: “If it rains tomorrow, we’ll put off the walk.” `Калі заўтра будзе дождж` is if there is
+          rain tomorrow, with `будзе`, will be. `Мы перанясём` is we will move, and `прагулку` is
+          the walk.
+        note: >-
+          **Compare.** `Ідзе дождж, таму мы пераносім прагулку` is about rain that is falling now.
+          With `калі` it may rain or stay dry.
+
+
+          **Try it.** Make the walk depend on dry weather, with `мы пойдзем гуляць`. Answer: `Калі
+          заўтра не будзе дажджу, мы пойдзем гуляць`. After `не будзе` the rain stands in the
+          genitive.
+  - subskill_id: contrast
+    explanation: A shorter path sounds better, but it has a drawback. `Але`, but, sets the two facts
+      against each other, and both remain true.
+    examples:
+      - text: Гэтая сцежка карацейшая, але вельмі крутая.
+        meaning: “This path is shorter, but very steep.” `Гэтая сцежка` is this path. `Карацейшая` is
+          shorter, from `кароткая`. `Але` is but, and `вельмі крутая` is very steep.
+        note: >-
+          **Compare.** `І` would add the second fact without a contrast. `Карацейшая` compares two
+          paths, and `вельмі` only says how steep this one is.
+
+
+          **Try it.** Say that the path is longer but not as steep, with `даўжэйшая` and `не такая
+          крутая`. Answer: `Гэтая сцежка даўжэйшая, але не такая крутая`. The advantage now stands
+          second.
+  - subskill_id: supporting_claims
+    explanation: You recommend a workshop, and a reason makes the advice worth more. First comes the
+      judgment and after the colon what you have seen. The verb stands in the they form without a
+      word for they, because the people who work there are meant.
+    examples:
+      - text: "Гэта надзейная майстэрня: тут заўсёды робяць усё ў тэрмін."
+        meaning: "“This is a reliable workshop: they always do everything on time.” `Надзейная` is reliable.
+          `Тут заўсёды` is here always. `Робяць усё` is they do everything, and `ў тэрмін` is on
+          time."
+        note: >-
+          **Compare.** `Яна сапраўды надзейная` repeats the judgment and gives no reason. `Адзін
+          раз` would speak of one single time.
+
+
+          **Try it.** Support it with kept promises, `трымаюць слова`. Answer: `Гэта надзейная
+          майстэрня: тут заўсёды трымаюць слова`. The second half is again the reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

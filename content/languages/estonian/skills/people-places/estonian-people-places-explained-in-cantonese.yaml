@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-cantonese-2026-12-27
+language: estonian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹人嗰陣，`see on` 係呢位係。「我嘅」係 `minu`，唔使強調就用 `mu`。愛沙尼亞文冇冠詞，所以名詞前面乜都唔使加。
+    examples:
+      - text: See on minu kolleeg Sara.
+        meaning: 意思係「呢位係我同事 Sara」。`See` 係呢位，`on` 係「係」。`Minu kolleeg` 係我同事，男女都一樣，跟住講名。
+        note: |-
+          **改一改。** `Ta on mu naaber Peeter` 係佢係我鄰居 Peeter；`ta` 係佢，男女都用。
+
+          **試吓。** 用 `naaber` 介紹鄰居 Anna。答案：`See on minu naaber Anna`。只有個名話你知 Anna 係女人。
+  - subskill_id: qualities_states
+    explanation: 離開間房之前，要知道啲窗開住定閂咗。`Lahti` 係開住，永遠唔變，`on` 單數眾數都係佢。只有名詞睇得出有幾隻窗。
+    examples:
+      - text: Aknad on lahti.
+        meaning: 意思係「啲窗開住」。`Aknad` 係啲窗，由 `aken` 變出嚟，`-d` 表示多過一隻。`On` 係動詞，`lahti` 係開住。
+        note: |-
+          **比較。** `Aknad on suured` 係話啲窗好大，嗰度形容詞都要加 `-d`：一隻係 `suur`，幾隻係 `suured`。`Kinni` 係閂咗，永遠唔變。
+
+          **試吓。** 用 `uks` 講道門開住。答案：`Uks on lahti`。一道門都係用同一個動詞。
+  - subskill_id: location_movement
+    explanation: 搵藥房嘅人需要地標。愛沙尼亞文「隔籬」擺喺名詞後面：車站嘅隔籬，同中文次序一樣。
+    examples:
+      - text: Apteek on jaama kõrval.
+        meaning: 意思係「藥房喺車站隔籬」。`Apteek` 係藥房，`on` 係喺。`Jaama kõrval` 係車站隔籬：`jaama` 係車站嘅，由 `jaam` 變出嚟，`kõrval`
+          係隔籬。
+        note: >-
+          **比較。** `Ma lähen jaama` 係我去車站。方向睇詞尾：`jaamas` 係喺車站入面，`jaamast` 係由車站出嚟。
+
+
+          **試吓。** 用 `muuseumi`（由 `muuseum` 變出嚟）講藥房喺博物館隔籬。答案：`Apteek on muuseumi kõrval`。`Kõrval`
+          保持喺名詞後面。
+  - subskill_id: possession_relations
+    explanation: 愛沙尼亞文日常冇「擁有」呢個動詞。嘢係「喺人嗰度」：物主加詞尾 `-l`，動詞用 `on`。逐字就係：我姊妹嗰度有一部衣車。
+    examples:
+      - text: Mu õel on õmblusmasin.
+        meaning: 意思係「我姊妹有一部衣車」。`Mu` 係我嘅，`õel` 係姊妹嗰度，由 `õde` 變出嚟。`On` 係有，`õmblusmasin` 係一部衣車。
+        note: |-
+          **比較。** `Mul on õmblusmasin` 係我有衣車。`Mul ei ole õmblusmasinat` 係我冇；否定之後，嗰樣嘢嘅詞尾會變。
+
+          **試吓。** 用 `vennal`（由 `vend` 變出嚟）講你兄弟有衣車。答案：`Mu vennal on õmblusmasin`。物主係邊個都好，動詞都係 `on`。
+  - subskill_id: quantity_comparison
+    explanation: 揀櫈嗰陣，可能先數有幾多張，再比較。愛沙尼亞文數字後面嘅名詞用單數，仲有自己嘅形式。比較就用 `-m` 同 `kui`，過。
+    examples:
+      - text: Meil on neli tooli. See tool on kergem kui teised.
+        meaning: 意思係「我哋有四張櫈。呢張輕過其他」。`Meil on` 係我哋有，`neli tooli` 係四張櫈，由 `tool` 變出嚟。`Kergem` 係輕啲，由 `kerge`
+          變出嚟，`kui teised` 係比起其他。
+        note: |-
+          **改一改。** `See tool on teistest kergem` 唔用 `kui` 都講到同一個意思：「其他」擺喺形容詞前面，加 `-st`。
+
+          **試吓。** 用 `raskem` 講呢張櫈重過其他。答案：`See tool on raskem kui teised`。比較方法唔變，只換特徵。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_tables2026
+    - eki_et_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

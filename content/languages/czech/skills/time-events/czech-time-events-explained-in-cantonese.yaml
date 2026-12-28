@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: czech-teaching-cantonese-2026-12-27
+language: czech
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 有人問你而家做緊乜。捷克文「我執」同「我執緊」用同一個現在形式。`zrovna` 係啱啱而家，講清楚係呢一刻。
+    examples:
+      - text: Zrovna uklízím nářadí.
+        meaning: 意思係「我執緊啲工具」。`Uklízím` 係我執緊，詞尾 `-ím` 係我。`Nářadí` 係成套工具嘅統稱。講做緊嘅事，唔使加第二個動詞。
+        note: >-
+          **比較。** `Každý den uklízím nářadí` 用同一個動詞形式講日日做嘅事。分別喺時間詞。
+
+
+          **試吓。** 講我哋執緊啲工具。答案：`Zrovna uklízíme nářadí`。`uklízím` 變成 `uklízíme`。
+  - subskill_id: past_events
+    explanation: 你講為畫班買咗乜。過去式有兩部分：`jsem` 係我，另一部分顯示係男定女做。女士講 `koupila`，男士講 `koupil`。`jsem` 放喺句子第二位。
+    examples:
+      - text: Včera jsem koupila dva štětce.
+        meaning: 意思係「尋日我買咗兩支畫筆」。`Včera` 係尋日，`jsem koupila` 係我買咗，由女士講，`dva štětce` 係兩支畫筆。`Koupit` 係買一次、買完嘅動詞。
+        note: >-
+          **比較。** `Včera jsem kupovala štětce` 講你尋日忙緊買畫筆，冇講買唔買到。同其他人一齊就用 `jsme`：`Včera jsme koupili
+          dva štětce`。
+
+
+          **試吓。** 男士講尋日買咗一支畫筆 `jeden štětec`。答案：`Včera jsem koupil jeden štětec`。動詞形式顯示講者係男。
+  - subskill_id: future_events
+    explanation: 時間表可以用現在式講聽日。`zítra` 講清楚件事仲未到。講自己打算做乜，捷克文有兩種將來式。
+    examples:
+      - text: Zítra kurz začíná v devět.
+        meaning: 意思係「聽日課程九點開始」。`Zítra` 係聽日，`kurz začíná` 係課程開始，`v devět` 係九點。動詞形式同講今日一樣。
+        note: >-
+          **比較。** `Zítra koupím barvy` 係我聽日會買顏料，買一次就完。`Zítra budu malovat` 係我聽日會畫畫，`budu`
+          用於要做一段時間嘅活動。
+
+
+          **試吓。** 講課程聽日十點開始。答案：`Zítra kurz začíná v deset`。只係換鐘點。
+  - subskill_id: duration_frequency
+    explanation: 有人問你喺度做咗幾耐。份工仲做緊，所以捷克文用現在式。時間直接跟住，唔使加介詞，`už`（已經）講一直到而家。
+    examples:
+      - text: Pracuju tady už šest měsíců.
+        meaning: 意思係「我喺度做咗六個月，而家仲做緊」。`Pracuju` 係我做嘢，`tady` 係呢度，`už šest měsíců` 係到而家六個月。六後面，`měsíc` 用
+          `měsíců` 呢個形式。
+        note: >-
+          **比較。** `Pracovala jsem tady šest měsíců` 係女士講六個月，可能已經完咗。`Pracuju tady každý pátek`
+          講幾常：逢星期五。
+
+
+          **試吓。** 你開始咗兩個月（`dva měsíce`），而家仲喺度做。答案：`Pracuju tady už dva měsíce`。二後面用普通複數。
+  - subskill_id: event_sequence
+    explanation: 食飯之前有幾樣嘢要做。`nejdřív` 係首先，講第一步，`potom` 係然後，加下一步。用「我哋」嘅動詞，就成為大家嘅計劃。
+    examples:
+      - text: Nejdřív připravíme stůl, potom přineseme talíře.
+        meaning: 意思係「我哋先整理好張枱，然後攞碟嚟」。`Připravíme` 同 `přineseme` 都以 `-me`（我哋）收尾，亦都向前望。`Stůl` 係枱，`talíře` 係碟。
+        note: >-
+          **比較。** `Nejdřív přineseme talíře, potom připravíme stůl` 將次序反轉。`Takže` 會令第二步成為結果；`potom`
+          只係話之後先做。
+
+
+          **試吓。** 枱之後攞杯 `skleničky`。答案：`Nejdřív připravíme stůl, potom přineseme
+          skleničky`。只係換最後一個字。
+  - subskill_id: event_phase
+    explanation: 有人問你幅畫畫成點。畫完同仲畫緊係兩個答案。捷克文成日喺動詞前面加一小部分表示「完成」：`do-` 係到尾，所以 `domalovat` 係畫完。
+    examples:
+      - text: Domalovala jsem ten obraz.
+        meaning: 意思係「我畫完幅畫」。`Domalovala jsem` 係我畫完咗，由女士講；男士講 `Domaloval jsem`。`Ten obraz` 係你哋都知嗰幅畫。
+        note: >-
+          **比較。** `Přestala jsem malovat` 係你停咗手，幅畫可能得一半。
+
+
+          **試吓。** 男士睇完本書。`Dočíst` 係睇完，男士嘅過去形式係 `dočetl`；本書係 `tu knihu`。答案：`Dočetl jsem tu
+          knihu`。好多動詞都可以加 `do-`。
+      - text: Ještě ten obraz maluju.
+        meaning: 意思係「我仲畫緊幅畫」。`Ještě` 係仲，`maluju` 係我畫緊，冇 `do-`。工夫仲做緊：句子冇話幅畫已經畫完。
+        note: >-
+          **改一改。** `Ještě ten obraz malujeme` 換成我哋。
+
+
+          **試吓。** 講佢（女）仲畫緊幅畫。答案：`Ještě ten obraz maluje`。動詞由 `maluju` 變成 `maluje`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - nesc_cs_aspect2026
+    - nesc_cs_future2026
+    - nesc_cs_clitics2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

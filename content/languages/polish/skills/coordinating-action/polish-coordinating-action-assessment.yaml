@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: polish-skills-2026-12-27
+language: polish
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Możesz zamknąć okno? asks for an action in a cooperative
+  exchange and does not test ability; Zamkniesz okno? does the same with a perfective future. Możesz
+  zamkniesz okno, with a finite verb after możesz, is unsuccessful when no separate request occurs.
+  Chcesz pójść z nami na warsztaty? can invite participation; Może zrobimy przerwę proposes an
+  option. Przyniosę pędzle in a supplies discussion undertakes a contribution, because a perfective
+  verb in its present form refers to the future. Jutro będzie padać undertakes nothing. Chętnie
+  after an invitation can accept contextually; dziękuję alone can thank or decline, so look at the
+  exchange. Możemy przełożyć spotkanie na sobotę? negotiates a change when another day has been
+  proposed. Accept ty forms and pan or pani according to relationship, and accept imperatives
+  softened with proszę. Do not require one polite formula. A wrong case ending that leaves the
+  request clear is a language error and not a missing request.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - swan_pl_grammar2026
+    - wsjp_pl_aspekt2026
+    - pwn_pl_moc_umiec2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

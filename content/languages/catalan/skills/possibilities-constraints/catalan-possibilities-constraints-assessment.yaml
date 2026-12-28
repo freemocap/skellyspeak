@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: catalan-skills-2026-12-27
+language: catalan
+skill_id: possibilities_constraints
+guidance: Look for ability, permission, obligation, possibility, and certainty or doubt. Sé arreglar
+  una roda states a learned skill; puc entrar? can ask for permission. Hem d’ensenyar les entrades
+  states a requirement, while hem ensenyat les entrades says that it has been done; a form without
+  de, hem ensenyar, does not settle which was meant. Tenim que ensenyar is not standard and still
+  shows the obligation. Cal and no cal say that something is necessary or not, without naming a
+  person. Potser la botiga encara està oberta marks a possibility, deu estar oberta a guess, and no
+  sé si està oberta a limit of knowledge. A plain statement does not show confidence by itself. A
+  question about somebody else’s action is often a request, so pots obrir la porta? need not show
+  ability. Puc after a clear question about permission can complete the meaning in context. Look at
+  the exchange before deciding; a copied puc with nothing to complete it is not enough.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ub_ca_obligation2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

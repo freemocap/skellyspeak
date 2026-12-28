@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: When you have to leave, say so and add a farewell. `Vidimo se sutra` means we see each
+      other tomorrow, so it also says when you will meet again. The two short sentences close the
+      talk without a long explanation.
+    examples:
+      - text: Moram ići. Vidimo se sutra!
+        meaning: "“I have to go. See you tomorrow!” `Moram` is I have to and `ići` is to go. `Vidimo se` is
+          we see each other: `se` makes it mutual. `Sutra` is tomorrow."
+        note: >-
+          **Compare.** `Vidimo se` alone is see you, without a day. `Zdravo` can be said both on
+          arriving and on leaving. `Doviđenja` is the polite goodbye.
+
+
+          **Try it.** Leave without naming a day. One answer: `Moram ići. Vidimo se!`. The reason
+          stays and the farewell gets shorter.
+  - subskill_id: acknowledging
+    explanation: Somebody has explained a difference to you, and now it is clear. `Jasno` means clear.
+      The sentence says that the difference is clear to you, and leaves open whether you share the
+      other person’s view.
+    examples:
+      - text: Sada mi je jasna razlika.
+        meaning: “Now the difference is clear to me.” `Sada` is now, `jasna` is clear, and `razlika` is the
+          difference. The two short words `mi je` stand right after the first word. `Jasna` ends in
+          `-a` because `razlika` is feminine.
+        note: >-
+          **Compare.** `Sada mi je jasno` says the same without naming the thing. `Nije mi jasno`
+          says that it is not clear to you. `Slažem se` means that you agree.
+
+
+          **Try it.** Say that the rule, `pravilo`, is clear to you now. Answer: `Sada mi je jasno
+          pravilo`. The rule is neuter, so `jasna` becomes `jasno`.
+  - subskill_id: clarification
+    explanation: Somebody calls an arrangement temporary and you are not sure what that is supposed to
+      mean. `Kako misliš` asks how the person means it, and the word itself follows in quotation
+      marks.
+    examples:
+      - text: Kako misliš „privremeno”?
+        meaning: "“What do you mean, ‘temporarily’?” `Kako` is how and `misliš` is you think or mean.
+          `Privremeno` is temporarily. The quotation marks open at the bottom: „…”."
+        note: >-
+          **Compare.** `Još jednom, molim te` asks to hear it again, which does not always make it
+          clearer. The polite form is `Kako mislite „privremeno”?`.
+
+
+          **Try it.** Ask what the other person means by ‘optional’, `neobavezno`. Answer: `Kako
+          misliš „neobavezno”?`. Only the quoted word changes.
+  - subskill_id: rephrasing
+    explanation: An explanation about a booking was confusing. `Znači`, that means, announces that you
+      say the same thing again, more simply. The sentence after it has to bring the new wording.
+      Short words without a verb are enough.
+    examples:
+      - text: Znači, prvo potvrda, pa onda rezervacija.
+        meaning: “So, first the confirmation, and then the booking.” `Znači` is that means, `prvo` is first,
+          and `pa onda` is and then. `Potvrda` is the confirmation and `rezervacija` the booking.
+        note: >-
+          **Compare.** `Prvo rezervacija, pa onda potvrda` turns the order round. A good rewording
+          keeps the message and makes it easier to follow.
+
+
+          **Try it.** Make clear that paying comes before booking, with `plaćanje`. Answer: `Znači,
+          prvo plaćanje, pa onda rezervacija`. The first step changes and the order stays.
+  - subskill_id: correcting_misunderstanding
+    explanation: The other person thinks of the garage, but you were talking about the yard. `Mislila
+      sam na`, I meant, looks back. A woman says it this way; a man says `Mislio sam na`. Name the
+      right place first and then the wrong one.
+    examples:
+      - text: Mislila sam na dvorište, ne na garažu.
+        meaning: “I meant the yard, not the garage.” `Mislila` is the past of `misliti`, to think or mean,
+          and `sam` adds I. `Na` stands before both places. `Dvorište` is the yard, and `garaža`
+          becomes `garažu`.
+        note: >-
+          **Compare.** `Mislim na dvorište` says what you mean now. A bare `Ne` rejects the mistake
+          and leaves the right place open.
+
+
+          **Try it.** A man meant the park, `park`, and the other person understood the yard.
+          Answer: `Mislio sam na park, ne na dvorište`. The right place comes first.
+  - subskill_id: turns_topics
+    explanation: In a discussion you want to add something about the workshop. `Mogu li nešto dodati`
+      asks the others to let you speak. When you name the topic, they know how it fits in.
+    examples:
+      - text: Mogu li nešto dodati o radionici?
+        meaning: “May I add something about the workshop?” `Mogu` is I can or may, and `li` makes it a
+          question. `Nešto` is something and `dodati` is to add. `O radionici` is about the
+          workshop; `radionica` becomes `radionici` after `o`.
+        note: >-
+          **Adapt it.** `Mogu li nešto dodati o programu?` changes the topic to the programme. The
+          question only asks for your turn: what you think comes in the next sentence.
+
+
+          **Try it.** Ask to add something about the route, `ruta`. Answer: `Mogu li nešto dodati o
+          ruti?`. The topic changes its ending after `o`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+    - pismenica_sr_da_present2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**In Croatia.** Friends say `Bok!` on meeting and on leaving. I understand is `razumijem`,
+      and in other words is `drugim riječima`. To hear something again, ask `Možeš li ponoviti?`."
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**In Serbia.** Friends say `Zdravo!` or `Ćao!` on meeting and on leaving. I have to go is
+      mostly `Moram da idem`. I understand is `razumem`, and in other words is `drugim rečima`. To
+      hear something again, ask `Možeš li da ponoviš?`."
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**In Bosnia and Herzegovina.** Friends say `Zdravo!` or `Ćao!` on meeting and on leaving. I
+      understand is `razumijem`, and in other words is `drugim riječima`. To hear something again,
+      ask `Možeš li ponoviti?`."
+    provenance: *a1

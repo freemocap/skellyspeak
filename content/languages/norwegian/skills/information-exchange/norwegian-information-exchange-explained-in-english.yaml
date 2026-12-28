@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: norwegian-teaching-english-2026-12-27
+language: norwegian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: If you plan to attend a course, its starting time is a useful missing detail. `Når`,
+      when, is the usual way to ask for a clock time too. The verb comes next and the subject after
+      it, so no extra word like English does is needed.
+    examples:
+      - text: Når begynner kurset i morgen?
+        meaning: “What time does the course start tomorrow?” `Når` asks for the time. `Begynner` means
+          starts; `kurset` names the event and `i morgen` the day. The question word has taken first
+          place, so the verb stands before `kurset`.
+        note: >-
+          **Compare.** `Hvor er kurset?` asks where. `Hvilken dag er kurset?` asks which day. `Hva
+          er klokka?` asks what time it is now.
+
+
+          **Try it.** Ask what time the meeting starts with `møtet`. Answer: `Når begynner møtet?`.
+          Replace the event and keep the order.
+  - subskill_id: answering_information
+    explanation: After a question about a start time, a short time phrase can answer without repeating
+      the whole event. `Klokka`, literally the clock, stands in front of the hour and covers English
+      at. The earlier question supplies what starts and on which day.
+    examples:
+      - text: Klokka ni.
+        meaning: “At nine o’clock.” `Klokka` introduces the time and `ni` gives the hour. After `Når
+          begynner kurset?`, the listener understands that the course starts at nine.
+        note: >-
+          **Adapt it.** `Klokka ti` changes the answer to ten. Be careful with the half hour: `halv
+          ti` is half past nine, because Norwegian counts towards the next hour.
+
+
+          **Try it.** Answer with half past eight, using `halv ni`. Answer: `Halv ni`. With `halv`,
+          `klokka` is often left out.
+  - subskill_id: checking_facts
+    explanation: If you remember a course starting at nine, you can ask someone to confirm that detail.
+      A statement followed by `ikke sant`, literally not true, proposes the information and invites
+      agreement or correction.
+    examples:
+      - text: Kurset begynner klokka ni, ikke sant?
+        meaning: “The course starts at nine, right?” `Kurset begynner klokka ni` states the expected time in
+          the order of a statement. `Ikke sant?` asks the listener to confirm it or give another
+          time.
+        note: >-
+          **Compare.** `Når begynner kurset?` does not propose a time. `Nei, klokka ti` corrects the
+          guess directly. `Ikke sant!` on its own is something else: it agrees with the other
+          person, like exactly.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `Møtet begynner klokka ti, ikke
+          sant?`. Put the proposed fact first and the tag last.
+  - subskill_id: useful_detail
+    explanation: Someone arriving at an unfamiliar building may need more than its address. Naming the
+      side of the entrance and a landmark next to it helps them choose the right way in. Two place
+      phrases can follow each other.
+    examples:
+      - text: Inngangen er på baksiden, ved siden av parkeringsplassen.
+        meaning: “The entrance is at the back, next to the car park.” `Inngangen` is the entrance. `På
+          baksiden` locates it at the back, and `ved siden av parkeringsplassen` gives a landmark.
+          `Ved siden av`, by the side of, always stays together.
+        note: >-
+          **Adapt it.** `Ved siden av stasjonen` changes the landmark to the station. A longer
+          answer is useful when each added detail helps to find the entrance.
+
+
+          **Try it.** Say the entrance is opposite the station with `overfor`. Answer: `Inngangen er
+          overfor stasjonen`. The place word goes before the landmark.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Norwegian teaching with original examples and practice, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+    - ntnu_no_nouns2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

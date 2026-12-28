@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: galician-skills-2026-12-27
+language: galician
+skill_id: possibilities_constraints
+guidance: Look for ability, permission, obligation, possibility, and certainty or doubt. Sei
+  arranxar unha roda states a learned skill; podo entrar? can ask for permission. Temos que ensinar
+  as entradas states a requirement, and temos de ensinar and habemos de ensinar are right too; hai
+  que ensinar names nobody. Temos ensinar, with neither que nor de, is unsuccessful as that
+  construction alone. Se cadra a tenda aínda está aberta marks a possibility, quizais estea aberta
+  too, and non sei se está aberta a limit of knowledge. A plain statement does not show confidence
+  by itself. Saberá abrir a porta? wonders about an ability, while a question about what the other
+  person will do is often a request, so podes abrir a porta? need not show ability. Podo after a
+  clear question about permission can complete the meaning in context. Look at the exchange before
+  deciding; a copied podo with nothing to complete it is not enough.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

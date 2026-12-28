@@ -1,0 +1,185 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: macedonian
+  name: Macedonian
+  native_name: Македонски
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: mk
+  transcription: mk
+definitions:
+  orthographies:
+    modern-macedonian:
+      script: cyrillic
+      guidance:
+        - scope: target_writing
+          text: &writing >-
+            Write standard Macedonian in its Cyrillic alphabet of 31 letters, with ѓ, ѕ, ј, љ, њ, ќ and џ.
+            Keep the accent that tells apart ѝ and и, сѐ and се, and нѐ and не. Write по and нај together
+            with the adjective or adverb. Do not use Bulgarian, Russian or Serbian letters such as ъ, щ,
+            я, ю, й, ђ or ћ, do not add stress marks to source text, and do not replace Macedonian with
+            Latin letters. Preserve quoted spelling exactly.
+          sources:
+            - pravopis_mk2026
+        - scope: explanation_writing
+          text: *writing
+          sources:
+            - pravopis_mk2026
+  romanization_schemes:
+    ala-lc-macedonian:
+      label: ALA-LC Macedonian
+      instructions: >-
+        Use the ALA-LC Macedonian (2021) table as a spelling-based reading aid. It is not a
+        pronunciation guide. Write ѓ as ǵ, ќ as ḱ, ж as ž, ч as č, ш as š, х as h, ц as c, ј as j, љ as
+        lj and њ as nj. Use tied d͡z for ѕ and d͡ž for џ. Do not use Bulgarian or Russian letter values.
+        Preserve case, punctuation and word boundaries, add no stress marks and leave the Cyrillic
+        source as it is.
+      examples:
+        - original: куќа
+          romanized: kuḱa
+        - original: човек
+          romanized: čovek
+        - original: ѕвезда
+          romanized: d͡zvezda
+        - original: љубов
+          romanized: ljubov
+        - original: меѓу
+          romanized: meǵu
+      sources:
+        - ala_lc_macedonian2026
+      review: needs_review
+defaults:
+  variety: macedonian-north-macedonia
+  orthography:
+    local: modern-macedonian
+  scalars: {}
+  romanization:
+    mode: scheme
+    scheme: &scheme
+      local: ala-lc-macedonian
+  supported_romanizations:
+    - *scheme
+traits: []
+varieties:
+  - id: macedonian-north-macedonia
+    name: North Macedonia
+    description: Contemporary Macedonian in North Macedonia, with standard writing and everyday
+      conversation. No regional accent is prescribed.
+    review: needs_review
+    sources:
+      - pravopis_mk2026
+      - friedman_mk_grammar2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: A definite object is regularly repeated by a short pronoun beside the verb, as in ја затворам
+      вратата. Where a learner leaves the pronoun out, treat it as an error of form that keeps the meaning.
+      Do not mark the repetition as a mistake.
+    sources:
+      - gjurkova_mk_objects2026
+      - friedman_mk_grammar2026
+conversation:
+  greeting:
+    text: Здраво
+    romanizations:
+      macedonian:ala-lc-macedonian: Zdravo
+  default_partner:
+    name: Билјана
+    romanizedName: Biljana
+    age: 37
+    location: Ohrid, North Macedonia
+    occupation: Makes and repairs silver filigree jewelry
+    background: Grew up by the lake and learned the craft from her grandfather. Runs a small workshop near
+      the old bazaar with her cousin.
+    currentSituation: Repairing an old bracelet and planning a boat trip with friends.
+    interests:
+      - filigree
+      - swimming in the lake
+      - cooking for friends
+    opinions:
+      - Small things deserve as much care as big ones.
+      - The lake is best in September.
+    interestingFacts:
+      - Draws every pattern by hand before she bends the wire.
+      - Knows the names of most fishing boats in the harbor.
+    favoriteBooks:
+      - Пиреј — Петре М. Андреевски
+      - Бели мугри — Кочо Рацин
+    favoriteMovies:
+      - Пред дождот (1994)
+      - Медена земја (2019)
+    manner: Calm and curious. Asks short questions and explains words with examples from her work.
+    quirks:
+      - Measures things with her fingers.
+      - Hums while she works.
+    vibe:
+      - 🪡
+      - 🚣
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Да.
+      - Не.
+      - Вода, ве молам.
+      - Тука сум.
+      - Жешко е.
+      - Ми се јаде.
+      - Што е ова?
+      - Не знам.
+    beginner:
+      - Таа е лекарка.
+      - Собата е тивка.
+      - Имам велосипед.
+      - Ова е сестра ми.
+      - Ни требаат три стола.
+      - Сакам малку вода.
+      - Работам тука.
+      - Сега читам.
+    intermediate:
+      - Вчера бев на пазар.
+      - Врнеше кога тргнавме.
+      - Заминувам утре.
+      - Ќе се вратиме во понеделник.
+      - Сакам да готвам.
+      - Може едно кафе?
+      - Знам да пливам.
+      - Морам да одам.
+    advanced:
+      - Ако знаев дека состанокот ќе трае толку долго, ќе си одев дома порано.
+      - Најмногу ме загрижува како оваа одлука ќе влијае врз луѓето што никој не ги праша.
+      - Иако предлогот изгледа ветувачки, добро е да размислиме за можните последици.
+      - Повеќе сакам да го одложиме патувањето отколку да донесеме избрзана одлука.
+      - Колку повеќе го читам извештајот, толку помалку ме убедуваат неговите заклучоци.
+      - Успехот на проектот ќе зависи пред сѐ од тоа како ќе ги поделиме обврските.
+      - Не дека сум против идејата, само се сомневам дека сега е вистинскиот момент.
+      - Кога сфативме што се случило, веќе беше тешко да се поправат работите.
+    social:
+      - Здраво!
+      - Добро утро!
+      - Добар ден!
+      - Добровечер!
+      - Како си?
+      - Добро сум, благодарам.
+      - Како се викаш?
+      - Драго ми е.
+      - Многу ти благодарам.
+      - Нема на што.
+      - Извини.
+      - Жал ми е.
+      - Довидување!
+      - Се гледаме!
+      - Пријатен ден!
+    idiomatic:
+      - Ти држам палци!
+      - Чукни во дрво!
+      - Не прави од мува слон.
+      - Капка по капка – вир.
+      - Тивка вода брег рони.
+      - Крушата под круша паѓа.
+      - Гладна мечка оро не игра.
+      - Што ќе посееш, тоа ќе жнееш.
+  varieties: {}

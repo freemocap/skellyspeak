@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-cantonese-2026-12-27
+language: dutch
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，請人閂窗就係一個清楚嘅行動。`kun je` 開頭嘅問句，係對熟人講嘅常見請求。第二個動詞要去到句子最尾。加 `alsjeblieft` 就客氣啲。
+    examples:
+      - text: Kun je het raam dichtdoen, alsjeblieft?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Kun je` 對一個熟人講；`het raam` 係隻窗。`Dichtdoen`
+          解閂，擺喺最尾，因為荷蘭文第二個動詞用冇變位嘅原形，留到最後先講。
+        note: >-
+          **比較。** `Kunt u het raam dichtdoen, alstublieft?` 用 `u`，係客氣講法。`Doe het raam even dicht`
+          直接叫人做；嗰度個動詞拆開，`dicht` 去咗句尾。
+
+
+          **試吓。** 用 `de deur` 同 `opendoen` 請熟人開門。答案：`Kun je de deur opendoen,
+          alsjeblieft?`。第二個動詞繼續擺最尾。
+  - subskill_id: offers_invitations
+    explanation: 邀請就係畀機會人參加活動。`heb je zin om` 問對方有冇興趣做一件事，佢可以話唔去。要做嘅事跟喺後面，最後個動詞前面加 `te`。
+    examples:
+      - text: Heb je zin om mee te gaan naar de werkplaats?
+        meaning: 意思係「你想唔想一齊去工作坊？」`Heb je zin` 逐個字係「你有冇意欲」。`Om mee te gaan` 係一齊去：`meegaan` 係一個動詞，`te`
+          夾喺兩截中間。`Naar de werkplaats` 講目的地。
+        note: |-
+          **比較。** `Ga je mee?` 唔講去邊，靠情境明白，係最短嘅邀請。`Je moet meegaan` 係要求，唔係邀請。
+
+          **試吓。** 用 `het park` 邀請人一齊去公園。答案：`Heb je zin om mee te gaan naar het park?`。換目的地，保留邀請開頭。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息可以係下一步。`zullen we` 問大家一齊做唔做一件事。佢係 `zullen` 嘅形式，`zullen` 講將來嘅事，喺呢度就係提出計劃畀大家商量。
+    examples:
+      - text: Zullen we even pauzeren in de tuin?
+        meaning: 意思係「我哋去花園抖一抖，好冇？」`Zullen we` 包括講嘢嗰個人。`Even` 係一陣，令提議輕鬆啲。`Pauzeren` 係休息，`in de tuin` 講地方。
+        note: >-
+          **比較。** `We moeten pauzeren` 話一定要休息。`We kunnen pauzeren` 講可以休息，而 `zullen we` 就係問大家同唔同意。
+
+
+          **試吓。** 用 `een kop koffie drinken` 提議一齊飲杯咖啡。答案：`Zullen we een kop koffie drinken?`。保留
+          `zullen we`，換活動。
+  - subskill_id: commitments
+    explanation: 大家分配用品嗰陣，講自己會帶乜，就係承擔一件事。荷蘭文好多時用現在式講。同一句說話喺其他情境，可能只係講習慣。
+    examples:
+      - text: Ik neem de kwasten mee voor iedereen.
+        meaning: 意思係「我會帶畫筆畀大家」。`Meenemen` 係帶埋去。佢前面嗰截 `mee` 拆出嚟，擺喺物件後面，所以個動詞包住 `de kwasten`。`Voor iedereen`
+          係畀所有人。
+        note: >-
+          **比較。** `Ik neem elke week de kwasten mee` 講習慣。`Ik beloof dat ik de kwasten meeneem`
+          明確咁承諾；喺 `dat` 後面，個動詞合返埋一齊，擺喺句尾。
+
+
+          **試吓。** 用 `de verf` 承擔帶顏料。答案：`Ik neem de verf mee voor iedereen`。換用品，`mee` 照舊擺喺後面。
+  - subskill_id: accepting_declining
+    explanation: 人哋邀請你去工作坊，需要清楚嘅答覆。先多謝，再講嗰日唔得，就係有禮貌咁拒絕。如果日子行先，動詞仍然企第二位，`ik` 就去咗佢後面。
+    examples:
+      - text: Dank je, maar morgen kan ik niet.
+        meaning: 意思係「多謝，不過聽日我唔得」。`Dank je` 回應邀請，`maar` 引出拒絕。`Morgen` 後面先係動詞 `kan`，然後先到 `ik`。`Niet`
+          擺最尾，做唔到啲乜就唔使講出嚟。
+        note: |-
+          **比較。** `Ja, leuk, ik kom graag` 係樂意接受。`Ik wil niet komen` 係唔想嚟，同嚟唔到唔同。
+
+          **試吓。** 用 `vrijdag` 講星期五唔得。答案：`Dank je, maar vrijdag kan ik niet`。換日子，動詞繼續企第二位。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提議星期六就有出路。有用嘅商量會講出問題，再提出具體嘅改動。`zullen we` 開頭嘅問句，等大家可以決定同唔同意。
+    examples:
+      - text: Vrijdag kan ik niet. Zullen we de afspraak verzetten naar zaterdag?
+        meaning: 意思係「星期五我唔得。我哋改去星期六，好唔好？」`Vrijdag kan ik niet` 講邊日唔得。`De afspraak` 係約會或者會面，`verzetten`
+          係改時間，`naar zaterdag` 講新日子。
+        note: >-
+          **比較。** `De afspraak is op zaterdag` 係宣布日子，唔係提議。淨係講 `Ik kan niet`，就冇提出其他選擇。
+
+
+          **試吓。** 星期五唔得，用 `zondag` 提議星期日。答案：`Vrijdag kan ik niet. Zullen we de afspraak verzetten
+          naar zondag?`。淨係換提議嘅日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching in Cantonese with original examples and practice, informed by
+    the cited sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+    - taaladvies_nl_hoeven_moeten2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

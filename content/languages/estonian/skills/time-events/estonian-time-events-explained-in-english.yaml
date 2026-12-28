@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-english-2026-12-27
+language: estonian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Somebody asks what you are doing. The Estonian present covers both I do and I am doing.
+      `Praegu`, now, says that it is this moment, and the form of the tools says that you are in the
+      middle of it.
+    examples:
+      - text: Ma panen praegu tööriistu ära.
+        meaning: “I’m putting the tools away right now.” `Ma panen ära` is I put away, with `ära` at the
+          end. `Praegu` is right now. `Tööriistu` is tools, in the form for something that is not
+          finished yet.
+        note: >-
+          **Compare.** `Igal õhtul panen tööriistad ära` tells about every evening. `Tööriistad` is
+          all the tools, so the job gets done each time.
+
+
+          **Try it.** Say that we are putting the tools away right now. Answer: `Me paneme praegu
+          tööriistu ära`. `Ma panen` becomes `me paneme`.
+  - subskill_id: past_events
+    explanation: "After shopping for a painting class, you can say what you bought. The simple past
+      mostly has an `-s-` before the ending for the person: `ostan` is I buy, and `ostsin` is I
+      bought."
+    examples:
+      - text: Ma ostsin eile kaks pintslit.
+        meaning: "“Yesterday I bought two paintbrushes.” `Ma ostsin` is I bought and `eile` is yesterday.
+          `Kaks pintslit` is two brushes: after the number the noun stays in the singular, here with
+          `-t`."
+        note: >-
+          **Adapt it.** `Me ostsime eile kaks pintslit` is about us. `Ma olen ostnud kaks pintslit`
+          is I have bought: it says that you have them now, and not when you got them.
+
+
+          **Try it.** Say that you bought one paintbrush yesterday with `ühe pintsli`. Answer: `Ma
+          ostsin eile ühe pintsli`. For one whole brush both words change.
+  - subskill_id: future_events
+    explanation: A timetable tells about something that is still to come. Estonian has no future tense.
+      The present and a word like `homme`, tomorrow, are enough.
+    examples:
+      - text: Kursus algab homme kell üheksa.
+        meaning: “The course starts tomorrow at nine.” `Kursus algab` is the course starts. `Homme` is
+          tomorrow and `kell üheksa` is at nine.
+        note: >-
+          **Compare.** `Kursus algas eile kell üheksa` is about yesterday; the verb and the day show
+          it. `Homme olen ma kodus` is tomorrow I will be at home, again in the present, with the
+          verb in second place.
+
+
+          **Try it.** Say that the course starts tomorrow at ten with `kümme`. Answer: `Kursus algab
+          homme kell kümme`. The present stays.
+  - subskill_id: duration_frequency
+    explanation: How long have you worked here? If you still do, `olen töötanud`, I have worked, covers
+      the time up to now. The length of time stands alone, and there is no extra word for for.
+    examples:
+      - text: Ma olen siin töötanud kuus kuud.
+        meaning: “I have been working here for six months.” `Ma olen töötanud` is I have worked, with
+          `siin`, here, in between. `Kuus kuud` is six months, with the noun in the singular after
+          the number.
+        note: >-
+          **Compare.** `Ma töötasin siin kuus kuud` is over: I worked here for six months. `Ma
+          töötan siin igal reedel` says how often: every Friday.
+
+
+          **Try it.** Say that you started here two months ago and still work here with `kaks`.
+          Answer: `Ma olen siin töötanud kaks kuud`. Only the number changes.
+  - subskill_id: event_sequence
+    explanation: Getting a table ready has an order. `Kõigepealt` is first of all and `siis` is then.
+      The verb comes right after each of them, and its `-me` is we.
+    examples:
+      - text: Kõigepealt pühime laua puhtaks, siis toome taldrikud.
+        meaning: “First we wipe the table, then we bring the plates.” `Pühime puhtaks` is we wipe clean, and
+          `laua` is the table, from `laud`. `Toome` is we bring, and `taldrikud` is the plates, with
+          `-d` for more than one.
+        note: >-
+          **Compare.** `Kõigepealt toome taldrikud, siis pühime laua puhtaks` turns the order
+          around. `Seepärast` is that is why; `siis` only says what comes next.
+
+
+          **Try it.** After wiping the table, bring the glasses with `klaasid`. Answer: `Kõigepealt
+          pühime laua puhtaks, siis toome klaasid`. Only the last thing changes.
+  - subskill_id: event_phase
+    explanation: Is the door painted, or are you still at it? In Estonian the form of the door tells,
+      and the small word `ära` can seal it. `Ukse` is the whole door, and the work is done; `ust`
+      leaves the work open.
+    examples:
+      - text: Ma värvisin ukse ära.
+        meaning: “I painted the door.” `Ma värvisin` is I painted. `Ukse` is the door, all of it, and `ära`
+          says that nothing is left to do.
+        note: >-
+          **Compare.** `Ma värvisin ust` says that you were painting the door and leaves open
+          whether it is finished. `Ma olen valmis` is I am done.
+
+
+          **Try it.** Say that you painted the window, and that it is finished, with `akna`, from
+          `aken`. Answer: `Ma värvisin akna ära`. Keep `ära` at the end.
+      - text: Ma värvin veel ust.
+        meaning: “I’m still painting the door.” `Ma värvin` is I paint and `veel` is still. `Ust` is the
+          door in the form for something that is going on. There is no `ära`, because the work is
+          not finished.
+        note: >-
+          **Adapt it.** `Me värvime veel ust` is about us; only the beginning changes.
+
+
+          **Try it.** Say that she is still painting the door. Answer: `Ta värvib veel ust`. The
+          door stays `ust`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_object2026
+    - eki_et_tables2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

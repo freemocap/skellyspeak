@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: norwegian-teaching-cantonese-2026-12-27
+language: norwegian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 有個轆要整，人哋想知你識唔識。`kan` 講學識咗嘅本領得，講今日做唔做到都得。後面嘅動詞直接跟住，用原形，唔使加 `å`。
+    examples:
+      - text: Jeg kan reparere et hjul.
+        meaning: 意思係「我識整轆」。`Jeg kan` 係我識，邊個都用同一個形式。`Reparere` 係修理，`et hjul` 係一個轆，係 `et` 類名詞。
+        note: >-
+          **比較。** `Jeg vet hvordan man reparerer et hjul` 強調知識：我知道點整。`Jeg kan ikke reparere et hjul`
+          否定技能。講識語言，`kan` 後面唔使再加動詞：`Jeg kan norsk`。
+
+
+          **試吓。** 講佢識整轆。答案：`Hun kan reparere et hjul`。淨係換人。
+  - subskill_id: permission
+    explanation: 想將個袋擺喺人哋地方，可能要先問准。`få lov til å` 係獲准，逐個字係「得到准許去」。用佢問，就係問准，唔會同「識唔識」搞亂。
+    examples:
+      - text: Får jeg lov til å sette igjen veska her?
+        meaning: 意思係「我可唔可以將個袋擺喺度？」`Får jeg lov til å` 係我准唔准。`Sette igjen` 係將嘢留低「企」喺度，`veska` 係個袋，`her`
+          係呢度。問負責嗰個地方嘅人，就係請求准許。
+        note: >-
+          **比較。** `Kan jeg sette igjen veska her?` 短啲，一樣咁常用。`Ja, det kan du` 係批准，`nei, det går ikke`
+          係唔得。
+
+
+          **試吓。** 用 `jakka` 問可唔可以將件褸擺喺度。答案：`Får jeg lov til å legge igjen jakka
+          her?`。件褸係「瞓」低，個袋係「企」住，所以動詞變 `legge`。
+  - subskill_id: obligation
+    explanation: 活動入口可能要成班人出示門票。`må` 講一定要做。唔使做就講 `trenger ikke å`，因為 `må ikke` 亦可以聽成「唔准」。
+    examples:
+      - text: Vi må vise billettene ved inngangen.
+        meaning: 意思係「我哋要喺入口出示啲飛」。`Vi må` 講要求，`vise` 係畀人睇。`Billettene` 係嗰啲飛：`-er` 淨係複數，`-ene` 就係「嗰啲」。`Ved
+          inngangen` 講地方。
+        note: >-
+          **比較。** `Vi trenger ikke å vise billettene` 係唔使出示。`Du har ikke lov til å parkere her`
+          係唔准泊車。兩樣意思唔同。
+
+
+          **試吓。** 用 `passene` 講我哋要出示護照。答案：`Vi må vise passene`。換物件，人物仍然係我哋。
+  - subskill_id: possibility
+    explanation: 諗緊去唔去間舖，估佢可能仲開但唔肯定。`kanskje` 標明係可能。佢同 `ikke` 一樣，多數擺喺動詞後面，亦可以擺句首。
+    examples:
+      - text: Butikken er kanskje fortsatt åpen.
+        meaning: 意思係「間舖可能仲開」。`Butikken` 係間舖。`Kanskje` 講唔肯定，`fortsatt` 係仲，`åpen` 配合 `en` 類嘅 `butikken`。
+        note: >-
+          **比較。** `Butikken er fortsatt åpen` 係肯定講法，唔係估。`Butikken er allerede stengt`
+          係已經閂咗，`allerede` 係已經。
+
+
+          **試吓。** 用 `apoteket` 講藥房可能仲開。答案：`Apoteket er kanskje fortsatt åpent`。`Apotek` 係 `et`
+          類名詞，所以 `åpen` 變 `åpent`。
+  - subskill_id: certainty
+    explanation: 有時你冇資料確認間舖開唔開。`jeg vet ikke om` 引出未有答案嘅問題。`om` 喺呢度係「係咪」，後面照樣主語行先過動詞。
+    examples:
+      - text: Jeg vet ikke om butikken er åpen.
+        meaning: 意思係「我唔知間舖開唔開」。`Jeg vet ikke` 係我唔知。`Om butikken er åpen` 講唔知嘅內容。喺呢種分句入面，`ikke` 會擺喺動詞前面：`om
+          butikken ikke er åpen`。
+        note: >-
+          **比較。** `Hvis butikken er åpen, går vi inn` 係條件：如果開，我哋就入去；呢種「如果」通常用 `hvis`。`Jeg vet at
+          butikken er åpen` 係話自己知道，用 `at`。
+
+
+          **試吓。** 講唔知課程係咪九點開始。答案：`Jeg vet ikke om kurset begynner klokka ni`。保留開頭，換後面嘅問題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Norwegian teaching in Cantonese with original examples and practice,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+    - ntnu_no_perfect_adjectives2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

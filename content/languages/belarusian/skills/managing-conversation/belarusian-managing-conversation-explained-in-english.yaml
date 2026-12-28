@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-english-2026-12-27
+language: belarusian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: When it is time to go, say so and add a goodbye. `Мне трэба` is built with `мне`, to
+      me, and means I need to. `Да заўтра`, until tomorrow, tells the other person that you will see
+      each other again.
+    examples:
+      - text: Мне трэба ісці. Да заўтра!
+        meaning: “I have to go. See you tomorrow!” `Трэба` is it is necessary, and `ісці` is to go. `Да
+          заўтра` is the usual goodbye between people who meet again the next day.
+        note: >-
+          **Compare.** `Да сустрэчы!` is until we meet and names no day. `Прывітанне!` only opens a
+          talk, and `бывай!` closes one among friends.
+
+
+          **Try it.** Say goodbye without naming a day. One answer: `Мне трэба ісці. Да сустрэчы!`.
+          The reason stays and the goodbye changes.
+  - subskill_id: acknowledging
+    explanation: After an explanation you can show that it has reached you. `Я разумею`, I understand,
+      is the same for men and women, and it does not say that you agree. `Цяпер`, now, shows that
+      something has become clear.
+    examples:
+      - text: Цяпер я разумею розніцу.
+        meaning: “Now I understand the difference.” `Цяпер` is now, and `разумею` is I understand. `Розніца`
+          is the difference, and as the object it becomes `розніцу`.
+        note: >-
+          **Compare.** `Я згодна` is I agree, said by a woman. `Я не разумею` says that you do not
+          understand, and the other person can explain again.
+
+
+          **Try it.** Say that you now understand the explanation, `тлумачэнне`. Answer: `Цяпер я
+          разумею тлумачэнне`. Neuter words keep their form as the object.
+  - subskill_id: clarification
+    explanation: A neighbor calls an arrangement temporary and you are not sure what that means here.
+      `Мець на ўвазе` is to have in mind. Repeat the word in your question, and it is clear which
+      one you are asking about.
+    examples:
+      - text: Што ты маеш на ўвазе, калі кажаш «часова»?
+        meaning: “What do you mean by ‘temporary’?” `Што ты маеш на ўвазе` is what do you have in mind.
+          `Калі кажаш` is when you say. `Часова` is temporary.
+        note: >-
+          **Compare.** `Можаш паўтарыць?` asks to hear it again. `Што вы маеце на ўвазе, калі кажаце
+          «часова»?` is the same question in polite address.
+
+
+          **Try it.** Ask about `па жаданні`, optional. Answer: `Што ты маеш на ўвазе, калі кажаш
+          «па жаданні»?`. Only the quoted words change.
+  - subskill_id: rephrasing
+    explanation: An explanation about booking was hard to follow. `Інакш кажучы`, in other words,
+      announces a second try. `Трэба` with infinitives then gives the steps in order, without naming
+      who takes them.
+    examples:
+      - text: Інакш кажучы, спачатку трэба пацвердзіць, а потым браніраваць.
+        meaning: “In other words, you have to confirm first and then book.” `Спачатку` is first, and `а
+          потым` is and then. `Пацвердзіць` is to confirm, and `браніраваць` is to book.
+        note: >-
+          **Compare.** `Спачатку браніруем, а потым пацвярджаем` puts the steps the other way round
+          and speaks of us. A good rephrasing keeps the message as it was.
+
+
+          **Try it.** Say that paying comes first, with `заплаціць`. Answer: `Інакш кажучы, спачатку
+          трэба заплаціць, а потым браніраваць`. The frame of the sentence stays.
+  - subskill_id: correcting_misunderstanding
+    explanation: A friend thinks of the parking lot and you meant the courtyard. `Я меў на ўвазе`, I had
+      in mind, looks back at what you said. A man says `меў`, and a woman says `мела`.
+    examples:
+      - text: Я меў на ўвазе двор, а не стаянку.
+        meaning: “I meant the courtyard, not the parking lot.” `Двор` is the courtyard. `А не` is and not.
+          `Стаянку` is the parking lot, with the ending `-у` for the object.
+        note: >-
+          **Compare.** `Я маю на ўвазе двор` says what you mean now. A bare `не` rejects the wrong
+          place and does not name the right one.
+
+
+          **Try it.** You meant the garden, `сад`, and your friend thought of the courtyard. Answer:
+          `Я меў на ўвазе сад, а не двор`. The right place comes first.
+  - subskill_id: turns_topics
+    explanation: In a discussion you want to say something about the price. `Можна` with an infinitive
+      asks whether it is all right to do something. `Пра`, about, takes the accusative.
+    examples:
+      - text: Можна дадаць нешта пра цану?
+        meaning: “May I add something about the price?” `Можна дадаць` is may I add, and `нешта` is
+          something. `Цана` is the price, and after `пра` it becomes `цану`.
+        note: >-
+          **Adapt it.** `Можна дадаць нешта пра праграму?` moves to the program. The question only
+          asks for the turn. Your opinion comes after it.
+
+
+          **Try it.** Ask to add something about the course, `курс`. Answer: `Можна дадаць нешта пра
+          курс?`. Masculine things keep their form after `пра`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+    - tsbm_be_ci2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: romanian-skills-2026-12-27
+language: romanian
+skill_id: information_exchange
+guidance: Assess questions for information, relevant answers, checking a fact, and useful detail. La
+  ce oră începe cursul? asks for an unknown time; Cursul începe la nouă, nu? checks a time that is
+  already proposed. A yes-or-no question keeps the word order of a statement, so E deschis? is a
+  complete question and needs no extra verb. Poți să închizi fereastra? normally asks for an action
+  and not for information. A copied la ce oră without a recognizable need for information is absent.
+  La nouă after a question about the time is a full answer in context. Do not infer a time or place
+  from da alone. Intrarea e în spate, lângă parcare gives useful detail to somebody who needs the
+  entrance; length alone is not precision. Ce înseamnă „provizoriu”? repairs the understanding of a
+  word rather than checking a fact. A question mark alone does not show which function was meant.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - dexonline_ro_questions2026
+    - dexonline_ro_morphology2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

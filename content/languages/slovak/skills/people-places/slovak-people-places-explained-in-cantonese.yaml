@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-cantonese-2026-12-27
+language: slovak
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹同事時，`to je` 指住嗰個人，後面講關係。`kolegyňa` 係女同事，`moja` 配合佢。名放最後。
+    examples:
+      - text: To je moja kolegyňa Jana.
+        meaning: 意思係「呢位係我同事 Jana」。`To je` 係呢位係，`moja` 係我嘅，`kolegyňa` 係講女性嘅字。大部分職業，斯洛伐克文男女各有一個字。
+        note: >-
+          **改一改。** `To je môj kolega Peter` 介紹男同事：`moja` 換成 `môj`，`kolegyňa` 換成
+          `kolega`。嗌人嗰陣，個名唔使變：`Jana!`、`Peter!`。
+
+
+          **試吓。** 介紹女同事 Eva。答案：`To je moja kolegyňa Eva`。只係換名。
+  - subskill_id: qualities_states
+    explanation: 走之前，你睇吓啲窗開住未。形容詞跟喺 `sú`（複數嘅「係」）後面，要配合所講嘅嘢。舖頭、藥房同窗各有自己嘅詞尾。
+    examples:
+      - text: Okná sú otvorené.
+        meaning: 意思係「啲窗開住」。`Okná` 係 `okno` 嘅複數，最尾係長音 `á`。`Sú` 係複數嘅係，`otvorené` 係開住。講舖頭詞尾用 `-ý`，講藥房用 `-á`。
+        note: >-
+          **改一改。** `Okno je otvorené` 講一隻窗；啱啱好用同一個詞尾。`Okná sú zatvorené` 係閂咗。解「門」嘅 `dvere`
+          永遠係複數：`Dvere sú otvorené`。
+
+
+          **試吓。** 用 `obchod` 講間舖開住。答案：`Obchod je otvorený`。一間舖用 `je` 同陽性詞尾 `-ý`。
+  - subskill_id: location_movement
+    explanation: 有人搵緊藥房。講一個大而易搵嘅地方，再話藥房喺佢隔籬。`vedľa` 係隔籬，後面嘅地方要改詞尾。
+    examples:
+      - text: Lekáreň je vedľa stanice.
+        meaning: 意思係「藥房喺車站隔籬」。`Lekáreň` 係藥房，`je` 講佢喺邊。`Stanice` 係 `stanica`（車站）嘅變化形式：`vedľa` 後面，最後嘅字母由 `-a`
+          變成 `-e`。
+        note: >-
+          **比較。** `Idem na stanicu` 係你去緊車站，`Som na stanici` 係你已經喺車站。靠詞尾分開兩個意思。
+
+
+          **試吓。** 將藥房放喺博物館 `múzeum` 隔籬。答案：`Lekáreň je vedľa múzea`。`-um` 收尾嘅詞喺度變成 `-a`。
+  - subskill_id: possession_relations
+    explanation: 你想借嘢，又知道邊個有。`má` 係有，元音要讀長。有嘅嘢係句子嘅賓語，`stroj` 呢類陽性物件唔使變。
+    examples:
+      - text: Moja sestra má šijací stroj.
+        meaning: 意思係「我姊妹有部衣車」。`Moja sestra` 係我姊妹，`má` 係有。`Stroj` 係機器，`šijací` 講用嚟做乜：縫衫。
+        note: >-
+          **比較。** `Moja sestra nemá šijací stroj` 係話佢冇：`ne-` 放喺 `má` 前面。`To je stroj mojej sestry`
+          講部機係邊個嘅。
+
+
+          **試吓。** 用 `môj brat` 講你兄弟有衣車。答案：`Môj brat má šijací stroj`。換主人，其他唔變。
+  - subskill_id: quantity_comparison
+    explanation: 你數櫈，再比較重量。二、三、四後面用普通複數，由五開始就用另一個形式。`ako` 係比，引出同乜嘢比較。
+    examples:
+      - text: Máme štyri stoličky. Táto stolička je ľahšia ako ostatné.
+        meaning: 意思係「我哋有四張櫈。呢張櫈比其他輕」。`Máme štyri stoličky` 講數量。`Ľahšia` 係輕啲，來自 `ľahká`（輕），配合陰性嘅
+          `stolička`。`Ako ostatné` 係比其他。
+        note: >-
+          **改一改。** `Máme päť stoličiek` 係五張櫈，用另一個形式。`Ľahšia než ostatné` 同 `ľahšia ako ostatné`
+          意思一樣。
+
+
+          **試吓。** 用 `ťažšia` 講呢張櫈比其他重。答案：`Táto stolička je ťažšia ako ostatné`。只係換特徵。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_adjectives2026
+    - slovake_sk_pronouns2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

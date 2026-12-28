@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-cantonese-2026-12-27
+language: romanian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 你想去上堂，但唔知幾點開始。`La ce oră` 問幾點。羅馬尼亞文唔使加助動詞：跟住就係動詞，再講乜嘢開始。
+    examples:
+      - text: La ce oră începe cursul mâine?
+        meaning: 意思係「聽日個課程幾點開始？」`La ce oră` 問鐘點。`Începe` 係開始。`Cursul` 係個課程，呢度放喺動詞後面；`mâine` 指日子。
+        note: |-
+          **比較。** `Unde începe cursul?` 問地方。`Când începe cursul?` 問幾時，可以用日子答。
+
+          **試吓。** 用 `ședința` 問會議幾點開始。答案：`La ce oră începe ședința?`。動詞唔使改。
+  - subskill_id: answering_information
+    explanation: 人哋問完幾點，兩個字就答到。問題已經講咗乜嘢開始、邊日開始，答案只係補上鐘點。`La` 同問題入面嗰個字一樣。
+    examples:
+      - text: La nouă.
+        meaning: 意思係「九點」。`La` 引出鐘點，`nouă` 係九，唔使另外講「點鐘」。接住 `La ce oră începe cursul?`，大家都明係課程九點開始。
+        note: |-
+          **改一改。** `La zece` 換成十點。一點係 `la unu`；兩點係 `la două`，用陰性嘅二，因為 `oră` 係陰性。
+
+          **試吓。** 用 `și jumătate` 答九點半。答案：`La nouă și jumătate`。「半」放喺鐘點後面。
+  - subskill_id: checking_facts
+    explanation: 你記得係九點，想肯定吓。先講你以為嘅資料，最後加 `nu` 同問號。對方可以話啱，或者講返正確時間。
+    examples:
+      - text: Cursul începe la nouă, nu?
+        meaning: 意思係「課程九點開始，係咪？」`Cursul începe la nouă` 講你記得嘅資料。`Nu` 單獨講係唔係；放喺句尾加問號，就係想對方話「係」。
+        note: >-
+          **比較。** `La ce oră începe cursul?` 冇提出你自己嘅時間。`Nu, la zece` 更正估錯嘅時間。`Nu-i așa?`
+          都係問「係咪」，完整少少。
+
+
+          **試吓。** 核實會議十點開始。答案：`Ședința începe la zece, nu?`。先講資料，再加細問題。
+  - subskill_id: useful_detail
+    explanation: 有人搵緊棟樓嘅入口。喺邊一面、旁邊有乜，仲有用過地址。兩個短語一個接一個就夠。
+    examples:
+      - text: Intrarea e în spate, lângă parcare.
+        meaning: 意思係「入口喺後面，停車場隔籬」。`Intrarea` 係個入口，詞尾 `-a` 係定冠詞。`În spate` 係後面。`Lângă` 係隔籬；後面嘅 `parcare`
+          冇定冠詞，雖然講緊某個停車場。
+        note: |-
+          **改一改。** `Lângă gară` 換成火車站隔籬。名詞有其他描述，定冠詞就返嚟：`lângă parcarea mare`，大停車場隔籬。
+
+          **試吓。** 用 `farmacie` 講入口喺藥房隔籬。答案：`Intrarea e lângă farmacie`。呢度 `lângă` 後面嘅名詞冇定冠詞。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_questions2026
+    - dexonline_ro_morphology2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

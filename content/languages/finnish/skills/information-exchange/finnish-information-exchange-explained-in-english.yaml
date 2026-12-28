@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-english-2026-12-27
+language: finnish
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: If you want to go to a course, you need to know when it starts. `Mihin aikaan` is at
+      what time. The question word comes first, and the rest keeps the order of a statement.
+    examples:
+      - text: Mihin aikaan kurssi alkaa huomenna?
+        meaning: “What time does the course start tomorrow?” `Mihin aikaan` is at what time. `Kurssi alkaa`
+          is the course starts, just as in a statement, and `huomenna` is tomorrow.
+        note: >-
+          **Compare.** `Missä kurssi on?` asks where it is. `Milloin kurssi alkaa?` asks when, so a
+          date can answer it, too.
+
+
+          **Try it.** Ask what time the meeting starts with `kokous`. Answer: `Mihin aikaan kokous
+          alkaa?`. Nothing changes its place.
+  - subskill_id: answering_information
+    explanation: After a question about the time, one word is a full answer. The ending `-lta` or `-ltä`
+      on the number is at.
+    examples:
+      - text: Yhdeksältä.
+        meaning: “At nine.” `Yhdeksän` is nine, and `yhdeksältä` is at nine. After `Mihin aikaan kurssi
+          alkaa?` everybody knows what starts at nine.
+        note: >-
+          **Adapt it.** `Kymmeneltä` is at ten. Careful with the half hour: `puoli kymmeneltä` is
+          half past nine, because Finnish counts the half on the way to ten.
+
+
+          **Try it.** Answer the same question with one o’clock, from `yksi`. Answer: `Yhdeltä`. The
+          number itself changes, too: `yksi` becomes `yhde-` before the ending.
+  - subskill_id: checking_facts
+    explanation: You think that the course starts at nine, and you want to be sure. Say it as a
+      statement and add `eikö niin`, isn’t that so? The other person can say yes or give you the
+      right time.
+    examples:
+      - text: Kurssi alkaa yhdeksältä, eikö niin?
+        meaning: “The course starts at nine, right?” `Kurssi alkaa yhdeksältä` is what you remember. `Eikö
+          niin` is, word for word, not so?, and it asks for a yes.
+        note: >-
+          **Compare.** `Mihin aikaan kurssi alkaa?` names no time and leaves everything open. `Ei,
+          kymmeneltä` puts the guess right.
+
+
+          **Try it.** Check that the meeting starts at ten with `kokous`. Answer: `Kokous alkaa
+          kymmeneltä, eikö niin?`. `Eikö niin` stays the same, whatever comes before it.
+  - subskill_id: useful_detail
+    explanation: Somebody who comes to a building for the first time may need more than the address. Say
+      on which side the entrance is, and name something beside it that is easy to see.
+    examples:
+      - text: Sisäänkäynti on takana, parkkipaikan vieressä.
+        meaning: "“The entrance is at the back, next to the car park.” `Sisäänkäynti` is the entrance and
+          `takana` is at the back. `Vieressä` is next to; it stands behind its noun, and the noun
+          takes `-n`: `parkkipaikan`."
+        note: >-
+          **Adapt it.** `Edessä` is at the front. `Parkkipaikan takana` is behind the car park: the
+          same word, now with a noun before it.
+
+
+          **Try it.** Say that the entrance is at the front, next to the station, with `asema`.
+          Answer: `Sisäänkäynti on edessä, aseman vieressä`. The station takes `-n`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_requests2026
+    - kotus_fi_moods2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

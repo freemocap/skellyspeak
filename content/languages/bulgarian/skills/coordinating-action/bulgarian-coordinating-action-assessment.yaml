@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bulgarian-skills-2026-12-27
+language: bulgarian
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Можеш ли да затвориш прозореца? can ask for an action, and
+  both verbs carry the person. Можеш ли да затвори прозореца, meant for the listener, mismatches the
+  second verb and is unsuccessful alone. Искаш ли да дойдеш с нас? can invite, and хайде да си
+  починем proposes a shared step. Аз ще донеса четките за всички undertakes a contribution when
+  tasks are being divided, while утре ще вали only predicts. Благодаря, но утре не мога declines,
+  and благодаря alone may just acknowledge. Може ли да преместим срещата за събота? negotiates a
+  change once another day is at issue. A bare искам states a wish and settles no joint action.
+  Accept commands, questions with ще or може ли, and polite plural forms according to relationship
+  and setting. A short masculine article where writing asks for the full one does not undo a
+  successful request. Without context, do not turn a report about the future into a promise.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_polite2026
+    - ibl_bg_nyama2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

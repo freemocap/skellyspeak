@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-english-2026-12-27
+language: estonian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: If a room is cold, you can ask somebody to close the window. `Kas` at the beginning
+      announces a question with yes or no for an answer. The `-ks-` in the verb makes it would, and
+      that is what makes the request polite.
+    examples:
+      - text: Kas sa paneksid akna kinni, palun?
+        meaning: "“Would you close the window, please?” `Sa` is you, and `paneksid` is would put. `Kinni` is
+          shut and stands at the end: put the window shut. `Akna` is the window, from `aken`, and
+          `palun` is please."
+        note: >-
+          **Adapt it.** `Kas te paneksite akna kinni, palun?` is for several people, or for one
+          person you address formally. `Pane aken kinni!` is a plain command, and there the window
+          stays in its basic form.
+
+
+          **Try it.** Ask somebody to open the door with `teeksid lahti`, would make open, and
+          `ukse`. Answer: `Kas sa teeksid ukse lahti, palun?`. `Lahti` goes to the end, just as
+          `kinni` did.
+  - subskill_id: offers_invitations
+    explanation: "An invitation says what is going on and leaves the answer to the other person. In
+      Estonian a question with `kas` in the present is enough: are you coming? With us is a single
+      word, because with is an ending."
+    examples:
+      - text: Kas sa tuled meiega töökotta?
+        meaning: "“Will you come to the workshop with us?” `Sa tuled` is you come. `Meiega` is with us:
+          `meie` is we, and `-ga` is with. `Töökotta` is to the workshop, from `töökoda`; the change
+          inside the word says to."
+        note: >-
+          **Compare.** `Sa pead töökotta tulema` says that you have to come, so it is no longer an
+          invitation. `Kas te tulete meiega töökotta?` is for several people or for formal address.
+
+
+          **Try it.** Invite somebody to the park with you, using `parki`, to the park. Answer: `Kas
+          sa tuled meiega parki?`. The question and the company stay the same.
+  - subskill_id: suggestions
+    explanation: During shared work, a break can be one possible next step. `Võiksime` is we could. It
+      has the same `-ks-` that softens a request, and it leaves the others free to propose something
+      else.
+    examples:
+      - text: Võiksime aias pausi teha.
+        meaning: “We could take a break in the garden.” `Võiksime` is we could, and its `-me` is we. `Aias`
+          is in the garden, from `aed`, with `-s` for in. `Pausi teha` is take a break, word for
+          word make a break, and the verb goes to the end.
+        note: >-
+          **Compare.** `Teeme pausi!` is more direct: let’s take a break. `Me peame pausi tegema`
+          says that we have to; after `peame` the verb takes another form, `tegema`.
+
+
+          **Try it.** Suggest drinking coffee with `kohvi juua`. Answer: `Võiksime kohvi juua`.
+          `Juua`, to drink, stays at the end.
+  - subskill_id: commitments
+    explanation: "When a group shares out what to bring, you can take over a part by saying that you are
+      the one who brings it. I has two forms in Estonian: the short `ma`, and the long `mina`, which
+      gives it weight."
+    examples:
+      - text: Mina toon pintslid kõigile.
+        meaning: “I will bring the paintbrushes for everyone.” `Mina` is I, and nobody else. `Toon` is I
+          bring, in the present, which also serves for tomorrow. `Pintslid` is the brushes, and
+          `kõigile` is for everyone, with `-le`.
+        note: >-
+          **Compare.** `Ma toon iga nädal pintsleid` tells about a habit: every week I bring
+          brushes. `Pintsleid` is some brushes, not a certain set.
+
+
+          **Try it.** Take over the paints with `värvid`. Answer: `Mina toon värvid kõigile`. Keep
+          the long `mina`, because it makes the promise yours.
+  - subskill_id: accepting_declining
+    explanation: Somebody who invites you needs a clear answer. Thanks, `aga`, but, and the obstacle are
+      enough to decline kindly. `Ei saa` is can’t, and what you can’t do goes to the end.
+    examples:
+      - text: Aitäh, aga homme ma ei saa tulla.
+        meaning: "“Thank you, but I can’t come tomorrow.” `Aitäh` is thank you and `aga` is but. `Homme` is
+          tomorrow. `Ma ei saa` is I can’t: `ei` is not, and after it the verb is the same for
+          everybody. `Tulla` is come."
+        note: >-
+          **Compare.** `Aitäh, tulen hea meelega` accepts: I’ll be glad to come. `Ma ei taha tulla`
+          says that you don’t want to, which is something else than not being able to.
+
+
+          **Try it.** Decline for Friday with `reedel`. Answer: `Aitäh, aga reedel ma ei saa tulla`.
+          The `-l` on the day is on, as in on Friday.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, naming Saturday gives everybody a way forward. First say
+      what does not work, then ask about the new day. The ending `-le` marks the day to which
+      something is moved.
+    examples:
+      - text: Reede mulle ei sobi. Kas saaksime kohtumise laupäevale lükata?
+        meaning: “Friday doesn’t suit me. Could we move the meeting to Saturday?” `Mulle ei sobi` is does
+          not suit me. `Saaksime` is could we, `kohtumise` is the meeting, from `kohtumine`, and
+          `laupäevale lükata` is push to Saturday.
+        note: >-
+          **Compare.** `Kohtumine on laupäeval` announces the day instead of asking about it. Look
+          at the endings: `laupäeval` is on Saturday, `laupäevale` is to Saturday.
+
+
+          **Try it.** Friday does not work; suggest Sunday with `pühapäevale`. Answer: `Reede mulle
+          ei sobi. Kas saaksime kohtumise pühapäevale lükata?`. Only the day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_tables2026
+    - eki_et_objectcase2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

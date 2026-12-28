@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: galician-skills-2026-12-27
+language: galician
+skill_id: time_events
+guidance: Evaluate present and habitual events, past and future reference, duration or frequency,
+  order, and the phase of an event. Estou ordenando as ferramentas and estou a ordenar as
+  ferramentas both present something going on; the simple present also works. Onte merquei dous
+  pinceis reports a past event in a single word. Galician forms no perfect with haber, so onte hei
+  mercado fails as that past when nothing else shows it; teño mercado pinceis alí speaks of
+  something done several times. Accept the imperfect for what went on, as in chovía cando saímos.
+  Mañá o curso empeza ás nove refers to the future without a future form; vai empezar and empezará
+  are also right. Levo seis meses traballando aquí measures something that continues, and os venres
+  marks repetition. Primeiro … despois orders actions and states no cause. Acabei de pintar marks
+  completion, acabo de pintar says that it was a moment ago, and deixei de pintar only marks an
+  interruption. After Cando chamaches?, Onte á noite refers to a past event in context.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - xunta_gl_celga4_2026
+    - rag_gl_acabar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: czech-teaching-english-2026-12-27
+language: czech
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: When you have to leave, say so and add a farewell. `Uvidíme se zítra` means we will see
+      each other tomorrow, so it also says when you will meet again. The two short sentences close
+      the talk without a long explanation.
+    examples:
+      - text: Musím už jít. Uvidíme se zítra!
+        meaning: "“I have to go. See you tomorrow!” `Musím jít` is I have to go, and `už`, already, says
+          that it is time now. `Uvidíme se` is we will see each other: `se` makes it mutual."
+        note: >-
+          **Compare.** `Tak zatím` is see you, without a day. `Ahoj` is used among people who know
+          each other, both as hello and as bye. `Na shledanou` is the polite goodbye.
+
+
+          **Try it.** Leave without naming a day. One answer: `Musím už jít. Tak zatím!`. The reason
+          stays and the farewell changes.
+  - subskill_id: acknowledging
+    explanation: Somebody has explained a difference to you, and now it is clear. `Chápu` means I
+      understand or I get it. `Teď už`, now at last, says that it was not clear before. It leaves
+      open whether you share the other person’s view.
+    examples:
+      - text: Teď už ten rozdíl chápu.
+        meaning: “Now I understand the difference.” `Teď` is now and `už` is already. `Ten rozdíl` is the
+          difference that was explained, and `chápu` comes last because it carries the news.
+        note: >-
+          **Compare.** `Nechápu ten rozdíl` says that you do not understand it. `Rozumím` also means
+          I understand, and after it the thing takes another ending: `Rozumím tomu`, I understand
+          that. `Souhlasím` means that you agree.
+
+
+          **Try it.** Say that you now understand the rule, `to pravidlo`. Answer: `Teď už to
+          pravidlo chápu`. Only the thing changes.
+  - subskill_id: clarification
+    explanation: Somebody calls an arrangement temporary and you are not sure what that is supposed to
+      mean. `Co myslíš tím` asks what the person means by it, and the word itself follows in
+      quotation marks.
+    examples:
+      - text: Co myslíš tím „dočasně“?
+        meaning: "“What do you mean by ‘temporarily’?” `Co` is what, `myslíš` is you think or mean, and
+          `tím` is by that. `Dočasně` is temporarily. Czech quotation marks open at the bottom and
+          close at the top: „…“."
+        note: >-
+          **Compare.** `Můžeš to zopakovat?` asks to hear it again, which does not always make it
+          clearer. `Co to znamená?` asks what a word means. The polite form is `Co tím myslíte?`.
+
+
+          **Try it.** Ask what the other person means by ‘optionally’, `nepovinně`. Answer: `Co
+          myslíš tím „nepovinně“?`. Only the quoted word changes.
+  - subskill_id: rephrasing
+    explanation: An explanation about a booking was confusing. `Jinými slovy`, in other words, announces
+      that you say the same thing again, more simply. The sentence after it has to bring the new
+      wording.
+    examples:
+      - text: Jinými slovy, musíme to potvrdit, než to zarezervujeme.
+        meaning: "“In other words, we have to confirm it before we book it.” `Musíme to potvrdit` is we have
+          to confirm it. `Než` is before and starts a new part of the sentence, so a comma stands in
+          front of it. `Zarezervujeme` is we book: the verb looks forward by itself."
+        note: >-
+          **Compare.** `Nejdřív rezervujeme, potom potvrdíme` turns the order round. A good
+          rewording keeps the message and makes it easier to follow.
+
+
+          **Try it.** Make clear that paying comes before booking, with `zaplatit`. Answer: `Jinými
+          slovy, musíme zaplatit, než to zarezervujeme`. The required action changes and the order
+          stays.
+  - subskill_id: correcting_misunderstanding
+    explanation: The other person thinks of the car park, but you were talking about the yard. `Myslela
+      jsem`, I meant, looks back. A woman says it this way; a man says `Myslel jsem`. Name the right
+      place first and then the wrong one.
+    examples:
+      - text: Myslela jsem dvůr, ne parkoviště.
+        meaning: “I meant the yard, not the car park.” `Myslela` is the past of `myslet`, to think or mean,
+          and `jsem` adds I. `Dvůr` is the yard. `Ne parkoviště` rules out the car park.
+        note: >-
+          **Compare.** `Myslím dvůr` says what you mean now. A bare `Ne` rejects the mistake and
+          leaves the right place open.
+
+
+          **Try it.** A man meant the garden, `zahrada`, and the other person understood the yard.
+          Answer: `Myslel jsem zahradu, ne dvůr`. `Zahrada` becomes `zahradu` as the object.
+  - subskill_id: turns_topics
+    explanation: In a discussion you want to add something about the price. `Můžu něco dodat` asks the
+      others to let you speak. When you name the topic, they know how it fits in.
+    examples:
+      - text: Můžu něco dodat k ceně?
+        meaning: "“May I add something about the price?” `Můžu` is may I, `něco` is something, and `dodat`
+          is to add. `K ceně` is to the price: `cena` becomes `ceně` after `k`."
+        note: >-
+          **Adapt it.** `Můžu něco dodat k programu?` changes the topic to the programme. The
+          question only asks for your turn: what you think comes in the next sentence.
+
+
+          **Try it.** Ask to add something about the course, `kurz`. In front of a word with k, `k`
+          becomes `ke`. Answer: `Můžu něco dodat ke kurzu?`. The topic changes its ending too.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - ujc_cs_address2026
+    - ujc_cs_commas2026
+    - nesc_cs_clitics2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

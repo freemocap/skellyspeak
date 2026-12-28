@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-cantonese-2026-12-27
+language: polish
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 個轆要整，有人想知你識唔識。`umiem` 係我識，後面嘅技能用動詞原形。佢講學識嘅嘢，冇講今日有冇工具或者時間。
+    examples:
+      - text: Umiem naprawić koło.
+        meaning: 意思係「我識整轆」。`Umiem` 講你識，`naprawić` 係整，`koło` 係轆。兩個動詞之間唔使加字。`Potrafię` 意思一樣。
+        note: >-
+          **比較。** `Mogę naprawić koło dzisiaj` 係今日做得到。`Nie umiem naprawić koła` 係唔識，`koło` 喺 `nie`
+          後面變成 `koła`。
+
+
+          **試吓。** 講佢（女）識整轆。答案：`Ona umie naprawić koło`。動詞由 `umiem` 變成 `umie`。
+  - subskill_id: permission
+    explanation: 將個袋放喺人哋間房之前，要問一聲。`mogę` 用喺問句，係問你自己可唔可以做。動作用原形跟住。
+    examples:
+      - text: Mogę zostawić tu torbę?
+        meaning: 意思係「我可唔可以將個袋放喺度？」`Mogę` 係我可唔可以，`zostawić` 係留低，`tu` 係呢度，`torbę` 係個袋，來自
+          `torba`。清楚係邊個嘅袋，就唔使講「我嘅」。
+        note: >-
+          **比較。** `Możesz zostawić tu torbę?` 係請對方留低個袋。`Czy można tu zostawić torbę?` 問一般准唔准，冇講邊個。
+
+
+          **試吓。** 用 `płaszcz` 問可唔可以將外套放喺度。答案：`Mogę zostawić tu płaszcz?`。呢個詞做賓語唔變。
+  - subskill_id: obligation
+    explanation: 喺入口，個個都要出示門票。`musimy` 係我哋一定要，動作用原形跟住。句子講規則，情境話你知係邊個定嘅。
+    examples:
+      - text: Musimy pokazać bilety przy wejściu.
+        meaning: 意思係「我哋要喺入口出示門票」。`Musimy` 係我哋一定要，`pokazać` 係出示，`bilety` 係門票。`Przy wejściu` 係喺入口，來自
+          `wejście`。
+        note: >-
+          **比較。** `Muszę pokazać bilet` 講我同一張門票。`Nie musimy pokazywać biletów` 係唔使出示：呢度通常用講重複動作嘅
+          `pokazywać`，`bilety` 變成 `biletów`。
+
+
+          **試吓。** 講我哋要出示文件 `dokument`。答案：`Musimy pokazać dokument`。一份文件，人仍然係我哋。
+  - subskill_id: possibility
+    explanation: 你諗緊去一間舖，佢可能仲開住。`może` 係可能，放喺句首，標明係估計。後面講你估乜。
+    examples:
+      - text: Może sklep jest jeszcze otwarty.
+        meaning: 意思係「可能間舖仲開住」。`Może` 係可能，`sklep` 係間舖，`jeszcze` 係仲，`otwarty` 係開住，用陽性詞尾。
+        note: >-
+          **比較。** 冇咗 `może` 就係肯定陳述：`Sklep jest jeszcze otwarty`。`Sklep jest już zamknięty` 係已經閂咗。`On
+          może przyjść` 入面同一個字係動詞：佢嚟得。
+
+
+          **試吓。** 用 `apteka` 講藥房可能仲開住。答案：`Może apteka jest jeszcze otwarta`。藥房係陰性，所以 `otwarta` 以
+          `-a` 收尾。
+  - subskill_id: certainty
+    explanation: 你講唔到間舖開唔開。`nie wiem` 係我唔知，`czy` 引出唔知嘅內容。咁講唔等於話間舖閂咗。
+    examples:
+      - text: Nie wiem, czy sklep jest otwarty.
+        meaning: 意思係「我唔知間舖開唔開」。`Nie wiem` 係我唔知。`Czy` 係「係咪」，同開始是非問句嘅係同一個細詞。前面有逗號。
+        note: >-
+          **比較。** `Jeśli sklep jest otwarty, wejdziemy` 係條件：開就入去。同中文嘅「係咪」同「如果」一樣，波蘭文分開 `czy` 同
+          `jeśli`。`Wiem, że sklep jest otwarty` 係你知道。
+
+
+          **試吓。** 你唔知課程係咪九點開始。答案：`Nie wiem, czy kurs zaczyna się o dziewiątej`。換 `czy` 後面嘅問題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+    - pwn_pl_moc_umiec2026
+    - pwn_pl_commas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

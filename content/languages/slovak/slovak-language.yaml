@@ -1,0 +1,159 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: slovak
+  name: Slovak
+  native_name: Slovenčina
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: sk
+  transcription: sk
+definitions:
+  orthographies:
+    standard-slovak:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Slovak spelling with every marked letter, as in á, ä, č, ď, ľ, ĺ, ň, ô, ŕ, š, ť,
+            ý and ž. Write d, t, n and l without a mark before e and i in home words, as in deti and
+            leto. Long syllables seldom follow each other, so endings shorten after a long one. Put
+            a comma before a subordinate clause, as before že, aby, keď and lebo, and none before
+            ako in a comparison without a verb. Preserve quoted source spelling exactly.
+          sources:
+            - juls_sk_spelling2026
+        - scope: explanation_writing
+          text: Use standard Slovak spelling with every marked letter, as in á, ä, č, ď, ľ, ĺ, ň, ô, ŕ, š, ť,
+            ý and ž. Write d, t, n and l without a mark before e and i in home words, as in deti and
+            leto. Long syllables seldom follow each other, so endings shorten after a long one. Put
+            a comma before a subordinate clause, as before že, aby, keď and lebo, and none before
+            ako in a comparison without a verb. Preserve quoted source spelling exactly.
+          sources:
+            - juls_sk_spelling2026
+  romanization_schemes: {}
+defaults:
+  variety: slovak-slovakia
+  orthography:
+    local: standard-slovak
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: slovak-slovakia
+    name: Slovakia
+    description: Contemporary Slovak in Slovakia, with standard spelling and everyday conversation; no
+      single regional accent is prescribed.
+    review: needs_review
+    sources:
+      - juls_sk_spelling2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Past and conditional forms show whether a man or a woman speaks, as in kúpil som and kúpila
+      som, and so do rád and rada. Do not mark either as wrong unless the exchange shows who is
+      speaking. Czech words in Slovak sentences are understood; treat them as a question of language
+      and not of meaning. Do not infer a pronunciation error from spelling alone.
+    sources:
+      - slovake_sk_verbs2026
+conversation:
+  greeting:
+    text: ahoj
+    romanizations: {}
+  default_partner:
+    name: Zuzana
+    romanizedName: null
+    age: 38
+    location: Košice, Slovakia
+    occupation: Drives a tram
+    background: Grew up in a village below the Tatras and moved to Košice to study. Shares a flat with
+      two friends near the depot.
+    currentSituation: On early shifts this week and building a bookshelf after work.
+    interests:
+      - carpentry
+      - cross-country skiing
+    opinions:
+      - You get to know a city best from its last tram.
+      - Lunch without soup is a snack.
+    interestingFacts:
+      - Tells the tram types of the city apart by their sound.
+      - Skied to school as a child when the bus did not run.
+    favoriteBooks:
+      - Tisícročná včela — Peter Jaroš
+      - The Little Prince — Antoine de Saint-Exupéry
+    favoriteMovies:
+      - Perinbaba (1985)
+      - Obrazy starého sveta (1972)
+    manner: Quick and good-humoured. Gives plain answers and likes to get them.
+    quirks:
+      - Always has a tape measure with her.
+      - Notes the weather in a pocket diary.
+    vibe:
+      - 🚋
+      - 🔨
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Áno.
+      - Nie.
+      - Vodu, prosím.
+      - Som tu.
+      - Je horúco.
+      - Mám hlad.
+      - Čo je to?
+      - Neviem.
+    beginner:
+      - Ona je lekárka.
+      - Táto izba je malá.
+      - Mám bicykel.
+      - To je moja sestra.
+      - Potrebujeme tri stoličky.
+      - Mám málo času.
+      - Pracujem tu.
+      - Teraz čítam.
+    intermediate:
+      - Včera som čítala celý večer.
+      - Tú knihu som prečítala.
+      - Zajtra budem pracovať.
+      - Ten list prečítam zajtra.
+      - Baví ma variť.
+      - Chcem ísť domov.
+      - Viem plávať.
+      - Už musím ísť.
+    advanced:
+      - Keby som vedela, že schôdza potrvá tak dlho, išla by som domov skôr.
+      - Najviac ma trápi, ako to rozhodnutie ovplyvní ľudí, ktorých sa nikto neopýtal.
+      - Hoci ten návrh znie sľubne, oplatí sa najprv premyslieť jeho dôsledky.
+      - Bola by som radšej, keby sme cestu odložili, než aby sme rozhodovali v zhone.
+      - Čím dlhšie tú správu čítam, tým menej ma jej závery presviedčajú.
+      - Úspech projektu bude závisieť najmä od toho, ako si rozdelíme úlohy.
+      - Nie že by som bola proti tomu nápadu, len si nie som istá, či je teraz tá správna chvíľa.
+      - Keď sme pochopili, čo sa stalo, už sa to dalo len ťažko napraviť.
+    social:
+      - Ahoj!
+      - Dobrý deň!
+      - Dobré ráno!
+      - Dobrý večer!
+      - Ako sa máš?
+      - Dobre, ďakujem.
+      - Ako sa voláš?
+      - Teší ma.
+      - Veľmi pekne ďakujem.
+      - Nie je za čo.
+      - Prepáč.
+      - Dobrú chuť!
+      - Dovidenia!
+      - Maj sa pekne!
+    idiomatic:
+      - Držím ti palce!
+      - Bez práce nie sú koláče.
+      - Mám to na jazyku.
+      - Nerob z komára somára.
+      - Nehovor hop, kým nepreskočíš.
+      - To je pre mňa španielska dedina.
+      - Kuj železo, kým je horúce.
+      - Nechoď okolo horúcej kaše.
+  varieties: {}

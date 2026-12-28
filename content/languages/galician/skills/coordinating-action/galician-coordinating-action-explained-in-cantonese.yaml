@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-cantonese-2026-12-27
+language: galician
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，可以請人閂窗。用 `podes` 問，係向熟人提出請求嘅常用講法。後面直接放不定式，即係字典入面嗰個形式。
+    examples:
+      - text: Podes pechar a ventá, por favor?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Podes` 係你可以，對一個熟人講，即係 `ti`。`Pechar` 係閂，`a ventá` 係隻窗：一個 `a`
+          字就係陰性單數嘅定冠詞。`Por favor` 係唔該。
+        note: >-
+          **改一改。** `Pode pechar a ventá, por favor?` 係配合 `vostede` 嘅禮貌講法。熟人之間亦可以淨係用動詞問：`Pechas a
+          ventá?`。
+
+
+          **試吓。** 用 `abrir a porta` 請熟人開門。答案：`Podes abrir a porta, por favor?`。`Podes` 唔變，換動作。
+  - subskill_id: offers_invitations
+    explanation: 邀請就係畀機會對方參加。`Queres` 問對方想唔想，活動用不定式跟喺後面。地方同 `connosco` 講清楚係邀請做乜。
+    examples:
+      - text: Queres vir ao obradoiro connosco?
+        meaning: 意思係「你想唔想同我哋嚟工作坊？」`Queres` 係你想，`vir` 係嚟。`Ao` 由 `a` 同 `o` 合成。`Obradoiro`
+          係工作坊。加利西亞文嘅「同我哋」係一個字：`connosco`。
+        note: |-
+          **比較。** `Queres vir?` 由情境交代地方。`Tes que vir` 係話你一定要嚟，唔係邀請。
+
+          **試吓。** 用 `a praia` 邀請人去沙灘。答案：`Queres vir á praia connosco?`。`A` 同 `a` 合成 `á`，要有重音符號。
+  - subskill_id: suggestions
+    explanation: 休息係下一步可以做嘅事。`Podiamos` 當係一個可能提出嚟，留返空間畀人講其他意見。佢睇落似過去式，但係講緊而家：咁樣提議會婉轉啲。
+    examples:
+      - text: Podiamos facer un descanso no xardín.
+        meaning: 意思係「我哋可以喺花園休息吓」。`Podiamos` 係我哋可以，來自 `poder`。`Facer un descanso` 係休息一陣，逐字係「做一個休息」。`No` 由
+          `en` 同 `o` 合成。`Xardín` 係花園，`x` 讀 sh。
+        note: |-
+          **比較。** `Facemos un descanso?` 問得直接啲：我哋休息吓好唔好？`Temos que facer un descanso` 就話有必要休息。
+
+          **試吓。** 用 `tomar un café` 提議飲咖啡。答案：`Podiamos tomar un café`。開頭唔變，換活動。
+  - subskill_id: commitments
+    explanation: 大家分工嗰陣，可以講自己會帶乜，用現在式就得。`Eu`（我）平時唔使講；呢度講出嚟，就係話由你攬起件事。
+    examples:
+      - text: Eu levo os pinceis para todos.
+        meaning: 意思係「我會帶畫筆畀大家」。`Levo` 係我帶去。`Os pinceis` 係啲畫筆，一支係 `pincel`。`Para todos` 係畀所有人。因為傾緊分工，呢句就係承諾。
+        note: >-
+          **比較。** `Levo os pinceis todas as semanas` 講習慣。`Prométocho` 明講「我應承你」：`cho`
+          一個字包埋「對你」同「呢件事」。
+
+
+          **試吓。** 用 `as pinturas` 攬起帶顏料。答案：`Eu levo as pinturas para todos`。只換要帶嘅嘢。
+  - subskill_id: accepting_declining
+    explanation: 有人邀請你，但你去唔到。先多謝，再講點解唔得。咁樣又客氣又清楚，唔使長篇解釋。
+    examples:
+      - text: Grazas, pero mañá non podo ir.
+        meaning: 意思係「多謝，但聽日我去唔到」。`Grazas` 回應邀請。`Pero` 轉去拒絕，`mañá` 指日子。`Non podo ir` 逐字係「我唔可以去」：被邀請嗰個講「去」。
+        note: |-
+          **比較。** `Si, claro que vou` 係樂意接受。`Non quero ir` 係唔想去，係另一回事。
+
+          **試吓。** 用 `o venres` 推星期五。答案：`Grazas, pero o venres non podo ir`。日子前面用冠詞就得。
+  - subskill_id: negotiating_plans
+    explanation: 星期五你唔得。講明之後即刻提出另一日。用 `podemos` 問，就由大家一齊決定。
+    examples:
+      - text: O venres non podo. Podemos pasar a reunión para o sábado?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將會議改到星期六？」`O venres non podo` 排除嗰日。`Podemos` 係我哋可唔可以。`Pasar`
+          好多時係「過」；同會議同日子一齊用就係改期。`Para o sábado` 講新日子。
+        note: >-
+          **比較。** `A reunión é o sábado` 只係公佈日子，冇問乜。淨係講 `Non podo`，其他人就冇新提議。
+
+
+          **試吓。** 星期五唔得，用 `o domingo` 提議星期日。答案：`O venres non podo. Podemos pasar a reunión para o
+          domingo?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - xunta_gl_celga4_2026
+    - rag_gl_normas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

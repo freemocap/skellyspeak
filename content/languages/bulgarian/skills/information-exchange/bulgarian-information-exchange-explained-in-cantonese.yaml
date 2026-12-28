@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-cantonese-2026-12-27
+language: bulgarian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 你想去上堂，但係唔知幾點開始。`В колко часа` 問鐘點。問題講出活動同日子，對方就知道你想知乜。呢度詞序自由，主語好多時跟喺動詞後面。
+    examples:
+      - text: В колко часа започва курсът утре?
+        meaning: 意思係「個課程聽日幾點開始？」`В колко часа` 係幾點。`Започва` 係開始。`Курсът` 係個課程，佢係主語，所以用長冠詞。`Утре` 係聽日。
+        note: |-
+          **比較。** `Къде започва курсът?` 問喺邊度。`Кога започва курсът?` 問幾時，可以用日期回答。
+
+          **試吓。** 用 `срещата` 問會面幾點開始。答案：`В колко часа започва срещата?`。換活動，動詞唔變。
+  - subskill_id: answering_information
+    explanation: 呢度短答就夠。問題已經講咗課程同日子，只差個鐘點。數字前面加 `в`，就係幾點鐘。
+    examples:
+      - text: В девет.
+        meaning: 意思係「九點」。`В` 係喺，`девет` 係九。接住 `В колко часа започва курсът утре?`，就清楚係課程九點開始。
+        note: |-
+          **改一改。** `В девет и половина` 係九點半。長啲嘅 `в девет часа` 同 `в девет` 意思一樣。
+
+          **試吓。** 用一點回答。答案：`В един`。鐘點係陽性，所以一係 `един`。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，想確認吓。講出你記得嘅嘢，最尾加 `нали?`。對方可以話啱，亦可以更正你。
+    examples:
+      - text: Курсът започва в девет, нали?
+        meaning: 意思係「課程九點開始，係咪？」`Курсът започва в девет` 講你估計嘅時間。`Нали?` 令佢變成確認，對邊個、用邊個動詞都唔變。
+        note: |-
+          **比較。** `Курсът в девет ли започва?` 將 `ли` 放喺你懷疑嘅資料後面，問係咪九點。`Не, в десет` 係更正你。
+
+          **試吓。** 確認會面十點開始。答案：`Срещата започва в десет, нали?`。先講事實，再加 `нали?`。
+  - subskill_id: useful_detail
+    explanation: 第一次嚟嘅人，淨係有地址唔夠。一個字講喺棟樓邊一面，第二樣資料講附近有乜。加埋一齊就搵到啱嘅門。
+    examples:
+      - text: Входът е отзад, до паркинга.
+        meaning: 意思係「入口喺後面，停車場隔籬」。`Входът` 係個入口，做主語所以用長冠詞。`Отзад` 係喺後面。`До паркинга` 係停車場隔籬，`до` 後面用短冠詞。
+        note: |-
+          **改一改。** `Входът е отпред, до пощата` 話入口喺前面，郵局隔籬。陰性詞只有一個冠詞 `-та`，做乜都一樣。
+
+          **試吓。** 用 `гарата` 講入口喺車站隔籬。答案：`Входът е до гарата`。保留 `до`，換地標。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: norwegian-teaching-english-2026-12-27
+language: norwegian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: "If a room is cold, asking a person to close the window gives them a clear action to
+      take. A question with `kan du` is the usual request. Norwegian has no single word for please:
+      `vær så snill`, be so kind, goes with a request."
+    examples:
+      - text: Kan du lukke vinduet, vær så snill?
+        meaning: "“Can you close the window, please?” `Kan du` addresses one person, and nearly everybody is
+          `du`. `Lukke` means close and follows directly, without `å`. `Vinduet` is the window: the
+          ending `-et` is the word the."
+        note: >-
+          **Compare.** `Kunne du lukke vinduet?` is more careful, and `lukk vinduet!` is an order.
+          When you ask for a thing, thanks is enough: `En kaffe, takk`.
+
+
+          **Try it.** Ask someone to open the door with `åpne` and `døra`. Answer: `Kan du åpne
+          døra, vær så snill?`. Replace the action and the thing.
+  - subskill_id: offers_invitations
+    explanation: An invitation offers someone the chance to join an activity. `Vil du` asks whether
+      somebody wants to, and `bli med` means come along. The listener can say yes or no.
+    examples:
+      - text: Vil du bli med til verkstedet?
+        meaning: "“Do you want to come along to the workshop?” `Vil du` is do you want. `Bli med` is
+          literally become with: the small word `med` belongs to the verb, and nobody needs to be
+          named after it. `Til verkstedet` gives the destination."
+        note: >-
+          **Compare.** `Blir du med?` is the shortest way to ask. `Du må bli med` is a requirement
+          instead of an invitation.
+
+
+          **Try it.** Invite someone along to the park with `parken`. Answer: `Vil du bli med til
+          parken?`. Replace the destination and keep `bli med`.
+  - subskill_id: suggestions
+    explanation: During shared work, a break may be one possible next step. `Skal vi` asks the group
+      whether to do something together. The verb comes first, so it is a question and everyone may
+      answer.
+    examples:
+      - text: Skal vi ta en pause i hagen?
+        meaning: "“Shall we take a break in the garden?” `Skal vi` includes the speaker. `Ta en pause` is
+          take a break, and `i hagen` gives the place: `hage` with the ending `-n` is the garden."
+        note: >-
+          **Compare.** `Vi må ta en pause` says that a break is necessary. `Vi kan ta en pause`
+          names it as possible, while `skal vi` asks for agreement.
+
+
+          **Try it.** Suggest going for a walk with `gå en tur`. Answer: `Skal vi gå en tur?`. `Tur`
+          is any outing on foot, from a stroll to a whole day in the mountains.
+  - subskill_id: commitments
+    explanation: When a group is dividing up supplies, stating what you will bring can take
+      responsibility for a task. Norwegian can use the present tense for this. The same words
+      outside that exchange could simply describe a routine.
+    examples:
+      - text: Jeg tar med pensler til alle.
+        meaning: “I will bring paintbrushes for everyone.” `Ta med` means bring along; `med` stays right
+          after the verb. `Pensler` is the plural of `pensel`, and `til alle` says who they are for.
+        note: >-
+          **Compare.** `Jeg tar med pensler hver uke` describes a habit. `Jeg lover å ta med
+          pensler` makes the promise explicit.
+
+
+          **Try it.** Take responsibility for the paint with `maling`. Answer: `Jeg tar med maling
+          til alle`. Change the supplies; the situation still makes it a promise.
+  - subskill_id: accepting_declining
+    explanation: A person inviting you to a workshop needs a clear answer. Thanking them and saying that
+      you cannot on that day declines the invitation while acknowledging it. Norwegian puts `ikke`
+      right after the verb.
+    examples:
+      - text: Takk, men jeg kan ikke i morgen.
+        meaning: “Thank you, but I cannot tomorrow.” `Takk` acknowledges the invitation, and `men`
+          introduces the refusal. `Jeg kan ikke` is I cannot; what you cannot do is left unsaid. `I
+          morgen` is tomorrow.
+        note: >-
+          **Compare.** `Ja, gjerne!` accepts willingly. `Jeg vil ikke` says that you do not want to,
+          which is a harder answer than being unable to.
+
+
+          **Try it.** Decline because you cannot on Friday with `på fredag`. Answer: `Takk, men jeg
+          kan ikke på fredag`. Weekdays take `på` and a small first letter.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, suggesting Saturday gives the group a way forward. A useful
+      negotiation names the problem and proposes a specific change. A question with `kan vi` keeps
+      the alternative open for everyone.
+    examples:
+      - text: Jeg kan ikke på fredag. Kan vi flytte møtet til lørdag?
+        meaning: “I cannot on Friday. Can we move the meeting to Saturday?” `På fredag` names the day that
+          does not work. `Flytte` means move, `møtet` is the meeting, and `til lørdag` gives the new
+          day.
+        note: >-
+          **Compare.** `Møtet er på lørdag` announces a day rather than proposing one. A bare `Jeg
+          kan ikke` offers no alternative.
+
+
+          **Try it.** Friday is unavailable; suggest Sunday with `søndag`. Answer: `Jeg kan ikke på
+          fredag. Kan vi flytte møtet til søndag?`. Change only the proposed day.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Norwegian teaching with original examples and practice, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+    - sprakradet_no_polite_de2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

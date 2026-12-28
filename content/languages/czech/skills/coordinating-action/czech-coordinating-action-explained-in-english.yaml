@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: czech-teaching-english-2026-12-27
+language: czech
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: "If a room is cold, you can ask a friend to close the window. A question with `můžeš`
+      is a common request to one person you know. The verb after it stands in its dictionary form.
+      Czech has two verbs for “close”: `zavřít` is for doing it once, and that is what you ask for
+      here."
+    examples:
+      - text: Můžeš zavřít okno, prosím?
+        meaning: “Can you close the window, please?” `Můžeš` addresses one person you know, `zavřít` means
+          close, and `okno` is the window. Czech has no word for “the”. `Prosím` is please and can
+          also stand right after `můžeš`.
+        note: >-
+          **Adapt it.** `Můžete zavřít okno, prosím?` is the polite form, and also the one for
+          several people. `Mohl bys zavřít okno?` is softer; to a woman it is `Mohla bys`.
+
+
+          **Try it.** Ask a friend to open the door with `otevřít dveře`. Answer: `Můžeš otevřít
+          dveře, prosím?`. Replace the action and the object and keep `můžeš`.
+  - subskill_id: offers_invitations
+    explanation: "An invitation gives somebody the chance to join you. A question with `chceš` asks
+      whether the person wants to. Events and activities take `na` before them: `na kurz`, to a
+      course, or `na koncert`, to a concert."
+    examples:
+      - text: Chceš jít s námi na kurz malování?
+        meaning: “Do you want to come to the painting course with us?” `Chceš` asks one person you know,
+          `jít` is go, and `s námi` means with us. `Na kurz` names the event, and `malování`,
+          painting, says what kind it is.
+        note: >-
+          **Compare.** `Chceš jít?` leaves the event to the situation. `Musíš jít` says that the
+          person has to go, which is no invitation.
+
+
+          **Try it.** Invite a friend to the park. Places usually take `do` and a changed ending,
+          here `do parku`. Answer: `Chceš jít s námi do parku?`. The invitation stays and the goal
+          changes.
+  - subskill_id: suggestions
+    explanation: During shared work, a break may be a good next step. Czech suggests it with a simple
+      question in the form for “we”. `Dát si` is used for taking a break as well as for having
+      something to eat or drink.
+    examples:
+      - text: Dáme si pauzu na zahradě?
+        meaning: “Shall we take a break in the garden?” `Dáme si` is we will have, `pauzu` is a break, and
+          `na zahradě` means in the garden. The verb already looks forward, so there is no word for
+          “shall”. The short word `si` stands in second place.
+        note: >-
+          **Compare.** `Musíme si dát pauzu` says that a break is necessary. `Pojďme si dát pauzu`
+          is a more direct “let’s take a break”.
+
+
+          **Try it.** Suggest a coffee, `kávu`. Answer: `Dáme si kávu?`. The frame stays and the
+          thing changes.
+  - subskill_id: commitments
+    explanation: "When a group divides up what to bring, saying what you will bring takes on a task.
+      `Přinesu` is a form of `přinést`, to bring once. Such verbs look forward by themselves: their
+      present form means “I will”. That makes it the natural form for a promise."
+    examples:
+      - text: Přinesu štětce pro všechny.
+        meaning: “I will bring the brushes for everybody.” `Přinesu` is I will bring, `štětce` are the
+          brushes, and `pro všechny` means for everybody. The ending `-u` says that it is I, so `já`
+          is not needed.
+        note: >-
+          **Compare.** `Každý týden nosím štětce` describes a habit with another verb, `nosit`.
+          `Slibuju, že přinesu štětce` says the promise out loud.
+
+
+          **Try it.** Take on the paints, `barvy`. Answer: `Přinesu barvy pro všechny`. Only the
+          thing changes.
+  - subskill_id: accepting_declining
+    explanation: "Somebody who invites you needs a clear answer. Thank them first, then say on which day
+      you cannot come. “Not” is no separate word here: `ne-` is put in front of the verb and written
+      together with it."
+    examples:
+      - text: Děkuju, ale zítra nemůžu přijít.
+        meaning: “Thank you, but I can’t come tomorrow.” `Děkuju` is I thank you, `ale` is but, and `zítra`
+          is tomorrow. `Nemůžu` is I cannot, from `můžu`, I can, and `přijít` is to come. A comma
+          stands before `ale`.
+        note: >-
+          **Compare.** A man accepts gladly with `Rád přijdu`, a woman with `Ráda přijdu`. `Nechci
+          přijít` says that you do not want to come, which is something else than not being able to.
+
+
+          **Try it.** Decline for Friday, `v pátek`. Answer: `Děkuju, ale v pátek nemůžu přijít`.
+          Only the day changes.
+  - subskill_id: negotiating_plans
+    explanation: If Friday does not work, name the problem and offer another day. `Přesunout` means to
+      move something, and `na` comes before the new day. A question with `můžeme` leaves the
+      decision to everybody.
+    examples:
+      - text: V pátek nemůžu. Můžeme schůzku přesunout na sobotu?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `V pátek nemůžu` rules out
+          Friday. `Můžeme schůzku přesunout` asks about moving the meeting, and `na sobotu` gives
+          the new day; `sobota` becomes `sobotu`.
+        note: >-
+          **Compare.** `Schůzka je v sobotu` only announces the day: `v sobotu` is on Saturday, `na
+          sobotu` is to Saturday. A bare `Nemůžu` offers no way out.
+
+
+          **Try it.** Friday does not work, so suggest Sunday, `neděle`. Answer: `V pátek nemůžu.
+          Můžeme schůzku přesunout na neděli?`. The day changes its ending again.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - ujc_cs_conditional2026
+    - nesc_cs_aspect2026
+    - nesc_cs_future2026
+    - nesc_cs_clitics2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

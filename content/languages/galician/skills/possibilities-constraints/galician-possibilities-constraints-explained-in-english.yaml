@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-english-2026-12-27
+language: galician
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A wheel is broken, and somebody asks who can repair it. `Sei` with an infinitive says
+      that you have learned how. It does not say whether you have the time or the tools today.
+    examples:
+      - text: Sei arranxar unha roda.
+        meaning: “I know how to repair a wheel.” `Sei` is I know, from `saber`. `Arranxar` means repair, and
+          `unha roda` is a wheel. No extra word stands for how.
+        note: >-
+          **Compare.** `Podo arranxar a roda hoxe` says that it is possible today. `Non sei arranxar
+          unha roda` says that you have not learned it.
+
+
+          **Try it.** Say that she knows how to repair a wheel with `ela`. Answer: `Ela sabe
+          arranxar unha roda`. Only `sei` changes, to `sabe`.
+  - subskill_id: permission
+    explanation: You want to leave your bag in somebody’s shop. `Podo` asks whether you may do something
+      yourself. Galician has one verb for can and may; whom you ask makes the difference.
+    examples:
+      - text: Podo deixar a bolsa aquí?
+        meaning: “May I leave the bag here?” `Podo` is I can or may, from `poder`. `Deixar` means leave. `A
+          bolsa` is the bag, and `aquí` means here.
+        note: >-
+          **Compare.** `Podes deixar a bolsa aquí?` asks the other person to leave theirs. `Podería
+          deixar a bolsa aquí?` is more careful: could I.
+
+
+          **Try it.** Ask to leave your coat here with `o abrigo`. Answer: `Podo deixar o abrigo
+          aquí?`. The question stays, the thing changes.
+  - subskill_id: obligation
+    explanation: At the door everybody has to show a ticket. `Ter que` with an infinitive says what
+      somebody has to do. `Temos` shows that it is we, and `que` never changes.
+    examples:
+      - text: Temos que ensinar as entradas na porta.
+        meaning: “We have to show the tickets at the door.” `Temos que` is we have to. `Ensinar` is show; it
+          also means teach. `As entradas` are tickets that let you in. `Na porta` means at the door,
+          with `en` and `a` in one word.
+        note: >-
+          **Adapt it.** `Teño que ensinar a entrada` is I have to show the ticket. `Hai que ensinar
+          as entradas` says that it is necessary and names nobody. `Non fai falta` means that it is
+          not necessary.
+
+
+          **Try it.** Say that we have to show the identity card with `o carné`. Answer: `Temos que
+          ensinar o carné`. Only the thing changes.
+  - subskill_id: possibility
+    explanation: It is late, and the shop may still be open. `Se cadra`, perhaps, goes in front, and
+      nothing else in the sentence changes. The rest says what you think is possible.
+    examples:
+      - text: Se cadra a tenda aínda está aberta.
+        meaning: “Perhaps the shop is still open.” `Se cadra` is a set phrase for perhaps, in two words. `A
+          tenda` is the shop. `Aínda` means still, and `está aberta` is is open.
+        note: >-
+          **Compare.** `A tenda aínda está aberta` claims it as a fact. `Quizais estea aberta`
+          sounds a little less sure and has a special form of the verb, `estea`.
+
+
+          **Try it.** Say that the museum is perhaps still open with `o museo`. Answer: `Se cadra o
+          museo aínda está aberto`. The museum is masculine, so `aberta` becomes `aberto`.
+  - subskill_id: certainty
+    explanation: You have no news about the shop. `Non sei se` leads to the open question. It says what
+      you do not know and does not claim that the shop is closed.
+    examples:
+      - text: Non sei se a tenda está aberta.
+        meaning: “I don’t know whether the shop is open.” `Non sei` is I do not know. `Se` means whether
+          here, and `si` with an i is yes. A normal statement follows `se`.
+        note: >-
+          **Compare.** `Se a tenda está aberta, entramos` uses the same `se` for if. `Sei que a
+          tenda está aberta` claims to know it, with `que`, that.
+
+
+          **Try it.** Say that you do not know whether the course starts at nine. Answer: `Non sei
+          se o curso empeza ás nove`. The beginning stays.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

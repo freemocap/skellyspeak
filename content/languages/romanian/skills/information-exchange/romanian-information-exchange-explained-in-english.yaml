@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-english-2026-12-27
+language: romanian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: "You want to go to a course and do not know when it starts. `La ce oră` asks at what
+      time. Romanian needs no helping word like “does”: the verb comes next, and then the thing that
+      starts."
+    examples:
+      - text: La ce oră începe cursul mâine?
+        meaning: “What time does the course start tomorrow?” `La ce oră` asks for the time on the clock.
+          `Începe` means starts. `Cursul` is the course and stands after the verb here; `mâine`
+          names the day.
+        note: >-
+          **Compare.** `Unde începe cursul?` asks for the place. `Când începe cursul?` asks when and
+          can be answered with a day.
+
+
+          **Try it.** Ask what time the meeting starts with `ședința`. Answer: `La ce oră începe
+          ședința?`. The verb stays as it is.
+  - subskill_id: answering_information
+    explanation: After a question about the time, two words are enough. The question has already said
+      what starts and when; the answer adds the hour. `La` is the same small word as in the
+      question.
+    examples:
+      - text: La nouă.
+        meaning: “At nine.” `La` means at, and `nouă` is nine. No word for o’clock is needed. After `La ce
+          oră începe cursul?` everybody understands that the course starts at nine.
+        note: >-
+          **Adapt it.** `La zece` changes the hour. One o’clock is `la unu`, and two o’clock is `la
+          două`, the form of two for feminine words, because `oră` is feminine.
+
+
+          **Try it.** Answer with half past nine and `și jumătate`. Answer: `La nouă și jumătate`.
+          The half comes after the hour.
+  - subskill_id: checking_facts
+    explanation: You remember nine o’clock and want to be sure. Say what you believe and put `nu` with a
+      question mark at the end. The other person can say yes or give the right time.
+    examples:
+      - text: Cursul începe la nouă, nu?
+        meaning: “The course starts at nine, right?” `Cursul începe la nouă` states what you remember. `Nu`
+          by itself means no; at the end, with a question mark, it asks for a yes, like right in
+          English.
+        note: >-
+          **Compare.** `La ce oră începe cursul?` offers no time of your own. `Nu, la zece` corrects
+          a wrong guess. `Nu-i așa?` is a slightly fuller way to ask for a yes.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `Ședința începe la zece, nu?`.
+          First the fact, then the little question.
+  - subskill_id: useful_detail
+    explanation: Somebody is looking for the way into a building. Which side it is on and what stands
+      next to it helps more than the address. Two short phrases, one after the other, are enough.
+    examples:
+      - text: Intrarea e în spate, lângă parcare.
+        meaning: “The entrance is at the back, next to the car park.” `Intrarea` is the entrance; its ending
+          `-a` is “the”. `În spate` means at the back. `Lângă` means next to, and `parcare` after it
+          stands without “the”, although a certain car park is meant.
+        note: >-
+          **Adapt it.** `Lângă gară` puts it next to the station. When the noun is described
+          further, “the” comes back: `lângă parcarea mare`, next to the big car park.
+
+
+          **Try it.** Say that the entrance is next to the pharmacy with `farmacie`. Answer:
+          `Intrarea e lângă farmacie`. After `lângă` the noun has no “the” here.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_questions2026
+    - dexonline_ro_morphology2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

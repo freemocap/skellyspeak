@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-cantonese-2026-12-27
+language: danish
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 打算去上堂，幾點開始就係要問嘅資料。`hvornår` 本身解幾時，問鐘點通常都用佢。跟住係動詞，然後先到主語，唔使好似英文咁加 does。
+    examples:
+      - text: Hvornår begynder kurset i morgen?
+        meaning: 意思係「聽日個課程幾點開始？」`Hvornår` 問時間。`Begynder` 係開始，`kurset` 講活動，`i morgen` 講日子。疑問詞佔咗第一位，所以動詞行先過
+          `kurset`。
+        note: |-
+          **比較。** `Hvor er kurset?` 問喺邊。`Hvilken dag er kurset?` 問邊一日。`Hvad er klokken?` 問而家幾點。
+
+          **試吓。** 用 `mødet` 問會議幾點開始。答案：`Hvornår begynder mødet?`。換活動，次序唔變。
+  - subskill_id: answering_information
+    explanation: 人哋問幾點開始，答一個時間短語就得，唔使重複成件事。`klokken` 本身解個鐘，擺喺鐘點前面，已經包埋英文嘅 at。之前條問題已經講咗乜嘢同邊日。
+    examples:
+      - text: Klokken ni.
+        meaning: 意思係「九點」。`Klokken` 引出時間，`ni` 係九。聽完 `Hvornår begynder kurset?`，對方就明白課程九點開始。
+        note: |-
+          **改一改。** `Klokken ti` 係十點。半點鐘要小心：`halv ti` 係九點半，因為丹麥文係數住去下一個鐘頭。
+
+          **試吓。** 用 `halv ni` 答八點半。答案：`Halv ni`。有 `halv` 嗰陣，好多時唔講 `klokken`。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，可以請人確認。陳述後面加 `ikke`（本身解「唔」），就係提出資料，等對方同意或者更正。
+    examples:
+      - text: Kurset begynder klokken ni, ikke?
+        meaning: 意思係「課程九點開始，係咪？」`Kurset begynder klokken ni` 用陳述句嘅次序講你預期嘅時間。句尾嘅 `Ikke?` 請對方確認或者講另一個時間。
+        note: |-
+          **比較。** `Hvornår begynder kurset?` 冇提出時間。`Nej, klokken ti` 直接更正。`Ikke også?` 係同一個確認語嘅長啲講法。
+
+          **試吓。** 確認會議十點開始。答案：`Mødet begynder klokken ti, ikke?`。先講資料，確認語擺最後。
+  - subskill_id: useful_detail
+    explanation: 第一次去一座樓，淨係有地址未必夠。講入口喺邊一面，再加隔籬嘅地標，人哋先搵到啱嘅門口。兩個地方短語可以一個跟一個。
+    examples:
+      - text: Indgangen er på bagsiden, ved siden af parkeringspladsen.
+        meaning: 意思係「入口喺後面，喺停車場隔籬」。`Indgangen` 係入口。`På bagsiden` 講喺後面，`ved siden af parkeringspladsen`
+          提供地標。`Ved siden af`（喺旁邊）三個字要一齊用。
+        note: |-
+          **改一改。** `Ved siden af stationen` 將地標換成車站。答長啲要每樣資料都幫到手搵入口先有用。
+
+          **試吓。** 用 `over for` 講入口喺車站對面。答案：`Indgangen er over for stationen`。位置詞擺喺地標前面。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - sproget_dk_ikke_test2026
+    - sproget_dk_twenties2026
+    - ku_dk_noun_gender2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

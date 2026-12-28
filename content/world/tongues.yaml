@@ -1116,7 +1116,7 @@ tongues:
     code: "sk"
     name: "Slovak"
     own: "slovenčina"
-    from: [{ lat: 48.7, lon: 19.4, reach: 200, strength: 1 }]
+    from: [{ lat: 48.16, lon: 17.15, reach: 48, strength: 1 }, { lat: 48.7, lon: 19.4, reach: 200, strength: 1 }]
   - id: "hu"
     code: "hu"
     name: "Hungarian"

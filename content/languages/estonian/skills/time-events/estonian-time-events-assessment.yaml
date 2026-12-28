@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: estonian-skills-2026-12-27
+language: estonian
+skill_id: time_events
+guidance: "Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Ma panen praegu tööriistu ära presents an activity in progress; Estonian
+  needs no separate form for it. Ma ostsin eile kaks pintslit reports a past event; eile ma ostan
+  kaks pintslit, intended as that past, is unsuccessful alone. Kursus algab homme kell üheksa
+  expresses future scheduling in the present, since there is no future tense. Ma olen siin töötanud
+  kuus kuud measures a situation continuing now, and so does ma töötan siin juba kuus kuud; igal
+  reedel marks recurrence. Kõigepealt pühime laua puhtaks, siis toome taldrikud orders actions,
+  without asserting causation. The object and the word ära can show the phase: ma värvisin ukse ära
+  reports a finished door, and ma värvisin ust leaves the end open. After Millal sa helistasid?,
+  Eile õhtul completes earlier-event reference contextually. A property statement with on alone need
+  not establish temporal meaning. A conditional used to soften a current request is not past-event
+  evidence."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_object2026
+    - eki_et_tables2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-english-2026-12-27
+language: polish
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: "If a room is cold, you can ask a friend to close the window. A question with `możesz`
+      is a common request to one person you know. The verb after it stands in its dictionary form.
+      Polish has two verbs for “close”: `zamknąć` is for doing it once, and that is what you ask for
+      here."
+    examples:
+      - text: Możesz zamknąć okno?
+        meaning: “Can you close the window?” `Możesz` addresses one person you know, `zamknąć` means close,
+          and `okno` is the window. Polish has no word for “the”. The question is already a friendly
+          request; `proszę` can be added for please.
+        note: >-
+          **Adapt it.** `Może pan zamknąć okno?` asks a man politely, and `Może pani zamknąć okno?`
+          asks a woman. `Zamkniesz okno?` is another everyday way to ask a friend.
+
+
+          **Try it.** Ask a friend to open the door with `otworzyć` and `drzwi`. Answer: `Możesz
+          otworzyć drzwi?`. Replace the action and the object and keep `możesz`.
+  - subskill_id: offers_invitations
+    explanation: An invitation gives somebody the chance to join you. A question with `chcesz` asks
+      whether the person wants to. `Pójść` means going on foot, once. Events take `na` before them,
+      so you go `na warsztaty`, to a workshop, or `na koncert`, to a concert.
+    examples:
+      - text: Chcesz pójść z nami na warsztaty?
+        meaning: “Do you want to go to the workshop with us?” `Chcesz` asks one person you know, `pójść` is
+          go, and `z nami` means with us. `Na warsztaty` names the event. The word is plural in
+          Polish even when there is only one workshop.
+        note: >-
+          **Compare.** `Chcesz pójść?` leaves the event to the situation. `Musisz pójść` says that
+          the person has to go, which is no invitation.
+
+
+          **Try it.** Invite a friend to the park. Places usually take `do` and a changed ending,
+          here `do parku`. Answer: `Chcesz pójść z nami do parku?`. The invitation stays and the
+          goal changes.
+  - subskill_id: suggestions
+    explanation: During shared work, a break may be a good next step. `Może`, maybe, in front of a verb
+      for “we” turns a plan into a suggestion. The others can still say no. The verb `zrobimy`
+      already refers to the future, so no extra word for “will” is needed.
+    examples:
+      - text: Może zrobimy przerwę w ogrodzie?
+        meaning: "“How about taking a break in the garden?” Word for word it says: maybe we will make a
+          break in the garden. `Zrobimy` is “we will make”, `przerwę` is a break, and `w ogrodzie`
+          means in the garden. The ending of `ogród` changes after `w`, and `ó` becomes `o`."
+        note: >-
+          **Compare.** `Musimy zrobić przerwę` says that a break is necessary. `Zróbmy przerwę` is a
+          more direct “let’s take a break”.
+
+
+          **Try it.** Suggest a coffee with `napijemy się kawy`, we will have some coffee. Answer:
+          `Może napijemy się kawy?`. Keep `może` in front and change the activity.
+  - subskill_id: commitments
+    explanation: "When a group divides up what to bring, saying what you will bring takes on a task.
+      `Przyniosę` is a form of `przynieść`, to bring once. Such verbs look forward by themselves:
+      their present form means “I will”. That makes it the natural form for a promise."
+    examples:
+      - text: Przyniosę pędzle dla wszystkich.
+        meaning: “I will bring the brushes for everybody.” `Przyniosę` is I will bring, `pędzle` are the
+          brushes, and `dla wszystkich` means for everybody. The ending `-ę` says that it is I, so
+          `ja` is not needed.
+        note: >-
+          **Compare.** `Co tydzień przynoszę pędzle` describes a habit with the other verb for
+          bring, `przynosić`. `Obiecuję, że przyniosę pędzle` says the promise out loud.
+
+
+          **Try it.** Take on the paints, `farby`. Answer: `Przyniosę farby dla wszystkich`. Only
+          the thing changes.
+  - subskill_id: accepting_declining
+    explanation: Somebody who invites you needs a clear answer. Thank them first, then say on which day
+      you cannot come. That declines and stays friendly, and you do not have to explain more than
+      you want to.
+    examples:
+      - text: Dziękuję, ale jutro nie mogę przyjść.
+        meaning: “Thank you, but I can’t come tomorrow.” `Dziękuję` is I thank you, `ale` is but, and
+          `jutro` is tomorrow. `Nie mogę` means I cannot, with `nie` right before the verb, and
+          `przyjść` is to come. A comma stands before `ale`.
+        note: >-
+          **Compare.** `Chętnie przyjdę` accepts gladly. `Nie chcę przyjść` says that you do not
+          want to come, which is something else than not being able to.
+
+
+          **Try it.** Decline for Friday, `w piątek`. Answer: `Dziękuję, ale w piątek nie mogę
+          przyjść`. Only the day changes.
+  - subskill_id: negotiating_plans
+    explanation: If Friday does not work, name the problem and offer another day. `Przełożyć` means to
+      move something to another time, and `na` comes before the new day. A question with `możemy`
+      leaves the decision to everybody.
+    examples:
+      - text: W piątek nie mogę. Możemy przełożyć spotkanie na sobotę?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `W piątek nie mogę` rules out
+          Friday. `Możemy przełożyć spotkanie` asks about moving the meeting, and `na sobotę` gives
+          the new day. `Sobota` becomes `sobotę` here.
+        note: >-
+          **Compare.** `Spotkanie jest w sobotę` only announces the day: `w sobotę` is on Saturday,
+          `na sobotę` is to Saturday. A bare `Nie mogę` offers no way out.
+
+
+          **Try it.** Friday does not work, so suggest Sunday, `niedziela`. Answer: `W piątek nie
+          mogę. Możemy przełożyć spotkanie na niedzielę?`. The day takes the ending `-ę`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+    - wsjp_pl_aspekt2026
+    - pwn_pl_moc_umiec2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

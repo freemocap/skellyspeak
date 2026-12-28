@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-cantonese-2026-12-27
+language: polish
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嘅時候，講出嚟再道別。`do jutra` 係聽日見，同時講咗幾時再見。兩句短句就結束傾偈，唔使長篇解釋。
+    examples:
+      - text: Muszę już iść. Do jutra!
+        meaning: 意思係「我要走喇。聽日見！」`Muszę iść` 係我要走，`już` 原意係已經，講而家係時候。`Do` 係直到，`jutro` 喺後面變成 `jutra`。
+        note: >-
+          **比較。** `Do zobaczenia` 係再見，冇講邊日。`Cześć` 喺熟人之間用，見面同走都得。`Do widzenia` 係有禮貌嘅再見。
+
+
+          **試吓。** 唔講日子咁道別。一個答案：`Muszę już iść. Do zobaczenia!`。原因保留，換道別語。
+  - subskill_id: acknowledging
+    explanation: 有人解釋咗一個分別，你而家清楚喇。`rozumiem` 係我明白。佢表示你收到解釋，但冇講你同唔同意對方嘅睇法。
+    examples:
+      - text: Teraz rozumiem różnicę.
+        meaning: 意思係「我而家明白個分別」。`Teraz` 係而家，`rozumiem` 係我明白。`Różnicę` 係明白咗嘅嘢：`różnica` 做賓語時用詞尾 `-ę`。
+        note: >-
+          **比較。** `Nie rozumiem różnicy` 係唔明白；`nie` 後面，賓語換另一個詞尾。`Zgadzam się` 係同意。
+
+
+          **試吓。** 講你而家明白呢個解釋 `to wyjaśnienie`。答案：`Teraz rozumiem to wyjaśnienie`。呢類中性詞唔使變。
+  - subskill_id: clarification
+    explanation: 有人話安排係暫時嘅，你唔肯定係咩意思。`co masz na myśli` 問對方心入面諗緊乜，`mówiąc`（講）指住嗰個字本身。
+    examples:
+      - text: Co masz na myśli, mówiąc „tymczasowo”?
+        meaning: 意思係「你講『暫時』係咩意思？」`Co masz na myśli` 逐個字係「你心入面有乜」。`Mówiąc` 係你講……嗰陣，`tymczasowo`
+          係暫時。波蘭文引號由下面開始：„…”。
+        note: >-
+          **比較。** `Możesz powtórzyć?` 請對方再講一次，但唔一定清楚啲。`Co to znaczy?` 問個字點解。有禮貌咁問男士係 `Co pan ma na
+          myśli?`。
+
+
+          **試吓。** 問對方講 `opcjonalnie`（可選擇）係咩意思。答案：`Co masz na myśli, mówiąc
+          „opcjonalnie”?`。只係換引號入面嘅字。
+  - subskill_id: rephrasing
+    explanation: 訂位嘅解釋令人混亂。`innymi słowy` 係換句話講，預告你會簡單啲再講一次。後面嗰句一定要講出新講法。
+    examples:
+      - text: Innymi słowy, musimy potwierdzić, zanim zarezerwujemy.
+        meaning: 意思係「即係話，我哋要先確認，先至訂位」。`Musimy potwierdzić` 係我哋要確認。`Zanim`
+          係喺……之前，開始新一部分，所以前面有逗號。`Zarezerwujemy` 係我哋訂位：呢個動詞本身向前望。
+        note: >-
+          **比較。** `Najpierw rezerwujemy, potem potwierdzamy` 將次序反轉。好嘅重述保留意思，令人易啲明。
+
+
+          **試吓。** 用 `zapłacić` 講清楚要先畀錢再訂位。答案：`Innymi słowy, musimy zapłacić, zanim
+          zarezerwujemy`。換要做嘅事，次序保留。
+  - subskill_id: correcting_misunderstanding
+    explanation: 對方以為你講停車場，其實你講緊院子。`chodziło mi o` 回頭講你原本嘅意思。先講啱嘅地方，再講錯嗰個。
+    examples:
+      - text: Chodziło mi o podwórko, nie o parking.
+        meaning: 意思係「我係講院子，唔係停車場」。`Chodziło mi o` 係固定講法，解「我係指」，雖然 `chodzić` 本身係行路。`Podwórko` 係院子。`Nie o
+          parking` 排除停車場，`o` 要重複。
+        note: >-
+          **比較。** `Chodzi mi o podwórko` 講你而家指緊乜。淨係講 `Nie` 只係否定誤會，冇講啱嘅地方。
+
+
+          **試吓。** 你係指花園 `ogród`，對方以為係院子。答案：`Chodziło mi o ogród, nie o podwórko`。啱嘅地方行先。
+  - subskill_id: turns_topics
+    explanation: 討論嗰陣，你想補充一點關於價錢。`czy mogę dodać` 請大家畀你講。講出主題，佢哋就知道同討論有咩關係。
+    examples:
+      - text: Czy mogę dodać coś o cenie?
+        meaning: 意思係「我可唔可以補充一點關於價錢？」`Czy` 標示可以答係或者唔係嘅問題。`Mogę dodać` 係我可唔可以補充，`coś` 係一啲嘢，`o cenie`
+          係關於價錢；`cena` 喺 `o` 後面變成 `cenie`。
+        note: >-
+          **改一改。** `Czy mogę dodać coś o programie?` 將主題換成流程。呢句只係請求輪到你講：你嘅睇法喺下一句先講。
+
+
+          **試吓。** 請求補充關於課程 `kurs` 嘅嘢。答案：`Czy mogę dodać coś o kursie?`。主題喺 `o` 後面改詞尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+    - pwn_pl_commas2026
+    - pwn_pl_moc_umiec2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-cantonese-2026-12-27
+language: galician
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 你諗緊畫班。`Quero` 講你想要乜；想嘅人同做嘅人係同一個，所以活動用不定式跟喺後面。想，仲未係已經報名。
+    examples:
+      - text: Quero facer un curso de debuxo.
+        meaning: 意思係「我想上一個畫畫課程」。`Quero` 係我想，來自 `querer`。`Facer` 係做，上課程都用呢個動詞。`Un curso de debuxo` 入面，`de`
+          將兩個名詞連埋。
+        note: |-
+          **比較。** `Gustaríame facer un curso` 婉轉啲。`Apunteime ao curso` 就係已經報咗名。
+
+          **試吓。** 用 `fotografía` 講想上攝影班。答案：`Quero facer un curso de fotografía`。只換最後一個字。
+  - subskill_id: preferences
+    explanation: 你可以行路或者搭巴士，其中一樣較啱你。`Prefiro` 講你揀邊樣。另一樣用一個 `a` 字引出，就係平時解「去」嗰個細字。
+    examples:
+      - text: Prefiro camiñar a coller o autobús.
+        meaning: 意思係「我寧願行路，都唔搭巴士」。`Prefiro` 係我寧願，來自 `preferir`。`Camiñar` 係行路，`coller o autobús`
+          係搭巴士。兩個活動都用不定式。
+        note: >-
+          **比較。** `Gústame camiñar` 只係講鍾意行路。`Gústame máis camiñar ca coller o autobús` 用 `máis`（更）同
+          `ca`（過）講同一個意思。
+
+
+          **試吓。** 用 `ler` 同 `ver a televisión` 講寧願睇書，唔睇電視。答案：`Prefiro ler a ver a televisión`。句式唔變。
+  - subskill_id: emotions
+    explanation: 做完嘢，結果好好。`Estou` 加講感受嘅字，就係講你而家點。嗰個字要跟講嘢嘅人：男人講 `contento`，女人講 `contenta`。
+    examples:
+      - text: Estou moi contento co resultado.
+        meaning: 意思係「我對個結果好滿意」。`Estou` 係我而家（嘅狀態）。`Moi` 係好。`Contento` 係滿意，由男人講。`Co` 由 `con` 同 `o`
+          合成。`Resultado` 係結果。
+        note: |-
+          **改一改。** `Estamos moi contentos co resultado` 係代表幾個人講。`Estou triste` 係我好難過，男人女人都一樣講法。
+
+          **試吓。** 用 `o curso`，以女人身份講你對個課程好滿意。答案：`Estou moi contenta co curso`。詞尾同件嘢都要換。
+  - subskill_id: opinions
+    explanation: 講價錢嗰陣，可以講明係你自己嘅睇法。日常會講 `paréceme que`，即係「我覺得」。後面跟成句講你意見嘅句子。
+    examples:
+      - text: Paréceme que este curso é caro de máis.
+        meaning: 意思係「我覺得呢個課程太貴」。`Paréceme` 由 `parece`（似乎）同 `me`（對我嚟講）合成。`Este curso` 係呢個課程，`é` 係「係」。`Caro`
+          係貴，後面加 `de máis` 就係太貴。
+        note: >-
+          **比較。** `O curso custa cen euros` 只係報價。`Creo que` 同 `na miña opinión` 都可以引出意見。
+
+
+          **試吓。** 用 `este obradoiro` 同 `pequeno` 講呢間工作坊太細。答案：`Paréceme que este obradoiro é pequeno
+          de máis`。開頭保持一樣。
+  - subskill_id: agreement_disagreement
+    explanation: 有人推薦一條路，你有唔同睇法。`Estou de acordo` 係我同意，前面加 `non` 就係唔同意。加個簡短原因，答案就有用。
+    examples:
+      - text: "Non estou de acordo: o camiño é longo de máis."
+        meaning: 意思係「我唔同意：條路太長」。`Non estou de acordo` 否定個睇法；`de acordo` 邊個講都唔會變。`O camiño` 係條路，`longo de
+          máis` 係太長。
+        note: >-
+          **改一改。** `Estou de acordo contigo` 係同意對方；「同你」係一個字：`contigo`。`Enténdote` 只係話你明白。
+
+
+          **試吓。** 用 `empinado` 講因為條路太斜所以唔同意。答案：`Non estou de acordo: o camiño é empinado de
+          máis`。只換原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - rag_gl_gustar2026
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

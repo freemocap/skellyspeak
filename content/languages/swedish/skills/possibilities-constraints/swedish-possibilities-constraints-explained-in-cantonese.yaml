@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-cantonese-2026-12-27
+language: swedish
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 有個轆要整，人哋想知你識唔識。`kan` 講學識咗嘅本領得，講今日做唔做到都得。後面嘅動詞直接跟住，用原形，唔使加 `att`。
+    examples:
+      - text: Jag kan laga ett hjul.
+        meaning: 意思係「我識整轆」。`Jag kan` 係我識，邊個都用同一個形式。`Laga` 係整返好；同 `mat`（食物）一齊用就解煮嘢食。`Ett hjul` 係一個轆。
+        note: |-
+          **比較。** `Jag vet hur man lagar ett hjul` 強調知識：我知道點整。`Jag kan inte laga ett hjul` 否定技能。
+
+          **試吓。** 講佢識整轆。答案：`Hon kan laga ett hjul`。淨係換人。
+  - subskill_id: permission
+    explanation: 想將個袋擺喺人哋地方，可能要先問准。`får` 專講准唔准，所以 `får jag` 開頭嘅問句係問准，唔係問識唔識。
+    examples:
+      - text: Får jag lämna väskan här?
+        meaning: 意思係「我可唔可以將個袋擺喺度？」`Får jag` 問准唔准，`lämna` 係留低，`väskan` 係個袋，`här` 係呢度。問負責嗰個地方嘅人，就係請求准許。
+        note: >-
+          **比較。** `Kan jag lämna väskan här?` 都好常用，聽落似問方唔方便。`Ja, det får du` 係批准，`nej, det får du
+          inte` 係唔准。
+
+
+          **試吓。** 用 `jackan` 問可唔可以將件褸擺喺度。答案：`Får jag lämna jackan här?`。換物件，保留 `får jag`。
+  - subskill_id: obligation
+    explanation: 活動入口可能要成班人出示門票。`måste` 講一定要做。如果唔使做，瑞典文會換動詞，講 `behöver inte`。
+    examples:
+      - text: Vi måste visa biljetterna vid ingången.
+        meaning: 意思係「我哋要喺入口出示啲飛」。`Vi måste` 講要求，`visa` 係畀人睇。`Biljetterna` 係嗰啲飛：`-er` 係複數，`-na` 即係 the。`Vid
+          ingången` 講地方。
+        note: |-
+          **比較。** `Vi behöver inte visa biljetterna` 係唔使出示。`Du får inte parkera här` 係唔准泊車。兩樣意思唔同。
+
+          **試吓。** 用 `passen` 講我哋要出示護照。答案：`Vi måste visa passen`。換物件，人物仍然係我哋。
+  - subskill_id: possibility
+    explanation: 諗緊去唔去間舖，估佢可能仲開但唔肯定。`kanske` 標明係可能。佢同 `inte` 一樣，多數擺喺動詞後面，亦可以擺句首。
+    examples:
+      - text: Affären är kanske fortfarande öppen.
+        meaning: 意思係「間舖可能仲開」。`Affären` 係間舖。`Kanske` 講唔肯定，`fortfarande` 係仲，`öppen` 配合 `en` 類嘅 `affären`。
+        note: >-
+          **比較。** `Affären är fortfarande öppen` 係肯定講法，唔係估。`Affären är redan stängd` 係已經閂咗，`redan`
+          係已經。
+
+
+          **試吓。** 用 `apoteket` 講藥房可能仲開。答案：`Apoteket är kanske fortfarande öppet`。`Apotek` 係 `ett`
+          類名詞，所以 `öppen` 變 `öppet`。
+  - subskill_id: certainty
+    explanation: 有時你冇資料確認間舖開唔開。`jag vet inte om` 引出未有答案嘅問題。`om` 喺呢度係「係咪」，後面照樣主語行先過動詞。
+    examples:
+      - text: Jag vet inte om affären är öppen.
+        meaning: 意思係「我唔知間舖開唔開」。`Jag vet inte` 係我唔知。`Om affären är öppen` 講唔知嘅內容。喺呢種分句入面，`inte` 會擺喺動詞前面：`om
+          affären inte är öppen`。
+        note: >-
+          **比較。** `Om affären är öppen går vi in` 係條件：如果開，我哋就入去。`Jag vet att affären är öppen`
+          係話自己知道，用 `att`。
+
+
+          **試吓。** 講唔知課程係咪九點開始。答案：`Jag vet inte om kursen börjar klockan nio`。保留開頭，換後面嘅問題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - isof_sv_kommer_att2026
+    - isof_sv_inte_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

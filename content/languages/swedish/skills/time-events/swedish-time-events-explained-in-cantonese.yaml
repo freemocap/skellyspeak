@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-cantonese-2026-12-27
+language: swedish
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 喺工作坊，人哋可能問你而家做緊乜。瑞典文通常用普通現在式就夠。`hålla på att` 加動詞，強調你做到一半。
+    examples:
+      - text: Jag håller på att plocka undan verktygen.
+        meaning: 意思係「我執緊啲工具」。`Jag håller på att` 講件事進行緊。`Plocka undan` 係執開，`verktygen` 係啲工具，由 `ett verktyg`
+          嚟。
+        note: >-
+          **比較。** `Jag plockar undan verktygen varje kväll` 講每晚嘅習慣。`Jag sitter och
+          läser`（我坐喺度睇書）係另一種日常講法，表示做緊。
+
+
+          **試吓。** 講我哋執緊工具。答案：`Vi håller på att plocka undan verktygen`。淨係換人，因為瑞典文動詞對邊個都係同一個形式。
+  - subskill_id: past_events
+    explanation: 買完畫班用品，可以講一次完成咗嘅購買。有尋日呢類已經過去嘅時間，瑞典文就用過去式。邊個做都用同一個形式。
+    examples:
+      - text: I går köpte jag två penslar.
+        meaning: 意思係「尋日我買咗兩支畫筆」。`I går` 指尋日，擺喺句首，所以動詞行先過 `jag`。`Köpte` 係 `köpa`（買）嘅過去式，`två penslar` 係買咗嘅嘢。
+        note: >-
+          **比較。** `Jag har köpt två penslar` 冇講幾時，重點係結果：而家你有畫筆。所有動詞都用 `har`，講去邊度嘅動詞都一樣：`jag har
+          gått`。
+
+
+          **試吓。** 用 `en pensel` 講尋日買咗一支畫筆。答案：`I går köpte jag en pensel`。保留 `köpte`，換物件。
+  - subskill_id: future_events
+    explanation: 時間表可以話畀你知未發生嘅事。有時間詞講清楚係將來，瑞典文用現在式就得。時間詞行先，動詞就即刻跟住。
+    examples:
+      - text: I morgon börjar kursen klockan nio.
+        meaning: 意思係「聽日個課程九點開始」。`I morgon` 講邊日。`Börjar` 係普通現在式，`kursen` 講活動，`klockan nio` 講時間。
+        note: >-
+          **比較。** `Jag ska köpa en pensel` 用 `ska` 講你打算做嘅事。`Det kommer att regna` 用 `kommer att`
+          講自然會發生嘅事。
+
+
+          **試吓。** 講聽日課程十點開始。答案：`I morgon börjar kursen klockan tio`。換時間，現在式可以照用。
+  - subskill_id: duration_frequency
+    explanation: 人哋問你喺度做咗幾耐，可以講由以前開始、到而家仲繼續嘅事。瑞典文同英文一樣，用 `har` 加過去形式。`i` 引出時間長度。
+    examples:
+      - text: Jag har jobbat här i sex månader.
+        meaning: 意思係「我喺度做咗六個月，而家仲做緊」。`Jag har jobbat` 係我做咗，瑞典文冇另一個進行形式。`Här` 係呢度，`i sex månader` 計到而家為止嘅時間。
+        note: |-
+          **比較。** `Jag jobbade här i sex månader` 講已經完咗嘅六個月。`Jag jobbar här varje fredag` 講頻率：逢星期五。
+
+          **試吓。** 講兩個月前開始，而家仲喺度做。答案：`Jag har jobbat här i två månader`。保留 `har jobbat` 同 `i`。
+  - subskill_id: event_sequence
+    explanation: 準備食飯，有先後次序會順啲。`först` 引出第一步，`sedan` 引出下一步。兩個字都佔咗自己嗰句嘅第一位，所以每次動詞都行先過 `vi`。
+    examples:
+      - text: Först torkar vi av bordet, sedan dukar vi.
+        meaning: 意思係「我哋先抹枱，然後擺好餐具」。`Torka av` 係抹，`vi` 夾喺兩截中間。`Duka` 自己係一個動詞，專講將碟、杯同餐具擺上枱。
+        note: >-
+          **比較。** `Först dukar vi, sedan torkar vi av bordet` 掉轉次序，枱面擺滿碟就好難抹。`Så` 可以引出結果，`sedan`
+          淨係講之後嗰步。
+
+
+          **試吓。** 抹完枱，用 `kokar vi kaffe` 講沖咖啡。答案：`Först torkar vi av bordet, sedan kokar vi
+          kaffe`。淨係換第二步。
+  - subskill_id: event_phase
+    explanation: 問油漆做成點，做完同仲做緊係兩個唔同嘅答案。動詞後面加 `klart`，講件事做到完。`fortfarande` 加 `hålla på`，講仲繼續緊。
+    examples:
+      - text: Jag har målat klart dörren.
+        meaning: 意思係「我油完道門喇」。`Har målat` 係已經油咗。後面加 `klart` 即係做到完，冇嘢剩低。`Dörren` 係油嘅對象。
+        note: |-
+          **比較。** `Jag har slutat måla` 係停咗手，唔保證道門油完。`klart` 先係講完成。
+
+          **試吓。** 用 `fönstret` 講油完隻窗。答案：`Jag har målat klart fönstret`。保留 `målat klart`，換物件。
+      - text: Jag håller fortfarande på att måla dörren.
+        meaning: 意思係「我仲油緊道門」。`Fortfarande` 係仲，緊跟住動詞 `håller`。`På att måla` 補返齊「做緊」呢個講法，所以呢句唔係話道門油完。
+        note: |-
+          **改一改。** `Vi håller fortfarande på att måla` 換成我哋做。`Dörren är nästan klar` 係道門差唔多油好。
+
+          **試吓。** 講佢仲油緊道門。答案：`Hon håller fortfarande på att måla dörren`。淨係換人。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - isof_sv_kommer_att2026
+    - isof_sv_inte_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-english-2026-12-27
+language: macedonian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: A friend calls and asks what you are doing. Macedonian has one present for I put in
+      order and I am putting in order. `Сега`, now, shows that it is happening at this moment.
+    examples:
+      - text: Сега ги средувам алатките.
+        meaning: “I’m putting the tools in order right now.” `Средувам` is I put in order or I am putting in
+          order. `Ги` and `алатките` both name the tools.
+        note: >-
+          **Compare.** `Секоја вечер ги средувам алатките` is a habit, because `секоја вечер` is
+          every evening. The verb is the same.
+
+
+          **Try it.** Say that we are putting the tools in order right now. Answer: `Сега ги
+          средуваме алатките`. The ending `-ме` is for we.
+  - subskill_id: past_events
+    explanation: You have been shopping for a painting class. The ending `-в` in `купив` makes a past
+      event that you report as finished. Two brushes are not definite, so no short word repeats
+      them.
+    examples:
+      - text: Вчера купив две четки.
+        meaning: “Yesterday I bought two brushes.” `Вчера` is yesterday. `Купив` is I bought. `Две` is the
+          form of two for feminine and neuter words, and `четки` is brushes.
+        note: >-
+          **Compare.** `Вчера ги купив четките` is about the brushes you both know of, so `ги`
+          returns. `Тој купил две четки` tells what you only heard: he is said to have bought two
+          brushes.
+
+
+          **Try it.** Say that you bought one brush yesterday. Answer: `Вчера купив една четка`. The
+          verb stays, and the number and the noun change.
+  - subskill_id: future_events
+    explanation: A timetable is about tomorrow, yet the present is enough. `Утре` sets the day, and the
+      verb can stay as it is for events that are fixed.
+    examples:
+      - text: Утре курсот почнува во девет.
+        meaning: “Tomorrow the course starts at nine.” `Утре` is tomorrow, `курсот` is the course, and
+          `почнува во девет` is starts at nine.
+        note: >-
+          **Compare.** `Утре курсот ќе почне во девет` has `ќе` and says the same with a future
+          form. The opposite has `нема да`: `Утре курсот нема да почне во девет`.
+
+
+          **Try it.** Say that the course starts at ten tomorrow. Answer: `Утре курсот почнува во
+          десет`. Only the hour changes.
+  - subskill_id: duration_frequency
+    explanation: You started half a year ago and you still work there. Macedonian uses the present for
+      this. `Веќе`, already, before the time shows that it has not ended.
+    examples:
+      - text: Работам тука веќе шест месеци.
+        meaning: “I have been working here for six months.” `Работам` is I work. `Тука` is here. `Веќе шест
+          месеци` is for six months now.
+        note: >-
+          **Compare.** `Работев тука шест месеци` says that it is over. `Работам тука секој петок`
+          says how often: every Friday.
+
+
+          **Try it.** Say that you started two months ago and still work here, with `два месеца`.
+          Answer: `Работам тука веќе два месеца`. After `два` the count form `месеца` is usual.
+  - subskill_id: event_sequence
+    explanation: Guests are coming and the table is not ready. `Прво`, first, and `потоа`, then, put the
+      steps in order. Both verbs are in the we form, so the plan is for all of you.
+    examples:
+      - text: Прво ја бришеме масата, потоа ги ставаме чиниите.
+        meaning: “First we wipe the table, then we put out the plates.” `Ја бришеме масата` is we wipe the
+          table. `Ги ставаме чиниите` is we put the plates. Each short word matches its noun.
+        note: >-
+          **Compare.** `Прво ги ставаме чиниите, потоа ја бришеме масата` turns the order round.
+          `Затоа` in place of `потоа` would name a result.
+
+
+          **Try it.** After the table come the glasses, `чашите`. Answer: `Прво ја бришеме масата,
+          потоа ги ставаме чашите`. Only the last word changes.
+  - subskill_id: event_phase
+    explanation: When you paint a door, finished and still busy are two different answers. Macedonian
+      has a pair of verbs for this. `Обои` looks at the whole job, and `бои` at the work as it goes
+      on.
+    examples:
+      - text: Веќе ја обоив вратата.
+        meaning: “I have already painted the door.” `Веќе` is already. `Обоив` is the past of the perfective
+          verb, so the job is done. `Ја` and `вратата` both name the door.
+        note: >-
+          **Compare.** `Вратата ја имам обоено` also says that the door is done, with `имам`, I
+          have, and a form that never changes. `Престанав да ја бојам` says that you stopped, and
+          the door may be half done.
+
+
+          **Try it.** Say that you have already painted the window, `прозорецот`. Answer: `Веќе го
+          обоив прозорецот`. The window is masculine, so `ја` becomes `го`.
+      - text: Уште ја бојам вратата.
+        meaning: “I am still painting the door.” `Уште` is still. `Бојам` is the imperfective present, so
+          the work is going on.
+        note: >-
+          **Adapt it.** `Уште ја боиме вратата` is about us. The word `уште` keeps its place.
+
+
+          **Try it.** Say that she is still painting the door. Answer: `Таа уште ја бои вратата`.
+          `Таа` is she, and the verb ends in `-и`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - gjurkova_mk_objects2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-english-2026-12-27
+language: belarusian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: A friend calls and asks what you are doing. Belarusian has one present for I put in
+      order and I am putting in order. `Цяпер`, now, shows that it is happening at this moment.
+    examples:
+      - text: Цяпер я парадкую інструменты.
+        meaning: “I’m putting the tools in order right now.” `Парадкую` is I put in order or I am putting in
+          order. `Інструменты` is the tools.
+        note: >-
+          **Compare.** `Я парадкую інструменты кожны вечар` is a habit, because `кожны вечар` is
+          every evening. The verb is the same.
+
+
+          **Try it.** Say that we are putting the tools in order right now. Answer: `Цяпер мы
+          парадкуем інструменты`. The ending `-ем` is for we.
+  - subskill_id: past_events
+    explanation: You have been shopping for a painting class. The past shows whether a man or a woman
+      acted, `купіў` for a man and `купіла` for a woman. It does not show the person, so the word
+      for I is usually said.
+    examples:
+      - text: Учора я купіў два пэндзлі.
+        meaning: “Yesterday I bought two brushes.” A man is speaking. `Учора` is yesterday. `Купіў` is
+          bought, from a perfective verb, so the purchase is finished. `Два пэндзлі` is two brushes.
+        note: >-
+          **Adapt it.** A woman says `Учора я купіла два пэндзлі`. For we and they the form is
+          `купілі`.
+
+
+          **Try it.** Say that you bought one brush yesterday, `пэндзаль`. Answer: `Учора я купіў
+          адзін пэндзаль`. A woman says `купіла`.
+  - subskill_id: future_events
+    explanation: A timetable is about tomorrow, yet the present is enough. `Заўтра` sets the day, and
+      the verb can stay as it is for events that are fixed.
+    examples:
+      - text: Заўтра курс пачынаецца а дзявятай.
+        meaning: “Tomorrow the course starts at nine.” `Заўтра` is tomorrow, `курс` is the course, and
+          `пачынаецца а дзявятай` is starts at nine.
+        note: >-
+          **Compare.** For your own plans there are two futures. `Заўтра я буду маляваць` says how
+          you will spend the time. `Заўтра я намалюю плакат` says that one poster will be finished.
+
+
+          **Try it.** Say that the course starts at ten tomorrow. Answer: `Заўтра курс пачынаецца а
+          дзясятай`. Only the hour changes.
+  - subskill_id: duration_frequency
+    explanation: You started half a year ago and you still work there. Belarusian uses the present for
+      this. `Ужо`, already, before the time shows that it has not ended.
+    examples:
+      - text: Я працую тут ужо шэсць месяцаў.
+        meaning: “I have been working here for six months.” `Я працую` is I work, and `тут` is here. `Ужо
+          шэсць месяцаў` is for six months now. After five and more the thing counted stands in the
+          genitive plural.
+        note: >-
+          **Compare.** `Я працаваў тут шэсць месяцаў` says that it is over. `Я працую тут кожную
+          пятніцу` says how often: every Friday.
+
+
+          **Try it.** Say that you started two months ago and still work here, with `два месяцы`.
+          Answer: `Я працую тут ужо два месяцы`. After two the ordinary plural returns.
+  - subskill_id: event_sequence
+    explanation: Guests are coming and the table is not ready. `Спачатку`, first, and `а потым`, and
+      then, put the steps in order. Both verbs are perfective and stand in the we form, so each step
+      will be finished before the next one.
+    examples:
+      - text: Спачатку накрыем стол абрусам, а потым паставім талеркі.
+        meaning: “First we’ll put a cloth on the table, and then we’ll set out the plates.” `Накрыем стол`
+          is we will cover the table. `Абрус` is a tablecloth, and `абрусам` is with it. `Паставім
+          талеркі` is we will put the plates.
+        note: >-
+          **Compare.** `Спачатку паставім талеркі, а потым накрыем стол абрусам` turns the order
+          round. `Таму` in place of `а потым` would name a result.
+
+
+          **Try it.** After the cloth come the glasses, `шклянкі`. Answer: `Спачатку накрыем стол
+          абрусам, а потым паставім шклянкі`. Only the last word changes.
+  - subskill_id: event_phase
+    explanation: When you paint a door, finished and still busy are two different answers. Belarusian
+      has a pair of verbs for this. `Пафарбаваць` looks at the whole job, and `фарбаваць` at the
+      work as it goes on.
+    examples:
+      - text: Я ўжо пафарбаваў дзверы.
+        meaning: “I have already painted the door.” A man is speaking. `Ужо` is already, and after a vowel
+          it is `ўжо`. `Пафарбаваў` is the past of the perfective verb, so the job is done.
+        note: >-
+          **Compare.** `Я перастаў фарбаваць дзверы` says that a man stopped painting, and the door
+          may be half done. After verbs for starting and stopping, the imperfective follows.
+
+
+          **Try it.** Say that you have already painted the window, `акно`. Answer: `Я ўжо
+          пафарбаваў акно`. A woman says `пафарбавала`.
+      - text: Я яшчэ фарбую дзверы.
+        meaning: “I am still painting the door.” `Яшчэ` is still. `Фарбую` is the imperfective present, so
+          the work is going on.
+        note: >-
+          **Adapt it.** `Мы яшчэ фарбуем дзверы` is about us. The word `яшчэ` keeps its place.
+
+
+          **Try it.** Say that she is still painting the door. Answer: `Яна яшчэ фарбуе дзверы`.
+          `Яна` is she, and the verb ends in `-е`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - mdu_be_time2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

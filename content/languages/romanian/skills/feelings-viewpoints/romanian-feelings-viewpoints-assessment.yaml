@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: romanian-skills-2026-12-27
+language: romanian
+skill_id: feelings_viewpoints
+guidance: "Identify wishes or intentions, preferences, feelings, evaluations, and agreement or
+  disagreement. Vreau să fac un curs states a wish and does not say that anybody has signed up;
+  vreau fac un curs, without să, is unsuccessful as that construction. Prefer să merg pe jos decât
+  să iau autobuzul selects one of two options. Îmi place cafeaua and îmi plac florile both express
+  liking: the verb follows the thing that is liked, so îmi place florile fails as that construction
+  when nothing else shows a viewpoint. Mă bucur că a ieșit bine names a feeling; sunt obosit and
+  sunt obosită depend on who speaks. După părerea mea and cred că mark an evaluation; a plain fact
+  such as a price is no opinion by itself. Nu sunt de acord needs a view to reject. Da after an
+  evaluation can agree, after an invitation it accepts, and after an explanation it may only
+  acknowledge. Aș vrea softens a wish or an order in a shop; decide by the exchange. Do not infer a
+  feeling from punctuation or from what the partner said."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_morphology2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

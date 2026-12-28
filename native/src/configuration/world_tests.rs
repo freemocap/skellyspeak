@@ -442,5 +442,5 @@ fn a_variety_says_a_first_line_its_own_way_where_it_has_one() {
         said("arabic", "arabic-modern-standard", "guide-arrival")
     );
     assert_eq!(said("spanish", "spanish-mexico", "shop-box"), None);
-    assert_eq!(said("thai", "thai-thailand", "guide-arrival"), None);
+    assert_eq!(said("irish", "irish-ireland", "guide-arrival"), None);
 }

@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A bicycle has to be repaired and somebody wants to know whether you know how. `Znam` is
+      I know, and a verb in its dictionary form after it names the skill. It is about what you have
+      learned, and leaves open whether you have tools or time today.
+    examples:
+      - text: Znam popraviti bicikl.
+        meaning: “I know how to repair a bicycle.” `Znam` says that you have the skill, `popraviti` is to
+          repair, and `bicikl` is a bicycle. Nothing stands between the two verbs.
+        note: >-
+          **Compare.** `Danas mogu popraviti bicikl` says that it is possible today. `Ne znam
+          popraviti bicikl` says that you do not know how.
+
+
+          **Try it.** Say that she knows how to repair a bicycle. Answer: `Zna popraviti bicikl`.
+          `Zna` fits he and she; `ona` is only added when it is not clear who is meant.
+  - subskill_id: permission
+    explanation: Before you leave a bag in somebody else’s room, you ask. `Mogu li` asks whether you may
+      do something yourself. The action follows in its dictionary form.
+    examples:
+      - text: Mogu li tu ostaviti torbu?
+        meaning: “Can I leave my bag here?” `Mogu` is I can or may, and `li` makes it a question. `Tu` is
+          here, `ostaviti` is to leave, and `torbu` is the bag, from `torba`. No word for “my” is
+          needed when it is clear whose bag it is.
+        note: >-
+          **Compare.** `Možeš li tu ostaviti torbu?` asks the other person to leave a bag. `Je li
+          dozvoljeno?` asks whether something is allowed in general.
+
+
+          **Try it.** Ask whether you may leave your coat here, with `kaput`. Answer: `Mogu li tu
+          ostaviti kaput?`. This word keeps its form as an object.
+  - subskill_id: obligation
+    explanation: At the entrance everybody has to show a ticket. `Moramo` is we have to, and the action
+      follows in its dictionary form. The sentence tells the rule; the situation shows who made it.
+    examples:
+      - text: Moramo pokazati karte na ulazu.
+        meaning: “We have to show our tickets at the entrance.” `Moramo` is we have to, `pokazati` is to
+          show, and `karte` are the tickets. `Na ulazu` is at the entrance, a form of `ulaz`.
+        note: >-
+          **Compare.** `Moram pokazati kartu` is about me and one ticket. `Ne moramo pokazati karte`
+          says that it is not necessary; it does not forbid anything.
+
+
+          **Try it.** Say that we have to show the document, `dokument`. Answer: `Moramo pokazati
+          dokument`. One document, the same group of people.
+  - subskill_id: possibility
+    explanation: You think about going to a museum, and it could still be open. `Možda`, maybe, at the
+      beginning marks the sentence as a guess. The short verb `je` follows right after it.
+    examples:
+      - text: Možda je muzej još otvoren.
+        meaning: “Maybe the museum is still open.” `Možda` is maybe, `muzej` is the museum, `još` is still,
+          and `otvoren` is open, the form for one masculine thing.
+        note: >-
+          **Compare.** Without `možda` it is a statement: `Muzej je još otvoren`. `Muzej je već
+          zatvoren` says that it is already closed.
+
+
+          **Try it.** Say that the post office may still be open, with `pošta`. Answer: `Možda je
+          pošta još otvorena`. The post office is feminine, so `otvorena` ends in `-a`.
+  - subskill_id: certainty
+    explanation: You cannot say whether the museum is open. `Ne znam` says that you do not know, and the
+      question you cannot answer follows with `je li`. That is something else than saying that the
+      museum is closed.
+    examples:
+      - text: Ne znam je li muzej otvoren.
+        meaning: "“I don’t know whether the museum is open.” `Ne znam` is I don’t know. `Je li` opens the
+          question, as it would on its own: `Je li muzej otvoren?`. No comma stands between the two
+          parts."
+        note: >-
+          **Compare.** `Ako je muzej otvoren, ulazimo` is a condition: if the museum is open, we go
+          in. `Znam da je muzej otvoren` says that you do know.
+
+
+          **Try it.** You do not know whether the workshop starts at nine. With other verbs, the
+          verb comes first and `li` after it. Answer: `Ne znam počinje li radionica u devet`. The
+          question after `ne znam` changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - pismenica_sr_da_present2026
+    - izj_bs_standards2026
+    - gramatika_hr_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**In Croatia.** The dictionary form follows `mogu`, `moram` and `želim`. “May I” is also
+      `smijem li`, and “must not” is `ne smijem`."
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**In Serbia.** People mostly use `da` and a second verb with its own ending: `Moram da idem`,
+      `Mogu li da ostavim torbu?`. “Know how to” is often `umem`: `Umem da popravim bicikl`.
+      “Whether” is mostly `da li`: `Ne znam da li je muzej otvoren`. “Must not” is `ne smem`."
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**In Bosnia and Herzegovina.** The dictionary form after `mogu`, `moram` and `želim` is
+      preferred, and a sentence with `da` is heard as well. “Must not” is `ne smijem`. “Whether” is
+      `je li` or `da li`."
+    provenance: *a1

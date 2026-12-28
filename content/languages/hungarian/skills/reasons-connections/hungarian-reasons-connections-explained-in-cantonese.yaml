@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-cantonese-2026-12-27
+language: hungarian
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 有人問你點解搭巴士，天氣就係原因。`Mert` 係因為。佢帶住原因出場，前面有逗號，後面嗰句用正常次序。
+    examples:
+      - text: Busszal megyek, mert esik az eső.
+        meaning: 意思係「我搭巴士，因為落雨」。`Busszal megyek` 係我搭巴士去，`mert` 係因為。`Esik az eső` 逐字係啲雨跌落嚟，匈牙利文就係咁講落雨。
+        note: >-
+          **比較。** `Miért mész busszal?` 係問句：你點解搭巴士？`Azért megyek busszal, mert esik az eső`
+          強調原因；`azért` 預告後面有原因。
+
+
+          **試吓。** 用 `itthon maradok` 講因為落雨所以留喺屋企。答案：`Itthon maradok, mert esik az eső`。先講做乜，再用
+          `mert` 講原因。
+  - subskill_id: consequences
+    explanation: 條橋封咗，就要行第二條路。`Ezért` 係所以，指返啱啱講嗰件事。後面講嘅係結果，唔只係時間上跟住發生。
+    examples:
+      - text: A híd le van zárva, ezért másik úton megyünk.
+        meaning: 意思係「條橋封咗，所以我哋行第二條路」。`A híd le van zárva` 係條橋封咗。`Ezért` 係所以，`másik úton megyünk` 係我哋行第二條路。
+        note: >-
+          **比較。** `Aztán másik úton megyünk` 只話跟住先發生。`Másik úton megyünk, mert a híd le van zárva`
+          先講結果，再講原因。
+
+
+          **試吓。** 用 `a bolt zárva van` 同 `hazamegyünk` 講間舖閂咗，所以我哋返屋企。答案：`A bolt zárva van, ezért
+          hazamegyünk`。第二部分係第一部分嘅結果。
+  - subskill_id: conditions
+    explanation: 去唔去散步，可能要睇聽日天氣。`Ha` 係如果。雖然講聽日，兩邊都用現在式，中間有逗號。
+    examples:
+      - text: Ha holnap esik az eső, elhalasztjuk a sétát.
+        meaning: 意思係「如果聽日落雨，我哋就改期散步」。`Ha holnap esik az eső` 係條件。`Elhalasztjuk` 係我哋推遲佢，`a sétát` 係散步，加賓語詞尾
+          `-t`。
+        note: >-
+          **比較。** `Esik az eső, ezért elhalasztjuk a sétát` 將落雨當成事實。`Amikor` 係當……嗰陣，講真係會發生嘅事。
+
+
+          **試吓。** 用 `elmegyünk sétálni` 講如果聽日唔落雨就去散步。答案：`Ha holnap nem esik az eső, elmegyünk
+          sétálni`。`Nem` 擺喺動詞前面。
+  - subskill_id: contrast
+    explanation: 短啲嘅路聽落容易，但斜坡會好煞風景。`De` 係但係，將兩樣嘢對比。兩樣都係真。
+    examples:
+      - text: Ez az út rövidebb, de nagyon meredek.
+        meaning: 意思係「呢條路短啲，但係好斜」。`Rövidebb` 係短啲，由 `rövid` 變出嚟，同大家都知嘅另一條路比較。`De nagyon meredek` 加上缺點。兩邊都唔使動詞。
+        note: >-
+          **比較。** `És`，同埋，只會加多一樣嘢。`Viszont` 係不過：`Ez az út rövidebb, viszont nagyon meredek`。
+
+
+          **試吓。** 用 `hosszabb` 同 `kevésbé meredek` 講呢條路長啲但冇咁斜。答案：`Ez az út hosszabb, de kevésbé
+          meredek`。`Kevésbé` 係冇咁。
+  - subskill_id: supporting_claims
+    explanation: 推薦一間工作坊，可以講你喺嗰度見到嘅嘢。先講判斷，再講佢哋成日點做，對方就有理由信你。呢樣唔保證以後每單都一樣。
+    examples:
+      - text: "Ez a műhely megbízható: mindig időben elkészülnek a munkával."
+        meaning: 意思係「呢間工作坊信得過：佢哋每次都準時完成」。`Megbízható` 係信得過。`Mindig` 係每次都，`időben` 係準時，`elkészülnek a
+          munkával` 係佢哋完成到份工。動詞詞尾 `-nek` 係佢哋。
+        note: >-
+          **比較。** `Ez a műhely nagyon megbízható` 只係講得重啲，冇畀理由。`Egyszer` 係一次，只會講單一次經驗。
+
+
+          **試吓。** 用 `betartják a határidőt`，佢哋守期限，支持同一個判斷。答案：`Ez a műhely megbízható: mindig
+          betartják a határidőt`。第二部分就係理由。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a2grammar2026
+    - magyarok_hu_a1grammar2026
+    - enyelv_hu_causes2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

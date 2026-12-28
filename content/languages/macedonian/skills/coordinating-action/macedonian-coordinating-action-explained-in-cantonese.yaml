@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-cantonese-2026-12-27
+language: macedonian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，朋友坐喺窗邊。`Можеш ли да` 係請人幫手。馬其頓文會將特定嘅物件講兩次：短嘅
+      `го`，即係佢，放喺動詞前面，`прозорецот`，即係隻窗，放喺後面。呢度冇不定式，所以兩個動詞都顯示係邊個做。
+    examples:
+      - text: Можеш ли да го затвориш прозорецот, те молам?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Можеш` 係你可以，`ли` 令佢變成問題。`Да го затвориш прозорецот` 係閂隻窗，逐字係「閂佢隻窗」。字尾
+          `-от` 係冠詞，`те молам` 係唔該。
+        note: >-
+          **改一改。** `Можете ли да го затворите прозорецот, ве молам?` 係對幾個人講，或者有禮貌咁對一個人講。`Затвори го
+          прозорецот, те молам` 係命令形式，嗰度 `го` 跟喺動詞後面。
+
+
+          **試吓。** 用 `отвориш` 同 `вратата` 請朋友開門。答案：`Можеш ли да ја отвориш вратата, те
+          молам?`。門係陰性，所以 `го` 變成 `ја`。
+  - subskill_id: offers_invitations
+    explanation: 邀請係畀對方揀。`Сакаш да` 係你想唔想，傾偈嗰陣唔使問題字，語氣向上就係問題。`Со нас` 係同我哋一齊，講明仲有邊個去。
+    examples:
+      - text: Сакаш да дојдеш со нас во работилницата?
+        meaning: 意思係「你想唔想同我哋一齊嚟工作坊？」`Сакаш` 係你想，`да дојдеш` 係你嚟。`Во работилницата` 講地方，字尾 `-та` 係冠詞。
+        note: |-
+          **比較。** `Дали сакаш да дојдеш?` 係同一個問題，但係前面有問題字，書寫嗰陣清楚啲。`Треба да дојдеш` 話你應該嚟，唔係邀請。
+
+          **試吓。** 請朋友去公園，用 `паркот`。答案：`Сакаш да дојдеш со нас во паркот?`。換地方，其他唔使郁。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息係其中一個選擇。`Ајде да` 係不如，引出包括自己喺內嘅提議。動詞用我哋形式，字尾係 `-ме`。
+    examples:
+      - text: Ајде да направиме пауза во градината.
+        meaning: 意思係「不如我哋去花園休息吓」。`Ајде да` 係不如。`Направиме пауза` 係我哋抖吓，`во градината` 係喺花園。
+        note: |-
+          **比較。** `Треба да направиме пауза` 話我哋需要休息。`Можеме да направиме пауза` 話可以咁做。
+
+          **試吓。** 用 `пиеме кафе` 提議飲咖啡。答案：`Ајде да пиеме кафе`。開頭唔變，新動詞用我哋形式。
+  - subskill_id: commitments
+    explanation: 大家分配用品嗰陣，講自己會帶乜，件事就係你負責。動詞前面加 `ќе` 就係將來式，佢永遠唔變。啲畫筆係特定嘅，所以 `ќе` 同動詞中間要有短嘅 `ги`，即係佢哋。
+    examples:
+      - text: Јас ќе ги донесам четките за сите.
+        meaning: 意思係「我會帶畫筆畀大家」。`Ќе ги донесам` 係我會帶佢哋。`Четките` 係啲畫筆，`за сите` 係畀所有人。`Јас` 係我，強調係你嚟做。
+        note: >-
+          **比較。** `Секогаш ги носам четките` 話你成日都帶畫筆，冇承諾新嘢。`Ветувам дека ќе ги донесам четките`
+          就明確承諾。
+
+
+          **試吓。** 負責帶顏料，用 `боите`。答案：`Јас ќе ги донесам боите за сите`。兩個都係複數，所以 `ги` 唔變。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚嘅答案。`Благодарам` 係多謝，`но` 係但係，`не можам` 話你做唔到。講出日子，就交代咗原因。
+    examples:
+      - text: Благодарам, но утре не можам да дојдам.
+        meaning: 意思係「多謝，但係我聽日嚟唔到」。`Утре` 係聽日。`Не можам` 係我唔可以，`да дојдам` 係嚟。兩個動詞嘅字尾 `-ам` 都係我。
+        note: |-
+          **比較。** `Да, со задоволство!` 係好樂意接受。`Не сакам да дојдам` 話你唔想嚟，意思就唔同喇。
+
+          **試吓。** 推掉星期五，用 `во петок`。答案：`Благодарам, но во петок не можам да дојдам`。只換日子。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提出另一日，計劃就唔會散。第一句講出問題。跟住用 `може да` 問可唔可以，對邊個講都唔變。
+    examples:
+      - text: Во петок не можам. Може да го преместиме состанокот за сабота?
+        meaning: 意思係「星期五我唔得。可唔可以將會面改到星期六？」`Преместиме` 係我哋改。`Го` 同 `состанокот` 都係指個會面。`За сабота` 係新日子。
+        note: >-
+          **比較。** `Состанокот е во сабота` 宣布日子，冇問人。淨係講 `не можам`，就冇提出其他辦法。
+
+
+          **試吓。** 星期五唔得，提議星期日，用 `недела`。答案：`Во петок не можам. Може да го преместиме состанокот за
+          недела?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - gjurkova_mk_objects2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

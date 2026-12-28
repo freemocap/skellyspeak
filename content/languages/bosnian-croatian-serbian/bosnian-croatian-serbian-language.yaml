@@ -1,0 +1,359 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: bosnian-croatian-serbian
+  name: Bosnian, Croatian, Serbian
+  native_name: Bosanski, hrvatski, srpski
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: hr
+  transcription: hr
+definitions:
+  orthographies:
+    bosnian-croatian-serbian-latin:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Write in Latin letters with č, ć, đ, š and ž and the pairs dž, lj and nj, and keep č apart
+            from ć and dž apart from đ. Follow the chosen variety in ije, je or e, in its vocabulary
+            and in the spelling of the future. Preserve quoted source spelling and script exactly.
+          sources:
+            - izj_bs_standards2026
+            - gramatika_hr_future2026
+        - scope: explanation_writing
+          text: Write in Latin letters with č, ć, đ, š and ž and the pairs dž, lj and nj, and keep č apart
+            from ć and dž apart from đ. Follow the chosen variety in ije, je or e, in its vocabulary
+            and in the spelling of the future. Preserve quoted source spelling and script exactly.
+          sources:
+            - izj_bs_standards2026
+            - gramatika_hr_future2026
+  romanization_schemes: {}
+defaults:
+  variety: bosnian-croatian-serbian-croatia
+  orthography:
+    local: bosnian-croatian-serbian-latin
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: bosnian-croatian-serbian-croatia
+    name: Croatia
+    description: Contemporary standard Croatian in everyday conversation, in Latin letters and with
+      ijekavian forms such as mlijeko; regional speech remains valid.
+    review: needs_review
+    sources:
+      - izj_bs_standards2026
+      - gramatika_hr_future2026
+    overrides: {}
+    guidance:
+      - scope: target_writing
+        text: Write standard Croatian with ijekavian forms such as mlijeko, gdje and lijepo. Use the
+          infinitive after modal verbs, as in mogu doći, and the future in two words, pisat ću and
+          doći ću. Prefer tko, što, kruh, tjedan, vlak, kava and glazba. Ask yes or no questions
+          with li after the verb, as in Je li otvoreno?, and not with da li. Greet friends with bok.
+        sources:
+          - izj_bs_standards2026
+          - gramatika_hr_future2026
+      - scope: explanation_writing
+        text: Write standard Croatian with ijekavian forms such as mlijeko, gdje and lijepo. Use the
+          infinitive after modal verbs, as in mogu doći, and the future in two words, pisat ću and
+          doći ću. Prefer tko, što, kruh, tjedan, vlak, kava and glazba. Ask yes or no questions
+          with li after the verb, as in Je li otvoreno?, and not with da li. Greet friends with bok.
+        sources:
+          - izj_bs_standards2026
+          - gramatika_hr_future2026
+  - id: bosnian-croatian-serbian-serbia
+    name: Serbia
+    description: Contemporary standard Serbian in everyday conversation, here in Latin letters and with
+      ekavian forms such as mleko; Serbian is also written in Cyrillic.
+    review: needs_review
+    sources:
+      - izj_bs_standards2026
+      - pismenica_sr_da_present2026
+    overrides:
+      integrations:
+        language_tag: sr-Latn
+        transcription: sr
+    guidance:
+      - scope: target_writing
+        text: Write standard Serbian in Latin letters, never in Cyrillic, with ekavian forms such as mleko,
+          gde and lepo. Da with a present form is usual after modal verbs, as in mogu da dođem, and
+          the infinitive is correct too. Write the future in one word when the infinitive ends in
+          -ti, pisaću but doći ću, and avoid ću da pišem. Prefer ko, šta, hleb, nedelja or sedmica,
+          voz, kafa and muzika. Da li opens yes or no questions. Greet friends with zdravo or ćao.
+        sources:
+          - izj_bs_standards2026
+          - pismenica_sr_da_present2026
+      - scope: explanation_writing
+        text: Write standard Serbian in Latin letters, never in Cyrillic, with ekavian forms such as mleko,
+          gde and lepo. Da with a present form is usual after modal verbs, as in mogu da dođem, and
+          the infinitive is correct too. Write the future in one word when the infinitive ends in
+          -ti, pisaću but doći ću, and avoid ću da pišem. Prefer ko, šta, hleb, nedelja or sedmica,
+          voz, kafa and muzika. Da li opens yes or no questions. Greet friends with zdravo or ćao.
+        sources:
+          - izj_bs_standards2026
+          - pismenica_sr_da_present2026
+  - id: bosnian-croatian-serbian-bosnia
+    name: Bosnia and Herzegovina
+    description: Contemporary standard Bosnian in everyday conversation, in Latin letters and with
+      ijekavian forms such as mlijeko; words shared with Croatian and with Serbian are both at home
+      here.
+    review: needs_review
+    sources:
+      - izj_bs_standards2026
+    overrides:
+      integrations:
+        language_tag: bs
+        transcription: bs
+    guidance:
+      - scope: target_writing
+        text: Write standard Bosnian in Latin letters with ijekavian forms such as mlijeko, gdje and lijepo.
+          The infinitive is preferred after modal verbs, as in mogu doći, and the future is written
+          in two words, pisat ću and doći ću. Prefer ko, šta, hljeb, sedmica, voz and muzika. Kafa
+          and kahva, lako and lahko are all in use; keep to kafa and lako unless the learner writes
+          the other form. Greet friends with zdravo or ćao.
+        sources:
+          - izj_bs_standards2026
+      - scope: explanation_writing
+        text: Write standard Bosnian in Latin letters with ijekavian forms such as mlijeko, gdje and lijepo.
+          The infinitive is preferred after modal verbs, as in mogu doći, and the future is written
+          in two words, pisat ću and doći ću. Prefer ko, šta, hljeb, sedmica, voz and muzika. Kafa
+          and kahva, lako and lahko are all in use; keep to kafa and lako unless the learner writes
+          the other form. Greet friends with zdravo or ćao.
+        sources:
+          - izj_bs_standards2026
+guidance:
+  - scope: assessment
+    text: People from Bosnia, Croatia and Serbia understand one another. A word, spelling or
+      construction that is standard in one of the three, such as hleb, kruh or hljeb, mogu doći or
+      mogu da dođem, is a question of local usage and never a failure to communicate. Past forms
+      show whether a man or a woman speaks, as in kupio sam and kupila sam; do not mark either as
+      wrong unless the exchange shows who is speaking. Accept learner text in Cyrillic as writing in
+      another script.
+    sources:
+      - izj_bs_standards2026
+      - pismenica_sr_da_present2026
+conversation:
+  greeting:
+    text: zdravo
+    romanizations: {}
+  default_partner:
+    name: Ivana
+    romanizedName: null
+    age: 36
+    location: Rijeka, Croatia
+    occupation: Sews sails in a small workshop by the harbour
+    background: Grew up on the island of Cres and moved to Rijeka to learn sailmaking. Shares a flat
+      with her younger brother.
+    currentSituation: Finishing a sail for a wooden boat and looking for a used bicycle.
+    interests:
+      - rowing
+      - old maps
+    opinions:
+      - A small repair today saves a big one later.
+      - The sea is best in September.
+    interestingFacts:
+      - Knows the winds of the bay by name.
+      - Makes bags from worn-out sails.
+    favoriteBooks:
+      - Priče iz davnine — Ivana Brlić-Mažuranić
+      - The Old Man and the Sea — Ernest Hemingway
+    favoriteMovies:
+      - Tko pjeva zlo ne misli (1970)
+      - Ko to tamo peva (1980)
+    manner: Calm and observant. Speaks plainly and explains words that differ from place to place.
+    quirks:
+      - Ties knots in any piece of string she finds.
+      - Looks at the forecast twice a day.
+    vibe:
+      - ⛵
+      - 🧵
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Da.
+      - Ne.
+      - Vodu, molim.
+      - Tu sam.
+      - Vruće je.
+      - Hladno mi je.
+      - Što je ovo?
+      - Ne znam.
+    beginner:
+      - Ona je liječnica.
+      - Ova soba je mala.
+      - Imam bicikl.
+      - Ovo je moja sestra.
+      - Trebamo tri stolice.
+      - Imam malo vremena.
+      - Radim ovdje.
+      - Sada čitam.
+    intermediate:
+      - Jučer sam čitala cijelu večer.
+      - Pročitala sam tu knjigu.
+      - Sutra ću raditi.
+      - Pročitat ću to pismo sutra.
+      - Volim kuhati.
+      - Želim ići kući.
+      - Znam plivati.
+      - Moram ići.
+    advanced:
+      - Da sam znala da će sastanak toliko trajati, ranije bih otišla kući.
+      - Najviše me brine kako će ta odluka utjecati na ljude koje nitko nije pitao.
+      - Iako prijedlog zvuči dobro, isplati se prvo razmisliti o njegovim posljedicama.
+      - Radije bih da odgodimo put nego da odlučimo na brzinu.
+      - Što duže čitam izvještaj, to me manje uvjeravaju njegovi zaključci.
+      - Uspjeh projekta najviše će ovisiti o tome kako ćemo podijeliti zadatke.
+      - Nije da sam protiv te ideje, samo nisam sigurna je li ovo pravi trenutak.
+      - Kad smo shvatili što se dogodilo, već je bilo teško išta popraviti.
+    social:
+      - Bok!
+      - Dobar dan!
+      - Dobro jutro!
+      - Dobra večer!
+      - Kako si?
+      - Dobro, hvala.
+      - Kako se zoveš?
+      - Drago mi je.
+      - Hvala lijepa!
+      - Nema na čemu.
+      - Oprosti.
+      - Dobar tek!
+      - Doviđenja!
+      - Ugodan dan!
+    idiomatic:
+      - Držim ti palčeve!
+      - Na vrh jezika mi je.
+      - Ne pravi od muhe slona.
+      - Bez muke nema nauke.
+      - Bolje ikad nego nikad.
+      - Pada kiša kao iz kabla.
+      - Sve u svoje vrijeme.
+      - Tko rano rani, dvije sreće grabi.
+  varieties:
+    bosnian-croatian-serbian-serbia:
+      absolute_zero:
+        - Da.
+        - Ne.
+        - Vodu, molim.
+        - Tu sam.
+        - Vruće je.
+        - Hladno mi je.
+        - Šta je ovo?
+        - Ne znam.
+      beginner:
+        - Ona je lekarka.
+        - Ova soba je mala.
+        - Imam bicikl.
+        - Ovo je moja sestra.
+        - Trebaju nam tri stolice.
+        - Imam malo vremena.
+        - Radim ovde.
+        - Sada čitam.
+      intermediate:
+        - Juče sam čitala celo veče.
+        - Pročitala sam tu knjigu.
+        - Sutra ću raditi.
+        - Pročitaću to pismo sutra.
+        - Volim da kuvam.
+        - Želim da idem kući.
+        - Umem da plivam.
+        - Moram da idem.
+      advanced:
+        - Da sam znala da će sastanak toliko trajati, ranije bih otišla kući.
+        - Najviše me brine kako će ta odluka uticati na ljude koje niko nije pitao.
+        - Iako predlog zvuči dobro, isplati se prvo razmisliti o njegovim posledicama.
+        - Radije bih da odložimo put nego da odlučimo na brzinu.
+        - Što duže čitam izveštaj, to me manje ubeđuju njegovi zaključci.
+        - Uspeh projekta će najviše zavisiti od toga kako ćemo podeliti zadatke.
+        - Nije da sam protiv te ideje, samo nisam sigurna da li je ovo pravi trenutak.
+        - Kad smo shvatili šta se desilo, već je bilo teško išta popraviti.
+      social:
+        - Zdravo!
+        - Dobar dan!
+        - Dobro jutro!
+        - Dobro veče!
+        - Kako si?
+        - Dobro, hvala.
+        - Kako se zoveš?
+        - Drago mi je.
+        - Hvala lepo!
+        - Nema na čemu.
+        - Izvini.
+        - Prijatno!
+        - Doviđenja!
+        - Prijatan dan!
+      idiomatic:
+        - Držim ti palčeve!
+        - Na vrh jezika mi je.
+        - Ne pravi od muve slona.
+        - Bez muke nema nauke.
+        - Bolje ikad nego nikad.
+        - Pada kiša kao iz kabla.
+        - Sve u svoje vreme.
+        - Ko rano rani, dve sreće grabi.
+    bosnian-croatian-serbian-bosnia:
+      absolute_zero:
+        - Da.
+        - Ne.
+        - Vodu, molim.
+        - Tu sam.
+        - Vruće je.
+        - Hladno mi je.
+        - Šta je ovo?
+        - Ne znam.
+      beginner:
+        - Ona je ljekarka.
+        - Ova soba je mala.
+        - Imam bicikl.
+        - Ovo je moja sestra.
+        - Trebaju nam tri stolice.
+        - Imam malo vremena.
+        - Radim ovdje.
+        - Sada čitam.
+      intermediate:
+        - Jučer sam čitala cijelu večer.
+        - Pročitala sam tu knjigu.
+        - Sutra ću raditi.
+        - Pročitat ću to pismo sutra.
+        - Volim kuhati.
+        - Želim ići kući.
+        - Znam plivati.
+        - Moram ići.
+      advanced:
+        - Da sam znala da će sastanak toliko trajati, ranije bih otišla kući.
+        - Najviše me brine kako će ta odluka utjecati na ljude koje niko nije pitao.
+        - Iako prijedlog zvuči dobro, isplati se prvo razmisliti o njegovim posljedicama.
+        - Radije bih da odgodimo put nego da odlučimo na brzinu.
+        - Što duže čitam izvještaj, to me manje uvjeravaju njegovi zaključci.
+        - Uspjeh projekta najviše će ovisiti o tome kako ćemo podijeliti zadatke.
+        - Nije da sam protiv te ideje, samo nisam sigurna je li ovo pravi trenutak.
+        - Kad smo shvatili šta se dogodilo, već je bilo teško išta popraviti.
+      social:
+        - Zdravo!
+        - Dobar dan!
+        - Dobro jutro!
+        - Dobro veče!
+        - Kako si?
+        - Dobro, hvala.
+        - Kako se zoveš?
+        - Drago mi je.
+        - Hvala lijepo!
+        - Nema na čemu.
+        - Izvini.
+        - Prijatno!
+        - Doviđenja!
+        - Prijatan dan!
+      idiomatic:
+        - Držim ti palčeve!
+        - Na vrh jezika mi je.
+        - Ne pravi od muhe slona.
+        - Bez muke nema nauke.
+        - Bolje ikad nego nikad.
+        - Pada kiša kao iz kabla.
+        - Sve u svoje vrijeme.
+        - Ko rano rani, dvije sreće grabi.

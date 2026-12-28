@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-skills-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: people_places
+guidance: "Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. Ovo je moja prijateljica Ana identifies a person.
+  Prozori su otvoreni attributes a state with plural agreement, while prozori su otvoren fails to
+  form it when no other relation is expressed. Pošta je pored stanice locates a place; idem na
+  stanicu gives a destination and na stanici sam a location, so the ending carries the difference.
+  Moja sestra ima bušilicu states possession and nema bušilicu denies it. Četiri stolice but pet
+  stolica: a wrong form after a number does not erase a clear amount. Lakša od ostalih compares, and
+  lakša nego ostale does too. After Čija je ovo torba?, Anina can complete ownership contextually.
+  Both ova stolica je lakša and ova je stolica lakša are correct places for je. Local words for the
+  same thing, such as ljekarna and apoteka, establish the same relation. A copied noun list
+  establishes none of these relations. Recover referents from the exchange."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: Kolegica, ljekarna, trgovina and kolodvor are the local words. Both orders, ova stolica je
+      lakša and ova je stolica lakša, are in use.
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: Koleginica, apoteka, prodavnica and železnička stanica are the local words. Je after the whole
+      phrase, as in ova stolica je lakša, is the usual order.
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: Kolegica, apoteka, prodavnica and željeznička stanica are the local words, and many things
+      have two names, one shared with Croatian and one with Serbian.
+    provenance: *a1

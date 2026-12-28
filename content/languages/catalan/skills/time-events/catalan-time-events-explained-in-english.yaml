@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-english-2026-12-27
+language: catalan
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: "In the workshop somebody asks what you are doing. `Estic` with a form in `-ant` shows
+      that it is going on right now. Catalan needs it less often than English: the simple present is
+      also right for now."
+    examples:
+      - text: Estic endreçant les eines.
+        meaning: “I’m putting the tools in order.” `Estic` is I am, from `estar`. `Endreçant` comes from
+          `endreçar`, tidy up; before `a` the letter `ç` keeps the s sound. `Les eines` is the
+          tools.
+        note: >-
+          **Compare.** `Endreço les eines cada vespre` speaks of a habit: every evening. `Ara
+          endreço les eines` says nearly the same as the long form.
+
+
+          **Try it.** Say that we are putting the tools in order. Answer: `Estem endreçant les
+          eines`. `Estic` becomes `estem`; the form in `-ant` stays.
+  - subskill_id: past_events
+    explanation: "You tell somebody what you bought yesterday. Catalan builds this past in a way of its
+      own: `vaig`, which looks like I go, and the infinitive. It has nothing to do with going and
+      speaks of something that is over."
+    examples:
+      - text: Ahir vaig comprar dos pinzells.
+        meaning: "“Yesterday I bought two brushes.” `Ahir` is yesterday. `Vaig comprar` is I bought: `vaig`
+          shows the person, and `comprar` stays as it is. `Dos pinzells` is two brushes."
+        note: >-
+          **Adapt it.** `Vam comprar dos pinzells` is we bought. For something from today people say
+          `he comprat`: `Avui he comprat dos pinzells`.
+
+
+          **Try it.** Say that you bought one brush yesterday with `un pinzell`. Answer: `Ahir vaig
+          comprar un pinzell`. The verb stays.
+  - subskill_id: future_events
+    explanation: The timetable says when the course is tomorrow. For a fixed plan Catalan uses the
+      present, and the day tells that it is still to come. There is a future form too; it is good
+      for a forecast or a promise.
+    examples:
+      - text: Demà el curs comença a les nou.
+        meaning: “Tomorrow the course starts at nine.” `Demà` is tomorrow. `El curs comença` is the course
+          starts, and `a les nou` at nine. Nothing in the verb itself marks the future.
+        note: >-
+          **Compare.** `Demà el curs començarà a les nou` has the future form. Going to is no future
+          in Catalan: `el curs va començar` means that it started.
+
+
+          **Try it.** Say that the course starts at ten tomorrow. Answer: `Demà el curs comença a
+          les deu`. Only the hour changes.
+  - subskill_id: duration_frequency
+    explanation: "Somebody asks how long you have worked here. You still do, so Catalan uses the
+      present. The length of time comes first with `fa`: word for word it makes six months that I
+      work here."
+    examples:
+      - text: Fa sis mesos que treballo aquí.
+        meaning: “I’ve been working here for six months.” `Fa sis mesos` measures the time up to now. `Que`
+          joins it to the rest. `Treballo` is I work, in the present, and `aquí` is here.
+        note: >-
+          **Compare.** `Hi vaig treballar sis mesos` speaks of six months that are over. `Treballo
+          aquí els divendres` tells how often: on Fridays, every week.
+
+
+          **Try it.** Say that you have been working here for two years with `dos anys`. Answer: `Fa
+          dos anys que treballo aquí`. The verb stays in the present.
+  - subskill_id: event_sequence
+    explanation: You prepare a meal together, and the order matters. `Primer` names the first step and
+      `després` the next one. Both verbs have the ending for we, so everybody is included.
+    examples:
+      - text: Primer netegem la taula i després posem els plats.
+        meaning: "“First we clean the table, and then we put out the plates.” `Netegem` is we clean, from
+          `netejar`: before `e` the letter `j` becomes `g`. `La taula` is the table. `Posem` is we
+          put, and `els plats` is the plates."
+        note: >-
+          **Compare.** `Primer posem els plats i després netegem la taula` turns the order round.
+          `Així que` would give a result; `després` only says what comes later.
+
+
+          **Try it.** After cleaning the table put out the glasses with `els gots`. Answer: `Primer
+          netegem la taula i després posem els gots`. Only the last thing changes.
+  - subskill_id: event_phase
+    explanation: Somebody asks how far you are with the painting. Finished and still busy are two
+      different answers. `He acabat de` with an infinitive says that the work is done. `Encara`,
+      still, and the form in `-ant` say that it goes on.
+    examples:
+      - text: He acabat de pintar la porta.
+        meaning: “I’ve finished painting the door.” `He acabat` is I have finished, and `de pintar` names
+          the work. `La porta` is the door.
+        note: >-
+          **Compare.** `Acabo de pintar la porta` means I have just painted the door, a moment ago.
+          `He parat de pintar` only says that you stopped.
+
+
+          **Try it.** Say that you have finished painting the window with `la finestra`. Answer: `He
+          acabat de pintar la finestra`. `He acabat de` stays.
+      - text: Encara estic pintant la porta.
+        meaning: “I’m still painting the door.” `Encara` is still. `Estic pintant` shows the work going on.
+          The door is not done yet.
+        note: >-
+          **Adapt it.** `Encara estem pintant la porta` says that we are still at it.
+
+
+          **Try it.** Say that she is still painting the door with `ella`. Answer: `Ella encara està
+          pintant la porta`. `Estic` becomes `està`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

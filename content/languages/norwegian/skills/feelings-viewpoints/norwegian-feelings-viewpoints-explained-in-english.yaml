@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: norwegian-teaching-english-2026-12-27
+language: norwegian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: Thinking about a drawing course, you may want to describe your own wish to attend.
+      `Vil` says what somebody wants to do, and the next verb follows in its basic form without `å`.
+      The wish does not show that you have enrolled.
+    examples:
+      - text: Jeg vil gå på tegnekurs.
+        meaning: "“I want to take a drawing course.” `Jeg vil` gives the speaker’s wish. `Gå på kurs`,
+          literally go on course, is how Norwegian says take a course, with no word for a.
+          `Tegnekurs` is one word: `tegne`, draw, and `kurs`."
+        note: >-
+          **Compare.** `Jeg har lyst til å gå på tegnekurs` says more softly that you feel like it.
+          `Jeg har meldt meg på` says that you have enrolled, which the original does not claim.
+
+
+          **Try it.** Say you want to take a photography course with `fotokurs`. Answer: `Jeg vil gå
+          på fotokurs`. Replace the course and keep `vil gå på`.
+  - subskill_id: preferences
+    explanation: Two ways to make a journey may both be possible, but you may prefer one. Norwegian adds
+      `heller`, rather, after `vil`. `Gjerne` says that you like doing something, `heller` that you
+      like it more, and `enn` names the other option.
+    examples:
+      - text: Jeg vil heller gå enn å ta bussen.
+        meaning: “I would rather walk than take the bus.” `Jeg vil heller` is I would rather. `Gå` means
+          walk as well as go. `Enn` means than, and `å ta bussen` is to take the bus.
+        note: >-
+          **Compare.** `Jeg liker å gå` says that you like walking, without comparing it. `Jeg vil
+          helst gå` makes walking the favourite of all.
+
+
+          **Try it.** Prefer reading to watching television, using `lese` and `se på tv`. Answer:
+          `Jeg vil heller lese enn å se på tv`. Replace both activities and keep the frame.
+  - subskill_id: emotions
+    explanation: After finishing a project, you may want to express how its result makes you feel.
+      `Være` with `glad` names happiness, and `for` introduces what you are happy about. The
+      describing word changes with the number of people.
+    examples:
+      - text: Jeg er glad for resultatet.
+        meaning: “I am happy about the result.” `Jeg er` refers to the speaker; the verb is `er` for
+          everybody. `Glad` names the feeling, and `for resultatet` says what it is about.
+          `Resultatet` is the result, with the ending `-et`.
+        note: >-
+          **Adapt it.** `Vi er glade for resultatet` changes the people to we: `er` stays, and
+          `glad` becomes `glade`. `Jeg er lei meg` expresses sadness instead.
+
+
+          **Try it.** Say she is happy about the result. Answer: `Hun er glad for resultatet`. One
+          person, so `glad` keeps its short form.
+  - subskill_id: opinions
+    explanation: "When discussing a project’s price, you can make clear that the judgment is yours. `Jeg
+      synes` introduces a personal opinion. Norwegian keeps two verbs apart here: `synes` for what
+      you have an opinion about, and `tror` for what you only guess."
+    examples:
+      - text: Jeg synes prosjektet er for dyrt.
+        meaning: “I think the project is too expensive.” `Jeg synes` marks the opinion as yours; no word for
+          that is needed after it. `Prosjektet` is an `et` word, so `dyr` becomes `dyrt`. `For dyrt`
+          means too expensive.
+        note: >-
+          **Compare.** `Prosjektet koster tusen kroner` reports a price without judging it. `Jeg
+          tror det er dyrt` is a guess about something you do not know for sure.
+
+
+          **Try it.** Give your opinion that the course is too long with `kurset` and `lang`.
+          Answer: `Jeg synes kurset er for langt`. `Kurs` is an `et` word, so `lang` becomes
+          `langt`.
+  - subskill_id: agreement_disagreement
+    explanation: When someone recommends a route, you may disagree and give a reason. `Være enig` means
+      be in agreement; `enig` is a describing word, so it goes with `er`. `Ikke` after the verb
+      turns it into disagreement.
+    examples:
+      - text: Jeg er ikke enig, veien er for lang.
+        meaning: “I do not agree, the road is too long.” `Jeg er enig` is I agree, and `ikke` after `er`
+          rejects that. `Veien` is the road, and `for lang` means too long.
+        note: >-
+          **Adapt it.** `Jeg er enig med deg` means I agree with you. `Vi er enige` means that we
+          agree: the ending `-e` marks several people. `Jeg skjønner` only says that you understand.
+
+
+          **Try it.** Disagree because the road is too steep with `bratt`. Answer: `Jeg er ikke
+          enig, veien er for bratt`. Keep the disagreement and change its reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Norwegian teaching with original examples and practice, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+    - ntnu_no_future2026
+    - ntnu_no_perfect_adjectives2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

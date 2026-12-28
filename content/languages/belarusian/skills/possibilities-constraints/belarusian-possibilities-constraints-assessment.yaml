@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: belarusian-skills-2026-12-27
+language: belarusian
+skill_id: possibilities_constraints
+guidance: Look for ability, permission, obligation, possible outcomes and certainty or doubt. Я ўмею
+  рамантаваць веласіпеды expresses a learned skill, and я магу адрамантаваць веласіпед that it works
+  out in this case. Магу for a skill is understood and less exact. Можна пакінуць тут сумку? asks
+  the responsible person for permission. Нам трэба паказаць білеты states a requirement with the
+  person in the dative, and мы трэба паказаць fails as that construction. Не трэба with an
+  imperfective verb says that something is not needed, and нельга that it is not allowed. Магчыма,
+  крама яшчэ адчынена marks a guess. Я не ведаю, ці адчынена крама sets a limit to knowledge. A
+  plain assertion shows no confidence of its own. Можаш адчыніць дзверы? is usually a request and
+  need not show the other person's ability. Можна after a clear question about permission completes
+  it, and a copied можна without a recoverable matter is not enough. Ў in place of у after a
+  consonant is a matter of spelling.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - mayo_be_grammar2026
+    - tsbm_be_ci2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

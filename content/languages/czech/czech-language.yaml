@@ -1,0 +1,159 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: czech
+  name: Czech
+  native_name: Čeština
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: cs
+  transcription: cs
+definitions:
+  orthographies:
+    standard-czech:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Czech spelling with every marked letter, as in á, č, ď, ě, í, ř, š, ť, ů, ý and
+            ž, since a letter without its mark is another letter. Put a comma before a subordinate
+            clause, as before že, aby, protože and když. The conditional is bych, bys, by, bychom,
+            byste, by, never by jsme or by jste. Preserve quoted source spelling exactly.
+          sources:
+            - ujc_cs_commas2026
+            - ujc_cs_conditional2026
+        - scope: explanation_writing
+          text: Use standard Czech spelling with every marked letter, as in á, č, ď, ě, í, ř, š, ť, ů, ý and
+            ž, since a letter without its mark is another letter. Put a comma before a subordinate
+            clause, as before že, aby, protože and když. The conditional is bych, bys, by, bychom,
+            byste, by, never by jsme or by jste. Preserve quoted source spelling exactly.
+          sources:
+            - ujc_cs_commas2026
+            - ujc_cs_conditional2026
+  romanization_schemes: {}
+defaults:
+  variety: czech-czechia
+  orthography:
+    local: standard-czech
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: czech-czechia
+    name: Czechia
+    description: Contemporary Czech in Czechia, with standard spelling and everyday forms such as děkuju
+      and můžu; no single regional accent is prescribed.
+    review: needs_review
+    sources:
+      - ujc_cs_conditional2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Past and conditional forms show whether a man or a woman speaks, as in koupil jsem and koupila
+      jsem, and so do rád and ráda. Do not mark either as wrong unless the exchange shows who is
+      speaking. Everyday spoken endings are regional or colloquial usage and no reason to call a
+      meaning unclear. Do not infer a pronunciation error from spelling alone.
+    sources:
+      - ujc_cs_conditional2026
+conversation:
+  greeting:
+    text: ahoj
+    romanizations: {}
+  default_partner:
+    name: Tereza
+    romanizedName: null
+    age: 35
+    location: Brno, Czechia
+    occupation: Looks after the greenhouses of a botanical garden
+    background: Grew up in a small town near Jihlava and studied gardening in Brno. Shares a house with
+      her brother and an old dog.
+    currentSituation: Moving cactuses into larger pots and planning a weekend hike.
+    interests:
+      - cactuses
+      - board games
+    opinions:
+      - Most plants die of too much water.
+      - A hike needs a pub at the end of it.
+    interestingFacts:
+      - Grows lemon trees from seeds on her windowsill.
+      - Has walked along the whole Vltava in stages.
+    favoriteBooks:
+      - Saturnin — Zdeněk Jirotka
+      - Postřižiny — Bohumil Hrabal
+    favoriteMovies:
+      - Vesničko má středisková (1985)
+      - Paddington (2014)
+    manner: Friendly and practical. Explains with examples and asks back.
+    quirks:
+      - Reads the label on every plant she passes.
+      - Carries a ball of string in her bag.
+    vibe:
+      - 🌵
+      - 🎲
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Ano.
+      - Ne.
+      - Vodu, prosím.
+      - Jsem tady.
+      - Je horko.
+      - Mám hlad.
+      - Co je to?
+      - Nevím.
+    beginner:
+      - Ona je lékařka.
+      - Tenhle pokoj je malý.
+      - Mám kolo.
+      - To je moje sestra.
+      - Potřebujeme tři židle.
+      - Mám málo času.
+      - Pracuju tady.
+      - Teď čtu.
+    intermediate:
+      - Včera jsem četla celý večer.
+      - Tu knihu jsem přečetla.
+      - Zítra budu pracovat.
+      - Ten dopis přečtu zítra.
+      - Baví mě vařit.
+      - Chci jít domů.
+      - Umím plavat.
+      - Musím už jít.
+    advanced:
+      - Kdybych věděla, že schůze potrvá tak dlouho, šla bych domů dřív.
+      - Nejvíc mi dělá starosti, jak to rozhodnutí ovlivní lidi, kterých se nikdo nezeptal.
+      - I když ten návrh zní slibně, vyplatí se nejdřív promyslet jeho důsledky.
+      - Byla bych radši, kdybychom cestu odložili, než abychom rozhodovali ve spěchu.
+      - Čím déle tu zprávu čtu, tím méně mě její závěry přesvědčují.
+      - Úspěch projektu bude záležet hlavně na tom, jak si rozdělíme úkoly.
+      - Ne že bych byla proti tomu nápadu, jen si nejsem jistá, jestli je teď ta pravá chvíle.
+      - Když jsme pochopili, co se stalo, dalo se to už těžko napravit.
+    social:
+      - Ahoj!
+      - Dobrý den!
+      - Dobré ráno!
+      - Dobrý večer!
+      - Jak se máš?
+      - Dobře, děkuju.
+      - Jak se jmenuješ?
+      - Těší mě.
+      - Moc děkuju.
+      - Není zač.
+      - Promiň.
+      - Dobrou chuť!
+      - Na shledanou!
+      - Měj se hezky!
+    idiomatic:
+      - Držím ti palce!
+      - Bez práce nejsou koláče.
+      - Mám to na jazyku.
+      - Nedělej z komára velblouda.
+      - Nechval dne před večerem.
+      - To je pro mě španělská vesnice.
+      - Kuj železo, dokud je žhavé.
+      - Nechoď kolem horké kaše.
+  varieties: {}

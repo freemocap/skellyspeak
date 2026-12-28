@@ -69,3 +69,11 @@ describe('a line with a word missing', () => {
     expect([hasGap('Me llamo …'), hasGap('Gracias')]).toEqual([true, false])
   })
 })
+
+it('asks for a thing in the form that the language asks in, and hands it over in the usual one', () => {
+  const said = (language: string, variety: string) => [asking, offering].map(say => say(worldCatalog.phrasebook, language, variety, 'brass-watering-can')!.text)
+  expect(said('polish', 'polish-poland')).toEqual(['Poproszę konewkę', 'Konewka dla ciebie'])
+  expect(said('german', 'german-germany')).toEqual(['Ich möchte eine Gießkanne', 'Eine Gießkanne für dich'])
+  // Serbian has another word for it, in both forms.
+  expect(said('bosnian-croatian-serbian', 'bosnian-croatian-serbian-serbia')).toEqual(['Može kantu za zalivanje', 'Kanta za zalivanje za tebe'])
+})

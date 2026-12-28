@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: galician-skills-2026-12-27
+language: galician
+skill_id: reasons_connections
+guidance: "Assess reasons, results, conditions, contrast and support for a claim. Collo o autobús
+  porque chove gives a reason; porque copied from a list gives none. Por que in two words asks why
+  and states no reason. Como chove, collo o autobús puts the reason first. A ponte está pechada, así
+  que imos por outro camiño gives a consequence and not just what comes next. Se chove mañá, adiamos
+  o paseo sets an open condition; se chover mañá, with the future subjunctive, is rare and correct,
+  and after se a second half in the present or the future is possible. O camiño é máis curto, pero é
+  moi empinado contrasts two facts. Este obradoiro é de confianza: sempre rematan o traballo a tempo
+  supports a judgement with experience and does not prove it beyond doubt. After Por que colles o
+  autobús?, Chove can give the reason in context. Distinguish se as whether in non sei se from se as
+  if. A connector between unrelated statements is not a successful connection; look at the
+  relationship that is conveyed."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - rag_gl_porque2026
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

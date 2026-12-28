@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-skills-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: managing_conversation
+guidance: Look for opening or closing contact, receipt or understanding, clarification,
+  reformulation, repair of an interpretation and management of turns or topics. Vidimo se sutra can
+  close an encounter while pointing to the next; quoting zdravo as vocabulary greets nobody. Zdravo,
+  bok and ćao open and close informal contact, so their role depends on where they stand. Sada mi je
+  jasna razlika registers understanding after an explanation without endorsing its claim. Kako
+  misliš privremeno? asks for the meaning of a preceding word; a new factual question is not
+  automatically clarification. Znači, prvo potvrda, pa onda rezervacija reformulates an identifiable
+  earlier requirement; znači alone restates nothing and is often only a filler. Mislila sam na
+  dvorište, ne na garažu corrects the interpretation received; men say mislio sam. Mogu li nešto
+  dodati o radionici? can ask for the floor without testing ability. Da, aha, dobro and jasno after
+  an explanation can acknowledge contextually, and dobro also answers how somebody is. Resolve the
+  antecedent; use unclear only when the evidence fails to establish correct group use, not merely
+  because a marker has several possible functions.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+    - pismenica_sr_da_present2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: Bok opens and closes contact among friends here. Razumijem and drugim riječima are the local
+      forms.
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: Zdravo and ćao open and close contact among friends here. Razumem and drugim rečima are the
+      local forms, and moram da idem is the usual way to announce leaving.
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: Zdravo and ćao open and close contact among friends here. Razumijem and drugim riječima are
+      the local forms.
+    provenance: *a1

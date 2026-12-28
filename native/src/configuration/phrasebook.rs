@@ -66,6 +66,8 @@ pub struct PhrasebookVariety {
     #[serde(default)]
     pub goods: BTreeMap<String, PhrasebookLine>,
     #[serde(default)]
+    pub asked: BTreeMap<String, PhrasebookLine>,
+    #[serde(default)]
     pub things: BTreeMap<String, PhrasebookLine>,
     #[serde(default)]
     pub openers: BTreeMap<String, PhrasebookLine>,
@@ -82,6 +84,9 @@ pub struct PhrasebookLanguage {
     pub address: Option<String>,
     pub lines: BTreeMap<String, PhrasebookLine>,
     pub goods: BTreeMap<String, PhrasebookLine>,
+    /// The goods whose name changes where somebody asks for them, as in “Poproszę konewkę”.
+    #[serde(default)]
+    pub asked: BTreeMap<String, PhrasebookLine>,
     pub things: BTreeMap<String, PhrasebookLine>,
     pub openers: BTreeMap<String, PhrasebookLine>,
     /// Only what a variety says differently.
@@ -407,6 +412,20 @@ impl Phrasebook {
                     own.map(|own| &own.goods),
                     romanized,
                 )?;
+                let mut asked = spoken.asked.iter();
+                let mut own_asked = own.iter().flat_map(|own| &own.asked);
+                let wrong = |(item, line): &(&String, &PhrasebookLine)| {
+                    !items.contains(item.as_str())
+                        || line.text.trim().is_empty()
+                        || line.romanized.is_some() != romanized
+                };
+                if let Some((item, _)) = asked.find(wrong).or_else(|| own_asked.find(wrong)) {
+                    return Err(error(
+                        format!("{path}.asked.{item} ({})", variety.id),
+                        "invalid_asked",
+                        "Only goods are asked for, each with its text, romanized like the others.",
+                    ));
+                }
                 complete(
                     &format!("{path}.things ({})", variety.id),
                     &things,

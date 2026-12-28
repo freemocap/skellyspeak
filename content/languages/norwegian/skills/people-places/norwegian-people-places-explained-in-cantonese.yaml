@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: norwegian-teaching-cantonese-2026-12-27
+language: norwegian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹同事，可以講佢係邊個，同你有咩關係。挪威文就用 `dette er`。「我嘅」通常擺喺個名詞後面，而個名詞要加返表示 the 嘅字尾。
+    examples:
+      - text: Dette er kollegaen min, Sara.
+        meaning: 意思係「呢位係我同事 Sara」。`Dette er` 用嚟介紹。`Kollegaen min` 逐個字係「嗰個同事我嘅」，跟住講名。`Kollega` 男女都用得。
+        note: >-
+          **改一改。** `Dette er kollegaene mine` 介紹幾位同事；`huset mitt` 係我間屋，`hus` 係 `et` 類名詞。`Min
+          kollega` 都啱，不過強調「我嘅」。
+
+
+          **試吓。** 用 `naboen` 介紹鄰居 Anna。答案：`Dette er naboen min, Anna`。換關係同名。
+  - subskill_id: qualities_states
+    explanation: 出門口之前，可能要知啲窗開唔開住。`er` 後面嘅形容詞跟住件嘢變：`en` 同 `ei` 類名詞唔加字尾，`et` 類加 `-t`，多過一件就加 `-e`。
+    examples:
+      - text: Vinduene er åpne.
+        meaning: 意思係「啲窗開住」。`Vinduene` 係複數嘅「啲窗」。一件定多件都用 `er`。`Åpne` 以 `-e` 結尾，因為有幾隻窗。
+        note: >-
+          **比較。** `Vinduet er åpent` 講一隻窗，係 `et` 類。`Døra er åpen` 講一道門，係 `ei` 類。`Vinduene er lukket`
+          講相反嘅狀態。
+
+
+          **試吓。** 用 `dørene` 講啲門開住。答案：`Dørene er åpne`。多過一件，所以字尾係 `-e`。
+  - subskill_id: location_movement
+    explanation: 搵藥房要有個搵得到嘅地標。挪威文講建築物同地方 `ligger`，即係「瞓」喺某處。`ved siden av` 講藥房喺車站隔籬。
+    examples:
+      - text: Apoteket ligger ved siden av stasjonen.
+        meaning: 意思係「藥房喺車站隔籬」。`Apoteket` 係要搵嘅地方；`ligger` 講位置，英文呢度用 is。`Ved siden av stasjonen` 提供地標。
+        note: >-
+          **比較。** `Jeg går til stasjonen` 講行去車站，`til` 係去。`Jeg er på stasjonen` 係人已經喺車站。
+
+
+          **試吓。** 用 `museet` 講藥房喺博物館隔籬。答案：`Apoteket ligger ved siden av museet`。保留 `ved siden
+          av`，換地標。
+  - subskill_id: possession_relations
+    explanation: 想借嘢，講出邊個有就幫到手。呢句先講家人，再講佢有乜。`har` 對邊個都一樣：我有、你有、佢有。
+    examples:
+      - text: Søsteren min har en symaskin.
+        meaning: 意思係「我家姐或者妹妹有部衣車」。`Søsteren min` 逐個字係「個姊妹我嘅」。`Har` 係有，`en symaskin` 係一個字：`sy`（車衫）加
+          `maskin`（機器）。
+        note: >-
+          **比較。** `Symaskinen til søsteren min` 係我姊妹嘅衣車，`til` 即係「嘅」。亦可以加 s，唔使撇號，聽落似書面語：`min søsters
+          symaskin`。
+
+
+          **試吓。** 用 `broren min` 講你兄弟有部衣車。答案：`Broren min har en symaskin`。換咗人，其他唔變。
+  - subskill_id: quantity_comparison
+    explanation: 揀傢俬，可能要數有幾多件，再比較輕重。數字講數量。形容詞加 `-ere` 就係比較，`enn` 引出同乜嘢比。
+    examples:
+      - text: Vi har fire stoler. Denne stolen er lettere enn de andre.
+        meaning: 意思係「我哋有四張凳。呢張輕過其他」。`Fire stoler` 講數量。`Denne stolen` 係呢張凳，前面有 `denne`，後面仲有字尾 `-en`。`Lettere`
+          係輕啲，`enn de andre` 係比其他。
+        note: |-
+          **比較。** `Den store stolen` 係嗰張大凳：一有形容詞，挪威文就講兩次 the，前面一次，字尾一次。`Lettest` 係最輕。
+
+          **試吓。** 用 `billig` 講呢張凳平過其他。答案：`Denne stolen er billigere enn de andre`。加 `-ere`，保留 `enn`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Norwegian teaching in Cantonese with original examples and practice,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_nouns2026
+    - ntnu_no_perfect_adjectives2026
+    - sprakradet_no_gender2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

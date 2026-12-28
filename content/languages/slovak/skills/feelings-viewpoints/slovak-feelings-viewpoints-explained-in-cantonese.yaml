@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-cantonese-2026-12-27
+language: slovak
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 你見到一個畫畫班，想參加。`chcem` 後面加動詞原形，講你自己想做乜。細詞 `sa` 屬於 `prihlásiť`，但係放喺句子第二位。
+    examples:
+      - text: Chcem sa prihlásiť na kurz kreslenia.
+        meaning: 意思係「我想報名參加畫畫班」。`Chcem` 係我想，`prihlásiť sa` 係報名。`Sa` 移咗去 `chcem` 後面。`Na kurz`
+          講報邊樣，`kreslenia` 講學乜：畫畫。
+        note: >-
+          **比較。** 男士講 `Chcel by som sa prihlásiť`，女士講 `Chcela by som sa
+          prihlásiť`，願望就婉轉啲。`Prihlásila som sa` 係女士話已經報咗名。
+
+
+          **試吓。** 講你想報攝影班 `kurz fotografovania`。答案：`Chcem sa prihlásiť na kurz
+          fotografovania`。只係換課程。
+  - subskill_id: preferences
+    explanation: 去一個地方有兩個方法，你鍾意其中一個多啲。`radšej` 係寧願，講你揀邊樣，`ako` 係比起，引出另一個可能。`ísť` 行路同搭車都用得，所以只講一次。
+    examples:
+      - text: Radšej pôjdem pešo ako autobusom.
+        meaning: 意思係「我寧願行路，唔搭巴士」。`Radšej` 係寧願，`pôjdem` 係我會去，`pešo` 係行路。`Autobusom` 係搭巴士：詞尾 `-om` 就表示用咩交通工具。
+        note: >-
+          **比較。** `Rád chodím pešo` 係男士話鍾意行路，女士講 `Rada chodím pešo`；冇第二個選擇。`Radšej čaj ako kávu`
+          比較兩樣嘢。
+
+
+          **試吓。** 你寧願搭火車，唔揸車：`vlakom`、`autom`。答案：`Radšej pôjdem vlakom ako autom`。兩種交通工具都用詞尾 `-om`。
+  - subskill_id: emotions
+    explanation: 你完成咗一個項目，對結果好開心。斯洛伐克文話你「有開心」：`mám radosť`。`z` 引出開心由邊度嚟。男女都用同一句。
+    examples:
+      - text: Mám radosť z výsledku.
+        meaning: 意思係「我對個結果好開心」。`Mám` 係我有，`radosť` 係開心。`Z výsledku` 係由個結果嚟；`výsledok` 喺 `z` 後面變成 `výsledku`。
+        note: >-
+          **比較。** `Som spokojná s výsledkom` 係女士話滿意個結果，男士講 `spokojný`。`Je mi smutno`
+          係我好難過，逐個字係「對我嚟講係難過」。
+
+
+          **試吓。** 講我哋對個結果開心。答案：`Máme radosť z výsledku`。只係換動詞。
+  - subskill_id: opinions
+    explanation: 講到項目嘅價錢，可以講明判斷係你自己嘅。`podľa mňa` 係依我睇，動詞緊跟喺後面。之後係你嘅評價，唔係中性報價。
+    examples:
+      - text: Podľa mňa je ten projekt príliš drahý.
+        meaning: 意思係「依我睇，呢個項目太貴」。`Podľa mňa` 係依我睇，`ten projekt` 係呢個項目，`príliš drahý` 係太貴。`Veľmi drahý`
+          就只係好貴。
+        note: >-
+          **比較。** `Projekt stojí sto eur` 報一個價錢，冇判斷貴唔貴。`Podľa nás` 講我哋嘅意見，`Čo si myslíš ty?` 問你嘅意見。
+
+
+          **試吓。** 用 `ten kurz` 講依你睇呢個課程太貴。答案：`Podľa mňa je ten kurz príliš drahý`。開頭保留，換主語。
+  - subskill_id: agreement_disagreement
+    explanation: 有人推薦一條路線，你有第二個睇法。`súhlasím` 係我同意，前面加 `ne-` 就相反。之後加一個短原因，對方會明白多啲。
+    examples:
+      - text: "Nesúhlasím: tá trasa je príliš dlhá."
+        meaning: 意思係「我唔同意：呢條路線太長」。`Nesúhlasím` 係一個字，講唔同意。`Tá trasa` 係呢條路線，`príliš dlhá` 係太長。`Dlhá` 以 `-á`
+          收尾，因為 `trasa` 係陰性。
+        note: >-
+          **比較。** `Súhlasím s tebou` 係同意你。`Rozumiem` 只係話明白，未到同意。
+
+
+          **試吓。** 因為路線太斜 `strmá` 而唔同意。答案：`Nesúhlasím: tá trasa je príliš strmá`。原因換咗，仍然用陰性詞尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_verbs2026
+    - slovake_sk_adjectives2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

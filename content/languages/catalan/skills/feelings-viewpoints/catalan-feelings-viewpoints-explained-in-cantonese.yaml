@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-cantonese-2026-12-27
+language: catalan
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 你諗緊畫班。`Vull` 講你想要乜；想嘅人同做嘅人係同一個，所以活動用不定式跟喺後面。想，仲未係已經報名。
+    examples:
+      - text: Vull fer un curs de dibuix.
+        meaning: 意思係「我想上一個畫畫課程」。`Vull` 係我想，來自 `voler`。`Fer` 係做，上課程都用呢個動詞。`Un curs de dibuix` 入面，`de`
+          將兩個名詞連埋。
+        note: |-
+          **比較。** `M’agradaria fer un curs` 婉轉啲。`M’he apuntat al curs` 就係已經報咗名。
+
+          **試吓。** 用 `fotografia` 講想上攝影班。答案：`Vull fer un curs de fotografia`。只換最後一個字。
+  - subskill_id: preferences
+    explanation: 你可以行路或者搭巴士，其中一樣較啱你。加泰隆尼亞文有自己嘅講法：`m’estimo més`，逐字係「我更加愛」。`Que` 係「過」，引出另一樣。
+    examples:
+      - text: M’estimo més caminar que agafar l’autobús.
+        meaning: 意思係「我寧願行路，都唔搭巴士」。`M’estimo més` 係我寧願。`Caminar` 係行路，`agafar l’autobús` 係搭巴士。兩個活動都用不定式。
+        note: >-
+          **比較。** `Prefereixo caminar` 意思一樣，個字似英文啲。`M’agrada caminar` 只係講鍾意行路。
+
+
+          **試吓。** 用 `llegir` 同 `mirar la tele` 講寧願睇書，唔睇電視。答案：`M’estimo més llegir que mirar la
+          tele`。句式唔變。
+  - subskill_id: emotions
+    explanation: 做完嘢，結果好好。`Estar` 加講感受嘅字，就係講你而家點。嗰個字要跟講嘢嘅人：男人講 `content`，女人講 `contenta`。
+    examples:
+      - text: Estic molt content del resultat.
+        meaning: 意思係「我對個結果好滿意」。`Estic` 係我而家（嘅狀態）。`Molt` 係好。`Content` 係滿意，由男人講。`Del` 由 `de` 同 `el`
+          合成，`resultat` 係結果。
+        note: >-
+          **改一改。** `Estem molt contents del resultat` 係代表幾個人講。難過嗰陣，男人講 `estic trist`，女人講 `estic
+          trista`。
+
+
+          **試吓。** 用 `el curs`，以女人身份講你對個課程好滿意。答案：`Estic molt contenta del curs`。詞尾同件嘢都要換。
+  - subskill_id: opinions
+    explanation: 講價錢嗰陣，可以講明係你自己嘅睇法。日常會講 `trobo que`，逐字係「我發現」。後面跟成句講你意見嘅句子。
+    examples:
+      - text: Trobo que aquest curs és massa car.
+        meaning: 意思係「我覺得呢個課程太貴」。`Trobo` 係我覺得。`Que` 一定要講，唔可以省略。`Aquest curs` 係呢個課程，`és` 係「係」。`Massa car`
+          係太貴；`massa` 邊度都唔會變。
+        note: >-
+          **比較。** `El curs costa cent euros` 只係報價。`Crec que` 同正式啲嘅 `al meu entendre` 都可以引出意見。
+
+
+          **試吓。** 用 `aquest taller` 同 `petit` 講呢間工作坊太細。答案：`Trobo que aquest taller és massa
+          petit`。開頭保持一樣。
+  - subskill_id: agreement_disagreement
+    explanation: 有人推薦一條路，你有唔同睇法。`Hi estic d’acord` 係我同意呢點：細字 `hi` 代表啱啱講過嘅嘢。前面加 `no` 就係唔同意。加個簡短原因，答案就有用。
+    examples:
+      - text: "No hi estic d’acord: el camí és massa llarg."
+        meaning: 意思係「我唔同意：條路太長」。`No hi estic d’acord` 否定個睇法；`d’acord` 邊個講都唔會變。`El camí` 係條路，`massa llarg`
+          係太長。
+        note: >-
+          **改一改。** `Estic d’acord amb tu` 係同意對方；唔使 `hi`，因為 `amb tu` 已經講咗同邊個。`T’entenc` 只係話你明白。
+
+
+          **試吓。** 用 `costerut` 講因為條路太斜所以唔同意。答案：`No hi estic d’acord: el camí és massa
+          costerut`。只換原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching in Cantonese with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_pronouns2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

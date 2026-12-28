@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-cantonese-2026-12-27
+language: hungarian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 想去上課，就要知道幾時開始。`Hány órakor` 係幾點。匈牙利文嘅疑問詞擺喺動詞前面，唔使再加其他字就係問句。
+    examples:
+      - text: Hány órakor kezdődik holnap a tanfolyam?
+        meaning: 意思係「聽日個課程幾點開始？」`Hány` 係幾多，`órakor` 係喺嗰個鐘點。`Kezdődik` 係開始，`holnap` 係聽日，`a tanfolyam` 係個課程。
+        note: |-
+          **比較。** `Hol lesz a tanfolyam?` 問喺邊度。`Mikor kezdődik a tanfolyam?` 問幾時，所以亦可以答日期。
+
+          **試吓。** 用 `a megbeszélés` 問會議幾點開始。答案：`Hány órakor kezdődik a megbeszélés?`。動詞緊接住疑問詞。
+  - subskill_id: answering_information
+    explanation: 人哋問時間，答一個字就完整。詞尾 `-kor` 即係「喺幾點」。好少詞尾好似佢咁，跟邊個字都一樣。
+    examples:
+      - text: Kilenckor.
+        meaning: 意思係「九點」。`Kilenc` 係九，`-kor` 係喺嗰個鐘點。問完 `Hány órakor kezdődik a tanfolyam?`，大家都知九點開始嘅係乜。
+        note: |-
+          **改一改。** `Tízkor` 係十點。半點要小心：`fél tízkor` 係九點半，因為匈牙利文係數去緊十點嘅一半。
+
+          **試吓。** 同一條問題，用 `egy` 答一點。答案：`Egykor`。詞尾唔變。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，但想肯定。用陳述句講，再加 `ugye`，係咪？對方可以話係，或者畀正確時間你。
+    examples:
+      - text: A tanfolyam kilenckor kezdődik, ugye?
+        meaning: 意思係「課程九點開始，係咪？」`A tanfolyam kilenckor kezdődik` 係你記得嘅內容。時間擺喺動詞前面，因為你就係想核實佢。`Ugye` 想對方答係。
+        note: >-
+          **比較。** `Hány órakor kezdődik a tanfolyam?` 冇提時間，完全開放。`Nem, tízkor` 就更正咗個估計。
+
+
+          **試吓。** 用 `a megbeszélés` 核實會議十點開始。答案：`A megbeszélés tízkor kezdődik, ugye?`。前面講乜都好，`ugye`
+          都唔變。
+  - subskill_id: useful_detail
+    explanation: 第一次去一棟樓嘅人，淨係有地址可能唔夠。講入口喺邊一面，再講隔籬有乜容易見到嘅嘢。
+    examples:
+      - text: A bejárat hátul van, a parkoló mellett.
+        meaning: 意思係「入口喺後面，喺停車場隔籬」。`A bejárat` 係入口，`hátul van` 係喺後面。`Mellett` 係隔籬；佢擺喺名詞後面，同中文「停車場隔籬」次序一樣。
+        note: >-
+          **改一改。** `Elöl` 係喺前面，`mögött` 係後面：`a parkoló mögött`。答得長，要每一截都有助搵到道門先有用。
+
+
+          **試吓。** 用 `az állomás` 講入口喺前面，喺車站隔籬。答案：`A bejárat elöl van, az állomás mellett`。`Mellett`
+          保持喺名詞後面。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a1grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

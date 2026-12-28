@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: belarusian-skills-2026-12-27
+language: belarusian
+skill_id: reasons_connections
+guidance: Assess reasons, consequences, contingencies, contrast and grounds for a claim. Я еду на
+  аўтобусе, бо ідзе дождж states a reason, and бо alone copied from a list states none. Таму што
+  also gives a reason, while таму alone points to a result, so я еду на аўтобусе, таму ідзе дождж is
+  unsuccessful as a reason. Мост закрыты, таму мы едзем іншай дарогай presents a consequence, where
+  потым would only give the order. Калі заўтра будзе дождж, мы перанясём прагулку sets an open
+  condition with the future in both halves. Калі заўтра ідзе дождж is heard in speech and leaves the
+  condition clear. Калі also means when, so take its role from the exchange. Сцежка кароткая, але
+  крутая opposes two properties. Гэта надзейная майстэрня, тут усё робяць у тэрмін links a judgment
+  to experience and proves nothing beyond it. After Чаму ты едзеш на аўтобусе?, Ідзе дождж gives the
+  reason without a connector. A connector between unrelated statements is no logical connection.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-english-2026-12-27
+language: danish
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: When you need to leave, naming that need and adding a farewell makes the ending clear.
+      `Vi ses`, we will see each other, is the usual way to look ahead to the next meeting. The two
+      short sentences close this encounter.
+    examples:
+      - text: Jeg er nødt til at gå. Vi ses i morgen!
+        meaning: “I have to go. See you tomorrow!” `Jeg er nødt til at` is literally I am forced to, but it
+          is everyday Danish for having to do something. `Ses` already means see each other. `I
+          morgen` gives the day.
+        note: >-
+          **Compare.** `Vi ses snart` says see you soon without choosing a day. `Farvel` is the
+          neutral goodbye. `Hej` greets, and said twice, `hej hej`, it means bye.
+
+
+          **Try it.** Close the encounter without naming a day. One answer: `Jeg er nødt til at gå.
+          Vi ses snart!`. Keep the reason for leaving and choose the less specific farewell.
+  - subskill_id: acknowledging
+    explanation: After someone explains a distinction, you can say that it has become clear. `Nu` at the
+      beginning marks the change. The verb keeps second place, so `jeg` moves behind it.
+    examples:
+      - text: Nu forstår jeg forskellen.
+        meaning: “Now I understand the difference.” `Nu` means now, `forstår` understand, and `forskellen`
+          is the difference. The normal order `jeg forstår` turns round because `nu` stands first.
+        note: >-
+          **Compare.** `Det er jeg enig i` expresses agreement, not simply understanding. `Det
+          forstår jeg ikke` says you did not understand and can lead to a question.
+
+
+          **Try it.** Say that you understand the explanation now, with `forklaringen`. Answer: `Nu
+          forstår jeg forklaringen`. Replace the thing understood and keep the order.
+  - subskill_id: clarification
+    explanation: If a speaker calls an arrangement temporary and you are unsure what they mean, you can
+      ask about that exact word. `Hvad mener du med` asks what somebody has in mind. It repairs the
+      understanding of something already said.
+    examples:
+      - text: Hvad mener du med ”midlertidig”?
+        meaning: “What do you mean by temporary?” `Hvad` asks what; `mener du` is do you mean, with the verb
+          first. `Med ”midlertidig”` points to the quoted word, which means temporary.
+        note: >-
+          **Compare.** `Hvad betyder ”midlertidig”?` asks for the meaning of the word itself. `Kan
+          du sige det igen?` only asks for repetition, which may not clear up the meaning.
+
+
+          **Try it.** Ask what the speaker means by voluntary, `frivillig`. Answer: `Hvad mener du
+          med ”frivillig”?`. Replace only the word whose meaning needs explaining.
+  - subskill_id: rephrasing
+    explanation: If a booking explanation was confusing, stating its practical consequence can make it
+      clearer. `Med andre ord` announces that you will say the same thing in another way. It counts
+      as the first part of the sentence, so the verb follows it directly.
+    examples:
+      - text: Med andre ord skal vi beslutte os, før vi bestiller.
+        meaning: “In other words, we have to decide before we book.” `Skal vi` is we have to, turned round
+          after the opening words. `Beslutte os` is decide, literally decide ourselves. `Før` means
+          before and introduces `vi bestiller`.
+        note: >-
+          **Compare.** `Først bestiller vi, så beslutter vi os` reverses that order. A useful
+          reformulation keeps the earlier message and makes one point clearer.
+
+
+          **Try it.** Clarify that payment must come before booking with `betale`. Answer: `Med
+          andre ord skal vi betale, før vi bestiller`. Replace the required action and keep the
+          order.
+  - subskill_id: correcting_misunderstanding
+    explanation: If someone mistakes a courtyard for a car park, you can name both the intended place
+      and the mistaken one. `Jeg mente` looks back to what you meant when you spoke. Both words end
+      in `pladsen`, so the mistake is easily made.
+    examples:
+      - text: Jeg mente gårdspladsen, ikke parkeringspladsen.
+        meaning: “I meant the courtyard, not the car park.” `Mente` is the past of `mene`, the same for
+          every person. `Gårdspladsen` names the right place; `ikke parkeringspladsen` excludes the
+          wrong one.
+        note: >-
+          **Compare.** `Jeg mener gårdspladsen` states what you mean now. A bare `nej` rejects the
+          interpretation without showing the replacement.
+
+
+          **Try it.** Correct somebody who thinks of the courtyard when you meant the garden,
+          `haven`. Answer: `Jeg mente haven, ikke gårdspladsen`. Put the intended place before the
+          rejected one.
+  - subskill_id: turns_topics
+    explanation: In a discussion, you may want a turn to add a point about the price. `Må jeg` asks for
+      permission, so it asks for room to speak and not whether you are able to. Naming the subject
+      helps the others see how your point connects.
+    examples:
+      - text: Må jeg sige noget om prisen?
+        meaning: "“May I say something about the price?” `Må jeg` asks permission for the speaker. `Sige
+          noget` is say something, and `om prisen` names the topic: `om` means about."
+        note: >-
+          **Adapt it.** `Må jeg sige noget om programmet?` changes the subject to the programme. The
+          request itself states no opinion; that comes once you have the turn.
+
+
+          **Try it.** Ask to say something about the course. Answer: `Må jeg sige noget om kurset?`.
+          Replace the topic and keep the question.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - sproget_dk_ikke_test2026
+    - sproget_dk_terms2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

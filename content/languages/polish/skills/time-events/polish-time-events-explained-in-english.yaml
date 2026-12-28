@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-english-2026-12-27
+language: polish
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Somebody asks what you are doing right now. Polish has one present form for “I put in
+      order” and “I am putting in order”. `Właśnie`, just now, makes clear that it is happening at
+      this moment.
+    examples:
+      - text: Właśnie porządkuję narzędzia.
+        meaning: “I’m putting the tools in order right now.” `Porządkuję` is I am putting in order and ends
+          in `-ę` for I. `Narzędzia` are the tools. No second verb is needed for something that is
+          going on.
+        note: >-
+          **Compare.** `Codziennie porządkuję narzędzia` uses the same verb form for something you
+          do every day. The word for time makes the difference.
+
+
+          **Try it.** Say that we are putting the tools in order right now. Answer: `Właśnie
+          porządkujemy narzędzia`. `Porządkuję` becomes `porządkujemy`.
+  - subskill_id: past_events
+    explanation: "You tell what you bought for a painting class. Past forms say whether a man or a woman
+      did it: a woman says `kupiłam`, a man `kupiłem`. `Kupić` is the verb for buying something once
+      and being done."
+    examples:
+      - text: Wczoraj kupiłam dwa pędzle.
+        meaning: “Yesterday I bought two brushes.” `Wczoraj` is yesterday, `kupiłam` is I bought, said by a
+          woman, and `dwa pędzle` are two brushes. The ending `-am` already says I.
+        note: >-
+          **Compare.** `Wczoraj kupowałam pędzle` tells what you were busy with and leaves open
+          whether you found any. We say `kupiłyśmy` if we are all women and `kupiliśmy` if not.
+
+
+          **Try it.** A man says that he bought one brush yesterday, `jeden pędzel`. Answer:
+          `Wczoraj kupiłem jeden pędzel`. The form of the verb shows that a man is speaking.
+  - subskill_id: future_events
+    explanation: A timetable can talk about tomorrow in the present. `Jutro` makes clear that it is
+      still ahead. For what you intend to do yourself, Polish has two futures.
+    examples:
+      - text: Jutro kurs zaczyna się o dziewiątej.
+        meaning: “Tomorrow the course starts at nine.” `Jutro` is tomorrow, `kurs zaczyna się` is the course
+          starts, and `o dziewiątej` is at nine. The verb has the same form as for today.
+        note: >-
+          **Compare.** `Jutro kupię farby` is I will buy paint tomorrow, once and done. `Jutro będę
+          malować` is I will be painting tomorrow, with `będę` for an activity that takes time.
+
+
+          **Try it.** Say that the course starts at ten tomorrow. Answer: `Jutro kurs zaczyna się o
+          dziesiątej`. Only the hour changes.
+  - subskill_id: duration_frequency
+    explanation: Somebody asks how long you have worked here. The work goes on, so Polish uses the
+      present, and `od`, since, stands before the time. Nothing in the sentence says that it has
+      ended.
+    examples:
+      - text: Pracuję tu od sześciu miesięcy.
+        meaning: “I have been working here for six months.” `Pracuję` is I work, `tu` is here, and `od
+          sześciu miesięcy` is for six months up to now. Both the number and the months change their
+          endings after `od`.
+        note: >-
+          **Compare.** `Pracowałam tu sześć miesięcy` tells of six months that can be over; there is
+          no `od`. `Pracuję tu w każdy piątek` says how often: every Friday.
+
+
+          **Try it.** You started two months ago, `dwóch miesięcy`, and still work here. Answer:
+          `Pracuję tu od dwóch miesięcy`. The present stays.
+  - subskill_id: event_sequence
+    explanation: Before a meal there are several things to do. `Najpierw`, first, opens with the first
+      step and `potem`, then, adds the next one. With verbs for “we” it becomes a plan for
+      everybody.
+    examples:
+      - text: Najpierw przygotujemy stół, potem postawimy talerze.
+        meaning: “First we’ll get the table ready, then we’ll put out the plates.” `Przygotujemy` and
+          `postawimy` both end in `-my`, we, and both look forward. `Stół` is the table and
+          `talerze` are the plates.
+        note: >-
+          **Compare.** `Najpierw postawimy talerze, potem przygotujemy stół` turns the order round.
+          `Więc` would make the second step a consequence; `potem` only says that it comes later.
+
+
+          **Try it.** After the table come the glasses, `szklanki`. Answer: `Najpierw przygotujemy
+          stół, potem postawimy szklanki`. Only the last word changes.
+  - subskill_id: event_phase
+    explanation: Somebody asks how far you are with painting. Finished and still at it are two different
+      answers. After `skończyć`, to finish, comes the verb for the activity, `malować`, and never
+      the one for getting it done, `pomalować`.
+    examples:
+      - text: Skończyłam malować drzwi.
+        meaning: “I’ve finished painting the door.” `Skończyłam` is I finished, said by a woman; a man says
+          `skończyłem`. `Malować` is to paint, and `drzwi` is the door, a word that is always
+          plural.
+        note: >-
+          **Compare.** `Przestałam malować` says that you stopped, and the door may be half painted.
+
+
+          **Try it.** A man has finished painting the window, `okno`. Answer: `Skończyłem malować
+          okno`. The first verb shows that a man is speaking.
+      - text: Jeszcze maluję drzwi.
+        meaning: "“I’m still painting the door.” `Jeszcze` is still, and `maluję` is I am painting. The work
+          goes on: the sentence does not say that the door is finished."
+        note: >-
+          **Adapt it.** `Jeszcze malujemy drzwi` makes it we.
+
+
+          **Try it.** Say that she is still painting the door. Answer: `Ona jeszcze maluje drzwi`.
+          The verb changes from `maluję` to `maluje`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+    - wsjp_pl_aspekt2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-cantonese-2026-12-27
+language: romanian
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 喺工作坊，有人問你做緊乜。羅馬尼亞文冇專門嘅進行式。用簡單現在式就得，加 `acum`（而家）就清楚。
+    examples:
+      - text: Acum aranjez uneltele.
+        meaning: 意思係「我而家執緊啲工具」。`Acum` 係而家。`Aranjez` 係 `a aranja`（執整齊）嘅我形式。`Uneltele`
+          係啲工具。「執」同「執緊」喺羅馬尼亞文係同一個講法。
+        note: |-
+          **比較。** `Aranjez uneltele în fiecare seară` 用同一個動詞講習慣。要靠周圍嘅字分辨。
+
+          **試吓。** 講我哋而家執緊工具。答案：`Acum aranjăm uneltele`。詞尾 `-ez` 變 `-ăm`。
+  - subskill_id: past_events
+    explanation: 你話畀人知買咗乜。日常嘅過去式有兩部分：`a avea`（有）嘅短形式，加一個邊個都唔變嘅字。
+    examples:
+      - text: Ieri am cumpărat două pensule.
+        meaning: 意思係「尋日我買咗兩支畫筆」。`Ieri` 係尋日。`Am cumpărat` 係我買咗。`Două` 係陰性同中性嘅二，陽性用 `doi`。`Pensule` 係畫筆（複數）。
+        note: >-
+          **改一改。** `Am cumpărat` 可以係我買咗，亦可以係我哋買咗；唔清楚就加 `eu` 或者 `noi`。`Ai cumpărat` 係你買咗，`a cumpărat`
+          係佢買咗。
+
+
+          **試吓。** 用 `o pensulă` 講尋日買咗一支畫筆。答案：`Ieri am cumpărat o pensulă`。動詞唔變。
+  - subskill_id: future_events
+    explanation: 時間表講聽日幾點上堂。安排好嘅事用現在式，講個日子就知未發生。其他計劃，好多時喺動詞前面加 `o să`。
+    examples:
+      - text: Mâine cursul începe la nouă.
+        meaning: 意思係「聽日課程九點開始」。`Mâine` 係聽日。`Cursul începe` 係課程開始，`la nouă` 係九點。動詞本身冇標明將來。
+        note: |-
+          **比較。** `Mâine o să înceapă la nouă` 係日常將來式：`o să` 加 `să` 後面用嘅形式。`Va începe` 正式啲。
+
+          **試吓。** 講聽日課程十點開始。答案：`Mâine cursul începe la zece`。只換鐘點。
+  - subskill_id: duration_frequency
+    explanation: 有人問你喺度做咗幾耐。你而家仲做緊，所以用現在式。`De` 加一段時間，就係講由幾時開始到而家。
+    examples:
+      - text: Lucrez aici de șase luni.
+        meaning: 意思係「我喺度做咗六個月，而家仲做緊」。`Lucrez` 係我做嘢，用現在式。`Aici` 係呢度。`De șase luni` 計到而家為止：六個月。
+        note: |-
+          **比較。** `Am lucrat aici șase luni` 係已經完咗嘅六個月。`Lucrez aici vinerea` 講幾密：逢星期五，詞尾加 `-a`。
+
+          **試吓。** 用 `doi ani` 講你喺度做咗兩年，仲做緊。答案：`Lucrez aici de doi ani`。動詞保持現在式。
+  - subskill_id: event_sequence
+    explanation: 大家一齊準備食飯，次序好緊要。`Întâi` 講第一步，`apoi` 講下一步。兩個動詞都用我哋嘅詞尾，人人有份。
+    examples:
+      - text: Întâi ștergem masa, apoi punem farfuriile.
+        meaning: 意思係「我哋先抹枱，再擺碟」。`Ștergem` 係我哋抹，來自 `a șterge`。`Masa` 係張枱。`Punem` 係我哋擺，`farfuriile` 係啲碟。
+        note: |-
+          **比較。** `Întâi punem farfuriile, apoi ștergem masa` 次序掉轉。`Așa că` 會講結果；`apoi` 只係講之後做乜。
+
+          **試吓。** 抹完枱，用 `paharele` 講擺杯。答案：`Întâi ștergem masa, apoi punem paharele`。只換最後一個字。
+  - subskill_id: event_phase
+    explanation: 有人問你油漆油到點。做完同仲做緊係兩個唔同答案。`Am terminat` 後面用 `de` 加動詞嘅特別形式，呢度係 `vopsit`。`Încă`（仲）就講仲繼續緊。
+    examples:
+      - text: Am terminat de vopsit ușa.
+        meaning: 意思係「我油完道門喇」。`Am terminat` 係做完咗。`De vopsit` 講係乜嘢工夫，來自 `a vopsi`（油漆）。`Ușa` 係道門。
+        note: |-
+          **比較。** `M-am oprit din vopsit` 只係停咗手，道門可能得一半。
+
+          **試吓。** 用 `fereastra` 講油完隻窗。答案：`Am terminat de vopsit fereastra`。`De vopsit` 保留。
+      - text: Încă vopsesc ușa.
+        meaning: 意思係「我仲油緊道門」。`Încă` 係仲。`Vopsesc` 係我油，用普通現在式。道門仲未油完。
+        note: |-
+          **改一改。** `Încă vopsim ușa` 係我哋仲油緊。
+
+          **試吓。** 用 `ea` 講佢仲油緊道門。答案：`Ea încă vopsește ușa`。`Vopsesc` 變 `vopsește`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_morphology2026
+    - dexonline_ro_sa2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

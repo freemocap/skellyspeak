@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-cantonese-2026-12-27
+language: danish
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，請人閂窗就係一個清楚嘅行動。`vil du` 開頭嘅問句係常見請求。丹麥文冇一個專門解「唔該」嘅字；細字 `lige`（一吓）令請求友善啲。
+    examples:
+      - text: Vil du lige lukke vinduet?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Vil du` 對一個人講，差唔多對邊個都用 `du`。`Lige` 表示只係小事。`Lukke` 係閂，`vinduet` 係隻窗：字尾
+          `-et` 即係英文嘅 the。
+        note: >-
+          **比較。** `Vil du være venlig at lukke vinduet?` 正式啲，`luk vinduet!` 就係命令。想要一樣嘢嗰陣，講多謝就夠：`En
+          kaffe, tak`。
+
+
+          **試吓。** 用 `åbne` 同 `døren` 請人開門。答案：`Vil du lige åbne døren?`。換動作同物件。
+  - subskill_id: offers_invitations
+    explanation: 邀請就係畀機會人參加活動。`vil du med` 問對方想唔想一齊去。丹麥文呢度唔使講「去」，因為 `med`（一齊）已經包埋呢個意思。
+    examples:
+      - text: Vil du med på værkstedet?
+        meaning: 意思係「你想唔想一齊去工作坊？」`Vil du` 係你想唔想，`med` 係一齊。`På værkstedet` 講地方：`værksted` 加字尾 `-et`，就係嗰間工作坊。
+        note: |-
+          **比較。** `Har du lyst til at komme med?` 問得婉轉啲，問你有冇興趣。`Du skal med` 係要求，唔係邀請。
+
+          **試吓。** 用 `i parken` 邀請人一齊去公園。答案：`Vil du med i parken?`。換地方同佢自己嘅介詞，保留 `vil du med`。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息可以係下一步。`skal vi` 問大家一齊做唔做一件事。動詞行先，所以係問句，邊個都可以答。
+    examples:
+      - text: Skal vi holde en pause i haven?
+        meaning: 意思係「我哋去花園抖一抖，好冇？」`Skal vi` 包括講嘢嗰個人。`Holde en pause` 逐個字係「揸一個休息」，即係休息一陣；`i haven` 講地方：`have`
+          加字尾 `-n`，就係嗰個花園。
+        note: >-
+          **比較。** `Vi er nødt til at holde en pause` 話一定要休息。`Vi kan holde en pause` 講可以休息，`skal vi`
+          就係問大家同唔同意。
+
+
+          **試吓。** 用 `drikke en kop kaffe` 提議一齊飲杯咖啡。答案：`Skal vi drikke en kop kaffe?`。保留 `skal
+          vi`，換活動。
+  - subskill_id: commitments
+    explanation: 大家分配用品嗰陣，講自己會帶乜，就係承擔一件事。丹麥文可以用現在式講。同一句說話喺其他情境，可能只係講習慣。
+    examples:
+      - text: Jeg tager pensler med til alle.
+        meaning: 意思係「我會帶畫筆畀大家」。`Tage med` 係帶埋去，物件夾喺兩個字中間。`Pensler` 係 `pensel` 嘅複數，`til alle` 講畀邊個。
+        note: |-
+          **比較。** `Jeg tager pensler med hver uge` 講習慣。`Jeg lover at tage pensler med` 就明確咁承諾。
+
+          **試吓。** 用 `maling` 承擔帶顏料。答案：`Jeg tager maling med til alle`。換用品，`med` 照舊擺喺後面。
+  - subskill_id: accepting_declining
+    explanation: 人哋邀請你去工作坊，需要清楚嘅答覆。先多謝，再講嗰日唔得，就係有禮貌咁拒絕。丹麥文將 `ikke` 擺喺動詞後面。
+    examples:
+      - text: Tak, men jeg kan ikke i morgen.
+        meaning: 意思係「多謝，不過聽日我唔得」。`Tak` 回應邀請，`men` 引出拒絕。`Jeg kan ikke` 係我唔得，做唔到乜就唔使講。`I morgen` 係聽日。
+        note: |-
+          **比較。** `Ja, meget gerne!` 係樂意接受。`Jeg har ikke lyst` 係冇興趣，語氣硬過做唔到。
+
+          **試吓。** 用 `på fredag` 講星期五唔得。答案：`Tak, men jeg kan ikke på fredag`。星期幾前面用 `på`。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提議星期六就有出路。有用嘅商量會講出問題，再提出具體嘅改動。`kan vi` 開頭嘅問句，留返空間畀大家決定。
+    examples:
+      - text: Jeg kan ikke på fredag. Kan vi flytte mødet til lørdag?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將個會改去星期六？」`På fredag` 講邊日唔得。`Flytte` 係搬，即係改期，`mødet` 係個會，`til lørdag`
+          講新日子。
+        note: >-
+          **比較。** `Mødet er på lørdag` 係宣布日子，唔係提議。淨係講 `Jeg kan ikke`，就冇提出其他選擇。
+
+
+          **試吓。** 星期五唔得，用 `søndag` 提議星期日。答案：`Jeg kan ikke på fredag. Kan vi flytte mødet til
+          søndag?`。淨係換提議嘅日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - sproget_dk_ikke_test2026
+    - sproget_dk_capitals2026
+    - sproget_dk_terms2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

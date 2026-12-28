@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，可以請熟人閂窗。`zatvori` 係叫一個熟人閂，加上 `molim te`（唔該），就變成友善嘅請求。熟人之間咁講唔係命令。
+    examples:
+      - text: Zatvori prozor, molim te.
+        meaning: 意思係「唔該，閂窗」。`Zatvori` 係閂，對一個人講，`prozor` 係窗。呢種語言冇冠詞。`Molim te` 係唔該，逐個字係「我請你」，啱用喺你稱呼 `ti` 嘅人。
+        note: >-
+          **改一改。** `Zatvorite prozor, molim vas` 係有禮貌嘅講法，對幾個人都用佢。`Možeš li …?`
+          問句婉轉啲；後面點接，每個國家唔同，寫喺呢頁最尾。
+
+
+          **試吓。** 用 `otvori` 同 `vrata` 請熟人開門。答案：`Otvori vrata, molim te`。講法保留，換動作。
+  - subskill_id: offers_invitations
+    explanation: 邀請就係畀對方機會一齊參加。`hoćeš li` 問一個熟人想唔想。講咗去邊，就唔使再講「去」呢個動詞。活動前面用 `na`：去工作坊係 `na
+      radionicu`，去音樂會係 `na koncert`。
+    examples:
+      - text: Hoćeš li s nama na radionicu?
+        meaning: 意思係「你想唔想同我哋去工作坊？」`Hoćeš` 係你想，後面加 `li` 就變成問句。`S nama` 係同我哋。`Na radionicu` 講目的地；`radionica`
+          變成 `radionicu`。
+        note: >-
+          **比較。** `Hoćeš li s nama?` 留畀情境交代去邊。`Moraš s nama` 係話對方一定要嚟，唔係邀請。
+
+
+          **試吓。** 請熟人去公園。入去嘅地方用 `u`：`u park`。答案：`Hoćeš li s nama u park?`。邀請保留，目的地換咗。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢時，休息可以係下一步。`hajde da` 係「不如我哋」，後面跟「我哋」形式嘅動詞。佢請大家一齊做，大家仲可以話唔好。
+    examples:
+      - text: Hajde da napravimo pauzu u dvorištu.
+        meaning: 意思係「不如我哋去院子休息吓」。`Hajde` 係嚟啦，`da napravimo` 係我哋做，`pauzu` 係休息。`U dvorištu` 係喺院子；`dvorište` 變成
+          `dvorištu`。
+        note: >-
+          **比較。** `Treba nam pauza` 係我哋需要休息。`Pauza?` 用升調講，係最短嘅提議。
+
+
+          **試吓。** 用 `popijemo čaj` 提議飲茶。答案：`Hajde da popijemo čaj`。保留 `hajde da`，換活動。
+  - subskill_id: commitments
+    explanation: 大家分配帶乜嘢時，講自己會帶乜就係承擔一個任務。用現在式就夠。`ja`（我）平時唔使講；喺度講出嚟，就係話呢件事由你負責。
+    examples:
+      - text: Ja donosim boje za sve.
+        meaning: 意思係「我負責帶顏料畀大家」。`Donosim` 係我帶，`boje` 係顏料，`za sve` 係畀所有人。詞尾 `-im` 已經係我，所以加 `ja` 係強調。
+        note: >-
+          **比較。** `Često donosim boje` 講你成日做嘅事。`Obećavam` 係我應承，可以放喺前面：`Obećavam, donosim boje`。
+
+
+          **試吓。** 承擔帶紙，`papir`。答案：`Ja donosim papir za sve`。只係換物件。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚嘅答案。先多謝，再講邊一日唔得。咁樣拒絕仍然友善，亦唔使解釋多過你想講嘅。
+    examples:
+      - text: Hvala, ali sutra ne mogu.
+        meaning: 意思係「多謝，但係我聽日唔得」。`Hvala` 係多謝，`ali` 係但係，`sutra` 係聽日。`Ne mogu` 係我唔得；邀請已經講咗去，所以唔使重複動詞。
+        note: >-
+          **比較。** `Rado ću doći` 係樂意接受。`Ne želim` 係唔想，同唔得係兩回事。
+
+
+          **試吓。** 講星期五 `u petak` 唔得。答案：`Hvala, ali u petak ne mogu`。只係換日子。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，就講出問題再提出另一日。`može` 係得唔得、可唔可以，係最快嘅提議方法。對方可以答 `Može!`，即係得。
+    examples:
+      - text: U petak ne mogu. Može u subotu?
+        meaning: 意思係「星期五我唔得。星期六得唔得？」`U petak ne mogu` 排除星期五。`Može u subotu?` 問星期六得唔得；`subota` 喺 `u` 後面變成
+          `subotu`。
+        note: >-
+          **比較。** `Sastanak je u subotu` 只係宣布會面喺星期六。淨係講 `Ne mogu` 就冇提供出路。
+
+
+          **試吓。** 星期五唔得，提議星期二 `utorak`。答案：`U petak ne mogu. Može u utorak?`。`utorak` 呢類日子唔使變。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - izj_bs_standards2026
+    - pismenica_sr_da_present2026
+    - gramatika_hr_aspect2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**喺克羅地亞。** `možeš` 呢類字後面，第二個動詞用原形：`Možeš li zatvoriti prozor?`、`Ne mogu doći`。「我會帶」係 `donijet
+      ću`，分開兩個字寫。朋友見面講 `Bok!`。"
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**喺塞爾維亞。** `možeš` 呢類字後面，大家多數用 `da` 加一個有自己詞尾嘅動詞：`Možeš li da zatvoriš prozor?`、`Ne mogu da
+      dođem`。「我會帶」寫成一個字 `doneću`。朋友見面講 `Zdravo!` 或者 `Ćao!`。"
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**喺波斯尼亞和黑塞哥維那。** `možeš` 呢類字後面，第二個動詞用原形：`Možeš li zatvoriti prozor?`，用 `da` 嘅講法都聽得到。「我會帶」係
+      `donijet ću`，分開兩個字寫。朋友見面講 `Zdravo!` 或者 `Ćao!`。"
+    provenance: *a1

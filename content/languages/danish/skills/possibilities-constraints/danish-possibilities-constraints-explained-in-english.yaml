@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-english-2026-12-27
+language: danish
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A wheel needs repair, and someone wants to know whether you have the skill to do it.
+      `Kan` covers both a skill you have learned and what is possible today. The next verb follows
+      directly in its basic form, without `at`.
+    examples:
+      - text: Jeg kan reparere et hjul.
+        meaning: “I can repair a wheel.” `Jeg kan` is I can; the form is the same for every person.
+          `Reparere` means repair, and `et hjul` is a wheel, an `et` word.
+        note: >-
+          **Compare.** `Jeg ved, hvordan man reparerer et hjul` stresses the knowledge: I know how
+          to repair a wheel. `Jeg kan ikke reparere et hjul` denies the skill.
+
+
+          **Try it.** Say she can repair a wheel. Answer: `Hun kan reparere et hjul`. Only the
+          person changes.
+  - subskill_id: permission
+    explanation: Before leaving a bag in someone else’s space, you may need their permission. `Må` is
+      the verb for what is allowed, so a question with `må jeg` asks for permission and not about
+      ability.
+    examples:
+      - text: Må jeg lade min taske stå her?
+        meaning: “May I leave my bag here?” `Må jeg` asks whether you are allowed to. `Lade … stå` is let
+          stand, so leave something standing, with `min taske`, my bag, in the middle. `Her` is this
+          place.
+        note: >-
+          **Compare.** `Kan jeg lade min taske stå her?` asks more whether it is practical. `Ja, det
+          må du gerne` gives permission, and `nej, det må du ikke` refuses it.
+
+
+          **Try it.** Ask permission to leave your jacket here with `min jakke` and `ligge`. Answer:
+          `Må jeg lade min jakke ligge her?`. A bag stands and a jacket lies, so `stå` becomes
+          `ligge`.
+  - subskill_id: obligation
+    explanation: At an event entrance, checking tickets may be a requirement for everyone in your group.
+      `Skal` says what is required. When it is not necessary, Danish changes the verb and says
+      `behøver ikke`.
+    examples:
+      - text: Vi skal vise billetterne ved indgangen.
+        meaning: "“We have to show the tickets at the entrance.” `Vi skal` states the requirement, and
+          `vise` means show. `Billetterne` is the tickets: `-er` makes the plural and `-ne` is the.
+          `Ved indgangen` gives the place."
+        note: >-
+          **Compare.** `Vi behøver ikke at vise billetterne` says that it is not necessary. `Du må
+          ikke parkere her` says that something is forbidden. The two are different things.
+
+
+          **Try it.** Say we have to show the passports with `passene`. Answer: `Vi skal vise
+          passene`. Replace the object; the people remain we.
+  - subskill_id: possibility
+    explanation: When deciding whether to visit a shop, you may think it could still be open without
+      knowing for sure. `Måske` marks the statement as a possibility. At the beginning of the
+      sentence it pulls the verb forward, before the subject.
+    examples:
+      - text: Måske er butikken stadig åben.
+        meaning: “Perhaps the shop is still open.” `Måske` expresses uncertainty; `er` follows at once, then
+          `butikken`, the shop. `Stadig` means still, and `åben` agrees with `butikken`, an `en`
+          word.
+        note: >-
+          **Compare.** `Butikken er stadig åben` is an assertion rather than a guess. `Butikken er
+          allerede lukket` means it is already closed, with `allerede` for already.
+
+
+          **Try it.** Say perhaps the pharmacy is still open with `apoteket`. Answer: `Måske er
+          apoteket stadig åbent`. `Apotek` is an `et` word, so `åben` becomes `åbent`.
+  - subskill_id: certainty
+    explanation: Sometimes you lack the information to confirm whether a shop is open. `Jeg ved ikke,
+      om` introduces the open question. `Om` is whether here, and in the clause after it the subject
+      stays before the verb.
+    examples:
+      - text: Jeg ved ikke, om butikken er åben.
+        meaning: "“I do not know whether the shop is open.” `Jeg ved ikke` means I do not know. `Om butikken
+          er åben` supplies what is unknown. In such a clause `ikke` would stand before the verb:
+          `om butikken ikke er åben`."
+        note: >-
+          **Compare.** `Hvis butikken er åben, går vi ind` is a condition: if the shop is open, we
+          go in. The word for that if is `hvis`. `Jeg ved, at butikken er åben` claims knowledge,
+          with `at` for that.
+
+
+          **Try it.** Say you do not know whether the course starts at nine. Answer: `Jeg ved ikke,
+          om kurset begynder klokken ni`. Keep the beginning and replace the question.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - sproget_dk_terms2026
+    - sproget_dk_ikke_test2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

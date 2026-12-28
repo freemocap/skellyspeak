@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-cantonese-2026-12-27
+language: macedonian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嗰陣，講出嚟再加一句再見。`До утре` 係聽日見，亦都話畀對方知你哋會再見面。
+    examples:
+      - text: Морам да одам. До утре!
+        meaning: 意思係「我要走喇。聽日見！」`Морам` 係我一定要，`да одам` 係走，兩個都用我嘅形式。`До утре` 係第二日會再見嘅人之間常講嘅再見。
+        note: |-
+          **比較。** `Се гледаме!` 係再見，冇講邊日。`Здраво` 係朋友之間嘅你好，`чао` 係拜拜。
+
+          **試吓。** 唔講日子咁道別。一個答案：`Морам да одам. Се гледаме!`。原因唔變，換道別。
+  - subskill_id: acknowledging
+    explanation: 聽完解釋，可以話畀對方知你明喇。`Разбрав` 係我明咗，冇話你同意。你明白咗嘅嘢係特定嘅，所以動詞前面有個短字重複佢。
+    examples:
+      - text: Сега ја разбрав разликата.
+        meaning: 意思係「依家我明白個分別喇」。`Сега` 係依家。`Разбрав` 係講完成咗嘅事嘅過去式。`Ја` 同 `разликата` 都係指個分別，係陰性。
+        note: >-
+          **比較。** `Се согласувам` 係我同意。`Не разбрав` 話你唔明，對方可以再解釋。
+
+
+          **試吓。** 用 `објаснувањето` 講你依家明白個解釋。答案：`Сега го разбрав објаснувањето`。解釋係中性，所以 `ја` 變成
+          `го`。
+  - subskill_id: clarification
+    explanation: 鄰居話個安排係暫時，你唔肯定佢咩意思。重複嗰個字，問佢諗緊乜。咁樣比叫佢全部再講一次清楚。
+    examples:
+      - text: На што мислиш кога велиш „привремено“?
+        meaning: 意思係「你話暫時，即係點？」`На што мислиш` 係你諗緊乜。`Кога велиш` 係你講嗰陣。`Привремено` 係暫時，用馬其頓文嘅引號。
+        note: >-
+          **比較。** `Можеш ли да повториш?` 請人再講一次。`На што мислите кога велите „привремено“?`
+          係同一個問題，但用有禮貌嘅稱呼。
+
+
+          **試吓。** 問 `по желба`，即係自由選擇。答案：`На што мислиш кога велиш „по желба“?`。只換引號入面嘅字。
+  - subskill_id: rephrasing
+    explanation: 頭先解釋點樣訂位，聽唔明。`Со други зборови` 係換句話講，話畀人知你會再講一次。後面係同一個意思，講短啲，步驟排好次序。
+    examples:
+      - text: Со други зборови, мораме да потврдиме пред да резервираме.
+        meaning: 意思係「換句話講，我哋要確認咗先可以訂」。`Мораме да потврдиме` 係我哋要確認。`Пред да резервираме` 係訂之前。三個動詞都有
+          `-ме`，即係我哋嘅字尾。
+        note: >-
+          **比較。** `Прво резервираме, потоа потврдуваме` 將步驟掉轉。好嘅重述會保留原本嘅意思。
+
+
+          **試吓。** 用 `платиме` 講要先畀錢。答案：`Со други зборови, мораме да платиме пред да
+          резервираме`。句型唔變。
+  - subskill_id: correcting_misunderstanding
+    explanation: 朋友以為係停車場，但係你指嘅係個院。`Мислев на` 係我頭先諗緊，回頭講你之前嘅意思。先講啱嘅地方，再喺 `а не` 後面講錯嘅。
+    examples:
+      - text: Мислев на дворот, а не на паркингот.
+        meaning: 意思係「我指嘅係個院，唔係停車場」。`Мислев` 係 `мислам`，即係我諗，嘅過去式。`На дворот` 係指個院。`А не на паркингот`
+          係而唔係停車場。
+        note: >-
+          **比較。** `Мислам на дворот` 講你依家指乜。淨係講 `не`，否定咗錯嘅地方，但冇講啱嘅係邊度。
+
+
+          **試吓。** 你指花園，用 `градината`，朋友以為係個院。答案：`Мислев на градината, а не на дворот`。啱嘅地方行先，兩個前面都有
+          `на`。
+  - subskill_id: turns_topics
+    explanation: 大家討論緊，你想講吓價錢。`Може да` 加上我形式嘅動詞，客氣咁請人畀你講。講出主題，其他人就知道你想傾乜。
+    examples:
+      - text: Може да додадам нешто за цената?
+        meaning: 意思係「我可唔可以補充一點關於價錢嘅嘢？」`Може да додадам` 係我可唔可以補充。`Нешто` 係一啲嘢，`за цената` 係關於價錢。
+        note: |-
+          **改一改。** `Може да додадам нешто за програмата?` 轉去講流程。呢個問題只係請人畀你講，你嘅意見之後先講。
+
+          **試吓。** 用 `курсот` 問可唔可以補充課程嘅嘢。答案：`Може да додадам нешто за курсот?`。換主題，問題唔變。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - gjurkova_mk_objects2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

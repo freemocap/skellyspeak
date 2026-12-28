@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: norwegian-teaching-english-2026-12-27
+language: norwegian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: If someone asks why you take the bus, the weather can explain your choice. `Fordi`
+      introduces the reason. `For` means because as well, but it only joins two complete sentences,
+      so the reason cannot come first with it.
+    examples:
+      - text: Jeg tar bussen fordi det regner.
+        meaning: “I take the bus because it is raining.” `Jeg tar bussen` gives the action; `fordi det
+          regner` gives the reason. `Det regner` needs its `det`, just as English needs it in it
+          rains.
+        note: >-
+          **Compare.** `Fordi det ikke regner, går jeg` puts the reason first: after `fordi`, `ikke`
+          stands before the verb. With `for` it stays behind: `for det regner ikke`.
+
+
+          **Try it.** Explain that you stay at home because it rains, using `jeg blir hjemme`.
+          Answer: `Jeg blir hjemme fordi det regner`. Put the action first and its reason after
+          `fordi`.
+  - subskill_id: consequences
+    explanation: A closed bridge can force a change of route. `Så` connects that situation to what
+      follows from it. After this `så` the order stays that of a normal sentence.
+    examples:
+      - text: Brua er stengt, så vi tar en annen vei.
+        meaning: “The bridge is closed, so we take another road.” `Brua er stengt` gives the obstacle. `Så`
+          introduces the consequence, and `vi tar en annen vei` says what you do. `Brua` is the
+          bridge, from `bru`.
+        note: >-
+          **Compare.** `Derfor tar vi en annen vei` means therefore; it takes first place, so the
+          verb comes before `vi`. `Etterpå tar vi en annen vei` only says that it happens
+          afterwards.
+
+
+          **Try it.** A closed shop means you go home, using `butikken er stengt` and `vi går hjem`.
+          Answer: `Butikken er stengt, så vi går hjem`. The second part gives the response to the
+          first.
+  - subskill_id: conditions
+    explanation: A walk can depend on tomorrow’s weather. `Hvis` introduces the condition. The whole
+      condition fills the first place in the sentence, so the main clause begins with its verb.
+    examples:
+      - text: Hvis det regner i morgen, utsetter vi turen.
+        meaning: “If it rains tomorrow, we will postpone the walk.” `Hvis det regner i morgen` states the
+          condition. `Utsetter vi` is we postpone, with the verb first. `Turen` is the walk or
+          outing. Both verbs are in the present.
+        note: >-
+          **Compare.** `Det regner, så vi utsetter turen` treats the rain as a fact. `Når` would say
+          when, for something you expect to happen.
+
+
+          **Try it.** Make the walk depend on dry weather, using `hvis det ikke regner` and `går vi
+          en tur`. Answer: `Hvis det ikke regner, går vi en tur`. `Ikke` stands before the verb
+          after `hvis`.
+  - subskill_id: contrast
+    explanation: A shorter route may sound easier, but a steep slope can be a drawback. `Men` marks the
+      contrast between the advantage and the difficulty. The sentence keeps both facts rather than
+      treating either as false.
+    examples:
+      - text: Veien er kortere, men veldig bratt.
+        meaning: “The road is shorter but very steep.” `Veien er kortere` gives the advantage and compares
+          it with another road. `Men` introduces the drawback; `veldig` means very and `bratt`
+          steep.
+        note: >-
+          **Compare.** `Og` would simply add the second description. After a denial the word is
+          still `men`: `Veien er ikke kort, men lang`, the road is not short but long.
+
+
+          **Try it.** Say the road is longer but less steep with `lengre` and `mindre bratt`.
+          Answer: `Veien er lengre, men mindre bratt`. Both qualities now compare it with another
+          road.
+  - subskill_id: supporting_claims
+    explanation: When recommending a workshop, a concrete experience can explain why you trust it. A
+      judgment followed by an observation helps the listener weigh your reason. The observation
+      supports the judgment without guaranteeing every future job.
+    examples:
+      - text: Dette verkstedet er pålitelig. De blir alltid ferdige i tide.
+        meaning: "“This workshop is reliable. They always finish on time.” `Dette verkstedet er pålitelig`
+          gives the judgment. `De blir alltid ferdige i tide` gives the experience behind it: `bli
+          ferdig` means finish, and `i tide` in time. `Ferdige` ends in `-e` because `de` is
+          plural."
+        note: >-
+          **Compare.** `Verkstedet er veldig pålitelig` is stronger but adds no observation.
+          `Alltid` claims a regular pattern; `en gang` would describe a single occasion.
+
+
+          **Try it.** Support the judgment with clear prices, using `prisene er tydelige`. Answer:
+          `Dette verkstedet er pålitelig. Prisene er tydelige.` The second sentence supplies the
+          ground for the judgment.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Norwegian teaching with original examples and practice, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

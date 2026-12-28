@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-english-2026-12-27
+language: belarusian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: You introduce a woman you work with. After `гэта`, this, comes the person, without a
+      word for is. `Калега` is the same for men and women, and the word for my shows which of them
+      it is.
+    examples:
+      - text: Гэта мая калега Святлана.
+        meaning: “This is my colleague Sviatlana.” `Гэта` is this. `Мая` is my with a word for a woman, and
+          `калега` is a colleague.
+        note: >-
+          **Adapt it.** `Гэта мой калега Андрэй` introduces a man. `Мая` becomes `мой`, and `калега`
+          keeps its ending.
+
+
+          **Try it.** Introduce your colleague Hanna, `Ганна`. Answer: `Гэта мая калега Ганна`. Only
+          the name changes.
+  - subskill_id: qualities_states
+    explanation: Before you leave a room, it matters whether the windows are open. The describing word
+      follows the noun in number, and no word for are is needed. One window is `акно` and several
+      are `вокны`, because the vowel changes with the stress.
+    examples:
+      - text: Вокны адчынены.
+        meaning: “The windows are open.” `Вокны` is the windows. `Адчынены` is open, in the plural. Its
+          ending `-ы` belongs to more than one thing.
+        note: >-
+          **Adapt it.** `Акно адчынена` describes one window. `Вокны зачынены` says that they are
+          closed.
+
+
+          **Try it.** Say that the door is open, `дзверы`. Answer: `Дзверы адчынены`. `Дзверы` is
+          always plural, so the ending stays.
+  - subskill_id: location_movement
+    explanation: A visitor is looking for the pharmacy. The station is easy to find, so it serves as a
+      landmark. `Каля`, near or next to, takes the genitive, and nothing stands for is.
+    examples:
+      - text: Аптэка каля вакзала.
+        meaning: “The pharmacy is near the station.” `Аптэка` is the pharmacy. `Вакзал` is the station, and
+          after `каля` it becomes `вакзала`.
+        note: >-
+          **Compare.** `Я іду на вакзал` says that you are walking to the station. There `на` with
+          the accusative gives the goal.
+
+
+          **Try it.** Say that the pharmacy is near the museum, `музей`. Answer: `Аптэка каля
+          музея`. The genitive ends in `-я` here.
+  - subskill_id: possession_relations
+    explanation: You need a machine and know who owns one. Belarusian says that a thing is at a person.
+      `У` with the genitive names the owner, and `ёсць` says that the thing is there.
+    examples:
+      - text: У маёй сястры ёсць швейная машына.
+        meaning: “My sister has a sewing machine.” `У маёй сястры` is at my sister. `Ёсць` is there is.
+          `Швейная машына` is a sewing machine, and it is the subject.
+        note: >-
+          **Compare.** `Мая сястра мае швейную машыну` says the same with `мець`, to have, and is
+          good Belarusian too. There the machine is the object, so it ends in `-у`.
+
+
+          **Try it.** Say that your brother has a sewing machine, `майго брата`. Answer: `У майго
+          брата ёсць швейная машына`. Only the owner changes.
+  - subskill_id: quantity_comparison
+    explanation: Choosing furniture takes a number and a comparison. After two, three and four the thing
+      stands in the ordinary plural. To compare, use the form with `-ейш-` and `за`, than, with the
+      accusative.
+    examples:
+      - text: У нас чатыры крэслы. Гэтае крэсла лягчэйшае за іншыя.
+        meaning: “We have four chairs. This chair is lighter than the others.” `У нас` is at us, so we have.
+          `Гэтае крэсла` is this chair, a neuter word. `Лягчэйшае` is lighter, and `за іншыя` is
+          than the others.
+        note: >-
+          **Adapt it.** `У нас чатыры сталы. Гэты стол лягчэйшы за іншыя` is about tables. The
+          plural `сталы` is written with `а`, because the stress has moved to the ending.
+
+
+          **Try it.** Say that this chair is heavier than the others, `цяжэйшае`. Answer: `Гэтае
+          крэсла цяжэйшае за іншыя`. Replace the quality and keep `за`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

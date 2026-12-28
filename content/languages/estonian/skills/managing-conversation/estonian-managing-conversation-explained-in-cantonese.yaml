@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-cantonese-2026-12-27
+language: estonian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嗰陣，講聲要走，再講幾時再見。`Pean` 係我一定要，要做嗰樣嘢加詞尾 `-ma`。「直到」都係詞尾：`-ni`。
+    examples:
+      - text: Ma pean minema. Homseni!
+        meaning: 意思係「我要走喇。聽日見！」`Ma pean` 係我一定要，`minema` 係去。`Homseni` 一個字就係直到聽日：`homse` 係聽日嘅，`-ni` 係直到。
+        note: |-
+          **比較。** `Näeme varsti!` 係遲啲見，冇講邊日。`Tere` 係打招呼，`head aega` 係拜拜。
+
+          **試吓。** 唔講日子咁道別。一個答案：`Ma pean minema. Näeme varsti!`。保留要走嘅原因，揀冇日子嘅道別。
+  - subskill_id: acknowledging
+    explanation: 人哋解釋完一個分別，可以表示你依家清楚喇。`Aru saama` 係明白，會拆開兩截：`saan` 喺前面，`aru` 去到句尾。佢冇講你同唔同意。
+    examples:
+      - text: Nüüd ma saan erinevusest aru.
+        meaning: 意思係「依家我明白個分別喇」。`Nüüd` 係依家。`Ma saan aru` 係我明，明白嗰樣嘢擺喺中間。`Erinevusest` 係個分別，由 `erinevus` 變出嚟，加
+          `-st`。
+        note: |-
+          **比較。** `Ma olen nõus` 係我同意，多過明白。`Ma ei saa aru` 係話你唔明，跟住可以再問。
+
+          **試吓。** 用 `seletus` 講依家明白個解釋。答案：`Nüüd ma saan seletusest aru`。個解釋加 `-st`，`aru` 保持喺句尾。
+  - subskill_id: clarification
+    explanation: 有人話個計劃係暫時嘅，你唔肯定佢意思。就針對嗰個字問。`Mida sa mõtled sõnaga` 係你用呢個字指乜，唔明嗰個字跟住放喺引號入面。
+    examples:
+      - text: Mida sa mõtled sõnaga „ajutine“?
+        meaning: 意思係「你講『暫時』呢個字係咩意思？」`Mida` 係乜，`sa mõtled` 係你指。`Sõnaga` 係用呢個字：`sõna` 係字，`-ga` 係用。`Ajutine`
+          係暫時。
+        note: >-
+          **比較。** `Kas sa saaksid korrata?` 係請對方再講一次，唔一定解決到意思唔明。`Mida te mõtlete sõnaga „ajutine“?`
+          係正式問法。
+
+
+          **試吓。** 用 `valikuline` 問對方講可以自選係咩意思。答案：`Mida sa mõtled sõnaga „valikuline“?`。只換要問嗰個字。
+  - subskill_id: rephrasing
+    explanation: 訂位解釋得唔清楚，可以再講一次重點。`Teisisõnu` 係換句話講，動詞緊接住佢。後面嗰截要真係講到意思，淨係話準備解釋係冇用嘅。
+    examples:
+      - text: Teisisõnu lepime kõigepealt aja kokku ja alles siis broneerime.
+        meaning: 意思係「即係話，我哋先夾好時間，之後先至訂」。`Lepime aja kokku` 係我哋夾好時間，`kokku`，一齊，擺喺尾。`Kõigepealt` 係首先，`alles
+          siis` 係之後先至。`Broneerime` 係我哋預訂。
+        note: >-
+          **比較。** `Kõigepealt broneerime ja alles siis lepime aja kokku` 將次序倒轉。`See tähendab`
+          係另一種開頭：意思即係。
+
+
+          **試吓。** 用 `maksame` 講清楚要畀咗錢先至訂。答案：`Teisisõnu maksame kõigepealt ja alles siis
+          broneerime`。保留講次序嗰幾個字。
+  - subskill_id: correcting_misunderstanding
+    explanation: 有人以為你講停車場，但你其實指庭院。兩個都講出嚟，啱嘅同錯嘅。用 `mõtlema`，諗、指，兩個地方都用同一個形式。
+    examples:
+      - text: Ma mõtlesin hoovi, mitte parklat.
+        meaning: 意思係「我指庭院，唔係停車場」。`Ma mõtlesin` 係我指嘅係。`Hoovi` 係庭院，由 `hoov` 變出嚟。`Mitte` 係唔係，`parklat` 係停車場，由
+          `parkla` 變出嚟。
+        note: >-
+          **比較。** `Ma ei mõelnud parklat, vaid hoovi` 倒轉講同一個意思：`ei … vaid` 係唔係……而係，中間有逗號。淨係講 `ei`
+          就只話有嘢唔啱。
+
+
+          **試吓。** 你指嘅係花園，`aeda`（由 `aed` 變出嚟），唔係庭院。答案：`Ma mõtlesin aeda, mitte hoovi`。啱嗰個地方擺先。
+  - subskill_id: turns_topics
+    explanation: 傾緊嘢嗰陣，你可能想補充價錢方面嘅嘢。`Kas ma võiksin` 係我可唔可以。佢係攞發言機會，講埋主題，人哋就知你想講邊方面。
+    examples:
+      - text: Kas ma võiksin hinna kohta midagi lisada?
+        meaning: 意思係「我可唔可以補充少少關於價錢嘅嘢？」`Ma võiksin` 係我可以。`Hinna kohta` 係關於價錢：`hinna` 由 `hind`
+          變出嚟，`kohta`，關於，擺喺佢後面。`Midagi` 係啲嘢，`lisada`，補充，去到句尾。
+        note: >-
+          **改一改。** `Kas ma võiksin programmi kohta midagi lisada?`
+          轉咗講節目流程。大家點頭之後，下一句先講內容；呢條問題本身冇講意見。
+
+
+          **試吓。** 用 `kursuse` 問可唔可以補充課程方面嘅嘢。答案：`Kas ma võiksin kursuse kohta midagi lisada?`。只換
+          `kohta` 前面嗰個字。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_comma2026
+    - eki_et_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

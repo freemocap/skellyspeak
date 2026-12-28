@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-english-2026-12-27
+language: hungarian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: "A wheel is broken, and somebody wants to know whether you can repair it. `Tudni` is to
+      know and to be able to: with another verb in its basic form it says what you can do. The
+      prefix of that other verb moves to the front."
+    examples:
+      - text: Meg tudom javítani a kereket.
+        meaning: “I can repair the wheel.” `Megjavítani` is repair, and its `meg` stands before `tudom`
+          here. `Tudom` is I can, in the form for a definite object, and `a kereket` is the wheel,
+          from `kerék`.
+        note: >-
+          **Compare.** `Nem tudom megjavítani a kereket` is I can’t: after `nem` the word stays in
+          one piece. `Tudok úszni` is I can swim, without an object and therefore with `tudok`.
+
+
+          **Try it.** Say that she can repair the wheel. Answer: `Meg tudja javítani a kereket`.
+          Only `tudom` changes to `tudja`.
+  - subskill_id: permission
+    explanation: Before you leave your bag in somebody’s shop, ask. The ending `-hat` or `-het` is can
+      and may, and `-om` says that it is about you. The melody makes it a question.
+    examples:
+      - text: Itt hagyhatom a táskámat?
+        meaning: “May I leave my bag here?” `Itt` is here, `hagy` is leave, `-hat` is may and `-om` is I. `A
+          táskámat` is my bag, as the object of the sentence.
+        note: >-
+          **Compare.** `Itt hagynád a táskádat?` asks the other person to leave theirs. `Itt
+          hagyhatnám a táskámat?` is a little more careful: might I.
+
+
+          **Try it.** Ask whether you may leave your coat here with `a kabátom`. Answer: `Itt
+          hagyhatom a kabátomat?`. The coat takes `-om` for my and then `-at`.
+  - subskill_id: obligation
+    explanation: "At the entrance everybody in your group has to show a ticket. `Kell` is it is
+      necessary and never changes. Who has to do it is said by an ending on the other verb:
+      `mutatnunk` is our showing."
+    examples:
+      - text: Meg kell mutatnunk a jegyeket a bejáratnál.
+        meaning: “We have to show the tickets at the entrance.” `Megmutatni` is show, and its `meg` stands
+          before `kell`. The ending `-unk` is we. `A jegyeket` is the tickets, and `a bejáratnál` is
+          at the entrance.
+        note: >-
+          **Adapt it.** `Meg kell mutatnom a jegyet` is about me and one ticket. `Nem kell
+          megmutatnunk a jegyeket` says that we don’t have to; it does not forbid it.
+
+
+          **Try it.** Say that we have to show the identity card with `az igazolványt`. Answer: `Meg
+          kell mutatnunk az igazolványt`. The people stay the same, so `mutatnunk` does, too.
+  - subskill_id: possibility
+    explanation: You would like to go to a shop, and you think that it could still be open. `Lehet,
+      hogy` is it may be that. After it comes what you think possible, in an ordinary sentence.
+    examples:
+      - text: Lehet, hogy a bolt még nyitva van.
+        meaning: “The shop may still be open.” `Lehet` is it is possible and `hogy` is that. `A bolt` is the
+          shop, `még` is still, and `nyitva van` is is open.
+        note: >-
+          **Compare.** Without `lehet, hogy`, the sentence `A bolt még nyitva van` is a statement
+          and no guess. `A bolt már zárva van` says that it is already closed. `Talán` is perhaps.
+
+
+          **Try it.** Say that the pharmacy may still be open with `a gyógyszertár`. Answer: `Lehet,
+          hogy a gyógyszertár még nyitva van`. Keep the comma before `hogy`.
+  - subskill_id: certainty
+    explanation: Sometimes you just don’t know whether a shop is open. English says whether; Hungarian
+      puts a small `-e` on the verb, with a hyphen. It says what you don’t know, and not that the
+      shop is closed.
+    examples:
+      - text: Nem tudom, nyitva van-e a bolt.
+        meaning: “I don’t know whether the shop is open.” `Nem tudom` is I don’t know. `Nyitva van-e a bolt`
+          is the open question, and the `-e` on `van` makes it one.
+        note: >-
+          **Compare.** `Ha nyitva van a bolt, bemegyünk` is a condition: if it is open, we go in.
+          `Tudom, hogy nyitva van a bolt` says that you do know.
+
+
+          **Try it.** Say that you don’t know whether the course starts at nine with `kilenckor`.
+          Answer: `Nem tudom, kilenckor kezdődik-e a tanfolyam`. The `-e` goes on the verb,
+          `kezdődik`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a2grammar2026
+    - magyarok_hu_a1grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

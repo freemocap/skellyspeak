@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: If a room is cold, you can ask a friend to close the window. The form `zatvori` tells
+      one person you know to close it, and `molim te`, please, turns it into a friendly request.
+      Among people who know each other this is no order.
+    examples:
+      - text: Zatvori prozor, molim te.
+        meaning: “Close the window, please.” `Zatvori` is close, said to one person, and `prozor` is the
+          window. There is no word for “the”. `Molim te` means please, word for word “I ask you”,
+          and fits somebody you call `ti`.
+        note: >-
+          **Adapt it.** `Zatvorite prozor, molim vas` is the polite form, and also the one for
+          several people. A question with `Možeš li …?` asks more carefully; how it goes on differs
+          by country and stands at the end of this page.
+
+
+          **Try it.** Ask a friend to open the door, with `otvori` and `vrata`. Answer: `Otvori
+          vrata, molim te`. The frame stays and the action changes.
+  - subskill_id: offers_invitations
+    explanation: An invitation gives somebody the chance to join you. `Hoćeš li` asks one person you
+      know whether they want to. The verb for going can be left out when the goal is named. Events
+      take `na` before them, as in `na radionicu`, to a workshop, or `na koncert`, to a concert.
+    examples:
+      - text: Hoćeš li s nama na radionicu?
+        meaning: “Do you want to come to the workshop with us?” `Hoćeš` is you want, and `li` after it makes
+          the question. `S nama` is with us. `Na radionicu` gives the goal; `radionica` becomes
+          `radionicu`.
+        note: >-
+          **Compare.** `Hoćeš li s nama?` leaves the goal to the situation. `Moraš s nama` says that
+          the person has to come, which is no invitation.
+
+
+          **Try it.** Invite a friend to the park. Places you go into take `u`: `u park`. Answer:
+          `Hoćeš li s nama u park?`. The invitation stays and the goal changes.
+  - subskill_id: suggestions
+    explanation: During shared work, a break may be a good next step. `Hajde da` means let’s, and a verb
+      for “we” follows. It invites everybody to join in and can still be turned down.
+    examples:
+      - text: Hajde da napravimo pauzu u dvorištu.
+        meaning: “Let’s take a break in the yard.” `Hajde` is come on, `da napravimo` is that we make, and
+          `pauzu` is a break. `U dvorištu` means in the yard; `dvorište` becomes `dvorištu`.
+        note: >-
+          **Compare.** `Treba nam pauza` says that we need a break. `Pauza?` with a rising voice is
+          the shortest suggestion of all.
+
+
+          **Try it.** Suggest having tea, with `popijemo čaj`. Answer: `Hajde da popijemo čaj`. Keep
+          `hajde da` and change the activity.
+  - subskill_id: commitments
+    explanation: When a group divides up what to bring, saying what you will bring takes on a task. The
+      present is enough for that. `Ja`, I, is usually left out; here it says that this job is yours.
+    examples:
+      - text: Ja donosim boje za sve.
+        meaning: “I’m bringing the paints for everybody.” `Donosim` is I bring or I am bringing, `boje` are
+          the paints, and `za sve` means for everybody. The ending `-im` already says I, so `ja`
+          adds weight.
+        note: >-
+          **Compare.** `Često donosim boje` tells of something you do often. `Obećavam` means I
+          promise and can stand in front: `Obećavam, donosim boje`.
+
+
+          **Try it.** Take on the paper, `papir`. Answer: `Ja donosim papir za sve`. Only the thing
+          changes.
+  - subskill_id: accepting_declining
+    explanation: Somebody who invites you needs a clear answer. Thank them first, then say on which day
+      you cannot. That declines and stays friendly, and you do not have to explain more than you
+      want to.
+    examples:
+      - text: Hvala, ali sutra ne mogu.
+        meaning: “Thank you, but I can’t tomorrow.” `Hvala` is thank you, `ali` is but, and `sutra` is
+          tomorrow. `Ne mogu` means I cannot; the verb for coming is understood from the invitation.
+        note: >-
+          **Compare.** `Rado ću doći` accepts gladly. `Ne želim` says that you do not want to, which
+          is something else than not being able to.
+
+
+          **Try it.** Decline for Friday, `u petak`. Answer: `Hvala, ali u petak ne mogu`. Only the
+          day changes.
+  - subskill_id: negotiating_plans
+    explanation: If Friday does not work, name the problem and offer another day. `Može` means it can be
+      or is that all right, and it is the quickest way to make a proposal. The other person can
+      answer with `Može!`.
+    examples:
+      - text: U petak ne mogu. Može u subotu?
+        meaning: “I can’t on Friday. How about Saturday?” `U petak ne mogu` rules out Friday. `Može u
+          subotu?` asks whether Saturday works; `subota` becomes `subotu` after `u`.
+        note: >-
+          **Compare.** `Sastanak je u subotu` only announces that the meeting is on Saturday. A bare
+          `Ne mogu` offers no way out.
+
+
+          **Try it.** Friday does not work, so suggest Tuesday, `utorak`. Answer: `U petak ne mogu.
+          Može u utorak?`. Days such as `utorak` keep their form.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - izj_bs_standards2026
+    - pismenica_sr_da_present2026
+    - gramatika_hr_aspect2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**In Croatia.** After words such as `možeš`, the second verb stands in its dictionary form:
+      `Možeš li zatvoriti prozor?`, `Ne mogu doći`. “I will bring” is `donijet ću`, in two words.
+      When friends meet, they say `Bok!`."
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**In Serbia.** After words such as `možeš`, people mostly use `da` and a second verb with its
+      own ending: `Možeš li da zatvoriš prozor?`, `Ne mogu da dođem`. “I will bring” is one word,
+      `doneću`. When friends meet, they say `Zdravo!` or `Ćao!`."
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**In Bosnia and Herzegovina.** After words such as `možeš`, the second verb stands in its
+      dictionary form, `Možeš li zatvoriti prozor?`, and a sentence with `da` is heard as well. “I
+      will bring” is `donijet ću`, in two words. When friends meet, they say `Zdravo!` or `Ćao!`."
+    provenance: *a1

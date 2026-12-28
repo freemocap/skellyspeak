@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-english-2026-12-27
+language: estonian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: If you want to go to a course, you need to know when it starts. `Mis kell` is what
+      time, word for word what clock. The question word comes first, and in a question the verb
+      often goes to the end.
+    examples:
+      - text: Mis kell kursus homme algab?
+        meaning: “What time does the course start tomorrow?” `Mis kell` is what time. `Kursus` is the
+          course, `homme` is tomorrow, and `algab` is starts, in last place.
+        note: >-
+          **Compare.** `Kus kursus on?` asks where it is. `Millal kursus algab?` asks when, so a
+          date can answer it, too.
+
+
+          **Try it.** Ask what time the meeting starts with `koosolek`. Answer: `Mis kell koosolek
+          algab?`. The verb stays at the end.
+  - subskill_id: answering_information
+    explanation: After a question about the time, two words are a full answer. `Kell` is clock, and the
+      number follows as it is. There is no word and no ending for at.
+    examples:
+      - text: Kell üheksa.
+        meaning: “At nine.” `Kell` is o’clock and `üheksa` is nine. After `Mis kell kursus algab?` everybody
+          knows what starts at nine.
+        note: >-
+          **Adapt it.** `Kell kümme` is at ten. Careful with the half hour: `kell pool kümme` is
+          half past nine, because Estonian counts the half on the way to ten.
+
+
+          **Try it.** Answer the same question with one o’clock, using `üks`. Answer: `Kell üks`.
+          Only the number changes.
+  - subskill_id: checking_facts
+    explanation: You think that the course starts at nine, and you want to be sure. Say it as a
+      statement and add `eks ole`, isn’t it? The other person can say yes or give you the right
+      time.
+    examples:
+      - text: Kursus algab kell üheksa, eks ole?
+        meaning: “The course starts at nine, right?” `Kursus algab kell üheksa` is what you remember, with
+          the verb in second place. `Eks ole` asks for a yes.
+        note: >-
+          **Compare.** `Mis kell kursus algab?` names no time and leaves everything open. `Ei, kell
+          kümme` puts the guess right.
+
+
+          **Try it.** Check that the meeting starts at ten with `koosolek`. Answer: `Koosolek algab
+          kell kümme, eks ole?`. `Eks ole` stays the same, whatever comes before it.
+  - subskill_id: useful_detail
+    explanation: Somebody who comes to a building for the first time may need more than the address. Say
+      on which side the entrance is, and name something beside it that is easy to see.
+    examples:
+      - text: Sissepääs on taga, parkla kõrval.
+        meaning: “The entrance is at the back, next to the car park.” `Sissepääs` is the entrance and `taga`
+          is at the back. `Kõrval` is next to; it stands behind its noun, `parkla`, the car park.
+        note: >-
+          **Adapt it.** `Ees` is at the front. `Parkla taga` is behind the car park: the same
+          `taga`, now with a noun before it.
+
+
+          **Try it.** Say that the entrance is at the front, next to the station, with `jaama`, from
+          `jaam`. Answer: `Sissepääs on ees, jaama kõrval`. Before `kõrval` the noun takes this
+          form.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

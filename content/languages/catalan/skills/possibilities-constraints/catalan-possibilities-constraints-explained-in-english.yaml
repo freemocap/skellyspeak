@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-english-2026-12-27
+language: catalan
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A wheel is broken, and somebody asks who can repair it. `Sé` with an infinitive says
+      that you have learned how. It does not say whether you have the time or the tools today.
+    examples:
+      - text: Sé arreglar una roda.
+        meaning: “I know how to repair a wheel.” `Sé` is I know, from `saber`; the accent tells it apart
+          from `se`. `Arreglar` means repair, and `una roda` is a wheel. No extra word stands for
+          how.
+        note: >-
+          **Compare.** `Puc arreglar la roda avui` says that it is possible today. `No sé arreglar
+          una roda` says that you have not learned it.
+
+
+          **Try it.** Say that she knows how to repair a wheel with `ella`. Answer: `Ella sap
+          arreglar una roda`. Only `sé` changes, to `sap`.
+  - subskill_id: permission
+    explanation: You want to leave your bag in somebody’s shop. `Puc` asks whether you may do something
+      yourself. Catalan has one verb for can and may; whom you ask makes the difference.
+    examples:
+      - text: Puc deixar la bossa aquí?
+        meaning: “May I leave the bag here?” `Puc` is I can or may, from `poder`. `Deixar` means leave. `La
+          bossa` is the bag, and `aquí` means here.
+        note: >-
+          **Compare.** `Pots deixar la bossa aquí?` asks the other person to leave theirs. `Podria
+          deixar la bossa aquí?` is more careful: could I.
+
+
+          **Try it.** Ask to leave your coat here with `l’abric`. Answer: `Puc deixar l’abric
+          aquí?`. The question stays, the thing changes.
+  - subskill_id: obligation
+    explanation: At the door everybody has to show a ticket. `Haver de` with an infinitive says what
+      somebody has to do. `Hem` shows that it is we, and the small `de` always stands before the
+      action.
+    examples:
+      - text: Hem d’ensenyar les entrades a la porta.
+        meaning: "“We have to show the tickets at the door.” `Hem d’ensenyar` is we have to show: before a
+          vowel `de` becomes `d’`. `Les entrades` are tickets that let you in, and `a la porta`
+          means at the door."
+        note: >-
+          **Adapt it.** `He d’ensenyar l’entrada` is I have to show the ticket. `Cal ensenyar les
+          entrades` says that it is necessary and names nobody. `No cal` means that it is not
+          necessary.
+
+
+          **Try it.** Say that we have to show the identity card with `el carnet`. Answer: `Hem
+          d’ensenyar el carnet`. Only the thing changes.
+  - subskill_id: possibility
+    explanation: It is late, and the shop may still be open. `Potser`, perhaps, goes in front, and
+      nothing else in the sentence changes. The rest says what you think is possible.
+    examples:
+      - text: Potser la botiga encara està oberta.
+        meaning: “Perhaps the shop is still open.” `Potser` is perhaps. `La botiga` is the shop. `Encara`
+          means still, and `està oberta` is is open.
+        note: >-
+          **Compare.** `La botiga encara està oberta` claims it as a fact. `Deu estar oberta` is a
+          guess too: it must be open, I suppose.
+
+
+          **Try it.** Say that the museum is perhaps still open with `el museu`. Answer: `Potser el
+          museu encara està obert`. The museum is masculine, so `oberta` becomes `obert`.
+  - subskill_id: certainty
+    explanation: You have no news about the shop. `No sé si` leads to the open question. It says what
+      you do not know and does not claim that the shop is closed.
+    examples:
+      - text: No sé si la botiga està oberta.
+        meaning: “I don’t know whether the shop is open.” `No sé` is I do not know. `Si` without an accent
+          means whether here; `sí` with an accent is yes. A normal statement follows it.
+        note: >-
+          **Compare.** `Si la botiga està oberta, hi entrem` uses the same `si` for if. `Sé que la
+          botiga està oberta` claims to know it, with `que`, that.
+
+
+          **Try it.** Say that you do not know whether the course starts at nine. Answer: `No sé si
+          el curs comença a les nou`. The beginning stays.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - ub_ca_obligation2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

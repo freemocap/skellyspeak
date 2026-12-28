@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: dutch-skills-2026-12-27
+language: dutch
+skill_id: people_places
+guidance: Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. Dit is mijn collega Sara identifies a person, with dit
+  for people as well as things; de ramen staan open and de ramen zijn open both attribute a state.
+  Een mooie huis for een mooi huis misses the adjective rule for het words but still attributes a
+  property; judge whether the relation is conveyed. De apotheek is naast het station locates a
+  place; ik ga naar het station gives a destination. Mijn zus heeft een naaimachine states
+  possession; bus twee can merely name a route. Lichter dan de andere compares weight rather than
+  expressing a preference; colloquial lichter als is understood and is not a failure of comparison.
+  After Van wie is deze tas?, Van Sara can complete ownership contextually. A copied noun list
+  establishes none of these relations. Recover referents from the exchange; do not reject everyday
+  possessives such as Sara d'r tas solely because the neutral teaching example uses another form.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Dutch, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_adjective_e2026
+    - onzetaal_nl_movement_auxiliary2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

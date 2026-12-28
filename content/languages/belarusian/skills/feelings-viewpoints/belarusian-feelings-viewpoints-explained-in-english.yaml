@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-english-2026-12-27
+language: belarusian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: You are thinking about a drawing course and want to say so. `Я хачу` is followed by an
+      infinitive, which never changes. The wish alone does not mean that you have signed up.
+    examples:
+      - text: Я хачу запісацца на курс малявання.
+        meaning: “I want to sign up for a drawing course.” `Я хачу` is I want, and `запісацца` is to sign
+          up. `На курс` is for a course, and `малявання` is of drawing, in the genitive.
+        note: >-
+          **Compare.** `Я запісалася на курс малявання` says that a woman has signed up. A man says
+          `запісаўся`.
+
+
+          **Try it.** Say the same about a photography course, `курс фатаграфіі`. Answer: `Я хачу
+          запісацца на курс фатаграфіі`. Only the subject of the course changes.
+  - subskill_id: preferences
+    explanation: Two ways to travel are possible and you like one better. `Я больш люблю`, I like more,
+      names your choice, and `чым`, than, introduces the other way. Both activities are infinitives.
+    examples:
+      - text: Я больш люблю хадзіць пешшу, чым ездзіць на аўтобусе.
+        meaning: “I prefer walking to taking the bus.” `Хадзіць пешшу` is to go on foot. `Ездзіць на
+          аўтобусе` is to go by bus. Both verbs are for trips that people make again and again.
+        note: >-
+          **Compare.** `Я люблю хадзіць пешшу` says that you like walking and compares nothing. `Я
+          іду пешшу` is about the way you are on now, with another verb for going.
+
+
+          **Try it.** Prefer reading to watching television, with `чытаць` and `глядзець тэлевізар`.
+          Answer: `Я больш люблю чытаць, чым глядзець тэлевізар`. The comma before `чым` stays.
+  - subskill_id: emotions
+    explanation: A piece of work is finished and you like how it turned out. `Задаволена` is pleased,
+      said by a woman, and a man says `задаволены`. The sentence has no word for am. What you are
+      pleased with takes the instrumental.
+    examples:
+      - text: Я вельмі задаволена вынікам.
+        meaning: “I am very pleased with the result.” A woman is speaking. `Вельмі` is very. `Вынік` is the
+          result, and the ending `-ам` in `вынікам` means with it.
+        note: >-
+          **Adapt it.** A man says `Я вельмі задаволены вынікам`. `Мне сумна` is I am sad, word for
+          word to me it is sad.
+
+
+          **Try it.** Say that we are very pleased with the result. Answer: `Мы вельмі задаволены
+          вынікам`. The plural looks like the form for a man.
+  - subskill_id: opinions
+    explanation: When people talk about the price of a project, you can say that a judgment is yours.
+      `На маю думку`, in my opinion, opens the sentence and is followed by a comma. Then comes the
+      judgment, without a word for is.
+    examples:
+      - text: На маю думку, гэты праект занадта дарагі.
+        meaning: “In my opinion, this project is too expensive.” `Думка` is a thought. `Гэты праект` is this
+          project, and `занадта дарагі` is too expensive.
+        note: >-
+          **Compare.** `Праект каштуе сто рублёў` gives a price and no opinion. `На нашу думку` is
+          in our opinion.
+
+
+          **Try it.** Say the same about this course, `гэты курс`. Answer: `На маю думку, гэты курс
+          занадта дарагі`. The noun changes and the frame stays.
+  - subskill_id: agreement_disagreement
+    explanation: A friend recommends a route and you see it differently. `Я не згодны` says that you do
+      not agree, in the words of a man. A woman says `я не згодна`. The reason follows after the
+      colon.
+    examples:
+      - text: "Я не згодны: дарога занадта доўгая."
+        meaning: "“I don’t agree: the route is too long.” `Дарога` is the road or the route. It is feminine,
+          so `доўгая`, long, ends in `-ая`. `Занадта` is too."
+        note: >-
+          **Adapt it.** `Я згодна з табой` is I agree with you, said by a woman. `Я разумею` says
+          that you understand and leaves open whether you agree.
+
+
+          **Try it.** Disagree because the route is too steep, `крутая`. Answer: `Я не згодны:
+          дарога занадта крутая`. A woman says `не згодна`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

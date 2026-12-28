@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-cantonese-2026-12-27
+language: galician
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 你介紹同事。`Esta é` 指住一位女士，講佢係邊個。跟住講佢係你咩人；「我嘅」前面要有冠詞：`a miña`。
+    examples:
+      - text: Esta é Sara, a miña compañeira de traballo.
+        meaning: 意思係「呢位係 Sara，我嘅同事」。`Esta` 指女人或者陰性嘅嘢。`É`（係）有重音符號，同 `e`（同埋）分得開。`Compañeira de traballo`
+          係返工嘅夥伴，用女性形式。
+        note: |-
+          **改一改。** `Este é Brais, o meu compañeiro de traballo` 介紹男同事：`esta`、`a miña` 同詞尾 `-a` 都要變。
+
+          **試吓。** 用 `a miña veciña` 介紹女鄰居 Ana。答案：`Esta é Ana, a miña veciña`。保留女性形式。
+  - subskill_id: qualities_states
+    explanation: 離開房之前，你望吓啲窗。`Están` 講可以改變嘅狀態。後面嘅字講佢哋點，並且跟名詞：幾隻窗，而且係陰性。
+    examples:
+      - text: As ventás están abertas.
+        meaning: 意思係「啲窗開住」。`As ventás` 係啲窗；`as` 係陰性複數嘅定冠詞。`Están` 來自 `estar`。`Abertas` 係開住，跟住佢描述嘅名詞用陰性複數。
+        note: >-
+          **改一改。** `A ventá está aberta` 講一隻窗。`As ventás están pechadas` 就相反：閂咗。長久嘅特徵用 `ser`：`A
+          ventá é grande`，隻窗好大。
+
+
+          **試吓。** 用 `a porta` 講道門開住。答案：`A porta está aberta`。得一道門，所以用 `está` 同 `aberta`。
+  - subskill_id: location_movement
+    explanation: 有人搵藥房。講個人人都識嘅地方最有用，`a carón de` 就係話喺佢隔籬。呢句冇人郁：`está` 只係講位置。
+    examples:
+      - text: A farmacia está a carón da estación.
+        meaning: 意思係「藥房喺車站隔籬」。`A farmacia` 係間藥房，`está` 講位置。`A carón de` 係隔籬。`Da` 將 `de` 同 `a
+          estación`（車站）嘅冠詞合成一個字。
+        note: |-
+          **比較。** `Vou á estación` 係我去車站，`Estou na estación` 係我喺車站。`Á` 講去邊，`na` 講喺邊。
+
+          **試吓。** 用 `o museo` 講藥房喺博物館隔籬。答案：`A farmacia está a carón do museo`。`De` 同 `o` 變 `do`。
+  - subskill_id: possession_relations
+    explanation: 你需要衣車，而屋企有人有。先講佢係你咩人，再講佢有乜。`Ten` 係有，來自 `ter`。
+    examples:
+      - text: A miña irmá ten unha máquina de coser.
+        meaning: 意思係「我姊妹有部衣車」。`A miña irmá` 係我姊妹，前面有冠詞。`Unha` 係一個，用喺陰性。`Máquina de coser` 係縫紉用嘅機；`de` 引出用途。
+        note: >-
+          **比較。** `A máquina da miña irmá` 係我姊妹部機：物主放喺後面，`de` 同冠詞合成一個字。`As miñas irmás` 係幾個姊妹。
+
+
+          **試吓。** 用 `o meu irmán` 講你兄弟有衣車。答案：`O meu irmán ten unha máquina de coser`。`Ten`
+          唔變：仍然係一個人。
+  - subskill_id: quantity_comparison
+    explanation: 你數吓啲櫈，再搵張易搬嘅。數字講有幾多。特徵前面加 `máis`（更）就係比較，`ca` 係「過」。加利西亞文專登留呢個細字嚟比較；用 `que` 都啱。
+    examples:
+      - text: Temos catro cadeiras. Esta cadeira é máis lixeira ca as outras.
+        meaning: 意思係「我哋有四張櫈。呢張輕過其他」。`Temos` 係我哋有。`Esta cadeira` 係呢張櫈。`Máis lixeira` 逐字係「更輕」，用陰性形式。`As
+          outras` 係其他嗰啲。
+        note: >-
+          **改一改。** `Este banco é máis lixeiro ca os outros` 講張長櫈，佢係陽性，所以要改四個字。「二」都有兩個形式：`dous
+          bancos`，但係 `dúas cadeiras`。
+
+
+          **試吓。** 用 `pesada` 講呢張櫈重過其他。答案：`Esta cadeira é máis pesada ca as outras`。`Máis` 同 `ca` 保留。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - rag_gl_normas2026
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

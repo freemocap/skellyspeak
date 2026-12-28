@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-english-2026-12-27
+language: finnish
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: "When you introduce somebody, `tämä on` is this is. My is an ending in Finnish: `-ni`
+      on the end of the noun. In everyday speech many people leave it out and put `mun` before the
+      noun instead."
+    examples:
+      - text: Tämä on kollegani Sara.
+        meaning: “This is my colleague Sara.” `Tämä` is this and `on` is is. `Kollegani` is my colleague,
+          and the name follows. `Kollega` is the same for a man and a woman.
+        note: >-
+          **Adapt it.** `Hän on naapurini Antti` is he is my neighbor Antti; `hän` is he and she
+          alike. In everyday speech you will hear `Tämä on mun kollega Sara`.
+
+
+          **Try it.** Introduce your neighbor Anna with `naapuri`. Answer: `Tämä on naapurini Anna`.
+          The ending `-ni` goes on the noun, not on the name.
+  - subskill_id: qualities_states
+    explanation: Before you leave a room, it matters whether the windows are open. `Auki` is open and
+      never changes. Only the noun and the verb show that there are several windows.
+    examples:
+      - text: Ikkunat ovat auki.
+        meaning: “The windows are open.” `Ikkunat` is the windows, with `-t` for more than one. `Ovat` is
+          are, and `auki` is open.
+        note: >-
+          **Compare.** `Ikkunat ovat isoja` says that the windows are big, and there the adjective
+          does change: `iso` becomes `isoja`. `Kiinni` is closed and stays as it is, just like
+          `auki`.
+
+
+          **Try it.** Say that the door is open with `ovi`. Answer: `Ovi on auki`. One door needs
+          `on`.
+  - subskill_id: location_movement
+    explanation: "Somebody who is looking for the pharmacy needs a landmark. In Finnish the word for
+      next to comes after the noun, and the noun takes `-n`: the station’s side."
+    examples:
+      - text: Apteekki on aseman vieressä.
+        meaning: "“The pharmacy is next to the station.” `Apteekki` is the pharmacy and `on` is is. `Aseman
+          vieressä` is next to the station: `asema` is station, and `vieressä` is beside."
+        note: >-
+          **Compare.** `Menen asemalle` is I am going to the station. The ending tells the
+          direction: `asemalle` is to the station, `asemalla` is at it, and `asemalta` is from it.
+
+
+          **Try it.** Say that the pharmacy is next to the museum with `museo`. Answer: `Apteekki on
+          museon vieressä`. The museum takes `-n`.
+  - subskill_id: possession_relations
+    explanation: "Finnish has no verb for have. Things are at somebody: the owner takes the ending
+      `-lla` or `-llä`, and the verb is `on`, is. Word for word: at my sister is a sewing machine."
+    examples:
+      - text: Siskollani on ompelukone.
+        meaning: "“My sister has a sewing machine.” `Siskollani` holds three things: `sisko`, sister,
+          `-lla`, at, and `-ni`, my. `On` is is, and `ompelukone` is a sewing machine."
+        note: >-
+          **Compare.** `Minulla on ompelukone` is I have a sewing machine. `Minulla ei ole
+          ompelukonetta` is I have none, and after the no the thing changes its ending.
+
+
+          **Try it.** Say that your brother has a sewing machine with `veljelläni`, at my brother.
+          Answer: `Veljelläni on ompelukone`. The verb stays `on`, whoever the owner is.
+  - subskill_id: quantity_comparison
+    explanation: "When you choose a chair, you may count first and then compare. After a number the
+      Finnish noun stays in the singular and takes an ending, often `-a`: four of chair. A
+      comparison is made with `-mpi` and `kuin`, than."
+    examples:
+      - text: Meillä on neljä tuolia. Tämä tuoli on kevyempi kuin muut.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Meillä on` is we have, and
+          `neljä tuolia` is four chairs, from `tuoli`. `Kevyempi` is lighter, from `kevyt`, and
+          `kuin muut` is than the others.
+        note: >-
+          **Adapt it.** `Tämä tuoli on muita kevyempi` says the same without `kuin`: the others
+          stand before the adjective and take an ending.
+
+
+          **Try it.** Say that this chair is heavier than the others with `painavampi`. Answer:
+          `Tämä tuoli on painavampi kuin muut`. The comparison stays, the quality changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_object2026
+    - kotus_fi_comparison2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

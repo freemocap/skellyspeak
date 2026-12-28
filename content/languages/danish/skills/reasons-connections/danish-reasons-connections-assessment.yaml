@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: danish-skills-2026-12-27
+language: danish
+skill_id: reasons_connections
+guidance: Assess reasons, consequences, contingencies, contrast and grounds for a claim. Jeg tager
+  bussen, fordi det regner states a reason, and for det regner does so too; fordi alone copied from
+  a list states none. Fordi det regner ikke for fordi det ikke regner shows a word-order problem,
+  but the reason is still conveyed. Broen er lukket, så vi tager en anden vej presents a consequence
+  rather than mere chronological order. Hvis det regner i morgen, udsætter vi gåturen establishes an
+  open condition with present forms; do not require a future form. Vejen er kortere, men stejl
+  presents opposed properties. Det her værksted er pålideligt, de bliver altid færdige til tiden
+  links a judgment to supporting experience, without proving it beyond doubt. After Hvorfor tager du
+  bussen?, Det regner can supply the reason contextually without spelling out the causal
+  relationship. Distinguish hvorfor, which asks why, from derfor, which names a result; om as
+  whether from om as about; hvis as if from hvis as whose; and så vi tager, a consequence, from så
+  tager vi, a next step. Commas before clauses vary between two accepted systems and are not
+  evidence either way. A grammatical connector attached to unrelated statements is not automatically
+  a successful logical connection; inspect the relationship conveyed.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Danish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - sproget_dk_ikke_test2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

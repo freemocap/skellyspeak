@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-english-2026-12-27
+language: slovak
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: You want to join a course and need to know when it starts. `O koľkej` asks at what
+      hour; the word `hodina`, hour, is understood. Name the day and the event, so that the other
+      person knows which start you mean.
+    examples:
+      - text: O koľkej zajtra začína kurz?
+        meaning: “What time does the course start tomorrow?” `O koľkej` is at what time, `zajtra` is
+          tomorrow, and `začína` is starts. `Kurz` comes last because it is what the question is
+          about. Slovak needs no extra verb to ask.
+        note: >-
+          **Compare.** `Kde začína kurz?` asks where, and `Kedy začína kurz?` asks when, which a
+          date can answer too.
+
+
+          **Try it.** Ask what time the meeting starts, with `schôdza`. Answer: `O koľkej začína
+          schôdza?`. The question stays and the event changes.
+  - subskill_id: answering_information
+    explanation: After a question about the time, the time is enough. The question has already said what
+      starts and on which day. For full hours Slovak uses words like “ninth”, and `o` stands before
+      them.
+    examples:
+      - text: O deviatej.
+        meaning: "“At nine.” `O` means at, and `deviatej` comes from `deviata`, the ninth. The word for
+          hour, `hodina`, is left out: at the ninth hour. After `O koľkej začína kurz?` it says when
+          the course starts."
+        note: >-
+          **Adapt it.** `O desiatej` is at ten, and `O druhej` is at two. An hour alone would not
+          answer the question where the course takes place.
+
+
+          **Try it.** Say that it starts at one. This hour is the exception: it uses the plain
+          number, `jedna`. Answer: `O jednej`. The ending `-ej` is the same as with the others.
+  - subskill_id: checking_facts
+    explanation: You remember that the course starts at nine and want to be sure. Say what you believe
+      and add `však?` at the end. The other person can confirm it or put it right.
+    examples:
+      - text: Kurz začína o deviatej, však?
+        meaning: “The course starts at nine, right?” `Kurz začína o deviatej` states what you expect.
+          `Však?` asks for confirmation, like right? or isn’t it? A comma stands before it.
+        note: >-
+          **Compare.** `Začína kurz o deviatej?` asks without assuming an answer: the verb moves to
+          the front, and no question word is needed. `Nie, o desiatej` corrects you.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `Schôdza začína o desiatej,
+          však?`. First the fact, then the check.
+  - subskill_id: useful_detail
+    explanation: Somebody who comes to a building for the first time needs more than the address. Say on
+      which side the entrance is and what stands next to it. Two short details describe the same
+      door more exactly.
+    examples:
+      - text: Vchod je vzadu, vedľa parkoviska.
+        meaning: "“The entrance is at the back, next to the car park.” `Vchod` is the entrance and `vzadu`
+          is at the back. `Vedľa` is next to, and the word after it changes its ending: `parkovisko`
+          becomes `parkoviska`."
+        note: >-
+          **Adapt it.** `Vedľa stanice` puts the station, `stanica`, in that place. A longer answer
+          is only better when every detail helps to find the door.
+
+
+          **Try it.** Say that the entrance is next to the school, `škola`. Answer: `Vchod je vedľa
+          školy`. After `vedľa`, `škola` ends in `-y`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_verbs2026
+    - juls_sk_spelling2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

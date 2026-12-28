@@ -8571,6 +8571,8 @@ section.drill-bundled-buttons { display: block; padding-top: var(--space-4); }
 
 /* Which languages: each in the color it glows in on the world above. */
 .opening-story[data-choosing] > :is(.spoken-line, .opening-choice) { flex-basis: 100%; }
+/* All of them are more than a phone has room for. */
+.opening-choice { max-height: 46cqb; padding: var(--world-pixel-fine); overflow: hidden auto; overscroll-behavior: contain; }
 .opening-choice > p { margin: var(--space-7) 0 var(--space-5); color: var(--world-ink-soft); }
 .opening-story > .md-term { margin-inline-end: auto; }
 .choice-list { display: flex; flex-wrap: wrap; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }

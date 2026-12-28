@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: finnish-skills-2026-12-27
+language: finnish
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Voisitko sulkea ikkunan? can request an action in a
+  cooperative exchange rather than test ability; Finnish has no word for please, so its absence is
+  not impolite. Voisitko suljet ikkunan unsuccessfully forms that modal request when no separate
+  successful action move occurs. Lähdetkö kanssamme verstaalle? can invite participation; voisimme
+  pitää tauon and pidetäänkö tauko? propose an option, the second in the passive form that speakers
+  use for let's. Minä tuon siveltimet undertakes a contribution when supplies are being shared out,
+  although the verb is in the present. A prediction about tomorrow's rain undertakes nothing.
+  Mielelläni after an invitation can accept; kiitos alone may accept, refuse or just acknowledge, so
+  look at what follows. Voisimmeko siirtää tapaamisen lauantaille? negotiates a change when another
+  day has been proposed. A wish stated with haluan does not itself settle coordinated action. Accept
+  imperatives, questions and conditionals according to relationship and setting. Without context, do
+  not invent a commitment from a report about a future event.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - kotus_fi_requests2026
+    - kotus_fi_moods2026
+    - kotus_fi_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

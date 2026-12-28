@@ -260,7 +260,7 @@ describe('the language being practised', () => {
   it('moves nobody to a language that has no place yet', async () => {
     await open(two, () => practise('japanese'))
     await until(() => people(village('Cedar Lanes')))
-    choose('italian', regionOf('tuscany-hills').default_variety)
+    choose('irish', regionOf('galway-bay').default_variety)
     await pass(3)
     expect(village('Cedar Lanes')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'World map' })).not.toBeInTheDocument()

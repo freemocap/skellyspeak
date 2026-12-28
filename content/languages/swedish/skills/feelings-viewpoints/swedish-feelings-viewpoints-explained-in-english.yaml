@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-english-2026-12-27
+language: swedish
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: Thinking about a drawing course, you may want to describe your own wish to attend.
+      `Vill` says what somebody wants to do, and the next verb follows in its basic form without
+      `att`. The wish does not show that you have enrolled.
+    examples:
+      - text: Jag vill gå en teckningskurs.
+        meaning: “I want to take a drawing course.” `Jag vill` gives the speaker’s wish. `Gå en kurs`,
+          literally walk a course, is how Swedish says take a course. `Teckningskurs` is one word,
+          made of `teckning`, drawing, and `kurs`, with an s between them.
+        note: >-
+          **Compare.** `Jag skulle vilja gå en teckningskurs` expresses the wish more tentatively.
+          `Jag har anmält mig` says that you have enrolled, which the original does not claim.
+
+
+          **Try it.** Say you want to take a photography course with `en fotokurs`. Answer: `Jag
+          vill gå en fotokurs`. Replace the course and keep `vill gå`.
+  - subskill_id: preferences
+    explanation: Two ways to make a journey may both be possible, but you may prefer one. Swedish adds
+      `hellre` to the verb. `Gärna` says that you like doing something, `hellre` that you like it
+      more, and `än` names the other option.
+    examples:
+      - text: Jag går hellre än åker buss.
+        meaning: “I would rather walk than go by bus.” `Går` means walk. `Hellre` marks it as the option you
+          like better, and `än` means than. `Åker buss` is go by bus; `åka` is the verb for
+          travelling in or on something.
+        note: >-
+          **Compare.** `Jag går gärna` says that you like walking, without comparing it. `Jag går
+          helst` makes walking the favourite of all.
+
+
+          **Try it.** Prefer reading to watching television, using `läser` and `tittar på tv`.
+          Answer: `Jag läser hellre än tittar på tv`. Both verbs have the same form.
+  - subskill_id: emotions
+    explanation: After finishing a project, you may want to express how its result makes you feel.
+      `Vara` with `glad` names happiness, and `över` introduces what you are happy about. The
+      describing word changes with the number of people.
+    examples:
+      - text: Jag är glad över resultatet.
+        meaning: “I am happy about the result.” `Jag är` refers to the speaker; the verb is `är` for
+          everybody. `Glad` names the feeling, and `över resultatet` says what it is about.
+          `Resultatet` is the result, with the ending `-et`.
+        note: >-
+          **Adapt it.** `Vi är glada över resultatet` changes the people to we: `är` stays, and
+          `glad` becomes `glada`. `Jag är ledsen` expresses sadness instead.
+
+
+          **Try it.** Say she is happy about the result. Answer: `Hon är glad över resultatet`. One
+          person, so `glad` keeps its short form.
+  - subskill_id: opinions
+    explanation: "When discussing a project’s price, you can make clear that the judgment is yours. `Jag
+      tycker att` introduces a personal opinion. Swedish keeps three verbs apart here: `tycker` for
+      opinions, `tror` for guesses and `tänker` for thinking or planning."
+    examples:
+      - text: Jag tycker att projektet är för dyrt.
+        meaning: “I think the project is too expensive.” `Jag tycker att` marks the opinion as yours.
+          `Projektet` is an `ett` word, so `dyr` takes a t and becomes `dyrt`. `För dyrt` means too
+          expensive.
+        note: >-
+          **Compare.** `Projektet kostar tusen kronor` reports a price without judging it. `Jag tror
+          att det är dyrt` is a guess about something you do not know for sure.
+
+
+          **Try it.** Give your opinion that the course is too long with `kursen` and `lång`.
+          Answer: `Jag tycker att kursen är för lång`. `Kurs` is an `en` word, so `lång` takes no t.
+  - subskill_id: agreement_disagreement
+    explanation: When someone recommends a route, you may disagree and give a reason. `Hålla med` means
+      agree, literally hold with. `Inte` goes right after the verb and splits the expression, and
+      the reason can follow.
+    examples:
+      - text: Jag håller inte med, vägen är för lång.
+        meaning: “I do not agree, the road is too long.” `Jag håller med` is I agree, and `inte` between the
+          two parts turns it into disagreement. `Vägen` is the road, and `för lång` means too long.
+        note: >-
+          **Adapt it.** `Jag håller med dig` means I agree with you. `Jag förstår` only says that
+          you understand, which is not yet agreement.
+
+
+          **Try it.** Disagree because the road is too steep with `brant`. Answer: `Jag håller inte
+          med, vägen är för brant`. Keep the disagreement and change its reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_kommer_att2026
+    - isof_sv_en_ett2026
+    - isof_sv_inte_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

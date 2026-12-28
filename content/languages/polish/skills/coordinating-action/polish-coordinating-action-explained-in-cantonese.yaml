@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-cantonese-2026-12-27
+language: polish
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，可以請熟人閂窗。`możesz` 問句係向一個熟人提出請求嘅常見方式，後面嘅動詞用原形。波蘭文有兩個動詞解「閂」，`zamknąć` 講做一次就做完，呢度要嘅就係呢個。
+    examples:
+      - text: Możesz zamknąć okno?
+        meaning: 意思係「你可唔可以閂窗？」`Możesz` 對一個熟人講，`zamknąć` 係閂，`okno` 係窗。波蘭文冇冠詞。呢個問句本身已經係友善嘅請求，想客氣啲可以加
+          `proszę`，即係唔該。
+        note: >-
+          **改一改。** `Może pan zamknąć okno?` 有禮貌咁問男士，`Może pani zamknąć okno?` 問女士。`Zamkniesz okno?`
+          都係對熟人日常嘅問法。
+
+
+          **試吓。** 用 `otworzyć` 同 `drzwi` 請熟人開門。答案：`Możesz otworzyć drzwi?`。換動作同物件，保留 `możesz`。
+  - subskill_id: offers_invitations
+    explanation: 邀請就係畀對方機會一齊參加。`chcesz` 問句問對方想唔想。`pójść` 係行路去一次。活動前面用 `na`，所以去工作坊係 `na warsztaty`，去音樂會係
+      `na koncert`。
+    examples:
+      - text: Chcesz pójść z nami na warsztaty?
+        meaning: 意思係「你想唔想同我哋去工作坊？」`Chcesz` 問一個熟人想唔想，`pójść` 係去，`z nami` 係同我哋。`Na warsztaty`
+          指出活動；呢個詞喺波蘭文永遠係複數，得一個工作坊都一樣。
+        note: >-
+          **比較。** `Chcesz pójść?` 留畀情境交代去邊。`Musisz pójść` 係話對方一定要去，唔係邀請。
+
+
+          **試吓。** 請熟人去公園。去地方通常用 `do`，詞尾要改，呢度係 `do parku`。答案：`Chcesz pójść z nami do
+          parku?`。邀請保留，目的地換咗。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢時，休息可以係下一步。`może` 係可能，放喺「我哋」嘅動詞前面，就將計劃變成提議，大家仲可以話唔好。動詞 `zrobimy` 本身已經講將來，唔使再加字表示「會」。
+    examples:
+      - text: Może zrobimy przerwę w ogrodzie?
+        meaning: 意思係「不如我哋去花園休息吓？」逐個字係：可能我哋會喺花園做個休息。`Zrobimy` 係我哋會做，`przerwę` 係休息，`w ogrodzie` 係喺花園。`ogród` 喺
+          `w` 後面改詞尾，`ó` 變成 `o`。
+        note: >-
+          **比較。** `Musimy zrobić przerwę` 講一定要休息。`Zróbmy przerwę` 係較直接嘅「休息吓啦」。
+
+
+          **試吓。** 用 `napijemy się kawy`（我哋飲杯咖啡）提議飲咖啡。答案：`Może napijemy się kawy?`。`może` 留喺最前，換活動。
+  - subskill_id: commitments
+    explanation: 大家分配帶乜嘢時，講自己會帶乜就係承擔一個任務。`przyniosę` 來自 `przynieść`，即係帶一次。呢類動詞本身向前望：現在形式解「我會」，所以好自然用嚟應承。
+    examples:
+      - text: Przyniosę pędzle dla wszystkich.
+        meaning: 意思係「我會帶畫筆畀大家」。`Przyniosę` 係我會帶嚟，`pędzle` 係畫筆，`dla wszystkich` 係畀所有人。詞尾 `-ę` 已經講明係我，唔使加
+          `ja`。
+        note: >-
+          **比較。** `Co tydzień przynoszę pędzle` 用另一個解「帶」嘅動詞 `przynosić` 講習慣。`Obiecuję, że przyniosę
+          pędzle` 直接講出承諾。
+
+
+          **試吓。** 承擔帶顏料，`farby`。答案：`Przyniosę farby dla wszystkich`。只係換物件。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚嘅答案。先多謝，再講邊一日嚟唔到。咁樣拒絕仍然友善，亦唔使解釋多過你想講嘅。
+    examples:
+      - text: Dziękuję, ale jutro nie mogę przyjść.
+        meaning: 意思係「多謝，但係我聽日嚟唔到」。`Dziękuję` 係多謝，`ale` 係但係，`jutro` 係聽日。`Nie mogę` 係我唔得，`nie`
+          緊貼喺動詞前面，`przyjść` 係嚟。`ale` 前面有逗號。
+        note: >-
+          **比較。** `Chętnie przyjdę` 係樂意接受。`Nie chcę przyjść` 係唔想嚟，同嚟唔到係兩回事。
+
+
+          **試吓。** 講星期五 `w piątek` 嚟唔到。答案：`Dziękuję, ale w piątek nie mogę przyjść`。只係換日子。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，就講出問題再提出另一日。`przełożyć` 係將件事改到第二個時間，新日子前面用 `na`。`możemy` 問句將決定留畀大家。
+    examples:
+      - text: W piątek nie mogę. Możemy przełożyć spotkanie na sobotę?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將會面改到星期六？」`W piątek nie mogę` 排除星期五。`Możemy przełożyć spotkanie`
+          問可唔可以改會面，`na sobotę` 講新日子。`sobota` 喺呢度變成 `sobotę`。
+        note: >-
+          **比較。** `Spotkanie jest w sobotę` 只係宣布日子：`w sobotę` 係喺星期六，`na sobotę` 係改到星期六。淨係講 `Nie
+          mogę` 就冇提供出路。
+
+
+          **試吓。** 星期五唔得，提議星期日 `niedziela`。答案：`W piątek nie mogę. Możemy przełożyć spotkanie na
+          niedzielę?`。日子用詞尾 `-ę`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+    - wsjp_pl_aspekt2026
+    - pwn_pl_moc_umiec2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: czech-teaching-english-2026-12-27
+language: czech
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: You want to join a course and need to know when it starts. `V kolik hodin` asks at how
+      many hours; in conversation `V kolik` is enough. Name the day and the event, so that the other
+      person knows which start you mean.
+    examples:
+      - text: V kolik hodin zítra začíná kurz?
+        meaning: “What time does the course start tomorrow?” `V kolik hodin` is at what time, `zítra` is
+          tomorrow, and `začíná` is starts. `Kurz` comes last because it is what the question is
+          about. Czech needs no extra verb to ask.
+        note: >-
+          **Compare.** `Kde začíná kurz?` asks where, and `Kdy začíná kurz?` asks when, which a date
+          can answer too.
+
+
+          **Try it.** Ask what time the meeting starts, with `schůze`. Answer: `V kolik hodin začíná
+          schůze?`. The question stays and the event changes.
+  - subskill_id: answering_information
+    explanation: After a question about the time, the time is enough. The question has already said what
+      starts and on which day. `V` means at, and the number follows. `Hodin`, hours, can be added or
+      left out.
+    examples:
+      - text: V devět.
+        meaning: “At nine.” `V` is at and `devět` is nine. After `V kolik hodin začíná kurz?` it says when
+          the course starts. The long form is `V devět hodin`.
+        note: >-
+          **Adapt it.** `V deset` is at ten. Before some numbers `v` becomes `ve`, because that is
+          easier to say: `Ve dvě` is at two. An hour alone would not answer the question where the
+          course takes place.
+
+
+          **Try it.** Say that it starts at one; the number is `jedna`. Answer: `V jednu`. `Jedna`
+          changes its ending to `-u`.
+  - subskill_id: checking_facts
+    explanation: You remember that the course starts at nine and want to be sure. Say what you believe
+      and add `že?` at the end. The other person can confirm it or put it right.
+    examples:
+      - text: Kurz začíná v devět, že?
+        meaning: “The course starts at nine, right?” `Kurz začíná v devět` states what you expect. `Že?` is
+          the word for “that” and asks for confirmation here. A comma stands before it.
+        note: >-
+          **Compare.** `Začíná kurz v devět?` asks without assuming an answer: the verb moves to the
+          front, and no question word is needed. `Ne, v deset` corrects you.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `Schůze začíná v deset, že?`.
+          First the fact, then the check.
+  - subskill_id: useful_detail
+    explanation: Somebody who comes to a building for the first time needs more than the address. Say on
+      which side the entrance is and what stands next to it. Two short details describe the same
+      door more exactly.
+    examples:
+      - text: Vchod je vzadu, vedle parkoviště.
+        meaning: “The entrance is at the back, next to the car park.” `Vchod` is the entrance and `vzadu` is
+          at the back. `Vedle` is next to. The word after it changes its ending, but `parkoviště`
+          happens to look the same.
+        note: >-
+          **Adapt it.** `Vedle kina` puts the cinema, `kino`, in that place. A longer answer is only
+          better when every detail helps to find the door.
+
+
+          **Try it.** Say that the entrance is next to the school, `škola`. Answer: `Vchod je vedle
+          školy`. After `vedle`, `-a` becomes `-y`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - nesc_cs_clitics2026
+    - ujc_cs_commas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

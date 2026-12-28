@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-english-2026-12-27
+language: romanian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: You introduce a colleague. `E`, short for `este`, says who she is, and `colega mea`
+      says what she is to you. In Romanian “my” comes after the noun, and the noun has “the” at its
+      end.
+    examples:
+      - text: Ea e colega mea, Sara.
+        meaning: "“This is my colleague Sara.” `Ea` is she, the usual word when the person is standing
+          there. `Colega` is the colleague, a woman, and `mea` means my. Word for word: she is the
+          colleague my."
+        note: >-
+          **Adapt it.** `El e colegul meu, Andrei` introduces a man: `ea` becomes `el`, `colega`
+          becomes `colegul` and `mea` becomes `meu`.
+
+
+          **Try it.** Introduce your neighbour Ana with `vecina`. Answer: `Ea e vecina mea, Ana`.
+          The forms for a woman stay.
+  - subskill_id: qualities_states
+    explanation: Before you leave the room you look at the windows. `Sunt` is are, and the word after it
+      says how they are. That word follows the noun in number and gender, even with a verb between
+      them.
+    examples:
+      - text: Ferestrele sunt deschise.
+        meaning: “The windows are open.” `Ferestrele` is the windows; `-le` is “the” for several things of
+          this kind. `Deschise` means open, in the form for several feminine or neuter things.
+        note: >-
+          **Adapt it.** `Fereastra e deschisă` speaks of one window. `Ferestrele sunt închise` says
+          the opposite: closed.
+
+
+          **Try it.** Say that the door is open with `ușa`. Answer: `Ușa e deschisă`. One door, so
+          `e` and the ending `-ă`.
+  - subskill_id: location_movement
+    explanation: "Somebody is looking for the pharmacy. A place that everybody knows helps, and `lângă`
+      says that it is right beside it. Nobody moves in this sentence: it only says where something
+      is."
+    examples:
+      - text: Farmacia e lângă gară.
+        meaning: “The pharmacy is next to the station.” `Farmacia` is the pharmacy, with “the” at its end.
+          `E` is is. `Lângă gară` means next to the station; after `lângă` the noun has no “the”,
+          although you mean a certain station.
+        note: >-
+          **Compare.** `Merg la gară` means I am going to the station. `La` can also say where you
+          are: `Sunt la gară`.
+
+
+          **Try it.** Put the pharmacy next to the museum with `muzeu`. Answer: `Farmacia e lângă
+          muzeu`. Nothing else changes.
+  - subskill_id: possession_relations
+    explanation: You need a sewing machine, and somebody in your family has one. First say who she is to
+      you, then what she has. `Are` is has, from `a avea`.
+    examples:
+      - text: Sora mea are o mașină de cusut.
+        meaning: “My sister has a sewing machine.” `Sora mea` is my sister; `sora` already has “the” in it.
+          `O` is a, for feminine nouns. `Mașină de cusut` is a machine for sewing; `mașină` alone
+          usually means car.
+        note: >-
+          **Compare.** `Mașina surorii mele` is my sister’s machine: the owner comes after the thing
+          and changes its ending. `Surorile mele` are several sisters.
+
+
+          **Try it.** Say that your brother has a sewing machine with `fratele meu`. Answer:
+          `Fratele meu are o mașină de cusut`. `Are` stays: it is still one person.
+  - subskill_id: quantity_comparison
+    explanation: You count the chairs and then look for the one that is easy to carry. A number says how
+      many there are. `Mai`, more, before a quality makes the comparison, and `decât` means than.
+    examples:
+      - text: Avem patru scaune. Scaunul acesta e mai ușor decât celelalte.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Patru scaune` is four
+          chairs. `Scaunul acesta` is this chair. `Mai ușor` is word for word more light.
+          `Celelalte` means the others, for feminine and neuter things.
+        note: >-
+          **Adapt it.** `Masa aceasta e mai ușoară decât celelalte` speaks of a table, which is
+          feminine: `ușor` becomes `ușoară`. From twenty on a number takes `de`: `douăzeci de
+          scaune`.
+
+
+          **Try it.** Say that this chair is heavier than the others with `greu`. Answer: `Scaunul
+          acesta e mai greu decât celelalte`. `Mai` and `decât` stay.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_morphology2026
+    - dexonline_ro_letters2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

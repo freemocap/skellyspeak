@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-english-2026-12-27
+language: catalan
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: When a room is cold, you can ask somebody to close the window. A question with `pots`
+      is a usual way to ask a person you know. The action follows directly in the infinitive, the
+      form that stands in the dictionary.
+    examples:
+      - text: Pots tancar la finestra, si us plau?
+        meaning: "“Can you close the window, please?” `Pots` means you can and speaks to one person
+          informally. `Tancar` is close, and `la finestra` is the window. `Si us plau` is please:
+          word for word if it pleases you. It is said to everybody, friend or stranger."
+        note: >-
+          **Adapt it.** `Pot tancar la finestra, si us plau?` is the polite form that goes with
+          `vostè`. `Podries tancar la finestra?` asks more carefully: could you.
+
+
+          **Try it.** Ask somebody you know to open the door with `obrir la porta`. Answer: `Pots
+          obrir la porta, si us plau?`. `Pots` stays, the action changes.
+  - subskill_id: offers_invitations
+    explanation: An invitation gives somebody the chance to join in. `Vols` asks whether the other
+      person wants to, and the activity follows in the infinitive. The place and `amb nosaltres`
+      make clear what you are inviting to.
+    examples:
+      - text: Vols venir al taller amb nosaltres?
+        meaning: "“Would you like to come to the workshop with us?” `Vols` is you want, and `venir` is come.
+          `Al` joins `a` and `el`: to the. `Taller` is the workshop, and `amb nosaltres` means with
+          us."
+        note: >-
+          **Compare.** `Vols venir?` leaves the place to the situation. `Has de venir` says that you
+          have to come and is no invitation.
+
+
+          **Try it.** Invite somebody to the beach with `la platja`. Answer: `Vols venir a la platja
+          amb nosaltres?`. `A la` stays two words; only `a` and `el` join.
+  - subskill_id: suggestions
+    explanation: A break is one thing you could do next. `Podríem` puts it forward as a possibility and
+      leaves room for other ideas. The ending `-íem` includes everybody who is working.
+    examples:
+      - text: Podríem fer una pausa al jardí.
+        meaning: "“We could take a break in the garden.” `Podríem` is we could, from `poder`. `Fer una
+          pausa` means take a break, word for word make a break. `Al jardí` is in the garden: `a`
+          tells where something happens as well as where somebody goes."
+        note: >-
+          **Compare.** `Fem una pausa!` is the direct everyday way: let’s take a break. `Hem de fer
+          una pausa` says that it is necessary.
+
+
+          **Try it.** Suggest a coffee with `fer un cafè`. Answer: `Podríem fer un cafè`. In Catalan
+          you make a coffee when you go for one.
+  - subskill_id: commitments
+    explanation: "When people share out the work, you can say what you will bring. The present is enough
+      for that. `Ja` in front and `jo` after the verb turn it into an offer to take the task off the
+      others: leave it to me."
+    examples:
+      - text: Ja porto jo els pinzells per a tothom.
+        meaning: “I’ll bring the brushes for everyone.” `Porto` means I bring. `Ja` usually means already;
+          here it tells the others not to worry. `Jo` is I, said only because it matters who does
+          it. `Els pinzells` are the brushes, and `per a tothom` means for everyone.
+        note: >-
+          **Compare.** `Porto els pinzells cada setmana` describes a habit. `T’ho prometo` says
+          openly that you promise.
+
+
+          **Try it.** Take on the paints with `les pintures`. Answer: `Ja porto jo les pintures per
+          a tothom`. Only the thing you bring changes.
+  - subskill_id: accepting_declining
+    explanation: Somebody has invited you, and you cannot come. Thank them first, then say what stands
+      in the way. That is friendly and clear, and no long explanation is needed.
+    examples:
+      - text: Gràcies, però demà no puc venir.
+        meaning: “Thank you, but I can’t come tomorrow.” `Gràcies` answers the invitation. `Però` turns to
+          the refusal, and `demà` names the day. `No puc venir` says that you are not able to come;
+          `no` stands before the verb.
+        note: >-
+          **Compare.** `Sí, vinc amb molt de gust` accepts gladly. `No vull venir` says that you do
+          not want to, which is something else.
+
+
+          **Try it.** Decline for Friday with `divendres`. Answer: `Gràcies, però divendres no puc
+          venir`. The day needs no word for on.
+  - subskill_id: negotiating_plans
+    explanation: Friday does not work for you. Say so and offer another day in the same breath. The
+      question with `podem` leaves the decision to everybody.
+    examples:
+      - text: Divendres no puc. Podem passar la reunió a dissabte?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `Divendres no puc` rules the day
+          out. `Podem` is can we. `Passar` often means pass; with a meeting and a day it means move.
+          `A dissabte` gives the new day.
+        note: >-
+          **Compare.** `La reunió és dissabte` announces the day and asks nothing. `No puc` alone
+          leaves the others without a new proposal.
+
+
+          **Try it.** Friday does not work; propose Sunday with `diumenge`. Answer: `Divendres no
+          puc. Podem passar la reunió a diumenge?`. Only the new day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_verbs2026
+    - ub_ca_obligation2026
+    - uoc_ca_pronouns2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

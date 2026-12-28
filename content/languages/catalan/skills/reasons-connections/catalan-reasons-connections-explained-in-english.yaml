@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-english-2026-12-27
+language: catalan
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Somebody asks why you take the bus. `Perquè` means because and brings the reason after
+      what you do. Written in two words, `per què` asks why.
+    examples:
+      - text: Agafo l’autobús perquè plou.
+        meaning: “I’m taking the bus because it’s raining.” `Agafo` is I take, and `l’autobús` is the bus.
+          `Perquè` gives the reason. `Plou` says that it is raining, without a word for it.
+        note: >-
+          **Compare.** `Per què agafes l’autobús?` asks why. `Com que plou, agafo l’autobús` starts
+          with the reason; there the word is `com que`.
+
+
+          **Try it.** Say that you are staying at home because it is raining with `em quedo a casa`.
+          Answer: `Em quedo a casa perquè plou`. The reason stays at the end.
+  - subskill_id: consequences
+    explanation: The bridge is closed, and you have to go another way. `Així que` means so and joins
+      what has happened to what follows from it. A comma stands before it.
+    examples:
+      - text: El pont està tancat, així que canviem de camí.
+        meaning: “The bridge is closed, so we’re going another way.” `El pont està tancat` is the obstacle.
+          `Així que` leads to the result. `Canviem de camí` is we change the way; `canviar` takes
+          `de` before the thing.
+        note: >-
+          **Compare.** `Després canviem de camí` only says what comes next. `Canviem de camí perquè
+          el pont està tancat` starts with the result.
+
+
+          **Try it.** The shop is closed, so you go home; use `anem a casa`. Answer: `La botiga està
+          tancada, així que anem a casa`. The second half answers the first.
+  - subskill_id: conditions
+    explanation: A walk depends on the weather. `Si` names the condition, and the other half says what
+      you will do then. After `si` Catalan uses the present and not the future, also when it is
+      about tomorrow.
+    examples:
+      - text: Si demà plou, ajornem la passejada.
+        meaning: “If it rains tomorrow, we’ll put off the walk.” `Si demà plou` is the condition. `Ajornem`
+          is we put off, from `ajornar`, and `la passejada` is the walk. A comma separates the two
+          halves.
+        note: >-
+          **Compare.** `Plou, així que ajornem la passejada` speaks of rain that is already falling.
+          The second half can have a future form: `ajornarem la passejada`.
+
+
+          **Try it.** Go for the walk if it does not rain, with `anem a passejar`. Answer: `Si demà
+          no plou, anem a passejar`. `No` goes before the verb.
+  - subskill_id: contrast
+    explanation: The shorter way sounds good, but it has a drawback. `Però` sets the two against each
+      other, and both stay true. A comma stands before it.
+    examples:
+      - text: El camí és més curt, però és molt costerut.
+        meaning: “The way is shorter, but it’s very steep.” `Més curt` compares it with another way that you
+          both know. `Però` is but. `Molt costerut` means very steep and compares nothing.
+        note: >-
+          **Compare.** `I` would only add the second fact. `Encara que és més curt, el camí és
+          costerut` starts with although.
+
+
+          **Try it.** Say that the way is longer but less steep with `més llarg` and `menys
+          costerut`. Answer: `El camí és més llarg, però és menys costerut`. `Menys` works like
+          `més`.
+  - subskill_id: supporting_claims
+    explanation: You recommend a workshop. First comes the judgement, then something you have seen
+      yourself. The second part gives a reason to believe the first; it promises nothing for the
+      future.
+    examples:
+      - text: "Aquest taller és de confiança: sempre acaben la feina a temps."
+        meaning: "“This workshop is reliable: they always finish the work on time.” `De confiança` means to
+          be trusted and never changes. `Sempre` is always. `Acaben la feina` is they finish the
+          work, and `a temps` means on time."
+        note: >-
+          **Compare.** `És molt de confiança` only says it louder. `Una vegada` would speak of a
+          single time, `sempre` of a habit.
+
+
+          **Try it.** Support it with the keeping of deadlines, `sempre compleixen els terminis`.
+          Answer: `Aquest taller és de confiança: sempre compleixen els terminis`. It is still the
+          people in the workshop who do it.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_conjunctions2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

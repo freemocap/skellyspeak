@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: czech-skills-2026-12-27
+language: czech
+skill_id: feelings_viewpoints
+guidance: "Identify wants or intentions, preference, emotional states, personal evaluations and
+  agreement or disagreement. Chci se přihlásit na kurz expresses a wish and does not show that
+  anybody has signed up; přihlásila jsem se na kurz reports it. Radši pojedu vlakem než autobusem
+  selects a preference; rád jezdím vlakem only describes liking. Líbí se mi ten obraz and líbí se mi
+  ty obrazy make the thing liked the subject; já líbím ten obraz fails to say it when no other
+  viewpoint is expressed. Rád is said by men and ráda by women, and so are chtěl bych and chtěla
+  bych: do not mark either as wrong unless the exchange shows who is speaking. Mám radost z výsledku
+  expresses emotion, and je mi smutno does so without a subject. Podle mě je ten projekt moc drahý
+  frames an evaluation; a plain price does not. Nesouhlasím needs a recoverable position that is
+  being disputed. Ano after an evaluative claim can align, after an invitation it accepts, and after
+  an explanation it may only acknowledge. A misplaced se is an error of word order and does not
+  erase a clear wish. Never infer feelings from punctuation or from the partner's evaluation alone."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ujc_cs_conditional2026
+    - nesc_cs_clitics2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

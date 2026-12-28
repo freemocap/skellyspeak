@@ -67,6 +67,26 @@ homes:
   - { region: cotswolds-green, near: a small river, likes: rivers, eat: cake }
   - { region: bengal-river-market, near: a big river, likes: rivers, eat: fish and rice }
   - { region: thatta-blue-courts, near: a big river, likes: rivers, eat: hot bread }
+  - { region: masurian-lakes, near: a forest, likes: forests, eat: fish and bread }
+  - { region: bohemian-paradise, near: a forest, likes: forests, eat: soup and bread }
+  - { region: tatra-foothills, near: the mountains, likes: mountains, eat: cheese and bread }
+  - { region: dalmatian-coast, near: the sea, likes: the sea, eat: fish }
+  - { region: zagorje-hills, near: a forest, likes: forests, eat: bread and cheese }
+  - { region: sumadija-orchards, near: a forest, likes: forests, eat: meat and bread }
+  - { region: pliva-watermills, near: a river, likes: rivers, eat: meat and bread }
+  - { region: kinderdijk-polder, near: a big river, likes: rivers, eat: bread and cheese }
+  - { region: siljan-shore, near: a forest, likes: forests, eat: fish and bread }
+  - { region: hardanger-fjord, near: the sea, likes: the sea, eat: fish and bread }
+  - { region: skagen-dunes, near: the sea, likes: the sea, eat: fish and bread }
+  - { region: danube-delta, near: a big river, likes: rivers, eat: fish soup }
+  - { region: costa-brava-cove, near: the sea, likes: the sea, eat: bread and tomatoes }
+  - { region: rias-baixas, near: the sea, likes: the sea, eat: fish }
+  - { region: balaton-uplands, near: a forest, likes: forests, eat: fish soup }
+  - { region: saimaa-shore, near: a forest, likes: forests, eat: fish and bread }
+  - { region: saaremaa-island, near: the sea, likes: the sea, eat: fish and bread }
+  - { region: rose-valley, near: the mountains, likes: mountains, eat: cheese and bread }
+  - { region: ohrid-lakeside, near: the mountains, likes: mountains, eat: fish }
+  - { region: braslaw-lakes, near: a forest, likes: forests, eat: hot soup }
 scenes:
   - id: guest-first-day
     title: '{name} is here for the first time.'

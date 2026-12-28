@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: slovak-skills-2026-12-27
+language: slovak
+skill_id: information_exchange
+guidance: "Assess information questions, relevant answers, checking a proposition and helpful
+  precision. O koľkej začína kurz? asks for an unknown time; kurz začína o deviatej, však? checks a
+  proposed one. Začína kurz o deviatej? is a complete yes or no question without any question word,
+  and a statement with a question mark can ask too. In an ordinary exchange, môžeš zavrieť okno?
+  primarily requests an action. O deviatej after a question about the start time answers
+  contextually without a full clause; o deväť is an error of form that may still supply the time.
+  Short answers need their actual question: do not infer a time or place from an isolated áno. Vchod
+  je vzadu, vedľa parkoviska supplies useful detail when somebody is looking for the entrance;
+  length alone is not precision. Čo to znamená dočasne? can repair understanding of the partner's
+  word rather than check a fact. The hour with or without hodine is natural, and so is the
+  twenty-four-hour clock. A copied o koľkej with no intelligible information need is not enough."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - slovake_sk_verbs2026
+    - juls_sk_spelling2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

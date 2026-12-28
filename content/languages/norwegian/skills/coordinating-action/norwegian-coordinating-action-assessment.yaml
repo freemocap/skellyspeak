@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: norwegian-skills-2026-12-27
+language: norwegian
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Kan du lukke vinduet, vær så snill? can request an action
+  in a cooperative exchange rather than test ability. Kan du lukker vinduet unsuccessfully forms
+  that request when no separate successful action move occurs, because the verb after kan keeps its
+  basic form. Vil du bli med til verkstedet? can invite participation; skal vi ta en pause i hagen?
+  proposes an option. Jeg tar med pensler undertakes a contribution in a supplies discussion, even
+  with a present verb. A prediction about tomorrow's rain undertakes nothing. Gjerne after an
+  invitation can accept contextually; nei takk refuses, and takk alone may only acknowledge. Kan vi
+  flytte møtet til lørdag? negotiates a change when another day has been proposed. A wish stated
+  with jeg vil does not itself settle coordinated action. Takk after something ordered is please and
+  not thanks. Du is the ordinary address and is not impolite; De is not required. Without context,
+  do not invent a commitment from a report about the future.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Norwegian, with original examples, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+    - sprakradet_no_polite_de2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

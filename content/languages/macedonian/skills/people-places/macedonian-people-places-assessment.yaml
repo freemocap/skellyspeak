@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: macedonian-skills-2026-12-27
+language: macedonian
+skill_id: people_places
+guidance: Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. Ова е мојата колешка Јана identifies a person, and ова е
+  stays the same for every gender and number. Прозорците се отворени attributes a state with plural
+  agreement, while прозорците се отворен fails to agree. The verb е or се is never left out, so
+  прозорците отворени states nothing. Аптеката е до станицата locates a place, and одам на станица
+  gives a destination. The article on the first word of a group is enough, so мојата колешката is an
+  error of form. Singular close relatives take ми without an article, сестра ми. Имаме четири стола
+  and имаме четири столови both state the amount. Полесен од другите compares, and многу лесен only
+  describes. After Чија е оваа чанта?, На Јана answers with ownership. A copied list of nouns shows
+  none of these relations.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

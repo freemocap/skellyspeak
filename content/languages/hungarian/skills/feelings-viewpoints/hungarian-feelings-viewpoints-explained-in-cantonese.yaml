@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-cantonese-2026-12-27
+language: hungarian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 覺得畫班幾好，可以用 `szeretnék`，我想。跟住講想做乜，用不定式，尾係 `-ni`。`Járni` 係定期去某個地方，好似返學咁。呢個願望冇話你已經報咗名。
+    examples:
+      - text: Szeretnék rajztanfolyamra járni.
+        meaning: 意思係「我想去上畫班」。`Szeretnék` 係我想。`Rajztanfolyamra` 係一個長字：`rajz` 係畫畫，`tanfolyam` 係課程，`-ra`
+          係去。`Járni` 係定期去。
+        note: >-
+          **比較。** `Rajztanfolyamra akarok járni` 語氣堅定啲：我要去。`Beiratkoztam egy rajztanfolyamra`
+          係話你已經報咗名。
+
+
+          **試吓。** 用 `fotótanfolyam` 講想去上攝影班。答案：`Szeretnék fotótanfolyamra járni`。保留詞尾 `-ra` 同不定式。
+  - subskill_id: preferences
+    explanation: 兩個方法都去到，但你鍾意其中一個多啲。`Inkább` 係寧願，`mint` 係過於。匈牙利文講「搭巴士」只用一個字：喺巴士後面加詞尾。
+    examples:
+      - text: Inkább gyalog megyek, mint busszal.
+        meaning: 意思係「我寧願行路，多過搭巴士」。`Inkább` 指出你寧願點，`gyalog megyek` 係我行路去。`Busszal` 係搭巴士：詞尾係 `-val`，個 v
+          會變成前面個字最後嗰個音，所以 `busz` 加 `-val` 變成 `busszal`。
+        note: >-
+          **比較。** `Szeretek gyalogolni` 只講你鍾意行路。`Inkább busszal megyek` 就揀巴士。
+
+
+          **試吓。** 用 `vonattal` 同 `autóval` 講寧願搭火車多過揸車。答案：`Inkább vonattal megyek, mint
+          autóval`。`Autó` 以元音結尾，所以個 v 保留。
+  - subskill_id: emotions
+    explanation: 完成一件嘢，可以講結果令你有咩感受。匈牙利文有個動詞專講開心：`örülni`。對乜嘢開心，就喺嗰樣嘢後面加 `-nak` 或者 `-nek`。
+    examples:
+      - text: Örülök az eredménynek.
+        meaning: 意思係「我對個結果好開心」。`Örülök` 一個字就係我開心；詞尾 `-ök` 指出係我。`Az eredménynek` 係對個結果，用 `-nek` 因為 `eredmény`
+          係前元音。
+        note: |-
+          **改一改。** `Örülünk az eredménynek` 講我哋。講難過就用形容詞加動詞「係」：`Szomorú vagyok`，我好難過。
+
+          **試吓。** 用 `a levél` 講我哋收到封信好開心。答案：`Örülünk a levélnek`。動詞跟人變，封信加 `-nek`。
+  - subskill_id: opinions
+    explanation: 講一個計劃要幾多錢嗰陣，可以講明係你自己嘅睇法。`Szerintem` 一個字就係我認為。跟住先講判斷。
+    examples:
+      - text: Szerintem ez a terv túl drága.
+        meaning: 意思係「我認為呢個計劃太貴」。`Szerintem` 係我認為：`szerint` 係根據，`-em` 係我。`Ez a terv` 係呢個計劃，逐字係「呢個 the
+          計劃」。`Túl drága` 係太貴。句子冇「係」字。
+        note: |-
+          **比較。** `A terv száz euróba kerül` 只報價錢，冇判斷。`Szerintünk` 係我哋認為，`szerinted` 係你認為。
+
+          **試吓。** 用 `a tanfolyam` 講你覺得課程太貴。答案：`Szerintem ez a tanfolyam túl drága`。名詞前面保留 `ez a`。
+  - subskill_id: agreement_disagreement
+    explanation: 有人推薦一條路，你可能有第二個睇法，可以講埋原因。`Egyetérteni` 係同意，有 `nem` 嗰陣，前面嗰截走去動詞後面。講埋原因就唔會咁硬。
+    examples:
+      - text: "Nem értek egyet: ez az út túl hosszú."
+        meaning: 意思係「我唔同意：呢條路太長」。`Nem értek egyet` 唔接受啱啱聽到嘅睇法。`Ez az út` 係呢條路，用 `az` 因為 `út` 以元音開頭，`túl
+          hosszú` 係太長。
+        note: |-
+          **改一改。** `Egyetértek veled` 係我同意你，呢度成個字保持完整。`Értem` 只係話你明，冇話同意。
+
+          **試吓。** 用 `meredek` 講因為條路太斜所以唔同意。答案：`Nem értek egyet: ez az út túl meredek`。只換原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a1grammar2026
+    - magyarok_hu_a2grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

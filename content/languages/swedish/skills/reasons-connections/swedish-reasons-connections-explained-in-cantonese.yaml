@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-cantonese-2026-12-27
+language: swedish
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 有人問點解搭巴士，天氣可以解釋。`eftersom` 引出原因。日常傾偈用 `för` 或者 `för att` 都得；幾個都係擺喺原因前面。
+    examples:
+      - text: Jag tar bussen eftersom det regnar.
+        meaning: 意思係「我搭巴士，因為落雨」。`Jag tar bussen` 講行動，`eftersom det regnar` 講原因。`Det regnar` 一定要有 `det`，好似英文
+          it rains 咁。
+        note: >-
+          **比較。** `Eftersom det inte regnar går jag` 將原因擺前：`eftersom` 後面，`inte` 行先過動詞。用 `för`
+          就擺返後面：`för det regnar inte`。
+
+
+          **試吓。** 用 `jag stannar hemma` 講因為落雨所以留喺屋企。答案：`Jag stannar hemma eftersom det
+          regnar`。先講行動，再用 `eftersom` 講原因。
+  - subskill_id: consequences
+    explanation: 條橋封咗，可能要改路。`så` 將呢個情況同結果連埋。呢個 `så` 後面用返普通句子嘅次序。
+    examples:
+      - text: Bron är stängd, så vi tar en annan väg.
+        meaning: 意思係「條橋封咗，所以我哋行另一條路」。`Bron är stängd` 講障礙。`Så` 引出結果，`vi tar en annan väg` 講你哋點做。`Bron` 係條橋，由
+          `bro` 變出嚟。
+        note: >-
+          **比較。** `Därför tar vi en annan väg` 係「因此」；佢佔咗第一位，所以動詞行先過 `vi`。`Sedan tar vi en annan väg`
+          淨係講之後發生。
+
+
+          **試吓。** 用 `affären är stängd` 同 `vi går hem` 講間舖閂咗所以返屋企。答案：`Affären är stängd, så vi går
+          hem`。第二截係對第一截嘅回應。
+  - subskill_id: conditions
+    explanation: 去唔去散步可以睇聽日天氣。`om` 引出條件。成個條件佔咗句子第一位，所以主句由動詞開始。
+    examples:
+      - text: Om det regnar i morgon skjuter vi upp promenaden.
+        meaning: 意思係「如果聽日落雨，我哋就推遲散步」。`Om det regnar i morgon` 講條件。`Skjuter vi upp` 係動詞 `skjuta
+          upp`（推遲，逐個字係「推上去」），`vi` 夾喺中間。兩個動詞都用現在式。
+        note: >-
+          **比較。** `Det regnar, så vi skjuter upp promenaden` 將落雨當做事實。`När` 係「嗰陣」，講你預咗會發生嘅事。
+
+
+          **試吓。** 用 `om det inte regnar` 同 `tar vi en promenad` 講唔落雨就去散步。答案：`Om det inte regnar tar
+          vi en promenad`。`om` 後面，`inte` 行先過動詞。
+  - subskill_id: contrast
+    explanation: 短啲嘅路線聽落易行，但斜路可以係缺點。`men` 標出優點同困難嘅對比。句子保留兩個事實，唔係否定其中一個。
+    examples:
+      - text: Vägen är kortare men väldigt brant.
+        meaning: 意思係「條路短啲，但好斜」。`Vägen är kortare` 講優點，同另一條路比。`Men` 引出缺點；`väldigt` 係好，`brant` 係斜。
+        note: >-
+          **比較。** `Och` 淨係加多個描述。否定之後，瑞典文用 `utan`：`Vägen är inte kort utan lång`，條路唔係短，而係長。
+
+
+          **試吓。** 用 `längre` 同 `mindre brant` 講條路長啲但冇咁斜。答案：`Vägen är längre men mindre
+          brant`。兩樣都係同另一條路比。
+  - subskill_id: supporting_claims
+    explanation: 推薦一間工作坊，具體經驗可以解釋點解信佢。先講判斷，再講觀察，對方就可以衡量你嘅理由。觀察支持判斷，但唔保證次次都係咁。
+    examples:
+      - text: Den här verkstaden är pålitlig. De blir alltid klara i tid.
+        meaning: 意思係「呢間工作坊信得過。佢哋次次都準時搞掂」。`Den här verkstaden är pålitlig` 講判斷。`De blir alltid klara i tid`
+          講背後嘅經驗：`bli klar` 係做完，`i tid` 係準時。`Klara` 以 `-a` 結尾，因為 `de` 係複數。
+        note: >-
+          **比較。** `Verkstaden är väldigt pålitlig` 語氣強啲，但冇新觀察。`Alltid` 係講次次都係咁；`en gång` 淨係講一次。
+
+
+          **試吓。** 用 `priserna är tydliga` 支持呢個判斷。答案：`Den här verkstaden är pålitlig. Priserna är
+          tydliga.`。第二句提供判斷嘅根據。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - isof_sv_inte_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

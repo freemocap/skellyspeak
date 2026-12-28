@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: galician-skills-2026-12-27
+language: galician
+skill_id: feelings_viewpoints
+guidance: "Identify wishes or intentions, preferences, feelings, evaluations, and agreement or
+  disagreement. Quero facer un curso states a wish and does not say that anybody has signed up.
+  Prefiro camiñar a coller o autobús and gústame máis camiñar both select an option. Gústame o café
+  and gústanme as flores express liking: the verb follows the thing that is liked, so gústame as
+  flores fails as that construction when nothing else shows a viewpoint. The small word hangs on the
+  verb in gústame and goes before it in non me gusta; non gústame is an error of order that still
+  shows the dislike. Estou contento and estou contenta depend on who speaks. Paréceme que, creo que
+  and na miña opinión mark an evaluation; a plain fact such as a price is no opinion by itself. Non
+  estou de acordo needs a view to reject. Si after an evaluation can agree, after an invitation it
+  accepts, and after an explanation it may only acknowledge. Quería softens a wish or an order in a
+  shop; decide by the exchange. Do not infer a feeling from punctuation or from what the partner
+  said."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - rag_gl_gustar2026
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

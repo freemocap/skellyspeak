@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swedish-skills-2026-12-27
+language: swedish
+skill_id: time_events
+guidance: Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Jag håller på att plocka undan verktygen presents an activity in
+  progress; a suitable simple present also works, and so does jag sitter och läser. I går köpte jag
+  två penslar reports a past event with the simple past. I går jag köpa, intended as that ordinary
+  past, is unsuccessful alone, while i går jag köpte has only the wrong order and still reports the
+  event. Accept the simple past and har with a past form according to context rather than
+  prescribing one form. I morgon börjar kursen klockan nio expresses future scheduling without
+  requiring ska or kommer att. Jag har jobbat här i sex månader measures a situation continuing now;
+  varje fredag marks recurrence. Först torkar vi av bordet, sedan dukar vi orders actions, without
+  asserting causation. Jag har målat klart dörren marks completion; sluta can instead mean
+  interruption. After När ringde du?, I går kväll completes earlier-event reference contextually. A
+  property statement with är alone need not establish temporal meaning. Skulle used to soften a
+  current request is not past-event evidence.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Swedish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_kommer_att2026
+    - isof_sv_inte_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

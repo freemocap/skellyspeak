@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: slovak-skills-2026-12-27
+language: slovak
+skill_id: time_events
+guidance: "Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Práve odkladám náradie presents an activity in progress; the same
+  present also covers habits, so use the adverb and the context. Včera som kúpila dva štetce reports
+  a finished event. Men say kúpil and women kúpila: do not mark either as wrong unless the exchange
+  shows who speaks. Včera kúpiť is unsuccessful alone as a past. Without som, včera kúpila tells
+  about her and still refers to the past. Kupovala som describes the activity or a repetition and is
+  not an error by itself; judge whether the aspect fits the meaning. Zajtra kúpim farby and zajtra
+  budem maľovať both refer to the future, while budem kúpiť is not formed; pôjdem is a future of its
+  own. Zajtra kurz začína o deviatej schedules with a present form. Pracujem tu už šesť mesiacov
+  measures a situation that goes on; pracovala som tu šesť mesiacov can be over. Každý piatok marks
+  recurrence. Najprv and potom order actions without claiming a cause. Domaľovala som ten obraz
+  marks completion through its prefix; prestala som maľovať only says that it stopped. After Kedy si
+  volal?, Včera večer completes earlier reference contextually."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - slovake_sk_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

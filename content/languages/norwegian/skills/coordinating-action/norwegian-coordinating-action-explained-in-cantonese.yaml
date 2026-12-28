@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: norwegian-teaching-cantonese-2026-12-27
+language: norwegian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，請人閂窗就係一個清楚嘅行動。`kan du` 開頭嘅問句係日常請求。挪威文冇一個專門解「唔該」嘅字：請人做嘢就加 `vær så snill`，逐個字係「好心啦」。
+    examples:
+      - text: Kan du lukke vinduet, vær så snill?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Kan du` 對一個人講，差唔多對邊個都用 `du`。`Lukke` 係閂，直接跟住，唔使加 `å`。`Vinduet` 係隻窗：字尾 `-et`
+          即係英文嘅 the。
+        note: |-
+          **比較。** `Kunne du lukke vinduet?` 婉轉啲，`lukk vinduet!` 就係命令。想要一樣嘢嗰陣，講多謝就夠：`En kaffe, takk`。
+
+          **試吓。** 用 `åpne` 同 `døra` 請人開門。答案：`Kan du åpne døra, vær så snill?`。換動作同物件。
+  - subskill_id: offers_invitations
+    explanation: 邀請就係畀機會人參加活動。`vil du` 問對方想唔想，`bli med` 係一齊去。對方可以話好或者唔好。
+    examples:
+      - text: Vil du bli med til verkstedet?
+        meaning: 意思係「你想唔想一齊去工作坊？」`Vil du` 係你想唔想。`Bli med` 逐個字係「變成同埋」：細字 `med` 屬於個動詞，後面唔使講同邊個。`Til
+          verkstedet` 講目的地。
+        note: |-
+          **比較。** `Blir du med?` 係最短嘅問法。`Du må bli med` 係要求，唔係邀請。
+
+          **試吓。** 用 `parken` 邀請人一齊去公園。答案：`Vil du bli med til parken?`。換目的地，保留 `bli med`。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息可以係下一步。`skal vi` 問大家一齊做唔做一件事。動詞行先，所以係問句，邊個都可以答。
+    examples:
+      - text: Skal vi ta en pause i hagen?
+        meaning: 意思係「我哋去花園抖一抖，好冇？」`Skal vi` 包括講嘢嗰個人。`Ta en pause` 係休息一陣，`i hagen` 講地方：`hage` 加字尾
+          `-n`，就係嗰個花園。
+        note: |-
+          **比較。** `Vi må ta en pause` 話一定要休息。`Vi kan ta en pause` 講可以休息，`skal vi` 就係問大家同唔同意。
+
+          **試吓。** 用 `gå en tur` 提議出去行吓。答案：`Skal vi gå en tur?`。`Tur` 可以係行一陣，亦可以係成日喺山上行。
+  - subskill_id: commitments
+    explanation: 大家分配用品嗰陣，講自己會帶乜，就係承擔一件事。挪威文可以用現在式講。同一句說話喺其他情境，可能只係講習慣。
+    examples:
+      - text: Jeg tar med pensler til alle.
+        meaning: 意思係「我會帶畫筆畀大家」。`Ta med` 係帶埋去，`med` 緊跟住動詞。`Pensler` 係 `pensel` 嘅複數，`til alle` 講畀邊個。
+        note: |-
+          **比較。** `Jeg tar med pensler hver uke` 講習慣。`Jeg lover å ta med pensler` 就明確咁承諾。
+
+          **試吓。** 用 `maling` 承擔帶顏料。答案：`Jeg tar med maling til alle`。換用品；靠情境，呢句仍然係承諾。
+  - subskill_id: accepting_declining
+    explanation: 人哋邀請你去工作坊，需要清楚嘅答覆。先多謝，再講嗰日唔得，就係有禮貌咁拒絕。挪威文將 `ikke` 擺喺動詞後面。
+    examples:
+      - text: Takk, men jeg kan ikke i morgen.
+        meaning: 意思係「多謝，不過聽日我唔得」。`Takk` 回應邀請，`men` 引出拒絕。`Jeg kan ikke` 係我唔得，做唔到乜就唔使講。`I morgen` 係聽日。
+        note: |-
+          **比較。** `Ja, gjerne!` 係樂意接受。`Jeg vil ikke` 係唔想，語氣硬過做唔到。
+
+          **試吓。** 用 `på fredag` 講星期五唔得。答案：`Takk, men jeg kan ikke på fredag`。星期幾前面用 `på`，第一個字母細楷。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提議星期六就有出路。有用嘅商量會講出問題，再提出具體嘅改動。`kan vi` 開頭嘅問句，留返空間畀大家決定。
+    examples:
+      - text: Jeg kan ikke på fredag. Kan vi flytte møtet til lørdag?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將個會改去星期六？」`På fredag` 講邊日唔得。`Flytte` 係搬，即係改期，`møtet` 係個會，`til lørdag`
+          講新日子。
+        note: >-
+          **比較。** `Møtet er på lørdag` 係宣布日子，唔係提議。淨係講 `Jeg kan ikke`，就冇提出其他選擇。
+
+
+          **試吓。** 星期五唔得，用 `søndag` 提議星期日。答案：`Jeg kan ikke på fredag. Kan vi flytte møtet til
+          søndag?`。淨係換提議嘅日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Norwegian teaching in Cantonese with original examples and practice,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+    - sprakradet_no_polite_de2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

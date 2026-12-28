@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-english-2026-12-27
+language: galician
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: In the workshop somebody asks what you are doing. `Estou` with a form in `-ndo` shows
+      that it is going on right now. The first word tells who; the form in `-ndo` names the activity
+      and never changes.
+    examples:
+      - text: Estou ordenando as ferramentas.
+        meaning: “I’m putting the tools in order.” `Estou` is I am, from `estar`. `Ordenando` comes from
+          `ordenar`, put in order. `As ferramentas` is the tools.
+        note: >-
+          **Compare.** `Ordeno as ferramentas todas as noites` speaks of a habit: every night.
+          `Estou a ordenar as ferramentas` says the same as the example in another way.
+
+
+          **Try it.** Say that we are putting the tools in order. Answer: `Estamos ordenando as
+          ferramentas`. `Estou` becomes `estamos`; the rest stays.
+  - subskill_id: past_events
+    explanation: "You tell somebody what you bought. In Galician one word is enough: its ending says who
+      did it and that it is over. No helping word like “have” is added, not even for this morning."
+    examples:
+      - text: Onte merquei dous pinceis.
+        meaning: "“Yesterday I bought two brushes.” `Onte` is yesterday. `Merquei` is I bought, from
+          `mercar`: `qu` keeps the k sound before `e`. `Dous pinceis` is two brushes."
+        note: >-
+          **Adapt it.** `Mercamos dous pinceis` is we bought, and it also means we buy: the word for
+          the day makes it clear. `Esta mañá merquei pan` uses the same past for today.
+
+
+          **Try it.** Say that you bought one brush yesterday with `un pincel`. Answer: `Onte
+          merquei un pincel`. The verb stays.
+  - subskill_id: future_events
+    explanation: The timetable says when the course is tomorrow. For a fixed plan Galician uses the
+      present, and the day tells that it is still to come. For what you are going to do, `ir` with
+      an infinitive is the everyday way.
+    examples:
+      - text: Mañá o curso empeza ás nove.
+        meaning: “Tomorrow the course starts at nine.” `Mañá` is tomorrow; it also means morning. `O curso
+          empeza` is the course starts, and `ás nove` at nine. Nothing in the verb itself marks the
+          future.
+        note: >-
+          **Compare.** `O curso vai empezar` is the course is going to start, with no `a` between
+          the two verbs. `O curso empezará` has the future form, which is used more for forecasts.
+
+
+          **Try it.** Say that the course starts at ten tomorrow. Answer: `Mañá o curso empeza ás
+          dez`. Only the hour changes.
+  - subskill_id: duration_frequency
+    explanation: "Somebody asks how long you have worked here, and you still do. Galician says it with
+      `levar`, carry: word for word you carry six months working here. The activity follows in the
+      form in `-ndo`."
+    examples:
+      - text: Levo seis meses traballando aquí.
+        meaning: “I’ve been working here for six months.” `Levo` is I carry; with a length of time it counts
+          up to now. `Seis meses` is six months. `Traballando` comes from `traballar`, work, and
+          `aquí` is here.
+        note: >-
+          **Compare.** `Traballei aquí seis meses` speaks of six months that are over. `Traballo
+          aquí os venres` tells how often: on Fridays, every week.
+
+
+          **Try it.** Say that you have been working here for two years with `dous anos`. Answer:
+          `Levo dous anos traballando aquí`. Only the length of time changes.
+  - subskill_id: event_sequence
+    explanation: You prepare a meal together, and the order matters. `Primeiro` names the first step and
+      `despois` the next one. Both verbs have the ending for we, so everybody is included.
+    examples:
+      - text: Primeiro limpamos a mesa e despois poñemos os pratos.
+        meaning: “First we clean the table, and then we put out the plates.” `Limpamos` is we clean, from
+          `limpar`. `A mesa` is the table. `Poñemos` is we put, from `poñer`, and `os pratos` is the
+          plates.
+        note: >-
+          **Compare.** `Primeiro poñemos os pratos e despois limpamos a mesa` turns the order round.
+          `Así que` would give a result; `despois` only says what comes later.
+
+
+          **Try it.** After cleaning the table put out the glasses with `os vasos`. Answer:
+          `Primeiro limpamos a mesa e despois poñemos os vasos`. Only the last thing changes.
+  - subskill_id: event_phase
+    explanation: Somebody asks how far you are with the painting. Finished and still busy are two
+      different answers. `Acabei de` with an infinitive says that the work is done. `Aínda`, still,
+      and the form in `-ndo` say that it goes on.
+    examples:
+      - text: Acabei de pintar a porta.
+        meaning: “I’ve finished painting the door.” `Acabei` is I finished, and `de pintar` names the work.
+          `A porta` is the door.
+        note: >-
+          **Compare.** `Acabo de pintar a porta`, in the present, means I have just painted the
+          door, a moment ago. `Deixei de pintar` only says that you stopped.
+
+
+          **Try it.** Say that you have finished painting the window with `a ventá`. Answer: `Acabei
+          de pintar a ventá`. `Acabei de` stays.
+      - text: Aínda estou pintando a porta.
+        meaning: “I’m still painting the door.” `Aínda` is still. `Estou pintando` shows the work going on.
+          The door is not done yet.
+        note: >-
+          **Adapt it.** `Aínda estamos pintando a porta` says that we are still at it.
+
+
+          **Try it.** Say that she is still painting the door with `ela`. Answer: `Ela aínda está
+          pintando a porta`. `Estou` becomes `está`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - xunta_gl_celga4_2026
+    - rag_gl_acabar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

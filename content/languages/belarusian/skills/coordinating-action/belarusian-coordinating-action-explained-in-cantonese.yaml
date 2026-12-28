@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-cantonese-2026-12-27
+language: belarusian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，朋友坐喺窗邊。`Можаш` 加不定式係請人幫手。`Зачыніць` 係完成體，用嚟講做一次、有結果嘅動作。重點嗰個字語氣向上，所以唔使問題字。
+    examples:
+      - text: Можаш зачыніць акно, калі ласка?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Можаш` 係你可以，`зачыніць` 係閂。`Акно` 係隻窗，冇冠詞。`Калі ласка` 係唔該，分開兩個字寫。
+        note: >-
+          **改一改。** `Можаце зачыніць акно, калі ласка?` 係對幾個人講，或者有禮貌咁對一個人講。`Зачыні акно, калі ласка`
+          係命令形式，都幾友善。
+
+
+          **試吓。** 用 `адчыніць` 同 `дзверы` 請朋友開門。答案：`Можаш адчыніць дзверы, калі ласка?`。`Дзверы`
+          永遠係複數，一道門都係咁講。
+  - subskill_id: offers_invitations
+    explanation: 邀請係畀對方揀。`Хочаш` 加不定式問朋友想唔想做一件事。同去嘅動詞一齊用，`ў` 加賓格就係目的地，`майстэрню` 嘅字尾 `-ю` 就係咁嚟。
+    examples:
+      - text: Хочаш пайсці з намі ў майстэрню?
+        meaning: 意思係「你想唔想同我哋一齊去工作坊？」`Хочаш` 係你想，`пайсці` 係去。`З намі` 係同我哋，`ў майстэрню` 係去工作坊。元音後面，`у` 會變成
+          `ў`。
+        note: |-
+          **比較。** `Пойдзеш з намі?` 直接啲問你去唔去。`Табе трэба пайсці з намі` 話你一定要去，唔係邀請。
+
+          **試吓。** 請朋友去公園，用 `парк`。答案：`Хочаш пайсці з намі ў парк?`。陽性嘅物件喺度唔使變。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息係其中一個選擇。`Давай` 係不如，對一個朋友講；對幾個人就講 `давайце`。後面嘅動詞用將來式嘅我哋形式。
+    examples:
+      - text: Давай зробім перапынак у садзе.
+        meaning: 意思係「不如我哋去花園休息吓」。`Давай` 係不如。`Зробім перапынак` 係我哋會抖吓。`У садзе` 係喺花園，字尾 `-е` 講地方。
+        note: |-
+          **比較。** `Нам трэба зрабіць перапынак` 話我哋需要休息。`Мы можам зрабіць перапынак` 話可以咁做。
+
+          **試吓。** 用 `вып’ем кавы` 提議飲咖啡。答案：`Давай вып’ем кавы`。`Кавы` 係啲咖啡，用屬格。
+  - subskill_id: commitments
+    explanation: 大家分配用品嗰陣，講自己會帶乜，件事就係你負責。`Прынясу` 係完成體動詞加現在式字尾，咁嘅形式就係講將來，唔使再加「會」。
+    examples:
+      - text: Я прынясу пэндзлі для ўсіх.
+        meaning: 意思係「我會帶畫筆畀大家」。`Я прынясу` 係我會帶。`Пэндзлі` 係啲畫筆，`для ўсіх` 係畀所有人。
+        note: |-
+          **比較。** `Я прыношу пэндзлі кожны тыдзень` 用未完成體，講每個禮拜嘅習慣。`Абяцаю прынесці пэндзлі` 就明確承諾。
+
+          **試吓。** 負責帶顏料，用 `фарбы`。答案：`Я прынясу фарбы для ўсіх`。換物件，承諾一樣。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚嘅答案。`Дзякуй` 係多謝，`але` 係但係，`не змагу` 話你到時做唔到。講出日子，就交代咗原因。
+    examples:
+      - text: Дзякуй, але заўтра я не змагу прыйсці.
+        meaning: 意思係「多謝，但係我聽日嚟唔到」。`Заўтра` 係聽日。`Не змагу` 係我到時做唔到，`прыйсці` 係嚟。
+        note: >-
+          **比較。** `Так, з задавальненнем!` 係好樂意接受。`Я не хачу ісці` 話你唔想去，意思就唔同喇。
+
+
+          **試吓。** 推掉星期五，用 `у пятніцу`。答案：`Дзякуй, але ў пятніцу я не змагу прыйсці`。`Але` 以元音結尾，所以
+          `у` 變成 `ў`。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提出另一日，計劃就唔會散。句頭嘅 `ці` 表示係非題，`можна` 問可唔可以，唔使講係邊個。
+    examples:
+      - text: У пятніцу я не магу. Ці можна перанесці сустрэчу на суботу?
+        meaning: 意思係「星期五我唔得。可唔可以將會面改到星期六？」`Перанесці` 係改期。`Сустрэчу` 係個會面，字尾 `-у` 係賓格。`На суботу` 係新日子。
+        note: >-
+          **比較。** `Сустрэча ў суботу` 宣布日子，冇問人。淨係講 `я не магу`，就冇提出其他辦法。
+
+
+          **試吓。** 星期五唔得，提議星期日，用 `нядзелю`。答案：`У пятніцу я не магу. Ці можна перанесці сустрэчу на
+          нядзелю?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+    - tsbm_be_ci2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

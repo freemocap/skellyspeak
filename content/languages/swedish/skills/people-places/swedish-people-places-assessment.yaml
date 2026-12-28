@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swedish-skills-2026-12-27
+language: swedish
+skill_id: people_places
+guidance: Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. Det här är min kollega Sara identifies a person, with
+  det här whoever is introduced; fönstren är öppna attributes a state, with plural agreement.
+  Fönstren är öppen has the wrong ending but still conveys the state; judge whether the relation is
+  understood. Apoteket ligger bredvid stationen locates a place, and är is possible too; jag går
+  till stationen gives a destination. Min syster har en symaskin states possession; buss två can
+  merely name a route. Lättare än de andra compares weight rather than expressing a preference. A
+  definite ending that is missing, as in den stora stol, does not by itself hide the relation. After
+  Vems är väskan?, Saras can complete ownership contextually. A copied noun list establishes none of
+  these relations. Recover referents from the exchange; do not treat a wrong en or ett as a failure
+  to identify the thing.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Swedish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_en_ett2026
+    - isof_sv_double_definite2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

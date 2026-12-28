@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-cantonese-2026-12-27
+language: macedonian
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 朋友問你點解搭巴士。`Затоа што` 係因為，將原因同你做嘅事連埋一齊。前面唔使逗號。
+    examples:
+      - text: Одам со автобус затоа што врне.
+        meaning: 意思係「我搭巴士去，因為落雨」。`Одам со автобус` 係我搭巴士去。`Врне` 係落緊雨，一個字，冇主語。
+        note: |-
+          **比較。** `Зошто одиш со автобус?` 問點解。`Бидејќи` 都係因為，書寫常用。
+
+          **試吓。** 用 `останувам дома` 講因為落雨所以留喺屋企。答案：`Останувам дома затоа што врне`。先講做乜，再講原因。
+  - subskill_id: consequences
+    explanation: 條橋封咗，要行第二條路。`Затоа` 係所以，由原因帶去你點樣應付。冇咗 `што`，就唔再係因為。
+    examples:
+      - text: Мостот е затворен, затоа одиме по друг пат.
+        meaning: 意思係「條橋封咗，所以我哋行第二條路」。`Мостот е затворен` 講原因。`Затоа` 係所以。`Одиме по друг пат` 係我哋行另一條路。
+        note: >-
+          **比較。** `Потоа одиме по друг пат` 只講之後發生乜。`Одиме по друг пат затоа што мостот е затворен`
+          先講結果，再講原因。
+
+
+          **試吓。** 間舖頭閂咗，所以大家返屋企，用 `си одиме дома`。答案：`Продавницата е затворена, затоа си одиме
+          дома`。前半句一樣係原因。
+  - subskill_id: conditions
+    explanation: 去唔去散步要睇天氣。`Ако` 係如果，引出條件，後面嘅動詞用現在式。另一半有 `ќе`，因為係講將來。
+    examples:
+      - text: Ако утре врне, ќе ја одложиме прошетката.
+        meaning: 意思係「如果聽日落雨，我哋就押後散步」。`Ако утре врне` 係如果聽日落雨。`Ќе ја одложиме` 係我哋會押後佢，`прошетката` 係次散步。
+        note: >-
+          **比較。** `Врне, затоа ја одложуваме прошетката` 講依家落緊嘅雨。用 `ако`，就可能落亦可能唔落。
+
+
+          **試吓。** 講唔落雨先去散步，用 `ќе одиме на прошетка`。答案：`Ако утре не врне, ќе одиме на
+          прошетка`。條件入面，`не` 放喺動詞前面。
+  - subskill_id: contrast
+    explanation: 短啲嘅路聽落好啲，但係有個缺點。`Но` 係但係，將兩個事實對比，兩個都係真。
+    examples:
+      - text: Оваа патека е пократка, но е многу стрмна.
+        meaning: 意思係「呢條路短啲，但係好斜」。`Кратка` 係短，`пократка` 係短啲。`Но` 係但係。`Многу стрмна` 係好斜。
+        note: >-
+          **比較。** `И` 只係加多個事實，冇對比。`По` 比較兩條路，`многу` 只講呢條有幾斜。
+
+
+          **試吓。** 用 `подолга` 同 `не е толку стрмна` 講條路長啲但冇咁斜。答案：`Оваа патека е подолга, но не е
+          толку стрмна`。今次優點排第二。
+  - subskill_id: supporting_claims
+    explanation: 你推薦一間工作坊，講埋原因就有用啲。先講判斷，冒號後面講你見過嘅事。動詞用佢哋形式，因為係講喺嗰度做嘢嘅人。
+    examples:
+      - text: "Оваа работилница е доверлива: секогаш ги завршуваат нарачките на време."
+        meaning: 意思係「呢間工作坊信得過，佢哋成日準時做好啲訂單」。`Доверлива` 係可靠。`Секогаш` 係永遠。`Ги завршуваат нарачките`
+          係佢哋做好啲訂單，`на време` 係準時。
+        note: >-
+          **比較。** `Навистина е доверлива` 只係重複判斷，冇講原因。`Еднаш` 就只係講一次。
+
+
+          **試吓。** 用 `ги почитуваат роковите`，即係守期限，做理由。答案：`Оваа работилница е доверлива: секогаш ги
+          почитуваат роковите`。後半句一樣係原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

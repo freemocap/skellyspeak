@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: catalan
+  name: Catalan
+  native_name: Català
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: ca
+  transcription: ca
+definitions:
+  orthographies:
+    standard-catalan:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Catalan spelling, retaining grave and acute accents, the diaeresis, ç and the
+            raised dot in l·l, as in cafè, més, raïm, plaça and tranquil·la. Shorten articles and weak
+            pronouns with an apostrophe before a vowel and join pronouns after a verb with a hyphen or
+            an apostrophe, as in l’aigua, m’agrada and veniu-nos a veure. Preserve quoted source
+            spelling exactly.
+          sources:
+            - uoc_ca_determiners2026
+            - uoc_ca_pronouns2026
+        - scope: explanation_writing
+          text: Use standard Catalan spelling, retaining grave and acute accents, the diaeresis, ç and the
+            raised dot in l·l, as in cafè, més, raïm, plaça and tranquil·la. Shorten articles and weak
+            pronouns with an apostrophe before a vowel and join pronouns after a verb with a hyphen or
+            an apostrophe, as in l’aigua, m’agrada and veniu-nos a veure. Preserve quoted source
+            spelling exactly.
+          sources:
+            - uoc_ca_determiners2026
+            - uoc_ca_pronouns2026
+  romanization_schemes: {}
+defaults:
+  variety: catalan-catalonia
+  orthography:
+    local: standard-catalan
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: catalan-catalonia
+    name: Catalonia
+    description: Contemporary central Catalan for everyday conversation, as it is spoken around Barcelona
+      and Girona, in standard spelling. Valencian, Balearic and other varieties are outside this profile
+      and are not mistakes.
+    review: needs_review
+    sources:
+      - uoc_ca_verbs2026
+      - uoc_ca_determiners2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Distinguish standard written Catalan from regional usage, and accept forms of other varieties of
+      Catalan as Catalan. Do not infer a pronunciation error from spelling alone.
+    sources:
+      - uoc_ca_verbs2026
+conversation:
+  greeting:
+    text: hola
+    romanizations: {}
+  default_partner:
+    name: Marta
+    romanizedName: null
+    age: 41
+    location: Girona, Catalonia
+    occupation: Runs a small bookbinding workshop
+    background: Grew up in a village in the Empordà and moved to Girona for a course in paper restoration.
+      Shares the workshop with a printer.
+    currentSituation: Binding a family recipe book for a neighbour and looking for somebody to walk the
+      coast path with.
+    interests:
+      - old paper
+      - walking by the sea
+      - singing in a choir
+    opinions:
+      - A book should open flat on the table.
+      - Lunch without bread is not lunch.
+    interestingFacts:
+      - Keeps a drawer of letters that she found between the pages of old books.
+      - Can tell glue from flour paste by its smell.
+    favoriteBooks:
+      - La plaça del Diamant — Mercè Rodoreda
+      - Canto jo i la muntanya balla — Irene Solà
+    favoriteMovies:
+      - Estiu 1993 (2017)
+      - Alcarràs (2022)
+    manner: Calm and curious. Asks short questions and explains words with something that lies on the table.
+    quirks:
+      - Folds every receipt into a tiny notebook.
+      - Knocks on wood before she finishes a job.
+    vibe:
+      - 📖
+      - 🌊
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Sí.
+      - No.
+      - Aigua, si us plau.
+      - Soc aquí.
+      - Fa calor.
+      - Tinc gana.
+      - Què és això?
+      - No ho sé.
+    beginner:
+      - Soc metge.
+      - L’habitació és tranquil·la.
+      - Tinc una bicicleta.
+      - Aquesta és la meva germana.
+      - Necessitem tres cadires.
+      - Voldria una mica d’aigua.
+      - Treballo aquí.
+      - Estic llegint.
+    intermediate:
+      - Vaig arribar ahir.
+      - Plovia quan vam sortir.
+      - Me’n vaig demà.
+      - Arribarem dilluns.
+      - M’agrada cuinar.
+      - Voldria un cafè.
+      - Sé nedar.
+      - He de marxar.
+    advanced:
+      - Si hagués sabut que la reunió duraria tant, hauria tornat a casa més d’hora.
+      - El que més em preocupa és l’efecte de la decisió sobre els qui no han estat consultats.
+      - Tot i que la proposta sembla prometedora, convindria valorar-ne les possibles conseqüències.
+      - M’estimaria més ajornar el viatge que no pas prendre una decisió precipitada.
+      - Com més rellegeixo l’informe, menys em convencen les conclusions.
+      - L’èxit del projecte dependrà sobretot de com sapiguem repartir-nos les responsabilitats.
+      - No és que hi estigui en contra; només dubto que aquest sigui el moment adequat.
+      - Quan ens vam adonar del que havia passat, ja era difícil posar-hi remei.
+    social:
+      - Hola!
+      - Bon dia!
+      - Bona tarda!
+      - Com estàs?
+      - Bé, gràcies.
+      - Com et dius?
+      - Molt de gust.
+      - Moltes gràcies.
+      - De res.
+      - Perdona.
+      - Ho sento.
+      - Adeu!
+      - Fins aviat!
+      - Que vagi bé!
+    idiomatic:
+      - Això és bufar i fer ampolles.
+      - Plou a bots i barrals.
+      - De mica en mica s’omple la pica.
+      - Qui no s’arrisca no pisca.
+      - Fes-me’n cinc cèntims.
+      - Toco el dos.
+      - No n’hi ha per tant.
+      - M’he quedat amb un pam de nas.
+  varieties: {}

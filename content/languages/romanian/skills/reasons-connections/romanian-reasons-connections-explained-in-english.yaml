@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-english-2026-12-27
+language: romanian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Somebody asks why you take the bus. `Pentru că` means because and brings the reason
+      after what you do. The question why is a different word, `de ce`.
+    examples:
+      - text: Iau autobuzul pentru că plouă.
+        meaning: “I’m taking the bus because it’s raining.” `Iau` is I take. `Autobuzul` is the bus. `Pentru
+          că` gives the reason, and `plouă` says that it is raining, without a word for it.
+        note: >-
+          **Compare.** `De ce iei autobuzul?` asks why. `Fiindcă plouă` says the same as `pentru că
+          plouă`.
+
+
+          **Try it.** Say that you are staying at home because it is raining with `stau acasă`.
+          Answer: `Stau acasă pentru că plouă`. The reason stays at the end.
+  - subskill_id: consequences
+    explanation: The bridge is closed, and you have to go another way. `Așa că` means so and joins what
+      has happened to what follows from it. A comma stands before it.
+    examples:
+      - text: Podul e închis, așa că mergem pe alt drum.
+        meaning: “The bridge is closed, so we’re going another way.” `Podul e închis` is the obstacle. `Așa
+          că` leads to the result. `Mergem` is we go, and `pe alt drum` means on another road.
+        note: >-
+          **Compare.** `Apoi mergem pe alt drum` only says what comes next. `Mergem pe alt drum
+          pentru că podul e închis` starts with the result.
+
+
+          **Try it.** The shop is closed, so you go home; use `mergem acasă`. Answer: `Magazinul e
+          închis, așa că mergem acasă`. The second half answers the first.
+  - subskill_id: conditions
+    explanation: A walk depends on the weather. `Dacă` names the condition, and the other half says what
+      you will do then. The present is enough in both halves when `mâine` makes the time clear.
+    examples:
+      - text: Dacă plouă mâine, amânăm plimbarea.
+        meaning: “If it rains tomorrow, we’ll put off the walk.” `Dacă plouă mâine` is the condition.
+          `Amânăm` is we put off, and `plimbarea` is the walk. A comma separates the two halves.
+        note: >-
+          **Compare.** `Plouă, așa că amânăm plimbarea` speaks of rain that is already falling.
+          `Dacă o să plouă mâine`, with a future form, is also said.
+
+
+          **Try it.** Go for the walk if it does not rain, with `mergem la plimbare`. Answer: `Dacă
+          nu plouă mâine, mergem la plimbare`. `Nu` goes before the verb.
+  - subskill_id: contrast
+    explanation: The shorter way sounds good, but it has a drawback. `Dar` sets the two against each
+      other, and both stay true. A comma stands before it.
+    examples:
+      - text: Drumul e mai scurt, dar e foarte abrupt.
+        meaning: “The way is shorter, but it’s very steep.” `Mai scurt` compares it with another way that
+          you both know. `Dar` is but. `Foarte abrupt` means very steep and compares nothing.
+        note: >-
+          **Compare.** `Și` would only add the second fact. `Deși e mai scurt, drumul e abrupt`
+          starts with although.
+
+
+          **Try it.** Say that the way is longer but less steep with `mai lung` and `mai puțin
+          abrupt`. Answer: `Drumul e mai lung, dar e mai puțin abrupt`. Less is `mai puțin`.
+  - subskill_id: supporting_claims
+    explanation: You recommend a workshop. First comes the judgement, then something you have seen
+      yourself. The second part gives a reason to believe the first; it promises nothing for the
+      future.
+    examples:
+      - text: "Atelierul acesta e de încredere: lucrările sunt mereu gata la timp."
+        meaning: "“This workshop is reliable: the jobs are always ready on time.” `De încredere` means to be
+          trusted and never changes. `Lucrările` is the jobs. `Mereu` is always, `gata` ready and
+          `la timp` on time."
+        note: >-
+          **Compare.** `E chiar de încredere` only says it louder. `O dată` would speak of a single
+          time, `mereu` of a habit.
+
+
+          **Try it.** Support it with the keeping of deadlines, `respectă mereu termenele`. Answer:
+          `Atelierul acesta e de încredere: respectă mereu termenele`. The workshop is still the one
+          that does it.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_comma2026
+    - dexonline_ro_questions2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

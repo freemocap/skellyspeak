@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: estonian-skills-2026-12-27
+language: estonian
+skill_id: feelings_viewpoints
+guidance: Identify wants or intentions, preference, emotional states, personal evaluations and
+  agreement or disagreement. Tahaksin joonistuskursusele minna expresses a wish; it does not promise
+  participation. Ma lähen pigem jala kui bussiga selects a preference; mulle meeldib jalutada
+  describes liking, with the person in the form with -le. Ma meeldib jalutada, intended as that
+  construction, is unsuccessful if no separate correct viewpoint function occurs. Mul on hea meel
+  tulemuse üle expresses emotion. Minu meelest on see plaan liiga kallis frames an evaluation; an
+  ordinary factual assertion alone need not express a personal opinion. Ma ei ole nõus needs a
+  recoverable position being disputed, and ma saan aru only reports understanding. Jah after an
+  evaluative claim can align contextually, but after an invitation may accept action and after an
+  explanation may merely acknowledge. The conditional can soften a wish or a service request;
+  determine its role from the exchange. The same wording can have more than one supported function,
+  but never infer feelings from punctuation or the partner's evaluation alone.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_tables2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

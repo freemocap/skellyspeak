@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-english-2026-12-27
+language: estonian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: When you introduce somebody, `see on` is this is. My is `minu`, or `mu` when it carries
+      no weight. Estonian has no word for the or a, so the noun stands alone.
+    examples:
+      - text: See on minu kolleeg Sara.
+        meaning: “This is my colleague Sara.” `See` is this and `on` is is. `Minu kolleeg` is my colleague,
+          for a man and a woman alike, and the name follows.
+        note: >-
+          **Adapt it.** `Ta on mu naaber Peeter` is he is my neighbor Peeter; `ta` is he and she
+          alike.
+
+
+          **Try it.** Introduce your neighbor Anna with `naaber`. Answer: `See on minu naaber Anna`.
+          Only the name tells that Anna is a woman.
+  - subskill_id: qualities_states
+    explanation: Before you leave a room, it matters whether the windows are open. `Lahti` is open and
+      never changes, and `on` is both is and are. Only the noun shows that there are several
+      windows.
+    examples:
+      - text: Aknad on lahti.
+        meaning: “The windows are open.” `Aknad` is the windows, from `aken`, with `-d` for more than one.
+          `On` is are, and `lahti` is open.
+        note: >-
+          **Compare.** `Aknad on suured` says that the windows are big, and there the adjective
+          takes a `-d`, too: one is `suur`, several are `suured`. `Kinni` is closed and stays as it
+          is.
+
+
+          **Try it.** Say that the door is open with `uks`. Answer: `Uks on lahti`. The verb is the
+          same for one door.
+  - subskill_id: location_movement
+    explanation: "Somebody who is looking for the pharmacy needs a landmark. In Estonian the word for
+      next to comes after the noun: the station’s side."
+    examples:
+      - text: Apteek on jaama kõrval.
+        meaning: "“The pharmacy is next to the station.” `Apteek` is the pharmacy and `on` is is. `Jaama
+          kõrval` is next to the station: `jaama` is of the station, from `jaam`, and `kõrval` is
+          beside."
+        note: >-
+          **Compare.** `Ma lähen jaama` is I am going to the station. The ending tells the
+          direction: `jaamas` is in the station, and `jaamast` is out of it.
+
+
+          **Try it.** Say that the pharmacy is next to the museum with `muuseumi`, from `muuseum`.
+          Answer: `Apteek on muuseumi kõrval`. `Kõrval` stays behind its noun.
+  - subskill_id: possession_relations
+    explanation: "Estonian has no everyday verb for have. Things are at somebody: the owner takes the
+      ending `-l`, and the verb is `on`, is. Word for word: at my sister is a sewing machine."
+    examples:
+      - text: Mu õel on õmblusmasin.
+        meaning: “My sister has a sewing machine.” `Mu` is my, and `õel` is at the sister, from `õde`. `On`
+          is is, and `õmblusmasin` is a sewing machine.
+        note: >-
+          **Compare.** `Mul on õmblusmasin` is I have a sewing machine. `Mul ei ole õmblusmasinat`
+          is I have none, and after the no the thing changes its ending.
+
+
+          **Try it.** Say that your brother has a sewing machine with `vennal`, from `vend`. Answer:
+          `Mu vennal on õmblusmasin`. The verb stays `on`, whoever the owner is.
+  - subskill_id: quantity_comparison
+    explanation: "When you choose a chair, you may count first and then compare. After a number the
+      Estonian noun stays in the singular and takes its own form: four of chair. A comparison is
+      made with `-m` and `kui`, than."
+    examples:
+      - text: Meil on neli tooli. See tool on kergem kui teised.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Meil on` is we have, and
+          `neli tooli` is four chairs, from `tool`. `Kergem` is lighter, from `kerge`, and `kui
+          teised` is than the others.
+        note: >-
+          **Adapt it.** `See tool on teistest kergem` says the same without `kui`: the others stand
+          before the adjective and take `-st`.
+
+
+          **Try it.** Say that this chair is heavier than the others with `raskem`. Answer: `See
+          tool on raskem kui teised`. The comparison stays, the quality changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_tables2026
+    - eki_et_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

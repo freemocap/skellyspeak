@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-english-2026-12-27
+language: polish
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A wheel has to be repaired and somebody wants to know whether you know how. `Umiem` is
+      I know how to, and the skill follows in its dictionary form. It is about what you have
+      learned, and leaves open whether you have tools or time today.
+    examples:
+      - text: Umiem naprawić koło.
+        meaning: “I know how to repair a wheel.” `Umiem` says that you have the skill, `naprawić` is to
+          repair, and `koło` is a wheel. Nothing stands between the two verbs. `Potrafię` would mean
+          the same.
+        note: >-
+          **Compare.** `Mogę naprawić koło dzisiaj` says that it is possible today. `Nie umiem
+          naprawić koła` says that you do not know how, and `koło` becomes `koła` after `nie`.
+
+
+          **Try it.** Say that she knows how to repair a wheel. Answer: `Ona umie naprawić koło`.
+          The verb changes from `umiem` to `umie`.
+  - subskill_id: permission
+    explanation: Before you leave a bag in somebody else’s room, you ask. `Mogę` in a question asks
+      whether you may do something yourself. The action follows in its dictionary form.
+    examples:
+      - text: Mogę zostawić tu torbę?
+        meaning: “Can I leave my bag here?” `Mogę` is can I or may I, `zostawić` is to leave, `tu` is here,
+          and `torbę` is the bag, from `torba`. Polish does not need a word for “my” when it is
+          clear whose bag it is.
+        note: >-
+          **Compare.** `Możesz zostawić tu torbę?` asks the other person to leave a bag. `Czy można
+          tu zostawić torbę?` asks whether it is allowed in general, without saying who.
+
+
+          **Try it.** Ask whether you may leave your coat here, with `płaszcz`. Answer: `Mogę
+          zostawić tu płaszcz?`. This word keeps its form as an object.
+  - subskill_id: obligation
+    explanation: At the entrance everybody has to show a ticket. `Musimy` is we have to, and the action
+      follows in its dictionary form. The sentence tells the rule; the situation shows who made it.
+    examples:
+      - text: Musimy pokazać bilety przy wejściu.
+        meaning: “We have to show our tickets at the entrance.” `Musimy` is we have to, `pokazać` is to
+          show, and `bilety` are the tickets. `Przy wejściu` is at the entrance, a form of
+          `wejście`.
+        note: >-
+          **Compare.** `Muszę pokazać bilet` is about me and one ticket. `Nie musimy pokazywać
+          biletów` says that it is not necessary: the verb for repeated action, `pokazywać`, is
+          usual there, and `bilety` becomes `biletów`.
+
+
+          **Try it.** Say that we have to show the document, `dokument`. Answer: `Musimy pokazać
+          dokument`. One document, the same group of people.
+  - subskill_id: possibility
+    explanation: You think about going to a shop, and it could still be open. `Może`, maybe, at the
+      beginning marks the sentence as a guess. The rest says what you are guessing.
+    examples:
+      - text: Może sklep jest jeszcze otwarty.
+        meaning: “Maybe the shop is still open.” `Może` is maybe, `sklep` is the shop, `jeszcze` is still,
+          and `otwarty` is open, with the ending for a masculine word.
+        note: >-
+          **Compare.** Without `może` it is a statement: `Sklep jest jeszcze otwarty`. `Sklep jest
+          już zamknięty` says that it is already closed. `On może przyjść` uses the same word as a
+          verb: he can come.
+
+
+          **Try it.** Say that the pharmacy may still be open, with `apteka`. Answer: `Może apteka
+          jest jeszcze otwarta`. The pharmacy is feminine, so `otwarta` ends in `-a`.
+  - subskill_id: certainty
+    explanation: You cannot say whether the shop is open. `Nie wiem` says that you do not know, and
+      `czy` introduces what you do not know. That is something else than saying that the shop is
+      closed.
+    examples:
+      - text: Nie wiem, czy sklep jest otwarty.
+        meaning: “I don’t know whether the shop is open.” `Nie wiem` is I don’t know. `Czy` is whether; it
+          is the same little word that opens a yes or no question. A comma stands before it.
+        note: >-
+          **Compare.** `Jeśli sklep jest otwarty, wejdziemy` is a condition: if the shop is open, we
+          will go in. Polish keeps `czy`, whether, and `jeśli`, if, apart. `Wiem, że sklep jest
+          otwarty` says that you do know.
+
+
+          **Try it.** You do not know whether the course starts at nine. Answer: `Nie wiem, czy kurs
+          zaczyna się o dziewiątej`. The question after `czy` changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+    - pwn_pl_moc_umiec2026
+    - pwn_pl_commas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

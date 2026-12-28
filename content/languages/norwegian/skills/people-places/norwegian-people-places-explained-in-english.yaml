@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: norwegian-teaching-english-2026-12-27
+language: norwegian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: When introducing a colleague, you can identify the person and explain your connection
+      to them. Norwegian says `dette er` for this. The word for my usually follows the person or
+      thing, which then carries the ending for the.
+    examples:
+      - text: Dette er kollegaen min, Sara.
+        meaning: “This is my colleague Sara.” `Dette er` introduces her. `Kollegaen min` is literally the
+          colleague my, and the name follows. `Kollega` can refer to a woman or a man.
+        note: >-
+          **Adapt it.** `Dette er kollegaene mine` introduces several colleagues, and `huset mitt`
+          is my house, an `et` word. `Min kollega` is correct too; it puts more weight on my.
+
+
+          **Try it.** Introduce your neighbour Anna with `naboen`. Answer: `Dette er naboen min,
+          Anna`. Replace the relationship and the name.
+  - subskill_id: qualities_states
+    explanation: "Before leaving a room, it may matter whether the windows are open. The describing word
+      after `er` agrees with the thing: no ending for an `en` or `ei` word, `-t` for an `et` word
+      and `-e` for several things."
+    examples:
+      - text: Vinduene er åpne.
+        meaning: “The windows are open.” `Vinduene` is the plural the windows. `Er` is the same for one and
+          for many. `Åpne` ends in `-e` because there are several windows.
+        note: >-
+          **Compare.** `Vinduet er åpent` is one window, an `et` word. `Døra er åpen` is one door,
+          an `ei` word. `Vinduene er lukket` describes the opposite state.
+
+
+          **Try it.** Say the doors are open with `dørene`. Answer: `Dørene er åpne`. Several
+          things, so the ending is `-e`.
+  - subskill_id: location_movement
+    explanation: Someone looking for a pharmacy needs a landmark they can find. Norwegian says that
+      buildings and places `ligger`, lie, somewhere. `Ved siden av` puts the pharmacy next to the
+      station.
+    examples:
+      - text: Apoteket ligger ved siden av stasjonen.
+        meaning: “The pharmacy is next to the station.” `Apoteket` is the place to find; `ligger` locates
+          it, where English says is. `Ved siden av stasjonen` gives the landmark.
+        note: >-
+          **Compare.** `Jeg går til stasjonen` describes walking to the station, with `til` for to.
+          `Jeg er på stasjonen` says that you are there.
+
+
+          **Try it.** Locate the pharmacy next to the museum with `museet`. Answer: `Apoteket ligger
+          ved siden av museet`. Keep `ved siden av` and replace the landmark.
+  - subskill_id: possession_relations
+    explanation: "If you want to borrow equipment, naming the person who has it can help. This sentence
+      first names a family relationship, then says what the sister owns. `Har` is the same for every
+      person: I have, you have, she has."
+    examples:
+      - text: Søsteren min har en symaskin.
+        meaning: "“My sister has a sewing machine.” `Søsteren min` is literally the sister my. `Har` means
+          has, and `en symaskin` is one word: `sy`, sew, and `maskin`, machine."
+        note: >-
+          **Compare.** `Symaskinen til søsteren min` means my sister’s sewing machine, with `til`
+          for of. An s without an apostrophe does the same and sounds more like writing: `min
+          søsters symaskin`.
+
+
+          **Try it.** Say your brother has a sewing machine with `broren min`. Answer: `Broren min
+          har en symaskin`. The owner changes and everything else stays.
+  - subskill_id: quantity_comparison
+    explanation: Choosing furniture may involve both counting what is available and comparing its
+      weight. A number gives the quantity. The ending `-ere` on the describing word compares, and
+      `enn` introduces what you compare with.
+    examples:
+      - text: Vi har fire stoler. Denne stolen er lettere enn de andre.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Fire stoler` gives the
+          count. `Denne stolen` is this chair, with `denne` in front and the ending `-en` as well.
+          `Lettere` is lighter, and `enn de andre` than the others.
+        note: >-
+          **Compare.** `Den store stolen` is the big chair: once a describing word comes in, the is
+          said twice, in front and at the end. `Lettest` is the lightest of all.
+
+
+          **Try it.** Say this chair is cheaper than the others with `billig`. Answer: `Denne stolen
+          er billigere enn de andre`. Add `-ere` and keep `enn`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Norwegian teaching with original examples and practice, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_nouns2026
+    - ntnu_no_perfect_adjectives2026
+    - sprakradet_no_gender2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

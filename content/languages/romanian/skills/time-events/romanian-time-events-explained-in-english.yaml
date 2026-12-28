@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-english-2026-12-27
+language: romanian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: In the workshop somebody asks what you are doing. Romanian has no special form for
+      something going on. The simple present is enough, and `acum`, now, makes it clear.
+    examples:
+      - text: Acum aranjez uneltele.
+        meaning: “I’m putting the tools in order now.” `Acum` is now. `Aranjez` is the I form of `a aranja`,
+          put in order. `Uneltele` is the tools. I arrange and I am arranging are the same in
+          Romanian.
+        note: >-
+          **Compare.** `Aranjez uneltele în fiecare seară` speaks of a habit with the same verb.
+          Only the words around it tell the difference.
+
+
+          **Try it.** Say that we are putting the tools in order now. Answer: `Acum aranjăm
+          uneltele`. The ending `-ez` becomes `-ăm`.
+  - subskill_id: past_events
+    explanation: "You tell somebody what you bought. The everyday past has two parts: a short form of `a
+      avea`, have, and a second word that is the same for every person."
+    examples:
+      - text: Ieri am cumpărat două pensule.
+        meaning: “Yesterday I bought two brushes.” `Ieri` is yesterday. `Am cumpărat` is I bought. `Două` is
+          two for feminine and neuter things; for masculine ones it is `doi`. `Pensule` is brushes.
+        note: >-
+          **Adapt it.** `Am cumpărat` means both I bought and we bought; add `eu` or `noi` if it is
+          not clear. `Ai cumpărat` is you bought, `a cumpărat` he or she bought.
+
+
+          **Try it.** Say that you bought one brush yesterday with `o pensulă`. Answer: `Ieri am
+          cumpărat o pensulă`. The verb stays.
+  - subskill_id: future_events
+    explanation: The timetable says when the course is tomorrow. For a fixed plan Romanian uses the
+      present, and the day tells that it is still to come. For other plans people often say `o să`
+      before the verb.
+    examples:
+      - text: Mâine cursul începe la nouă.
+        meaning: “Tomorrow the course starts at nine.” `Mâine` is tomorrow. `Cursul începe` is the course
+          starts, and `la nouă` at nine. Nothing in the verb itself marks the future.
+        note: >-
+          **Compare.** `Mâine o să înceapă la nouă` has the everyday future: `o să` and the form
+          that also follows `să`. `Va începe` is more formal.
+
+
+          **Try it.** Say that the course starts at ten tomorrow. Answer: `Mâine cursul începe la
+          zece`. Only the hour changes.
+  - subskill_id: duration_frequency
+    explanation: Somebody asks how long you have worked here. You still do, so Romanian uses the
+      present. `De` and a length of time say since when.
+    examples:
+      - text: Lucrez aici de șase luni.
+        meaning: "“I’ve been working here for six months.” `Lucrez` is I work, in the present. `Aici` is
+          here. `De șase luni` measures the time up to now: six months."
+        note: >-
+          **Compare.** `Am lucrat aici șase luni` speaks of six months that are over. `Lucrez aici
+          vinerea` tells how often: on Fridays, with the ending `-a`.
+
+
+          **Try it.** Say that you have been working here for two years with `doi ani`. Answer:
+          `Lucrez aici de doi ani`. The verb stays in the present.
+  - subskill_id: event_sequence
+    explanation: You prepare a meal together, and the order matters. `Întâi` names the first step and
+      `apoi` the next one. Both verbs have the ending for we, so everybody is included.
+    examples:
+      - text: Întâi ștergem masa, apoi punem farfuriile.
+        meaning: “First we wipe the table, then we put out the plates.” `Ștergem` is we wipe, from `a
+          șterge`. `Masa` is the table. `Punem` is we put, and `farfuriile` is the plates.
+        note: >-
+          **Compare.** `Întâi punem farfuriile, apoi ștergem masa` turns the order round. `Așa că`
+          would give a result; `apoi` only says what comes later.
+
+
+          **Try it.** After wiping the table put out the glasses with `paharele`. Answer: `Întâi
+          ștergem masa, apoi punem paharele`. Only the last word changes.
+  - subskill_id: event_phase
+    explanation: Somebody asks how far you are with the painting. Finished and still busy are two
+      different answers. After `am terminat` Romanian uses `de` and a special form of the verb, here
+      `vopsit`. `Încă`, still, says that something goes on.
+    examples:
+      - text: Am terminat de vopsit ușa.
+        meaning: “I’ve finished painting the door.” `Am terminat` says that it is done. `De vopsit` names
+          the work, from `a vopsi`, paint. `Ușa` is the door.
+        note: >-
+          **Compare.** `M-am oprit din vopsit` says that you stopped, and the door may be only half
+          done.
+
+
+          **Try it.** Say that you have finished painting the window with `fereastra`. Answer: `Am
+          terminat de vopsit fereastra`. `De vopsit` stays.
+      - text: Încă vopsesc ușa.
+        meaning: “I’m still painting the door.” `Încă` is still. `Vopsesc` is I paint, in the plain present.
+          The door is not done yet.
+        note: >-
+          **Adapt it.** `Încă vopsim ușa` says that we are still at it.
+
+
+          **Try it.** Say that she is still painting the door with `ea`. Answer: `Ea încă vopsește
+          ușa`. `Vopsesc` becomes `vopsește`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_morphology2026
+    - dexonline_ro_sa2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

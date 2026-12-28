@@ -25,6 +25,23 @@
     thai: อาหารและเครื่องดื่ม
     bengali: খাওয়া-দাওয়া
     urdu: کھانا پینا
+    polish: 'Jedzenie i picie'
+    czech: 'Jídlo a pití'
+    slovak: 'Jedlo a pitie'
+    bosnian-croatian-serbian: 'Jelo i piće'
+    dutch: 'Eten en drinken'
+    swedish: 'Mat och dryck'
+    norwegian: 'Mat og drikke'
+    danish: 'Mad og drikke'
+    romanian: 'Mâncare și băutură'
+    catalan: 'Menjar i beure'
+    galician: 'Comida e bebida'
+    hungarian: 'Étel és ital'
+    finnish: 'Ruoka ja juoma'
+    estonian: 'Söök ja jook'
+    bulgarian: 'Храна и напитки'
+    macedonian: 'Храна и пијалаци'
+    belarusian: 'Ежа і напоі'
   romanizations:
     arabic:ala-lc-arabic: aṭ-ṭaʿām wa-al-sharāb
     hindi:ala-lc-hindi: khānā-pīnā
@@ -39,6 +56,9 @@
     thai:paiboon: aa-hǎan lɛ́ krʉ̂ʉang-dʉ̀ʉm
     bengali:ala-lc-bengali: "khāoẏā-dāoẏā"
     urdu:ala-lc-urdu: "khānā pīnā"
+    bulgarian:ala-lc-bulgarian: 'Khrana i napitki'
+    macedonian:ala-lc-macedonian: 'Hrana i pijalaci'
+    belarusian:ala-lc-belarusian: 'Ez͡ha i napoi'
   subject: You are serving at a café. Greet the learner and ask what they would like.
 - id: family
   glyph: 👪
@@ -66,6 +86,23 @@
     thai: ครอบครัวของคุณ
     bengali: আপনার পরিবার
     urdu: آپ کا خاندان
+    polish: 'Twoja rodzina'
+    czech: 'Tvoje rodina'
+    slovak: 'Tvoja rodina'
+    bosnian-croatian-serbian: 'Tvoja obitelj'
+    dutch: 'Je familie'
+    swedish: 'Din familj'
+    norwegian: 'Familien din'
+    danish: 'Din familie'
+    romanian: 'Familia ta'
+    catalan: 'La teva família'
+    galician: 'A túa familia'
+    hungarian: 'A családod'
+    finnish: 'Perheesi'
+    estonian: 'Sinu pere'
+    bulgarian: 'Твоето семейство'
+    macedonian: 'Твоето семејство'
+    belarusian: 'Твая сям’я'
   romanizations:
     arabic:ala-lc-arabic: ʿāʾilatuka
     hindi:ala-lc-hindi: āpkā parivār
@@ -80,6 +117,9 @@
     thai:paiboon: krɔ̂ɔp-kruua kɔ̌ɔng kun
     bengali:ala-lc-bengali: "āpanāra paribāra"
     urdu:ala-lc-urdu: "āp kā k͟hāndān"
+    bulgarian:ala-lc-bulgarian: 'Tvoeto semeĭstvo'
+    macedonian:ala-lc-macedonian: 'Tvoeto semejstvo'
+    belarusian:ala-lc-belarusian: 'Tvai͡a si͡am’i͡a'
   subject: Ask about someone important to the learner. They may choose a friend or an invented person.
 - id: weekend
   glyph: 🌤️
@@ -107,6 +147,23 @@
     thai: แผนสำหรับวันหยุด
     bengali: ছুটির দিনের পরিকল্পনা
     urdu: چھٹی کے دن کے منصوبے
+    polish: 'Plany na weekend'
+    czech: 'Plány na víkend'
+    slovak: 'Plány na víkend'
+    bosnian-croatian-serbian: 'Planovi za vikend'
+    dutch: 'Weekendplannen'
+    swedish: 'Helgplaner'
+    norwegian: 'Helgeplaner'
+    danish: 'Weekendplaner'
+    romanian: 'Planuri de weekend'
+    catalan: 'Plans de cap de setmana'
+    galician: 'Plans para a fin de semana'
+    hungarian: 'Hétvégi tervek'
+    finnish: 'Viikonlopun suunnitelmat'
+    estonian: 'Nädalavahetuse plaanid'
+    bulgarian: 'Планове за уикенда'
+    macedonian: 'Планови за викендот'
+    belarusian: 'Планы на выхадныя'
   romanizations:
     arabic:ala-lc-arabic: khuṭaṭ nihāyat al-usbūʿ
     hindi:ala-lc-hindi: saptāhānta kī yojanāeṁ
@@ -121,6 +178,9 @@
     thai:paiboon: pɛ̌ɛn sǎm-ràp wan yùt
     bengali:ala-lc-bengali: "chuṭira dinera parikalpanā"
     urdu:ala-lc-urdu: "chuṭṭī ke din ke manṣūbe"
+    bulgarian:ala-lc-bulgarian: 'Planove za uikenda'
+    macedonian:ala-lc-macedonian: 'Planovi za vikendot'
+    belarusian:ala-lc-belarusian: 'Plany na vykhadnyi͡a'
   subject: Ask what the learner would like to do this weekend and share a plan of your own.
 - id: place
   glyph: 🗺️
@@ -148,6 +208,23 @@
     thai: สถานที่ที่คุณชอบ
     bengali: আপনার প্রিয় জায়গা
     urdu: آپ کی پسندیدہ جگہ
+    polish: 'Miejsce, które lubisz'
+    czech: 'Místo, které se ti líbí'
+    slovak: 'Miesto, ktoré sa ti páči'
+    bosnian-croatian-serbian: 'Mjesto koje voliš'
+    dutch: 'Een plek die je leuk vindt'
+    swedish: 'En plats du gillar'
+    norwegian: 'Et sted du liker'
+    danish: 'Et sted, du kan lide'
+    romanian: 'Un loc care îți place'
+    catalan: 'Un lloc que t’agrada'
+    galician: 'Un lugar que che gusta'
+    hungarian: 'Egy hely, amit szeretsz'
+    finnish: 'Paikka, josta pidät'
+    estonian: 'Koht, mis sulle meeldib'
+    bulgarian: 'Място, което харесваш'
+    macedonian: 'Место што ти се допаѓа'
+    belarusian: 'Месца, якое табе падабаецца'
   romanizations:
     arabic:ala-lc-arabic: makān tuḥibbuhu
     hindi:ala-lc-hindi: āpkī pasand kī jagah
@@ -162,6 +239,9 @@
     thai:paiboon: sà-tǎan-tîi tîi kun chɔ̂ɔp
     bengali:ala-lc-bengali: "āpanāra priẏa jāẏagā"
     urdu:ala-lc-urdu: "āp kī pasandīdah jagah"
+    bulgarian:ala-lc-bulgarian: 'Mi͡asto, koeto kharesvash'
+    macedonian:ala-lc-macedonian: 'Mesto što ti se dopaǵa'
+    belarusian:ala-lc-belarusian: 'Mestsa, i͡akoe tabe padabaetstsa'
   subject: Talk about a place the learner likes. Invite a small detail about it.
 - id: day
   glyph: ☀️
@@ -189,6 +269,23 @@
     thai: วันของคุณ
     bengali: আপনার দিন
     urdu: آپ کا دن
+    polish: 'Twój dzień'
+    czech: 'Tvůj den'
+    slovak: 'Tvoj deň'
+    bosnian-croatian-serbian: 'Tvoj dan'
+    dutch: 'Je dag'
+    swedish: 'Din dag'
+    norwegian: 'Dagen din'
+    danish: 'Din dag'
+    romanian: 'Ziua ta'
+    catalan: 'El teu dia'
+    galician: 'O teu día'
+    hungarian: 'A napod'
+    finnish: 'Päiväsi'
+    estonian: 'Sinu päev'
+    bulgarian: 'Твоят ден'
+    macedonian: 'Твојот ден'
+    belarusian: 'Твой дзень'
   romanizations:
     arabic:ala-lc-arabic: yawmuka
     hindi:ala-lc-hindi: āpkā din
@@ -203,6 +300,9 @@
     thai:paiboon: wan kɔ̌ɔng kun
     bengali:ala-lc-bengali: "āpanāra dina"
     urdu:ala-lc-urdu: "āp kā din"
+    bulgarian:ala-lc-bulgarian: 'Tvoi͡at den'
+    macedonian:ala-lc-macedonian: 'Tvojot den'
+    belarusian:ala-lc-belarusian: 'Tvoĭ dzenʹ'
   subject: Ask about something from the learner’s day. Keep the exchange open to their interests.
 - id: music
   glyph: 🎵
@@ -230,6 +330,23 @@
     thai: ดนตรี
     bengali: গান
     urdu: موسیقی
+    polish: 'Muzyka'
+    czech: 'Hudba'
+    slovak: 'Hudba'
+    bosnian-croatian-serbian: 'Glazba'
+    dutch: 'Muziek'
+    swedish: 'Musik'
+    norwegian: 'Musikk'
+    danish: 'Musik'
+    romanian: 'Muzică'
+    catalan: 'Música'
+    galician: 'Música'
+    hungarian: 'Zene'
+    finnish: 'Musiikki'
+    estonian: 'Muusika'
+    bulgarian: 'Музика'
+    macedonian: 'Музика'
+    belarusian: 'Музыка'
   romanizations:
     arabic:ala-lc-arabic: al-mūsīqā
     hindi:ala-lc-hindi: saṅgīt
@@ -244,4 +361,7 @@
     thai:paiboon: don-dtrii
     bengali:ala-lc-bengali: "gāna"
     urdu:ala-lc-urdu: "mūsīqī"
+    bulgarian:ala-lc-bulgarian: 'Muzika'
+    macedonian:ala-lc-macedonian: 'Muzika'
+    belarusian:ala-lc-belarusian: 'Muzyka'
   subject: Ask about music the learner enjoys and share a preference.

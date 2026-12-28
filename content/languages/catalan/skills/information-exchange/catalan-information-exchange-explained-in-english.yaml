@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-english-2026-12-27
+language: catalan
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: "You want to go to a course and do not know when it starts. `A quina hora` asks at what
+      time. Catalan needs no helping word like “does”: the verb comes next, and then the thing that
+      starts."
+    examples:
+      - text: A quina hora comença el curs demà?
+        meaning: “What time does the course start tomorrow?” `Quina` means which and goes with `hora`, which
+          is feminine. `Comença` means starts. `El curs` is the course and stands after the verb
+          here; `demà` names the day.
+        note: >-
+          **Compare.** `On comença el curs?` asks for the place. `Quan comença el curs?` asks when
+          and can be answered with a day.
+
+
+          **Try it.** Ask what time the meeting starts with `la reunió`. Answer: `A quina hora
+          comença la reunió?`. The verb stays as it is.
+  - subskill_id: answering_information
+    explanation: "After a question about the time, three short words are enough. The question has
+      already said what starts and when; the answer adds the hour. The article belongs to it: word
+      for word it is at the nine."
+    examples:
+      - text: A les nou.
+        meaning: “At nine.” `A` is at. `Les` is “the” for several feminine things, the hours, and `nou` is
+          nine. After `A quina hora comença el curs?` everybody understands that the course starts
+          at nine.
+        note: >-
+          **Adapt it.** `A les deu` changes the hour. Half past nine is often `a dos quarts de deu`,
+          two quarters on the way to ten.
+
+
+          **Try it.** Answer with one o’clock and `una`. Answer: `A la una`. It is a single hour, so
+          `la` takes the place of `les`.
+  - subskill_id: checking_facts
+    explanation: You remember nine o’clock and want to be sure. Say what you believe and put `oi` with a
+      question mark at the end. The other person can say yes or give the right time.
+    examples:
+      - text: El curs comença a les nou, oi?
+        meaning: “The course starts at nine, right?” `El curs comença a les nou` states what you remember.
+          `Oi?` asks for a yes, like right in English, and stays the same after every sentence.
+        note: >-
+          **Compare.** `A quina hora comença el curs?` offers no time of your own. `No, a les deu`
+          corrects a wrong guess. The little word can also go first: `Oi que comença a les nou?`.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `La reunió comença a les deu,
+          oi?`. First the fact, then the little question.
+  - subskill_id: useful_detail
+    explanation: Somebody is looking for the way into a building. Which side it is on and what stands
+      next to it helps more than the address. Two short phrases, one after the other, are enough.
+    examples:
+      - text: L’entrada és al darrere, al costat de l’aparcament.
+        meaning: "“The entrance is at the back, next to the car park.” `L’entrada` is the entrance: `la`
+          loses its vowel before `entrada`. `És` says where it is. `Al darrere` means at the back,
+          and `al costat de` next to, word for word at the side of."
+        note: >-
+          **Adapt it.** `Al costat de l’estació` puts it next to the station. `De` and `el` join
+          before a consonant: `al costat del museu`, next to the museum.
+
+
+          **Try it.** Say that the entrance is next to the pharmacy with `la farmàcia`. Answer:
+          `L’entrada és al costat de la farmàcia`. `De la` stays two words.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_determiners2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: danish-skills-2026-12-27
+language: danish
+skill_id: people_places
+guidance: Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. Det her er min kollega Sara identifies a person, with
+  det her whoever is introduced; vinduerne er åbne attributes a state, with plural agreement.
+  Vinduerne er åben has the wrong ending but still conveys the state; judge whether the relation is
+  understood. Apoteket ligger ved siden af stationen locates a place, and er is possible too; jeg
+  går til stationen gives a destination. Min søster har en symaskine states possession; bus to can
+  merely name a route. Lettere end de andre compares weight rather than expressing a preference.
+  With an adjective the noun loses its definite ending, so den store stolen is an error of form that
+  does not by itself hide the relation. After Hvis taske er det?, Saras can complete ownership
+  contextually. A copied noun list establishes none of these relations. Recover referents from the
+  exchange; do not treat a wrong en or et as a failure to identify the thing.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Danish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ku_dk_noun_gender2026
+    - sproget_dk_terms2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

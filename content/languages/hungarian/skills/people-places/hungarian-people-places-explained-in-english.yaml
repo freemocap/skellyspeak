@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-english-2026-12-27
+language: hungarian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: "When you introduce somebody, say the name and what this person is to you. In the third
+      person Hungarian leaves out the verb: she Sára, my colleague. `Ő` is he and she alike."
+    examples:
+      - text: Ő Sára, a kollégám.
+        meaning: "“This is Sára, my colleague.” `Ő` points to the person. `A kollégám` is, word for word,
+          the my-colleague: `kolléga` takes `-m` for my, and its last a becomes á before the
+          ending."
+        note: >-
+          **Adapt it.** `Ő Péter, a szomszédom` introduces your neighbor. With I and you the verb
+          comes back: `Sára vagyok`, I am Sára.
+
+
+          **Try it.** Introduce your neighbor Anna with `a szomszédom`. Answer: `Ő Anna, a
+          szomszédom`. Only the name tells that Anna is a woman.
+  - subskill_id: qualities_states
+    explanation: Before you leave a room, it matters whether the windows are open. For a state such as
+      open or closed Hungarian uses `van`, is, and `vannak`, are. For what something is like, there
+      is no verb at all.
+    examples:
+      - text: Az ablakok nyitva vannak.
+        meaning: “The windows are open.” `Az ablakok` is the windows, with `-k` for more than one. `Nyitva`
+          is open and never changes, and `vannak` is are.
+        note: >-
+          **Compare.** `Az ablakok nagyok` says that the windows are big: no verb, but the adjective
+          takes `-ok`, because there are several windows. Before the noun it stays as it is: `nagy
+          ablakok`.
+
+
+          **Try it.** Say that the door is open with `az ajtó`. Answer: `Az ajtó nyitva van`. One
+          door needs `van`.
+  - subskill_id: location_movement
+    explanation: "Somebody who is looking for the pharmacy needs a landmark. In Hungarian the word for
+      next to comes after the noun: the station next-to. To say where something is, you need the
+      verb `van`."
+    examples:
+      - text: A gyógyszertár az állomás mellett van.
+        meaning: “The pharmacy is next to the station.” `A gyógyszertár` is the pharmacy, `az állomás
+          mellett` is next to the station, and `van` is is. The article is `az` before a vowel and
+          `a` before a consonant.
+        note: >-
+          **Compare.** `Az állomásra megyek` is I am going to the station: a direction takes an
+          ending, here `-ra`. `Mellé` is to the place beside it, `mellett` is at that place.
+
+
+          **Try it.** Say that the pharmacy is next to the museum with `a múzeum`. Answer: `A
+          gyógyszertár a múzeum mellett van`. `Mellett` stays behind its noun.
+  - subskill_id: possession_relations
+    explanation: "Hungarian has no verb for have. The owner takes `-nak` or `-nek`, the verb is `van`,
+      there is, and the thing takes an ending that says whose it is. Word for word: to my sister
+      there is a sewing machine of hers."
+    examples:
+      - text: A nővéremnek van egy varrógépe.
+        meaning: “My sister has a sewing machine.” `A nővérem` is my older sister; a younger one is `a
+          húgom`. The ending `-nek` marks her as the owner, `van` is there is, and `varrógépe` is a
+          sewing machine of hers.
+        note: >-
+          **Compare.** `Van varrógépem` is I have a sewing machine: the `-em` is enough to say
+          whose. `Nincs varrógépem` is I have none; `nincs` takes the place of `van`.
+
+
+          **Try it.** Say that your older brother has a sewing machine with `a bátyám`. Answer: `A
+          bátyámnak van egy varrógépe`. `Bátyám` has back vowels, so it takes `-nak`.
+  - subskill_id: quantity_comparison
+    explanation: "When you choose a chair, you may count first and then compare. After a number the
+      Hungarian noun stays in the singular: four chair. A comparison is made with `-bb` and `mint`,
+      than."
+    examples:
+      - text: Négy székünk van. Ez a szék könnyebb, mint a többi.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Székünk` is our chair, in
+          the singular after `négy`. `Könnyebb` is lighter, from `könnyű`, and `mint a többi` is
+          than the others.
+        note: >-
+          **Adapt it.** `Ez a szék könnyebb a többinél` says the same with the ending `-nél` and
+          without `mint`. Most adjectives are as simple as `olcsó` and `olcsóbb`, cheap and cheaper.
+
+
+          **Try it.** Say that this chair is heavier than the others with `nehezebb`. Answer: `Ez a
+          szék nehezebb, mint a többi`. The comparison stays, the quality changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a1grammar2026
+    - magyarok_hu_a2grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

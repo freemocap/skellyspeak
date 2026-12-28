@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-cantonese-2026-12-27
+language: galician
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 喺工作坊，有人問你做緊乜。`Estou` 加 `-ndo` 結尾嘅形式，表示而家做緊。第一個字指出邊個；`-ndo` 嘅形式講活動，永遠唔變。
+    examples:
+      - text: Estou ordenando as ferramentas.
+        meaning: 意思係「我執緊啲工具」。`Estou` 來自 `estar`，指我。`Ordenando` 來自 `ordenar`（執整齊）。`As ferramentas` 係啲工具。
+        note: >-
+          **比較。** `Ordeno as ferramentas todas as noites` 講習慣：每晚都做。`Estou a ordenar as ferramentas`
+          係另一個講法，意思同例句一樣。
+
+
+          **試吓。** 講我哋執緊工具。答案：`Estamos ordenando as ferramentas`。`Estou` 變 `estamos`，其他唔變。
+  - subskill_id: past_events
+    explanation: 你話畀人知買咗乜。加利西亞文一個字就夠：詞尾講埋邊個做，同埋已經完咗。唔使加助動詞，就算講今朝都係。
+    examples:
+      - text: Onte merquei dous pinceis.
+        meaning: 意思係「尋日我買咗兩支畫筆」。`Onte` 係尋日。`Merquei` 係我買咗，來自 `mercar`：`e` 前面寫 `qu`，先保留到 k 音。`Dous pinceis`
+          係兩支畫筆。
+        note: >-
+          **改一改。** `Mercamos dous pinceis` 係我哋買咗，亦可以係我哋買：靠日子分辨。`Esta mañá merquei pan`
+          講今朝，都係用同一個過去式。
+
+
+          **試吓。** 用 `un pincel` 講尋日買咗一支畫筆。答案：`Onte merquei un pincel`。動詞唔變。
+  - subskill_id: future_events
+    explanation: 時間表講聽日幾點上堂。安排好嘅事用現在式，講個日子就知未發生。講打算做嘅事，日常會用 `ir` 加不定式。
+    examples:
+      - text: Mañá o curso empeza ás nove.
+        meaning: 意思係「聽日課程九點開始」。`Mañá` 係聽日，亦可以解朝早。`O curso empeza` 係課程開始，`ás nove` 係九點。動詞本身冇標明將來。
+        note: |-
+          **比較。** `O curso vai empezar` 係課程就快開始，兩個動詞中間唔加 `a`。`O curso empezará` 用將來式，多數用嚟預測。
+
+          **試吓。** 講聽日課程十點開始。答案：`Mañá o curso empeza ás dez`。只換鐘點。
+  - subskill_id: duration_frequency
+    explanation: 有人問你喺度做咗幾耐，而你仲做緊。加利西亞文用 `levar`（帶住）講：逐字係「我帶住六個月喺度做緊」。活動用 `-ndo` 嘅形式跟喺後面。
+    examples:
+      - text: Levo seis meses traballando aquí.
+        meaning: 意思係「我喺度做咗六個月，而家仲做緊」。`Levo` 係我帶住；加一段時間，就係計到而家。`Seis meses` 係六個月。`Traballando` 來自
+          `traballar`（做嘢），`aquí` 係呢度。
+        note: |-
+          **比較。** `Traballei aquí seis meses` 係已經完咗嘅六個月。`Traballo aquí os venres` 講幾密：逢星期五。
+
+          **試吓。** 用 `dous anos` 講你喺度做咗兩年，仲做緊。答案：`Levo dous anos traballando aquí`。只換時間長度。
+  - subskill_id: event_sequence
+    explanation: 大家一齊準備食飯，次序好緊要。`Primeiro` 講第一步，`despois` 講下一步。兩個動詞都用我哋嘅詞尾，人人有份。
+    examples:
+      - text: Primeiro limpamos a mesa e despois poñemos os pratos.
+        meaning: 意思係「我哋先抹枱，再擺碟」。`Limpamos` 係我哋清潔，來自 `limpar`。`A mesa` 係張枱。`Poñemos` 係我哋擺，來自 `poñer`；`os
+          pratos` 係啲碟。
+        note: >-
+          **比較。** `Primeiro poñemos os pratos e despois limpamos a mesa` 次序掉轉。`Así que`
+          會講結果；`despois` 只係講之後做乜。
+
+
+          **試吓。** 抹完枱，用 `os vasos` 講擺杯。答案：`Primeiro limpamos a mesa e despois poñemos os
+          vasos`。只換最後嗰樣。
+  - subskill_id: event_phase
+    explanation: 有人問你油漆油到點。做完同仲做緊係兩個唔同答案。`Acabei de` 加不定式，係做完咗。`Aínda`（仲）加 `-ndo` 嘅形式，就係仲繼續緊。
+    examples:
+      - text: Acabei de pintar a porta.
+        meaning: 意思係「我油完道門喇」。`Acabei` 係我完成咗，`de pintar` 講係乜嘢工夫。`A porta` 係道門。
+        note: |-
+          **比較。** `Acabo de pintar a porta` 用現在式，係我啱啱油完道門，冇幾耐之前。`Deixei de pintar` 只係停咗手。
+
+          **試吓。** 用 `a ventá` 講油完隻窗。答案：`Acabei de pintar a ventá`。`Acabei de` 保留。
+      - text: Aínda estou pintando a porta.
+        meaning: 意思係「我仲油緊道門」。`Aínda` 係仲。`Estou pintando` 表示工夫進行緊。道門仲未油完。
+        note: |-
+          **改一改。** `Aínda estamos pintando a porta` 係我哋仲油緊。
+
+          **試吓。** 用 `ela` 講佢仲油緊道門。答案：`Ela aínda está pintando a porta`。`Estou` 變 `está`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - xunta_gl_celga4_2026
+    - rag_gl_acabar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

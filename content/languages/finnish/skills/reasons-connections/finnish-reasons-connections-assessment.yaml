@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: finnish-skills-2026-12-27
+language: finnish
+skill_id: reasons_connections
+guidance: "Assess reasons, consequences, contingencies, contrast and grounds for a claim. Menen
+  bussilla, koska sataa states a reason; koska alone copied from a list states none, and at the head
+  of a question koska can also mean when. Silta on suljettu, joten menemme toista reittiä presents a
+  consequence rather than mere chronological order. Jos huomenna sataa, siirrämme kävelyretken
+  sunnuntaille establishes an open condition with two present forms; there is no future tense to
+  expect. Tämä reitti on lyhyempi mutta hyvin jyrkkä presents opposed properties. Tämä verstas on
+  luotettava: työt valmistuvat aina ajoissa links a judgment to supporting experience, without
+  proving it beyond doubt. After Miksi menet bussilla?, Sataa can supply the reason contextually
+  without spelling out the causal relationship. Distinguish miksi, why, from koska, because, and
+  jos, if, from the ending -ko, whether; jos for whether is informal and common. A grammatical
+  connector attached to unrelated statements is not automatically a successful logical connection;
+  inspect the relationship conveyed."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - kotus_fi_koska2026
+    - kotus_fi_moods2026
+    - kotus_fi_comparison2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

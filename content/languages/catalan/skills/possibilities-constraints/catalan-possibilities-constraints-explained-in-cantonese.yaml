@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-cantonese-2026-12-27
+language: catalan
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 個轆壞咗，有人問邊個識整。`Sé` 加不定式，就係話你學識咗點整。佢冇講你今日有冇時間或者工具。
+    examples:
+      - text: Sé arreglar una roda.
+        meaning: 意思係「我識整轆」。`Sé` 係我識，來自 `saber`；重音符號令佢同 `se` 分得開。`Arreglar` 係整，`una roda` 係一個轆。唔使加字講「點樣」。
+        note: |-
+          **比較。** `Puc arreglar la roda avui` 係今日做得到。`No sé arreglar una roda` 係冇學過。
+
+          **試吓。** 用 `ella` 講佢識整轆。答案：`Ella sap arreglar una roda`。只係 `sé` 變 `sap`。
+  - subskill_id: permission
+    explanation: 你想將個袋放喺人哋間舖。`Puc` 問自己可唔可以做。加泰隆尼亞文嘅「做得到」同「獲准」用同一個動詞，要睇你問緊邊個。
+    examples:
+      - text: Puc deixar la bossa aquí?
+        meaning: 意思係「我可唔可以將個袋放喺呢度？」`Puc` 係我可以，來自 `poder`。`Deixar` 係留低。`La bossa` 係個袋，`aquí` 係呢度。
+        note: |-
+          **比較。** `Pots deixar la bossa aquí?` 換成叫對方放低。`Podria deixar la bossa aquí?` 婉轉啲。
+
+          **試吓。** 用 `l’abric` 問可唔可以將件褸放喺呢度。答案：`Puc deixar l’abric aquí?`。問法一樣，換樣嘢。
+  - subskill_id: obligation
+    explanation: 門口度人人都要出示門票。`Haver de` 加不定式，講某人要做乜。`Hem` 指我哋，細字 `de` 一定要放喺動作前面。
+    examples:
+      - text: Hem d’ensenyar les entrades a la porta.
+        meaning: 意思係「我哋要喺門口出示門票」。`Hem d’ensenyar` 係我哋要出示：元音前面，`de` 變 `d’`。`Les entrades` 係入場嘅飛，`a la porta`
+          係喺門口。
+        note: >-
+          **改一改。** `He d’ensenyar l’entrada` 係我要出示門票。`Cal ensenyar les entrades` 講有必要，但冇講邊個。`No cal`
+          係冇必要。
+
+
+          **試吓。** 用 `el carnet` 講我哋要出示身份證。答案：`Hem d’ensenyar el carnet`。只換要出示嘅嘢。
+  - subskill_id: possibility
+    explanation: 已經夜，間舖可能仲開住。`Potser` 係可能，放最前就得，其他字唔使改。後面講你估嘅情況。
+    examples:
+      - text: Potser la botiga encara està oberta.
+        meaning: 意思係「可能間舖仲開住」。`Potser` 係可能。`La botiga` 係間舖。`Encara` 係仲，`està oberta` 係開住。
+        note: >-
+          **比較。** `La botiga encara està oberta` 當係事實咁講。`Deu estar oberta` 都係估：我諗佢應該開住。
+
+
+          **試吓。** 用 `el museu` 講博物館可能仲開住。答案：`Potser el museu encara està obert`。博物館係陽性，`oberta` 變
+          `obert`。
+  - subskill_id: certainty
+    explanation: 間舖嘅情況你唔清楚。`No sé si` 引出未有答案嘅問題。佢講你唔知乜，冇話間舖閂咗。
+    examples:
+      - text: No sé si la botiga està oberta.
+        meaning: 意思係「我唔知間舖開唔開」。`No sé` 係我唔知。`Si` 冇重音符號，呢度係「係咪」；有重音符號嘅 `sí` 就係「係」。後面跟普通陳述句。
+        note: >-
+          **比較。** `Si la botiga està oberta, hi entrem` 用同一個 `si` 講如果。`Sé que la botiga està oberta`
+          用 `que`，聲稱知道。
+
+
+          **試吓。** 講你唔知課程係咪九點開始。答案：`No sé si el curs comença a les nou`。開頭一樣。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching in Cantonese with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - ub_ca_obligation2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

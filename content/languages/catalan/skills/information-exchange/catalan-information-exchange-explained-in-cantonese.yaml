@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-cantonese-2026-12-27
+language: catalan
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 你想去上堂，但唔知幾點開始。`A quina hora` 問幾點。加泰隆尼亞文唔使加助動詞：跟住就係動詞，再講乜嘢開始。
+    examples:
+      - text: A quina hora comença el curs demà?
+        meaning: 意思係「聽日個課程幾點開始？」`Quina` 係邊個，配合陰性嘅 `hora`。`Comença` 係開始。`El curs` 係個課程，呢度放喺動詞後面；`demà` 指日子。
+        note: |-
+          **比較。** `On comença el curs?` 問地方。`Quan comença el curs?` 問幾時，可以用日子答。
+
+          **試吓。** 用 `la reunió` 問會議幾點開始。答案：`A quina hora comença la reunió?`。動詞唔使改。
+  - subskill_id: answering_information
+    explanation: 人哋問完幾點，三個短字就答到。問題已經講咗乜嘢開始、邊日開始，答案只係補上鐘點。冠詞唔可以少：逐字係「喺嗰九」。
+    examples:
+      - text: A les nou.
+        meaning: 意思係「九點」。`A` 引出鐘點。`Les` 係複數陰性嘅定冠詞，因為鐘點係複數；`nou` 係九。接住 `A quina hora comença el
+          curs?`，大家都明係課程九點開始。
+        note: |-
+          **改一改。** `A les deu` 換成十點。九點半好多時講 `a dos quarts de deu`，即係「向住十點嘅兩個骨」。
+
+          **試吓。** 用 `una` 答一點。答案：`A la una`。得一個鐘點，所以用 `la`，唔用 `les`。
+  - subskill_id: checking_facts
+    explanation: 你記得係九點，想肯定吓。先講你以為嘅資料，最後加 `oi` 同問號。對方可以話啱，或者講返正確時間。
+    examples:
+      - text: El curs comença a les nou, oi?
+        meaning: 意思係「課程九點開始，係咪？」`El curs comença a les nou` 講你記得嘅資料。`Oi?` 想對方話「係」，喺任何句子後面都一樣。
+        note: >-
+          **比較。** `A quina hora comença el curs?` 冇提出你自己嘅時間。`No, a les deu` 更正估錯嘅時間。呢個細字亦可以放最前：`Oi
+          que comença a les nou?`。
+
+
+          **試吓。** 核實會議十點開始。答案：`La reunió comença a les deu, oi?`。先講資料，再加細問題。
+  - subskill_id: useful_detail
+    explanation: 有人搵緊棟樓嘅入口。喺邊一面、旁邊有乜，仲有用過地址。兩個短語一個接一個就夠。
+    examples:
+      - text: L’entrada és al darrere, al costat de l’aparcament.
+        meaning: 意思係「入口喺後面，停車場隔籬」。`L’entrada` 係個入口：`la` 喺 `entrada` 前面唔要元音。`És` 講位置。`Al darrere` 係後面，`al
+          costat de` 係隔籬，逐字係「喺嗰邊」。
+        note: >-
+          **改一改。** `Al costat de l’estació` 換成車站隔籬。`De` 同 `el` 喺輔音前面合成一個字：`al costat del
+          museu`，博物館隔籬。
+
+
+          **試吓。** 用 `la farmàcia` 講入口喺藥房隔籬。答案：`L’entrada és al costat de la farmàcia`。`De la` 保持兩個字。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching in Cantonese with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_determiners2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

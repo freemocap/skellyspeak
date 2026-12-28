@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-english-2026-12-27
+language: estonian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A bicycle is broken, and somebody wants to know whether you can repair it. `Oskama` is
+      to know how, for things that one has learned. For having the time or the tools there is
+      another verb, `saama`.
+    examples:
+      - text: Ma oskan ratast parandada.
+        meaning: “I know how to repair a bicycle.” `Ma oskan` is I know how. `Ratast` is a bicycle, from
+          `ratas`, and `parandada`, repair, goes to the end.
+        note: >-
+          **Compare.** `Ma saan ratta täna ära parandada` says that you can get it done today; `ära`
+          says that it will be finished. `Ma ei oska ratast parandada` says that you don’t know how.
+
+
+          **Try it.** Say that she knows how to repair a bicycle. Answer: `Ta oskab ratast
+          parandada`. `Ma oskan` becomes `ta oskab`.
+  - subskill_id: permission
+    explanation: Before you leave your bag in somebody’s shop, ask. `Tohtima` is to be allowed. With
+      `kas` in front it asks for permission.
+    examples:
+      - text: Kas ma tohin koti siia jätta?
+        meaning: “May I leave my bag here?” `Ma tohin` is I may. `Koti` is the bag, from `kott`, and `siia`
+          is here, to this place. `Jätta` is leave. That it is your bag goes without saying.
+        note: >-
+          **Compare.** `Kas sa jätaksid koti siia?` asks the other person to leave theirs. `Kas ma
+          tohiksin koti siia jätta?` is a little more careful than `tohin`.
+
+
+          **Try it.** Ask whether you may leave your coat here with `mantli`, from `mantel`. Answer:
+          `Kas ma tohin mantli siia jätta?`. Only the thing changes.
+  - subskill_id: obligation
+    explanation: At the door everybody in your group has to show a ticket. `Pidama` is to have to. The
+      verb after it takes the ending `-ma` and goes to the end of the sentence.
+    examples:
+      - text: Me peame uksel piletid ette näitama.
+        meaning: “We have to show the tickets at the door.” `Me peame` is we have to. `Uksel` is at the
+          door, from `uks`, and `piletid` is the tickets. `Ette näitama` is show to somebody who
+          checks.
+        note: >-
+          **Adapt it.** `Ma pean pileti ette näitama` is about me and one ticket. `Me ei pea
+          pileteid ette näitama` says that we don’t have to; it does not forbid it.
+
+
+          **Try it.** Say that we have to show the identity card with `isikutunnistuse`. Answer: `Me
+          peame uksel isikutunnistuse ette näitama`. The verb stays at the end.
+  - subskill_id: possibility
+    explanation: You would like to go to a shop, and you think that it could still be open. `Võib-olla`
+      is perhaps. It stands first, and the verb follows in second place.
+    examples:
+      - text: Võib-olla on pood veel lahti.
+        meaning: “Perhaps the shop is still open.” `Võib-olla` is, word for word, may be. `On` is is, `pood`
+          is the shop, `veel` is still and `lahti` is open.
+        note: >-
+          **Compare.** Without `võib-olla`, the sentence `Pood on veel lahti` is a statement and no
+          guess. `Pood on juba kinni` says that it is already closed.
+
+
+          **Try it.** Say that the pharmacy is perhaps still open with `apteek`. Answer: `Võib-olla
+          on apteek veel lahti`. `On` keeps the second place.
+  - subskill_id: certainty
+    explanation: Sometimes you just don’t know whether a shop is open. English says whether; Estonian
+      uses `kas`, the same word that opens a question. `Kui` is if and would make it a condition.
+    examples:
+      - text: Ma ei tea, kas pood on lahti.
+        meaning: “I don’t know whether the shop is open.” `Ma ei tea` is I don’t know. `Kas pood on lahti`
+          has the words of a question, is the shop open, with a comma before it and no question mark
+          after it.
+        note: >-
+          **Compare.** `Kui pood on lahti, läheme sisse` is a condition: if it is open, we go in.
+          `Ma tean, et pood on lahti` says that you do know.
+
+
+          **Try it.** Say that you don’t know whether the course starts at nine. Answer: `Ma ei tea,
+          kas kursus algab kell üheksa`. After `kas` comes an ordinary sentence.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_tables2026
+    - eki_et_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

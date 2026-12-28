@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: slovak-skills-2026-12-27
+language: slovak
+skill_id: feelings_viewpoints
+guidance: "Identify wants or intentions, preference, emotional states, personal evaluations and
+  agreement or disagreement. Chcem sa prihlásiť na kurz expresses a wish and does not show that
+  anybody has signed up; prihlásila som sa na kurz reports it. Radšej pôjdem pešo ako autobusom
+  selects a preference; rád chodím pešo only describes liking. Páči sa mi ten obraz and páčia sa mi
+  tie obrazy make the thing liked the subject; ja páčim ten obraz fails to say it when no other
+  viewpoint is expressed. Rád is said by men and rada by women, and so are chcel by som and chcela
+  by som: do not mark either as wrong unless the exchange shows who is speaking. Mám radosť z
+  výsledku expresses emotion, and je mi smutno does so without a subject. Podľa mňa je ten projekt
+  príliš drahý frames an evaluation; a plain price does not. Nesúhlasím needs a recoverable position
+  that is being disputed. Áno after an evaluative claim can align, after an invitation it accepts,
+  and after an explanation it may only acknowledge. A misplaced sa is an error of word order and
+  does not erase a clear wish. Never infer feelings from punctuation or from the partner's
+  evaluation alone."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - slovake_sk_verbs2026
+    - slovake_sk_adjectives2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

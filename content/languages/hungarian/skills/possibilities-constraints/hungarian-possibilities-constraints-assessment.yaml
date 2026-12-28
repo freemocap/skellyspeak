@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: hungarian-skills-2026-12-27
+language: hungarian
+skill_id: possibilities_constraints
+guidance: "Look for ability, permission, obligation, possible outcomes and certainty or doubt. Meg
+  tudom javítani a kereket expresses ability; itt hagyhatom a táskámat? can seek permission from the
+  responsible person. Meg kell mutatnunk a jegyeket states a requirement: kell stays the same, and
+  the infinitive can carry the person. Mi kellünk mutatni a jegyeket is unsuccessful alone. The
+  ending -hat or -het can express practical opportunity or permission; if plausible readings all
+  correctly demonstrate a function in this group, subtype ambiguity alone does not justify unclear.
+  Lehet, hogy a bolt még nyitva van marks a possible state; nem tudom, nyitva van-e a bolt
+  establishes a knowledge limit. A simple unqualified assertion does not independently demonstrate
+  confidence. A question about someone else's action can be a request, so kinyitnád az ajtót? need
+  not show their ability. Persze, hagyhatod after a clearly identified permission question can
+  complete the modal meaning contextually. A copied lehet with no recoverable proposition is
+  insufficient; inspect the exchange before inferring the function."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - magyarok_hu_a2grammar2026
+    - magyarok_hu_a1grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

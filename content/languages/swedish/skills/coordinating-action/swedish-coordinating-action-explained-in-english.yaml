@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-english-2026-12-27
+language: swedish
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: "If a room is cold, asking a person to close the window gives them a clear action to
+      take. A question with `kan du` is the usual informal request. Swedish has no separate word for
+      please: `tack`, thanks, at the end does that job."
+    examples:
+      - text: Kan du stänga fönstret, tack?
+        meaning: "“Can you close the window, please?” `Kan du` addresses one person; nearly everybody is
+          `du` in Sweden. `Stänga` means close and follows directly, without `att`. `Fönstret` is
+          the window: the ending `-et` is the word the."
+        note: >-
+          **Compare.** `Skulle du kunna stänga fönstret?` is more careful. `Stäng fönstret!` is an
+          order, and with `snälla` in front of it you sound as if you were begging.
+
+
+          **Try it.** Ask someone to open the door with `öppna` and `dörren`. Answer: `Kan du öppna
+          dörren, tack?`. Replace the action and the thing.
+  - subskill_id: offers_invitations
+    explanation: An invitation offers someone the chance to join an activity. `Vill du` asks whether
+      somebody wants to, and `följa med` means come along. The listener can say yes or no.
+    examples:
+      - text: Vill du följa med till verkstaden?
+        meaning: "“Do you want to come along to the workshop?” `Vill du` is do you want. `Följa med` is a
+          verb with a small word that belongs to it: `med` is with, and nobody needs to be named
+          after it. `Till verkstaden` gives the destination."
+        note: >-
+          **Compare.** `Ska du med?` is a shorter and very common way to ask. `Du måste följa med`
+          is a requirement instead of an invitation.
+
+
+          **Try it.** Invite someone along to the park with `parken`. Answer: `Vill du följa med
+          till parken?`. Replace the destination and keep `följa med`.
+  - subskill_id: suggestions
+    explanation: During shared work, a break may be one possible next step. `Ska vi` asks the group
+      whether to do something together. The verb comes first, so it is a question and everyone may
+      answer.
+    examples:
+      - text: Ska vi ta en paus i trädgården?
+        meaning: "“Shall we take a break in the garden?” `Ska vi` includes the speaker. `Ta en paus` is take
+          a break, and `i trädgården` gives the place: `trädgård` with the ending `-en` is the
+          garden."
+        note: >-
+          **Compare.** `Vi måste ta en paus` says that a break is necessary. `Vi kan ta en paus`
+          names it as possible, while `ska vi` asks for agreement.
+
+
+          **Try it.** Suggest a coffee break with `fika`, the verb for having coffee and something
+          sweet together. Answer: `Ska vi fika?`. Nothing else is needed.
+  - subskill_id: commitments
+    explanation: When a group is dividing up supplies, stating what you will bring can take
+      responsibility for a task. Swedish can use the present tense for this. The same words outside
+      that exchange could simply describe a routine.
+    examples:
+      - text: Jag tar med penslar till alla.
+        meaning: “I will bring paintbrushes for everyone.” `Ta med` means bring along; `med` stays right
+          after the verb. `Penslar` is the plural of `pensel`, and `till alla` says who they are
+          for.
+        note: >-
+          **Compare.** `Jag tar med penslar varje vecka` describes a habit. `Jag lovar att ta med
+          penslar` makes the promise explicit.
+
+
+          **Try it.** Take responsibility for the paints with `färger`. Answer: `Jag tar med färger
+          till alla`. Change the supplies; the situation still makes it a promise.
+  - subskill_id: accepting_declining
+    explanation: A person inviting you to a workshop needs a clear answer. Thanking them and saying that
+      you cannot on that day declines the invitation while acknowledging it. Swedish puts `inte`
+      right after the verb.
+    examples:
+      - text: Tack, men jag kan inte i morgon.
+        meaning: “Thank you, but I cannot tomorrow.” `Tack` acknowledges the invitation, and `men`
+          introduces the refusal. `Jag kan inte` is I cannot; what you cannot do is left unsaid. `I
+          morgon` is tomorrow.
+        note: >-
+          **Compare.** `Ja, gärna!` accepts willingly. `Jag vill inte` says that you do not want to,
+          which is a harder answer than being unable to.
+
+
+          **Try it.** Decline because you cannot on Friday with `på fredag`. Answer: `Tack, men jag
+          kan inte på fredag`. Weekdays take `på`.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, suggesting Saturday gives the group a way forward. A useful
+      negotiation names the problem and proposes a specific change. A question with `kan vi` keeps
+      the alternative open for everyone.
+    examples:
+      - text: Jag kan inte på fredag. Kan vi flytta mötet till lördag?
+        meaning: “I cannot on Friday. Can we move the meeting to Saturday?” `På fredag` names the day that
+          does not work. `Flytta` means move, `mötet` is the meeting, and `till lördag` gives the
+          new day.
+        note: >-
+          **Compare.** `Mötet är på lördag` announces a day rather than proposing one. A bare `Jag
+          kan inte` offers no alternative.
+
+
+          **Try it.** Friday is unavailable; suggest Sunday with `söndag`. Answer: `Jag kan inte på
+          fredag. Kan vi flytta mötet till söndag?`. Change only the proposed day.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_kommer_att2026
+    - isof_sv_inte_order2026
+    - isof_sv_du_ni2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: macedonian-skills-2026-12-27
+language: macedonian
+skill_id: feelings_viewpoints
+guidance: Identify wants or intentions, preference, emotional states, personal evaluations and
+  agreement or disagreement. Сакам да се запишам на курс expresses a wish and promises no enrolment.
+  Сакам covers both liking and wanting, so take its meaning from the exchange. Повеќе сакам да одам
+  пеш отколку со автобус selects one option, while сакам да одам пеш alone compares nothing. Многу
+  сум задоволна од резултатот expresses a feeling with an ending for a woman, and задоволен is for a
+  man. Според мене, проектот е прескап frames an evaluation, and a price alone need not express an
+  opinion. Не се согласувам needs a position that is being disputed. Ми се допаѓа takes the person
+  in ми and the thing as its subject, so ми се допаѓаат цвеќињата has a plural verb. Да after a
+  judgment can align, after an invitation accept, and after an explanation only acknowledge. Never
+  infer a feeling from punctuation or from the partner's evaluation alone.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

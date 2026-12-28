@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-cantonese-2026-12-27
+language: finnish
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 架單車壞咗，有人想知你識唔識整。`Osata` 係識，講學識咗嘅嘢。講有冇時間或者工具，就用另一個動詞 `voida`。
+    examples:
+      - text: Osaan korjata pyörän.
+        meaning: 意思係「我識整單車」。`Osaan` 係我識，`korjata` 係整。`Pyörän` 係單車，由 `pyörä` 變出嚟，加 `-n` 因為成架都會整好。
+        note: >-
+          **比較。** `Voin korjata pyörän tänään` 係話今日做得到。`En osaa korjata pyörää` 係話你唔識；否定之後，「單車」尾係
+          `-ä`。
+
+
+          **試吓。** 講佢識整單車。答案：`Hän osaa korjata pyörän`。一定要講 `hän`，因為淨係 `osaa` 唔知係邊個。
+  - subskill_id: permission
+    explanation: 將個袋留喺人哋間舖之前，問聲先。`Saada` 係得到，加另一個動詞就係獲准：我可唔可以留低佢？
+    examples:
+      - text: Saanko jättää laukun tähän?
+        meaning: 意思係「我可唔可以將個袋放喺呢度？」`Saanko` 係我可唔可以，`jättää` 係留低。`Laukun` 係個袋，由 `laukku` 變出嚟，`tähän`
+          係放嚟呢度。唔使講都知係你個袋。
+        note: >-
+          **比較。** `Voisitko jättää laukun tähän?` 係請對方留低個袋。`Saisinko jättää laukun tähän?` 比
+          `saanko` 再小心啲。
+
+
+          **試吓。** 用 `takin`（由 `takki` 變出嚟）問可唔可以將件外套留喺度。答案：`Saanko jättää takin tähän?`。只換物件。
+  - subskill_id: obligation
+    explanation: 入門口嗰陣，你哋成班人都要出示飛。`Täytyy` 係有需要，永遠唔變。邊個要做就擺喺前面，尾有 `-n`：`meidän` 逐字係「我哋嘅」。
+    examples:
+      - text: Meidän täytyy näyttää liput ovella.
+        meaning: 意思係「我哋要喺門口出示飛」。`Meidän täytyy` 係我哋要，`näyttää` 係出示。`Liput` 係啲飛，由 `lippu` 變出嚟，`ovella` 係喺門口，由
+          `ovi` 變出嚟。
+        note: >-
+          **改一改。** `Minun täytyy näyttää lippu` 講我自己同一張飛；喺 `täytyy` 後面，張飛冇詞尾。`Meidän ei tarvitse
+          näyttää lippuja` 係唔使出示，唔係唔准。
+
+
+          **試吓。** 用 `henkilökortti` 講我哋要出示身份證。答案：`Meidän täytyy näyttää henkilökortti`。身份證保持原形。
+  - subskill_id: possibility
+    explanation: 你想去間舖，估佢可能仲開住。`Ehkä` 係可能。加咗佢，陳述就變成估計，其他乜都唔使改。
+    examples:
+      - text: Kauppa on ehkä vielä auki.
+        meaning: 意思係「間舖可能仲開住」。`Kauppa` 係間舖，`on` 係動詞。`Ehkä` 係可能，`vielä` 係仲，`auki` 係開住。
+        note: >-
+          **比較。** 冇咗 `ehkä`，`Kauppa on vielä auki` 就係肯定，唔係估。`Kauppa on jo kiinni` 係已經閂咗。`Kauppa
+          saattaa olla vielä auki` 係另一種估法：有機會。
+
+
+          **試吓。** 用 `apteekki` 講藥房可能仲開住。答案：`Apteekki on ehkä vielä auki`。`Ehkä` 保持喺動詞後面。
+  - subskill_id: certainty
+    explanation: 有時你真係唔知間舖開唔開。芬蘭文用返問句嗰個 `-ko` 或者 `-kö`，即係中文「開唔開」。`Jos` 係如果，用咗就變成條件。
+    examples:
+      - text: En tiedä, onko kauppa auki.
+        meaning: 意思係「我唔知間舖開唔開」。`En tiedä` 係我唔知。`Onko kauppa auki` 同問句嘅字一樣，前面有逗號，後面唔使問號。
+        note: >-
+          **比較。** `Jos kauppa on auki, menemme sisään` 係條件：如果開就入去。`Tiedän, että kauppa on auki`
+          係話你知道。
+
+
+          **試吓。** 用 `alkaa` 講你唔知課程係咪九點開始。答案：`En tiedä, alkaako kurssi yhdeksältä`。動詞擺最前，加 `-ko`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_object2026
+    - kotus_fi_requests2026
+    - kotus_fi_moods2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

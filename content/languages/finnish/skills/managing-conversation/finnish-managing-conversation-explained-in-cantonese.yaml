@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-cantonese-2026-12-27
+language: finnish
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嗰陣，講聲要走，再講幾時再見。`Minun täytyy` 入面講「一定要」嗰個字永遠唔變；人物擺喺前面，尾有 `-n`。`Nähdään` 係我哋再見。
+    examples:
+      - text: Minun täytyy lähteä. Nähdään huomenna!
+        meaning: 意思係「我要走喇。聽日見！」`Minun` 逐字係「我嘅」，`täytyy` 係有需要。`Lähteä` 係離開，用不定式。`Nähdään huomenna` 係聽日見。
+        note: |-
+          **比較。** `Nähdään pian!` 係遲啲見，冇講邊日。`Hei` 係打招呼，講兩次，`hei hei`，就係拜拜。
+
+          **試吓。** 唔講日子咁道別。一個答案：`Minun täytyy lähteä. Nähdään pian!`。保留要走嘅原因，揀冇日子嘅道別。
+  - subskill_id: acknowledging
+    explanation: 人哋解釋完一個分別，可以表示你依家清楚喇。`Ymmärrän` 係我明。佢只係話收到個解釋，冇講你同唔同意。
+    examples:
+      - text: Nyt ymmärrän eron.
+        meaning: 意思係「依家我明白個分別喇」。`Nyt` 係依家，`ymmärrän` 係我明。`Eron` 係個分別，由 `ero` 變出嚟，加 `-n` 因為你全部明白晒。
+        note: |-
+          **比較。** `Olen samaa mieltä` 係我同意，多過明白。`En ymmärrä eroa` 係話你唔明個分別；否定之後，「分別」尾係 `-a`。
+
+          **試吓。** 用 `selityksen`（由 `selitys` 變出嚟）講依家明白個解釋。答案：`Nyt ymmärrän selityksen`。只換明白咗嗰樣嘢。
+  - subskill_id: clarification
+    explanation: 有人話個計劃係暫時嘅，你唔肯定佢意思。就針對嗰個字問。`Mitä tarkoitat sanalla` 係你用呢個字指乜，唔明嗰個字跟住放喺引號入面。
+    examples:
+      - text: Mitä tarkoitat sanalla ”väliaikainen”?
+        meaning: 意思係「你講『暫時』呢個字係咩意思？」`Mitä` 係乜，`tarkoitat` 係你指。`Sanalla` 係用呢個字，由 `sana` 變出嚟，`väliaikainen`
+          係暫時。
+        note: >-
+          **比較。** `Voisitko toistaa?` 係請對方再講一次，唔一定解決到意思唔明。`Mitä tarkoitatte sanalla ”väliaikainen”?`
+          係正式問法。
+
+
+          **試吓。** 用 `valinnainen` 問對方講可以自選係咩意思。答案：`Mitä tarkoitat sanalla ”valinnainen”?`。只換要問嗰個字。
+  - subskill_id: rephrasing
+    explanation: 訂房解釋得唔清楚，可以再講一次重點。`Toisin sanoen` 係換句話講。後面嗰句要真係講到意思，淨係話準備解釋係冇用嘅。
+    examples:
+      - text: Toisin sanoen ensin sovimme päivän ja vasta sitten varaamme huoneen.
+        meaning: 意思係「即係話，我哋先夾好日子，之後先至訂房」。`Ensin` 係首先，`vasta sitten` 係之後先至。`Sovimme` 係我哋夾好，`varaamme`
+          係我哋預訂。`Päivän`，日子，同 `huoneen`，房，尾都有 `-n`。
+        note: >-
+          **比較。** `Ensin varaamme huoneen ja vasta sitten sovimme päivän` 將次序倒轉。`Eli` 係短啲嘅開頭：即係。
+
+
+          **試吓。** 用 `maksamme` 講清楚要畀咗錢先至訂。答案：`Toisin sanoen ensin maksamme ja vasta sitten varaamme
+          huoneen`。保留講次序嗰幾個字。
+  - subskill_id: correcting_misunderstanding
+    explanation: 有人以為你講停車場，但你其實指庭院。兩個都講出嚟，啱嘅同錯嘅。用 `tarkoittaa`，指，兩個地方都加 `-a`。
+    examples:
+      - text: Tarkoitin pihaa, en parkkipaikkaa.
+        meaning: 意思係「我指庭院，唔係停車場」。`Tarkoitin` 係我指嘅係。`Pihaa` 係庭院，由 `piha` 變出嚟。`En`
+          係「唔係」，用「我」嘅形式，`parkkipaikkaa` 係停車場。
+        note: >-
+          **比較。** `En tarkoittanut parkkipaikkaa vaan pihaa` 倒轉講同一個意思：`en … vaan` 係唔係……而係。淨係講 `ei`
+          就只話有嘢唔啱。
+
+
+          **試吓。** 你指嘅係花園，`puutarha`，唔係庭院。答案：`Tarkoitin puutarhaa, en pihaa`。啱嗰個地方擺先。
+  - subskill_id: turns_topics
+    explanation: 傾緊嘢嗰陣，你可能想補充價錢方面嘅嘢。`Voisinko` 係我可唔可以。佢係攞發言機會，講埋主題，人哋就知你想講邊方面。
+    examples:
+      - text: Voisinko lisätä jotain hinnasta?
+        meaning: 意思係「我可唔可以補充少少關於價錢嘅嘢？」`Voisinko` 係我可唔可以：`-isi-` 令語氣軟啲，`-ko` 係發問。`Lisätä` 係補充，`jotain`
+          係啲嘢。`Hinnasta` 係關於價錢，由 `hinta` 變出嚟，`-sta` 係關於。
+        note: |-
+          **改一改。** `Voisinko lisätä jotain ohjelmasta?` 轉咗講節目流程。大家點頭之後，下一句先講內容；呢條問題本身冇講意見。
+
+          **試吓。** 用 `kurssi` 問可唔可以補充課程方面嘅嘢。答案：`Voisinko lisätä jotain kurssista?`。主題加 `-sta`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_object2026
+    - kotus_fi_requests2026
+    - kotus_fi_moods2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

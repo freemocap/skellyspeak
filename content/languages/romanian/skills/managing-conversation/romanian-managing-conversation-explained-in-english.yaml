@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-english-2026-12-27
+language: romanian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: You have to go and want to end the talk in a friendly way. Say that you have to leave
+      and add a farewell. `Pe mâine` already looks forward to the next day.
+    examples:
+      - text: Trebuie să plec. Pe mâine!
+        meaning: "“I have to go. See you tomorrow!” `Trebuie` means it is necessary and is the same for
+          every person. `Să plec` shows who goes: `plec` is I leave. `Pe mâine` is a set phrase for
+          see you tomorrow."
+        note: >-
+          **Compare.** `Pe curând` means see you soon and names no day. `La revedere` is the usual
+          goodbye, and `Bună` is for hello.
+
+
+          **Try it.** Take leave without naming a day. One answer: `Trebuie să plec. Pe curând!`.
+          The reason stays, the farewell is open.
+  - subskill_id: acknowledging
+    explanation: Somebody has explained a difference to you. `Acum înțeleg` says that it has become
+      clear. It shows that the explanation has arrived and does not say whether you share the
+      opinion behind it.
+    examples:
+      - text: Acum înțeleg diferența.
+        meaning: “Now I understand the difference.” `Acum` means now. `Înțeleg` is I understand, from `a
+          înțelege`. `Diferența` is the difference; `o diferență` would be a difference, one that
+          has not come up yet.
+        note: >-
+          **Compare.** `Sunt de acord` says that you agree. `Nu înțeleg` asks for help, and `Am
+          înțeles` means that you have got it.
+
+
+          **Try it.** Say that you now understand the explanation with `explicația`. Answer: `Acum
+          înțeleg explicația`. Only the thing you understand changes.
+  - subskill_id: clarification
+    explanation: Somebody uses a word, and you are not sure what is meant. `Ce vrei să spui prin` asks
+      for the meaning of exactly this word. The question goes back to what was said and asks for
+      nothing new.
+    examples:
+      - text: Ce vrei să spui prin „provizoriu”?
+        meaning: "“What do you mean by ‘provisional’?” `Ce vrei să spui` is word for word what do you want
+          to say. `Prin` means by here. `Provizoriu` is the word to be explained: for the time
+          being. Romanian quotation marks open at the bottom."
+        note: >-
+          **Compare.** `Poți să repeți?` asks to hear it again and does not ask for the meaning. `Ce
+          vreți să spuneți prin „provizoriu”?` is the polite form.
+
+
+          **Try it.** Ask what is meant by `opțional`. Answer: `Ce vrei să spui prin „opțional”?`.
+          Only the word in question changes.
+  - subskill_id: rephrasing
+    explanation: An explanation was not clear, so you say the same thing in another way. `Cu alte
+      cuvinte` announces it. What counts is the sentence after it, which says plainly what has to be
+      done.
+    examples:
+      - text: Cu alte cuvinte, trebuie să confirmăm înainte să rezervăm.
+        meaning: “In other words, we have to confirm before we book.” `Cu alte cuvinte` is in other words.
+          `Trebuie să confirmăm` is we have to confirm. `Înainte să rezervăm` means before we book;
+          the second verb needs `să` too.
+        note: >-
+          **Compare.** `Întâi rezervăm, apoi confirmăm` turns the order round. A good second version
+          keeps the message and makes one point clearer.
+
+
+          **Try it.** Say that you have to pay before booking with `a plăti`. Answer: `Cu alte
+          cuvinte, trebuie să plătim înainte să rezervăm`. Only the first action changes.
+  - subskill_id: correcting_misunderstanding
+    explanation: Somebody thinks of the car park, and you meant the yard. `Mă refeream la` looks back to
+      what you meant when you spoke. Name the right place first, then the wrong one after `nu`.
+    examples:
+      - text: Mă refeream la curte, nu la parcare.
+        meaning: “I meant the yard, not the car park.” `Mă refeream` is I was referring, from `a se referi`,
+          in the past form for something that went on. `La curte` is to the yard, and `nu la
+          parcare` not to the car park. `La` is said twice.
+        note: >-
+          **Compare.** `Mă refer la curte` says what you mean now. A bare `Nu` rejects the idea and
+          puts nothing in its place.
+
+
+          **Try it.** You meant the garden, `grădină`, and not the yard. Answer: `Mă refeream la
+          grădină, nu la curte`. The right place comes first.
+  - subskill_id: turns_topics
+    explanation: Several people are talking, and you have something to add about the price. `Pot să
+      adaug` asks for a turn. Naming the subject shows the others how your point fits in.
+    examples:
+      - text: Pot să adaug ceva despre preț?
+        meaning: “May I add something about the price?” `Pot` is I can or may. `Să adaug` is the I form of
+          `a adăuga`, add. `Ceva` means something, and `despre preț` about the price; after `despre`
+          the noun has no “the” here.
+        note: >-
+          **Adapt it.** `Pot să adaug ceva despre program?` changes the subject to the programme.
+          The question only asks for the turn; your point comes in the next sentence.
+
+
+          **Try it.** Ask to add something about the course with `curs`. Answer: `Pot să adaug ceva
+          despre curs?`. Only the subject changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_questions2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

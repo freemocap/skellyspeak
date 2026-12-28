@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: finnish-skills-2026-12-27
+language: finnish
+skill_id: information_exchange
+guidance: "Assess information questions, relevant answers, checking a proposition and helpful
+  precision. Mihin aikaan kurssi alkaa? asks for an unknown time; kurssi alkaa yhdeksältä, eikö
+  niin? checks a proposed time. Questions without a question word take -ko or -kö on the first word,
+  as in alkaako kurssi yhdeksältä?; spoken Finnish sometimes leaves it out, and that need not hide
+  the question. In an ordinary exchange, voisitko sulkea ikkunan? primarily requests action rather
+  than missing information. A copied mihin aikaan with no intelligible information need is absent.
+  Yhdeksältä after a question about the start time can answer contextually without a full clause.
+  Finnish also answers by repeating the verb, so alkaa can be a full yes. Short answers need their
+  actual question: do not infer a time or place from an isolated joo. Sisäänkäynti on takana,
+  parkkipaikan vieressä supplies useful detail when someone needs the entrance; verbosity alone is
+  not precision. Mitä tarkoitat sanalla väliaikainen? can repair understanding of the partner's word
+  rather than check a fact."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - kotus_fi_requests2026
+    - kotus_fi_moods2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

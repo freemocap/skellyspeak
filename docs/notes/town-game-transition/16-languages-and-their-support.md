@@ -93,7 +93,7 @@ any. The model may have met the sentences before, the listed languages just as w
 | | Finding | What to do |
 | --- | --- | --- |
 | 1 | **The list of voices was out of date.** The app knew 93 languages, ElevenLabs lists 129 | Done. 37 are new for v4, Irish among them |
-| 2 | **It may ask the wrong ear.** Whisper is asked first wherever it lists a language. For 9 of our 21 the makers' figures say that Scribe is better. The clearest is Malayalam: at most 5 of 100 wrong for Scribe, and no figure at all for Whisper | Ask the ear with the better figure. Scribe costs $0.22 an hour and Whisper $0.11. Not tried with a recording yet |
+| 2 | **It may ask the wrong ear.** Whisper is asked first wherever it lists a language. For 9 of our 21 the makers' figures say that Scribe is better. The clearest is Malayalam: at most 5 of 100 wrong for Scribe, and no figure at all for Whisper | Done on 2026-12-27: the other ear is asked where it is wrong at most half as often. Scribe costs $0.22 an hour and Whisper $0.11. Not tried with a recording yet |
 | 3 | **There is a newer ear,** Scribe v3: 27% fewer wrong words over 102 languages, and better in every one | Look up its price, and try it on the recorded talks |
 | 4 | **Six codes on the map belong to another language:** `yol`, `emb`, `yab`, `fur`, `dog`, `den` | Yolŋu `djr`, Emberá `emp`, Yanomami `guu`, Fur `fvr`, Dogon `dts`, Dene `chp` |
 | 5 | **Ten languages have a voice and are not on the map:** Asturian, Betawi, Bhili, Dogri, Jamaican Creole, Kamba, Luhya, Makasar, Sasak, Zaza | Add them |
@@ -169,7 +169,7 @@ Nothing here is a rule for one language. Everything is a list, a figure or a num
 | **B** | The better ear. First a few recordings in Malayalam, Hindi, Greek and Cantonese through both, then Scribe v3 on the recorded talks | Each of the 21 is heard by the one that does it best |
 | **C** | The browser in the app | The sketch and the app cannot be told apart, on a phone as well, and each of the 354 has its link |
 | **D** | What a level opens: who speaks what on the map, greetings. The closed ways are built | One village in a language with a voice and no ear. "Type", "build" and "pick" from note 14 are there for it |
-| **E** | New languages, in the order of the queue | Each has what the 21 have |
+| **E** | New languages, in the order of the queue. Begun on 2026-12-27 with 17, by how well they are heard: [29](29-languages-that-are-heard-well.md) | Each has what the 21 have |
 
 ## What could go wrong
 

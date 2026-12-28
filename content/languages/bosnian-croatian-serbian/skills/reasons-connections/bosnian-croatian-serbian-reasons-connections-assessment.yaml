@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-skills-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: reasons_connections
+guidance: "Assess reasons, consequences, contingencies, contrast and grounds for a claim. Idem
+  autobusom jer pada kiša states a reason; jer copied from a list states none. Jer, zato što and
+  budući da can introduce grounds. Most je zatvoren, pa idemo drugim putem presents a consequence,
+  and zato can do so too; onda idemo drugim putem may only give an order in time, and pa can also
+  mean and then, so inspect the relationship. Ako sutra pada kiša, ostajemo kod kuće sets an open
+  condition with present forms, and ako sutra bude padala kiša is equally correct. Kad with bi makes
+  a condition merely possible, and da with a past form makes it unreal. Ova ruta je kraća, ali je
+  jako strma opposes two properties. Ova radionica je pouzdana: nikad ne kasni links a judgment to
+  experience without proving it. After Zašto ideš autobusom?, Pada kiša can supply the reason
+  contextually. Keep zašto, why, apart from zato, that is why. Jer usually has no comma before it,
+  and a comma more or less does not undo a clear relation. A connector between unrelated statements
+  is not automatically a logical connection."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - gramatika_hr_conditions2026
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: Jer, zato što and budući da introduce reasons here. Pošto in the sense of because is avoided
+      in careful writing and still gives a reason. Vrijeme and uvijek are the local forms.
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: Jer, zato što, pošto and budući da introduce reasons here. Vreme and uvek are the local forms.
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: Jer, zato što, pošto and budući da introduce reasons here. Vrijeme and uvijek are the local
+      forms.
+    provenance: *a1

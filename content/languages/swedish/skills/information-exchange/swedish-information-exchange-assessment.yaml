@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swedish-skills-2026-12-27
+language: swedish
+skill_id: information_exchange
+guidance: "Assess information questions, relevant answers, checking a proposition and helpful
+  precision. Vilken tid börjar kursen? asks for an unknown time, and hur dags or när do so as well;
+  kursen börjar klockan nio, eller hur? checks a proposed time. Swedish questions need no
+  English-style do auxiliary: the verb comes before the subject. In an ordinary exchange, kan du
+  stänga fönstret? primarily requests action rather than missing information. A copied vilken tid
+  with no intelligible information need is absent. Klockan nio after a question about the start time
+  can answer contextually without a full clause. Short answers need their actual question: do not
+  infer a time or place from an isolated ja. Ingången är på baksidan, bredvid parkeringen supplies
+  useful detail when someone needs the entrance; verbosity alone is not precision. Vad betyder
+  tillfällig? can repair understanding of the partner's word rather than check a fact. Halv tio is
+  half past nine, so a time that is an hour off may be a language problem and not a wrong fact. A
+  confirmation question is direct when it clearly presents the proposition being checked; question
+  punctuation alone does not establish the intended function."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Swedish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_inte_order2026
+    - isof_sv_en_ett2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

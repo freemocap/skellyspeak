@@ -49,6 +49,13 @@ scripts:
     has_case: false
     word_spacing: true
     font_scale: 1
+  - id: kannada
+    direction: ltr
+    cursive: false
+    shaping: true
+    has_case: false
+    word_spacing: true
+    font_scale: 1
   - id: hangul
     direction: ltr
     cursive: false
@@ -106,6 +113,8 @@ families:
     label: Koreanic
   - id: japonic
     label: Japonic
+  - id: uralic
+    label: Uralic
   - id: austroasiatic
     label: Austroasiatic
   - id: austronesian

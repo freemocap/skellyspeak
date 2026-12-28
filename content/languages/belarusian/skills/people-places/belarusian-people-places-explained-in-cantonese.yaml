@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-cantonese-2026-12-27
+language: belarusian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 你介紹一位一齊返工嘅女同事。`Гэта` 係呢個，後面直接講係邊個，唔使「係」字。`Калега` 男女一樣，睇「我嘅」呢個字就知係男定女。
+    examples:
+      - text: Гэта мая калега Святлана.
+        meaning: 意思係「呢位係我同事 Святлана」。`Гэта` 係呢個。`Мая` 係我嘅，配女人用，`калега` 係同事。
+        note: |-
+          **改一改。** `Гэта мой калега Андрэй` 介紹男同事。`Мая` 變成 `мой`，`калега` 字尾唔變。
+
+          **試吓。** 介紹同事 `Ганна`。答案：`Гэта мая калега Ганна`。只換名。
+  - subskill_id: qualities_states
+    explanation: 離開間房之前，要知道啲窗開咗未。形容嘅字要跟名詞嘅單複數，唔使「係」字。一隻窗係 `акно`，幾隻窗係 `вокны`，因為重音一轉，元音都跟住變。
+    examples:
+      - text: Вокны адчынены.
+        meaning: 意思係「啲窗開住」。`Вокны` 係啲窗。`Адчынены` 係複數嘅開住，字尾 `-ы` 用喺多過一樣嘢。
+        note: |-
+          **改一改。** `Акно адчынена` 講一隻窗。`Вокны зачынены` 話啲窗閂咗。
+
+          **試吓。** 用 `дзверы` 講道門開住。答案：`Дзверы адчынены`。`Дзверы` 永遠係複數，所以字尾唔變。
+  - subskill_id: location_movement
+    explanation: 有人搵緊藥房。車站好易搵，所以用嚟做地標。`Каля` 係近住或者隔籬，後面用屬格，唔使「係」字。
+    examples:
+      - text: Аптэка каля вакзала.
+        meaning: 意思係「藥房近車站」。`Аптэка` 係間藥房。`Вакзал` 係車站，`каля` 後面變成 `вакзала`。
+        note: |-
+          **比較。** `Я іду на вакзал` 話你行緊去車站。嗰度 `на` 加賓格就係目的地。
+
+          **試吓。** 用 `музей` 講藥房近博物館。答案：`Аптэка каля музея`。呢度屬格字尾係 `-я`。
+  - subskill_id: possession_relations
+    explanation: 你需要部機，又知道邊個有。白俄羅斯文會講件嘢喺某人度。`У` 加屬格講物主，`ёсць` 話件嘢存在。
+    examples:
+      - text: У маёй сястры ёсць швейная машына.
+        meaning: 意思係「我姊妹有部衣車」。`У маёй сястры` 係喺我姊妹度。`Ёсць` 係有。`Швейная машына` 係衣車，喺句子入面做主語。
+        note: >-
+          **比較。** `Мая сястра мае швейную машыну` 用 `мець`，即係擁有，講同一件事，一樣係地道嘅白俄羅斯文。嗰度衣車做賓語，所以字尾係
+          `-у`。
+
+
+          **試吓。** 用 `майго брата` 講兄弟有衣車。答案：`У майго брата ёсць швейная машына`。只換物主。
+  - subskill_id: quantity_comparison
+    explanation: 揀傢俬要講數量，又要比較。二、三、四後面，物件用普通複數。比較就用帶 `-ейш-` 嘅形式，再用 `за`，即係比，加賓格。
+    examples:
+      - text: У нас чатыры крэслы. Гэтае крэсла лягчэйшае за іншыя.
+        meaning: 意思係「我哋有四張櫈。呢張櫈輕過其他」。`У нас` 係喺我哋度，即係我哋有。`Гэтае крэсла` 係呢張櫈，係中性。`Лягчэйшае` 係輕啲，`за іншыя`
+          係比其他。
+        note: |-
+          **改一改。** `У нас чатыры сталы. Гэты стол лягчэйшы за іншыя` 講枱。複數 `сталы` 寫 `а`，因為重音去咗字尾。
+
+          **試吓。** 用 `цяжэйшае` 講呢張櫈重過其他。答案：`Гэтае крэсла цяжэйшае за іншыя`。換特徵，保留 `за`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

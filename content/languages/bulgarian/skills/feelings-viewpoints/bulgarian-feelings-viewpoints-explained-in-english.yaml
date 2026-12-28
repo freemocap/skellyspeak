@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-english-2026-12-27
+language: bulgarian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: You are thinking about a drawing course and want to say so. `Искам да` is followed by a
+      verb in the I form, because the same person wants and acts. The wish alone does not mean that
+      you have signed up.
+    examples:
+      - text: Искам да се запиша на курс по рисуване.
+        meaning: “I want to sign up for a drawing course.” `Искам` is I want. `Да се запиша` is to sign up,
+          and `се` belongs to the verb. `На курс` is for a course, and `по рисуване` says in what.
+        note: >-
+          **Compare.** `Записах се на курс по рисуване` says that you have signed up. There `се`
+          follows the verb, because it never opens a sentence.
+
+
+          **Try it.** Say the same about a photography course, `курс по фотография`. Answer: `Искам
+          да се запиша на курс по фотография`. Only the subject of the course changes.
+  - subskill_id: preferences
+    explanation: Two ways to travel are possible and you like one better. `Предпочитам да` names your
+      choice, and `вместо да`, instead of, names the other way. Both verbs are in the I form. They
+      are imperfective, the kind of verb for what people do in general.
+    examples:
+      - text: Предпочитам да ходя пеша, вместо да взимам автобуса.
+        meaning: “I prefer walking to taking the bus.” `Предпочитам` is I prefer. `Ходя пеша` is I go on
+          foot. `Вместо да взимам автобуса` is instead of taking the bus.
+        note: >-
+          **Compare.** `Обичам да ходя пеша` says that you like walking and compares nothing.
+          `Предпочитам автобуса` names the thing you prefer, without a second verb.
+
+
+          **Try it.** Prefer reading to watching television, with `чета` and `гледам телевизия`.
+          Answer: `Предпочитам да чета, вместо да гледам телевизия`. Both activities stay in the I
+          form.
+  - subskill_id: emotions
+    explanation: A piece of work is finished and you like how it turned out. `Доволна` is pleased, said
+      by a woman, and a man says `доволен`. The small word `съм`, am, cannot open a sentence, so
+      another word goes before it. Here that is `много`, very.
+    examples:
+      - text: Много съм доволна от резултата.
+        meaning: “I am very pleased with the result.” A woman is speaking. `Много` is very, `съм` is I am,
+          and `доволна` is pleased. `От резултата` names what you are pleased with.
+        note: >-
+          **Adapt it.** A man says `Много съм доволен от резултата`. Without `много` the order turns
+          round: `Доволен съм от резултата`.
+
+
+          **Try it.** Say that we are very pleased with the result. Answer: `Много сме доволни от
+          резултата`. `Сме` is we are, and `доволни` is the plural.
+  - subskill_id: opinions
+    explanation: When people talk about the price of a project, you can say that a judgment is yours.
+      `Според мен`, in my opinion, opens the sentence and takes no comma. What follows is your
+      judgment.
+    examples:
+      - text: Според мен този проект е твърде скъп.
+        meaning: “In my opinion, this project is too expensive.” `Според мен` is in my opinion. `Този
+          проект` is this project, `е` is is, and `твърде скъп` is too expensive. `Скъп` is
+          masculine, like `проект`.
+        note: >-
+          **Compare.** `Проектът струва сто евро` gives a price and no opinion. `Според нас` is in
+          our opinion.
+
+
+          **Try it.** Say the same about this course, `този курс`. Answer: `Според мен този курс е
+          твърде скъп`. The noun changes and the frame stays.
+  - subskill_id: agreement_disagreement
+    explanation: A friend recommends a route and you see it differently. `Не съм съгласен` says that you
+      do not agree, in the words of a man. A woman says `съгласна`. The reason follows after the
+      colon.
+    examples:
+      - text: "Не съм съгласен: маршрутът е твърде дълъг."
+        meaning: "“I don’t agree: the route is too long.” `Не съм съгласен` is I do not agree. `Маршрутът`
+          is the route. It is the subject, so writing gives it the full article `-ът`. `Твърде
+          дълъг` is too long."
+        note: >-
+          **Adapt it.** `Съгласна съм с теб` is I agree with you, said by a woman. After `не` the
+          word `съм` comes first. Without `не` it moves behind the adjective.
+
+
+          **Try it.** Disagree because the route is too steep, `стръмен`. Answer: `Не съм съгласен:
+          маршрутът е твърде стръмен`. A woman says `съгласна`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_polite2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

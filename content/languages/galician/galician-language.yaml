@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: galician
+  name: Galician
+  native_name: Galego
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: gl
+  transcription: gl
+definitions:
+  orthographies:
+    standard-galician:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use the standard Galician spelling of the Real Academia Galega, with ñ, x and nh and with
+            the acute accent as in mañá, café and está. Write a preposition and the article after it as
+            one word, as in ao, á, do, na, polo and coa. One question mark at the end of a question is
+            enough. Preserve quoted source spelling exactly.
+          sources:
+            - rag_gl_normas2026
+        - scope: explanation_writing
+          text: Use the standard Galician spelling of the Real Academia Galega, with ñ, x and nh and with
+            the acute accent as in mañá, café and está. Write a preposition and the article after it as
+            one word, as in ao, á, do, na, polo and coa. One question mark at the end of a question is
+            enough. Preserve quoted source spelling exactly.
+          sources:
+            - rag_gl_normas2026
+  romanization_schemes: {}
+defaults:
+  variety: galician-galicia
+  orthography:
+    local: standard-galician
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: galician-galicia
+    name: Galicia
+    description: Contemporary Galician for everyday conversation in Galicia, in the standard spelling of
+      the Real Academia Galega. Gheada, seseo and other regional ways of speaking are not mistakes.
+    review: needs_review
+    sources:
+      - rag_gl_normas2026
+      - xunta_gl_celga4_2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Distinguish standard written Galician from regional usage. Do not infer a pronunciation error from
+      spelling alone. A Spanish or Portuguese word in a Galician sentence is a matter of vocabulary; judge
+      what the sentence does.
+    sources:
+      - rag_gl_normas2026
+conversation:
+  greeting:
+    text: ola
+    romanizations: {}
+  default_partner:
+    name: Antía
+    romanizedName: null
+    age: 33
+    location: Pontevedra, Galicia
+    occupation: Looks after the old trees in the city’s parks
+    background: Grew up on a farm near Lalín and studied forestry in Lugo. Lives with her grandmother and two
+      cats.
+    currentSituation: Making a map of all the camellias in the city and learning to bake corn bread.
+    interests:
+      - trees
+      - swimming in the river
+      - old songs
+    opinions:
+      - An old tree is worth moving a road for.
+      - Rain is no reason to stay at home.
+    interestingFacts:
+      - Can tell twelve trees by their bark with her eyes closed.
+      - Keeps a list of words that only her grandmother uses.
+    favoriteBooks:
+      - Memorias dun neno labrego — Xosé Neira Vilas
+      - Cantares gallegos — Rosalía de Castro
+    favoriteMovies:
+      - O que arde (2019)
+      - As bestas (2022)
+    manner: Friendly and unhurried. Answers a question with a small story and then asks one back.
+    quirks:
+      - Greets trees that she has known for a long time.
+      - Carries an umbrella on sunny days.
+    vibe:
+      - 🌳
+      - ☔
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Si.
+      - Non.
+      - Auga, por favor.
+      - Estou aquí.
+      - Vai calor.
+      - Teño fame.
+      - Que é isto?
+      - Non sei.
+    beginner:
+      - Son mestra.
+      - O cuarto é tranquilo.
+      - Teño unha bicicleta.
+      - Esta é a miña irmá.
+      - Precisamos tres cadeiras.
+      - Quería un pouco de auga.
+      - Traballo aquí.
+      - Estou lendo.
+    intermediate:
+      - Cheguei onte.
+      - Chovía cando saímos.
+      - Marcho mañá.
+      - Chegaremos o luns.
+      - Gústame cociñar.
+      - Quería un café.
+      - Sei nadar.
+      - Teño que marchar.
+    advanced:
+      - Se soubese que a reunión ía durar tanto, marcharía antes para a casa.
+      - O que máis me preocupa é o efecto da decisión en quen non foi consultado.
+      - Aínda que a proposta parece prometedora, conviría valorar as súas posibles consecuencias.
+      - Preferiría adiar a viaxe a tomar unha decisión precipitada.
+      - Canto máis releo o informe, menos me convencen as súas conclusións.
+      - O éxito do proxecto dependerá sobre todo de como repartamos as responsabilidades.
+      - Non é que estea en contra da idea; só dubido que este sexa o momento axeitado.
+      - Cando nos decatamos do que pasara, xa era difícil arranxalo.
+    social:
+      - Ola!
+      - Bos días!
+      - Boas tardes!
+      - Boas noites!
+      - Como estás?
+      - Ben, grazas.
+      - Como te chamas?
+      - Moito gusto.
+      - Moitas grazas.
+      - De nada.
+      - Perdoa.
+      - Síntoo.
+      - Ata logo!
+      - Que teñas un bo día!
+    idiomatic:
+      - Malo será!
+      - Éche o que hai.
+      - Nunca choveu que non escampase.
+      - Chove a cachón.
+      - Bótasme unha man?
+      - Estás na lúa.
+      - Quen ten boca vai a Roma.
+      - Vísteme amodo, que teño présa.
+  varieties: {}

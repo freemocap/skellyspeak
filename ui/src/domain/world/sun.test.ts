@@ -64,8 +64,8 @@ describe('where the sun is', () => {
     }
     for (const time of [at('2026-01-10T00:00:00Z'), at('2026-07-10T00:00:00Z')]) {
       const ahead = (((minutes(time) / 60 - coordinates.lon / 15) % 24) + 36) % 24 - 12
-      // Summer time in Spain is as far from the sun as any clock on the map.
-      expect(Math.abs(ahead)).toBeLessThan(2.5)
+      // Summer time in Galicia is as far from the sun as any clock on the map.
+      expect(Math.abs(ahead)).toBeLessThan(2.6)
     }
   })
 

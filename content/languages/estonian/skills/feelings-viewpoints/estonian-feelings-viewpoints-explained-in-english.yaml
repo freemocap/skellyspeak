@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-english-2026-12-27
+language: estonian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: If a drawing course sounds good to you, say so with `tahaksin`, I would like. It is
+      `tahan`, I want, with the `-ks-` that makes it softer. What you would like to do goes to the
+      end. The wish does not say that you have signed up.
+    examples:
+      - text: Tahaksin joonistuskursusele minna.
+        meaning: "“I would like to go to a drawing course.” `Tahaksin` is I would like, and `minna` is go.
+          `Joonistuskursusele` is one long word: `joonistus`, drawing, `kursus`, course, and `-le`,
+          to."
+        note: >-
+          **Compare.** `Tahan joonistuskursusele minna` is firmer: I want to. `Registreerusin
+          joonistuskursusele` says that you have already signed up.
+
+
+          **Try it.** Say that you would like to go to a photography course with `fotokursus`.
+          Answer: `Tahaksin fotokursusele minna`. The course takes `-le`.
+  - subskill_id: preferences
+    explanation: "Both ways of getting there may be possible, and you like one better. `Pigem` is
+      rather, and `kui` is than. By bus is a single word in Estonian: the bus gets the ending `-ga`,
+      with."
+    examples:
+      - text: Ma lähen pigem jala kui bussiga.
+        meaning: “I would rather walk than take the bus.” `Ma lähen` is I go, `pigem` is rather, and `jala`
+          is on foot. `Kui bussiga` is than by bus.
+        note: >-
+          **Compare.** `Mulle meeldib jalutada` only says that you like walking. `Ma lähen pigem
+          bussiga` chooses the bus.
+
+
+          **Try it.** Say that you would rather go by train than by car with `rongiga` and `autoga`.
+          Answer: `Ma lähen pigem rongiga kui autoga`. Both take `-ga`.
+  - subskill_id: emotions
+    explanation: "When a piece of work has turned out well, you can say how that makes you feel.
+      Estonian does not say I am glad, but I have a good mind: `mul on hea meel`. What it is about
+      stands before `üle`, over."
+    examples:
+      - text: Mul on hea meel tulemuse üle.
+        meaning: “I am happy with the result.” `Mul on` is I have. `Hea meel` is gladness, word for word a
+          good mind. `Tulemuse üle` is about the result, from `tulemus`.
+        note: >-
+          **Adapt it.** `Meil on hea meel tulemuse üle` is about us: only `mul` changes to `meil`.
+          `Ma olen kurb` is I am sad.
+
+
+          **Try it.** Say that you are happy about the letter with `kirja`, from `kiri`. Answer:
+          `Mul on hea meel kirja üle`. `Üle` stays behind its noun.
+  - subskill_id: opinions
+    explanation: "When you talk about what a plan costs, you can make clear that this is your own view.
+      `Minu meelest` is in my opinion. After it comes the verb: in an Estonian statement the verb
+      likes the second place, whatever stands first."
+    examples:
+      - text: Minu meelest on see plaan liiga kallis.
+        meaning: “I think this plan is too expensive.” `Minu meelest` is in my opinion. `On` is is, `see
+          plaan` is this plan, and `liiga kallis` is too expensive.
+        note: >-
+          **Compare.** `Plaan maksab sada eurot` reports a price and judges nothing. `Meie meelest`
+          is in our opinion, and `sinu meelest` is in yours.
+
+
+          **Try it.** Say that you find the course too expensive with `kursus`. Answer: `Minu
+          meelest on see kursus liiga kallis`. `On` stays in second place.
+  - subskill_id: agreement_disagreement
+    explanation: When somebody recommends a way, you may see it differently and say why. `Nõus olema` is
+      to agree, word for word to be in agreement. A reason keeps the disagreement friendly.
+    examples:
+      - text: "Ma ei ole nõus: see tee on liiga pikk."
+        meaning: "“I don’t agree: this way is too long.” `Ma ei ole` is I am not, and `nõus` is in
+          agreement. `See tee` is this way, and `liiga pikk` is too long."
+        note: >-
+          **Adapt it.** `Ma olen sinuga nõus` is I agree with you: `sinuga` is with you. `Ma saan
+          aru` only says that you understand, not that you agree.
+
+
+          **Try it.** Disagree because the way is too steep with `järsk`. Answer: `Ma ei ole nõus:
+          see tee on liiga järsk`. Only the reason changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_tables2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: czech-teaching-cantonese-2026-12-27
+language: czech
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 你想參加課程，要知道幾點開始。`v kolik hodin` 問喺幾多點鐘，傾偈時講 `v kolik` 就夠。講出日子同活動，對方先知道你問邊個開始時間。
+    examples:
+      - text: V kolik hodin zítra začíná kurz?
+        meaning: 意思係「聽日個課程幾點開始？」`V kolik hodin` 係幾點，`zítra` 係聽日，`začíná` 係開始。`Kurz`
+          放最後，因為問嘅就係佢。捷克文唔使加另一個動詞先問到。
+        note: >-
+          **比較。** `Kde začíná kurz?` 問喺邊度，`Kdy začíná kurz?` 問幾時，用日期答都得。
+
+
+          **試吓。** 用 `schůze` 問會議幾點開始。答案：`V kolik hodin začíná schůze?`。問法保留，換活動。
+  - subskill_id: answering_information
+    explanation: 人哋問時間，答時間就夠。問題已經講咗乜嘢開始、喺邊一日。`v` 係喺，後面跟住數字。`hodin`（點鐘）可以加，亦可以唔講。
+    examples:
+      - text: V devět.
+        meaning: 意思係「九點」。`V` 係喺，`devět` 係九。接住 `V kolik hodin začíná kurz?`，就講咗課程幾時開始。長啲嘅講法係 `V devět hodin`。
+        note: >-
+          **改一改。** `V deset` 係十點。有啲數字前面 `v` 變成 `ve`，因為易讀啲：`Ve dvě` 係兩點。淨係講鐘點，答唔到課程喺邊度。
+
+
+          **試吓。** 講一點開始；數字係 `jedna`。答案：`V jednu`。`Jedna` 嘅詞尾變成 `-u`。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，想肯定啲。講出你以為嘅，句尾加 `že?`。對方可以確認，亦可以更正。
+    examples:
+      - text: Kurz začíná v devět, že?
+        meaning: 意思係「課程九點開始，係咪？」`Kurz začíná v devět` 講你預期嘅。`Že?` 原本係引出分句嘅連接詞，喺度請對方確認。前面有逗號。
+        note: >-
+          **比較。** `Začíná kurz v devět?` 冇預設答案：動詞移到最前，唔使加問句字。`Ne, v deset` 係更正你。
+
+
+          **試吓。** 核實會議十點開始。答案：`Schůze začíná v deset, že?`。先講事實，再核實。
+  - subskill_id: useful_detail
+    explanation: 第一次嚟一棟樓嘅人，淨係知道地址唔夠。講入口喺邊一面，再講隔籬有乜。兩個短細節可以更準確描述同一道門。
+    examples:
+      - text: Vchod je vzadu, vedle parkoviště.
+        meaning: 意思係「入口喺後面，喺停車場隔籬」。`Vchod` 係入口，`vzadu` 係喺後面。`Vedle` 係隔籬，後面嘅詞要改詞尾，不過 `parkoviště` 啱啱好睇落一樣。
+        note: >-
+          **改一改。** `Vedle kina` 換成戲院 `kino`。每個細節都幫到手搵門，長啲嘅答案先至好啲。
+
+
+          **試吓。** 講入口喺學校 `škola` 隔籬。答案：`Vchod je vedle školy`。`vedle` 後面，`-a` 變成 `-y`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - nesc_cs_clitics2026
+    - ujc_cs_commas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

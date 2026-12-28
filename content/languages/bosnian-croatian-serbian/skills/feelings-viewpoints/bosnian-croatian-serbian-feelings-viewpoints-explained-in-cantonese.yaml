@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 你見到一個畫畫工作坊，想參加。`želim` 係我想。想做嘅事用動詞原形跟住，再下一個動詞都係原形。呢個係願望，未講你開始咗未。
+    examples:
+      - text: Želim naučiti crtati.
+        meaning: 意思係「我想學識畫畫」。`Želim` 係我想，`naučiti` 係學識，`crtati` 係畫畫。詞尾 `-im` 已經係我，唔使加 `ja`。
+        note: >-
+          **比較。** `Učim crtati` 係話你已經開始學。`Želim nove boje` 講想要一樣嘢，唔係活動。
+
+
+          **試吓。** 講你想學識游水 `plivati`。答案：`Želim naučiti plivati`。只係換技能。
+  - subskill_id: preferences
+    explanation: 去一個地方有兩個方法，你鍾意其中一個多啲。`radije` 係寧願，講你揀邊樣，`nego` 係比起，引出另一個可能。動詞唔使講兩次。
+    examples:
+      - text: Radije idem autobusom nego autom.
+        meaning: 意思係「我寧願搭巴士，唔揸車」。`Radije` 係寧願，`idem` 係我去。`Autobusom` 同 `autom` 係搭巴士同揸車：詞尾 `-om` 就表示用咩交通工具。
+        note: >-
+          **比較。** `Volim autobuse` 只係話鍾意巴士，冇第二個選擇。`Više volim čaj nego sok` 比較兩樣嘢：我鍾意茶多過果汁。
+
+
+          **試吓。** 你寧願搭船 `brodom`，唔搭巴士。答案：`Radije idem brodom nego autobusom`。講法保留，換選擇。
+  - subskill_id: emotions
+    explanation: 你完成咗一個項目，對結果好開心。`drago mi je` 係話你為件事開心。`zbog` 引出原因。男女都用同一句。
+    examples:
+      - text: Drago mi je zbog rezultata.
+        meaning: 意思係「我對個結果好開心」。`Drago` 係開心，`mi je` 講呢個感受係我嘅。`Zbog rezultata` 係因為個結果；`rezultat` 喺 `zbog` 後面變成
+          `rezultata`。
+        note: >-
+          **比較。** `Zadovoljna sam rezultatom` 係女士話滿意個結果，男士講 `Zadovoljan sam`。`Žao mi je` 係我覺得抱歉。
+
+
+          **試吓。** 講我哋對個結果開心。答案：`Drago nam je zbog rezultata`。只係將 `mi`（對我）換成 `nam`（對我哋）。
+  - subskill_id: opinions
+    explanation: 講到工作坊嘅價錢，可以講明判斷係你自己嘅。`mislim da` 係我認為，放喺句首。形容詞前面加一小部分 `pre-` 就係「太」，唔使另外加字。
+    examples:
+      - text: Mislim da je ova radionica preskupa.
+        meaning: 意思係「我認為呢個工作坊太貴」。`Mislim da` 係我認為，`ova radionica` 係呢個工作坊，`preskupa` 係太貴，來自 `skupa`（貴）。短詞
+          `je` 緊跟喺 `da` 後面。
+        note: >-
+          **比較。** `Radionica traje dva sata` 只係報告要幾耐，冇判斷。`Po mom mišljenju` 係另一個「依我睇」嘅講法。
+
+
+          **試吓。** 用 `ovaj auto` 講你認為呢架車太貴。答案：`Mislim da je ovaj auto preskup`。車係陽性，所以冇咗 `-a`。
+  - subskill_id: agreement_disagreement
+    explanation: 有人推薦一條路線，你有第二個睇法。`slažem se` 係我同意，前面加 `ne` 就相反。之後加一個短原因，對方會明白多啲。
+    examples:
+      - text: "Ne slažem se: ova ruta je preduga."
+        meaning: 意思係「我唔同意：呢條路線太長」。`Ne slažem se` 講唔同意；細詞 `se` 係動詞嘅一部分。`Ova ruta` 係呢條路線，`preduga` 係太長。佢以 `-a`
+          收尾，因為 `ruta` 係陰性。
+        note: >-
+          **比較。** `Slažem se s tobom` 係同意你。`Jasno mi je` 只係話你清楚，未到同意。
+
+
+          **試吓。** 因為路線太斜 `prestrma` 而唔同意。答案：`Ne slažem se: ova ruta je prestrma`。原因換咗，仍然用陰性詞尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - pismenica_sr_da_present2026
+    - izj_bs_standards2026
+    - gramatika_hr_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**喺克羅地亞。** 婉轉講「我想」，男士講 `htio bih`，女士講 `htjela bih`。咖啡係 `kava`：`Više volim čaj nego kavu`。音樂係
+      `glazba`。"
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**喺塞爾維亞。** `želim` 後面用原形都啱，但大家多數講 `Želim da naučim da crtam`。婉轉講「我想」，男士講 `hteo bih`，女士講
+      `htela bih`。咖啡係 `kafa`，音樂係 `muzika`。"
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**喺波斯尼亞和黑塞哥維那。** 婉轉講「我想」，男士講 `htio bih`，女士講 `htjela bih`。咖啡係 `kafa` 或者 `kahva`，音樂係 `muzika`。"
+    provenance: *a1

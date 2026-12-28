@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: dutch-skills-2026-12-27
+language: dutch
+skill_id: reasons_connections
+guidance: "Assess reasons, consequences, contingencies, contrast and grounds for a claim. Ik neem de
+  bus, want het regent and ik neem de bus omdat het regent both state a reason; omdat alone copied
+  from a list states none. Omdat het regent hard for omdat het hard regent shows a word-order
+  problem, but the reason is still conveyed. De brug is dicht, dus nemen we een andere weg presents
+  a consequence rather than mere chronological order. Als het morgen regent, stellen we de wandeling
+  uit establishes an open condition with present forms; do not require a future form. De route is
+  korter, maar steil presents opposed properties. Deze werkplaats is betrouwbaar: het werk is altijd
+  op tijd klaar links a judgment to supporting experience, without proving it beyond doubt. After
+  Waarom neem je de bus?, Het regent can supply the reason contextually without spelling out the
+  causal relationship. Distinguish waarom, which asks why, from daarom, which names a result; als as
+  if from als as when; and of as whether from of as or. A grammatical connector attached to
+  unrelated statements is not automatically a successful logical connection; inspect the
+  relationship conveyed."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Dutch, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-english-2026-12-27
+language: romanian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: "When a room is cold, you can ask somebody to close the window. A question with `poți`
+      is a usual way to ask a person you know. In everyday Romanian no infinitive follows it: people
+      say `să` and a verb with its own ending, word for word “you can that you close”."
+    examples:
+      - text: Poți să închizi fereastra, te rog?
+        meaning: "“Can you close the window, please?” `Poți` means you can and speaks to one person
+          informally. `Să închizi` names the action: `închizi` is the `tu` form of `a închide`.
+          `Fereastra` is the window, with “the” as the ending `-a`. `Te rog` adds please."
+        note: >-
+          **Adapt it.** `Puteți să închideți fereastra, vă rog?` is for a stranger or for several
+          people, and both verbs change. `Ai putea să închizi fereastra?` asks more carefully: could
+          you.
+
+
+          **Try it.** Ask somebody you know to open the door with `a deschide` and `ușa`. Answer:
+          `Poți să deschizi ușa, te rog?`. The verb after `să` keeps the `tu` ending.
+  - subskill_id: offers_invitations
+    explanation: An invitation gives somebody the chance to join in. `Vrei` asks what the other person
+      wants, and `să` leads to the activity. The place and `cu noi` make clear what you are inviting
+      to.
+    examples:
+      - text: Vrei să vii la atelier cu noi?
+        meaning: “Would you like to come to the workshop with us?” `Vrei` is you want, and `să vii` is the
+          `tu` form of `a veni`, come. `La atelier` is the place to go to. After `la` a noun on its
+          own stands without “the”. `Cu noi` means with us.
+        note: >-
+          **Compare.** `Vrei să vii?` leaves the place to the situation. `Trebuie să vii` says that
+          you have to come and is no invitation.
+
+
+          **Try it.** Invite somebody to the park with `parc`. Answer: `Vrei să vii în parc cu
+          noi?`. You go into a park, so people say `în` and not `la`.
+  - subskill_id: suggestions
+    explanation: A break is one thing you could do next. `Am putea` puts it forward as a possibility and
+      leaves room for other ideas. Everybody is included, so the verb after `să` has the ending for
+      we.
+    examples:
+      - text: Am putea să facem o pauză în grădină.
+        meaning: “We could take a break in the garden.” `Am putea` is we could; `am` makes the conditional
+          here and says nothing about the past. `Să facem o pauză` means take a break, word for word
+          make a break. `În grădină` says where.
+        note: >-
+          **Compare.** `Hai să facem o pauză!` is the lively everyday way: let’s take a break.
+          `Trebuie să facem o pauză` says that it is necessary.
+
+
+          **Try it.** Suggest a coffee with `a bea o cafea`. Answer: `Am putea să bem o cafea`. The
+          verb after `să` takes the ending for we.
+  - subskill_id: commitments
+    explanation: When people share out the work, you can say what you will bring. The present is enough
+      for that. `Eu`, I, is normally left out; put after the verb it means that you are the one who
+      does it, and so it sounds like a promise.
+    examples:
+      - text: Aduc eu pensulele pentru toată lumea.
+        meaning: "“I’ll bring the brushes for everyone.” `Aduc` means I bring, and `eu` takes the task on.
+          `Pensulele` is the brushes: `-le` is “the” for several things of this kind. `Pentru toată
+          lumea`, word for word for the whole world, means for everyone."
+        note: >-
+          **Compare.** `Aduc pensulele în fiecare săptămână` describes a habit. `Îți promit că aduc
+          pensulele` says openly that you promise.
+
+
+          **Try it.** Take on the paints with `vopselele`. Answer: `Aduc eu vopselele pentru toată
+          lumea`. Only the thing you bring changes.
+  - subskill_id: accepting_declining
+    explanation: Somebody has invited you, and you cannot come. Thank them first, then say what stands
+      in the way. That is friendly and clear, and no long explanation is needed.
+    examples:
+      - text: Mulțumesc, dar mâine nu pot să vin.
+        meaning: “Thank you, but I can’t come tomorrow.” `Mulțumesc` answers the invitation. `Dar` turns to
+          the refusal and `mâine` names the day. `Nu pot să vin` says that you are not able to come;
+          `nu` stands right before the verb.
+        note: >-
+          **Compare.** `Da, vin cu plăcere` accepts gladly. `Nu vreau să vin` says that you do not
+          want to, which is something else.
+
+
+          **Try it.** Decline for Friday with `vineri`. Answer: `Mulțumesc, dar vineri nu pot să
+          vin`. Days of the week begin with a small letter.
+  - subskill_id: negotiating_plans
+    explanation: Friday does not work for you. Say so and offer another day in the same breath. The
+      question with `putem` leaves the decision to everybody.
+    examples:
+      - text: Vineri nu pot. Putem să mutăm întâlnirea pe sâmbătă?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `Vineri nu pot` rules the day
+          out. `Putem să mutăm` is can we move, with the ending for we on both verbs. `Întâlnirea`
+          is the meeting, and `pe sâmbătă` gives the new day.
+        note: >-
+          **Compare.** `Întâlnirea e sâmbătă` announces the day and asks nothing. `Nu pot` alone
+          leaves the others without a new proposal.
+
+
+          **Try it.** Friday does not work; propose Sunday with `duminică`. Answer: `Vineri nu pot.
+          Putem să mutăm întâlnirea pe duminică?`. `Pe` goes with the new day.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_morphology2026
+    - dexonline_ro_questions2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

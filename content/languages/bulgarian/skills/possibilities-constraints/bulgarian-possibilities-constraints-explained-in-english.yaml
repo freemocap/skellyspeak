@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-english-2026-12-27
+language: bulgarian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A bicycle has a flat tire and a friend asks whether you know what to do. `Мога да`
+      covers both a skill and a chance. The verb after it tells them apart. The imperfective `лепя`
+      is for what you can do in general.
+    examples:
+      - text: Мога да лепя гуми.
+        meaning: “I can patch tires.” `Мога` is I can, and `лепя` is I patch, in general and as often as
+          needed. `Гуми` is tires, without an article because none in particular is meant.
+        note: >-
+          **Compare.** `Днес мога да залепя гумата` is about one tire today. The perfective `залепя`
+          means patching it to the end. `Не мога да лепя гуми` says that you do not know how.
+
+
+          **Try it.** Say that she can patch tires. Answer: `Тя може да лепи гуми`. Both verbs take
+          the form for she.
+  - subskill_id: permission
+    explanation: The bag is heavy and the room belongs to a neighbor, so you ask first. `Може ли да`
+      asks whether something is allowed. It never changes, and the next verb shows that you mean
+      yourself.
+    examples:
+      - text: Може ли да оставя чантата си тук?
+        meaning: “May I leave my bag here?” `Може ли` is is it possible. `Да оставя` is for me to leave.
+          `Чантата си` is my own bag, because `си` points back to the person who acts. `Тук` is
+          here.
+        note: >-
+          **Compare.** `Ще оставиш ли чантата си тук?` asks about the other person and their bag.
+          The word `си` stays, because it always belongs to the one who acts.
+
+
+          **Try it.** Ask whether you may leave your coat here, `палтото`. Answer: `Може ли да
+          оставя палтото си тук?`. Only the thing changes.
+  - subskill_id: obligation
+    explanation: At the entrance all of you have to show a ticket. `Трябва`, it is necessary, stays the
+      same for every person. The verb after `да` says who has to act.
+    examples:
+      - text: Трябва да покажем билетите си на входа.
+        meaning: “We have to show our tickets at the entrance.” `Трябва` is it is necessary. `Да покажем` is
+          for us to show. `Билетите си` is our own tickets, and `на входа` is at the entrance.
+        note: >-
+          **Adapt it.** `Трябва да покажа билета си` is about me and one ticket. `Не трябва да`
+          forbids. To say that something is not needed, use `не е нужно да`.
+
+
+          **Try it.** Say that we have to show the document, `документа`. Answer: `Трябва да покажем
+          документа`. The we form stays.
+  - subskill_id: possibility
+    explanation: You want to go to a shop and do not know whether it is open. `Може би`, maybe, before
+      the sentence turns a statement into a guess. The rest of the sentence stays as it is.
+    examples:
+      - text: Може би магазинът още е отворен.
+        meaning: “Maybe the shop is still open.” `Може би` is maybe, written as two words. `Магазинът` is
+          the shop, `още` is still, and `е отворен` is is open.
+        note: >-
+          **Compare.** `Магазинът още е отворен` states it as a fact. `Магазинът вече е затворен`
+          says that it is already closed.
+
+
+          **Try it.** Say that maybe the pharmacy is still open, `аптеката`. Answer: `Може би
+          аптеката още е отворена`. The adjective becomes feminine.
+  - subskill_id: certainty
+    explanation: You cannot say whether the shop is open. `Не знам дали` introduces the open question,
+      and `дали` is whether. It does not claim that the shop is closed.
+    examples:
+      - text: Не знам дали магазинът е отворен.
+        meaning: “I don’t know whether the shop is open.” `Не знам` is I do not know. `Дали магазинът е
+          отворен` is the question that stays open.
+        note: >-
+          **Compare.** `Ако магазинът е отворен, влизаме` sets a condition with `ако`, if. `Знам, че
+          магазинът е отворен` says that you know it, with `че` for that.
+
+
+          **Try it.** Say that you do not know whether the course starts at nine. Answer: `Не знам
+          дали курсът започва в девет`. Keep the opening and change the question.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

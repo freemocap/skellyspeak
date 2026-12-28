@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-cantonese-2026-12-27
+language: finnish
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 有人問你做緊乜。芬蘭文嘅現在式包埋「做」同「做緊」。`Juuri`，啱啱好，指出係呢一刻；工具嘅詞尾就話你仲做緊。
+    examples:
+      - text: Järjestän juuri työkaluja.
+        meaning: 意思係「我啱啱執緊工具」。`Järjestän` 係我執好，`juuri` 係就係呢刻。`Työkaluja` 係工具，用仲未完成嘅形式。
+        note: |-
+          **比較。** `Järjestän työkalut joka ilta` 講每晚都做。`Työkalut` 係全部工具，所以每次都執得晒。
+
+          **試吓。** 講我哋執緊工具。答案：`Järjestämme juuri työkaluja`。詞尾 `-n` 變成 `-mme`。
+  - subskill_id: past_events
+    explanation: 買完畫班用品，可以講買咗乜。芬蘭文過去式喺人稱詞尾前面有個 `-i-`：`ostan` 係我買，`ostin` 係我買咗。
+    examples:
+      - text: Ostin eilen kaksi sivellintä.
+        meaning: 意思係「尋日我買咗兩支畫筆」。`Ostin` 係我買咗，`eilen` 係尋日。`Kaksi sivellintä` 係兩支畫筆：數字後面嘅名詞用單數，仲要加詞尾。
+        note: >-
+          **改一改。** `Ostimme eilen kaksi sivellintä` 講我哋。`Olen ostanut kaksi sivellintä`
+          係我已經買咗：講你依家有，冇講幾時買。
+
+
+          **試吓。** 用 `yhden siveltimen` 講尋日買咗一支畫筆。答案：`Ostin eilen yhden siveltimen`。完整一支畫筆加
+          `-n`，數字都一樣。
+  - subskill_id: future_events
+    explanation: 時間表會講仲未發生嘅事。芬蘭文冇將來式。用現在式，加 `huomenna`，聽日，呢類字就夠。
+    examples:
+      - text: Kurssi alkaa huomenna yhdeksältä.
+        meaning: 意思係「個課程聽日九點開始」。`Kurssi alkaa` 係課程開始。`Huomenna` 係聽日，`yhdeksältä` 係九點。
+        note: >-
+          **比較。** `Kurssi alkoi eilen yhdeksältä` 講尋日；睇動詞同日子就知。`Olen huomenna kotona`
+          係聽日我會喺屋企，一樣用現在式。
+
+
+          **試吓。** 用 `kymmeneltä` 講課程聽日十點開始。答案：`Kurssi alkaa huomenna kymmeneltä`。保留現在式。
+  - subskill_id: duration_frequency
+    explanation: 你喺度做咗幾耐？如果仲做緊，芬蘭文用 `olen ollut`，我一直喺度。跟住直接講時間長度，唔使加其他字。
+    examples:
+      - text: Olen ollut täällä töissä kuusi kuukautta.
+        meaning: 意思係「我喺呢度做咗六個月，依家仲做緊」。`Olen ollut töissä` 係我一直返工，`täällä` 係呢度。`Kuusi kuukautta`
+          係六個月，數字後面嘅名詞用單數。
+        note: >-
+          **比較。** `Olin täällä töissä kuusi kuukautta` 係已經完咗：我喺度做過六個月。`Olen täällä töissä joka
+          perjantai` 講幾密：逢星期五。
+
+
+          **試吓。** 用 `kaksi` 講你兩個月前開始，依家仲喺度做。答案：`Olen ollut täällä töissä kaksi kuukautta`。只換數字。
+  - subskill_id: event_sequence
+    explanation: 擺枱有先後次序。`Ensin` 係首先，`sitten` 係跟住。兩個動詞嘅詞尾 `-mme` 都係我哋，所以大家都知一齊做乜。
+    examples:
+      - text: Ensin pyyhimme pöydän, sitten tuomme lautaset.
+        meaning: 意思係「我哋先抹枱，跟住攞碟嚟」。`Pyyhimme` 係我哋抹，`pöydän` 係張枱，由 `pöytä` 變出嚟。`Tuomme` 係我哋攞嚟，`lautaset`
+          係啲碟，`-t` 表示多過一隻。
+        note: |-
+          **比較。** `Ensin tuomme lautaset, sitten pyyhimme pöydän` 將次序倒轉。`Siksi` 係所以；`sitten` 只講跟住係乜。
+
+          **試吓。** 抹完枱，用 `lasit` 講攞杯嚟。答案：`Ensin pyyhimme pöydän, sitten tuomme lasit`。只換最尾嗰樣嘢。
+  - subskill_id: event_phase
+    explanation: 道門油好未，定係仲油緊？芬蘭文睇「門」嘅詞尾就知。有 `-n` 係成道門，工作完成；有 `-a` 就係未完。
+    examples:
+      - text: Maalasin oven.
+        meaning: 意思係「我油好道門喇」。`Maalasin` 係我油咗。`Oven` 係道門，由 `ovi` 變出嚟，有 `-n`：成道都油咗，所以完成。
+        note: |-
+          **比較。** `Maalasin ovea` 只話你有油過道門，冇講油完未。`Olen valmis` 係我搞掂喇。
+
+          **試吓。** 用 `ikkuna` 講你油好隻窗。答案：`Maalasin ikkunan`。`-n` 表示冇嘢剩低要做。
+      - text: Maalaan vielä ovea.
+        meaning: 意思係「我仲油緊道門」。`Maalaan` 係我油，`vielä` 係仲。`Ovea` 係道門，用 `-a`，因為仲未完成。
+        note: |-
+          **改一改。** `Maalaamme vielä ovea` 講我哋；只係動詞詞尾變咗。
+
+          **試吓。** 講佢仲油緊道門。答案：`Hän maalaa vielä ovea`。道門保留 `-a`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_object2026
+    - kotus_fi_moods2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

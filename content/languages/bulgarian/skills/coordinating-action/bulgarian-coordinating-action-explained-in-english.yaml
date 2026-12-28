@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-english-2026-12-27
+language: bulgarian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: When a room is cold, a request to close the window gives a friend something clear to
+      do. `Можеш ли да` asks for a favor and does not test strength. Bulgarian has no infinitive.
+      The second verb shows the person too, so `можеш` and `затвориш` are both forms for one friend.
+    examples:
+      - text: Можеш ли да затвориш прозореца, моля?
+        meaning: “Can you close the window, please?” `Можеш` means you can, and `ли` after it makes the
+          question. `Да` links the next verb, `затвориш`, you close. `Прозореца` is the window,
+          because the ending `-а` is the article. `Моля` is please.
+        note: >-
+          **Adapt it.** `Можете ли да затворите прозореца, моля?` is for several people or for
+          polite address, and both verbs change. `Затвори прозореца, моля` is a command form and
+          sounds more direct.
+
+
+          **Try it.** Ask a friend to open the door, with `отвориш` and `вратата`. Answer: `Можеш ли
+          да отвориш вратата, моля?`. The frame stays. Only the action and its object change.
+  - subskill_id: offers_invitations
+    explanation: "An invitation gives the other person a choice. `Искаш ли да` asks whether a friend
+      wants to do something, and `с нас`, with us, says who else is going. As always after `да`, the
+      verb shows the person: `дойдеш` is you come."
+    examples:
+      - text: Искаш ли да дойдеш с нас в работилницата?
+        meaning: “Do you want to come to the workshop with us?” `Искаш` is you want, and `ли` makes the
+          question. `Да дойдеш` is for you to come. `В работилницата` gives the place, and its
+          ending `-та` means the.
+        note: >-
+          **Compare.** `Трябва да дойдеш` says that you have to come and is no invitation. `Ще
+          дойдеш ли с нас?` asks more directly whether you will come.
+
+
+          **Try it.** Invite a friend to the park, `парка`. Answer: `Искаш ли да дойдеш с нас в
+          парка?`. Replace the place and keep the rest.
+  - subskill_id: suggestions
+    explanation: During shared work, a break is one possible next step. `Хайде да` opens a suggestion
+      that includes you, like let’s in English. The verb after it stands in the we form, so
+      everybody who listens knows that they are meant.
+    examples:
+      - text: Хайде да си починем в градината.
+        meaning: “Let’s take a break in the garden.” `Хайде да` is let’s. `Си починем` is we rest, and the
+          small word `си` belongs to this verb. `В градината` gives the place.
+        note: >-
+          **Compare.** `Трябва да си починем` says that we need a rest. `Можем да си починем` names
+          it as something we could do and leaves more room.
+
+
+          **Try it.** Suggest having coffee, with `пием кафе`. Answer: `Хайде да пием кафе`. Keep
+          the opening and use the we form of the new verb.
+  - subskill_id: commitments
+    explanation: When a group divides up the supplies, saying what you will bring makes it your task.
+      `Ще` before a present-tense verb makes the future, and `ще` itself never changes. The verb
+      already shows who acts. The extra `аз`, I, stresses that you are the one.
+    examples:
+      - text: Аз ще донеса четките за всички.
+        meaning: “I will bring the brushes for everyone.” `Ще донеса` is I will bring. `Четките` is the
+          brushes, with the plural article `-те`. `За всички` is for everyone.
+        note: >-
+          **Compare.** `Нося четките всяка седмица` says that you bring the brushes every week and
+          promises nothing new. `Обещавам да донеса четките` makes the promise explicit.
+
+
+          **Try it.** Take on the paints, `боите`. Answer: `Аз ще донеса боите за всички`. The thing
+          changes, and the promise stays the same.
+  - subskill_id: accepting_declining
+    explanation: Whoever invites you needs a clear answer. `Благодаря` thanks them, `но` is but, and `не
+      мога` says that you cannot. The day shows what stands in the way, and a longer explanation is
+      not needed.
+    examples:
+      - text: Благодаря, но утре не мога да дойда.
+        meaning: “Thank you, but I can’t come tomorrow.” `Утре` is tomorrow. `Не мога` is I cannot, and `да
+          дойда` is to come, in the I form. `Не` stands right before the verb.
+        note: >-
+          **Compare.** `Да, с удоволствие!` accepts gladly. `Не искам да дойда` says that you do not
+          want to come, which is a different message.
+
+
+          **Try it.** Decline for Friday, `в петък`. Answer: `Благодаря, но в петък не мога да
+          дойда`. Only the day changes.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, another day keeps the plan alive. The first sentence names
+      the problem. `Може ли да` then asks whether something is possible, and it stays the same for
+      every person. The verb after `да` shows that you mean all of you.
+    examples:
+      - text: В петък не мога. Може ли да преместим срещата за събота?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `В петък не мога` names the day
+          that does not work. `Преместим` is we move, `срещата` is the meeting, and `за събота`
+          gives the new day.
+        note: >-
+          **Compare.** `Срещата е в събота` announces the day and asks nothing. `Не мога` alone
+          offers no other way.
+
+
+          **Try it.** Friday is impossible, so suggest Sunday, `неделя`. Answer: `В петък не мога.
+          Може ли да преместим срещата за неделя?`. Only the new day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_polite2026
+    - ibl_bg_nyama2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

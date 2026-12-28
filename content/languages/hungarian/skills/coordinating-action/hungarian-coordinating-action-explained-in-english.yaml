@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-english-2026-12-27
+language: hungarian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: "If a room is cold, you can ask somebody to close the window. Hungarian likes to put
+      such a request into the conditional: `becsuknád` is “would you close it”. The question leaves
+      the other person room to say no, and that makes it friendly."
+    examples:
+      - text: Becsuknád az ablakot, kérlek?
+        meaning: "“Would you close the window, please?” `Becsuknád` holds the whole request: `be-` and
+          `csuk` are close, `-ná-` is would, and `-d` is you, one person you know well. `Az ablakot`
+          is the window, with `-t` because it is what gets closed. `Kérlek` is please."
+        note: >-
+          **Adapt it.** `Becsukná az ablakot, kérem?` is for somebody you address formally, as `Ön`.
+          `Csukd be az ablakot!` is a plain command, and there `be` moves behind the verb.
+
+
+          **Try it.** Ask somebody you know to open the door with `kinyitnád` and `az ajtó`. Answer:
+          `Kinyitnád az ajtót, kérlek?`. The door takes `-t`, just as the window did.
+  - subskill_id: offers_invitations
+    explanation: "An invitation says what is going on and leaves the answer to the other person. In
+      Hungarian a question in the present is enough for it: `eljössz`, will you come along? No extra
+      word is needed, only the melody makes it a question."
+    examples:
+      - text: Eljössz velünk a műhelybe?
+        meaning: “Will you come to the workshop with us?” `Eljössz` is you come along, `velünk` is with us
+          in a single word, and `a műhelybe` is into the workshop. The ending `-be` says where to.
+        note: >-
+          **Compare.** `El kell jönnöd a műhelybe` says that you have to come, so it is no longer an
+          invitation. `Eljön velünk a műhelybe?` is the same invitation in formal address.
+
+
+          **Try it.** Invite somebody to the park with you, using `a park`. Answer: `Eljössz velünk
+          a parkba?`. The ending is `-ba` here, because `park` has a back vowel.
+  - subskill_id: suggestions
+    explanation: "During shared work, a break can be one possible next step. `Tarthatnánk` packs the
+      whole suggestion into one word: hold, could, we. It leaves the others free to propose
+      something else."
+    examples:
+      - text: Tarthatnánk egy kis szünetet a kertben.
+        meaning: “We could take a short break in the garden.” `Tart` is hold, `-hat` is can, `-ná-` makes it
+          could, and `-nk` is we. `Egy kis szünetet` is a short break, and `a kertben` is in the
+          garden.
+        note: >-
+          **Compare.** `Tartsunk egy kis szünetet!` is more direct: let’s take a short break.
+          `Szünetet kell tartanunk` says that we have to take one.
+
+
+          **Try it.** Suggest drinking a coffee with `ihatnánk` and `egy kávé`. Answer: `Ihatnánk
+          egy kávét`. The coffee takes `-t`, because it is what you would drink.
+  - subskill_id: commitments
+    explanation: When a group shares out what to bring, you can take over a part by saying that you are
+      the one who brings it. Hungarian puts the most important word right before the verb. Here that
+      word is `én`, I, so everybody understands that the job is taken.
+    examples:
+      - text: Én hozom az ecseteket mindenkinek.
+        meaning: "“I will bring the paintbrushes for everyone.” `Én` is stressed: I, and nobody else.
+          `Hozom` is I bring, in the form for a definite object, because `az ecseteket` are the
+          brushes you have been talking about. `Mindenkinek` is for everyone. The present is enough
+          for a promise about tomorrow."
+        note: >-
+          **Compare.** `Minden héten hozok ecsetet` tells about a habit: every week I bring brushes.
+          There they are not certain brushes, so the verb is `hozok`, and the noun stays in the
+          singular.
+
+
+          **Try it.** Take over the paints with `a festékeket`. Answer: `Én hozom a festékeket
+          mindenkinek`. Only the thing changes; `én` stays right before the verb.
+  - subskill_id: accepting_declining
+    explanation: Somebody who invites you needs a clear answer. Thanks, a small `de` and the obstacle
+      are enough to decline kindly. Hungarian says “go” where English says “come”, because you look
+      at the way from where you are.
+    examples:
+      - text: Köszönöm, de holnap nem tudok menni.
+        meaning: “Thank you, but I can’t come tomorrow.” `Köszönöm` is thank you and `de` is but. `Holnap`
+          names the day. `Nem tudok menni` is, word for word, I can’t go, with `menni` in its basic
+          form.
+        note: >-
+          **Compare.** `Köszönöm, szívesen megyek` accepts: I’ll be glad to come. `Nem akarok menni`
+          says that you don’t want to, which is something else than not being able to.
+
+
+          **Try it.** Decline for Friday with `pénteken`. Answer: `Köszönöm, de pénteken nem tudok
+          menni`. The ending `-en` on `péntek` is on, as in on Friday.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, naming Saturday gives everybody a way forward. First say
+      what does not work, then ask about the new day. The ending `-ra` or `-re` marks the day to
+      which something is moved.
+    examples:
+      - text: Pénteken nem érek rá. Áttehetjük a találkozót szombatra?
+        meaning: "“I’m not free on Friday. Can we move the meeting to Saturday?” `Ráér` is have time; after
+          `nem` its first part moves behind the verb: `nem érek rá`. `Áttehetjük` is we can move it,
+          `a találkozót` is the meeting, and `szombatra` is to Saturday."
+        note: >-
+          **Compare.** `A találkozó szombaton lesz` announces the day instead of asking about it.
+          Look at the endings: `szombaton` is on Saturday, `szombatra` is to Saturday.
+
+
+          **Try it.** Friday does not work; suggest Sunday with `vasárnapra`. Answer: `Pénteken nem
+          érek rá. Áttehetjük a találkozót vasárnapra?`. Only the day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a2grammar2026
+    - magyarok_hu_a1grammar2026
+    - elte_hu_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

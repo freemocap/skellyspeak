@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: czech-teaching-english-2026-12-27
+language: czech
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: You have seen a drawing course and would like to join. `Chci` followed by a verb in its
+      dictionary form says what you yourself want to do. The little word `se` belongs to
+      `přihlásit`, but it takes second place in the sentence.
+    examples:
+      - text: Chci se přihlásit na kurz kreslení.
+        meaning: "“I want to sign up for a drawing course.” `Chci` is I want, and `přihlásit se` is to sign
+          up. `Se` has moved up behind `chci`. `Na kurz` means for a course, and `kreslení` says of
+          what: of drawing."
+        note: >-
+          **Compare.** `Chtěl bych se přihlásit` (a man speaking) or `Chtěla bych se přihlásit` (a
+          woman speaking) is softer, like “I would like”. `Přihlásila jsem se` says that a woman has
+          already signed up.
+
+
+          **Try it.** Say that you want to sign up for a photography course, `kurz fotografování`.
+          Answer: `Chci se přihlásit na kurz fotografování`. Only the course changes.
+  - subskill_id: preferences
+    explanation: There are two ways to get somewhere, and you like one better. `Radši`, rather, marks
+      your choice, and `než`, than, introduces the other possibility. The verb does not have to be
+      said twice.
+    examples:
+      - text: Radši pojedu vlakem než autobusem.
+        meaning: "“I’d rather go by train than by bus.” `Radši` is rather, and `pojedu` is I will go, by
+          vehicle. `Vlakem` and `autobusem` are by train and by bus: the ending `-em` does the work
+          of “by”."
+        note: >-
+          **Compare.** `Rád jezdím vlakem` is a man who likes going by train, and a woman says
+          `ráda`; no second option is named. `Půjdu pěšky` uses another verb, because going on foot
+          is `jít`.
+
+
+          **Try it.** You would rather have tea than coffee: `čaj`, `kávu`. Answer: `Radši čaj než
+          kávu`. When somebody has just asked, no verb is needed at all.
+  - subskill_id: emotions
+    explanation: "You have finished a project and are happy with how it turned out. Czech says that you
+      have joy: `mám radost`. `Z` introduces what the joy comes from. The phrase is the same for men
+      and women."
+    examples:
+      - text: Mám radost z výsledku.
+        meaning: “I’m happy with the result.” `Mám` is I have and `radost` is joy. `Z výsledku` is from the
+          result; `výsledek` becomes `výsledku` after `z`.
+        note: >-
+          **Compare.** `Jsem spokojená s výsledkem` is a woman who is satisfied with the result; a
+          man says `spokojený`. `Je mi smutno` says that you are sad, word for word “it is sad to
+          me”.
+
+
+          **Try it.** Say that we are happy with the result. Answer: `Máme radost z výsledku`. Only
+          the verb changes.
+  - subskill_id: opinions
+    explanation: When you talk about what a project costs, you can make clear that the judgment is
+      yours. `Podle mě` means in my opinion, and the verb follows right after it. What comes next is
+      your evaluation and no neutral price report.
+    examples:
+      - text: Podle mě je ten projekt moc drahý.
+        meaning: “In my opinion, this project is too expensive.” `Podle mě` is according to me, `ten
+          projekt` is this project, and `moc drahý` is too expensive. `Moc` can mean very or too;
+          the situation decides.
+        note: >-
+          **Compare.** `Projekt stojí tisíc korun` reports a price without judging it. `Podle nás`
+          gives our opinion, and `Co myslíš ty?` asks for yours.
+
+
+          **Try it.** Say that this course is too expensive in your opinion, with `ten kurz`.
+          Answer: `Podle mě je ten kurz moc drahý`. The frame stays and the subject changes.
+  - subskill_id: agreement_disagreement
+    explanation: Somebody recommends a route and you see it differently. `Souhlasím` means I agree, and
+      `ne-` in front of it turns it round. A short reason after it helps the other person understand
+      you.
+    examples:
+      - text: "Nesouhlasím: ta trasa je moc dlouhá."
+        meaning: "“I don’t agree: this route is too long.” `Nesouhlasím` is one word and says that you
+          disagree. `Ta trasa` is this route and `moc dlouhá` is too long. `Dlouhá` ends in `-á`
+          because `trasa` is feminine."
+        note: >-
+          **Compare.** `Souhlasím s tebou` says that you agree with the other person. `Rozumím` only
+          says that you understand, which is less than agreeing.
+
+
+          **Try it.** Disagree because the route is too steep, `strmá`. Answer: `Nesouhlasím: ta
+          trasa je moc strmá`. The reason changes and keeps its feminine ending.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - ujc_cs_conditional2026
+    - nesc_cs_clitics2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

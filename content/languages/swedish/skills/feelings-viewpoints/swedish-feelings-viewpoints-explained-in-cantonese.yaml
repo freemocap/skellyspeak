@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-cantonese-2026-12-27
+language: swedish
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 諗緊上畫班，可以講自己想參加。`vill` 講一個人想做乜，後面嘅動詞用原形，唔使加 `att`。講想，唔代表已經報咗名。
+    examples:
+      - text: Jag vill gå en teckningskurs.
+        meaning: 意思係「我想上畫班」。`Jag vill` 講自己嘅願望。`Gå en kurs` 逐個字係「行一個課程」，瑞典文就係咁講上堂。`Teckningskurs` 係一個字，由
+          `teckning`（畫畫）同 `kurs` 組成，中間加個 s。
+        note: |-
+          **比較。** `Jag skulle vilja gå en teckningskurs` 講得婉轉啲。`Jag har anmält mig` 係已經報咗名，原句冇咁講。
+
+          **試吓。** 用 `en fotokurs` 講想上攝影班。答案：`Jag vill gå en fotokurs`。換課程，保留 `vill gå`。
+  - subskill_id: preferences
+    explanation: 一段路有兩種去法，但你可能鍾意其中一種多啲。瑞典文喺動詞旁邊加 `hellre`。`gärna` 講鍾意做，`hellre` 講更加鍾意，`än` 引出另一個選擇。
+    examples:
+      - text: Jag går hellre än åker buss.
+        meaning: 意思係「我寧願行路，都唔搭巴士」。`Går` 係行路。`Hellre` 標出你鍾意多啲嗰樣，`än` 係「過」，用嚟比較。`Åker buss` 係搭巴士；搭交通工具就用
+          `åka`。
+        note: >-
+          **比較。** `Jag går gärna` 講鍾意行路，冇同其他比較。`Jag går helst` 係最鍾意行路。
+
+
+          **試吓。** 用 `läser` 同 `tittar på tv` 講寧願睇書多過睇電視。答案：`Jag läser hellre än tittar på
+          tv`。兩個動詞用同一種形式。
+  - subskill_id: emotions
+    explanation: 完成一個項目之後，可以講個結果令你有咩感受。`vara` 加 `glad` 講開心，`över` 引出因為乜開心。形容詞會跟人數變。
+    examples:
+      - text: Jag är glad över resultatet.
+        meaning: 意思係「我對個結果好開心」。`Jag är` 指講嘢嗰個人；邊個都用 `är`。`Glad` 係感受，`över resultatet` 講關於乜。`Resultatet`
+          係個結果，字尾係 `-et`。
+        note: >-
+          **改一改。** `Vi är glada över resultatet` 換成我哋：`är` 唔變，`glad` 變 `glada`。`Jag är ledsen`
+          就係講難過。
+
+
+          **試吓。** 講佢對個結果好開心。答案：`Hon är glad över resultatet`。一個人，所以 `glad` 用短形式。
+  - subskill_id: opinions
+    explanation: 傾項目嘅價錢，可以講清楚係你自己嘅判斷。`jag tycker att` 引出個人意見。瑞典文分開三個動詞：`tycker` 講意見，`tror` 講估計，`tänker` 講諗嘢或者打算。
+    examples:
+      - text: Jag tycker att projektet är för dyrt.
+        meaning: 意思係「我覺得個項目太貴」。`Jag tycker att` 表明係你嘅意見。`Projektet` 係 `ett` 類名詞，所以 `dyr` 加 t 變 `dyrt`。`För
+          dyrt` 係太貴。
+        note: >-
+          **比較。** `Projektet kostar tusen kronor` 淨係報價錢。`Jag tror att det är dyrt` 係估一件你唔肯定嘅事。
+
+
+          **試吓。** 用 `kursen` 同 `lång` 講你覺得課程太長。答案：`Jag tycker att kursen är för lång`。`Kurs` 係 `en`
+          類名詞，所以 `lång` 唔使加 t。
+  - subskill_id: agreement_disagreement
+    explanation: 有人推薦一條路線，你可以唔同意，再講原因。`hålla med` 係同意，逐個字係「揸住一齊」。`inte` 緊跟住動詞，將呢個講法隔開，後面可以講原因。
+    examples:
+      - text: Jag håller inte med, vägen är för lång.
+        meaning: 意思係「我唔同意，條路太長」。`Jag håller med` 係我同意，中間加 `inte` 就變唔同意。`Vägen` 係條路，`för lång` 係太長。
+        note: |-
+          **改一改。** `Jag håller med dig` 係我同意你。`Jag förstår` 淨係講明白，未算同意。
+
+          **試吓。** 用 `brant` 講條路太斜所以唔同意。答案：`Jag håller inte med, vägen är för brant`。保留唔同意，換原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - isof_sv_kommer_att2026
+    - isof_sv_en_ett2026
+    - isof_sv_inte_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

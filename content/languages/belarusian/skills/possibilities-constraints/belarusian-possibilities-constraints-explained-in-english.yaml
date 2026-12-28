@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-english-2026-12-27
+language: belarusian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A bicycle is broken and a friend asks whether you know what to do. `Умею`, I know how
+      to, is about something you have learned. `Магу`, I can, is about whether it works out today.
+    examples:
+      - text: Я ўмею рамантаваць веласіпеды.
+        meaning: “I know how to repair bicycles.” `Я ўмею` is I know how to. `Рамантаваць` is to repair, in
+          general and again and again. `Веласіпеды` is bicycles.
+        note: >-
+          **Compare.** `Сёння я магу адрамантаваць веласіпед` is about one bicycle today, and
+          `адрамантаваць` means repairing it to the end. After a consonant the word begins with `у`:
+          `ён умее` is he knows how to.
+
+
+          **Try it.** Say that she knows how to repair bicycles. Answer: `Яна ўмее рамантаваць
+          веласіпеды`. `Яна` ends in a vowel, so `ў` returns.
+  - subskill_id: permission
+    explanation: The bag is heavy and the room belongs to a neighbor, so you ask first. `Можна` asks
+      whether something is allowed. It names no person, because it is clear that you mean yourself.
+    examples:
+      - text: Можна пакінуць тут сумку?
+        meaning: “May I leave my bag here?” `Можна` is it is allowed. `Пакінуць` is to leave, and `тут` is
+          here. `Сумка` is a bag, and as the object it becomes `сумку`.
+        note: >-
+          **Compare.** `Пакінеш тут сумку?` asks whether the other person will leave a bag. `Тут
+          нельга` says that it is not allowed here.
+
+
+          **Try it.** Ask whether you may leave your coat here, `паліто`. Answer: `Можна пакінуць
+          тут паліто?`. This word never changes.
+  - subskill_id: obligation
+    explanation: At the entrance all of you have to show a ticket. `Трэба`, it is necessary, never
+      changes. Who has to act stands before it in the dative, and `нам` is for us.
+    examples:
+      - text: Нам трэба паказаць білеты на ўваходзе.
+        meaning: “We have to show our tickets at the entrance.” `Нам трэба` is we have to. `Паказаць білеты`
+          is to show the tickets. `На ўваходзе` is at the entrance.
+        note: >-
+          **Adapt it.** `Мне трэба паказаць білет` is about me and one ticket. `Не трэба паказваць
+          білет` says that it is not needed, and after `не трэба` the imperfective verb is usual.
+
+
+          **Try it.** Say that we have to show the document, `дакумент`. Answer: `Нам трэба паказаць
+          дакумент`. Only the thing changes.
+  - subskill_id: possibility
+    explanation: You want to go to a shop and do not know whether it is open. `Магчыма`, possibly,
+      before the sentence turns a statement into a guess, and a comma follows it.
+    examples:
+      - text: Магчыма, крама яшчэ адчынена.
+        meaning: “Maybe the shop is still open.” `Магчыма` is maybe. `Крама` is the shop, `яшчэ` is still,
+          and `адчынена` is open.
+        note: >-
+          **Compare.** `Крама яшчэ адчынена` states it as a fact. `Крама ўжо зачынена` says that it
+          is already closed.
+
+
+          **Try it.** Say that maybe the pharmacy is still open, `аптэка`. Answer: `Магчыма, аптэка
+          яшчэ адчынена`. Only the noun changes, because both are feminine.
+  - subskill_id: certainty
+    explanation: You cannot say whether the shop is open. `Я не ведаю, ці` introduces the open question.
+      `Ці` is whether, and a comma stands before it. It does not claim that the shop is closed.
+    examples:
+      - text: Я не ведаю, ці адчынена крама.
+        meaning: “I don’t know whether the shop is open.” `Я не ведаю` is I do not know. `Ці адчынена крама`
+          is the question that stays open. The word that is asked about follows `ці` directly.
+        note: >-
+          **Compare.** `Калі крама адчынена, зойдзем` sets a condition with `калі`, if. `Я ведаю,
+          што крама адчынена` says that you know it, with `што` for that.
+
+
+          **Try it.** Say that you do not know whether the course starts at nine. Answer: `Я не
+          ведаю, ці пачынаецца курс а дзявятай`. Keep the opening and change the question.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - tsbm_be_ci2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

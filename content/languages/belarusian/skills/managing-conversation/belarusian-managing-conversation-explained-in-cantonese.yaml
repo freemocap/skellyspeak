@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-cantonese-2026-12-27
+language: belarusian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嗰陣，講出嚟再加一句再見。`Мне трэба` 用 `мне`，即係對我嚟講，成句意思係我需要。`Да заўтра` 係聽日見，話畀對方知你哋會再見面。
+    examples:
+      - text: Мне трэба ісці. Да заўтра!
+        meaning: 意思係「我要走喇。聽日見！」`Трэба` 係需要，`ісці` 係走。`Да заўтра` 係第二日會再見嘅人之間常講嘅再見。
+        note: |-
+          **比較。** `Да сустрэчы!` 係下次見，冇講邊日。`Прывітанне!` 只用嚟開始傾偈，`бывай!` 係朋友之間嘅再見。
+
+          **試吓。** 唔講日子咁道別。一個答案：`Мне трэба ісці. Да сустрэчы!`。原因唔變，換道別。
+  - subskill_id: acknowledging
+    explanation: 聽完解釋，可以話畀對方知你明喇。`Я разумею` 係我明，男女都一樣講，冇話你同意。`Цяпер` 係依家，表示件事變清楚咗。
+    examples:
+      - text: Цяпер я разумею розніцу.
+        meaning: 意思係「依家我明白個分別喇」。`Цяпер` 係依家，`разумею` 係我明。`Розніца` 係個分別，做賓語就變成 `розніцу`。
+        note: |-
+          **比較。** `Я згодна` 係女人講我同意。`Я не разумею` 話你唔明，對方可以再解釋。
+
+          **試吓。** 用 `тлумачэнне` 講你依家明白個解釋。答案：`Цяпер я разумею тлумачэнне`。中性詞做賓語唔使變。
+  - subskill_id: clarification
+    explanation: 鄰居話個安排係暫時，你唔肯定佢咩意思。`Мець на ўвазе` 係心裡面指。喺問題入面重複嗰個字，對方就知道你問邊個字。
+    examples:
+      - text: Што ты маеш на ўвазе, калі кажаш «часова»?
+        meaning: 意思係「你話暫時，即係點？」`Што ты маеш на ўвазе` 係你心裡面指乜。`Калі кажаш` 係你講嗰陣。`Часова` 係暫時。
+        note: >-
+          **比較。** `Можаш паўтарыць?` 請人再講一次。`Што вы маеце на ўвазе, калі кажаце «часова»?`
+          係同一個問題，但用有禮貌嘅稱呼。
+
+
+          **試吓。** 問 `па жаданні`，即係自由選擇。答案：`Што ты маеш на ўвазе, калі кажаш «па
+          жаданні»?`。只換引號入面嘅字。
+  - subskill_id: rephrasing
+    explanation: 頭先解釋點樣訂位，聽唔明。`Інакш кажучы` 係換句話講，話畀人知你會再講一次。跟住 `трэба` 加不定式，將步驟排好，唔使講邊個做。
+    examples:
+      - text: Інакш кажучы, спачатку трэба пацвердзіць, а потым браніраваць.
+        meaning: 意思係「換句話講，要先確認，然後先訂」。`Спачатку` 係先，`а потым` 係然後。`Пацвердзіць` 係確認，`браніраваць` 係訂位。
+        note: >-
+          **比較。** `Спачатку браніруем, а потым пацвярджаем` 將步驟掉轉，而且係講我哋。好嘅重述會保留原本嘅意思。
+
+
+          **試吓。** 用 `заплаціць` 講要先畀錢。答案：`Інакш кажучы, спачатку трэба заплаціць, а потым
+          браніраваць`。句型唔變。
+  - subskill_id: correcting_misunderstanding
+    explanation: 朋友以為係停車場，但係你指嘅係個院。`Я меў на ўвазе` 係我頭先指，回頭講你之前嘅意思。男人講 `меў`，女人講 `мела`。
+    examples:
+      - text: Я меў на ўвазе двор, а не стаянку.
+        meaning: 意思係「我指嘅係個院，唔係停車場」。`Двор` 係個院。`А не` 係而唔係。`Стаянку` 係停車場，字尾 `-у` 表示係賓語。
+        note: |-
+          **比較。** `Я маю на ўвазе двор` 講你依家指乜。淨係講 `не`，否定咗錯嘅地方，但冇講啱嘅係邊度。
+
+          **試吓。** 你指花園，用 `сад`，朋友以為係個院。答案：`Я меў на ўвазе сад, а не двор`。啱嘅地方行先。
+  - subskill_id: turns_topics
+    explanation: 大家討論緊，你想講吓價錢。`Можна` 加不定式，問可唔可以做一件事。`Пра` 係關於，後面用賓格。
+    examples:
+      - text: Можна дадаць нешта пра цану?
+        meaning: 意思係「我可唔可以補充一點關於價錢嘅嘢？」`Можна дадаць` 係可唔可以補充，`нешта` 係一啲嘢。`Цана` 係價錢，`пра` 後面變成 `цану`。
+        note: |-
+          **改一改。** `Можна дадаць нешта пра праграму?` 轉去講流程。呢個問題只係請人畀你講，你嘅意見之後先講。
+
+          **試吓。** 用 `курс` 問可唔可以補充課程嘅嘢。答案：`Можна дадаць нешта пра курс?`。陽性嘅物件喺 `пра` 後面唔使變。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+    - tsbm_be_ci2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

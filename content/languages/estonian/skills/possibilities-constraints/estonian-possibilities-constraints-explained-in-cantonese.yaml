@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-cantonese-2026-12-27
+language: estonian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 架單車壞咗，有人想知你識唔識整。`Oskama` 係識，講學識咗嘅嘢。講有冇時間或者工具，就用另一個動詞 `saama`。
+    examples:
+      - text: Ma oskan ratast parandada.
+        meaning: 意思係「我識整單車」。`Ma oskan` 係我識。`Ratast` 係單車，由 `ratas` 變出嚟，`parandada`，整，去到句尾。
+        note: >-
+          **比較。** `Ma saan ratta täna ära parandada` 係話你今日整得掂；`ära` 表示會完成。`Ma ei oska ratast
+          parandada` 係話你唔識。
+
+
+          **試吓。** 講佢識整單車。答案：`Ta oskab ratast parandada`。`Ma oskan` 變成 `ta oskab`。
+  - subskill_id: permission
+    explanation: 將個袋留喺人哋間舖之前，問聲先。`Tohtima` 係獲准。前面加 `kas`，就係問准唔准。
+    examples:
+      - text: Kas ma tohin koti siia jätta?
+        meaning: 意思係「我可唔可以將個袋放喺呢度？」`Ma tohin` 係我獲准。`Koti` 係個袋，由 `kott` 變出嚟，`siia` 係放嚟呢度。`Jätta`
+          係留低。唔使講都知係你個袋。
+        note: >-
+          **比較。** `Kas sa jätaksid koti siia?` 係請對方留低佢個袋。`Kas ma tohiksin koti siia jätta?` 比
+          `tohin` 再小心啲。
+
+
+          **試吓。** 用 `mantli`（由 `mantel` 變出嚟）問可唔可以將件外套留喺度。答案：`Kas ma tohin mantli siia jätta?`。只換物件。
+  - subskill_id: obligation
+    explanation: 入門口嗰陣，你哋成班人都要出示飛。`Pidama` 係一定要。後面嗰個動詞加詞尾 `-ma`，去到句尾。
+    examples:
+      - text: Me peame uksel piletid ette näitama.
+        meaning: 意思係「我哋要喺門口出示飛」。`Me peame` 係我哋一定要。`Uksel` 係喺門口，由 `uks` 變出嚟，`piletid` 係啲飛。`Ette näitama`
+          係出示畀檢查嘅人睇。
+        note: >-
+          **改一改。** `Ma pean pileti ette näitama` 講我自己同一張飛。`Me ei pea pileteid ette näitama`
+          係唔使出示，唔係唔准。
+
+
+          **試吓。** 用 `isikutunnistuse` 講我哋要出示身份證。答案：`Me peame uksel isikutunnistuse ette
+          näitama`。動詞保持喺句尾。
+  - subskill_id: possibility
+    explanation: 你想去間舖，估佢可能仲開住。`Võib-olla` 係可能。佢擺最前，動詞跟住排第二。
+    examples:
+      - text: Võib-olla on pood veel lahti.
+        meaning: 意思係「間舖可能仲開住」。`Võib-olla` 逐字係「可以係」。`On` 係動詞，`pood` 係間舖，`veel` 係仲，`lahti` 係開住。
+        note: |-
+          **比較。** 冇咗 `võib-olla`，`Pood on veel lahti` 就係肯定，唔係估。`Pood on juba kinni` 係已經閂咗。
+
+          **試吓。** 用 `apteek` 講藥房可能仲開住。答案：`Võib-olla on apteek veel lahti`。`On` 保持排第二。
+  - subskill_id: certainty
+    explanation: 有時你真係唔知間舖開唔開。愛沙尼亞文用 `kas`，即係問句開頭嗰個字，同中文「開唔開」一樣意思。`Kui` 係如果，用咗就變成條件。
+    examples:
+      - text: Ma ei tea, kas pood on lahti.
+        meaning: 意思係「我唔知間舖開唔開」。`Ma ei tea` 係我唔知。`Kas pood on lahti` 同問句嘅字一樣，前面有逗號，後面唔使問號。
+        note: |-
+          **比較。** `Kui pood on lahti, läheme sisse` 係條件：如果開就入去。`Ma tean, et pood on lahti` 係話你知道。
+
+          **試吓。** 講你唔知課程係咪九點開始。答案：`Ma ei tea, kas kursus algab kell üheksa`。喺 `kas` 後面用普通句子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_tables2026
+    - eki_et_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

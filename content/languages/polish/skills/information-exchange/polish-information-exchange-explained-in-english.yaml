@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-english-2026-12-27
+language: polish
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: You want to join a course and need to know when it starts. `O której` asks at what
+      hour; the word `godzina`, hour, is understood. Name the day and the event, so that the other
+      person knows which start you mean.
+    examples:
+      - text: O której jutro zaczyna się kurs?
+        meaning: “What time does the course start tomorrow?” `O której` is at what time, `jutro` is
+          tomorrow, and `zaczyna się` is starts, with the small word `się` that belongs to the verb.
+          `Kurs` comes last because it is what the question is about. Polish needs no extra verb to
+          ask.
+        note: >-
+          **Compare.** `Gdzie zaczyna się kurs?` asks where, and `Kiedy zaczyna się kurs?` asks
+          when, which a date can answer too.
+
+
+          **Try it.** Ask what time the meeting starts, with `zebranie`. Answer: `O której zaczyna
+          się zebranie?`. The question stays and the event changes.
+  - subskill_id: answering_information
+    explanation: After a question about the time, the time is enough. The question has already said what
+      starts and on which day. For full hours Polish uses words like “ninth”, and `o` stands before
+      them.
+    examples:
+      - text: O dziewiątej.
+        meaning: "“At nine.” `O` means at, and `dziewiątej` comes from `dziewiąta`, the ninth. The word for
+          hour, `godzina`, is left out: at the ninth hour. After `O której zaczyna się kurs?` it
+          says when the course starts."
+        note: >-
+          **Adapt it.** `O dziesiątej` is at ten, and `O drugiej` is at two. An hour alone would not
+          answer the question where the course takes place.
+
+
+          **Try it.** Say that it starts at one; the first is `pierwsza`. Answer: `O pierwszej`. The
+          ending becomes `-ej`, as with all hours.
+  - subskill_id: checking_facts
+    explanation: You remember that the course starts at nine and want to be sure. Say what you believe
+      and add `prawda?` at the end. The other person can confirm it or put it right.
+    examples:
+      - text: Kurs zaczyna się o dziewiątej, prawda?
+        meaning: “The course starts at nine, right?” `Kurs zaczyna się o dziewiątej` states what you expect.
+          `Prawda?` literally means truth and asks for confirmation. A comma stands before it.
+        note: >-
+          **Compare.** `Czy kurs zaczyna się o dziewiątej?` asks without assuming an answer: `czy`
+          opens a question that can be answered with yes or no. `Nie, o dziesiątej` corrects you.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `Zebranie zaczyna się o
+          dziesiątej, prawda?`. First the fact, then the check.
+  - subskill_id: useful_detail
+    explanation: Somebody who comes to a building for the first time needs more than the address. Say on
+      which side the entrance is and what stands next to it. Two short details describe the same
+      door more exactly.
+    examples:
+      - text: Wejście jest z tyłu, obok parkingu.
+        meaning: "“The entrance is at the back, next to the car park.” `Wejście` is the entrance and `z
+          tyłu` is at the back. `Obok` is next to, and the word after it changes its ending:
+          `parking` becomes `parkingu`."
+        note: >-
+          **Adapt it.** `Obok dworca` puts the station in that place; `dworzec` changes a good deal
+          and becomes `dworca`. A longer answer is only better when every detail helps to find the
+          door.
+
+
+          **Try it.** Say that the entrance is next to the station. Answer: `Wejście jest obok
+          dworca`. One detail is enough here.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+    - pwn_pl_commas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

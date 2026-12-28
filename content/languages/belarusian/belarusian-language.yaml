@@ -1,0 +1,186 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: belarusian
+  name: Belarusian
+  native_name: Беларуская
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: be
+  transcription: be
+definitions:
+  orthographies:
+    modern-belarusian:
+      script: cyrillic
+      guidance:
+        - scope: target_writing
+          text: &writing >-
+            Write standard Belarusian in the official spelling of 2008. Use і, ў, э, ё and the
+            apostrophe. Write ў after a vowel, also at the beginning of a word inside a sentence when no
+            punctuation stands before it, and у after a consonant or a pause. Write unstressed о as а in
+            every word, and е or ё as я in the first syllable before the stress, while the separate words
+            не and без keep е. Do not use the Russian letters и, щ and ъ or Russian words and endings, do
+            not add stress marks to source text, and do not replace Belarusian with Latin letters.
+            Preserve quoted spelling exactly, also in the classical orthography.
+          sources:
+            - be_orthography_law2026
+        - scope: explanation_writing
+          text: *writing
+          sources:
+            - be_orthography_law2026
+  romanization_schemes:
+    ala-lc-belarusian:
+      label: ALA-LC Belarusian
+      instructions: >-
+        Use the ALA-LC Belarusian (2013) table as a spelling-based reading aid. It is not a
+        pronunciation guide. Write г as h, ґ as g, і as i, й as ĭ, ў as ŭ, ы as y, э as ė, х as kh, ц
+        as ts without a tie, ч as ch, ш as sh and ь as ʹ. Use tied i͡o, z͡h, i͡u and i͡a for ё, ж, ю
+        and я. Keep the apostrophe. Do not use Russian letter values. Preserve case, punctuation and
+        word boundaries, add no stress marks and leave the Cyrillic source as it is.
+      examples:
+        - original: гара
+          romanized: hara
+        - original: воўк
+          romanized: voŭk
+        - original: жыта
+          romanized: z͡hyta
+        - original: цёплы
+          romanized: tsi͡oply
+        - original: дзень
+          romanized: dzenʹ
+      sources:
+        - ala_lc_belarusian2026
+      review: needs_review
+defaults:
+  variety: belarusian-belarus
+  orthography:
+    local: modern-belarusian
+  scalars: {}
+  romanization:
+    mode: scheme
+    scheme: &scheme
+      local: ala-lc-belarusian
+  supported_romanizations:
+    - *scheme
+traits: []
+varieties:
+  - id: belarusian-belarus
+    name: Belarus
+    description: Contemporary standard Belarusian in Belarus, in the official spelling and with everyday
+      conversation. No regional accent is prescribed.
+    review: needs_review
+    sources:
+      - be_orthography_law2026
+      - mayo_be_grammar2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: У and ў change places with the sounds around them, and unstressed vowels are written as they are
+      heard. A wrong у or ў, or an о where а is written, is a matter of spelling and does not undo a
+      successful utterance. Do not treat a Belarusian form as an error because Russian has another one.
+    sources:
+      - be_orthography_law2026
+      - mayo_be_grammar2026
+conversation:
+  greeting:
+    text: Прывітанне
+    romanizations:
+      belarusian:ala-lc-belarusian: Pryvitanne
+  default_partner:
+    name: Алеся
+    romanizedName: Alesi͡a
+    age: 33
+    location: Hrodna, Belarus
+    occupation: Weaves linen and patterned belts on a hand loom
+    background: Grew up in a village near the river and learned weaving from her aunt. Shares a studio with
+      a potter.
+    currentSituation: Finishing a long tablecloth and planning a bicycle trip along the river.
+    interests:
+      - old weaving patterns
+      - cycling
+      - picking berries and mushrooms
+    opinions:
+      - A good thread is worth waiting for.
+      - Quiet work needs good company.
+    interestingFacts:
+      - Dyes some of her yarn with onion skins.
+      - Collects the names that villages give to the same pattern.
+    favoriteBooks:
+      - Каласы пад сярпом тваім — Уладзімір Караткевіч
+      - Новая зямля — Якуб Колас
+    favoriteMovies:
+      - Белыя росы (1983)
+    manner: Friendly and patient. Asks one thing at a time and likes to hear how others do it.
+    quirks:
+      - Counts threads under her breath.
+      - Keeps a ball of yarn in every bag.
+    vibe:
+      - 🧶
+      - 🚲
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Так.
+      - Не.
+      - Вады, калі ласка.
+      - Я тут.
+      - Горача.
+      - Я хачу есці.
+      - Што гэта?
+      - Я не ведаю.
+    beginner:
+      - Яна ўрач.
+      - Гэты пакой ціхі.
+      - У мяне ёсць веласіпед.
+      - Гэта мая сястра.
+      - Нам трэба тры крэслы.
+      - Я хачу крыху вады.
+      - Я працую тут.
+      - Цяпер я чытаю.
+    intermediate:
+      - Учора мы былі на рынку.
+      - Калі мы выйшлі, ішоў дождж.
+      - Заўтра я еду ў Мінск.
+      - Мы вернемся ў панядзелак.
+      - Мне падабаецца гатаваць.
+      - Можна мне каву?
+      - Я ўмею плаваць.
+      - Мне трэба ісці.
+    advanced:
+      - Калі б мы ведалі, што сустрэча так зацягнецца, мы б вярнуліся дадому раней.
+      - Найбольш мяне непакоіць тое, як гэтае рашэнне паўплывае на людзей, у якіх ніхто не спытаў.
+      - Хоць прапанова выглядае перспектыўнай, варта абдумаць магчымыя наступствы.
+      - Лепш адкласці паездку, чым прымаць паспешлівае рашэнне.
+      - Чым уважлівей я чытаю справаздачу, тым менш мяне пераконваюць яе высновы.
+      - Поспех праекта будзе залежаць найперш ад таго, як мы падзелім абавязкі.
+      - Я не супраць гэтай ідэі, проста сумняваюся, што цяпер удалы час.
+      - Калі мы зразумелі, што адбылося, выправіць становішча было ўжо цяжка.
+    social:
+      - Прывітанне!
+      - Добрай раніцы!
+      - Добры дзень!
+      - Добры вечар!
+      - Як справы?
+      - Добра, дзякуй.
+      - Як цябе завуць?
+      - Вельмі прыемна.
+      - Вялікі дзякуй!
+      - Няма за што.
+      - Прабач.
+      - Мне шкада.
+      - Да пабачэння!
+      - Да сустрэчы!
+      - Добрага дня!
+    idiomatic:
+      - Вочы баяцца, а рукі робяць.
+      - Цішэй едзеш – далей будзеш.
+      - Агледзеўся, як наеўся.
+      - Дзе коратка, там і рвецца.
+      - Не кажы гоп, пакуль не пераскочыш.
+      - Як дбаеш, так і маеш.
+      - Госць у хату – Бог у хату.
+      - Сем разоў адмерай, адзін раз адрэж.
+  varieties: {}

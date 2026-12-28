@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-cantonese-2026-12-27
+language: danish
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 有個轆要整，人哋想知你識唔識。`kan` 講學識咗嘅本領得，講今日做唔做到都得。後面嘅動詞直接跟住，用原形，唔使加 `at`。
+    examples:
+      - text: Jeg kan reparere et hjul.
+        meaning: 意思係「我識整轆」。`Jeg kan` 係我識，邊個都用同一個形式。`Reparere` 係修理，`et hjul` 係一個轆，係 `et` 類名詞。
+        note: >-
+          **比較。** `Jeg ved, hvordan man reparerer et hjul` 強調知識：我知道點整。`Jeg kan ikke reparere et
+          hjul` 否定技能。
+
+
+          **試吓。** 講佢識整轆。答案：`Hun kan reparere et hjul`。淨係換人。
+  - subskill_id: permission
+    explanation: 想將個袋擺喺人哋地方，可能要先問准。`må` 專講准唔准，所以 `må jeg` 開頭嘅問句係問准，唔係問識唔識。
+    examples:
+      - text: Må jeg lade min taske stå her?
+        meaning: 意思係「我可唔可以將個袋擺喺度？」`Må jeg` 問准唔准。`Lade … stå` 係「由佢企喺度」，即係將嘢留低，中間夾住 `min taske`（我個袋）。`Her`
+          係呢度。
+        note: >-
+          **比較。** `Kan jeg lade min taske stå her?` 多數係問方唔方便。`Ja, det må du gerne` 係批准，`nej, det må
+          du ikke` 係唔准。
+
+
+          **試吓。** 用 `min jakke` 同 `ligge` 問可唔可以將件褸擺喺度。答案：`Må jeg lade min jakke ligge
+          her?`。個袋係「企」住，件褸係「瞓」低，所以 `stå` 變 `ligge`。
+  - subskill_id: obligation
+    explanation: 活動入口可能要成班人出示門票。`skal` 講規定要做。如果唔使做，丹麥文會換動詞，講 `behøver ikke`。
+    examples:
+      - text: Vi skal vise billetterne ved indgangen.
+        meaning: 意思係「我哋要喺入口出示啲飛」。`Vi skal` 講要求，`vise` 係畀人睇。`Billetterne` 係嗰啲飛：`-er` 係複數，`-ne` 即係 the。`Ved
+          indgangen` 講地方。
+        note: |-
+          **比較。** `Vi behøver ikke at vise billetterne` 係唔使出示。`Du må ikke parkere her` 係唔准泊車。兩樣意思唔同。
+
+          **試吓。** 用 `passene` 講我哋要出示護照。答案：`Vi skal vise passene`。換物件，人物仍然係我哋。
+  - subskill_id: possibility
+    explanation: 諗緊去唔去間舖，估佢可能仲開但唔肯定。`måske` 標明係可能。佢擺句首，就會拉動詞行前，主語跟後。
+    examples:
+      - text: Måske er butikken stadig åben.
+        meaning: 意思係「可能間舖仲開」。`Måske` 講唔肯定；`er` 即刻跟住，然後先到 `butikken`（間舖）。`Stadig` 係仲，`åben` 配合 `en` 類嘅
+          `butikken`。
+        note: >-
+          **比較。** `Butikken er stadig åben` 係肯定講法，唔係估。`Butikken er allerede lukket` 係已經閂咗，`allerede`
+          係已經。
+
+
+          **試吓。** 用 `apoteket` 講藥房可能仲開。答案：`Måske er apoteket stadig åbent`。`Apotek` 係 `et` 類名詞，所以
+          `åben` 變 `åbent`。
+  - subskill_id: certainty
+    explanation: 有時你冇資料確認間舖開唔開。`jeg ved ikke, om` 引出未有答案嘅問題。`om` 喺呢度係「係咪」，後面照樣主語行先過動詞。
+    examples:
+      - text: Jeg ved ikke, om butikken er åben.
+        meaning: 意思係「我唔知間舖開唔開」。`Jeg ved ikke` 係我唔知。`Om butikken er åben` 講唔知嘅內容。喺呢種分句入面，`ikke` 會擺喺動詞前面：`om
+          butikken ikke er åben`。
+        note: >-
+          **比較。** `Hvis butikken er åben, går vi ind` 係條件：如果開，我哋就入去；呢種「如果」用 `hvis`。`Jeg ved, at
+          butikken er åben` 係話自己知道，用 `at`。
+
+
+          **試吓。** 講唔知課程係咪九點開始。答案：`Jeg ved ikke, om kurset begynder klokken ni`。保留開頭，換後面嘅問題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - sproget_dk_terms2026
+    - sproget_dk_ikke_test2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

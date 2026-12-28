@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-cantonese-2026-12-27
+language: dutch
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 諗緊上畫班，可以講自己想參加。`willen` 講一個人想做乜。另一個動詞去到句尾，擺喺佢講緊嗰樣嘢後面。講想，唔代表已經報咗名。
+    examples:
+      - text: Ik wil een tekencursus volgen.
+        meaning: 意思係「我想上畫班」。`Ik wil` 講自己嘅願望。`Een tekencursus` 係畫班，由 `tekenen`（畫畫）同 `cursus` 合成一個字。`Volgen`
+          本身解跟住，講上堂就用佢，擺最尾。
+        note: |-
+          **比較。** `Ik zou graag een tekencursus volgen` 講得婉轉啲。`Ik heb me ingeschreven` 係已經報咗名，原句冇咁講。
+
+          **試吓。** 用 `een fotocursus` 講想上攝影班。答案：`Ik wil een fotocursus volgen`。換課程，動詞繼續擺句尾。
+  - subskill_id: preferences
+    explanation: 一段路有兩種去法，但你可能鍾意其中一種多啲。日常荷蘭文唔使另一個動詞，淨係加 `liever`。`graag` 講鍾意做，`liever` 講更加鍾意，`dan` 引出另一個選擇。
+    examples:
+      - text: Ik ga liever lopend dan met de bus.
+        meaning: 意思係「我寧願行路，都唔搭巴士」。`Ik ga` 係我去，`lopend` 係行路去，`met de bus` 係搭巴士。`Liever` 標出你鍾意多啲嗰樣，`dan`
+          係「過」，用嚟比較。
+        note: >-
+          **比較。** `Ik loop graag` 講鍾意行路，冇同其他比較。`Ik ga het liefst lopend` 係眾多選擇之中最鍾意行路。
+
+
+          **試吓。** 用 `lezen` 同 `tv kijken` 講寧願睇書多過睇電視。答案：`Ik lees liever dan dat ik tv kijk`。呢度 `dan
+          dat` 引出成個分句，動詞擺最尾。
+  - subskill_id: emotions
+    explanation: 完成一個項目之後，可以講個結果令你有咩感受。`zijn` 加 `blij` 講開心，`met` 引出因為乜開心。`zijn` 嘅形式後面，形容詞永遠唔加字尾。
+    examples:
+      - text: Ik ben blij met het resultaat.
+        meaning: 意思係「我對個結果好開心」。`Ik ben` 指講嘢嗰個人，`blij` 係感受。`Met het resultaat` 講關於乜。`Het` 話畀你知 `resultaat` 係
+          `het` 類嘅名詞。
+        note: |-
+          **改一改。** `We zijn blij met het resultaat` 換成我哋：動詞變，`blij` 唔變。`Ik ben verdrietig` 就係講難過。
+
+          **試吓。** 講佢對個結果好開心。答案：`Ze is blij met het resultaat`。淨係人同動詞變。
+  - subskill_id: opinions
+    explanation: 傾項目嘅價錢，可以講清楚係你自己嘅判斷。`vinden` 本身解搵到，荷蘭文成日用佢講個人意見。先講動詞，再講你評價嘅嘢，最後先講評價。
+    examples:
+      - text: Ik vind dit project te duur.
+        meaning: 意思係「我覺得呢個項目太貴」。`Ik vind` 表明係你嘅意見。`Dit project` 指你評價嘅嘢，`te duur` 係太貴。句子入面冇「係」呢個字。
+        note: >-
+          **比較。** `Het project kost honderd euro` 淨係報價錢。`Ik denk dat het duur is` 係估一件你唔肯定嘅事，`ik
+          vind` 就係評價。
+
+
+          **試吓。** 用 `deze cursus` 同 `te lang` 講你覺得課程太長。答案：`Ik vind deze cursus te lang`。`Cursus` 係
+          `de` 類名詞，所以用 `deze`。
+  - subskill_id: agreement_disagreement
+    explanation: 有人推薦一條路線，你可以唔同意，再講原因。`het eens zijn met` 係同意。細字代替之前講過嘅嘢：`er … mee` 就係「同嗰件事」。成句一齊記就得。
+    examples:
+      - text: Ik ben het er niet mee eens, want de route is te lang.
+        meaning: 意思係「我唔同意，因為條路線太長」。`Ik ben het … eens` 係講同意嘅固定講法，`niet` 將佢變成唔同意。`Er` 同 `mee`
+          合埋指對方啱啱講嘅意見。`Want` 引出原因。
+        note: >-
+          **改一改。** `Ik ben het met je eens` 係我同意你：`met` 後面係人，就唔使 `er`。`Ik begrijp het` 淨係講明白。
+
+
+          **試吓。** 用 `steil` 講條路線太斜所以唔同意。答案：`Ik ben het er niet mee eens, want de route is te
+          steil`。保留唔同意，換原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching in Cantonese with original examples and practice, informed by
+    the cited sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+    - onzetaal_nl_adjective_e2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

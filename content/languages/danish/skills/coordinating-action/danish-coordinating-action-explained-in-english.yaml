@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-english-2026-12-27
+language: danish
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: If a room is cold, asking a person to close the window gives them a clear action to
+      take. A question with `vil du` is a common request. Danish has no word for please; the small
+      word `lige`, just, makes a request friendly.
+    examples:
+      - text: Vil du lige lukke vinduet?
+        meaning: "“Could you close the window, please?” `Vil du` addresses one person, and nearly everybody
+          is `du`. `Lige` says that it is only a small thing. `Lukke` means close, and `vinduet` is
+          the window: the ending `-et` is the word the."
+        note: >-
+          **Compare.** `Vil du være venlig at lukke vinduet?` is more formal, and `luk vinduet!` is
+          an order. When you ask for a thing, thanks is enough: `En kaffe, tak`.
+
+
+          **Try it.** Ask someone to open the door with `åbne` and `døren`. Answer: `Vil du lige
+          åbne døren?`. Replace the action and the thing.
+  - subskill_id: offers_invitations
+    explanation: An invitation offers someone the chance to join an activity. `Vil du med` asks whether
+      somebody wants to come along. Danish leaves out the verb of going here, because `med`, along,
+      already says it.
+    examples:
+      - text: Vil du med på værkstedet?
+        meaning: "“Do you want to come along to the workshop?” `Vil du` is do you want, and `med` means
+          along. `På værkstedet` gives the place: `værksted` with the ending `-et` is the workshop."
+        note: >-
+          **Compare.** `Har du lyst til at komme med?` asks more gently whether you feel like it.
+          `Du skal med` is a requirement instead of an invitation.
+
+
+          **Try it.** Invite someone along to the park with `i parken`. Answer: `Vil du med i
+          parken?`. Replace the place, with its own small word, and keep `vil du med`.
+  - subskill_id: suggestions
+    explanation: During shared work, a break may be one possible next step. `Skal vi` asks the group
+      whether to do something together. The verb comes first, so it is a question and everyone may
+      answer.
+    examples:
+      - text: Skal vi holde en pause i haven?
+        meaning: "“Shall we take a break in the garden?” `Skal vi` includes the speaker. `Holde en pause`,
+          literally hold a break, is take a break, and `i haven` gives the place: `have` with the
+          ending `-n` is the garden."
+        note: >-
+          **Compare.** `Vi er nødt til at holde en pause` says that a break is necessary. `Vi kan
+          holde en pause` names it as possible, while `skal vi` asks for agreement.
+
+
+          **Try it.** Suggest having a coffee together with `drikke en kop kaffe`. Answer: `Skal vi
+          drikke en kop kaffe?`. Keep `skal vi` and replace the activity.
+  - subskill_id: commitments
+    explanation: When a group is dividing up supplies, stating what you will bring can take
+      responsibility for a task. Danish can use the present tense for this. The same words outside
+      that exchange could simply describe a routine.
+    examples:
+      - text: Jeg tager pensler med til alle.
+        meaning: “I will bring paintbrushes for everyone.” `Tage med` means bring along, and the object
+          stands between its two words. `Pensler` is the plural of `pensel`, and `til alle` says who
+          they are for.
+        note: >-
+          **Compare.** `Jeg tager pensler med hver uge` describes a habit. `Jeg lover at tage
+          pensler med` makes the promise explicit.
+
+
+          **Try it.** Take responsibility for the paint with `maling`. Answer: `Jeg tager maling med
+          til alle`. Change the supplies and keep `med` behind them.
+  - subskill_id: accepting_declining
+    explanation: A person inviting you to a workshop needs a clear answer. Thanking them and saying that
+      you cannot on that day declines the invitation while acknowledging it. Danish puts `ikke`
+      right after the verb.
+    examples:
+      - text: Tak, men jeg kan ikke i morgen.
+        meaning: “Thank you, but I cannot tomorrow.” `Tak` acknowledges the invitation, and `men` introduces
+          the refusal. `Jeg kan ikke` is I cannot; what you cannot do is left unsaid. `I morgen` is
+          tomorrow.
+        note: >-
+          **Compare.** `Ja, meget gerne!` accepts willingly. `Jeg har ikke lyst` says that you do
+          not feel like it, which is a harder answer than being unable to.
+
+
+          **Try it.** Decline because you cannot on Friday with `på fredag`. Answer: `Tak, men jeg
+          kan ikke på fredag`. Weekdays take `på`.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, suggesting Saturday gives the group a way forward. A useful
+      negotiation names the problem and proposes a specific change. A question with `kan vi` keeps
+      the alternative open for everyone.
+    examples:
+      - text: Jeg kan ikke på fredag. Kan vi flytte mødet til lørdag?
+        meaning: “I cannot on Friday. Can we move the meeting to Saturday?” `På fredag` names the day that
+          does not work. `Flytte` means move, `mødet` is the meeting, and `til lørdag` gives the new
+          day.
+        note: >-
+          **Compare.** `Mødet er på lørdag` announces a day rather than proposing one. A bare `Jeg
+          kan ikke` offers no alternative.
+
+
+          **Try it.** Friday is unavailable; suggest Sunday with `søndag`. Answer: `Jeg kan ikke på
+          fredag. Kan vi flytte mødet til søndag?`. Change only the proposed day.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - sproget_dk_ikke_test2026
+    - sproget_dk_capitals2026
+    - sproget_dk_terms2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

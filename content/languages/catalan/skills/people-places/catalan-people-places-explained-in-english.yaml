@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-english-2026-12-27
+language: catalan
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: "You introduce a colleague. Catalan puts a small word before a first name: `la Sara`
+      for a woman, `en Pau` or `el Pau` for a man. What she is to you follows, and “my” keeps its
+      article too: `la meva`, word for word the my."
+    examples:
+      - text: Aquesta és la Sara, la meva companya de feina.
+        meaning: “This is Sara, my colleague.” `Aquesta` points to a woman or a feminine thing, and `és` is
+          is. `La meva companya de feina` is my companion from work; `companya` is the form for a
+          woman.
+        note: >-
+          **Adapt it.** `Aquest és en Pau, el meu company de feina` introduces a man, and all the
+          small words change with him.
+
+
+          **Try it.** Introduce your neighbour Anna with `la meva veïna`. Answer: `Aquesta és
+          l’Anna, la meva veïna`. Before a vowel `la` becomes `l’`.
+  - subskill_id: qualities_states
+    explanation: "Before you leave the room you look at the windows. `Estan` is are, for a state that
+      can change. The word after it says how they are and follows the noun: several windows, and
+      feminine."
+    examples:
+      - text: Les finestres estan obertes.
+        meaning: “The windows are open.” `Les finestres` is the windows. `Estan` comes from `estar`.
+          `Obertes` is open, in the form for several feminine things.
+        note: >-
+          **Adapt it.** `La finestra està oberta` speaks of one window. `Les finestres estan
+          tancades` says the opposite: closed. For a lasting quality the verb is `ser`: `La finestra
+          és gran`, it is big.
+
+
+          **Try it.** Say that the door is open with `la porta`. Answer: `La porta està oberta`. One
+          door, so `està` and `oberta`.
+  - subskill_id: location_movement
+    explanation: Somebody is looking for the pharmacy. A place that everybody knows helps, and `al
+      costat de` says that it is right beside it. For the place of a thing Catalan uses `és`, the
+      same verb as for who somebody is.
+    examples:
+      - text: La farmàcia és al costat de l’estació.
+        meaning: “The pharmacy is next to the station.” `La farmàcia` is the pharmacy, and `és` says where
+          it is. `Al costat de` means next to. `L’estació` is the station; `la` loses its vowel
+          before another one.
+        note: >-
+          **Compare.** `Vaig a l’estació` means I am going to the station, and `Soc a l’estació` I
+          am at the station. The verb tells the difference, `a` is the same.
+
+
+          **Try it.** Put the pharmacy next to the museum with `el museu`. Answer: `La farmàcia és
+          al costat del museu`. `De` and `el` become `del`.
+  - subskill_id: possession_relations
+    explanation: You need a sewing machine, and somebody in your family has one. First say who she is to
+      you, then what she has. `Té` is has, from `tenir`; the accent tells it apart from the small
+      word `te`.
+    examples:
+      - text: La meva germana té una màquina de cosir.
+        meaning: “My sister has a sewing machine.” `La meva germana` is word for word the my sister. `Una
+          màquina de cosir` is a machine for sewing; `de` leads to what it is for.
+        note: >-
+          **Compare.** `La màquina de la meva germana` is my sister’s machine: the owner comes after
+          the thing with `de`. `Les meves germanes` are several sisters.
+
+
+          **Try it.** Say that your brother has a sewing machine with `el meu germà`. Answer: `El
+          meu germà té una màquina de cosir`. `Té` stays: it is still one person.
+  - subskill_id: quantity_comparison
+    explanation: You count the chairs and then look for the one that is easy to carry. A number says how
+      many there are. `Més`, more, before a quality makes the comparison, and `que` means than.
+    examples:
+      - text: Tenim quatre cadires. Aquesta cadira és més lleugera que les altres.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Tenim` is we have. `Aquesta
+          cadira` is this chair. `Més lleugera` is word for word more light, in the form for a
+          feminine noun. `Les altres` means the others.
+        note: >-
+          **Adapt it.** `Aquest banc és més lleuger que els altres` speaks of a bench, which is
+          masculine, so three words change. Two also has two forms: `dos bancs`, but `dues cadires`.
+
+
+          **Try it.** Say that this chair is heavier than the others with `pesada`. Answer: `Aquesta
+          cadira és més pesada que les altres`. `Més` and `que` stay.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_determiners2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-cantonese-2026-12-27
+language: galician
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 有人問你點解搭巴士。`Porque` 係因為，喺你做嘅事後面引出原因。分開兩個字寫嘅 `por que` 就係問點解。
+    examples:
+      - text: Collo o autobús porque chove.
+        meaning: 意思係「我搭巴士，因為落雨」。`Collo` 係我搭，來自 `coller`；`o autobús` 係架巴士。`Porque` 引出原因。`Chove` 係落雨，唔使加主語。
+        note: |-
+          **比較。** `Por que colles o autobús?` 問點解。`Como chove, collo o autobús` 先講原因，嗰陣就用 `como`。
+
+          **試吓。** 用 `quedo na casa` 講因為落雨所以留喺屋企。答案：`Quedo na casa porque chove`。原因留喺後面。
+  - subskill_id: consequences
+    explanation: 條橋封咗，你要行另一條路。`Así que` 係所以，將發生咗嘅事同結果連埋。前面要有逗號。
+    examples:
+      - text: A ponte está pechada, así que imos por outro camiño.
+        meaning: 意思係「條橋封咗，所以我哋行另一條路」。`A ponte está pechada` 係障礙；「橋」喺加利西亞文係陰性。`Así que` 引出結果。`Imos` 係我哋去，`por
+          outro camiño` 係行另一條路。
+        note: >-
+          **比較。** `Despois imos por outro camiño` 只係講跟住做乜。`Imos por outro camiño porque a ponte está
+          pechada` 就先講結果。
+
+
+          **試吓。** 間舖閂咗，所以返屋企，用 `imos para a casa`。答案：`A tenda está pechada, así que imos para a
+          casa`。後半句回應前半句。
+  - subskill_id: conditions
+    explanation: 散步要睇天氣。`Se` 講條件，另一半講到時會點。有 `mañá` 講清楚時間，兩邊用現在式就得。
+    examples:
+      - text: Se chove mañá, adiamos o paseo.
+        meaning: 意思係「如果聽日落雨，我哋就押後散步」。`Se chove mañá` 係條件。`Adiamos` 係我哋押後，來自 `adiar`；`o paseo` 係嗰次散步。兩半中間有逗號。
+        note: |-
+          **比較。** `Chove, así que adiamos o paseo` 係已經落緊雨。後半句可以用將來式：`adiaremos o paseo`。
+
+          **試吓。** 用 `imos pasear` 講唔落雨就去散步。答案：`Se non chove mañá, imos pasear`。`Non` 放喺動詞前面。
+  - subskill_id: contrast
+    explanation: 短嗰條路聽落好，但有缺點。`Pero` 將兩樣對比，兩樣都係真。前面要有逗號。
+    examples:
+      - text: O camiño é máis curto, pero é moi empinado.
+        meaning: 意思係「條路短啲，但係好斜」。`Máis curto` 同你哋都知嘅另一條路比。`Pero` 係但係。`Moi empinado` 係好斜，冇比較。
+        note: >-
+          **比較。** `E` 只係加多個事實。`Aínda que é máis curto, o camiño é empinado` 就用「雖然」開頭。
+
+
+          **試吓。** 用 `máis longo` 同 `menos empinado` 講條路長啲但冇咁斜。答案：`O camiño é máis longo, pero é
+          menos empinado`。`Menos` 嘅用法同 `máis` 一樣。
+  - subskill_id: supporting_claims
+    explanation: 你推薦一間工作坊。先講判斷，再講你親眼見過嘅嘢。第二部分畀人理由信第一部分，但唔保證將來。
+    examples:
+      - text: "Este obradoiro é de confianza: sempre rematan o traballo a tempo."
+        meaning: 意思係「呢間工作坊信得過：佢哋次次都準時做完嘢」。`De confianza` 係信得過，唔會變形。`Sempre` 係次次。`Rematan o traballo`
+          係佢哋做完啲嘢，`a tempo` 係準時。
+        note: >-
+          **比較。** `É moi de confianza` 只係講得大聲啲。`Unha vez` 係得一次，`sempre` 係一向都係。
+
+
+          **試吓。** 用 `sempre cumpren os prazos`（一向守期限）嚟支持。答案：`Este obradoiro é de confianza: sempre
+          cumpren os prazos`。主角仍然係工作坊啲人。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - rag_gl_porque2026
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

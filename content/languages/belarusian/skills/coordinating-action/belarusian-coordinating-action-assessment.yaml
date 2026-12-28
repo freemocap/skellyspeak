@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: belarusian-skills-2026-12-27
+language: belarusian
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Можаш зачыніць акно? can ask for an action, with an
+  infinitive after можаш. Можаш зачыніш акно, meant as that request, is unsuccessful alone. Хочаш
+  пайсці з намі ў майстэрню? can invite, and давай зробім перапынак proposes a shared step. Я
+  прынясу пэндзлі для ўсіх undertakes a contribution while tasks are being divided, and заўтра будзе
+  дождж only predicts. Дзякуй, але заўтра я не змагу declines, and дзякуй alone may just
+  acknowledge. Ці можна перанесці сустрэчу на суботу? negotiates a change once another day is at
+  issue. A bare хачу states a wish and settles no joint action. Accept commands, infinitives as firm
+  instructions, and polite plural forms according to relationship and setting. A wrong case ending
+  after ў, as in ў майстэрня, leaves the invitation clear. Without context, do not turn a report
+  about the future into a promise.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+    - tsbm_be_ci2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

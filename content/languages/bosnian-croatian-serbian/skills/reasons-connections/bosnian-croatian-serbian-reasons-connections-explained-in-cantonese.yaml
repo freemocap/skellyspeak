@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 有人問你點解搭巴士，原因係天氣。`jer` 係因為，放喺你做嘅事同原因中間。佢將兩件事連起嚟，落雨就解釋咗點解搭巴士。
+    examples:
+      - text: Idem autobusom jer pada kiša.
+        meaning: 意思係「我搭巴士，因為落雨」。`Idem autobusom` 係我搭巴士去。`Jer pada kiša` 講原因，逐個字係「因為落緊雨」。`jer` 前面冇逗號。
+        note: >-
+          **比較。** `Zašto ideš autobusom?` 用另一個字問點解。回答成日由 `zato što` 開始：`Zato što pada kiša`。
+
+
+          **試吓。** 用 `ostajem kod kuće` 解釋因為落雨所以留喺屋企。答案：`Ostajem kod kuće jer pada kiša`。先講做乜，再講原因。
+  - subskill_id: consequences
+    explanation: 條橋封咗，所以有結果。`pa` 係所以，由情況帶到你點應對。第二部分係由第一部分引起，唔只係之後發生。
+    examples:
+      - text: Most je zatvoren, pa idemo drugim putem.
+        meaning: 意思係「條橋封咗，所以我哋行第二條路」。`Most je zatvoren` 講障礙。`Pa` 係所以或者然後，`idemo` 係我哋去，`drugim putem`
+          係行第二條路；詞尾表示經由。
+        note: >-
+          **比較。** `Onda idemo drugim putem` 只係話跟住行第二條路。`Idemo drugim putem jer je most zatvoren`
+          先講行動，再講原因。
+
+
+          **試吓。** 博物館閂咗，所以你哋返屋企：`muzej je zatvoren`、`idemo kući`。答案：`Muzej je zatvoren, pa idemo
+          kući`。逗號喺 `pa` 前面。
+  - subskill_id: conditions
+    explanation: 你聽日做乜要睇天氣。`ako` 係如果，講出情況，另一部分講到時點做。兩個動詞都可以用現在式，因為 `sutra` 已經講明係將來。
+    examples:
+      - text: Ako sutra pada kiša, ostajemo kod kuće.
+        meaning: 意思係「如果聽日落雨，我哋就留喺屋企」。`Pada kiša` 係落雨，`ostajemo` 係我哋留低，`kod kuće` 係喺屋企。兩部分用逗號分開。
+        note: >-
+          **比較。** `Pada kiša, pa ostajemo kod kuće` 將落雨當事實。`Ako sutra bude padala kiša` 用將來形式講同一個條件。
+
+
+          **試吓。** 用 `idemo u park` 講唔落雨就去公園。答案：`Ako sutra ne pada kiša, idemo u park`。`Ne` 緊貼喺動詞前面。
+  - subskill_id: contrast
+    explanation: 短啲嘅路線聽落容易啲，但係好斜。`ali` 係但係，將缺點同優點對住放。兩樣都係真，影響計劃嘅係第二部分。
+    examples:
+      - text: Ova ruta je kraća, ali je jako strma.
+        meaning: 意思係「呢條路線短啲，但係好斜」。`Kraća` 係短啲，來自 `kratka`（短）。`Ali` 係但係，前面有逗號，`jako strma` 係好斜。兩個描述都係講
+          `ruta`，所以都以 `-a` 收尾。
+        note: >-
+          **比較。** 用 `i` 就只係加多一點。`Kraća` 比較兩條路線，`jako strma` 就只係話呢條好斜。
+
+
+          **試吓。** 講呢條路線長啲但冇咁斜：`duža`、`manje strma`。答案：`Ova ruta je duža, ali je manje
+          strma`。而家兩個特徵都係比較。
+  - subskill_id: supporting_claims
+    explanation: 你推薦一間維修工場，再講點解信佢。先講判斷，再講你見過好多次嘅事。咁樣畀咗對方一個理由，但唔係保證。
+    examples:
+      - text: "Ova radionica je pouzdana: nikad ne kasni."
+        meaning: 意思係「呢間工場可靠：佢從來唔遲」。`Pouzdana` 係可靠，`kasniti` 係遲。`nikad`（從來）後面，動詞仍然要加 `ne`。
+        note: >-
+          **比較。** `Jako je pouzdana` 語氣強啲，但冇理由。`Nikad` 講慣常情況；`jednom`（一次）就只係講一次。
+
+
+          **試吓。** 用全部準時做好 `sve je gotovo u roku` 支持判斷。答案：`Ova radionica je pouzdana: sve je gotovo u
+          roku`。第二部分提供理由。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - gramatika_hr_conditions2026
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**喺克羅地亞。** 永遠係 `uvijek`，準時係 `na vrijeme`，之後係 `poslije`。原因行先，就用 `budući da` 開始：`Budući da pada
+      kiša, idem autobusom`。"
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**喺塞爾維亞。** 永遠係 `uvek`，準時係 `na vreme`，之後係 `posle`。原因行先，就用 `pošto` 開始：`Pošto pada kiša, idem
+      autobusom`。"
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**喺波斯尼亞和黑塞哥維那。** 永遠係 `uvijek`，準時係 `na vrijeme`，之後係 `poslije`。原因行先，就用 `pošto` 或者 `budući da`
+      開始：`Pošto pada kiša, idem autobusom`。"
+    provenance: *a1

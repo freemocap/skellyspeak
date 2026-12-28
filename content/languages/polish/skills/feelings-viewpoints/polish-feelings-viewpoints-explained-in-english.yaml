@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-english-2026-12-27
+language: polish
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: "You have seen a drawing course and would like to join. `Chcę` followed by a verb in
+      its dictionary form says what you yourself want to do. It is a wish: nobody knows yet whether
+      you have signed up."
+    examples:
+      - text: Chcę zapisać się na kurs rysunku.
+        meaning: "“I want to sign up for a drawing course.” `Chcę` is I want, and `zapisać się` is to sign
+          up; the small word `się` belongs to it. `Na kurs` means for a course, and `rysunku` says
+          of what: of drawing."
+        note: >-
+          **Compare.** `Chciałbym` (a man speaking) or `Chciałabym` (a woman speaking) makes the
+          wish softer, like “I would like”. `Zapisałam się na kurs` says that a woman has already
+          signed up; a man says `Zapisałem się`.
+
+
+          **Try it.** Say that you want to sign up for a photography course, `kurs fotografii`.
+          Answer: `Chcę zapisać się na kurs fotografii`. Only the course changes.
+  - subskill_id: preferences
+    explanation: There are two ways to get somewhere, and you like one better. `Wolę` names your choice
+      and `niż` the other possibility. Polish has one verb for going on foot, `iść`, and another for
+      going by vehicle, `jechać`.
+    examples:
+      - text: Wolę iść pieszo niż jechać autobusem.
+        meaning: "“I’d rather walk than take the bus.” `Wolę` is I prefer, and `iść pieszo` is to go on
+          foot. `Niż` means than. `Jechać autobusem` is to go by bus: the ending `-em` on `autobus`
+          does the work of “by”."
+        note: >-
+          **Compare.** `Lubię chodzić pieszo` says that you like walking in general, without a
+          second option. `Wolę herbatę niż kawę` compares two things in place of two activities.
+
+
+          **Try it.** You would rather read than watch television: `czytać`, `oglądać telewizję`.
+          Answer: `Wolę czytać niż oglądać telewizję`. Both verbs stay in their dictionary form.
+  - subskill_id: emotions
+    explanation: You have finished a project and are happy with how it turned out. `Cieszyć się` is to
+      be glad, and `z` introduces what you are glad about. The verb already contains the feeling, so
+      there is no adjective that would have to match you.
+    examples:
+      - text: Cieszę się z wyniku.
+        meaning: “I’m happy with the result.” `Cieszę się` is I am glad. `Z wyniku` is about the result;
+          `wynik` becomes `wyniku` after `z`. The word `się` is part of the verb and has no meaning
+          of its own here.
+        note: >-
+          **Compare.** `Jestem zadowolona z wyniku` means nearly the same, and a man says `Jestem
+          zadowolony`. `Jest mi smutno` says that you are sad, word for word “it is sad to me”.
+
+
+          **Try it.** Say that we are happy with the result. Answer: `Cieszymy się z wyniku`. The
+          verb ending changes to `-my`, and `się` stays.
+  - subskill_id: opinions
+    explanation: When you talk about what a project costs, you can make clear that the judgment is
+      yours. `Moim zdaniem` means in my opinion and opens the sentence. What follows is your
+      evaluation and no neutral price report.
+    examples:
+      - text: Moim zdaniem ten projekt kosztuje za dużo.
+        meaning: “In my opinion, this project costs too much.” `Moim zdaniem` is a fixed phrase with no
+          comma after it. `Ten projekt` is this project, `kosztuje` is costs, and `za dużo` is too
+          much.
+        note: >-
+          **Compare.** `Projekt kosztuje sto złotych` reports a price without judging it. `Naszym
+          zdaniem` gives our opinion, and `Twoim zdaniem?` asks for yours.
+
+
+          **Try it.** Say that this course costs too much in your opinion, with `ten kurs`. Answer:
+          `Moim zdaniem ten kurs kosztuje za dużo`. The frame stays and the subject changes.
+  - subskill_id: agreement_disagreement
+    explanation: Somebody recommends a route and you see it differently. `Zgadzam się` means I agree,
+      and `nie` in front of it turns it round. A short reason after it helps the other person
+      understand you.
+    examples:
+      - text: "Nie zgadzam się: ta trasa jest za długa."
+        meaning: "“I don’t agree: this route is too long.” `Nie zgadzam się` says that you disagree. `Ta
+          trasa` is this route and `za długa` is too long. `Długa` ends in `-a` because `trasa` is
+          feminine."
+        note: >-
+          **Compare.** `Zgadzam się z tobą` says that you agree with the other person. `Rozumiem`
+          only says that you understand, which is less than agreeing.
+
+
+          **Try it.** Disagree because the route is too steep, `stroma`. Answer: `Nie zgadzam się:
+          ta trasa jest za stroma`. The reason changes and keeps its feminine ending.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+    - wsjp_pl_wolec2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-english-2026-12-27
+language: hungarian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: If you want to go to a course, you need to know when it starts. `Hány órakor` is at
+      what time. In Hungarian the question word stands right before the verb, and nothing else is
+      needed to make the question.
+    examples:
+      - text: Hány órakor kezdődik holnap a tanfolyam?
+        meaning: “What time does the course start tomorrow?” `Hány` is how many and `órakor` is at the hour.
+          `Kezdődik` is starts, `holnap` is tomorrow and `a tanfolyam` is the course.
+        note: >-
+          **Compare.** `Hol lesz a tanfolyam?` asks where it will be. `Mikor kezdődik a tanfolyam?`
+          asks when, so a date can answer it, too.
+
+
+          **Try it.** Ask what time the meeting starts with `a megbeszélés`. Answer: `Hány órakor
+          kezdődik a megbeszélés?`. The verb stays right behind the question words.
+  - subskill_id: answering_information
+    explanation: After a question about the time, one word is a full answer. The ending `-kor` is at. It
+      is one of the few endings that look the same after every word.
+    examples:
+      - text: Kilenckor.
+        meaning: “At nine.” `Kilenc` is nine and `-kor` is at. After `Hány órakor kezdődik a tanfolyam?`
+          everybody knows what starts at nine.
+        note: >-
+          **Adapt it.** `Tízkor` is at ten. Careful with the half hour: `fél tízkor` is half past
+          nine, because Hungarian counts the half on the way to ten.
+
+
+          **Try it.** Answer the same question with one o’clock, using `egy`. Answer: `Egykor`. The
+          ending does not change.
+  - subskill_id: checking_facts
+    explanation: You think that the course starts at nine, and you want to be sure. Say it as a
+      statement and add `ugye`, right? The other person can say yes or give you the right time.
+    examples:
+      - text: A tanfolyam kilenckor kezdődik, ugye?
+        meaning: “The course starts at nine, right?” `A tanfolyam kilenckor kezdődik` is what you remember.
+          The time stands right before the verb, because it is what you are checking. `Ugye` asks
+          for a yes.
+        note: >-
+          **Compare.** `Hány órakor kezdődik a tanfolyam?` names no time and leaves everything open.
+          `Nem, tízkor` puts the guess right.
+
+
+          **Try it.** Check that the meeting starts at ten with `a megbeszélés`. Answer: `A
+          megbeszélés tízkor kezdődik, ugye?`. `Ugye` stays the same, whatever comes before it.
+  - subskill_id: useful_detail
+    explanation: Somebody who comes to a building for the first time may need more than the address. Say
+      on which side the entrance is, and name something beside it that is easy to see.
+    examples:
+      - text: A bejárat hátul van, a parkoló mellett.
+        meaning: “The entrance is at the back, next to the car park.” `A bejárat` is the entrance, and
+          `hátul van` says that it is at the back. `Mellett` is next to; it stands behind its noun,
+          where English has it in front.
+        note: >-
+          **Adapt it.** `Elöl` is at the front, and `mögött` is behind: `a parkoló mögött`. A longer
+          answer is useful when every part of it helps to find the door.
+
+
+          **Try it.** Say that the entrance is at the front, next to the station, with `az állomás`.
+          Answer: `A bejárat elöl van, az állomás mellett`. `Mellett` stays behind its noun.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a1grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

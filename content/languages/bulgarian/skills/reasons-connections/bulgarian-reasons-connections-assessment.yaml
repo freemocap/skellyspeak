@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bulgarian-skills-2026-12-27
+language: bulgarian
+skill_id: reasons_connections
+guidance: Assess reasons, consequences, contingencies, contrast and grounds for a claim. Взимам
+  автобуса, защото вали states a reason, and защото alone copied from a list states none. Защо asks
+  and защото answers, so защо вали after a statement is an unsuccessful reason. Мостът е затворен,
+  затова минаваме по друг път presents a consequence, where после would only give the order. Ако
+  утре вали, ще отложим разходката sets an open condition with a present verb after ако and ще in
+  the result. Ако ще вали is heard in speech and is not the pattern taught here. Когато can stand
+  for a repeated condition. Пътят е кратък, но стръмен opposes two properties. Работилницата е
+  надеждна, винаги предават навреме links a judgment to experience and proves nothing beyond it.
+  After Защо взимаш автобуса?, Вали gives the reason without a connector. Дали and ако differ,
+  whether and if. A connector between unrelated statements is no logical connection.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_nyama2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

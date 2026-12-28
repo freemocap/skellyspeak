@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-english-2026-12-27
+language: dutch
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A wheel needs repair, and someone wants to know whether you have the skill to do it.
+      `Kunnen` means can and covers both a skill you have learned and what is possible today. The
+      second verb waits at the end.
+    examples:
+      - text: Ik kan een wiel repareren.
+        meaning: “I can repair a wheel.” `Ik kan` is the speaker’s form of `kunnen`. `Een wiel` is a wheel,
+          and `repareren` names the skill. The object stands between the two verbs.
+        note: >-
+          **Compare.** `Ik weet hoe je een wiel repareert` stresses the knowledge: I know how to
+          repair a wheel. `Ik kan geen wiel repareren` denies the skill, with `geen` for not a.
+
+
+          **Try it.** Say she can repair a wheel. Answer: `Ze kan een wiel repareren`. `Kan` is the
+          same for I and she; only the person changes.
+  - subskill_id: permission
+    explanation: Before leaving a bag in someone else’s space, you may need their permission. `Mogen` is
+      the verb for what is allowed, so a question with `mag ik` asks for permission and cannot be
+      mistaken for a question about ability.
+    examples:
+      - text: Mag ik mijn tas hier laten?
+        meaning: “May I leave my bag here?” `Mag ik` asks whether you are allowed to; `mijn tas` names the
+          bag, `hier` this place, and `laten` means leave. Asked of the person responsible for the
+          space, it seeks permission.
+        note: >-
+          **Compare.** `Kan ik mijn tas hier laten?` asks more whether it is practical. `Ja, dat
+          mag` gives permission, and `nee, dat mag niet` refuses it.
+
+
+          **Try it.** Ask permission to leave your coat here with `mijn jas`. Answer: `Mag ik mijn
+          jas hier laten?`. Replace the object and keep `mag ik`.
+  - subskill_id: obligation
+    explanation: At an event entrance, checking tickets may be a requirement for everyone in your group.
+      `Moeten` says that something is necessary. When it is not necessary, Dutch changes the verb
+      and says `niet hoeven te`.
+    examples:
+      - text: We moeten onze kaartjes laten zien bij de ingang.
+        meaning: “We have to show our tickets at the entrance.” `We moeten` states the requirement. `Onze
+          kaartjes` are our tickets, `laten zien` means show, literally let see, and `bij de ingang`
+          gives the place.
+        note: >-
+          **Compare.** `We hoeven onze kaartjes niet te laten zien` says that it is not necessary.
+          `Je mag hier niet parkeren` says that something is forbidden. The two are different
+          things.
+
+
+          **Try it.** Say we have to show our passport with `ons paspoort`. Answer: `We moeten ons
+          paspoort laten zien`. `Paspoort` is a `het` word, so `onze` becomes `ons`.
+  - subskill_id: possibility
+    explanation: When deciding whether to visit a shop, you may think it could still be open without
+      knowing for sure. `Misschien` marks the statement as a possibility. At the beginning of the
+      sentence it pulls the verb forward, before the subject.
+    examples:
+      - text: Misschien is de winkel nog open.
+        meaning: “Perhaps the shop is still open.” `Misschien` expresses uncertainty; `is` follows at once,
+          then `de winkel`. `Nog` means still, and `open` describes the state.
+        note: >-
+          **Compare.** `De winkel is nog open` is an assertion rather than a guess. `De winkel is al
+          dicht` means it is already closed, with `al` for already.
+
+
+          **Try it.** Say perhaps the pharmacy is still open with `de apotheek`. Answer: `Misschien
+          is de apotheek nog open`. Replace the place and keep the verb in second position.
+  - subskill_id: certainty
+    explanation: Sometimes you lack the information to confirm whether a shop is open. `Ik weet niet of`
+      introduces the open question. After `of` the verb goes to the end, which is how Dutch marks a
+      clause that depends on another.
+    examples:
+      - text: Ik weet niet of de winkel open is.
+        meaning: “I do not know whether the shop is open.” `Ik weet niet` means I do not know. `Of` is
+          whether, `de winkel` the shop, and `is` comes last.
+        note: >-
+          **Compare.** `Als de winkel open is, gaan we naar binnen` is a condition: if the shop is
+          open, we go in. `Ik weet dat de winkel open is` claims knowledge, with `dat` for that.
+
+
+          **Try it.** Say you do not know whether the course starts at nine. Answer: `Ik weet niet
+          of de cursus om negen uur begint`. The verb `begint` moves to the end.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - taaladvies_nl_hoeven_moeten2026
+    - onzetaal_nl_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

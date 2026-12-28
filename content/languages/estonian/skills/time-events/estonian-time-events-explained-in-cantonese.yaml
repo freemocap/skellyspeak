@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-cantonese-2026-12-27
+language: estonian
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 有人問你做緊乜。愛沙尼亞文嘅現在式包埋「做」同「做緊」。`Praegu`，依家，指出係呢一刻；工具用嘅形式就話你仲做緊。
+    examples:
+      - text: Ma panen praegu tööriistu ära.
+        meaning: 意思係「我依家執緊工具」。`Ma panen ära` 係我執好，`ära` 擺喺句尾。`Praegu` 係就係依家。`Tööriistu` 係工具，用仲未完成嘅形式。
+        note: |-
+          **比較。** `Igal õhtul panen tööriistad ära` 講每晚都做。`Tööriistad` 係全部工具，所以每次都執得晒。
+
+          **試吓。** 講我哋依家執緊工具。答案：`Me paneme praegu tööriistu ära`。`Ma panen` 變成 `me paneme`。
+  - subskill_id: past_events
+    explanation: 買完畫班用品，可以講買咗乜。簡單過去式多數喺人稱詞尾前面有個 `-s-`：`ostan` 係我買，`ostsin` 係我買咗。
+    examples:
+      - text: Ma ostsin eile kaks pintslit.
+        meaning: 意思係「尋日我買咗兩支畫筆」。`Ma ostsin` 係我買咗，`eile` 係尋日。`Kaks pintslit` 係兩支畫筆：數字後面嘅名詞用單數，呢度加 `-t`。
+        note: >-
+          **改一改。** `Me ostsime eile kaks pintslit` 講我哋。`Ma olen ostnud kaks pintslit`
+          係我已經買咗：講你依家有，冇講幾時買。
+
+
+          **試吓。** 用 `ühe pintsli` 講尋日買咗一支畫筆。答案：`Ma ostsin eile ühe pintsli`。講完整一支畫筆，兩個字都會變。
+  - subskill_id: future_events
+    explanation: 時間表會講仲未發生嘅事。愛沙尼亞文冇將來式。用現在式，加 `homme`，聽日，呢類字就夠。
+    examples:
+      - text: Kursus algab homme kell üheksa.
+        meaning: 意思係「個課程聽日九點開始」。`Kursus algab` 係課程開始。`Homme` 係聽日，`kell üheksa` 係九點。
+        note: >-
+          **比較。** `Kursus algas eile kell üheksa` 講尋日；睇動詞同日子就知。`Homme olen ma kodus`
+          係聽日我會喺屋企，一樣用現在式，動詞排第二。
+
+
+          **試吓。** 用 `kümme` 講課程聽日十點開始。答案：`Kursus algab homme kell kümme`。保留現在式。
+  - subskill_id: duration_frequency
+    explanation: 你喺度做咗幾耐？如果仲做緊，`olen töötanud`，我做咗，就包埋到依家嘅時間。時間長度直接講，唔使加其他字。
+    examples:
+      - text: Ma olen siin töötanud kuus kuud.
+        meaning: 意思係「我喺呢度做咗六個月，依家仲做緊」。`Ma olen töötanud` 係我做咗，中間夾住 `siin`，呢度。`Kuus kuud` 係六個月，數字後面嘅名詞用單數。
+        note: |-
+          **比較。** `Ma töötasin siin kuus kuud` 係已經完咗：我喺度做過六個月。`Ma töötan siin igal reedel` 講幾密：逢星期五。
+
+          **試吓。** 用 `kaks` 講你兩個月前開始，依家仲喺度做。答案：`Ma olen siin töötanud kaks kuud`。只換數字。
+  - subskill_id: event_sequence
+    explanation: 擺枱有先後次序。`Kõigepealt` 係首先，`siis` 係跟住。兩個字後面都緊接動詞，動詞尾嘅 `-me` 係我哋。
+    examples:
+      - text: Kõigepealt pühime laua puhtaks, siis toome taldrikud.
+        meaning: 意思係「我哋先抹枱，跟住攞碟嚟」。`Pühime puhtaks` 係我哋抹乾淨，`laua` 係張枱，由 `laud` 變出嚟。`Toome` 係我哋攞嚟，`taldrikud`
+          係啲碟，`-d` 表示多過一隻。
+        note: >-
+          **比較。** `Kõigepealt toome taldrikud, siis pühime laua puhtaks` 將次序倒轉。`Seepärast`
+          係所以；`siis` 只講跟住係乜。
+
+
+          **試吓。** 抹完枱，用 `klaasid` 講攞杯嚟。答案：`Kõigepealt pühime laua puhtaks, siis toome
+          klaasid`。只換最尾嗰樣嘢。
+  - subskill_id: event_phase
+    explanation: 道門油好未，定係仲油緊？愛沙尼亞文睇「門」嘅形式就知，細細個字 `ära` 仲可以講明完成。`Ukse` 係成道門，工作完成；`ust` 就係未完。
+    examples:
+      - text: Ma värvisin ukse ära.
+        meaning: 意思係「我油好道門喇」。`Ma värvisin` 係我油咗。`Ukse` 係成道門，`ära` 表示冇嘢剩低要做。
+        note: |-
+          **比較。** `Ma värvisin ust` 只話你有油過道門，冇講油完未。`Ma olen valmis` 係我搞掂喇。
+
+          **試吓。** 用 `akna`（由 `aken` 變出嚟）講你油好隻窗。答案：`Ma värvisin akna ära`。`Ära` 保持喺句尾。
+      - text: Ma värvin veel ust.
+        meaning: 意思係「我仲油緊道門」。`Ma värvin` 係我油，`veel` 係仲。`Ust` 係道門，用仲進行緊嘅形式。冇 `ära`，因為仲未完成。
+        note: |-
+          **改一改。** `Me värvime veel ust` 講我哋；只係開頭變咗。
+
+          **試吓。** 講佢仲油緊道門。答案：`Ta värvib veel ust`。道門都係 `ust`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_object2026
+    - eki_et_tables2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

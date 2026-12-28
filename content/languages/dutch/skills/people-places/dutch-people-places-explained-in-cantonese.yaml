@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-cantonese-2026-12-27
+language: dutch
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹同事，可以講佢係邊個，同你有咩關係。荷蘭文介紹女人、男人或者物件，都係用 `dit is`。`mijn` 亦唔會變。
+    examples:
+      - text: Dit is mijn collega Sara.
+        meaning: 意思係「呢位係我同事 Sara」。`Dit is` 用嚟介紹，`mijn collega Sara` 講關係同名。`Collega` 男女都用得。
+        note: |-
+          **改一改。** `Dit zijn mijn collega’s` 介紹幾位同事：`dit` 唔變，動詞變複數，`collega` 嘅複數要寫撇號。
+
+          **試吓。** 用 `buurvrouw`（女鄰居）介紹隔籬屋嘅 Anna。答案：`Dit is mijn buurvrouw Anna`。換關係同名。
+  - subskill_id: qualities_states
+    explanation: 出門口之前，可能要知啲窗開唔開住。英文講 is，荷蘭文好多時講嘢點樣「企」住或者「瞓」住：門窗係 `staan` 開住。動詞後面嘅形容詞唔加字尾。
+    examples:
+      - text: De ramen staan open.
+        meaning: 意思係「啲窗開住」。`De ramen` 係 `het raam` 嘅複數：所有複數都用 `de`。`Staan` 本身解企，喺呢度等於「係」；`open` 講狀態。
+        note: >-
+          **比較。** `De ramen zijn dicht` 講相反嘅狀態，用返 `zijn`。喺名詞前面，形容詞多數加 `-e`：`een grote deur`。`een`
+          後面嘅 `het` 類名詞就唔加：`een groot raam`。
+
+
+          **試吓。** 用 `de deur` 講道門開住。答案：`De deur staat open`。用單數 `staat`。
+  - subskill_id: location_movement
+    explanation: 搵藥房要有個搵得到嘅地標。地方短語可以話藥房喺車站隔籬。荷蘭文用 `naast` 講隔籬，去一個地方就用 `naar`。
+    examples:
+      - text: De apotheek is naast het station.
+        meaning: 意思係「藥房喺車站隔籬」。`De apotheek` 係要搵嘅地方，`is` 引出位置，`naast het station` 提供地標。`Station` 係 `het` 類名詞。
+        note: |-
+          **比較。** `Ik ga naar het station` 講去車站。`Naast` 同 `naar` 個樣好似，但淨係 `naar` 講去一個地方。
+
+          **試吓。** 用 `het museum` 講藥房喺博物館隔籬。答案：`De apotheek is naast het museum`。保留 `naast`，換地標。
+  - subskill_id: possession_relations
+    explanation: 想借嘢，講出邊個有就幫到手。呢句先講家人，再講佢有乜。`mijn`、`jouw` 同 `haar` 喺乜嘢名詞前面都一樣，淨係 `ons` 會變做 `onze`。
+    examples:
+      - text: Mijn zus heeft een naaimachine.
+        meaning: 意思係「我家姐或者妹妹有部衣車」。`Mijn zus` 係我嘅姊妹。`Heeft` 係有，`een naaimachine` 係一個長字：`naaien`（車衫）加
+          `machine`。
+        note: |-
+          **比較。** `De naaimachine van mijn zus` 係我姊妹嘅衣車，`van` 即係「嘅」。人名後面可以加 s：`Sara’s naaimachine`。
+
+          **試吓。** 用 `mijn broer` 講你兄弟有部衣車。答案：`Mijn broer heeft een naaimachine`。換咗人，`heeft` 仍然係講一個人。
+  - subskill_id: quantity_comparison
+    explanation: 揀傢俬，可能要數有幾多件，再比較輕重。數字講數量。形容詞加 `-er` 就係比較，`dan` 引出同乜嘢比。
+    examples:
+      - text: We hebben vier stoelen. Deze stoel is lichter dan de andere.
+        meaning: 意思係「我哋有四張凳。呢張輕過其他」。`Vier stoelen` 講數量，`stoelen` 係 `stoel` 嘅複數。`Lichter` 係輕加 `-er`，`dan de
+          andere` 係比其他。
+        note: >-
+          **改一改。** `Deze tafel is zwaarder` 講呢張枱重啲：以 r 結尾嘅字加 `-der`。`Het lichtst` 係最輕。
+
+
+          **試吓。** 用 `goedkoop` 講呢張凳平過其他。答案：`Deze stoel is goedkoper dan de andere`。少咗一個
+          o，因為個音節而家以元音結尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching in Cantonese with original examples and practice, informed by
+    the cited sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_adjective_e2026
+    - onzetaal_nl_movement_auxiliary2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-english-2026-12-27
+language: polish
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Somebody asks why you are taking the bus, and the weather is the reason. `Bo`, because,
+      follows what you do and introduces the reason. It is the everyday word; `ponieważ` means the
+      same and sounds more formal.
+    examples:
+      - text: Jadę autobusem, bo pada.
+        meaning: "“I’m taking the bus because it’s raining.” `Jadę autobusem` is I am going by bus. `Bo
+          pada` gives the reason: `pada` alone means that it is raining, without a word for “it”. A
+          comma stands before `bo`."
+        note: >-
+          **Compare.** `Dlaczego jedziesz autobusem?` asks why, with a word of its own. The answer
+          can begin with `bo` right away: `Bo pada`.
+
+
+          **Try it.** Explain that you are staying at home because it is raining, with `zostaję w
+          domu`. Answer: `Zostaję w domu, bo pada`. First what you do, then the reason.
+  - subskill_id: consequences
+    explanation: The bridge is closed, and that has a consequence. `Więc`, so, leads from the situation
+      to what you do about it. The second part follows from the first and does not only come after
+      it.
+    examples:
+      - text: Most jest zamknięty, więc zmieniamy trasę.
+        meaning: “The bridge is closed, so we’re changing our route.” `Most jest zamknięty` names the
+          obstacle. `Więc` is so, and `zmieniamy trasę` is we are changing the route; the ending
+          `-my` says we.
+        note: >-
+          **Compare.** `Potem zmieniamy trasę` only says that it happens later. `Zmieniamy trasę, bo
+          most jest zamknięty` begins with the action and gives the cause after it.
+
+
+          **Try it.** The shop is closed and so you are going home: `sklep jest zamknięty`, `wracamy
+          do domu`. Answer: `Sklep jest zamknięty, więc wracamy do domu`. The comma stands before
+          `więc`.
+  - subskill_id: conditions
+    explanation: The walk depends on tomorrow’s weather. `Jeśli`, if, names the case, and the other part
+      says what you will do then. Polish uses the future in both parts, also after `jeśli`.
+    examples:
+      - text: Jeśli jutro będzie padać, przełożymy spacer.
+        meaning: “If it rains tomorrow, we’ll put off the walk.” `Będzie padać` is it will rain, and
+          `przełożymy` is we will move to another time. `Spacer` is the walk. A comma separates the
+          two parts.
+        note: >-
+          **Compare.** `Pada, więc przekładamy spacer` treats the rain as a fact. `Jeżeli` means the
+          same as `jeśli`.
+
+
+          **Try it.** You will go for a walk if it does not rain, with `pójdziemy na spacer`.
+          Answer: `Jeśli jutro nie będzie padać, pójdziemy na spacer`. `Nie` stands before `będzie`.
+  - subskill_id: contrast
+    explanation: The shorter route sounds easier, but it is steep. `Ale`, but, sets a drawback against
+      an advantage. Both are true, and the second part is the one that counts for the plan.
+    examples:
+      - text: Ta trasa jest krótsza, ale bardzo stroma.
+        meaning: “This route is shorter, but very steep.” `Krótsza` is shorter, from `krótka`, short. `Ale`
+          is but, with a comma before it, and `bardzo stroma` is very steep. Both descriptions
+          belong to `trasa` and end in `-a`.
+        note: >-
+          **Compare.** `I` would only add the second point. `Krótsza` compares two routes, while
+          `bardzo stroma` says that this one is steep to a high degree.
+
+
+          **Try it.** Say that this route is longer but less steep: `dłuższa`, `mniej stroma`.
+          Answer: `Ta trasa jest dłuższa, ale mniej stroma`. Now both qualities compare.
+  - subskill_id: supporting_claims
+    explanation: You recommend a repair workshop and say why you trust it. First comes the judgment,
+      then something you have seen again and again. That gives the other person a reason, and no
+      guarantee.
+    examples:
+      - text: "Ten warsztat jest solidny: zawsze kończy naprawy na czas."
+        meaning: "“This workshop is reliable: it always finishes repairs on time.” `Solidny` is reliable,
+          said of a business or a person. `Zawsze kończy naprawy` is it always finishes repairs, and
+          `na czas` is on time."
+        note: >-
+          **Compare.** `Jest bardzo solidny` is stronger but gives no reason. `Zawsze` claims a
+          pattern; `raz`, once, would tell of a single time.
+
+
+          **Try it.** Support the judgment with keeping deadlines, `zawsze dotrzymuje terminów`.
+          Answer: `Ten warsztat jest solidny: zawsze dotrzymuje terminów`. The second part carries
+          the reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+    - pwn_pl_commas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

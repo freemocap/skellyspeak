@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-cantonese-2026-12-27
+language: bulgarian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嗰陣，講出嚟再加一句再見。`До утре` 係聽日見，亦都話畀對方知你哋會再見面。
+    examples:
+      - text: Трябва да тръгвам. До утре!
+        meaning: 意思係「我要走喇。聽日見！」`Трябва да тръгвам` 係我要起行。`До утре` 係第二日會再見嘅人之間常講嘅再見。
+        note: |-
+          **比較。** `До скоро!` 係遲啲見，冇講邊日。`Здравей` 只用嚟開始傾偈，`чао` 只用嚟結束。
+
+          **試吓。** 唔講日子咁道別。一個答案：`Трябва да тръгвам. До скоро!`。原因唔變，換道別。
+  - subskill_id: acknowledging
+    explanation: 聽完解釋，可以話畀對方知你明喇。`Разбрах` 係我明咗，冇話你同意。最好講出聲，因為好多保加利亞人點頭係話唔係，擰頭先至係話係。
+    examples:
+      - text: Сега разбрах разликата.
+        meaning: 意思係「依家我明白個分別喇」。`Сега` 係依家。`Разбрах` 係講完成咗嘅事嘅過去式，因為已經明咗。`Разликата` 係個分別。
+        note: |-
+          **比較。** `Съгласна съм` 係女人講我同意。`Не разбрах` 話你唔明，對方可以再解釋。
+
+          **試吓。** 用 `обяснението` 講你依家明白個解釋。答案：`Сега разбрах обяснението`。只換你明白咗嘅嘢。
+  - subskill_id: clarification
+    explanation: 鄰居話個安排係暫時，你唔肯定佢咩意思。重複嗰個字，問佢想講乜。咁樣比叫佢全部再講一次清楚。
+    examples:
+      - text: Какво имаш предвид, като казваш „временно“?
+        meaning: 意思係「你話暫時，即係點？」`Какво имаш предвид` 係你心裡面指乜。`Като казваш` 係你講嗰陣。`Временно` 係暫時，用保加利亞文嘅引號。
+        note: >-
+          **比較。** `Можеш ли да повториш?` 請人再講一次。`Какво имате предвид, като казвате „временно“?`
+          係同一個問題，但用有禮貌嘅稱呼。
+
+
+          **試吓。** 問 `по желание`，即係自由選擇。答案：`Какво имаш предвид, като казваш „по желание“?`。只換引號入面嘅字。
+  - subskill_id: rephrasing
+    explanation: 頭先解釋點樣訂位，聽唔明。`С други думи` 係換句話講，話畀人知你會再講一次。後面係同一個意思，講短啲，步驟排好次序。
+    examples:
+      - text: С други думи, трябва да потвърдим, преди да резервираме.
+        meaning: 意思係「換句話講，我哋要確認咗先可以訂」。`Трябва да потвърдим` 係我哋要確認。`Преди да резервираме` 係訂之前。`Трябва`
+          永遠唔變，`да` 後面嘅動詞顯示係講我哋。
+        note: |-
+          **比較。** `Първо резервираме, после потвърждаваме` 將步驟掉轉。好嘅重述會保留原本嘅意思。
+
+          **試吓。** 用 `платим` 講要先畀錢。答案：`С други думи, трябва да платим, преди да резервираме`。句型唔變。
+  - subskill_id: correcting_misunderstanding
+    explanation: 朋友以為係停車場，但係你指嘅係個院。`Имах предвид` 係我頭先指，回頭講你之前嘅意思。先講啱嘅地方，再喺 `а не` 後面講錯嘅。
+    examples:
+      - text: Имах предвид двора, а не паркинга.
+        meaning: 意思係「我指嘅係個院，唔係停車場」。`Имах предвид` 係我頭先指。`Двора` 係個院，`паркинга` 係個停車場。兩個都唔係主語，所以用短冠詞 `-а`。`А
+          не` 係而唔係。
+        note: |-
+          **比較。** `Имам предвид двора` 講你依家指乜。淨係講 `не`，否定咗錯嘅地方，但冇講啱嘅係邊度。
+
+          **試吓。** 你指花園，用 `градината`，朋友以為係個院。答案：`Имах предвид градината, а не двора`。啱嘅地方行先。
+  - subskill_id: turns_topics
+    explanation: 大家討論緊，你想講吓價錢。`Може ли да` 客氣咁請人畀你講。講出主題，其他人就知道你想傾乜。
+    examples:
+      - text: Може ли да добавя нещо за цената?
+        meaning: 意思係「我可唔可以補充一點關於價錢嘅嘢？」`Може ли да добавя` 係我可唔可以補充。`Нещо` 係一啲嘢，`за цената` 係關於價錢。
+        note: |-
+          **改一改。** `Може ли да добавя нещо за програмата?` 轉去講流程。呢個問題只係請人畀你講，你嘅意見之後先講。
+
+          **試吓。** 用 `курса` 問可唔可以補充課程嘅嘢。答案：`Може ли да добавя нещо за курса?`。`за` 後面嘅陽性詞用短冠詞。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_polite2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

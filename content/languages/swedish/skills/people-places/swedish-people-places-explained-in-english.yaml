@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-english-2026-12-27
+language: swedish
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: When introducing a colleague, you can identify the person and explain your connection
+      to them. Swedish says `det här är` for this, whoever or whatever is introduced. `Min` agrees
+      with the word that follows it, not with the speaker.
+    examples:
+      - text: Det här är min kollega Sara.
+        meaning: “This is my colleague Sara.” `Det här är` introduces her, and `min kollega Sara` gives the
+          relationship and the name. `Kollega` can refer to a woman or a man.
+        note: >-
+          **Adapt it.** `Det här är mina kollegor` introduces several colleagues: `min` becomes
+          `mina`, and `är` stays. Before an `ett` word it is `mitt`: `mitt hus`, my house.
+
+
+          **Try it.** Introduce your neighbour Anna with `granne`. Answer: `Det här är min granne
+          Anna`. Replace the relationship and the name.
+  - subskill_id: qualities_states
+    explanation: "Before leaving a room, it may matter whether the windows are open. The describing word
+      after `är` agrees with the thing: no ending for an `en` word, `-t` for an `ett` word and `-a`
+      for several things."
+    examples:
+      - text: Fönstren är öppna.
+        meaning: “The windows are open.” `Fönstren` is the plural the windows. `Är` is the same for one and
+          for many. `Öppna` ends in `-a` because there are several windows.
+        note: >-
+          **Compare.** `Fönstret är öppet` is one window, an `ett` word. `Dörren är öppen` is one
+          door, an `en` word. `Fönstren är stängda` describes the opposite state.
+
+
+          **Try it.** Say the doors are open with `dörrarna`. Answer: `Dörrarna är öppna`. Several
+          things, so the ending is `-a`.
+  - subskill_id: location_movement
+    explanation: Someone looking for a pharmacy needs a landmark they can find. Swedish says that
+      buildings and places `ligger`, lie, somewhere. `Bredvid` puts the pharmacy next to the
+      station.
+    examples:
+      - text: Apoteket ligger bredvid stationen.
+        meaning: “The pharmacy is next to the station.” `Apoteket` is the place to find; `ligger` locates
+          it, where English says is. `Bredvid stationen` gives the landmark.
+        note: >-
+          **Compare.** `Jag går till stationen` describes walking to the station, with `till` for
+          to. `Jag är på stationen` says that you are there.
+
+
+          **Try it.** Locate the pharmacy next to the museum with `museet`. Answer: `Apoteket ligger
+          bredvid museet`. Keep `bredvid` and replace the landmark.
+  - subskill_id: possession_relations
+    explanation: "If you want to borrow equipment, naming the person who has it can help. This sentence
+      first names a family relationship, then says what the sister owns. `Har` is the same for every
+      person: I have, you have, she has."
+    examples:
+      - text: Min syster har en symaskin.
+        meaning: "“My sister has a sewing machine.” `Min syster` identifies the speaker’s sister. `Har`
+          means has, and `en symaskin` is one word: `sy`, sew, and `maskin`, machine."
+        note: >-
+          **Compare.** `Min systers symaskin` means my sister’s sewing machine. The owner takes an s
+          without an apostrophe, and the thing owned has no ending for the.
+
+
+          **Try it.** Say your brother has a sewing machine with `min bror`. Answer: `Min bror har
+          en symaskin`. The owner changes and everything else stays.
+  - subskill_id: quantity_comparison
+    explanation: Choosing furniture may involve both counting what is available and comparing its
+      weight. A number gives the quantity. The ending `-are` on the describing word compares, and
+      `än` introduces what you compare with.
+    examples:
+      - text: Vi har fyra stolar. Den här stolen är lättare än de andra.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Fyra stolar` gives the
+          count. `Den här stolen` is this chair, with `den här` in front and the ending `-en` as
+          well. `Lättare` is lighter, and `än de andra` than the others.
+        note: >-
+          **Compare.** `Den stora stolen` is the big chair: once a describing word comes in, the is
+          said twice, in front and at the end. `Lättast` is the lightest of all.
+
+
+          **Try it.** Say this chair is cheaper than the others with `billig`. Answer: `Den här
+          stolen är billigare än de andra`. Add `-are` and keep `än`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_en_ett2026
+    - isof_sv_double_definite2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

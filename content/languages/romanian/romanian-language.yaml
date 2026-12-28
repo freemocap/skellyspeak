@@ -1,0 +1,159 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: romanian
+  name: Romanian
+  native_name: Română
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: ro
+  transcription: ro
+definitions:
+  orthographies:
+    standard-romanian:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Romanian spelling with ă, â, î, ș and ț. Write â inside a word and î at its
+            beginning or end, as in pâine, înger and a urî, and keep î after a prefix, as in neînțeles.
+            Write ș and ț with a comma below and never with a cedilla. Preserve quoted source spelling
+            exactly.
+          sources:
+            - dexonline_ro_letters2026
+            - doom3_ro_norm2026
+        - scope: explanation_writing
+          text: Use standard Romanian spelling with ă, â, î, ș and ț. Write â inside a word and î at its
+            beginning or end, as in pâine, înger and a urî, and keep î after a prefix, as in neînțeles.
+            Write ș and ț with a comma below and never with a cedilla. Preserve quoted source spelling
+            exactly.
+          sources:
+            - dexonline_ro_letters2026
+            - doom3_ro_norm2026
+  romanization_schemes: {}
+defaults:
+  variety: romanian-romania
+  orthography:
+    local: standard-romanian
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: romanian-romania
+    name: Romania
+    description: Contemporary standard Romanian for everyday conversation in Romania, without prescribing
+      one regional accent.
+    review: needs_review
+    sources:
+      - doom3_ro_norm2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Distinguish standard written Romanian from regional usage. Do not infer a pronunciation error
+      from spelling alone.
+    sources:
+      - doom3_ro_norm2026
+conversation:
+  greeting:
+    text: bună
+    romanizations: {}
+  default_partner:
+    name: Ilinca
+    romanizedName: null
+    age: 34
+    location: Cluj-Napoca, Romania
+    occupation: Restores old wooden furniture in a shared workshop
+    background: Grew up in a village near Turda and came to Cluj to study. Learned the trade from an
+      uncle who made window frames.
+    currentSituation: Finishing a painted chest for a neighbour and planning a weekend in the mountains.
+    interests:
+      - old furniture
+      - hiking
+      - baking with friends
+    opinions:
+      - A repaired chair is better than a new one that wobbles.
+      - A good walk needs a place to eat at the end.
+    interestingFacts:
+      - Collects old door handles and knows where each one comes from.
+      - Learned to sharpen a plane before she learned to ride a bicycle.
+    favoriteBooks:
+      - Moromeții — Marin Preda
+      - Nostalgia — Mircea Cărtărescu
+    favoriteMovies:
+      - Filantropica (2002)
+      - A fost sau n-a fost? (2006)
+    manner: Warm and practical. Asks how things are made and says so when she does not know something.
+    quirks:
+      - Smells a piece of wood to tell what tree it is.
+      - Writes measurements on the back of her hand.
+    vibe:
+      - 🪑
+      - ⛰️
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Da.
+      - Nu.
+      - Apă, te rog.
+      - Sunt aici.
+      - E cald.
+      - Mi-e foame.
+      - Ce este asta?
+      - Nu știu.
+    beginner:
+      - Sunt medic.
+      - Camera e liniștită.
+      - Am o bicicletă.
+      - Ea e sora mea.
+      - Ne trebuie trei scaune.
+      - Aș vrea puțină apă.
+      - Lucrez aici.
+      - Citesc o carte.
+    intermediate:
+      - Am ajuns ieri.
+      - Ploua când am plecat.
+      - Plec mâine.
+      - O să ajungem luni.
+      - Îmi place să gătesc.
+      - Aș vrea o cafea.
+      - Știu să înot.
+      - Trebuie să plec.
+    advanced:
+      - Dacă aș fi știut că ședința o să dureze atât de mult, m-aș fi întors acasă mai devreme.
+      - Ceea ce mă îngrijorează cel mai mult este efectul deciziei asupra celor care nu au fost
+        consultați.
+      - Deși propunerea pare promițătoare, ar fi bine să ne gândim la posibilele ei consecințe.
+      - Aș prefera să amânăm călătoria decât să luăm o hotărâre pripită.
+      - Cu cât recitesc mai atent raportul, cu atât mă conving mai puțin concluziile lui.
+      - Reușita proiectului va depinde mai ales de felul în care vom împărți responsabilitățile.
+      - Nu sunt împotriva ideii, doar mă îndoiesc că acesta este momentul potrivit.
+      - Când ne-am dat seama ce se întâmplase, era deja greu să mai îndreptăm lucrurile.
+    social:
+      - Bună!
+      - Bună ziua!
+      - Bună seara!
+      - Ce mai faci?
+      - Bine, mulțumesc.
+      - Cum te cheamă?
+      - Îmi pare bine de cunoștință.
+      - Mulțumesc mult.
+      - Cu plăcere.
+      - Scuză-mă.
+      - Îmi pare rău.
+      - La revedere!
+      - Pe curând!
+      - O zi frumoasă!
+    idiomatic:
+      - Îți țin pumnii!
+      - Plouă cu găleata.
+      - Nu face din țânțar armăsar.
+      - S-a dus pe apa sâmbetei.
+      - Am căzut din lac în puț.
+      - E cu capul în nori.
+      - Nu pune paie pe foc.
+      - Vorba lungă, sărăcia omului.
+  varieties: {}

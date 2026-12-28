@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: norwegian-skills-2026-12-27
+language: norwegian
+skill_id: information_exchange
+guidance: "Assess information questions, relevant answers, checking a proposition and helpful
+  precision. Når begynner kurset? asks for an unknown time; kurset begynner klokka ni, ikke sant?
+  checks a proposed time. Norwegian questions need no English-style do auxiliary: the verb comes
+  before the subject. In an ordinary exchange, kan du lukke vinduet? primarily requests action
+  rather than missing information. A copied når with no intelligible information need is absent.
+  Klokka ni after a question about the start time can answer contextually without a full clause.
+  Short answers need their actual question: do not infer a time or place from an isolated ja.
+  Inngangen er på baksiden, ved siden av parkeringsplassen supplies useful detail when someone needs
+  the entrance; verbosity alone is not precision. Hva betyr midlertidig? can repair understanding of
+  the partner's word rather than check a fact. Halv ti is half past nine, so a time that is an hour
+  off may be a language problem and not a wrong fact. Ikke sant alone agrees and does not ask. A
+  confirmation question is direct when it clearly presents the proposition being checked; question
+  punctuation alone does not establish the intended function."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Norwegian, with original examples, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+    - ntnu_no_nouns2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

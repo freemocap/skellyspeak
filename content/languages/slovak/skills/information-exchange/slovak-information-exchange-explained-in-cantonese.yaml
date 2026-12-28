@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-cantonese-2026-12-27
+language: slovak
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 你想參加課程，要知道幾點開始。`o koľkej` 問喺幾點，`hodina`（鐘點）唔使講出嚟。講出日子同活動，對方先知道你問邊個開始時間。
+    examples:
+      - text: O koľkej zajtra začína kurz?
+        meaning: 意思係「聽日個課程幾點開始？」`O koľkej` 係幾點，`zajtra` 係聽日，`začína` 係開始。`Kurz`
+          放最後，因為問嘅就係佢。斯洛伐克文唔使加另一個動詞先問到。
+        note: >-
+          **比較。** `Kde začína kurz?` 問喺邊度，`Kedy začína kurz?` 問幾時，用日期答都得。
+
+
+          **試吓。** 用 `schôdza` 問會議幾點開始。答案：`O koľkej začína schôdza?`。問法保留，換活動。
+  - subskill_id: answering_information
+    explanation: 人哋問時間，答時間就夠。問題已經講咗乜嘢開始、喺邊一日。講正點時，斯洛伐克文用「第九」呢類字，前面加 `o`。
+    examples:
+      - text: O deviatej.
+        meaning: 意思係「九點」。`O` 係喺，`deviatej` 來自 `deviata`，第九。解鐘點嘅 `hodina` 省略咗：喺第九個鐘。接住 `O koľkej začína
+          kurz?`，就講咗課程幾時開始。
+        note: >-
+          **改一改。** `O desiatej` 係十點，`O druhej` 係兩點。淨係講鐘點，答唔到課程喺邊度。
+
+
+          **試吓。** 講一點開始。呢個鐘點係例外，用普通數字 `jedna`。答案：`O jednej`。詞尾 `-ej` 同其他一樣。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，想肯定啲。講出你以為嘅，句尾加 `však?`。對方可以確認，亦可以更正。
+    examples:
+      - text: Kurz začína o deviatej, však?
+        meaning: 意思係「課程九點開始，係咪？」`Kurz začína o deviatej` 講你預期嘅。`Však?` 請對方確認，似「係咪」或者「係嘛」。前面有逗號。
+        note: >-
+          **比較。** `Začína kurz o deviatej?` 冇預設答案：動詞移到最前，唔使加問句字。`Nie, o desiatej` 係更正你。
+
+
+          **試吓。** 核實會議十點開始。答案：`Schôdza začína o desiatej, však?`。先講事實，再核實。
+  - subskill_id: useful_detail
+    explanation: 第一次嚟一棟樓嘅人，淨係知道地址唔夠。講入口喺邊一面，再講隔籬有乜。兩個短細節可以更準確描述同一道門。
+    examples:
+      - text: Vchod je vzadu, vedľa parkoviska.
+        meaning: 意思係「入口喺後面，喺停車場隔籬」。`Vchod` 係入口，`vzadu` 係喺後面。`Vedľa` 係隔籬，後面嘅詞要改詞尾：`parkovisko` 變成
+          `parkoviska`。
+        note: >-
+          **改一改。** `Vedľa stanice` 換成車站 `stanica`。每個細節都幫到手搵門，長啲嘅答案先至好啲。
+
+
+          **試吓。** 講入口喺學校 `škola` 隔籬。答案：`Vchod je vedľa školy`。`vedľa` 後面，`škola` 以 `-y` 收尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_verbs2026
+    - juls_sk_spelling2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

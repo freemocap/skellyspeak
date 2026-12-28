@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-cantonese-2026-12-27
+language: belarusian
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 朋友問你點解搭巴士。短短嘅 `бо` 係因為，將原因同你做嘅事連埋一齊。佢跟喺主要部分後面，前面要有逗號。
+    examples:
+      - text: Я еду на аўтобусе, бо ідзе дождж.
+        meaning: 意思係「我搭巴士去，因為落雨」。`Я еду на аўтобусе` 係我搭巴士去。`Ідзе дождж` 係落緊雨，逐字係「雨行緊」。
+        note: |-
+          **比較。** `Чаму ты едзеш на аўтобусе?` 問點解。`Таму што` 都係因為，長啲。
+
+          **試吓。** 用 `застаюся дома` 講因為落雨所以留喺屋企。答案：`Я застаюся дома, бо ідзе дождж`。先講做乜，再講原因。
+  - subskill_id: consequences
+    explanation: 條橋封咗，要行第二條路。`Таму` 係所以，由原因帶去你點樣應付。你行嘅路用工具格，唔使另外加介詞。
+    examples:
+      - text: Мост закрыты, таму мы едзем іншай дарогай.
+        meaning: 意思係「條橋封咗，所以我哋行第二條路」。`Мост закрыты` 講原因。`Таму` 係所以。`Мы едзем` 係我哋揸車去，`іншай дарогай` 係經另一條路。
+        note: >-
+          **比較。** `Потым мы едзем іншай дарогай` 只講之後發生乜。`Мы едзем іншай дарогай, бо мост закрыты`
+          先講結果，再講原因。
+
+
+          **試吓。** 間舖頭閂咗，所以大家返屋企，用 `мы ідзём дадому`。答案：`Крама зачынена, таму мы ідзём
+          дадому`。前半句一樣係原因。
+  - subskill_id: conditions
+    explanation: 去唔去散步要睇天氣。`Калі` 係如果，引出條件。白俄羅斯文兩邊都用將來式，因為兩邊都係講聽日。
+    examples:
+      - text: Калі заўтра будзе дождж, мы перанясём прагулку.
+        meaning: 意思係「如果聽日落雨，我哋就押後散步」。`Калі заўтра будзе дождж` 係如果聽日有雨，`будзе` 係會有。`Мы перанясём`
+          係我哋會改期，`прагулку` 係次散步。
+        note: >-
+          **比較。** `Ідзе дождж, таму мы пераносім прагулку` 講依家落緊嘅雨。用 `калі`，就可能落亦可能唔落。
+
+
+          **試吓。** 講唔落雨先去散步，用 `мы пойдзем гуляць`。答案：`Калі заўтра не будзе дажджу, мы пойдзем
+          гуляць`。`Не будзе` 後面，雨要用屬格。
+  - subskill_id: contrast
+    explanation: 短啲嘅路聽落好啲，但係有個缺點。`Але` 係但係，將兩個事實對比，兩個都係真。
+    examples:
+      - text: Гэтая сцежка карацейшая, але вельмі крутая.
+        meaning: 意思係「呢條路短啲，但係好斜」。`Гэтая сцежка` 係呢條小路。`Карацейшая` 係短啲，由 `кароткая` 變過嚟。`Але` 係但係，`вельмі
+          крутая` 係好斜。
+        note: >-
+          **比較。** `І` 只係加多個事實，冇對比。`Карацейшая` 比較兩條路，`вельмі` 只講呢條有幾斜。
+
+
+          **試吓。** 用 `даўжэйшая` 同 `не такая крутая` 講條路長啲但冇咁斜。答案：`Гэтая сцежка даўжэйшая, але не
+          такая крутая`。今次優點排第二。
+  - subskill_id: supporting_claims
+    explanation: 你推薦一間工作坊，講埋原因就有用啲。先講判斷，冒號後面講你見過嘅事。動詞用佢哋形式，但唔使講「佢哋」，因為係指喺嗰度做嘢嘅人。
+    examples:
+      - text: "Гэта надзейная майстэрня: тут заўсёды робяць усё ў тэрмін."
+        meaning: 意思係「呢間工作坊信得過，佢哋成日準時做好啲嘢」。`Надзейная` 係可靠。`Тут заўсёды` 係呢度永遠。`Робяць усё` 係佢哋做晒所有嘢，`ў
+          тэрмін` 係準時。
+        note: >-
+          **比較。** `Яна сапраўды надзейная` 只係重複判斷，冇講原因。`Адзін раз` 就只係講一次。
+
+
+          **試吓。** 用 `трымаюць слова`，即係守信用，做理由。答案：`Гэта надзейная майстэрня: тут заўсёды трымаюць
+          слова`。後半句一樣係原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

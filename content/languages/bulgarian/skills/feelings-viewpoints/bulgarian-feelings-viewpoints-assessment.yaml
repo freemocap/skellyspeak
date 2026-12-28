@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bulgarian-skills-2026-12-27
+language: bulgarian
+skill_id: feelings_viewpoints
+guidance: Identify wants or intentions, preference, emotional states, personal evaluations and
+  agreement or disagreement. Искам да се запиша на курс expresses a wish and promises no enrolment.
+  Предпочитам да ходя пеша selects one option, while обичам да ходя пеша only reports liking. Много
+  съм доволна от резултата expresses a feeling, with an ending for a woman, and доволен is for a
+  man. Съм доволна от резултата places the unstressed съм first and is an error of order that leaves
+  the feeling clear. Според мен проектът е твърде скъп frames an evaluation, and a price alone need
+  not express an opinion. Не съм съгласен needs a position that is being disputed. Да after a
+  judgment can align, but after an invitation it may accept, and after an explanation it may only
+  acknowledge. Харесва ми takes the person in ми and the thing as its subject, so харесват ми
+  цветята has a plural verb. Never infer a feeling from punctuation or from the partner's evaluation
+  alone.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_polite2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

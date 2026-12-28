@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: danish-skills-2026-12-27
+language: danish
+skill_id: possibilities_constraints
+guidance: Look for ability, permission, obligation, possible outcomes and certainty or doubt. Jeg
+  kan reparere et hjul expresses learned ability; må jeg lade min taske stå her? can seek permission
+  from the responsible person. Vi skal vise billetterne states a requirement. After these verbs the
+  next verb keeps its basic form without at, so jeg skal gå works, while jeg skal går is
+  unsuccessful alone. Kan can express skill, practical opportunity or possibility; if plausible
+  readings all correctly demonstrate a function in this group, subtype ambiguity alone does not
+  justify unclear. Må can permit, in må gerne, and it can also mean must, in jeg må hjem, so look at
+  the exchange. Behøver ikke denies a necessity, while må ikke forbids; do not treat them as equal.
+  Skal vi? proposes and does not oblige. Måske er butikken stadig åben marks a possible state; jeg
+  ved ikke, om butikken er åben establishes a knowledge limit. A simple unqualified assertion does
+  not independently demonstrate confidence. A modal question directed at someone else's action can
+  be a request, so vil du åbne døren? need not ask about a wish. Det må du gerne after a clearly
+  identified permission question can complete the modal meaning contextually. A copied kan with no
+  recoverable proposition is insufficient; inspect the exchange before inferring the function.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Danish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - sproget_dk_terms2026
+    - sproget_dk_ikke_test2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

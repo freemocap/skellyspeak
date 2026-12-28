@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-cantonese-2026-12-27
+language: slovak
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 有人問你而家做緊乜。斯洛伐克文「我執」同「我執緊」用同一個現在形式。`práve` 係啱啱而家，講清楚係呢一刻。
+    examples:
+      - text: Práve odkladám náradie.
+        meaning: 意思係「我執緊啲工具」。`Odkladám` 係我執緊，詞尾 `-ám` 係我。`Náradie` 係成套工具嘅統稱。講做緊嘅事，唔使加第二個動詞。
+        note: >-
+          **比較。** `Každý deň odkladám náradie` 用同一個動詞形式講日日做嘅事。分別喺時間詞。
+
+
+          **試吓。** 講我哋執緊啲工具。答案：`Práve odkladáme náradie`。`odkladám` 變成 `odkladáme`。
+  - subskill_id: past_events
+    explanation: 你講為畫班買咗乜。過去式有兩部分：`som` 係我，另一部分顯示係男定女做。女士講 `kúpila`，男士講 `kúpil`。`som` 放喺句子第二位。
+    examples:
+      - text: Včera som kúpila dva štetce.
+        meaning: 意思係「尋日我買咗兩支畫筆」。`Včera` 係尋日，`som kúpila` 係我買咗，由女士講，`dva štetce` 係兩支畫筆。`Kúpiť` 係買一次、買完嘅動詞。
+        note: >-
+          **比較。** `Včera som kupovala štetce` 講你尋日忙緊買畫筆，冇講買唔買到。同其他人一齊就用 `sme`：`Včera sme kúpili dva
+          štetce`。
+
+
+          **試吓。** 男士講尋日買咗一支畫筆 `jeden štetec`。答案：`Včera som kúpil jeden štetec`。動詞形式顯示講者係男。
+  - subskill_id: future_events
+    explanation: 時間表可以用現在式講聽日。`zajtra` 講清楚件事仲未到。講自己打算做乜，斯洛伐克文有兩種將來式。
+    examples:
+      - text: Zajtra kurz začína o deviatej.
+        meaning: 意思係「聽日課程九點開始」。`Zajtra` 係聽日，`kurz začína` 係課程開始，`o deviatej` 係九點。動詞形式同講今日一樣。
+        note: >-
+          **比較。** `Zajtra kúpim farby` 係我聽日會買顏料，買一次就完。`Zajtra budem maľovať` 係我聽日會畫畫，`budem`
+          用於要做一段時間嘅活動。
+
+
+          **試吓。** 講課程聽日十點開始。答案：`Zajtra kurz začína o desiatej`。只係換鐘點。
+  - subskill_id: duration_frequency
+    explanation: 有人問你喺度做咗幾耐。份工仲做緊，所以斯洛伐克文用現在式。時間直接跟住，唔使加介詞，`už`（已經）講一直到而家。
+    examples:
+      - text: Pracujem tu už šesť mesiacov.
+        meaning: 意思係「我喺度做咗六個月，而家仲做緊」。`Pracujem` 係我做嘢，`tu` 係呢度，`už šesť mesiacov` 係到而家六個月。六後面，`mesiac` 用
+          `mesiacov` 呢個形式。
+        note: >-
+          **比較。** `Pracovala som tu šesť mesiacov` 係女士講六個月，可能已經完咗。`Pracujem tu každý piatok`
+          講幾常：逢星期五。
+
+
+          **試吓。** 你開始咗兩個月（`dva mesiace`），而家仲喺度做。答案：`Pracujem tu už dva mesiace`。二後面用普通複數。
+  - subskill_id: event_sequence
+    explanation: 食飯之前有幾樣嘢要做。`najprv` 係首先，講第一步，`potom` 係然後，加下一步。用「我哋」嘅動詞，就成為大家嘅計劃。
+    examples:
+      - text: Najprv pripravíme stôl, potom prinesieme taniere.
+        meaning: 意思係「我哋先整理好張枱，然後攞碟嚟」。`Pripravíme` 同 `prinesieme` 都以 `-me`（我哋）收尾，亦都向前望。`Stôl` 係枱，`taniere`
+          係碟。
+        note: >-
+          **比較。** `Najprv prinesieme taniere, potom pripravíme stôl` 將次序反轉。`Takže` 會令第二步成為結果；`potom`
+          只係話之後先做。
+
+
+          **試吓。** 枱之後攞杯 `poháre`。答案：`Najprv pripravíme stôl, potom prinesieme poháre`。只係換最後一個字。
+  - subskill_id: event_phase
+    explanation: 有人問你幅畫畫成點。畫完同仲畫緊係兩個答案。斯洛伐克文成日喺動詞前面加一小部分表示「完成」：`do-` 係到尾，所以 `domaľovať` 係畫完。
+    examples:
+      - text: Domaľovala som ten obraz.
+        meaning: 意思係「我畫完幅畫」。`Domaľovala som` 係我畫完咗，由女士講；男士講 `Domaľoval som`。`Ten obraz` 係你哋都知嗰幅畫。
+        note: >-
+          **比較。** `Prestala som maľovať` 係你停咗手，幅畫可能得一半。
+
+
+          **試吓。** 男士睇完本書。`Dočítať` 係睇完；本書係 `tú knihu`。答案：`Dočítal som tú knihu`。好多動詞都可以加 `do-`。
+      - text: Ešte ten obraz maľujem.
+        meaning: 意思係「我仲畫緊幅畫」。`Ešte` 係仲，`maľujem` 係我畫緊，冇 `do-`。工夫仲做緊：句子冇話幅畫已經畫完。
+        note: >-
+          **改一改。** `Ešte ten obraz maľujeme` 換成我哋。
+
+
+          **試吓。** 講佢（女）仲畫緊幅畫。答案：`Ešte ten obraz maľuje`。動詞由 `maľujem` 變成 `maľuje`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

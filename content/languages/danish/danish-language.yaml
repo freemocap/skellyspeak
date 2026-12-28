@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: danish
+  name: Danish
+  native_name: Dansk
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: da
+  transcription: da
+definitions:
+  orthographies:
+    standard-danish:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use current standard Danish spelling with æ, ø and å. Write the address pronouns I, De, Dem and Deres
+            with a capital letter, and du, dig, jer and jeres with a small one. Preserve quoted source spelling
+            exactly.
+          sources:
+            - sproget_dk_capitals2026
+        - scope: explanation_writing
+          text: Use current standard Danish spelling with æ, ø and å. Write the address pronouns I, De, Dem and Deres
+            with a capital letter, and du, dig, jer and jeres with a small one. Preserve quoted source spelling
+            exactly.
+          sources:
+            - sproget_dk_capitals2026
+  romanization_schemes: {}
+defaults:
+  variety: danish-denmark
+  orthography:
+    local: standard-danish
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: danish-denmark
+    name: Denmark
+    description: Contemporary Danish in Denmark, in standard spelling and everyday conversation with du as the ordinary
+      address, without prescribing one regional accent.
+    review: needs_review
+    sources:
+      - ku_dk_noun_gender2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Distinguish standard Danish from the dialects, some of which have three genders or use one article for
+      everything that can be counted. Do not count such regional usage as a failure to convey the meaning.
+    sources:
+      - ku_dk_noun_gender2026
+conversation:
+  greeting:
+    text: hej
+    romanizations: {}
+  default_partner:
+    name: Mads
+    romanizedName: null
+    age: 29
+    location: Aarhus, Denmark
+    occupation: Cooks at a school canteen
+    background: Grew up on Funen with two brothers and trained as a cook in Odense.
+    currentSituation: Planting a small kitchen garden on the roof of the school together with the pupils.
+    interests:
+      - winter swimming
+      - board games
+    opinions:
+      - Children eat almost anything they have cooked themselves.
+      - A bicycle needs a basket.
+    interestingFacts:
+      - Can fillet a herring in eleven seconds.
+      - Once cooked for two hundred people during a power cut.
+    favoriteBooks:
+      - Frøken Smillas fornemmelse for sne — Peter Høeg
+      - Halfdans ABC — Halfdan Rasmussen
+    favoriteMovies:
+      - Babettes gæstebud (1987)
+      - Olsen-banden på sporet (1975)
+    manner: Easygoing, with a dry sense of humour. Asks what people really think.
+    quirks:
+      - Tastes everything twice.
+      - Carries a spoon in his jacket.
+    vibe:
+      - 🥕
+      - 🎲
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Ja.
+      - Nej.
+      - Vand, tak.
+      - Jeg er her.
+      - Det er varmt.
+      - Jeg er sulten.
+      - Hvad er det?
+      - Det ved jeg ikke.
+    beginner:
+      - Jeg er læge.
+      - Værelset er stille.
+      - Jeg har en cykel.
+      - Det her er min søster.
+      - Vi mangler tre stole.
+      - Jeg vil gerne have lidt vand.
+      - Jeg arbejder her.
+      - Jeg sidder og læser.
+    intermediate:
+      - Jeg kom i går.
+      - Det regnede, da vi tog af sted.
+      - Jeg rejser i morgen.
+      - Vi ankommer på mandag.
+      - Jeg kan godt lide at lave mad.
+      - Jeg vil gerne have en kop kaffe.
+      - Jeg kan svømme.
+      - Jeg er nødt til at gå.
+    advanced:
+      - Hvis jeg havde vidst, at mødet ville vare så længe, var jeg gået hjem noget før.
+      - Det, der bekymrer mig mest, er, hvad beslutningen betyder for dem, der ikke er blevet spurgt.
+      - Selvom forslaget lyder lovende, bør vi først tænke over, hvad det kan føre til.
+      - Jeg vil hellere udsætte rejsen end træffe en forhastet beslutning.
+      - Jo flere gange jeg læser rapporten, desto mindre overbevist bliver jeg.
+      - Om projektet lykkes, afhænger mest af, hvordan vi fordeler arbejdet.
+      - Det er ikke, fordi jeg er imod ideen, jeg tvivler bare på, at det er det rigtige tidspunkt.
+      - Da vi forstod, hvad der var sket, var det allerede svært at gøre noget ved det.
+    social:
+      - Hej!
+      - Godmorgen!
+      - Godaften!
+      - Hvordan går det?
+      - Fint, tak.
+      - Hvad hedder du?
+      - Hyggeligt at møde dig.
+      - Mange tak.
+      - Selv tak.
+      - Undskyld.
+      - Det må du undskylde.
+      - Farvel!
+      - Vi ses snart!
+      - Hav en god dag!
+    idiomatic:
+      - Der er ingen ko på isen.
+      - Der er ugler i mosen.
+      - Klap lige hesten!
+      - Så er den ged barberet.
+      - Det blæser en halv pelikan.
+      - Ude godt, men hjemme bedst.
+      - Køb ikke katten i sækken.
+      - Du har ramt hovedet på sømmet.
+  varieties: {}

@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-cantonese-2026-12-27
+language: danish
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 諗緊上畫班，可以講自己想參加。`vil gerne` 講一個人想做乜；冇咗 `gerne`，`jeg vil` 聽落可以似要求。後面嘅動詞用原形，唔使加 `at`。
+    examples:
+      - text: Jeg vil gerne gå på tegnekursus.
+        meaning: 意思係「我想上畫班」。`Jeg vil gerne` 講自己嘅願望。`Gå på kursus` 逐個字係「去課程上面」，即係上堂，唔使加「一個」。`Tegnekursus`
+          係一個字：`tegne`（畫畫）加 `kursus`。
+        note: >-
+          **比較。** `Jeg har lyst til at gå på tegnekursus` 講有興趣去。`Jeg har meldt mig til`
+          係已經報咗名，原句冇咁講。
+
+
+          **試吓。** 用 `fotokursus` 講想上攝影班。答案：`Jeg vil gerne gå på fotokursus`。換課程，保留 `vil gerne gå
+          på`。
+  - subskill_id: preferences
+    explanation: 一段路有兩種去法，但你可能鍾意其中一種多啲。丹麥文喺 `vil` 後面加 `hellere`。`gerne` 講想要，`hellere` 講更加想，`end` 引出另一個選擇。
+    examples:
+      - text: Jeg vil hellere gå end tage bussen.
+        meaning: 意思係「我寧願行路，都唔搭巴士」。`Jeg vil hellere` 係我寧願。`Gå` 係行路，`tage bussen` 係搭巴士。`End`
+          係「過」，用嚟比較；兩個動詞都用原形。
+        note: >-
+          **比較。** `Jeg kan godt lide at gå` 講鍾意行路，冇同其他比較。`Jeg vil helst gå` 係最想行路。
+
+
+          **試吓。** 用 `læse` 同 `se fjernsyn` 講寧願睇書多過睇電視。答案：`Jeg vil hellere læse end se
+          fjernsyn`。換兩個活動，保留句型。
+  - subskill_id: emotions
+    explanation: 完成一個項目之後，可以講個結果令你有咩感受。`være` 加 `glad` 講開心，`for` 引出因為乜開心。形容詞會跟人數變。
+    examples:
+      - text: Jeg er glad for resultatet.
+        meaning: 意思係「我對個結果好開心」。`Jeg er` 指講嘢嗰個人；邊個都用 `er`。`Glad` 係感受，`for resultatet` 講關於乜。`Resultatet`
+          係個結果，字尾係 `-et`。
+        note: >-
+          **改一改。** `Vi er glade for resultatet` 換成我哋：`er` 唔變，`glad` 變 `glade`。`Jeg er ked af det`
+          就係講難過。
+
+
+          **試吓。** 講佢對個結果好開心。答案：`Hun er glad for resultatet`。一個人，所以 `glad` 用短形式。
+  - subskill_id: opinions
+    explanation: 傾項目嘅價錢，可以講清楚係你自己嘅判斷。`jeg synes` 引出個人意見。丹麥文分開兩個動詞：`synes` 講你有意見嘅嘢，`tror` 講你淨係估嘅嘢。
+    examples:
+      - text: Jeg synes, at projektet er for dyrt.
+        meaning: 意思係「我覺得個項目太貴」。`Jeg synes` 表明係你嘅意見，`at` 即係英文嘅 that；好多人喺佢前面寫逗號。`Projektet` 係 `et` 類名詞，所以
+          `dyr` 變 `dyrt`。`For dyrt` 係太貴。
+        note: >-
+          **比較。** `Projektet koster tusind kroner` 淨係報價錢。`Jeg tror, at det er dyrt` 係估一件你唔肯定嘅事。
+
+
+          **試吓。** 用 `kurset` 同 `lang` 講你覺得課程太長。答案：`Jeg synes, at kurset er for langt`。`Kursus` 係
+          `et` 類名詞，所以 `lang` 變 `langt`。
+  - subskill_id: agreement_disagreement
+    explanation: 有人推薦一條路線，你可以唔同意，再講原因。`være enig` 係「意見一致」；`enig` 係形容詞，所以同 `er` 一齊用。動詞後面加 `ikke`，就變唔同意。
+    examples:
+      - text: Jeg er ikke enig, vejen er for lang.
+        meaning: 意思係「我唔同意，條路太長」。`Jeg er enig` 係我同意，`er` 後面加 `ikke` 就係否定。`Vejen` 係條路，`for lang` 係太長。
+        note: >-
+          **改一改。** `Jeg er enig med dig` 係我同意你。`Vi er enige` 係我哋意見一致：字尾 `-e` 表示幾個人。`Det forstår jeg
+          godt` 淨係講明白。
+
+
+          **試吓。** 用 `stejl` 講條路太斜所以唔同意。答案：`Jeg er ikke enig, vejen er for stejl`。保留唔同意，換原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - ku_dk_noun_gender2026
+    - sproget_dk_ikke_test2026
+    - sproget_dk_terms2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

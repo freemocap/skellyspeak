@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-english-2026-12-27
+language: slovak
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Somebody asks why you are taking the bus, and the weather is the reason. `Lebo`,
+      because, follows what you do and introduces the reason. It is the everyday word; `pretože`
+      means the same and sounds more formal.
+    examples:
+      - text: Idem autobusom, lebo prší.
+        meaning: "“I’m taking the bus because it’s raining.” `Idem autobusom` is I am going by bus. `Lebo
+          prší` gives the reason: `prší` alone means that it is raining, without a word for “it”. A
+          comma stands before `lebo`."
+        note: >-
+          **Compare.** `Prečo ideš autobusom?` asks why, with a word of its own. The answer can
+          begin with `lebo` right away: `Lebo prší`.
+
+
+          **Try it.** Explain that you will stay at home because it is raining, with `zostanem
+          doma`. Answer: `Zostanem doma, lebo prší`. First what you do, then the reason.
+  - subskill_id: consequences
+    explanation: The bridge is closed, and that has a consequence. `Takže`, so, leads from the situation
+      to what you do about it. The second part follows from the first and does not only come after
+      it.
+    examples:
+      - text: Most je zatvorený, takže pôjdeme inou cestou.
+        meaning: “The bridge is closed, so we’ll go another way.” `Most je zatvorený` names the obstacle.
+          `Takže` is so, `pôjdeme` is we will go, and `inou cestou` is by another way; the endings
+          `-ou` do the work of “by”.
+        note: >-
+          **Compare.** `Potom pôjdeme inou cestou` only says that it happens later. `Pôjdeme inou
+          cestou, lebo most je zatvorený` begins with the action and gives the cause after it.
+
+
+          **Try it.** The shop is closed and so you will go home: `obchod je zatvorený`, `pôjdeme
+          domov`. Answer: `Obchod je zatvorený, takže pôjdeme domov`. The comma stands before
+          `takže`.
+  - subskill_id: conditions
+    explanation: The walk depends on tomorrow’s weather. `Ak`, if, names the case, and the other part
+      says what you will do then. Slovak uses the future in both parts, also after `ak`.
+    examples:
+      - text: Ak bude zajtra pršať, prechádzku odložíme.
+        meaning: “If it rains tomorrow, we’ll put off the walk.” `Bude pršať` is it will rain, and `zajtra`
+          stands between the two words. `Prechádzku` is the walk, and `odložíme` is we will put off.
+          A comma separates the two parts.
+        note: >-
+          **Compare.** `Prší, takže prechádzku odložíme` treats the rain as a fact. `Keď prší,
+          zostávam doma` tells what you do whenever it rains.
+
+
+          **Try it.** You will go for a walk if it does not rain, with `pôjdeme na prechádzku`.
+          Answer: `Ak zajtra nebude pršať, pôjdeme na prechádzku`. `Ne-` goes in front of `bude`.
+  - subskill_id: contrast
+    explanation: The shorter route sounds easier, but it is steep. `Ale`, but, sets a drawback against
+      an advantage. Both are true, and the second part is the one that counts for the plan.
+    examples:
+      - text: Tá trasa je kratšia, ale veľmi strmá.
+        meaning: “This route is shorter, but very steep.” `Kratšia` is shorter, from `krátka`, short. `Ale`
+          is but, with a comma before it, and `veľmi strmá` is very steep. Both descriptions belong
+          to `trasa` and take feminine endings.
+        note: >-
+          **Compare.** `A` would only add the second point. `Kratšia` compares two routes, while
+          `veľmi strmá` says that this one is steep to a high degree.
+
+
+          **Try it.** Say that this route is longer but less steep: `dlhšia`, `menej strmá`. Answer:
+          `Tá trasa je dlhšia, ale menej strmá`. Now both qualities compare.
+  - subskill_id: supporting_claims
+    explanation: You recommend a repair workshop and say why you trust it. First comes the judgment,
+      then something you have seen again and again. That gives the other person a reason, and no
+      guarantee.
+    examples:
+      - text: "Tá dielňa je spoľahlivá: vždy dokončí opravy načas."
+        meaning: "“This workshop is reliable: it always finishes repairs on time.” `Dielňa` is a workshop
+          and `spoľahlivá` is reliable. `Vždy dokončí opravy` is it always finishes repairs, and
+          `načas` is on time."
+        note: >-
+          **Compare.** `Je veľmi spoľahlivá` is stronger but gives no reason. `Vždy` claims a
+          pattern; `raz`, once, would tell of a single time.
+
+
+          **Try it.** Support the judgment with meeting the deadline, `vždy dodrží termín`. Answer:
+          `Tá dielňa je spoľahlivá: vždy dodrží termín`. The second part carries the reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - juls_sk_spelling2026
+    - slovake_sk_verbs2026
+    - slovake_sk_adjectives2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

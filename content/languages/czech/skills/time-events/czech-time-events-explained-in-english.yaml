@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: czech-teaching-english-2026-12-27
+language: czech
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Somebody asks what you are doing right now. Czech has one present form for “I put away”
+      and “I am putting away”. `Zrovna`, just now, makes clear that it is happening at this moment.
+    examples:
+      - text: Zrovna uklízím nářadí.
+        meaning: “I’m putting the tools away right now.” `Uklízím` is I am tidying up or putting away and
+          ends in `-ím` for I. `Nářadí` is the word for the tools as a whole set. No second verb is
+          needed for something that is going on.
+        note: >-
+          **Compare.** `Každý den uklízím nářadí` uses the same verb form for something you do every
+          day. The word for time makes the difference.
+
+
+          **Try it.** Say that we are putting the tools away right now. Answer: `Zrovna uklízíme
+          nářadí`. `Uklízím` becomes `uklízíme`.
+  - subskill_id: past_events
+    explanation: "You tell what you bought for a painting class. The past has two parts: `jsem` for I,
+      and a form that says whether a man or a woman did it. A woman says `koupila`, a man `koupil`.
+      `Jsem` takes second place in the sentence."
+    examples:
+      - text: Včera jsem koupila dva štětce.
+        meaning: “Yesterday I bought two brushes.” `Včera` is yesterday, `jsem koupila` is I bought, said by
+          a woman, and `dva štětce` are two brushes. `Koupit` is the verb for buying something once
+          and being done.
+        note: >-
+          **Compare.** `Včera jsem kupovala štětce` tells what you were busy with and leaves open
+          whether you found any. With other people it is `jsme`: `Včera jsme koupili dva štětce`.
+
+
+          **Try it.** A man says that he bought one brush yesterday, `jeden štětec`. Answer: `Včera
+          jsem koupil jeden štětec`. The form of the verb shows that a man is speaking.
+  - subskill_id: future_events
+    explanation: A timetable can talk about tomorrow in the present. `Zítra` makes clear that it is
+      still ahead. For what you intend to do yourself, Czech has two futures.
+    examples:
+      - text: Zítra kurz začíná v devět.
+        meaning: “Tomorrow the course starts at nine.” `Zítra` is tomorrow, `kurz začíná` is the course
+          starts, and `v devět` is at nine. The verb has the same form as for today.
+        note: >-
+          **Compare.** `Zítra koupím barvy` is I will buy paint tomorrow, once and done. `Zítra budu
+          malovat` is I will be painting tomorrow, with `budu` for an activity that takes time.
+
+
+          **Try it.** Say that the course starts at ten tomorrow. Answer: `Zítra kurz začíná v
+          deset`. Only the hour changes.
+  - subskill_id: duration_frequency
+    explanation: Somebody asks how long you have worked here. The work goes on, so Czech uses the
+      present. The time follows without any small word for “for”, and `už`, already, says that it
+      has lasted until now.
+    examples:
+      - text: Pracuju tady už šest měsíců.
+        meaning: “I have been working here for six months.” `Pracuju` is I work, `tady` is here, and `už
+          šest měsíců` is six months so far. After six, `měsíc` takes the form `měsíců`.
+        note: >-
+          **Compare.** `Pracovala jsem tady šest měsíců` is a woman telling of six months that can
+          be over. `Pracuju tady každý pátek` says how often: every Friday.
+
+
+          **Try it.** You started two months ago, `dva měsíce`, and still work here. Answer:
+          `Pracuju tady už dva měsíce`. After two, the ordinary plural stands.
+  - subskill_id: event_sequence
+    explanation: Before a meal there are several things to do. `Nejdřív`, first, opens with the first
+      step and `potom`, then, adds the next one. With verbs for “we” it becomes a plan for
+      everybody.
+    examples:
+      - text: Nejdřív připravíme stůl, potom přineseme talíře.
+        meaning: “First we’ll get the table ready, then we’ll bring the plates.” `Připravíme` and
+          `přineseme` both end in `-me`, we, and both look forward. `Stůl` is the table and `talíře`
+          are the plates.
+        note: >-
+          **Compare.** `Nejdřív přineseme talíře, potom připravíme stůl` turns the order round.
+          `Takže` would make the second step a consequence; `potom` only says that it comes later.
+
+
+          **Try it.** After the table come the glasses, `skleničky`. Answer: `Nejdřív připravíme
+          stůl, potom přineseme skleničky`. Only the last word changes.
+  - subskill_id: event_phase
+    explanation: "Somebody asks how far you are with a picture. Finished and still at it are two
+      different answers. Czech often says “finish” with a small part in front of the verb: `do-`
+      means to the end, so `domalovat` is to finish painting."
+    examples:
+      - text: Domalovala jsem ten obraz.
+        meaning: “I’ve finished painting the picture.” `Domalovala jsem` is I finished painting, said by a
+          woman; a man says `Domaloval jsem`. `Ten obraz` is the picture you both know about.
+        note: >-
+          **Compare.** `Přestala jsem malovat` says that you stopped, and the picture may be half
+          done.
+
+
+          **Try it.** A man has finished reading the book. `Dočíst` is to finish reading, and his
+          past form is `dočetl`; the book is `tu knihu`. Answer: `Dočetl jsem tu knihu`. `Do-` works
+          with many verbs.
+      - text: Ještě ten obraz maluju.
+        meaning: "“I’m still painting the picture.” `Ještě` is still, and `maluju` is I am painting, without
+          `do-`. The work goes on: the sentence does not say that the picture is finished."
+        note: >-
+          **Adapt it.** `Ještě ten obraz malujeme` makes it we.
+
+
+          **Try it.** Say that she is still painting the picture. Answer: `Ještě ten obraz maluje`.
+          The verb changes from `maluju` to `maluje`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - nesc_cs_aspect2026
+    - nesc_cs_future2026
+    - nesc_cs_clitics2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

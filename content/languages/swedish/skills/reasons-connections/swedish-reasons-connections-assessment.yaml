@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swedish-skills-2026-12-27
+language: swedish
+skill_id: reasons_connections
+guidance: Assess reasons, consequences, contingencies, contrast and grounds for a claim. Jag tar
+  bussen eftersom det regnar states a reason, and so do clauses with för att and för; eftersom alone
+  copied from a list states none. Eftersom det regnar inte for eftersom det inte regnar shows a
+  word-order problem, but the reason is still conveyed. Bron är stängd, så vi tar en annan väg
+  presents a consequence rather than mere chronological order. Om det regnar i morgon skjuter vi upp
+  promenaden establishes an open condition with present forms; do not require a future form. Vägen
+  är kortare men brant presents opposed properties. Den här verkstaden är pålitlig, de blir alltid
+  klara i tid links a judgment to supporting experience, without proving it beyond doubt. After
+  Varför tar du bussen?, Det regnar can supply the reason contextually without spelling out the
+  causal relationship. Distinguish varför, which asks why, from därför, which names a result; om as
+  if from om as whether and om as about; and för att as because from för att as in order to. A
+  grammatical connector attached to unrelated statements is not automatically a successful logical
+  connection; inspect the relationship conveyed.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Swedish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_inte_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

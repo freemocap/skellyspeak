@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: dutch-skills-2026-12-27
+language: dutch
+skill_id: information_exchange
+guidance: "Assess information questions, relevant answers, checking a proposition and helpful
+  precision. Hoe laat begint de cursus? asks for an unknown time; de cursus begint om negen uur,
+  toch? checks a proposed time. Dutch questions need no English-style do auxiliary: the verb comes
+  before the subject. In an ordinary exchange, kun je het raam dichtdoen? primarily requests action
+  rather than missing information. A copied hoe laat with no intelligible information need is
+  absent. Om negen uur after a question about the start time can answer contextually without a full
+  clause. Short answers need their actual question: do not infer a time or place from an isolated
+  ja. De ingang is aan de achterkant, naast de parkeerplaats supplies useful detail when someone
+  needs the entrance; verbosity alone is not precision. Wat betekent voorlopig? can repair
+  understanding of the partner's word rather than check a fact. Half tien is half past nine, so a
+  time that is an hour off may be a language problem and not a wrong fact. A confirmation question
+  is direct when it clearly presents the proposition being checked; question punctuation alone does
+  not establish the intended function."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Dutch, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

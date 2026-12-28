@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-cantonese-2026-12-27
+language: bulgarian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 架單車爆咗呔，朋友問你識唔識整。`Мога да` 可以講識做，亦可以講做到。後面嘅動詞就分得開兩樣。未完成體 `лепя` 用嚟講你平時識做嘅事。
+    examples:
+      - text: Мога да лепя гуми.
+        meaning: 意思係「我識補呔」。`Мога` 係我可以，`лепя` 係我補，講平時、幾多次都得。`Гуми` 係呔，唔係指特定一條，所以冇冠詞。
+        note: >-
+          **比較。** `Днес мога да залепя гумата` 講今日補到一條呔，完成體 `залепя` 係補到搞掂為止。`Не мога да лепя гуми`
+          話你唔識。
+
+
+          **試吓。** 講佢識補呔。答案：`Тя може да лепи гуми`。兩個動詞都用佢嘅形式。
+  - subskill_id: permission
+    explanation: 個袋好重，間房係鄰居嘅，所以要先問。`Може ли да` 問可唔可以，永遠唔變。下一個動詞就顯示係講你自己。
+    examples:
+      - text: Може ли да оставя чантата си тук?
+        meaning: 意思係「我可唔可以將個袋放喺度？」`Може ли` 係可唔可以。`Да оставя` 係我放低。`Чантата си` 係自己個袋，因為 `си` 指返做嘢嗰個人。`Тук`
+          係呢度。
+        note: |-
+          **比較。** `Ще оставиш ли чантата си тук?` 問對方同佢個袋。`Си` 唔使變，因為佢永遠指做嘢嗰個人。
+
+          **試吓。** 用 `палтото` 問可唔可以將件大褸放喺度。答案：`Може ли да оставя палтото си тук?`。只換物件。
+  - subskill_id: obligation
+    explanation: 喺入口，你哋每個人都要出示飛。`Трябва` 係需要，對邊個都唔變。`Да` 後面嘅動詞先講係邊個要做。
+    examples:
+      - text: Трябва да покажем билетите си на входа.
+        meaning: 意思係「我哋要喺入口出示張飛」。`Трябва` 係需要。`Да покажем` 係我哋出示。`Билетите си` 係自己啲飛，`на входа` 係喺入口。
+        note: |-
+          **改一改。** `Трябва да покажа билета си` 講我同一張飛。`Не трябва да` 係唔准。想講唔使做，就用 `не е нужно да`。
+
+          **試吓。** 用 `документа` 講我哋要出示份文件。答案：`Трябва да покажем документа`。保留我哋形式。
+  - subskill_id: possibility
+    explanation: 你想去間舖頭，唔知開唔開。句子前面加 `може би`，即係可能，陳述就變成估計。其他部分唔使郁。
+    examples:
+      - text: Може би магазинът още е отворен.
+        meaning: 意思係「可能間舖頭仲開緊」。`Може би` 係可能，分開兩個字寫。`Магазинът` 係間舖頭，`още` 係仲，`е отворен` 係開住。
+        note: |-
+          **比較。** `Магазинът още е отворен` 當成事實咁講。`Магазинът вече е затворен` 話已經閂咗。
+
+          **試吓。** 用 `аптеката` 講藥房可能仲開緊。答案：`Може би аптеката още е отворена`。形容詞變成陰性。
+  - subskill_id: certainty
+    explanation: 你講唔到間舖頭開唔開。`Не знам дали` 引出未有答案嘅問題，`дали` 係係咪。佢冇話間舖頭閂咗。
+    examples:
+      - text: Не знам дали магазинът е отворен.
+        meaning: 意思係「我唔知間舖頭開唔開」。`Не знам` 係我唔知。`Дали магазинът е отворен` 係未有答案嘅問題。
+        note: >-
+          **比較。** `Ако магазинът е отворен, влизаме` 用 `ако`，即係如果，講條件。`Знам, че магазинът е отворен`
+          話你知道，用 `че` 引出內容。
+
+
+          **試吓。** 講你唔知課程係咪九點開始。答案：`Не знам дали курсът започва в девет`。開頭唔變，換問題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

@@ -185,7 +185,36 @@ impl Catalog {
             .min_by(f64::total_cmp)
     }
 
-    /// Preference order: variety/language, learner's global default, shared fallbacks.
+    /// Whoever is published to hear a language wrong at most half as often as `chosen`, the best of them first. A model
+    /// without a figure for a language counts as one that is always wrong there.
+    fn hears_far_better<'a>(
+        &self,
+        chosen: &str,
+        among: &[(&'a str, &str)],
+        code: &str,
+        available: Option<&[String]>,
+    ) -> Option<&'a str> {
+        let wrong = |id: &str| {
+            let published = self.published_errors.get(id)?.get(code);
+            Some(published.copied().unwrap_or(100.0))
+        };
+        let lists = |id: &str| {
+            let model = self.models.get(id)?;
+            let there = available.is_none_or(|list| list.iter().any(|m| m == id));
+            let set = &self.language_sets[&model.languages];
+            (there && set.contains_key(code)).then_some(())
+        };
+        let most = wrong(chosen)? / 2.0;
+        among
+            .iter()
+            .filter_map(|&(id, _)| lists(id).and_then(|()| wrong(id)).map(|w| (id, w)))
+            .filter(|&(_, w)| w <= most)
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(id, _)| id)
+    }
+
+    /// Preference order: variety/language, learner's global default, shared fallbacks. Where the makers' own figures say
+    /// that another one of these hears the language far better, that one is asked, unless the language names its own.
     /// A supplied availability inventory restricts candidates before selection.
     pub fn resolve(
         &self,
@@ -228,6 +257,17 @@ impl Catalog {
                         unavailable.push(id);
                         continue;
                     }
+                    let better = (task == Task::Transcription && reason != "language_preference")
+                        .then(|| self.hears_far_better(id, &candidates, code, available))
+                        .flatten();
+                    let (id, model, wire, reason) = match better {
+                        Some(id) => {
+                            let model = &self.models[id];
+                            let wire = &self.language_sets[&model.languages][code];
+                            (id, model, wire, "published_figures")
+                        }
+                        None => (id, model, wire, reason),
+                    };
                     return Ok(Resolution {
                         requested_model: default.into(),
                         model: id.into(),

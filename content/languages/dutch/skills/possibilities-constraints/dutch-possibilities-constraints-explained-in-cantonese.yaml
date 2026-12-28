@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-cantonese-2026-12-27
+language: dutch
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 有個轆要整，人哋想知你識唔識。`kunnen` 係「可以」同「識」，講學識咗嘅本領得，講今日做唔做到都得。第二個動詞留喺句尾。
+    examples:
+      - text: Ik kan een wiel repareren.
+        meaning: 意思係「我識整轆」。`Ik kan` 係 `kunnen` 配「我」嘅形式。`Een wiel` 係一個轆，`repareren` 講項技能。物件夾喺兩個動詞中間。
+        note: >-
+          **比較。** `Ik weet hoe je een wiel repareert` 強調知識：我知道點整。`Ik kan geen wiel repareren`
+          否定技能，名詞前面用 `geen` 嚟否定。
+
+
+          **試吓。** 講佢識整轆。答案：`Ze kan een wiel repareren`。我同佢都用 `kan`，淨係換人。
+  - subskill_id: permission
+    explanation: 想將個袋擺喺人哋地方，可能要先問准。`mogen` 專講准唔准，所以 `mag ik` 開頭嘅問句係問准，唔會同「識唔識」搞亂。
+    examples:
+      - text: Mag ik mijn tas hier laten?
+        meaning: 意思係「我可唔可以將個袋擺喺度？」`Mag ik` 問准唔准，`mijn tas` 係我個袋，`hier` 係呢度，`laten` 係留低。問負責嗰個地方嘅人，就係請求准許。
+        note: |-
+          **比較。** `Kan ik mijn tas hier laten?` 多數係問方唔方便。`Ja, dat mag` 係批准，`nee, dat mag niet` 係唔准。
+
+          **試吓。** 用 `mijn jas` 問可唔可以將外套擺喺度。答案：`Mag ik mijn jas hier laten?`。換物件，保留 `mag ik`。
+  - subskill_id: obligation
+    explanation: 活動入口可能要成班人出示門票。`moeten` 講一定要做。如果唔使做，荷蘭文會換動詞，講 `niet hoeven te`。
+    examples:
+      - text: We moeten onze kaartjes laten zien bij de ingang.
+        meaning: 意思係「我哋要喺入口出示門票」。`We moeten` 講要求。`Onze kaartjes` 係我哋啲飛，`laten zien` 係畀人睇，`bij de ingang`
+          講地方。
+        note: >-
+          **比較。** `We hoeven onze kaartjes niet te laten zien` 係唔使出示。`Je mag hier niet parkeren`
+          係唔准泊車。兩樣意思唔同。
+
+
+          **試吓。** 用 `ons paspoort` 講我哋要出示護照。答案：`We moeten ons paspoort laten zien`。`Paspoort` 係
+          `het` 類名詞，所以 `onze` 變 `ons`。
+  - subskill_id: possibility
+    explanation: 諗緊去唔去間舖，估佢可能仲開但唔肯定。`misschien` 標明係可能。佢擺句首，就會拉動詞行前，主語跟後。
+    examples:
+      - text: Misschien is de winkel nog open.
+        meaning: 意思係「可能間舖仲開」。`Misschien` 講唔肯定，`is` 即刻跟住，然後先到 `de winkel`。`Nog` 係仲，`open` 講狀態。
+        note: |-
+          **比較。** `De winkel is nog open` 係肯定講法，唔係估。`De winkel is al dicht` 係已經閂咗，`al` 係已經。
+
+          **試吓。** 用 `de apotheek` 講藥房可能仲開。答案：`Misschien is de apotheek nog open`。換地方，動詞繼續企第二位。
+  - subskill_id: certainty
+    explanation: 有時你冇資料確認間舖開唔開。`ik weet niet of` 引出未有答案嘅問題。`of` 後面，動詞要去到最尾；荷蘭文就係咁樣標出從屬分句。
+    examples:
+      - text: Ik weet niet of de winkel open is.
+        meaning: 意思係「我唔知間舖開唔開」。`Ik weet niet` 係我唔知。`Of` 係「係咪」，`de winkel` 係間舖，`is` 擺最尾。
+        note: >-
+          **比較。** `Als de winkel open is, gaan we naar binnen` 係條件：如果開，我哋就入去。`Ik weet dat de winkel
+          open is` 係話自己知道，用 `dat`。
+
+
+          **試吓。** 講唔知課程係咪九點開始。答案：`Ik weet niet of de cursus om negen uur begint`。動詞 `begint` 去咗句尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching in Cantonese with original examples and practice, informed by
+    the cited sources; no independent linguistic review.
+  sources:
+    - taaladvies_nl_hoeven_moeten2026
+    - onzetaal_nl_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

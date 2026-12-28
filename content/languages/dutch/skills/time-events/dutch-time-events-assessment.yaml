@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: dutch-skills-2026-12-27
+language: dutch
+skill_id: time_events
+guidance: Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Ik ben het gereedschap aan het opruimen presents an activity in
+  progress; a suitable simple present also works, and so does ik zit te lezen. Gisteren heb ik twee
+  kwasten gekocht reports a past event with an auxiliary and participle. Gisteren ik heb kopen,
+  intended as that ordinary perfect, is unsuccessful alone, while gisteren ik heb gekocht has only
+  the wrong order and still reports the event. Movement to a goal takes zijn, as in ik ben naar huis
+  gegaan. Accept the perfect and the simple past according to context rather than prescribing one
+  form. Morgen begint de cursus om negen uur expresses future scheduling without requiring gaan or
+  zullen. Ik werk hier al zes maanden measures a situation continuing now; elke vrijdag marks
+  recurrence. Eerst maken we de tafel schoon, dan zetten we de borden neer orders actions, without
+  asserting causation. Ik ben klaar met schilderen marks completion; stoppen can instead mean
+  interruption. After Wanneer heb je gebeld?, Gisteravond completes earlier-event reference
+  contextually. A property statement with is alone need not establish temporal meaning. Zou used to
+  soften a current request is not past-event evidence.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Dutch, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - taaladvies_nl_past_tenses2026
+    - onzetaal_nl_movement_auxiliary2026
+    - onzetaal_nl_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

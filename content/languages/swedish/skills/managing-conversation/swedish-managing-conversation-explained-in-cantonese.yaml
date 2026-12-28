@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-cantonese-2026-12-27
+language: swedish
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嗰陣，講聲要走再加道別，就清楚完結。`vi ses` 係「我哋再見面」，係講下次見面嘅慣常講法。兩句短句結束今次見面。
+    examples:
+      - text: Jag måste gå. Vi ses i morgon!
+        meaning: 意思係「我要走喇。聽日見！」`Jag måste gå` 解釋你要走。`Ses` 本身已經係「互相見到」，唔使再加字。`I morgon` 講邊日。
+        note: |-
+          **比較。** `Vi ses snart` 係遲啲見，冇講邊日。`Hej då` 係普通嘅再見，淨係講 `hej` 就多數係打招呼。
+
+          **試吓。** 道別但唔講邊日。一個答案：`Jag måste gå. Vi ses snart!`。保留離開嘅原因，揀冇咁具體嘅道別。
+  - subskill_id: acknowledging
+    explanation: 人哋解釋完一個分別，你可以話而家清楚喇。`nu` 擺句首標出轉變。動詞要企第二位，所以 `jag` 去咗佢後面。
+    examples:
+      - text: Nu förstår jag skillnaden.
+        meaning: 意思係「而家我明白個分別喇」。`Nu` 係而家，`förstår` 係明白，`skillnaden` 係個分別。平時係 `jag förstår`，因為 `nu` 行先，所以掉轉。
+        note: |-
+          **比較。** `Det håller jag med om` 係同意，唔止係明白。`Jag förstår inte` 係唔明，可以跟住再問。
+
+          **試吓。** 用 `förklaringen` 講而家明白個解釋。答案：`Nu förstår jag förklaringen`。換明白咗嘅嘢，次序唔變。
+  - subskill_id: clarification
+    explanation: 對方話安排係暫時，你唔肯定佢點解，可以問返嗰個字。`vad menar du med` 問對方心入面想講乜，修補對已經講咗嘅說話嘅理解。
+    examples:
+      - text: Vad menar du med ”tillfällig”?
+        meaning: 意思係「你講暫時係咩意思？」`Vad` 問乜；`menar du` 係你想講，動詞行先。`Med ”tillfällig”` 指住嗰個字，佢解暫時。
+        note: |-
+          **比較。** `Vad betyder ”tillfällig”?` 問個字本身嘅意思。`Kan du säga det igen?` 淨係請人再講一次，未必解決到意思唔明。
+
+          **試吓。** 用 `frivillig` 問對方講自願係咩意思。答案：`Vad menar du med ”frivillig”?`。淨係換要解釋嘅字。
+  - subskill_id: rephrasing
+    explanation: 訂位嘅解釋唔清楚，講返實際要做乜就明白啲。`med andra ord` 話畀人知，你會用另一個講法講同一件事。佢算係句子第一部分，所以動詞即刻跟住。
+    examples:
+      - text: Med andra ord måste vi bestämma oss innan vi bokar.
+        meaning: 意思係「即係話，我哋要決定咗先好訂」。`Måste vi` 係我哋一定要，因為開頭有字，所以掉轉咗。`Bestämma oss` 係決定，逐個字係「決定我哋自己」。`Innan`
+          係之前，引出 `vi bokar`。
+        note: >-
+          **比較。** `Först bokar vi, sedan bestämmer vi oss` 就掉轉次序。有用嘅重述保留原意，再講清楚一點。
+
+
+          **試吓。** 用 `betala` 講清楚要先畀錢後訂位。答案：`Med andra ord måste vi betala innan vi
+          bokar`。換要做嘅事，次序唔變。
+  - subskill_id: correcting_misunderstanding
+    explanation: 有人將庭院聽成停車場，可以講返啱嗰個同錯嗰個。`jag menade` 回頭講你嗰陣想講乜。第二個地方前面加 `inte`，就係否定佢。
+    examples:
+      - text: Jag menade innergården, inte parkeringen.
+        meaning: 意思係「我指庭院，唔係停車場」。`Menade` 係 `mena` 嘅過去式，字尾係 `-de`，邊個講都一樣。`Innergården` 係啱嘅地方；`inte
+          parkeringen` 排除錯嗰個。
+        note: >-
+          **比較。** `Jag menar innergården` 講而家嘅意思。淨係講 `nej` 就否定咗，但冇講正確答案。
+
+
+          **試吓。** 對方以為係庭院，你其實指花園 `trädgården`。答案：`Jag menade trädgården, inte
+          innergården`。先講啱嘅，後講唔啱嘅。
+  - subskill_id: turns_topics
+    explanation: 討論嗰陣，你可能想補充一點關於價錢嘅嘢。`får jag` 係問准，即係想攞機會講，唔係問自己識唔識講。講明主題，大家就知點樣連起嚟。
+    examples:
+      - text: Får jag säga en sak om priset?
+        meaning: 意思係「我可唔可以講吓個價錢？」`Får jag` 係為自己問准。`Säga en sak` 係講一件事，`om priset` 講主題：`om` 係關於。
+        note: |-
+          **改一改。** `Får jag säga en sak om programmet?` 將主題換成流程。呢個請求冇講意見，輪到你先講。
+
+          **試吓。** 問可唔可以講吓個課程。答案：`Får jag säga en sak om kursen?`。換主題，保留問句。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - isof_sv_inte_order2026
+    - isof_sv_kommer_att2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

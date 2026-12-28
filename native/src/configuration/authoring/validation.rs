@@ -125,6 +125,139 @@ impl Content {
         Self::from_files(&files, &bib)
     }
 
+    fn without_entries(&self) -> Self {
+        Self {
+            guide_policy: self.guide_policy.clone(),
+            files: BTreeMap::new(),
+            definitions: BTreeMap::new(),
+            subskills: BTreeMap::new(),
+            languages: BTreeMap::new(),
+            explanations: BTreeMap::new(),
+            assessments: BTreeMap::new(),
+            guides: BTreeMap::new(),
+        }
+    }
+
+    /// Everything that another thread has read. No two of them have the same file, and each file names what is in it.
+    fn take(&mut self, mut part: Self) {
+        self.definitions.append(&mut part.definitions);
+        self.subskills.append(&mut part.subskills);
+        self.languages.append(&mut part.languages);
+        self.explanations.append(&mut part.explanations);
+        self.assessments.append(&mut part.assessments);
+        self.guides.append(&mut part.guides);
+    }
+
+    fn add(
+        &mut self,
+        files: &BTreeMap<String, String>,
+        path: &str,
+        citations: &BTreeSet<String>,
+    ) -> Result<()> {
+        if path.starts_with("skills/") && path.ends_with("-definition.yaml") {
+            let d: Definition = parse(files, path)?;
+            metadata(
+                path,
+                d.schema_version,
+                &d.revision,
+                &d.provenance,
+                citations,
+            )?;
+            let stem = slug(&d.id);
+            exact(path, &format!("skills/{stem}/{stem}-definition.yaml"))?;
+            if self.definitions.insert(d.id.clone(), d).is_some() {
+                return Err(fail(path, "Duplicate skill."));
+            }
+        } else if path.starts_with("skills/") && path.ends_with("-subskills.yaml") {
+            let d: Subskills = parse(files, path)?;
+            metadata(
+                path,
+                d.schema_version,
+                &d.revision,
+                &d.provenance,
+                citations,
+            )?;
+            let stem = slug(&d.skill_id);
+            exact(path, &format!("skills/{stem}/{stem}-subskills.yaml"))?;
+            self.subskills.insert(d.skill_id.clone(), d);
+        } else if path.starts_with("skills/") && path.contains("-explained-in-") {
+            let d: Explanation = parse(files, path)?;
+            metadata(
+                path,
+                d.schema_version,
+                &d.revision,
+                &d.provenance,
+                citations,
+            )?;
+            let stem = slug(&d.skill_id);
+            exact(
+                path,
+                &format!(
+                    "skills/{stem}/{stem}-explained-in-{}.yaml",
+                    d.explanation_language
+                ),
+            )?;
+            self.explanations.insert(path.to_owned(), d);
+        } else if path.starts_with("languages/") && path.ends_with("-language.yaml") {
+            let d: Language = parse(files, path)?;
+            exact(
+                path,
+                &format!("languages/{0}/{0}-language.yaml", d.identity.id),
+            )?;
+            if d.schema_version != 1 || d.varieties.is_empty() {
+                return Err(fail(path, "Expected version 1 and declared varieties."));
+            }
+            let ids: BTreeSet<_> = d.varieties.iter().map(|v| &v.id).collect();
+            if ids.len() != d.varieties.len() || !ids.contains(&d.defaults.variety) {
+                return Err(fail(
+                    path,
+                    "Varieties must be unique and include the default.",
+                ));
+            }
+            self.languages.insert(d.identity.id.to_string(), d);
+        } else if path.starts_with("languages/") && path.ends_with("-assessment.yaml") {
+            let d: Assessment = parse(files, path)?;
+            metadata(
+                path,
+                d.schema_version,
+                &d.revision,
+                &d.provenance,
+                citations,
+            )?;
+            let stem = slug(&d.skill_id);
+            exact(
+                path,
+                &format!(
+                    "languages/{0}/skills/{stem}/{0}-{stem}-assessment.yaml",
+                    d.language
+                ),
+            )?;
+            text(path, &d.guidance)?;
+            self.assessments.insert(path.to_owned(), d);
+        } else if path.starts_with("languages/") && path.contains("-explained-in-") {
+            let d: Guide = parse(files, path)?;
+            metadata(
+                path,
+                d.schema_version,
+                &d.revision,
+                &d.provenance,
+                citations,
+            )?;
+            let stem = slug(&d.skill_id);
+            exact(
+                path,
+                &format!(
+                    "languages/{0}/skills/{stem}/{0}-{stem}-explained-in-{1}.yaml",
+                    d.language, d.explanation_language
+                ),
+            )?;
+            self.guides.insert(path.to_owned(), d);
+        } else if !crate::configuration::loading::trusted() {
+            super::support::validate_file(files, path)?;
+        }
+        Ok(())
+    }
+
     pub fn from_files(files: &BTreeMap<String, String>, bibliography: &str) -> Result<Self> {
         super::support::require_files(files)?;
         let citations = crate::configuration::citations::parse_bib(bibliography)
@@ -146,108 +279,29 @@ impl Content {
             assessments: BTreeMap::new(),
             guides: BTreeMap::new(),
         };
-        for path in files.keys() {
-            if path.starts_with("skills/") && path.ends_with("-definition.yaml") {
-                let d: Definition = parse(files, path)?;
-                metadata(
-                    path,
-                    d.schema_version,
-                    &d.revision,
-                    &d.provenance,
-                    &citations,
-                )?;
-                let stem = slug(&d.id);
-                exact(path, &format!("skills/{stem}/{stem}-definition.yaml"))?;
-                if content.definitions.insert(d.id.clone(), d).is_some() {
-                    return Err(fail(path, "Duplicate skill."));
-                }
-            } else if path.starts_with("skills/") && path.ends_with("-subskills.yaml") {
-                let d: Subskills = parse(files, path)?;
-                metadata(
-                    path,
-                    d.schema_version,
-                    &d.revision,
-                    &d.provenance,
-                    &citations,
-                )?;
-                let stem = slug(&d.skill_id);
-                exact(path, &format!("skills/{stem}/{stem}-subskills.yaml"))?;
-                content.subskills.insert(d.skill_id.clone(), d);
-            } else if path.starts_with("skills/") && path.contains("-explained-in-") {
-                let d: Explanation = parse(files, path)?;
-                metadata(
-                    path,
-                    d.schema_version,
-                    &d.revision,
-                    &d.provenance,
-                    &citations,
-                )?;
-                let stem = slug(&d.skill_id);
-                exact(
-                    path,
-                    &format!(
-                        "skills/{stem}/{stem}-explained-in-{}.yaml",
-                        d.explanation_language
-                    ),
-                )?;
-                content.explanations.insert(path.clone(), d);
-            } else if path.starts_with("languages/") && path.ends_with("-language.yaml") {
-                let d: Language = parse(files, path)?;
-                exact(
-                    path,
-                    &format!("languages/{0}/{0}-language.yaml", d.identity.id),
-                )?;
-                if d.schema_version != 1 || d.varieties.is_empty() {
-                    return Err(fail(path, "Expected version 1 and declared varieties."));
-                }
-                let ids: BTreeSet<_> = d.varieties.iter().map(|v| &v.id).collect();
-                if ids.len() != d.varieties.len() || !ids.contains(&d.defaults.variety) {
-                    return Err(fail(
-                        path,
-                        "Varieties must be unique and include the default.",
-                    ));
-                }
-                content.languages.insert(d.identity.id.to_string(), d);
-            } else if path.starts_with("languages/") && path.ends_with("-assessment.yaml") {
-                let d: Assessment = parse(files, path)?;
-                metadata(
-                    path,
-                    d.schema_version,
-                    &d.revision,
-                    &d.provenance,
-                    &citations,
-                )?;
-                let stem = slug(&d.skill_id);
-                exact(
-                    path,
-                    &format!(
-                        "languages/{0}/skills/{stem}/{0}-{stem}-assessment.yaml",
-                        d.language
-                    ),
-                )?;
-                text(path, &d.guidance)?;
-                content.assessments.insert(path.clone(), d);
-            } else if path.starts_with("languages/") && path.contains("-explained-in-") {
-                let d: Guide = parse(files, path)?;
-                metadata(
-                    path,
-                    d.schema_version,
-                    &d.revision,
-                    &d.provenance,
-                    &citations,
-                )?;
-                let stem = slug(&d.skill_id);
-                exact(
-                    path,
-                    &format!(
-                        "languages/{0}/skills/{stem}/{0}-{stem}-explained-in-{1}.yaml",
-                        d.language, d.explanation_language
-                    ),
-                )?;
-                content.guides.insert(path.clone(), d);
-            } else if !crate::configuration::loading::trusted() {
-                super::support::validate_file(files, path)?;
-            }
+        // Every language brings a few dozen files, so several threads share them.
+        let paths: Vec<_> = files.keys().collect();
+        let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(6));
+        let trusted = crate::configuration::loading::trusted();
+        let read = std::thread::scope(|scope| {
+            let parts = paths.chunks(paths.len().div_ceil(threads));
+            let parts = parts.map(|paths| {
+                let (mut part, citations) = (content.without_entries(), &citations);
+                scope.spawn(move || {
+                    crate::configuration::loading::as_trusted(trusted, || {
+                        for path in paths {
+                            part.add(files, path, citations)?;
+                        }
+                        Ok(part)
+                    })
+                })
+            });
+            let parts: Vec<_> = parts.collect();
+            let parts = parts.into_iter().map(|part| part.join());
+            parts.collect::<Vec<std::thread::Result<Result<Self>>>>()
+        });
+        for part in read {
+            content.take(part.map_err(|_| fail("content", "Reading it stopped."))??);
         }
         if crate::configuration::loading::trusted() {
             return Ok(content);

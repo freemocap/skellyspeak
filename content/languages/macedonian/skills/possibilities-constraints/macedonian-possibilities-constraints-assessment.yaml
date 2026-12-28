@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: macedonian-skills-2026-12-27
+language: macedonian
+skill_id: possibilities_constraints
+guidance: Look for ability, permission, obligation, possible outcomes and certainty or doubt. Знам
+  да лепам гуми expresses a learned skill, and можам да ја залепам гумата says that it works out in
+  this case. Може да ја оставам чантата тука? asks the responsible person for permission. Мораме да
+  ги покажеме билетите states a requirement, with a person ending on both verbs. Може without a
+  person is for permission and possibility, so можам да ја оставам чантата? is understood and sounds
+  like a question about strength. Не мора да means that something is not needed, and не смее да that
+  it is not allowed. Можеби продавницата уште е отворена marks a guess. Не знам дали продавницата е
+  отворена sets a limit to knowledge. A plain assertion shows no confidence of its own. Можеш ли да
+  ја отвориш вратата? is usually a request and need not show the other person's ability. Може after
+  a clear question about permission completes it, and a copied може without a recoverable matter is
+  not enough.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - friedman_mk_grammar2026
+    - gjurkova_mk_objects2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

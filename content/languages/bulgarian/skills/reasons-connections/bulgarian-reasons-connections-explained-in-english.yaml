@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-english-2026-12-27
+language: bulgarian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: A friend asks why you are taking the bus. `Защото`, because, joins your reason to what
+      you do. In writing a comma stands before it.
+    examples:
+      - text: Взимам автобуса, защото вали.
+        meaning: “I’m taking the bus because it’s raining.” `Взимам автобуса` is I am taking the bus. `Вали`
+          is it is raining, one word without a subject. It is used for snow as well.
+        note: >-
+          **Compare.** `Защо взимаш автобуса?` asks why. The question word is `защо`, and the answer
+          begins with `защото`.
+
+
+          **Try it.** Say that you are staying home because it is raining, with `оставам вкъщи`.
+          Answer: `Оставам вкъщи, защото вали`. First comes what you do, then the reason.
+  - subskill_id: consequences
+    explanation: The bridge is closed and you need another way. `Затова`, that is why, leads from the
+      cause to what you do about it.
+    examples:
+      - text: Мостът е затворен, затова минаваме по друг път.
+        meaning: “The bridge is closed, so we’re taking another road.” `Мостът е затворен` gives the cause.
+          `Затова` is so. `Минаваме по друг път` is we go by another road.
+        note: >-
+          **Compare.** `После минаваме по друг път` only says what happens next. `Минаваме по друг
+          път, защото мостът е затворен` begins with the result and gives the cause after it.
+
+
+          **Try it.** The shop is closed, so you all go home, with `прибираме се`. Answer:
+          `Магазинът е затворен, затова се прибираме`. After `затова` the small word `се` moves
+          before the verb.
+  - subskill_id: conditions
+    explanation: The walk depends on the weather. `Ако`, if, opens the condition, and its verb stays in
+      the present. The other half has `ще`, because it is about the future.
+    examples:
+      - text: Ако утре вали, ще отложим разходката.
+        meaning: “If it rains tomorrow, we’ll put off the walk.” `Ако утре вали` is if it rains tomorrow.
+          `Ще отложим` is we will put off, and `разходката` is the walk.
+        note: >-
+          **Compare.** `Вали, затова отлагаме разходката` is about rain that is falling now. With
+          `ако` it may rain or stay dry.
+
+
+          **Try it.** Make the walk depend on dry weather, with `ще се разходим`. Answer: `Ако утре
+          не вали, ще се разходим`. Put `не` before the verb in the condition.
+  - subskill_id: contrast
+    explanation: A shorter path sounds better, but it has a drawback. `Но`, but, sets the two facts
+      against each other, and both remain true.
+    examples:
+      - text: Този път е по-кратък, но е много стръмен.
+        meaning: “This path is shorter, but it’s very steep.” `По-кратък` is shorter, compared with another
+          path. `Но` is but. `Много стръмен` is very steep.
+        note: >-
+          **Compare.** `И` would add the second fact without a contrast. `По-` compares two paths,
+          and `много` only says how steep this one is.
+
+
+          **Try it.** Say that the path is longer but not as steep, with `по-дълъг` and `не е
+          толкова стръмен`. Answer: `Този път е по-дълъг, но не е толкова стръмен`. The advantage
+          now stands second.
+  - subskill_id: supporting_claims
+    explanation: You recommend a workshop, and a reason makes the advice worth more. First comes the
+      judgment and after the colon what you have seen. The verb stands in the they form, because the
+      people who work there are meant.
+    examples:
+      - text: "Тази работилница е надеждна: винаги предават поръчките навреме."
+        meaning: "“This workshop is reliable: they always finish orders on time.” `Надеждна` is reliable.
+          `Винаги` is always. `Предават поръчките` is they hand over the orders, and `навреме` is on
+          time."
+        note: >-
+          **Compare.** `Наистина е надеждна` repeats the judgment and gives no reason. `Веднъж`
+          would speak of one single time.
+
+
+          **Try it.** Support it with kept deadlines, `спазват сроковете`. Answer: `Тази работилница
+          е надеждна: винаги спазват сроковете`. The second half is again the reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_nyama2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

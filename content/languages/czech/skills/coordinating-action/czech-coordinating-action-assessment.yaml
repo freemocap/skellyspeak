@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: czech-skills-2026-12-27
+language: czech
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Můžeš zavřít okno, prosím? asks for an action in a
+  cooperative exchange and does not test ability; Zavřeš okno? does the same with a perfective
+  future, and Mohl bys or Mohla bys zavřít okno? softens it according to whom it addresses. Můžeš
+  zavřeš okno is unsuccessful when no separate request occurs. Chceš jít s námi na kurz? can invite
+  participation; Dáme si pauzu? proposes an option although it looks like a question about the
+  future. Přinesu štětce in a supplies discussion undertakes a contribution, because a perfective
+  verb in its present form refers to the future. Zítra bude pršet undertakes nothing. Rád or ráda
+  after an invitation can accept contextually; prosím alone can offer, ask or answer thanks, so look
+  at the exchange. Můžeme schůzku přesunout na sobotu? negotiates a change when another day has been
+  proposed. Accept ty and vy forms according to relationship and do not require one polite formula.
+  A wrong case ending that leaves the request clear is a language error and not a missing request.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ujc_cs_conditional2026
+    - nesc_cs_aspect2026
+    - nesc_cs_future2026
+    - nesc_cs_clitics2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

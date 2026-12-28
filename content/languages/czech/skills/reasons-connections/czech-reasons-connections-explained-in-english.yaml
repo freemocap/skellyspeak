@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: czech-teaching-english-2026-12-27
+language: czech
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Somebody asks why you are taking the bus, and the weather is the reason. `Protože`,
+      because, follows what you do and introduces the reason. It connects the two, so that the rain
+      explains the bus.
+    examples:
+      - text: Jedu autobusem, protože prší.
+        meaning: "“I’m taking the bus because it’s raining.” `Jedu autobusem` is I am going by bus. `Protože
+          prší` gives the reason: `prší` alone means that it is raining, without a word for “it”. A
+          comma stands before `protože`."
+        note: >-
+          **Compare.** `Proč jedeš autobusem?` asks why, with a word of its own. The answer can
+          begin with `protože` right away: `Protože prší`.
+
+
+          **Try it.** Explain that you will stay at home because it is raining, with `zůstanu doma`.
+          Answer: `Zůstanu doma, protože prší`. First what you do, then the reason.
+  - subskill_id: consequences
+    explanation: The bridge is closed, and that has a consequence. `Takže`, so, leads from the situation
+      to what you do about it. The second part follows from the first and does not only come after
+      it.
+    examples:
+      - text: Most je zavřený, takže pojedeme jinudy.
+        meaning: “The bridge is closed, so we’ll go another way.” `Most je zavřený` names the obstacle.
+          `Takže` is so, `pojedeme` is we will go by vehicle, and `jinudy` is another way.
+        note: >-
+          **Compare.** `Potom pojedeme jinudy` only says that it happens later. `Pojedeme jinudy,
+          protože je most zavřený` begins with the action and gives the cause after it.
+
+
+          **Try it.** The shop is closed and so you will go home: `obchod je zavřený`, `půjdeme
+          domů`. Answer: `Obchod je zavřený, takže půjdeme domů`. The comma stands before `takže`.
+  - subskill_id: conditions
+    explanation: The walk depends on tomorrow’s weather. `Jestli`, if, names the case, and the other
+      part says what you will do then. Czech uses the future in both parts, also after `jestli`.
+    examples:
+      - text: Jestli bude zítra pršet, procházku odložíme.
+        meaning: “If it rains tomorrow, we’ll put off the walk.” `Bude pršet` is it will rain, and `zítra`
+          stands between the two words. `Procházku` is the walk, and `odložíme` is we will put off.
+          A comma separates the two parts.
+        note: >-
+          **Compare.** `Prší, takže procházku odložíme` treats the rain as a fact. `Pokud` means the
+          same as `jestli` here.
+
+
+          **Try it.** You will go for a walk if it does not rain, with `půjdeme na procházku`.
+          Answer: `Jestli zítra nebude pršet, půjdeme na procházku`. `Ne-` goes in front of `bude`.
+  - subskill_id: contrast
+    explanation: The shorter route sounds easier, but it is steep. `Ale`, but, sets a drawback against
+      an advantage. Both are true, and the second part is the one that counts for the plan.
+    examples:
+      - text: Ta trasa je kratší, ale hodně strmá.
+        meaning: “This route is shorter, but very steep.” `Kratší` is shorter, from `krátký`, short. `Ale`
+          is but, with a comma before it, and `hodně strmá` is very steep. `Strmá` ends in `-á`
+          because `trasa` is feminine.
+        note: >-
+          **Compare.** `A` would only add the second point. `Kratší` compares two routes, while
+          `hodně strmá` says that this one is steep to a high degree.
+
+
+          **Try it.** Say that this route is longer but less steep: `delší`, `méně strmá`. Answer:
+          `Ta trasa je delší, ale méně strmá`. Now both qualities compare.
+  - subskill_id: supporting_claims
+    explanation: You recommend a repair workshop and say why you trust it. First comes the judgment,
+      then something you have seen again and again. That gives the other person a reason, and no
+      guarantee.
+    examples:
+      - text: "Ta dílna je spolehlivá: vždycky dokončí opravy včas."
+        meaning: "“This workshop is reliable: it always finishes repairs on time.” `Dílna` is a workshop and
+          `spolehlivá` is reliable. `Vždycky dokončí opravy` is it always finishes repairs, and
+          `včas` is on time."
+        note: >-
+          **Compare.** `Je moc spolehlivá` is stronger but gives no reason. `Vždycky` claims a
+          pattern; `jednou`, once, would tell of a single time.
+
+
+          **Try it.** Support the judgment with meeting the deadline, `vždycky dodrží termín`.
+          Answer: `Ta dílna je spolehlivá: vždycky dodrží termín`. The second part carries the
+          reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - ujc_cs_commas2026
+    - ujc_cs_conditional2026
+    - nesc_cs_future2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-cantonese-2026-12-27
+language: slovak
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 有人問你點解搭巴士，原因係天氣。`lebo` 係因為，跟喺你做嘅事後面引出原因。佢係日常用字；`pretože` 意思一樣，正式啲。
+    examples:
+      - text: Idem autobusom, lebo prší.
+        meaning: 意思係「我搭巴士，因為落雨」。`Idem autobusom` 係我搭巴士去。`Lebo prší` 講原因：`prší` 一個字就係落緊雨，唔使加主語。`lebo` 前面有逗號。
+        note: >-
+          **比較。** `Prečo ideš autobusom?` 用另一個字問點解。回答可以直接由 `lebo` 開始：`Lebo prší`。
+
+
+          **試吓。** 用 `zostanem doma` 解釋因為落雨所以會留喺屋企。答案：`Zostanem doma, lebo prší`。先講做乜，再講原因。
+  - subskill_id: consequences
+    explanation: 條橋封咗，所以有結果。`takže` 係所以，由情況帶到你點應對。第二部分係由第一部分引起，唔只係之後發生。
+    examples:
+      - text: Most je zatvorený, takže pôjdeme inou cestou.
+        meaning: 意思係「條橋封咗，所以我哋行第二條路」。`Most je zatvorený` 講障礙。`Takže` 係所以，`pôjdeme` 係我哋會去，`inou cestou`
+          係行第二條路；詞尾 `-ou` 表示經由。
+        note: >-
+          **比較。** `Potom pôjdeme inou cestou` 只係話之後先咁做。`Pôjdeme inou cestou, lebo most je zatvorený`
+          先講行動，再講原因。
+
+
+          **試吓。** 間舖閂咗，所以你哋會返屋企：`obchod je zatvorený`、`pôjdeme domov`。答案：`Obchod je zatvorený, takže
+          pôjdeme domov`。逗號喺 `takže` 前面。
+  - subskill_id: conditions
+    explanation: 散唔散步要睇聽日天氣。`ak` 係如果，講出情況，另一部分講到時點做。斯洛伐克文兩部分都用將來式，`ak` 後面都一樣。
+    examples:
+      - text: Ak bude zajtra pršať, prechádzku odložíme.
+        meaning: 意思係「如果聽日落雨，我哋就將散步改期」。`Bude pršať` 係會落雨，`zajtra` 放喺兩個字中間。`Prechádzku` 係散步，`odložíme`
+          係我哋會押後。兩部分用逗號分開。
+        note: >-
+          **比較。** `Prší, takže prechádzku odložíme` 將落雨當事實。`Keď prší, zostávam doma` 講每次落雨你會點。
+
+
+          **試吓。** 用 `pôjdeme na prechádzku` 講唔落雨就去散步。答案：`Ak zajtra nebude pršať, pôjdeme na
+          prechádzku`。`ne-` 放喺 `bude` 前面。
+  - subskill_id: contrast
+    explanation: 短啲嘅路線聽落容易啲，但係好斜。`ale` 係但係，將缺點同優點對住放。兩樣都係真，影響計劃嘅係第二部分。
+    examples:
+      - text: Tá trasa je kratšia, ale veľmi strmá.
+        meaning: 意思係「呢條路線短啲，但係好斜」。`Kratšia` 係短啲，來自 `krátka`（短）。`Ale` 係但係，前面有逗號，`veľmi strmá` 係好斜。兩個描述都係講
+          `trasa`，所以用陰性詞尾。
+        note: >-
+          **比較。** 用 `a` 就只係加多一點。`Kratšia` 比較兩條路線，`veľmi strmá` 就只係話呢條好斜。
+
+
+          **試吓。** 講呢條路線長啲但冇咁斜：`dlhšia`、`menej strmá`。答案：`Tá trasa je dlhšia, ale menej
+          strmá`。而家兩個特徵都係比較。
+  - subskill_id: supporting_claims
+    explanation: 你推薦一間維修工場，再講點解信佢。先講判斷，再講你見過好多次嘅事。咁樣畀咗對方一個理由，但唔係保證。
+    examples:
+      - text: "Tá dielňa je spoľahlivá: vždy dokončí opravy načas."
+        meaning: 意思係「呢間工場可靠：佢次次都準時整好」。`Dielňa` 係工場，`spoľahlivá` 係可靠。`Vždy dokončí opravy` 係次次都整好，`načas`
+          係準時。
+        note: >-
+          **比較。** `Je veľmi spoľahlivá` 語氣強啲，但冇理由。`Vždy` 講慣常情況；`raz`（一次）就只係講一次。
+
+
+          **試吓。** 用守期限 `vždy dodrží termín` 支持判斷。答案：`Tá dielňa je spoľahlivá: vždy dodrží
+          termín`。第二部分提供理由。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - juls_sk_spelling2026
+    - slovake_sk_verbs2026
+    - slovake_sk_adjectives2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

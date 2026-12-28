@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: polish-skills-2026-12-27
+language: polish
+skill_id: reasons_connections
+guidance: "Assess reasons, consequences, contingencies, contrast and grounds for a claim. Jadę
+  autobusem, bo pada states a reason; bo copied from a list states none. Bo, ponieważ, dlatego że
+  and skoro can all introduce grounds. Most jest zamknięty, więc zmieniamy trasę presents a
+  consequence; potem zmieniamy trasę only gives an order in time. Jeśli jutro będzie padać,
+  przełożymy spacer sets an open condition with the future in both parts: do not mark będzie after
+  jeśli as an error, and accept a present form as well. Gdyby with past forms makes the condition
+  unreal. Ta trasa jest krótsza, ale bardzo stroma opposes two properties. Ten warsztat jest
+  solidny: zawsze kończy naprawy na czas links a judgment to experience without proving it. After
+  Dlaczego jedziesz autobusem?, Pada can supply the reason contextually. Keep dlaczego, why, apart
+  from dlatego, that is why, and czy, whether, apart from jeśli, if. A missing comma does not undo a
+  relation that is clear. A connector between unrelated statements is not automatically a logical
+  connection; inspect the relationship conveyed."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - swan_pl_grammar2026
+    - pwn_pl_commas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

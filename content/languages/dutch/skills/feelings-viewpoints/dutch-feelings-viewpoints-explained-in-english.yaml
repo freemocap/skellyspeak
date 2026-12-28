@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-english-2026-12-27
+language: dutch
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: Thinking about a drawing course, you may want to describe your own wish to attend.
+      `Willen` says what somebody wants to do. The other verb goes to the end of the sentence, after
+      the thing it is about. The wish does not show that you have enrolled.
+    examples:
+      - text: Ik wil een tekencursus volgen.
+        meaning: “I want to take a drawing course.” `Ik wil` gives the speaker’s wish. `Een tekencursus` is
+          a drawing course, written as one word from `tekenen`, draw, and `cursus`. `Volgen`,
+          literally follow, is the verb for taking a course and stands last.
+        note: >-
+          **Compare.** `Ik zou graag een tekencursus volgen` expresses the wish more tentatively.
+          `Ik heb me ingeschreven` says that you have enrolled, which the original does not claim.
+
+
+          **Try it.** Say you want to take a photography course with `een fotocursus`. Answer: `Ik
+          wil een fotocursus volgen`. Replace the course and keep the verb at the end.
+  - subskill_id: preferences
+    explanation: Two ways to make a journey may both be possible, but you may prefer one. Everyday Dutch
+      adds `liever` to the sentence instead of using a separate verb. `Graag` says that you like
+      doing something, `liever` that you like it more, and `dan` names the other option.
+    examples:
+      - text: Ik ga liever lopend dan met de bus.
+        meaning: “I would rather walk than take the bus.” `Ik ga` means I go, `lopend` on foot, literally
+          walking, and `met de bus` by bus. `Liever` marks the first option as the one you like
+          better, and `dan` means than.
+        note: >-
+          **Compare.** `Ik loop graag` says that you like walking, without comparing it. `Ik ga het
+          liefst lopend` makes walking the favourite of all options.
+
+
+          **Try it.** Prefer reading to watching television, using `lezen` and `tv kijken`. Answer:
+          `Ik lees liever dan dat ik tv kijk`. Here `dan dat` introduces a whole clause, and its
+          verb comes last.
+  - subskill_id: emotions
+    explanation: After finishing a project, you may want to express how its result makes you feel.
+      `Zijn` with `blij` names happiness, and `met` introduces what you are happy about. After a
+      form of `zijn`, the describing word never takes an ending.
+    examples:
+      - text: Ik ben blij met het resultaat.
+        meaning: “I am happy with the result.” `Ik ben` refers to the speaker; `blij` names the feeling.
+          `Met het resultaat` says what it is about. `Het` shows that `resultaat` is one of the
+          `het` words.
+        note: >-
+          **Adapt it.** `We zijn blij met het resultaat` changes the people to we: the verb changes
+          and `blij` stays as it is. `Ik ben verdrietig` expresses sadness instead.
+
+
+          **Try it.** Say she is happy with the result. Answer: `Ze is blij met het resultaat`. Only
+          the person and the verb change.
+  - subskill_id: opinions
+    explanation: When discussing a project’s price, you can make clear that the judgment is yours.
+      `Vinden` means find, and Dutch uses it for personal opinions all the time. The thing you judge
+      comes right after the verb, and the judgment after that.
+    examples:
+      - text: Ik vind dit project te duur.
+        meaning: “I think this project is too expensive.” `Ik vind` gives the opinion as yours. `Dit
+          project` names what you judge; `te duur` means too expensive. There is no word for is in
+          this sentence.
+        note: >-
+          **Compare.** `Het project kost honderd euro` reports a price without judging it. `Ik denk
+          dat het duur is` is a guess about something you do not know for sure, while `ik vind` is a
+          judgment.
+
+
+          **Try it.** Give your opinion that the course is too long with `deze cursus` and `te
+          lang`. Answer: `Ik vind deze cursus te lang`. `Cursus` is a `de` word, so it takes `deze`.
+  - subskill_id: agreement_disagreement
+    explanation: "When someone recommends a route, you may disagree and give a reason. `Het eens zijn
+      met` means agree with. Little words fill the place of what was said before: `er … mee` is with
+      it. Learn the whole expression as one piece."
+    examples:
+      - text: Ik ben het er niet mee eens, want de route is te lang.
+        meaning: “I do not agree with it, because the route is too long.” `Ik ben het … eens` is the fixed
+          expression for agreeing, and `niet` turns it into disagreement. `Er` and `mee` together
+          mean with it, the view somebody has just given. `Want` introduces the reason.
+        note: >-
+          **Adapt it.** `Ik ben het met je eens` means I agree with you: a person goes after `met`,
+          and no `er` is needed. `Ik begrijp het` only says that you understand.
+
+
+          **Try it.** Disagree because the route is too steep with `steil`. Answer: `Ik ben het er
+          niet mee eens, want de route is te steil`. Keep the disagreement and change its reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+    - onzetaal_nl_adjective_e2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

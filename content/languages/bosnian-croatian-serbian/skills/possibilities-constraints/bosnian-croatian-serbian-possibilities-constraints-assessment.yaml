@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-skills-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: possibilities_constraints
+guidance: Look for ability, permission, obligation, possible outcomes and certainty or doubt. Znam
+  popraviti bicikl and umem da popravim bicikl express learned ability; danas mogu popraviti bicikl
+  says that circumstances allow it. Mogu li ući? can ask permission of whoever is responsible.
+  Moramo pokazati karte states a requirement, and treba pokazati karte does so without a subject.
+  After these verbs both the infinitive and da with a present form are correct, moram ići and moram
+  da idem, while moram idem is unsuccessful alone. Možda je muzej još otvoren marks a possible
+  state. Ne znam je li muzej otvoren and ne znam da li je muzej otvoren both set a limit to
+  knowledge, and here ne znam does not deny a skill. If plausible readings of mogu all show a
+  function of this group, the ambiguity alone does not justify unclear. A simple assertion does not
+  by itself show certainty. Možeš li otvoriti vrata? is a request and need not show ability. Ne
+  moram denies an obligation, while ne smijem or ne smem denies permission. Da can mean yes, open a
+  clause or belong to the verb phrase, so read the whole sentence. A copied mogu with no recoverable
+  proposition is not enough.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - pismenica_sr_da_present2026
+    - izj_bs_standards2026
+    - gramatika_hr_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: Smijem and ne smijem express permission and prohibition here. Trebam ići, with a personal
+      form, is standard. Ne znam je li is the standard way to say that you do not know whether.
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: Smem and ne smem express permission and prohibition here, and umem is common for a learned
+      skill. Treba da idem, with the impersonal treba, is the recommended form. Ne znam da li is the
+      usual way to say that you do not know whether.
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: Smijem and ne smijem express permission and prohibition here. Trebam ići, with a personal
+      form, is recommended, and treba da idem is heard as well. Ne znam je li and ne znam da li are
+      both in use.
+    provenance: *a1

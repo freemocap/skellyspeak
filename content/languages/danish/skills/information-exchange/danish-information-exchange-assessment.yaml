@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: danish-skills-2026-12-27
+language: danish
+skill_id: information_exchange
+guidance: "Assess information questions, relevant answers, checking a proposition and helpful
+  precision. Hvornår begynder kurset? asks for an unknown time; kurset begynder klokken ni, ikke?
+  checks a proposed time. Danish questions need no English-style do auxiliary: the verb comes before
+  the subject. In an ordinary exchange, vil du lukke vinduet? primarily requests action rather than
+  missing information. A copied hvornår with no intelligible information need is absent. Klokken ni
+  after a question about the start time can answer contextually without a full clause. Short answers
+  need their actual question: do not infer a time or place from an isolated ja. Indgangen er på
+  bagsiden, ved siden af parkeringspladsen supplies useful detail when someone needs the entrance;
+  verbosity alone is not precision. Hvad betyder midlertidig? can repair understanding of the
+  partner's word rather than check a fact. Halv ti is half past nine, and halvtreds is fifty while
+  tres is sixty, so a wrong number may be a language problem and not a wrong fact. A confirmation
+  question is direct when it clearly presents the proposition being checked; question punctuation
+  alone does not establish the intended function."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Danish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - sproget_dk_ikke_test2026
+    - sproget_dk_twenties2026
+    - ku_dk_noun_gender2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

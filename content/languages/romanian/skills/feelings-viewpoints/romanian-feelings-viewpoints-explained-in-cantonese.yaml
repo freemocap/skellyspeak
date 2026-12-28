@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-cantonese-2026-12-27
+language: romanian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 你諗緊畫班。`Vreau` 講你想要乜，`să` 引出想做嘅事。兩個動詞都用我嘅詞尾，因為想嘅人同做嘅人係同一個。想，仲未係已經報名。
+    examples:
+      - text: Vreau să fac un curs de desen.
+        meaning: 意思係「我想上一個畫畫課程」。`Vreau` 係我想，來自 `a vrea`。`Să fac` 係 `a face` 嘅我形式，上課程就用呢個動詞。`Un curs de
+          desen` 入面，`de` 將兩個名詞連埋。
+        note: |-
+          **比較。** `Aș vrea să fac un curs` 婉轉啲。`M-am înscris la curs` 就係已經報咗名。
+
+          **試吓。** 用 `fotografie` 講想上攝影班。答案：`Vreau să fac un curs de fotografie`。只換最後一個字。
+  - subskill_id: preferences
+    explanation: 你可以行路或者搭巴士，其中一樣較啱你。`Prefer` 講你揀邊樣，`decât` 係「過」，引出另一樣。每個活動前面都有自己嘅 `să`。
+    examples:
+      - text: Prefer să merg pe jos decât să iau autobuzul.
+        meaning: 意思係「我寧願行路，都唔搭巴士」。`Prefer` 係我寧願。`Să merg pe jos` 係行路去。`Decât să iau autobuzul` 係「過搭巴士」；`iau`
+          係 `a lua` 嘅我形式。
+        note: >-
+          **比較。** `Îmi place să merg pe jos` 只係講鍾意行路。`Prefer autobuzul` 揀巴士，講嘅係一樣嘢，唔係活動。
+
+
+          **試吓。** 用 `a citi` 同 `a se uita la televizor` 講寧願睇書，唔睇電視。答案：`Prefer să citesc decât să mă
+          uit la televizor`。講我嗰陣，`se` 變 `mă`。
+  - subskill_id: emotions
+    explanation: 做完嘢，結果好好。羅馬尼亞文講感受，好多時用前面有個細字 `mă` 嘅動詞：`mă bucur`，我好開心。為乜開心，就放喺 `că` 後面。
+    examples:
+      - text: Mă bucur că a ieșit bine.
+        meaning: 意思係「我好開心結果咁好」。`Mă bucur` 係我開心；`mă`（自己）跟住個動詞。`Că` 引出內容。`A ieșit bine` 逐字係「出嚟得好」，講結果點。
+        note: >-
+          **改一改。** `Ne bucurăm că a ieșit bine` 係我哋都開心：`mă` 變 `ne`。難過嗰陣，男人講 `sunt trist`，女人講 `sunt
+          tristă`。
+
+
+          **試吓。** 用 `atelierul e deschis` 講好開心工作坊開咗。答案：`Mă bucur că atelierul e deschis`。`Că`
+          後面係成句句子。
+  - subskill_id: opinions
+    explanation: 講價錢嗰陣，可以講明係你自己嘅睇法。`După părerea mea` 係依我睇。傾偈嗰陣，`cred că`（我覺得）都有同樣作用。
+    examples:
+      - text: După părerea mea, cursul acesta e prea scump.
+        meaning: 意思係「依我睇，呢個課程太貴」。`Cursul acesta` 係呢個課程：名詞保留詞尾 `-ul`，`acesta` 跟喺後面。`E` 係 `este`（係）嘅短形式。`Prea
+          scump` 評價價錢：太貴。
+        note: >-
+          **比較。** `Cursul costă o sută de lei` 只係報價。`Cred că e prea scump` 用短啲嘅講法表達同一個意見。
+
+
+          **試吓。** 用 `atelierul acesta` 同 `mic` 講呢間工作坊太細。答案：`După părerea mea, atelierul acesta e
+          prea mic`。開頭保持一樣。
+  - subskill_id: agreement_disagreement
+    explanation: 有人推薦一條路，你有唔同睇法。`Sunt de acord` 係我同意，前面加 `nu` 就係唔同意。加個簡短原因，答案就有用。
+    examples:
+      - text: "Nu sunt de acord: drumul e prea lung."
+        meaning: 意思係「我唔同意：條路太長」。`Nu sunt de acord` 否定個睇法；`de acord` 邊個講都唔會變。`Drumul` 係條路，詞尾係 `-ul`；`prea
+          lung` 係太長。
+        note: |-
+          **改一改。** `Sunt de acord cu tine` 係同意對方。`Înțeleg` 只係話你明白。
+
+          **試吓。** 用 `abrupt` 講因為條路太斜所以唔同意。答案：`Nu sunt de acord: drumul e prea abrupt`。只換原因。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_morphology2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

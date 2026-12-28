@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-english-2026-12-27
+language: swedish
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: During a workshop, someone may ask what you are doing right now. The plain present is
+      usually enough in Swedish. `Hålla på att` with a verb stresses that you are in the middle of
+      it.
+    examples:
+      - text: Jag håller på att plocka undan verktygen.
+        meaning: “I am putting away the tools.” `Jag håller på att` says that the activity is under way.
+          `Plocka undan` means clear away, and `verktygen` is the tools, from `ett verktyg`.
+        note: >-
+          **Compare.** `Jag plockar undan verktygen varje kväll` describes a routine. `Jag sitter
+          och läser`, I sit and read, is another everyday way to show that something is going on.
+
+
+          **Try it.** Say we are putting away the tools. Answer: `Vi håller på att plocka undan
+          verktygen`. Only the person changes, because a Swedish verb has one form for everybody.
+  - subskill_id: past_events
+    explanation: After shopping for a painting class, you can report a completed purchase. With a
+      finished time such as yesterday, Swedish uses the simple past. It has one form for every
+      person.
+    examples:
+      - text: I går köpte jag två penslar.
+        meaning: “Yesterday I bought two paintbrushes.” `I går` places the purchase yesterday and stands
+          first, so the verb comes before `jag`. `Köpte` is the past of `köpa`, buy, and `två
+          penslar` are the things bought.
+        note: >-
+          **Compare.** `Jag har köpt två penslar` leaves the time open and looks at the result: now
+          you have them. `Har` serves every verb, also verbs of going: `jag har gått`.
+
+
+          **Try it.** Say you bought one paintbrush yesterday with `en pensel`. Answer: `I går köpte
+          jag en pensel`. Keep `köpte` and change the object.
+  - subskill_id: future_events
+    explanation: A timetable can tell you about an event that is still ahead. Swedish uses the present
+      tense when a time word makes the future clear. If that time word comes first, the verb follows
+      it directly.
+    examples:
+      - text: I morgon börjar kursen klockan nio.
+        meaning: “Tomorrow the course starts at nine.” `I morgon` sets the day. `Börjar` is an ordinary
+          present form, `kursen` names the event, and `klockan nio` gives the time.
+        note: >-
+          **Compare.** `Jag ska köpa en pensel` uses `ska` for something you intend to do. `Det
+          kommer att regna` uses `kommer att` for something that will happen by itself.
+
+
+          **Try it.** Say tomorrow’s course starts at ten. Answer: `I morgon börjar kursen klockan
+          tio`. The time changes; the present tense can stay.
+  - subskill_id: duration_frequency
+    explanation: When someone asks how long you have worked somewhere, you can measure a situation that
+      started earlier and continues now. Swedish does this like English, with `har` and a past form.
+      `I` introduces the length of time.
+    examples:
+      - text: Jag har jobbat här i sex månader.
+        meaning: “I have been working here for six months.” `Jag har jobbat` is I have worked; there is no
+          separate form for have been working. `Här` means here, and `i sex månader` measures the
+          time up to now.
+        note: >-
+          **Compare.** `Jag jobbade här i sex månader` describes six months that are over. `Jag
+          jobbar här varje fredag` gives a frequency: every Friday.
+
+
+          **Try it.** Say you still work here and started two months ago. Answer: `Jag har jobbat
+          här i två månader`. Keep `har jobbat` and `i`.
+  - subskill_id: event_sequence
+    explanation: Preparing a meal involves actions in a useful order. `Först` introduces the earlier
+      step and `sedan` the next one. Both words take first place in their clause, so the verb comes
+      before `vi` each time.
+    examples:
+      - text: Först torkar vi av bordet, sedan dukar vi.
+        meaning: “First we wipe the table, then we set it.” `Torka av` means wipe, with `vi` between its two
+          parts. `Duka` is a verb of its own for putting plates, glasses and cutlery on the table.
+        note: >-
+          **Compare.** `Först dukar vi, sedan torkar vi av bordet` reverses the order, and wiping is
+          hard with plates on the table. `Så` can present a consequence, whereas `sedan` simply
+          marks the later step.
+
+
+          **Try it.** After wiping the table, make coffee with `kokar vi kaffe`. Answer: `Först
+          torkar vi av bordet, sedan kokar vi kaffe`. Replace only the second step.
+  - subskill_id: event_phase
+    explanation: When checking how a painting job is going, finished and still underway are different
+      answers. `Klart` after a verb says that the task has been done to the end. `Fortfarande` with
+      `hålla på` says that it continues.
+    examples:
+      - text: Jag har målat klart dörren.
+        meaning: “I have finished painting the door.” `Har målat` is have painted. `Klart` after it means to
+          the end, so nothing is left to do. `Dörren` is what was painted.
+        note: >-
+          **Compare.** `Jag har slutat måla` says that you have stopped, which does not promise that
+          the door is finished. Completion is the point of `klart`.
+
+
+          **Try it.** Say you have finished painting the window with `fönstret`. Answer: `Jag har
+          målat klart fönstret`. Keep `målat klart` and change the object.
+      - text: Jag håller fortfarande på att måla dörren.
+        meaning: “I am still painting the door.” `Fortfarande` means still and stands right after the verb
+          `håller`. `På att måla` completes the expression for work in progress, so this does not
+          report a finished door.
+        note: >-
+          **Adapt it.** `Vi håller fortfarande på att måla` changes the workers to we. `Dörren är
+          nästan klar` says that the door is almost finished.
+
+
+          **Try it.** Say she is still painting the door. Answer: `Hon håller fortfarande på att
+          måla dörren`. Only the person changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_kommer_att2026
+    - isof_sv_inte_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

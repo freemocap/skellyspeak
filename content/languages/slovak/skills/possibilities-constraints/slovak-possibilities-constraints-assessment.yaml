@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: slovak-skills-2026-12-27
+language: slovak
+skill_id: possibilities_constraints
+guidance: "Look for ability, permission, obligation, possible outcomes and certainty or doubt. Viem
+  opraviť koleso expresses learned ability; dnes môžem opraviť koleso says that circumstances allow
+  it. Môžem si tu sadnúť? and smiem si tu sadnúť? can ask permission of whoever is responsible.
+  Musíme ukázať lístky states a requirement, and treba ukázať lístky does so without a subject.
+  After these verbs the action stays in the infinitive: musím ísť works, while musím idem is
+  unsuccessful alone. Možno je obchod ešte otvorený marks a possible state; asi can do so too.
+  Neviem, či je obchod otvorený sets a limit to knowledge, and here neviem does not deny a skill. If
+  plausible readings of môžem all show a function of this group, the ambiguity alone does not
+  justify unclear. A simple assertion does not by itself show certainty. Môžeš otvoriť dvere? is a
+  request and need not show ability. Nemusím denies an obligation and nesmiem denies permission:
+  keep them apart. A copied môžem with no recoverable proposition is not enough."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - slovake_sk_verbs2026
+    - juls_sk_spelling2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

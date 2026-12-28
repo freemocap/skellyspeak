@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: czech-skills-2026-12-27
+language: czech
+skill_id: people_places
+guidance: "Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. To je moje kolegyně Jana identifies a person. Okna jsou
+  otevřená attributes a state with neuter plural agreement; okna jsou otevřené is common in speech
+  and leaves the state clear, while okna otevřít says no state at all. Lékárna je vedle nádraží
+  locates a place; jdu do lékárny gives a destination and jsem v lékárně a location, so preposition
+  and ending carry the difference. Moje sestra má šicí stroj states possession. Čtyři židle but pět
+  židlí: a wrong form after a number does not erase a clear amount. Lehčí než ostatní compares; více
+  lehká is an error of form that can still show the comparison. After Čí je ta taška?, Janina can
+  complete ownership contextually. A name called in its dictionary form, Jana! for Jano!, is an
+  error of address and does not affect identification. A copied noun list establishes none of these
+  relations. Recover referents from the exchange."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ujc_cs_address2026
+    - nesc_cs_clitics2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

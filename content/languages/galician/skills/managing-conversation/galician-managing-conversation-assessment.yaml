@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: galician-skills-2026-12-27
+language: galician
+skill_id: managing_conversation
+guidance: Look for opening or closing contact, acknowledging, asking for clarification, saying
+  something again in other words, correcting a misunderstanding, and managing turns or topics. Ata
+  mañá can end an encounter; ola quoted as vocabulary greets nobody. Xa entendo shows that an
+  explanation has arrived, not that the speaker agrees. Que queres dicir con «provisional»? asks for
+  the meaning of a word that was just used; a new factual question is not a clarification. Dito
+  doutro xeito, temos que confirmar antes de reservar restates an earlier requirement, and the
+  opening words alone restate nothing. Referíame ao patio, non ao aparcamento corrects what was
+  understood. Podo engadir unha cousa sobre o prezo? asks for the floor. Perdoa? or Como? after
+  something unclear asks to hear it again. De acordo may acknowledge or accept; si may acknowledge,
+  accept or agree, depending on what came before. Use unclear only when the exchange does not show a
+  correct use in this group, not because a marker has several functions.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - xunta_gl_celga4_2026
+    - rag_gl_normas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-english-2026-12-27
+language: finnish
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: If a drawing course sounds good to you, say so with `haluaisin`, I would like. It is
+      `haluan`, I want, with the `-isi-` that makes it softer. What you would like to do follows in
+      its basic form. The wish does not say that you have signed up.
+    examples:
+      - text: Haluaisin mennä piirustuskurssille.
+        meaning: "“I would like to go to a drawing course.” `Haluaisin` is I would like and `mennä` is go.
+          `Piirustuskurssille` is one long word: `piirustus`, drawing, `kurssi`, course, and `-lle`,
+          to."
+        note: >-
+          **Compare.** `Haluan mennä piirustuskurssille` is firmer: I want to. `Ilmoittauduin
+          piirustuskurssille` says that you have already signed up.
+
+
+          **Try it.** Say that you would like to go to a photography course with `valokuvauskurssi`.
+          Answer: `Haluaisin mennä valokuvauskurssille`. The course takes `-lle`.
+  - subskill_id: preferences
+    explanation: "Both ways of getting there may be possible, and you like one better. `Mieluummin` is
+      rather, and `kuin` is than. By bus is a single word in Finnish: the bus gets the ending
+      `-lla`."
+    examples:
+      - text: Kävelen mieluummin kuin menen bussilla.
+        meaning: “I would rather walk than take the bus.” `Kävelen` is I walk, `mieluummin` is rather, and
+          `kuin` is than. `Menen bussilla` is I go by bus. Both parts have a verb of their own.
+        note: >-
+          **Compare.** `Pidän kävelemisestä` only says that you like walking. `Menen mieluummin
+          bussilla` chooses the bus.
+
+
+          **Try it.** Say that you would rather go by train than by car with `junalla` and
+          `autolla`. Answer: `Menen mieluummin junalla kuin autolla`. One verb is enough here,
+          because you go either way.
+  - subskill_id: emotions
+    explanation: "When a piece of work has turned out well, you can say how that makes you feel. `Olen
+      iloinen` is I am happy. What you are happy about takes the ending `-sta` or `-stä`, from: the
+      gladness comes from it."
+    examples:
+      - text: Olen iloinen tuloksesta.
+        meaning: “I am happy with the result.” `Olen` is I am and `iloinen` is happy. `Tuloksesta` is about
+          the result, from `tulos`.
+        note: >-
+          **Adapt it.** `Olemme iloisia tuloksesta` is about us: the verb changes, and the adjective
+          takes its form for several. `Olen surullinen` is I am sad.
+
+
+          **Try it.** Say that you are happy about the letter with `kirje`. Answer: `Olen iloinen
+          kirjeestä`. `Kirje` has only i and e, so it takes `-stä`.
+  - subskill_id: opinions
+    explanation: When you talk about what a plan costs, you can make clear that this is your own view.
+      `Minusta` is, word for word, from me, and it means in my opinion. What follows is the
+      judgment.
+    examples:
+      - text: Minusta tämä suunnitelma on liian kallis.
+        meaning: “I think this plan is too expensive.” `Minusta` is in my opinion. `Tämä suunnitelma` is
+          this plan, `on` is is, and `liian kallis` is too expensive.
+        note: >-
+          **Compare.** `Suunnitelma maksaa sata euroa` reports a price and judges nothing. `Meistä`
+          is in our opinion, and `sinusta` is in yours.
+
+
+          **Try it.** Say that you find the course too expensive with `kurssi`. Answer: `Minusta
+          tämä kurssi on liian kallis`. Only the thing you judge changes.
+  - subskill_id: agreement_disagreement
+    explanation: When somebody recommends a way, you may see it differently and say why. `Olla eri
+      mieltä` is to be of a different mind, and that is how Finnish says disagree. A reason keeps it
+      friendly.
+    examples:
+      - text: "Olen eri mieltä: tämä reitti on liian pitkä."
+        meaning: "“I don’t agree: this route is too long.” `Olen eri mieltä` is I am of a different mind.
+          `Tämä reitti` is this route, and `liian pitkä` is too long."
+        note: >-
+          **Adapt it.** `Olen samaa mieltä kanssasi` is I agree with you: `samaa` is the same.
+          `Ymmärrän` only says that you understand, not that you agree.
+
+
+          **Try it.** Disagree because the route is too steep with `jyrkkä`. Answer: `Olen eri
+          mieltä: tämä reitti on liian jyrkkä`. Only the reason changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_moods2026
+    - kotus_fi_comparison2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

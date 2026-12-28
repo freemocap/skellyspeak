@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-english-2026-12-27
+language: estonian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Somebody asks why you take the bus, and the weather is the reason. `Sest` is because.
+      It stands at the head of the reason, after a comma, and the reason comes after what it
+      explains.
+    examples:
+      - text: Ma lähen bussiga, sest sajab vihma.
+        meaning: “I’m taking the bus because it’s raining.” `Ma lähen bussiga` is I go by bus and `sest` is
+          because. `Sajab vihma` is, word for word, falls rain; there is nothing for it.
+        note: >-
+          **Compare.** `Miks sa bussiga lähed?` is the question: why are you going by bus? `Kuna
+          sajab, lähen bussiga` puts the reason first; for that `kuna` is used.
+
+
+          **Try it.** Say that you are staying home because it is raining with `ma jään koju`.
+          Answer: `Ma jään koju, sest sajab vihma`. What you do comes first, then `sest` and the
+          reason.
+  - subskill_id: consequences
+    explanation: A closed bridge means another way. `Seepärast` is that is why. The verb follows it at
+      once, and what comes is the consequence, not just the next thing that happens.
+    examples:
+      - text: Sild on suletud, seepärast läheme teist teed.
+        meaning: “The bridge is closed, so we’re taking another way.” `Sild on suletud` is the bridge is
+          closed. `Seepärast` is so, and `läheme teist teed` is we go another way; the `-me` on the
+          verb is we.
+        note: >-
+          **Compare.** `Siis läheme teist teed` only says that it happens then. `Läheme teist teed,
+          sest sild on suletud` names the consequence first and then the cause.
+
+
+          **Try it.** The shop is closed, so we go home, with `pood on kinni` and `läheme koju`.
+          Answer: `Pood on kinni, seepärast läheme koju`. The second part follows from the first.
+  - subskill_id: conditions
+    explanation: Whether you go for a walk can depend on tomorrow’s weather. `Kui` is if. Estonian has
+      no future tense, so both parts are in the present, and after the comma the verb comes first.
+    examples:
+      - text: Kui homme sajab, lükkame jalutuskäigu edasi.
+        meaning: “If it rains tomorrow, we’ll put off the walk.” `Kui homme sajab` is the condition.
+          `Lükkame edasi` is we push on, and `edasi` goes to the end. `Jalutuskäigu` is the walk,
+          from `jalutuskäik`.
+        note: >-
+          **Compare.** `Sajab, seepärast lükkame jalutuskäigu edasi` takes the rain as a fact. `Kui`
+          can also be when; whether it is if or when depends on what you know.
+
+
+          **Try it.** Say that we will go for a walk if it does not rain tomorrow, with `ei saja`
+          and `läheme jalutama`. Answer: `Kui homme ei saja, läheme jalutama`. `Ei saja` is it does
+          not rain.
+  - subskill_id: contrast
+    explanation: A shorter way sounds easier, but a steep hill can spoil it. `Aga` is but and sets the
+      two against each other, with a comma before it. Both things stay true.
+    examples:
+      - text: See tee on lühem, aga väga järsk.
+        meaning: “This way is shorter but very steep.” `Lühem` is shorter, from `lühike`, and compares this
+          way with another one you both know. `Väga järsk` is very steep. The verb `on` need not be
+          said twice.
+        note: >-
+          **Compare.** `Ja`, and, would only add the second thing. `Kuid` is but as well and is more
+          at home in writing: `See tee on lühem, kuid väga järsk`.
+
+
+          **Try it.** Say that this way is longer but less steep with `pikem` and `vähem järsk`.
+          Answer: `See tee on pikem, aga vähem järsk`. `Vähem` is less.
+  - subskill_id: supporting_claims
+    explanation: When you recommend a workshop, say what you have seen there. A judgment and then
+      something that always happens gives the other person a reason to believe you. It is no
+      guarantee for every job to come.
+    examples:
+      - text: "See töökoda on usaldusväärne: töö saab alati õigeks ajaks valmis."
+        meaning: "“This workshop is reliable: the work is always finished on time.” `Usaldusväärne` is
+          reliable. `Töö` is the work and `alati` is always. `Saab valmis` is gets ready, and
+          `õigeks ajaks` is by the right time."
+        note: >-
+          **Compare.** `See töökoda on väga usaldusväärne` is stronger and gives no reason. `Üks
+          kord` is once and would tell about a single occasion.
+
+
+          **Try it.** Support the same judgment with `nad peavad alati tähtaegadest kinni`, they
+          always keep to the deadlines. Answer: `See töökoda on usaldusväärne: nad peavad alati
+          tähtaegadest kinni`. The second part carries the reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_comma2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

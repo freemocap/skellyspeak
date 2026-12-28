@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-english-2026-12-27
+language: belarusian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: You want to go to a course and the starting time is missing. `А каторай гадзіне` asks
+      for the time on the clock, word for word at which hour. The question names the event and the
+      day, and the subject often comes last.
+    examples:
+      - text: А каторай гадзіне заўтра пачынаецца курс?
+        meaning: “What time does the course start tomorrow?” `А каторай гадзіне` is at what hour. `Заўтра`
+          is tomorrow. `Пачынаецца` is starts, and `курс` is the course.
+        note: >-
+          **Compare.** `Дзе пачынаецца курс?` asks where. `Калі пачынаецца курс?` asks when, and a
+          date can answer it.
+
+
+          **Try it.** Ask what time the meeting starts, `сустрэча`. Answer: `А каторай гадзіне
+          пачынаецца сустрэча?`. Replace the event and keep the verb.
+  - subskill_id: answering_information
+    explanation: A short answer is enough here. Belarusian counts the hours in order, so nine o’clock is
+      the ninth hour. `А` with the ordinal says at what time, and the word for hour can be left out.
+    examples:
+      - text: А дзявятай.
+        meaning: “At nine.” `А` is at, and `дзявятай` is the ninth. It is feminine, because `гадзіна`, hour,
+          is feminine. After the question it is clear that the course starts then.
+        note: >-
+          **Adapt it.** `А палове на дзясятую` is at half past nine, word for word at half towards
+          the tenth. The longer `а дзявятай гадзіне` means the same as `а дзявятай`.
+
+
+          **Try it.** Answer with one o’clock. Answer: `А першай`. `Першая` is the first.
+  - subskill_id: checking_facts
+    explanation: You remember that the course starts at nine and want to be sure. Say what you remember
+      and add `праўда?`, true, at the end. The other person can agree or correct you.
+    examples:
+      - text: Курс пачынаецца а дзявятай, праўда?
+        meaning: “The course starts at nine, right?” `Курс пачынаецца а дзявятай` states what you expect.
+          `Праўда?` turns it into a check and never changes.
+        note: >-
+          **Compare.** `Ці пачынаецца курс а дзявятай?` asks openly, with `ці` in front. `Не, а
+          дзясятай` corrects you.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `Сустрэча пачынаецца а дзясятай,
+          праўда?`. First comes the fact, then `праўда?`.
+  - subskill_id: useful_detail
+    explanation: A visitor who comes for the first time needs more than an address. One word gives the
+      side of the building and a second detail gives a landmark. After `каля`, near, the landmark
+      stands in the genitive.
+    examples:
+      - text: Уваход ззаду, каля стаянкі.
+        meaning: “The entrance is at the back, near the parking lot.” `Уваход` is the entrance, and `ззаду`
+          is at the back. `Стаянка` is a parking lot, and after `каля` it becomes `стаянкі`.
+        note: >-
+          **Adapt it.** `Уваход спераду, каля пошты` puts the entrance at the front, near the post
+          office. `Пошта` has become `пошты` in the same way.
+
+
+          **Try it.** Say that the entrance is near the station, `вакзал`. Answer: `Уваход каля
+          вакзала`. This masculine word takes `-а` in the genitive.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - mdu_be_time2026
+    - tsbm_be_ci2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

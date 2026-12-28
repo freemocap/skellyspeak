@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-english-2026-12-27
+language: slovak
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: "If a room is cold, you can ask a friend to close the window. A question with `môžeš`
+      is a common request to one person you know. The verb after it stands in its dictionary form.
+      Slovak has two verbs for “close”: `zavrieť` is for doing it once, and that is what you ask for
+      here."
+    examples:
+      - text: Môžeš zavrieť okno, prosím?
+        meaning: “Can you close the window, please?” `Môžeš` addresses one person you know, `zavrieť` means
+          close, and `okno` is the window. Slovak has no word for “the”. `Prosím` is please and can
+          also stand at the beginning.
+        note: >-
+          **Adapt it.** `Môžete zavrieť okno, prosím?` is the polite form, and also the one for
+          several people. `Mohol by si zavrieť okno?` is softer; to a woman it is `Mohla by si`.
+
+
+          **Try it.** Ask a friend to open the door with `otvoriť dvere`. Answer: `Môžeš otvoriť
+          dvere, prosím?`. Replace the action and the object and keep `môžeš`.
+  - subskill_id: offers_invitations
+    explanation: "An invitation gives somebody the chance to join you. A question with `chceš` asks
+      whether the person wants to. Events and activities take `na` before them: `na kurz`, to a
+      course, or `na koncert`, to a concert."
+    examples:
+      - text: Chceš ísť s nami na kurz maľovania?
+        meaning: “Do you want to come to the painting course with us?” `Chceš` asks one person you know,
+          `ísť` is go, and `s nami` means with us. `Na kurz` names the event, and `maľovania`, of
+          painting, says what kind it is.
+        note: >-
+          **Compare.** `Chceš ísť?` leaves the event to the situation. `Musíš ísť` says that the
+          person has to go, which is no invitation.
+
+
+          **Try it.** Invite a friend to the park. Places usually take `do` and a changed ending,
+          here `do parku`. Answer: `Chceš ísť s nami do parku?`. The invitation stays and the goal
+          changes.
+  - subskill_id: suggestions
+    explanation: During shared work, a break may be a good next step. Slovak suggests it with a simple
+      question in the form for “we”. `Dať si` is used for taking a break as well as for having
+      something to eat or drink.
+    examples:
+      - text: Dáme si prestávku v záhrade?
+        meaning: “Shall we take a break in the garden?” `Dáme si` is we will have, `prestávku` is a break,
+          and `v záhrade` means in the garden. The verb already looks forward, so there is no word
+          for “shall”. The short word `si` stands in second place.
+        note: >-
+          **Compare.** `Musíme si dať prestávku` says that a break is necessary. `Dajme si
+          prestávku` is a more direct “let’s take a break”.
+
+
+          **Try it.** Suggest a coffee, `kávu`. Answer: `Dáme si kávu?`. The frame stays and the
+          thing changes.
+  - subskill_id: commitments
+    explanation: "When a group divides up what to bring, saying what you will bring takes on a task.
+      `Prinesiem` is a form of `priniesť`, to bring once. Such verbs look forward by themselves:
+      their present form means “I will”. That makes it the natural form for a promise."
+    examples:
+      - text: Prinesiem štetce pre všetkých.
+        meaning: “I will bring the brushes for everybody.” `Prinesiem` is I will bring, `štetce` are the
+          brushes, and `pre všetkých` means for everybody. The ending `-em` says that it is I, so
+          `ja` is not needed.
+        note: >-
+          **Compare.** `Každý týždeň nosím štetce` describes a habit with another verb, `nosiť`.
+          `Sľubujem, že prinesiem štetce` says the promise out loud.
+
+
+          **Try it.** Take on the paints, `farby`. Answer: `Prinesiem farby pre všetkých`. Only the
+          thing changes.
+  - subskill_id: accepting_declining
+    explanation: "Somebody who invites you needs a clear answer. Thank them first, then say on which day
+      you cannot come. “Not” is usually no separate word: `ne-` is put in front of the verb and
+      written together with it."
+    examples:
+      - text: Ďakujem, ale zajtra nemôžem prísť.
+        meaning: “Thank you, but I can’t come tomorrow.” `Ďakujem` is I thank you, `ale` is but, and
+          `zajtra` is tomorrow. `Nemôžem` is I cannot, from `môžem`, I can, and `prísť` is to come.
+          A comma stands before `ale`.
+        note: >-
+          **Compare.** A man accepts gladly with `Rád prídem`, a woman with `Rada prídem`. `Nechcem
+          prísť` says that you do not want to come, which is something else than not being able to.
+
+
+          **Try it.** Decline for Friday, `v piatok`. Answer: `Ďakujem, ale v piatok nemôžem prísť`.
+          Only the day changes.
+  - subskill_id: negotiating_plans
+    explanation: If Friday does not work, name the problem and offer another day. `Presunúť` means to
+      move something, and `na` comes before the new day. A question with `môžeme` leaves the
+      decision to everybody.
+    examples:
+      - text: V piatok nemôžem. Môžeme presunúť stretnutie na sobotu?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `V piatok nemôžem` rules out
+          Friday. `Môžeme presunúť stretnutie` asks about moving the meeting, and `na sobotu` gives
+          the new day; `sobota` becomes `sobotu`.
+        note: >-
+          **Compare.** `Stretnutie je v sobotu` only announces the day: `v sobotu` is on Saturday,
+          `na sobotu` is to Saturday. A bare `Nemôžem` offers no way out.
+
+
+          **Try it.** Friday does not work, so suggest Sunday, `nedeľa`. Answer: `V piatok nemôžem.
+          Môžeme presunúť stretnutie na nedeľu?`. The day changes its ending again.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_verbs2026
+    - slovake_sk_pronouns2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

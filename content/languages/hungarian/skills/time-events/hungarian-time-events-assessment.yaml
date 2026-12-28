@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: hungarian-skills-2026-12-27
+language: hungarian
+skill_id: time_events
+guidance: Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Éppen pakolom a szerszámokat presents an activity in progress; Hungarian
+  has no separate progressive form, so the plain present does the same work. Tegnap vettem két
+  ecsetet reports a past event; tegnap veszek két ecsetet, intended as that past, is unsuccessful
+  alone. There is one past tense, so do not expect a difference such as I bought and I have bought.
+  Holnap kilenckor kezdődik a tanfolyam expresses future scheduling without requiring fog. Hat
+  hónapja dolgozom itt measures a situation continuing now; minden pénteken marks recurrence.
+  Először letöröljük az asztalt, aztán kitesszük a tányérokat orders actions, without asserting
+  causation. Lefestettem az ajtót marks completion by its prefix; festettem az ajtót leaves the end
+  open. After Mikor telefonáltál?, Tegnap este completes earlier-event reference contextually. A
+  property statement alone need not establish temporal meaning. A conditional used to soften a
+  current request is not past-event evidence.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - magyarok_hu_a1grammar2026
+    - magyarok_hu_a2grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

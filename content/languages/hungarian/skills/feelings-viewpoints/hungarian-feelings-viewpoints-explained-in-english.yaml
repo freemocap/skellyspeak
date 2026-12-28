@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-english-2026-12-27
+language: hungarian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: If a drawing course sounds good to you, say so with `szeretnék`, I would like. What you
+      would like to do follows in its basic form, which ends in `-ni`. `Járni` is to go somewhere
+      again and again, as you do with a course. The wish does not say that you have signed up.
+    examples:
+      - text: Szeretnék rajztanfolyamra járni.
+        meaning: "“I would like to attend a drawing course.” `Szeretnék` is I would like. `Rajztanfolyamra`
+          is one long word: `rajz`, drawing, `tanfolyam`, course, and `-ra`, to. `Járni` is to go
+          regularly."
+        note: >-
+          **Compare.** `Rajztanfolyamra akarok járni` is firmer: I want to. `Beiratkoztam egy
+          rajztanfolyamra` says that you have already signed up.
+
+
+          **Try it.** Say that you would like to attend a photography course with `fotótanfolyam`.
+          Answer: `Szeretnék fotótanfolyamra járni`. Keep the ending `-ra` and the basic form.
+  - subskill_id: preferences
+    explanation: "Both ways of getting there may be possible, and you like one better. `Inkább` is
+      rather, and `mint` is than. By bus is a single word in Hungarian: the bus gets an ending."
+    examples:
+      - text: Inkább gyalog megyek, mint busszal.
+        meaning: "“I would rather walk than take the bus.” `Inkább` marks what you prefer, and `gyalog
+          megyek` is I go on foot. `Busszal` is by bus: the ending is `-val`, and its v turns into
+          the last sound of the word, so `busz` and `-val` make `busszal`."
+        note: >-
+          **Compare.** `Szeretek gyalogolni` only says that you like walking. `Inkább busszal
+          megyek` chooses the bus.
+
+
+          **Try it.** Say that you would rather go by train than by car with `vonattal` and
+          `autóval`. Answer: `Inkább vonattal megyek, mint autóval`. After a vowel, as in `autó`,
+          the v stays.
+  - subskill_id: emotions
+    explanation: "When a piece of work has turned out well, you can say how that makes you feel.
+      Hungarian has a verb for being glad: `örülni`. What you are glad about gets the ending `-nak`
+      or `-nek`."
+    examples:
+      - text: Örülök az eredménynek.
+        meaning: “I am happy with the result.” `Örülök` is I am glad, in one word; the ending `-ök` says
+          that it is you. `Az eredménynek` is about the result, with `-nek` because `eredmény` has
+          front vowels.
+        note: >-
+          **Adapt it.** `Örülünk az eredménynek` is about us. Sadness takes an adjective and the
+          verb for be: `Szomorú vagyok`, I am sad.
+
+
+          **Try it.** Say that we are glad about the letter with `a levél`. Answer: `Örülünk a
+          levélnek`. The verb changes with the people, and the letter takes `-nek`.
+  - subskill_id: opinions
+    explanation: When you talk about what a project costs, you can make clear that this is your own
+      view. `Szerintem` is in my opinion, all in one word. What follows is the judgment.
+    examples:
+      - text: Szerintem ez a terv túl drága.
+        meaning: "“I think this plan is too expensive.” `Szerintem` is in my opinion: `szerint` is according
+          to, and `-em` is me. `Ez a terv` is this plan, word for word this the plan. `Túl drága` is
+          too expensive. There is no word for is."
+        note: >-
+          **Compare.** `A terv száz euróba kerül` reports a price and judges nothing. `Szerintünk`
+          is in our opinion, and `szerinted` is in yours.
+
+
+          **Try it.** Say that you find the course too expensive with `a tanfolyam`. Answer:
+          `Szerintem ez a tanfolyam túl drága`. Keep `ez a` before the noun.
+  - subskill_id: agreement_disagreement
+    explanation: When somebody recommends a way, you may see it differently and say why. `Egyetérteni`
+      is to agree, and its first part moves behind the verb after `nem`. A reason keeps the
+      disagreement friendly.
+    examples:
+      - text: "Nem értek egyet: ez az út túl hosszú."
+        meaning: "“I don’t agree: this route is too long.” `Nem értek egyet` rejects the view you have just
+          heard. `Ez az út` is this route, with `az` because `út` begins with a vowel, and `túl
+          hosszú` is too long."
+        note: >-
+          **Adapt it.** `Egyetértek veled` is I agree with you, and there the word stays in one
+          piece. `Értem` only says that you understand, not that you agree.
+
+
+          **Try it.** Disagree because the route is too steep with `meredek`. Answer: `Nem értek
+          egyet: ez az út túl meredek`. Only the reason changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a1grammar2026
+    - magyarok_hu_a2grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

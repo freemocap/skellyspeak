@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-english-2026-12-27
+language: catalan
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: You have to go and want to end the talk in a friendly way. Say that you have to leave
+      and add a farewell. `Fins demà` already looks forward to the next day.
+    examples:
+      - text: He de marxar. Fins demà!
+        meaning: “I have to go. See you tomorrow!” `He de` is I have to, from `haver de`. `Marxar` means
+          leave. `Fins demà` is word for word until tomorrow.
+        note: >-
+          **Compare.** `Fins aviat` means see you soon and names no day. `Adeu` is the usual
+          goodbye, and `Hola` is for hello.
+
+
+          **Try it.** Take leave without naming a day. One answer: `He de marxar. Fins aviat!`. The
+          reason stays, the farewell is open.
+  - subskill_id: acknowledging
+    explanation: Somebody has explained a difference to you. `Ara entenc` says that it has become clear.
+      It shows that the explanation has arrived and does not say whether you share the opinion
+      behind it.
+    examples:
+      - text: Ara entenc la diferència.
+        meaning: “Now I understand the difference.” `Ara` means now. `Entenc` is I understand, from
+          `entendre`. `La diferència` is the difference that was just explained.
+        note: >-
+          **Compare.** `Hi estic d’acord` says that you agree. `No ho entenc` asks for help; `ho`
+          stands for the thing that is not clear.
+
+
+          **Try it.** Say that you now understand the explanation with `l’explicació`. Answer: `Ara
+          entenc l’explicació`. Only the thing you understand changes.
+  - subskill_id: clarification
+    explanation: Somebody uses a word, and you are not sure what is meant. `Què vols dir amb` asks for
+      the meaning of exactly this word. The question goes back to what was said and asks for nothing
+      new.
+    examples:
+      - text: Què vols dir amb «provisional»?
+        meaning: "“What do you mean by ‘provisional’?” `Què vols dir` is word for word what do you want to
+          say. `Amb` means with. `Provisional` is the word to be explained: for the time being.
+          `Què` with an accent is the word for what."
+        note: >-
+          **Compare.** `Ho pots repetir?` asks to hear it again and does not ask for the meaning.
+          `Què vol dir «provisional»?` asks what the word means in general, whoever uses it.
+
+
+          **Try it.** Ask what is meant by `opcional`. Answer: `Què vols dir amb «opcional»?`. Only
+          the word in question changes.
+  - subskill_id: rephrasing
+    explanation: An explanation was not clear, so you say the same thing in another way. `Dit d’una
+      altra manera` announces it. What counts is the sentence after it, which says plainly what has
+      to be done.
+    examples:
+      - text: Dit d’una altra manera, hem de confirmar abans de reservar.
+        meaning: “In other words, we have to confirm before we book.” `Dit d’una altra manera` is said in
+          another way. `Hem de confirmar` is we have to confirm. `Abans de reservar` means before
+          booking; after `de` the verb stays in the infinitive.
+        note: >-
+          **Compare.** `Primer reservem i després confirmem` turns the order round. `És a dir` is a
+          shorter opening for the same job.
+
+
+          **Try it.** Say that you have to pay before booking with `pagar`. Answer: `Dit d’una altra
+          manera, hem de pagar abans de reservar`. Only the first action changes.
+  - subskill_id: correcting_misunderstanding
+    explanation: Somebody thinks of the car park, and you meant the courtyard. `Em referia a` looks back
+      to what you meant when you spoke. Name the right place first, then the wrong one after `no`.
+    examples:
+      - text: Em referia al pati, no a l’aparcament.
+        meaning: “I meant the courtyard, not the car park.” `Em referia` is I was referring, from
+          `referir-se`. `Al pati` is to the courtyard, with `a` and `el` in one word. `No a
+          l’aparcament` is not to the car park; before a vowel it is `a l’`.
+        note: >-
+          **Compare.** `Em refereixo al pati` says what you mean now. A bare `No` rejects the idea
+          and puts nothing in its place.
+
+
+          **Try it.** You meant the garden, `el jardí`, and not the courtyard. Answer: `Em referia
+          al jardí, no al pati`. The right place comes first.
+  - subskill_id: turns_topics
+    explanation: Several people are talking, and you have something to add about the price. `Puc afegir`
+      asks for a turn. Naming the subject shows the others how your point fits in.
+    examples:
+      - text: Puc afegir una cosa sobre el preu?
+        meaning: “May I add something about the price?” `Puc` is I can or may. `Afegir` means add. `Una
+          cosa` is one thing, and `sobre el preu` means about the price.
+        note: >-
+          **Adapt it.** `Puc afegir una cosa sobre el programa?` changes the subject to the
+          programme. The question only asks for the turn; your point comes in the next sentence.
+
+
+          **Try it.** Ask to add something about the course with `el curs`. Answer: `Puc afegir una
+          cosa sobre el curs?`. Only the subject changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_pronouns2026
+    - ub_ca_obligation2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

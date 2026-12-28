@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-cantonese-2026-12-27
+language: hungarian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，可以請人閂窗。匈牙利文鍾意用條件式講呢類請求：`becsuknád` 即係「你會唔會幫手閂」。問句留返空間畀對方拒絕，所以聽落客氣。
+    examples:
+      - text: Becsuknád az ablakot, kérlek?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Becsuknád` 一個字講晒成個請求：`be-` 同 `csuk` 係閂，`-ná-` 令語氣客氣，`-d` 指一個你熟嘅人。`Az
+          ablakot` 係隻窗，加 `-t` 因為佢係被閂嗰樣嘢。`Kérlek` 係唔該。
+        note: >-
+          **改一改。** `Becsukná az ablakot, kérem?` 用嚟同要用 `Ön` 稱呼嘅人講。`Csukd be az ablakot!` 係直接命令，`be`
+          走咗去動詞後面。
+
+
+          **試吓。** 用 `kinyitnád` 同 `az ajtó` 請熟人開門。答案：`Kinyitnád az ajtót, kérlek?`。道門都要加 `-t`，同隻窗一樣。
+  - subskill_id: offers_invitations
+    explanation: 邀請會講有乜搞，然後留畀對方決定。匈牙利文用現在式問一句就夠：`eljössz`，你嚟唔嚟？唔使加其他字，靠語調就變成問句。
+    examples:
+      - text: Eljössz velünk a műhelybe?
+        meaning: 意思係「你同唔同我哋一齊去工作坊？」`Eljössz` 係你一齊嚟，`velünk` 一個字就係同我哋，`a műhelybe` 係入工作坊。詞尾 `-be` 講去邊度。
+        note: >-
+          **比較。** `El kell jönnöd a műhelybe` 係話你一定要嚟，已經唔係邀請。`Eljön velünk a műhelybe?`
+          係同一個邀請，用正式稱呼。
+
+
+          **試吓。** 用 `a park` 邀請人同你哋去公園。答案：`Eljössz velünk a parkba?`。呢度詞尾係 `-ba`，因為 `park` 嘅元音係後元音。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息可以係下一步。`Tarthatnánk` 一個字包晒成個提議：進行、可以、我哋。其他人仲可以提第二樣。
+    examples:
+      - text: Tarthatnánk egy kis szünetet a kertben.
+        meaning: 意思係「我哋可以喺花園休息一陣」。`Tart` 係進行，`-hat` 係可以，`-ná-` 令語氣婉轉，`-nk` 係我哋。`Egy kis szünetet` 係短短休息一陣，`a
+          kertben` 係喺花園入面。
+        note: |-
+          **比較。** `Tartsunk egy kis szünetet!` 直接啲：我哋休息一陣啦。`Szünetet kell tartanunk` 係話我哋一定要休息。
+
+          **試吓。** 用 `ihatnánk` 同 `egy kávé` 提議飲杯咖啡。答案：`Ihatnánk egy kávét`。咖啡要加 `-t`，因為佢係要飲嗰樣嘢。
+  - subskill_id: commitments
+    explanation: 大家分配帶乜嘢嗰陣，講明由你帶，就係應承咗。匈牙利文將最重要嘅字擺喺動詞前面。呢度嗰個字係 `én`，我，所以大家都知呢樣有人負責。
+    examples:
+      - text: Én hozom az ecseteket mindenkinek.
+        meaning: 意思係「畫筆由我帶畀大家」。`Én` 係重點：係我，唔係第個。`Hozom` 係我帶，用確定賓語嘅形式，因為 `az ecseteket`
+          指大家講緊嗰啲畫筆。`Mindenkinek` 係畀所有人。應承聽日做嘅嘢，用現在式就夠。
+        note: |-
+          **比較。** `Minden héten hozok ecsetet` 講習慣：我逢個禮拜都帶畫筆。嗰度唔係指特定嗰啲，所以動詞用 `hozok`，名詞用單數。
+
+          **試吓。** 用 `a festékeket` 應承帶顏料。答案：`Én hozom a festékeket mindenkinek`。只換物件，`én` 仍然擺喺動詞前面。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚答案。先多謝，再用一個 `de` 講有乜阻住，就可以客氣咁推。匈牙利文呢度講「去」，因為係由你自己嘅位置睇條路。
+    examples:
+      - text: Köszönöm, de holnap nem tudok menni.
+        meaning: 意思係「多謝，但係聽日我去唔到」。`Köszönöm` 係多謝，`de` 係但係。`Holnap` 指聽日。`Nem tudok menni` 逐字係我冇辦法去，`menni`
+          用不定式。
+        note: >-
+          **比較。** `Köszönöm, szívesen megyek` 係樂意接受。`Nem akarok menni` 係唔想去，同去唔到唔同。
+
+
+          **試吓。** 用 `pénteken` 推咗星期五。答案：`Köszönöm, de pénteken nem tudok menni`。`Péntek` 加
+          `-en`，即係喺星期五。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提出星期六就大家都有路行。先講邊日唔得，再問新日子。詞尾 `-ra` 或者 `-re` 指改去邊一日。
+    examples:
+      - text: Pénteken nem érek rá. Áttehetjük a találkozót szombatra?
+        meaning: 意思係「星期五我唔得閒。我哋可唔可以將會面改到星期六？」`Ráér` 係得閒；有 `nem` 嗰陣，前面嗰截走去動詞後面：`nem érek rá`。`Áttehetjük`
+          係我哋可以改，`a találkozót` 係會面，`szombatra` 係改到星期六。
+        note: >-
+          **比較。** `A találkozó szombaton lesz` 係宣布日子，唔係商量。睇吓詞尾：`szombaton` 係喺星期六，`szombatra` 係改到星期六。
+
+
+          **試吓。** 星期五唔得，用 `vasárnapra` 提議星期日。答案：`Pénteken nem érek rá. Áttehetjük a találkozót
+          vasárnapra?`。只換日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a2grammar2026
+    - magyarok_hu_a1grammar2026
+    - elte_hu_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

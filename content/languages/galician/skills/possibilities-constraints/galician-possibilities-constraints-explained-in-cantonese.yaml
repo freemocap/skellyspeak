@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-cantonese-2026-12-27
+language: galician
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 個轆壞咗，有人問邊個識整。`Sei` 加不定式，就係話你學識咗點整。佢冇講你今日有冇時間或者工具。
+    examples:
+      - text: Sei arranxar unha roda.
+        meaning: 意思係「我識整轆」。`Sei` 係我識，來自 `saber`。`Arranxar` 係整，`unha roda` 係一個轆。唔使加字講「點樣」。
+        note: |-
+          **比較。** `Podo arranxar a roda hoxe` 係今日做得到。`Non sei arranxar unha roda` 係冇學過。
+
+          **試吓。** 用 `ela` 講佢識整轆。答案：`Ela sabe arranxar unha roda`。只係 `sei` 變 `sabe`。
+  - subskill_id: permission
+    explanation: 你想將個袋放喺人哋間舖。`Podo` 問自己可唔可以做。加利西亞文嘅「做得到」同「獲准」用同一個動詞，要睇你問緊邊個。
+    examples:
+      - text: Podo deixar a bolsa aquí?
+        meaning: 意思係「我可唔可以將個袋放喺呢度？」`Podo` 係我可以，來自 `poder`。`Deixar` 係留低。`A bolsa` 係個袋，`aquí` 係呢度。
+        note: |-
+          **比較。** `Podes deixar a bolsa aquí?` 換成叫對方放低。`Podería deixar a bolsa aquí?` 婉轉啲。
+
+          **試吓。** 用 `o abrigo` 問可唔可以將件褸放喺呢度。答案：`Podo deixar o abrigo aquí?`。問法一樣，換樣嘢。
+  - subskill_id: obligation
+    explanation: 門口度人人都要出示門票。`Ter que` 加不定式，講某人要做乜。`Temos` 指我哋，`que` 就唔會變。
+    examples:
+      - text: Temos que ensinar as entradas na porta.
+        meaning: 意思係「我哋要喺門口出示門票」。`Temos que` 係我哋要。`Ensinar` 係畀人睇，亦可以解教。`As entradas` 係入場嘅飛。`Na porta`
+          係喺門口，`en` 同 `a` 合成一個字。
+        note: >-
+          **改一改。** `Teño que ensinar a entrada` 係我要出示門票。`Hai que ensinar as entradas`
+          講有必要，但冇講邊個。`Non fai falta` 係冇必要。
+
+
+          **試吓。** 用 `o carné` 講我哋要出示身份證。答案：`Temos que ensinar o carné`。只換要出示嘅嘢。
+  - subskill_id: possibility
+    explanation: 已經夜，間舖可能仲開住。`Se cadra` 係可能，放最前就得，其他字唔使改。後面講你估嘅情況。
+    examples:
+      - text: Se cadra a tenda aínda está aberta.
+        meaning: 意思係「可能間舖仲開住」。`Se cadra` 係固定講法，兩個字，即係可能。`A tenda` 係間舖。`Aínda` 係仲，`está aberta` 係開住。
+        note: >-
+          **比較。** `A tenda aínda está aberta` 當係事實咁講。`Quizais estea aberta` 冇咁肯定，動詞要用特別形式 `estea`。
+
+
+          **試吓。** 用 `o museo` 講博物館可能仲開住。答案：`Se cadra o museo aínda está aberto`。博物館係陽性，`aberta` 變
+          `aberto`。
+  - subskill_id: certainty
+    explanation: 間舖嘅情況你唔清楚。`Non sei se` 引出未有答案嘅問題。佢講你唔知乜，冇話間舖閂咗。
+    examples:
+      - text: Non sei se a tenda está aberta.
+        meaning: 意思係「我唔知間舖開唔開」。`Non sei` 係我唔知。`Se` 呢度係「係咪」；用 i 寫嘅 `si` 先係「係」。`Se` 後面跟普通陳述句。
+        note: >-
+          **比較。** `Se a tenda está aberta, entramos` 用同一個 `se` 講如果。`Sei que a tenda está aberta` 用
+          `que`，聲稱知道。
+
+
+          **試吓。** 講你唔知課程係咪九點開始。答案：`Non sei se o curso empeza ás nove`。開頭一樣。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

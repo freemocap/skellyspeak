@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-cantonese-2026-12-27
+language: belarusian
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 朋友打嚟問你做緊乜。白俄羅斯文得一種現在式，平時執同執緊都係佢。加 `цяпер`，即係依家，就知道係呢一刻做緊。
+    examples:
+      - text: Цяпер я парадкую інструменты.
+        meaning: 意思係「我執緊啲工具」。`Парадкую` 係我執，亦係我執緊。`Інструменты` 係啲工具。
+        note: |-
+          **比較。** `Я парадкую інструменты кожны вечар` 係習慣，因為 `кожны вечар` 係每晚。動詞一樣。
+
+          **試吓。** 講我哋執緊啲工具。答案：`Цяпер мы парадкуем інструменты`。字尾 `-ем` 係我哋。
+  - subskill_id: past_events
+    explanation: 你去買咗畫班用品。過去式顯示做嘅係男定女，男人用 `купіў`，女人用 `купіла`。佢唔顯示人稱，所以通常要講埋「我」。
+    examples:
+      - text: Учора я купіў два пэндзлі.
+        meaning: 意思係「尋日我買咗兩支畫筆」，講嘅係男人。`Учора` 係尋日。`Купіў` 係買咗，由完成體動詞嚟，所以買完喇。`Два пэндзлі` 係兩支畫筆。
+        note: |-
+          **改一改。** 女人講 `Учора я купіла два пэндзлі`。我哋同佢哋都用 `купілі`。
+
+          **試吓。** 用 `пэндзаль` 講你尋日買咗一支畫筆。答案：`Учора я купіў адзін пэндзаль`。女人就講 `купіла`。
+  - subskill_id: future_events
+    explanation: 時間表講嘅係聽日，但係現在式就夠。`Заўтра` 定咗日子，已經安排好嘅事，動詞可以照用現在式。
+    examples:
+      - text: Заўтра курс пачынаецца а дзявятай.
+        meaning: 意思係「個課程聽日九點開始」。`Заўтра` 係聽日，`курс` 係個課程，`пачынаецца а дзявятай` 係九點開始。
+        note: >-
+          **比較。** 講自己嘅計劃就有兩種將來式。`Заўтра я буду маляваць` 講你點樣過嗰段時間。`Заўтра я намалюю плакат`
+          話會畫好一張海報。
+
+
+          **試吓。** 講課程聽日十點開始。答案：`Заўтра курс пачынаецца а дзясятай`。只換鐘點。
+  - subskill_id: duration_frequency
+    explanation: 你半年前開始，依家仲喺嗰度返工。白俄羅斯文用現在式講。時間前面加 `ужо`，即係已經，就知道仲未完。
+    examples:
+      - text: Я працую тут ужо шэсць месяцаў.
+        meaning: 意思係「我喺呢度做咗六個月，依家仲做緊」。`Я працую` 係我返工，`тут` 係呢度。`Ужо шэсць месяцаў`
+          係到依家六個月。五同以上嘅數字後面，數嘅嘢用複數屬格。
+        note: |-
+          **比較。** `Я працаваў тут шэсць месяцаў` 話已經冇做喇。`Я працую тут кожную пятніцу` 講幾耐一次：逢星期五。
+
+          **試吓。** 用 `два месяцы` 講你兩個月前開始，依家仲喺度做。答案：`Я працую тут ужо два месяцы`。二後面用返普通複數。
+  - subskill_id: event_sequence
+    explanation: 有客人嚟，張枱未準備好。`Спачатку` 係先，`а потым` 係然後，將步驟排好。兩個動詞都係完成體，用我哋形式，所以做完一步先到下一步。
+    examples:
+      - text: Спачатку накрыем стол абрусам, а потым паставім талеркі.
+        meaning: 意思係「我哋先鋪枱布，再擺碟」。`Накрыем стол` 係我哋會冚好張枱。`Абрус` 係枱布，`абрусам` 係用枱布。`Паставім талеркі`
+          係我哋會擺啲碟。
+        note: >-
+          **比較。** `Спачатку паставім талеркі, а потым накрыем стол абрусам` 次序掉轉。用 `таму` 代替 `а
+          потым`，就變成講結果。
+
+
+          **試吓。** 鋪完枱布就擺杯，用 `шклянкі`。答案：`Спачатку накрыем стол абрусам, а потым паставім
+          шклянкі`。只換最後嗰個字。
+  - subskill_id: event_phase
+    explanation: 油門嗰陣，油完同仲油緊係兩個答案。白俄羅斯文有一對動詞講呢樣嘢。`Пафарбаваць` 睇成件事，`фарбаваць` 睇做緊嘅過程。
+    examples:
+      - text: Я ўжо пафарбаваў дзверы.
+        meaning: 意思係「我已經油好道門」，講嘅係男人。`Ужо` 係已經，元音後面寫 `ўжо`。`Пафарбаваў` 係完成體動詞嘅過去式，所以件事做完喇。
+        note: |-
+          **比較。** `Я перастаў фарбаваць дзверы` 係男人話自己停咗手，道門可能只油咗一半。講開始同停止嘅動詞後面，要跟未完成體。
+
+          **試吓。** 用 `акно` 講你已經油好隻窗。答案：`Я ўжо пафарбаваў акно`。女人就講 `пафарбавала`。
+      - text: Я яшчэ фарбую дзверы.
+        meaning: 意思係「我仲油緊道門」。`Яшчэ` 係仲。`Фарбую` 係未完成體嘅現在式，所以仲做緊。
+        note: |-
+          **改一改。** `Мы яшчэ фарбуем дзверы` 講我哋。`Яшчэ` 位置唔變。
+
+          **試吓。** 講佢（女）仲油緊道門。答案：`Яна яшчэ фарбуе дзверы`。`Яна` 係佢，動詞字尾係 `-е`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - mdu_be_time2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

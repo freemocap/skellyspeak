@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-english-2026-12-27
+language: dutch
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: If you plan to attend a course, its starting time is a useful missing detail. `Hoe
+      laat`, literally how late, asks at what time. The verb comes straight after it and the subject
+      follows, so no extra word like English do is needed.
+    examples:
+      - text: Hoe laat begint de cursus morgen?
+        meaning: “What time does the course start tomorrow?” `Hoe laat` asks the clock time. `Begint` means
+          starts; `de cursus` names the event and `morgen` the day. The question words have taken
+          first place, so the verb stands before `de cursus`.
+        note: >-
+          **Compare.** `Waar begint de cursus?` asks where. `Wanneer begint de cursus?` asks when
+          more broadly and may be answered with a date.
+
+
+          **Try it.** Ask what time the meeting starts with `de vergadering`. Answer: `Hoe laat
+          begint de vergadering?`. Replace the event and keep the order.
+  - subskill_id: answering_information
+    explanation: After a question about a start time, a short time phrase can answer without repeating
+      the whole event. Dutch puts `om` before a clock time. The earlier question supplies what
+      starts and on which day.
+    examples:
+      - text: Om negen uur.
+        meaning: “At nine o’clock.” `Om` stands before the clock time; `negen` gives the hour, and `uur` is
+          o’clock. After `Hoe laat begint de cursus?`, the listener understands that the course
+          starts at nine.
+        note: >-
+          **Adapt it.** `Om tien uur` changes the answer to ten. Be careful with the half hour: `om
+          half tien` is half past nine, because Dutch counts towards the next hour.
+
+
+          **Try it.** Answer with half past eight, using `half negen`. Answer: `Om half negen`.
+          `Uur` is left out after `half`.
+  - subskill_id: checking_facts
+    explanation: If you remember a course starting at nine, you can ask someone to confirm that detail.
+      A statement followed by `toch` proposes the information and invites agreement or correction.
+      The word order stays that of a statement.
+    examples:
+      - text: De cursus begint om negen uur, toch?
+        meaning: “The course starts at nine, right?” `De cursus begint om negen uur` states the expected
+          time. `Toch` means right? here and asks the listener to confirm it or give another time.
+        note: >-
+          **Compare.** `Hoe laat begint de cursus?` does not propose a time. `Nee, om tien uur`
+          corrects the guess directly. In relaxed speech, `hè?` at the end does the same as `toch?`.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `De vergadering begint om tien
+          uur, toch?`. Put the proposed fact first and `toch` last.
+  - subskill_id: useful_detail
+    explanation: Someone arriving at an unfamiliar building may need more than its address. Naming the
+      side of the entrance and a landmark next to it helps them choose the right way in. Two place
+      phrases can follow each other.
+    examples:
+      - text: De ingang is aan de achterkant, naast de parkeerplaats.
+        meaning: “The entrance is at the back, next to the car park.” `De ingang` names the entrance. `Aan
+          de achterkant` locates it at the back, and `naast de parkeerplaats` gives a landmark.
+          `Naast` already means next to and needs no further word.
+        note: >-
+          **Adapt it.** `Naast het station` changes the landmark to the station, which is a `het`
+          word. A longer answer is useful when each added detail helps to find the entrance.
+
+
+          **Try it.** Say the entrance is opposite the station with `tegenover`. Answer: `De ingang
+          is tegenover het station`. The place word goes before the landmark.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

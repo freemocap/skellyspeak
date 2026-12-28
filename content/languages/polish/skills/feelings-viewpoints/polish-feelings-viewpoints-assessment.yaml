@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: polish-skills-2026-12-27
+language: polish
+skill_id: feelings_viewpoints
+guidance: Identify wants or intentions, preference, emotional states, personal evaluations and
+  agreement or disagreement. Chcę zapisać się na kurs expresses a wish and does not show that
+  anybody has signed up; zapisałam się na kurs reports it. Wolę iść pieszo niż jechać autobusem
+  selects a preference; lubię grzyby only describes liking. Podoba mi się ten obraz and podobają mi
+  się te obrazy make the thing liked the subject; ja podobam się ten obraz fails to say it when no
+  other viewpoint is expressed. Cieszę się z wyniku expresses emotion, and jest mi smutno does so
+  without a subject. Moim zdaniem ten projekt kosztuje za dużo frames an evaluation; a plain price
+  does not. Nie zgadzam się needs a recoverable position that is being disputed. Tak after an
+  evaluative claim can align, after an invitation it accepts, and after an explanation it may only
+  acknowledge. Chciałbym is said by men and chciałabym by women, and both soften a wish or an order
+  in a café; determine the role from the exchange. Never infer feelings from punctuation or from the
+  partner's evaluation alone.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - swan_pl_grammar2026
+    - wsjp_pl_wolec2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

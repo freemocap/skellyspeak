@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-cantonese-2026-12-27
+language: bulgarian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 你諗緊上畫畫班，想講出嚟。`Искам да` 後面嘅動詞用我嘅形式，因為想嘅人同做嘅人係同一個。淨係講想，唔代表已經報咗名。
+    examples:
+      - text: Искам да се запиша на курс по рисуване.
+        meaning: 意思係「我想報名上畫畫班」。`Искам` 係我想。`Да се запиша` 係報名，`се` 屬於個動詞。`На курс` 係報個課程，`по рисуване` 講學乜。
+        note: |-
+          **比較。** `Записах се на курс по рисуване` 話你已經報咗名。嗰度 `се` 跟喺動詞後面，因為佢永遠唔可以做句子開頭。
+
+          **試吓。** 講攝影班，用 `курс по фотография`。答案：`Искам да се запиша на курс по фотография`。只換課程內容。
+  - subskill_id: preferences
+    explanation: 有兩個方法去，你鍾意其中一個多啲。`Предпочитам да` 講你揀嘅方法，`вместо да` 係而唔係，講另一個方法。兩個動詞都用我嘅形式，亦都係未完成體，用嚟講平時會做嘅事。
+    examples:
+      - text: Предпочитам да ходя пеша, вместо да взимам автобуса.
+        meaning: 意思係「我寧願行路，唔搭巴士」。`Предпочитам` 係我寧願。`Ходя пеша` 係我行路去。`Вместо да взимам автобуса` 係而唔係搭巴士。
+        note: >-
+          **比較。** `Обичам да ходя пеша` 話你鍾意行路，冇比較。`Предпочитам автобуса` 直接講你揀嘅嘢，唔使第二個動詞。
+
+
+          **試吓。** 用 `чета` 同 `гледам телевизия` 講寧願睇書唔睇電視。答案：`Предпочитам да чета, вместо да гледам
+          телевизия`。兩個活動都用我嘅形式。
+  - subskill_id: emotions
+    explanation: 做完件事，你好滿意個結果。`Доволна` 係女人講嘅滿意，男人講 `доволен`。細細個嘅 `съм` 係「係」，唔可以做句子開頭，所以前面要有第二個字，呢度就係
+      `много`，即係好。
+    examples:
+      - text: Много съм доволна от резултата.
+        meaning: 意思係「我對個結果好滿意」，講嘅係女人。`Много` 係好，`съм` 係我係，`доволна` 係滿意。`От резултата` 講你對乜滿意。
+        note: >-
+          **改一改。** 男人講 `Много съм доволен от резултата`。冇 `много` 嘅話次序就掉轉：`Доволен съм от
+          резултата`。
+
+
+          **試吓。** 講我哋對個結果好滿意。答案：`Много сме доволни от резултата`。`Сме` 係我哋係，`доволни` 係複數。
+  - subskill_id: opinions
+    explanation: 大家傾緊個項目幾錢，你可以講明係自己嘅睇法。`Според мен` 係我認為，放喺句子開頭，後面唔使逗號。跟住就係你嘅判斷。
+    examples:
+      - text: Според мен този проект е твърде скъп.
+        meaning: 意思係「我認為呢個項目太貴」。`Според мен` 係我認為。`Този проект` 係呢個項目，`е` 係「係」，`твърде скъп` 係太貴。`Скъп`
+          用陽性，同 `проект` 一樣。
+        note: |-
+          **比較。** `Проектът струва сто евро` 只係報價錢，冇意見。`Според нас` 係我哋認為。
+
+          **試吓。** 用 `този курс` 講呢個課程。答案：`Според мен този курс е твърде скъп`。換名詞，句型唔變。
+  - subskill_id: agreement_disagreement
+    explanation: 朋友推薦一條路，你睇法唔同。`Не съм съгласен` 係男人講嘅我唔同意，女人講 `съгласна`。冒號後面就係原因。
+    examples:
+      - text: "Не съм съгласен: маршрутът е твърде дълъг."
+        meaning: 意思係「我唔同意，條路太長」。`Не съм съгласен` 係我唔同意。`Маршрутът` 係條路線，因為佢係主語，書寫用長冠詞 `-ът`。`Твърде дълъг`
+          係太長。
+        note: >-
+          **改一改。** `Съгласна съм с теб` 係女人講我同意你。有 `не` 嗰陣 `съм` 行先，冇 `не` 就走去形容詞後面。
+
+
+          **試吓。** 因為條路太斜，用 `стръмен` 講唔同意。答案：`Не съм съгласен: маршрутът е твърде стръмен`。女人就講
+          `съгласна`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_polite2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

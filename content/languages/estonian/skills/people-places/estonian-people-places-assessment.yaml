@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: estonian-skills-2026-12-27
+language: estonian
+skill_id: people_places
+guidance: Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. See on minu kolleeg Sara identifies a person. Aknad on
+  lahti attributes a state; on is both is and are. Aknad on suured takes a plural adjective, and
+  aknad on suur is unsuccessful for that construction when no other successful relation is
+  expressed. Apteek on jaama kõrval locates a place; ma lähen jaama gives a destination. Mu õel on
+  õmblusmasin states possession with the owner in the form with -l; mu õde on õmblusmasin says
+  something else. After a number the noun stands in the partitive singular, as in neli tooli. Kergem
+  kui teised compares weight rather than expressing a preference, and teistest kergem means the
+  same. After Kelle kott see on?, Sara oma can complete ownership contextually. A copied noun list
+  establishes none of these relations. Recover referents from the exchange, and remember that ta
+  does not tell a man from a woman.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_tables2026
+    - eki_et_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

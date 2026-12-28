@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-english-2026-12-27
+language: danish
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: If someone asks why you take the bus, the weather can explain your choice. `Fordi`
+      introduces the reason. `For` means because as well, but it only joins two complete sentences,
+      so the reason cannot come first with it.
+    examples:
+      - text: Jeg tager bussen, fordi det regner.
+        meaning: “I take the bus because it is raining.” `Jeg tager bussen` gives the action; `fordi det
+          regner` gives the reason. `Det regner` needs its `det`, just as English needs it in it
+          rains.
+        note: >-
+          **Compare.** `Fordi det ikke regner, går jeg` puts the reason first: after `fordi`, `ikke`
+          stands before the verb. With `for` it stays behind: `for det regner ikke`.
+
+
+          **Try it.** Explain that you stay at home because it rains, using `jeg bliver hjemme`.
+          Answer: `Jeg bliver hjemme, fordi det regner`. Put the action first and its reason after
+          `fordi`.
+  - subskill_id: consequences
+    explanation: A closed bridge can force a change of route. `Så` connects that situation to what
+      follows from it. After this `så` the order stays that of a normal sentence.
+    examples:
+      - text: Broen er lukket, så vi tager en anden vej.
+        meaning: “The bridge is closed, so we take another road.” `Broen er lukket` gives the obstacle. `Så`
+          introduces the consequence, and `vi tager en anden vej` says what you do. `Broen` is the
+          bridge, from `bro`.
+        note: >-
+          **Compare.** `Derfor tager vi en anden vej` means therefore; it takes first place, so the
+          verb comes before `vi`. `Bagefter tager vi en anden vej` only says that it happens
+          afterwards.
+
+
+          **Try it.** A closed shop means you go home, using `butikken er lukket` and `vi går hjem`.
+          Answer: `Butikken er lukket, så vi går hjem`. The second part gives the response to the
+          first.
+  - subskill_id: conditions
+    explanation: A walk can depend on tomorrow’s weather. `Hvis` introduces the condition. The whole
+      condition fills the first place in the sentence, so the main clause begins with its verb.
+    examples:
+      - text: Hvis det regner i morgen, udsætter vi gåturen.
+        meaning: “If it rains tomorrow, we will postpone the walk.” `Hvis det regner i morgen` states the
+          condition. `Udsætter vi` is we postpone, with the verb first. `Gåturen` is the walk, from
+          `gå`, walk, and `tur`, trip. Both verbs are in the present.
+        note: >-
+          **Compare.** `Det regner, så vi udsætter gåturen` treats the rain as a fact. `Når` would
+          say when, for something you expect to happen.
+
+
+          **Try it.** Make the walk depend on dry weather, using `hvis det ikke regner` and `går vi
+          en tur`. Answer: `Hvis det ikke regner, går vi en tur`. `Ikke` stands before the verb
+          after `hvis`.
+  - subskill_id: contrast
+    explanation: A shorter route may sound easier, but a steep slope can be a drawback. `Men` marks the
+      contrast between the advantage and the difficulty. The sentence keeps both facts rather than
+      treating either as false.
+    examples:
+      - text: Vejen er kortere, men meget stejl.
+        meaning: “The road is shorter but very steep.” `Vejen er kortere` gives the advantage and compares
+          it with another road. `Men` introduces the drawback; `meget` means very and `stejl` steep.
+        note: >-
+          **Compare.** `Og` would simply add the second description. After a denial the word is
+          still `men`: `Vejen er ikke kort, men lang`, the road is not short but long.
+
+
+          **Try it.** Say the road is longer but less steep with `længere` and `mindre stejl`.
+          Answer: `Vejen er længere, men mindre stejl`. Both qualities now compare it with another
+          road.
+  - subskill_id: supporting_claims
+    explanation: When recommending a workshop, a concrete experience can explain why you trust it. A
+      judgment followed by an observation helps the listener weigh your reason. The observation
+      supports the judgment without guaranteeing every future job.
+    examples:
+      - text: Det her værksted er pålideligt. De bliver altid færdige til tiden.
+        meaning: “This workshop is reliable. They always finish on time.” `Det her værksted er pålideligt`
+          gives the judgment; `værksted` is an `et` word, so `pålidelig` takes a t. `Blive færdig`
+          means finish, and `til tiden` on time. `Færdige` ends in `-e` because `de` is plural.
+        note: >-
+          **Compare.** `Værkstedet er meget pålideligt` is stronger but adds no observation. `Altid`
+          claims a regular pattern; `en enkelt gang` would describe a single occasion.
+
+
+          **Try it.** Support the judgment with clear prices, using `priserne er tydelige`. Answer:
+          `Det her værksted er pålideligt. Priserne er tydelige.` The second sentence supplies the
+          ground for the judgment.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - sproget_dk_ikke_test2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

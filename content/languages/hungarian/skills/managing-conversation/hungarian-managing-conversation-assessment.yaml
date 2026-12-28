@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: hungarian-skills-2026-12-27
+language: hungarian
+skill_id: managing_conversation
+guidance: Look for opening or closing contact, receipt or understanding, clarification,
+  reformulation, repair of an interpretation and management of turns or topics. Holnap találkozunk
+  can close an encounter while anticipating another meeting; quoting szia as vocabulary does not
+  greet anyone. Most már értem registers understanding after an explanation, without necessarily
+  endorsing its claim. Mit értesz azon, hogy ideiglenes? seeks the meaning of a preceding word; a
+  new factual question is not automatically clarification. Más szóval előbb egyeztetünk, és csak
+  utána foglalunk reformulates an identifiable earlier requirement; the introductory words alone
+  supply no restated content. Az udvarra gondoltam, nem a parkolóra corrects the interpretation
+  received. Mondhatnék még valamit az árról? can request the floor, without asserting that something
+  is possible. Igen after an explanation can acknowledge contextually, but after an invitation can
+  accept and after a claim can align. Resolve the antecedent; use unclear only when the evidence
+  fails to establish correct group use, not merely because a marker has multiple possible
+  subfunctions.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - magyarok_hu_a1grammar2026
+    - magyarok_hu_a2grammar2026
+    - elte_hu_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

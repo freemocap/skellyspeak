@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Somebody asks why you are taking the bus, and the weather is the reason. `Jer`,
+      because, stands between what you do and the reason for it. It connects the two, so that the
+      rain explains the bus.
+    examples:
+      - text: Idem autobusom jer pada kiša.
+        meaning: “I’m taking the bus because it’s raining.” `Idem autobusom` is I am going by bus. `Jer pada
+          kiša` gives the reason, word for word “because falls rain”. No comma stands before `jer`.
+        note: >-
+          **Compare.** `Zašto ideš autobusom?` asks why, with a word of its own. An answer often
+          begins with `zato što`: `Zato što pada kiša`.
+
+
+          **Try it.** Explain that you are staying at home because it is raining, with `ostajem kod
+          kuće`. Answer: `Ostajem kod kuće jer pada kiša`. First what you do, then the reason.
+  - subskill_id: consequences
+    explanation: The bridge is closed, and that has a consequence. `Pa`, so, leads from the situation to
+      what you do about it. The second part follows from the first and does not only come after it.
+    examples:
+      - text: Most je zatvoren, pa idemo drugim putem.
+        meaning: “The bridge is closed, so we’re going another way.” `Most je zatvoren` names the obstacle.
+          `Pa` is so or and then, `idemo` is we go, and `drugim putem` is by another way; the
+          endings do the work of “by”.
+        note: >-
+          **Compare.** `Onda idemo drugim putem` only says: then we go another way. `Idemo drugim
+          putem jer je most zatvoren` begins with the action and gives the cause after it.
+
+
+          **Try it.** The museum is closed and so you are going home: `muzej je zatvoren`, `idemo
+          kući`. Answer: `Muzej je zatvoren, pa idemo kući`. The comma stands before `pa`.
+  - subskill_id: conditions
+    explanation: What you do tomorrow depends on the weather. `Ako`, if, names the case, and the other
+      part says what you will do then. Both verbs can stand in the present, because `sutra` already
+      says that it is about the future.
+    examples:
+      - text: Ako sutra pada kiša, ostajemo kod kuće.
+        meaning: “If it rains tomorrow, we’ll stay at home.” `Pada kiša` is it rains, `ostajemo` is we stay,
+          and `kod kuće` is at home. A comma separates the two parts.
+        note: >-
+          **Compare.** `Pada kiša, pa ostajemo kod kuće` treats the rain as a fact. `Ako sutra bude
+          padala kiša` gives the same condition with a future form.
+
+
+          **Try it.** You will go to the park if it does not rain, with `idemo u park`. Answer: `Ako
+          sutra ne pada kiša, idemo u park`. `Ne` stands right before the verb.
+  - subskill_id: contrast
+    explanation: The shorter route sounds easier, but it is steep. `Ali`, but, sets a drawback against
+      an advantage. Both are true, and the second part is the one that counts for the plan.
+    examples:
+      - text: Ova ruta je kraća, ali je jako strma.
+        meaning: “This route is shorter, but it is very steep.” `Kraća` is shorter, from `kratka`, short.
+          `Ali` is but, with a comma before it, and `jako strma` is very steep. Both descriptions
+          belong to `ruta` and end in `-a`.
+        note: >-
+          **Compare.** `I` would only add the second point. `Kraća` compares two routes, while `jako
+          strma` says that this one is steep to a high degree.
+
+
+          **Try it.** Say that this route is longer but less steep: `duža`, `manje strma`. Answer:
+          `Ova ruta je duža, ali je manje strma`. Now both qualities compare.
+  - subskill_id: supporting_claims
+    explanation: You recommend a repair workshop and say why you trust it. First comes the judgment,
+      then something you have seen again and again. That gives the other person a reason, and no
+      guarantee.
+    examples:
+      - text: "Ova radionica je pouzdana: nikad ne kasni."
+        meaning: "“This workshop is reliable: it is never late.” `Pouzdana` is reliable, and `kasniti` is to
+          be late. After `nikad`, never, the verb still takes `ne`: word for word it never is not
+          late."
+        note: >-
+          **Compare.** `Jako je pouzdana` is stronger but gives no reason. `Nikad` claims a pattern;
+          `jednom`, once, would tell of a single time.
+
+
+          **Try it.** Support the judgment with everything being ready on time, `sve je gotovo u
+          roku`. Answer: `Ova radionica je pouzdana: sve je gotovo u roku`. The second part carries
+          the reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - gramatika_hr_conditions2026
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**In Croatia.** Always is `uvijek`, on time is `na vrijeme`, and later is `poslije`. When the
+      reason comes first, it opens with `budući da`: `Budući da pada kiša, idem autobusom`."
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**In Serbia.** Always is `uvek`, on time is `na vreme`, and later is `posle`. When the reason
+      comes first, it opens with `pošto`: `Pošto pada kiša, idem autobusom`."
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**In Bosnia and Herzegovina.** Always is `uvijek`, on time is `na vrijeme`, and later is
+      `poslije`. When the reason comes first, it opens with `pošto` or `budući da`: `Pošto pada
+      kiša, idem autobusom`."
+    provenance: *a1

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bulgarian-skills-2026-12-27
+language: bulgarian
+skill_id: possibilities_constraints
+guidance: Look for ability, permission, obligation, possible outcomes and certainty or doubt. Мога
+  да лепя гуми expresses a skill, and може ли да оставя чантата си тук? asks the responsible person
+  for permission. Трябва да покажем билетите states a requirement. Може and трябва in this use never
+  change, and the verb after да shows the person, so трябва да покажа works and трябвам да покажа
+  fails as a requirement. An imperfective verb after мога да suits a general skill and a perfective
+  one a single occasion, and either can be right. Може би магазинът още е отворен marks a guess,
+  with може би as two words. Не знам дали магазинът е отворен sets a limit to knowledge. A plain
+  assertion shows no confidence of its own. Можеш ли да отвориш вратата? is usually a request and
+  need not show the other person's ability. Може after a clear question about permission completes
+  it, and a copied може without a recoverable matter is not enough.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

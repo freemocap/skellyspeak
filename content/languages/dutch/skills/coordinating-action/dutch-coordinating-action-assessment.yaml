@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: dutch-skills-2026-12-27
+language: dutch
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Kun je het raam dichtdoen, alsjeblieft? can request an
+  action in a cooperative exchange rather than test ability. Kun je doe het raam dicht
+  unsuccessfully forms that request when no separate successful action move occurs, because the
+  second verb has to be an infinitive at the end. Heb je zin om mee te gaan naar de werkplaats? can
+  invite participation; zullen we even pauzeren in de tuin? proposes an option. Ik neem de kwasten
+  mee undertakes a contribution in a supplies discussion, even with a present verb. A prediction
+  about tomorrow's rain undertakes nothing. Graag or leuk after an invitation can accept
+  contextually; nee, dank je refuses, and dank je alone may only acknowledge. Zullen we de afspraak
+  verzetten naar zaterdag? negotiates a change when another day has been proposed. A wish stated
+  with ik wil does not itself settle coordinated action. Accept imperatives softened with even or
+  maar, questions with kun, wil or zou, and both je and u, according to relationship and setting.
+  Without context, do not invent a commitment from a report about the future.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Dutch, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+    - taaladvies_nl_hoeven_moeten2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

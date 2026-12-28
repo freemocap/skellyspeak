@@ -21,6 +21,12 @@ definitions:
         type:
         - string
         - 'null'
+      asked:
+        additionalProperties:
+          $ref: '#/definitions/PhrasebookLine'
+        default: {}
+        description: The goods whose name changes where somebody asks for them, as in “Poproszę konewkę”.
+        type: object
       goods:
         additionalProperties:
           $ref: '#/definitions/PhrasebookLine'
@@ -144,6 +150,11 @@ definitions:
       Lines by phrase id, names of goods by shop item id and of things by theirs, and first lines by
       opener id.
     properties:
+      asked:
+        additionalProperties:
+          $ref: '#/definitions/PhrasebookLine'
+        default: {}
+        type: object
       goods:
         additionalProperties:
           $ref: '#/definitions/PhrasebookLine'

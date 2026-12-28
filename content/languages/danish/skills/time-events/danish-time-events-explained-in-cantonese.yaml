@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-cantonese-2026-12-27
+language: danish
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 喺工作坊，人哋可能問你而家做緊乜。丹麥文通常用普通現在式就夠。`være ved at` 加動詞，強調你做到一半。
+    examples:
+      - text: Jeg er ved at lægge værktøjet på plads.
+        meaning: 意思係「我擺緊啲工具返原位」。`Jeg er ved at` 講件事進行緊。`Lægge på plads` 係放返埋位。`Værktøjet` 係工具；佢係單數字，代表成套工具。
+        note: >-
+          **比較。** `Jeg lægger værktøjet på plads hver aften` 講每晚嘅習慣。`Jeg sidder og
+          læser`（我坐喺度睇書）係另一種日常講法，表示做緊。
+
+
+          **試吓。** 講我哋擺緊工具返原位。答案：`Vi er ved at lægge værktøjet på plads`。淨係換人，因為丹麥文動詞對邊個都係同一個形式。
+  - subskill_id: past_events
+    explanation: 買完畫班用品，可以講一次完成咗嘅購買。有尋日呢類已經過去嘅時間，丹麥文就用過去式。邊個做都用同一個形式。
+    examples:
+      - text: I går købte jeg to pensler.
+        meaning: 意思係「尋日我買咗兩支畫筆」。`I går` 指尋日，擺喺句首，所以動詞行先過 `jeg`。`Købte` 係 `købe`（買）嘅過去式，`to pensler` 係買咗嘅嘢。
+        note: >-
+          **比較。** `Jeg har købt to pensler` 冇講幾時，重點係結果。講一個人已經去咗邊度，丹麥文用 `er` 代替 `har`：`Hun er gået
+          hjem`，佢返咗屋企。
+
+
+          **試吓。** 用 `en pensel` 講尋日買咗一支畫筆。答案：`I går købte jeg en pensel`。保留 `købte`，換物件。
+  - subskill_id: future_events
+    explanation: 時間表可以話畀你知未發生嘅事。有時間詞講清楚係將來，丹麥文用現在式就得。時間詞行先，動詞就即刻跟住。
+    examples:
+      - text: I morgen begynder kurset klokken ni.
+        meaning: 意思係「聽日個課程九點開始」。`I morgen` 講邊日。`Begynder` 係普通現在式，`kurset` 講活動，`klokken ni` 講時間。
+        note: >-
+          **比較。** `Jeg skal købe en pensel` 用 `skal` 講計劃咗嘅事。`Det kommer til at regne` 用 `kommer til
+          at` 講冇人可以決定嘅事。
+
+
+          **試吓。** 講聽日課程十點開始。答案：`I morgen begynder kurset klokken ti`。換時間，現在式可以照用。
+  - subskill_id: duration_frequency
+    explanation: 人哋問你喺度做咗幾耐，可以講由以前開始、到而家仲繼續嘅事。丹麥文同英文一樣，用 `har` 加過去形式。`i` 引出時間長度。
+    examples:
+      - text: Jeg har arbejdet her i seks måneder.
+        meaning: 意思係「我喺度做咗六個月，而家仲做緊」。`Jeg har arbejdet` 係我做咗，丹麥文冇另一個進行形式。`Her` 係呢度，`i seks måneder`
+          計到而家為止嘅時間。
+        note: >-
+          **比較。** `Jeg arbejdede her i seks måneder` 講已經完咗嘅六個月。`Jeg arbejder her hver fredag`
+          講頻率：逢星期五。
+
+
+          **試吓。** 講兩個月前開始，而家仲喺度做。答案：`Jeg har arbejdet her i to måneder`。保留 `har arbejdet` 同 `i`。
+  - subskill_id: event_sequence
+    explanation: 準備食飯，有先後次序會順啲。`først` 引出第一步，`så` 引出下一步。兩個字都佔咗自己嗰句嘅第一位，所以每次動詞都行先過 `vi`。
+    examples:
+      - text: Først tørrer vi bordet af, så dækker vi bord.
+        meaning: 意思係「我哋先抹枱，然後擺好餐具」。`Tørre af` 係抹，物件夾喺兩個字中間。`Dække bord` 逐個字係「蓋枱」，即係擺好餐具，唔使加 the。
+        note: >-
+          **比較。** 靠次序分開兩種 `så`：`så dækker vi bord` 係下一步，`så vi dækker bord` 就係結果。`Bagefter` 都係講之後。
+
+
+          **試吓。** 抹完枱，用 `laver vi kaffe` 講沖咖啡。答案：`Først tørrer vi bordet af, så laver vi
+          kaffe`。淨係換第二步。
+  - subskill_id: event_phase
+    explanation: 問油漆做成點，做完同仲做緊係兩個唔同嘅答案。`færdig med at` 講件事完咗。`stadig` 加 `ved at`，講仲繼續緊。
+    examples:
+      - text: Jeg er færdig med at male døren.
+        meaning: 意思係「我油完道門喇」。`Jeg er færdig` 係我搞掂。`Med at male` 講完成咗嘅活動，`døren` 係油嘅對象。
+        note: |-
+          **比較。** `Jeg er holdt op med at male` 係停咗手，唔保證道門油完。`færdig` 先係講完成。
+
+          **試吓。** 用 `vinduet` 講油完隻窗。答案：`Jeg er færdig med at male vinduet`。保留 `færdig med at`，換物件。
+      - text: Jeg er stadig ved at male døren.
+        meaning: 意思係「我仲油緊道門」。`Stadig` 係仲，緊跟住 `er`。`Ved at male` 講做緊，所以呢句唔係話道門油完。
+        note: |-
+          **改一改。** `Vi er stadig ved at male` 換成我哋做。`Døren er næsten færdig` 係道門差唔多油好。
+
+          **試吓。** 講佢仲油緊道門。答案：`Hun er stadig ved at male døren`。淨係換人。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - sproget_dk_har_er2026
+    - sproget_dk_ikke_test2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

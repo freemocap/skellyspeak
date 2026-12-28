@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-english-2026-12-27
+language: galician
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: You have to go and want to end the talk in a friendly way. Say that you have to leave
+      and add a farewell. `Ata mañá` already looks forward to the next day.
+    examples:
+      - text: Teño que marchar. Ata mañá!
+        meaning: “I have to go. See you tomorrow!” `Teño que` is I have to, from `ter que`. `Marchar` means
+          leave. `Ata mañá` is word for word until tomorrow.
+        note: >-
+          **Compare.** `Ata logo` means see you later and names no day. `Adeus` is goodbye, and
+          `Ola` is for hello.
+
+
+          **Try it.** Take leave without naming a day. One answer: `Teño que marchar. Ata logo!`.
+          The reason stays, the farewell is open.
+  - subskill_id: acknowledging
+    explanation: Somebody has explained a difference to you. `Agora entendo` says that it has become
+      clear. It shows that the explanation has arrived and does not say whether you share the
+      opinion behind it.
+    examples:
+      - text: Agora entendo a diferenza.
+        meaning: “Now I understand the difference.” `Agora` means now. `Entendo` is I understand, from
+          `entender`. `A diferenza` is the difference that was just explained.
+        note: >-
+          **Compare.** `Estou de acordo` says that you agree. `Non entendo` asks for help, and `Xa
+          entendo` means that you have got it.
+
+
+          **Try it.** Say that you now understand the explanation with `a explicación`. Answer:
+          `Agora entendo a explicación`. Only the thing you understand changes.
+  - subskill_id: clarification
+    explanation: Somebody uses a word, and you are not sure what is meant. `Que queres dicir con` asks
+      for the meaning of exactly this word. The question goes back to what was said and asks for
+      nothing new.
+    examples:
+      - text: Que queres dicir con «provisional»?
+        meaning: "“What do you mean by ‘provisional’?” `Que queres dicir` is word for word what do you want
+          to say. `Con` means with. `Provisional` is the word to be explained: for the time being."
+        note: >-
+          **Compare.** `Podes repetir?` asks to hear it again and does not ask for the meaning. `Que
+          significa «provisional»?` asks what the word means in general, whoever uses it.
+
+
+          **Try it.** Ask what is meant by `opcional`. Answer: `Que queres dicir con «opcional»?`.
+          Only the word in question changes.
+  - subskill_id: rephrasing
+    explanation: An explanation was not clear, so you say the same thing in another way. `Dito doutro
+      xeito` announces it. What counts is the sentence after it, which says plainly what has to be
+      done.
+    examples:
+      - text: Dito doutro xeito, temos que confirmar antes de reservar.
+        meaning: “In other words, we have to confirm before we book.” `Dito doutro xeito` is said in another
+          way; `doutro` joins `de` and `outro`. `Temos que confirmar` is we have to confirm. `Antes
+          de reservar` means before booking.
+        note: >-
+          **Compare.** `Primeiro reservamos e despois confirmamos` turns the order round. `É dicir`
+          is a shorter opening for the same job.
+
+
+          **Try it.** Say that you have to pay before booking with `pagar`. Answer: `Dito doutro
+          xeito, temos que pagar antes de reservar`. Only the first action changes.
+  - subskill_id: correcting_misunderstanding
+    explanation: Somebody thinks of the car park, and you meant the courtyard. `Referíame a` looks back
+      to what you meant when you spoke. Name the right place first, then the wrong one after `non`.
+    examples:
+      - text: Referíame ao patio, non ao aparcamento.
+        meaning: “I meant the courtyard, not the car park.” `Referíame` is I was referring, from
+          `referirse`; `me` hangs on the end of the verb. `Ao patio` is to the courtyard, and `non
+          ao aparcamento` not to the car park. `Ao` is said twice.
+        note: >-
+          **Compare.** `Refírome ao patio` says what you mean now. A bare `Non` rejects the idea and
+          puts nothing in its place.
+
+
+          **Try it.** You meant the garden, `o xardín`, and not the courtyard. Answer: `Referíame ao
+          xardín, non ao patio`. The right place comes first.
+  - subskill_id: turns_topics
+    explanation: Several people are talking, and you have something to add about the price. `Podo
+      engadir` asks for a turn. Naming the subject shows the others how your point fits in.
+    examples:
+      - text: Podo engadir unha cousa sobre o prezo?
+        meaning: “May I add something about the price?” `Podo` is I can or may. `Engadir` means add. `Unha
+          cousa` is one thing; the `nh` in `unha` is said like the ng in sing. `Sobre o prezo` means
+          about the price.
+        note: >-
+          **Adapt it.** `Podo engadir unha cousa sobre o programa?` changes the subject to the
+          programme. The question only asks for the turn; your point comes in the next sentence.
+
+
+          **Try it.** Ask to add something about the course with `o curso`. Answer: `Podo engadir
+          unha cousa sobre o curso?`. Only the subject changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - xunta_gl_celga4_2026
+    - rag_gl_normas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

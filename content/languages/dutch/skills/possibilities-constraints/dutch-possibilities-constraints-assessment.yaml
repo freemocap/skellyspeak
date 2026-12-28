@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: dutch-skills-2026-12-27
+language: dutch
+skill_id: possibilities_constraints
+guidance: "Look for ability, permission, obligation, possible outcomes and certainty or doubt. Ik
+  kan een wiel repareren expresses learned ability; mag ik mijn tas hier laten? can seek permission
+  from the responsible person. We moeten de kaartjes laten zien states a requirement. The action
+  after these verbs is an infinitive at the end: ik moet vertrekken works, while ik moet vertrek is
+  unsuccessful alone. Kunnen can express skill, practical opportunity or possibility, and kan ik is
+  also heard for permission; if plausible readings all correctly demonstrate a function in this
+  group, subtype ambiguity alone does not justify unclear. Niet hoeven te denies a necessity, while
+  niet mogen and niet moeten forbid or advise against; do not treat them as equal. Misschien is de
+  winkel nog open marks a possible state; ik weet niet of de winkel open is establishes a knowledge
+  limit. A simple unqualified assertion does not independently demonstrate confidence. A modal
+  question directed at someone else's action can be a request, so kun je de deur opendoen? need not
+  show their ability. Dat mag after a clearly identified permission question can complete the modal
+  meaning contextually. A copied kan with no recoverable proposition is insufficient; inspect the
+  exchange before inferring the function."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Dutch, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - taaladvies_nl_hoeven_moeten2026
+    - onzetaal_nl_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

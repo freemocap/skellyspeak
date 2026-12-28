@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: catalan-skills-2026-12-27
+language: catalan
+skill_id: people_places
+guidance: "Look for identifying people and things, qualities or states, place and movement,
+  belonging and relationships, and amounts or comparison. Aquesta és la Sara, la meva companya
+  identifies a person; a missing article before the name does not hide it. Les finestres estan
+  obertes gives a state, with the form for several feminine things; les finestres estan obert fails
+  as that description when no other relation is expressed. La farmàcia és al costat de l’estació
+  places something with ser; està al costat is often heard and still says where it is. Vaig a
+  l’estació gives a destination, soc a l’estació a location. Possessives agree with the thing and
+  keep the article: la meva bossa, el meu germà. Tinc dos pinzells states possession and number;
+  autobús dos only names a line. Més lleugera que les altres compares. De la Sara after a question
+  about the owner can answer in context. Dos and dues follow the noun; a mistake there leaves the
+  number clear. A copied list of nouns expresses none of these relations."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - uoc_ca_determiners2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

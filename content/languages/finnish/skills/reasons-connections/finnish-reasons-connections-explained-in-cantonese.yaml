@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-cantonese-2026-12-27
+language: finnish
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 有人問你點解搭巴士，天氣就係原因。`Koska` 係因為。佢帶住原因出場，前面有逗號，後面嗰句用正常次序。
+    examples:
+      - text: Menen bussilla, koska sataa.
+        meaning: 意思係「我搭巴士，因為落雨」。`Menen bussilla` 係我搭巴士去，`koska` 係因為。`Sataa` 一個字就係落緊雨，唔使主語。
+        note: >-
+          **比較。** `Miksi menet bussilla?` 係問句：你點解搭巴士？答案可以用 `koska` 開頭。`Sillä`
+          都係講原因，但一定要擺喺要解釋嗰句後面：`Menen bussilla, sillä ulkona sataa`。
+
+
+          **試吓。** 用 `jään kotiin` 講因為落雨所以留喺屋企。答案：`Jään kotiin, koska sataa`。先講做乜，再用 `koska` 講原因。
+  - subskill_id: consequences
+    explanation: 條橋封咗，就要行第二條路。`Joten` 係所以。後面講嘅係啱啱嗰件事嘅結果，唔只係時間上跟住發生。
+    examples:
+      - text: Silta on suljettu, joten menemme toista reittiä.
+        meaning: 意思係「條橋封咗，所以我哋行第二條路」。`Silta on suljettu` 係條橋封咗。`Joten` 係所以，`menemme toista reittiä`
+          係我哋行第二條路；動詞尾嘅 `-mme` 係我哋。
+        note: >-
+          **比較。** `Sitten menemme toista reittiä` 只話跟住先發生。`Menemme toista reittiä, koska silta on
+          suljettu` 先講結果，再講原因。
+
+
+          **試吓。** 用 `kauppa on kiinni` 同 `menemme kotiin` 講間舖閂咗，所以我哋返屋企。答案：`Kauppa on kiinni, joten
+          menemme kotiin`。第二部分係第一部分嘅結果。
+  - subskill_id: conditions
+    explanation: 去唔去散步，可能要睇聽日天氣。`Jos` 係如果。芬蘭文冇將來式，所以雖然講之後嘅日子，兩邊都用現在式。
+    examples:
+      - text: Jos huomenna sataa, siirrämme kävelyretken sunnuntaille.
+        meaning: 意思係「如果聽日落雨，我哋就將散步改到星期日」。`Jos huomenna sataa` 係條件。`Siirrämme` 係我哋改期，`kävelyretken` 係散步，由
+          `kävelyretki` 變出嚟，`sunnuntaille` 係改到星期日。
+        note: >-
+          **比較。** `Sataa, joten siirrämme kävelyretken sunnuntaille` 將落雨當成事實。`Kun` 係當……嗰陣，講真係會發生嘅事。
+
+
+          **試吓。** 用 `ei sada` 同 `lähdemme kävelylle` 講如果聽日唔落雨就去散步。答案：`Jos huomenna ei sada, lähdemme
+          kävelylle`。`Ei sada` 係唔落雨。
+  - subskill_id: contrast
+    explanation: 短啲嘅路聽落容易，但斜坡會好煞風景。`Mutta` 係但係，將兩樣嘢對比。兩樣都係真。
+    examples:
+      - text: Tämä reitti on lyhyempi mutta hyvin jyrkkä.
+        meaning: 意思係「呢條路短啲，但係好斜」。`Lyhyempi` 係短啲，由 `lyhyt` 變出嚟，同大家都知嘅另一條路比較。`Hyvin jyrkkä`
+          係好斜。冇逗號，因為第二部分冇自己嘅動詞。
+        note: >-
+          **比較。** `Ja`，同埋，只會加多一樣嘢。第二部分有自己動詞就要加逗號：`Tämä reitti on lyhyempi, mutta se on hyvin
+          jyrkkä`。
+
+
+          **試吓。** 用 `pidempi` 同 `vähemmän jyrkkä` 講呢條路長啲但冇咁斜。答案：`Tämä reitti on pidempi mutta
+          vähemmän jyrkkä`。`Vähemmän` 係少啲、冇咁。
+  - subskill_id: supporting_claims
+    explanation: 推薦一間工作坊，可以講你喺嗰度見到嘅嘢。先講判斷，再講成日都係點，對方就有理由信你。呢樣唔保證以後每單都一樣。
+    examples:
+      - text: "Tämä verstas on luotettava: työt valmistuvat aina ajoissa."
+        meaning: 意思係「呢間工作坊信得過：啲嘢次次都準時整好」。`Luotettava` 係信得過。`Työt` 係啲工作，`valmistuvat` 係完成，`aina`
+          係次次都，`ajoissa` 係準時。
+        note: >-
+          **比較。** `Tämä verstas on erittäin luotettava` 只係講得重啲，冇畀理由。`Kerran` 係一次，只會講單一次經驗。
+
+
+          **試吓。** 用 `määräajat pitävät aina`，期限次次都守到，支持同一個判斷。答案：`Tämä verstas on luotettava:
+          määräajat pitävät aina`。第二部分就係理由。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_koska2026
+    - kotus_fi_moods2026
+    - kotus_fi_comparison2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

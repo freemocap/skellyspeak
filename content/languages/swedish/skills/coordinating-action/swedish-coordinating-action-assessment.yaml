@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swedish-skills-2026-12-27
+language: swedish
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Kan du stänga fönstret, tack? can request an action in a
+  cooperative exchange rather than test ability. Kan du stänger fönstret unsuccessfully forms that
+  request when no separate successful action move occurs, because the verb after kan keeps its basic
+  form. Vill du följa med till verkstaden? can invite participation; ska vi ta en paus i trädgården?
+  proposes an option. Jag tar med penslar undertakes a contribution in a supplies discussion, even
+  with a present verb. A prediction about tomorrow's rain undertakes nothing. Gärna after an
+  invitation can accept contextually; nej tack refuses, and tack alone may only acknowledge. Kan vi
+  flytta mötet till lördag? negotiates a change when another day has been proposed. A wish stated
+  with jag vill does not itself settle coordinated action. Tack at the end of a request is please
+  and not thanks. Du is the ordinary address for one person and is not impolite; ni for one person
+  is not required. Without context, do not invent a commitment from a report about the future.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Swedish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_kommer_att2026
+    - isof_sv_inte_order2026
+    - isof_sv_du_ni2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

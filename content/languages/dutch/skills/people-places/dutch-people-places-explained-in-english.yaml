@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-english-2026-12-27
+language: dutch
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: When introducing a colleague, you can identify the person and explain your connection
+      to them. Dutch says `dit is` for this, whether you introduce a woman, a man or a thing. `Mijn`
+      does not change either.
+    examples:
+      - text: Dit is mijn collega Sara.
+        meaning: “This is my colleague Sara.” `Dit is` introduces her, and `mijn collega Sara` gives the
+          relationship and the name. `Collega` can refer to a woman or a man.
+        note: >-
+          **Adapt it.** `Dit zijn mijn collega’s` introduces several colleagues: `dit` stays, the
+          verb becomes plural, and the plural of `collega` is written with an apostrophe.
+
+
+          **Try it.** Introduce your neighbour Anna with `buurvrouw`. Answer: `Dit is mijn buurvrouw
+          Anna`. Replace the relationship and the name.
+  - subskill_id: qualities_states
+    explanation: "Before leaving a room, it may matter whether the windows are open. Dutch often says
+      how things stand or lie where English says is: windows and doors `staan` open. The describing
+      word after the verb never takes an ending."
+    examples:
+      - text: De ramen staan open.
+        meaning: "“The windows are open.” `De ramen` is the plural of `het raam`: every plural takes `de`.
+          `Staan` means stand and is used here for are; `open` describes the state."
+        note: >-
+          **Compare.** `De ramen zijn dicht` describes the opposite state, with `zijn` for are.
+          Before a noun most describing words take `-e`: `een grote deur`. A `het` word after `een`
+          goes without it: `een groot raam`.
+
+
+          **Try it.** Say the door is open with `de deur`. Answer: `De deur staat open`. Use the
+          singular `staat`.
+  - subskill_id: location_movement
+    explanation: Someone looking for a pharmacy needs a landmark they can find. A place phrase can put
+      the pharmacy next to the station. Dutch uses `naast` for this, and `naar` when somebody goes
+      somewhere.
+    examples:
+      - text: De apotheek is naast het station.
+        meaning: “The pharmacy is next to the station.” `De apotheek` is the place to find, `is` locates it,
+          and `naast het station` gives the landmark. `Station` is a `het` word.
+        note: >-
+          **Compare.** `Ik ga naar het station` describes going to the station. `Naast` and `naar`
+          look alike, but only `naar` goes with movement to a place.
+
+
+          **Try it.** Locate the pharmacy next to the museum, `het museum`. Answer: `De apotheek is
+          naast het museum`. Keep `naast` and replace the landmark.
+  - subskill_id: possession_relations
+    explanation: If you want to borrow equipment, naming the person who has it can help. This sentence
+      first names a family relationship, then says what the sister owns. `Mijn`, `jouw` and `haar`
+      stay the same before every noun; only `ons` changes to `onze`.
+    examples:
+      - text: Mijn zus heeft een naaimachine.
+        meaning: "“My sister has a sewing machine.” `Mijn zus` identifies the speaker’s sister. `Heeft`
+          means has, and `een naaimachine` is one long word: `naaien`, sew, and `machine`."
+        note: >-
+          **Compare.** `De naaimachine van mijn zus` means my sister’s sewing machine, with `van`
+          for of. A name can take an s instead: `Sara’s naaimachine`.
+
+
+          **Try it.** Say your brother has a sewing machine with `mijn broer`. Answer: `Mijn broer
+          heeft een naaimachine`. The owner changes; `heeft` still refers to one person.
+  - subskill_id: quantity_comparison
+    explanation: Choosing furniture may involve both counting what is available and comparing its
+      weight. A number gives the quantity. The ending `-er` on the describing word compares, and
+      `dan` introduces what you compare with.
+    examples:
+      - text: We hebben vier stoelen. Deze stoel is lichter dan de andere.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Vier stoelen` gives the
+          count; `stoelen` is the plural of `stoel`. `Lichter` is light with `-er`, and `dan de
+          andere` means than the others.
+        note: >-
+          **Adapt it.** `Deze tafel is zwaarder` says this table is heavier: words ending in r add
+          `-der`. `Het lichtst` is the lightest of all.
+
+
+          **Try it.** Say this chair is cheaper than the others with `goedkoop`. Answer: `Deze stoel
+          is goedkoper dan de andere`. One o is dropped, because the syllable now ends in the vowel.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_adjective_e2026
+    - onzetaal_nl_movement_auxiliary2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: polish-skills-2026-12-27
+language: polish
+skill_id: people_places
+guidance: "Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. To moja koleżanka identifies a person, and jest may be
+  left out; Zosia jest moją koleżanką does the same with the instrumental. Okna są otwarte
+  attributes a state with plural agreement, while okna są otwarty fails to form it when no other
+  relation is expressed. Apteka jest obok dworca locates a place; idę na dworzec gives a destination
+  and jestem na dworcu a location, so the ending carries the difference. Moja siostra ma maszynę
+  states possession, and nie ma maszyny denies it with the genitive; nie ma maszynę is an error of
+  form that can still show the relation. Cztery krzesła but pięć krzeseł: a wrong form after a
+  number does not erase a clear amount. Lżejsze niż tamte and lżejsze od tamtych both compare. After
+  Czyja to torba?, Zosi can complete ownership contextually. A copied noun list establishes none of
+  these relations. Recover referents from the exchange."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - swan_pl_grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

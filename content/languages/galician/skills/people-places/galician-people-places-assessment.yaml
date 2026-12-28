@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: galician-skills-2026-12-27
+language: galician
+skill_id: people_places
+guidance: "Look for identifying people and things, qualities or states, place and movement,
+  belonging and relationships, and amounts or comparison. Esta é Sara, a miña compañeira identifies
+  a person. As ventás están abertas gives a state, with the form for several feminine things; as
+  ventás están aberto fails as that description when no other relation is expressed. A farmacia está
+  a carón da estación places something. Vou á estación gives a destination, estou na estación a
+  location; writing a a estación in two words is a spelling error that leaves the meaning clear.
+  Possessives agree with the thing and keep the article: a miña bolsa, o meu irmán. Teño dous
+  pinceis states possession and number; autobús dous only names a line. Máis lixeira ca as outras
+  and máis lixeira que as outras both compare. De Sara after a question about the owner can answer
+  in context. Dous and dúas follow the noun; a mistake there leaves the number clear. A copied list
+  of nouns expresses none of these relations."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - rag_gl_normas2026
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

@@ -24,6 +24,37 @@ fn capabilities_select_without_language_specific_overrides() {
             .unwrap();
         assert_eq!(resolution.model, expected, "{tag}");
     }
+    // Whoever is published to hear a language wrong at most half as often is asked, as far as it is there.
+    let heard_by = |tag: &str, available: Option<&[String]>, own: Option<&str>| {
+        let preferred = Preferences {
+            transcription: own.map(|id| vec![id.to_owned()]),
+            ..Preferences::default()
+        };
+        let default = "whisper-large-v3";
+        catalog
+            .resolve(Task::Transcription, tag, &preferred, default, available)
+            .unwrap()
+    };
+    for (tag, expected) in [
+        ("bn", "scribe_v2"),
+        ("el", "scribe_v2"),
+        ("ml", "scribe_v2"),
+        ("da", "scribe_v2"),
+        ("hu", "scribe_v2"),
+        ("is", "scribe_v2"),
+        ("pl", "whisper-large-v3"),
+        ("nl", "whisper-large-v3"),
+        ("ko", "whisper-large-v3"),
+        ("hi", "whisper-large-v3"),
+    ] {
+        assert_eq!(heard_by(tag, None, None).model, expected, "{tag}");
+    }
+    let greek = heard_by("el", None, None);
+    assert_eq!(greek.reason, "published_figures");
+    assert_eq!(greek.language_code, "el");
+    let only = ["whisper-large-v3".to_owned()];
+    assert_eq!(heard_by("el", Some(&only), None).model, only[0]);
+    assert_eq!(heard_by("el", None, Some(&only[0])).model, only[0]);
     for task in [Task::Transcription, Task::Speech] {
         for tag in ["chr", "gd"] {
             assert!(

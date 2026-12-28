@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Somebody asks what you are doing right now. There is one present form for “I put in
+      order” and “I am putting in order”. `Upravo`, just now, makes clear that it is happening at
+      this moment.
+    examples:
+      - text: Upravo sređujem alat.
+        meaning: “I’m putting the tools in order right now.” `Sređujem` is I am putting in order and ends in
+          `-em` for I. `Alat` is the word for the tools as a whole set. No second verb is needed for
+          something that is going on.
+        note: >-
+          **Compare.** `Svaki dan sređujem alat` uses the same verb form for something you do every
+          day. The word for time makes the difference.
+
+
+          **Try it.** Say that we are putting the tools in order right now. Answer: `Upravo
+          sređujemo alat`. `Sređujem` becomes `sređujemo`.
+  - subskill_id: past_events
+    explanation: "You tell what you bought for a drawing class. The past has two parts: `sam` for I, and
+      a form that says whether a man or a woman did it. A woman says `kupila`, a man `kupio`. `Sam`
+      takes second place, after the day."
+    examples:
+      - text: U petak sam kupila četiri olovke.
+        meaning: “On Friday I bought four pencils.” `U petak` is on Friday, `sam kupila` is I bought, said
+          by a woman, and `četiri olovke` are four pencils. `Kupiti` is the verb for buying
+          something once and being done.
+        note: >-
+          **Compare.** `U petak sam kupovala olovke` tells what you were busy with and leaves open
+          whether you found any. Without the day, the order turns round: `Kupila sam četiri olovke`.
+
+
+          **Try it.** A man says that he bought one pencil on Friday, `jednu olovku`. Answer: `U
+          petak sam kupio jednu olovku`. The form of the verb shows that a man is speaking.
+  - subskill_id: future_events
+    explanation: A timetable can talk about tomorrow in the present. `Sutra` makes clear that it is
+      still ahead. For what you intend to do yourself, there is a future with `ću`, I will.
+    examples:
+      - text: Sutra radionica počinje u devet.
+        meaning: “Tomorrow the workshop starts at nine.” `Sutra` is tomorrow, `radionica počinje` is the
+          workshop starts, and `u devet` is at nine. The verb has the same form as for today.
+        note: >-
+          **Compare.** `Sutra ću kupiti boje` is I will buy paint tomorrow: the short `ću` marks the
+          future and takes second place.
+
+
+          **Try it.** Say that the workshop starts at ten tomorrow. Answer: `Sutra radionica počinje
+          u deset`. Only the hour changes.
+  - subskill_id: duration_frequency
+    explanation: Somebody asks how long you have worked here. The work goes on, so the present is used.
+      `Već`, already, says that it has lasted until now. The time follows without any small word for
+      “for”.
+    examples:
+      - text: Radim tu već godinu dana.
+        meaning: “I have been working here for a year.” `Radim` is I work, `tu` is here, and `već` is
+          already. `Godinu dana` is a year, word for word “a year of days”.
+        note: >-
+          **Compare.** `Radila sam tu godinu dana` is a woman telling of a year that can be over.
+          `Radim tu svaki petak` says how often: every Friday.
+
+
+          **Try it.** You started three years ago, `tri godine`, and still work here. Answer: `Radim
+          tu već tri godine`. The present stays and only the time changes.
+  - subskill_id: event_sequence
+    explanation: Before guests come, there are several things to do. `Prvo`, first, opens with the first
+      step and `onda`, then, adds the next one. With verbs for “we” it becomes a plan for everybody.
+    examples:
+      - text: Prvo peremo voće, onda pravimo sok.
+        meaning: “First we wash the fruit, then we make juice.” `Peremo` and `pravimo` both end in `-mo`,
+          we. `Voće` is fruit and `sok` is juice.
+        note: >-
+          **Compare.** `Prvo pravimo sok, onda peremo voće` turns the order round. `Zato` would make
+          the second step a consequence; `onda` only says that it comes later.
+
+
+          **Try it.** After washing the fruit, you make a cake, `tortu`. Answer: `Prvo peremo voće,
+          onda pravimo tortu`. Only the last word changes.
+  - subskill_id: event_phase
+    explanation: Somebody asks how far you are with a drawing. Finished and still at it are two
+      different answers. `Završiti` is to finish, and the thing you have finished can follow right
+      after it. `Još`, still, says that the work goes on.
+    examples:
+      - text: Završila sam crtež.
+        meaning: “I’ve finished the drawing.” `Završila sam` is I finished, said by a woman; a man says
+          `Završio sam`. `Crtež` is the drawing.
+        note: >-
+          **Compare.** `Prestala sam crtati` says that you stopped drawing, and the picture may be
+          half done.
+
+
+          **Try it.** A man has finished the letter, `pismo`. Answer: `Završio sam pismo`. The first
+          verb shows that a man is speaking.
+      - text: Još radim na crtežu.
+        meaning: “I’m still working on the drawing.” `Još` is still, and `radim na` is I am working on.
+          `Crtež` becomes `crtežu` after `na`. The sentence does not say that the drawing is
+          finished.
+        note: >-
+          **Adapt it.** `Još radimo na crtežu` makes it we.
+
+
+          **Try it.** Say that she is still working on the drawing. Answer: `Još radi na crtežu`.
+          The verb changes from `radim` to `radi`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - gramatika_hr_aspect2026
+    - gramatika_hr_future2026
+    - pismenica_sr_da_present2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**In Croatia.** Yesterday is `jučer`, a week is `tjedan`, and a month is `mjesec`. When the
+      future comes first, it is written in two words and loses its last `-i`: `Kupit ću boje`. The
+      months have names of their own, such as `siječanj` for January."
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**In Serbia.** Yesterday is `juče`, a week is `nedelja` or `sedmica`, and a month is `mesec`.
+      When the future comes first, it is written as one word: `Kupiću boje`. “I stopped drawing” is
+      mostly `prestala sam da crtam`."
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**In Bosnia and Herzegovina.** Yesterday is `jučer`, a week is `sedmica`, and a month is
+      `mjesec`. When the future comes first, it is written in two words and loses its last `-i`:
+      `Kupit ću boje`."
+    provenance: *a1

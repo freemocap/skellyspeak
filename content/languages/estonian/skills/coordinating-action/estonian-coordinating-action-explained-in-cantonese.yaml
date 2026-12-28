@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-cantonese-2026-12-27
+language: estonian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，可以請人閂窗。句首嘅 `kas` 話你知後面係問句，答案係得或者唔得。動詞入面嘅 `-ks-` 令語氣變成「你會唔會」，請求就係咁先客氣。
+    examples:
+      - text: Kas sa paneksid akna kinni, palun?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Sa` 係你，`paneksid` 係你會唔會擺。`Kinni` 係閂埋，擺喺句尾：將隻窗擺到閂埋。`Akna` 係隻窗，由 `aken`
+          變出嚟，`palun` 係唔該。
+        note: >-
+          **改一改。** `Kas te paneksite akna kinni, palun?` 用嚟同幾個人講，或者同要客氣稱呼嘅人講。`Pane aken kinni!`
+          係直接命令，嗰度隻窗用返原形。
+
+
+          **試吓。** 用 `teeksid lahti`（打開）同 `ukse` 請人開門。答案：`Kas sa teeksid ukse lahti, palun?`。`Lahti`
+          去到句尾，同 `kinni` 一樣。
+  - subskill_id: offers_invitations
+    explanation: 邀請會講有乜搞，然後留畀對方決定。愛沙尼亞文用 `kas` 加現在式問一句就夠：你嚟唔嚟？「同我哋」只係一個字，因為「同」係詞尾。
+    examples:
+      - text: Kas sa tuled meiega töökotta?
+        meaning: 意思係「你同唔同我哋一齊去工作坊？」`Sa tuled` 係你嚟。`Meiega` 係同我哋：`meie` 係我哋，`-ga` 係同。`Töökotta` 係去工作坊，由
+          `töökoda` 變出嚟；個字入面嘅變化就係「去」嘅意思。
+        note: >-
+          **比較。** `Sa pead töökotta tulema` 係話你一定要嚟，已經唔係邀請。`Kas te tulete meiega töökotta?`
+          用嚟問幾個人，或者用嚟客氣稱呼。
+
+
+          **試吓。** 用 `parki`，去公園，邀請人同你哋去。答案：`Kas sa tuled meiega parki?`。問法同「同我哋」都唔變。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息可以係下一步。`Võiksime` 係我哋可以。佢有返令請求變客氣嘅 `-ks-`，留返空間畀其他人提第二樣。
+    examples:
+      - text: Võiksime aias pausi teha.
+        meaning: 意思係「我哋可以喺花園休息一陣」。`Võiksime` 係我哋可以，`-me` 係我哋。`Aias` 係喺花園入面，由 `aed` 變出嚟，`-s` 係喺入面。`Pausi
+          teha` 係休息，逐字係「做一個休息」，動詞去到句尾。
+        note: >-
+          **比較。** `Teeme pausi!` 直接啲：我哋休息一陣啦。`Me peame pausi tegema` 係話我哋一定要休息；喺 `peame` 後面，動詞用另一個形式
+          `tegema`。
+
+
+          **試吓。** 用 `kohvi juua` 提議飲咖啡。答案：`Võiksime kohvi juua`。`Juua`，飲，留喺句尾。
+  - subskill_id: commitments
+    explanation: 大家分配帶乜嘢嗰陣，講明由你帶，就係應承咗。愛沙尼亞文嘅「我」有兩個形式：短嘅 `ma`，同埋長嘅 `mina`，長嗰個會加重語氣。
+    examples:
+      - text: Mina toon pintslid kõigile.
+        meaning: 意思係「畫筆由我帶畀大家」。`Mina` 係我，唔係第個。`Toon` 係我帶，用現在式，講聽日都用佢。`Pintslid` 係啲畫筆，`kõigile` 係畀所有人，加
+          `-le`。
+        note: |-
+          **比較。** `Ma toon iga nädal pintsleid` 講習慣：我逢個禮拜都帶畫筆。`Pintsleid` 係一啲畫筆，唔係特定嗰套。
+
+          **試吓。** 用 `värvid` 應承帶顏料。答案：`Mina toon värvid kõigile`。保留長嘅 `mina`，因為佢表示係你應承。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚答案。先多謝，再用 `aga`，但係，講有乜阻住，就可以客氣咁推。`Ei saa` 係唔可以，做唔到嗰樣嘢擺喺句尾。
+    examples:
+      - text: Aitäh, aga homme ma ei saa tulla.
+        meaning: 意思係「多謝，但係聽日我嚟唔到」。`Aitäh` 係多謝，`aga` 係但係。`Homme` 係聽日。`Ma ei saa` 係我唔可以：`ei`
+          係唔，喺佢後面，動詞對邊個都一樣。`Tulla` 係嚟。
+        note: |-
+          **比較。** `Aitäh, tulen hea meelega` 係樂意接受。`Ma ei taha tulla` 係唔想嚟，同嚟唔到唔同。
+
+          **試吓。** 用 `reedel` 推咗星期五。答案：`Aitäh, aga reedel ma ei saa tulla`。日子後面嘅 `-l` 即係喺嗰日。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提出星期六就大家都有路行。先講邊日唔得，再問新日子。詞尾 `-le` 指改去邊一日。
+    examples:
+      - text: Reede mulle ei sobi. Kas saaksime kohtumise laupäevale lükata?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將會面改到星期六？」`Mulle ei sobi` 係唔啱我。`Saaksime` 係我哋可唔可以，`kohtumise` 係會面，由
+          `kohtumine` 變出嚟，`laupäevale lükata` 係推到星期六。
+        note: >-
+          **比較。** `Kohtumine on laupäeval` 係宣布日子，唔係商量。睇吓詞尾：`laupäeval` 係喺星期六，`laupäevale` 係改到星期六。
+
+
+          **試吓。** 星期五唔得，用 `pühapäevale` 提議星期日。答案：`Reede mulle ei sobi. Kas saaksime kohtumise
+          pühapäevale lükata?`。只換日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_tables2026
+    - eki_et_objectcase2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-cantonese-2026-12-27
+language: hungarian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 個轆壞咗，有人想知你整唔整到。`Tudni` 係知道，亦係識同做到：加另一個動詞嘅不定式，就講你做到乜。嗰個動詞嘅前綴會走去最前。
+    examples:
+      - text: Meg tudom javítani a kereket.
+        meaning: 意思係「我整到個轆」。`Megjavítani` 係整返好，呢度佢嘅 `meg` 擺咗喺 `tudom` 前面。`Tudom` 係我做到，用確定賓語嘅形式，`a kereket`
+          係個轆，由 `kerék` 變出嚟。
+        note: >-
+          **比較。** `Nem tudom megjavítani a kereket` 係我整唔到：有 `nem` 嗰陣，成個字保持完整。`Tudok úszni`
+          係我識游水，冇賓語，所以用 `tudok`。
+
+
+          **試吓。** 講佢整到個轆。答案：`Meg tudja javítani a kereket`。只將 `tudom` 換成 `tudja`。
+  - subskill_id: permission
+    explanation: 將個袋留喺人哋間舖之前，問聲先。詞尾 `-hat` 或者 `-het` 係可以，`-om` 指係你自己。靠語調變成問句。
+    examples:
+      - text: Itt hagyhatom a táskámat?
+        meaning: 意思係「我可唔可以將個袋放喺呢度？」`Itt` 係呢度，`hagy` 係留低，`-hat` 係可以，`-om` 係我。`A táskámat` 係我個袋，做句子嘅賓語。
+        note: >-
+          **比較。** `Itt hagynád a táskádat?` 係請對方留低佢自己個袋。`Itt hagyhatnám a táskámat?` 語氣再小心啲。
+
+
+          **試吓。** 用 `a kabátom` 問可唔可以將件外套留喺度。答案：`Itt hagyhatom a kabátomat?`。外套先加 `-om` 表示我嘅，再加
+          `-at`。
+  - subskill_id: obligation
+    explanation: 入場嗰陣，你哋成班人都要出示飛。`Kell` 係有需要，永遠唔變。邊個要做，就用另一個動詞嘅詞尾講：`mutatnunk` 係我哋出示。
+    examples:
+      - text: Meg kell mutatnunk a jegyeket a bejáratnál.
+        meaning: 意思係「我哋要喺入口出示飛」。`Megmutatni` 係出示，佢嘅 `meg` 擺咗喺 `kell` 前面。詞尾 `-unk` 係我哋。`A jegyeket` 係啲飛，`a
+          bejáratnál` 係喺入口。
+        note: >-
+          **改一改。** `Meg kell mutatnom a jegyet` 講我自己同一張飛。`Nem kell megmutatnunk a jegyeket`
+          係唔使出示，唔係唔准。
+
+
+          **試吓。** 用 `az igazolványt` 講我哋要出示證件。答案：`Meg kell mutatnunk az igazolványt`。人冇變，所以
+          `mutatnunk` 都唔變。
+  - subskill_id: possibility
+    explanation: 你想去間舖，估佢可能仲開住。`Lehet, hogy` 係可能。後面用普通句子講你覺得可能嘅情況。
+    examples:
+      - text: Lehet, hogy a bolt még nyitva van.
+        meaning: 意思係「間舖可能仲開住」。`Lehet` 係有可能，`hogy` 引出後面嗰句。`A bolt` 係間舖，`még` 係仲，`nyitva van` 係開住。
+        note: >-
+          **比較。** 冇咗 `lehet, hogy`，`A bolt még nyitva van` 就係肯定，唔係估。`A bolt már zárva van`
+          係已經閂咗。`Talán` 係或者。
+
+
+          **試吓。** 用 `a gyógyszertár` 講藥房可能仲開住。答案：`Lehet, hogy a gyógyszertár még nyitva van`。`hogy`
+          前面保留逗號。
+  - subskill_id: certainty
+    explanation: 有時你真係唔知間舖開唔開。匈牙利文喺動詞後面用連字號加個細細嘅 `-e`，即係中文「開唔開」。佢講你唔知乜，唔係話間舖閂咗。
+    examples:
+      - text: Nem tudom, nyitva van-e a bolt.
+        meaning: 意思係「我唔知間舖開唔開」。`Nem tudom` 係我唔知。`Nyitva van-e a bolt` 係未知嘅問題，`van` 後面嗰個 `-e` 令佢變成問題。
+        note: >-
+          **比較。** `Ha nyitva van a bolt, bemegyünk` 係條件：如果開就入去。`Tudom, hogy nyitva van a bolt`
+          係話你知道。
+
+
+          **試吓。** 用 `kilenckor` 講你唔知課程係咪九點開始。答案：`Nem tudom, kilenckor kezdődik-e a tanfolyam`。`-e`
+          加喺動詞 `kezdődik` 後面。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a2grammar2026
+    - magyarok_hu_a1grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

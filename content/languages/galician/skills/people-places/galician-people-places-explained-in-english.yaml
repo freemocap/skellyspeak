@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-english-2026-12-27
+language: galician
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: "You introduce a colleague. `Esta é` points to a woman and says who she is. What she is
+      to you follows, and “my” has the article in front of it: `a miña`, word for word the my."
+    examples:
+      - text: Esta é Sara, a miña compañeira de traballo.
+        meaning: “This is Sara, my colleague.” `Esta` points to a woman or a feminine thing. `É`, is, has an
+          accent that tells it apart from `e`, and. `Compañeira de traballo` is companion at work,
+          in the form for a woman.
+        note: >-
+          **Adapt it.** `Este é Brais, o meu compañeiro de traballo` introduces a man: `esta`, `a
+          miña` and the ending in `-a` all change.
+
+
+          **Try it.** Introduce your neighbour Ana with `a miña veciña`. Answer: `Esta é Ana, a miña
+          veciña`. The forms for a woman stay.
+  - subskill_id: qualities_states
+    explanation: "Before you leave the room you look at the windows. `Están` is are, for a state that
+      can change. The word after it says how they are and follows the noun: several windows, and
+      feminine."
+    examples:
+      - text: As ventás están abertas.
+        meaning: “The windows are open.” `As ventás` is the windows; `as` is “the” for several feminine
+          things. `Están` comes from `estar`. `Abertas` is open, with the same ending as the noun it
+          describes.
+        note: >-
+          **Adapt it.** `A ventá está aberta` speaks of one window. `As ventás están pechadas` says
+          the opposite: closed. For a lasting quality the verb is `ser`: `A ventá é grande`, it is
+          big.
+
+
+          **Try it.** Say that the door is open with `a porta`. Answer: `A porta está aberta`. One
+          door, so `está` and `aberta`.
+  - subskill_id: location_movement
+    explanation: "Somebody is looking for the pharmacy. A place that everybody knows helps, and `a carón
+      de` says that it is right beside it. Nobody moves in this sentence: `está` only says where
+      something is."
+    examples:
+      - text: A farmacia está a carón da estación.
+        meaning: “The pharmacy is next to the station.” `A farmacia` is the pharmacy, and `está` says where
+          it is. `A carón de` means next to. `Da` joins its `de` with the article of `a estación`,
+          the station.
+        note: >-
+          **Compare.** `Vou á estación` means I am going to the station, and `Estou na estación` I
+          am at the station. `Á` is to the, and `na` is in the or at the.
+
+
+          **Try it.** Put the pharmacy next to the museum with `o museo`. Answer: `A farmacia está a
+          carón do museo`. `De` and `o` become `do`.
+  - subskill_id: possession_relations
+    explanation: You need a sewing machine, and somebody in your family has one. First say who she is to
+      you, then what she has. `Ten` is has, from `ter`.
+    examples:
+      - text: A miña irmá ten unha máquina de coser.
+        meaning: “My sister has a sewing machine.” `A miña irmá` is word for word the my sister. `Unha` is
+          a, for feminine things. `Máquina de coser` is a machine for sewing; `de` leads to what it
+          is for.
+        note: >-
+          **Compare.** `A máquina da miña irmá` is my sister’s machine: the owner comes after the
+          thing, and `de` joins with the article. `As miñas irmás` are several sisters.
+
+
+          **Try it.** Say that your brother has a sewing machine with `o meu irmán`. Answer: `O meu
+          irmán ten unha máquina de coser`. `Ten` stays: it is still one person.
+  - subskill_id: quantity_comparison
+    explanation: You count the chairs and then look for the one that is easy to carry. A number says how
+      many there are. `Máis`, more, before a quality makes the comparison, and `ca` means than.
+      Galician keeps this little word for comparisons; `que` is right too.
+    examples:
+      - text: Temos catro cadeiras. Esta cadeira é máis lixeira ca as outras.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Temos` is we have. `Esta
+          cadeira` is this chair. `Máis lixeira` is word for word more light, in the form for a
+          feminine noun. `As outras` means the others.
+        note: >-
+          **Adapt it.** `Este banco é máis lixeiro ca os outros` speaks of a bench, which is
+          masculine, so four words change. Two also has two forms: `dous bancos`, but `dúas
+          cadeiras`.
+
+
+          **Try it.** Say that this chair is heavier than the others with `pesada`. Answer: `Esta
+          cadeira é máis pesada ca as outras`. `Máis` and `ca` stay.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - rag_gl_normas2026
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

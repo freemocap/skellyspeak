@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-cantonese-2026-12-27
+language: romanian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，可以請人閂窗。用 `poți` 問，係向熟人提出請求嘅常用講法。口語入面，後面唔係放不定式，而係講 `să` 再加有自己詞尾嘅動詞，逐字就係「你可以（你）閂」。
+    examples:
+      - text: Poți să închizi fereastra, te rog?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Poți` 係你可以，對一個熟人講。`Să închizi` 指動作：`închizi` 係 `a închide` 嘅 `tu`
+          形式。`Fereastra` 係隻窗，詞尾 `-a` 就係定冠詞。`Te rog` 加上唔該。
+        note: >-
+          **改一改。** `Puteți să închideți fereastra, vă rog?` 係對陌生人或者幾個人講，兩個動詞都要改。`Ai putea să închizi
+          fereastra?` 問得婉轉啲。
+
+
+          **試吓。** 用 `a deschide` 同 `ușa` 請熟人開門。答案：`Poți să deschizi ușa, te rog?`。`Să` 後面嘅動詞保留 `tu`
+          詞尾。
+  - subskill_id: offers_invitations
+    explanation: 邀請就係畀機會對方參加。`Vrei` 問對方想唔想，`să` 引出活動。地方同 `cu noi` 講清楚係邀請做乜。
+    examples:
+      - text: Vrei să vii la atelier cu noi?
+        meaning: 意思係「你想唔想同我哋嚟工作坊？」`Vrei` 係你想，`să vii` 係 `a veni`（嚟）嘅 `tu` 形式。`La atelier` 講目的地；`la`
+          後面嘅名詞單獨出現就唔加定冠詞。`Cu noi` 係同我哋。
+        note: |-
+          **比較。** `Vrei să vii?` 由情境交代地方。`Trebuie să vii` 係話你一定要嚟，唔係邀請。
+
+          **試吓。** 用 `parc` 邀請人去公園。答案：`Vrei să vii în parc cu noi?`。公園係「入去」嘅，所以講 `în`，唔講 `la`。
+  - subskill_id: suggestions
+    explanation: 休息係下一步可以做嘅事。`Am putea` 當係一個可能提出嚟，留返空間畀人講其他意見。因為包括大家，`să` 後面嘅動詞用我哋嘅詞尾。
+    examples:
+      - text: Am putea să facem o pauză în grădină.
+        meaning: 意思係「我哋可以喺花園休息吓」。`Am putea` 係我哋可以；呢度 `am` 組成條件式，唔係講過去。`Să facem o pauză`
+          係休息一陣，逐字係「做一個休息」。`În grădină` 講地方。
+        note: |-
+          **比較。** `Hai să facem o pauză!` 係日常生動嘅講法：我哋休息吓啦。`Trebuie să facem o pauză` 就話有必要休息。
+
+          **試吓。** 用 `a bea o cafea` 提議飲咖啡。答案：`Am putea să bem o cafea`。`Să` 後面嘅動詞用我哋嘅詞尾。
+  - subskill_id: commitments
+    explanation: 大家分工嗰陣，可以講自己會帶乜，用現在式就得。`Eu`（我）平時唔使講；放喺動詞後面，就係話「由我嚟做」，聽落似承諾。
+    examples:
+      - text: Aduc eu pensulele pentru toată lumea.
+        meaning: 意思係「我會帶畫筆畀大家」。`Aduc` 係我帶，`eu` 就係攬起呢件事。`Pensulele` 係啲畫筆：`-le` 係呢類複數名詞嘅定冠詞。`Pentru toată
+          lumea` 逐字係「為成個世界」，即係畀所有人。
+        note: |-
+          **比較。** `Aduc pensulele în fiecare săptămână` 講習慣。`Îți promit că aduc pensulele` 就明講承諾。
+
+          **試吓。** 用 `vopselele` 攬起帶顏料。答案：`Aduc eu vopselele pentru toată lumea`。只換要帶嘅嘢。
+  - subskill_id: accepting_declining
+    explanation: 有人邀請你，但你嚟唔到。先多謝，再講點解唔得。咁樣又客氣又清楚，唔使長篇解釋。
+    examples:
+      - text: Mulțumesc, dar mâine nu pot să vin.
+        meaning: 意思係「多謝，但聽日我嚟唔到」。`Mulțumesc` 回應邀請。`Dar` 轉去拒絕，`mâine` 指日子。`Nu pot să vin` 係我嚟唔到；`nu` 就喺動詞前面。
+        note: |-
+          **比較。** `Da, vin cu plăcere` 係樂意接受。`Nu vreau să vin` 係唔想嚟，係另一回事。
+
+          **試吓。** 用 `vineri` 推星期五。答案：`Mulțumesc, dar vineri nu pot să vin`。星期幾用細楷開頭。
+  - subskill_id: negotiating_plans
+    explanation: 星期五你唔得。講明之後即刻提出另一日。用 `putem` 問，就由大家一齊決定。
+    examples:
+      - text: Vineri nu pot. Putem să mutăm întâlnirea pe sâmbătă?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將會面改到星期六？」`Vineri nu pot` 排除嗰日。`Putem să mutăm`
+          係我哋可唔可以改，兩個動詞都用我哋嘅詞尾。`Întâlnirea` 係個會面，`pe sâmbătă` 講新日子。
+        note: >-
+          **比較。** `Întâlnirea e sâmbătă` 只係公佈日子，冇問乜。淨係講 `Nu pot`，其他人就冇新提議。
+
+
+          **試吓。** 星期五唔得，用 `duminică` 提議星期日。答案：`Vineri nu pot. Putem să mutăm întâlnirea pe
+          duminică?`。`Pe` 跟住新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_morphology2026
+    - dexonline_ro_questions2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

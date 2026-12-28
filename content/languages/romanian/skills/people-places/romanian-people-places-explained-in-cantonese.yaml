@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-cantonese-2026-12-27
+language: romanian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 你介紹同事。`E` 係 `este` 嘅短形式，講佢係邊個；`colega mea` 講佢係你咩人。羅馬尼亞文嘅「我嘅」放喺名詞後面，而名詞嘅尾巴就係定冠詞。
+    examples:
+      - text: Ea e colega mea, Sara.
+        meaning: 意思係「呢位係我同事 Sara」。`Ea` 係佢（女），人喺眼前就咁講。`Colega` 係嗰位女同事，`mea` 係我嘅。逐字係：佢係同事我嘅。
+        note: |-
+          **改一改。** `El e colegul meu, Andrei` 介紹男同事：`ea` 變 `el`，`colega` 變 `colegul`，`mea` 變 `meu`。
+
+          **試吓。** 用 `vecina` 介紹女鄰居 Ana。答案：`Ea e vecina mea, Ana`。保留女性形式。
+  - subskill_id: qualities_states
+    explanation: 離開房之前，你望吓啲窗。`Sunt` 係「係」嘅複數，後面嘅字講佢哋點。就算隔住個動詞，嗰個字都要跟名詞嘅數同性。
+    examples:
+      - text: Ferestrele sunt deschise.
+        meaning: 意思係「啲窗開住」。`Ferestrele` 係啲窗；`-le` 係呢類複數名詞嘅定冠詞。`Deschise` 係開住，用陰性或者中性複數嘅形式。
+        note: |-
+          **改一改。** `Fereastra e deschisă` 講一隻窗。`Ferestrele sunt închise` 就相反：閂咗。
+
+          **試吓。** 用 `ușa` 講道門開住。答案：`Ușa e deschisă`。得一道門，所以用 `e` 同詞尾 `-ă`。
+  - subskill_id: location_movement
+    explanation: 有人搵藥房。講個人人都識嘅地方最有用，`lângă` 就係話喺佢隔籬。呢句冇人郁，只係講位置。
+    examples:
+      - text: Farmacia e lângă gară.
+        meaning: 意思係「藥房喺火車站隔籬」。`Farmacia` 係間藥房，尾巴係定冠詞。`E` 引出位置。`Lângă gară` 係火車站隔籬；雖然係某個車站，`lângă` 後面都唔加定冠詞。
+        note: |-
+          **比較。** `Merg la gară` 係我去火車站。`La` 亦可以講你喺邊：`Sunt la gară`。
+
+          **試吓。** 用 `muzeu` 講藥房喺博物館隔籬。答案：`Farmacia e lângă muzeu`。其他唔使改。
+  - subskill_id: possession_relations
+    explanation: 你需要衣車，而屋企有人有。先講佢係你咩人，再講佢有乜。`Are` 係有，來自 `a avea`。
+    examples:
+      - text: Sora mea are o mașină de cusut.
+        meaning: 意思係「我姊妹有部衣車」。`Sora mea` 係我姊妹；`sora` 本身已經有定冠詞。`O` 係一個，用喺陰性名詞。`Mașină de cusut` 係縫紉用嘅機；單獨講
+          `mașină` 多數係車。
+        note: |-
+          **比較。** `Mașina surorii mele` 係我姊妹部機：物主放喺後面，詞尾會變。`Surorile mele` 係幾個姊妹。
+
+          **試吓。** 用 `fratele meu` 講你兄弟有衣車。答案：`Fratele meu are o mașină de cusut`。`Are` 唔變：仍然係一個人。
+  - subskill_id: quantity_comparison
+    explanation: 你數吓啲櫈，再搵張易搬嘅。數字講有幾多。特徵前面加 `mai`（更）就係比較，`decât` 係「過」。
+    examples:
+      - text: Avem patru scaune. Scaunul acesta e mai ușor decât celelalte.
+        meaning: 意思係「我哋有四張櫈。呢張輕過其他」。`Patru scaune` 係四張櫈。`Scaunul acesta` 係呢張櫈。`Mai ușor` 逐字係「更輕」。`Celelalte`
+          係其他嗰啲，用喺陰性同中性名詞。
+        note: >-
+          **改一改。** `Masa aceasta e mai ușoară decât celelalte` 講張枱，枱係陰性，所以 `ușor` 變
+          `ușoară`。由二十開始，數字後面要加 `de`：`douăzeci de scaune`。
+
+
+          **試吓。** 用 `greu` 講呢張櫈重過其他。答案：`Scaunul acesta e mai greu decât celelalte`。`Mai` 同 `decât`
+          保留。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_morphology2026
+    - dexonline_ro_letters2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

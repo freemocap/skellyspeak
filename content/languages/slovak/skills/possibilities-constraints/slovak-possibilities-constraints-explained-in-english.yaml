@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-english-2026-12-27
+language: slovak
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A wheel has to be repaired and somebody wants to know whether you know how. `Viem` is I
+      know, and a verb in its dictionary form after it names the skill. It is about what you have
+      learned, and leaves open whether you have tools or time today.
+    examples:
+      - text: Viem opraviť koleso.
+        meaning: “I know how to repair a wheel.” `Viem` says that you have the skill, `opraviť` is to
+          repair, and `koleso` is a wheel. Nothing stands between the two verbs.
+        note: >-
+          **Compare.** `Dnes môžem opraviť koleso` says that it is possible today. `Neviem opraviť
+          koleso` says that you do not know how.
+
+
+          **Try it.** Say that she knows how to repair a wheel. Answer: `Vie opraviť koleso`. `Vie`
+          fits he and she; `ona` is only added when it is not clear who is meant.
+  - subskill_id: permission
+    explanation: Before you leave a bag in somebody else’s room, you ask. `Môžem` in a question asks
+      whether you may do something yourself. The action follows in its dictionary form.
+    examples:
+      - text: Môžem si tu nechať tašku?
+        meaning: “Can I leave my bag here?” `Môžem` is can I or may I, `nechať` is to leave, `tu` is here,
+          and `tašku` is the bag, from `taška`. `Si` says that it is for yourself, which is why no
+          word for “my” is needed.
+        note: >-
+          **Compare.** `Môžeš tu nechať tašku?` asks the other person to leave a bag. `Smiem si tu
+          nechať tašku?` is a more formal “may I”.
+
+
+          **Try it.** Ask whether you may leave your coat here, with `kabát`. Answer: `Môžem si tu
+          nechať kabát?`. This word keeps its form as an object.
+  - subskill_id: obligation
+    explanation: At the entrance everybody has to show a ticket. `Musíme` is we have to, and the action
+      follows in its dictionary form. The sentence tells the rule; the situation shows who made it.
+    examples:
+      - text: Musíme ukázať lístky pri vchode.
+        meaning: “We have to show our tickets at the entrance.” `Musíme` is we have to, `ukázať` is to show,
+          and `lístky` are the tickets. `Pri vchode` is at the entrance, a form of `vchod`.
+        note: >-
+          **Compare.** `Musím ukázať lístok` is about me and one ticket. `Nemusíme ukazovať lístky`
+          says that it is not necessary. `Nesmieme` is something else: we must not.
+
+
+          **Try it.** Say that we have to show a document, `doklad`. Answer: `Musíme ukázať doklad`.
+          One document, the same group of people.
+  - subskill_id: possibility
+    explanation: You think about going to a shop, and it could still be open. `Možno`, maybe, at the
+      beginning marks the sentence as a guess. The verb `je` follows right after it.
+    examples:
+      - text: Možno je obchod ešte otvorený.
+        meaning: “Maybe the shop is still open.” `Možno` is maybe, `obchod` is the shop, `ešte` is still,
+          and `otvorený` is open, with the ending for a masculine word.
+        note: >-
+          **Compare.** Without `možno` it is a statement: `Obchod je ešte otvorený`. `Obchod je už
+          zatvorený` says that it is already closed.
+
+
+          **Try it.** Say that the pharmacy may still be open, with `lekáreň`. Answer: `Možno je
+          lekáreň ešte otvorená`. The pharmacy is feminine, so `otvorená` ends in `-á`.
+  - subskill_id: certainty
+    explanation: You cannot say whether the shop is open. `Neviem` says that you do not know, and `či`
+      introduces what you do not know. That is something else than saying that the shop is closed.
+    examples:
+      - text: Neviem, či je obchod otvorený.
+        meaning: “I don’t know whether the shop is open.” `Neviem` is I don’t know, in one word. `Či` is
+          whether, with a comma before it, and `je` follows right after it.
+        note: >-
+          **Compare.** `Ak je obchod otvorený, pôjdeme dnu` is a condition: if the shop is open, we
+          will go in. Slovak keeps `či`, whether, and `ak`, if, apart. `Viem, že je obchod otvorený`
+          says that you do know.
+
+
+          **Try it.** You do not know whether the course starts at nine. Answer: `Neviem, či kurz
+          začína o deviatej`. The question after `či` changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_verbs2026
+    - juls_sk_spelling2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

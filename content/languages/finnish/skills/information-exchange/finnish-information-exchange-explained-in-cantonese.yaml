@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-cantonese-2026-12-27
+language: finnish
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 想去上課，就要知道幾時開始。`Mihin aikaan` 係幾點。疑問詞擺最前，後面嘅次序同陳述句一樣。
+    examples:
+      - text: Mihin aikaan kurssi alkaa huomenna?
+        meaning: 意思係「聽日個課程幾點開始？」`Mihin aikaan` 係幾點。`Kurssi alkaa` 係課程開始，同陳述句一樣，`huomenna` 係聽日。
+        note: |-
+          **比較。** `Missä kurssi on?` 問喺邊度。`Milloin kurssi alkaa?` 問幾時，所以亦可以答日期。
+
+          **試吓。** 用 `kokous` 問會議幾點開始。答案：`Mihin aikaan kokous alkaa?`。乜嘢都唔使調位。
+  - subskill_id: answering_information
+    explanation: 人哋問時間，答一個字就完整。數字後面加 `-lta` 或者 `-ltä`，即係「喺嗰個鐘點」。
+    examples:
+      - text: Yhdeksältä.
+        meaning: 意思係「九點」。`Yhdeksän` 係九，`yhdeksältä` 係九點嗰陣。問完 `Mihin aikaan kurssi alkaa?`，大家都知九點開始嘅係乜。
+        note: |-
+          **改一改。** `Kymmeneltä` 係十點。半點要小心：`puoli kymmeneltä` 係九點半，因為芬蘭文係數去緊十點嘅一半。
+
+          **試吓。** 同一條問題，用 `yksi` 答一點。答案：`Yhdeltä`。數字本身都會變：`yksi` 喺詞尾前面變成 `yhde-`。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，但想肯定。用陳述句講，再加 `eikö niin`，係咪？對方可以話係，或者畀正確時間你。
+    examples:
+      - text: Kurssi alkaa yhdeksältä, eikö niin?
+        meaning: 意思係「課程九點開始，係咪？」`Kurssi alkaa yhdeksältä` 係你記得嘅內容。`Eikö niin` 逐字係「唔係咁咩？」，想對方答係。
+        note: >-
+          **比較。** `Mihin aikaan kurssi alkaa?` 冇提時間，完全開放。`Ei, kymmeneltä` 就更正咗個估計。
+
+
+          **試吓。** 用 `kokous` 核實會議十點開始。答案：`Kokous alkaa kymmeneltä, eikö niin?`。前面講乜都好，`eikö niin`
+          都唔變。
+  - subskill_id: useful_detail
+    explanation: 第一次去一棟樓嘅人，淨係有地址可能唔夠。講入口喺邊一面，再講隔籬有乜容易見到嘅嘢。
+    examples:
+      - text: Sisäänkäynti on takana, parkkipaikan vieressä.
+        meaning: 意思係「入口喺後面，喺停車場隔籬」。`Sisäänkäynti` 係入口，`takana` 係喺後面。`Vieressä` 係隔籬；佢擺喺名詞後面，名詞要加
+          `-n`：`parkkipaikan`。
+        note: |-
+          **改一改。** `Edessä` 係喺前面。`Parkkipaikan takana` 係停車場後面：同一個字，今次前面有名詞。
+
+          **試吓。** 用 `asema` 講入口喺前面，喺車站隔籬。答案：`Sisäänkäynti on edessä, aseman vieressä`。車站要加 `-n`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_requests2026
+    - kotus_fi_moods2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

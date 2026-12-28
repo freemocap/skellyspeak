@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: belarusian-skills-2026-12-27
+language: belarusian
+skill_id: information_exchange
+guidance: Assess information questions, relevant answers, checking a proposition and helpful
+  precision. А каторай гадзіне пачынаецца курс? asks for an unknown time, and а якой гадзіне is
+  common too. Курс пачынаецца а дзявятай, праўда? checks a proposed one. A yes or no question may
+  begin with ці or have only a rising voice, and both are correct. Можаш зачыніць акно? asks for an
+  action and no information. А дзявятай after a question about the start answers fully without a
+  clause. Hours take ordinals, so у дзевяць is understood and follows the Russian pattern. Do not
+  infer a time or a place from an isolated так. Уваход ззаду, каля стаянкі gives useful detail when
+  someone needs the entrance, and many words alone are no precision. A question about the meaning of
+  a word the partner used repairs understanding and does not check a fact. A missing genitive, as in
+  каля стаянка, leaves the answer clear.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - mayo_be_grammar2026
+    - mdu_be_time2026
+    - tsbm_be_ci2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

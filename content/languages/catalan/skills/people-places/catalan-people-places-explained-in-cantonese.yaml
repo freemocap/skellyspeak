@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-cantonese-2026-12-27
+language: catalan
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 你介紹同事。加泰隆尼亞文喺名字前面加個細字：女人係 `la Sara`，男人係 `en Pau` 或者 `el Pau`。跟住講佢係你咩人，「我嘅」都要有冠詞：`la meva`。
+    examples:
+      - text: Aquesta és la Sara, la meva companya de feina.
+        meaning: 意思係「呢位係 Sara，我嘅同事」。`Aquesta` 指女人或者陰性嘅嘢，`és` 係「係」。`La meva companya de feina`
+          係我返工嘅夥伴；`companya` 係女性形式。
+        note: >-
+          **改一改。** `Aquest és en Pau, el meu company de feina` 介紹男同事，啲細字全部跟住變。
+
+
+          **試吓。** 用 `la meva veïna` 介紹女鄰居 Anna。答案：`Aquesta és l’Anna, la meva veïna`。元音前面，`la` 變
+          `l’`。
+  - subskill_id: qualities_states
+    explanation: 離開房之前，你望吓啲窗。`Estan` 講可以改變嘅狀態。後面嘅字講佢哋點，並且跟名詞：幾隻窗，而且係陰性。
+    examples:
+      - text: Les finestres estan obertes.
+        meaning: 意思係「啲窗開住」。`Les finestres` 係啲窗。`Estan` 來自 `estar`。`Obertes` 係開住，用陰性複數形式。
+        note: >-
+          **改一改。** `La finestra està oberta` 講一隻窗。`Les finestres estan tancades` 就相反：閂咗。長久嘅特徵用
+          `ser`：`La finestra és gran`，隻窗好大。
+
+
+          **試吓。** 用 `la porta` 講道門開住。答案：`La porta està oberta`。得一道門，所以用 `està` 同 `oberta`。
+  - subskill_id: location_movement
+    explanation: 有人搵藥房。講個人人都識嘅地方最有用，`al costat de` 就係話喺佢隔籬。講位置，加泰隆尼亞文用 `és`，同講某人係邊個用同一個動詞。
+    examples:
+      - text: La farmàcia és al costat de l’estació.
+        meaning: 意思係「藥房喺車站隔籬」。`La farmàcia` 係間藥房，`és` 講位置。`Al costat de` 係隔籬。`L’estació` 係車站；元音前面，`la`
+          唔要自己嘅元音。
+        note: >-
+          **比較。** `Vaig a l’estació` 係我去車站，`Soc a l’estació` 係我喺車站。靠動詞分辨，`a` 係一樣嘅。
+
+
+          **試吓。** 用 `el museu` 講藥房喺博物館隔籬。答案：`La farmàcia és al costat del museu`。`De` 同 `el` 變
+          `del`。
+  - subskill_id: possession_relations
+    explanation: 你需要衣車，而屋企有人有。先講佢係你咩人，再講佢有乜。`Té` 係有，來自 `tenir`；重音符號令佢同細字 `te` 分得開。
+    examples:
+      - text: La meva germana té una màquina de cosir.
+        meaning: 意思係「我姊妹有部衣車」。`La meva germana` 係我姊妹，前面有冠詞。`Una màquina de cosir` 係縫紉用嘅機；`de` 引出用途。
+        note: |-
+          **比較。** `La màquina de la meva germana` 係我姊妹部機：物主用 `de` 放喺後面。`Les meves germanes` 係幾個姊妹。
+
+          **試吓。** 用 `el meu germà` 講你兄弟有衣車。答案：`El meu germà té una màquina de cosir`。`Té` 唔變：仍然係一個人。
+  - subskill_id: quantity_comparison
+    explanation: 你數吓啲櫈，再搵張易搬嘅。數字講有幾多。特徵前面加 `més`（更）就係比較，`que` 係「過」。
+    examples:
+      - text: Tenim quatre cadires. Aquesta cadira és més lleugera que les altres.
+        meaning: 意思係「我哋有四張櫈。呢張輕過其他」。`Tenim` 係我哋有。`Aquesta cadira` 係呢張櫈。`Més lleugera` 逐字係「更輕」，用陰性形式。`Les
+          altres` 係其他嗰啲。
+        note: >-
+          **改一改。** `Aquest banc és més lleuger que els altres` 講張長櫈，佢係陽性，所以要改三個字。「二」都有兩個形式：`dos
+          bancs`，但係 `dues cadires`。
+
+
+          **試吓。** 用 `pesada` 講呢張櫈重過其他。答案：`Aquesta cadira és més pesada que les altres`。`Més` 同 `que`
+          保留。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching in Cantonese with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_determiners2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

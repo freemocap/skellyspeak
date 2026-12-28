@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: romanian-skills-2026-12-27
+language: romanian
+skill_id: possibilities_constraints
+guidance: "Look for ability, permission, obligation, possibility, and certainty or doubt. Știu să
+  repar o roată states a learned skill; pot să intru? can ask for permission. Trebuie să arătăm
+  biletele states a requirement: trebuie is the same for every person, and the verb after să shows
+  who. Trebuie arătăm biletele, without să, is unsuccessful alone. After a putea both pot să vin and
+  pot veni are correct. Să has special forms for he, she and they, so trebuie să repară instead of
+  trebuie să repare is an error in the ending that still shows the obligation. Poate că magazinul
+  mai e deschis marks a possibility, nu știu dacă magazinul e deschis a limit of knowledge. A plain
+  statement does not show confidence by itself. A question about somebody else’s action is often a
+  request, so poți să deschizi ușa? need not show ability. Pot after a clear question about
+  permission can complete the meaning in context. Look at the exchange before deciding; a copied pot
+  with nothing to complete it is not enough."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_morphology2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

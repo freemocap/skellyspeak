@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-cantonese-2026-12-27
+language: finnish
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，可以請人閂窗。芬蘭文冇「唔該」呢個字，禮貌收喺動詞入面：`-isi-` 令「可以」變得婉轉，`-ko` 令佢變成問句，對方可以答唔得。
+    examples:
+      - text: Voisitko sulkea ikkunan?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Voisitko` 係你可唔可以：`voi` 係可以，`-isi-` 令語氣軟啲，`-t` 係你，`-ko` 係發問。`Sulkea`
+          係閂，用不定式。`Ikkunan` 係隻窗，加 `-n` 因為成隻窗都會閂埋。
+        note: |-
+          **改一改。** `Voisitteko sulkea ikkunan?` 用嚟同幾個人講，或者同要客氣稱呼嘅人講。`Sulje ikkuna!` 係直接命令，嗰度隻窗冇詞尾。
+
+          **試吓。** 用 `avata` 同 `oven` 請人開門。答案：`Voisitko avata oven?`。`Oven` 由 `ovi`，門，變出嚟。
+  - subskill_id: offers_invitations
+    explanation: 邀請會講有乜搞，然後留畀對方決定。芬蘭文喺第一個字後面加 `-ko` 或者 `-kö` 就係問句。`Lähteä` 係離開，人哋出發嗰陣，亦係一齊去嘅意思。
+    examples:
+      - text: Lähdetkö kanssamme verstaalle?
+        meaning: 意思係「你同唔同我哋一齊去工作坊？」`Lähdetkö` 係你嚟唔嚟：`lähdet` 係你出發，`-kö` 係發問。`Kanssamme`
+          一個字就係同我哋。`Verstaalle` 係去工作坊，由 `verstas` 變出嚟。
+        note: |-
+          **比較。** `Sinun täytyy lähteä verstaalle` 係話你一定要去，已經唔係邀請。日常講嘢，同我哋會講 `meidän kanssa`。
+
+          **試吓。** 用 `puistoon`，去公園，邀請人同你哋去。答案：`Lähdetkö kanssamme puistoon?`。問法同「同我哋」都唔變。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息可以係下一步。`Voisimme` 係我哋可以。令請求變婉轉嘅 `-isi-`，亦令提議保持開放，其他人可以提第二樣。
+    examples:
+      - text: Voisimme pitää tauon puutarhassa.
+        meaning: 意思係「我哋可以喺花園休息一陣」。`Voisimme` 係我哋可以，`-mme` 係我哋。`Pitää tauon` 係休息，逐字係「揸住一個休息」；`tauon` 由
+          `tauko` 變出嚟。`Puutarhassa` 係喺花園入面，`-ssa` 係喺入面。
+        note: >-
+          **比較。** `Pidetään tauko!` 係日常講法：我哋休息一陣啦。`Meidän täytyy pitää tauko`
+          係話我哋一定要休息。兩句入面「休息」都冇詞尾。
+
+
+          **試吓。** 用 `juoda kahvia` 提議飲咖啡。答案：`Voisimme juoda kahvia`。`Kahvia` 係飲啲咖啡，唔係數住一杯。
+  - subskill_id: commitments
+    explanation: 大家分配帶乜嘢嗰陣，講明由你帶，就係應承咗。芬蘭文動詞詞尾已經講咗係我，所以要強調嗰陣先會加 `minä`：等我嚟。
+    examples:
+      - text: Minä tuon siveltimet kaikille.
+        meaning: 意思係「畫筆由我帶畀大家」。`Minä` 係重點：係我，唔係第個。`Tuon` 係我帶，用現在式，講聽日都用佢。`Siveltimet` 係所需嘅全部畫筆，`kaikille`
+          係畀所有人，加 `-lle`。
+        note: |-
+          **比較。** `Tuon siveltimiä joka viikko` 講習慣：我逢個禮拜都帶畫筆。`Siveltimiä` 係一啲畫筆，唔係特定嗰套。
+
+          **試吓。** 用 `maalit` 應承帶顏料。答案：`Minä tuon maalit kaikille`。保留 `minä`，因為佢表示係你應承。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚答案。先多謝，再用 `mutta`，但係，講有乜阻住，就可以客氣咁推。芬蘭文有個好用嘅動詞：`päästä`，去得到。
+    examples:
+      - text: Kiitos, mutta en pääse huomenna.
+        meaning: 意思係「多謝，但係聽日我嚟唔到」。`Kiitos` 係多謝，`mutta` 係但係。`En pääse` 係我嚟唔到：`en` 係「我唔」，自己就係一個動詞，`pääse`
+          冇人稱詞尾。`Huomenna` 係聽日。
+        note: |-
+          **比較。** `Kiitos, tulen mielelläni` 係樂意接受。`En halua tulla` 係唔想嚟，同嚟唔到唔同。
+
+          **試吓。** 用 `perjantaina` 推咗星期五。答案：`Kiitos, mutta en pääse perjantaina`。日子後面嘅 `-na` 即係喺嗰日。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提出星期六就大家都有路行。先講邊日唔得，再問新日子。詞尾 `-lle` 指改去邊一日。
+    examples:
+      - text: Perjantai ei sovi minulle. Voisimmeko siirtää tapaamisen lauantaille?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將會面改到星期六？」`Ei sovi minulle` 係唔啱我。`Voisimmeko` 係我哋可唔可以，`siirtää tapaamisen`
+          係改會面，`lauantaille` 係改到星期六。
+        note: >-
+          **比較。** `Tapaaminen on lauantaina` 係宣布日子，唔係商量。睇吓詞尾：`lauantaina` 係喺星期六，`lauantaille`
+          係改到星期六。
+
+
+          **試吓。** 星期五唔得，用 `sunnuntaille` 提議星期日。答案：`Perjantai ei sovi minulle. Voisimmeko siirtää
+          tapaamisen sunnuntaille?`。只換日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_requests2026
+    - kotus_fi_moods2026
+    - kotus_fi_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

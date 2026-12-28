@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-cantonese-2026-12-27
+language: romanian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 個轆壞咗，有人問邊個識整。`Știu să` 話你學識咗點整。佢冇講你今日有冇時間或者工具。
+    examples:
+      - text: Știu să repar o roată.
+        meaning: 意思係「我識整轆」。`Știu` 係我識。`Să repar` 係 `a repara`（修理）嘅我形式。`O roată` 係一個轆。兩個動詞講嘅係同一個人。
+        note: >-
+          **比較。** `Pot să repar roata azi` 係今日做得到。`Nu știu să repar o roată` 係冇學過。
+
+
+          **試吓。** 用 `ea` 講佢識整轆。答案：`Ea știe să repare o roată`。`Să` 後面，佢嘅形式好特別：係 `repare`，唔係
+          `repară`。
+  - subskill_id: permission
+    explanation: 你想將個袋放喺人哋間舖。`Pot să` 問自己可唔可以做。羅馬尼亞文嘅「做得到」同「獲准」用同一個動詞，要睇你問緊邊個。
+    examples:
+      - text: Pot să las geanta aici?
+        meaning: 意思係「我可唔可以將個袋放喺呢度？」`Pot` 係我可以。`Să las` 係 `a lăsa`（留低）嘅我形式。`Geanta` 係個袋，`aici` 係呢度。
+        note: |-
+          **比較。** `Poți să lași geanta aici?` 換成叫對方放低。`Aș putea să las geanta aici?` 婉轉啲。
+
+          **試吓。** 用 `haina` 問可唔可以將件褸放喺呢度。答案：`Pot să las haina aici?`。問法一樣，換樣嘢。
+  - subskill_id: obligation
+    explanation: 入口度人人都要出示門票。`Trebuie` 講有必要，邊個都用同一個形式。`Să` 後面嘅動詞先講到邊個要做。
+    examples:
+      - text: Trebuie să arătăm biletele la intrare.
+        meaning: 意思係「我哋要喺入口出示門票」。`Trebuie` 係有必要。`Să arătăm` 係 `a arăta`（出示）嘅我哋形式。`Biletele` 係啲門票，`la
+          intrare` 係喺入口。
+        note: >-
+          **改一改。** `Trebuie să arăt biletul` 係我要出示門票：只係第二個動詞同件嘢變。`Nu e nevoie să arătăm biletele`
+          清楚講冇必要。
+
+
+          **試吓。** 用 `buletinul` 講我哋要出示身份證。答案：`Trebuie să arătăm buletinul`。物件變單數，人物一樣。
+  - subskill_id: possibility
+    explanation: 已經夜，間舖可能仲開住。`Poate că` 係可能，放喺成句前面。後面講你估嘅情況。
+    examples:
+      - text: Poate că magazinul mai e deschis.
+        meaning: 意思係「可能間舖仲開住」。`Poate că` 係可能，`că` 可以唔講。`Magazinul` 係間舖。`Mai` 放喺動詞前面，呢度係仲；`deschis` 係開住。
+        note: >-
+          **比較。** `Magazinul mai e deschis` 當係事實咁講。`Magazinul e deja închis` 係已經閂咗。
+
+
+          **試吓。** 用 `farmacia` 講藥房可能仲開住。答案：`Poate că farmacia mai e deschisă`。藥房係陰性，`deschis` 變
+          `deschisă`。
+  - subskill_id: certainty
+    explanation: 間舖嘅情況你唔清楚。`Nu știu dacă` 引出未有答案嘅問題。佢講你唔知乜，冇話間舖閂咗。
+    examples:
+      - text: Nu știu dacă magazinul e deschis.
+        meaning: 意思係「我唔知間舖開唔開」。`Nu știu` 係我唔知。`Dacă` 呢度係「係咪」。後面跟普通陳述句，句尾冇問號。
+        note: >-
+          **比較。** `Dacă magazinul e deschis, intrăm` 用同一個 `dacă` 講如果。`Știu că magazinul e deschis` 用
+          `că`，聲稱知道。
+
+
+          **試吓。** 講你唔知課程係咪九點開始。答案：`Nu știu dacă cursul începe la nouă`。開頭一樣。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_morphology2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

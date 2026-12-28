@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-cantonese-2026-12-27
+language: swedish
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 打算去上堂，幾點開始就係要問嘅資料。`vilken tid` 問幾點，唔使加介詞。跟住係動詞，然後先到主語，唔使好似英文咁加 does。
+    examples:
+      - text: Vilken tid börjar kursen i morgon?
+        meaning: 意思係「聽日個課程幾點開始？」`Vilken tid` 問鐘點。`Börjar` 係開始，`kursen` 講活動，`i morgon` 講日子。疑問詞佔咗第一位，所以動詞行先過
+          `kursen`。
+        note: |-
+          **比較。** `Var är kursen?` 問喺邊。`När börjar kursen?` 問幾時，範圍闊啲，可以答日期。`Hur dags` 亦係日常問幾點嘅講法。
+
+          **試吓。** 用 `mötet` 問會議幾點開始。答案：`Vilken tid börjar mötet?`。換活動，次序唔變。
+  - subskill_id: answering_information
+    explanation: 人哋問幾點開始，答一個時間短語就得，唔使重複成件事。`klockan` 本身解個鐘，擺喺鐘點前面，已經包埋英文嘅 at。之前條問題已經講咗乜嘢同邊日。
+    examples:
+      - text: Klockan nio.
+        meaning: 意思係「九點」。`Klockan` 引出時間，`nio` 係九。聽完 `Vilken tid börjar kursen?`，對方就明白課程九點開始。
+        note: |-
+          **改一改。** `Klockan tio` 係十點。半點鐘要小心：`halv tio` 係九點半，因為瑞典文係數住去下一個鐘頭。
+
+          **試吓。** 用 `halv nio` 答八點半。答案：`Halv nio`。有 `halv` 嗰陣，好多時唔講 `klockan`。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，可以請人確認。陳述後面加 `eller hur`（逐個字係「或者點」），就係提出資料，等對方同意或者更正。
+    examples:
+      - text: Kursen börjar klockan nio, eller hur?
+        meaning: 意思係「課程九點開始，係咪？」`Kursen börjar klockan nio` 用陳述句嘅次序講你預期嘅時間。`Eller hur?` 請對方確認或者講另一個時間。
+        note: >-
+          **比較。** `Vilken tid börjar kursen?` 冇提出時間。`Nej, klockan tio` 直接更正。輕鬆傾偈嗰陣，句尾嘅 `va?` 同
+          `eller hur?` 作用一樣。
+
+
+          **試吓。** 確認會議十點開始。答案：`Mötet börjar klockan tio, eller hur?`。先講資料，確認語擺最後。
+  - subskill_id: useful_detail
+    explanation: 第一次去一座樓，淨係有地址未必夠。講入口喺邊一面，再加隔籬嘅地標，人哋先搵到啱嘅門口。兩個地方短語可以一個跟一個。
+    examples:
+      - text: Ingången är på baksidan, bredvid parkeringen.
+        meaning: 意思係「入口喺後面，喺停車場隔籬」。`Ingången` 係入口。`På baksidan` 講喺後面，`bredvid parkeringen` 提供地標。三個名詞都用字尾
+          `-en` 或者 `-n` 表示英文嘅 the。
+        note: |-
+          **改一改。** `Bredvid stationen` 將地標換成車站。答長啲要每樣資料都幫到手搵入口先有用。
+
+          **試吓。** 用 `mittemot` 講入口喺車站對面。答案：`Ingången är mittemot stationen`。位置詞擺喺地標前面。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - isof_sv_inte_order2026
+    - isof_sv_en_ett2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

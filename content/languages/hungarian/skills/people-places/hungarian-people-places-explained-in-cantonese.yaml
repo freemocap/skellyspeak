@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-cantonese-2026-12-27
+language: hungarian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹人嗰陣，講名同埋佢係你邊個。第三人稱匈牙利文唔使動詞：佢 Sára，我同事。`Ő` 係佢，男女都一樣。
+    examples:
+      - text: Ő Sára, a kollégám.
+        meaning: 意思係「呢位係 Sára，我同事」。`Ő` 指住嗰個人。`A kollégám` 係我同事：`kolléga` 加 `-m` 表示我嘅，最後個 a 喺詞尾前面變成 á。
+        note: |-
+          **改一改。** `Ő Péter, a szomszédom` 介紹你鄰居。講我同你嗰陣，動詞就返嚟：`Sára vagyok`，我係 Sára。
+
+          **試吓。** 用 `a szomszédom` 介紹鄰居 Anna。答案：`Ő Anna, a szomszédom`。只有個名話你知 Anna 係女人。
+  - subskill_id: qualities_states
+    explanation: 離開間房之前，要知道啲窗開住定閂咗。講開住、閂咗呢類狀態，匈牙利文用 `van`（單數）同 `vannak`（複數）。講一樣嘢係點樣嘅，就完全唔使動詞。
+    examples:
+      - text: Az ablakok nyitva vannak.
+        meaning: 意思係「啲窗開住」。`Az ablakok` 係啲窗，`-k` 表示多過一隻。`Nyitva` 係開住，永遠唔變，`vannak` 係複數動詞。
+        note: |-
+          **比較。** `Az ablakok nagyok` 係話啲窗好大：冇動詞，但形容詞要加 `-ok`，因為有幾隻窗。放喺名詞前面就唔變：`nagy ablakok`。
+
+          **試吓。** 用 `az ajtó` 講道門開住。答案：`Az ajtó nyitva van`。一道門用 `van`。
+  - subskill_id: location_movement
+    explanation: 搵藥房嘅人需要地標。匈牙利文「隔籬」擺喺名詞後面，同中文「車站隔籬」一樣。講一樣嘢喺邊度，就要用動詞 `van`。
+    examples:
+      - text: A gyógyszertár az állomás mellett van.
+        meaning: 意思係「藥房喺車站隔籬」。`A gyógyszertár` 係藥房，`az állomás mellett` 係車站隔籬，`van` 係喺。冠詞喺元音前面用 `az`，喺輔音前面用
+          `a`。
+        note: |-
+          **比較。** `Az állomásra megyek` 係我去車站：方向要用詞尾，呢度係 `-ra`。`Mellé` 係去到隔籬嗰度，`mellett` 係已經喺隔籬。
+
+          **試吓。** 用 `a múzeum` 講藥房喺博物館隔籬。答案：`A gyógyszertár a múzeum mellett van`。`Mellett` 保持喺名詞後面。
+  - subskill_id: possession_relations
+    explanation: 匈牙利文冇「擁有」呢個動詞。物主加 `-nak` 或者 `-nek`，動詞用 `van`，有，嗰樣嘢再加詞尾講係邊個嘅。逐字就係：對我姊姊嚟講，有一部佢嘅衣車。
+    examples:
+      - text: A nővéremnek van egy varrógépe.
+        meaning: 意思係「我家姐有一部衣車」。`A nővérem` 係我家姐；細妹就係 `a húgom`。詞尾 `-nek` 指出佢係物主，`van` 係有，`varrógépe` 係佢嘅衣車。
+        note: |-
+          **比較。** `Van varrógépem` 係我有衣車：有 `-em` 已經知係邊個嘅。`Nincs varrógépem` 係我冇；`nincs` 取代咗 `van`。
+
+          **試吓。** 用 `a bátyám` 講你大佬有衣車。答案：`A bátyámnak van egy varrógépe`。`Bátyám` 係後元音，所以加 `-nak`。
+  - subskill_id: quantity_comparison
+    explanation: 揀櫈嗰陣，可能先數有幾多張，再比較。匈牙利文數字後面嘅名詞用單數：四張櫈都係講「四 櫈」。比較就用 `-bb` 同 `mint`，過。
+    examples:
+      - text: Négy székünk van. Ez a szék könnyebb, mint a többi.
+        meaning: 意思係「我哋有四張櫈。呢張輕過其他」。`Székünk` 係我哋嘅櫈，`négy` 後面用單數。`Könnyebb` 係輕啲，由 `könnyű` 變出嚟，`mint a
+          többi` 係比起其他。
+        note: >-
+          **改一改。** `Ez a szék könnyebb a többinél` 用詞尾 `-nél` 講同一個意思，唔使 `mint`。大部分形容詞都好簡單，好似 `olcsó`
+          同 `olcsóbb`，平同平啲。
+
+
+          **試吓。** 用 `nehezebb` 講呢張櫈重過其他。答案：`Ez a szék nehezebb, mint a többi`。比較方法唔變，只換特徵。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a1grammar2026
+    - magyarok_hu_a2grammar2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

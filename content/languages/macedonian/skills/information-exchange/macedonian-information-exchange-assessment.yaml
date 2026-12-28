@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: macedonian-skills-2026-12-27
+language: macedonian
+skill_id: information_exchange
+guidance: Assess information questions, relevant answers, checking a proposition and helpful
+  precision. Во колку часот почнува курсот? asks for an unknown time, and курсот почнува во девет,
+  нели? checks a proposed one. A yes or no question may have дали in front, ли after what is asked,
+  or only a rising voice, and all three are correct. Можеш ли да го затвориш прозорецот? asks for an
+  action and no information. Во девет after a question about the start answers fully without a
+  clause. Do not infer a time or a place from an isolated да. Влезот е одзади, до паркингот gives
+  useful detail when someone needs the entrance, and many words alone are no precision. A question
+  about the meaning of a word the partner used repairs understanding and does not check a fact. A
+  missing article, as in до паркинг, leaves the answer clear and is an error of form.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

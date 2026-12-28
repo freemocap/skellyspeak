@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-cantonese-2026-12-27
+language: macedonian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 你想去上堂，但係唔知幾點開始。`Во колку часот` 問鐘點。問題講出活動同日子，主語好多時跟喺動詞後面。
+    examples:
+      - text: Во колку часот почнува курсот утре?
+        meaning: 意思係「個課程聽日幾點開始？」`Во колку часот` 係幾點。`Почнува` 係開始，`курсот` 係個課程，`утре` 係聽日。
+        note: |-
+          **比較。** `Каде почнува курсот?` 問喺邊度。`Кога почнува курсот?` 問幾時，可以用日期回答。
+
+          **試吓。** 用 `состанокот` 問會面幾點開始。答案：`Во колку часот почнува состанокот?`。換活動，動詞唔變。
+  - subskill_id: answering_information
+    explanation: 呢度短答就夠。問題已經講咗課程同日子，只差個鐘點。數字前面加 `во`，就係幾點鐘。
+    examples:
+      - text: Во девет.
+        meaning: 意思係「九點」。`Во` 係喺，`девет` 係九。接住 `Во колку часот почнува курсот утре?`，就清楚係課程九點開始。
+        note: |-
+          **改一改。** `Во девет и пол` 係九點半。長啲嘅 `во девет часот` 同 `во девет` 意思一樣。
+
+          **試吓。** 用一點回答。答案：`Во еден`。鐘點係陽性，所以一係 `еден`。
+  - subskill_id: checking_facts
+    explanation: 你記得課程九點開始，想確認吓。講出你記得嘅嘢，最尾加 `нели?`。對方可以話啱，亦可以更正你。
+    examples:
+      - text: Курсот почнува во девет, нели?
+        meaning: 意思係「課程九點開始，係咪？」`Курсот почнува во девет` 講你估計嘅時間。`Нели?` 令佢變成確認，對邊個、用邊個動詞都唔變。
+        note: |-
+          **比較。** `Дали курсот почнува во девет?` 用 `дали` 開頭，純粹發問。`Не, во десет` 係更正你。
+
+          **試吓。** 確認會面十點開始。答案：`Состанокот почнува во десет, нели?`。先講事實，再加 `нели?`。
+  - subskill_id: useful_detail
+    explanation: 第一次嚟嘅人，淨係有地址唔夠。一個字講喺棟樓邊一面，第二樣資料講附近有乜。冠詞喺名詞最尾，跟住陰陽性變。
+    examples:
+      - text: Влезот е одзади, до паркингот.
+        meaning: 意思係「入口喺後面，停車場隔籬」。`Влезот` 係個入口，`одзади` 係喺後面。`До паркингот` 係停車場隔籬。兩個名詞都係陽性，用 `-от`。
+        note: |-
+          **改一改。** `Влезот е напред, до поштата` 話入口喺前面，郵局隔籬。陰性詞用 `-та`，中性詞用 `-то`。
+
+          **試吓。** 用 `станицата` 講入口喺車站隔籬。答案：`Влезот е до станицата`。保留 `до`，換地標。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

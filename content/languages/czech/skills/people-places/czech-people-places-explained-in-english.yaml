@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: czech-teaching-english-2026-12-27
+language: czech
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: You introduce a colleague. `To je` points to the person, and the relationship follows.
+      `Kolegyně` is a woman you work with, and `moje` matches her. The name comes last and keeps its
+      dictionary form.
+    examples:
+      - text: To je moje kolegyně Jana.
+        meaning: “This is my colleague Jana.” `To je` is this is, `moje` is my, and `kolegyně` is the word
+          for a woman. Czech has a separate word for women and men in most jobs.
+        note: >-
+          **Adapt it.** `To je můj kolega Petr` introduces a man. When you call somebody, the name
+          changes its ending: `Jano!`, `Petře!`.
+
+
+          **Try it.** Introduce your colleague Eva. Answer: `To je moje kolegyně Eva`. Only the name
+          is new; to call her you would say `Evo!`.
+  - subskill_id: qualities_states
+    explanation: Before you leave, you look whether the windows are open. The describing word follows
+      `jsou`, are, and has to match the thing it describes. A shop, a pharmacy and a window each
+      take an ending of their own.
+    examples:
+      - text: Okna jsou otevřená.
+        meaning: “The windows are open.” `Okna` is the plural of `okno`, `jsou` is are, and `otevřená` is
+          open. The ending `-á` belongs to the plural of neuter words such as `okno`.
+        note: >-
+          **Adapt it.** `Okno je otevřené` is about one window. `Okna jsou zavřená` says that they
+          are closed. The word for door, `dveře`, is always plural: `Dveře jsou otevřené`.
+
+
+          **Try it.** Say that the shop is open, with `obchod`. Answer: `Obchod je otevřený`. One
+          shop takes `je` and the masculine ending `-ý`.
+  - subskill_id: location_movement
+    explanation: Somebody is looking for the pharmacy. Name something big that is easy to find and say
+      that the pharmacy is next to it. `Vedle` means next to, and the place after it usually changes
+      its ending.
+    examples:
+      - text: Lékárna je vedle nádraží.
+        meaning: “The pharmacy is next to the station.” `Lékárna` is the pharmacy, and `je` says where it
+          is. `Nádraží` is the station, one of the words that look the same in nearly every role.
+        note: >-
+          **Compare.** `Jdu do lékárny` says that you are on your way to the pharmacy, and `Jsem v
+          lékárně` that you are there. Both the little word and the ending tell the two apart.
+
+
+          **Try it.** Put the pharmacy next to the museum, `muzeum`. Answer: `Lékárna je vedle
+          muzea`. Words in `-um` end in `-a` here.
+  - subskill_id: possession_relations
+    explanation: You want to borrow something and know who has it. `Má` means has, with a long vowel.
+      What somebody has is the object of the sentence, and masculine things such as `stroj` keep
+      their form.
+    examples:
+      - text: Moje sestra má šicí stroj.
+        meaning: "“My sister has a sewing machine.” `Moje sestra` is my sister, and `má` is has. `Stroj` is
+          a machine, and `šicí` says what it is for: for sewing."
+        note: >-
+          **Compare.** `Moje sestra nemá šicí stroj` says that she has none: `ne-` goes in front of
+          `má`. `To je stroj mojí sestry` says whose it is.
+
+
+          **Try it.** Say that your brother has a sewing machine, with `můj bratr`. Answer: `Můj
+          bratr má šicí stroj`. The owner changes and the rest stays.
+  - subskill_id: quantity_comparison
+    explanation: You count chairs and compare how heavy they are. After two, three and four the thing
+      stands in the ordinary plural. From five on, it takes another form. `Než` means than and
+      introduces what you compare with.
+    examples:
+      - text: Máme čtyři židle. Tahle židle je lehčí než ostatní.
+        meaning: “We have four chairs. This chair is lighter than the others.” `Máme čtyři židle` gives the
+          number. `Lehčí` is lighter, from `lehký`, light. `Než ostatní` is than the others.
+        note: >-
+          **Adapt it.** `Máme pět židlí` is five chairs, with the other form. `Lehčí` keeps this
+          form with masculine, feminine and neuter words.
+
+
+          **Try it.** Say that this chair is heavier than the others, with `těžší`. Answer: `Tahle
+          židle je těžší než ostatní`. Only the quality changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - ujc_cs_address2026
+    - nesc_cs_clitics2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

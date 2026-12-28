@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-cantonese-2026-12-27
+language: bulgarian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 你介紹一位一齊返工嘅女同事。`Това е` 指住人或者嘢，男、女、一班人都唔變。細細個嘅 `ми` 係我嘅，跟喺名詞後面，名詞要保留冠詞。
+    examples:
+      - text: Това е колежката ми Рая.
+        meaning: 意思係「呢位係我同事 Рая」。`Това е` 係呢個係。`Колежката ми` 係我嘅女同事，冠詞 `-та` 喺名詞度，`ми` 跟喺後面。男同事係 `колегата
+          ми`。
+        note: |-
+          **改一改。** `Това е колегата ми Иван` 介紹男同事。`Това е моята колежка` 都係我嘅同事，但係強調「我嘅」。
+
+          **試吓。** 介紹同事 `Анна`。答案：`Това е колежката ми Анна`。只換名。
+  - subskill_id: qualities_states
+    explanation: 離開間房之前，要知道啲窗開咗未。`Са` 係複數嘅「係」，後面嘅形容詞要跟名詞嘅單複數，單數仲要跟陰陽性。呢度用複數字尾 `-и`。
+    examples:
+      - text: Прозорците са отворени.
+        meaning: 意思係「啲窗開住」。`Прозорците` 係啲窗，複數冠詞係 `-те`。`Са` 係「係」，`отворени` 係複數嘅開住。
+        note: |-
+          **改一改。** `Прозорецът е отворен` 講一隻窗。`Прозорците са затворени` 話啲窗閂咗。
+
+          **試吓。** 用 `вратата` 講道門開住。答案：`Вратата е отворена`。門係陰性，所以形容詞字尾係 `-а`。
+  - subskill_id: location_movement
+    explanation: 有人搵緊藥房。車站好易搵，所以用嚟做地標。地方前面加 `до`，就係喺佢隔籬。
+    examples:
+      - text: Аптеката е до гарата.
+        meaning: 意思係「藥房喺車站隔籬」。`Аптеката` 係間藥房，`е` 係「係」，`до гарата` 係車站隔籬。兩個名詞都有冠詞 `-та`。
+        note: |-
+          **比較。** `Отивам на гарата` 話你去緊車站。同郁動嘅動詞一齊用，`до` 就係去到為止：`Вървя до гарата`。
+
+          **試吓。** 用 `музея` 講藥房喺博物館隔籬。答案：`Аптеката е до музея`。陽性詞用短冠詞 `-я`。
+  - subskill_id: possession_relations
+    explanation: 你需要部機，又知道邊個有。`Има` 係佢有，男女一樣。講單數嘅近親，`ми` 跟喺名詞後面，冠詞就唔見咗。
+    examples:
+      - text: Сестра ми има шевна машина.
+        meaning: 意思係「我姊妹有部衣車」。`Сестра ми` 係我姊妹，冇冠詞。`Има` 係有。`Шевна машина` 係一部衣車，保加利亞文唔使講「一部」。
+        note: |-
+          **比較。** `Сестрите ми` 係我啲姊妹，複數就有返冠詞。其他人單數都有冠詞，好似 `колежката ми`。
+
+          **試吓。** 用 `брат ми` 講兄弟有衣車。答案：`Брат ми има шевна машина`。`Има` 唔使變。
+  - subskill_id: quantity_comparison
+    explanation: 揀傢俬要講數量，又要比較。數字後面，講物件嘅陽性詞有自己嘅形式，叫計數形式。`Столове` 係啲櫈，但係四張櫈係 `четири стола`。比較就喺形容詞前面加
+      `по-`，其他嘢前面加 `от`。
+    examples:
+      - text: Имаме четири стола. Този стол е по-лек от другите.
+        meaning: 意思係「我哋有四張櫈。呢張櫈輕過其他」。`Имаме` 係我哋有，`стола` 係計數形式。`По-лек` 係輕啲。`От другите` 係比其他。
+        note: |-
+          **改一改。** `Имаме четири маси. Тази маса е по-лека от другите` 講枱。陰性詞冇計數形式，形容詞字尾係 `-а`。
+
+          **試吓。** 用 `тежък` 講呢張櫈重過其他。答案：`Този стол е по-тежък от другите`。喺新形容詞前面加 `по-`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_count2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

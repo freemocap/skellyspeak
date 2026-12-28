@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-skills-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: feelings_viewpoints
+guidance: "Identify wants or intentions, preference, emotional states, personal evaluations and
+  agreement or disagreement. Želim naučiti crtati and želim da naučim da crtam both express a wish
+  and do not show that anybody has begun. Radije idem autobusom nego autom selects a preference;
+  volim autobuse only describes liking. Sviđa mi se ova slika and sviđaju mi se ove slike make the
+  thing liked the subject; ja sviđam ovu sliku fails to say it when no other viewpoint is expressed.
+  Drago mi je zbog rezultata expresses gladness, while drago mi je at an introduction only means
+  nice to meet you. Mislim da je ova radionica preskupa frames an evaluation; a plain price does
+  not. Ne slažem se needs a recoverable position that is being disputed. Da after an evaluative
+  claim can align, after an invitation it accepts, and after an explanation it may only acknowledge.
+  Zadovoljan is said by men and zadovoljna by women: do not mark either as wrong unless the exchange
+  shows who is speaking. A misplaced se or mi is an error of word order and does not erase a clear
+  feeling. Never infer feelings from punctuation or from the partner's evaluation alone."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - pismenica_sr_da_present2026
+    - izj_bs_standards2026
+    - gramatika_hr_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: Htio bih and htjela bih soften a wish here. Kava and glazba are the local words; kafa and
+      muzika express the same viewpoint.
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: Hteo bih and htela bih soften a wish here, and želim da naučim da crtam is the usual form.
+      Sviđa mi se and dopada mi se both express liking.
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: Htio bih and htjela bih soften a wish here. Kafa and kahva, lako and lahko are all in use, and
+      none of them is an error.
+    provenance: *a1

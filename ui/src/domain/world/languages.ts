@@ -33,6 +33,8 @@ export interface MapLanguage {
 const TAUGHT: Readonly<Record<string, string>> = {
   es: 'spanish', ar: 'arabic', en: 'english', fr: 'french', de: 'german', it: 'italian', pt: 'portuguese', ja: 'japanese', ko: 'korean', zh: 'mandarin', yue: 'cantonese',
   el: 'greek', ga: 'irish', hi: 'hindi', ml: 'malayalam', id: 'indonesian', th: 'thai', tr: 'turkish', vi: 'vietnamese', uk: 'ukrainian', ru: 'russian', bn: 'bengali', ur: 'urdu',
+  pl: 'polish', cs: 'czech', sk: 'slovak', hr: 'bosnian-croatian-serbian', nl: 'dutch', sv: 'swedish', no: 'norwegian', da: 'danish', is: 'icelandic', ro: 'romanian', ca: 'catalan', gl: 'galician', ms: 'malay',
+  hu: 'hungarian', fi: 'finnish', et: 'estonian', lv: 'latvian', bg: 'bulgarian', mk: 'macedonian', be: 'belarusian', kn: 'kannada',
 }
 const CODES = new Map(Object.entries(TAUGHT).map(([code, language]) => [language, code]))
 

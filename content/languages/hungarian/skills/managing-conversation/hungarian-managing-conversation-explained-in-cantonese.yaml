@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-cantonese-2026-12-27
+language: hungarian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嗰陣，講聲要走，再講幾時再見。`Mennem kell` 入面講「一定要」嗰個字永遠唔變，係邊個要走就睇另一個動詞。第二句係朋友之間講聽日見。
+    examples:
+      - text: Mennem kell. Holnap találkozunk!
+        meaning: 意思係「我要走喇。聽日見！」`Menni` 係去，`mennem` 係我去：`-em` 指出係你自己。`Kell` 係有需要。`Holnap találkozunk`
+          逐字係聽日我哋見面。
+        note: |-
+          **比較。** `Hamarosan találkozunk!` 係遲啲見，冇講邊日。`Szia` 可以同朋友打招呼，亦可以講拜拜。
+
+          **試吓。** 唔講日子咁道別。一個答案：`Mennem kell. Hamarosan találkozunk!`。保留要走嘅原因，揀冇日子嘅道別。
+  - subskill_id: acknowledging
+    explanation: 人哋解釋完一個分別，可以表示你依家清楚喇。`Értem` 係我明。佢只係話收到個解釋，冇講你同唔同意。
+    examples:
+      - text: Most már értem a különbséget.
+        meaning: 意思係「依家我明白個分別喇」。`Most már` 係之前唔明、依家明。`Értem` 係我明，用確定賓語嘅形式，`a különbséget` 係個分別，加賓語詞尾 `-et`。
+        note: |-
+          **比較。** `Egyetértek` 係我同意，多過明白。`Nem értem` 係話你唔明，跟住可以再問。
+
+          **試吓。** 用 `a magyarázat` 講依家明白個解釋。答案：`Most már értem a magyarázatot`。個解釋加 `-ot`。
+  - subskill_id: clarification
+    explanation: 有人話個計劃係暫時嘅，你唔肯定佢意思。就針對嗰個字問。`Mit értesz azon, hogy` 即係你講呢個係咩意思，唔明嗰個字跟住放喺引號入面。
+    examples:
+      - text: Mit értesz azon, hogy „ideiglenes”?
+        meaning: 意思係「你講『暫時』係咩意思？」`Mit értesz` 係你點理解，同一個熟人講。`Azon, hogy` 指住後面嗰個字，`ideiglenes` 係暫時。
+        note: |-
+          **比較。** `Megismételnéd?` 係請對方再講一次，唔一定解決到意思唔明。`Mit ért azon, hogy „ideiglenes”?` 係正式問法。
+
+          **試吓。** 用 `választható` 問對方講可以自選係咩意思。答案：`Mit értesz azon, hogy „választható”?`。只換要問嗰個字。
+  - subskill_id: rephrasing
+    explanation: 訂位解釋得唔清楚，可以再講一次重點。`Más szóval` 係換句話講。後面嗰句要真係講到意思，淨係話準備解釋係冇用嘅。
+    examples:
+      - text: Más szóval előbb egyeztetünk, és csak utána foglalunk.
+        meaning: 意思係「即係話，我哋先夾好，之後先至訂」。`Előbb` 係先做呢樣，`csak utána` 係之後先至。`Egyeztetünk` 係我哋互相夾好，`foglalunk`
+          係我哋訂位。
+        note: >-
+          **比較。** `Előbb foglalunk, és csak utána egyeztetünk` 將次序倒轉。`Vagyis` 係短啲嘅開頭：即係。
+
+
+          **試吓。** 用 `fizetünk` 講清楚要畀咗錢先至訂。答案：`Más szóval előbb fizetünk, és csak utána
+          foglalunk`。保留講次序嗰兩個詞。
+  - subskill_id: correcting_misunderstanding
+    explanation: 有人以為你講停車場，但你其實指庭院。兩個都講出嚟，啱嘅同錯嘅。用 `gondolni`，諗，兩個地方都加 `-ra` 或者 `-re`。
+    examples:
+      - text: Az udvarra gondoltam, nem a parkolóra.
+        meaning: 意思係「我指庭院，唔係停車場」。`Gondoltam` 係我諗嘅係，`az udvarra` 指庭院，`nem a parkolóra` 排除停車場。啱嗰個地方擺最前，緊貼動詞。
+        note: >-
+          **比較。** `Nem a parkolóra gondoltam, hanem az udvarra` 倒轉講同一個意思：`nem … hanem` 係唔係……而係。淨係講
+          `nem` 就只話有嘢唔啱。
+
+
+          **試吓。** 你指嘅係花園，`a kert`，唔係庭院。答案：`A kertre gondoltam, nem az udvarra`。`Kert` 加
+          `-re`，因為佢係前元音。
+  - subskill_id: turns_topics
+    explanation: 傾緊嘢嗰陣，你可能想補充價錢方面嘅嘢。`Mondhatnék` 係我可唔可以講。佢係攞發言機會，講埋主題，人哋就知你想講邊方面。
+    examples:
+      - text: Mondhatnék még valamit az árról?
+        meaning: 意思係「我可唔可以再講少少關於價錢嘅嘢？」`Mond` 係講，`-hat` 係可以，`-nék` 令佢變成婉轉嘅「我可唔可以」。`Még valamit` 係再多啲嘢，`az
+          árról` 係關於價錢，`-ról` 係關於。
+        note: >-
+          **改一改。** `Mondhatnék még valamit a programról?` 轉咗講節目流程。大家點頭之後，下一句先講內容；呢條問題本身冇講意見。
+
+
+          **試吓。** 用 `a tanfolyam` 問可唔可以補充課程方面嘅嘢。答案：`Mondhatnék még valamit a tanfolyamról?`。只換
+          `-ról` 前面嗰個字。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a1grammar2026
+    - magyarok_hu_a2grammar2026
+    - elte_hu_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

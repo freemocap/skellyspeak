@@ -11,7 +11,12 @@ pub(super) fn trusted() -> bool {
 }
 
 fn trusting<T>(load: impl FnOnce() -> T) -> T {
-    TRUSTED.set(!cfg!(test));
+    as_trusted(!cfg!(test), load)
+}
+
+/// The same on a thread that helps with it.
+pub(super) fn as_trusted<T>(trusted: bool, load: impl FnOnce() -> T) -> T {
+    TRUSTED.set(trusted);
     let loaded = load();
     TRUSTED.set(false);
     loaded
@@ -122,7 +127,22 @@ impl Registry {
                 "Citation bibliography is missing.",
             )
         })?;
-        let authored = authoring::Content::from_files(&files, &bib)?;
+        // These three are the largest, and nothing else waits for them.
+        let as_here = trusted();
+        let (authored, chance_places, place_gazetteer) = std::thread::scope(|scope| {
+            let authored = scope
+                .spawn(|| as_trusted(as_here, || authoring::Content::from_files(&files, &bib)));
+            let gazetteer =
+                scope.spawn(|| as_trusted(as_here, || parse(&files, "world/place-gazetteer.yaml")));
+            let chance: Result<places::ChancePlaces> = parse(&files, "world/places-by-chance.yaml");
+            let stopped = |_| error("content", "stopped", "Reading it stopped.");
+            Ok((
+                authored.join().map_err(stopped)??,
+                chance?,
+                gazetteer.join().map_err(stopped)??,
+            ))
+        })?;
+        let place_gazetteer: places::PlaceGazetteer = place_gazetteer;
         let speech: speech::Catalog = parse(&files, "speech/speech-routing.yaml")?;
         let foundations: Foundations =
             parse(&files, "language-foundations/language-foundations.yaml")?;
@@ -139,8 +159,6 @@ impl Registry {
         let areas: local_stories::Areas = parse(&files, "world/areas.yaml")?;
         let written_places: places::WrittenPlaces = parse(&files, "world/places.yaml")?;
         let cities: places::Cities = parse(&files, "world/cities.yaml")?;
-        let chance_places: places::ChancePlaces = parse(&files, "world/places-by-chance.yaml")?;
-        let place_gazetteer: places::PlaceGazetteer = parse(&files, "world/place-gazetteer.yaml")?;
         let tongues: tongues::Tongues = parse(&files, "world/tongues.yaml")?;
         let behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy =
             parse(&files, "policies/behavioral-shaping.yaml")?;

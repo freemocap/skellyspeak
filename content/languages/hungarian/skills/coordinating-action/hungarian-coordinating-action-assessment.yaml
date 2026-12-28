@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: hungarian-skills-2026-12-27
+language: hungarian
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Becsuknád az ablakot, kérlek? asks for an action; the
+  conditional makes it polite and does not describe an imagined situation. Becsuk az ablakot, kérlek
+  does not form that request when no other successful action move occurs. Eljössz velünk a műhelybe?
+  can invite participation; tarthatnánk egy kis szünetet proposes an option. Én hozom az ecseteket
+  undertakes a contribution when supplies are being shared out, although the verb is in the present.
+  A prediction about tomorrow's rain undertakes nothing. Szívesen after an invitation can accept,
+  and after thanks it means you are welcome; köszönöm alone may just acknowledge. Áttehetjük a
+  találkozót szombatra? negotiates a change when another day has been proposed. A wish stated with
+  akarok does not itself settle coordinated action. Accept imperatives, questions in the present and
+  conditionals, with te or with Ön, as relationship and setting suggest; no single polite form is
+  mandatory. Without context, do not invent a commitment from a report about a future event.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - magyarok_hu_a2grammar2026
+    - magyarok_hu_a1grammar2026
+    - elte_hu_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

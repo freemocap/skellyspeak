@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: finnish-skills-2026-12-27
+language: finnish
+skill_id: managing_conversation
+guidance: Look for opening or closing contact, receipt or understanding, clarification,
+  reformulation, repair of an interpretation and management of turns or topics. Nähdään huomenna can
+  close an encounter while anticipating another meeting; quoting hei as vocabulary does not greet
+  anyone. Nyt ymmärrän registers understanding after an explanation, without necessarily endorsing
+  its claim. Mitä tarkoitat sanalla väliaikainen? seeks the meaning of a preceding word; a new
+  factual question is not automatically clarification. Toisin sanoen ensin sovimme päivän ja vasta
+  sitten varaamme huoneen reformulates an identifiable earlier requirement; the introductory words
+  alone supply no restated content. Tarkoitin pihaa, en parkkipaikkaa corrects the interpretation
+  received. Voisinko lisätä jotain hinnasta? can request the floor, without asserting that something
+  is possible. Joo and niin after an explanation can acknowledge contextually, but after an
+  invitation joo can accept and after a claim it can align. Resolve the antecedent; use unclear only
+  when the evidence fails to establish correct group use, not merely because a marker has multiple
+  possible subfunctions.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - kotus_fi_object2026
+    - kotus_fi_requests2026
+    - kotus_fi_moods2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

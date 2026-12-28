@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-english-2026-12-27
+language: macedonian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: You want to go to a course and the starting time is missing. `Во колку часот` asks for
+      the time on the clock. The question names the event and the day, and the subject often follows
+      the verb.
+    examples:
+      - text: Во колку часот почнува курсот утре?
+        meaning: “What time does the course start tomorrow?” `Во колку часот` is at what hour. `Почнува` is
+          starts, `курсот` is the course, and `утре` is tomorrow.
+        note: >-
+          **Compare.** `Каде почнува курсот?` asks where. `Кога почнува курсот?` asks when, and a
+          date can answer it.
+
+
+          **Try it.** Ask what time the meeting starts, `состанокот`. Answer: `Во колку часот
+          почнува состанокот?`. Replace the event and keep the verb.
+  - subskill_id: answering_information
+    explanation: A short answer is enough here. The question has already named the course and the day,
+      so only the hour is missing. `Во` before a number gives the time on the clock.
+    examples:
+      - text: Во девет.
+        meaning: “At nine.” `Во` is at, and `девет` is nine. After `Во колку часот почнува курсот утре?` it
+          is clear that the course starts at nine.
+        note: >-
+          **Adapt it.** `Во девет и пол` is at half past nine. The longer `во девет часот` means the
+          same as `во девет`.
+
+
+          **Try it.** Answer with one o’clock. Answer: `Во еден`. The hour is masculine, so one is
+          `еден`.
+  - subskill_id: checking_facts
+    explanation: You remember that the course starts at nine and want to be sure. Say what you remember
+      and add `нели?` at the end. The other person can agree or correct you.
+    examples:
+      - text: Курсот почнува во девет, нели?
+        meaning: “The course starts at nine, right?” `Курсот почнува во девет` states what you expect.
+          `Нели?` turns it into a check and stays the same for every person and every verb.
+        note: >-
+          **Compare.** `Дали курсот почнува во девет?` asks openly, with `дали` in front. `Не, во
+          десет` corrects you.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `Состанокот почнува во десет,
+          нели?`. First comes the fact, then `нели?`.
+  - subskill_id: useful_detail
+    explanation: A visitor who comes for the first time needs more than an address. One word gives the
+      side of the building and a second detail gives a landmark. The article sits at the end of the
+      noun and changes with its gender.
+    examples:
+      - text: Влезот е одзади, до паркингот.
+        meaning: “The entrance is at the back, next to the parking lot.” `Влезот` is the entrance, and
+          `одзади` is at the back. `До паркингот` is next to the parking lot. Both nouns are
+          masculine and have `-от`.
+        note: >-
+          **Adapt it.** `Влезот е напред, до поштата` puts the entrance at the front, next to the
+          post office. Feminine words have `-та` and neuter words `-то`.
+
+
+          **Try it.** Say that the entrance is next to the station, `станицата`. Answer: `Влезот е
+          до станицата`. Keep `до` and change the landmark.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

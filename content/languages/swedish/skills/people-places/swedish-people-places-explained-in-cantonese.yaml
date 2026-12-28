@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-cantonese-2026-12-27
+language: swedish
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹同事，可以講佢係邊個，同你有咩關係。瑞典文介紹乜嘢人或者物件，都用 `det här är`。`min` 跟後面個名詞變，唔係跟講嘢嘅人變。
+    examples:
+      - text: Det här är min kollega Sara.
+        meaning: 意思係「呢位係我同事 Sara」。`Det här är` 用嚟介紹，`min kollega Sara` 講關係同名。`Kollega` 男女都用得。
+        note: >-
+          **改一改。** `Det här är mina kollegor` 介紹幾位同事：`min` 變 `mina`，`är` 唔變。`ett` 類名詞前面就用
+          `mitt`：`mitt hus`，我間屋。
+
+
+          **試吓。** 用 `granne` 介紹鄰居 Anna。答案：`Det här är min granne Anna`。換關係同名。
+  - subskill_id: qualities_states
+    explanation: 出門口之前，可能要知啲窗開唔開住。`är` 後面嘅形容詞跟住件嘢變：`en` 類名詞唔加字尾，`ett` 類加 `-t`，多過一件就加 `-a`。
+    examples:
+      - text: Fönstren är öppna.
+        meaning: 意思係「啲窗開住」。`Fönstren` 係複數嘅「啲窗」。一件定多件都用 `är`。`Öppna` 以 `-a` 結尾，因為有幾隻窗。
+        note: >-
+          **比較。** `Fönstret är öppet` 講一隻窗，係 `ett` 類。`Dörren är öppen` 講一道門，係 `en` 類。`Fönstren är
+          stängda` 講相反嘅狀態。
+
+
+          **試吓。** 用 `dörrarna` 講啲門開住。答案：`Dörrarna är öppna`。多過一件，所以字尾係 `-a`。
+  - subskill_id: location_movement
+    explanation: 搵藥房要有個搵得到嘅地標。瑞典文講建築物同地方 `ligger`，即係「瞓」喺某處。`bredvid` 講藥房喺車站隔籬。
+    examples:
+      - text: Apoteket ligger bredvid stationen.
+        meaning: 意思係「藥房喺車站隔籬」。`Apoteket` 係要搵嘅地方；`ligger` 講位置，英文呢度用 is。`Bredvid stationen` 提供地標。
+        note: |-
+          **比較。** `Jag går till stationen` 講行去車站，`till` 係去。`Jag är på stationen` 係人已經喺車站。
+
+          **試吓。** 用 `museet` 講藥房喺博物館隔籬。答案：`Apoteket ligger bredvid museet`。保留 `bredvid`，換地標。
+  - subskill_id: possession_relations
+    explanation: 想借嘢，講出邊個有就幫到手。呢句先講家人，再講佢有乜。`har` 對邊個都一樣：我有、你有、佢有。
+    examples:
+      - text: Min syster har en symaskin.
+        meaning: 意思係「我家姐或者妹妹有部衣車」。`Min syster` 係我嘅姊妹。`Har` 係有，`en symaskin` 係一個字：`sy`（車衫）加 `maskin`（機器）。
+        note: |-
+          **比較。** `Min systers symaskin` 係我姊妹嘅衣車。主人嗰個字加 s，唔使撇號；而件物件就冇表示 the 嘅字尾。
+
+          **試吓。** 用 `min bror` 講你兄弟有部衣車。答案：`Min bror har en symaskin`。換咗人，其他唔變。
+  - subskill_id: quantity_comparison
+    explanation: 揀傢俬，可能要數有幾多件，再比較輕重。數字講數量。形容詞加 `-are` 就係比較，`än` 引出同乜嘢比。
+    examples:
+      - text: Vi har fyra stolar. Den här stolen är lättare än de andra.
+        meaning: 意思係「我哋有四張凳。呢張輕過其他」。`Fyra stolar` 講數量。`Den här stolen` 係呢張凳，前面有 `den här`，後面仲有字尾
+          `-en`。`Lättare` 係輕啲，`än de andra` 係比其他。
+        note: |-
+          **比較。** `Den stora stolen` 係嗰張大凳：一有形容詞，瑞典文就講兩次 the，前面一次，字尾一次。`Lättast` 係最輕。
+
+          **試吓。** 用 `billig` 講呢張凳平過其他。答案：`Den här stolen är billigare än de andra`。加 `-are`，保留 `än`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - isof_sv_en_ett2026
+    - isof_sv_double_definite2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

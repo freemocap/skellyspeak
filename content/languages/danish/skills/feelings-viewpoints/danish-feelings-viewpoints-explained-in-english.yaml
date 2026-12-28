@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: danish-teaching-english-2026-12-27
+language: danish
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: Thinking about a drawing course, you may want to describe your own wish to attend. `Vil
+      gerne` says what somebody would like to do; without `gerne`, `jeg vil` can sound like a
+      demand. The next verb keeps its basic form, without `at`.
+    examples:
+      - text: Jeg vil gerne gå på tegnekursus.
+        meaning: "“I would like to take a drawing course.” `Jeg vil gerne` gives the speaker’s wish. `Gå på
+          kursus`, literally go on course, is take a course, with no word for a. `Tegnekursus` is
+          one word: `tegne`, draw, and `kursus`."
+        note: >-
+          **Compare.** `Jeg har lyst til at gå på tegnekursus` says that you feel like it. `Jeg har
+          meldt mig til` says that you have enrolled, which the original does not claim.
+
+
+          **Try it.** Say you would like to take a photography course with `fotokursus`. Answer:
+          `Jeg vil gerne gå på fotokursus`. Replace the course and keep `vil gerne gå på`.
+  - subskill_id: preferences
+    explanation: Two ways to make a journey may both be possible, but you may prefer one. Danish puts
+      `hellere`, rather, after `vil`. `Gerne` says that you would like something, `hellere` that you
+      would like it more, and `end` names the other option.
+    examples:
+      - text: Jeg vil hellere gå end tage bussen.
+        meaning: “I would rather walk than take the bus.” `Jeg vil hellere` is I would rather. `Gå` means
+          walk, and `tage bussen` is take the bus. `End` means than, and both verbs keep their basic
+          form.
+        note: >-
+          **Compare.** `Jeg kan godt lide at gå` says that you like walking, without comparing it.
+          `Jeg vil helst gå` makes walking the favourite of all.
+
+
+          **Try it.** Prefer reading to watching television, using `læse` and `se fjernsyn`. Answer:
+          `Jeg vil hellere læse end se fjernsyn`. Replace both activities and keep the frame.
+  - subskill_id: emotions
+    explanation: After finishing a project, you may want to express how its result makes you feel.
+      `Være` with `glad` names happiness, and `for` introduces what you are happy about. The
+      describing word changes with the number of people.
+    examples:
+      - text: Jeg er glad for resultatet.
+        meaning: “I am happy about the result.” `Jeg er` refers to the speaker; the verb is `er` for
+          everybody. `Glad` names the feeling, and `for resultatet` says what it is about.
+          `Resultatet` is the result, with the ending `-et`.
+        note: >-
+          **Adapt it.** `Vi er glade for resultatet` changes the people to we: `er` stays, and
+          `glad` becomes `glade`. `Jeg er ked af det` expresses sadness instead.
+
+
+          **Try it.** Say she is happy about the result. Answer: `Hun er glad for resultatet`. One
+          person, so `glad` keeps its short form.
+  - subskill_id: opinions
+    explanation: "When discussing a project’s price, you can make clear that the judgment is yours. `Jeg
+      synes` introduces a personal opinion. Danish keeps two verbs apart here: `synes` for what you
+      have an opinion about, and `tror` for what you only guess."
+    examples:
+      - text: Jeg synes, at projektet er for dyrt.
+        meaning: “I think that the project is too expensive.” `Jeg synes` marks the opinion as yours, and
+          `at` is that; many people write a comma before it. `Projektet` is an `et` word, so `dyr`
+          becomes `dyrt`. `For dyrt` means too expensive.
+        note: >-
+          **Compare.** `Projektet koster tusind kroner` reports a price without judging it. `Jeg
+          tror, at det er dyrt` is a guess about something you do not know for sure.
+
+
+          **Try it.** Give your opinion that the course is too long with `kurset` and `lang`.
+          Answer: `Jeg synes, at kurset er for langt`. `Kursus` is an `et` word, so `lang` becomes
+          `langt`.
+  - subskill_id: agreement_disagreement
+    explanation: When someone recommends a route, you may disagree and give a reason. `Være enig` means
+      be in agreement; `enig` is a describing word, so it goes with `er`. `Ikke` after the verb
+      turns it into disagreement.
+    examples:
+      - text: Jeg er ikke enig, vejen er for lang.
+        meaning: “I do not agree, the road is too long.” `Jeg er enig` is I agree, and `ikke` after `er`
+          rejects that. `Vejen` is the road, and `for lang` means too long.
+        note: >-
+          **Adapt it.** `Jeg er enig med dig` means I agree with you. `Vi er enige` means that we
+          agree: the ending `-e` marks several people. `Det forstår jeg godt` only says that you
+          understand.
+
+
+          **Try it.** Disagree because the road is too steep with `stejl`. Answer: `Jeg er ikke
+          enig, vejen er for stejl`. Keep the disagreement and change its reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Danish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ku_dk_noun_gender2026
+    - sproget_dk_ikke_test2026
+    - sproget_dk_terms2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-cantonese-2026-12-27
+language: belarusian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 架單車壞咗，朋友問你識唔識整。`Умею` 係我識，講你學識咗嘅嘢。`Магу` 係我可以，講今日做唔做到。
+    examples:
+      - text: Я ўмею рамантаваць веласіпеды.
+        meaning: 意思係「我識整單車」。`Я ўмею` 係我識。`Рамантаваць` 係整，講平時、幾多次都得。`Веласіпеды` 係單車，用複數。
+        note: >-
+          **比較。** `Сёння я магу адрамантаваць веласіпед` 講今日整到一架單車，`адрамантаваць` 係整到搞掂為止。輔音後面，呢個字用
+          `у` 開頭：`ён умее` 係佢識。
+
+
+          **試吓。** 講佢（女）識整單車。答案：`Яна ўмее рамантаваць веласіпеды`。`Яна` 以元音結尾，所以又用返 `ў`。
+  - subskill_id: permission
+    explanation: 個袋好重，間房係鄰居嘅，所以要先問。`Можна` 問可唔可以，唔使講人，因為一聽就知係講你自己。
+    examples:
+      - text: Можна пакінуць тут сумку?
+        meaning: 意思係「我可唔可以將個袋放喺度？」`Можна` 係可以。`Пакінуць` 係放低，`тут` 係呢度。`Сумка` 係個袋，做賓語就變成 `сумку`。
+        note: |-
+          **比較。** `Пакінеш тут сумку?` 問對方會唔會放低個袋。`Тут нельга` 話呢度唔准。
+
+          **試吓。** 用 `паліто` 問可唔可以將件大褸放喺度。答案：`Можна пакінуць тут паліто?`。呢個字永遠唔變。
+  - subskill_id: obligation
+    explanation: 喺入口，你哋每個人都要出示飛。`Трэба` 係需要，永遠唔變。要做嘅人放喺前面，用與格，`нам` 就係對我哋嚟講。
+    examples:
+      - text: Нам трэба паказаць білеты на ўваходзе.
+        meaning: 意思係「我哋要喺入口出示啲飛」。`Нам трэба` 係我哋需要。`Паказаць білеты` 係出示啲飛。`На ўваходзе` 係喺入口。
+        note: >-
+          **改一改。** `Мне трэба паказаць білет` 講我同一張飛。`Не трэба паказваць білет` 話唔使出示，`не трэба`
+          後面通常用未完成體。
+
+
+          **試吓。** 用 `дакумент` 講我哋要出示份文件。答案：`Нам трэба паказаць дакумент`。只換物件。
+  - subskill_id: possibility
+    explanation: 你想去間舖頭，唔知開唔開。句子前面加 `магчыма`，即係可能，陳述就變成估計，後面要有逗號。
+    examples:
+      - text: Магчыма, крама яшчэ адчынена.
+        meaning: 意思係「可能間舖頭仲開緊」。`Магчыма` 係可能。`Крама` 係間舖頭，`яшчэ` 係仲，`адчынена` 係開住。
+        note: |-
+          **比較。** `Крама яшчэ адчынена` 當成事實咁講。`Крама ўжо зачынена` 話已經閂咗。
+
+          **試吓。** 用 `аптэка` 講藥房可能仲開緊。答案：`Магчыма, аптэка яшчэ адчынена`。只換名詞，因為兩個都係陰性。
+  - subskill_id: certainty
+    explanation: 你講唔到間舖頭開唔開。`Я не ведаю, ці` 引出未有答案嘅問題。`Ці` 係係咪，前面要有逗號。佢冇話間舖頭閂咗。
+    examples:
+      - text: Я не ведаю, ці адчынена крама.
+        meaning: 意思係「我唔知間舖頭開唔開」。`Я не ведаю` 係我唔知。`Ці адчынена крама` 係未有答案嘅問題。問緊嘅字緊跟喺 `ці` 後面。
+        note: >-
+          **比較。** `Калі крама адчынена, зойдзем` 用 `калі`，即係如果，講條件。`Я ведаю, што крама адчынена`
+          話你知道，用 `што` 引出內容。
+
+
+          **試吓。** 講你唔知課程係咪九點開始。答案：`Я не ведаю, ці пачынаецца курс а дзявятай`。開頭唔變，換問題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - tsbm_be_ci2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

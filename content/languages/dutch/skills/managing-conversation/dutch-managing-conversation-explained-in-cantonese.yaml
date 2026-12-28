@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: dutch-teaching-cantonese-2026-12-27
+language: dutch
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嗰陣，講聲要走再加道別，就清楚完結。荷蘭文嘅道別好多以 `tot`（直到）開頭，跟住講幾時再見。兩句短句結束今次，亦講埋下次。
+    examples:
+      - text: Ik moet gaan. Tot morgen!
+        meaning: 意思係「我要走喇。聽日見！」`Ik moet gaan` 解釋你要走。`Tot morgen` 逐個字係「直到聽日」，真係預咗聽日見先會講。
+        note: |-
+          **比較。** `Tot gauw` 係遲啲見，冇講邊日。`Doei` 係熟人之間輕鬆嘅拜拜，`tot ziens` 就對邊個都用得。
+
+          **試吓。** 道別但唔講邊日。一個答案：`Ik moet gaan. Tot gauw!`。保留離開嘅原因，揀冇咁具體嘅道別。
+  - subskill_id: acknowledging
+    explanation: 人哋解釋完一個分別，你可以話而家清楚喇。`nu` 擺句首標出轉變，動詞就行先過 `ik`。咁講代表你收到個解釋，唔代表同意入面所有意見。
+    examples:
+      - text: Nu begrijp ik het verschil.
+        meaning: 意思係「而家我明白個分別喇」。`Nu` 係而家，`begrijp` 係明白，`het verschil` 係個分別。平時係 `ik begrijp`，因為 `nu` 行先，所以掉轉。
+        note: |-
+          **比較。** `Daar ben ik het mee eens` 係同意，唔止係明白。`Ik begrijp het niet` 係唔明，可以跟住再問。
+
+          **試吓。** 用 `de uitleg` 講而家明白個解釋。答案：`Nu begrijp ik de uitleg`。換明白咗嘅嘢，次序唔變。
+  - subskill_id: clarification
+    explanation: 對方話安排係暫時，你唔肯定佢點解，可以問返嗰個字。`wat bedoel je met` 問對方心入面想講乜，修補對已經講咗嘅說話嘅理解。
+    examples:
+      - text: Wat bedoel je met ‘voorlopig’?
+        meaning: 意思係「你講暫時係咩意思？」`Wat` 問乜；`bedoel je` 係你想講，動詞行先，`je` 跟後。`Met ‘voorlopig’` 指住嗰個字，佢解暫時。
+        note: >-
+          **比較。** `Wat betekent ‘voorlopig’?` 問個字本身嘅意思。`Wat bedoelt u met ‘voorlopig’?` 係客氣形式。`Kun
+          je dat herhalen?` 淨係請人再講一次。
+
+
+          **試吓。** 用 `facultatief` 問對方講可選擇係咩意思。答案：`Wat bedoel je met ‘facultatief’?`。淨係換要解釋嘅字。
+  - subskill_id: rephrasing
+    explanation: 訂位嘅解釋唔清楚，講返實際要做乜就明白啲。`met andere woorden` 話畀人知，你會用另一個講法講同一件事。後面嗰句先係新講法。
+    examples:
+      - text: Met andere woorden, we moeten eerst overleggen en dan pas boeken.
+        meaning: 意思係「即係話，我哋要先傾掂，然後先可以訂」。`We moeten` 講要求。`Eerst` 標出第一步，`dan pas` 係「之後先至」。`Overleggen`（商量）同
+          `boeken` 都係原形，擺喺各自嗰截嘅尾。
+        note: >-
+          **比較。** `Eerst boeken we, dan overleggen we` 就掉轉次序。有用嘅重述保留原意，再講清楚一點。
+
+
+          **試吓。** 用 `betalen` 講清楚要先畀錢後訂位。答案：`Met andere woorden, we moeten eerst betalen en dan pas
+          boeken`。換要做嘅事，次序唔變。
+  - subskill_id: correcting_misunderstanding
+    explanation: 有人將庭院聽成停車場，可以講返啱嗰個同錯嗰個。`ik bedoelde` 回頭講你嗰陣想講乜。兩個字都以 `plaats` 結尾，所以好易搞錯。
+    examples:
+      - text: Ik bedoelde de binnenplaats, niet de parkeerplaats.
+        meaning: 意思係「我指庭院，唔係停車場」。`Bedoelde` 係 `bedoelen` 嘅過去式，字尾係 `-de`。`De binnenplaats` 係啱嘅地方；`niet de
+          parkeerplaats` 排除錯嗰個。
+        note: >-
+          **比較。** `Ik bedoel de binnenplaats` 講而家嘅意思。淨係講 `nee` 就否定咗，但冇講正確答案。
+
+
+          **試吓。** 對方以為係庭院，你其實指花園 `de tuin`。答案：`Ik bedoelde de tuin, niet de
+          binnenplaats`。先講啱嘅，後講唔啱嘅。
+  - subskill_id: turns_topics
+    explanation: 討論嗰陣，你可能想補充一點關於價錢嘅嘢。`mag ik` 係問准，即係想攞機會講，唔係問自己識唔識講。講明主題，大家就知點樣連起嚟。
+    examples:
+      - text: Mag ik iets zeggen over de prijs?
+        meaning: 意思係「我可唔可以講吓個價錢？」`Mag ik` 係為自己問准。`Iets` 係一啲嘢，`zeggen` 係講。`Over de prijs`
+          講主題，呢類短語可以擺喺句尾個動詞後面。
+        note: |-
+          **改一改。** `Mag ik iets zeggen over het programma?` 將主題換成流程。呢個請求冇講意見，輪到你先講。
+
+          **試吓。** 問可唔可以講吓個課程。答案：`Mag ik iets zeggen over de cursus?`。換主題，保留問句。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Dutch teaching in Cantonese with original examples and practice, informed by
+    the cited sources; no independent linguistic review.
+  sources:
+    - onzetaal_nl_word_order2026
+    - taaladvies_nl_past_tenses2026
+  generation: null
+  review:
+    status: needs_review
+    revision: dutch-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  dutch-netherlands:
+    disposition: use_core
+    provenance: *a1

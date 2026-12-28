@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-english-2026-12-27
+language: macedonian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: A friend asks why you are taking the bus. `Затоа што`, because, joins your reason to
+      what you do. No comma stands before it.
+    examples:
+      - text: Одам со автобус затоа што врне.
+        meaning: “I’m going by bus because it’s raining.” `Одам со автобус` is I am going by bus. `Врне` is
+          it is raining, one word without a subject.
+        note: >-
+          **Compare.** `Зошто одиш со автобус?` asks why. `Бидејќи` also means because and is common
+          in writing.
+
+
+          **Try it.** Say that you are staying home because it is raining, with `останувам дома`.
+          Answer: `Останувам дома затоа што врне`. First comes what you do, then the reason.
+  - subskill_id: consequences
+    explanation: The bridge is closed and you need another way. `Затоа`, that is why, leads from the
+      cause to what you do about it. Without `што` it no longer means because.
+    examples:
+      - text: Мостот е затворен, затоа одиме по друг пат.
+        meaning: “The bridge is closed, so we’re taking another road.” `Мостот е затворен` gives the cause.
+          `Затоа` is so. `Одиме по друг пат` is we go by another road.
+        note: >-
+          **Compare.** `Потоа одиме по друг пат` only says what happens next. `Одиме по друг пат
+          затоа што мостот е затворен` begins with the result and gives the cause after it.
+
+
+          **Try it.** The shop is closed, so you all go home, with `си одиме дома`. Answer:
+          `Продавницата е затворена, затоа си одиме дома`. The first half is the cause again.
+  - subskill_id: conditions
+    explanation: The walk depends on the weather. `Ако`, if, opens the condition, and its verb stays in
+      the present. The other half has `ќе`, because it is about the future.
+    examples:
+      - text: Ако утре врне, ќе ја одложиме прошетката.
+        meaning: “If it rains tomorrow, we’ll put off the walk.” `Ако утре врне` is if it rains tomorrow.
+          `Ќе ја одложиме` is we will put it off, and `прошетката` is the walk.
+        note: >-
+          **Compare.** `Врне, затоа ја одложуваме прошетката` is about rain that is falling now.
+          With `ако` it may rain or stay dry.
+
+
+          **Try it.** Make the walk depend on dry weather, with `ќе одиме на прошетка`. Answer: `Ако
+          утре не врне, ќе одиме на прошетка`. Put `не` before the verb in the condition.
+  - subskill_id: contrast
+    explanation: A shorter path sounds better, but it has a drawback. `Но`, but, sets the two facts
+      against each other, and both remain true.
+    examples:
+      - text: Оваа патека е пократка, но е многу стрмна.
+        meaning: “This path is shorter, but it’s very steep.” `Кратка` is short, and `пократка` is shorter.
+          `Но` is but. `Многу стрмна` is very steep.
+        note: >-
+          **Compare.** `И` would add the second fact without a contrast. `По` compares two paths,
+          and `многу` only says how steep this one is.
+
+
+          **Try it.** Say that the path is longer but not as steep, with `подолга` and `не е толку
+          стрмна`. Answer: `Оваа патека е подолга, но не е толку стрмна`. The advantage now stands
+          second.
+  - subskill_id: supporting_claims
+    explanation: You recommend a workshop, and a reason makes the advice worth more. First comes the
+      judgment and after the colon what you have seen. The verb stands in the they form, because the
+      people who work there are meant.
+    examples:
+      - text: "Оваа работилница е доверлива: секогаш ги завршуваат нарачките на време."
+        meaning: "“This workshop is reliable: they always finish the orders on time.” `Доверлива` is
+          reliable. `Секогаш` is always. `Ги завршуваат нарачките` is they finish the orders, and
+          `на време` is on time."
+        note: >-
+          **Compare.** `Навистина е доверлива` repeats the judgment and gives no reason. `Еднаш`
+          would speak of one single time.
+
+
+          **Try it.** Support it with kept deadlines, `ги почитуваат роковите`. Answer: `Оваа
+          работилница е доверлива: секогаш ги почитуваат роковите`. The second half is again the
+          reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

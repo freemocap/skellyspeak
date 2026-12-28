@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 你想參加工作坊，要知道幾點開始。`u koliko sati` 問喺幾多點鐘。講出日子同活動，對方先知道你問邊個開始時間。
+    examples:
+      - text: U koliko sati sutra počinje radionica?
+        meaning: 意思係「聽日個工作坊幾點開始？」`U koliko sati` 係幾點，`sutra` 係聽日，`počinje` 係開始。`Radionica`
+          放最後，因為問嘅就係佢。唔使加另一個動詞先問到。
+        note: >-
+          **比較。** `Kada počinje radionica?` 問幾時，用日期答都得。解「邊度」嘅字唔係處處一樣；你嗰個寫喺呢頁最尾。
+
+
+          **試吓。** 用 `sastanak` 問會議幾點開始。答案：`U koliko sati počinje sastanak?`。問法保留，換活動。
+  - subskill_id: answering_information
+    explanation: 人哋問時間，答時間就夠。問題已經講咗乜嘢開始、喺邊一日。`u` 係喺，後面跟住數字。`sati`（點鐘）可以加，亦可以唔講。
+    examples:
+      - text: U devet.
+        meaning: 意思係「九點」。`U` 係喺，`devet` 係九。接住 `U koliko sati počinje radionica?`，就講咗工作坊幾時開始。長啲嘅講法係 `U devet
+          sati`。
+        note: >-
+          **改一改。** `U deset` 係十點。`U pola deset` 係九點半：佢計第十個鐘頭嘅一半。淨係講鐘點，答唔到工作坊喺邊度。
+
+
+          **試吓。** 講一點開始，`jedan`。答案：`U jedan`。數字唔使變。
+  - subskill_id: checking_facts
+    explanation: 你記得工作坊九點開始，想肯定啲。講出你以為嘅，句尾加 `zar ne?`。對方可以確認，亦可以更正。
+    examples:
+      - text: Radionica počinje u devet, zar ne?
+        meaning: 意思係「工作坊九點開始，係咪？」`Radionica počinje u devet` 講你預期嘅。`Zar ne?` 逐個字係「唔係咩」，請對方確認。前面有逗號。
+        note: >-
+          **比較。** `Počinje li radionica u devet?` 冇預設答案：動詞行先，後面跟 `li`。`Ne, u deset` 係更正你。
+
+
+          **試吓。** 核實會議十點開始。答案：`Sastanak počinje u deset, zar ne?`。先講事實，再核實。
+  - subskill_id: useful_detail
+    explanation: 第一次嚟一棟樓嘅人，淨係知道地址唔夠。講入口喺邊一面，再講隔籬有乜。兩個短細節可以更準確描述同一道門。
+    examples:
+      - text: Ulaz je iza, pored garaže.
+        meaning: 意思係「入口喺後面，喺車房隔籬」。`Ulaz` 係入口，`iza` 係後面。`Pored` 係隔籬，後面嘅詞要改詞尾：`garaža` 變成 `garaže`。
+        note: >-
+          **改一改。** `Pored parka` 換成公園。每個細節都幫到手搵門，長啲嘅答案先至好啲。
+
+
+          **試吓。** 講入口喺學校 `škola` 隔籬。答案：`Ulaz je pored škole`。詞尾嘅變法同 `garaža` 一樣。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**喺克羅地亞。** 疑問詞係 `što`（乜）、`tko`（邊個）同 `gdje`（邊度）。是非問句將動詞放最前，後面加 `li`：`Počinje li radionica u
+      devet?`。用 `da li` 嘅問法聽得到，但喺度唔係標準。"
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**喺塞爾維亞。** 疑問詞係 `šta`（乜）、`ko`（邊個）同 `gde`（邊度）。是非問句多數由 `da li` 開始：`Da li radionica počinje u
+      devet?`。"
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**喺波斯尼亞和黑塞哥維那。** 疑問詞係 `šta`（乜）、`ko`（邊個）同 `gdje`（邊度）。是非問句喺動詞後面加 `li`：`Počinje li radionica u
+      devet?`，亦會聽到句首用 `da li`。"
+    provenance: *a1

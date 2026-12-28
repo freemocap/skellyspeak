@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: catalan-skills-2026-12-27
+language: catalan
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and changes to shared plans. Pots tancar la finestra, si us plau? asks for an action and
+  does not test an ability. Pots tanques la finestra fails as this request, because the action stays
+  in the infinitive after pots. Vols venir al taller amb nosaltres? can invite; podríem fer una
+  pausa and fem una pausa propose. Ja porto jo els pinzells takes a task on when a group is sharing
+  out work, although the verb is present. A forecast for tomorrow promises nothing. Amb molt de gust
+  can accept an invitation. Gràcies alone may acknowledge without accepting, and de res answers
+  thanks. Podem passar la reunió a dissabte? renegotiates only when another day was planned. Accept
+  imperatives, questions and conditionals that suit the relationship; tu and vostè are both
+  possible. Do not invent a commitment where no plan is being made.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - uoc_ca_verbs2026
+    - ub_ca_obligation2026
+    - uoc_ca_pronouns2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

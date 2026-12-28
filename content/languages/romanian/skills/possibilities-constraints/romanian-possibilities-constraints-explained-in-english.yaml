@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-english-2026-12-27
+language: romanian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A wheel is broken, and somebody asks who can repair it. `Știu să` says that you have
+      learned how. It does not say whether you have the time or the tools today.
+    examples:
+      - text: Știu să repar o roată.
+        meaning: “I know how to repair a wheel.” `Știu` is I know. `Să repar` is the I form of `a repara`,
+          repair. `O roată` is a wheel. Both verbs speak of the same person.
+        note: >-
+          **Compare.** `Pot să repar roata azi` says that it is possible today. `Nu știu să repar o
+          roată` says that you have not learned it.
+
+
+          **Try it.** Say that she knows how to repair a wheel with `ea`. Answer: `Ea știe să repare
+          o roată`. After `să` the form for he and she is a special one: `repare`, not `repară`.
+  - subskill_id: permission
+    explanation: You want to leave your bag in somebody’s shop. `Pot să` asks whether you may do
+      something yourself. Romanian has one verb for can and may; whom you ask makes the difference.
+    examples:
+      - text: Pot să las geanta aici?
+        meaning: “May I leave the bag here?” `Pot` is I can or may. `Să las` is the I form of `a lăsa`,
+          leave. `Geanta` is the bag, and `aici` means here.
+        note: >-
+          **Compare.** `Poți să lași geanta aici?` asks the other person to leave theirs. `Aș putea
+          să las geanta aici?` is more careful: could I.
+
+
+          **Try it.** Ask to leave your coat here with `haina`. Answer: `Pot să las haina aici?`.
+          The question stays, the thing changes.
+  - subskill_id: obligation
+    explanation: At the entrance everybody has to show a ticket. `Trebuie` says that something is
+      necessary and stays the same for every person. The verb after `să` shows who has to do it.
+    examples:
+      - text: Trebuie să arătăm biletele la intrare.
+        meaning: “We have to show the tickets at the entrance.” `Trebuie` is it is necessary. `Să arătăm` is
+          the we form of `a arăta`, show. `Biletele` is the tickets, and `la intrare` means at the
+          entrance.
+        note: >-
+          **Adapt it.** `Trebuie să arăt biletul` is I have to show the ticket: only the second verb
+          and the thing change. `Nu e nevoie să arătăm biletele` says clearly that it is not
+          necessary.
+
+
+          **Try it.** Say that we have to show the identity card with `buletinul`. Answer: `Trebuie
+          să arătăm buletinul`. It is one thing now, and the people stay the same.
+  - subskill_id: possibility
+    explanation: It is late, and the shop may still be open. `Poate că`, perhaps, goes in front of a
+      whole sentence. The rest says what you think is possible.
+    examples:
+      - text: Poate că magazinul mai e deschis.
+        meaning: “Perhaps the shop is still open.” `Poate că` is perhaps; `că` can also be left out.
+          `Magazinul` is the shop. `Mai` before the verb means still here, and `deschis` is open.
+        note: >-
+          **Compare.** `Magazinul mai e deschis` claims it as a fact. `Magazinul e deja închis` says
+          that it is already closed.
+
+
+          **Try it.** Say that the pharmacy is perhaps still open with `farmacia`. Answer: `Poate că
+          farmacia mai e deschisă`. The pharmacy is feminine, so `deschis` becomes `deschisă`.
+  - subskill_id: certainty
+    explanation: You have no news about the shop. `Nu știu dacă` leads to the open question. It says
+      what you do not know and does not claim that the shop is closed.
+    examples:
+      - text: Nu știu dacă magazinul e deschis.
+        meaning: “I don’t know whether the shop is open.” `Nu știu` is I do not know. `Dacă` means whether
+          here. A normal statement follows it, and there is no question mark at the end.
+        note: >-
+          **Compare.** `Dacă magazinul e deschis, intrăm` uses the same `dacă` for if. `Știu că
+          magazinul e deschis` claims to know it, with `că`, that.
+
+
+          **Try it.** Say that you do not know whether the course starts at nine. Answer: `Nu știu
+          dacă cursul începe la nouă`. The beginning stays.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_morphology2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

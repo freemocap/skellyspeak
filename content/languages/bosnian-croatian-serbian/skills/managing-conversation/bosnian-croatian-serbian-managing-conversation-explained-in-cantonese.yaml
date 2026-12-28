@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嘅時候，講出嚟再道別。`vidimo se sutra` 係我哋聽日見，同時講咗幾時再見。兩句短句就結束傾偈，唔使長篇解釋。
+    examples:
+      - text: Moram ići. Vidimo se sutra!
+        meaning: 意思係「我要走喇。聽日見！」`Moram` 係我一定要，`ići` 係去。`Vidimo se` 係我哋見到對方：`se` 令意思變成互相。`Sutra` 係聽日。
+        note: >-
+          **比較。** 淨係講 `Vidimo se` 係再見，冇講邊日。`Zdravo` 到同走都可以講。`Doviđenja` 係有禮貌嘅再見。
+
+
+          **試吓。** 唔講日子咁道別。一個答案：`Moram ići. Vidimo se!`。原因保留，道別語短咗。
+  - subskill_id: acknowledging
+    explanation: 有人解釋咗一個分別，你而家清楚喇。`jasno` 係清楚。句子講你清楚個分別，但冇講你同唔同意對方嘅睇法。
+    examples:
+      - text: Sada mi je jasna razlika.
+        meaning: 意思係「我而家清楚個分別」。`Sada` 係而家，`jasna` 係清楚，`razlika` 係分別。兩個短詞 `mi je` 緊跟喺第一個字後面。`Jasna` 以 `-a`
+          收尾，因為 `razlika` 係陰性。
+        note: >-
+          **比較。** `Sada mi je jasno` 意思一樣，但冇講係乜。`Nije mi jasno` 係你唔清楚。`Slažem se` 係同意。
+
+
+          **試吓。** 講你而家清楚條規則 `pravilo`。答案：`Sada mi je jasno pravilo`。規則係中性，所以 `jasna` 變成 `jasno`。
+  - subskill_id: clarification
+    explanation: 有人話安排係暫時嘅，你唔肯定係咩意思。`kako misliš` 問對方係點樣諗，嗰個字本身就跟喺後面，用引號括住。
+    examples:
+      - text: Kako misliš „privremeno”?
+        meaning: 意思係「你講『暫時』係咩意思？」`Kako` 係點樣，`misliš` 係你諗或者你指。`Privremeno` 係暫時。引號由下面開始：„…”。
+        note: >-
+          **比較。** `Još jednom, molim te` 請對方再講一次，但唔一定清楚啲。有禮貌嘅講法係 `Kako mislite „privremeno”?`。
+
+
+          **試吓。** 問對方講 `neobavezno`（可選擇）係咩意思。答案：`Kako misliš „neobavezno”?`。只係換引號入面嘅字。
+  - subskill_id: rephrasing
+    explanation: 訂位嘅解釋令人混亂。`znači` 係即係話，預告你會簡單啲再講一次。後面嗰句一定要講出新講法。用短短幾個字、冇動詞都夠。
+    examples:
+      - text: Znači, prvo potvrda, pa onda rezervacija.
+        meaning: 意思係「即係話，先確認，然後先訂位」。`Znači` 係即係話，`prvo` 係首先，`pa onda` 係然後。`Potvrda` 係確認，`rezervacija` 係訂位。
+        note: >-
+          **比較。** `Prvo rezervacija, pa onda potvrda` 將次序反轉。好嘅重述保留意思，令人易啲明。
+
+
+          **試吓。** 用 `plaćanje` 講清楚要先畀錢再訂位。答案：`Znači, prvo plaćanje, pa onda rezervacija`。換第一步，次序保留。
+  - subskill_id: correcting_misunderstanding
+    explanation: 對方以為你講車房，其實你講緊院子。`mislila sam na` 係我係指，回頭講返之前。女士咁講，男士講 `mislio sam na`。先講啱嘅地方，再講錯嗰個。
+    examples:
+      - text: Mislila sam na dvorište, ne na garažu.
+        meaning: 意思係「我係講院子，唔係車房」。`Mislila` 係 `misliti`（諗、指）嘅過去形式，`sam` 加上我。兩個地方前面都有 `na`。`Dvorište`
+          係院子，`garaža` 變成 `garažu`。
+        note: >-
+          **比較。** `Mislim na dvorište` 講你而家指緊乜。淨係講 `Ne` 只係否定誤會，冇講啱嘅地方。
+
+
+          **試吓。** 男士係指公園 `park`，對方以為係院子。答案：`Mislio sam na park, ne na dvorište`。啱嘅地方行先。
+  - subskill_id: turns_topics
+    explanation: 討論嗰陣，你想補充一點關於工作坊。`mogu li nešto dodati` 請大家畀你講。講出主題，佢哋就知道同討論有咩關係。
+    examples:
+      - text: Mogu li nešto dodati o radionici?
+        meaning: 意思係「我可唔可以補充一點關於工作坊？」`Mogu` 係我可以，`li` 令佢變成問句。`Nešto` 係一啲嘢，`dodati` 係補充。`O radionici`
+          係關於工作坊；`radionica` 喺 `o` 後面變成 `radionici`。
+        note: >-
+          **改一改。** `Mogu li nešto dodati o programu?` 將主題換成流程。呢句只係請求輪到你講：你嘅睇法喺下一句先講。
+
+
+          **試吓。** 請求補充關於路線 `ruta` 嘅嘢。答案：`Mogu li nešto dodati o ruti?`。主題喺 `o` 後面改詞尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+    - pismenica_sr_da_present2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**喺克羅地亞。** 朋友見面同走都講 `Bok!`。我明白係 `razumijem`，換句話講係 `drugim riječima`。想再聽一次，問 `Možeš li
+      ponoviti?`。"
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**喺塞爾維亞。** 朋友見面同走都講 `Zdravo!` 或者 `Ćao!`。我要走多數講 `Moram da idem`。我明白係 `razumem`，換句話講係 `drugim
+      rečima`。想再聽一次，問 `Možeš li da ponoviš?`。"
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**喺波斯尼亞和黑塞哥維那。** 朋友見面同走都講 `Zdravo!` 或者 `Ćao!`。我明白係 `razumijem`，換句話講係 `drugim
+      riječima`。想再聽一次，問 `Možeš li ponoviti?`。"
+    provenance: *a1

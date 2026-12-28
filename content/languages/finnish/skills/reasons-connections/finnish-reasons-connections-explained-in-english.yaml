@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-english-2026-12-27
+language: finnish
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Somebody asks why you take the bus, and the weather is the reason. `Koska` is because.
+      It stands at the head of the reason, after a comma, and the sentence behind it keeps its
+      normal order.
+    examples:
+      - text: Menen bussilla, koska sataa.
+        meaning: "“I’m taking the bus because it’s raining.” `Menen bussilla` is I go by bus and `koska` is
+          because. `Sataa` is it is raining: one word, and nothing for it."
+        note: >-
+          **Compare.** `Miksi menet bussilla?` is the question: why are you going by bus? The answer
+          can begin with `koska`. `Sillä` gives a reason, too, but only after what it explains:
+          `Menen bussilla, sillä ulkona sataa`.
+
+
+          **Try it.** Say that you are staying home because it is raining with `jään kotiin`.
+          Answer: `Jään kotiin, koska sataa`. What you do comes first, then `koska` and the reason.
+  - subskill_id: consequences
+    explanation: A closed bridge means another way. `Joten` is so. What follows is the consequence of
+      what you have just said, and not just the next thing that happens.
+    examples:
+      - text: Silta on suljettu, joten menemme toista reittiä.
+        meaning: “The bridge is closed, so we’re taking another route.” `Silta on suljettu` is the bridge is
+          closed. `Joten` is so, and `menemme toista reittiä` is we go another route; the `-mme` on
+          the verb is we.
+        note: >-
+          **Compare.** `Sitten menemme toista reittiä` only says that it happens afterwards.
+          `Menemme toista reittiä, koska silta on suljettu` names the consequence first and then the
+          cause.
+
+
+          **Try it.** The shop is closed, so we go home, with `kauppa on kiinni` and `menemme
+          kotiin`. Answer: `Kauppa on kiinni, joten menemme kotiin`. The second part follows from
+          the first.
+  - subskill_id: conditions
+    explanation: Whether you go for a walk can depend on tomorrow’s weather. `Jos` is if. Finnish has no
+      future tense, so both parts are in the present, although you talk about days to come.
+    examples:
+      - text: Jos huomenna sataa, siirrämme kävelyretken sunnuntaille.
+        meaning: “If it rains tomorrow, we’ll move the walk to Sunday.” `Jos huomenna sataa` is the
+          condition. `Siirrämme` is we move, `kävelyretken` is the walk, from `kävelyretki`, and
+          `sunnuntaille` is to Sunday.
+        note: >-
+          **Compare.** `Sataa, joten siirrämme kävelyretken sunnuntaille` takes the rain as a fact.
+          `Kun` is when, for something that does happen.
+
+
+          **Try it.** Say that we will go for a walk if it does not rain tomorrow, with `ei sada`
+          and `lähdemme kävelylle`. Answer: `Jos huomenna ei sada, lähdemme kävelylle`. `Ei sada` is
+          it does not rain.
+  - subskill_id: contrast
+    explanation: A shorter way sounds easier, but a steep hill can spoil it. `Mutta` is but and sets the
+      two against each other. Both things stay true.
+    examples:
+      - text: Tämä reitti on lyhyempi mutta hyvin jyrkkä.
+        meaning: “This route is shorter but very steep.” `Lyhyempi` is shorter, from `lyhyt`, and compares
+          this way with another one you both know. `Hyvin jyrkkä` is very steep. There is no comma,
+          because the second part has no verb of its own.
+        note: >-
+          **Compare.** `Ja`, and, would only add the second thing. With a verb of its own the second
+          part takes a comma: `Tämä reitti on lyhyempi, mutta se on hyvin jyrkkä`.
+
+
+          **Try it.** Say that this way is longer but less steep with `pidempi` and `vähemmän
+          jyrkkä`. Answer: `Tämä reitti on pidempi mutta vähemmän jyrkkä`. `Vähemmän` is less.
+  - subskill_id: supporting_claims
+    explanation: When you recommend a workshop, say what you have seen there. A judgment and then
+      something that always happens gives the other person a reason to believe you. It is no
+      guarantee for every job to come.
+    examples:
+      - text: "Tämä verstas on luotettava: työt valmistuvat aina ajoissa."
+        meaning: "“This workshop is reliable: the work is always finished on time.” `Luotettava` is
+          reliable. `Työt` is the jobs, `valmistuvat` is they get finished, `aina` is always and
+          `ajoissa` is on time."
+        note: >-
+          **Compare.** `Tämä verstas on erittäin luotettava` is stronger and gives no reason.
+          `Kerran` is once and would tell about a single occasion.
+
+
+          **Try it.** Support the same judgment with `määräajat pitävät aina`, the deadlines always
+          hold. Answer: `Tämä verstas on luotettava: määräajat pitävät aina`. The second part
+          carries the reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_koska2026
+    - kotus_fi_moods2026
+    - kotus_fi_comparison2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

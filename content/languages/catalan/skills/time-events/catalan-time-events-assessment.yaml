@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: catalan-skills-2026-12-27
+language: catalan
+skill_id: time_events
+guidance: "Evaluate present and habitual events, past and future reference, duration or frequency,
+  order, and the phase of an event. Estic endreçant les eines presents something going on; the
+  simple present also works. Ahir vaig comprar dos pinzells reports a past event: vaig with an
+  infinitive is a past and no future. Ahir vaig comprat, with a participle, fails as that past when
+  nothing else shows it. Accept he comprat for today and for times that reach up to now, the
+  imperfect for what went on, as in plovia quan vam sortir, and the simple past of books and of some
+  regions. Demà el curs comença a les nou refers to the future without a future form; començarà is
+  also right. Fa sis mesos que treballo aquí measures something that continues, and els divendres
+  marks repetition. Primer … després orders actions and states no cause. He acabat de pintar marks
+  completion, acabo de pintar says that it was a moment ago, and he parat de pintar only marks an
+  interruption. After Quan vas trucar?, Ahir al vespre refers to a past event in context."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

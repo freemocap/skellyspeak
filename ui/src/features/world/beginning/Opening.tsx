@@ -27,6 +27,8 @@ const OUTBREAK_S = 6.5
 const VOICE = 82
 /** As many cities as have their lights on at night. */
 const CITIES = 320
+/** How many languages are there to choose from before somebody asks for more. */
+const FIRST = 12
 
 /** The first thing that somebody new sees: the world as it is right now, to be spun by hand, and the little Skelly
  * walking on top of it. It goes on with somebody who is larger than the world, who tells how the brambles came over it
@@ -144,7 +146,9 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
     const ready = all.filter(({ id }) => open?.includes(id)).sort((a, b) => place(a) - place(b))
     return { ready, others: all.filter(({ id }) => !open?.includes(id)) }
   }, [open, tr.locale])
-  const all = more || offers.others.some(({ id }) => favorites.includes(id))
+  // The ones that most people speak come first, and the others are one press away.
+  const [first, later] = [offers.ready.slice(0, FIRST), [...offers.ready.slice(FIRST), ...offers.others]]
+  const all = more || later.some(({ id }) => favorites.includes(id))
   const inks = useMemo(() => inksFor(chosen.flatMap(id => codeOf(id) ?? [])), [chosen])
   const inkOf = (id: string) => { const code = codeOf(id); return code ? inks.get(code)?.css : undefined }
   useEffect(() => { if (choosing) cosmos?.light([...inks].map(([code, { tone }]) => ({ code, ink: tone }))) }, [cosmos, inks, choosing])
@@ -186,7 +190,7 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
     </footer>}
     {line !== null && <div ref={story} className="world-frame opening-story" data-choosing={choosing && !leaving ? '' : undefined}>
       <SpokenLine key={says} text={tr(says)} language={tr.browserLocale} direction={UI_LOCALE_METADATA[tr.locale].direction} voice={VOICE} onSpoken={spoken} />
-      {choosing && !leaving && <Choice ready={offers.ready} others={all ? offers.others : []} chosen={chosen} ink={inkOf} onToggle={toggle} />}
+      {choosing && !leaving && <Choice ready={all ? offers.ready : first} others={all ? offers.others : []} chosen={chosen} ink={inkOf} onToggle={toggle} />}
       {choosing && !leaving && !all && <button type="button" className="md-term" onClick={() => setMore(true)}>{tr('More languages')}</button>}
       {!leaving && (choosing
         ? <button type="button" className="world-button primary" disabled={chosen.length === 0 || busy} onClick={leave}>{tr('Jump down')}</button>

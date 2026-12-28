@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: estonian-teaching-english-2026-12-27
+language: estonian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: "When you have to leave, say so and add when you will meet again. `Pean` is I have to,
+      and what you have to do takes the ending `-ma`. Until is an ending as well: `-ni`."
+    examples:
+      - text: Ma pean minema. Homseni!
+        meaning: "“I have to go. See you tomorrow!” `Ma pean` is I have to, and `minema` is go. `Homseni` is
+          one word for until tomorrow: `homse` is of tomorrow, and `-ni` is until."
+        note: >-
+          **Compare.** `Näeme varsti!` is see you soon and names no day. `Tere` opens a talk, and
+          `head aega` closes it.
+
+
+          **Try it.** Take leave without naming a day. One answer: `Ma pean minema. Näeme varsti!`.
+          Keep the reason and choose the open goodbye.
+  - subskill_id: acknowledging
+    explanation: "After somebody has explained a difference, you can show that it is clear now. `Aru
+      saama` is to understand, and it is split in two: `saan` in second or third place, `aru` at the
+      end. It does not say whether you share an opinion."
+    examples:
+      - text: Nüüd ma saan erinevusest aru.
+        meaning: “Now I understand the difference.” `Nüüd` is now. `Ma saan aru` is I understand, with the
+          thing understood in the middle. `Erinevusest` is the difference, from `erinevus`, with
+          `-st`.
+        note: >-
+          **Compare.** `Ma olen nõus` is I agree, which is more than understanding. `Ma ei saa aru`
+          says that you don’t understand, and it can lead to a question.
+
+
+          **Try it.** Say that you understand the explanation now with `seletus`. Answer: `Nüüd ma
+          saan seletusest aru`. The explanation takes `-st`, and `aru` stays at the end.
+  - subskill_id: clarification
+    explanation: Somebody calls a plan temporary, and you are not sure what that means here. Ask about
+      exactly that word. `Mida sa mõtled sõnaga` is what do you mean by the word, and the unclear
+      word follows in quotation marks.
+    examples:
+      - text: Mida sa mõtled sõnaga „ajutine“?
+        meaning: "“What do you mean by the word ‘temporary’?” `Mida` is what and `sa mõtled` is you mean.
+          `Sõnaga` is with the word: `sõna` is word, and `-ga` is with. `Ajutine` is temporary."
+        note: >-
+          **Compare.** `Kas sa saaksid korrata?` asks the other person to say it again, which does
+          not always help with the meaning. `Mida te mõtlete sõnaga „ajutine“?` is the formal way to
+          ask.
+
+
+          **Try it.** Ask what somebody means by optional, `valikuline`. Answer: `Mida sa mõtled
+          sõnaga „valikuline“?`. Only the word in question changes.
+  - subskill_id: rephrasing
+    explanation: If an explanation about booking was confusing, say once more what it comes to.
+      `Teisisõnu` is in other words, and the verb comes right after it. The rest of the sentence has
+      to carry the meaning; the announcement alone explains nothing.
+    examples:
+      - text: Teisisõnu lepime kõigepealt aja kokku ja alles siis broneerime.
+        meaning: “In other words, first we agree on the time, and only then do we book.” `Lepime aja kokku`
+          is we agree on the time, with `kokku`, together, at the end. `Kõigepealt` is first of all
+          and `alles siis` is only then. `Broneerime` is we book.
+        note: >-
+          **Compare.** `Kõigepealt broneerime ja alles siis lepime aja kokku` turns the order
+          around. `See tähendab` is another way to begin: that means.
+
+
+          **Try it.** Make clear that paying comes before booking with `maksame`. Answer: `Teisisõnu
+          maksame kõigepealt ja alles siis broneerime`. Keep the words that make the order.
+  - subskill_id: correcting_misunderstanding
+    explanation: Somebody thinks that you were talking about the car park, but you meant the courtyard.
+      Name both, the right place and the wrong one. With `mõtlema`, to think or mean, both stand in
+      the same form.
+    examples:
+      - text: Ma mõtlesin hoovi, mitte parklat.
+        meaning: “I meant the courtyard, not the car park.” `Ma mõtlesin` is I meant. `Hoovi` is the
+          courtyard, from `hoov`. `Mitte` is not, and `parklat` is the car park, from `parkla`.
+        note: >-
+          **Compare.** `Ma ei mõelnud parklat, vaid hoovi` says the same the other way round: `ei …
+          vaid` is not … but, with a comma. A bare `ei` would only say that something is wrong.
+
+
+          **Try it.** You meant the garden, `aeda`, from `aed`, and not the courtyard. Answer: `Ma
+          mõtlesin aeda, mitte hoovi`. The right place comes first.
+  - subskill_id: turns_topics
+    explanation: In a discussion you may want to add something about the price. `Kas ma võiksin` is
+      could I. It asks for a turn, and naming the subject shows the others where you are going.
+    examples:
+      - text: Kas ma võiksin hinna kohta midagi lisada?
+        meaning: "“Could I add something about the price?” `Ma võiksin` is I could. `Hinna kohta` is about
+          the price: `hinna` is from `hind`, and `kohta`, about, stands behind it. `Midagi` is
+          something, and `lisada`, add, goes to the end."
+        note: >-
+          **Adapt it.** `Kas ma võiksin programmi kohta midagi lisada?` moves to the programme. When
+          the others nod, the next sentence says what you have to say; the question alone gives no
+          opinion.
+
+
+          **Try it.** Ask to add something about the course with `kursuse`. Answer: `Kas ma võiksin
+          kursuse kohta midagi lisada?`. Only the word before `kohta` changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - eki_et_handbook2026
+    - eki_et_comma2026
+    - eki_et_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: estonian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  estonian-estonia:
+    disposition: use_core
+    provenance: *a1

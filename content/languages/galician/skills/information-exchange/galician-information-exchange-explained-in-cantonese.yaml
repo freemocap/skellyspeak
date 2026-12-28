@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-cantonese-2026-12-27
+language: galician
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 你想去上堂，但唔知幾點開始。`A que hora` 問幾點。加利西亞文唔使加助動詞：跟住就係動詞，再講乜嘢開始。
+    examples:
+      - text: A que hora empeza o curso mañá?
+        meaning: 意思係「聽日個課程幾點開始？」`A que hora` 問鐘點；加利西亞文嘅疑問詞冇重音符號。`Empeza` 係開始。`O curso` 係個課程，呢度放喺動詞後面；`mañá`
+          指日子。
+        note: |-
+          **比較。** `Onde empeza o curso?` 問地方。`Cando empeza o curso?` 問幾時，可以用日子答。
+
+          **試吓。** 用 `a reunión` 問會議幾點開始。答案：`A que hora empeza a reunión?`。動詞唔使改。
+  - subskill_id: answering_information
+    explanation: 人哋問完幾點，兩個短字就答到。問題已經講咗乜嘢開始、邊日開始，答案只係補上鐘點。`Ás` 一個字包埋兩個：`a` 同定冠詞 `as`。
+    examples:
+      - text: Ás nove.
+        meaning: 意思係「九點」。`Ás` 用喺陰性複數，因為鐘點係複數。`Nove` 係九。接住 `A que hora empeza o curso?`，大家都明係課程九點開始。
+        note: |-
+          **改一改。** `Ás dez` 換成十點；九點半係 `ás nove e media`。
+
+          **試吓。** 用 `unha` 答一點。答案：`Á unha`。得一個鐘點，所以用 `á`，唔用 `ás`。
+  - subskill_id: checking_facts
+    explanation: 你記得係九點，想肯定吓。先講你以為嘅資料，最後加 `non si` 同問號。對方可以話啱，或者講返正確時間。
+    examples:
+      - text: O curso empeza ás nove, non si?
+        meaning: 意思係「課程九點開始，係咪？」`O curso empeza ás nove` 講你記得嘅資料。`Non si?` 逐字係「唔係係」，想對方話「係」，喺任何句子後面都一樣。
+        note: >-
+          **比較。** `A que hora empeza o curso?` 冇提出你自己嘅時間。`Non, ás dez` 更正估錯嘅時間。`Verdade?` 可以代替 `non
+          si?`。
+
+
+          **試吓。** 核實會議十點開始。答案：`A reunión empeza ás dez, non si?`。先講資料，再加細問題。
+  - subskill_id: useful_detail
+    explanation: 有人搵緊棟樓嘅入口。喺邊一面、旁邊有乜，仲有用過地址。兩個短語一個接一個就夠。
+    examples:
+      - text: A entrada está na parte de atrás, a carón do aparcamento.
+        meaning: 意思係「入口喺後面，停車場隔籬」。`A entrada` 係個入口，`está` 講位置。`Na parte de atrás` 係喺後面嗰部分；`na` 由 `en` 同 `a`
+          合成。`A carón de` 係隔籬，呢度 `de` 同 `o` 合成 `do`。
+        note: |-
+          **改一改。** `Preto da estación` 係近住車站：`de` 同 `a` 合成 `da`。
+
+          **試吓。** 用 `a farmacia` 講入口喺藥房隔籬。答案：`A entrada está a carón da farmacia`。`De` 同 `a` 又合成一個字。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching in Cantonese with original examples and explained
+    practice. Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - rag_gl_normas2026
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

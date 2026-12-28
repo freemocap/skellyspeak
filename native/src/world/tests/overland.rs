@@ -978,3 +978,46 @@ fn small_overland_villages_start_with_empty_lots_that_can_be_built_with_coins() 
         "constructing a building on an empty lot should move in its resident"
     );
 }
+
+/// The language of a place is the one that is heard most there, and its variety that of the nearest region.
+#[test]
+fn people_in_a_city_speak_what_is_spoken_there() {
+    let (_dir, workspace) = world();
+    let mut heard = Vec::new();
+    for (city, language, variety) in [
+        ("warsaw", "polish", "polish-poland"),
+        ("amsterdam", "dutch", "dutch-netherlands"),
+        ("stockholm", "swedish", "swedish-sweden"),
+        ("oslo", "norwegian", "norwegian-norway"),
+        ("copenhagen", "danish", "danish-denmark"),
+        ("bucharest", "romanian", "romanian-romania"),
+        ("budapest", "hungarian", "hungarian-hungary"),
+        ("helsinki", "finnish", "finnish-finland"),
+        ("tallinn", "estonian", "estonian-estonia"),
+        ("sofia", "bulgarian", "bulgarian-bulgaria"),
+        ("skopje", "macedonian", "macedonian-north-macedonia"),
+        ("prague", "czech", "czech-czechia"),
+        ("bratislava", "slovak", "slovak-slovakia"),
+        ("zagreb", BCS, "bosnian-croatian-serbian-croatia"),
+        ("belgrade", BCS, "bosnian-croatian-serbian-serbia"),
+        ("sarajevo", BCS, "bosnian-croatian-serbian-bosnia"),
+        ("athens", "greek", "greek-greece"),
+        ("ankara", "turkish", "turkish-turkiye"),
+        ("rome-2", "italian", "italian-italy"),
+        ("tokyo", "japanese", "japanese-japan"),
+        ("seoul", "korean", "korean-south-korea"),
+        ("hanoi", "vietnamese", "vietnamese-vietnam"),
+        ("bangkok", "thai", "thai-thailand"),
+    ] {
+        let entered = enter(&workspace, &format!("city-{city}"), None, Some(false));
+        let village = village_of(&entered.snapshot, &entered.village_id);
+        if (village.language_id.as_str(), village.variety_id.as_str()) != (language, variety) {
+            heard.push(format!(
+                "{city}: {} {}",
+                village.language_id, village.variety_id
+            ));
+        }
+    }
+    assert!(heard.is_empty(), "{heard:#?}");
+}
+const BCS: &str = "bosnian-croatian-serbian";

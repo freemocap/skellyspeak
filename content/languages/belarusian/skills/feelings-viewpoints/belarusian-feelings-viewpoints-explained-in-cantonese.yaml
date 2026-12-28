@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: belarusian-teaching-cantonese-2026-12-27
+language: belarusian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 你諗緊上畫畫班，想講出嚟。`Я хачу` 後面用不定式，永遠唔變。淨係講想，唔代表已經報咗名。
+    examples:
+      - text: Я хачу запісацца на курс малявання.
+        meaning: 意思係「我想報名上畫畫班」。`Я хачу` 係我想，`запісацца` 係報名。`На курс` 係報個課程，`малявання` 係畫畫嘅，用屬格。
+        note: |-
+          **比較。** `Я запісалася на курс малявання` 係女人話自己已經報咗名，男人講 `запісаўся`。
+
+          **試吓。** 講攝影班，用 `курс фатаграфіі`。答案：`Я хачу запісацца на курс фатаграфіі`。只換課程內容。
+  - subskill_id: preferences
+    explanation: 有兩個方法去，你鍾意其中一個多啲。`Я больш люблю` 係我更加鍾意，講你揀嘅方法。`Чым` 係比起，引出另一個方法。兩個活動都用不定式。
+    examples:
+      - text: Я больш люблю хадзіць пешшу, чым ездзіць на аўтобусе.
+        meaning: 意思係「我寧願行路，唔搭巴士」。`Хадзіць пешшу` 係行路。`Ездзіць на аўтобусе` 係搭巴士。兩個動詞都係講成日去嘅行程。
+        note: >-
+          **比較。** `Я люблю хадзіць пешшу` 話你鍾意行路，冇比較。`Я іду пешшу` 講你依家行緊嗰程，用另一個「去」嘅動詞。
+
+
+          **試吓。** 用 `чытаць` 同 `глядзець тэлевізар` 講寧願睇書唔睇電視。答案：`Я больш люблю чытаць, чым глядзець
+          тэлевізар`。`Чым` 前面嘅逗號要保留。
+  - subskill_id: emotions
+    explanation: 做完件事，你好滿意個結果。`Задаволена` 係女人講嘅滿意，男人講 `задаволены`。句子冇「係」字。你滿意嘅嘢要用工具格。
+    examples:
+      - text: Я вельмі задаволена вынікам.
+        meaning: 意思係「我對個結果好滿意」，講嘅係女人。`Вельмі` 係好。`Вынік` 係結果，`вынікам` 嘅字尾 `-ам` 就係對佢嘅意思。
+        note: |-
+          **改一改。** 男人講 `Я вельмі задаволены вынікам`。`Мне сумна` 係我唔開心，逐字係「對我嚟講係傷心」。
+
+          **試吓。** 講我哋對個結果好滿意。答案：`Мы вельмі задаволены вынікам`。複數同男人用嘅形式一樣。
+  - subskill_id: opinions
+    explanation: 大家傾緊個項目幾錢，你可以講明係自己嘅睇法。`На маю думку` 係我認為，放喺句子開頭，後面有逗號。跟住就係判斷，唔使「係」字。
+    examples:
+      - text: На маю думку, гэты праект занадта дарагі.
+        meaning: 意思係「我認為呢個項目太貴」。`Думка` 係諗法。`Гэты праект` 係呢個項目，`занадта дарагі` 係太貴。
+        note: |-
+          **比較。** `Праект каштуе сто рублёў` 只係報價錢，冇意見。`На нашу думку` 係我哋認為。
+
+          **試吓。** 用 `гэты курс` 講呢個課程。答案：`На маю думку, гэты курс занадта дарагі`。換名詞，句型唔變。
+  - subskill_id: agreement_disagreement
+    explanation: 朋友推薦一條路，你睇法唔同。`Я не згодны` 係男人講嘅我唔同意，女人講 `я не згодна`。冒號後面就係原因。
+    examples:
+      - text: "Я не згодны: дарога занадта доўгая."
+        meaning: 意思係「我唔同意，條路太長」。`Дарога` 係條路，佢係陰性，所以 `доўгая`，即係長，字尾係 `-ая`。`Занадта` 係太。
+        note: |-
+          **改一改。** `Я згодна з табой` 係女人講我同意你。`Я разумею` 話你明，但係冇講同唔同意。
+
+          **試吓。** 因為條路太斜，用 `крутая` 講唔同意。答案：`Я не згодны: дарога занадта крутая`。女人就講 `не згодна`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - mayo_be_grammar2026
+    - be_orthography_law2026
+  generation: null
+  review:
+    status: needs_review
+    revision: belarusian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  belarusian-belarus:
+    disposition: use_core
+    provenance: *a1

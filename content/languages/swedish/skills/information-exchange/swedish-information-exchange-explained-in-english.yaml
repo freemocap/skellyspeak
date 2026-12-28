@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-english-2026-12-27
+language: swedish
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: If you plan to attend a course, its starting time is a useful missing detail. `Vilken
+      tid` asks at what time, with no word for at. The verb comes next and the subject after it, so
+      no extra word like English does is needed.
+    examples:
+      - text: Vilken tid börjar kursen i morgon?
+        meaning: “What time does the course start tomorrow?” `Vilken tid` asks the clock time. `Börjar`
+          means starts; `kursen` names the event and `i morgon` the day. The question words have
+          taken first place, so the verb stands before `kursen`.
+        note: >-
+          **Compare.** `Var är kursen?` asks where. `När börjar kursen?` asks when more broadly and
+          may be answered with a date. `Hur dags` is another everyday way to ask what time.
+
+
+          **Try it.** Ask what time the meeting starts with `mötet`. Answer: `Vilken tid börjar
+          mötet?`. Replace the event and keep the order.
+  - subskill_id: answering_information
+    explanation: After a question about a start time, a short time phrase can answer without repeating
+      the whole event. `Klockan`, literally the clock, stands in front of the hour and covers
+      English at. The earlier question supplies what starts and on which day.
+    examples:
+      - text: Klockan nio.
+        meaning: “At nine o’clock.” `Klockan` introduces the time and `nio` gives the hour. After `Vilken
+          tid börjar kursen?`, the listener understands that the course starts at nine.
+        note: >-
+          **Adapt it.** `Klockan tio` changes the answer to ten. Be careful with the half hour:
+          `halv tio` is half past nine, because Swedish counts towards the next hour.
+
+
+          **Try it.** Answer with half past eight, using `halv nio`. Answer: `Halv nio`. With
+          `halv`, `klockan` is often left out.
+  - subskill_id: checking_facts
+    explanation: If you remember a course starting at nine, you can ask someone to confirm that detail.
+      A statement followed by `eller hur`, literally or how, proposes the information and invites
+      agreement or correction.
+    examples:
+      - text: Kursen börjar klockan nio, eller hur?
+        meaning: “The course starts at nine, right?” `Kursen börjar klockan nio` states the expected time in
+          the order of a statement. `Eller hur?` asks the listener to confirm it or give another
+          time.
+        note: >-
+          **Compare.** `Vilken tid börjar kursen?` does not propose a time. `Nej, klockan tio`
+          corrects the guess directly. In relaxed speech, `va?` at the end does the same as `eller
+          hur?`.
+
+
+          **Try it.** Check that the meeting starts at ten. Answer: `Mötet börjar klockan tio, eller
+          hur?`. Put the proposed fact first and the tag last.
+  - subskill_id: useful_detail
+    explanation: Someone arriving at an unfamiliar building may need more than its address. Naming the
+      side of the entrance and a landmark next to it helps them choose the right way in. Two place
+      phrases can follow each other.
+    examples:
+      - text: Ingången är på baksidan, bredvid parkeringen.
+        meaning: “The entrance is at the back, next to the car park.” `Ingången` is the entrance. `På
+          baksidan` locates it at the back, and `bredvid parkeringen` gives a landmark. All three
+          nouns carry the word the as an ending, `-en` or `-n`.
+        note: >-
+          **Adapt it.** `Bredvid stationen` changes the landmark to the station. A longer answer is
+          useful when each added detail helps to find the entrance.
+
+
+          **Try it.** Say the entrance is opposite the station with `mittemot`. Answer: `Ingången är
+          mittemot stationen`. The place word goes before the landmark.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_inte_order2026
+    - isof_sv_en_ett2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

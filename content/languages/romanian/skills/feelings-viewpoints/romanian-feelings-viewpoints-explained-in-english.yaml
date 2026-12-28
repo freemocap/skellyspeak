@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: romanian-teaching-english-2026-12-27
+language: romanian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: You are thinking of a drawing course. `Vreau` says what you want, and `să` leads to
+      what you want to do. Both verbs have the ending for I, because the same person wants it and
+      does it. Wanting does not yet say that you have signed up.
+    examples:
+      - text: Vreau să fac un curs de desen.
+        meaning: “I want to take a drawing course.” `Vreau` is I want, from `a vrea`. `Să fac` is the I form
+          of `a face`, which is used for taking a course. In `un curs de desen` the small word `de`
+          joins the two nouns.
+        note: >-
+          **Compare.** `Aș vrea să fac un curs` is softer: I would like to. `M-am înscris la curs`
+          says that you have already signed up.
+
+
+          **Try it.** Say that you want to take a photography course with `fotografie`. Answer:
+          `Vreau să fac un curs de fotografie`. Only the last word changes.
+  - subskill_id: preferences
+    explanation: You can walk or take the bus, and one of the two suits you better. `Prefer` names the
+      choice, and `decât`, than, leads to the other one. Each activity stands after its own `să`.
+    examples:
+      - text: Prefer să merg pe jos decât să iau autobuzul.
+        meaning: “I’d rather walk than take the bus.” `Prefer` is I prefer. `Să merg pe jos` means go on
+          foot. `Decât să iau autobuzul` is than take the bus; `iau` is the I form of `a lua`.
+        note: >-
+          **Compare.** `Îmi place să merg pe jos` only says that you like walking. `Prefer
+          autobuzul` chooses the bus and names a thing instead of an activity.
+
+
+          **Try it.** Say that you prefer reading to watching television, with `a citi` and `a se
+          uita la televizor`. Answer: `Prefer să citesc decât să mă uit la televizor`. `Se` becomes
+          `mă` for I.
+  - subskill_id: emotions
+    explanation: "The work is finished, and it turned out well. Romanian often names a feeling with a
+      verb that has a small `mă` before it: `mă bucur`, I am glad. What you are glad about follows
+      after `că`."
+    examples:
+      - text: Mă bucur că a ieșit bine.
+        meaning: “I’m glad it turned out well.” `Mă bucur` is I am glad; `mă`, myself, belongs to the verb.
+          `Că` means that. `A ieșit bine`, word for word has come out well, says how the work ended.
+        note: >-
+          **Adapt it.** `Ne bucurăm că a ieșit bine` speaks for all of us: `mă` becomes `ne`. For
+          sadness a man says `sunt trist` and a woman `sunt tristă`.
+
+
+          **Try it.** Say that you are glad the workshop is open with `atelierul e deschis`. Answer:
+          `Mă bucur că atelierul e deschis`. A whole sentence follows `că`.
+  - subskill_id: opinions
+    explanation: When you talk about a price, you can make clear that the judgement is yours. `După
+      părerea mea` means in my opinion. In conversation `cred că`, I think that, often does the
+      same.
+    examples:
+      - text: După părerea mea, cursul acesta e prea scump.
+        meaning: "“In my opinion, this course is too expensive.” `Cursul acesta` is this course: the noun
+          keeps its ending `-ul`, and `acesta` follows it. `E` is short for `este`, is. `Prea scump`
+          judges the price: too expensive."
+        note: >-
+          **Compare.** `Cursul costă o sută de lei` only names a price. `Cred că e prea scump` gives
+          the same opinion more briefly.
+
+
+          **Try it.** Say that this workshop is too small with `atelierul acesta` and `mic`. Answer:
+          `După părerea mea, atelierul acesta e prea mic`. The opening stays the same.
+  - subskill_id: agreement_disagreement
+    explanation: Somebody recommends a way, and you see it differently. `Sunt de acord` means I agree,
+      and `nu` before it turns it round. A short reason makes the answer useful.
+    examples:
+      - text: "Nu sunt de acord: drumul e prea lung."
+        meaning: "“I don’t agree: the way is too long.” `Nu sunt de acord` rejects the view; `de acord`
+          never changes, whoever speaks. `Drumul` is the way, with the ending `-ul`, and `prea lung`
+          means too long."
+        note: >-
+          **Adapt it.** `Sunt de acord cu tine` agrees with the other person. `Înțeleg` only says
+          that you have understood.
+
+
+          **Try it.** Disagree because the way is too steep with `abrupt`. Answer: `Nu sunt de
+          acord: drumul e prea abrupt`. Only the reason changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Romanian teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_morphology2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

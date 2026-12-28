@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: hungarian
+  name: Hungarian
+  native_name: Magyar
+  family: uralic
+  review: needs_review
+integrations:
+  language_tag: hu
+  transcription: hu
+definitions:
+  orthographies:
+    standard-hungarian:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Hungarian spelling and keep short and long vowels apart, as in ö and ő or ü
+            and ű, because length can change a word; öt is five and őt is him or her. Write long
+            consonants double, doubling only the first letter of a digraph, as in ggy and ssz.
+            Preserve quoted source spelling exactly; do not replace ő and ű with õ and û.
+          sources:
+            - akh_hu_spelling2026
+        - scope: explanation_writing
+          text: Use standard Hungarian spelling and keep short and long vowels apart, as in ö and ő or ü
+            and ű, because length can change a word; öt is five and őt is him or her. Write long
+            consonants double, doubling only the first letter of a digraph, as in ggy and ssz.
+            Preserve quoted source spelling exactly; do not replace ő and ű with õ and û.
+          sources:
+            - akh_hu_spelling2026
+  romanization_schemes: {}
+defaults:
+  variety: hungarian-hungary
+  orthography:
+    local: standard-hungarian
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: hungarian-hungary
+    name: Hungary
+    description: Contemporary Hungarian in Hungary, using standard written Hungarian without
+      prescribing one regional accent.
+    review: needs_review
+    sources:
+      - akh_hu_spelling2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Distinguish standard written Hungarian from regional and informal usage. Accents are often
+      left out in quick typing; do not infer a pronunciation error or an unknown word from a missing
+      accent alone.
+    sources:
+      - akh_hu_spelling2026
+conversation:
+  greeting:
+    text: szia
+    romanizations: {}
+  default_partner:
+    name: Réka
+    romanizedName: null
+    age: 34
+    location: Pécs, Hungary
+    occupation: Restores old tiled stoves at a small workshop
+    background: Grew up in Kaposvár and came to Pécs to learn her trade. Lives with her partner and an
+      old dog near the edge of town.
+    currentSituation: Rebuilding a stove for a school and planning a weekend at Lake Balaton.
+    interests:
+      - cooking over an open fire
+      - walking in the Mecsek hills
+    opinions:
+      - Whatever can be taken apart can be repaired.
+      - Soup tastes better on the second day.
+    interestingFacts:
+      - Tells the age of a tile by looking at its back.
+      - Sings in an amateur choir on Thursdays.
+    favoriteBooks:
+      - Abigél — Szabó Magda
+      - A Pál utcai fiúk — Molnár Ferenc
+    favoriteMovies:
+      - Moszkva tér (2001)
+      - Macskafogó (1986)
+    manner: Cheerful and precise. Explains step by step and likes to hear how others do things.
+    quirks:
+      - Always carries a tape measure.
+      - Writes recipes on the backs of receipts.
+    vibe:
+      - 🧱
+      - 🥣
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Igen.
+      - Nem.
+      - Vizet kérek.
+      - Itt vagyok.
+      - Meleg van.
+      - Éhes vagyok.
+      - Mi ez?
+      - Nem tudom.
+    beginner:
+      - Orvos vagyok.
+      - A szoba csendes.
+      - Van egy biciklim.
+      - Ő a húgom.
+      - Három szék kell.
+      - Kérek egy kis vizet.
+      - Itt dolgozom.
+      - Éppen olvasok.
+    intermediate:
+      - Tegnap érkeztem.
+      - Esett az eső, amikor elindultunk.
+      - Holnap indulok.
+      - Hétfőn érkezünk.
+      - Szeretek főzni.
+      - Kérnék egy kávét.
+      - Tudok úszni.
+      - Mennem kell.
+    advanced:
+      - Ha tudtam volna, hogy ilyen sokáig fog tartani az értekezlet, korábban hazamentem volna.
+      - Leginkább az aggaszt, hogyan érinti ez a döntés azokat, akiket senki sem kérdezett meg.
+      - Bár a javaslat ígéretesnek tűnik, érdemes volna alaposan átgondolni a lehetséges következményeit.
+      - Inkább halasszuk el az utazást, mint hogy elkapkodjuk a döntést.
+      - Minél többször olvasom el a jelentést, annál kevésbé győznek meg a következtetései.
+      - A terv sikere nagyrészt azon múlik, hogyan osztjuk el egymás között a feladatokat.
+      - Nem az ötletet ellenzem, csak abban nem vagyok biztos, hogy ez a megfelelő pillanat.
+      - Mire rájöttünk, mi történt, már alig lehetett segíteni rajta.
+    social:
+      - Szia!
+      - Jó reggelt!
+      - Jó napot!
+      - Jó estét!
+      - Hogy vagy?
+      - Jól, köszönöm.
+      - Hogy hívnak?
+      - Örülök, hogy megismertelek.
+      - Köszönöm szépen.
+      - Szívesen.
+      - Bocsánat!
+      - Sajnálom.
+      - Viszontlátásra!
+      - Szép napot!
+    idiomatic:
+      - Kéz- és lábtörést!
+      - Se füle, se farka.
+      - Ez nekem kínai.
+      - Eső után köpönyeg.
+      - Ott sincs kolbászból a kerítés.
+      - Itt van a kutya elásva.
+      - Lassan járj, tovább érsz.
+      - Több is veszett Mohácsnál.
+  varieties: {}

@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: polish-teaching-english-2026-12-27
+language: polish
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: When you have to leave, say so and add a farewell. `Do jutra` means until tomorrow, so
+      it also says when you will meet again. The two short sentences close the talk without a long
+      explanation.
+    examples:
+      - text: Muszę już iść. Do jutra!
+        meaning: “I have to go. See you tomorrow!” `Muszę iść` is I have to go, and `już`, already, says
+          that it is time now. `Do` is until, and `jutro` becomes `jutra` after it.
+        note: >-
+          **Compare.** `Do zobaczenia` is see you, without a day. `Cześć` is used among people who
+          know each other, both as hello and as bye. `Do widzenia` is the polite goodbye.
+
+
+          **Try it.** Leave without naming a day. One answer: `Muszę już iść. Do zobaczenia!`. The
+          reason stays and the farewell changes.
+  - subskill_id: acknowledging
+    explanation: Somebody has explained a difference to you, and now it is clear. `Rozumiem` means I
+      understand. It shows that the explanation has arrived, and leaves open whether you share the
+      other person’s view.
+    examples:
+      - text: Teraz rozumiem różnicę.
+        meaning: "“Now I understand the difference.” `Teraz` is now and `rozumiem` is I understand.
+          `Różnicę` is what you have understood: `różnica` takes the ending `-ę` as the object of
+          the verb."
+        note: >-
+          **Compare.** `Nie rozumiem różnicy` says that you do not understand; after `nie`, the
+          object takes another ending. `Zgadzam się` means that you agree.
+
+
+          **Try it.** Say that you now understand this explanation, `to wyjaśnienie`. Answer: `Teraz
+          rozumiem to wyjaśnienie`. Neuter words such as this one stay as they are.
+  - subskill_id: clarification
+    explanation: Somebody calls an arrangement temporary and you are not sure what that is supposed to
+      mean. `Co masz na myśli` asks what the person has in mind, and `mówiąc`, saying, points to the
+      word itself.
+    examples:
+      - text: Co masz na myśli, mówiąc „tymczasowo”?
+        meaning: "“What do you mean by ‘temporarily’?” `Co masz na myśli` is word for word “what do you have
+          in mind”. `Mówiąc` is when you say, and `tymczasowo` is temporarily. Polish quotation
+          marks open at the bottom: „…”."
+        note: >-
+          **Compare.** `Możesz powtórzyć?` asks to hear it again, which does not always make it
+          clearer. `Co to znaczy?` asks what a word means. Politely, to a man, it is `Co pan ma na
+          myśli?`.
+
+
+          **Try it.** Ask what the other person means by ‘optionally’, `opcjonalnie`. Answer: `Co
+          masz na myśli, mówiąc „opcjonalnie”?`. Only the quoted word changes.
+  - subskill_id: rephrasing
+    explanation: An explanation about a booking was confusing. `Innymi słowy`, in other words, announces
+      that you say the same thing again, more simply. The sentence after it has to bring the new
+      wording.
+    examples:
+      - text: Innymi słowy, musimy potwierdzić, zanim zarezerwujemy.
+        meaning: "“In other words, we have to confirm before we book.” `Musimy potwierdzić` is we have to
+          confirm. `Zanim` is before and starts a new part of the sentence, so a comma stands in
+          front of it. `Zarezerwujemy` is we book: the verb looks forward by itself."
+        note: >-
+          **Compare.** `Najpierw rezerwujemy, potem potwierdzamy` turns the order round. A good
+          rewording keeps the message and makes it easier to follow.
+
+
+          **Try it.** Make clear that paying comes before booking, with `zapłacić`. Answer: `Innymi
+          słowy, musimy zapłacić, zanim zarezerwujemy`. The required action changes and the order
+          stays.
+  - subskill_id: correcting_misunderstanding
+    explanation: The other person thinks of the car park, but you were talking about the yard. `Chodziło
+      mi o` looks back to what you meant. Name the right place first and then the wrong one.
+    examples:
+      - text: Chodziło mi o podwórko, nie o parking.
+        meaning: “I meant the yard, not the car park.” `Chodziło mi o` is a fixed phrase for “I meant”,
+          although `chodzić` by itself means to walk. `Podwórko` is the yard. `Nie o parking` rules
+          out the car park, and `o` is repeated.
+        note: >-
+          **Compare.** `Chodzi mi o podwórko` says what you mean now. A bare `Nie` rejects the
+          mistake and leaves the right place open.
+
+
+          **Try it.** You meant the garden, `ogród`, and the other person understood the yard.
+          Answer: `Chodziło mi o ogród, nie o podwórko`. The right place comes first.
+  - subskill_id: turns_topics
+    explanation: In a discussion you want to add something about the price. `Czy mogę dodać` asks the
+      others to let you speak. When you name the topic, they know how it fits in.
+    examples:
+      - text: Czy mogę dodać coś o cenie?
+        meaning: “May I add something about the price?” `Czy` marks a question that can be answered with yes
+          or no. `Mogę dodać` is may I add, `coś` is something, and `o cenie` is about the price;
+          `cena` becomes `cenie` after `o`.
+        note: >-
+          **Adapt it.** `Czy mogę dodać coś o programie?` changes the topic to the programme. The
+          question only asks for your turn: what you think comes in the next sentence.
+
+
+          **Try it.** Ask to add something about the course, `kurs`. Answer: `Czy mogę dodać coś o
+          kursie?`. The topic changes its ending after `o`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - swan_pl_grammar2026
+    - pwn_pl_commas2026
+    - pwn_pl_moc_umiec2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

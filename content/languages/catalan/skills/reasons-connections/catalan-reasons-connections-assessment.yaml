@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: catalan-skills-2026-12-27
+language: catalan
+skill_id: reasons_connections
+guidance: "Assess reasons, results, conditions, contrast and support for a claim. Agafo l’autobús
+  perquè plou gives a reason; perquè copied from a list gives none. Per què in two words asks why
+  and states no reason. Com que plou, agafo l’autobús puts the reason first. El pont està tancat,
+  així que canviem de camí gives a consequence and not just what comes next. Si demà plou, ajornem
+  la passejada sets an open condition with the present after si; a future form there, si demà
+  plourà, is not standard, but the condition stays clear. El camí és més curt, però és molt costerut
+  contrasts two facts. Aquest taller és de confiança: sempre acaben la feina a temps supports a
+  judgement with experience and does not prove it beyond doubt. After Per què agafes l’autobús?,
+  Plou can give the reason in context. Doncs opens an answer or a conclusion and does not mean
+  because. Distinguish si as whether in no sé si from si as if. A connector between unrelated
+  statements is not a successful connection."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - uoc_ca_conjunctions2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

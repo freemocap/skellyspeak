@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: romanian-skills-2026-12-27
+language: romanian
+skill_id: time_events
+guidance: Evaluate present and habitual events, past and future reference, duration or frequency,
+  order, and the phase of an event. Acum aranjez uneltele presents something going on; Romanian has
+  no separate progressive form, so do not look for one. Ieri am cumpărat două pensule reports a past
+  event with a short form of a avea and a second word. Ieri am cumpăra, with an infinitive, fails as
+  that past when nothing else shows it. Accept the imperfect where it fits, as in ploua când am
+  plecat. The simple perfect, as in cumpărai, is heard in Oltenia and read in books and is no error.
+  Mâine cursul începe la nouă refers to the future without a future form; o să, voi and am să are
+  all correct futures. Lucrez aici de șase luni measures something that continues, and vinerea marks
+  repetition. Întâi … apoi orders actions and states no cause. Am terminat de vopsit marks
+  completion, m-am oprit din vopsit only an interruption. After Când ai sunat?, Aseară refers to a
+  past event in context. A description with e alone need not show time.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - dexonline_ro_morphology2026
+    - dexonline_ro_sa2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

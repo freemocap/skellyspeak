@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: catalan-teaching-english-2026-12-27
+language: catalan
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: You are thinking of a drawing course. `Vull` says what you want, and the activity
+      follows in the infinitive, because the same person wants it and does it. Wanting does not yet
+      say that you have signed up.
+    examples:
+      - text: Vull fer un curs de dibuix.
+        meaning: “I want to take a drawing course.” `Vull` is I want, from `voler`. `Fer` means do or make
+          and is also used for taking a course. In `un curs de dibuix` the small word `de` joins the
+          two nouns.
+        note: >-
+          **Compare.** `M’agradaria fer un curs` is softer: I would like to. `M’he apuntat al curs`
+          says that you have already signed up.
+
+
+          **Try it.** Say that you want to take a photography course with `fotografia`. Answer:
+          `Vull fer un curs de fotografia`. Only the last word changes.
+  - subskill_id: preferences
+    explanation: "You can walk or take the bus, and one of the two suits you better. Catalan has a way
+      of its own to say so: `m’estimo més`, word for word I love more for myself. `Que`, than, leads
+      to the other choice."
+    examples:
+      - text: M’estimo més caminar que agafar l’autobús.
+        meaning: “I’d rather walk than take the bus.” `M’estimo més` is I prefer. `Caminar` is walk, and
+          `agafar l’autobús` is take the bus. Both activities stand in the infinitive.
+        note: >-
+          **Compare.** `Prefereixo caminar` says the same with a word that is closer to English.
+          `M’agrada caminar` only says that you like walking.
+
+
+          **Try it.** Say that you prefer reading to watching television, with `llegir` and `mirar
+          la tele`. Answer: `M’estimo més llegir que mirar la tele`. The frame stays.
+  - subskill_id: emotions
+    explanation: "The work is finished, and it turned out well. `Estar` with a word for the feeling says
+      how you are at the moment. That word follows the person who speaks: a man says `content`, and
+      a woman says `contenta`."
+    examples:
+      - text: Estic molt content del resultat.
+        meaning: “I’m very happy with the result.” `Estic` is I am, for the moment. `Molt` means very.
+          `Content` is pleased, said by a man. `Del` joins `de` and `el`, and `resultat` is the
+          result.
+        note: >-
+          **Adapt it.** `Estem molt contents del resultat` speaks for several people. For sadness a
+          man says `estic trist` and a woman `estic trista`.
+
+
+          **Try it.** Say as a woman that you are very happy with the course, `el curs`. Answer:
+          `Estic molt contenta del curs`. The ending and the thing change.
+  - subskill_id: opinions
+    explanation: When you talk about a price, you can make clear that the judgement is yours. `Trobo
+      que`, word for word I find that, is what people say every day. A whole sentence with your
+      opinion follows it.
+    examples:
+      - text: Trobo que aquest curs és massa car.
+        meaning: “I think this course is too expensive.” `Trobo` is I find. `Que`, that, always has to be
+          said. `Aquest curs` is this course, and `és` is is. `Massa car` means too expensive;
+          `massa` stays the same for everything.
+        note: >-
+          **Compare.** `El curs costa cent euros` only names a price. `Crec que` and the more formal
+          `al meu entendre` also lead to an opinion.
+
+
+          **Try it.** Say that this workshop is too small with `aquest taller` and `petit`. Answer:
+          `Trobo que aquest taller és massa petit`. The opening stays the same.
+  - subskill_id: agreement_disagreement
+    explanation: "Somebody recommends a way, and you see it differently. `Hi estic d’acord` means I
+      agree with that: the small word `hi` stands for what has just been said. `No` before it turns
+      it round. A short reason makes the answer useful."
+    examples:
+      - text: "No hi estic d’acord: el camí és massa llarg."
+        meaning: "“I don’t agree: the way is too long.” `No hi estic d’acord` rejects the view; `d’acord`
+          never changes, whoever speaks. `El camí` is the way, and `massa llarg` means too long."
+        note: >-
+          **Adapt it.** `Estic d’acord amb tu` agrees with the other person. It needs no `hi`,
+          because `amb tu` already says with whom. `T’entenc` only says that you have understood.
+
+
+          **Try it.** Disagree because the way is too steep with `costerut`. Answer: `No hi estic
+          d’acord: el camí és massa costerut`. Only the reason changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Catalan teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - uoc_ca_pronouns2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

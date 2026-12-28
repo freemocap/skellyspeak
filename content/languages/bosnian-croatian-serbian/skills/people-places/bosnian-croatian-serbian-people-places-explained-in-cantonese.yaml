@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹朋友時，`ovo je` 指住嗰個人，後面講關係。`prijateljica` 係女性朋友，`moja` 配合佢。名放最後。
+    examples:
+      - text: Ovo je moja prijateljica Ana.
+        meaning: 意思係「呢位係我朋友 Ana」。`Ovo je` 係呢位係，`moja` 係我嘅，`prijateljica` 係講女性嘅字。兩個字都以 `-a` 收尾。
+        note: >-
+          **改一改。** `Ovo je moj prijatelj Ivan` 介紹男性朋友。嗌佢嗰陣，個名要改詞尾：`Ivane!`。`Ana` 呢類名就唔使變。
+
+
+          **試吓。** 介紹朋友 Maja。答案：`Ovo je moja prijateljica Maja`。只係換名。
+  - subskill_id: qualities_states
+    explanation: 走之前，你睇吓啲窗開住未。形容詞跟喺 `su`（複數嘅「係」）後面，要配合所講嘅嘢。一隻窗、幾隻窗同郵局各有自己嘅形式。
+    examples:
+      - text: Prozori su otvoreni.
+        meaning: 意思係「啲窗開住」。`Prozori` 係 `prozor` 嘅複數，`su` 係複數嘅係，`otvoreni` 係開住。詞尾 `-i` 表示幾樣陽性嘅嘢。
+        note: >-
+          **改一改。** `Prozor je otvoren` 講一隻窗。`Prozori su zatvoreni` 係閂咗。解「門」嘅 `vrata` 永遠係複數：`Vrata su
+          otvorena`。
+
+
+          **試吓。** 用 `pošta` 講郵局開住。答案：`Pošta je otvorena`。一樣陰性嘅嘢用 `je` 同詞尾 `-a`。
+  - subskill_id: location_movement
+    explanation: 有人搵緊郵局。講一個大而易搵嘅地方，再話郵局喺佢隔籬。`pored` 係隔籬，後面嘅地方要改詞尾。
+    examples:
+      - text: Pošta je pored stanice.
+        meaning: 意思係「郵局喺車站隔籬」。`Pošta` 係郵局，`je` 講佢喺邊。`Stanice` 係 `stanica`（車站）嘅變化形式：`pored` 後面，`-a` 變成 `-e`。
+        note: >-
+          **比較。** `Idem na stanicu` 係你去緊車站，`Na stanici sam` 係你已經喺車站。靠詞尾分開兩個意思。
+
+
+          **試吓。** 將郵局放喺博物館 `muzej` 隔籬。答案：`Pošta je pored muzeja`。`muzej` 呢類陽性詞加 `-a`。
+  - subskill_id: possession_relations
+    explanation: 你想借電鑽，又知道邊個有。`ima` 係有。有嘅嘢係句子嘅賓語，`-a` 收尾嘅詞喺度變成 `-u`。
+    examples:
+      - text: Moja sestra ima bušilicu.
+        meaning: 意思係「我姊妹有電鑽」。`Moja sestra` 係我姊妹，`ima` 係有。`Bušilicu` 來自 `bušilica`（電鑽）。
+        note: >-
+          **比較。** `Moja sestra nema bušilicu` 係話佢冇：`nema`（冇）係一個字。`To je bušilica moje sestre`
+          講電鑽係邊個嘅。
+
+
+          **試吓。** 用 `moj brat` 講你兄弟有電鑽。答案：`Moj brat ima bušilicu`。換主人，其他唔變。
+  - subskill_id: quantity_comparison
+    explanation: 你數櫈，再比較重量。二、三、四後面用一個形式，由五開始用另一個。`od` 引出同乜嘢比較。
+    examples:
+      - text: Imamo četiri stolice. Ova stolica je lakša od ostalih.
+        meaning: 意思係「我哋有四張櫈。呢張櫈比其他輕」。`Imamo četiri stolice` 講數量。`Lakša` 係輕啲，`od ostalih` 係比其他。
+        note: >-
+          **改一改。** `Imamo pet stolica` 係五張櫈。睇落同一張櫈嘅字一樣，靠數字分辨。`Lakša nego ostale` 同 `lakša od
+          ostalih` 意思一樣。
+
+
+          **試吓。** 用 `teža` 講呢張櫈比其他重。答案：`Ova stolica je teža od ostalih`。只係換特徵。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - gramatika_hr_word_order2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**喺克羅地亞。** 女同事係 `kolegica`。藥房係 `ljekarna`，舖頭係 `trgovina` 或者 `dućan`，火車站係 `kolodvor`。"
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**喺塞爾維亞。** 女同事係 `koleginica`。藥房係 `apoteka`，舖頭係 `prodavnica` 或者 `radnja`，火車站係 `železnička
+      stanica`。"
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**喺波斯尼亞和黑塞哥維那。** 女同事係 `kolegica`。藥房係 `apoteka`，舖頭係 `prodavnica` 或者 `radnja`，火車站係 `željeznička
+      stanica`。"
+    provenance: *a1

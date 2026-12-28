@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-skills-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: time_events
+guidance: "Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Upravo sređujem alat presents an activity in progress; the same present
+  also covers habits, so use the adverb and the context. U petak sam kupila četiri olovke reports a
+  finished event. Men say kupio and women kupila: do not mark either as wrong unless the exchange
+  shows who speaks. U petak kupiti is unsuccessful alone as a past. Kupovala sam describes the
+  activity or a repetition and is not an error by itself; judge whether the aspect fits the meaning.
+  Sutra ću kupiti boje refers to the future; kupit ću, kupiću and the colloquial ću da kupim do so
+  too, and only their spelling and standing differ. Sutra radionica počinje u devet schedules with a
+  present form. Radim tu već godinu dana measures a situation that goes on; radila sam tu godinu
+  dana can be over. Svaki petak and petkom mark recurrence. Prvo and onda order actions without
+  claiming a cause. Završila sam crtež marks completion; prestala sam crtati only says that it
+  stopped. After Kad si zvao?, Sinoć completes earlier reference contextually."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - gramatika_hr_aspect2026
+    - gramatika_hr_future2026
+    - pismenica_sr_da_present2026
+    - izj_bs_standards2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: Jučer, tjedan and mjesec are the local words. Kupit ću, in two words, is the standard
+      spelling, and kupiću is a matter of spelling that leaves the future clear.
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: Juče, nedelja or sedmica and mesec are the local words; nedelja is also Sunday, so read the
+      context. Kupiću, in one word, is the standard spelling. Ću da kupim is colloquial and leaves
+      the future clear.
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: Jučer, sedmica and mjesec are the local words. Kupit ću, in two words, is the standard
+      spelling, and kupiću leaves the future clear.
+    provenance: *a1

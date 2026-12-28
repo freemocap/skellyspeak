@@ -33,11 +33,11 @@ function readRegions(): WorldRegions {
 /** The phrasebook as Rust hands it over, with everything that was left out filled in. */
 function readPhrasebook(): Phrasebook {
   type Lines = Record<string, Pick<PhrasebookLine, 'text'> & Partial<PhrasebookLine>>
-  type Said = { notes?: string[]; lines?: Lines; goods?: Lines; things?: Lines; openers?: Lines }
+  type Said = { notes?: string[]; lines?: Lines; goods?: Lines; asked?: Lines; things?: Lines; openers?: Lines }
   const raw = parse(phrasebookSource) as Omit<Phrasebook, 'languages'> & { languages: Record<string, Said & Pick<PhrasebookLanguage, 'review'> & Partial<Pick<PhrasebookLanguage, 'address'>> & { varieties?: Record<string, Said> }> }
   const each = <T, U>(record: Record<string, T> = {}, turn: (value: T) => U) => Object.fromEntries(Object.entries(record).map(([id, value]) => [id, turn(value)]))
   const line = (said: Lines[string]): PhrasebookLine => ({ romanized: null, ...said })
-  const whole = ({ notes = [], lines, goods, things, openers }: Said): PhrasebookVariety => ({ notes, lines: each(lines, line), goods: each(goods, line), things: each(things, line), openers: each(openers, line) })
+  const whole = ({ notes = [], lines, goods, asked, things, openers }: Said): PhrasebookVariety => ({ notes, lines: each(lines, line), goods: each(goods, line), asked: each(asked, line), things: each(things, line), openers: each(openers, line) })
   return { ...raw, languages: each(raw.languages, ({ review, address = null, varieties, ...said }) => ({ review, address, ...whole(said), varieties: each(varieties, whole) })) }
 }
 

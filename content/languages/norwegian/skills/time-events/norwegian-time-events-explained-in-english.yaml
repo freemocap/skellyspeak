@@ -1,0 +1,130 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: norwegian-teaching-english-2026-12-27
+language: norwegian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: During a workshop, someone may ask what you are doing right now. The plain present is
+      usually enough in Norwegian. `Holde på å` with a verb stresses that you are in the middle of
+      it.
+    examples:
+      - text: Jeg holder på å rydde bort verktøyet.
+        meaning: “I am putting away the tools.” `Jeg holder på å` says that the activity is under way.
+          `Rydde bort` means clear away. `Verktøyet` is the tools; it is a singular word for the
+          whole set.
+        note: >-
+          **Compare.** `Jeg rydder bort verktøyet hver kveld` describes a routine. `Jeg sitter og
+          leser`, I sit and read, is another everyday way to show that something is going on.
+
+
+          **Try it.** Say we are putting away the tools. Answer: `Vi holder på å rydde bort
+          verktøyet`. Only the person changes, because a Norwegian verb has one form for everybody.
+  - subskill_id: past_events
+    explanation: After shopping for a painting class, you can report a completed purchase. With a
+      finished time such as yesterday, Norwegian uses the simple past. It has one form for every
+      person.
+    examples:
+      - text: I går kjøpte jeg to pensler.
+        meaning: “Yesterday I bought two paintbrushes.” `I går` places the purchase yesterday and stands
+          first, so the verb comes before `jeg`. `Kjøpte` is the past of `kjøpe`, buy, and `to
+          pensler` are the things bought.
+        note: >-
+          **Compare.** `Jeg har kjøpt to pensler` leaves the time open and looks at the result: now
+          you have them. The simple past belongs to a time that is over.
+
+
+          **Try it.** Say you bought one paintbrush yesterday with `en pensel`. Answer: `I går
+          kjøpte jeg en pensel`. Keep `kjøpte` and change the object.
+  - subskill_id: future_events
+    explanation: A timetable can tell you about an event that is still ahead. Norwegian uses the present
+      tense when a time word makes the future clear. If that time word comes first, the verb follows
+      it directly.
+    examples:
+      - text: I morgen begynner kurset klokka ni.
+        meaning: “Tomorrow the course starts at nine.” `I morgen` sets the day. `Begynner` is an ordinary
+          present form, `kurset` names the event, and `klokka ni` gives the time.
+        note: >-
+          **Compare.** `Jeg skal kjøpe en pensel` uses `skal` for something you have decided to do.
+          `Det kommer til å regne` uses `kommer til å` for something nobody decides.
+
+
+          **Try it.** Say tomorrow’s course starts at ten. Answer: `I morgen begynner kurset klokka
+          ti`. The time changes; the present tense can stay.
+  - subskill_id: duration_frequency
+    explanation: When someone asks how long you have worked somewhere, you can measure a situation that
+      started earlier and continues now. Norwegian does this like English, with `har` and a past
+      form. `I` introduces the length of time.
+    examples:
+      - text: Jeg har jobbet her i seks måneder.
+        meaning: “I have been working here for six months.” `Jeg har jobbet` is I have worked; there is no
+          separate form for have been working. `Her` means here, and `i seks måneder` measures the
+          time up to now.
+        note: >-
+          **Compare.** `Jeg jobbet her i seks måneder` describes six months that are over. `Jeg
+          jobber her hver fredag` gives a frequency: every Friday.
+
+
+          **Try it.** Say you still work here and started two months ago. Answer: `Jeg har jobbet
+          her i to måneder`. Keep `har jobbet` and `i`.
+  - subskill_id: event_sequence
+    explanation: Preparing a meal involves actions in a useful order. `Først` introduces the earlier
+      step and `så` the next one. Both words take first place in their clause, so the verb comes
+      before `vi` each time.
+    examples:
+      - text: Først tørker vi av bordet, så dekker vi på.
+        meaning: “First we wipe the table, then we set it.” `Tørke av` means wipe, and `dekke på`, literally
+          cover on, means set the table. In both, `vi` stands between the verb and its small word.
+        note: >-
+          **Compare.** The order tells two uses of `så` apart: `så dekker vi på` is the next step,
+          and `så vi dekker på` would be a consequence. `Etterpå` also marks what comes afterwards.
+
+
+          **Try it.** After wiping the table, make coffee with `koker vi kaffe`. Answer: `Først
+          tørker vi av bordet, så koker vi kaffe`. Replace only the second step.
+  - subskill_id: event_phase
+    explanation: When checking how a painting job is going, finished and still underway are different
+      answers. `Ferdig med å` says that a task is over. `Fortsatt` with `holde på å` says that it
+      continues.
+    examples:
+      - text: Jeg er ferdig med å male døra.
+        meaning: “I have finished painting the door.” `Jeg er ferdig` means I am done. `Med å male` names
+          the finished activity, and `døra` is what was painted.
+        note: >-
+          **Compare.** `Jeg har sluttet å male` says that you have stopped, which does not promise
+          that the door is finished. Completion is the point of `ferdig`.
+
+
+          **Try it.** Say you have finished painting the window with `vinduet`. Answer: `Jeg er
+          ferdig med å male vinduet`. Keep `ferdig med å` and change the object.
+      - text: Jeg holder fortsatt på å male døra.
+        meaning: “I am still painting the door.” `Fortsatt` means still and stands right after the verb
+          `holder`. `På å male` completes the expression for work in progress, so this does not
+          report a finished door.
+        note: >-
+          **Adapt it.** `Vi holder fortsatt på å male` changes the workers to we. `Døra er nesten
+          ferdig` says that the door is almost finished.
+
+
+          **Try it.** Say she is still painting the door. Answer: `Hun holder fortsatt på å male
+          døra`. Only the person changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Norwegian teaching with original examples and practice, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_future2026
+    - ntnu_no_perfect_adjectives2026
+    - ntnu_no_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: norwegian-skills-2026-12-27
+language: norwegian
+skill_id: time_events
+guidance: Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Jeg holder på å rydde bort verktøyet presents an activity in progress; a
+  suitable simple present also works, and so does jeg sitter og leser. I går kjøpte jeg to pensler
+  reports a past event with the simple past. I går jeg kjøpe, intended as that ordinary past, is
+  unsuccessful alone, while i går jeg kjøpte has only the wrong order and still reports the event.
+  Accept the simple past and har with a past form according to context rather than prescribing one
+  form. I morgen begynner kurset klokka ni expresses future scheduling without requiring skal or
+  kommer til å. Jeg har jobbet her i seks måneder measures a situation continuing now; hver fredag
+  marks recurrence. Først tørker vi av bordet, så dekker vi på orders actions, without asserting
+  causation. Jeg er ferdig med å male døra marks completion; slutte can instead mean interruption.
+  After Når ringte du?, I går kveld completes earlier-event reference contextually. A property
+  statement with er alone need not establish temporal meaning. Kunne used to soften a current
+  request is not past-event evidence.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Norwegian, with original examples, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_future2026
+    - ntnu_no_perfect_adjectives2026
+    - ntnu_no_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

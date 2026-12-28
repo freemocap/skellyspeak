@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+language: bosnian-croatian-serbian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: "You have seen a drawing workshop and would like to join. `Želim` says what you want.
+      What you want to do follows in the dictionary form, and so does the next verb after it. It is
+      a wish: nobody knows yet whether you have begun."
+    examples:
+      - text: Želim naučiti crtati.
+        meaning: “I want to learn to draw.” `Želim` is I want, `naučiti` is to learn, and `crtati` is to
+          draw. The ending `-im` says that it is I, so `ja` is not needed.
+        note: >-
+          **Compare.** `Učim crtati` says that you have already started learning. `Želim nove boje`
+          names a thing in place of an activity.
+
+
+          **Try it.** Say that you want to learn to swim, `plivati`. Answer: `Želim naučiti
+          plivati`. Only the skill changes.
+  - subskill_id: preferences
+    explanation: There are two ways to get somewhere, and you like one better. `Radije`, rather, marks
+      your choice, and `nego`, than, introduces the other possibility. The verb does not have to be
+      said twice.
+    examples:
+      - text: Radije idem autobusom nego autom.
+        meaning: "“I’d rather go by bus than by car.” `Radije` is rather and `idem` is I go. `Autobusom` and
+          `autom` are by bus and by car: the ending `-om` does the work of “by”."
+        note: >-
+          **Compare.** `Volim autobuse` says that you like buses, without a second option. `Više
+          volim čaj nego sok` compares two things: I like tea more than juice.
+
+
+          **Try it.** You would rather go by boat, `brodom`, than by bus. Answer: `Radije idem
+          brodom nego autobusom`. The frame stays and the choice changes.
+  - subskill_id: emotions
+    explanation: You have finished a project and are happy with how it turned out. `Drago mi je` says
+      that it pleases you. `Zbog` introduces the reason. The phrase is the same for men and women.
+    examples:
+      - text: Drago mi je zbog rezultata.
+        meaning: “I’m glad about the result.” `Drago` is glad, and `mi je` says that it is so for me. `Zbog
+          rezultata` is because of the result; `rezultat` becomes `rezultata` after `zbog`.
+        note: >-
+          **Compare.** `Zadovoljna sam rezultatom` is a woman who is satisfied with the result; a
+          man says `Zadovoljan sam`. `Žao mi je` says that you are sorry.
+
+
+          **Try it.** Say that we are glad about the result. Answer: `Drago nam je zbog rezultata`.
+          Only `mi`, to me, becomes `nam`, to us.
+  - subskill_id: opinions
+    explanation: When you talk about what a workshop costs, you can make clear that the judgment is
+      yours. `Mislim da`, I think that, opens the sentence. The small part `pre-` in front of a
+      quality means too, so you need no extra word.
+    examples:
+      - text: Mislim da je ova radionica preskupa.
+        meaning: “I think this workshop is too expensive.” `Mislim da` is I think that, `ova radionica` is
+          this workshop, and `preskupa` is too expensive, from `skupa`, expensive. The short word
+          `je` follows right after `da`.
+        note: >-
+          **Compare.** `Radionica traje dva sata` reports how long it takes and judges nothing. `Po
+          mom mišljenju` is another way to say in my opinion.
+
+
+          **Try it.** Say that you think this car is too expensive, with `ovaj auto`. Answer:
+          `Mislim da je ovaj auto preskup`. The car is masculine, so the `-a` drops off.
+  - subskill_id: agreement_disagreement
+    explanation: Somebody recommends a route and you see it differently. `Slažem se` means I agree, and
+      `ne` in front of it turns it round. A short reason after it helps the other person understand
+      you.
+    examples:
+      - text: "Ne slažem se: ova ruta je preduga."
+        meaning: "“I don’t agree: this route is too long.” `Ne slažem se` says that you disagree; the small
+          word `se` belongs to the verb. `Ova ruta` is this route, and `preduga` is too long. It
+          ends in `-a` because `ruta` is feminine."
+        note: >-
+          **Compare.** `Slažem se s tobom` says that you agree with the other person. `Jasno mi je`
+          only says that it is clear to you, which is less than agreeing.
+
+
+          **Try it.** Disagree because the route is too steep, `prestrma`. Answer: `Ne slažem se:
+          ova ruta je prestrma`. The reason changes and keeps its feminine ending.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - pismenica_sr_da_present2026
+    - izj_bs_standards2026
+    - gramatika_hr_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bosnian-croatian-serbian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bosnian-croatian-serbian-croatia:
+    disposition: supplement
+    text: "**In Croatia.** “I would like” is `htio bih` when a man speaks and `htjela bih` when a woman
+      does. Coffee is `kava`: `Više volim čaj nego kavu`. Music is `glazba`."
+    provenance: *a1
+  bosnian-croatian-serbian-serbia:
+    disposition: supplement
+    text: "**In Serbia.** The dictionary form after `želim` is correct, but people mostly say `Želim da
+      naučim da crtam`. “I would like” is `hteo bih` when a man speaks and `htela bih` when a woman
+      does. Coffee is `kafa`, and music is `muzika`."
+    provenance: *a1
+  bosnian-croatian-serbian-bosnia:
+    disposition: supplement
+    text: "**In Bosnia and Herzegovina.** “I would like” is `htio bih` when a man speaks and `htjela
+      bih` when a woman does. Coffee is `kafa` or `kahva`, and music is `muzika`."
+    provenance: *a1

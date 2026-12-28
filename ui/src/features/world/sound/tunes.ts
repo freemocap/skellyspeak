@@ -2,6 +2,7 @@ import { kmTo, type At } from '../../../domain/world/land'
 import type { WorldRegion } from '../../../generated/contracts'
 import type { Tune } from '../../../platform/audio/world/tune'
 import { TUNES_ABROAD } from './tunes-abroad'
+import { TUNES_FARTHER } from './tunes-farther'
 
 /** Music for the villages, written for this app in the manner of music from there. Bars are
  * written in steps; see `platform/audio/world/tune.ts`. Each still needs a listener from
@@ -105,7 +106,7 @@ export const TUNES: Readonly<Record<string, Tune>> = {
   'andalusia-coast': COAST,
   'levant-hills': HILLS,
   'maghreb-oasis': OASIS,
-  ...TUNES_ABROAD,
+  ...TUNES_ABROAD, ...TUNES_FARTHER,
   map: MAP,
 }
 

@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-cantonese-2026-12-27
+language: swedish
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，請人閂窗就係一個清楚嘅行動。`kan du` 開頭嘅問句係日常請求。瑞典文冇一個專門解「唔該」嘅字，喺句尾加 `tack`（多謝）就係呢個作用。
+    examples:
+      - text: Kan du stänga fönstret, tack?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Kan du` 對一個人講；喺瑞典差唔多對邊個都用 `du`。`Stänga` 係閂，直接跟住，唔使加 `att`。`Fönstret`
+          係隻窗：字尾 `-et` 即係英文嘅 the。
+        note: |-
+          **比較。** `Skulle du kunna stänga fönstret?` 婉轉啲。`Stäng fönstret!` 係命令，前面加 `snälla` 就似求人。
+
+          **試吓。** 用 `öppna` 同 `dörren` 請人開門。答案：`Kan du öppna dörren, tack?`。換動作同物件。
+  - subskill_id: offers_invitations
+    explanation: 邀請就係畀機會人參加活動。`vill du` 問對方想唔想，`följa med` 係一齊去。對方可以話好或者唔好。
+    examples:
+      - text: Vill du följa med till verkstaden?
+        meaning: 意思係「你想唔想一齊去工作坊？」`Vill du` 係你想唔想。`Följa med` 係動詞加一個屬於佢嘅細字：`med` 解同，後面唔使講同邊個。`Till
+          verkstaden` 講目的地。
+        note: |-
+          **比較。** `Ska du med?` 係短啲嘅講法，好常用。`Du måste följa med` 係要求，唔係邀請。
+
+          **試吓。** 用 `parken` 邀請人一齊去公園。答案：`Vill du följa med till parken?`。換目的地，保留 `följa med`。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息可以係下一步。`ska vi` 問大家一齊做唔做一件事。動詞行先，所以係問句，邊個都可以答。
+    examples:
+      - text: Ska vi ta en paus i trädgården?
+        meaning: 意思係「我哋去花園抖一抖，好冇？」`Ska vi` 包括講嘢嗰個人。`Ta en paus` 係休息一陣，`i trädgården` 講地方：`trädgård` 加字尾
+          `-en`，就係嗰個花園。
+        note: |-
+          **比較。** `Vi måste ta en paus` 話一定要休息。`Vi kan ta en paus` 講可以休息，`ska vi` 就係問大家同唔同意。
+
+          **試吓。** 用 `fika` 提議飲咖啡；呢個動詞解一齊飲咖啡食甜嘢。答案：`Ska vi fika?`。唔使再加其他字。
+  - subskill_id: commitments
+    explanation: 大家分配用品嗰陣，講自己會帶乜，就係承擔一件事。瑞典文可以用現在式講。同一句說話喺其他情境，可能只係講習慣。
+    examples:
+      - text: Jag tar med penslar till alla.
+        meaning: 意思係「我會帶畫筆畀大家」。`Ta med` 係帶埋去，`med` 緊跟住動詞。`Penslar` 係 `pensel` 嘅複數，`till alla` 講畀邊個。
+        note: |-
+          **比較。** `Jag tar med penslar varje vecka` 講習慣。`Jag lovar att ta med penslar` 就明確咁承諾。
+
+          **試吓。** 用 `färger` 承擔帶顏料。答案：`Jag tar med färger till alla`。換用品；靠情境，呢句仍然係承諾。
+  - subskill_id: accepting_declining
+    explanation: 人哋邀請你去工作坊，需要清楚嘅答覆。先多謝，再講嗰日唔得，就係有禮貌咁拒絕。瑞典文將 `inte` 擺喺動詞後面。
+    examples:
+      - text: Tack, men jag kan inte i morgon.
+        meaning: 意思係「多謝，不過聽日我唔得」。`Tack` 回應邀請，`men` 引出拒絕。`Jag kan inte` 係我唔得，做唔到乜就唔使講。`I morgon` 係聽日。
+        note: |-
+          **比較。** `Ja, gärna!` 係樂意接受。`Jag vill inte` 係唔想，語氣硬過做唔到。
+
+          **試吓。** 用 `på fredag` 講星期五唔得。答案：`Tack, men jag kan inte på fredag`。星期幾前面用 `på`。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提議星期六就有出路。有用嘅商量會講出問題，再提出具體嘅改動。`kan vi` 開頭嘅問句，留返空間畀大家決定。
+    examples:
+      - text: Jag kan inte på fredag. Kan vi flytta mötet till lördag?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將個會改去星期六？」`På fredag` 講邊日唔得。`Flytta` 係搬，即係改期，`mötet` 係個會，`till lördag`
+          講新日子。
+        note: >-
+          **比較。** `Mötet är på lördag` 係宣布日子，唔係提議。淨係講 `Jag kan inte`，就冇提出其他選擇。
+
+
+          **試吓。** 星期五唔得，用 `söndag` 提議星期日。答案：`Jag kan inte på fredag. Kan vi flytta mötet till
+          söndag?`。淨係換提議嘅日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching in Cantonese with original examples and practice, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - isof_sv_kommer_att2026
+    - isof_sv_inte_order2026
+    - isof_sv_du_ni2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-cantonese-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

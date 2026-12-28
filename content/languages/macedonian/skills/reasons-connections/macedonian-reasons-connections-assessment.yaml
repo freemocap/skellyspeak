@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: macedonian-skills-2026-12-27
+language: macedonian
+skill_id: reasons_connections
+guidance: Assess reasons, consequences, contingencies, contrast and grounds for a claim. Одам со
+  автобус затоа што врне states a reason, and затоа што alone copied from a list states none. Затоа
+  without што points to a result, so одам со автобус затоа врне is unsuccessful as a reason. Мостот
+  е затворен, затоа одиме по друг пат presents a consequence, where потоа would only give the order.
+  Па can also introduce a result. Ако утре врне, ќе ја одложиме прошетката sets an open condition
+  with a present verb after ако and ќе in the result. Патеката е кратка, но стрмна opposes two
+  properties. Работилницата е доверлива, секогаш завршуваат на време links a judgment to experience
+  and proves nothing beyond it. After Зошто одиш со автобус?, Врне gives the reason without a
+  connector. Дали and ако differ, whether and if. A connector between unrelated statements is no
+  logical connection.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

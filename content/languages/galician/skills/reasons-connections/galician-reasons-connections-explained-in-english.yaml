@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: galician-teaching-english-2026-12-27
+language: galician
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Somebody asks why you take the bus. `Porque` means because and brings the reason after
+      what you do. Written in two words, `por que` asks why.
+    examples:
+      - text: Collo o autobús porque chove.
+        meaning: “I’m taking the bus because it’s raining.” `Collo` is I take, from `coller`, and `o
+          autobús` is the bus. `Porque` gives the reason. `Chove` says that it is raining, without a
+          word for it.
+        note: >-
+          **Compare.** `Por que colles o autobús?` asks why. `Como chove, collo o autobús` starts
+          with the reason; there the word is `como`.
+
+
+          **Try it.** Say that you are staying at home because it is raining with `quedo na casa`.
+          Answer: `Quedo na casa porque chove`. The reason stays at the end.
+  - subskill_id: consequences
+    explanation: The bridge is closed, and you have to go another way. `Así que` means so and joins what
+      has happened to what follows from it. A comma stands before it.
+    examples:
+      - text: A ponte está pechada, así que imos por outro camiño.
+        meaning: “The bridge is closed, so we’re going another way.” `A ponte está pechada` is the obstacle;
+          bridge is feminine in Galician. `Así que` leads to the result. `Imos` is we go, and `por
+          outro camiño` means by another way.
+        note: >-
+          **Compare.** `Despois imos por outro camiño` only says what comes next. `Imos por outro
+          camiño porque a ponte está pechada` starts with the result.
+
+
+          **Try it.** The shop is closed, so you go home; use `imos para a casa`. Answer: `A tenda
+          está pechada, así que imos para a casa`. The second half answers the first.
+  - subskill_id: conditions
+    explanation: A walk depends on the weather. `Se` names the condition, and the other half says what
+      you will do then. The present is enough in both halves when `mañá` makes the time clear.
+    examples:
+      - text: Se chove mañá, adiamos o paseo.
+        meaning: “If it rains tomorrow, we’ll put off the walk.” `Se chove mañá` is the condition. `Adiamos`
+          is we put off, from `adiar`, and `o paseo` is the walk. A comma separates the two halves.
+        note: >-
+          **Compare.** `Chove, así que adiamos o paseo` speaks of rain that is already falling. The
+          second half can have a future form: `adiaremos o paseo`.
+
+
+          **Try it.** Go for the walk if it does not rain, with `imos pasear`. Answer: `Se non chove
+          mañá, imos pasear`. `Non` goes before the verb.
+  - subskill_id: contrast
+    explanation: The shorter way sounds good, but it has a drawback. `Pero` sets the two against each
+      other, and both stay true. A comma stands before it.
+    examples:
+      - text: O camiño é máis curto, pero é moi empinado.
+        meaning: “The way is shorter, but it’s very steep.” `Máis curto` compares it with another way that
+          you both know. `Pero` is but. `Moi empinado` means very steep and compares nothing.
+        note: >-
+          **Compare.** `E` would only add the second fact. `Aínda que é máis curto, o camiño é
+          empinado` starts with although.
+
+
+          **Try it.** Say that the way is longer but less steep with `máis longo` and `menos
+          empinado`. Answer: `O camiño é máis longo, pero é menos empinado`. `Menos` works like
+          `máis`.
+  - subskill_id: supporting_claims
+    explanation: You recommend a workshop. First comes the judgement, then something you have seen
+      yourself. The second part gives a reason to believe the first; it promises nothing for the
+      future.
+    examples:
+      - text: "Este obradoiro é de confianza: sempre rematan o traballo a tempo."
+        meaning: "“This workshop is reliable: they always finish the work on time.” `De confianza` means to
+          be trusted and never changes. `Sempre` is always. `Rematan o traballo` is they finish the
+          work, and `a tempo` means on time."
+        note: >-
+          **Compare.** `É moi de confianza` only says it louder. `Unha vez` would speak of a single
+          time, `sempre` of a habit.
+
+
+          **Try it.** Support it with the keeping of deadlines, `sempre cumpren os prazos`. Answer:
+          `Este obradoiro é de confianza: sempre cumpren os prazos`. It is still the people in the
+          workshop who do it.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Galician teaching with original examples and explained practice.
+    Source-informed; no independent linguistic or explanation-language review.
+  sources:
+    - rag_gl_porque2026
+    - xunta_gl_celga4_2026
+  generation: null
+  review:
+    status: needs_review
+    revision: galician-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  galician-galicia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: slovak-teaching-cantonese-2026-12-27
+language: slovak
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 要走嘅時候，講出嚟再道別。`vidíme sa zajtra` 係我哋聽日見，同時講咗幾時再見。兩句短句就結束傾偈，唔使長篇解釋。
+    examples:
+      - text: Už musím ísť. Vidíme sa zajtra!
+        meaning: 意思係「我要走喇。聽日見！」`Musím ísť` 係我要走，`už` 原意係已經，講而家係時候。`Vidíme sa` 係我哋見到對方：`sa` 令意思變成互相。
+        note: >-
+          **比較。** `Tak zatiaľ` 係再見，冇講邊日。`Ahoj` 喺熟人之間用，見面同走都得。`Dovidenia` 係有禮貌嘅再見。
+
+
+          **試吓。** 唔講日子咁道別。一個答案：`Už musím ísť. Tak zatiaľ!`。原因保留，換道別語。
+  - subskill_id: acknowledging
+    explanation: 有人解釋咗一個分別，你而家清楚喇。`chápem` 係我明白。`teraz už` 係而家終於，即係之前仲未清楚。佢冇講你同唔同意對方嘅睇法。
+    examples:
+      - text: Teraz už ten rozdiel chápem.
+        meaning: 意思係「我而家明白個分別」。`Teraz` 係而家，`už` 係已經。`Ten rozdiel` 係啱啱解釋嗰個分別，`chápem` 放最後，因為新消息就係佢。
+        note: >-
+          **比較。** `Nechápem ten rozdiel` 係唔明白。`Rozumiem` 都係我明白，但後面嘅嘢要換詞尾：`Rozumiem tomu`
+          係我明白嗰樣嘢。`Súhlasím` 係同意。
+
+
+          **試吓。** 講你而家明白條規則 `to pravidlo`。答案：`Teraz už to pravidlo chápem`。只係換內容。
+  - subskill_id: clarification
+    explanation: 有人話安排係暫時嘅，你唔肯定係咩意思。`čo myslíš tým` 問對方咁講係指乜，嗰個字本身就跟喺後面，用引號括住。
+    examples:
+      - text: Čo myslíš tým „dočasne“?
+        meaning: 意思係「你講『暫時』係咩意思？」`Čo` 係乜，`myslíš` 係你諗或者你指，`tým` 係用嗰個。`Dočasne` 係暫時。斯洛伐克文引號喺下面開、上面閂：„…“。
+        note: >-
+          **比較。** `Môžeš to zopakovať?` 請對方再講一次，但唔一定清楚啲。`Čo to znamená?` 問個字點解。有禮貌嘅講法係 `Čo tým
+          myslíte?`。
+
+
+          **試吓。** 問對方講 `nepovinne`（可選擇）係咩意思。答案：`Čo myslíš tým „nepovinne“?`。只係換引號入面嘅字。
+  - subskill_id: rephrasing
+    explanation: 訂位嘅解釋令人混亂。`inými slovami` 係換句話講，預告你會簡單啲再講一次。後面嗰句一定要講出新講法。
+    examples:
+      - text: Inými slovami, musíme to potvrdiť, skôr ako to zarezervujeme.
+        meaning: 意思係「即係話，我哋要先確認，先至訂位」。`Musíme to potvrdiť` 係我哋要確認佢。`Skôr ako`
+          係喺……之前，逐個字係「早過」，前面有逗號。`Zarezervujeme` 係我哋訂位：呢個動詞本身向前望。
+        note: >-
+          **比較。** `Najprv rezervujeme, potom potvrdíme` 將次序反轉。好嘅重述保留意思，令人易啲明。
+
+
+          **試吓。** 用 `zaplatiť` 講清楚要先畀錢再訂位。答案：`Inými slovami, musíme zaplatiť, skôr ako to
+          zarezervujeme`。換要做嘅事，次序保留。
+  - subskill_id: correcting_misunderstanding
+    explanation: 對方以為你講停車場，其實你講緊院子。`myslela som` 係我係指，回頭講返之前。女士咁講，男士講 `myslel som`。先講啱嘅地方，再講錯嗰個。
+    examples:
+      - text: Myslela som dvor, nie parkovisko.
+        meaning: 意思係「我係講院子，唔係停車場」。`Myslela` 係 `myslieť`（諗、指）嘅過去形式，`som` 加上我。`Dvor` 係院子。`Nie parkovisko`
+          排除停車場；呢度「唔係」係獨立嘅字。
+        note: >-
+          **比較。** `Myslím dvor` 講你而家指緊乜。淨係講 `Nie` 只係否定誤會，冇講啱嘅地方。
+
+
+          **試吓。** 男士係指花園 `záhrada`，對方以為係院子。答案：`Myslel som záhradu, nie dvor`。`Záhrada` 做賓語變成
+          `záhradu`。
+  - subskill_id: turns_topics
+    explanation: 討論嗰陣，你想補充一點關於價錢。`môžem niečo dodať` 請大家畀你講。講出主題，佢哋就知道同討論有咩關係。
+    examples:
+      - text: Môžem niečo dodať k cene?
+        meaning: 意思係「我可唔可以補充一點關於價錢？」`Môžem` 係我可唔可以，`niečo` 係一啲嘢，`dodať` 係補充。`K cene` 係對於價錢：`cena` 喺 `k` 後面變成
+          `cene`。
+        note: >-
+          **改一改。** `Môžem niečo dodať k programu?` 將主題換成流程。呢句只係請求輪到你講：你嘅睇法喺下一句先講。
+
+
+          **試吓。** 請求補充關於課程 `kurz` 嘅嘢。後面嘅字以 k 開頭，`k` 就變成 `ku`。答案：`Môžem niečo dodať ku
+          kurzu?`。主題都要改詞尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching with original examples. Source-informed; no independent linguistic
+    or explanation-language review.
+  sources:
+    - slovake_sk_pronouns2026
+    - juls_sk_spelling2026
+    - slovake_sk_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: slovak-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  slovak-slovakia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-cantonese-2026-12-27
+language: macedonian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 架單車爆咗呔，朋友問你識唔識整。`Знам да` 係我識，講你學識咗嘅嘢。`Можам да` 就講今日做唔做到。
+    examples:
+      - text: Знам да лепам гуми.
+        meaning: 意思係「我識補呔」。`Знам` 係我識，`да лепам` 係補。`Гуми` 係呔，唔係指特定一條，所以冇冠詞。
+        note: |-
+          **比較。** `Денес можам да ја залепам гумата` 話你今日補到呢條呔。`Залепам` 係補到搞掂為止，`лепам` 就係講呢樣活動。
+
+          **試吓。** 講佢識補呔。答案：`Таа знае да лепи гуми`。兩個動詞都用佢嘅形式。
+  - subskill_id: permission
+    explanation: 個袋好重，間房係鄰居嘅，所以要先問。`Може да` 問可唔可以，永遠唔變。下一個動詞就顯示係講你自己。
+    examples:
+      - text: Може да ја оставам чантата тука?
+        meaning: 意思係「我可唔可以將個袋放喺度？」`Може` 係可以。`Да ја оставам чантата` 係我放低個袋，`ја` 重複嗰個陰性詞。`Тука` 係呢度。
+        note: >-
+          **比較。** `Ќе ја оставиш чантата тука?` 問嘅係對方。動詞字尾顯示係講邊個。
+
+
+          **試吓。** 用 `палтото` 問可唔可以將件大褸放喺度。答案：`Може да го оставам палтото тука?`。大褸係中性，所以 `ја` 變成
+          `го`。
+  - subskill_id: obligation
+    explanation: 喺入口，你哋每個人都要出示飛。`Мораме` 係我哋一定要，每個人稱都有自己嘅形式，`да` 後面嘅動詞都一樣。啲飛係特定嘅，所以動詞前面有 `ги`，即係佢哋。
+    examples:
+      - text: Мораме да ги покажеме билетите на влезот.
+        meaning: 意思係「我哋要喺入口出示啲飛」。`Мораме` 係我哋一定要。`Да ги покажеме билетите` 係出示啲飛。`На влезот` 係喺入口。
+        note: |-
+          **改一改。** `Морам да го покажам билетот` 講我同一張飛。`Не мора да го покажеш` 話你唔使出示。
+
+          **試吓。** 用 `документот` 講我哋要出示份文件。答案：`Мораме да го покажеме документот`。一樣陽性嘅嘢用 `го`。
+  - subskill_id: possibility
+    explanation: 你想去間舖頭，唔知開唔開。句子前面加 `можеби`，即係可能，陳述就變成估計。其他部分唔使郁。
+    examples:
+      - text: Можеби продавницата уште е отворена.
+        meaning: 意思係「可能間舖頭仲開緊」。`Можеби` 係可能，寫成一個字。`Продавницата` 係間舖頭，`уште` 係仲，`е отворена` 係開住。
+        note: |-
+          **比較。** `Продавницата уште е отворена` 當成事實咁講。`Продавницата веќе е затворена` 話已經閂咗。
+
+          **試吓。** 用 `аптеката` 講藥房可能仲開緊。答案：`Можеби аптеката уште е отворена`。只換名詞，因為兩個都係陰性。
+  - subskill_id: certainty
+    explanation: 你講唔到間舖頭開唔開。`Не знам дали` 引出未有答案嘅問題，`дали` 係係咪。佢冇話間舖頭閂咗。`Дали` 前面唔使逗號。
+    examples:
+      - text: Не знам дали продавницата е отворена.
+        meaning: 意思係「我唔知間舖頭開唔開」。`Не знам` 係我唔知。`Дали продавницата е отворена` 係未有答案嘅問題。
+        note: >-
+          **比較。** `Ако продавницата е отворена, влегуваме` 用 `ако`，即係如果，講條件。`Знам дека продавницата
+          е отворена` 話你知道，用 `дека` 引出內容。
+
+
+          **試吓。** 講你唔知課程係咪九點開始。答案：`Не знам дали курсот почнува во девет`。開頭唔變，換問題。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - gjurkova_mk_objects2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

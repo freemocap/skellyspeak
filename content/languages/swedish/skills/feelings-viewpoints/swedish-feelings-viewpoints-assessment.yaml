@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swedish-skills-2026-12-27
+language: swedish
+skill_id: feelings_viewpoints
+guidance: Identify wants or intentions, preference, emotional states, personal evaluations and
+  agreement or disagreement. Jag vill gå en teckningskurs expresses a wish or intended action; it
+  does not promise participation. Jag går hellre än åker buss selects a preference; jag tycker om
+  att laga mat and jag gillar soppa describe liking. Jag hellre gå, intended as that construction,
+  is unsuccessful if no separate correct viewpoint function occurs. Jag är glad över resultatet
+  expresses emotion. Jag tycker att projektet är för dyrt frames an evaluation; projektet kostar
+  tusen kronor is an ordinary report and need not express a personal opinion. Tycker, tror and
+  tänker are not interchangeable, and jag tror att det är dyrt is a guess, so judge the function
+  that the exchange shows. Jag håller inte med needs a recoverable position being disputed. Ja or
+  precis after an evaluative claim can align contextually, but ja after an invitation may accept
+  action and after an explanation may merely acknowledge. Jag skulle vilja ha can state a wish or a
+  service request; determine its role from the exchange. The same wording can have more than one
+  supported function, but never infer feelings from punctuation or the partner's evaluation alone.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Swedish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_kommer_att2026
+    - isof_sv_en_ett2026
+    - isof_sv_inte_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

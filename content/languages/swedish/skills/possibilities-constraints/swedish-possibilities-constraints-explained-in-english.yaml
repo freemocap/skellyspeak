@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-english-2026-12-27
+language: swedish
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: A wheel needs repair, and someone wants to know whether you have the skill to do it.
+      `Kan` covers both a skill you have learned and what is possible today. The next verb follows
+      directly in its basic form, without `att`.
+    examples:
+      - text: Jag kan laga ett hjul.
+        meaning: “I can repair a wheel.” `Jag kan` is I can; the form is the same for every person. `Laga`
+          means repair, and with `mat`, food, it means cook. `Ett hjul` is a wheel.
+        note: >-
+          **Compare.** `Jag vet hur man lagar ett hjul` stresses the knowledge: I know how to repair
+          a wheel. `Jag kan inte laga ett hjul` denies the skill.
+
+
+          **Try it.** Say she can repair a wheel. Answer: `Hon kan laga ett hjul`. Only the person
+          changes.
+  - subskill_id: permission
+    explanation: Before leaving a bag in someone else’s space, you may need their permission. `Får` is
+      the verb for what is allowed, so a question with `får jag` asks for permission and not about
+      ability.
+    examples:
+      - text: Får jag lämna väskan här?
+        meaning: “May I leave the bag here?” `Får jag` asks whether you are allowed to; `lämna` means leave,
+          `väskan` is the bag and `här` this place. Asked of the person responsible for the space,
+          it seeks permission.
+        note: >-
+          **Compare.** `Kan jag lämna väskan här?` is common too and sounds a little more practical.
+          `Ja, det får du` gives permission, and `nej, det får du inte` refuses it.
+
+
+          **Try it.** Ask permission to leave your jacket here with `jackan`. Answer: `Får jag lämna
+          jackan här?`. Replace the object and keep `får jag`.
+  - subskill_id: obligation
+    explanation: At an event entrance, checking tickets may be a requirement for everyone in your group.
+      `Måste` says that something is necessary. When it is not necessary, Swedish changes the verb
+      and says `behöver inte`.
+    examples:
+      - text: Vi måste visa biljetterna vid ingången.
+        meaning: "“We have to show the tickets at the entrance.” `Vi måste` states the requirement, and
+          `visa` means show. `Biljetterna` is the tickets: `-er` makes the plural and `-na` is the.
+          `Vid ingången` gives the place."
+        note: >-
+          **Compare.** `Vi behöver inte visa biljetterna` says that it is not necessary. `Du får
+          inte parkera här` says that something is forbidden. The two are different things.
+
+
+          **Try it.** Say we have to show the passports with `passen`. Answer: `Vi måste visa
+          passen`. Replace the object; the people remain we.
+  - subskill_id: possibility
+    explanation: When deciding whether to visit a shop, you may think it could still be open without
+      knowing for sure. `Kanske` marks the statement as a possibility. It usually stands after the
+      verb, like `inte`, and it can also open the sentence.
+    examples:
+      - text: Affären är kanske fortfarande öppen.
+        meaning: “The shop is perhaps still open.” `Affären` is the shop. `Kanske` expresses uncertainty,
+          `fortfarande` means still, and `öppen` agrees with `affären`, an `en` word.
+        note: >-
+          **Compare.** `Affären är fortfarande öppen` is an assertion rather than a guess. `Affären
+          är redan stängd` means it is already closed, with `redan` for already.
+
+
+          **Try it.** Say perhaps the pharmacy is still open with `apoteket`. Answer: `Apoteket är
+          kanske fortfarande öppet`. `Apotek` is an `ett` word, so `öppen` becomes `öppet`.
+  - subskill_id: certainty
+    explanation: Sometimes you lack the information to confirm whether a shop is open. `Jag vet inte om`
+      introduces the open question. `Om` is whether here, and in the clause after it the subject
+      stays before the verb.
+    examples:
+      - text: Jag vet inte om affären är öppen.
+        meaning: "“I do not know whether the shop is open.” `Jag vet inte` means I do not know. `Om affären
+          är öppen` supplies what is unknown. In such a clause `inte` would stand before the verb:
+          `om affären inte är öppen`."
+        note: >-
+          **Compare.** `Om affären är öppen går vi in` is a condition: if the shop is open, we go
+          in. `Jag vet att affären är öppen` claims knowledge, with `att` for that.
+
+
+          **Try it.** Say you do not know whether the course starts at nine. Answer: `Jag vet inte
+          om kursen börjar klockan nio`. Keep the beginning and replace the question.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_kommer_att2026
+    - isof_sv_inte_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

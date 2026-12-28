@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swedish-teaching-english-2026-12-27
+language: swedish
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: If someone asks why you take the bus, the weather can explain your choice. `Eftersom`
+      introduces the reason. In everyday speech `för` or `för att` does the same; all of them stand
+      before the reason.
+    examples:
+      - text: Jag tar bussen eftersom det regnar.
+        meaning: “I take the bus because it is raining.” `Jag tar bussen` gives the action; `eftersom det
+          regnar` gives the reason. `Det regnar` needs its `det`, just as English needs it in it
+          rains.
+        note: >-
+          **Compare.** `Eftersom det inte regnar går jag` puts the reason first: after `eftersom`,
+          `inte` stands before the verb. With `för` it stays behind: `för det regnar inte`.
+
+
+          **Try it.** Explain that you stay at home because it rains, using `jag stannar hemma`.
+          Answer: `Jag stannar hemma eftersom det regnar`. Put the action first and its reason after
+          `eftersom`.
+  - subskill_id: consequences
+    explanation: A closed bridge can force a change of route. `Så` connects that situation to what
+      follows from it. After this `så` the order stays that of a normal sentence.
+    examples:
+      - text: Bron är stängd, så vi tar en annan väg.
+        meaning: “The bridge is closed, so we take another road.” `Bron är stängd` gives the obstacle. `Så`
+          introduces the consequence, and `vi tar en annan väg` says what you do. `Bron` is the
+          bridge, from `bro`.
+        note: >-
+          **Compare.** `Därför tar vi en annan väg` means therefore; it takes first place, so the
+          verb comes before `vi`. `Sedan tar vi en annan väg` only says that it happens afterwards.
+
+
+          **Try it.** A closed shop means you go home, using `affären är stängd` and `vi går hem`.
+          Answer: `Affären är stängd, så vi går hem`. The second part gives the response to the
+          first.
+  - subskill_id: conditions
+    explanation: A walk can depend on tomorrow’s weather. `Om` introduces the condition. The whole
+      condition fills the first place in the sentence, so the main clause begins with its verb.
+    examples:
+      - text: Om det regnar i morgon skjuter vi upp promenaden.
+        meaning: “If it rains tomorrow, we will postpone the walk.” `Om det regnar i morgon` states the
+          condition. `Skjuter vi upp` is the verb `skjuta upp`, postpone, literally push up, with
+          `vi` in the middle. Both verbs are in the present.
+        note: >-
+          **Compare.** `Det regnar, så vi skjuter upp promenaden` treats the rain as a fact. `När`
+          would say when, for something you expect to happen.
+
+
+          **Try it.** Make the walk depend on dry weather, using `om det inte regnar` and `tar vi en
+          promenad`. Answer: `Om det inte regnar tar vi en promenad`. `Inte` stands before the verb
+          after `om`.
+  - subskill_id: contrast
+    explanation: A shorter route may sound easier, but a steep slope can be a drawback. `Men` marks the
+      contrast between the advantage and the difficulty. The sentence keeps both facts rather than
+      treating either as false.
+    examples:
+      - text: Vägen är kortare men väldigt brant.
+        meaning: “The road is shorter but very steep.” `Vägen är kortare` gives the advantage and compares
+          it with another road. `Men` introduces the drawback; `väldigt` means very and `brant`
+          steep.
+        note: >-
+          **Compare.** `Och` would simply add the second description. After a denial Swedish uses
+          `utan`: `Vägen är inte kort utan lång`, the road is not short but long.
+
+
+          **Try it.** Say the road is longer but less steep with `längre` and `mindre brant`.
+          Answer: `Vägen är längre men mindre brant`. Both qualities now compare it with another
+          road.
+  - subskill_id: supporting_claims
+    explanation: When recommending a workshop, a concrete experience can explain why you trust it. A
+      judgment followed by an observation helps the listener weigh your reason. The observation
+      supports the judgment without guaranteeing every future job.
+    examples:
+      - text: Den här verkstaden är pålitlig. De blir alltid klara i tid.
+        meaning: "“This workshop is reliable. They always finish on time.” `Den här verkstaden är pålitlig`
+          gives the judgment. `De blir alltid klara i tid` gives the experience behind it: `bli
+          klar` means finish, and `i tid` on time. `Klara` ends in `-a` because `de` is plural."
+        note: >-
+          **Compare.** `Verkstaden är väldigt pålitlig` is stronger but adds no observation.
+          `Alltid` claims a regular pattern; `en gång` would describe a single occasion.
+
+
+          **Try it.** Support the judgment with clear prices, using `priserna är tydliga`. Answer:
+          `Den här verkstaden är pålitlig. Priserna är tydliga.` The second sentence supplies the
+          ground for the judgment.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored Swedish teaching with original examples and practice, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_inte_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-teaching-english-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,184 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: bulgarian
+  name: Bulgarian
+  native_name: Български
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: bg
+  transcription: bg
+definitions:
+  orthographies:
+    modern-bulgarian:
+      script: cyrillic
+      guidance:
+        - scope: target_writing
+          text: &writing >-
+            Write modern Bulgarian in Cyrillic. Keep ъ as a vowel and щ for its two sounds, and write ѝ
+            with its accent for the short pronoun, apart from и. A masculine singular noun or adjective
+            takes the full article -ът or -ят as a subject and after съм, and the short -а or -я in every
+            other role. Do not use the Russian letters ы, э and ё, do not add stress marks to source
+            text, and do not replace Bulgarian with Latin letters. Preserve quoted spelling exactly.
+          sources:
+            - ibl_bg_article2026
+            - ala_lc_bulgarian2026
+        - scope: explanation_writing
+          text: *writing
+          sources:
+            - ibl_bg_article2026
+            - ala_lc_bulgarian2026
+  romanization_schemes:
+    ala-lc-bulgarian:
+      label: ALA-LC Bulgarian
+      instructions: >-
+        Use the ALA-LC Bulgarian (2013) table as a spelling-based reading aid. It is not a
+        pronunciation guide. Write ъ at the beginning or in the middle of a word as ŭ, щ as sht, х as
+        kh, ж as zh, й as ĭ and ь as ʹ. Use tied t͡s, i͡u and i͡a for ц, ю and я. Do not use Russian
+        letter values. Preserve case, punctuation and word boundaries, add no stress marks and leave
+        the Cyrillic source as it is.
+      examples:
+        - original: къща
+          romanized: kŭshta
+        - original: благодаря
+          romanized: blagodari͡a
+        - original: цвете
+          romanized: t͡svete
+        - original: чай
+          romanized: chaĭ
+        - original: площад
+          romanized: ploshtad
+      sources:
+        - ala_lc_bulgarian2026
+      review: needs_review
+defaults:
+  variety: bulgarian-bulgaria
+  orthography:
+    local: modern-bulgarian
+  scalars: {}
+  romanization:
+    mode: scheme
+    scheme: &scheme
+      local: ala-lc-bulgarian
+  supported_romanizations:
+    - *scheme
+traits: []
+varieties:
+  - id: bulgarian-bulgaria
+    name: Bulgaria
+    description: Contemporary Bulgarian in Bulgaria, with standard writing and everyday conversation. No
+      regional accent is prescribed.
+    review: needs_review
+    sources:
+      - ibl_bg_article2026
+      - scatton_bg_grammar2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: The full and the short masculine article are told apart in writing. In speech either may be heard
+      where writing has the full one, so a transcript with the short form is no grammar error.
+    sources:
+      - ibl_bg_article2026
+conversation:
+  greeting:
+    text: Здравей
+    romanizations:
+      bulgarian:ala-lc-bulgarian: Zdraveĭ
+  default_partner:
+    name: Ралица
+    romanizedName: Ralit͡sa
+    age: 34
+    location: Plovdiv, Bulgaria
+    occupation: Restores old wooden windows and doors
+    background: Grew up in a village in the Rhodope mountains and learned joinery from her uncle. Shares a
+      workshop with a bookbinder.
+    currentSituation: Restoring the windows of an old house and planning a weekend walk in the mountains.
+    interests:
+      - old houses
+      - hiking
+      - baking banitsa
+    opinions:
+      - A repaired window is better than a new one.
+      - A walk needs no destination.
+    interestingFacts:
+      - Keeps the names that former owners scratched into window frames.
+      - Can tell most kinds of wood by their smell.
+    favoriteBooks:
+      - Физика на тъгата — Георги Господинов
+      - Под игото — Иван Вазов
+    favoriteMovies:
+      - Козият рог (1972)
+    manner: Warm and direct. Asks concrete questions and says so when she does not know something.
+    quirks:
+      - Runs her hand along every door frame.
+      - Carries a folding ruler everywhere.
+    vibe:
+      - 🪟
+      - 🌲
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Да.
+      - Не.
+      - Вода, моля.
+      - Тук съм.
+      - Горещо е.
+      - Яде ми се.
+      - Какво е това?
+      - Не знам.
+    beginner:
+      - Тя е лекарка.
+      - Стаята е тиха.
+      - Имам колело.
+      - Това е сестра ми.
+      - Трябват ни три стола.
+      - Искам малко вода.
+      - Работя тук.
+      - В момента чета.
+    intermediate:
+      - Вчера ходих на пазар.
+      - Валеше, когато тръгнахме.
+      - Заминавам утре.
+      - Ще се върнем в понеделник.
+      - Обичам да готвя.
+      - Може ли едно кафе?
+      - Мога да плувам.
+      - Трябва да тръгвам.
+    advanced:
+      - Ако знаех, че срещата ще продължи толкова дълго, щях да се прибера по-рано.
+      - Най-много ме притеснява как това решение ще се отрази на хората, които никой не е попитал.
+      - Макар че предложението изглежда обещаващо, добре е да обмислим възможните последици.
+      - Предпочитам да отложим пътуването, вместо да вземем прибързано решение.
+      - Колкото повече чета доклада, толкова по-малко ме убеждават изводите му.
+      - Успехът на проекта ще зависи най-вече от това как ще си разпределим отговорностите.
+      - Не че съм против идеята, просто се съмнявам, че сега е моментът.
+      - Когато разбрахме какво се е случило, вече беше трудно да поправим нещата.
+    social:
+      - Здравей!
+      - Добро утро!
+      - Добър ден!
+      - Добър вечер!
+      - Как си?
+      - Добре съм, благодаря.
+      - Как се казваш?
+      - Приятно ми е.
+      - Много благодаря.
+      - Няма защо.
+      - Извинявай.
+      - Съжалявам.
+      - Довиждане!
+      - До скоро!
+      - Приятен ден!
+    idiomatic:
+      - Стискам ти палци!
+      - Чукам на дърво.
+      - Не прави от мухата слон.
+      - Капка по капка – вир.
+      - Вода газя, жаден ходя.
+      - Дума дупка не прави.
+      - Гладна мечка хоро не играе.
+      - Ни лук ял, ни лук мирисал.
+  varieties: {}

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: catalan-skills-2026-12-27
+language: catalan
+skill_id: information_exchange
+guidance: Assess questions for information, relevant answers, checking a fact, and useful detail. A
+  quina hora comença el curs? asks for an unknown time; El curs comença a les nou, oi? checks a time
+  that is already proposed. A yes-or-no question keeps the words of a statement, and a question that
+  opens with que, as in Que vens demà?, is also usual in central Catalan. Pots tancar la finestra?
+  normally asks for an action and not for information. A copied a quina hora without a recognizable
+  need for information is absent. A les nou after a question about the time is a full answer in
+  context, and a dos quarts de deu means half past nine. Do not infer a time or place from sí alone.
+  L’entrada és al darrere, al costat de l’aparcament gives useful detail to somebody who needs the
+  entrance; length alone is not precision. Què vol dir «provisional»? repairs the understanding of a
+  word rather than checking a fact. A question mark alone does not show which function was meant.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - uoc_ca_determiners2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

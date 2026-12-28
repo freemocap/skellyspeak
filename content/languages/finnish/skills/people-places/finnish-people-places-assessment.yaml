@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: finnish-skills-2026-12-27
+language: finnish
+skill_id: people_places
+guidance: Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. Tämä on kollegani Sara identifies a person; the everyday
+  mun kollega without the ending -ni identifies her just as well and is informal, not wrong. Ikkunat
+  ovat auki attributes a state; ikkunat on auki with a singular verb is common in speech and still
+  conveys it. Apteekki on aseman vieressä locates a place; menen asemalle gives a destination.
+  Apteekki on asema vieressä lacks the genitive and is unsuccessful alone when no other successful
+  relation is expressed. Siskollani on ompelukone states possession with the ending for at; there is
+  no verb for have. After a number the noun stands in the partitive singular, as in neljä tuolia.
+  Kevyempi kuin muut compares weight rather than expressing a preference, and muita kevyempi means
+  the same. After Kenen laukku tämä on?, Saran can complete ownership contextually. A copied noun
+  list establishes none of these relations. Recover referents from the exchange, and remember that
+  hän does not tell a man from a woman.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - kotus_fi_object2026
+    - kotus_fi_comparison2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

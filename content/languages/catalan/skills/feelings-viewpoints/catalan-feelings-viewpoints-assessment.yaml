@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: catalan-skills-2026-12-27
+language: catalan
+skill_id: feelings_viewpoints
+guidance: "Identify wishes or intentions, preferences, feelings, evaluations, and agreement or
+  disagreement. Vull fer un curs states a wish and does not say that anybody has signed up. M’estimo
+  més caminar and prefereixo caminar both select an option. M’agrada el cafè and m’agraden les flors
+  express liking: the verb follows the thing that is liked, so m’agrada les flors fails as that
+  construction when nothing else shows a viewpoint. Estic content and estic contenta depend on who
+  speaks; a wrong ending does not hide the feeling. Trobo que, crec que and al meu entendre mark an
+  evaluation; a plain fact such as a price is no opinion by itself. No hi estic d’acord needs a view
+  to reject, and leaving out hi is a small omission. Sí after an evaluation can agree, after an
+  invitation it accepts, and after an explanation it may only acknowledge. Voldria softens a wish or
+  an order in a shop; decide by the exchange. Do not infer a feeling from punctuation or from what
+  the partner said."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - uoc_ca_pronouns2026
+    - uoc_ca_verbs2026
+  generation: null
+  review:
+    status: needs_review
+    revision: catalan-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  catalan-catalonia:
+    disposition: use_core
+    provenance: *a1

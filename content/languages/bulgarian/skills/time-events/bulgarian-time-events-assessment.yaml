@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bulgarian-skills-2026-12-27
+language: bulgarian
+skill_id: time_events
+guidance: Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. В момента подреждам инструментите presents an activity in progress, and
+  the same present serves for habits. Вчера купих две четки reports a finished event with the
+  aorist, and вчера купувам, meant as that report, is unsuccessful alone. The imperfect купувах
+  suits a background or a repeated action. Той купил две четки reports hearsay, which is no error of
+  tense. Утре курсът започва в девет and утре курсът ще започне в девет both refer to the future,
+  and the negative is няма да започне. Работя тук от шест месеца measures a situation that still
+  continues. Първо, после orders steps without claiming a cause. Вече боядисах вратата marks
+  completion, още боядисвам вратата work in progress, and спрях да боядисвам an interruption. After
+  спирам and започвам a perfective verb does not follow. After Кога се обади?, Снощи answers with
+  past time.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_nyama2026
+    - ibl_bg_count2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

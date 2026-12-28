@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: bulgarian-teaching-cantonese-2026-12-27
+language: bulgarian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，請朋友閂窗，佢就清楚知道要做乜。`Можеш ли да` 係請人幫手，唔係測試佢有冇力。保加利亞文冇不定式，第二個動詞都要顯示係邊個做，所以 `можеш` 同
+      `затвориш` 都係對一個朋友講嘅形式。
+    examples:
+      - text: Можеш ли да затвориш прозореца, моля?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Можеш` 係你可以，後面嘅 `ли` 令句子變成問題。`Да` 連住下一個動詞 `затвориш`，即係你閂。`Прозореца`
+          係「隻窗」，字尾 `-а` 就係冠詞。`Моля` 係唔該。
+        note: >-
+          **改一改。** `Можете ли да затворите прозореца, моля?` 係對幾個人講，或者有禮貌咁對一個人講，兩個動詞都要改。`Затвори
+          прозореца, моля` 用命令形式，聽落直接啲。
+
+
+          **試吓。** 用 `отвориш` 同 `вратата` 請朋友開門。答案：`Можеш ли да отвориш вратата,
+          моля?`。句型唔變，只換動作同物件。
+  - subskill_id: offers_invitations
+    explanation: 邀請係畀對方揀。`Искаш ли да` 問朋友想唔想做一件事，`с нас` 係同我哋一齊，講明仲有邊個去。同平時一樣，`да` 後面嘅動詞要顯示係邊個：`дойдеш` 係你嚟。
+    examples:
+      - text: Искаш ли да дойдеш с нас в работилницата?
+        meaning: 意思係「你想唔想同我哋一齊嚟工作坊？」`Искаш` 係你想，`ли` 令佢變成問題。`Да дойдеш` 係你嚟。`В работилницата` 講地方，字尾 `-та`
+          就係冠詞。
+        note: |-
+          **比較。** `Трябва да дойдеш` 話你一定要嚟，唔係邀請。`Ще дойдеш ли с нас?` 直接啲問你嚟唔嚟。
+
+          **試吓。** 請朋友去公園，用 `парка`。答案：`Искаш ли да дойдеш с нас в парка?`。換地方，其他唔使郁。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息係其中一個選擇。`Хайде да` 引出包括自己喺內嘅提議，好似「不如我哋」。後面嘅動詞用我哋形式，聽嘅人就知道自己都有份。
+    examples:
+      - text: Хайде да си починем в градината.
+        meaning: 意思係「不如我哋去花園休息吓」。`Хайде да` 係不如。`Си починем` 係我哋休息，細細個嘅 `си` 屬於呢個動詞。`В градината` 講地方。
+        note: |-
+          **比較。** `Трябва да си починем` 話我哋需要休息。`Можем да си починем` 話可以咁做，留多啲空間畀人揀。
+
+          **試吓。** 用 `пием кафе` 提議飲咖啡。答案：`Хайде да пием кафе`。開頭唔變，新動詞用我哋形式。
+  - subskill_id: commitments
+    explanation: 大家分配用品嗰陣，講自己會帶乜，件事就係你負責。現在式動詞前面加 `ще` 就係將來式，`ще` 自己永遠唔變。動詞已經顯示係邊個做，多加 `аз`，即係我，就強調係你嚟做。
+    examples:
+      - text: Аз ще донеса четките за всички.
+        meaning: 意思係「我會帶畫筆畀大家」。`Ще донеса` 係我會帶。`Четките` 係啲畫筆，複數冠詞係 `-те`。`За всички` 係畀所有人。
+        note: |-
+          **比較。** `Нося четките всяка седмица` 話你每個禮拜都帶畫筆，冇承諾新嘢。`Обещавам да донеса четките` 就明確承諾。
+
+          **試吓。** 負責帶顏料，用 `боите`。答案：`Аз ще донеса боите за всички`。換物件，承諾一樣。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚嘅答案。`Благодаря` 係多謝，`но` 係但係，`не мога` 話你做唔到。講出日子，就交代咗原因，唔使再解釋咁多。
+    examples:
+      - text: Благодаря, но утре не мога да дойда.
+        meaning: 意思係「多謝，但係我聽日嚟唔到」。`Утре` 係聽日。`Не мога` 係我唔可以，`да дойда` 係嚟，用我嘅形式。`Не` 緊貼喺動詞前面。
+        note: |-
+          **比較。** `Да, с удоволствие!` 係好樂意接受。`Не искам да дойда` 話你唔想嚟，意思就唔同喇。
+
+          **試吓。** 推掉星期五，用 `в петък`。答案：`Благодаря, но в петък не мога да дойда`。只換日子。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提出另一日，計劃就唔會散。第一句講出問題。跟住用 `може ли да` 問可唔可以，呢幾個字對邊個講都唔變。`да` 後面嘅動詞顯示係講緊大家。
+    examples:
+      - text: В петък не мога. Може ли да преместим срещата за събота?
+        meaning: 意思係「星期五我唔得。可唔可以將會面改到星期六？」`В петък не мога` 講唔得嘅日子。`Преместим` 係我哋改，`срещата` 係個會面，`за
+          събота` 係新日子。
+        note: >-
+          **比較。** `Срещата е в събота` 宣布日子，冇問人。淨係講 `не мога`，就冇提出其他辦法。
+
+
+          **試吓。** 星期五唔得，提議星期日，用 `неделя`。答案：`В петък не мога. Може ли да преместим срещата за
+          неделя?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_polite2026
+    - ibl_bg_nyama2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

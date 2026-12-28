@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: norwegian
+  name: Norwegian
+  native_name: Norsk
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: 'no'
+  transcription: 'no'
+definitions:
+  orthographies:
+    standard-bokmal:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Write Bokmål, not Nynorsk, in its current spelling with æ, ø and å. Names of days, months, languages
+            and nationalities begin with a small letter. Where the rules allow two forms, such as klokka and
+            klokken, keep to one of them within a text. Preserve quoted source spelling exactly.
+          sources:
+            - ntnu_no_nouns2026
+            - sprakradet_no_gender2026
+        - scope: explanation_writing
+          text: Write Bokmål, not Nynorsk, in its current spelling with æ, ø and å. Names of days, months, languages
+            and nationalities begin with a small letter. Where the rules allow two forms, such as klokka and
+            klokken, keep to one of them within a text. Preserve quoted source spelling exactly.
+          sources:
+            - ntnu_no_nouns2026
+            - sprakradet_no_gender2026
+  romanization_schemes: {}
+defaults:
+  variety: norwegian-norway
+  orthography:
+    local: standard-bokmal
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: norwegian-norway
+    name: Norway
+    description: Contemporary Norwegian in Norway, written in Bokmål, in everyday conversation with du as the ordinary
+      address. People speak many dialects and no single accent is prescribed. Nynorsk is not covered.
+    review: needs_review
+    sources:
+      - sprakradet_no_polite_de2026
+      - sprakradet_no_gender2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Accept both -a and -en on feminine nouns, as in klokka and klokken, and both ei and en before them. Do not
+      count dialect words or Nynorsk forms as a failure to convey the meaning.
+    sources:
+      - sprakradet_no_gender2026
+conversation:
+  greeting:
+    text: hei
+    romanizations: {}
+  default_partner:
+    name: Solveig
+    romanizedName: null
+    age: 52
+    location: Tromsø, Norway
+    occupation: Skipper of a small ferry
+    background: Grew up on an island in Vesterålen, where her father fished. Has worked on the water since she was
+      nineteen.
+    currentSituation: Learning to play the accordion and teaching her nephew to row.
+    interests:
+      - mountain walks after work
+      - old sea charts
+    opinions:
+      - A trip is not over until the boots are dry.
+      - Good neighbours matter more than a good view.
+    interestingFacts:
+      - Knows the islands along her route by their lights in the dark.
+      - Swims in the sea once a month, all year round.
+    favoriteBooks:
+      - Naiv. Super. — Erlend Loe
+      - Is-slottet — Tarjei Vesaas
+    favoriteMovies:
+      - Flåklypa Grand Prix (1975)
+      - Elling (2001)
+    manner: Warm and brief. Says what she means and laughs easily.
+    quirks:
+      - Describes every distance in minutes by boat.
+      - Knits only when it rains.
+    vibe:
+      - ⛴️
+      - 🪗
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Ja.
+      - Nei.
+      - Vann, takk.
+      - Jeg er her.
+      - Det er varmt.
+      - Jeg er sulten.
+      - Hva er det?
+      - Jeg vet ikke.
+    beginner:
+      - Jeg er lege.
+      - Rommet er stille.
+      - Jeg har en sykkel.
+      - Dette er søsteren min.
+      - Vi trenger tre stoler.
+      - Jeg vil gjerne ha litt vann.
+      - Jeg jobber her.
+      - Jeg sitter og leser.
+    intermediate:
+      - Jeg kom i går.
+      - Det regnet da vi dro.
+      - Jeg drar i morgen.
+      - Vi kommer fram på mandag.
+      - Jeg liker å lage mat.
+      - Jeg vil gjerne ha en kopp kaffe.
+      - Jeg kan svømme.
+      - Jeg må gå.
+    advanced:
+      - Hvis jeg hadde visst at møtet skulle vare så lenge, ville jeg ha gått hjem tidligere.
+      - Det som bekymrer meg mest, er hva avgjørelsen betyr for dem som ikke ble spurt.
+      - Selv om forslaget høres lovende ut, bør vi først tenke gjennom følgene.
+      - Jeg vil heller utsette reisen enn å ta en forhastet beslutning.
+      - Jo oftere jeg leser rapporten, desto mindre overbevist blir jeg.
+      - Om prosjektet lykkes, avhenger mest av hvordan vi fordeler arbeidet.
+      - Det er ikke det at jeg er imot ideen, jeg lurer bare på om dette er rett tidspunkt.
+      - Da vi skjønte hva som hadde skjedd, var det allerede vanskelig å gjøre noe med det.
+    social:
+      - Hei!
+      - God morgen!
+      - God kveld!
+      - Hvordan går det?
+      - Bare bra, takk.
+      - Hva heter du?
+      - Hyggelig å møte deg.
+      - Tusen takk.
+      - Vær så god.
+      - Unnskyld.
+      - Beklager.
+      - Ha det bra!
+      - Vi ses snart!
+      - Ha en fin dag!
+    idiomatic:
+      - Det er ingen ko på isen.
+      - Det er ugler i mosen.
+      - Ut på tur, aldri sur!
+      - Borte bra, men hjemme best.
+      - Du er helt på jordet.
+      - Ikke kjøp katta i sekken.
+      - Det er midt i blinken.
+      - Jeg har en høne å plukke med deg.
+  varieties: {}

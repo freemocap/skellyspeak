@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: polish-skills-2026-12-27
+language: polish
+skill_id: possibilities_constraints
+guidance: "Look for ability, permission, obligation, possible outcomes and certainty or doubt. Umiem
+  naprawić koło and potrafię naprawić koło express learned ability; mogę naprawić koło dzisiaj says
+  that circumstances allow it. Mogę tu usiąść? or można tu usiąść? can ask permission of whoever is
+  responsible. Musimy pokazać bilety states a requirement, and trzeba pokazać bilety does so without
+  a subject. After these words the action stays in the infinitive: muszę iść works, while muszę idę
+  is unsuccessful alone. Może sklep jest jeszcze otwarty marks a possible state; here może is maybe,
+  and in on może przyjść it is a verb, so read the whole sentence. Nie wiem, czy sklep jest otwarty
+  sets a limit to knowledge. If plausible readings of móc all show a function of this group, the
+  ambiguity alone does not justify unclear. A simple assertion does not by itself show certainty.
+  Możesz otworzyć drzwi? is a request and need not show ability. Nie muszę denies an obligation and
+  nie wolno mi denies permission. A copied mogę with no recoverable proposition is not enough."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - swan_pl_grammar2026
+    - pwn_pl_moc_umiec2026
+    - pwn_pl_commas2026
+  generation: null
+  review:
+    status: needs_review
+    revision: polish-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  polish-poland:
+    disposition: use_core
+    provenance: *a1

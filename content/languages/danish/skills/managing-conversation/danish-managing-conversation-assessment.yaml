@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: danish-skills-2026-12-27
+language: danish
+skill_id: managing_conversation
+guidance: Look for opening or closing contact, receipt or understanding, clarification,
+  reformulation, repair of an interpretation and management of turns or topics. Vi ses i morgen can
+  close an encounter while anticipating another meeting; hej can open one and hej hej can close it,
+  while quoting either as vocabulary does neither. Nu forstår jeg forskellen registers understanding
+  after an explanation, without necessarily endorsing its claim. Hvad mener du med midlertidig?
+  seeks the meaning of a preceding word; a new factual question is not automatically clarification.
+  Med andre ord skal vi beslutte os, før vi bestiller reformulates an identifiable earlier
+  requirement; the introductory marker alone supplies no restated content. Jeg mente gårdspladsen,
+  ikke parkeringspladsen corrects the interpretation received. Må jeg sige noget om prisen? can
+  request the floor, without asserting physical capacity. Nå, okay or nemlig after an explanation
+  can acknowledge contextually, but ja after an invitation can accept and after a claim can align.
+  Resolve the antecedent; use unclear only when the evidence fails to establish correct group use,
+  not merely because a marker has multiple possible subfunctions.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Danish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - sproget_dk_ikke_test2026
+    - sproget_dk_terms2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1

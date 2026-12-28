@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: hungarian-teaching-english-2026-12-27
+language: hungarian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Somebody asks why you take the bus, and the weather is the reason. `Mert` is because.
+      It stands at the head of the reason, after a comma, and the sentence behind it keeps its
+      normal order.
+    examples:
+      - text: Busszal megyek, mert esik az eső.
+        meaning: “I’m taking the bus because it’s raining.” `Busszal megyek` is I go by bus, and `mert` is
+          because. `Esik az eső` is, word for word, the rain falls; that is how Hungarian says that
+          it is raining.
+        note: >-
+          **Compare.** `Miért mész busszal?` is the question: why are you going by bus? `Azért
+          megyek busszal, mert esik az eső` puts weight on the reason; `azért` points ahead to it.
+
+
+          **Try it.** Say that you are staying home because it is raining with `itthon maradok`.
+          Answer: `Itthon maradok, mert esik az eső`. What you do comes first, then `mert` and the
+          reason.
+  - subskill_id: consequences
+    explanation: A closed bridge means another way. `Ezért` is that is why, and it points back to what
+      you have just said. What follows is the consequence, and not just the next thing that happens.
+    examples:
+      - text: A híd le van zárva, ezért másik úton megyünk.
+        meaning: “The bridge is closed, so we’re taking another route.” `A híd le van zárva` is the bridge
+          is closed off. `Ezért` is so, and `másik úton megyünk` is we go on another road.
+        note: >-
+          **Compare.** `Aztán másik úton megyünk` only says that it happens afterwards. `Másik úton
+          megyünk, mert a híd le van zárva` names the consequence first and then the cause.
+
+
+          **Try it.** The shop is closed, so we go home, with `a bolt zárva van` and `hazamegyünk`.
+          Answer: `A bolt zárva van, ezért hazamegyünk`. The second part follows from the first.
+  - subskill_id: conditions
+    explanation: Whether you go for a walk can depend on tomorrow’s weather. `Ha` is if. Both parts are
+      in the present, although you talk about tomorrow, and a comma stands between them.
+    examples:
+      - text: Ha holnap esik az eső, elhalasztjuk a sétát.
+        meaning: “If it rains tomorrow, we’ll put off the walk.” `Ha holnap esik az eső` is the condition.
+          `Elhalasztjuk` is we put it off, and `a sétát` is the walk, with the object ending `-t`.
+        note: >-
+          **Compare.** `Esik az eső, ezért elhalasztjuk a sétát` takes the rain as a fact. `Amikor`
+          is when, for something that does happen.
+
+
+          **Try it.** Say that we will go for a walk if it does not rain tomorrow, with `elmegyünk
+          sétálni`. Answer: `Ha holnap nem esik az eső, elmegyünk sétálni`. `Nem` stands before the
+          verb.
+  - subskill_id: contrast
+    explanation: A shorter way sounds easier, but a steep hill can spoil it. `De` is but and sets the
+      two against each other. Both things stay true.
+    examples:
+      - text: Ez az út rövidebb, de nagyon meredek.
+        meaning: “This route is shorter, but it’s very steep.” `Rövidebb` is shorter, from `rövid`, and
+          compares this way with another one you both know. `De nagyon meredek` adds what speaks
+          against it. Neither part needs a verb.
+        note: >-
+          **Compare.** `És`, and, would only add the second thing. `Viszont` is however: `Ez az út
+          rövidebb, viszont nagyon meredek`.
+
+
+          **Try it.** Say that this way is longer but less steep with `hosszabb` and `kevésbé
+          meredek`. Answer: `Ez az út hosszabb, de kevésbé meredek`. `Kevésbé` is less.
+  - subskill_id: supporting_claims
+    explanation: When you recommend a workshop, say what you have seen there. A judgment and then
+      something they always do gives the other person a reason to believe you. It is no guarantee
+      for every job to come.
+    examples:
+      - text: "Ez a műhely megbízható: mindig időben elkészülnek a munkával."
+        meaning: "“This workshop is reliable: they always finish the work on time.” `Megbízható` is
+          reliable. `Mindig` is always, `időben` is in time, and `elkészülnek a munkával` is they
+          get the work done. The ending `-nek` on the verb is they."
+        note: >-
+          **Compare.** `Ez a műhely nagyon megbízható` is stronger and gives no reason. `Egyszer` is
+          once and would tell about a single occasion.
+
+
+          **Try it.** Support the same judgment with `betartják a határidőt`, they keep the
+          deadline. Answer: `Ez a műhely megbízható: mindig betartják a határidőt`. The second part
+          carries the reason.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - magyarok_hu_a2grammar2026
+    - magyarok_hu_a1grammar2026
+    - enyelv_hu_causes2026
+  generation: null
+  review:
+    status: needs_review
+    revision: hungarian-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  hungarian-hungary:
+    disposition: use_core
+    provenance: *a1

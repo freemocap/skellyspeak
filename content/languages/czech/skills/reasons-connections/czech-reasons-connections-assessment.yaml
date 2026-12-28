@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: czech-skills-2026-12-27
+language: czech
+skill_id: reasons_connections
+guidance: "Assess reasons, consequences, contingencies, contrast and grounds for a claim. Jedu
+  autobusem, protože prší states a reason; protože copied from a list states none. Protože, jelikož
+  and když can introduce grounds. Most je zavřený, takže pojedeme jinudy presents a consequence, and
+  so can proto; potom pojedeme jinudy only gives an order in time. Jestli bude zítra pršet,
+  procházku odložíme sets an open condition with the future in both parts: do not mark bude after
+  jestli as an error. Kdyby with a past participle, and bych, bys, by, bychom or byste in the other
+  part, makes the condition unreal or unlikely. Ta trasa je kratší, ale hodně strmá opposes two
+  properties. Ta dílna je spolehlivá: vždycky dokončí opravy včas links a judgment to experience
+  without proving it. After Proč jedeš autobusem?, Prší can supply the reason contextually. Keep
+  proč, why, apart from proto, that is why, and read jestli as whether after nevím and as if before
+  a consequence. A missing comma does not undo a relation that is clear. A connector between
+  unrelated statements is not automatically a logical connection; inspect the relationship
+  conveyed."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ujc_cs_commas2026
+    - ujc_cs_conditional2026
+    - nesc_cs_future2026
+  generation: null
+  review:
+    status: needs_review
+    revision: czech-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  czech-czechia:
+    disposition: use_core
+    provenance: *a1

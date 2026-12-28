@@ -16,6 +16,23 @@ fn added_languages_resolve_through_the_standard_registry() {
         ("ukrainian", "uk", "cyrillic", true),
         ("bengali", "bn", "bengali", true),
         ("urdu", "ur", "arabic", true),
+        ("polish", "pl", "latin", false),
+        ("czech", "cs", "latin", false),
+        ("slovak", "sk", "latin", false),
+        ("bosnian-croatian-serbian", "hr", "latin", false),
+        ("dutch", "nl", "latin", false),
+        ("swedish", "sv", "latin", false),
+        ("norwegian", "no", "latin", false),
+        ("danish", "da", "latin", false),
+        ("romanian", "ro", "latin", false),
+        ("catalan", "ca", "latin", false),
+        ("galician", "gl", "latin", false),
+        ("hungarian", "hu", "latin", false),
+        ("finnish", "fi", "latin", false),
+        ("estonian", "et", "latin", false),
+        ("bulgarian", "bg", "cyrillic", true),
+        ("macedonian", "mk", "cyrillic", true),
+        ("belarusian", "be", "cyrillic", true),
     ] {
         let language = registry.language(id).unwrap();
         assert_eq!(language.language_tag.as_deref(), Some(tag));

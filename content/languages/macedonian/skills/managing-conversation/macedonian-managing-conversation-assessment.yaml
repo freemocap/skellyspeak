@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: macedonian-skills-2026-12-27
+language: macedonian
+skill_id: managing_conversation
+guidance: Look for opening or closing contact, receipt or understanding, clarification,
+  reformulation, repair of an interpretation and management of turns or topics. До утре closes a
+  meeting and looks ahead to the next one. Здраво usually opens and can also close among friends,
+  and the word quoted in a list greets nobody. Сега разбрав registers understanding without
+  endorsing a claim. На што мислиш кога велиш „привремено“? asks about a word the partner used, and
+  a new factual question is not automatically clarification. Со други зборови, мораме да потврдиме
+  пред да резервираме restates an earlier requirement, while the opening phrase alone restates
+  nothing. Мислев на дворот, а не на паркингот corrects what the partner understood. Може да додадам
+  нешто за цената? asks for a turn. Да after an explanation can acknowledge, after an invitation
+  accept, and after a judgment agree. Find what it answers. Use unclear only when the evidence does
+  not settle the function, never because a word can do several things.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - friedman_mk_grammar2026
+    - gjurkova_mk_objects2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

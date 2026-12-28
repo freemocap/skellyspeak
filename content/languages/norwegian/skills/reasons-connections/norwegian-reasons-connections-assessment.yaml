@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: norwegian-skills-2026-12-27
+language: norwegian
+skill_id: reasons_connections
+guidance: Assess reasons, consequences, contingencies, contrast and grounds for a claim. Jeg tar
+  bussen fordi det regner states a reason, and for det regner does so too; fordi alone copied from a
+  list states none. Fordi det regner ikke for fordi det ikke regner shows a word-order problem, but
+  the reason is still conveyed. Brua er stengt, så vi tar en annen vei presents a consequence rather
+  than mere chronological order. Hvis det regner i morgen, utsetter vi turen establishes an open
+  condition with present forms; do not require a future form. Veien er kortere, men bratt presents
+  opposed properties. Dette verkstedet er pålitelig, de blir alltid ferdige i tide links a judgment
+  to supporting experience, without proving it beyond doubt. After Hvorfor tar du bussen?, Det
+  regner can supply the reason contextually without spelling out the causal relationship.
+  Distinguish hvorfor, which asks why, from derfor, which names a result; om as whether from om as
+  about; and så vi tar, a consequence, from så tar vi, a next step. A grammatical connector attached
+  to unrelated statements is not automatically a successful logical connection; inspect the
+  relationship conveyed.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Norwegian, with original examples, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

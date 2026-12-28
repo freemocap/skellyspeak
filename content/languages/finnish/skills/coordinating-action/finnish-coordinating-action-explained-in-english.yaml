@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: finnish-teaching-english-2026-12-27
+language: finnish
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: "If a room is cold, you can ask somebody to close the window. Finnish has no word for
+      please. The politeness sits in the verb: `-isi-` makes it could, and `-ko` turns it into a
+      question that can also be answered with no."
+    examples:
+      - text: Voisitko sulkea ikkunan?
+        meaning: "“Could you close the window, please?” `Voisitko` is could you: `voi` is can, `-isi-`
+          softens it, `-t` is you, and `-ko` asks. `Sulkea` is close, in its basic form. `Ikkunan`
+          is the window, with `-n` because all of it gets closed."
+        note: >-
+          **Adapt it.** `Voisitteko sulkea ikkunan?` is for several people, or for one person you
+          address formally. `Sulje ikkuna!` is a plain command, and there the window has no ending.
+
+
+          **Try it.** Ask somebody to open the door with `avata` and `oven`. Answer: `Voisitko avata
+          oven?`. `Oven` is from `ovi`, door.
+  - subskill_id: offers_invitations
+    explanation: An invitation says what is going on and leaves the answer to the other person. In
+      Finnish the ending `-ko` or `-kö` on the first word makes the question. `Lähteä` is to leave,
+      and also to come along when others are leaving.
+    examples:
+      - text: Lähdetkö kanssamme verstaalle?
+        meaning: "“Will you come to the workshop with us?” `Lähdetkö` is will you come along: `lähdet` is
+          you leave, and `-kö` asks. `Kanssamme` is with us in one word. `Verstaalle` is to the
+          workshop, from `verstas`."
+        note: >-
+          **Compare.** `Sinun täytyy lähteä verstaalle` says that you have to go, so it is no longer
+          an invitation. In everyday speech people say `meidän kanssa` for with us.
+
+
+          **Try it.** Invite somebody to the park with you, using `puistoon`, to the park. Answer:
+          `Lähdetkö kanssamme puistoon?`. The question and the company stay the same.
+  - subskill_id: suggestions
+    explanation: During shared work, a break can be one possible next step. `Voisimme` is we could. The
+      same `-isi-` that softens a request keeps a suggestion open, so that others can propose
+      something else.
+    examples:
+      - text: Voisimme pitää tauon puutarhassa.
+        meaning: “We could take a break in the garden.” `Voisimme` is we could, and its `-mme` is we. `Pitää
+          tauon` is take a break, word for word hold a break; `tauon` is from `tauko`. `Puutarhassa`
+          is in the garden, with `-ssa` for in.
+        note: >-
+          **Compare.** `Pidetään tauko!` is the everyday way to say let’s take a break. `Meidän
+          täytyy pitää tauko` says that we have to. In both, the break has no ending.
+
+
+          **Try it.** Suggest drinking coffee with `juoda kahvia`. Answer: `Voisimme juoda kahvia`.
+          `Kahvia` is some coffee, not a counted cup.
+  - subskill_id: commitments
+    explanation: "When a group shares out what to bring, you can take over a part by saying that you are
+      the one who brings it. The ending of a Finnish verb already says I, so `minä` is only added
+      when it matters: I will do it."
+    examples:
+      - text: Minä tuon siveltimet kaikille.
+        meaning: "“I will bring the paintbrushes for everyone.” `Minä` is stressed: I, and nobody else.
+          `Tuon` is I bring, in the present, which also serves for tomorrow. `Siveltimet` is the
+          brushes, all that are needed, and `kaikille` is for everyone, with `-lle`."
+        note: >-
+          **Compare.** `Tuon siveltimiä joka viikko` tells about a habit: every week I bring
+          brushes. `Siveltimiä` is some brushes, not all of a certain set.
+
+
+          **Try it.** Take over the paints with `maalit`. Answer: `Minä tuon maalit kaikille`. Keep
+          `minä`, because it makes the promise yours.
+  - subskill_id: accepting_declining
+    explanation: "Somebody who invites you needs a clear answer. Thanks, `mutta`, but, and the obstacle
+      are enough to decline kindly. Finnish has a handy verb for this: `päästä`, to be able to
+      come."
+    examples:
+      - text: Kiitos, mutta en pääse huomenna.
+        meaning: "“Thank you, but I can’t come tomorrow.” `Kiitos` is thank you and `mutta` is but. `En
+          pääse` is I can’t make it: `en` is I don’t, a verb of its own, and `pääse` has no ending
+          for the person. `Huomenna` is tomorrow."
+        note: >-
+          **Compare.** `Kiitos, tulen mielelläni` accepts: I’ll be glad to come. `En halua tulla`
+          says that you don’t want to, which is something else than not being able to.
+
+
+          **Try it.** Decline for Friday with `perjantaina`. Answer: `Kiitos, mutta en pääse
+          perjantaina`. The `-na` on the day is on, as in on Friday.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, naming Saturday gives everybody a way forward. First say
+      what does not work, then ask about the new day. The ending `-lle` marks the day to which
+      something is moved.
+    examples:
+      - text: Perjantai ei sovi minulle. Voisimmeko siirtää tapaamisen lauantaille?
+        meaning: “Friday doesn’t suit me. Could we move the meeting to Saturday?” `Ei sovi minulle` is does
+          not suit me. `Voisimmeko` is could we, `siirtää tapaamisen` is move the meeting, and
+          `lauantaille` is to Saturday.
+        note: >-
+          **Compare.** `Tapaaminen on lauantaina` announces the day instead of asking about it. Look
+          at the endings: `lauantaina` is on Saturday, `lauantaille` is to Saturday.
+
+
+          **Try it.** Friday does not work; suggest Sunday with `sunnuntaille`. Answer: `Perjantai
+          ei sovi minulle. Voisimmeko siirtää tapaamisen sunnuntaille?`. Only the day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching material with original examples. Source-informed; no independent
+    linguistic or explanation-language review.
+  sources:
+    - kotus_fi_requests2026
+    - kotus_fi_moods2026
+    - kotus_fi_object2026
+  generation: null
+  review:
+    status: needs_review
+    revision: finnish-teaching-english-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  finnish-finland:
+    disposition: use_core
+    provenance: *a1

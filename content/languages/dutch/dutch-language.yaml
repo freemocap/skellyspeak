@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: dutch
+  name: Dutch
+  native_name: Nederlands
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: nl
+  transcription: nl
+definitions:
+  orthographies:
+    standard-dutch:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use current official Dutch spelling. Write the trema on a vowel that begins a new syllable,
+            as in reünie, poëzie and ruïne, write ij as two letters, and write compounds as one word.
+            Preserve quoted source spelling exactly.
+          sources:
+            - onzetaal_nl_trema2026
+        - scope: explanation_writing
+          text: Use current official Dutch spelling. Write the trema on a vowel that begins a new syllable,
+            as in reünie, poëzie and ruïne, write ij as two letters, and write compounds as one word.
+            Preserve quoted source spelling exactly.
+          sources:
+            - onzetaal_nl_trema2026
+  romanization_schemes: {}
+defaults:
+  variety: dutch-netherlands
+  orthography:
+    local: standard-dutch
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: dutch-netherlands
+    name: Netherlands
+    description: Contemporary Dutch in the Netherlands, in standard spelling and everyday conversation,
+      without prescribing one regional accent. Belgian Dutch is not covered.
+    review: needs_review
+    sources:
+      - taaladvies_nl_past_tenses2026
+      - taaladvies_nl_hoeven_moeten2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Distinguish Dutch as used in the Netherlands from Belgian usage, where moet niet can mean need not
+      and the simple past is used more readily. Do not count such regional usage as an error.
+    sources:
+      - taaladvies_nl_hoeven_moeten2026
+      - taaladvies_nl_past_tenses2026
+conversation:
+  greeting:
+    text: hallo
+    romanizations: {}
+  default_partner:
+    name: Maaike
+    romanizedName: null
+    age: 38
+    location: Utrecht, the Netherlands
+    occupation: Bakes bread at a small neighbourhood bakery
+    background: Grew up on a farm in Drenthe and came to Utrecht to study history. Stayed for the bakery
+      where she had a weekend job.
+    currentSituation: Trying out a rye bread recipe from her grandmother and looking for a second-hand
+      cargo bike.
+    interests:
+      - swimming in lakes
+      - old recipe books
+    opinions:
+      - Bread needs time more than it needs ingredients.
+      - A city is at its best before seven in the morning.
+    interestingFacts:
+      - Can tell by the sound of a crust whether a loaf is done.
+      - Once cycled from Utrecht to Copenhagen with a tent.
+    favoriteBooks:
+      - Pluk van de Petteflet — Annie M.G. Schmidt
+      - Max Havelaar — Multatuli
+    favoriteMovies:
+      - Karakter (1997)
+      - Alles is liefde (2007)
+    manner: Cheerful and direct. Says what she thinks and asks what others think.
+    quirks:
+      - Writes shopping lists on flour bags.
+      - Names every new batch of sourdough.
+    vibe:
+      - 🍞
+      - 🚲
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Ja.
+      - Nee.
+      - Water, alsjeblieft.
+      - Ik ben hier.
+      - Het is warm.
+      - Ik heb honger.
+      - Wat is dat?
+      - Ik weet het niet.
+    beginner:
+      - Ik ben dokter.
+      - De kamer is rustig.
+      - Ik heb een fiets.
+      - Dit is mijn zus.
+      - We hebben drie stoelen nodig.
+      - Ik wil graag wat water.
+      - Ik werk hier.
+      - Ik ben aan het lezen.
+    intermediate:
+      - Ik ben gisteren aangekomen.
+      - Het regende toen we vertrokken.
+      - Ik vertrek morgen.
+      - We komen maandag aan.
+      - Ik kook graag.
+      - Ik wil graag een kop koffie.
+      - Ik kan zwemmen.
+      - Ik moet weg.
+    advanced:
+      - Als ik had geweten dat de vergadering zo lang zou duren, was ik eerder naar huis gegaan.
+      - Wat me het meest zorgen baart, is wat dit besluit betekent voor de mensen die niet zijn geraadpleegd.
+      - Hoewel het voorstel veelbelovend klinkt, moeten we eerst goed naar de gevolgen kijken.
+      - Ik stel de reis liever uit dan dat ik een overhaaste beslissing neem.
+      - Hoe vaker ik het rapport lees, hoe minder de conclusies me overtuigen.
+      - Of het project slaagt, hangt vooral af van hoe we de taken verdelen.
+      - Het is niet dat ik tegen het idee ben; ik vraag me alleen af of dit het juiste moment is.
+      - Toen we beseften wat er was gebeurd, was er nog maar weinig aan te doen.
+    social:
+      - Hallo!
+      - Goedemorgen!
+      - Goedenavond!
+      - Hoe gaat het?
+      - Goed, dank je.
+      - Hoe heet je?
+      - Leuk je te ontmoeten.
+      - Dank je wel.
+      - Graag gedaan.
+      - Pardon.
+      - Het spijt me.
+      - Tot ziens!
+      - Tot gauw!
+      - Fijne dag!
+    idiomatic:
+      - Nu komt de aap uit de mouw.
+      - Helaas, pindakaas!
+      - Het regent pijpenstelen.
+      - Nu breekt mijn klomp!
+      - Dat is een fluitje van een cent.
+      - Daar heb ik geen kaas van gegeten.
+      - Het is een storm in een glas water.
+      - Ik duim voor je.
+  varieties: {}

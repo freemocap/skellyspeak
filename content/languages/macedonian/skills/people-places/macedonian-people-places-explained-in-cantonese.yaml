@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: macedonian-teaching-cantonese-2026-12-27
+language: macedonian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 你介紹一位一齊返工嘅女同事。`Ова е` 指住人或者嘢，男、女、一班人都唔變。喺 `мојата колешка` 入面，冠詞黐喺「我嘅」度，因為佢要放喺嗰組字嘅第一個字。
+    examples:
+      - text: Ова е мојата колешка Јана.
+        meaning: 意思係「呢位係我同事 Јана」。`Ова е` 係呢個係。`Мојата` 係我嘅，配陰性詞，帶冠詞 `-та`。`Колешка` 係女同事。
+        note: |-
+          **改一改。** `Ова е мојот колега Петар` 介紹男同事。講屋企人就唔同講法：`Ова е сестра ми` 係呢個係我姊妹。
+
+          **試吓。** 介紹同事 `Ана`。答案：`Ова е мојата колешка Ана`。只換名。
+  - subskill_id: qualities_states
+    explanation: 離開間房之前，要知道啲窗開咗未。`Се` 係複數嘅「係」，後面嘅形容詞要跟名詞嘅單複數，單數仲要跟陰陽性。呢度用複數字尾 `-и`。
+    examples:
+      - text: Прозорците се отворени.
+        meaning: 意思係「啲窗開住」。`Прозорците` 係啲窗，複數冠詞係 `-те`。`Се` 係「係」，`отворени` 係複數嘅開住。
+        note: |-
+          **改一改。** `Прозорецот е отворен` 講一隻窗。`Прозорците се затворени` 話啲窗閂咗。
+
+          **試吓。** 用 `вратата` 講道門開住。答案：`Вратата е отворена`。門係陰性，所以形容詞字尾係 `-а`。
+  - subskill_id: location_movement
+    explanation: 有人搵緊藥房。車站好易搵，所以用嚟做地標。地方前面加 `до`，就係喺佢隔籬。冠詞仲可以講遠近：`аптекава` 係我呢邊呢間藥房，`аптекана` 係嗰邊嗰間。
+    examples:
+      - text: Аптеката е до станицата.
+        meaning: 意思係「藥房喺車站隔籬」。`Аптеката` 係間藥房，用唔講遠近嘅冠詞 `-та`。`Е` 係「係」，`до станицата` 係車站隔籬。
+        note: |-
+          **比較。** `Одам на станица` 話你去緊車站。同郁動嘅動詞一齊用，`до` 就係去到為止：`Одам до станицата`。
+
+          **試吓。** 用 `музејот` 講藥房喺博物館隔籬。答案：`Аптеката е до музејот`。陽性詞用 `-от`。
+  - subskill_id: possession_relations
+    explanation: 你需要部機，又知道邊個有。`Има` 係佢有，男女一樣。講單數嘅近親，`ми`，即係我嘅，跟喺名詞後面，唔使冠詞。
+    examples:
+      - text: Сестра ми има машина за шиење.
+        meaning: 意思係「我姊妹有部衣車」。`Сестра ми` 係我姊妹。`Има` 係有。`Машина за шиење` 係車衫用嘅機，馬其頓文唔使講「一部」。
+        note: |-
+          **比較。** `Моите сестри` 係我啲姊妹，用成個「我嘅」加冠詞。講其他人都係咁，好似 `мојата колешка`。
+
+          **試吓。** 用 `брат ми` 講兄弟有衣車。答案：`Брат ми има машина за шиење`。`Има` 唔使變。
+  - subskill_id: quantity_comparison
+    explanation: 揀傢俬要講數量，又要比較。數字後面，陽性詞可以有自己嘅形式，叫計數形式。`Столови` 係啲櫈，四張櫈就係 `четири стола`。比較就將 `по`
+      同形容詞寫埋一齊，其他嘢前面加 `од`。
+    examples:
+      - text: Имаме четири стола. Овој стол е полесен од другите.
+        meaning: 意思係「我哋有四張櫈。呢張櫈輕過其他」。`Имаме` 係我哋有，`стола` 係計數形式。`Лесен` 係輕，`полесен` 係輕啲。`Од другите` 係比其他。
+        note: |-
+          **改一改。** `Имаме четири маси. Оваа маса е полесна од другите` 講枱。陰性詞冇計數形式，形容詞字尾係 `-а`。
+
+          **試吓。** 用 `тежок` 講呢張櫈重過其他。答案：`Овој стол е потежок од другите`。新形容詞前面加 `по`，中間冇空格。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - friedman_mk_grammar2026
+    - pravopis_mk2026
+  generation: null
+  review:
+    status: needs_review
+    revision: macedonian-teaching-cantonese-2026-12-27
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  macedonian-north-macedonia:
+    disposition: use_core
+    provenance: *a1

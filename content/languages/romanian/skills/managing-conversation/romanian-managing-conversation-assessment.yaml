@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: romanian-skills-2026-12-27
+language: romanian
+skill_id: managing_conversation
+guidance: Look for opening or closing contact, acknowledging, asking for clarification, saying
+  something again in other words, correcting a misunderstanding, and managing turns or topics. Pe
+  mâine can end an encounter; bună quoted as vocabulary greets nobody. Am înțeles shows that an
+  explanation has arrived, not that the speaker agrees. Ce vrei să spui prin „provizoriu”? asks for
+  the meaning of a word that was just used; a new factual question is not a clarification. Cu alte
+  cuvinte, trebuie să confirmăm înainte să rezervăm restates an earlier requirement, and the opening
+  words alone restate nothing. Mă refeream la curte, nu la parcare corrects what was understood. Pot
+  să adaug ceva despre preț? asks for the floor. Poftim? after something unclear asks to hear it
+  again, while poftim when handing something over means here you are. Da may acknowledge, accept or
+  agree, depending on what came before. Use unclear only when the exchange does not show a correct
+  use in this group, not because a marker has several functions.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - dexonline_ro_sa2026
+    - dexonline_ro_questions2026
+  generation: null
+  review:
+    status: needs_review
+    revision: romanian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  romanian-romania:
+    disposition: use_core
+    provenance: *a1

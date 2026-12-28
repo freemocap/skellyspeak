@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: norwegian-skills-2026-12-27
+language: norwegian
+skill_id: feelings_viewpoints
+guidance: Identify wants or intentions, preference, emotional states, personal evaluations and
+  agreement or disagreement. Jeg vil gå på tegnekurs expresses a wish or intended action; it does
+  not promise participation. Jeg vil heller gå enn å ta bussen selects a preference; jeg liker å
+  lage mat describes liking. Jeg heller gå, intended as that construction, is unsuccessful if no
+  separate correct viewpoint function occurs. Jeg er glad for resultatet expresses emotion. Jeg
+  synes prosjektet er for dyrt frames an evaluation; prosjektet koster tusen kroner is an ordinary
+  report and need not express a personal opinion. Synes and tror are not interchangeable, and jeg
+  tror det er dyrt is a guess, so judge the function that the exchange shows. Jeg er ikke enig needs
+  a recoverable position being disputed. Ja or ikke sant after an evaluative claim can align
+  contextually, but ja after an invitation may accept action and after an explanation may merely
+  acknowledge. Jeg vil gjerne ha can state a wish or a service request; determine its role from the
+  exchange. The same wording can have more than one supported function, but never infer feelings
+  from punctuation or the partner's evaluation alone.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Norwegian, with original examples, informed by the
+    cited sources; no independent linguistic review.
+  sources:
+    - ntnu_no_word_order2026
+    - ntnu_no_future2026
+    - ntnu_no_perfect_adjectives2026
+  generation: null
+  review:
+    status: needs_review
+    revision: norwegian-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  norwegian-norway:
+    disposition: use_core
+    provenance: *a1

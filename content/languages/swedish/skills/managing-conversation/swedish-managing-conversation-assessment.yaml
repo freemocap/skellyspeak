@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swedish-skills-2026-12-27
+language: swedish
+skill_id: managing_conversation
+guidance: Look for opening or closing contact, receipt or understanding, clarification,
+  reformulation, repair of an interpretation and management of turns or topics. Vi ses i morgon can
+  close an encounter while anticipating another meeting; quoting hej då as vocabulary does not take
+  leave of anyone. Nu förstår jag skillnaden registers understanding after an explanation, without
+  necessarily endorsing its claim. Vad menar du med tillfällig? seeks the meaning of a preceding
+  word; a new factual question is not automatically clarification. Med andra ord måste vi bestämma
+  oss innan vi bokar reformulates an identifiable earlier requirement; the introductory marker alone
+  supplies no restated content. Jag menade innergården, inte parkeringen corrects the interpretation
+  received. Får jag säga en sak om priset? can request the floor, without asserting physical
+  capacity. Jaha, okej or just det after an explanation can acknowledge contextually, but ja after
+  an invitation can accept and after a claim can align. Resolve the antecedent; use unclear only
+  when the evidence fails to establish correct group use, not merely because a marker has multiple
+  possible subfunctions.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Swedish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - isof_sv_inte_order2026
+    - isof_sv_kommer_att2026
+  generation: null
+  review:
+    status: needs_review
+    revision: swedish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  swedish-sweden:
+    disposition: use_core
+    provenance: *a1

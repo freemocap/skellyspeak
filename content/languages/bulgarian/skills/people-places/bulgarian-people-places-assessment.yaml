@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: bulgarian-skills-2026-12-27
+language: bulgarian
+skill_id: people_places
+guidance: Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. Това е колежката ми Рая identifies a person, and това е
+  stays the same for every gender and number. Прозорците са отворени attributes a state with plural
+  agreement, while прозорците са отворен fails to agree. Аптеката е до гарата locates a place, and
+  отивам на гарата gives a destination. A possessive ми follows a noun with its article, колежката
+  ми, but singular close relatives have none, сестра ми. Сестрата ми is understood and is an error
+  of form. Имаме четири стола states an amount with the count form, and четири столове is common in
+  speech and leaves the amount clear. По-лек от другите compares, and много лек only describes.
+  After Чия е тази чанта?, На Рая answers with ownership. A copied list of nouns shows none of these
+  relations.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - scatton_bg_grammar2026
+    - ibl_bg_article2026
+    - ibl_bg_count2026
+  generation: null
+  review:
+    status: needs_review
+    revision: bulgarian-skills-2026-12-27
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  bulgarian-bulgaria:
+    disposition: use_core
+    provenance: *a1

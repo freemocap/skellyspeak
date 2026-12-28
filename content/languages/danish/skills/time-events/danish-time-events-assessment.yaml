@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: danish-skills-2026-12-27
+language: danish
+skill_id: time_events
+guidance: Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence and event phase. Jeg er ved at lægge værktøjet på plads presents an activity in progress;
+  a suitable simple present also works, and so does jeg sidder og læser. I går købte jeg to pensler
+  reports a past event with the simple past. I går jeg købe, intended as that ordinary past, is
+  unsuccessful alone, while i går jeg købte has only the wrong order and still reports the event.
+  Accept the simple past and har or er with a past form according to context; hun er gået looks at
+  her leaving and hun har gået at the walking. I morgen begynder kurset klokken ni expresses future
+  scheduling without requiring skal or kommer til at. Jeg har arbejdet her i seks måneder measures a
+  situation continuing now; hver fredag marks recurrence. Først tørrer vi bordet af, så dækker vi
+  bord orders actions, without asserting causation. Jeg er færdig med at male døren marks
+  completion; holde op can instead mean interruption. After Hvornår ringede du?, I går aftes
+  completes earlier-event reference contextually. A property statement with er alone need not
+  establish temporal meaning. Ville used to soften a current request is not past-event evidence.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored guidance for judging Danish, with original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - sproget_dk_har_er2026
+    - sproget_dk_ikke_test2026
+  generation: null
+  review:
+    status: needs_review
+    revision: danish-skills-2026-12-27
+    scope: The entire document, with its examples, meanings and explanations. No speaker has read it
+      yet, and reading about a language does not make an example right.
+varieties:
+  danish-denmark:
+    disposition: use_core
+    provenance: *a1
