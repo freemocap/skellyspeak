@@ -1,0 +1,121 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  FactCategory:
+    enum:
+    - craft
+    - cuisine
+    - landmark
+    - geography
+    - history
+    - music
+    - nature
+    - culture
+    - trade
+    type: string
+  IndexicalPropKind:
+    enum:
+    - kiln_pottery
+    - dye_vat
+    - spice_stall
+    - fish_rack
+    - olive_press
+    - vine_trellis
+    - coffee_rack
+    - stone_plaque
+    - aqueduct_arch
+    - ferry_sign
+    - milestone
+    - music_stage
+    type: string
+  StoryletClose:
+    additionalProperties: false
+    properties:
+      atlas_check_prompt:
+        type: string
+      guidance:
+        type: string
+      lead_pivot:
+        type: string
+    required:
+    - guidance
+    - atlas_check_prompt
+    - lead_pivot
+    type: object
+  StoryletDevelop:
+    additionalProperties: false
+    properties:
+      guidance:
+        type: string
+      stay_on_followup:
+        type: boolean
+    required:
+    - guidance
+    - stay_on_followup
+    type: object
+  StoryletFrame:
+    additionalProperties: false
+    properties:
+      close:
+        $ref: '#/definitions/StoryletClose'
+      develop:
+        $ref: '#/definitions/StoryletDevelop'
+      fact_categories:
+        items:
+          $ref: '#/definitions/FactCategory'
+        type: array
+      id:
+        type: string
+      label:
+        type: string
+      npc_roles:
+        items:
+          type: string
+        type: array
+      open:
+        $ref: '#/definitions/StoryletOpen'
+      prop_kinds:
+        default: []
+        items:
+          $ref: '#/definitions/IndexicalPropKind'
+        type: array
+      requires_neighbor:
+        type: boolean
+    required:
+    - id
+    - label
+    - fact_categories
+    - npc_roles
+    - requires_neighbor
+    - open
+    - develop
+    - close
+    type: object
+  StoryletOpen:
+    additionalProperties: false
+    properties:
+      guidance:
+        type: string
+      short_template:
+        type: string
+    required:
+    - guidance
+    - short_template
+    type: object
+properties:
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+  storylets:
+    items:
+      $ref: '#/definitions/StoryletFrame'
+    type: array
+required:
+- schema_version
+- revision
+- storylets
+title: StoryletsDocument
+type: object

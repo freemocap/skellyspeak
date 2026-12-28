@@ -338,9 +338,22 @@ pub fn export_workspace(
         .as_secs();
     let ownership = match writes.as_ref() {
         Some(store) => store.ownership(),
-        None => WorkspaceOwnership::acquire(&data.join(WORKSPACE_FILE))?,
+        None => match state.root_ownership() {
+            Some(ownership) => ownership,
+            None => WorkspaceOwnership::acquire(&data.join(WORKSPACE_FILE))?,
+        },
     };
-    Ok(export_to(&data, &downloads, stamp, &ownership)?
+    let source_dir = writes
+        .as_ref()
+        .and_then(|store| store.connection.path().map(PathBuf::from))
+        .and_then(|path| path.parent().map(Path::to_path_buf))
+        .or_else(|| {
+            crate::storage::saves::SaveManifest::load_or_init(&data)
+                .ok()
+                .and_then(|manifest| manifest.active().ok().map(|s| s.directory(&data)))
+        })
+        .unwrap_or(data);
+    Ok(export_to(&source_dir, &downloads, stamp, &ownership)?
         .display()
         .to_string())
 }
@@ -367,7 +380,10 @@ pub fn factory_reset(
     })?;
     let ownership = match stores.as_ref() {
         Some(store) => store.ownership(),
-        None => WorkspaceOwnership::acquire(&data.join(WORKSPACE_FILE))?,
+        None => match state.root_ownership() {
+            Some(ownership) => ownership,
+            None => WorkspaceOwnership::acquire(&data.join(WORKSPACE_FILE))?,
+        },
     };
     diagnostics::log_root()?;
     record_pending(&data)?;
@@ -375,6 +391,9 @@ pub fn factory_reset(
     // database to read them from, so the index written before each secret is the
     // authority; when the workspace opens, both sources are erased from.
     let mut ids = credentials::indexed(&credentials::index_path(&data))?;
+    if let Ok(Some(app_settings)) = crate::storage::saves::AppSettings::load(&data) {
+        ids.extend(app_settings.credential_ids());
+    }
     if let Some(store) = stores.as_ref() {
         ids.extend(credential_ids(store)?);
     }

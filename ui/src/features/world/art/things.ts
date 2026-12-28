@@ -1,7 +1,10 @@
+import { INDEXICAL_PROP_KINDS } from '../../../domain/world/town'
 import { plant } from './flora'
 import { boat, haystack, rock, well } from './furniture'
 import { ACCENTS, RAMPS, color, type Color, type Ramp } from './palette'
 import { disc, fromRows, line, outline, put, rect, shade, sprite, stamp, type Sprite } from './pixels'
+
+export { INDEXICAL_PROP_KINDS }
 
 /** Small world props standing beside wilderness travelers, sights, and village squares so
  * whatever somebody talks about can be seen on screen. */
@@ -19,8 +22,8 @@ const KEY: Record<string, Color> = {
   r: RAMPS.red[3], R: RAMPS.red[2], o: RAMPS.orange[4], O: RAMPS.orange[2], y: RAMPS.gold[4], Y: RAMPS.gold[3],
   w: ACCENTS.white, W: RAMPS.snow[2], c: RAMPS.black[1], C: RAMPS.black[3], i: RAMPS.water[5], I: RAMPS.water[4],
   u: RAMPS.cobalt[3], U: RAMPS.cobalt[1], t: RAMPS.teal[4], T: RAMPS.teal[3], p: RAMPS.pink[4], P: RAMPS.pink[3],
-  v: RAMPS.violet[3], f: color('ff8b3d'), F: color('ffd37a'), M: RAMPS.limestone[2], e: RAMPS.sand[4],
-  a: RAMPS.charcoal[3], A: RAMPS.charcoal[2],
+  v: RAMPS.violet[3], V: RAMPS.violet[2], f: color('ff8b3d'), F: color('ffd37a'), M: RAMPS.limestone[2], e: RAMPS.sand[4],
+  a: RAMPS.charcoal[3], A: RAMPS.charcoal[2], k: RAMPS.clay[4], K: RAMPS.clay[2], z: RAMPS.olive[4], Z: RAMPS.olive[2], D: RAMPS.teak[2],
 }
 
 const drawn = (rows: readonly string[], wide = 1, foot = 1): ThingSprite => {
@@ -115,6 +118,19 @@ const SHOWN: Record<string, [string[], number?]> = {
   egg: [['....lll....', '...lllll...', '...lllLl...', '..blLLLbb..', '.bBbBbBbBb.', '.bbBbBbBbb.', '..bBbBbBb..', '...bbbbb...']],
   book: [['..wwwwwwwcwwwwwww..', '..wcccccwcwccccww..', '..wwwwwwwcwwwwwww..', '..wccccwwcwcccccw..', '..wwwwwwwcwwwwwww..', '..wcccwwwcwccwwww..', '..WWWWWWWcWWWWWWW..', '.bbbbbbbbbbbbbbbbb.', '....n.........n....', '....n.........n....', '....n.........n....'], 2],
   chair: [['..bb........', '..bB........', '..bB........', '..bB........', '..bbbbbbbb..', '..BBBBBBBB..', '..b..b...b..', '..b..b...b..', '..b..b......', '..n..n......']],
+  // Grounded outdoor indexical props tied to real-world place dossiers.
+  kiln_pottery: [['......WW..............', '.....WW...............', '....kkkk..............', '...kKKKKk.............', '..kKkkkkKk............', '.kKkKKKKkKk...........', '.kKkkcckkKk...........', 'kKkkcFFckkKk....kk....', 'kKkkcfFckkKk...kKKk...', 'kKkkcffckkKk...kKKk...', 'kKKKcffccKKk..kKkkKk..', 'KKKKcfffcKKK..kKKKKk..', 'sssssSSsssss..kKKKKk..', 'sSSSSSSSSSSs...KKKK...'], 2],
+  dye_vat: [['.............bbbbbbbbb', '.............b.uu.rr.b', '..ssssssss...b.uu.rr.b', '.sSiiuuuuSs..b.uU.rR.b', '.sSuuuuuuSs..b.uU.rR.b', '.sSssssssSs..b.uU.rR.b', '.sSSdSSdSSs..b.UU.RR.b', '.sSSSSSSSSs..b.......b', '.sSSdSSdSSs..n.......n', '.sSSSSSSSSs..n.......n', '..dddddddd...n.......n'], 2],
+  spice_stall: [['.rrryyrrryyrrryyrrr.', '.rrryyrrryyrrryyrrr.', '.rRrYYrRrYYrRrYYrRr.', '..b..............b..', '..b..............b..', '..b..yy..rr..gg..b..', '..b.yYYyrRRrgGGg.b..', '..b.kkkk.kkkk.kk.b..', '.bbbbbbbbbbbbbbbbbb.', '.bBBBBBBBBBBBBBBBBb.', '.bBnBBnBBnBBnBBnBBb.', '.bBBBBBBBBBBBBBBBBb.', '.bBnBBnBBnBBnBBnBBb.', '.nnnnnnnnnnnnnnnnnn.'], 2],
+  fish_rack: [['.bbbbbbbbbbbbbbbbbb.', '.bBBBBBBBBBBBBBBBBb.', '..n..w...w...w...n..', '..n.sSs.tTt.sSs..n..', '..n.sSSstTTtsSSs.n..', '..n.sSdstTdstSds.n..', '..n..sd..Td..sd..n..', '..n..ss..tt..ss..n..', '..n..............n..', '..n..............n..', '.nn..............nn.', '.n................n.'], 2],
+  olive_press: [['....bbbbbbbbbb......', '....bBBBnnBBBb......', '....b...bb...b......', '....b...nn...b......', '....b.llllll.b......', '....b.lLLLLl.b..kk..', '...ll.lLmmLl.llkKKk.', '..lLLllllllllLLkKKk.', '..lLLLLLLLLLLLLmkk..', '..lLLmLLmmLLmLLmzz..', '..mmmmmmmmmmmmmmZZ..', '...MMMMMMMMMMMM.kk..'], 2],
+  vine_trellis: [['..ggGgggGgggGgggGg..', '.gGGgGgGGgGgGGgGgGg.', '.bbbbbbbbbbbbbbbbbb.', '.bBgGvvGgbBgGvvGgBb.', '..n.gvVvg..n.gvVvg..', '..n..vVv...n..vVv...', '..n..gGg...n..gGg...', '..n.gGgg...n.ggGg...', '..n.gvvg...n.gvvg...', '..n..vV....n..vV....', '..n........n........', '..n........n........', '.nn........nn.......'], 2],
+  coffee_rack: [['.bbbbbbbbbbbbbbbbbb.', '.bKkDrKkDrKkDrKkDrb.', '.bDrKkDrKkDrKkDrKkb.', '.bKkDrKkDrKkDrKkDrb.', '.bDrKkDrKkDrKkDrKkb.', '.BBBBBBBBBBBBBBBBBB.', '.nnnnnnnnnnnnnnnnnn.', '..n......n.......n..', '..n......n.......n..', '..n......n.......n..'], 2],
+  stone_plaque: [['...llllllll...', '..lLLLLLLLLm..', '.lLLccccccLLm.', '.lLLLLLLLLLLm.', '.lLcccLccccLm.', '.lLLLLLLLLLLm.', '.lLccccLcccLm.', '.lLLLLLLLLLLm.', '.lLcccLccLLLm.', '.mmmmmmmmmmmm.', '..ssssssssss..', '.sSSSSSSSSSSs.', 'sSSSSSSSSSSSSs', 'dddddddddddddd']],
+  aqueduct_arch: [['siiiiiiiiiiiiiiiiiiiis', 'sIIIIIIIIIIIIIIIIIIIIs', 'llllllllllllllllllllll', 'lLLLLLLLLLLLLLLLLLLLLm', 'lLLmLLmLLmLLmLLmLLmLLm', 'lLLLLmmmmLLLLmmmmLLLLm', 'lLLLm....mLLm....mLLLm', 'lLLm......mm......mLLm', 'lLLm......mm......mLLm', 'lLLm......mm......mLLm', 'lLLm......mm......mLLm', 'lLLm......mm......mLLm', 'lLLm......mm......mLLm', 'mmmm......mm......mmmm', 'ssss......ss......ssss'], 2],
+  ferry_sign: [['....bb........', '..bbBBbbbbbb..', '.buuuuuuuuuub.', '.buwwuwwuwuub.', '.buiiiiiiuiub.', '.buuUUUUuuuub.', '..bbbbbbbbbb..', '....bB........', '....bB........', '....bB...ss...', '....bB..sSSs..', '....bB..sSSs..', '....bB..sSSs..', '...ssss.dddd..']],
+  milestone: [['...llllll...', '..lLLLLLLm..', '.lLLLLLLLLm.', '.lLLcLLcLLm.', '.lLLcLLcLLm.', '.lLLLLLLLLm.', '.lLccccccLm.', '.lLLLLLLLLm.', '.lLLmLLmLLm.', '.lLLLLLLLLm.', 'gmmmmmmmmmmg', 'gGssssssssGg', '.dddddddddd.']],
+  music_stage: [['.a..................a.', 'aFa.rr..yy..tt..rr.aFa', '.a...rR..yY..tT..rR.a.', '.b..................b.', '.b.....n......ww....b.', '.b....obbo...wwww...b.', '.b...obnnbo..ryyr...b.', '.b....obbo...ryyr...b.', '.b...obbbbo..yyyy...b.', '.bbbbbbbbbbbbbbbbbbbb.', 'bBBBBBBBBBBBBBBBBBBBBb', 'bBnBBnBBnBBnBBnBBnBBnb', 'nnnnnnnnnnnnnnnnnnnnnn', '.nn.......nn.......nn.'], 2],
 }
 
 const ORCHID = ['..p.p..', '.pPpPp.', '..pyp..', '.pPpPp.', '..p.p..', '...G...', '..gG...']
@@ -305,7 +321,7 @@ export function sightThingFor(icon: string | null | undefined, knownFor = '', se
       if (lower.includes('bird') || lower.includes('parrot') || lower.includes('macaw')) return 'parrot'
       if (lower.includes('clock')) return 'clocks'
       if (lower.includes('book') || lower.includes('library')) return 'book'
-      const fallback = ['stone', 'well', 'map', 'kettle', 'drum', 'telescope']
+      const fallback = ['stone', 'map', 'kettle', 'drum', 'telescope']
       return fallback[Math.abs(seed) % fallback.length]
     }
   }

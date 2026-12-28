@@ -1,0 +1,985 @@
+//! Town Message Board / Postman Network domain engine.
+//!
+//! Owns durable board snapshots, lazy daily wave planning & atomic adoption, paid postman
+//! refreshes, original learner posts, cross-language mediation with a hard Rust monolingual
+//! reply barrier, bilingual translator/moderator recruitment, and the compact world news ledger.
+pub mod ai;
+pub mod cadence;
+pub mod ledger;
+pub mod translators;
+
+#[cfg(test)]
+mod tests;
+
+use super::{earnings, store};
+use crate::application::Application;
+use crate::configuration::Registry;
+use crate::model::{AppError, ErrorCode, Result};
+use rusqlite::{Connection, OptionalExtension, params};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::sync::Arc;
+use ts_rs::TS;
+use uuid::Uuid;
+
+const MAX_LEARNER_BODY_CHARS: usize = 600;
+const LEARNER_NAME: &str = "Skelly";
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardSnapshot {
+    pub session_id: String,
+    pub unlocked: bool,
+    pub tier: u32,
+    #[ts(type = "number")]
+    pub coins: i64,
+    pub paid_refreshes_remaining: u32,
+    pub paid_refresh_cost: u32,
+    pub learner_posts_remaining: u32,
+    pub wave_pending: bool,
+    pub threads: Vec<BoardThreadView>,
+    pub translators: Vec<BoardTranslatorView>,
+    pub hireable: Vec<BoardCandidateView>,
+    pub clues: Vec<BoardPairClue>,
+    pub bridges: Vec<BoardBridgeEdge>,
+    pub languages: Vec<BoardLanguageOption>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardThreadView {
+    pub id: String,
+    pub author_kind: String,
+    pub author_npc_id: Option<String>,
+    pub author_name: String,
+    pub village_id: Option<String>,
+    pub village_name: String,
+    pub language_id: String,
+    pub variety_id: String,
+    pub topic_tag: String,
+    pub body: String,
+    #[ts(type = "number")]
+    pub created_day: i64,
+    pub created_at: String,
+    pub replies: Vec<BoardReplyView>,
+    pub mediations: Vec<BoardMediationView>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardReplyView {
+    pub id: String,
+    pub thread_id: String,
+    pub author_kind: String,
+    pub author_npc_id: Option<String>,
+    pub author_name: String,
+    pub village_id: Option<String>,
+    pub village_name: String,
+    pub language_id: String,
+    pub variety_id: String,
+    pub body: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardMediationView {
+    pub id: String,
+    pub thread_id: String,
+    pub target_language_id: String,
+    pub target_variety_id: String,
+    pub mediated_by: String,
+    pub translator_npc_id: Option<String>,
+    pub mediator_name: String,
+    pub body: String,
+    pub quality: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardTranslatorView {
+    pub id: String,
+    pub npc_id: String,
+    pub npc_name: String,
+    pub village_id: String,
+    pub village_name: String,
+    pub lang_a: String,
+    pub lang_b: String,
+    pub tier: u32,
+    pub upgrade_cost: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardCandidateView {
+    pub npc_id: String,
+    pub npc_name: String,
+    pub village_id: String,
+    pub village_name: String,
+    pub lang_a: String,
+    pub lang_b: String,
+    pub hire_cost: u32,
+    pub is_guest: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardPairClue {
+    pub lang_a: String,
+    pub lang_b: String,
+    pub example_city: Option<String>,
+    pub lat: Option<f64>,
+    pub lon: Option<f64>,
+    pub cafe_hint: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardBridgeEdge {
+    pub lang_a: String,
+    pub lang_b: String,
+    pub hops: u32,
+    pub via_language: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardLanguageOption {
+    pub language_id: String,
+    pub variety_id: String,
+    pub recording_conversation_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TriggerBoardWaveInput {
+    pub paid: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CreateBoardPostInput {
+    pub language_id: String,
+    pub variety_id: String,
+    pub body: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MediateBoardThreadInput {
+    pub thread_id: String,
+    pub target_language_id: String,
+    pub target_variety_id: String,
+    pub body: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BoardNpcInput {
+    pub npc_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardPostResult {
+    pub snapshot: BoardSnapshot,
+    pub thread_id: String,
+    pub coins_awarded: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardMediationResult {
+    pub accepted: bool,
+    pub quality: String,
+    pub hint: Option<String>,
+    pub coins_awarded: u32,
+    pub snapshot: BoardSnapshot,
+}
+
+#[derive(Debug, Clone)]
+pub struct PreparedWave {
+    pub learner: String,
+    pub day: i64,
+    pub paid: bool,
+    pub news_ids: Vec<String>,
+    pub ctx: ai::WavePromptContext,
+}
+
+#[derive(Debug, Clone)]
+pub struct PreparedLearnerReplies {
+    pub learner: String,
+    pub ctx: ai::LearnerReplyContext,
+}
+
+#[derive(Debug, Clone)]
+pub struct PreparedMediation {
+    pub learner: String,
+    pub ctx: ai::MediationCheckContext,
+}
+
+fn refuse(message: impl Into<String>) -> AppError {
+    AppError::new(ErrorCode::Validation, message)
+}
+
+fn validate_language_variety(config: &Registry, language_id: &str, variety_id: &str) -> Result<()> {
+    let lang = config.language(language_id)?;
+    if !lang.varieties.iter().any(|v| v.id == variety_id) {
+        return Err(refuse(format!(
+            "Variety '{variety_id}' does not belong to language '{language_id}'."
+        )));
+    }
+    Ok(())
+}
+
+fn validate_learner_body(raw: &str) -> Result<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Err(refuse("Write a short message before posting."));
+    }
+    if trimmed.contains('\0') {
+        return Err(refuse("Message contains an invalid character."));
+    }
+    if trimmed.chars().count() > MAX_LEARNER_BODY_CHARS {
+        return Err(refuse(format!(
+            "Board messages can be at most {MAX_LEARNER_BODY_CHARS} characters."
+        )));
+    }
+    Ok(trimmed.to_owned())
+}
+
+/// Ensures board unlock + cleans legacy stub posts inside a transaction, then returns the 0 ms snapshot.
+pub fn open_board(db: &Connection, session_id: &str, config: &Registry) -> Result<BoardSnapshot> {
+    let learner = store::learner_id(db)?;
+    earnings::settle(db, &learner, config)?;
+    let today = cadence::current_day(db)?;
+    cadence::ensure_unlocked_and_seeded(db, &learner, config, today)?;
+    cadence::prune_legacy_welcome_stubs(db, &learner)?;
+    read_board_snapshot(db, session_id, config)
+}
+
+/// Pure 0 ms read of persisted Town Message Board state (zero AI calls, no DB writes).
+pub fn read_board_snapshot(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+) -> Result<BoardSnapshot> {
+    let learner = store::learner_id(db)?;
+    let today = cadence::current_day(db)?;
+    let unlocked = cadence::is_board_unlocked(db, &learner)?;
+    let tier = cadence::network_tier(db, &learner)?;
+    let coins = earnings::balance(db, &learner)?;
+    let state = cadence::read_state(db, &learner)?;
+    let lang_pairs = cadence::network_languages(db, &learner)?;
+    let met_languages: Vec<String> = lang_pairs.iter().map(|l| l.language_id.clone()).collect();
+    let languages = lang_pairs
+        .into_iter()
+        .map(|item| BoardLanguageOption {
+            language_id: item.language_id,
+            variety_id: item.variety_id,
+            recording_conversation_id: item.recording_conversation_id,
+        })
+        .collect();
+
+    if !unlocked {
+        return Ok(BoardSnapshot {
+            session_id: session_id.to_owned(),
+            unlocked: false,
+            tier: 0,
+            coins,
+            paid_refreshes_remaining: cadence::MAX_PAID_REFRESHES_PER_DAY,
+            paid_refresh_cost: cadence::PAID_REFRESH_COST,
+            learner_posts_remaining: cadence::MAX_LEARNER_POSTS_REWARDED_PER_DAY,
+            wave_pending: false,
+            threads: Vec::new(),
+            translators: Vec::new(),
+            hireable: Vec::new(),
+            clues: Vec::new(),
+            bridges: Vec::new(),
+            languages,
+        });
+    }
+
+    let translators_list = translators::list_translators(db, &learner)?;
+    let bridges = translators::compute_bridges(&translators_list);
+    let hireable = translators::list_hireable_candidates(db, &learner, config, &met_languages)?;
+    let clues = translators::compute_clues(config, &met_languages, &bridges);
+    let threads = cadence::read_active_threads(db, &learner)?;
+    let last_day = state.as_ref().map_or(0, |s| s.last_generated_day);
+    let wave_pending = !cadence::eligible_met_npcs(db, &learner, config)?.is_empty()
+        && cadence::wave_plan(last_day, today, tier).waves > 0;
+
+    Ok(BoardSnapshot {
+        session_id: session_id.to_owned(),
+        unlocked: true,
+        tier,
+        coins,
+        paid_refreshes_remaining: cadence::paid_refreshes_remaining(state.as_ref(), today),
+        paid_refresh_cost: cadence::PAID_REFRESH_COST,
+        learner_posts_remaining: cadence::learner_posts_remaining(state.as_ref(), today),
+        wave_pending,
+        threads,
+        translators: translators_list,
+        hireable,
+        clues,
+        bridges,
+        languages,
+    })
+}
+
+/// Validates and captures typed prompt context for a daily or paid wave without debiting coins.
+pub fn prepare_board_wave(
+    db: &Connection,
+    config: &Registry,
+    input: &TriggerBoardWaveInput,
+) -> Result<Option<PreparedWave>> {
+    let learner = store::learner_id(db)?;
+    let today = cadence::current_day(db)?;
+    let Some(state) = cadence::ensure_unlocked_and_seeded(db, &learner, config, today)? else {
+        return Err(refuse(
+            "Clear the brambles on a town square to unlock the notice board.",
+        ));
+    };
+    let tier = cadence::network_tier(db, &learner)?;
+
+    let (plan, nonce) = if input.paid {
+        let used = cadence::paid_refreshes_used_today(Some(&state), today);
+        if used >= cadence::MAX_PAID_REFRESHES_PER_DAY {
+            return Err(refuse(
+                "The postman has already made 3 extra deliveries today.",
+            ));
+        }
+        let balance = earnings::balance(db, &learner)?;
+        if balance < i64::from(cadence::PAID_REFRESH_COST) {
+            return Err(refuse(format!(
+                "Not enough coins: need {}, currently have {balance}.",
+                cadence::PAID_REFRESH_COST
+            )));
+        }
+        (cadence::paid_wave_plan(tier), used + 1)
+    } else {
+        let plan = cadence::wave_plan(state.last_generated_day, today, tier);
+        if plan.waves == 0 {
+            return Ok(None);
+        }
+        (plan, 0)
+    };
+
+    let authors =
+        cadence::select_wave_authors(db, &learner, config, today, nonce, plan.post_count)?;
+    let reply_authors = cadence::eligible_met_npcs(db, &learner, config)?;
+    if authors.is_empty() && reply_authors.is_empty() {
+        return Err(refuse(
+            "Meet at least one villager in conversation before calling the postman.",
+        ));
+    }
+    let active_threads = cadence::read_active_threads(db, &learner)?;
+    let open_threads = active_threads
+        .iter()
+        .take(10)
+        .map(|t| ai::OpenThreadPrompt {
+            thread_id: t.id.clone(),
+            author_name: t.author_name.clone(),
+            language_id: t.language_id.clone(),
+            variety_id: t.variety_id.clone(),
+            body: t.body.clone(),
+            mediations: t
+                .mediations
+                .iter()
+                .map(|m| (m.target_language_id.clone(), m.body.clone()))
+                .collect(),
+        })
+        .collect();
+    let (news_ids, news_lines): (Vec<String>, Vec<String>) =
+        ledger::top_news_for_board(db, &learner, 4)?
+            .into_iter()
+            .unzip();
+    let auto_mediations = translators::select_auto_mediations(db, &learner, tier, &active_threads)?;
+
+    Ok(Some(PreparedWave {
+        learner,
+        day: today,
+        paid: input.paid,
+        news_ids,
+        ctx: ai::WavePromptContext {
+            authors,
+            reply_authors,
+            open_threads,
+            news_lines,
+            post_count: plan.post_count,
+            reply_count: plan.reply_count,
+            auto_mediations,
+        },
+    }))
+}
+
+/// Atomically adopts a generated wave inside the caller's transaction (debiting paid refreshes ONLY here).
+pub fn adopt_board_wave(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    prepared: &PreparedWave,
+    generated: &ai::GeneratedWave,
+) -> Result<BoardSnapshot> {
+    let state = cadence::read_state(db, &prepared.learner)?
+        .ok_or_else(|| refuse("Board is not unlocked."))?;
+    if prepared.paid {
+        let used = cadence::paid_refreshes_used_today(Some(&state), prepared.day);
+        if used >= cadence::MAX_PAID_REFRESHES_PER_DAY {
+            return Err(refuse(
+                "The postman has already made 3 extra deliveries today.",
+            ));
+        }
+        let balance = earnings::balance(db, &prepared.learner)?;
+        if balance < i64::from(cadence::PAID_REFRESH_COST) {
+            return Err(refuse(format!(
+                "Not enough coins: need {}, currently have {balance}.",
+                cadence::PAID_REFRESH_COST
+            )));
+        }
+        earnings::record(
+            db,
+            &prepared.learner,
+            config,
+            earnings::Entry {
+                village: None,
+                delta: -i64::from(cadence::PAID_REFRESH_COST),
+                reason: "shop_purchase",
+                source_kind: "transaction",
+                source: &format!("board_refresh:{}:{}", prepared.day, Uuid::new_v4()),
+                details: serde_json::json!({ "kind": "board_refresh", "day": prepared.day }),
+            },
+        )?;
+        db.execute(
+            "UPDATE board_state SET paid_refreshes_day=?1, paid_refreshes_count=?2 WHERE learner_id=?3",
+            params![prepared.day, used + 1, prepared.learner],
+        )?;
+    } else {
+        db.execute(
+            "UPDATE board_state SET last_generated_day=?1 WHERE learner_id=?2",
+            params![prepared.day, prepared.learner],
+        )?;
+    }
+
+    for med in &generated.auto_mediations {
+        db.execute(
+            "INSERT INTO board_mediations(id,thread_id,target_language_id,target_variety_id,
+                mediated_by,translator_npc_id,mediator_name,body,quality)
+             VALUES(?1,?2,?3,?4,'translator',?5,?6,?7,'full') ON CONFLICT(thread_id,target_language_id) DO NOTHING",
+            params![Uuid::new_v4().to_string(), med.thread_id, med.target_language_id, med.target_variety_id,
+                    med.translator_npc_id, med.translator_name, med.body],
+        )?;
+    }
+
+    let author_map: BTreeMap<&str, &cadence::EligibleAuthor> = prepared
+        .ctx
+        .authors
+        .iter()
+        .chain(prepared.ctx.reply_authors.iter())
+        .map(|a| (a.npc_id.as_str(), a))
+        .collect();
+    for post in &generated.posts {
+        let Some(a) = author_map.get(post.author_npc_id.as_str()) else {
+            continue;
+        };
+        db.execute(
+            "INSERT INTO board_threads(id,learner_id,author_kind,author_npc_id,author_name,
+                village_id,village_name,language_id,variety_id,topic_tag,body,created_day)
+             VALUES(?1,?2,'npc',?3,?4,?5,?6,?7,?8,?9,?10,?11)",
+            params![
+                Uuid::new_v4().to_string(),
+                prepared.learner,
+                a.npc_id,
+                a.name,
+                a.village_id,
+                a.village_name,
+                a.language_id,
+                a.variety_id,
+                post.topic_tag,
+                post.body,
+                prepared.day
+            ],
+        )?;
+    }
+    insert_npc_replies(db, &author_map, &generated.replies)?;
+    ledger::mark_referenced(db, &prepared.news_ids)?;
+    cadence::prune_archived_threads(db, &prepared.learner)?;
+    read_board_snapshot(db, session_id, config)
+}
+
+fn insert_npc_replies(
+    db: &Connection,
+    authors: &BTreeMap<&str, &cadence::EligibleAuthor>,
+    replies: &[ai::GeneratedReply],
+) -> Result<()> {
+    for reply in replies {
+        let Some(a) = authors.get(reply.author_npc_id.as_str()) else {
+            continue;
+        };
+        if !translators::can_npc_reply_to_thread(db, &reply.thread_id, &a.language_id)? {
+            continue;
+        }
+        db.execute(
+            "INSERT INTO board_replies(id,thread_id,author_kind,author_npc_id,author_name,
+                village_id,village_name,language_id,variety_id,body)
+             VALUES(?1,?2,'npc',?3,?4,?5,?6,?7,?8,?9)",
+            params![
+                Uuid::new_v4().to_string(),
+                reply.thread_id,
+                a.npc_id,
+                a.name,
+                a.village_id,
+                a.village_name,
+                a.language_id,
+                a.variety_id,
+                reply.body
+            ],
+        )?;
+    }
+    Ok(())
+}
+
+/// Persists an original Skelly post immediately, awards +8 coins (up to 3/day), logs `learner_posted`,
+/// and prepares 1–2 eligible met-NPC replies.
+pub fn create_board_post(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    input: CreateBoardPostInput,
+) -> Result<(BoardPostResult, Option<PreparedLearnerReplies>)> {
+    let learner = store::learner_id(db)?;
+    let today = cadence::current_day(db)?;
+    let Some(state) = cadence::ensure_unlocked_and_seeded(db, &learner, config, today)? else {
+        return Err(refuse(
+            "Clear the brambles on a town square to unlock the notice board.",
+        ));
+    };
+    validate_language_variety(config, &input.language_id, &input.variety_id)?;
+    let body = validate_learner_body(&input.body)?;
+
+    let active: Option<(String, String)> = db
+        .query_row(
+            "SELECT v.id,v.name FROM behavioral_state b JOIN villages v ON v.id=b.active_village_id
+             WHERE b.learner_id=?1 AND v.archived=0",
+            [&learner],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    let (village_id, village_name) = active.map_or((None, String::new()), |(id, n)| (Some(id), n));
+
+    let thread_id = Uuid::new_v4().to_string();
+    db.execute(
+        "INSERT INTO board_threads(id,learner_id,author_kind,author_npc_id,author_name,
+            village_id,village_name,language_id,variety_id,topic_tag,body,created_day)
+         VALUES(?1,?2,'learner',NULL,?3,?4,?5,?6,?7,'learner',?8,?9)",
+        params![
+            thread_id,
+            learner,
+            LEARNER_NAME,
+            village_id,
+            village_name,
+            input.language_id,
+            input.variety_id,
+            body,
+            today
+        ],
+    )?;
+
+    let used_today = cadence::learner_posts_used_today(Some(&state), today);
+    let coins_awarded = if used_today < cadence::MAX_LEARNER_POSTS_REWARDED_PER_DAY {
+        db.execute(
+            "UPDATE board_state SET learner_posts_day=?1, learner_posts_count=?2 WHERE learner_id=?3",
+            params![today, used_today + 1, learner],
+        )?;
+        let awarded = earnings::record(
+            db,
+            &learner,
+            config,
+            earnings::Entry {
+                village: village_id.as_deref(),
+                delta: i64::from(cadence::LEARNER_POST_COINS),
+                reason: "favor_completed",
+                source_kind: "bonus_drop",
+                source: &format!("board_post:{thread_id}"),
+                details: serde_json::json!({ "kind": "board_post", "threadId": thread_id }),
+            },
+        )?;
+        if awarded.is_some() {
+            cadence::LEARNER_POST_COINS
+        } else {
+            0
+        }
+    } else {
+        0
+    };
+
+    ledger::record_news(
+        db,
+        &learner,
+        ledger::NewsEntry {
+            event_kind: "learner_posted",
+            village_id: village_id.as_deref(),
+            npc_id: None,
+            language_id: Some(&input.language_id),
+            summary_key: "learner_posted",
+            args: serde_json::json!({ "village": village_name, "excerpt": body }),
+            salience: 3,
+        },
+    )?;
+    cadence::prune_archived_threads(db, &learner)?;
+
+    let prepared_replies = if used_today < cadence::MAX_LEARNER_POSTS_REWARDED_PER_DAY {
+        let mut eligible = Vec::new();
+        for a in cadence::eligible_met_npcs(db, &learner, config)? {
+            if translators::can_npc_reply_to_thread(db, &thread_id, &a.language_id)? {
+                eligible.push(a);
+            }
+        }
+        (!eligible.is_empty())
+            .then(|| -> Result<PreparedLearnerReplies> {
+                let news_lines = ledger::top_news_for_board(db, &learner, 3)?
+                    .into_iter()
+                    .map(|(_, l)| l)
+                    .collect();
+                Ok(PreparedLearnerReplies {
+                    learner: learner.clone(),
+                    ctx: ai::LearnerReplyContext {
+                        thread_id: thread_id.clone(),
+                        language_id: input.language_id,
+                        variety_id: input.variety_id,
+                        learner_body: body,
+                        eligible_authors: eligible,
+                        news_lines,
+                        max_replies: 2,
+                    },
+                })
+            })
+            .transpose()?
+    } else {
+        None
+    };
+
+    let snapshot = read_board_snapshot(db, session_id, config)?;
+    Ok((
+        BoardPostResult {
+            snapshot,
+            thread_id,
+            coins_awarded,
+        },
+        prepared_replies,
+    ))
+}
+
+pub fn adopt_learner_post_replies(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    prepared: &PreparedLearnerReplies,
+    replies: &[ai::GeneratedReply],
+) -> Result<BoardSnapshot> {
+    let authors: BTreeMap<&str, &cadence::EligibleAuthor> = prepared
+        .ctx
+        .eligible_authors
+        .iter()
+        .map(|a| (a.npc_id.as_str(), a))
+        .collect();
+    let bounded: Vec<ai::GeneratedReply> = replies
+        .iter()
+        .take(prepared.ctx.max_replies)
+        .cloned()
+        .collect();
+    insert_npc_replies(db, &authors, &bounded)?;
+    read_board_snapshot(db, session_id, config)
+}
+
+pub fn prepare_mediation(
+    db: &Connection,
+    config: &Registry,
+    input: &MediateBoardThreadInput,
+) -> Result<PreparedMediation> {
+    let learner = store::learner_id(db)?;
+    let today = cadence::current_day(db)?;
+    if cadence::ensure_unlocked_and_seeded(db, &learner, config, today)?.is_none() {
+        return Err(refuse(
+            "Clear the brambles on a town square to unlock the notice board.",
+        ));
+    }
+    validate_language_variety(config, &input.target_language_id, &input.target_variety_id)?;
+    let learner_body = validate_learner_body(&input.body)?;
+
+    let (source_language_id, source_body): (String, String) = db
+        .query_row(
+            "SELECT language_id,body FROM board_threads WHERE id=?1 AND learner_id=?2",
+            params![input.thread_id, learner],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?
+        .ok_or_else(|| {
+            AppError::new(ErrorCode::NotFound, "That board thread could not be found.")
+        })?;
+    if source_language_id == input.target_language_id {
+        return Err(refuse(
+            "Choose a different language than the original post to mediate it.",
+        ));
+    }
+    let exists: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM board_mediations WHERE thread_id=?1 AND target_language_id=?2)",
+        params![input.thread_id, input.target_language_id],
+        |r| r.get(0),
+    )?;
+    if exists {
+        return Err(AppError::new(
+            ErrorCode::Conflict,
+            "This post has already been bridged into that language.",
+        ));
+    }
+    Ok(PreparedMediation {
+        learner,
+        ctx: ai::MediationCheckContext {
+            thread_id: input.thread_id.clone(),
+            source_language_id,
+            source_body,
+            target_language_id: input.target_language_id.clone(),
+            target_variety_id: input.target_variety_id.clone(),
+            learner_body,
+        },
+    })
+}
+
+pub fn adopt_mediation(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    prepared: &PreparedMediation,
+    verdict: &ai::MediationVerdict,
+) -> Result<(BoardMediationResult, Option<PreparedLearnerReplies>)> {
+    if verdict.quality == ai::MediationQuality::Missed {
+        let snapshot = read_board_snapshot(db, session_id, config)?;
+        return Ok((
+            BoardMediationResult {
+                accepted: false,
+                quality: verdict.quality.as_str().to_owned(),
+                hint: verdict.hint.clone(),
+                coins_awarded: 0,
+                snapshot,
+            },
+            None,
+        ));
+    }
+    let inserted = db.execute(
+        "INSERT INTO board_mediations(id,thread_id,target_language_id,target_variety_id,
+            mediated_by,translator_npc_id,mediator_name,body,quality)
+         VALUES(?1,?2,?3,?4,'learner',NULL,?5,?6,?7) ON CONFLICT(thread_id,target_language_id) DO NOTHING",
+        params![Uuid::new_v4().to_string(), prepared.ctx.thread_id, prepared.ctx.target_language_id,
+                prepared.ctx.target_variety_id, LEARNER_NAME, prepared.ctx.learner_body, verdict.quality.as_str()],
+    )?;
+    if inserted == 0 {
+        return Err(AppError::new(
+            ErrorCode::Conflict,
+            "This post has already been bridged into that language.",
+        ));
+    }
+
+    let awarded = earnings::record(
+        db,
+        &prepared.learner,
+        config,
+        earnings::Entry {
+            village: None,
+            delta: i64::from(cadence::MEDIATION_COINS),
+            reason: "favor_completed",
+            source_kind: "bonus_drop",
+            source: &format!(
+                "board_mediation:{}:{}",
+                prepared.ctx.thread_id, prepared.ctx.target_language_id
+            ),
+            details: serde_json::json!({
+                "kind": "board_mediation", "threadId": prepared.ctx.thread_id,
+                "targetLanguageId": prepared.ctx.target_language_id, "quality": verdict.quality.as_str(),
+            }),
+        },
+    )?;
+    let coins_awarded = if awarded.is_some() {
+        cadence::MEDIATION_COINS
+    } else {
+        0
+    };
+    let target_name = config
+        .language(&prepared.ctx.target_language_id)
+        .map(|l| l.name)
+        .unwrap_or_else(|_| prepared.ctx.target_language_id.clone());
+    ledger::record_news(
+        db,
+        &prepared.learner,
+        ledger::NewsEntry {
+            event_kind: "post_mediated",
+            village_id: None,
+            npc_id: None,
+            language_id: Some(&prepared.ctx.target_language_id),
+            summary_key: "post_mediated",
+            args: serde_json::json!({ "targetLanguage": target_name, "threadId": prepared.ctx.thread_id }),
+            salience: 3,
+        },
+    )?;
+
+    let eligible: Vec<_> = cadence::eligible_met_npcs(db, &prepared.learner, config)?
+        .into_iter()
+        .filter(|a| a.language_id == prepared.ctx.target_language_id)
+        .collect();
+    let follow_up = (!eligible.is_empty()).then(|| PreparedLearnerReplies {
+        learner: prepared.learner.clone(),
+        ctx: ai::LearnerReplyContext {
+            thread_id: prepared.ctx.thread_id.clone(),
+            language_id: prepared.ctx.target_language_id.clone(),
+            variety_id: prepared.ctx.target_variety_id.clone(),
+            learner_body: prepared.ctx.learner_body.clone(),
+            eligible_authors: eligible,
+            news_lines: Vec::new(),
+            max_replies: 1,
+        },
+    });
+    let snapshot = read_board_snapshot(db, session_id, config)?;
+    Ok((
+        BoardMediationResult {
+            accepted: true,
+            quality: verdict.quality.as_str().to_owned(),
+            hint: None,
+            coins_awarded,
+            snapshot,
+        },
+        follow_up,
+    ))
+}
+
+pub fn hire_translator(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    input: BoardNpcInput,
+) -> Result<BoardSnapshot> {
+    let learner = store::learner_id(db)?;
+    earnings::settle(db, &learner, config)?;
+    if cadence::ensure_unlocked_and_seeded(db, &learner, config, cadence::current_day(db)?)?
+        .is_none()
+    {
+        return Err(refuse(
+            "Clear the brambles on a town square to unlock the notice board.",
+        ));
+    }
+    let met: Vec<String> = cadence::network_languages(db, &learner)?
+        .into_iter()
+        .map(|l| l.language_id)
+        .collect();
+    translators::hire(db, &learner, config, &met, &input.npc_id)?;
+    read_board_snapshot(db, session_id, config)
+}
+
+pub fn upgrade_translator(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    input: BoardNpcInput,
+) -> Result<BoardSnapshot> {
+    let learner = store::learner_id(db)?;
+    earnings::settle(db, &learner, config)?;
+    if cadence::ensure_unlocked_and_seeded(db, &learner, config, cadence::current_day(db)?)?
+        .is_none()
+    {
+        return Err(refuse(
+            "Clear the brambles on a town square to unlock the notice board.",
+        ));
+    }
+    translators::upgrade(db, &learner, config, &input.npc_id)?;
+    read_board_snapshot(db, session_id, config)
+}
+
+fn run_tx<T>(
+    app: &Application,
+    session_id: &str,
+    work: impl FnOnce(&Connection, &str, &Registry) -> Result<T>,
+) -> Result<T> {
+    let mut workspace = app.lock()?;
+    if workspace.session_id != session_id {
+        return Err(AppError::new(
+            ErrorCode::SessionExpired,
+            "The workspace session changed.",
+        ));
+    }
+    let store: &mut crate::storage::store::Store = &mut workspace;
+    let tx = store.connection.transaction()?;
+    let out = work(&tx, &store.session_id, &store.config)?;
+    tx.commit()?;
+    Ok(out)
+}
+
+pub(crate) async fn trigger_board_wave_async(
+    app: Arc<Application>,
+    session_id: String,
+    input: TriggerBoardWaveInput,
+) -> Result<BoardSnapshot> {
+    let Some(prepared) = run_tx(&app, &session_id, |tx, _, cfg| {
+        prepare_board_wave(tx, cfg, &input)
+    })?
+    else {
+        return run_tx(&app, &session_id, read_board_snapshot);
+    };
+    let generated = ai::generate_wave(&app, &prepared.ctx).await?;
+    let snapshot = run_tx(&app, &session_id, |tx, sid, cfg| {
+        adopt_board_wave(tx, sid, cfg, &prepared, &generated)
+    })?;
+    app.announce("board-updated", &snapshot);
+    Ok(snapshot)
+}
+
+pub(crate) async fn create_board_post_async(
+    app: Arc<Application>,
+    session_id: String,
+    input: CreateBoardPostInput,
+) -> Result<BoardPostResult> {
+    let (result, prepared) = run_tx(&app, &session_id, |tx, sid, cfg| {
+        create_board_post(tx, sid, cfg, input)
+    })?;
+    if let Some(prepared) = prepared {
+        spawn_follow_up_replies(app, session_id, prepared);
+    }
+    Ok(result)
+}
+
+pub(crate) async fn mediate_board_thread_async(
+    app: Arc<Application>,
+    session_id: String,
+    input: MediateBoardThreadInput,
+) -> Result<BoardMediationResult> {
+    let prepared = run_tx(&app, &session_id, |tx, _, cfg| {
+        prepare_mediation(tx, cfg, &input)
+    })?;
+    let verdict = ai::check_mediation(&app, &prepared.ctx).await?;
+    let (result, follow_up) = run_tx(&app, &session_id, |tx, sid, cfg| {
+        adopt_mediation(tx, sid, cfg, &prepared, &verdict)
+    })?;
+    if let Some(prepared) = follow_up {
+        spawn_follow_up_replies(app, session_id, prepared);
+    }
+    Ok(result)
+}
+
+fn spawn_follow_up_replies(
+    app: Arc<Application>,
+    session_id: String,
+    prepared: PreparedLearnerReplies,
+) {
+    tauri::async_runtime::spawn(async move {
+        let Ok(replies) = ai::generate_learner_replies(&app, &prepared.ctx).await else {
+            return;
+        };
+        if replies.is_empty() {
+            return;
+        }
+        if let Ok(snap) = run_tx(&app, &session_id, |tx, sid, cfg| {
+            adopt_learner_post_replies(tx, sid, cfg, &prepared, &replies)
+        }) {
+            app.announce("board-updated", &snap);
+        }
+    });
+}

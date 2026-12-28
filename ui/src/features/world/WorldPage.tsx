@@ -10,13 +10,16 @@ import type { VillageView } from '../../generated/contracts'
 import { useReducedMotion } from '../../platform/appearance/motion'
 import { playEffect } from '../../platform/audio/world/world-sound'
 import { reportFault } from '../../platform/diagnostics/faults'
-import { languageFor } from '../../platform/ipc/tauri'
+import { languageFor, invoke } from '../../platform/ipc/tauri'
 import { useVisibleEffort } from '../../state/learning/EffortProgressContext'
 import { useNavigationStore } from '../../state/navigation/navigation'
 import { useOnboardingStore } from '../../state/settings/onboarding'
 import { practise } from '../../state/settings/practised-language'
 import { useSettingsStore } from '../../state/settings/settings'
 import { useWorldStore, type Coming } from '../../state/world/world'
+import type { AtlasSnapshot } from '../../generated/contracts'
+import { AtlasScreen } from './atlas/AtlasScreen'
+import { BoardScreen } from './board/BoardScreen'
 import { Coins } from './Counters'
 import type { BeginningPlace } from './overland/Beginnings'
 import type { OverlandEngine } from './overland/engine'
@@ -31,6 +34,7 @@ import {
 import { whereIs, type OverlandSpot } from './overland/state'
 import { Passage, type Heading, type PassageHandle } from './Passage'
 import { Glyph } from './PixelArt'
+import { SavesPanel } from './SavesPanel'
 import { SoundButton } from './SoundButton'
 import { useWorldSound } from './sound/useWorldSound'
 import { TownScene, type HeldTalk } from './town/TownScene'
@@ -98,7 +102,27 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   useEffect(() => () => { overlandEngine.current = null }, [scene?.turn])
   const [now, setNow] = useState(() => read.current())
   const [rules, setRules] = useState(false)
+  const [savesOpen, setSavesOpen] = useState(false)
+  const [atlasOpen, setAtlasOpen] = useState(false)
+  const [atlas, setAtlas] = useState<AtlasSnapshot | null>(null)
   const [news, setNews] = useState('')
+
+  useEffect(() => {
+    if (!atlasOpen) return
+    let cancelled = false
+    void invoke<AtlasSnapshot>('get_atlas_snapshot')
+      .then(data => { if (!cancelled) setAtlas(data) })
+      .catch(reason => reportFault('atlas', reason))
+    return () => { cancelled = true }
+  }, [atlasOpen])
+
+  const atlasPlaceNames = useMemo(() => {
+    const names: Record<string, string> = {}
+    for (const p of catalog?.places ?? []) if (p.name) names[p.id] = p.name
+    for (const r of catalog?.regions.regions ?? []) names[r.id] = r.label
+    for (const v of snapshot?.villages ?? []) names[v.regionId] = v.name
+    return names
+  }, [catalog, snapshot])
   const [globeAsset, setGlobeAsset] = useState<LoadedOverlandGlobe | null>(null)
   // A scene that cannot be drawn is a fault of ours: the page boundary reports it.
   const [broken, setBroken] = useState<{ error: unknown } | null>(null)
@@ -452,6 +476,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
           news={news}
           beginnings={beginnings}
           onReplay={() => void replay()}
+          onSaves={() => setSavesOpen(true)}
           onEnter={enterOverlandSpot}
           onNews={setNews}
           onReady={ready}
@@ -468,6 +493,14 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
             )}
             <div className="overland-hud-actions">
               <SoundButton />
+              <button
+                type="button"
+                className="world-button icon"
+                aria-label={tr('Atlas')}
+                onClick={() => setAtlasOpen(true)}
+              >
+                <Glyph name="layers" />
+              </button>
               <button
                 type="button"
                 className="world-button icon"
@@ -518,6 +551,19 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         />
       </>
     )}
+    {savesOpen && <SavesPanel onClose={() => setSavesOpen(false)} />}
+    <AtlasScreen
+      open={atlasOpen}
+      discoveries={atlas?.discoveries ?? []}
+      leads={atlas?.leads ?? []}
+      placeNames={atlasPlaceNames}
+      onClose={() => setAtlasOpen(false)}
+      onSelectPlace={placeId => {
+        setAtlasOpen(false)
+        setScene(was => ({ kind: 'overland', from: null, showing: placeId, turn: (was?.turn ?? 0) + 1 }))
+      }}
+    />
+    <BoardScreen />
     {error && (
       <Trouble {...(snapshot ? { onDismiss: dismissError } : { onRetry: () => void load() })}>
         {error}

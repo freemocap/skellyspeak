@@ -34,7 +34,8 @@ fn villages(db: &Connection, learner: &str) -> Result<Vec<Village>> {
     Ok(db
         .prepare(
             "SELECT id,region_id,template_id,name,language_id,variety_id,seed
-             FROM villages WHERE learner_id=?1 AND archived=0",
+             FROM villages WHERE learner_id=?1 AND archived=0
+             ORDER BY created_at ASC, rowid ASC",
         )?
         .query_map([learner], |r| {
             Ok(Village {
@@ -148,15 +149,18 @@ fn overland_look(
 
 /// Chooses the resident for each slot of a village. Authored `world-regions.yaml` regions keep
 /// their exact regional residents; overland places (`places.yaml` / `places-by-chance.yaml`)
-/// deterministically shuffle across all residents who speak the village's language so every
-/// village has a distinct cast and front character instead of cloning one region everywhere.
+/// deterministically draw across all residents who speak the village's language while avoiding
+/// repeating names (and especially same-role names like the town square greeter) already active
+/// in the learner's other villages.
 /// Whoever has been talked with keeps their name (`known`, by who they are there), and nobody else in
-/// the village gets it. Everybody else stays who they were all along: the guide has told about them.
+/// the village gets it.
 fn cast_for_village(
     config: &Registry,
     village: &Village,
     template: &VillageTemplate,
     known: &std::collections::BTreeMap<String, String>,
+    used_world: &std::collections::HashMap<(String, String), usize>,
+    used_slot: &std::collections::HashMap<(String, String, String), usize>,
 ) -> Result<Vec<CastMember>> {
     if config.world_regions().region(&village.region_id).is_some() {
         return template
@@ -214,24 +218,44 @@ fn cast_for_village(
         let j = (state as usize) % (i + 1);
         order.swap(i, j);
     }
+    let mut rank = vec![0usize; pool.len()];
+    for (pos, &pool_idx) in order.iter().enumerate() {
+        rank[pool_idx] = pos;
+    }
 
-    let taken = |person: &Resident| known.values().any(|name| *name == person.name);
-    // Those who live elsewhere, for whoever finds their own name taken.
-    let mut spare = order
-        .iter()
-        .skip(template.starter_npcs.len())
-        .map(|nth| pool[*nth])
-        .filter(|person| !taken(person));
+    let mut chosen_here: std::collections::BTreeSet<String> = known.values().cloned().collect();
     template
         .starter_npcs
         .iter()
         .enumerate()
         .map(|(slot_index, npc)| {
-            let own = pool[order[slot_index % order.len()]];
-            let person = if !known.contains_key(&npc.id) && taken(own) {
-                spare.next().unwrap_or(own)
+            let person = if let Some(locked_name) = known.get(&npc.id) {
+                pool.iter()
+                    .copied()
+                    .find(|p| p.name == *locked_name)
+                    .unwrap_or(pool[order[slot_index % order.len()]])
             } else {
-                own
+                // Prefer residents not already in this village, least used in this exact role
+                // across other villages, then least used overall in this language, then seeded rank.
+                let picked = pool
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, p)| !chosen_here.contains(&p.name))
+                    .min_by_key(|(idx, p)| {
+                        let slot_hits = used_slot
+                            .get(&(village.language_id.clone(), npc.id.clone(), p.name.clone()))
+                            .copied()
+                            .unwrap_or(0);
+                        let world_hits = used_world
+                            .get(&(village.language_id.clone(), p.name.clone()))
+                            .copied()
+                            .unwrap_or(0);
+                        (slot_hits, world_hits, rank[*idx])
+                    })
+                    .map(|(_, p)| *p)
+                    .unwrap_or(pool[order[slot_index % order.len()]]);
+                chosen_here.insert(picked.name.clone());
+                picked
             };
             let look = overland_look(&person.look, &npc.id, seed, slot_index);
             Ok(CastMember {
@@ -249,6 +273,8 @@ fn cast_for_village(
 /// until the thorns let go.
 pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
     use std::collections::HashMap;
+    let mut used_world: HashMap<(String, String), usize> = HashMap::new();
+    let mut used_slot: HashMap<(String, String, String), usize> = HashMap::new();
     for village in villages(db, learner)? {
         let template = config
             .village_templates()
@@ -312,7 +338,7 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
             .filter(|(_, npc)| npc.locked)
             .map(|(id, npc)| (id.clone(), npc.display_name.clone()))
             .collect();
-        let cast = cast_for_village(config, &village, template, &known)?;
+        let cast = cast_for_village(config, &village, template, &known, &used_world, &used_slot)?;
         for (npc, member) in template.starter_npcs.iter().zip(cast.iter()) {
             let expected_archetype = template
                 .layout_slots
@@ -338,6 +364,16 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
             if slot_archetypes.get(actual_slot).map(String::as_str) == Some("lot") {
                 continue;
             }
+            let assigned_name = existing_npcs
+                .get(&npc.id)
+                .filter(|e| e.locked)
+                .map_or_else(|| member.name.clone(), |e| e.display_name.clone());
+            *used_world
+                .entry((village.language_id.clone(), assigned_name.clone()))
+                .or_insert(0) += 1;
+            *used_slot
+                .entry((village.language_id.clone(), npc.id.clone(), assigned_name))
+                .or_insert(0) += 1;
             let villager = config
                 .village_templates()
                 .villager(&npc.id)
@@ -950,4 +986,97 @@ fn update_visit(
         params![serde_json::to_string(&settings)?, visit.conversation],
     )?;
     Ok(())
+}
+
+#[cfg(test)]
+mod cast_dedup_tests {
+    use crate::storage::store::Store;
+    use crate::world::overland::{EnterPlaceInput, enter_place};
+    use std::collections::BTreeSet;
+
+    #[test]
+    fn consecutive_overland_villages_avoid_repeating_villager_and_plaza_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let workspace = Store::open(&dir.path().join("dedup.sqlite3")).unwrap();
+        let places: Vec<String> = workspace
+            .config
+            .place_dossiers()
+            .dossiers
+            .iter()
+            .filter(|d| {
+                d.language_id == "spanish"
+                    && workspace
+                        .config
+                        .world_regions()
+                        .region(&d.place_id)
+                        .is_none()
+            })
+            .take(3)
+            .map(|d| d.place_id.clone())
+            .collect();
+        assert!(places.len() >= 3);
+
+        let mut entered = Vec::new();
+        let mut last_snap = None;
+        for place_id in &places {
+            let res = enter_place(
+                &workspace.connection,
+                &workspace.session_id,
+                &workspace.config,
+                EnterPlaceInput {
+                    place_id: place_id.clone(),
+                    language_id: None,
+                    variety_id: None,
+                    template_id: None,
+                    name: None,
+                    land: None,
+                    coastal: None,
+                    high: None,
+                    sea_dx: None,
+                    sea_dy: None,
+                    sea_near: None,
+                    river: None,
+                },
+            )
+            .unwrap();
+            entered.push(res.village_id);
+            last_snap = Some(res.snapshot);
+        }
+
+        let snap = last_snap.unwrap();
+        let names_of = |vid: &str| -> Vec<(String, String)> {
+            snap.villages
+                .iter()
+                .find(|v| v.id == vid)
+                .unwrap()
+                .npcs
+                .iter()
+                .map(|n| (n.template_npc_id.clone(), n.display_name.clone()))
+                .collect()
+        };
+
+        let first = names_of(&entered[0]);
+        let second = names_of(&entered[1]);
+        let third = names_of(&entered[2]);
+        let set1: BTreeSet<&str> = first.iter().map(|(_, n)| n.as_str()).collect();
+        let set2: BTreeSet<&str> = second.iter().map(|(_, n)| n.as_str()).collect();
+        assert!(
+            set1.is_disjoint(&set2),
+            "First two Spanish overland villages should not repeat names: {first:?} vs {second:?}"
+        );
+
+        let plaza_names: BTreeSet<&str> = [&first, &second, &third]
+            .iter()
+            .filter_map(|cast| {
+                cast.iter()
+                    .find(|(role, _)| role == "greeter-neighbor")
+                    .map(|(_, n)| n.as_str())
+            })
+            .collect();
+        assert_eq!(
+            plaza_names.len(),
+            3,
+            "Three consecutive villages must have three distinct town-square greeters: {plaza_names:?}"
+        );
+    }
 }

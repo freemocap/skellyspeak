@@ -3,18 +3,19 @@ import { act, fireEvent, render as renderView, screen } from '@testing-library/r
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ReadingPreferencesContext } from './ReadingPreferences'
 import { SavedGlossText } from './SavedGlossText'
-import { LookingUpContext, READ_MS, useAllLookedUp } from './looking-up'
+import { LookingUpContext, READ_MS, useAllWordsLookedUp, useTranslationLookedUp } from './looking-up'
 
 const TEXT = 'Quiero pan'
 const words = [{ start: 0, end: 6, kind: 'gloss' as const, gloss: 'I want' }, { start: 7, end: 10, kind: 'gloss' as const, gloss: 'bread' }]
-const looked = { word: vi.fn(), all: vi.fn() }
+const looked = { word: vi.fn(), translation: vi.fn(), allWords: vi.fn(), units: vi.fn() }
 const render = (node: React.ReactNode) => renderView(node, { wrapper: ({ children }) => <ReadingPreferencesContext value={{ autoTranslate: false, alwaysRomanize: false, alwaysPronunciation: false }}><LookingUpContext value={looked}>{children}</LookingUpContext></ReadingPreferencesContext> })
 beforeEach(() => { vi.clearAllMocks(); vi.useFakeTimers() })
 afterEach(() => { vi.useRealTimers() })
 const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
 
-it('is told of a word at once when it is pressed, and otherwise once its card has been open for a moment', () => {
+it('is told of a word at once when it is pressed, reports exact lexical units, and waits before counting hovers', () => {
   render(<SavedGlossText text={TEXT} segments={words} />)
+  expect(looked.units).toHaveBeenCalledWith(TEXT, 2)
   const [want, bread] = ['Quiero', 'pan'].map(name => screen.getByRole('button', { name }).parentElement!)
   fireEvent.pointerEnter(want, { pointerType: 'mouse' })
   wait(READ_MS / 2)
@@ -30,12 +31,20 @@ it('is told of a word at once when it is pressed, and otherwise once its card ha
   expect(looked.word).toHaveBeenLastCalledWith(TEXT, 7)
 })
 
-it('is told of all of a text once that is shown, and needs nobody to listen', () => {
-  function Shown({ shown }: { shown: boolean }) { useAllLookedUp(TEXT, shown); return null }
-  const view = render(<Shown shown={false} />)
-  expect(looked.all).not.toHaveBeenCalled()
-  view.rerender(<Shown shown />)
-  expect(looked.all).toHaveBeenCalledExactlyOnceWith(TEXT)
-  renderView(<Shown shown />)
-  expect(looked.all).toHaveBeenCalledOnce()
+it('tracks explicit per-message translation and all-words toggles separately', () => {
+  function Shown({ translation, allWords }: { translation: boolean; allWords: boolean }) {
+    useTranslationLookedUp(TEXT, translation)
+    useAllWordsLookedUp(TEXT, allWords)
+    return null
+  }
+  const view = render(<Shown translation={false} allWords={false} />)
+  expect(looked.translation).not.toHaveBeenCalled()
+  expect(looked.allWords).not.toHaveBeenCalled()
+  view.rerender(<Shown translation allWords={false} />)
+  expect(looked.translation).toHaveBeenCalledExactlyOnceWith(TEXT)
+  expect(looked.allWords).not.toHaveBeenCalled()
+  view.rerender(<Shown translation allWords />)
+  expect(looked.allWords).toHaveBeenCalledExactlyOnceWith(TEXT)
+  renderView(<Shown translation allWords />)
+  expect(looked.translation).toHaveBeenCalledOnce()
 })

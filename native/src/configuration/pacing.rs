@@ -56,11 +56,28 @@ pub struct WholeSentence {
     pub letters: u32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct FreeLookup {
+    pub min_message_units: u32,
+    pub max_ratio_percent: u8,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct HeavyLookup {
+    pub min_words: u32,
+    pub min_ratio_percent: u8,
+}
+
 /// How hard talks are, by how the learner's own talks have gone.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct DifficultyPolicy {
     pub speeds: Speeds,
+    pub free_lookup: FreeLookup,
+    pub heavy_lookup: HeavyLookup,
+    pub ready_speaking_offer_min_turns: u32,
     pub after_a_break: AfterABreak,
     pub new_variety_below: u8,
     pub whole_sentence: WholeSentence,
@@ -84,6 +101,8 @@ pub struct PacingNumbers {
     pub speed: Speed,
     pub good_talks: u8,
     pub hard_talks: u8,
+    pub free_lookup_percent: u8,
+    pub heavy_lookup_percent: u8,
 }
 
 impl DifficultyPolicy {
@@ -97,6 +116,8 @@ impl DifficultyPolicy {
             speed,
             good_talks,
             hard_talks,
+            free_lookup_percent: self.free_lookup.max_ratio_percent,
+            heavy_lookup_percent: self.heavy_lookup.min_ratio_percent,
         }
     }
 
@@ -117,6 +138,25 @@ impl DifficultyPolicy {
                 path,
                 "invalid_speed",
                 "A step takes at least one talk, and no more of them at a faster speed.",
+            ));
+        }
+        if self.free_lookup.min_message_units == 0
+            || self.free_lookup.max_ratio_percent == 0
+            || self.free_lookup.max_ratio_percent >= self.heavy_lookup.min_ratio_percent
+            || self.heavy_lookup.min_words == 0
+            || self.heavy_lookup.min_ratio_percent > 100
+        {
+            return Err(error(
+                path,
+                "invalid_lookup_thresholds",
+                "Free lookup ratio must be positive and below the heavy lookup ratio.",
+            ));
+        }
+        if self.ready_speaking_offer_min_turns == 0 {
+            return Err(error(
+                path,
+                "invalid_ready_offer",
+                "difficulty.ready_speaking_offer_min_turns must be positive.",
             ));
         }
         if self.after_a_break.days == 0 {
@@ -160,7 +200,7 @@ mod tests {
         };
         assert_eq!(policy.in_force(None).speed, Speed::Normal);
         let all = [Speed::Slow, Speed::Normal, Speed::Fast].map(|speed| talks(Some(speed)));
-        assert_eq!(all, [(3, 3), (2, 2), (1, 1)]);
+        assert_eq!(all, [(3, 2), (2, 2), (1, 1)]);
         assert_eq!(talks(None), talks(Some(Speed::Normal)));
     }
 
@@ -194,6 +234,12 @@ mod tests {
                 (|p| p.speeds.fast.good_talks = 0) as fn(&mut DifficultyPolicy),
             ),
             ("invalid_speed", |p| p.speeds.slow.hard_talks = 1),
+            ("invalid_lookup_thresholds", |p| {
+                p.free_lookup.max_ratio_percent = p.heavy_lookup.min_ratio_percent
+            }),
+            ("invalid_ready_offer", |p| {
+                p.ready_speaking_offer_min_turns = 0
+            }),
             ("invalid_break", |p| p.after_a_break.days = 0),
             ("invalid_whole_sentence", |p| p.whole_sentence.words = 1),
         ] {

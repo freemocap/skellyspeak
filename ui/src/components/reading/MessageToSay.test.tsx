@@ -18,10 +18,11 @@ it('is a message with what the switches want beside it, and with the keys of its
 })
 
 it('is no help with what was said to them, even where the words are the same', () => {
-  const looked = { word: vi.fn(), all: vi.fn() }
+  const looked = { word: vi.fn(), translation: vi.fn(), allWords: vi.fn(), units: vi.fn() }
   render(<LookingUpContext value={looked}><MessageToSay text="مَرْحَبًا" about={about} shown={{ meanings: true, sounds: true }}><span /></MessageToSay></LookingUpContext>)
   fireEvent.click(screen.getByRole('button', { name: 'Translate' }))
   fireEvent.click(screen.getByRole('button', { name: 'Translate' }))
   expect(screen.getByText('Hello')).toBeInTheDocument()
-  expect(looked.all).not.toHaveBeenCalled()
+  expect(looked.translation).not.toHaveBeenCalled()
+  expect(looked.allWords).not.toHaveBeenCalled()
 })

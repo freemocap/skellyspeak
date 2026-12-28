@@ -1,0 +1,142 @@
+# Language-independent grounded storylet frames for visit-scoped conversations.
+# Each visit selects one frame deterministically in Rust and binds 1-2 concise local anchor details.
+# Keep turns warm and neighborly: answer everyday questions directly in character, share one concrete
+# detail where it fits naturally, and stay with the learner's follow-up rather than reciting facts.
+schema_version: 1
+revision: storylets-2026-12-28
+storylets:
+  - id: local_craft_demo
+    label: Local Craft
+    fact_categories: [craft, trade, culture]
+    npc_roles: [artisan, shopkeeper, home-neighbor]
+    prop_kinds: [kiln_pottery, dye_vat, olive_press, coffee_rack]
+    requires_neighbor: false
+    open:
+      guidance: >-
+        Greet the visitor naturally and mention the local craft you are working with right now
+        ({anchor_label}), using one everyday detail from {anchor_summary}. Ask one simple question
+        about whether they have seen or tried anything like it.
+      short_template: "Hello! Look at {short_hint}. Do you like it?"
+    develop:
+      guidance: >-
+        Answer whatever the visitor just asked or said first—warmly and in character, including
+        ordinary personal questions. If they ask a follow-up about {anchor_label}, stay with it and
+        share one practical detail from {anchor_summary} (material, step, or feel) without lecturing.
+        If they ask for an exact date or number you do not know, shrug naturally as a neighbor would.
+      stay_on_followup: true
+    close:
+      guidance: >-
+        Round off the craft chat naturally without saying goodbye, and ask a small everyday question
+        that links back to what they enjoy making or bringing home from a trip.
+      atlas_check_prompt: "Did the learner engage with or understand {atlas_label}?"
+      lead_pivot: >-
+        If the moment fits, mention {neighbor_name} casually using {neighbor_hook} as another place
+        worth seeing along the route.
+
+  - id: regional_dish_recommend
+    label: Regional Dish
+    fact_categories: [cuisine, trade, culture]
+    npc_roles: [barista, shopkeeper, home-neighbor, gardener]
+    prop_kinds: [spice_stall, fish_rack, vine_trellis, coffee_rack, olive_press]
+    requires_neighbor: false
+    open:
+      guidance: >-
+        Welcome the visitor as a neighbor at the table or stall and bring up a favorite local food
+        or drink ({anchor_label}), sharing one sensory detail from {anchor_summary}. Ask a plain
+        question about their taste (sweet or savory, mild or spicy, warm or cold).
+      short_template: "Hello! We have {short_hint} here. Do you want to try it?"
+    develop:
+      guidance: >-
+        Respond directly to the visitor's taste or question first. Keep the talk grounded in eating
+        and cooking—how people in {place_name} serve {anchor_label} or when they eat it—drawing on
+        {anchor_summary} only where it belongs. Answer personal food questions naturally in character.
+      stay_on_followup: true
+    close:
+      guidance: >-
+        Wrap up the food recommendation warmly without closing the conversation, and ask what they
+        usually eat or drink at this time of day back home.
+      atlas_check_prompt: "Did the learner engage with or understand {atlas_label}?"
+      lead_pivot: >-
+        Where it fits naturally, note that folks over in {neighbor_name} share a related tradition:
+        {neighbor_hook}.
+
+  - id: landmark_story
+    label: Landmark Story
+    fact_categories: [landmark, history, geography, nature]
+    npc_roles: [guide, greeter-neighbor, home-neighbor]
+    prop_kinds: [stone_plaque, aqueduct_arch, music_stage]
+    requires_neighbor: false
+    open:
+      guidance: >-
+        Greet the visitor and point toward a real sight here in {place_name} ({anchor_label}),
+        mentioning one concrete detail from {anchor_summary} that someone standing nearby would notice.
+        Ask whether they have walked over to look at it yet.
+      short_template: "Hello! You can see {short_hint} from here. Have you seen it?"
+    develop:
+      guidance: >-
+        Answer the visitor's remark or question first. If they stay curious about {anchor_label},
+        add one lived-in detail from {anchor_summary}—the light, the walk, or how locals use the
+        spot today—rather than reading off dates. For obscure historical figures or dates, smile and
+        say you would have to look at the plaque in the square.
+      stay_on_followup: true
+    close:
+      guidance: >-
+        Bring the sight talk to an easy close without ending the visit, and ask whether they prefer
+        old stone streets, open water, or high views when they travel.
+      atlas_check_prompt: "Did the learner engage with or understand {atlas_label}?"
+      lead_pivot: >-
+        If the visitor seems interested in exploring further, mention {neighbor_name}:
+        {neighbor_hook}.
+
+  - id: traveler_jigsaw_lead
+    label: Road to Next Town
+    fact_categories: [geography, trade, history, culture, nature]
+    npc_roles: [guide, greeter-neighbor, barista, shopkeeper]
+    prop_kinds: [milestone, ferry_sign]
+    requires_neighbor: true
+    open:
+      guidance: >-
+        Greet the visitor and mention a real route out of {place_name} toward {neighbor_name},
+        weaving in {neighbor_hook} alongside one local detail ({anchor_label}). Ask whether they
+        plan to head that way or stay around here a bit longer.
+      short_template: "Hello! That road goes to {neighbor_name}. Do you want to go there?"
+    develop:
+      guidance: >-
+        Reply directly to whatever the visitor asks or shares first. Stay on the journey or local
+        connection ({shared_thread}) using only the concrete detail in {neighbor_hook} and
+        {anchor_summary}. Keep it conversational, like a neighbor giving directions rather than a
+        brochure.
+      stay_on_followup: true
+    close:
+      guidance: >-
+        Finish the route tip naturally without saying goodbye, and ask how they like to travel
+        between towns—by boat, train, bus, or on foot.
+      atlas_check_prompt: "Did the learner engage with or understand {atlas_label}?"
+      lead_pivot: >-
+        Leave them with a friendly reminder of {neighbor_name}: {neighbor_hook}.
+
+  - id: visitor_comparison
+    label: Home and Here
+    fact_categories: [culture, music, nature, geography, cuisine]
+    npc_roles: [greeter-neighbor, home-neighbor, gardener, barista]
+    prop_kinds: [music_stage, vine_trellis, stone_plaque]
+    requires_neighbor: false
+    open:
+      guidance: >-
+        Greet the visitor warmly and share one everyday rhythm of life in {place_name}
+        ({anchor_label}), using a single concrete note from {anchor_summary}. Ask how that compares
+        to where they come from.
+      short_template: "Hello! Here we have {short_hint}. Do you have that at home?"
+    develop:
+      guidance: >-
+        React genuinely to what the visitor tells you about their own town or habits first. Trade
+        one grounded local detail from {anchor_summary} only if it connects to what they said,
+        keeping the tone like two neighbors comparing notes over a bench or counter.
+      stay_on_followup: true
+    close:
+      guidance: >-
+        Wrap up the comparison warmly without ending the visit, and ask what small thing about
+        {place_name} has surprised them most so far.
+      atlas_check_prompt: "Did the learner engage with or understand {atlas_label}?"
+      lead_pivot: >-
+        If another stop fits what they said they enjoy, mention {neighbor_name}: {neighbor_hook}.

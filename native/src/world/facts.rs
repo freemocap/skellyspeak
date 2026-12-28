@@ -289,6 +289,41 @@ pub(super) fn known(
         facts.push(words.all_open.clone());
     }
     facts.extend(chosen(config, here, speaker));
+    // Track 2: Visit-scoped grounded real-world anchor (1 concise detail + optional neighbor hook, <1 ms local).
+    if let Some(dossier) = config.dossier_for_place(&here.region)
+        && !dossier.facts.is_empty()
+    {
+        let discovered = super::atlas::discovered_fact_ids(db, &here.region).unwrap_or_default();
+        let picked = dossier
+            .facts
+            .iter()
+            .find(|f| !discovered.contains(&f.id))
+            .unwrap_or_else(|| {
+                let idx = (super::overland::place_seed(speaker.conversation) as usize)
+                    % dossier.facts.len();
+                &dossier.facts[idx]
+            });
+        facts.push(format!(
+            "A local detail you know firsthand: {}",
+            picked.summary
+        ));
+        if let Some(neighbor) = dossier.neighbors.first() {
+            let target_name = config
+                .dossier_for_place(&neighbor.target_place_id)
+                .map_or(neighbor.target_place_id.as_str(), |d| d.name.as_str());
+            facts.push(format!(
+                "If travel comes up naturally, you know of {target_name}: {}",
+                neighbor.hook
+            ));
+        }
+    }
+    // Track 3: Preceding reputation from the Town Message Board & world news ledger (<=2 lines, <1 ms local).
+    if let Ok(learner) = super::store::learner_id(db)
+        && let Ok(reputation) =
+            super::board::ledger::preceding_reputation_for_village(db, &learner, &here.village, 2)
+    {
+        facts.extend(reputation);
+    }
     Ok(facts)
 }
 

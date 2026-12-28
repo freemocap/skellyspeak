@@ -8,8 +8,52 @@ import { findRoute, type Tile } from './route'
 export const TILE = 16
 const TOWN_SIZE = { width: 40, height: 30 } as const
 
-export type TownSetting = 'crossroads' | 'harbor' | 'hillside'
+export const TOWN_SETTINGS = [
+  'crossroads',
+  'harbor',
+  'hillside',
+  'river-crossing',
+  'plaza-cathedral',
+  'desert-oasis',
+  'mountain-pass',
+  'island-ferry',
+] as const
+
+export type TownSetting = (typeof TOWN_SETTINGS)[number]
 export type Ground = 'grass' | 'path' | 'plaza' | 'soil' | 'lot' | 'sand' | 'water' | 'dock' | 'cliff' | 'stairs'
+
+export const INDEXICAL_PROP_KINDS = [
+  'kiln_pottery',
+  'dye_vat',
+  'spice_stall',
+  'fish_rack',
+  'olive_press',
+  'vine_trellis',
+  'coffee_rack',
+  'stone_plaque',
+  'aqueduct_arch',
+  'ferry_sign',
+  'milestone',
+  'music_stage',
+] as const
+
+export type IndexicalPropKind = (typeof INDEXICAL_PROP_KINDS)[number]
+
+export interface IndexicalPropSpec {
+  kind: IndexicalPropKind
+  slotAffinity: string
+  label: string
+  localLabel: string
+  factId: string
+}
+
+export interface PlacedIndexicalProp extends IndexicalPropSpec {
+  /** Tile coordinates where the prop stands. */
+  tile: Tile
+  /** Pixel coordinates where the prop touches the ground. */
+  x: number
+  y: number
+}
 
 export type PropKind =
   | 'tree' | 'bush' | 'flowers' | 'reeds' | 'rock' | 'lamp' | 'bench' | 'board' | 'well' | 'fountain' | 'pavilion'
@@ -49,9 +93,19 @@ export interface TownMap {
   arrival: Tile
   /** The building that the whole world knows this city by. */
   grand?: Stood
+  /** Grounded real-world props placed near their slot affinities. */
+  indexicalProps?: PlacedIndexicalProp[]
 }
 
-export interface TownPlan { setting: TownSetting; slots: readonly Slot[]; seed: number; /** In how large a building that the whole world knows can be drawn, the largest first. */ grand?: readonly Grand[] }
+export interface TownPlan {
+  setting: TownSetting
+  slots: readonly Slot[]
+  seed: number
+  /** In how large a building that the whole world knows can be drawn, the largest first. */
+  grand?: readonly Grand[]
+  /** Grounded outdoor props bound to dossier facts, placed near their slot affinities. */
+  indexicalProps?: readonly IndexicalPropSpec[]
+}
 
 const { width: W, height: H } = TOWN_SIZE
 const cell = (x: number, y: number) => y * W + x
@@ -67,13 +121,15 @@ const ROOM: Record<string, { half: number; depth: number }> = { plaza: { half: 0
 const HOUSE = { half: 4, depth: 3 }
 
 /** The row where a hillside drops, for every column, without one-tile chips in it. */
-function brow(seed: number): number[] {
-  const rows = Array.from({ length: W }, (_, x) => 10 + Math.round((noise2(x / 7, 9, seed) - 0.5) * 2))
+function brow(seed: number, base = 10, span = 2, ySample = 9): number[] {
+  const rows = Array.from({ length: W }, (_, x) => base + Math.round((noise2(x / 7, ySample, seed) - 0.5) * span))
   return rows.map((row, x) => x > 0 && x < W - 1 && rows[x - 1] === rows[x + 1] ? rows[x - 1] : row)
 }
 
 function shapeLand(ground: Ground[], setting: TownSetting, seed: number): void {
   const slope = brow(seed)
+  const northPass = setting === 'mountain-pass' ? brow(seed, 9, 1.6, 9) : slope
+  const southPass = setting === 'mountain-pass' ? brow(seed + 3, H - 5, 1.2, 19) : slope
   for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
     const drift = noise2(x / 6, 3, seed)
     if (setting === 'harbor') {
@@ -84,13 +140,36 @@ function shapeLand(ground: Ground[], setting: TownSetting, seed: number): void {
       // A stream down the east side.
       const middle = W - 2.6 + Math.sin(y / 4.4 + seed % 7) * 1.1
       if (Math.abs(x - middle) < 1.35) ground[cell(x, y)] = 'water'
-    } else {
+    } else if (setting === 'hillside') {
       const edge = slope[x]
       if (y === edge || y === edge + 1) ground[cell(x, y)] = 'cliff'
       // A brook runs along the foot of the slope and off the southern edge.
       const middle = 2.8 + Math.sin(y / 4.2) * 0.9
       if (y > edge + 1 && Math.abs(x - middle) < 1.1) ground[cell(x, y)] = 'water'
       if (y <= 1) ground[cell(x, y)] = 'cliff'
+    } else if (setting === 'river-crossing') {
+      // A winding 3-tile river bisecting west and east banks.
+      const middle = 14.5 + Math.sin(y / 4.5 + (seed % 7)) * 0.9
+      if (Math.abs(x - middle) < 1.55) ground[cell(x, y)] = 'water'
+    } else if (setting === 'plaza-cathedral') {
+      // Broad level ground framing the rectilinear cathedral square and northern sightline.
+      ground[cell(x, y)] = 'grass'
+    } else if (setting === 'desert-oasis') {
+      const oasis = ((x - 20) / 13.5) ** 2 + ((y - 14.5) / 9.5) ** 2 + (noise2(x / 6, y / 6, seed + 13) - 0.5) * 0.25
+      const spring = ((x - 20) / 2.6) ** 2 + ((y - 11) / 1.45) ** 2
+      if (spring <= 1) ground[cell(x, y)] = 'water'
+      else if (oasis <= 1) ground[cell(x, y)] = 'grass'
+      else ground[cell(x, y)] = 'sand'
+    } else if (setting === 'mountain-pass') {
+      const northEdge = northPass[x]
+      const southEdge = southPass[x]
+      if (y <= 1 || y === northEdge || y === northEdge + 1 || y === southEdge || y === southEdge + 1) ground[cell(x, y)] = 'cliff'
+    } else if (setting === 'island-ferry') {
+      const southShore = H - 4.4 + (drift - 0.5) * 1.6
+      const westShore = 2.4 + (noise2(3, y / 5, seed + 7) - 0.5) * 1.2
+      const eastShore = W - 3.0 + (noise2(7, y / 5, seed + 11) - 0.5) * 1.2
+      if (y >= southShore || x < westShore || x >= eastShore) ground[cell(x, y)] = 'water'
+      else if (y >= southShore - 2.0 || x < westShore + 1.8 || x >= eastShore - 1.8) ground[cell(x, y)] = 'sand'
     }
   }
 }
@@ -116,9 +195,15 @@ export function layTown(plan: TownPlan): TownMap {
   if (setting === 'hillside') for (let y = 2; y < H; y += 1) for (const x of [plaza.x + 3, plaza.x + 4])
     if (ground[cell(x, y)] === 'cliff') ground[cell(x, y)] = 'stairs'
 
-  const paved = { x: 5.6, y: 3.7 }
-  for (let y = plaza.y - 5; y <= plaza.y + 5; y += 1) for (let x = plaza.x - 7; x <= plaza.x + 7; x += 1)
-    if (within(x, y) && ground[cell(x, y)] !== 'cliff' && ((x - plaza.x) / paved.x) ** 2 + ((y - plaza.y) / paved.y) ** 2 <= 1) ground[cell(x, y)] = 'plaza'
+  if (setting === 'plaza-cathedral') {
+    for (let y = plaza.y - 3; y <= plaza.y + 3; y += 1) for (let x = plaza.x - 6; x <= plaza.x + 6; x += 1)
+      if (within(x, y) && ground[cell(x, y)] !== 'cliff' && ground[cell(x, y)] !== 'water') ground[cell(x, y)] = 'plaza'
+  } else {
+    const paved = setting === 'island-ferry' ? { x: 4.8, y: 3.3 } : { x: 5.6, y: 3.7 }
+    const keepWater = setting === 'river-crossing' || setting === 'desert-oasis' || setting === 'island-ferry'
+    for (let y = plaza.y - 5; y <= plaza.y + 5; y += 1) for (let x = plaza.x - 7; x <= plaza.x + 7; x += 1)
+      if (within(x, y) && ground[cell(x, y)] !== 'cliff' && (!keepWater || ground[cell(x, y)] !== 'water') && ((x - plaza.x) / paved.x) ** 2 + ((y - plaza.y) / paved.y) ** 2 <= 1) ground[cell(x, y)] = 'plaza'
+  }
 
   for (const plot of plots) {
     if (plot === square) continue
@@ -126,8 +211,82 @@ export function layTown(plan: TownPlan): TownMap {
     for (let y = plot.door.y - room.depth; y < plot.door.y; y += 1) for (let x = plot.door.x - room.half; x <= plot.door.x + room.half; x += 1) {
       if (!within(x, y)) continue
       reserved[cell(x, y)] = 1
-      if (ground[cell(x, y)] === 'water') ground[cell(x, y)] = 'grass'
+      if (ground[cell(x, y)] === 'water' || (setting === 'mountain-pass' && ground[cell(x, y)] === 'cliff')) ground[cell(x, y)] = 'grass'
       if (plot.tier < 1 && y >= plot.door.y - 2) ground[cell(x, y)] = 'lot'
+    }
+    if (setting === 'mountain-pass' && within(plot.door.x, plot.door.y) && ground[cell(plot.door.x, plot.door.y)] === 'cliff') {
+      ground[cell(plot.door.x, plot.door.y)] = 'grass'
+    }
+  }
+
+  // Carve walkable staircases where mountain-pass roads cross northern and southern cliff ridges.
+  let passSouthStairX = plaza.x + 6
+  if (setting === 'mountain-pass') {
+    const carveStairs = (yMin: number, yMax: number, preferred: readonly number[]): number => {
+      let chosen = preferred[0]
+      let carvedAny = false
+      for (const target of preferred) {
+        let bestX = -1
+        let bestDist = Infinity
+        for (let cx = 2; cx < W - 3; cx += 1) {
+          let blockedBand = false
+          let hasCliff = false
+          for (const col of [cx, cx + 1]) {
+            let colTop: number = H
+            let colBot = -1
+            for (let y = yMin; y <= yMax; y += 1) {
+              if (!within(col, y) || ground[cell(col, y)] !== 'cliff') continue
+              hasCliff = true
+              colTop = Math.min(colTop, y)
+              colBot = Math.max(colBot, y)
+              if (reserved[cell(col, y)]) blockedBand = true
+            }
+            if (colBot >= colTop) {
+              if ((colTop > 0 && reserved[cell(col, colTop - 1)]) || (colBot < H - 1 && reserved[cell(col, colBot + 1)])) {
+                blockedBand = true
+              }
+            }
+          }
+          if (blockedBand || !hasCliff) continue
+          const dist = Math.abs(cx - target)
+          if (dist < bestDist) { bestDist = dist; bestX = cx }
+        }
+        if (bestX >= 0) {
+          for (let y = yMin; y <= yMax; y += 1) for (const col of [bestX, bestX + 1])
+            if (within(col, y) && ground[cell(col, y)] === 'cliff') ground[cell(col, y)] = 'stairs'
+          if (!carvedAny) { chosen = bestX; carvedAny = true }
+        }
+      }
+      return chosen
+    }
+    carveStairs(7, 13, [plaza.x, plaza.x + 3, plaza.x - 4])
+    passSouthStairX = carveStairs(H - 7, H - 2, [plaza.x + 6, plaza.x - 6, plaza.x])
+    // Ensure any door adjacent to a cliff has clear footing to reach the stairs.
+    for (const plot of plots) {
+      if (plot === square) continue
+      for (const [dx, dy] of [[0, 0], [0, 1], [-1, 0], [1, 0]]) {
+        const [nx, ny] = [plot.door.x + dx, plot.door.y + dy]
+        if (within(nx, ny) && !reserved[cell(nx, ny)] && ground[cell(nx, ny)] === 'cliff') ground[cell(nx, ny)] = 'stairs'
+      }
+    }
+  }
+
+  // Dedicated walkable bridge linking west and east banks on river-crossing maps.
+  if (setting === 'river-crossing') {
+    for (const y of [plaza.y + 1, plaza.y + 2]) {
+      let minWater: number = W
+      let maxWater = -1
+      for (let x = 8; x <= 22; x += 1) {
+        if (within(x, y) && ground[cell(x, y)] === 'water') {
+          minWater = Math.min(minWater, x)
+          maxWater = Math.max(maxWater, x)
+        }
+      }
+      if (maxWater >= minWater) {
+        for (let x = Math.max(1, minWater - 1); x <= Math.min(W - 2, maxWater + 1); x += 1) {
+          if (!reserved[cell(x, y)]) ground[cell(x, y)] = 'dock'
+        }
+      }
     }
   }
 
@@ -153,12 +312,51 @@ export function layTown(plan: TownPlan): TownMap {
     }
   }
   const middle = { x: plaza.x, y: plaza.y + 2 }
-  const arrival = setting === 'harbor' ? { x: 0, y: plaza.y + 2 } : { x: plaza.x + (setting === 'hillside' ? 6 : 2), y: H - 1 }
+
+  // Southern ferry pier column for island-ferry maps, staying clear of reserved building footprints.
+  let ferryPierX = plaza.x
+  if (setting === 'island-ferry') {
+    let bestX = plaza.x
+    let bestDist = Infinity
+    for (let cx = 6; cx < W - 6; cx += 1) {
+      let clear = true
+      for (let y = plaza.y + 3; y < H; y += 1) {
+        if (reserved[cell(cx, y)]) { clear = false; break }
+        if (y >= H - 5 && (reserved[cell(cx - 1, y)] || reserved[cell(cx + 1, y)])) { clear = false; break }
+      }
+      if (clear && Math.abs(cx - plaza.x) < bestDist) { bestDist = Math.abs(cx - plaza.x); bestX = cx }
+    }
+    ferryPierX = bestX
+    for (let y = plaza.y + 3; y < H; y += 1) for (let x = ferryPierX - 1; x <= ferryPierX + 1; x += 1) {
+      if (!within(x, y) || reserved[cell(x, y)]) continue
+      const here = ground[cell(x, y)]
+      if (here === 'water' || y >= H - 5) ground[cell(x, y)] = 'dock'
+      else if (here !== 'plaza') ground[cell(x, y)] = 'path'
+    }
+  }
+
+  const arrival: Tile =
+    setting === 'harbor' || setting === 'river-crossing' ? { x: 0, y: plaza.y + 2 }
+      : setting === 'island-ferry' ? { x: ferryPierX, y: H - 1 }
+        : setting === 'mountain-pass' ? { x: passSouthStairX, y: H - 1 }
+          : setting === 'plaza-cathedral' ? { x: plaza.x, y: H - 1 }
+            : { x: plaza.x + (setting === 'hillside' ? 6 : 2), y: H - 1 }
+
   layPath(arrival, middle, true)
-  layPath(setting === 'harbor' ? { x: W - 1, y: plaza.y - 3 } : { x: W - 1, y: plaza.y + 1 }, middle, true)
-  if (setting !== 'harbor') layPath({ x: 0, y: plaza.y + 3 }, middle, true)
+  if (setting !== 'island-ferry') {
+    layPath(setting === 'harbor' ? { x: W - 1, y: plaza.y - 3 } : { x: W - 1, y: plaza.y + 1 }, middle, true)
+    if (setting !== 'harbor' && setting !== 'river-crossing') layPath({ x: 0, y: plaza.y + 3 }, middle, true)
+  }
   for (const plot of plots) if (plot !== square) layPath(plot.door, middle, true)
-  if (grand) { layPath(grand, middle, true); for (let x = grand.x - 1; x <= grand.x + 2; x += 1) if (ground[cell(x, grand.y)] === 'grass') ground[cell(x, grand.y)] = 'path' }
+  if (grand) {
+    layPath(grand, middle, true)
+    for (let x = grand.x - 1; x <= grand.x + 2; x += 1)
+      if (within(x, grand.y) && ground[cell(x, grand.y)] === 'grass') ground[cell(x, grand.y)] = 'path'
+    if (setting === 'plaza-cathedral') {
+      for (let y = grand.y; y <= plaza.y - 3; y += 1) for (let x = plaza.x - 1; x <= plaza.x + 1; x += 1)
+        if (within(x, y) && !reserved[cell(x, y)] && ground[cell(x, y)] === 'grass') ground[cell(x, y)] = 'path'
+    }
+  }
   if (setting === 'harbor') for (let y = plaza.y + 3; y < H - 1; y += 1) for (let x = plaza.x - 1; x <= plaza.x + 1; x += 1) {
     const here = ground[cell(x, y)]
     if (here === 'water') ground[cell(x, y)] = 'dock'
@@ -176,12 +374,17 @@ export function layTown(plan: TownPlan): TownMap {
     const here = ground[cell(x, y)]
     if (here === 'water' || here === 'cliff' || reserved[cell(x, y)]) block(x, y)
   }
-  dressShore(setting, plaza, ground, stand)
+  dressShore(setting, plaza, ground, stand, ferryPierX)
   const stages = everyStage(plots, ground, reserved)
   lightPaths(ground, reserved, plots, stages, seed, stand)
-  plantWild({ setting, seed, ground, reserved, plots, stages, props, stand, grand })
+  plantWild({ setting, seed, ground, reserved, plots, stages, props, stand, grand, plaza })
   for (const plot of plots) dress(plot, { ground, reserved, yards: stages.yards }, standFor(plot.slotId), block)
-  return { width: W, height: H, setting, ground, blocked, plots, props, plaza, arrival, ...grand ? { grand } : {} }
+  const indexicalProps = plan.indexicalProps ? placeIndexicalProps({ specs: plan.indexicalProps, seed, ground, blocked, plots, props, plaza, arrival, grand }) : undefined
+  return {
+    width: W, height: H, setting, ground, blocked, plots, props, plaza, arrival,
+    ...grand ? { grand } : {},
+    ...indexicalProps ? { indexicalProps } : {},
+  }
 }
 
 /** Water's edge steps from one row to the next, and planks laid only over water would
@@ -309,8 +512,16 @@ function dressPlot(plot: Plot, { ground, reserved }: Site, stand: Stand, block: 
   }
 }
 
-function dressShore(setting: TownSetting, plaza: Tile, ground: Ground[], stand: Stand): void {
-  if (setting !== 'harbor') { if (setting === 'hillside') stand('landmark', W - 2.9, 8.4); return }
+function dressShore(setting: TownSetting, plaza: Tile, ground: Ground[], stand: Stand, pierX = plaza.x): void {
+  if (setting === 'hillside') { stand('landmark', W - 2.9, 8.4); return }
+  if (setting === 'island-ferry') {
+    for (const [kind, x, y, variant] of [['sailboat', pierX + 7.4, H - 1.6, 0], ['boat', pierX - 6.4, H - 2.2, 1]] as const) {
+      const [col, row] = [Math.floor(x), Math.floor(y - 0.01)]
+      if (within(col, row) && ground[cell(col, row)] === 'water') stand(kind, x, y, variant)
+    }
+    return
+  }
+  if (setting !== 'harbor') return
   stand('sailboat', plaza.x + 5.4, H - 1.6)
   stand('boat', plaza.x - 4.2, H - 2.4, 1)
   stand('boat', 8, H - 1.5, 2)
@@ -332,9 +543,9 @@ function lightPaths(ground: Ground[], reserved: Uint8Array, plots: readonly Plot
   }
 }
 
-interface Wild { setting: TownSetting; seed: number; ground: Ground[]; reserved: Uint8Array; plots: Plot[]; stages: Stages; props: Placed[]; stand: Stand; grand: Stood | null }
+interface Wild { setting: TownSetting; seed: number; ground: Ground[]; reserved: Uint8Array; plots: Plot[]; stages: Stages; props: Placed[]; stand: Stand; grand: Stood | null; plaza: Tile }
 
-function plantWild({ setting, seed, ground, reserved, plots, stages, props, stand, grand }: Wild): void {
+function plantWild({ setting, seed, ground, reserved, plots, stages, props, stand, grand, plaza }: Wild): void {
   const near = (x: number, y: number, reach: number, test: (ground: Ground) => boolean) => {
     for (let dy = -reach; dy <= reach; dy += 1) for (let dx = -reach; dx <= reach; dx += 1)
       if (within(x + dx, y + dy) && test(ground[cell(x + dx, y + dy)])) return true
@@ -342,10 +553,13 @@ function plantWild({ setting, seed, ground, reserved, plots, stages, props, stan
   }
   const walked = (kind: Ground) => kind === 'path' || kind === 'plaza' || kind === 'stairs' || kind === 'dock'
   // Keep tall things from hiding a front door or the sign above it, or the building everybody comes to see.
-  const hides = (x: number, y: number) => (grand !== null && Math.abs(x - grand.x) < grand.wide / 2 + 1 && y > grand.y - grand.high * 0.6 && y < grand.y + 3.4) || plots.some(plot => {
-    const square = plot.archetypeId === 'plaza'
-    return Math.abs(x - plot.door.x) < (square ? 8 : 6.4) && y > plot.door.y - (square ? 5 : 3.4) && y < plot.door.y + (square ? 6 : 4.4)
-  })
+  const northSightline = (x: number, y: number) => setting === 'plaza-cathedral' && Math.abs(x - plaza.x) < 4 && y < plaza.y
+  const hides = (x: number, y: number) => northSightline(x, y)
+    || (grand !== null && Math.abs(x - grand.x) < grand.wide / 2 + 1 && y > grand.y - grand.high * 0.6 && y < grand.y + 3.4)
+    || plots.some(plot => {
+      const square = plot.archetypeId === 'plaza'
+      return Math.abs(x - plot.door.x) < (square ? 8 : 6.4) && y > plot.door.y - (square ? 5 : 3.4) && y < plot.door.y + (square ? 6 : 4.4)
+    })
   // The paving of the square reaches a little past its own tiles.
   const onSquare = (x: number, y: number) => plots.some(plot => plot.archetypeId === 'plaza' && Math.hypot((x - plot.door.x - 0.5) / 6.8, (y - plot.door.y - 0.5) / 5) < 1)
   const standing = [...props.map(prop => ({ x: prop.x / TILE, y: prop.y / TILE })), ...stages.things]
@@ -359,9 +573,9 @@ function plantWild({ setting, seed, ground, reserved, plots, stages, props, stan
     if (stages.stops.some(stop => Math.abs(stop.x - x) <= 1 && Math.abs(stop.y - row) <= 1)) continue
     const here = ground[cell(x, row)]
     if (here === 'sand' && chance > 0.94 && !crowded(wx, wy, 1.4)) { stand('rock', wx, wy, Math.floor(chance * 900)); standing.push({ x: wx, y: wy }); continue }
-    if (here === 'water' && setting !== 'harbor' && chance > 0.8 && near(x, row, 1, kind => kind === 'grass')) { stand('reeds', wx, wy, Math.floor(chance * 900), false); continue }
+    if (here === 'water' && setting !== 'harbor' && setting !== 'island-ferry' && chance > 0.8 && near(x, row, 1, kind => kind === 'grass')) { stand('reeds', wx, wy, Math.floor(chance * 900), false); continue }
     if (here !== 'grass' || reserved[cell(x, row)] || onSquare(wx, wy)) continue
-    const rim = Math.min(x, W - 1 - x, y, (setting === 'harbor' ? H + 6 : H) - y)
+    const rim = Math.min(x, W - 1 - x, y, (setting === 'harbor' || setting === 'island-ferry' ? H + 6 : H) - y)
     const grove = noise2(x / 5, y / 5, seed + 41)
     const wild = rim < 2 ? 0.62 : rim < 4 ? 0.34 : grove > 0.62 ? 0.3 : 0.05
     if (chance < wild && !hides(wx, wy) && !near(x, row, 1, walked) && !crowded(wx, wy, rim < 3 ? 1.5 : 1.9)) {
@@ -371,4 +585,141 @@ function plantWild({ setting, seed, ground, reserved, plots, stages, props, stan
     } else if (chance > 0.84 && !crowded(wx, wy, 0.9)) stand('flowers', wx, wy, Math.floor(chance * 9000), false)
     else if (chance > 0.828 && !crowded(wx, wy, 1.2)) { stand('rock', wx, wy, Math.floor(chance * 9000)); standing.push({ x: wx, y: wy }) }
   }
+}
+
+interface IndexicalContext {
+  specs: readonly IndexicalPropSpec[]
+  seed: number
+  ground: readonly Ground[]
+  blocked: Uint8Array
+  plots: readonly Plot[]
+  props: readonly Placed[]
+  plaza: Tile
+  arrival: Tile
+  grand: Stood | null
+}
+
+/** Fast 4-directional reachability table from `arrival` over the 40x30 grid. */
+function reachMap(blocked: Uint8Array, arrival: Tile): Uint8Array {
+  const seen = new Uint8Array(W * H)
+  if (!within(arrival.x, arrival.y) || blocked[cell(arrival.x, arrival.y)]) return seen
+  const queue = new Int16Array(W * H)
+  let head = 0
+  let tail = 0
+  const start = cell(arrival.x, arrival.y)
+  seen[start] = 1
+  queue[tail++] = start
+  while (head < tail) {
+    const current = queue[head++]
+    const cx = current % W
+    const cy = (current - cx) / W
+    if (cx > 0 && !seen[current - 1] && !blocked[current - 1]) { seen[current - 1] = 1; queue[tail++] = current - 1 }
+    if (cx < W - 1 && !seen[current + 1] && !blocked[current + 1]) { seen[current + 1] = 1; queue[tail++] = current + 1 }
+    if (cy > 0 && !seen[current - W] && !blocked[current - W]) { seen[current - W] = 1; queue[tail++] = current - W }
+    if (cy < H - 1 && !seen[current + W] && !blocked[current + W]) { seen[current + W] = 1; queue[tail++] = current + W }
+  }
+  return seen
+}
+
+const hasReachableNeighbor = (seen: Uint8Array, tile: Tile): boolean =>
+  [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => within(tile.x + dx, tile.y + dy) && seen[cell(tile.x + dx, tile.y + dy)] === 1)
+
+function affinityAnchor(affinity: string, ground: readonly Ground[], plots: readonly Plot[], plaza: Tile, grand: Stood | null): Tile {
+  const direct = plots.find(plot => plot.slotId === affinity || plot.archetypeId === affinity)
+  if (direct) return direct.stop
+  if (affinity === 'landmark' && grand) return { x: grand.x, y: grand.y }
+  if (affinity === 'bridge') {
+    let best: Tile | null = null
+    let bestDist = Infinity
+    for (let y = 1; y < H - 1; y += 1) for (let x = 1; x < W - 1; x += 1) {
+      if (ground[cell(x, y)] !== 'dock') continue
+      const dist = Math.hypot(x - plaza.x, y - plaza.y)
+      if (dist < bestDist) { bestDist = dist; best = { x, y } }
+    }
+    if (best) return best
+  }
+  if (affinity === 'shore') {
+    let best: Tile | null = null
+    let bestDist = Infinity
+    for (let y = 1; y < H - 1; y += 1) for (let x = 1; x < W - 1; x += 1) {
+      const here = ground[cell(x, y)]
+      if (here !== 'sand' && here !== 'dock' && here !== 'grass') continue
+      const touchesWater = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => within(x + dx, y + dy) && ground[cell(x + dx, y + dy)] === 'water')
+      if (!touchesWater) continue
+      const dist = Math.hypot(x - plaza.x, y - plaza.y)
+      if (dist < bestDist) { bestDist = dist; best = { x, y } }
+    }
+    if (best) return best
+  }
+  return plaza
+}
+
+/** Places grounded outdoor indexical props near their slot affinity while preserving
+ * 100% BFS reachability from arrival to every plot stop and zero door/stop occlusion. */
+function placeIndexicalProps({ specs, seed, ground, blocked, plots, props, plaza, arrival, grand }: IndexicalContext): PlacedIndexicalProp[] {
+  const placed: PlacedIndexicalProp[] = []
+  if (specs.length === 0) return placed
+
+  const baselineReach = reachMap(blocked, arrival)
+  const requiredTargets: Tile[] = plots.map(plot => plot.stop).filter(stop => within(stop.x, stop.y) && baselineReach[cell(stop.x, stop.y)] === 1)
+  const plazaWalkable = { x: plaza.x, y: plaza.y + 2 }
+  if (within(plazaWalkable.x, plazaWalkable.y) && baselineReach[cell(plazaWalkable.x, plazaWalkable.y)] === 1) requiredTargets.push(plazaWalkable)
+
+  const occupiedProps = props.map(prop => ({ x: Math.floor(prop.x / TILE), y: Math.floor((prop.y - 1) / TILE) }))
+
+  const occludesDoorOrStop = (x: number, y: number): boolean => {
+    if (x === arrival.x && y === arrival.y) return true
+    if (x === plaza.x && y === plaza.y) return true
+    for (const plot of plots) {
+      if (Math.hypot(x - plot.door.x, y - plot.door.y) < 1.5) return true
+      if (Math.hypot(x - plot.stop.x, y - plot.stop.y) < 1.5) return true
+      if (x === plot.door.x && y === plot.door.y + 1) return true
+    }
+    return false
+  }
+
+  for (let index = 0; index < specs.length; index += 1) {
+    const spec = specs[index]
+    const anchor = affinityAnchor(spec.slotAffinity, ground, plots, plaza, grand)
+    const candidates: { tile: Tile; score: number }[] = []
+
+    for (let y = 1; y < H - 1; y += 1) for (let x = 1; x < W - 1; x += 1) {
+      if (blocked[cell(x, y)]) continue
+      const here = ground[cell(x, y)]
+      if (here === 'water' || here === 'cliff' || here === 'stairs') continue
+      if (occludesDoorOrStop(x, y)) continue
+      if (placed.some(other => Math.hypot(other.tile.x - x, other.tile.y - y) < 2)) continue
+      if (occupiedProps.some(other => other.x === x && other.y === y)) continue
+      if (!hasReachableNeighbor(baselineReach, { x, y })) continue
+
+      // Prefer verges (grass/sand/plaza) right next to the affinity anchor, falling back to path/dock only if needed.
+      const surfacePenalty = here === 'grass' || here === 'sand' || here === 'plaza' ? 0 : 3
+      const dist = Math.hypot(x - anchor.x, y - anchor.y)
+      const jitter = hash2(x, y, seed + 101 + index * 17) * 0.25
+      candidates.push({ tile: { x, y }, score: dist + surfacePenalty + jitter })
+    }
+
+    candidates.sort((a, b) => a.score - b.score || a.tile.y - b.tile.y || a.tile.x - b.tile.x)
+
+    for (const { tile } of candidates) {
+      const idx = cell(tile.x, tile.y)
+      blocked[idx] = 1
+      const after = reachMap(blocked, arrival)
+      const ok = requiredTargets.every(target => after[cell(target.x, target.y)] === 1)
+        && hasReachableNeighbor(after, tile)
+        && placed.every(other => hasReachableNeighbor(after, other.tile))
+      if (ok) {
+        placed.push({
+          ...spec,
+          tile,
+          x: Math.round((tile.x + 0.5) * TILE),
+          y: Math.round((tile.y + 0.9) * TILE),
+        })
+        break
+      }
+      blocked[idx] = 0
+    }
+  }
+
+  return placed
 }

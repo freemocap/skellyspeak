@@ -81,8 +81,8 @@
 .rules > details > div { display: grid; gap: var(--space-4); padding: var(--space-2) var(--space-6) var(--space-6); }
 .rules-pace { justify-content: space-between; font-size: var(--type-ui); }
 .rules-pace > select { min-height: var(--control-height-sm); }
-.sheet > .scene-panel-body:has(> .rules) { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
-@media (min-width: 600px) { .scene-panel.sheet:has(.rules) { width: min(520px, 100% - 2 * var(--space-12)); } }
+.sheet > .scene-panel-body:has(> .rules, > .save-slots) { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+@media (min-width: 600px) { .scene-panel.sheet:has(.rules, .save-slots) { width: min(520px, 100% - 2 * var(--space-12)); } }
 
 /* ── From one place to the next ─────────────────────────────────────────── */
 .passage { position: absolute; inset: 0; z-index: var(--z-dropdown); overflow: clip; background: var(--world-space); }

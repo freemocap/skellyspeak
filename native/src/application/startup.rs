@@ -144,7 +144,7 @@ pub fn run() {
             )
             .err();
             diagnostics::initialize(&diagnostics_root)?;
-            let state = Application::start(&directory.join(store::WORKSPACE_FILE), cleanup);
+            let state = Application::start_in_directory(&directory, cleanup);
             // A refused workspace has nothing to clean or prepare; the window still
             // opens, the reason reaches the screen, and the reset stays reachable.
             if state.refusal().is_none() {
@@ -224,6 +224,11 @@ pub fn run() {
             voice::mic_retry_transcription,
             factory_reset::factory_reset,
             factory_reset::export_workspace,
+            commands::saves::list_saves,
+            commands::saves::create_save,
+            commands::saves::switch_save,
+            commands::saves::rename_save,
+            commands::saves::delete_save,
             commands::workspace::get_startup_state,
             commands::workspace::retry_credential_cleanup,
             commands::workspace::get_snapshot,
@@ -300,6 +305,13 @@ pub fn run() {
             crate::world::commands::purchase_shop_item,
             crate::world::commands::upgrade_building,
             crate::world::commands::open_npc_conversation,
+            crate::world::commands::get_atlas_snapshot,
+            crate::world::commands::get_board_snapshot,
+            crate::world::commands::trigger_board_wave,
+            crate::world::commands::create_board_post,
+            crate::world::commands::mediate_board_thread,
+            crate::world::commands::hire_board_translator,
+            crate::world::commands::upgrade_board_moderator,
             crate::statistics::storage::get_storage_report,
             crate::statistics::storage::delete_update_copies,
             super::turn_timing::get_turn_timings,

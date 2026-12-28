@@ -22,6 +22,7 @@ pub(super) struct Sent {
 #[derive(Default)]
 pub(super) struct Here {
     pub village: String,
+    pub region: String,
     pub kind: String,
     pub language: String,
     pub variety: String,
@@ -179,6 +180,7 @@ impl Here {
             .collect::<rusqlite::Result<HashMap<_, _>>>()?;
         let mut here = Self {
             village: village.to_owned(),
+            region: region_id.clone(),
             kind,
             language,
             variety,

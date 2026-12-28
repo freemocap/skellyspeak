@@ -122,6 +122,18 @@ describe.each(layouts)('brambles over a village laid out as %s', (_, layout) => 
     expect(awake.entry).toEqual({ x: awake.map.plaza.x, y: awake.map.plaza.y + 3 })
   })
 
+  it('visibly overgrow the town square itself when the plaza is closed', () => {
+    for (const seed of seeds.slice(0, 12)) {
+      const { map, thickets } = grown(seed, ASLEEP)
+      const onPlaza = thickets.filter(({ x, y }) => {
+        const [tx, ty] = [Math.max(0, Math.min(map.width - 1, Math.floor(x / TILE))), Math.max(0, Math.min(map.height - 1, Math.floor((y - 1) / TILE)))]
+        return groundAt(map, tx, ty) === 'plaza'
+      })
+      expect(onPlaza.length, `seed ${seed} plaza brambles`).toBeGreaterThanOrEqual(4)
+      expect(onPlaza.some(({ kind }) => kind === 'low'), `seed ${seed} needs visible thorny mounds on the square`).toBe(true)
+    }
+  })
+
   it('leave whoever is stuck in them in sight, and grow the same every time', () => {
     const { laid, stuck, thickets } = grown(71, ASLEEP)
     for (const post of stuck.values()) {

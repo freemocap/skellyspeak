@@ -198,7 +198,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     return {
       places,
       rings: members.length > 0 ? [{ heartId: members[0], members, lastTalkedAt: NOW }] : [],
-      paceDays: 7,
+      paceDays: 0,
     }
   }
 
@@ -208,7 +208,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     behavioralState: {
       policyId: policy.policy_id, activeVillageId: null, quietModeEnabled: false, onboardingStep: policy.onboarding.arrival_steps[0], onboardingCompleted: false,
       consecutiveStruggleTurns: 0, consecutiveIndependentTurns: 0, recentFrictionSessions: 0, lastActiveAt: null, lastRepairedConstructId: null,
-      repairPayoffTurnsRemaining: 0, ringPaceDays: 7, updatedAt: NOW,
+      repairPayoffTurnsRemaining: 0, ringPaceDays: 0, updatedAt: NOW,
     },
     overland: buildOverland([]),
   }
@@ -603,6 +603,23 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         case 'upgrade_building': return build(input)
         case 'open_npc_conversation': return talk(villageId, npcId, inside, difficulty, restart)
         case 'get_pace': return pace.report(args as { languageId: string; varietyId: string })
+        case 'get_atlas_snapshot': return { sessionId: 'fixture-session', discoveries: [], leads: [] }
+        case 'get_board_snapshot': return {
+          sessionId: 'fixture-session',
+          unlocked: state.villages.some(v => v.buildings.some(b => b.archetypeId === 'plaza' && b.tier >= 1)),
+          tier: 1,
+          coins: state.coinBalance,
+          paidRefreshesRemaining: 3,
+          paidRefreshCost: 15,
+          learnerPostsRemaining: 3,
+          wavePending: false,
+          threads: [],
+          translators: [],
+          hireable: [],
+          clues: [],
+          bridges: [],
+          languages: state.villages.map(v => ({ languageId: v.languageId, varietyId: v.varietyId })),
+        }
         case 'steer_pace': {
           const spoken = input as SteerPaceInput
           pace.steer(spoken); practise(spoken.languageId, 0)

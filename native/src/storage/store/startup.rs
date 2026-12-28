@@ -27,8 +27,25 @@ impl Stages {
 
 impl Store {
     pub fn open(path: &Path) -> Result<Self> {
-        let mut stages = Stages::begin();
         let ownership = WorkspaceOwnership::acquire_soon(path)?;
+        let credential_index = path.with_file_name("credentials.index");
+        Self::open_owned(path, ownership, credential_index)
+    }
+
+    pub(crate) fn open_with_shared(
+        path: &Path,
+        ownership: WorkspaceOwnership,
+        credential_index: std::path::PathBuf,
+    ) -> Result<Self> {
+        Self::open_owned(path, ownership, credential_index)
+    }
+
+    fn open_owned(
+        path: &Path,
+        ownership: WorkspaceOwnership,
+        credential_index: std::path::PathBuf,
+    ) -> Result<Self> {
+        let mut stages = Stages::begin();
         migrations::validate_registry()?;
         let config = crate::configuration::Registry::shared()
             .map_err(|e| AppError::new(ErrorCode::ConfigLoad, e.to_string()))?;
@@ -129,7 +146,7 @@ impl Store {
             session_id: id(),
             audio_analysis: Default::default(),
             credential_writes: std::collections::HashSet::new(),
-            credential_index: path.with_file_name("credentials.index"),
+            credential_index,
             drill_audio: path.with_file_name("drill-audio"),
             ownership,
             unchecked,

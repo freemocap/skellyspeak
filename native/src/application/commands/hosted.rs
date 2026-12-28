@@ -43,7 +43,9 @@ pub(in crate::application) async fn hosted_sign_in(
             |id| credentials::save(id, &token),
             |store, id| {
                 valid(store)?;
-                store.set_hosted_connection(revision, Some(id), &email)
+                store.set_hosted_connection(revision, Some(id), &email)?;
+                worker.sync_app_settings_from(store);
+                Ok(())
             },
             credentials::remove,
         )
@@ -121,6 +123,7 @@ pub(in crate::application) async fn hosted_sign_out(
         let result = {
             let mut store = state.lock()?;
             store.set_hosted_connection(expected_revision, None, "")?;
+            state.sync_app_settings_from(&store);
             store.connection_config()
         };
         state.clean_credentials()?;

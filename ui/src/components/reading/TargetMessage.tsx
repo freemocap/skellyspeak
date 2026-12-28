@@ -16,7 +16,7 @@ import { ReadingTemplateContext, useReadingActions, useReadingLookup, useReading
 import { useReadAloud } from './useReadAloud'
 import { useReadingAidSpace, useReadingPreferences } from './ReadingPreferences'
 import { SavedGlossText } from './SavedGlossText'
-import { useAllLookedUp } from './looking-up'
+import { useAllWordsLookedUp, useTranslationLookedUp } from './looking-up'
 import { TargetText } from './TargetText'
 import { useSavedReading } from './SavedReadingProvider'
 import { TranslationStatus, translationPending } from './TranslationStatus'
@@ -184,7 +184,8 @@ export function TargetMessage({
   const translationShown = translationOpen && shownTranslation !== null
   const translationWorking = translationPending(translationState)
   // A setting that always shows it says nothing about this one message.
-  useAllLookedUp(text, translationOverride === true && shownTranslation !== null || wordsOverride === true && known.length > 0)
+  useTranslationLookedUp(text, translationOverride === true && shownTranslation !== null)
+  useAllWordsLookedUp(text, wordsOverride === true && known.length > 0)
   async function showTranslation(visible: boolean) {
     setTranslationOverride(visible)
     if (!visible) { translating.cancel(); return }

@@ -184,6 +184,15 @@ pub fn schemas() -> BTreeMap<String, serde_json::Value> {
         schema!("cities.yaml", super::places::Cities),
         schema!("places-by-chance.yaml", super::places::ChancePlaces),
         schema!("place-gazetteer.yaml", super::places::PlaceGazetteer),
+        schema!(
+            "architectural-profiles.yaml",
+            super::dossiers::ArchitecturalProfilesDocument
+        ),
+        schema!("storylets.yaml", super::dossiers::StoryletsDocument),
+        schema!(
+            "place-dossiers.yaml",
+            super::dossiers::PlaceDossiersDocument
+        ),
         schema!("tongues.yaml", super::tongues::Tongues),
         schema!("visit-prompt.yaml", documents::VisitPrompt),
         schema!("hearing-prompt.yaml", super::hearing::HearingPrompt),

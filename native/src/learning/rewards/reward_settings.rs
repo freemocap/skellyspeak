@@ -46,10 +46,12 @@ pub(crate) fn save_playback_rate(
             "Voice speed must be between 0.5 and 1.5.",
         ));
     }
-    state.lock()?.connection.execute(
+    let store = state.lock()?;
+    store.connection.execute(
         "UPDATE voice_playback SET rate=?1 WHERE singleton=1",
         [rate],
     )?;
+    state.sync_app_settings_from(&store);
     Ok(())
 }
 fn read(db: &Connection) -> Result<RewardSettings> {
@@ -99,7 +101,10 @@ pub(crate) fn save_reward_settings(
     state: tauri::State<'_, Arc<Application>>,
     settings: RewardSettings,
 ) -> Result<()> {
-    save(&state.lock()?.connection, settings)
+    let store = state.lock()?;
+    save(&store.connection, settings)?;
+    state.sync_app_settings_from(&store);
+    Ok(())
 }
 #[cfg(test)]
 mod tests {

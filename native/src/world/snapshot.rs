@@ -71,7 +71,7 @@ fn read_behavioral_state(
         last_active_at: None,
         last_repaired_construct_id: None,
         repair_payoff_turns_remaining: 0,
-        ring_pace_days: 7,
+        ring_pace_days: 0,
         updated_at: String::new(),
     }))
 }
@@ -374,6 +374,22 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
             let globe_lat: f64 = r.get(8)?;
             let globe_lon: f64 = r.get(9)?;
             let look = overland::look_for_place(config, &region_id, globe_lat, globe_lon);
+            let dossier = config.dossier_for_place(&region_id);
+            let setting = dossier.map(|d| d.setting);
+            let indexical_props = dossier
+                .filter(|d| !d.props.is_empty())
+                .map(|d| {
+                    d.props
+                        .iter()
+                        .map(|p| DossierPropView {
+                            kind: p.kind,
+                            slot_affinity: p.slot_affinity,
+                            label: p.label.clone(),
+                            local_label: p.local_label.clone(),
+                            fact_id: p.fact_id.clone(),
+                        })
+                        .collect()
+                });
             let time_zone = overland::time_zone_for_place(config, &region_id, globe_lon);
             Ok(VillageView {
                 id: r.get(0)?,
@@ -387,6 +403,8 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
                 globe_lat,
                 globe_lon,
                 look,
+                setting,
+                indexical_props,
                 time_zone,
                 // These are read below, from the visits so far and from what stands open.
                 difficulty: Difficulty::AbsoluteZero,

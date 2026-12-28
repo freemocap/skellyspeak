@@ -2,6 +2,8 @@
 //! behavioral-shaping domain state. Rust owns all persistent world state;
 //! frontend views project snapshots from these contracts.
 pub(crate) mod around;
+pub mod atlas;
+pub mod board;
 pub(crate) mod clouds;
 pub(crate) mod commands;
 pub(crate) mod deeds;
@@ -214,6 +216,17 @@ pub struct WishView {
     pub option: String,
 }
 
+/// One clickable outdoor prop anchored to a grounded place dossier fact.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct DossierPropView {
+    pub kind: crate::configuration::dossiers::IndexicalPropKind,
+    pub slot_affinity: crate::configuration::dossiers::PropSlotAffinity,
+    pub label: String,
+    pub local_label: String,
+    pub fact_id: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct VillageView {
@@ -229,6 +242,12 @@ pub struct VillageView {
     pub globe_lat: f64,
     pub globe_lon: f64,
     pub look: RegionLook,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub setting: Option<crate::configuration::dossiers::TownSetting>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub indexical_props: Option<Vec<DossierPropView>>,
     pub time_zone: String,
     /// The level somebody met here now would talk at.
     pub difficulty: Difficulty,

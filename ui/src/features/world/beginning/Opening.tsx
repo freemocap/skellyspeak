@@ -34,7 +34,7 @@ const FIRST = 12
 /** The first thing that somebody new sees: the world as it is right now, to be spun by hand, and the little Skelly
  * walking on top of it. It goes on with somebody who is larger than the world, who tells how the brambles came over it
  * and why the learner can do something about them, asks which languages they would like, and sends them down. */
-export function Opening({ again, busy, catalog, favorites, onLocale, onReady, onFailed, onDone, onSkip }: {
+export function Opening({ again, busy, catalog, favorites, onLocale, onReady, onFailed, onDone, onSkip, onSaves }: {
   /** They have asked to hear it, and it begins without another press. */
   again: boolean
   busy: boolean
@@ -48,6 +48,8 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
   /** With the languages that were chosen, by their names in the app, the first one first. */
   onDone: (chosen: readonly string[]) => void
   onSkip: () => void
+  /** Opens the save picker on the title screen. */
+  onSaves?: () => void
 }) {
   const tr = useI18n()
   const still = useReducedMotion()
@@ -186,6 +188,7 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
     {waiting && <footer className="opening-foot">
       <div>
         <button type="button" className="world-button primary opening-begin" disabled={!cosmos || busy} onClick={begin}>{tr('Begin')}</button>
+        {onSaves && <button type="button" className="world-button" disabled={busy} onClick={onSaves}>{tr('Saves')}</button>}
       </div>
       <Gift><VersionMark /></Gift>
     </footer>}

@@ -10,6 +10,8 @@ import { useSettingsStore } from '../../../state/settings/settings'
 import { usePaceStore } from '../../../state/world/pace'
 import { useWorldStore } from '../../../state/world/world'
 import type { Settings } from '../../../types'
+import { PaceGauge } from './PaceGauge'
+import { PaceOfferChip } from './PaceOfferChip'
 import { PaceScreen } from './PaceScreen'
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
@@ -74,12 +76,66 @@ it('shows where the learner stands on both sides, and how many good talks it is 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
-it('leaves somebody where they are, however often they ask for help', async () => {
-  await open({ stands: [1, 1] }, () => talks(5, { lookedUp: 3 }, { translated: true }, { lost: true }, { given: true }))
+it('keeps light lookups free and steps down after dense talks', async () => {
+  await open({ stands: [2, 1] }, () => {
+    talks(1, { lookedUp: 1, units: 12 }, { lookedUp: 2, units: 12 })
+    talks(2, { translated: true, units: 12 }, { lost: true, units: 12 }, { lookedUp: 4, units: 10 })
+    talks(1)
+  })
   expect(step('Beginner')).toBeChecked()
-  expect(screen.getByRole('region', { name: 'Rules' })).toHaveTextContent('Help is free')
-  expect(screen.getByRole('region', { name: 'History' })).toHaveTextContent(/Carmen.*Comprehension 1 good, 3 with help/)
-  expect(screen.getByRole('region', { name: 'History' })).not.toHaveTextContent('▼')
+  expect(screen.getByRole('region', { name: 'Rules' })).toHaveTextContent('Free lookups Up to 10% of words stay free')
+  expect(screen.getByRole('region', { name: 'History' })).toHaveTextContent(/Carmen.*Comprehension 3 went wrong/)
+  expect(screen.getByRole('region', { name: 'History' })).toHaveTextContent('▼')
+})
+
+it('opens a quick difficulty popover inside a talk and lets the learner nudge simpler or richer', async () => {
+  stand = createWorldStandIn({ villages: ['oaxaca-valley'], stands: [2, 1] })
+  native = answerNative((command, args) => command === 'get_snapshot' ? { languages: bundledLanguages } : stand.answer(command, args))
+  await loadLanguages()
+  await useWorldStore.getState().load()
+  const pace = stand.pace.view(SPANISH)
+  render(<I18nProvider locale="english">
+    <PaceGauge pace={pace} talk={{ level: 'intermediate', asks: 'sentence' }} quick />
+    <PaceScreen />
+  </I18nProvider>)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Difficulty: Intermediate' }))
+  const popover = screen.getByRole('dialog', { name: 'Difficulty' })
+  fireEvent.click(within(popover).getByRole('button', { name: 'Simpler' }))
+  await waitFor(() => expect(native.asked('steer_pace').at(-1)).toEqual({
+    sessionId: 'fixture-session',
+    input: { ...SPANISH, steer: { kind: 'place', side: 'understanding', step: 1 } },
+  }))
+  fireEvent.click(within(popover).getByRole('button', { name: 'Details' }))
+  await waitFor(() => expect(side('Comprehension')).toBeInTheDocument())
+})
+
+it('offers a non-punitive post-talk step-down chip after a strained talk or warmup', async () => {
+  stand = createWorldStandIn({ villages: ['oaxaca-valley'], stands: [2, 1] })
+  native = answerNative((command, args) => command === 'get_snapshot' ? { languages: bundledLanguages } : stand.answer(command, args))
+  await loadLanguages()
+  await useWorldStore.getState().load()
+  const pace = stand.pace.view(SPANISH)
+
+  const { rerender } = render(<I18nProvider locale="english">
+    <PaceOfferChip pace={pace} offer={{ conversationId: 'talk-1', side: 'understanding', from: 2, to: 1, warmup: false }} />
+  </I18nProvider>)
+  expect(screen.getByText('That talk had many new words.')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Try Beginner' }))
+  await waitFor(() => expect(native.asked('steer_pace').at(-1)).toEqual({
+    sessionId: 'fixture-session',
+    input: { ...SPANISH, steer: { kind: 'place', side: 'understanding', step: 1 } },
+  }))
+
+  rerender(<I18nProvider locale="english">
+    <PaceOfferChip pace={pace} offer={{ conversationId: 'talk-2', side: 'understanding', from: 2, to: 1, warmup: true }} />
+  </I18nProvider>)
+  expect(screen.getByText('Stay at Beginner while warming up?')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Stay at Beginner' }))
+  await waitFor(() => expect(native.asked('steer_pace').at(-1)).toEqual({
+    sessionId: 'fixture-session',
+    input: { ...SPANISH, steer: { kind: 'place', side: 'understanding', step: 1, finding: true } },
+  }))
 })
 
 it('has a place of its own for every variety, and leads from one to the other', async () => {

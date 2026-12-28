@@ -1,7 +1,7 @@
 import { DEFAULT_APPEARANCE, DEFAULT_EXECUTION } from '../../src/generated/contracts'
 import type {
   Action, AnswerWay, ChatMessage, Command, ConnectionConfig, Conversation, ConversationSnapshot, DeedKind, Difficulty, EffortAward, EffortProgress, InputEvidence, LanguageTotals, OpenNpcConversationResult, Opening,
-  PersonaDetails, Preferences, Receipt, Snapshot, TurnView, VillageNpcView,
+  PersonaDetails, Preferences, Receipt, SaveList, SaveSlot, Snapshot, TurnView, VillageNpcView,
 } from '../../src/generated/contracts'
 import { UI_LOCALE_METADATA } from '../../src/domain/localization'
 import { asking, offering, phrasesFor } from '../../src/domain/world/phrasebook'
@@ -291,13 +291,45 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
     hosted_account: { email: '', name: '', usedUsd: 0, limitUsd: 1, remainingUsd: 1, tokensToday: 0, requestsToday: 0, estimatedRequestsRemaining: 100, estimatedTokensRemaining: 100_000, customLimit: false, resets: NOW },
   }
 
+  let saves: SaveSlot[] = [{
+    id: 'save-1', name: 'Save 1', active: true, createdAt: NOW, lastPlayedAt: NOW,
+    villages: world.snapshot.villages.length, coins: world.snapshot.coinBalance,
+    languages: snapshot.learner.preferences.myLanguages, started: !snapshot.learner.preferences.onboardingRequired,
+    currentVillage: world.snapshot.villages.find(v => v.id === world.snapshot.activeVillageId)?.name ?? null,
+    unreadable: false,
+  }]
+  const saveList = (): SaveList => ({ activeId: saves.find(s => s.active)?.id ?? saves[0].id, saves: [...saves] })
+
   return {
     world, chat,
     work: (id, where) => publish(id, where ? {} : { turns: chat(id).turns.map(entry => ({ ...entry, nativeGraph: pipelineSnapshot({ revision: String(++count) }) })) }),
     get snapshot() { return snapshot },
     answer(command, args) {
-      const input = (args ?? {}) as { command: Command; target: string; conversation?: string | null; ids: string[]; conversationId: string; afterRevision: number }
+      const input = (args ?? {}) as { command: Command; target: string; conversation?: string | null; ids: string[]; conversationId: string; afterRevision: number; saveId?: string; name?: string | null }
       switch (command) {
+        case 'list_saves': return saveList()
+        case 'create_save': {
+          const next: SaveSlot = { id: fresh('save'), name: input.name?.trim() || `Save ${saves.length + 1}`, active: true, createdAt: NOW, lastPlayedAt: NOW, villages: 0, coins: 0, languages: [], started: false, currentVillage: null, unreadable: false }
+          saves = [next, ...saves.map(s => ({ ...s, active: false }))]
+          return next
+        }
+        case 'switch_save': {
+          const target = saves.find(s => s.id === input.saveId) ?? refuse('Save not found.')
+          saves = saves.map(s => ({ ...s, active: s.id === target.id }))
+          return saves.find(s => s.id === target.id)!
+        }
+        case 'rename_save': {
+          const name = input.name?.trim() || refuse('Save name is required.')
+          saves = saves.map(s => s.id === input.saveId ? { ...s, name } : s)
+          return saveList()
+        }
+        case 'delete_save': {
+          if (saves.length <= 1) refuse('Create another save before deleting the last one.')
+          const removingActive = saves.find(s => s.id === input.saveId)?.active
+          saves = saves.filter(s => s.id !== input.saveId)
+          if (removingActive && saves.length > 0) saves[0] = { ...saves[0], active: true }
+          return saveList()
+        }
         case 'get_snapshot': return snapshot
         case 'get_connection': return connection
         case 'hosted_sign_in': return new Promise((done, failed) => {

@@ -10,6 +10,7 @@ mod communication_inspection;
 pub(crate) mod content_files;
 pub mod difficulty;
 mod documents;
+pub mod dossiers;
 pub mod execution;
 pub mod first_words;
 pub mod guests;
@@ -104,6 +105,9 @@ pub struct Registry {
     cities: places::Cities,
     chance_places: places::ChancePlaces,
     place_gazetteer: places::PlaceGazetteer,
+    architectural_profiles: dossiers::ArchitecturalProfilesDocument,
+    storylets: dossiers::StoryletsDocument,
+    place_dossiers: dossiers::PlaceDossiersDocument,
     tongues: tongues::Tongues,
     behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy,
     language_support: support::SupportPolicy,
@@ -229,6 +233,18 @@ impl Registry {
     }
     pub fn place_gazetteer(&self) -> &places::PlaceGazetteer {
         &self.place_gazetteer
+    }
+    pub fn architectural_profiles(&self) -> &dossiers::ArchitecturalProfilesDocument {
+        &self.architectural_profiles
+    }
+    pub fn storylets(&self) -> &dossiers::StoryletsDocument {
+        &self.storylets
+    }
+    pub fn place_dossiers(&self) -> &dossiers::PlaceDossiersDocument {
+        &self.place_dossiers
+    }
+    pub fn dossier_for_place(&self, place_id: &str) -> Option<&dossiers::PlaceDossier> {
+        self.place_dossiers.get(place_id)
     }
     pub fn tongues(&self) -> &tongues::Tongues {
         &self.tongues

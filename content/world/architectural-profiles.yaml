@@ -1,0 +1,196 @@
+# Reusable, language-independent architectural profiles for compositional RegionLook synthesis.
+# Biome + Köppen + hemisphere supply ground, flora, and snow; profiles supply built form.
+schema_version: 1
+revision: architectural-profiles-2026-12-28
+profiles:
+  - id: iberian-whitewash
+    label: Iberian Whitewash
+    paving: cobble
+    stone: limestone
+    cliff: limestone
+    wall: stucco
+    paints: [white, cream, plaster]
+    roof: gable
+    roof_paint: clay
+    frame: wood
+    accents: [cobalt, ochre, red]
+    arched: true
+    chimneys: true
+    lamp: iron
+    default_landmark: none
+
+  - id: mesoamerican-colonial
+    label: Mesoamerican Colonial
+    paving: cobble
+    stone: limestone
+    cliff: limestone
+    wall: stucco
+    paints: [ochre, rose, cream, plaster]
+    roof: flat
+    roof_paint: clay
+    frame: teak
+    accents: [cobalt, teal, gold]
+    arched: true
+    chimneys: false
+    lamp: iron
+    default_landmark: none
+
+  - id: adobe-southwest
+    label: Adobe Southwest
+    paving: dirt
+    stone: limestone
+    cliff: clay
+    wall: stucco
+    paints: [plaster, ochre, cream]
+    roof: flat
+    roof_paint: plaster
+    frame: wood
+    accents: [teal, clay, indigo]
+    arched: false
+    chimneys: true
+    lamp: iron
+    default_landmark: none
+
+  - id: granite-atlantic
+    label: Granite Atlantic
+    paving: flagstone
+    stone: stone
+    cliff: charcoal
+    wall: stone
+    paints: [stone, grey, cream]
+    roof: steep
+    roof_paint: slate
+    frame: charcoal
+    accents: [cobalt, red, gold]
+    arched: false
+    chimneys: true
+    lamp: iron
+    default_landmark: lighthouse
+
+  - id: half-timber-europe
+    label: Half-Timber Europe
+    paving: cobble
+    stone: stone
+    cliff: stone
+    wall: timber
+    paints: [cream, plaster, white]
+    roof: steep
+    roof_paint: clay
+    frame: teak
+    accents: [red, gold, leaf]
+    arched: false
+    chimneys: true
+    lamp: iron
+    default_landmark: none
+
+  - id: brick-harbor
+    label: Brick Harbor
+    paving: brick
+    stone: stone
+    cliff: stone
+    wall: brick
+    paints: [brick, plaster, ochre]
+    roof: gable
+    roof_paint: slate
+    frame: charcoal
+    accents: [teal, cream, gold]
+    arched: true
+    chimneys: true
+    lamp: iron
+    default_landmark: lighthouse
+
+  - id: andean-stone
+    label: Andean Stone
+    paving: flagstone
+    stone: stone
+    cliff: stone
+    wall: stone
+    paints: [stone, white, cream]
+    roof: gable
+    roof_paint: clay
+    frame: teak
+    accents: [red, indigo, gold]
+    arched: true
+    chimneys: true
+    lamp: iron
+    default_landmark: none
+
+  - id: caribbean-pastel
+    label: Caribbean Pastel
+    paving: flagstone
+    stone: limestone
+    cliff: limestone
+    wall: boards
+    paints: [sky, mint, rose, ochre, cream]
+    roof: gable
+    roof_paint: tin
+    frame: white
+    accents: [teal, gold, red]
+    arched: false
+    chimneys: false
+    lamp: iron
+    default_landmark: lighthouse
+
+  - id: alpine-chalet
+    label: Alpine Chalet
+    paving: flagstone
+    stone: stone
+    cliff: charcoal
+    wall: logs
+    paints: [wood, cream, stone]
+    roof: chalet
+    roof_paint: shingle
+    frame: teak
+    accents: [red, leaf, gold]
+    arched: false
+    chimneys: true
+    lamp: iron
+    default_landmark: pines
+
+  - id: coastal-clapboard
+    label: Coastal Clapboard
+    paving: cobble
+    stone: stone
+    cliff: stone
+    wall: boards
+    paints: [cream, white, sky, ochre]
+    roof: gable
+    roof_paint: shingle
+    frame: white
+    accents: [cobalt, red, teal]
+    arched: false
+    chimneys: true
+    lamp: iron
+    default_landmark: lighthouse
+
+  - id: red-center-outback
+    label: Red Centre Outback
+    paving: dirt
+    stone: clay
+    cliff: clay
+    wall: boards
+    paints: [cream, ochre, plaster]
+    roof: gable
+    roof_paint: tin
+    frame: wood
+    accents: [teal, clay, gold]
+    arched: false
+    chimneys: false
+    lamp: iron
+    default_landmark: windmill
+
+  - id: pacific-timber
+    label: Pacific Timber
+    paving: flagstone
+    stone: stone
+    cliff: charcoal
+    wall: timber
+    paints: [wood, cream, mint, slate]
+    roof: gable
+    roof_paint: shingle
+    frame: teak
+    accents: [leaf, teal, gold]
+    arched: false
+    chimneys: true
+    lamp: iron
+    default_landmark: pines

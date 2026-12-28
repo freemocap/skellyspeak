@@ -1,0 +1,147 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  ArchitecturalProfile:
+    additionalProperties: false
+    properties:
+      accents:
+        items:
+          $ref: '#/definitions/WorldPaint'
+        type: array
+      arched:
+        type: boolean
+      chimneys:
+        type: boolean
+      cliff:
+        $ref: '#/definitions/WorldPaint'
+      default_landmark:
+        $ref: '#/definitions/VillageLandmark'
+      frame:
+        $ref: '#/definitions/WorldPaint'
+      id:
+        type: string
+      label:
+        type: string
+      lamp:
+        $ref: '#/definitions/LampStyle'
+      paints:
+        items:
+          $ref: '#/definitions/WorldPaint'
+        type: array
+      paving:
+        $ref: '#/definitions/PavingStyle'
+      roof:
+        $ref: '#/definitions/RoofStyle'
+      roof_paint:
+        $ref: '#/definitions/WorldPaint'
+      stone:
+        $ref: '#/definitions/WorldPaint'
+      wall:
+        $ref: '#/definitions/WallStyle'
+    required:
+    - id
+    - label
+    - paving
+    - stone
+    - cliff
+    - wall
+    - paints
+    - roof
+    - roof_paint
+    - frame
+    - accents
+    - arched
+    - chimneys
+    - lamp
+    - default_landmark
+    type: object
+  LampStyle:
+    enum:
+    - iron
+    - paper
+    type: string
+  PavingStyle:
+    enum:
+    - dirt
+    - cobble
+    - flagstone
+    - brick
+    type: string
+  RoofStyle:
+    enum:
+    - gable
+    - chalet
+    - steep
+    - flat
+    - dome
+    - eaves
+    - thatch
+    type: string
+  VillageLandmark:
+    enum:
+    - windmill
+    - lighthouse
+    - pines
+    - none
+    type: string
+  WallStyle:
+    enum:
+    - stucco
+    - stone
+    - timber
+    - boards
+    - logs
+    - lattice
+    - brick
+    type: string
+  WorldPaint:
+    description: A named six-tone colour, shared by walls, roofs, cloth and hair.
+    enum:
+    - stone
+    - limestone
+    - wood
+    - teak
+    - brick
+    - plaster
+    - white
+    - ochre
+    - rose
+    - sky
+    - mint
+    - cobalt
+    - clay
+    - slate
+    - charcoal
+    - thatch
+    - tin
+    - shingle
+    - red
+    - orange
+    - gold
+    - leaf
+    - teal
+    - indigo
+    - violet
+    - pink
+    - cream
+    - grey
+    - black
+    - silver
+    type: string
+properties:
+  profiles:
+    items:
+      $ref: '#/definitions/ArchitecturalProfile'
+    type: array
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+required:
+- schema_version
+- revision
+- profiles
+title: ArchitecturalProfilesDocument
+type: object

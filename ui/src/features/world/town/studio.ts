@@ -90,20 +90,25 @@ export function sceneryPlan(village: VillageView, catalog: WorldCatalog, now: Da
 
   const icon = typeof flavor.icon === 'string' ? flavor.icon : null
   const knownFor = typeof flavor.knownFor === 'string' ? flavor.knownFor : ''
+  const hasIndexical = Boolean(village.indexicalProps?.length)
+  // A village plaza already has its own well/fountain centerpiece, and dossier villages place grounded indexical props.
+  const pickedCenterpiece = !hasIndexical && knownFor ? sightThingFor(icon, knownFor, seed) : null
+  const centerpiece = pickedCenterpiece && pickedCenterpiece !== 'well' ? pickedCenterpiece : undefined
   return {
-    setting: template.setting,
+    setting: village.setting ?? template.setting,
     seed,
     look,
     snowy: look.snowy_winter && isWinter(village.globeLat, now),
     wishes: Object.fromEntries(village.wishes.map(({ id, option }) => [id, option])),
     slots,
-    ...(knownFor ? { centerpiece: sightThingFor(icon, knownFor, seed) } : {}),
+    ...(hasIndexical ? { indexicalProps: village.indexicalProps } : {}),
+    ...(centerpiece ? { centerpiece } : {}),
     ...(FAMOUS[village.regionId] ? { famous: FAMOUS[village.regionId] } : {}),
   }
 }
 
 /** Everything the drawing depends on, so no village is ever shown another one's. */
-export const planKey = (plan: SceneryPlan): string => JSON.stringify([plan.seed, plan.setting, plan.snowy, plan.look, plan.wishes, plan.slots, plan.wild ?? null, plan.centerpiece ?? null, plan.famous ?? null])
+export const planKey = (plan: SceneryPlan): string => JSON.stringify([plan.seed, plan.setting, plan.snowy, plan.look, plan.wishes, plan.slots, plan.wild ?? null, plan.centerpiece ?? null, plan.famous ?? null, plan.indexicalProps ?? null])
 
 /** The village that is on screen, and the one that it may turn into. */
 const KEPT = 2

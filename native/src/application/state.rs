@@ -10,7 +10,13 @@ pub(crate) struct Application {
     /// Which change of the workspace was the last, for whoever only wants to know whether there was one.
     published: std::sync::atomic::AtomicU64,
     /// Who the workspace belongs to while it is open.
-    session: std::sync::OnceLock<String>,
+    session: std::sync::RwLock<Option<String>>,
+    /// Application data root when running with multi-save management.
+    app_data_dir: Option<std::path::PathBuf>,
+    /// Root process lock retained across workspace switches and refusals.
+    root_ownership: Mutex<Option<crate::storage::store::WorkspaceOwnership>>,
+    /// Serializes save-slot mutations (create, switch, rename, delete).
+    pub(super) save_operations: Mutex<()>,
     pub(super) readers: super::readers::Readers,
     /// The window, once there is one.
     pub(super) window: std::sync::OnceLock<tauri::AppHandle>,
@@ -156,20 +162,89 @@ impl Application {
     pub(crate) fn recording_fixture(workspace: &std::path::Path) -> Arc<Self> {
         Self::start(workspace, None)
     }
+    #[cfg(test)]
     pub(super) fn start(workspace: &std::path::Path, cleanup: Option<AppError>) -> Arc<Self> {
         let (store, refusal) = match Store::open(workspace) {
             Ok(store) => (Some(store), None),
             Err(error) => (None, Some(error)),
         };
-        let session = std::sync::OnceLock::new();
+        let root_ownership = store.as_ref().map(Store::ownership);
+        Self::from_opened(None, root_ownership, store, refusal, cleanup)
+    }
+
+    pub(crate) fn start_in_directory(
+        app_data_dir: &std::path::Path,
+        cleanup: Option<AppError>,
+    ) -> Arc<Self> {
+        let root_lock_path = app_data_dir.join(store::WORKSPACE_FILE);
+        let ownership = match store::WorkspaceOwnership::acquire_soon(&root_lock_path) {
+            Ok(ownership) => ownership,
+            Err(error) => {
+                return Self::from_opened(
+                    Some(app_data_dir.to_path_buf()),
+                    None,
+                    None,
+                    Some(error),
+                    cleanup,
+                );
+            }
+        };
+        let opened = (|| -> Result<Store> {
+            let manifest = crate::storage::saves::SaveManifest::load_or_init(app_data_dir)?;
+            let active = manifest.active()?;
+            let db_path = active.db_path(app_data_dir);
+            if let Some(parent) = db_path.parent() {
+                store::prepare_private_directory(parent)
+                    .map_err(|e| AppError::new(ErrorCode::Storage, e.to_string()))?;
+            }
+            let mut store = Store::open_with_shared(
+                &db_path,
+                ownership.clone(),
+                credentials::index_path(app_data_dir),
+            )?;
+            match crate::storage::saves::AppSettings::load(app_data_dir)? {
+                Some(app_settings) => {
+                    app_settings.apply_to_store(&mut store)?;
+                }
+                None => {
+                    let app_settings = crate::storage::saves::AppSettings::from_store(&store)?;
+                    app_settings.write(app_data_dir)?;
+                }
+            }
+            Ok(store)
+        })();
+        let (store, refusal) = match opened {
+            Ok(store) => (Some(store), None),
+            Err(error) => (None, Some(error)),
+        };
+        Self::from_opened(
+            Some(app_data_dir.to_path_buf()),
+            Some(ownership),
+            store,
+            refusal,
+            cleanup,
+        )
+    }
+
+    fn from_opened(
+        app_data_dir: Option<std::path::PathBuf>,
+        root_ownership: Option<store::WorkspaceOwnership>,
+        store: Option<Store>,
+        refusal: Option<AppError>,
+        cleanup: Option<AppError>,
+    ) -> Arc<Self> {
+        let mut session = None;
         let mut published = 0;
         if let Some(store) = &store {
-            let _ = session.set(store.session_id.clone());
+            session = Some(store.session_id.clone());
             published = store.connection.total_changes();
         }
         Arc::new(Self {
             published: published.into(),
-            session,
+            session: std::sync::RwLock::new(session),
+            app_data_dir,
+            root_ownership: Mutex::new(root_ownership),
+            save_operations: Mutex::new(()),
             readers: Default::default(),
             window: Default::default(),
             content: Default::default(),
@@ -237,14 +312,62 @@ impl Application {
     /// The state of the workspace after everything that has been written and is not being written still.
     pub(super) fn version(&self) -> Result<super::workspace_version::Version> {
         self.available()?;
-        let session = self.session.get().cloned().ok_or_else(|| {
-            let refusal = self.refusal.lock().ok().and_then(|error| error.clone());
-            refusal.unwrap_or_else(internal)
-        })?;
+        let session = self
+            .session
+            .read()
+            .map_err(|_| crate::diagnostics::failures::poisoned(internal()))?
+            .clone()
+            .ok_or_else(|| {
+                let refusal = self.refusal.lock().ok().and_then(|error| error.clone());
+                refusal.unwrap_or_else(internal)
+            })?;
         Ok(super::workspace_version::Version {
             session,
             changes: self.published.load(std::sync::atomic::Ordering::Acquire),
         })
+    }
+
+    pub(crate) fn app_data_dir(&self) -> Option<&std::path::Path> {
+        self.app_data_dir.as_deref()
+    }
+
+    pub(crate) fn root_ownership(&self) -> Option<store::WorkspaceOwnership> {
+        self.root_ownership
+            .lock()
+            .ok()
+            .and_then(|guard| guard.clone())
+    }
+
+    /// Mirrors app-level AI config and device/display preferences to `app-settings.json`
+    /// so every save shares the same login, models, and app preferences.
+    pub(crate) fn sync_app_settings_from(&self, store: &Store) {
+        let Some(root) = self.app_data_dir.as_deref() else {
+            return;
+        };
+        if let Ok(settings) = crate::storage::saves::AppSettings::from_store(store) {
+            let _ = settings.write(root);
+        }
+    }
+
+    pub(super) fn set_active_session(&self, session_id: Option<String>, published: u64) {
+        if let Ok(mut guard) = self.session.write() {
+            *guard = session_id;
+        }
+        self.published
+            .store(published, std::sync::atomic::Ordering::Release);
+    }
+
+    pub(super) fn clear_runtime_state(&self) {
+        self.clear_graph_reports();
+        if let Ok(mut streams) = self.speech_streams.lock() {
+            *streams = Default::default();
+        }
+        if let Ok(mut take) = self.failed_take.lock() {
+            *take = Default::default();
+        }
+        if let Ok(mut selection) = self.ai_view_selection.lock() {
+            *selection = None;
+        }
     }
     /// Whether nobody is speaking, being answered or listening, as far as the workspace knows.
     pub(super) fn is_quiet(&self) -> bool {

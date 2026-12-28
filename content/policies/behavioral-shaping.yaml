@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../rust-schemas/behavioral-shaping.yaml
 schema_version: 1
-revision: behavioral-shaping-2026-12-26.10
-policy_id: open-book-town-v11
+revision: behavioral-shaping-2026-12-28.1
+policy_id: open-book-town-v12
 transparency:
   open_book: true
   no_deception: true
@@ -105,17 +105,23 @@ variable_rewards:
       coin_amount: 15
 
 # Talks follow whoever is talking, one step at most from one talk to the next and never in the middle of one. Hearing tests
-# find a threshold like this [@levitt1971]. A talk went well when nothing in it went wrong and at least half of it needed no
-# help, and badly when more went wrong than right. Asking for help is never held against anybody: words that are looked up,
-# a translation, “I do not understand”, lines and words that are given. What goes wrong is only a message that nobody can make
-# out, and a picked line that does not answer. Every variety of every language has steps of its own. How fast it goes is the
-# learner's to set, or they stay at a level of their choice.
+# find a threshold like this [@levitt1971]. Looking up about one word in ten stays free and keeps credit for a good talk
+# [@nation2006; @vanzeeland_schmitt2013; @yanagisawa_webb_uchihara2020]. Heavy reliance—full translations, showing all words
+# at once, looking up a quarter of a message, or saying "I do not understand"—signals strain across a talk [@laufer_hulstijn2001;
+# @frommel_et_al2018]. Every variety of every language has steps of its own. How fast it goes is the learner's to set, or they
+# stay at a level of their choice.
 difficulty:
-  # So many good talks in a row are worth a step up, and so many hard ones a step down.
+  # So many good talks in a row are worth a step up, and so many dense ones a step down.
   speeds:
-    slow: { good_talks: 3, hard_talks: 3 }
+    slow: { good_talks: 3, hard_talks: 2 }
     normal: { good_talks: 2, hard_talks: 2 }
     fast: { good_talks: 1, hard_talks: 1 }
+  # Looking up up to this share of a message (at least one word once a message has enough words) stays free.
+  free_lookup: { min_message_units: 4, max_ratio_percent: 10 }
+  # Looking up at least this many words AND this share of a message marks comprehension strain.
+  heavy_lookup: { min_words: 3, min_ratio_percent: 25 }
+  # Ready-made phrase turns in a single talk before offering to ease what the villager asks for.
+  ready_speaking_offer_min_turns: 3
   # After so many days without a word in a variety, the first talk is so much easier.
   after_a_break: { days: 14, steps: 1 }
   # A variety that is new to somebody begins so far below the one they are best at.

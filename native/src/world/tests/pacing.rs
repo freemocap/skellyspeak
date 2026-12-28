@@ -15,8 +15,17 @@ struct Talking {
 
 /// What was looked up before a message was sent.
 fn looked(words: u32, translation: bool) -> InputEvidence {
+    looked_units(words, 20, translation, false)
+}
+
+fn looked_units(words: u32, units: u32, translation: bool, all_words: bool) -> InputEvidence {
     InputEvidence {
-        looked_up: Some(LookedUp { words, translation }),
+        looked_up: Some(LookedUp {
+            words,
+            translation,
+            units: Some(units),
+            all_words: all_words.then_some(true),
+        }),
         ..Default::default()
     }
 }
@@ -218,36 +227,96 @@ fn two_good_talks_make_a_step_and_never_in_the_middle_of_one() {
     assert_eq!((*understanding, *speaking), (three, three));
 }
 
-/// This is what has happened to somebody on 27 December 2026: they chose a level, looked up three words, and were put
-/// back to zero in the middle of the talk.
+/// Looking up 1 word in 10 stays free and keeps credit; moderate lookups never drop; sustained full
+/// translations or "I don't understand" offer a gentle step down after 1 talk and auto-calibrate after 2.
 #[test]
-fn nobody_is_put_back_for_asking_for_help() {
+fn free_lookups_stay_free_and_sustained_strain_offers_then_steps_down() {
     let mut me = Talking::to("oaxaca-valley", "guide");
     me.steer(&Steer::Place {
         side: Side::Understanding,
-        step: 1,
+        step: 2,
+        finding: None,
     });
-    let helps = [looked(3, false), looked(0, true), looked(30, true)];
-    let mut nth = 0;
-    let levels = me.visits(&EVERYBODY, |me| {
-        me.say_with("Pan", &helps[nth % helps.len()]);
+    // 1–2 lookups out of 20 units stay free -> advances smoothly after 2 talks!
+    me.visits(&EVERYBODY[..2], |me| {
+        me.say_with("Pan", &looked_units(2, 20, false, false));
+    });
+    assert_eq!(me.stands().0, 3);
+
+    // Talk 1 at Advanced with repeated full translations -> offers Intermediate, does not drop yet.
+    me.visits(&EVERYBODY[2..3], |me| {
+        me.say_with("Pan", &looked_units(0, 40, true, false));
+    });
+    assert_eq!(me.stands().0, 3);
+    let offer = me.report().pace.offer.expect("offer after 1 strained talk");
+    assert_eq!(
+        (offer.side, offer.from, offer.to, offer.warmup),
+        (Side::Understanding, 3, 2, false)
+    );
+
+    // Talk 2 at Advanced also strained -> auto-calibrates calmly to Intermediate, clearing the offer.
+    me.visits(&EVERYBODY[3..4], |me| {
         let (turn, _) = me.send("No entiendo", &InputEvidence::default());
         me.hear(&turn, "lost");
-        nth += 1;
     });
-    assert_eq!(levels, EVERYBODY.map(|_| LEVEL[1].clone()));
-    assert_eq!(me.stands().0, 1);
-    // It is on record as help, and as nothing else.
-    let PaceEvent::Talk { understanding, .. } = &me.report().events[0] else {
-        panic!("a talk")
-    };
+    assert_eq!(me.stands().0, 2);
+    assert_eq!(me.report().pace.offer, None);
+}
+
+#[test]
+fn strained_warmup_after_break_offers_staying_easier() {
+    let mut me = Talking::to("oaxaca-valley", "guide");
+    me.steer(&Steer::Place {
+        side: Side::Understanding,
+        step: 3,
+        finding: None,
+    });
+    me.say("Pan");
+    wait(&me.workspace, 20 * 24 * 60);
+    me.go_on_to("shopkeeper");
+    assert_eq!(me.now().level, LEVEL[2]);
+    for _ in 0..3 {
+        me.say_with("Pan", &looked_units(0, 30, true, false));
+    }
+    let offer = me.report().pace.offer.expect("warmup offer");
     assert_eq!(
-        *understanding,
-        PaceCount {
-            good: 0,
-            helped: 6,
-            hard: 0
-        }
+        (offer.side, offer.from, offer.to, offer.warmup),
+        (Side::Understanding, 3, 2, true)
+    );
+    // Accepting the warmup offer places at 2 with finding=true, so 1 strong talk steps back up to 3.
+    me.steer(&Steer::Place {
+        side: Side::Understanding,
+        step: 2,
+        finding: Some(true),
+    });
+    assert_eq!(me.report().pace.offer, None);
+    me.visits(&EVERYBODY[..1], |me| {
+        me.say(SENTENCE);
+    });
+    assert_eq!(me.stands().0, 3);
+}
+
+#[test]
+fn repeated_ready_phrases_offer_easier_speaking() {
+    let mut me = Talking::to("oaxaca-valley", "guide");
+    me.steer(&Steer::Place {
+        side: Side::Speaking,
+        step: 2,
+        finding: None,
+    });
+    let ready = InputEvidence {
+        way: Some(AnswerWay::Typed),
+        scaffold: true,
+        ..Default::default()
+    };
+    me.visits(&EVERYBODY[..1], |me| {
+        me.say_with("Gracias", &ready);
+    });
+    assert_eq!(me.stands().1, 2);
+    let offer = me.report().pace.offer.expect("speaking ready-phrase offer");
+    assert_eq!(
+        (offer.side, offer.from, offer.to, offer.warmup),
+        (Side::Speaking, 2, 1, false)
     );
 }
 
@@ -257,10 +326,12 @@ fn whoever_cannot_be_made_out_twice_is_asked_for_less() {
     me.steer(&Steer::Place {
         side: Side::Speaking,
         step: 1,
+        finding: None,
     });
     me.steer(&Steer::Place {
         side: Side::Understanding,
         step: 2,
+        finding: None,
     });
     me.visits(&EVERYBODY[..2], |me| {
         let (turn, _) = me.send("pan jugar azul", &InputEvidence::default());
@@ -384,6 +455,7 @@ fn only_a_long_time_away_makes_a_talk_easier() {
         me.steer(&Steer::Place {
             side: Side::Understanding,
             step: 3,
+            finding: None,
         });
         me.say(text);
         me.go_on_to("home-neighbor");
@@ -454,6 +526,7 @@ fn whoever_puts_themselves_somewhere_is_there_at_once() {
         me.steer(&Steer::Place {
             side: Side::Understanding,
             step,
+            finding: None,
         });
         assert_eq!(me.now().level, LEVEL[usize::from(step)]);
         me.go_on_to("home-neighbor");
@@ -472,6 +545,7 @@ fn whoever_puts_themselves_somewhere_is_there_at_once() {
     let steps = Steer::Place {
         side: Side::Speaking,
         step: 3,
+        finding: None,
     };
     let db = &me.workspace.connection;
     let refused = me.spot(&me.village, |spot| {
@@ -502,6 +576,7 @@ fn a_visit_pays_for_the_level_it_was_held_at() {
     me.steer(&Steer::Place {
         side: Side::Understanding,
         step: 3,
+        finding: None,
     });
     for _ in 0..4 {
         me.say_with("Pan", &looked(2, false));
@@ -518,6 +593,7 @@ fn nobody_is_asked_for_reasons_in_six_words() {
     me.steer(&Steer::Place {
         side: Side::Speaking,
         step: 2,
+        finding: None,
     });
     let now = me.now();
     assert_eq!(
@@ -552,6 +628,7 @@ fn a_talk_outside_of_the_villages_begins_at_the_same_level() {
     me.steer(&Steer::Place {
         side: Side::Understanding,
         step: 3,
+        finding: None,
     });
     assert_eq!(
         standing("spanish", "spanish-mexico"),

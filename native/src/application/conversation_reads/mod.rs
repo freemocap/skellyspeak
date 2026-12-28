@@ -8,11 +8,15 @@ use cache::Prepared;
 impl Application {
     pub(super) fn execute_command(&self, command: Command) -> Result<Receipt> {
         let navigation = matches!(command.action, model::Action::OpenConversation { .. });
+        let sync_preferences = matches!(command.action, model::Action::UpdateLearner { .. });
         let began = std::time::Instant::now();
         let message = message(&command.action);
         let mut store = self.lock()?;
         let before = Version::of(&store);
         let receipt = store.execute(command)?;
+        if sync_preferences {
+            self.sync_app_settings_from(&store);
+        }
         if let Some((conversation, recordings)) = message {
             self.timings
                 .begin(&receipt.entity_id, &conversation, &recordings, began);

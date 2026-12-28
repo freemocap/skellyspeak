@@ -50,6 +50,8 @@ export interface OverlandSceneProps {
   welcome?: { name: string; place: string; onBack: () => void; onLooked: () => void } | null
   /** Tells the story of the beginning once more. */
   onReplay?: () => void
+  /** Opens the save picker on the title screen. */
+  onSaves?: () => void
   still?: boolean
   active?: boolean
   news?: string
@@ -66,7 +68,7 @@ export interface OverlandSceneProps {
 const MOST_CITIES = 8
 const NAME = title()
 
-export default function OverlandScene({ globe, outlines, world, tongues, initialHero, initialEye, skipIntro = false, whole = false, welcome = null, still = false, active = true, news = '', beginnings = [], onReplay, onEnter, onNews, onReady, onEngineReady, children }: OverlandSceneProps) {
+export default function OverlandScene({ globe, outlines, world, tongues, initialHero, initialEye, skipIntro = false, whole = false, welcome = null, still = false, active = true, news = '', beginnings = [], onReplay, onSaves, onEnter, onNews, onReady, onEngineReady, children }: OverlandSceneProps) {
   const tr = useI18n()
   const root = useRef<HTMLDivElement>(null)
   const surface = useRef<HTMLDivElement>(null)
@@ -244,7 +246,8 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
       <footer className="opening-foot overland-welcome">
         <div>
           <button type="button" className="world-button primary opening-begin" autoFocus onClick={goBack}>{tr('Back to {village}', { village: welcome.name })}</button>
-          <button type="button" className="world-button" aria-label={tr('Replay intro')} title={tr('Replay intro')} onClick={onReplay}>{tr('Intro')}</button>
+          {onSaves && <button type="button" className="world-button" onClick={onSaves}>{tr('Saves')}</button>}
+          <button type="button" className="world-button icon" aria-label={tr('Replay intro')} title={tr('Replay intro')} onClick={onReplay}><Glyph name="onward" /></button>
         </div>
         <Gift><VersionMark /></Gift>
       </footer>

@@ -3,7 +3,7 @@
 use super::{
     BuildOnLotInput, BuildOnLotResult, OpenNpcConversationResult, PurchaseShopItemInput,
     PurchaseShopItemResult, UpgradeBuildingInput, UpgradeBuildingResult, WorldCatalog,
-    WorldSnapshot, economy, overland, pace, snapshot, store, villagers,
+    WorldSnapshot, atlas, board, economy, overland, pace, snapshot, store, villagers,
 };
 use crate::application::Application;
 use crate::configuration::Registry;
@@ -219,4 +219,76 @@ pub(crate) async fn open_npc_conversation(
     .await?;
     state.notify_conversation_changed();
     Ok(result)
+}
+
+#[tauri::command]
+pub(crate) async fn get_atlas_snapshot(state: State<'_>) -> Result<atlas::AtlasSnapshot> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        state.read(|store| atlas::read_atlas_snapshot(&store.connection, &store.session_id))
+    })
+    .await
+    .map_err(|cause| {
+        crate::diagnostics::failures::join(
+            &cause,
+            "world_atlas_worker",
+            AppError::new(ErrorCode::Internal, "Atlas command did not finish."),
+        )
+    })?
+}
+
+#[tauri::command]
+pub(crate) async fn get_board_snapshot(state: State<'_>) -> Result<board::BoardSnapshot> {
+    change(&state, None, board::open_board).await
+}
+
+#[tauri::command]
+pub(crate) async fn trigger_board_wave(
+    state: State<'_>,
+    session_id: String,
+    input: board::TriggerBoardWaveInput,
+) -> Result<board::BoardSnapshot> {
+    board::trigger_board_wave_async(state.inner().clone(), session_id, input).await
+}
+
+#[tauri::command]
+pub(crate) async fn create_board_post(
+    state: State<'_>,
+    session_id: String,
+    input: board::CreateBoardPostInput,
+) -> Result<board::BoardPostResult> {
+    board::create_board_post_async(state.inner().clone(), session_id, input).await
+}
+
+#[tauri::command]
+pub(crate) async fn mediate_board_thread(
+    state: State<'_>,
+    session_id: String,
+    input: board::MediateBoardThreadInput,
+) -> Result<board::BoardMediationResult> {
+    board::mediate_board_thread_async(state.inner().clone(), session_id, input).await
+}
+
+#[tauri::command]
+pub(crate) async fn hire_board_translator(
+    state: State<'_>,
+    session_id: String,
+    input: board::BoardNpcInput,
+) -> Result<board::BoardSnapshot> {
+    change(&state, Some(session_id), |db, session, config| {
+        board::hire_translator(db, session, config, input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn upgrade_board_moderator(
+    state: State<'_>,
+    session_id: String,
+    input: board::BoardNpcInput,
+) -> Result<board::BoardSnapshot> {
+    change(&state, Some(session_id), |db, session, config| {
+        board::upgrade_translator(db, session, config, input)
+    })
+    .await
 }

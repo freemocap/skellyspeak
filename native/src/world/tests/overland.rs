@@ -813,7 +813,7 @@ fn living_ring_fades_outermost_hold_respects_grace_and_never_loses_heart_or_buil
     thorns::clear(&workspace.connection, &suchitoto.village_id, &["plaza"]);
     let snap0 = look_around(&workspace);
     assert_eq!(snap0.overland.rings.len(), 1);
-    assert_eq!(snap0.overland.pace_days, 7);
+    assert_eq!(snap0.overland.pace_days, 0);
 
     // Set timestamps to a fixed baseline day so we can test exact day offsets.
     let base = "2026-01-01T12:00:00.000Z";
@@ -821,6 +821,55 @@ fn living_ring_fades_outermost_hold_respects_grace_and_never_loses_heart_or_buil
         .connection
         .execute("UPDATE village_dewdrops SET created_at=?1", [base])
         .unwrap();
+    workspace
+        .connection
+        .execute(
+            "DELETE FROM place_marks WHERE learner_id=?1 AND kind IN ('freed','lost')",
+            [&learner],
+        )
+        .unwrap();
+    workspace
+        .connection
+        .execute(
+            "INSERT INTO place_marks(learner_id, place_id, kind, heart, created_at) VALUES(?1,'copan','freed',1,?2),(?1,'suchitoto','freed',0,?2)",
+            rusqlite::params![learner, base],
+        )
+        .unwrap();
+
+    // With default pace 0 (Off), nothing decays even after a full year away.
+    settle_at(
+        &workspace.connection,
+        &learner,
+        &workspace.config,
+        Some("2027-01-01T12:00:00.000Z"),
+    )
+    .unwrap();
+    let default_after_year = crate::world::snapshot::read_world_snapshot(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+    )
+    .unwrap();
+    assert!(
+        default_after_year
+            .overland
+            .places
+            .iter()
+            .find(|p| p.id == "suchitoto")
+            .unwrap()
+            .free,
+        "bramble time decay is off by default"
+    );
+
+    // Opting into a 7-day pace re-enables living-ring decay.
+    let opted_in = set_ring_pace(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        7,
+    )
+    .unwrap();
+    assert_eq!(opted_in.overland.pace_days, 7);
     workspace
         .connection
         .execute(

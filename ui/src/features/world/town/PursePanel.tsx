@@ -7,7 +7,7 @@ import { useReasons } from '../Signs'
 const LATEST = 6
 
 /** What is in the bag, and the last few coins that came or went. What brings them is in the rules. */
-export function PursePanel({ snapshot, catalog, onRules, onClose }: { snapshot: WorldSnapshot; catalog: WorldCatalog; onRules: () => void; onClose: () => void }) {
+export function PursePanel({ snapshot, catalog, onRules, onBoard, onClose }: { snapshot: WorldSnapshot; catalog: WorldCatalog; onRules: () => void; onBoard?: () => void; onClose: () => void }) {
   const tr = useI18n()
   const called = useReasons()
   return <ScenePanel label={tr('Bag and coins')} onClose={onClose} heading={<h2 className="world-heading">{tr('Bag and coins')}</h2>}>
@@ -20,5 +20,6 @@ export function PursePanel({ snapshot, catalog, onRules, onClose }: { snapshot: 
       </tr>)}</tbody></table>
     </section>}
     <button type="button" className="world-link" onClick={onRules}>{tr('How the village works')}</button>
+    {onBoard && <button type="button" className="world-link" onClick={onBoard}>{tr('Board')}</button>}
   </ScenePanel>
 }

@@ -707,3 +707,105 @@ fn original_content_migration_preserves_history_and_rolls_back_atomically() {
     assert_eq!(rows(&db, "learner"), before);
     assert!(rows(&db, "ai_content_records").is_empty());
 }
+
+#[test]
+fn pacing_calibration_v87_preserves_history_accepts_new_causes_and_rolls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = at(&dir.path().join("pacing87"), 86);
+    let learner: String = db
+        .query_row("SELECT id FROM learner LIMIT 1", [], |r| r.get(0))
+        .unwrap();
+    db.execute(
+        "INSERT INTO pacing_moves(learner_id,language_id,variety_id,side,conversation_id,source_kind,source_id,cause,looked_up,step,in_a_row,found,below,policy_id)
+         VALUES(?1,'spanish','spanish-mexico','understanding','talk-1','turn','turn-1','looked_up',2,1,0,1,0,'open-book-town-v11')",
+        [&learner],
+    )
+    .unwrap();
+    let before = rows(&db, "pacing_moves");
+    assert!(
+        run_chain(&mut db, 86, 87, &STEPS[..42], |_| Err(AppError::new(
+            ErrorCode::Storage,
+            "injected"
+        )))
+        .is_err()
+    );
+    assert_eq!(version(&db), 86);
+    assert_eq!(rows(&db, "pacing_moves"), before);
+    run_chain(
+        &mut db,
+        86,
+        87,
+        &STEPS[..42],
+        v87_pacing_calibration::validate,
+    )
+    .unwrap();
+    assert_eq!(version(&db), 87);
+    let (cause, looked_up, units): (String, u32, u32) = db
+        .query_row(
+            "SELECT cause,looked_up,message_units FROM pacing_moves WHERE source_id='turn-1'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!((cause.as_str(), looked_up, units), ("looked_up", 2, 0));
+    for cause in ["all_words", "heavy_lookup", "ready_used"] {
+        db.execute(
+            "INSERT INTO pacing_moves(learner_id,language_id,variety_id,side,conversation_id,source_kind,source_id,cause,looked_up,message_units,step,in_a_row,found,below,policy_id)
+             VALUES(?1,'spanish','spanish-mexico','understanding','talk-2','turn',?2,?3,4,20,2,0,1,0,'open-book-town-v12')",
+            params![&learner, format!("turn-{cause}"), cause],
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn atlas_and_leads_v88_preserves_history_and_rolls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = at(&dir.path().join("atlas88"), 87);
+    let before = rows(&db, "learner");
+    assert!(
+        run_chain(&mut db, 87, 88, &STEPS[..43], |_| Err(AppError::new(
+            ErrorCode::Storage,
+            "injected"
+        )))
+        .is_err()
+    );
+    assert_eq!(version(&db), 87);
+    assert_eq!(rows(&db, "learner"), before);
+    assert!(db.prepare("SELECT id FROM atlas_discoveries").is_err());
+    run_chain(&mut db, 87, 88, &STEPS[..43], v88_atlas_and_leads::validate).unwrap();
+    assert_eq!(version(&db), 88);
+    assert_eq!(rows(&db, "learner"), before);
+    assert!(rows(&db, "atlas_discoveries").is_empty());
+    assert!(rows(&db, "cross_town_leads").is_empty());
+}
+
+#[test]
+fn town_message_board_v89_preserves_history_and_rolls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = at(&dir.path().join("board89"), 88);
+    let before = rows(&db, "learner");
+    assert!(
+        run_chain(&mut db, 88, 89, STEPS, |_| Err(AppError::new(
+            ErrorCode::Storage,
+            "injected"
+        )))
+        .is_err()
+    );
+    assert_eq!(version(&db), 88);
+    assert_eq!(rows(&db, "learner"), before);
+    assert!(db.prepare("SELECT id FROM board_threads").is_err());
+    run_chain(&mut db, 88, 89, STEPS, v89_town_message_board::validate).unwrap();
+    assert_eq!(version(&db), 89);
+    assert_eq!(rows(&db, "learner"), before);
+    for table in [
+        "world_news_ledger",
+        "board_state",
+        "board_threads",
+        "board_replies",
+        "board_mediations",
+        "board_translators",
+    ] {
+        assert!(rows(&db, table).is_empty(), "{table}");
+    }
+}

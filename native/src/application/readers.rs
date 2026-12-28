@@ -77,6 +77,34 @@ impl Application {
             .unwrap_or_else(PoisonError::into_inner) = None;
     }
 
+    /// Holds exclusive access across readers and the write store so the active
+    /// workspace can be swapped or closed without racing any concurrent read.
+    pub(crate) fn with_readers_closed<T>(
+        &self,
+        work: impl FnOnce(&mut Option<Store>) -> Result<T>,
+    ) -> Result<T> {
+        let _open = self
+            .readers
+            .open
+            .write()
+            .unwrap_or_else(PoisonError::into_inner);
+        self.readers
+            .idle
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
+        *self
+            .readers
+            .settler
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = None;
+        let mut stores = self
+            .store
+            .lock()
+            .map_err(|_| crate::diagnostics::failures::poisoned(internal()))?;
+        work(&mut stores)
+    }
+
     /// One step of tidying up. Returns whether there is more of it.
     pub(super) fn tidy_a_little(&self) -> Result<bool> {
         let Ok(mut tidy) = self.readers.tidy.try_lock() else {

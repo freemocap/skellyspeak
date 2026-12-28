@@ -1,6 +1,6 @@
 # Systems on Systems: Master Design Blueprint & Research Roadmap
 
-- **Status:** Planning & Design Capture (2026-12-28). **No code changes authorized yet.**
+- **Status:** Tracks 1 (`v87`), 2 (`v88`), and 3 (`v89`) Implemented & Verified (2026-12-28); ready for hands-on playtesting & live-LLM anti-slop tuning before Tracks 4–6.
 - **Follows:** [30-motivation-return-and-meaningful-play-research.md](30-motivation-return-and-meaningful-play-research.md).
 - **Purpose:** Capture the user's high-level game design vision into one structured, auditable blueprint, map each concept onto existing SkellySpeak foundations, flag open design questions, and decompose the upcoming research/specification work into parallel tracks suitable for multi-agent work.
 
@@ -13,6 +13,9 @@
 3. **Depth first (Spanish & English pilot):** Build deeper Wikipedia/Wikidata grounding and prove the new loops in **Spanish and English** before scaling extraction across all 6,981 places and 27+ languages.
 4. **No background daemons required for clocks:** Daily/async rhythms (message board posts, visitors, events) resolve **lazily when opened** using elapsed wall-clock time, with optional coin-funded triggers.
 5. **Reuse existing core infrastructure:** Build on the existing token-level gloss/translation reading stack, the existing `drill/` speaking/practice tools, the existing multilingual language-reach map (`tongues.yaml`), the opening lore's Great Skelly (`beginning/story.ts`), and the [AI graph foundations](../ai-graph-foundations.md).
+6. **Latency & snappiness are non-negotiable (TTFT / TTFR):** Never add sequential LLM calls, extra network hops, or prompt bloat onto the conversation reply path. Dossier lookup, storylet selection, pacing math, and board-state checks stay local deterministic Rust (<1 ms). Existing board threads render immediately from SQLite; lazy daily generation streams/loads asynchronously without blocking navigation or chat. Any new step between a learner message and its reply must appear in timing instrumentation.
+7. **Continuous anti-slop & aesthetics gate:** Every new prompt rule, generated text, pixel-art prop/archetype, and UI surface must pass concrete aesthetic and anti-slop checks before shipping: live small-LLM transcript tests (catching robotic evasion, trivia-spam, or AI mush), strict `.one-row` / `words:check` / `space:check` phone+desktop+German+Arabic screenshot reviews, and integer-pixel 6-tone palette discipline. No cluttered HUD overlays or ugly bolted-on modals.
+8. **Focused scope (Tracks 1–3 first):** Lock down and complete Tracks 1, 2, and 3 cleanly before spreading into Tracks 4–6.
 
 ---
 
@@ -20,13 +23,13 @@
 
 | Area | Captured Direction | Status |
 | --- | --- | --- |
-| **Between-session pull** | Build **both** a **Traveler's Atlas** and **cross-town real-world travel/story chains** together | Direction agreed; needs spec |
-| **Real-world grounding** | Deeper Wikipedia/Wikidata grounding, **depth-first for Spanish and English** before global extraction | Direction agreed; needs deep research + schema |
-| **Bramble time decay** | **Turn off** time-based bramble regrowth; replace with welcoming async visitors, events, and living town updates | Direction agreed; needs spec |
-| **Adaptive difficulty** | Fix the upward-only ratchet; keep it obvious/transparent and empirically grounded (free light help like 1–2 word glosses vs. heavier reliance like full translations) | Direction agreed; early high-leverage fix after empirical rule review |
-| **Cross-town social loop** | Add a **Reddit-style Town Message Board** unlocked via the village square, with daily stochastic NPC posts, coin-triggered updates, cross-language mediation, and recruitable bilingual moderators | New concept captured; needs architecture + cost/AI-graph spec |
-| **Diegetic practice mini-games** | Re-integrate older drill/practice tools as a town **Gym** (repeat phrases encountered in talks) and an unlockable **Garden** (flashcard/recognition weeding against encroaching brambles/beetles) | New concept captured; needs design spec |
-| **True-zero onboarding** | Reconsider "Absolute Zero" chat alone as unrealistic for true beginners; use the **giant world-scale Skelly** from the opening as a diegetic, word-by-word **"Ratatouille-style" coach** (with future FreeMoCap animation) | New concept captured; needs pedagogy + UX spec |
+| **Between-session pull** | Build **both** a **Traveler's Atlas** and **cross-town real-world travel/story chains** together | **Implemented & verified** ([Note 36](36-spec-track-2-grounded-pcg-pilot.md)) |
+| **Real-world grounding** | Deeper Wikipedia/Wikidata grounding, **full 48-place Spanish & English pilot** (24 Spanish + 24 English) from the start | **Implemented & verified** ([Note 36](36-spec-track-2-grounded-pcg-pilot.md)) |
+| **Bramble time decay** | **Turn off** time-based bramble regrowth by default; replace with welcoming async visitors, events, and living town updates | **Implemented & verified** (`ring_pace_days = 0` default; [Note 36](36-spec-track-2-grounded-pcg-pilot.md)) |
+| **Adaptive difficulty** | Calm auto (`2 up / 2 down` at Normal) + 1-tap post-talk offer after 1 strained talk + in-talk quick adjust; free gloss allowance (`~1 word in 10`) separated from heavy reliance | **Implemented & verified** ([Note 35](35-spec-track-1-adaptive-difficulty.md)) |
+| **Cross-town social loop** | Full v1 **Town Message Board** ("all of the above"): lazy daily waves, coin refresh, original Skelly posts, Skelly cross-language mediation, bilingual translators/moderators (`tongues.yaml` + café travelers + 2-hop relays), and `world_news_ledger` | **Implemented & verified** (Old-Reddit layout reusing `<TargetMessage>`; [Note 37](37-spec-track-3-town-message-board.md)) |
+| **Diegetic practice mini-games** | Re-integrate older drill/practice tools as a town **Gym** (repeat phrases encountered in talks) and an unlockable **Garden** (flashcard/recognition weeding against encroaching brambles/beetles) | Deferred until Tracks 1–3 complete |
+| **True-zero onboarding** | Reconsider "Absolute Zero" chat alone as unrealistic for true beginners; use the **giant world-scale Skelly** from the opening as a diegetic, word-by-word **"Ratatouille-style" coach** (using synthetic skeleton keyframes for now, designed to swap in offline FreeMoCap-generated motion-capture assets later) | Deferred until Tracks 1–3 complete |
 
 ---
 
@@ -36,7 +39,7 @@
 flowchart LR
   Map["Real-World Map & Place Dossiers\n(Spanish & English pilot)"] --> Space["Grounded Spaces & Indexical Props"]
   Space --> Talk["Grounded Storylet & Info-Gap Talks"]
-  Skelly["Great Skelly Coach\n(True-Zero Ratatouille Aid + future FreeMoCap)"] -.-> Talk
+  Skelly["Great Skelly Coach\n(True-Zero Ratatouille Aid + future mocap assets)"] -.-> Talk
   Pace["Empirical Bidirectional\nAdaptive Difficulty"] <--> Talk
 
   Talk --> Atlas["Traveler's Atlas &\nCross-Town Story Chains"]
@@ -143,12 +146,12 @@ flowchart LR
 
 ---
 
-### Pillar 7: The Great Skelly as "Ratatouille-Style" True-Zero Coach (+ Future FreeMoCap)
+### Pillar 7: The Great Skelly as "Ratatouille-Style" True-Zero Coach (+ Future Mocap Assets)
 - **Pedagogical insight:** Relying on ultra-restricted "Absolute Zero" NPC dialogue alone is unrealistic when a learner has **literally zero background** in a language (especially non-cognate languages or unfamiliar scripts). True beginners need an explicit, patient outside guide explaining what is happening at every step.
 - **Ludonarrative solution:**
   - Use the **giant world-scale skeleton ("All of Skelly")** already introduced in `ui/src/features/world/beginning/story.ts` as the diegetic embodiment of the Coach.
   - When the learner asks for coaching help, an animation calls in the Great Skelly to lean in and deliver **tight, "Ratatouille-style" handholding**: breaking down what the villager just said word-by-word, explaining each grammatical turn, and walking through how to build and pronounce a response.
-  - **Future roadmap hook:** Author expressive motion-captured animations for the Great Skelly (both in Coaching and in the Gym) using **FreeMoCap**.
+  - **Animation asset strategy (future, not now):** For now, use synthetic/procedural skeleton keyframes just like the opening intro. Keep the skeletal animation asset format clean and swappable so that in the future, full-body human motion-capture assets generated offline with **FreeMoCap** can drop in to replace the synthetic keyframes for both Coaching and the Gym—with no FreeMoCap runtime dependency in the app.
 - **Research & design needed:**
   - SLA/instructional design research on **true-zero (pre-A1) conversational scaffolding** (translanguaging, explicit micro-explanations, progressive fading of support as competence grows).
   - Clear boundary between the villager's voice (natural target language) and the Great Skelly's voice (learner's interface language, step-by-step scaffolding), plus how this interacts with Adaptive Difficulty (Pillar 5) and `space:check` on phone screens.
@@ -159,19 +162,20 @@ flowchart LR
 
 Each track below is scoped so it can be researched and specified independently (including in parallel across dedicated research/planning agents), producing concrete specs for user review before implementation begins:
 
-| Track | Scope | Research / Spec Deliverable | Suggested Priority |
+| Track | Scope | Research & Spec Deliverables | Status |
 | --- | --- | --- | --- |
-| **Track 1: Empirical Adaptive Difficulty** | Free-help thresholds (glosses vs. full translation vs. "lost"), bidirectional math replacing the one-way ratchet, transparent UI + in-talk/post-talk control | Research note + exact proposed rule table & state-transition spec | **1 (Fastest high-leverage fix)** |
-| **Track 2: Grounded Procedural Generation (Deep Dive)** | Real-world Place Dossier pipeline (Wikipedia/Wikidata/GeoNames/OSM — Spanish & English pilot), geography-to-space indexical generation, storylet/information-gap LLM conversation architecture | Deep-dive research report + dossier schema + conversation generation architecture proposal | **1 (Core fun & anti-repetition lever)** |
-| **Track 3: Town Message Board & Bilingual Network** | Daily lazy cadence, stochastic post budget, coin sink, AI-graph generation design, player mediation, bilingual NPC discovery via `tongues.yaml`, moderator upgrade tree | Architecture & economy spec + AI-graph cost/latency estimate | **2 (Core between-session pull)** |
-| **Track 4: Traveler's Atlas, Story Chains & Async Return** | Atlas artifact design, cross-town reputation & linked travel threads, turning off bramble decay, positive async visitors/events | Design spec + data-model impact review | **2 (Coupled with Tracks 2 & 3)** |
-| **Track 5: Great Skelly True-Zero Coach** | Pre-A1 scaffolding pedagogy, Ratatouille-style step-by-step coaching flow, UI/animation contract (and FreeMoCap export format hook for later) | Pedagogy research + UX flow spec | **3** |
-| **Track 6: Diegetic Gym & Garden Mini-Games** | Mapping existing `drill/` speaking tools to the Gym and spaced-repetition recognition to Garden weeding/beetles + shared resource economy | Design spec + existing `drill/` reuse audit | **3** |
+| **Track 1: Empirical Adaptive Difficulty** | Free-help thresholds (`~1 word in 10`), bidirectional math replacing the one-way ratchet, `v87` migration, calm `2/2` auto + 1-tap post-talk offer + in-talk quick adjust | Research: [32](32-adaptive-difficulty-calibration-research.md) · **Spec: [35](35-spec-track-1-adaptive-difficulty.md)** | **Spec ready for sign-off (Build 1st)** |
+| **Track 2: Grounded Procedural Generation (48-Place Pilot)** | 48 Spanish & English Place Dossiers, 5 new spatial archetypes, 12 clickable indexical props, visit-scoped storylet talks + live anti-slop/TTFT prompt gate, bramble decay off, `v88` Atlas/leads migration | Research: [33](33-grounded-pcg-pilot-research.md) · **Spec: [36](36-spec-track-2-grounded-pcg-pilot.md)** | **Spec ready for sign-off (Build 2nd)** |
+| **Track 3: Town Message Board & Bilingual Network** | Full v1 board: lazy daily waves, coin sink, original Skelly posts, Skelly cross-language mediation, bilingual translators/moderators, `world_news_ledger`, `v89` migration, anti-slop feed audit | Research: [34](34-town-message-board-and-mediation-research.md) · **Spec: [37](37-spec-track-3-town-message-board.md)** | **Spec ready for sign-off (Build 3rd)** |
+| **Track 4: Traveler's Atlas UI & Async Visitors** | Full Atlas browser UI + positive async seasonal events (building directly on `v88` Atlas/leads tables) | Deferred until Tracks 1–3 land | Deferred |
+| **Track 5: Great Skelly True-Zero Coach** | Pre-A1 scaffolding pedagogy, Ratatouille-style step-by-step coaching flow, swappable skeletal animation asset format (synthetic keyframes now, offline FreeMoCap-generated mocap assets later) | Deferred until Tracks 1–3 land | Deferred |
+| **Track 6: Diegetic Gym & Garden Mini-Games** | Mapping existing `drill/` speaking tools to the Gym and spaced-repetition recognition to Garden weeding/beetles + shared resource economy | Deferred until Tracks 1–3 land | Deferred |
 
 ---
 
-## 6. Suggested Next Moves (Still Planning / Research Phase)
+## 6. Execution Sequence (Pending Final User Sign-Off)
 
-No code will be modified until specs are reviewed and approved. Good immediate next steps are:
-1. **Launch parallel deep-dive research runs on Track 1 (Empirical Adaptive Difficulty) and Track 2 (Grounded Procedural Generation for Spaces & Conversations)**—the two tracks you specifically called out as needing deep empirical grounding—and optionally **Track 3 (Town Message Board architecture & cost modeling)** alongside them.
-2. Or walk through any single pillar above first to refine the concept before kicking off the research tracks.
+No application code is modified until the user reviews and approves the locked specs ([35](35-spec-track-1-adaptive-difficulty.md), [36](36-spec-track-2-grounded-pcg-pilot.md), [37](37-spec-track-3-town-message-board.md)):
+1. **Build Track 1 (`v87`)** — smallest, cleanest self-contained win fixing the adaptive difficulty ratchet, free gloss allowance, and learner controls.
+2. **Build Track 2 (`v88`)** — offline 48-place Spanish & English Place Dossier pipeline (with human review), spatial archetypes/indexical props (with pixel-art & `space:check` review), bramble decay off, and visit-scoped grounded storylet talks gated by a live 24-talk small-LLM anti-slop & TTFT benchmark.
+3. **Build Track 3 (`v89`)** — full v1 Town Message Board (lazy daily waves, coin sink, Skelly posts, cross-language mediation, bilingual translators/moderators, `world_news_ledger`), gated by a 20-wave anti-slop feed audit and phone/RTL screenshot checks.

@@ -28,6 +28,7 @@ pub(in crate::application) fn save_models(
             &audio,
             assessment_adapter,
         )?;
+        state.sync_app_settings_from(&store);
         store.connection_config()?
     };
     state.scheduler_wake.notify_waiters();
@@ -44,6 +45,7 @@ pub(in crate::application) fn select_route(
     let config = {
         let mut store = state.lock()?;
         store.select_route(expected_revision, route)?;
+        state.sync_app_settings_from(&store);
         store.connection_config()?
     };
     state.scheduler_wake.notify_waiters();

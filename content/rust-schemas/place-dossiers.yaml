@@ -1,0 +1,238 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  CompassBearing:
+    enum:
+    - N
+    - NE
+    - E
+    - SE
+    - S
+    - SW
+    - W
+    - NW
+    type: string
+  DossierFact:
+    additionalProperties: false
+    properties:
+      atlas_label:
+        type: string
+      category:
+        $ref: '#/definitions/FactCategory'
+      id:
+        type: string
+      short_hint:
+        type: string
+      source_section:
+        type: string
+      source_url:
+        type: string
+      summary:
+        type: string
+    required:
+    - id
+    - category
+    - atlas_label
+    - short_hint
+    - summary
+    - source_url
+    - source_section
+    type: object
+  DossierLandmark:
+    additionalProperties: false
+    properties:
+      famous:
+        type: string
+      local_name:
+        type: string
+      name:
+        type: string
+    required:
+    - name
+    - local_name
+    - famous
+    type: object
+  DossierNeighbor:
+    additionalProperties: false
+    properties:
+      bearing:
+        $ref: '#/definitions/CompassBearing'
+      distance_km:
+        format: uint32
+        minimum: 0
+        type: integer
+      hook:
+        type: string
+      relation:
+        $ref: '#/definitions/NeighborRelation'
+      shared_thread:
+        type: string
+      target_place_id:
+        type: string
+    required:
+    - target_place_id
+    - relation
+    - bearing
+    - distance_km
+    - shared_thread
+    - hook
+    type: object
+  DossierProp:
+    additionalProperties: false
+    properties:
+      fact_id:
+        type: string
+      kind:
+        $ref: '#/definitions/IndexicalPropKind'
+      label:
+        type: string
+      local_label:
+        type: string
+      slot_affinity:
+        $ref: '#/definitions/PropSlotAffinity'
+    required:
+    - kind
+    - slot_affinity
+    - label
+    - local_label
+    - fact_id
+    type: object
+  FactCategory:
+    enum:
+    - craft
+    - cuisine
+    - landmark
+    - geography
+    - history
+    - music
+    - nature
+    - culture
+    - trade
+    type: string
+  IndexicalPropKind:
+    enum:
+    - kiln_pottery
+    - dye_vat
+    - spice_stall
+    - fish_rack
+    - olive_press
+    - vine_trellis
+    - coffee_rack
+    - stone_plaque
+    - aqueduct_arch
+    - ferry_sign
+    - milestone
+    - music_stage
+    type: string
+  NeighborRelation:
+    enum:
+    - road
+    - rail
+    - ferry
+    - coastal_route
+    - mountain_pass
+    - river_route
+    - trade_route
+    - pilgrimage_route
+    - air_link
+    type: string
+  PlaceDossier:
+    additionalProperties: false
+    properties:
+      architectural_profile:
+        type: string
+      cluster:
+        type: string
+      elevation_m:
+        format: int32
+        type: integer
+      facts:
+        items:
+          $ref: '#/definitions/DossierFact'
+        type: array
+      koppen:
+        type: string
+      landmark:
+        $ref: '#/definitions/DossierLandmark'
+      language_id:
+        type: string
+      lat:
+        format: double
+        type: number
+      lon:
+        format: double
+        type: number
+      name:
+        type: string
+      neighbors:
+        items:
+          $ref: '#/definitions/DossierNeighbor'
+        type: array
+      own_name:
+        type: string
+      place_id:
+        type: string
+      props:
+        items:
+          $ref: '#/definitions/DossierProp'
+        type: array
+      setting:
+        $ref: '#/definitions/TownSetting'
+      variety_id:
+        type: string
+    required:
+    - place_id
+    - name
+    - own_name
+    - language_id
+    - variety_id
+    - cluster
+    - lat
+    - lon
+    - elevation_m
+    - koppen
+    - setting
+    - architectural_profile
+    - landmark
+    - props
+    - facts
+    - neighbors
+    type: object
+  PropSlotAffinity:
+    enum:
+    - plaza
+    - workshop
+    - cafe
+    - shore
+    - bridge
+    - landmark
+    type: string
+  TownSetting:
+    description: The lie of the land a layout is drawn on.
+    enum:
+    - crossroads
+    - harbor
+    - hillside
+    - river-crossing
+    - plaza-cathedral
+    - desert-oasis
+    - mountain-pass
+    - island-ferry
+    type: string
+properties:
+  dossiers:
+    items:
+      $ref: '#/definitions/PlaceDossier'
+    type: array
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+required:
+- schema_version
+- revision
+- dossiers
+title: PlaceDossiersDocument
+type: object

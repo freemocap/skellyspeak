@@ -30,6 +30,7 @@
 @import './components/fields.css';
 @import './components/microphone.css';
 @import './components/dialogs.css';
+@import './components/saves.css';
 @import './components/popovers.css';
 @import './components/reading.css';
 @import './components/activity.css';
@@ -91,6 +92,8 @@
 @import './features/world/visit.css';
 @import './features/world/talk.css';
 @import './features/world/pace.css';
+@import './features/world/atlas.css';
+@import './features/world/board.css';
 
 @import './foundations/motion.css';
 

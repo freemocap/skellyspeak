@@ -158,11 +158,16 @@ pub struct Villager {
 
 /// The lie of the land a layout is drawn on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
-#[serde(rename_all = "snake_case")]
+#[serde(rename_all = "kebab-case")]
 pub enum TownSetting {
     Crossroads,
     Harbor,
     Hillside,
+    RiverCrossing,
+    PlazaCathedral,
+    DesertOasis,
+    MountainPass,
+    IslandFerry,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]

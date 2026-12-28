@@ -61,6 +61,8 @@ pub(crate) struct Said<'a> {
     pub cause: Cause,
     /// Words looked up in what had just been said.
     pub looked_up: u32,
+    /// Total interactive lexical units in that villager message.
+    pub units: u32,
 }
 
 /// The step in each other variety of the language, the highest of them.
@@ -180,7 +182,11 @@ fn own(
             talks.push((talk, Tally::default()));
             talks.len() - 1
         });
-        talks[at].1.add(shown, cause == Cause::WholeSentence);
+        talks[at].1.add(
+            shown,
+            cause == Cause::WholeSentence,
+            cause == Cause::ReadyUsed,
+        );
     }
     let place = Place {
         found: *found,
@@ -246,15 +252,15 @@ pub(crate) fn write(
     spot: Spot<'_>,
     side: Side,
     source: Source<'_>,
-    (cause, looked_up): (Cause, u32),
+    (cause, looked_up, units): (Cause, u32, u32),
     place: Place,
     policy: &str,
 ) -> Result<bool> {
     let (kind, id, talk) = source.parts();
     let written = db.execute(
         "INSERT INTO pacing_moves(learner_id,language_id,variety_id,side,conversation_id,source_kind,
-                                  source_id,cause,looked_up,step,in_a_row,found,below,policy_id)
-         VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)
+                                  source_id,cause,looked_up,message_units,step,in_a_row,found,below,policy_id)
+         VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)
          ON CONFLICT(learner_id,side,source_kind,source_id) DO NOTHING",
         params![
             spot.learner,
@@ -266,6 +272,7 @@ pub(crate) fn write(
             id,
             cause.key(),
             looked_up,
+            units,
             place.step,
             place.well,
             place.found,
@@ -306,10 +313,87 @@ pub(crate) fn count(
             id: said.turn,
             talk: said.talk,
         },
-        (said.cause, said.looked_up),
+        (said.cause, said.looked_up, said.units),
         held,
         numbers.policy,
     )
+}
+
+/// The most recent talk on one side since the last explicit choice, including warmup talks (`below > 0`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct LatestTalk {
+    pub conversation_id: String,
+    pub step: u8,
+    pub below: u8,
+    pub tally: Tally,
+}
+
+pub(crate) fn latest_talk(
+    db: &Connection,
+    spot: Spot<'_>,
+    side: Side,
+    policy: &str,
+) -> Result<Option<LatestTalk>> {
+    let choice_seq: u32 = db
+        .query_row(
+            "SELECT COALESCE(MAX(sequence),0) FROM pacing_moves
+             WHERE learner_id=?1 AND language_id=?2 AND variety_id=?3 AND side=?4 AND source_kind='choice'",
+            params![spot.learner, spot.language, spot.variety, side.key()],
+            |r| r.get(0),
+        )?;
+    let last: Option<(String, u8, u8)> = db
+        .query_row(
+            "SELECT conversation_id,step,below FROM pacing_moves
+             WHERE learner_id=?1 AND language_id=?2 AND variety_id=?3 AND side=?4
+               AND source_kind='turn' AND sequence>?5 AND policy_id=?6 AND conversation_id IS NOT NULL
+             ORDER BY sequence DESC LIMIT 1",
+            params![spot.learner, spot.language, spot.variety, side.key(), choice_seq, policy],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .optional()?;
+    let Some((conversation_id, step, below)) = last else {
+        return Ok(None);
+    };
+    let causes: Vec<String> = db
+        .prepare(
+            "SELECT cause FROM pacing_moves
+             WHERE learner_id=?1 AND language_id=?2 AND variety_id=?3 AND side=?4
+               AND source_kind='turn' AND sequence>?5 AND policy_id=?6 AND conversation_id=?7
+             ORDER BY sequence",
+        )?
+        .query_map(
+            params![
+                spot.learner,
+                spot.language,
+                spot.variety,
+                side.key(),
+                choice_seq,
+                policy,
+                &conversation_id,
+            ],
+            |r| r.get(0),
+        )?
+        .collect::<rusqlite::Result<_>>()?;
+    let mut tally = Tally::default();
+    for raw in causes {
+        let Some(cause) = Cause::parse(&raw) else {
+            continue;
+        };
+        let Some(shown) = cause.shown() else {
+            continue;
+        };
+        tally.add(
+            shown,
+            cause == Cause::WholeSentence,
+            cause == Cause::ReadyUsed,
+        );
+    }
+    Ok(Some(LatestTalk {
+        conversation_id,
+        step,
+        below,
+        tally,
+    }))
 }
 
 /// Whole days since they last said something in this variety; `None` where they never have.

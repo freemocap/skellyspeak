@@ -1,0 +1,607 @@
+//! Bilingual translator & moderator recruitment, hard monolingual reply guard, 2-hop relay BFS,
+//! dynamic `tongues.yaml` overlap clues + café travelers, and overflow auto-mediation scheduling.
+use super::super::{earnings, guests, visits};
+use super::{
+    BoardBridgeEdge, BoardCandidateView, BoardPairClue, BoardThreadView, BoardTranslatorView, ai,
+    cadence, ledger,
+};
+use crate::configuration::Registry;
+use crate::model::{AppError, ErrorCode, Result};
+use rusqlite::{Connection, OptionalExtension, params};
+use std::collections::{BTreeMap, BTreeSet};
+use uuid::Uuid;
+
+pub const TRANSLATOR_HIRE_COST: u32 = 90;
+pub const MODERATOR_UPGRADE_COST: u32 = 140;
+
+/// Dynamically maps a `tongues.yaml` code (`es`, `yue`, `ar`, etc.) to a configured language ID
+/// via `external_tags.language_tag` (zero hardcoded language lists).
+pub(crate) fn tongue_code_to_language_id<'a>(config: &'a Registry, code: &str) -> Option<&'a str> {
+    let needle = code.trim().to_ascii_lowercase();
+    if needle.is_empty() {
+        return None;
+    }
+    config.languages.iter().find_map(|lang| {
+        let tag = lang.external_tags.get("language_tag")?;
+        let primary = tag.split('-').next()?.to_ascii_lowercase();
+        (primary == needle || tag.eq_ignore_ascii_case(&needle)).then_some(lang.id.as_str())
+    })
+}
+
+/// Normalizes any unordered language pair to canonical `(min, max)` order.
+pub fn canonical_pair(a: &str, b: &str) -> (String, String) {
+    if a <= b {
+        (a.to_owned(), b.to_owned())
+    } else {
+        (b.to_owned(), a.to_owned())
+    }
+}
+
+/// Hard monolingual barrier enforced in Rust:
+/// An NPC speaking `npc_language_id` may ONLY reply to `thread_id` if `thread.language_id == npc_language_id`
+/// OR an accepted mediation row exists in `board_mediations` for `(thread_id, npc_language_id)`.
+pub fn can_npc_reply_to_thread(
+    db: &Connection,
+    thread_id: &str,
+    npc_language_id: &str,
+) -> Result<bool> {
+    let thread_lang: Option<String> = db
+        .query_row(
+            "SELECT language_id FROM board_threads WHERE id=?1",
+            [thread_id],
+            |r| r.get(0),
+        )
+        .optional()?;
+    let Some(thread_lang) = thread_lang else {
+        return Ok(false);
+    };
+    if thread_lang == npc_language_id {
+        return Ok(true);
+    }
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM board_mediations WHERE thread_id=?1 AND target_language_id=?2)",
+        params![thread_id, npc_language_id],
+        |r| r.get(0),
+    )?)
+}
+
+pub fn list_translators(db: &Connection, learner: &str) -> Result<Vec<BoardTranslatorView>> {
+    let rows = db
+        .prepare(
+            "SELECT id,npc_id,npc_name,village_id,village_name,lang_a,lang_b,tier
+             FROM board_translators WHERE learner_id=?1 ORDER BY hired_at ASC, rowid ASC",
+        )?
+        .query_map([learner], |r| {
+            let tier: u32 = r.get(7)?;
+            Ok(BoardTranslatorView {
+                id: r.get(0)?,
+                npc_id: r.get(1)?,
+                npc_name: r.get(2)?,
+                village_id: r.get(3)?,
+                village_name: r.get(4)?,
+                lang_a: r.get(5)?,
+                lang_b: r.get(6)?,
+                tier,
+                upgrade_cost: if tier < 2 { MODERATOR_UPGRADE_COST } else { 0 },
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows)
+}
+
+/// Computes direct (1-hop) and relay (2-hop) language bridges across all hired translators.
+pub fn compute_bridges(translators: &[BoardTranslatorView]) -> Vec<BoardBridgeEdge> {
+    let mut adj: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut edges: BTreeMap<(String, String), BoardBridgeEdge> = BTreeMap::new();
+
+    for t in translators {
+        if t.lang_a == t.lang_b {
+            continue;
+        }
+        adj.entry(t.lang_a.clone())
+            .or_default()
+            .insert(t.lang_b.clone());
+        adj.entry(t.lang_b.clone())
+            .or_default()
+            .insert(t.lang_a.clone());
+        let pair = canonical_pair(&t.lang_a, &t.lang_b);
+        edges.insert(
+            pair.clone(),
+            BoardBridgeEdge {
+                lang_a: pair.0,
+                lang_b: pair.1,
+                hops: 1,
+                via_language: None,
+            },
+        );
+    }
+
+    for (mid, neighbors) in &adj {
+        let list: Vec<&String> = neighbors.iter().collect();
+        for i in 0..list.len() {
+            for j in (i + 1)..list.len() {
+                let pair = canonical_pair(list[i], list[j]);
+                if pair.0 == pair.1 {
+                    continue;
+                }
+                edges
+                    .entry(pair.clone())
+                    .or_insert_with(|| BoardBridgeEdge {
+                        lang_a: pair.0,
+                        lang_b: pair.1,
+                        hops: 2,
+                        via_language: Some(mid.clone()),
+                    });
+            }
+        }
+    }
+    edges.into_values().collect()
+}
+
+pub fn is_pair_bridged(bridges: &[BoardBridgeEdge], lang_a: &str, lang_b: &str) -> bool {
+    if lang_a == lang_b {
+        return true;
+    }
+    let pair = canonical_pair(lang_a, lang_b);
+    bridges
+        .iter()
+        .any(|e| e.lang_a == pair.0 && e.lang_b == pair.1)
+}
+
+/// Computes real overlap-city clues from `cities.yaml`/`places.yaml` via `Tongues::heard_at` for
+/// unbridged language pairs, falling back to `cafe_hint: true` for non-adjacent pairs.
+pub fn compute_clues(
+    config: &Registry,
+    met_languages: &[String],
+    bridges: &[BoardBridgeEdge],
+) -> Vec<BoardPairClue> {
+    let unique: Vec<String> = met_languages
+        .iter()
+        .cloned()
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    let tongues = config.tongues();
+    let mut clues = Vec::new();
+    for i in 0..unique.len() {
+        for j in (i + 1)..unique.len() {
+            let (lang_a, lang_b) = canonical_pair(&unique[i], &unique[j]);
+            if is_pair_bridged(bridges, &lang_a, &lang_b) {
+                continue;
+            }
+            match find_overlap_city(config, tongues, &lang_a, &lang_b) {
+                Some((city, lat, lon)) => clues.push(BoardPairClue {
+                    lang_a,
+                    lang_b,
+                    example_city: Some(city),
+                    lat: Some(lat),
+                    lon: Some(lon),
+                    cafe_hint: false,
+                }),
+                None => clues.push(BoardPairClue {
+                    lang_a,
+                    lang_b,
+                    example_city: None,
+                    lat: None,
+                    lon: None,
+                    cafe_hint: true,
+                }),
+            }
+        }
+    }
+    clues
+}
+
+fn place_speaks_both(
+    config: &Registry,
+    tongues: &crate::configuration::tongues::Tongues,
+    lat: f64,
+    lon: f64,
+    lang_a: &str,
+    lang_b: &str,
+) -> bool {
+    let (mut has_a, mut has_b) = (false, false);
+    for t in tongues.heard_at(lat, lon) {
+        if let Some(id) = tongue_code_to_language_id(config, &t.code) {
+            if id == lang_a {
+                has_a = true;
+            } else if id == lang_b {
+                has_b = true;
+            }
+        }
+    }
+    has_a && has_b
+}
+
+fn find_overlap_city(
+    config: &Registry,
+    tongues: &crate::configuration::tongues::Tongues,
+    lang_a: &str,
+    lang_b: &str,
+) -> Option<(String, f64, f64)> {
+    for c in &config.cities().cities {
+        if place_speaks_both(config, tongues, c.lat, c.lon, lang_a, lang_b) {
+            return Some((c.name.clone(), c.lat, c.lon));
+        }
+    }
+    for p in &config.written_places().places {
+        if place_speaks_both(config, tongues, p.lat, p.lon, lang_a, lang_b) {
+            return Some((p.name.clone(), p.lat, p.lon));
+        }
+    }
+    None
+}
+
+struct NpcCandidateRow {
+    npc_id: String,
+    template_npc_id: String,
+    role: String,
+    display_name: String,
+    contact_id: String,
+    village_id: String,
+    village_name: String,
+    village_language: String,
+    globe_lat: f64,
+    globe_lon: f64,
+}
+
+fn bilingual_pair_for_npc(
+    config: &Registry,
+    npc: &NpcCandidateRow,
+    met_languages: &BTreeSet<String>,
+) -> Option<(String, String, bool)> {
+    if npc.role == guests::GUEST {
+        let region_id = npc
+            .template_npc_id
+            .strip_prefix(guests::GUEST)?
+            .strip_prefix(':')?
+            .split_once(':')?
+            .0;
+        let region = config.world_regions().region(region_id)?;
+        if region.default_language != npc.village_language {
+            let (a, b) = canonical_pair(&npc.village_language, &region.default_language);
+            return Some((a, b, true));
+        }
+        return None;
+    }
+    let heard: Vec<&str> = config
+        .tongues()
+        .heard_at(npc.globe_lat, npc.globe_lon)
+        .into_iter()
+        .filter_map(|t| tongue_code_to_language_id(config, &t.code))
+        .filter(|lang| *lang != npc.village_language)
+        .collect();
+    if heard.is_empty() {
+        return None;
+    }
+    let other = heard
+        .iter()
+        .copied()
+        .find(|l| met_languages.contains(*l))
+        .unwrap_or(heard[0]);
+    let (a, b) = canonical_pair(&npc.village_language, other);
+    Some((a, b, false))
+}
+
+fn has_completed_visit(
+    db: &Connection,
+    learner: &str,
+    config: &Registry,
+    contact_id: &str,
+    role: &str,
+) -> Result<bool> {
+    let paid: bool = db.query_row(
+        "SELECT EXISTS(
+            SELECT 1 FROM conversations c JOIN currency_ledger l
+              ON l.learner_id=?1 AND l.source_kind='bonus_drop' AND l.source_id='visit:'||c.id
+            WHERE c.contact_id=?2
+        )",
+        params![learner, contact_id],
+        |r| r.get(0),
+    )?;
+    if paid {
+        return Ok(true);
+    }
+    let convs = db
+        .prepare(&format!(
+            "SELECT c.id,(SELECT COUNT(*) FROM turns t WHERE t.conversation_id=c.id AND {})
+             FROM conversations c WHERE c.contact_id=?1",
+            visits::ANSWERED
+        ))?
+        .query_map([contact_id], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, u32>(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for (conv_id, replies) in convs {
+        if replies > 0 && visits::finished(db, config, &conv_id, role, replies)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Lists bilingual villagers (overlap zone) and café guests with >=1 completed visit not yet hired.
+pub fn list_hireable_candidates(
+    db: &Connection,
+    learner: &str,
+    config: &Registry,
+    met_languages: &[String],
+) -> Result<Vec<BoardCandidateView>> {
+    let met_set: BTreeSet<String> = met_languages.iter().cloned().collect();
+    let rows = db
+        .prepare(
+            "SELECT n.id,n.template_npc_id,n.role,n.display_name,n.contact_id,
+                    v.id,v.name,v.language_id,v.globe_lat,v.globe_lon
+             FROM village_npcs n JOIN villages v ON v.id=n.village_id
+             WHERE v.learner_id=?1 AND v.archived=0 AND n.contact_id IS NOT NULL
+               AND NOT EXISTS(SELECT 1 FROM board_translators t WHERE t.learner_id=?1 AND t.npc_id=n.id)
+             ORDER BY n.rowid ASC",
+        )?
+        .query_map([learner], |r| {
+            Ok(NpcCandidateRow {
+                npc_id: r.get(0)?, template_npc_id: r.get(1)?, role: r.get(2)?,
+                display_name: r.get(3)?, contact_id: r.get(4)?, village_id: r.get(5)?,
+                village_name: r.get(6)?, village_language: r.get(7)?,
+                globe_lat: r.get(8)?, globe_lon: r.get(9)?,
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+
+    let mut out = Vec::new();
+    for row in rows {
+        let Some((lang_a, lang_b, is_guest)) = bilingual_pair_for_npc(config, &row, &met_set)
+        else {
+            continue;
+        };
+        if has_completed_visit(db, learner, config, &row.contact_id, &row.role)? {
+            out.push(BoardCandidateView {
+                npc_id: row.npc_id,
+                npc_name: row.display_name,
+                village_id: row.village_id,
+                village_name: row.village_name,
+                lang_a,
+                lang_b,
+                hire_cost: TRANSLATOR_HIRE_COST,
+                is_guest,
+            });
+        }
+    }
+    Ok(out)
+}
+
+/// Schedules overflow auto-mediations for hired Tier 2/3 translators while keeping the newest
+/// thread open for manual Skelly mediation first.
+pub fn select_auto_mediations(
+    db: &Connection,
+    learner: &str,
+    tier: u32,
+    threads: &[BoardThreadView],
+) -> Result<Vec<ai::AutoMediationTask>> {
+    let per_pair = cadence::tier_caps(tier).auto_mediations_per_pair;
+    if per_pair == 0 || threads.len() < 2 {
+        return Ok(Vec::new());
+    }
+    let hired = list_translators(db, learner)?;
+    let varieties: BTreeMap<String, String> = cadence::network_languages(db, learner)?
+        .into_iter()
+        .map(|l| (l.language_id, l.variety_id))
+        .collect();
+    let (mut tasks, mut seen) = (Vec::new(), BTreeSet::new());
+
+    for translator in &hired {
+        let mut count = 0usize;
+        for thread in threads.iter().skip(1) {
+            if count >= per_pair {
+                break;
+            }
+            let target_lang = if thread.language_id == translator.lang_a {
+                &translator.lang_b
+            } else if thread.language_id == translator.lang_b {
+                &translator.lang_a
+            } else {
+                continue;
+            };
+            if thread
+                .mediations
+                .iter()
+                .any(|m| m.target_language_id == *target_lang)
+            {
+                continue;
+            }
+            let Some(target_variety) = varieties.get(target_lang) else {
+                continue;
+            };
+            if !seen.insert((thread.id.clone(), target_lang.clone())) {
+                continue;
+            }
+            tasks.push(ai::AutoMediationTask {
+                thread_id: thread.id.clone(),
+                source_language_id: thread.language_id.clone(),
+                source_body: thread.body.clone(),
+                target_language_id: target_lang.clone(),
+                target_variety_id: target_variety.clone(),
+                translator_npc_id: translator.npc_id.clone(),
+                translator_name: translator.npc_name.clone(),
+            });
+            count += 1;
+        }
+    }
+    Ok(tasks)
+}
+
+/// Hires an eligible bilingual NPC as a Tier 1 Translator for 90 coins.
+pub fn hire(
+    db: &Connection,
+    learner: &str,
+    config: &Registry,
+    met_languages: &[String],
+    npc_id: &str,
+) -> Result<BoardTranslatorView> {
+    let trimmed = npc_id.trim();
+    if trimmed.is_empty() {
+        return Err(AppError::new(
+            ErrorCode::Validation,
+            "Choose a bilingual villager or café traveler to hire.",
+        ));
+    }
+    let already: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM board_translators WHERE learner_id=?1 AND npc_id=?2)",
+        params![learner, trimmed],
+        |r| r.get(0),
+    )?;
+    if already {
+        return Err(AppError::new(
+            ErrorCode::Conflict,
+            "That translator is already part of your relay.",
+        ));
+    }
+    let candidate = list_hireable_candidates(db, learner, config, met_languages)?
+        .into_iter()
+        .find(|c| c.npc_id == trimmed)
+        .ok_or_else(|| AppError::new(
+            ErrorCode::Validation,
+            "Complete a conversation with a bilingual villager or café traveler before hiring them.",
+        ))?;
+
+    let balance = earnings::balance(db, learner)?;
+    if balance < i64::from(TRANSLATOR_HIRE_COST) {
+        return Err(AppError::new(
+            ErrorCode::Validation,
+            format!("Not enough coins: need {TRANSLATOR_HIRE_COST}, currently have {balance}."),
+        ));
+    }
+    earnings::record(
+        db,
+        learner,
+        config,
+        earnings::Entry {
+            village: Some(&candidate.village_id),
+            delta: -i64::from(TRANSLATOR_HIRE_COST),
+            reason: "building_upgrade",
+            source_kind: "upgrade",
+            source: &format!("board_translator_hire:{}", candidate.npc_id),
+            details: serde_json::json!({
+                "kind": "board_translator_hire", "npcId": candidate.npc_id,
+                "langA": candidate.lang_a, "langB": candidate.lang_b,
+            }),
+        },
+    )?
+    .ok_or_else(|| {
+        AppError::new(
+            ErrorCode::Conflict,
+            "That translator hire was already recorded.",
+        )
+    })?;
+
+    let id = Uuid::new_v4().to_string();
+    db.execute(
+        "INSERT INTO board_translators(id,learner_id,npc_id,npc_name,village_id,village_name,lang_a,lang_b,tier)
+         VALUES(?1,?2,?3,?4,?5,?6,?7,?8,1)",
+        params![
+            id, learner, candidate.npc_id, candidate.npc_name,
+            candidate.village_id, candidate.village_name, candidate.lang_a, candidate.lang_b,
+        ],
+    )?;
+    ledger::record_news(
+        db,
+        learner,
+        ledger::NewsEntry {
+            event_kind: "moderator_hired",
+            village_id: Some(&candidate.village_id),
+            npc_id: Some(&candidate.npc_id),
+            language_id: Some(&candidate.lang_a),
+            summary_key: "translator_hired",
+            args: serde_json::json!({
+                "npc": candidate.npc_name, "village": candidate.village_name,
+                "langA": candidate.lang_a, "langB": candidate.lang_b,
+            }),
+            salience: 3,
+        },
+    )?;
+
+    Ok(BoardTranslatorView {
+        id,
+        npc_id: candidate.npc_id,
+        npc_name: candidate.npc_name,
+        village_id: candidate.village_id,
+        village_name: candidate.village_name,
+        lang_a: candidate.lang_a,
+        lang_b: candidate.lang_b,
+        tier: 1,
+        upgrade_cost: MODERATOR_UPGRADE_COST,
+    })
+}
+
+/// Upgrades a hired Tier 1 Translator to a Tier 2 Moderator for 140 coins.
+pub fn upgrade(
+    db: &Connection,
+    learner: &str,
+    config: &Registry,
+    npc_id: &str,
+) -> Result<BoardTranslatorView> {
+    let trimmed = npc_id.trim();
+    let existing = list_translators(db, learner)?
+        .into_iter()
+        .find(|t| t.npc_id == trimmed);
+    let Some(mut translator) = existing else {
+        return Err(AppError::new(
+            ErrorCode::NotFound,
+            "That translator could not be found.",
+        ));
+    };
+    if translator.tier >= 2 {
+        return Err(AppError::new(
+            ErrorCode::Validation,
+            "That translator is already a Moderator.",
+        ));
+    }
+    let balance = earnings::balance(db, learner)?;
+    if balance < i64::from(MODERATOR_UPGRADE_COST) {
+        return Err(AppError::new(
+            ErrorCode::Validation,
+            format!("Not enough coins: need {MODERATOR_UPGRADE_COST}, currently have {balance}."),
+        ));
+    }
+    earnings::record(
+        db,
+        learner,
+        config,
+        earnings::Entry {
+            village: Some(&translator.village_id),
+            delta: -i64::from(MODERATOR_UPGRADE_COST),
+            reason: "building_upgrade",
+            source_kind: "upgrade",
+            source: &format!("board_translator_upgrade:{}", translator.npc_id),
+            details: serde_json::json!({
+                "kind": "board_translator_upgrade", "npcId": translator.npc_id, "fromTier": 1, "toTier": 2,
+            }),
+        },
+    )?
+    .ok_or_else(|| AppError::new(ErrorCode::Conflict, "That translator upgrade was already recorded."))?;
+
+    db.execute(
+        "UPDATE board_translators SET tier=2, upgraded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+         WHERE learner_id=?1 AND npc_id=?2",
+        params![learner, trimmed],
+    )?;
+    ledger::record_news(
+        db,
+        learner,
+        ledger::NewsEntry {
+            event_kind: "moderator_hired",
+            village_id: Some(&translator.village_id),
+            npc_id: Some(&translator.npc_id),
+            language_id: Some(&translator.lang_a),
+            summary_key: "moderator_upgraded",
+            args: serde_json::json!({
+                "npc": translator.npc_name, "village": translator.village_name,
+                "langA": translator.lang_a, "langB": translator.lang_b,
+            }),
+            salience: 4,
+        },
+    )?;
+
+    translator.tier = 2;
+    translator.upgrade_cost = 0;
+    Ok(translator)
+}

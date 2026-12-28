@@ -276,20 +276,35 @@ function thickets(map: TownMap, tiles: Uint8Array, reached: Uint8Array, seed: nu
     if (ground === 'water' || ground === 'cliff') continue
     if (people.some(person => Math.abs(x - person.x) < 24 && y > person.y - 2 && y < person.y + 34)) continue
     const paved = PAVED.has(ground)
-    let low = false
+    const onPlaza = ground === 'plaza'
+    let low = onPlaza
     let spare = roll(12)
     for (const { archetypeId, tier, foot } of plots) {
       const [across, down] = [Math.abs(x - foot.x), y - foot.y]
-      if (archetypeId === 'plaza') { if (across < 48 && down > -30 && down < 26) { low = true; spare *= 0.4 } continue }
+      // Keep only the well silhouette itself from being buried; let thorny brambles visibly choke the square around it.
+      if (archetypeId === 'plaza') { if (across < 18 && down > -14 && down < 10) { low = true; spare *= 0.65 } continue }
       if (tier < 1) { if (across < 20 && down > -4 && down < 30) spare = 0; continue }
       if (across < FRONT.half - 4 && down > -FRONT.above && down < 4) spare = 0
       else if (across < FRONT.half && down >= 4 && down < FRONT.below) { low = true; spare *= 0.55 }
     }
-    if (ground === 'plaza') low = true
-    if (spare < (paved ? 0.45 : 0.17)) continue
+    if (spare < (onPlaza ? 0.18 : paved ? 0.45 : 0.17)) continue
     const variant = Math.floor(roll(7) * 1000)
-    if (paved && roll(8) > 0.45) grown.push({ kind: 'creeper', x, y, variant, flowering: false })
+    if (paved && roll(8) > (onPlaza ? 0.72 : 0.45)) grown.push({ kind: 'creeper', x, y, variant, flowering: false })
     else grown.push({ kind: low ? 'low' : 'high', x, y, variant, flowering: stirring && beside(at.x, at.y) })
+  }
+  // Ensure an overgrown town square visibly wears a ring of thorny brambles around its well and paving.
+  const plaza = plots.find(plot => plot.archetypeId === 'plaza')
+  if (plaza) {
+    const ring: readonly [number, number][] = [[-44, -22], [44, -22], [-52, 10], [52, 10], [-24, 34], [26, 34]]
+    for (let i = 0; i < ring.length; i += 1) {
+      const [dx, dy] = ring[i]
+      const x = Math.round(plaza.foot.x + dx + (hash2(i, 1, seed + 83) - 0.5) * 8)
+      const y = Math.round(plaza.foot.y + dy + (hash2(i, 2, seed + 89) - 0.5) * 6)
+      const at = { x: Math.min(width - 1, Math.max(0, Math.floor(x / TILE))), y: Math.min(height - 1, Math.max(0, Math.floor((y - 1) / TILE))) }
+      if (!has(at.x, at.y) || groundAt(map, at.x, at.y) !== 'plaza') continue
+      if (people.some(person => Math.abs(x - person.x) < 24 && y > person.y - 2 && y < person.y + 34)) continue
+      grown.push({ kind: 'low', x, y, variant: Math.floor(hash2(i, 3, seed + 97) * 1000), flowering: stirring && beside(at.x, at.y) })
+    }
   }
   return grown
 }

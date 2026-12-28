@@ -10,14 +10,15 @@ use crate::configuration::difficulty::{self, ASKS, Asks, LEVELS};
 use crate::configuration::execution::ExecutionMode;
 use crate::configuration::pacing::PacingNumbers;
 use crate::learning::coaching::{AnswerWay, InputEvidence};
-use crate::learning::learner::pacing::evidence::{self, Cause, Words};
+use crate::learning::learner::pacing::evidence::{self, Cause, LookupPolicy, Words};
 use crate::learning::learner::pacing::record::{self, Numbers, Said, Source, Spot};
-use crate::learning::learner::pacing::rule::{Enough, Place, Shown, Side};
+use crate::learning::learner::pacing::rule::{Enough, Place, Shown, Side, Went};
 use crate::model::{AppError, Difficulty, ErrorCode, Result};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use ts_rs::TS;
+use unicode_segmentation::UnicodeSegmentation;
 
 /// So many of the last lines are gone through for what has happened, on both sides together.
 const SHOWN_LINES: u32 = 400;
@@ -79,6 +80,18 @@ pub enum PaceEvent {
     },
 }
 
+/// A non-punitive post-talk offer to ease difficulty after a dense or heavily assisted talk.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct PaceOffer {
+    pub conversation_id: String,
+    pub side: Side,
+    pub from: u8,
+    pub to: u8,
+    /// True when the offer comes from a strained 14-day warmup talk.
+    pub warmup: bool,
+}
+
 /// Where the learner stands in one variety of a language.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -90,6 +103,9 @@ pub struct PaceView {
     pub chosen: Option<Difficulty>,
     pub understanding: PaceSide,
     pub speaking: PaceSide,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub offer: Option<PaceOffer>,
 }
 
 /// Everything there is to know about how talks follow the learner.
@@ -120,7 +136,14 @@ pub enum Steer {
     /// Talks stay at this level until they are to follow again.
     Stay { level: Difficulty },
     /// They are put there on one side, and it goes on from there.
-    Place { side: Side, step: u8 },
+    Place {
+        side: Side,
+        step: u8,
+        /// When true (e.g. accepting a warmup offer), keeps `found = false` so one strong talk steps back up.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        finding: Option<bool>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -281,7 +304,7 @@ pub(super) fn begin(db: &Connection, config: &Registry, spot: Spot<'_>, talk: &s
     let rule = rule(db, config, spot.learner, spot.language)?;
     let places = beginning(db, config, spot, &rule)?;
     for (side, place) in Side::BOTH.into_iter().zip(places) {
-        let (source, cause) = (Source::Talk(talk), (Cause::Began, 0));
+        let (source, cause) = (Source::Talk(talk), (Cause::Began, 0, 0));
         record::write(db, spot, side, source, cause, place, rule.policy)?;
     }
     Ok(())
@@ -339,7 +362,12 @@ fn made(input: &InputEvidence) -> evidence::Message {
         },
         missed: input.missed.is_some_and(|missed| missed > 0),
         looked_up: input.looked_up.map_or(0, |looked| looked.words),
+        units: input.looked_up.and_then(|looked| looked.units).unwrap_or(0),
         translated: input.looked_up.is_some_and(|looked| looked.translation),
+        all_words: input
+            .looked_up
+            .and_then(|looked| looked.all_words)
+            .unwrap_or(false),
         ..Default::default()
     }
 }
@@ -360,6 +388,7 @@ pub(crate) fn sending(
 struct Sent {
     conversation: String,
     text: String,
+    their_text: Option<String>,
     input: Option<InputEvidence>,
     always_translated: bool,
     /// It is judged by itself, so its verdict is worth waiting for.
@@ -380,6 +409,7 @@ impl Sent {
             Option<String>,
             Option<String>,
             Option<String>,
+            Option<String>,
         );
         let row: Option<Row> = db
             .query_row(
@@ -387,7 +417,10 @@ impl Sent {
                         COALESCE(json_extract(t.context,'$.practiceSettings.translation'),0),
                         json_extract(t.context,'$.executionPreferences.assessment'),
                         (SELECT turn FROM village_heard WHERE turn_id=t.id),
-                        json_extract(t.context,'$.skillAssessment.understandability.choice')
+                        json_extract(t.context,'$.skillAssessment.understandability.choice'),
+                        (SELECT a.text FROM messages a
+                         WHERE a.conversation_id=t.conversation_id AND a.role='assistant' AND a.sequence<m.sequence
+                         ORDER BY a.sequence DESC LIMIT 1)
                  FROM turns t JOIN messages m ON m.turn_id=t.id AND m.role='user'
                  WHERE t.id=?1 AND t.replaces_turn_id IS NULL",
                 [turn],
@@ -400,11 +433,21 @@ impl Sent {
                         r.get(4)?,
                         r.get(5)?,
                         r.get(6)?,
+                        r.get(7)?,
                     ))
                 },
             )
             .optional()?;
-        let Some((conversation, text, input, always_translated, assessment, heard, verdict)) = row
+        let Some((
+            conversation,
+            text,
+            input,
+            always_translated,
+            assessment,
+            heard,
+            verdict,
+            their_text,
+        )) = row
         else {
             return Ok(None);
         };
@@ -417,6 +460,7 @@ impl Sent {
         Ok(Some(Self {
             conversation,
             text,
+            their_text,
             input: input.map(|raw| serde_json::from_str(&raw)).transpose()?,
             always_translated,
             automatic,
@@ -435,12 +479,28 @@ impl Sent {
     }
 
     fn message(&self) -> evidence::Message {
+        let mut msg = self.input.as_ref().map(made).unwrap_or_default();
+        if msg.units == 0
+            && let Some(theirs) = self.their_text.as_deref()
+        {
+            msg.units = u32::try_from(theirs.unicode_words().count()).unwrap_or(u32::MAX);
+        }
         evidence::Message {
             always_translated: self.always_translated,
             lost: self.heard == Some(Turn::Lost),
             made_out: self.made_out(),
-            ..self.input.as_ref().map(made).unwrap_or_default()
+            ..msg
         }
+    }
+}
+
+fn lookup_policy(config: &Registry) -> LookupPolicy {
+    let difficulty = &config.behavioral_shaping().difficulty;
+    LookupPolicy {
+        free_min_units: difficulty.free_lookup.min_message_units,
+        free_max_percent: difficulty.free_lookup.max_ratio_percent,
+        heavy_min_words: difficulty.heavy_lookup.min_words,
+        heavy_min_percent: difficulty.heavy_lookup.min_ratio_percent,
     }
 }
 
@@ -467,14 +527,18 @@ pub(crate) fn known(db: &Connection, config: &Registry, turn: &str) -> Result<()
     }
     let rule = rule(db, config, spot.learner, spot.language)?;
     let message = sent.message();
+    let lookup = lookup_policy(config);
     let understanding = match heard {
         // Nobody can tell from an answer that leaves open what they were asked to choose.
         Turn::Undecided => None,
-        _ => evidence::understanding(&evidence::Message {
-            // Where nothing is judged, an answer has to do as a sign that they have followed.
-            made_out: message.made_out.or((!sent.automatic).then_some(true)),
-            ..message
-        }),
+        _ => evidence::understanding(
+            &evidence::Message {
+                // Where nothing is judged, an answer has to do as a sign that they have followed.
+                made_out: message.made_out.or((!sent.automatic).then_some(true)),
+                ..message
+            },
+            lookup,
+        ),
     };
     let whole = &config.behavioral_shaping().difficulty.whole_sentence;
     let whole = message.words == Words::Own
@@ -493,6 +557,10 @@ pub(crate) fn known(db: &Connection, config: &Registry, turn: &str) -> Result<()
             },
             looked_up: match side {
                 Side::Understanding => message.looked_up,
+                Side::Speaking => 0,
+            },
+            units: match side {
+                Side::Understanding => message.units,
                 Side::Speaking => 0,
             },
         };
@@ -525,10 +593,9 @@ pub(super) fn steer(
         ));
     }
     let policy = &config.behavioral_shaping().policy_id;
-    let put = |side: Side, step: u8| {
-        // Whoever says where they stand is not looked for any more.
+    let put = |side: Side, step: u8, found: bool| {
         let place = Place {
-            found: true,
+            found,
             ..Place::at(step.min(side.top()))
         };
         let id = uuid::Uuid::new_v4().to_string();
@@ -537,7 +604,7 @@ pub(super) fn steer(
             spot,
             side,
             Source::Choice(&id),
-            (Cause::Chosen, 0),
+            (Cause::Chosen, 0, 0),
             place,
             policy,
         )
@@ -553,8 +620,8 @@ pub(super) fn steer(
             if chosen(db, spot)?.as_ref() == Some(level) {
                 return Ok(());
             }
-            put(Side::Understanding, step_of(level))?;
-            put(Side::Speaking, asks_at(Asks::beside(level)))?;
+            put(Side::Understanding, step_of(level), true)?;
+            put(Side::Speaking, asks_at(Asks::beside(level)), true)?;
             db.execute(
                 "INSERT INTO pacing_choices(learner_id,language_id,variety_id,level) VALUES(?1,?2,?3,?4)
                  ON CONFLICT(learner_id,language_id,variety_id)
@@ -567,14 +634,18 @@ pub(super) fn steer(
                 ],
             )?;
         }
-        Steer::Place { side, step } => {
+        Steer::Place {
+            side,
+            step,
+            finding,
+        } => {
             if *step > side.top() {
                 return Err(AppError::new(
                     ErrorCode::Validation,
                     "There is no such step.",
                 ));
             }
-            put(*side, *step)?;
+            put(*side, *step, !finding.unwrap_or(false))?;
         }
     }
     Ok(())
@@ -667,10 +738,69 @@ fn events(db: &Connection, spot: Spot<'_>) -> Result<Vec<PaceEvent>> {
         .collect()
 }
 
+fn offer(
+    db: &Connection,
+    config: &Registry,
+    spot: Spot<'_>,
+    rule: &Numbers<'_>,
+    understanding: Place,
+    speaking: Place,
+) -> Result<Option<PaceOffer>> {
+    if let Some(last) = record::latest_talk(db, spot, Side::Understanding, rule.policy)? {
+        if last.below > 0 && last.tally.went() == Went::Badly {
+            let to = last.step.saturating_sub(last.below);
+            if to < understanding.step {
+                return Ok(Some(PaceOffer {
+                    conversation_id: last.conversation_id,
+                    side: Side::Understanding,
+                    from: understanding.step,
+                    to,
+                    warmup: true,
+                }));
+            }
+        } else if last.below == 0
+            && last.tally.went() == Went::Badly
+            && understanding.step == last.step
+            && understanding.step > 0
+        {
+            return Ok(Some(PaceOffer {
+                conversation_id: last.conversation_id,
+                side: Side::Understanding,
+                from: understanding.step,
+                to: understanding.step - 1,
+                warmup: false,
+            }));
+        }
+    }
+    let min_ready = config
+        .behavioral_shaping()
+        .difficulty
+        .ready_speaking_offer_min_turns;
+    if let Some(last) = record::latest_talk(db, spot, Side::Speaking, rule.policy)?
+        && last.below == 0
+        && speaking.step == last.step
+        && speaking.step > 0
+    {
+        let strained = last.tally.went() == Went::Badly;
+        let heavy_ready = last.tally.good == 0 && last.tally.ready_used >= min_ready;
+        if strained || heavy_ready {
+            return Ok(Some(PaceOffer {
+                conversation_id: last.conversation_id,
+                side: Side::Speaking,
+                from: speaking.step,
+                to: speaking.step - 1,
+                warmup: false,
+            }));
+        }
+    }
+    Ok(None)
+}
+
 pub(super) fn view(db: &Connection, config: &Registry, spot: Spot<'_>) -> Result<PaceView> {
     let rule = rule(db, config, spot.learner, spot.language)?;
-    let side = |side| -> Result<PaceSide> {
-        let place = record::place(db, spot, side, &rule)?;
+    let understanding_place = record::place(db, spot, Side::Understanding, &rule)?;
+    let speaking_place = record::place(db, spot, Side::Speaking, &rule)?;
+    let side = |side, place: Place| -> Result<PaceSide> {
         Ok(PaceSide {
             step: place.step,
             good_talks: place.well,
@@ -679,13 +809,19 @@ pub(super) fn view(db: &Connection, config: &Registry, spot: Spot<'_>) -> Result
         })
     };
     let chosen = chosen(db, spot)?;
+    let offer = if chosen.is_none() {
+        offer(db, config, spot, &rule, understanding_place, speaking_place)?
+    } else {
+        None
+    };
     Ok(PaceView {
         language_id: spot.language.to_owned(),
         variety_id: spot.variety.to_owned(),
         follows: chosen.is_none(),
         chosen,
-        understanding: side(Side::Understanding)?,
-        speaking: side(Side::Speaking)?,
+        understanding: side(Side::Understanding, understanding_place)?,
+        speaking: side(Side::Speaking, speaking_place)?,
+        offer,
     })
 }
 

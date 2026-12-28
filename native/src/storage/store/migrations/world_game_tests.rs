@@ -385,10 +385,6 @@ fn how_fast_rings_fade_is_added_beside_everything_that_is_there() {
 /// Whoever has talked already goes on at the level they were at, and nothing else changes.
 #[test]
 fn where_somebody_stands_is_carried_over_from_their_last_talk() {
-    assert_eq!(
-        include_str!("v84_pacing.sql").replace("\r\n", "\n"),
-        include_str!("../../schemas/pacing.sql").replace("\r\n", "\n")
-    );
     let dir = tempfile::tempdir().unwrap();
     let mut db = with_coins(&dir.path().join("source"), 67);
     run_chain(&mut db, 77, 83, &STEPS[..38], v82_ring_pace::validate).unwrap();

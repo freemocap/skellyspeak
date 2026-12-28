@@ -6,6 +6,7 @@ import { nativeError } from '../../../platform/ipc/workspace'
 import { useOnboardingStore, type Wish } from '../../../state/settings/onboarding'
 import { useWorldStore } from '../../../state/world/world'
 import { Passage, type PassageHandle } from '../Passage'
+import { SavesPanel } from '../SavesPanel'
 import { useWorldSound } from '../sound/useWorldSound'
 import { Trouble } from '../Trouble'
 import { Opening } from './Opening'
@@ -20,6 +21,7 @@ export function Beginning({ clock }: { clock?: () => Date }) {
   const { busy, finish, speak, preferences, retelling } = useOnboardingStore()
   /** What did not work, and how to try exactly that again. */
   const [trouble, setTrouble] = useState<{ message: string; again: () => void } | null>(null)
+  const [savesOpen, setSavesOpen] = useState(false)
   // A scene that cannot be drawn is a fault of ours: the page boundary reports it.
   const [broken, setBroken] = useState<{ error: unknown } | null>(null)
   if (broken) throw broken.error
@@ -55,7 +57,8 @@ export function Beginning({ clock }: { clock?: () => Date }) {
 
   const pressed = (event: MouseEvent) => { if ((event.target as Element).closest('.world-button')) playEffect({ kind: 'press' }) }
   return <div className="world-page beginning" onClickCapture={pressed}>
-    <Opening again={retelling} busy={busy || !catalog} catalog={catalog} favorites={preferences?.myLanguages ?? []} onLocale={locale => void run(() => speak(locale))} onReady={ready} onFailed={failed} onDone={chosen => void leave(chosen)} onSkip={() => void leave([])} />
+    <Opening again={retelling} busy={busy || !catalog} catalog={catalog} favorites={preferences?.myLanguages ?? []} onLocale={locale => void run(() => speak(locale))} onReady={ready} onFailed={failed} onDone={chosen => void leave(chosen)} onSkip={() => void leave([])} onSaves={() => setSavesOpen(true)} />
+    {savesOpen && <SavesPanel onClose={() => setSavesOpen(false)} />}
     <Passage ref={passage} first={{ name: 'SkellySpeak', language: null }} />
     {unread ? <Trouble onRetry={() => void load()}>{unread}</Trouble> : trouble && <Trouble onRetry={trouble.again}>{trouble.message}</Trouble>}
   </div>

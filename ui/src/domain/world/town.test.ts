@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { layouts, planAt, walkableFrom } from '../../../tests/fixtures/town'
-import { TILE, canStand, groundAt, layTown, type Placed } from './town'
+import {
+  INDEXICAL_PROP_KINDS,
+  TILE,
+  TOWN_SETTINGS,
+  canStand,
+  groundAt,
+  layTown,
+  type IndexicalPropSpec,
+  type Placed,
+  type TownSetting,
+} from './town'
 
 const inTiles = (prop: Placed) => ({ x: prop.x / TILE, y: prop.y / TILE })
 
@@ -115,4 +125,123 @@ describe.each(layouts)('a village laid out as %s', (_, layout) => {
 
 it('will not lay out a village without a square to meet in', () => {
   expect(() => layTown({ setting: 'harbor', seed: 1, slots: [{ slotId: 'shop', archetypeId: 'shop', x: 0.3, y: 0.4, tier: 1 }] })).toThrow('Every village needs a plaza.')
+})
+
+describe('all 8 spatial archetypes across 48 pilot seeds', () => {
+  const PILOT_SEEDS = Array.from({ length: 48 }, (_, index) => index * 1997 + 17)
+  const layoutFor = (setting: TownSetting) =>
+    layouts.find(([, template]) => template.setting === setting)?.[1] ?? layouts[0][1]
+
+  const SAMPLE_INDEXICAL_PROPS: readonly IndexicalPropSpec[] = [
+    { kind: 'kiln_pottery', slotAffinity: 'workshop', label: 'Clay kiln', localLabel: 'Horno de barro', factId: 'fact-craft' },
+    { kind: 'spice_stall', slotAffinity: 'plaza', label: 'Spice stall', localLabel: 'Puesto de especias', factId: 'fact-market' },
+    { kind: 'coffee_rack', slotAffinity: 'cafe', label: 'Coffee rack', localLabel: 'Secadero', factId: 'fact-drink' },
+    { kind: 'milestone', slotAffinity: 'bridge', label: 'Road milestone', localLabel: 'Hito', factId: 'fact-road' },
+    { kind: 'ferry_sign', slotAffinity: 'shore', label: 'Ferry sign', localLabel: 'Muelle', factId: 'fact-shore' },
+    { kind: 'stone_plaque', slotAffinity: 'landmark', label: 'Stone plaque', localLabel: 'Placa', factId: 'fact-landmark' },
+  ]
+
+  it('declares all 8 town settings and 12 indexical prop kinds', () => {
+    expect(TOWN_SETTINGS).toEqual([
+      'crossroads', 'harbor', 'hillside', 'river-crossing',
+      'plaza-cathedral', 'desert-oasis', 'mountain-pass', 'island-ferry',
+    ])
+    expect(INDEXICAL_PROP_KINDS).toHaveLength(12)
+  })
+
+  describe.each(TOWN_SETTINGS)('archetype %s', (setting: TownSetting) => {
+    const layout = layoutFor(setting)
+
+    it('maintains 100% BFS reachability from arrival to plaza and every building stop across 48 seeds', () => {
+      for (const seed of PILOT_SEEDS) {
+        for (const tier of [1, 3]) {
+          const base = planAt(layout, seed, tier)
+          const map = layTown({ ...base, setting })
+          expect(canStand(map, map.arrival.x, map.arrival.y), `${setting} arrival blocked, seed ${seed}`).toBe(true)
+          const open = walkableFrom(map)
+          const plazaStep = { x: map.plaza.x, y: map.plaza.y + 2 }
+          expect(open(plazaStep), `${setting} plaza unreachable, tier ${tier}, seed ${seed}`).toBe(true)
+          for (const plot of map.plots) {
+            expect(open(plot.stop), `${setting} ${plot.slotId} stop unreachable, tier ${tier}, seed ${seed}`).toBe(true)
+          }
+        }
+      }
+    })
+
+    it('places indexical props with zero door/stop occlusion and 100% BFS reachability across 48 seeds', () => {
+      for (const seed of PILOT_SEEDS) {
+        const base = planAt(layout, seed, 2)
+        const map = layTown({ ...base, setting, indexicalProps: SAMPLE_INDEXICAL_PROPS })
+        const placed = map.indexicalProps ?? []
+        expect(placed.length, `${setting} seed ${seed}`).toBe(SAMPLE_INDEXICAL_PROPS.length)
+
+        const open = walkableFrom(map)
+        expect(open({ x: map.plaza.x, y: map.plaza.y + 2 }), `${setting} plaza unreachable with props, seed ${seed}`).toBe(true)
+        for (const plot of map.plots) {
+          expect(open(plot.stop), `${setting} ${plot.slotId} unreachable with props, seed ${seed}`).toBe(true)
+        }
+
+        const seenTiles = new Set<string>()
+        for (const prop of placed) {
+          const key = `${prop.tile.x},${prop.tile.y}`
+          expect(seenTiles.has(key), `duplicate prop tile ${key}`).toBe(false)
+          seenTiles.add(key)
+
+          expect(prop.tile).not.toEqual(map.arrival)
+          expect(prop.tile).not.toEqual(map.plaza)
+          for (const plot of map.plots) {
+            expect(Math.hypot(prop.tile.x - plot.door.x, prop.tile.y - plot.door.y), `${prop.kind} occludes ${plot.slotId} door`).toBeGreaterThanOrEqual(1.5)
+            expect(Math.hypot(prop.tile.x - plot.stop.x, prop.tile.y - plot.stop.y), `${prop.kind} occludes ${plot.slotId} stop`).toBeGreaterThanOrEqual(1.5)
+            expect(prop.tile.x === plot.door.x && prop.tile.y === plot.door.y + 1, `${prop.kind} in front of ${plot.slotId} door`).toBe(false)
+          }
+
+          const adjacentReachable = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+            .some(([dx, dy]) => open({ x: prop.tile.x + dx, y: prop.tile.y + dy }))
+          expect(adjacentReachable, `${setting} ${prop.kind} has no walkable neighbor, seed ${seed}`).toBe(true)
+        }
+
+        // Deterministic layout for the same plan.
+        expect(layTown({ ...base, setting, indexicalProps: SAMPLE_INDEXICAL_PROPS }).indexicalProps).toEqual(placed)
+      }
+    })
+  })
+
+  it('shapes distinct spatial features for each of the 5 new archetypes', () => {
+    const base = planAt(layouts[0][1], 42, 2)
+
+    const river = layTown({ ...base, setting: 'river-crossing' })
+    expect(river.ground).toContain('water')
+    expect(river.ground).toContain('dock')
+    expect(walkableFrom(river)({ x: river.plaza.x, y: river.plaza.y + 2 })).toBe(true)
+
+    const cathedral = layTown({ ...base, setting: 'plaza-cathedral', grand: [{ wide: 7, high: 6, share: 1 }] })
+    expect(groundAt(cathedral, cathedral.plaza.x - 6, cathedral.plaza.y - 3)).toBe('plaza')
+    expect(groundAt(cathedral, cathedral.plaza.x + 6, cathedral.plaza.y + 3)).toBe('plaza')
+    const sightlineTrees = cathedral.props.filter(prop => prop.kind === 'tree').map(inTiles)
+      .filter(tree => Math.abs(tree.x - cathedral.plaza.x) < 4 && tree.y < cathedral.plaza.y)
+    expect(sightlineTrees).toEqual([])
+
+    const oasis = layTown({ ...base, setting: 'desert-oasis' })
+    expect(oasis.ground).toContain('water')
+    expect(oasis.ground).toContain('sand')
+    expect(oasis.ground).toContain('grass')
+    expect(groundAt(oasis, 0, 0)).toBe('sand')
+    expect(groundAt(oasis, 20, 11)).toBe('water')
+
+    const pass = layTown({ ...base, setting: 'mountain-pass' })
+    expect(pass.ground).toContain('cliff')
+    expect(pass.ground).toContain('stairs')
+    // Both northern and southern cliff bands exist.
+    const cliffRows = new Set<number>()
+    for (let y = 0; y < pass.height; y += 1) for (let x = 0; x < pass.width; x += 1)
+      if (groundAt(pass, x, y) === 'cliff') cliffRows.add(y)
+    expect([...cliffRows].some(y => y >= 8 && y <= 12)).toBe(true)
+    expect([...cliffRows].some(y => y >= 24 && y <= 27)).toBe(true)
+
+    const island = layTown({ ...base, setting: 'island-ferry' })
+    expect(groundAt(island, 0, 15)).toBe('water')
+    expect(groundAt(island, island.width - 1, 15)).toBe('water')
+    expect(groundAt(island, 5, island.height - 1)).toBe('water')
+    expect(groundAt(island, island.arrival.x, island.arrival.y)).toBe('dock')
+  })
 })

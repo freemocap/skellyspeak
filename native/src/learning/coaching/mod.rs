@@ -51,13 +51,21 @@ pub enum AnswerWay {
     Picked,
 }
 /// What somebody looked up in the last thing they were told, before they answered it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LookedUp {
     /// Different words whose card was opened to be read.
     pub words: u32,
     /// All of it was read translated.
     pub translation: bool,
+    /// Total interactive lexical units in that villager message (script-independent denominator).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub units: Option<u32>,
+    /// True when the learner explicitly toggled all inline word glosses on that message.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub all_words: Option<bool>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]

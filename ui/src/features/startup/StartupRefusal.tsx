@@ -6,6 +6,7 @@ import { invoke } from '../../platform/ipc/tauri'
 import { nativeError } from '../../platform/ipc/workspace'
 import { ConfigurationRefusal } from './ConfigurationRefusal'
 import { SaveDataCopy } from '../../components/persistence/SaveDataCopy'
+import { SavesDialogButton } from '../../components/persistence/SavesDialogButton'
 
 /// The workspace could not be opened, so there is no store and no shell to show.
 /// The learner gets the exact reason, a way to keep a copy of their data, and the
@@ -26,6 +27,7 @@ export function StartupRefusal({ error }: { error: AppError }) {
   if (error.code === 'config_load') return <ConfigurationRefusal message={error.message} />
   return <main className="startup-refusal">
     <ErrorNotice as="p" error={error}>{error.message}</ErrorNotice>
+    {!ownedElsewhere && <SavesDialogButton />}
     {!ownedElsewhere && <SaveDataCopy />}
     <button type="button" className="btn danger" disabled={busy || ownedElsewhere}
       title={tr("Deletes everything on this device and closes the app.")}

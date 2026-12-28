@@ -44,6 +44,9 @@ mod v83_voice_speeds;
 mod v84_pacing;
 mod v85_packed;
 mod v86_engines;
+mod v87_pacing_calibration;
+mod v88_atlas_and_leads;
+mod v89_town_message_board;
 
 const MIN_VERSION: i32 = 45;
 const BASELINE: &str = include_str!("v45.sql");
@@ -260,6 +263,21 @@ const STEPS: &[Step] = &[
         from: 85,
         apply: v86_engines::apply,
         validate: v86_engines::validate,
+    },
+    Step {
+        from: 86,
+        apply: v87_pacing_calibration::apply,
+        validate: v87_pacing_calibration::validate,
+    },
+    Step {
+        from: 87,
+        apply: v88_atlas_and_leads::apply,
+        validate: v88_atlas_and_leads::validate,
+    },
+    Step {
+        from: 88,
+        apply: v89_town_message_board::apply,
+        validate: v89_town_message_board::validate,
     },
 ];
 

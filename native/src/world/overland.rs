@@ -17,7 +17,7 @@ use uuid::Uuid;
 
 const RAD: f64 = std::f64::consts::PI / 180.0;
 const TIP_RANGE_KM: f64 = 900.0;
-const DEFAULT_PACE_DAYS: u32 = 7;
+const DEFAULT_PACE_DAYS: u32 = 0;
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -671,11 +671,9 @@ pub(crate) fn time_zone_for_place(config: &Registry, region_id: &str, lon: f64) 
 /// or from `places.yaml` / `places-by-chance.yaml`.
 pub(crate) fn look_for_place(config: &Registry, region_id: &str, lat: f64, lon: f64) -> RegionLook {
     let regions = &config.world_regions().regions;
-    if let Some(exact) = regions.iter().find(|r| r.id == region_id) {
-        return exact.look.clone();
-    }
-    let land = resolve_place(config, region_id).and_then(|p| p.land);
-    if let Some(land) = land {
+    let mut base = if let Some(exact) = regions.iter().find(|r| r.id == region_id) {
+        exact.look.clone()
+    } else if let Some(land) = resolve_place(config, region_id).and_then(|p| p.land) {
         let preferred_id = match land {
             LandKind::Desert => Some("maghreb-oasis"),
             LandKind::Ice | LandKind::Tundra | LandKind::Taiga | LandKind::Snowcap => {
@@ -683,13 +681,40 @@ pub(crate) fn look_for_place(config: &Registry, region_id: &str, lat: f64, lon: 
             }
             _ => None,
         };
-        if let Some(region) = preferred_id.and_then(|id| regions.iter().find(|r| r.id == id)) {
-            return region.look.clone();
-        }
+        preferred_id
+            .and_then(|id| regions.iter().find(|r| r.id == id))
+            .map(|r| r.look.clone())
+            .unwrap_or_else(|| {
+                nearest_region(regions, lat, lon)
+                    .map(|r| r.look.clone())
+                    .unwrap_or_else(|| regions[0].look.clone())
+            })
+    } else {
+        nearest_region(regions, lat, lon)
+            .map(|r| r.look.clone())
+            .unwrap_or_else(|| regions[0].look.clone())
+    };
+    if let Some(dossier) = config.dossier_for_place(region_id)
+        && let Some(profile) = config
+            .architectural_profiles()
+            .get(&dossier.architectural_profile)
+    {
+        // Compositional subtle-harmony override: preserve climate ground/flora, apply real architecture.
+        base.paving = profile.paving;
+        base.stone = profile.stone;
+        base.cliff = profile.cliff;
+        base.wall = profile.wall;
+        base.paints = profile.paints.clone();
+        base.roof = profile.roof;
+        base.roof_paint = profile.roof_paint;
+        base.frame = profile.frame;
+        base.accents = profile.accents.clone();
+        base.arched = profile.arched;
+        base.chimneys = profile.chimneys;
+        base.lamp = profile.lamp;
+        base.landmark = profile.default_landmark;
     }
-    nearest_region(regions, lat, lon)
-        .map(|r| r.look.clone())
-        .unwrap_or_else(|| regions[0].look.clone())
+    base
 }
 
 fn nearest_region(regions: &[WorldRegion], lat: f64, lon: f64) -> Option<&WorldRegion> {
@@ -2008,6 +2033,7 @@ pub fn plant_flag(
 
     villagers::settle_in(db, &learner, config)?;
     store::activate_village(db, &learner, config, &village_id)?;
+    super::atlas::mark_leads_visited(db, &place_id)?;
     db.execute(
         "INSERT INTO practice_coins(learner_id,counted_from) VALUES(?1,strftime('%Y-%m-%dT%H:%M:%fZ','now'))
          ON CONFLICT(learner_id) DO NOTHING",
@@ -2223,6 +2249,7 @@ pub fn enter_place(
 
     villagers::settle_in(db, &learner, config)?;
     store::activate_village(db, &learner, config, &village_id)?;
+    super::atlas::mark_leads_visited(db, &place.id)?;
     db.execute(
         "INSERT INTO practice_coins(learner_id,counted_from) VALUES(?1,strftime('%Y-%m-%dT%H:%M:%fZ','now'))
          ON CONFLICT(learner_id) DO NOTHING",

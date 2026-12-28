@@ -1,9 +1,17 @@
-use super::evidence::{Cause, Message, Words, is_sentence, speaking, understanding};
-use super::record::{Numbers, Said, Source, Spot, count, days_away, in_talk, lines, place, write};
+use super::evidence::{Cause, LookupPolicy, Message, Words, is_sentence, speaking, understanding};
+use super::record::{
+    Numbers, Said, Source, Spot, count, days_away, in_talk, latest_talk, lines, place, write,
+};
 use super::rule::{Enough, Place, Shown, Side, Tally, Went};
 use rusqlite::{Connection, params};
 
 const TWO: Enough = Enough { up: 2, down: 2 };
+const LOOKUP: LookupPolicy = LookupPolicy {
+    free_min_units: 4,
+    free_max_percent: 10,
+    heavy_min_words: 3,
+    heavy_min_percent: 25,
+};
 const NUMBERS: Numbers<'_> = Numbers {
     enough: TWO,
     lent: 2,
@@ -17,6 +25,7 @@ const fn talk(good: u32, hard: u32, nothing: u32) -> Tally {
         good,
         hard,
         nothing,
+        ready_used: 0,
         whole: false,
     }
 }
@@ -74,69 +83,115 @@ fn it_takes_several_talks_and_it_is_one_step_at_most() {
 }
 
 #[test]
-fn a_guess_is_put_right_by_one_talk_with_a_whole_sentence() {
+fn a_guess_is_put_right_by_one_talk_with_a_whole_sentence_or_one_strained_talk() {
     let whole = Tally {
         whole: true,
         ..WELL
     };
-    let step = |talk, guess| Place::at(0).after(HEARING, [talk], TWO, guess).step;
+    let step = |talk, from, guess| Place::at(from).after(HEARING, [talk], TWO, guess).step;
     assert_eq!(
-        (step(whole, true), step(whole, false), step(WELL, true)),
-        (1, 0, 0)
+        (
+            step(whole, 0, true),
+            step(whole, 0, false),
+            step(WELL, 0, true),
+            step(BADLY, 2, true),
+            step(BADLY, 2, false),
+        ),
+        (1, 0, 0, 1, 2)
     );
 }
 
 fn message() -> Message {
     Message {
         made_out: Some(true),
+        units: 20,
         ..Default::default()
     }
 }
 
-/// Whatever somebody does to understand something, it never takes them back.
+/// Free light lookups (~1 word in 10) keep full credit; moderate lookups (10–25%), permanent subtitles,
+/// and Pick/Build never mark a turn strained; heavy reliance (full translation, all-words, >=25% lookup,
+/// or "I don't understand") marks strain cleanly.
 #[test]
-fn asking_for_help_is_never_held_against_anybody() {
-    let helps: [fn(&mut Message); 6] = [
-        |said| said.looked_up = 1,
-        |said| said.looked_up = 30,
-        |said| said.translated = true,
-        |said| said.lost = true,
-        |said| said.words = Words::Ready,
-        |said| said.words = Words::Chosen,
-    ];
-    for some in 1..1 << helps.len() {
-        let mut said = message();
-        let chosen = helps.iter().enumerate();
-        for (_, help) in chosen.filter(|(nth, _)| some >> nth & 1 == 1) {
-            help(&mut said);
-        }
-        for cause in [understanding(&said), speaking(&said)]
-            .into_iter()
-            .flatten()
-        {
-            assert_ne!(cause.shown(), Some(Shown::Hard), "{said:?}");
-        }
-        assert_ne!(
-            understanding(&said).and_then(Cause::shown),
-            None,
-            "it is on record: {said:?}"
-        );
-    }
+fn free_light_lookups_vs_assisted_vs_strained() {
+    assert_eq!(LOOKUP.free_cap(3), 0);
+    assert_eq!(LOOKUP.free_cap(8), 1);
+    assert_eq!(LOOKUP.free_cap(20), 2);
+    assert_eq!(LOOKUP.free_cap(30), 3);
+    assert_eq!(LOOKUP.free_cap(44), 4);
+    assert_eq!(LOOKUP.free_cap(60), 6);
+
+    // Light lookups stay free and count as Good.
+    let two_of_twenty = Message {
+        looked_up: 2,
+        units: 20,
+        ..message()
+    };
+    assert_eq!(understanding(&two_of_twenty, LOOKUP), Some(Cause::Answered));
+
+    // Moderate lookups (10–25%) are Assisted (Nothing) and never Hard.
+    let four_of_twenty = Message {
+        looked_up: 4,
+        units: 20,
+        ..message()
+    };
+    assert_eq!(
+        understanding(&four_of_twenty, LOOKUP),
+        Some(Cause::LookedUp)
+    );
+    assert_eq!(Cause::LookedUp.shown(), Some(Shown::Nothing));
+
+    // Heavy lookups (>=25% and >=3 words) are Strained (Hard).
+    let five_of_twenty = Message {
+        looked_up: 5,
+        units: 20,
+        ..message()
+    };
+    assert_eq!(
+        understanding(&five_of_twenty, LOOKUP),
+        Some(Cause::HeavyLookup)
+    );
+    assert_eq!(Cause::HeavyLookup.shown(), Some(Shown::Hard));
+
+    // Tiny messages (<4 units) with 2 lookups (<3 min_words) stay Assisted, not HeavyLookup.
+    let two_of_three = Message {
+        looked_up: 2,
+        units: 3,
+        ..message()
+    };
+    assert_eq!(understanding(&two_of_three, LOOKUP), Some(Cause::LookedUp));
 }
 
 #[test]
 fn what_a_message_shows() {
     let own = message();
-    let both = |said: Message| (understanding(&said), speaking(&said));
+    let both = |said: Message| (understanding(&said, LOOKUP), speaking(&said));
     let good = Some(Cause::Answered);
     assert_eq!(both(own), (good, good));
     for (said, shows) in [
         (
             Message {
+                looked_up: 2,
+                units: 20,
+                ..own
+            },
+            (good, good),
+        ),
+        (
+            Message {
                 looked_up: 3,
+                units: 20,
                 ..own
             },
             (Some(Cause::LookedUp), good),
+        ),
+        (
+            Message {
+                looked_up: 5,
+                units: 20,
+                ..own
+            },
+            (Some(Cause::HeavyLookup), good),
         ),
         (
             Message {
@@ -144,6 +199,13 @@ fn what_a_message_shows() {
                 ..own
             },
             (Some(Cause::Translated), good),
+        ),
+        (
+            Message {
+                all_words: true,
+                ..own
+            },
+            (Some(Cause::AllWords), good),
         ),
         (
             Message {
@@ -183,7 +245,7 @@ fn what_a_message_shows() {
                 words: Words::Ready,
                 ..own
             },
-            (Some(Cause::Given), Some(Cause::Given)),
+            (Some(Cause::Given), Some(Cause::ReadyUsed)),
         ),
         // What nobody knows counts for nothing.
         (
@@ -284,12 +346,13 @@ fn says(db: &Connection, at: Spot<'_>, talk: &str, turn: &str, cause: Cause) -> 
         turn,
         cause,
         looked_up: 0,
+        units: 20,
     };
     count(db, at, HEARING, &said, &NUMBERS).unwrap()
 }
 fn begins(db: &Connection, at: Spot<'_>, talk: &str, easier: u8) {
     let from = place(db, at, HEARING, &NUMBERS).unwrap().begin(easier);
-    let (source, cause) = (Source::Talk(talk), (Cause::Began, 0));
+    let (source, cause) = (Source::Talk(talk), (Cause::Began, 0, 0));
     assert!(write(db, at, HEARING, source, cause, from, "test").unwrap());
 }
 /// A whole talk with these messages, one after the other.
@@ -305,7 +368,7 @@ fn chooses(db: &Connection, at: Spot<'_>, step: u8) {
         ..Place::at(step)
     };
     let id = format!("chosen-{step}");
-    let (source, cause) = (Source::Choice(&id), (Cause::Chosen, 0));
+    let (source, cause) = (Source::Choice(&id), (Cause::Chosen, 0, 0));
     assert!(write(db, at, HEARING, source, cause, there, "test").unwrap());
 }
 fn step(db: &Connection, at: Spot<'_>) -> u8 {
@@ -339,19 +402,39 @@ fn a_talk_stays_where_it_began_and_the_next_one_may_be_a_step_on() {
     assert_eq!((held(&db, MEXICO, "lucia"), step(&db, MEXICO)), (2, 1));
 }
 
-/// This is what has happened to somebody: they chose a level, looked up three words, and were back at zero.
+/// Moderate lookups and one occasional translation never step somebody down, while sustained
+/// heavy reliance across two consecutive talks steps down calmly.
 #[test]
-fn looking_words_up_leaves_somebody_where_they_have_put_themselves() {
+fn looking_words_up_leaves_somebody_where_they_have_put_themselves_until_sustained_strain() {
     let db = workspace();
-    chooses(&db, MEXICO, 1);
-    for talk in ["carmen", "mateo", "diego", "lucia"] {
+    chooses(&db, MEXICO, 2);
+    // Moderate lookups + 1 occasional translation never step down.
+    for talk in ["carmen", "mateo"] {
         has(
             &db,
             MEXICO,
             talk,
-            &[Cause::LookedUp, Cause::Translated, Cause::Lost],
+            &[Cause::LookedUp, Cause::LookedUp, Cause::Translated, GOOD],
         );
     }
+    assert_eq!(step(&db, MEXICO), 2);
+    // Two consecutive strained talks step down cleanly by 1.
+    has(
+        &db,
+        MEXICO,
+        "diego",
+        &[Cause::Translated, Cause::Lost, GOOD],
+    );
+    assert_eq!(step(&db, MEXICO), 2);
+    let last = latest_talk(&db, MEXICO, HEARING, "test").unwrap().unwrap();
+    assert_eq!(last.conversation_id, "diego");
+    assert_eq!(last.tally.went(), Went::Badly);
+    has(
+        &db,
+        MEXICO,
+        "lucia",
+        &[Cause::Translated, Cause::HeavyLookup, GOOD],
+    );
     assert_eq!(step(&db, MEXICO), 1);
 }
 
@@ -380,7 +463,7 @@ fn steps_that_the_rule_before_took_back_are_given_back() {
             found: true,
             ..Place::at(step)
         };
-        write(&db, MEXICO, HEARING, source, (cause, 0), there, "before").unwrap();
+        write(&db, MEXICO, HEARING, source, (cause, 0, 0), there, "before").unwrap();
     };
     let turn = |id| Source::Turn { id, talk: "carmen" };
     old(Source::Talk("carmen"), Cause::Began, 0);

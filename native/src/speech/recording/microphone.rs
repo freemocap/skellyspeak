@@ -92,7 +92,10 @@ pub(crate) fn save_microphone(
     state: tauri::State<'_, Arc<Application>>,
     device: Option<String>,
 ) -> Result<()> {
-    select(&state.lock()?.connection, device)
+    let store = state.lock()?;
+    select(&store.connection, device)?;
+    state.sync_app_settings_from(&store);
+    Ok(())
 }
 
 #[tauri::command]

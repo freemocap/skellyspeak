@@ -23,9 +23,17 @@ definitions:
     properties:
       after_a_break:
         $ref: '#/definitions/AfterABreak'
+      free_lookup:
+        $ref: '#/definitions/FreeLookup'
+      heavy_lookup:
+        $ref: '#/definitions/HeavyLookup'
       new_variety_below:
         format: uint8
         maximum: 255
+        minimum: 0
+        type: integer
+      ready_speaking_offer_min_turns:
+        format: uint32
         minimum: 0
         type: integer
       speeds:
@@ -34,6 +42,9 @@ definitions:
         $ref: '#/definitions/WholeSentence'
     required:
     - speeds
+    - free_lookup
+    - heavy_lookup
+    - ready_speaking_offer_min_turns
     - after_a_break
     - new_variety_below
     - whole_sentence
@@ -107,6 +118,22 @@ definitions:
     - coins_per_finished_visit
     - coins_per_level_step
     type: object
+  FreeLookup:
+    additionalProperties: false
+    properties:
+      max_ratio_percent:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      min_message_units:
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - min_message_units
+    - max_ratio_percent
+    type: object
   GrowthPolicy:
     additionalProperties: false
     description: How quickly friendships grow.
@@ -127,6 +154,22 @@ definitions:
     - friendship_xp_per_heart
     - friendship_xp_per_understood_turn
     - friendship_xp_per_finished_visit
+    type: object
+  HeavyLookup:
+    additionalProperties: false
+    properties:
+      min_ratio_percent:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      min_words:
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - min_words
+    - min_ratio_percent
     type: object
   MessageCoins:
     additionalProperties: false

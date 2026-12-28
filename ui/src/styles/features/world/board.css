@@ -1,0 +1,510 @@
+/* Town Message Board: Old Reddit compact numbered feed + shared VoicePanel composer inside warm wood/parchment tokens. */
+
+.detail-dialog.board-dialog {
+  width: min(880px, calc(100vw - 2 * var(--space-10)));
+  max-height: calc(100dvh - 2 * var(--space-10));
+  padding: 0 var(--space-9) var(--space-9);
+  scrollbar-width: thin;
+  scrollbar-color: var(--world-wood) transparent;
+}
+
+/* ── Sticky one-row header ──────────────────────────────────────────────── */
+.board-head {
+  position: sticky;
+  z-index: var(--z-sticky);
+  top: 0;
+  gap: var(--space-4);
+  margin-inline: calc(-1 * var(--space-9));
+  padding: var(--space-4) var(--space-6) var(--space-4) var(--space-9);
+  background: var(--world-paper);
+  border-bottom: var(--border-width) solid var(--world-wood-worn);
+}
+
+.board-head > h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.board-head-actions {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
+}
+
+.board-head-btn {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-5);
+  gap: var(--space-2);
+}
+
+.board-close {
+  width: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+}
+
+.board-cost {
+  font-variant-numeric: tabular-nums;
+}
+
+.board-filter {
+  max-width: 11rem;
+  min-width: 0;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--world-wood-worn);
+  border-radius: var(--radius-none);
+  background: var(--world-paper-lit);
+  color: var(--world-ink);
+  font: var(--weight-medium) var(--type-ui) var(--font-sans);
+  cursor: pointer;
+}
+
+.board-filter:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-1);
+}
+
+/* Narrow-screen overflow menu for Mail and Translators. */
+.board-more {
+  position: relative;
+}
+
+.board-more-menu {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  z-index: var(--z-popover);
+  display: grid;
+  gap: var(--space-1);
+  min-width: 10rem;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--world-edge);
+  background: var(--world-paper);
+  box-shadow: var(--shadow-menu);
+}
+
+.board-more-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--world-ink);
+  font: var(--weight-semibold) var(--type-ui) var(--font-sans);
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.board-more-item:hover:not(:disabled) {
+  background: var(--world-paper-lit);
+}
+
+.board-more-item:disabled {
+  color: var(--world-ink-soft);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.board-more-item > .board-cost {
+  margin-inline-start: auto;
+}
+
+/* ── Status, errors, empty state ────────────────────────────────────────── */
+.board-trouble {
+  margin: var(--space-4) 0 0;
+  color: var(--world-heart);
+  font-size: var(--type-ui);
+}
+
+.board-status {
+  margin: var(--space-4) 0 0;
+  color: var(--world-ink-soft);
+  font-size: var(--type-meta);
+}
+
+.board-empty {
+  padding: var(--space-8) 0;
+}
+
+/* ── Shared voice-first composer for new posts & inline mediation ───────── */
+.board-compose-panel {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.board-compose {
+  margin: var(--space-4) 0;
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--world-wood-worn);
+  background: var(--world-paper-lit);
+}
+
+.board-mediate {
+  margin: var(--space-3) 0 var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: var(--border-width-strong) solid var(--world-gold-worn);
+  background: var(--world-paper-lit);
+}
+
+.board-compose-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.board-compose-meta,
+.board-compose-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.board-compose-lang {
+  font-size: var(--type-ui);
+  font-weight: var(--weight-semibold);
+  color: var(--world-ink);
+}
+
+.board-compose-limit,
+.board-mediate-label {
+  font-size: var(--type-meta);
+  font-weight: var(--weight-semibold);
+  color: var(--world-ink-soft);
+}
+
+/* Adapt shared VoicePanel surface cleanly into the board parchment frame. */
+.board-compose-panel .voice-panel.board-voice {
+  padding: 0;
+  background: transparent;
+}
+
+.board-type-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.board-input {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-5);
+  border-color: var(--world-wood-worn);
+  border-radius: var(--radius-none);
+  background: var(--world-paper);
+  color: var(--world-ink);
+  font-family: var(--font-serif);
+  font-size: var(--type-body);
+  line-height: var(--leading-snug);
+}
+
+.board-form-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.board-submit {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-6);
+}
+
+.board-hint {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-inline-start: var(--border-width-strong) solid var(--world-gold-worn);
+  background: var(--world-paper);
+  color: var(--world-ink);
+  font-size: var(--type-ui);
+  line-height: var(--leading-snug);
+}
+
+/* ── Old Reddit numbered thread feed ────────────────────────────────────── */
+.board-feed {
+  display: grid;
+  margin-inline: calc(-1 * var(--space-4));
+}
+
+.board-thread {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  padding: var(--space-4) var(--space-4);
+}
+
+.board-thread:nth-child(even) {
+  background: color-mix(in srgb, var(--world-paper-lit) 55%, transparent);
+}
+
+.board-thread + .board-thread {
+  border-top: var(--border-width) solid var(--world-paper-worn);
+}
+
+.board-rank {
+  padding-top: var(--space-1);
+  color: var(--world-ink-soft);
+  font: var(--weight-semibold) var(--type-meta) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  user-select: none;
+}
+
+.board-thread-body {
+  min-width: 0;
+}
+
+.board-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  color: var(--world-ink-soft);
+  font-size: var(--type-meta);
+  line-height: var(--leading-snug);
+}
+
+.board-author {
+  color: var(--world-ink);
+  font-weight: var(--weight-bold);
+}
+
+.board-author[data-learner] {
+  color: var(--world-leaf);
+}
+
+.board-sep {
+  color: var(--world-wood);
+}
+
+/* Classic Old Reddit compact square flair tag. */
+.board-tag {
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--world-wood-worn);
+  background: var(--world-paper-worn);
+  color: var(--world-ink);
+  font-size: var(--type-meta);
+  font-weight: var(--weight-semibold);
+}
+
+/* Shared TargetMessage flattened to fit Old Reddit text flow without chat bubble chrome. */
+.board-message,
+.board-message > .reading-passage {
+  display: block;
+  min-width: 0;
+}
+
+.board-message .msg.chat-message {
+  align-self: stretch;
+  max-width: none;
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  border: 0;
+  border-radius: var(--radius-none);
+  background: transparent;
+  box-shadow: none;
+  color: var(--world-ink);
+  cursor: default;
+}
+
+.board-message .msg.chat-message::before,
+.board-message .msg.chat-message::after {
+  content: none;
+}
+
+.board-message .msg.chat-message .message-tools {
+  margin-block-start: var(--space-1);
+}
+
+/* Compact Old Reddit text-link action row. */
+.board-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-5);
+  margin-top: var(--space-1);
+}
+
+.board-action {
+  min-height: var(--control-height-xs);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--world-ink-soft);
+  font: var(--weight-bold) var(--type-meta) var(--font-sans);
+  cursor: pointer;
+}
+
+.board-action:hover:not(:disabled) {
+  color: var(--world-ink);
+  text-decoration: underline;
+}
+
+.board-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Nested mediations and replies with thin Old Reddit left indent rail. */
+.board-children {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  margin-inline-start: var(--space-2);
+  padding-inline-start: var(--space-5);
+  border-inline-start: var(--border-width-strong) solid var(--world-wood-worn);
+}
+
+.board-child {
+  padding: var(--space-2) 0;
+}
+
+.board-child + .board-child {
+  border-top: var(--border-width) solid var(--world-paper-worn);
+}
+
+.board-mediation {
+  padding-inline: var(--space-3);
+  background: var(--world-paper-lit);
+}
+
+.board-more-replies {
+  justify-self: start;
+}
+
+/* ── Translators & bridges roster ───────────────────────────────────────── */
+.board-translators {
+  display: grid;
+  gap: var(--space-6);
+  padding-top: var(--space-4);
+}
+
+.board-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--world-paper-worn);
+}
+
+.board-section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.board-roster {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board-roster-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) 0;
+}
+
+.board-roster-row + .board-roster-row {
+  border-top: var(--border-width) solid var(--world-paper-worn);
+}
+
+.board-pair {
+  color: var(--world-ink);
+  font-weight: var(--weight-semibold);
+}
+
+.board-row-btn {
+  flex: none;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-5);
+  gap: var(--space-3);
+}
+
+/* ── Responsive widths & coarse touch targets ───────────────────────────── */
+@media (max-width: 860px) {
+  .detail-dialog.board-dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding-inline: var(--space-6);
+    box-shadow: none;
+  }
+
+  .board-head {
+    margin-inline: calc(-1 * var(--space-6));
+    padding: var(--space-3) var(--space-5) var(--space-3) var(--space-6);
+  }
+
+  .board-feed {
+    margin-inline: calc(-1 * var(--space-2));
+  }
+}
+
+@media (max-width: 600px) {
+  .board-btn-label {
+    display: none;
+  }
+
+  .board-head-btn {
+    padding: 0 var(--space-3);
+  }
+
+  .board-filter {
+    max-width: 7rem;
+  }
+
+  .board-thread {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0 var(--space-2);
+    padding: var(--space-3) var(--space-2);
+  }
+}
+
+@media (max-width: 480px) {
+  .board-head {
+    gap: var(--space-2);
+  }
+
+  .board-head-actions {
+    gap: var(--space-2);
+  }
+
+  .board-filter {
+    max-width: 6rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .board-head-btn,
+  .board-close,
+  .board-filter,
+  .board-more-item,
+  .board-submit,
+  .board-row-btn {
+    min-height: var(--touch-target);
+  }
+
+  .board-close {
+    width: var(--touch-target);
+  }
+
+  .board-action {
+    min-height: var(--touch-target);
+  }
+}

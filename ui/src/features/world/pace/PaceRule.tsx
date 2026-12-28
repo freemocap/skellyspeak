@@ -3,7 +3,7 @@ import { useI18n } from '../../../components/localization/i18n'
 import type { PacingNumbers, PacingSpeed } from '../../../generated/contracts'
 
 /** The whole rule, and how fast it goes. */
-export function PaceRule({ numbers: { speed, goodTalks, hardTalks }, busy, onSpeed }: {
+export function PaceRule({ numbers: { speed, goodTalks, hardTalks, freeLookupPercent }, busy, onSpeed }: {
   numbers: PacingNumbers
   busy: boolean
   onSpeed: (speed: PacingSpeed) => void
@@ -17,8 +17,8 @@ export function PaceRule({ numbers: { speed, goodTalks, hardTalks }, busy, onSpe
         <small>{tr('Good: nothing goes wrong, and half of it without help')}</small></li>
       <li data-way="down"><span className="pace-arrow" aria-hidden="true">▼</span><span><strong>{tr('Level down')}</strong> {tr('{count} hard talks in a row', { count: hardTalks })}</span>
         <small>{tr('Hard: more goes wrong than right')}</small></li>
-      <li><span className="pace-arrow" aria-hidden="true">✓</span><span><strong>{tr('Help is free')}</strong></span>
-        <small>{tr('Looking up words or translations never lowers the level.')}</small></li>
+      <li><span className="pace-arrow" aria-hidden="true">✓</span><span><strong>{tr('Free lookups')}</strong> {tr('Up to {percent}% of words stay free', { percent: freeLookupPercent })}</span>
+        <small>{tr('Full translations and heavy lookups count as dense.')}</small></li>
     </ul>
   </>
 }

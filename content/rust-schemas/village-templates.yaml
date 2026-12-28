@@ -153,6 +153,11 @@ definitions:
     - crossroads
     - harbor
     - hillside
+    - river-crossing
+    - plaza-cathedral
+    - desert-oasis
+    - mountain-pass
+    - island-ferry
     type: string
   VillageTemplate:
     additionalProperties: false

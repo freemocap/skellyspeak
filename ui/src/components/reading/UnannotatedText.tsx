@@ -4,7 +4,7 @@ import { ReadingTemplateContext, useReadingActions, useReadingScope, type Readin
 import { languageFor } from '../../platform/ipc/tauri'
 import { readingWords, readingPassage } from '../../domain/reading/word-boundaries'
 import { WordHoverHelp } from './WordHoverHelp'
-import { useWordLookedUp } from './looking-up'
+import { useMessageUnits, useWordLookedUp } from './looking-up'
 
 function ReadingWord({ text, selection, whole, start }: { text: string; selection: ReadingSelection; whole: string; start: number }) {
   const anchor = useRef<HTMLSpanElement>(null)
@@ -38,6 +38,8 @@ export function UnannotatedText({ text, interactive = true, inline = false, sour
   const scope = useReadingScope()
   const locale = scope ? languageFor(scope.language, scope.variety ?? undefined)?.languageTag : undefined
   const parts = useMemo(() => readingWords(text, locale, template).map(part => ({ ...part, selection: scope ? { ...readingPassage(source?.text ?? text, (source?.start ?? 0) + part.start, (source?.start ?? 0) + part.end, locale), scope, ...(template && part.blank ? { aid: 'completions' as const } : {}) } : null })), [text, locale, scope, template, source?.text, source?.start])
+  const unitCount = useMemo(() => inline ? 0 : parts.filter(part => part.word || part.blank).length, [inline, parts])
+  useMessageUnits(source?.text ?? text, unitCount)
   if (!interactive || !actions || !scope) return <SpeechFollowText text={text}><span data-speech-source className={inline ? undefined : "target-text"} dir={inline ? undefined : "auto"} lang={locale}>{text}</span></SpeechFollowText>
   return <SpeechFollowText text={text}><span className={inline ? undefined : "target-text"} dir={inline ? undefined : "auto"} lang={locale} data-reading-language={scope.language} data-reading-variety={scope.variety ?? undefined}>{parts.map(part => part.word || part.blank
     ? <ReadingWord key={part.start} text={text.slice(part.start, part.end)} selection={part.selection!} whole={source?.text ?? text} start={(source?.start ?? 0) + part.start} />

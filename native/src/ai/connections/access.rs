@@ -271,6 +271,7 @@ pub async fn save_access_settings(
             execution::invalidate(&tx,Some(ConnectionRoute::Custom))?;
             tx.execute("UPDATE metadata SET revision=revision+1",[])?;
             tx.commit()?;
+            state.sync_app_settings_from(store);
             settings(&store.connection)
         };
         if let Some(key) = &key {

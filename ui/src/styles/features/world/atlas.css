@@ -1,0 +1,193 @@
+/* Traveler's Atlas: real-world places stamped during visits and active cross-town leads. */
+
+.detail-dialog.travel-atlas-dialog {
+  width: min(920px, calc(100vw - 2 * var(--space-10)));
+  max-height: calc(100dvh - 2 * var(--space-10));
+  padding: 0 var(--space-9) var(--space-9);
+  scrollbar-width: thin;
+  scrollbar-color: var(--world-wood) transparent;
+}
+
+.travel-atlas-head {
+  position: sticky;
+  z-index: var(--z-sticky);
+  top: 0;
+  gap: var(--space-6);
+  margin-inline: calc(-1 * var(--space-9));
+  padding: var(--space-4) var(--space-6) var(--space-4) var(--space-9);
+  background: var(--world-paper);
+  border-bottom: var(--border-width) solid var(--world-paper-worn);
+}
+
+.travel-atlas-head > h2 {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.travel-atlas-head > .world-button {
+  margin-inline-start: auto;
+  width: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+}
+
+.travel-atlas-empty {
+  padding: var(--space-11) var(--space-6);
+  text-align: center;
+}
+
+.travel-atlas-body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-8) var(--space-10);
+  margin-top: var(--space-6);
+}
+
+.travel-atlas-section {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.travel-atlas-places,
+.travel-atlas-facts,
+.travel-atlas-leads {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.travel-atlas-place {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background: var(--world-paper-lit);
+  box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-wood-worn);
+}
+
+.travel-atlas-place-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+}
+
+.travel-atlas-place-title > h4 {
+  margin: 0;
+  font-size: var(--type-body);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.travel-atlas-place-title > small {
+  color: var(--world-ink-soft);
+  font-size: var(--type-meta);
+  font-weight: var(--weight-medium);
+}
+
+.travel-atlas-fact {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--world-paper-worn);
+}
+
+.travel-atlas-fact-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+}
+
+.travel-atlas-fact-top > strong {
+  font-size: var(--type-ui);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+
+.travel-atlas-source {
+  flex: none;
+  min-height: 0;
+  color: var(--world-ink-soft);
+  font-size: var(--type-meta);
+}
+
+.travel-atlas-summary,
+.travel-atlas-hook {
+  margin: 0;
+  color: var(--world-ink-soft);
+  font-size: var(--type-ui);
+  line-height: var(--leading-snug);
+}
+
+.travel-atlas-lead {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--world-paper-lit);
+  box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-wood-worn);
+}
+
+.travel-atlas-lead-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+}
+
+.travel-atlas-lead-route > strong {
+  font-size: var(--type-body);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+.travel-atlas-distance {
+  color: var(--world-ink-soft);
+  font-size: var(--type-meta);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-atlas-thread {
+  justify-self: start;
+  padding: var(--space-1) var(--space-4);
+  color: var(--world-ink);
+  background: var(--world-paper-worn);
+  font-size: var(--type-meta);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+
+.travel-atlas-plot {
+  justify-self: start;
+  margin-top: var(--space-2);
+  min-height: var(--control-height-sm);
+  padding: var(--space-2) var(--space-6);
+}
+
+@media (max-width: 860px) {
+  .detail-dialog.travel-atlas-dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding-inline: var(--space-6);
+    box-shadow: none;
+  }
+
+  .travel-atlas-head {
+    margin-inline: calc(-1 * var(--space-6));
+    padding: var(--space-3) var(--space-5) var(--space-3) var(--space-6);
+  }
+
+  .travel-atlas-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

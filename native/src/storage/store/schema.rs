@@ -2,7 +2,7 @@ use super::*;
 
 /// Workspace format, including persisted JSON; every bump requires a migration.
 /// Bump when required stored fields or their meaning change, not only for SQL DDL.
-pub(crate) const SCHEMA_VERSION: i32 = 86;
+pub(crate) const SCHEMA_VERSION: i32 = 89;
 pub(super) const GENERATION_SCHEMA: &str = include_str!("../schemas/generation_schema.sql");
 
 /// A file up to this size is looked through before anything else happens, which takes a few milliseconds.
@@ -89,6 +89,8 @@ pub(super) fn create_extensions(connection: &Connection) -> Result<()> {
         include_str!("../schemas/overland.sql"),
         include_str!("../schemas/ring_pace.sql"),
         include_str!("../schemas/pacing.sql"),
+        include_str!("../schemas/atlas.sql"),
+        include_str!("../schemas/board.sql"),
     ] {
         connection.execute_batch(sql)?;
     }

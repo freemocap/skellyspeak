@@ -194,7 +194,9 @@ export function* underBrambles(items: readonly StageItem[], thickets: readonly T
     yield
     if (!has(item.x, item.y - 2)) { all.push(item); continue }
     const house = item.key.startsWith('plot-') && item.light > 0
-    all.push({ ...item, frames: item.frames.map(art => house ? overlay(dulled(art), climbers(art, item.x)) : dulled(art)), glow: null, light: 0, smoke: null, sway: 0, sign: item.sign && !house })
+    // Wrap climbing Babel vines onto overgrown houses AND town-square structures (well, fountain, notice board, pavilion).
+    const tangled = house || /^(well|fountain|board|pavilion)-/.test(item.key)
+    all.push({ ...item, frames: item.frames.map(art => tangled ? overlay(dulled(art), climbers(art, item.x)) : dulled(art)), glow: null, light: 0, smoke: null, sway: 0, sign: item.sign && !house })
   }
   for (const { kind, x, y, variant, flowering } of thickets) {
     yield

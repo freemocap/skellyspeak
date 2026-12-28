@@ -1,37 +1,86 @@
 //! What one message shows about each side. Only this decides what counts; the rule decides what follows
 //! from it.
 //!
-//! Asking for help is never held against anybody: words that are looked up, a translation, “I do not
-//! understand”, lines and words that are given. All it says is that a message was not done without. What goes
-//! wrong is only a message that nobody can make out, and a picked line that does not answer.
+//! Light targeted word lookup (~1 word in 10) is productive vocabulary acquisition and stays completely
+//! free, preserving upward credit [@nation2006; @vanzeeland_schmitt2013; @yanagisawa_webb_uchihara2020].
+//! Moderate lookups (10–25%) and permanent subtitles count as assisted (no upward credit, never a drop).
+//! Heavy comprehension signals—pressing "I do not understand", revealing a full per-message translation,
+//! toggling all inline word glosses, or looking up >=25% of a message (min 3 words)—mark turn-level strain
+//! [@laufer_hulstijn2001; @frommel_et_al2018], buffered at the talk level so one occasional lookup never drops.
 use super::rule::Shown;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use unicode_segmentation::UnicodeSegmentation;
+
+/// Lookup density thresholds from `behavioral-shaping.yaml`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct LookupPolicy {
+    pub free_min_units: u32,
+    pub free_max_percent: u8,
+    pub heavy_min_words: u32,
+    pub heavy_min_percent: u8,
+}
+
+impl Default for LookupPolicy {
+    fn default() -> Self {
+        Self {
+            free_min_units: 4,
+            free_max_percent: 10,
+            heavy_min_words: 3,
+            heavy_min_percent: 25,
+        }
+    }
+}
+
+impl LookupPolicy {
+    /// How many distinct looked-up words remain completely free for a message of `units` lexical units.
+    pub(crate) const fn free_cap(self, units: u32) -> u32 {
+        if units < self.free_min_units {
+            0
+        } else {
+            let scaled = units.saturating_mul(self.free_max_percent as u32) / 100;
+            if scaled == 0 { 1 } else { scaled }
+        }
+    }
+
+    /// Whether `looked_up` words out of `units` crosses the heavy-lookup comprehension strain threshold.
+    pub(crate) const fn is_heavy(self, looked_up: u32, units: u32) -> bool {
+        if looked_up < self.heavy_min_words || units == 0 {
+            return false;
+        }
+        looked_up.saturating_mul(100) >= units.saturating_mul(self.heavy_min_percent as u32)
+    }
+}
 
 /// What was special about a message. Written down with every one of them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(rename = "PacingCause")]
 pub enum Cause {
-    /// They answered in their own words, and were understood.
+    /// They answered in their own words, and were understood (including within free lookup allowance).
     Answered,
     /// The same with a whole sentence.
     WholeSentence,
     /// They said that they did not understand.
     Lost,
-    /// They looked something up.
+    /// They looked up more than the free allowance, below heavy strain.
     LookedUp,
-    /// They read the translation.
+    /// They read the per-message full translation.
     Translated,
+    /// They toggled all inline word glosses on that message.
+    AllWords,
+    /// They looked up a high share of the message (>=25%, min 3 words).
+    HeavyLookup,
     /// They first picked a line that does not answer.
     Missed,
     /// Nobody could make out what they said.
     NotMadeOut,
-    /// They looked up a word or so. Only lines from before 27 December 2026 say so.
+    /// They looked up a word or so. Legacy cause retained for historical saves.
     FewWords,
-    /// The words were given to them, so they show nothing of their speaking.
+    /// The words were built or picked from given lines, showing nothing of own-word speaking.
     Given,
+    /// A ready-made phrasebook or coach line was used.
+    ReadyUsed,
     /// Translations are shown with every message, so nobody can tell.
     AlwaysTranslated,
     /// A talk began.
@@ -41,16 +90,19 @@ pub enum Cause {
 }
 
 impl Cause {
-    pub(crate) const ALL: [Self; 12] = [
+    pub(crate) const ALL: [Self; 15] = [
         Self::Answered,
         Self::WholeSentence,
         Self::Lost,
         Self::LookedUp,
         Self::Translated,
+        Self::AllWords,
+        Self::HeavyLookup,
         Self::Missed,
         Self::NotMadeOut,
         Self::FewWords,
         Self::Given,
+        Self::ReadyUsed,
         Self::AlwaysTranslated,
         Self::Began,
         Self::Chosen,
@@ -63,10 +115,13 @@ impl Cause {
             Self::Lost => "lost",
             Self::LookedUp => "looked_up",
             Self::Translated => "translated",
+            Self::AllWords => "all_words",
+            Self::HeavyLookup => "heavy_lookup",
             Self::Missed => "missed",
             Self::NotMadeOut => "not_made_out",
             Self::FewWords => "few_words",
             Self::Given => "given",
+            Self::ReadyUsed => "ready_used",
             Self::AlwaysTranslated => "always_translated",
             Self::Began => "began",
             Self::Chosen => "chosen",
@@ -81,12 +136,16 @@ impl Cause {
     pub(crate) const fn shown(self) -> Option<Shown> {
         match self {
             Self::Answered | Self::WholeSentence => Some(Shown::Good),
-            Self::Missed | Self::NotMadeOut => Some(Shown::Hard),
             Self::Lost
-            | Self::LookedUp
             | Self::Translated
+            | Self::AllWords
+            | Self::HeavyLookup
+            | Self::Missed
+            | Self::NotMadeOut => Some(Shown::Hard),
+            Self::LookedUp
             | Self::FewWords
             | Self::Given
+            | Self::ReadyUsed
             | Self::AlwaysTranslated => Some(Shown::Nothing),
             Self::Began | Self::Chosen => None,
         }
@@ -109,9 +168,14 @@ pub(crate) struct Message {
     pub words: Words,
     /// Lines that did not answer anything were picked before.
     pub missed: bool,
-    /// How many words were looked up in what had just been said, and whether all of it was translated.
+    /// How many distinct words were looked up in what had just been said.
     pub looked_up: u32,
+    /// Total interactive lexical units in that villager message.
+    pub units: u32,
+    /// Whether the learner explicitly revealed the full L1 translation of that message.
     pub translated: bool,
+    /// Whether the learner explicitly toggled all inline word glosses on that message.
+    pub all_words: bool,
     /// Translations are shown without asking for them.
     pub always_translated: bool,
     /// They said that they did not understand.
@@ -121,7 +185,7 @@ pub(crate) struct Message {
 }
 
 /// How well somebody has followed. Nothing where nobody can tell.
-pub(crate) const fn understanding(said: &Message) -> Option<Cause> {
+pub(crate) const fn understanding(said: &Message, policy: LookupPolicy) -> Option<Cause> {
     if said.lost {
         return Some(Cause::Lost);
     }
@@ -131,7 +195,13 @@ pub(crate) const fn understanding(said: &Message) -> Option<Cause> {
     if said.translated {
         return Some(Cause::Translated);
     }
-    if said.looked_up > 0 {
+    if said.all_words {
+        return Some(Cause::AllWords);
+    }
+    if policy.is_heavy(said.looked_up, said.units) {
+        return Some(Cause::HeavyLookup);
+    }
+    if said.looked_up > policy.free_cap(said.units) {
         return Some(Cause::LookedUp);
     }
     if said.always_translated {
@@ -154,7 +224,8 @@ pub(crate) const fn speaking(said: &Message) -> Option<Cause> {
         (Words::Own, None) => None,
         (Words::Own, Some(true)) => Some(Cause::Answered),
         (Words::Own, Some(false)) => Some(Cause::NotMadeOut),
-        _ => Some(Cause::Given),
+        (Words::Ready, _) => Some(Cause::ReadyUsed),
+        (Words::Chosen, _) => Some(Cause::Given),
     }
 }
 

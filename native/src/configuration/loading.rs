@@ -159,6 +159,11 @@ impl Registry {
         let areas: local_stories::Areas = parse(&files, "world/areas.yaml")?;
         let written_places: places::WrittenPlaces = parse(&files, "world/places.yaml")?;
         let cities: places::Cities = parse(&files, "world/cities.yaml")?;
+        let architectural_profiles: dossiers::ArchitecturalProfilesDocument =
+            parse(&files, "world/architectural-profiles.yaml")?;
+        let storylets: dossiers::StoryletsDocument = parse(&files, "world/storylets.yaml")?;
+        let place_dossiers: dossiers::PlaceDossiersDocument =
+            parse(&files, "world/place-dossiers.yaml")?;
         let tongues: tongues::Tongues = parse(&files, "world/tongues.yaml")?;
         let behavioral_shaping: behavioral_shaping::BehavioralShapingPolicy =
             parse(&files, "policies/behavioral-shaping.yaml")?;
@@ -241,6 +246,9 @@ impl Registry {
             cities,
             chance_places,
             place_gazetteer,
+            architectural_profiles,
+            storylets,
+            place_dossiers,
             tongues,
             behavioral_shaping,
             language_support,
@@ -306,6 +314,11 @@ impl Registry {
             &registry.chance_places,
         )?;
         places::validate_gazetteer(&registry.place_gazetteer, &registry.chance_places)?;
+        registry.architectural_profiles.validate()?;
+        registry.storylets.validate()?;
+        registry
+            .place_dossiers
+            .validate(&registry.architectural_profiles)?;
         registry.tongues.validate()?;
         registry.behavioral_shaping.validate()?;
         registry.language_support.validate()?;

@@ -15,6 +15,7 @@ import { playRewardSound, unlockRewardAudio } from '../../../platform/audio/rewa
 import { playEffect } from '../../../platform/audio/world/world-sound'
 import { languageFor } from '../../../platform/ipc/tauri'
 import { deedsIn, lastEntry, useWorldStore, type Coming, type Errand } from '../../../state/world/world'
+import { useBoardStore } from '../../../state/world/board'
 import { NOTHING_COVERED, type Covered } from '../covered'
 import { muddle } from '../art/thorns'
 import { Patches } from '../Counters'
@@ -22,6 +23,7 @@ import { Glyph, PixelArt } from '../PixelArt'
 import { Dialogue } from './Dialogue'
 import { createTownEngine, type Footing, type Target, type TownEngine, type TownEvents } from './engine'
 import { GoalChip } from './GoalChip'
+import { PaceOfferChip } from '../pace/PaceOfferChip'
 import { Grounds } from './Grounds'
 import { guestDay, guestsIn } from './guests'
 import { raiseRoom, roomKey, roomPlan } from './interior'
@@ -621,7 +623,9 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     </div></div></Grounds>
     <TownHud village={village} catalog={catalog} now={now} timeZone={village.timeZone} night={darkness(sun) > 0.6} coins={coins} counterRef={counter}
       bagCount={snapshot.inventory.reduce((sum, item) => sum + item.quantity, 0)} purseOpen={open === 'purse'} busy={talking !== null} onMap={onLeave} onPurse={() => setOpen(open === 'purse' ? null : 'purse')} />
-    {next && !open && !building && !notice && talking === null && !(inside !== null && next.kind === 'talk' && next.npcId === room?.host?.id) && <GoalChip step={next} village={village} onGo={target => void visit(target, next.kind !== 'talk')} />}
+    {village.pace.offer && !open && !building && !notice && talking === null
+      ? <PaceOfferChip pace={village.pace} offer={village.pace.offer} />
+      : next && !open && !building && !notice && talking === null && !(inside !== null && next.kind === 'talk' && next.npcId === room?.host?.id) && <GoalChip step={next} village={village} onGo={target => void visit(target, next.kind !== 'talk')} />}
     {room && talking === null && !open && <RoomBar role={room.role} place={nameOf({ kind: 'building', id: inside! })} onOut={() => void go(null)} onMore={() => setOpen({ kind: 'building', id: inside! })} />}
     <p className="town-notice" role="status">{notice && <span key={notice.id} className="world-chip">{notice.text}</span>}</p>
     {drawn && inside === null && <OwnLanguage village={village} language={translatedName(tr.locale, language.name)} open={catalog.regions.open_languages} />}
@@ -641,8 +645,12 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
       : <PlacePanel key={place.slotId} building={place} village={village} catalog={catalog} language={language} phrases={phrases} now={now} coins={snapshot.coinBalance} busy={busy || calling}
           inside={inside === place.slotId} onTalk={npcId => void talk(npcId)} onAsk={ask} onPoint={itemId => void buy(itemId)} onBuild={() => void build(place.slotId)}
           onBuildLot={archetypeId => void buildLot(place.slotId, archetypeId)}
-          onVisit={target => void visit(target, true)} onRules={onRules} onClose={close} onCover={setCovered} />)}
-    {open === 'purse' && <PursePanel snapshot={snapshot} catalog={catalog} onRules={onRules} onClose={close} />}
+          onVisit={target => void visit(target, true)} onRules={onRules}
+          onBoard={village.awake ? () => { close(); useBoardStore.getState().show() } : undefined}
+          onClose={close} onCover={setCovered} />)}
+    {open === 'purse' && <PursePanel snapshot={snapshot} catalog={catalog} onRules={onRules}
+      onBoard={village.awake ? () => { close(); useBoardStore.getState().show() } : undefined}
+      onClose={close} />}
     <div className="town-threshold" data-dark={dark ? '' : undefined} aria-hidden="true" />
   </section>
 }

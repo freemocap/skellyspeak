@@ -275,7 +275,7 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
       if (item) dressed.push(item)
     }
     dressed.sort((a, b) => a.depth - b.depth)
-  } else if (plan.centerpiece) {
+  } else if (plan.centerpiece && plan.centerpiece !== 'well') {
     const plaza = map.plots.find(p => p.archetypeId === 'plaza')
     if (plaza && !plaza.thorns) {
       const item = thingStageItem(plan.centerpiece, (plaza.door.x + 3) * TILE, (plaza.door.y + 1) * TILE, seed + 23, plaza.slotId)
@@ -284,6 +284,15 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
         dressed.sort((a, b) => a.depth - b.depth)
       }
     }
+  }
+  if (laid.indexicalProps?.length) {
+    let added = false
+    for (let i = 0; i < laid.indexicalProps.length; i += 1) {
+      const prop = laid.indexicalProps[i]
+      const item = thingStageItem(prop.kind, prop.x, prop.y, seed + i + 31, null)
+      if (item) { dressed.push(item); added = true }
+    }
+    if (added) dressed.sort((a, b) => a.depth - b.depth)
   }
   if (plan.famous && laid.grand) {
     const art = famous(plan.famous, grandHigh(plan.famous, laid.grand.share)), y = laid.grand.y * TILE

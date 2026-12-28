@@ -53,7 +53,7 @@ export function TalkHead({ replies, moment, tools, whole, expanded, onExpand, on
     <strong className="talk-name"><span lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</span>{host.romanizedName && <small>{host.romanizedName}</small>}</strong>
     {charge && <ThornsLeft village={village} npc={host} place={charge.building} name={name} catalog={catalog} hedge />}
     <div className="talk-tools">
-      <PaceGauge pace={village.pace} talk={going} />
+      <PaceGauge pace={village.pace} talk={going} quick />
       {tools}
       {!whole && <button type="button" className="world-button icon talk-expand" aria-pressed={expanded} aria-label={tr('Expand the conversation')} title={expanded ? tr('Make it smaller') : tr('Make it larger')} onClick={onExpand}><Glyph name={expanded ? 'shrink' : 'grow'} /></button>}
       <button type="button" className="world-button icon talk-leave" aria-label={tr('Back to {village}', { village: village.name })} title={tr('Back to {village}', { village: village.name })} onClick={onLeave}><Glyph name="cross" /></button>

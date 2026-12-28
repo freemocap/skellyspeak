@@ -60,19 +60,26 @@ pub(crate) struct Tally {
     pub good: u32,
     pub hard: u32,
     pub nothing: u32,
+    /// Ready-made phrasebook/coach turns counted within `nothing` (used for Speaking offer).
+    pub ready_used: u32,
     /// Among the good ones was a whole sentence of their own.
     pub whole: bool,
 }
 
 impl Tally {
-    pub(crate) fn add(&mut self, shown: Shown, whole: bool) {
+    pub(crate) fn add(&mut self, shown: Shown, whole: bool, ready_used: bool) {
         match shown {
             Shown::Good => {
                 self.good += 1;
                 self.whole |= whole;
             }
             Shown::Hard => self.hard += 1,
-            Shown::Nothing => self.nothing += 1,
+            Shown::Nothing => {
+                self.nothing += 1;
+                if ready_used {
+                    self.ready_used += 1;
+                }
+            }
         }
     }
 
@@ -157,7 +164,7 @@ impl Place {
                 well: 0,
                 ..self
             }
-        } else if badly >= enough.down {
+        } else if badly >= enough.down || (badly > 0 && guess) {
             Self {
                 step: self.step.saturating_sub(1),
                 well: 0,

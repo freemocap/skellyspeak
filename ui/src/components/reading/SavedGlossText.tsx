@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { positionWordHelp, wordHelpLayer } from './word-help-layer'
 import { GlossHelpParts } from './GlossHelpParts'
 import { WordHelpContent } from './WordHelpContent'
-import { useWordLookedUp } from './looking-up'
+import { useMessageUnits, useWordLookedUp } from './looking-up'
 import { UnannotatedText } from './UnannotatedText'
 import { SpeechFollowText } from './SpeechFollowText'
 import { useOverlayLayer } from '../dialogs/useOverlayLayer'
@@ -83,7 +83,9 @@ export function SavedGlossText({ text, segments, afterSegment, decorateSegment, 
   const template = useContext(ReadingTemplateContext)
   const blanks = sentenceBlanks(text, template)
   const wordSegments = segments.filter(segment => !blanks.some(blank => segment.start < blank.end && segment.end > blank.start))
-  for (const segment of glossDisplayGroups(text, wordSegments)) {
+  const groups = glossDisplayGroups(text, wordSegments)
+  useMessageUnits(text, groups.length)
+  for (const segment of groups) {
     const annotations = segment.parts.filter(part => part.kind === 'gloss' && part.gloss !== null)
     // Under the word, a clitic group reads as one word: its sounds run together
     // ("al-" + "aklah" → "al-aklah") and its meanings read as a phrase. The

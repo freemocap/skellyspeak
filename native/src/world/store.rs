@@ -35,12 +35,13 @@ pub fn settle_world(db: &Connection, config: &Registry) -> Result<()> {
     villagers::settle_in(db, &learner, config)?;
     earnings::settle(db, &learner, config)?;
     overland::settle(db, &learner, config)?;
+    atlas::settle_discoveries(db, &learner, config)?;
     Ok(())
 }
 
 fn ensure_behavioral_state(db: &Connection, learner: &str, config: &Registry) -> Result<()> {
     db.execute(
-        "INSERT INTO behavioral_state(learner_id,policy_id,onboarding_step) VALUES(?1,?2,?3)
+        "INSERT INTO behavioral_state(learner_id,policy_id,onboarding_step,ring_pace_days) VALUES(?1,?2,?3,0)
          ON CONFLICT(learner_id) DO NOTHING",
         params![
             learner,

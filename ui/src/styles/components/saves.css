@@ -1,0 +1,164 @@
+/* Multi-save profile list and modal dialog. */
+
+.save-slots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.save-slots-note,
+.save-slots-status {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--type-ui);
+  line-height: var(--leading-snug);
+}
+
+.save-create-form,
+.save-rename-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.save-name-input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.save-slots-world .save-name-input {
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-6);
+  border: var(--border-width-strong) solid var(--world-edge);
+  border-radius: var(--radius-none);
+  background: var(--world-paper-lit);
+  color: var(--world-ink);
+  font: var(--weight-medium) var(--type-ui) / var(--leading-snug) var(--font-sans);
+}
+
+.save-slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.save-slot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-7);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--field);
+}
+
+.save-slot-row[data-active] {
+  border-color: var(--interaction-fill);
+}
+
+.save-slots-world .save-slot-row {
+  border: var(--border-width-strong) solid var(--world-wood);
+  border-radius: var(--radius-none);
+  background: var(--world-paper-worn);
+}
+
+.save-slots-world .save-slot-row[data-active] {
+  border-color: var(--world-edge);
+  background: var(--world-paper-lit);
+}
+
+.save-slot-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.save-slot-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--type-body);
+  line-height: var(--leading-snug);
+}
+
+.save-slot-title > strong {
+  overflow-wrap: anywhere;
+}
+
+.save-active-badge {
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--interaction-tint);
+  color: var(--interaction-ink);
+  font-size: var(--type-meta);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.save-slots-world .save-active-badge {
+  border-radius: var(--radius-none);
+  background: var(--world-gold);
+  color: var(--world-gold-ink);
+}
+
+.save-slot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  color: var(--ink-2);
+  font-size: var(--type-meta);
+  line-height: var(--leading-snug);
+}
+
+.save-slots-world .save-slot-meta {
+  color: var(--world-ink-soft);
+}
+
+.save-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.world-button.save-danger:not(:disabled) {
+  color: var(--danger-ink);
+  background: var(--danger-tint);
+}
+
+.saves-dialog {
+  width: min(560px, calc(100vw - 2 * var(--space-8)));
+  max-height: calc(100dvh - 2 * var(--space-8));
+  box-sizing: border-box;
+  overflow-y: auto;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-10);
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+.saves-dialog::backdrop {
+  background: var(--scrim-strong);
+}
+
+.saves-dialog-head {
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-bottom: var(--space-7);
+}
+
+.saves-dialog-head > h2 {
+  margin: 0;
+  font-size: var(--type-title);
+  line-height: var(--leading-tight);
+}
