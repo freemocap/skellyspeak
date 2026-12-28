@@ -580,7 +580,6 @@
   "Generating…": "生成緊…",
   "German": "德文",
   "Germany": "德國",
-  "Get ": "取得 ",
   "Give something": "送嘢",
   "Giving something": "送嘢",
   "Go out": "出去",
@@ -656,7 +655,6 @@
   "Inspect recording": "檢視錄音",
   "Inspect retained evidence": "檢視已保留證據",
   "Inspect text: {text}": "檢視文字：{text}",
-  "Install & restart": "安裝並重新啟動",
   "Insufficient evidence": "證據不足",
   "Intensity": "強度",
   "Interesting facts": "趣事",
@@ -2222,7 +2220,6 @@
   "Shared by all. New ones come at {time}.": "額度大家共用。{time} 會更新。",
   "Measured from the sound": "跟聲音量度",
   "No data": "冇數據",
-  " is out. You have ": " 出咗。你嘅版本係 ",
   " from the repo root. The interface needs the Rust core.": " 喺倉庫根目錄。介面需要 Rust 核心。",
   "This is the desktop interface. Run": "呢個係桌面介面。請執行",
   "E.g. a retired fisherman": "例如：退休漁夫",
@@ -2777,5 +2774,11 @@
   "Belarus": "白俄羅斯",
   "Braslaw Lakes": "布拉斯拉夫湖區",
   "Belarusian": "白俄羅斯文",
-  "Zagorje Hills": "扎戈列丘陵"
+  "Zagorje Hills": "扎戈列丘陵",
+  "Version {version} is available": "有新版本 {version}",
+  "Update now": "立即更新",
+  "{version} is the newest version": "{version} 已經係最新版本",
+  "A test build takes no updates": "測試版唔會更新",
+  "Updates come from the App Store": "更新嚟自 App Store",
+  "Intro": "片頭"
 }

@@ -20,6 +20,7 @@ import { SpokenLine } from '../SpokenLine'
 import { Choice, type Offer } from './Choice'
 import { createCosmos, type Cosmos } from './cosmos'
 import { ASKS, FAREWELL, STORY } from './story'
+import { VersionMark } from './VersionMark'
 
 const NAME = title()
 const OUTBREAK_S = 6.5
@@ -186,7 +187,7 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
       <div>
         <button type="button" className="world-button primary opening-begin" disabled={!cosmos || busy} onClick={begin}>{tr('Begin')}</button>
       </div>
-      <Gift />
+      <Gift><VersionMark /></Gift>
     </footer>}
     {line !== null && <div ref={story} className="world-frame opening-story" data-choosing={choosing && !leaving ? '' : undefined}>
       <SpokenLine key={says} text={tr(says)} language={tr.browserLocale} direction={UI_LOCALE_METADATA[tr.locale].direction} voice={VOICE} onSpoken={spoken} />

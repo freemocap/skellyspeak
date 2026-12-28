@@ -580,7 +580,6 @@
   "Generating…": "جارٍ الإنشاء…",
   "German": "الألمانية",
   "Germany": "ألمانيا",
-  "Get ": "الحصول على ",
   "Give something": "إهداء شيء",
   "Giving something": "الإهداء",
   "Go out": "الخروج",
@@ -656,7 +655,6 @@
   "Inspect recording": "فحص التسجيل",
   "Inspect retained evidence": "فحص الأدلة المحفوظة",
   "Inspect text: {text}": "فحص النص: {text}",
-  "Install & restart": "تثبيت وإعادة التشغيل",
   "Insufficient evidence": "أدلة غير كافية",
   "Intensity": "الشدة",
   "Interesting facts": "حقائق مثيرة للاهتمام",
@@ -2222,7 +2220,6 @@
   "Shared by all. New ones come at {time}.": "مشترك بين الجميع. يأتي الجديد عند {time}.",
   "Measured from the sound": "مقاس من الصوت",
   "No data": "لا بيانات",
-  " is out. You have ": " متاح. لديك ",
   " from the repo root. The interface needs the Rust core.": " من جذر المستودع. تحتاج الواجهة إلى نواة Rust.",
   "This is the desktop interface. Run": "هذه واجهة سطح المكتب. شغّل",
   "E.g. a retired fisherman": "مثال: صياد متقاعد",
@@ -2777,5 +2774,11 @@
   "Belarus": "بيلاروسيا",
   "Braslaw Lakes": "بحيرات براسلاو",
   "Belarusian": "البيلاروسية",
-  "Zagorje Hills": "تلال زاغورجه"
+  "Zagorje Hills": "تلال زاغورجه",
+  "Version {version} is available": "الإصدار {version} متاح",
+  "Update now": "التحديث الآن",
+  "{version} is the newest version": "{version} هو أحدث إصدار",
+  "A test build takes no updates": "نسخة الاختبار لا تتلقى تحديثات",
+  "Updates come from the App Store": "تأتي التحديثات من App Store",
+  "Intro": "المقدمة"
 }

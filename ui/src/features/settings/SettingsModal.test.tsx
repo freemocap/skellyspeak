@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
+import { useUpdateStore } from '../../state/session/update'
 import { usePaceStore } from '../../state/world/pace'
 import type { Settings } from '../../types'
 import { SettingsModal } from './SettingsModal'
@@ -14,7 +15,7 @@ vi.mock('./language/VarietyField', () => ({ VarietyField: () => null }))
 vi.mock('../../platform/audio/speech', () => ({ setVoiceVolume: vi.fn() }))
 const microphones = vi.hoisted(() => ({ listMicrophones: vi.fn() }))
 vi.mock('../../platform/audio/microphones', () => microphones)
-vi.mock('../../platform/updates/updater', async original => ({ ...await original<typeof import('../../platform/updates/updater')>(), getUpdateChannel: async () => 'stable' }))
+vi.mock('../../platform/updates/updater', async original => ({ ...await original<typeof import('../../platform/updates/updater')>(), runningApp: async () => ({ version: '0.13.4', channel: 'install' }) }))
 vi.mock('@tauri-apps/api/app', () => ({ getVersion: async () => '0.13.4' }))
 const SETTINGS: Settings = {
   my_languages: [], target_varieties: {},
@@ -105,16 +106,21 @@ it('keeps a saved microphone that is no longer connected visible', async () => {
   expect(missing.selected).toBe(true)
 })
 
-it('routes explicit update checks to the shared update banner', async () => {
+it('asks for a newer version with either key, and shows what comes back in their place', async () => {
+  const check = vi.fn(async () => {})
+  useUpdateStore.setState({ stage: 'idle', check })
   render(<SettingsModal onClose={vi.fn()} />)
   fireEvent.change(await screen.findByLabelText('Search settings'), { target: { value: 'updates' } })
-  const check = vi.fn()
-  window.addEventListener('skellyspeak-check-update', check)
   fireEvent.click(await screen.findByRole('button', { name: 'Check for updates' }))
-  expect(check).toHaveBeenCalledOnce()
+  expect(check).toHaveBeenCalledExactlyOnceWith(true)
   fireEvent.click(await screen.findByRole('button', { name: 'v0.13.4' }))
   expect(check).toHaveBeenCalledTimes(2)
-  window.removeEventListener('skellyspeak-check-update', check)
+  act(() => useUpdateStore.setState({ stage: 'none' }))
+  expect(screen.getByText('0.13.4 is the newest version')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Check for updates' })).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+  expect(screen.getByRole('button', { name: 'Check for updates' })).toBeInTheDocument()
+  useUpdateStore.setState(useUpdateStore.getInitialState())
 })
 
 it('keeps the modal open until a pending preference save finishes', async () => {

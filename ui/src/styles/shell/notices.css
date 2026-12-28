@@ -6,14 +6,11 @@
 .err-action:hover { background: var(--danger-fill-hover); }
 
 .update-bar {
-  flex: none; display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap;
-  background: var(--chrome); border-bottom: var(--border-width) solid var(--interaction-ink);
-  color: var(--ink); padding: var(--space-4) var(--space-7); font-size: var(--type-ui);
+  flex: none; min-width: 0; padding-block: var(--space-1); padding-inline: var(--space-7) var(--space-5); font-size: var(--type-ui);
+  background: var(--chrome); border-bottom: var(--border-width) solid var(--interaction-ink); color: var(--ink);
 }
-
-.update-text { margin-inline-end: auto; }
-
-.update-bar b { color: var(--interaction-ink); }
+.update-news { flex: 1 1 auto; gap: var(--space-5); }
+.update-news > .row-name { flex: 1 1 auto; color: var(--interaction-ink); }
 
 /* A failure is one thin row until somebody opens it. */
 .fault-panel { position: relative; flex: none; max-height: 85dvh; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; background: var(--fault-bar-bg); border-bottom: var(--border-width) solid var(--fault-bar-line); color: var(--fault-bar-ink); font-size: var(--type-ui); line-height: var(--leading-snug); }

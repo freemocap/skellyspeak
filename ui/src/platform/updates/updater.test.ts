@@ -17,7 +17,7 @@ describe('native update channels', () => {
 
   it('does not call the updater or GitHub for iOS', async () => {
     vi.mocked(invoke).mockResolvedValue('app-store')
-    expect(await checkForUpdate()).toMatchObject({ kind: 'unmanaged', currentVersion: '0.4.6', reason: expect.stringContaining('App Store') })
+    expect(await checkForUpdate()).toEqual({ kind: 'unmanaged', currentVersion: '0.4.6', channel: 'app-store' })
     expect(invoke).toHaveBeenCalledExactlyOnceWith('get_update_channel')
     expect(check).not.toHaveBeenCalled()
   })
@@ -25,7 +25,7 @@ describe('native update channels', () => {
   it('uses the desktop updater on desktop', async () => {
     vi.mocked(invoke).mockResolvedValue('install')
     vi.mocked(check).mockResolvedValue(null)
-    expect(await checkForUpdate()).toEqual({ kind: 'current', currentVersion: '0.4.6' })
+    expect(await checkForUpdate()).toEqual({ kind: 'current', currentVersion: '0.4.6', channel: 'install' })
     expect(check).toHaveBeenCalledOnce()
   })
 
@@ -33,7 +33,7 @@ describe('native update channels', () => {
     vi.mocked(invoke).mockResolvedValueOnce('download').mockResolvedValueOnce({
       version: '0.4.6', url: 'https://github.com/freemocap/skellyspeak/releases/tag/v0.4.6', notes: '',
     })
-    expect(await checkForUpdate()).toEqual({ kind: 'current', currentVersion: '0.4.6' })
+    expect(await checkForUpdate()).toEqual({ kind: 'current', currentVersion: '0.4.6', channel: 'download' })
   })
 
   it('downloads the package for an Android device without the updater plugin', async () => {
@@ -61,7 +61,7 @@ describe('native update channels', () => {
 
   it('keeps development builds out of the release updater and says why', async () => {
     vi.mocked(invoke).mockResolvedValue('development')
-    expect(await checkForUpdate()).toMatchObject({ kind: 'unmanaged', reason: expect.stringContaining('development build') })
+    expect(await checkForUpdate()).toMatchObject({ kind: 'unmanaged', channel: 'development' })
     expect(invoke).toHaveBeenCalledExactlyOnceWith('get_update_channel')
     expect(check).not.toHaveBeenCalled()
   })

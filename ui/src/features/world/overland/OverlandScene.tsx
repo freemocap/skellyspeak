@@ -9,6 +9,7 @@ import { unlockRewardAudio } from '../../../platform/audio/reward-sounds'
 import { reportFault } from '../../../platform/diagnostics/faults'
 import { useEarthView } from '../../../state/world/sky'
 import { title } from '../art/title'
+import { VersionMark } from '../beginning/VersionMark'
 import { GlobeSwitches } from '../Layers'
 import { Glyph, PixelArt } from '../PixelArt'
 import { Atlas, type Standing } from './Atlas'
@@ -243,9 +244,9 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
       <footer className="opening-foot overland-welcome">
         <div>
           <button type="button" className="world-button primary opening-begin" autoFocus onClick={goBack}>{tr('Back to {village}', { village: welcome.name })}</button>
-          <button type="button" className="world-button" onClick={onReplay}>{tr('Replay intro')}</button>
+          <button type="button" className="world-button" aria-label={tr('Replay intro')} title={tr('Replay intro')} onClick={onReplay}>{tr('Intro')}</button>
         </div>
-        <Gift />
+        <Gift><VersionMark /></Gift>
       </footer>
     </>}
     {atlas && languages && <Atlas languages={languages} readIn={tongues.readIn} favorites={favorites} standing={tongues.standing} instead={tongues.instead} looked={looked} ink={code => lit.get(code)} cities={cities} onLook={look}

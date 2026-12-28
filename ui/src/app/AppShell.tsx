@@ -99,7 +99,7 @@ export function AppShell() {
 
 
   if (onboarding && (onboarding.onboardingRequired || retelling)) return <I18nProvider locale={onboarding.interfaceLocale}>
-    <div className="app" data-place="world"><FaultBar /><PageBoundary><Beginning /></PageBoundary></div>
+    <div className="app" data-place="world"><UpdateBanner /><FaultBar /><PageBoundary><Beginning /></PageBoundary></div>
   </I18nProvider>
 
   return (

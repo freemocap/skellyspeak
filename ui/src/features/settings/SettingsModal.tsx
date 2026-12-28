@@ -14,10 +14,11 @@ import { Gift } from '../../components/controls/Gift'
 import { Slider } from '../../components/controls/Slider'
 import { SourceLink } from '../../components/controls/SourceLink'
 import { MusicVolume } from './MusicVolume'
+import { UpdateNews } from './UpdateNews'
 import { VoiceSpeeds } from './VoiceSpeeds'
 import { MicrophoneSelector } from '../../components/media/MicrophoneSelector'
 import { MicrophoneCheck } from '../../components/media/MicrophoneCheck'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Settings, Shortcuts } from '../../types'
 import { logInfo, languages } from '../../platform/ipc/tauri'
 import { comboFromEvent, SHORTCUT_DEFAULTS, type ShortcutAction } from '../../domain/input/keyboard'
@@ -31,7 +32,8 @@ import { openOverlay } from '../../domain/input/back'
 import { useSettingsStore } from '../../state/settings/settings'
 import { usePaceStore } from '../../state/world/pace'
 import { languageLabel } from '../../domain/language/language-label'
-import { appVersion as loadAppVersion, openDownloads } from '../../platform/updates/updater'
+import { openDownloads, versionName } from '../../platform/updates/updater'
+import { useUpdateStore } from '../../state/session/update'
 
 import { SettingsModels } from './models/SettingsModels'
 import { AiExecutionSettings } from '../../components/controls/AiExecutionSettings'
@@ -176,7 +178,7 @@ export function SettingsModal({
   const [modelsBusy, setModelsBusy] = useState(false)
   const accessBusy = routeBusy || modelsBusy
   const [configurationRevision, setConfigurationRevision] = useState(0)
-  const [appVersion, setAppVersion] = useState<string | null>(null)
+  const { running, stage: updating, read: readVersion, check: checkUpdates } = useUpdateStore()
   const [section, setSection] = useState<SectionId>('keys')
   const [search, setSearch] = useState('')
   const isMobile = useIsMobile()
@@ -201,7 +203,15 @@ export function SettingsModal({
         setSettings(null)
       })
   }, [])
-  useEffect(() => { void loadAppVersion().then(setAppVersion).catch(error => reportFault('Loading application version', error)) }, [])
+  useEffect(() => { void readVersion() }, [readVersion])
+  /** On a phone the answer stands in a fold, which opens for it. */
+  const updatesFold = useRef<HTMLDetailsElement>(null)
+  const askForUpdates = () => {
+    setSearch('')
+    setSection('updates')
+    if (updatesFold.current) { updatesFold.current.open = true; updatesFold.current.scrollIntoView({ block: 'nearest' }) }
+    void checkUpdates(true)
+  }
 
   // AI access writes its own commands, so it re-reads through the store. That is
   // a real change to the record, hence `refresh` rather than `reload`.
@@ -423,7 +433,9 @@ export function SettingsModal({
       section: 'updates',
       label: tr('Application updates'),
       kw: 'update updates upgrade version release install newer check',
-      node: <div className="update-controls"><button type="button" className="btn" onClick={() => window.dispatchEvent(new Event('skellyspeak-check-update'))}>{tr("Check for updates")}</button><button type="button" className="btn" onClick={() => { void openDownloads().catch(error => reportFault('Opening downloads', error)) }}>{tr("Downloads")}</button><InfoTip>{tr("On Android, the update is a file to open.")}</InfoTip></div>,
+      node: updating === 'idle' || updating === 'checking'
+        ? <div className="update-controls"><button type="button" className="btn" disabled={updating === 'checking'} onClick={() => void checkUpdates(true)}>{tr("Check for updates")}</button><button type="button" className="btn" onClick={() => { void openDownloads().catch(error => reportFault('Opening downloads', error)) }}>{tr("Downloads")}</button><InfoTip>{tr("On Android, the update is a file to open.")}</InfoTip></div>
+        : <UpdateNews />,
     },
     about: {
       section: 'updates', label: tr('About'), kw: 'about source code github free donate gift foundation license',
@@ -494,7 +506,7 @@ export function SettingsModal({
     <button type="button" className="row-key settings-close" aria-label={tr("Close")} title={tr("Close")} disabled={accessBusy || dirty || saveState === 'saving'} onClick={onClose}><ToolbarIcon name="close" size={18} /></button>
   </span>
   const about = <p className="settings-about">
-    <button type="button" className="settings-version" onClick={() => window.dispatchEvent(new Event('skellyspeak-check-update'))} title={tr("Check for updates")}>v{appVersion ?? '…'}</button>
+    <button type="button" className="settings-version" onClick={askForUpdates} title={tr("Check for updates")}>{running ? versionName(running) : '…'}</button>
     <SourceLink>GitHub</SourceLink>
   </p>
 
@@ -548,7 +560,7 @@ export function SettingsModal({
             {searching && visibleRows.length === 0 && (
               <p className="center-note">{t(ui, "Nothing matches “{q}”.", { q: search.trim() })}</p>
             )}
-            {stacked ? SECTIONS.map(group => <details className="settings-section" key={group.id}>
+            {stacked ? SECTIONS.map(group => <details className="settings-section" key={group.id} ref={group.id === 'updates' ? updatesFold : undefined}>
               <summary>{t(ui, group.labelKey)}</summary>
               {allRows.filter(([, row]) => row.section === group.id).map(([id, row]) => <div key={id} className="settings-entry">{row.node}</div>)}
             </details>) : renderRows.map(({ id, row, heading }) => (

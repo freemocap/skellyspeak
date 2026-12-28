@@ -6,9 +6,15 @@ import { invoke, isTauri } from '../ipc/tauri'
 import { isNewer } from '../../domain/update/semver'
 import { logInfo } from '../diagnostics/log'
 
+export type UpdateChannel = 'install' | 'download' | 'app-store' | 'development'
+
+/// The running build, and how that kind of build is brought up to date.
+export interface RunningApp { version: string; channel: UpdateChannel }
+
 interface Common {
   version: string
   currentVersion: string
+  channel: UpdateChannel
   notes: string
 }
 
@@ -30,10 +36,9 @@ export type UpdateOffer = InstallableUpdate | DownloadableUpdate
 /// Every check ends in exactly one of these; none of them is silent.
 export type UpdateCheck =
   | UpdateOffer
-  | { kind: 'current'; currentVersion: string }
-  | { kind: 'unmanaged'; currentVersion: string; reason: string }
-
-export type UpdateChannel = 'install' | 'download' | 'app-store' | 'development'
+  | { kind: 'current'; currentVersion: string; channel: UpdateChannel }
+  /// Nothing is offered to a test build, which is signed with another key, or where a store does it.
+  | { kind: 'unmanaged'; currentVersion: string; channel: 'app-store' | 'development' }
 
 async function getUpdateChannel(): Promise<UpdateChannel> {
   if (!isTauri) throw new Error('Update checks need the desktop or mobile app.')
@@ -51,23 +56,22 @@ interface LatestRelease {
   notes: string
 }
 
+/// A test build carries the number of the version before it.
+export const versionName = ({ version, channel }: RunningApp): string => `v${version}${channel === 'development' ? '-dev' : ''}`
+
+export async function runningApp(): Promise<RunningApp> {
+  const channel = await getUpdateChannel()
+  const { getVersion } = await import('@tauri-apps/api/app')
+  return { version: await getVersion(), channel }
+}
+
 /// Throws on any failure — an unreachable server is a real problem, and an app
 /// that looks current because it never managed to ask is the worst outcome.
 export async function checkForUpdate(): Promise<UpdateCheck> {
-  const channel = await getUpdateChannel()
-  const { getVersion } = await import('@tauri-apps/api/app')
-  const currentVersion = await getVersion()
-  if (channel === 'development') {
-    return {
-      kind: 'unmanaged', currentVersion,
-      reason: 'This is a development build, so it does not check for releases. A release install needs this build uninstalled first: the two are signed with different keys.',
-    }
-  }
-  if (channel === 'app-store') {
-    return { kind: 'unmanaged', currentVersion, reason: 'Updates for this device come from TestFlight or the App Store.' }
-  }
+  const { version: currentVersion, channel } = await runningApp()
+  if (channel === 'development' || channel === 'app-store') return { kind: 'unmanaged', currentVersion, channel }
   const offer = channel === 'install' ? await checkDesktop() : await checkMobile(currentVersion)
-  return offer ?? { kind: 'current', currentVersion }
+  return offer ?? { kind: 'current', currentVersion, channel }
 }
 
 async function checkDesktop(): Promise<InstallableUpdate | null> {
@@ -79,7 +83,7 @@ async function checkDesktop(): Promise<InstallableUpdate | null> {
   }
   logInfo(`[updater] desktop: ${update.currentVersion} -> ${update.version}`)
   return {
-    kind: 'install',
+    kind: 'install', channel: 'install',
     version: update.version,
     currentVersion: update.currentVersion,
     notes: update.body ?? '',
@@ -108,7 +112,7 @@ async function checkMobile(currentVersion: string): Promise<DownloadableUpdate |
   }
   logInfo(`[updater] mobile: ${currentVersion} -> ${latest.version} available`)
   return {
-    kind: 'download',
+    kind: 'download', channel: 'download',
     version: latest.version,
     currentVersion,
     notes: latest.notes,
@@ -118,12 +122,6 @@ async function checkMobile(currentVersion: string): Promise<DownloadableUpdate |
       await openUrl(latest.url)
     },
   }
-}
-
-/// The running build's version, as the platform reports it.
-export async function appVersion(): Promise<string> {
-  const { getVersion } = await import('@tauri-apps/api/app')
-  return getVersion()
 }
 
 /// Open the page with everything there is to download in the system browser.

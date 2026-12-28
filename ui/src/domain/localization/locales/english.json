@@ -580,7 +580,6 @@
   "Generating…": "Generating…",
   "German": "German",
   "Germany": "Germany",
-  "Get ": "Get ",
   "Give something": "Give something",
   "Giving something": "Giving something",
   "Go out": "Go out",
@@ -656,7 +655,6 @@
   "Inspect recording": "Inspect recording",
   "Inspect retained evidence": "Inspect retained evidence",
   "Inspect text: {text}": "Inspect text: {text}",
-  "Install & restart": "Install & restart",
   "Insufficient evidence": "Insufficient evidence",
   "Intensity": "Intensity",
   "Interesting facts": "Interesting facts",
@@ -2222,7 +2220,6 @@
   "Shared by all. New ones come at {time}.": "Shared by all. New ones come at {time}.",
   "Measured from the sound": "Measured from the sound",
   "No data": "No data",
-  " is out. You have ": " is out. You have ",
   " from the repo root. The interface needs the Rust core.": " from the repo root. The interface needs the Rust core.",
   "This is the desktop interface. Run": "This is the desktop interface. Run",
   "E.g. a retired fisherman": "E.g. a retired fisherman",
@@ -2777,5 +2774,11 @@
   "Belarus": "Belarus",
   "Braslaw Lakes": "Braslaw Lakes",
   "Belarusian": "Belarusian",
-  "Zagorje Hills": "Zagorje Hills"
+  "Zagorje Hills": "Zagorje Hills",
+  "Version {version} is available": "Version {version} is available",
+  "Update now": "Update now",
+  "{version} is the newest version": "{version} is the newest version",
+  "A test build takes no updates": "A test build takes no updates",
+  "Updates come from the App Store": "Updates come from the App Store",
+  "Intro": "Intro"
 }

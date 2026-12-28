@@ -74,7 +74,8 @@ const LOOK = `(() => {
   for (const walk = document.createTreeWalker(on, NodeFilter.SHOW_TEXT); walk.nextNode();) {
     const { data, parentElement: e } = walk.currentNode
     if (!data.trim() || !seen(e) || e.closest('[aria-hidden=true], .sr-only, option')) continue
-    words += (data.match(/[\\p{L}\\p{N}]+/gu) ?? []).length
+    // The number of a version and the time of day are one thing to read, whatever stands between their figures.
+    words += (data.match(/[\\p{L}\\p{N}]+(?:[.:]\\p{N}+)*(?:-\\p{L}+)?/gu) ?? []).length
     for (const { 0: word, index } of data.matchAll(/[\\p{L}\\p{M}\\p{N}]{2,}/gu)) {
       // Where there are no spaces between words, a line may end anywhere.
       if (/[\\p{Ideographic}\\p{Script=Hiragana}\\p{Script=Katakana}]/u.test(word)) continue

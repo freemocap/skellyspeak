@@ -30,6 +30,7 @@
 /* Whose work it is, on the plain sky. */
 .opening-foot .gift { justify-content: center; color: var(--world-on-scene); text-shadow: 0 var(--space-hairline) var(--space-1) var(--world-space); }
 .opening-foot .gift .md-term { color: var(--world-gold-lit); }
+.opening-foot .gift .version-mark { color: inherit; opacity: 0.75; }
 
 /* Over the map, for whoever is back: the name under the bar of the map, and the way to where they were under the globe. */
 .overland-name { inset: calc(var(--control-height) + 2 * var(--space-9)) 0 auto; z-index: var(--z-raised); height: auto; padding: 0; pointer-events: none; animation: panel-rise var(--dur-slow) var(--ease-out); }

@@ -580,7 +580,6 @@
   "Generating…": "Gerando…",
   "German": "Alemão",
   "Germany": "Alemanha",
-  "Get ": "Obter ",
   "Give something": "Dar um presente",
   "Giving something": "Dar algo",
   "Go out": "Sair",
@@ -656,7 +655,6 @@
   "Inspect recording": "Inspecionar gravação",
   "Inspect retained evidence": "Inspecionar evidências mantidas",
   "Inspect text: {text}": "Examinar texto: {text}",
-  "Install & restart": "Instalar e reiniciar",
   "Insufficient evidence": "Evidência insuficiente",
   "Intensity": "Intensidade",
   "Interesting facts": "Fatos interessantes",
@@ -2222,7 +2220,6 @@
   "Shared by all. New ones come at {time}.": "São compartilhados. Novos chegam às {time}.",
   "Measured from the sound": "Medido pelo som",
   "No data": "Sem dados",
-  " is out. You have ": " já saiu. Você tem a ",
   " from the repo root. The interface needs the Rust core.": " na raiz do repositório. A interface precisa do núcleo em Rust.",
   "This is the desktop interface. Run": "Esta é a interface de desktop. Execute",
   "E.g. a retired fisherman": "Ex.: um pescador aposentado",
@@ -2777,5 +2774,11 @@
   "Belarus": "Bielorrússia",
   "Braslaw Lakes": "Lagos de Braslaw",
   "Belarusian": "Língua bielorrussa",
-  "Zagorje Hills": "Colinas de Zagorje"
+  "Zagorje Hills": "Colinas de Zagorje",
+  "Version {version} is available": "Versão {version} disponível",
+  "Update now": "Atualizar agora",
+  "{version} is the newest version": "{version} é a versão mais recente",
+  "A test build takes no updates": "Uma versão de teste não recebe atualizações",
+  "Updates come from the App Store": "As atualizações vêm da App Store",
+  "Intro": "Intro"
 }
