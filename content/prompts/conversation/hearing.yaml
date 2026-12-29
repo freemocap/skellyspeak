@@ -23,7 +23,7 @@ setting: >-
 where:
   inside: 'inside {place}'
   outside: 'in front of {place}'
-  thorns: 'in front of {place}, with thorns between the two of them that nothing fits through'
+  thorns: 'in front of {place}, with Babel brambles between the two of them that nothing fits through'
 # Stands where the villager has not said anything yet, and where the learner has nothing with them.
 nothing: nothing
 leaving:

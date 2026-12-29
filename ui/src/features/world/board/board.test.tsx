@@ -11,6 +11,7 @@ import type { ReadingResult } from '../../../generated/contracts'
 import { loadLanguages } from '../../../platform/ipc/tauri'
 import { useBoardStore, type BoardSnapshot, type MediateBoardThreadResult } from '../../../state/world/board'
 import { BoardScreen } from './BoardScreen'
+import type { Net } from './net'
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 
@@ -38,6 +39,7 @@ const BOARD_KEYS = [
   'Help {name}',
   'In brambles',
   'Mark read',
+  'Message board',
   'New',
   'Posts here',
   'Scope',
@@ -52,7 +54,7 @@ const BOARD_KEYS = [
   '{count}d ago',
   '{count}h ago',
   '{count}m ago',
-  '{hops} hops · {km} km',
+  '{count} towns away · {km} km',
   'Exchange',
   'Feeder',
   'Filter by language',
@@ -66,7 +68,6 @@ const BOARD_KEYS = [
   'Hire',
   'Hired',
   'Lay cable',
-  'Locked',
   'Mail',
   'Moderator',
   'Needs Rank {rank}',
@@ -102,7 +103,6 @@ const BOARD_KEYS = [
   'Undersea cables',
   'Unlinked',
   'Upgrade',
-  'Upgrade heartbeat',
   'Upgrade to moderator',
   'via {language}',
   'Where to look',
@@ -113,7 +113,7 @@ const BOARD_KEYS = [
   '{count} hubs',
   '{count} links',
   '{fee} coins/msg',
-  '{hops} hops',
+  '{count} towns away',
   '{km} km',
 ] as const
 
@@ -125,6 +125,75 @@ beforeAll(() => {
     }
   }
 })
+
+/** Two hubs far apart. The first is a little short of Puebla. */
+const sampleNetwork: Net = {
+  heartbeatLevel: 1,
+  heartbeatUpgradeCost: 90,
+  activeVillageId: 'oaxaca-valley',
+  componentCount: 2,
+  nodes: [
+    {
+      villageId: 'oaxaca-valley',
+      placeId: 'oaxaca-valley',
+      name: 'Oaxaca',
+      lat: 17.07,
+      lon: -96.72,
+      languageId: 'spanish',
+      varietyId: 'spanish-mexico',
+      peopleK: 300,
+      rank: 1,
+      upgradeCost: 60,
+      feederCount: 1,
+      synergyPct: 8,
+      radiusKm: 150,
+      maxLinkKm: 420,
+      clusterId: 'cluster-1',
+      hops: 0,
+      reachKm: 180,
+      next: { rank: 2, maxLinkKm: 651, reachKm: 243, links: ['Puebla'], uncovers: 4 },
+    },
+    {
+      villageId: 'cedar-hills',
+      placeId: 'cedar-hills',
+      name: 'Byblos',
+      lat: 34.12,
+      lon: 35.65,
+      languageId: 'arabic',
+      varietyId: 'arabic-levantine',
+      peopleK: 40,
+      rank: 1,
+      upgradeCost: 60,
+      feederCount: 0,
+      synergyPct: 0,
+      radiusKm: 90,
+      maxLinkKm: 250,
+      clusterId: 'cluster-2',
+      hops: null,
+      reachKm: 180,
+      next: { rank: 2, maxLinkKm: 388, reachKm: 243, links: [], uncovers: 0 },
+    },
+  ],
+  edges: [],
+  clusters: [
+    { id: 'cluster-1', label: 'Oaxaca', villageIds: ['oaxaca-valley'], languages: ['spanish'], hasBorder: false },
+    { id: 'cluster-2', label: 'Byblos', villageIds: ['cedar-hills'], languages: ['arabic'], hasBorder: false },
+  ],
+  cableOffers: [
+    {
+      villageA: 'oaxaca-valley',
+      villageAName: 'Oaxaca',
+      villageB: 'cedar-hills',
+      villageBName: 'Byblos',
+      cableKind: 'ocean',
+      distanceKm: 12000,
+      costCoins: 450,
+      requiredRank: 3,
+      eligible: false,
+    },
+  ],
+  nearestMiss: [{ villageId: 'oaxaca-valley', otherId: 'city-puebla', otherName: 'Puebla', shortKm: 40, rankThatReaches: 2 }],
+}
 
 function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
   return {
@@ -359,68 +428,7 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
       { langA: 'spanish', langB: 'arabic', exampleCity: 'Tangier', lat: 35.76, lon: -5.8, cafeHint: false },
       { langA: 'arabic', langB: 'english', exampleCity: null, lat: null, lon: null, cafeHint: true },
     ],
-    network: {
-      heartbeatLevel: 1,
-      heartbeatUpgradeCost: 90,
-      activeVillageId: 'oaxaca-valley',
-      componentCount: 2,
-      nodes: [
-        {
-          villageId: 'oaxaca-valley',
-          placeId: 'oaxaca-valley',
-          name: 'Oaxaca',
-          lat: 17.07,
-          lon: -96.72,
-          languageId: 'spanish',
-          varietyId: 'spanish-mexico',
-          peopleK: 300,
-          rank: 1,
-          upgradeCost: 60,
-          feederCount: 1,
-          synergyPct: 8,
-          radiusKm: 150,
-          maxLinkKm: 420,
-          clusterId: 'cluster-1',
-          hops: 0,
-        },
-        {
-          villageId: 'cedar-hills',
-          placeId: 'cedar-hills',
-          name: 'Byblos',
-          lat: 34.12,
-          lon: 35.65,
-          languageId: 'arabic',
-          varietyId: 'arabic-levantine',
-          peopleK: 40,
-          rank: 1,
-          upgradeCost: 60,
-          feederCount: 0,
-          synergyPct: 0,
-          radiusKm: 90,
-          maxLinkKm: 250,
-          clusterId: 'cluster-2',
-          hops: null,
-        },
-      ],
-      edges: [],
-      clusters: [
-        { id: 'cluster-1', label: 'Oaxaca', villageIds: ['oaxaca-valley'], languages: ['spanish'], hasBorder: false },
-        { id: 'cluster-2', label: 'Byblos', villageIds: ['cedar-hills'], languages: ['arabic'], hasBorder: false },
-      ],
-      cableOffers: [
-        {
-          villageA: 'oaxaca-valley',
-          villageAName: 'Oaxaca',
-          villageB: 'cedar-hills',
-          villageBName: 'Byblos',
-          cableKind: 'ocean',
-          distanceKm: 12000,
-          costCoins: 450,
-          requiredRank: 3,
-          eligible: false,
-        },
-      ],
-    },
+    network: structuredClone(sampleNetwork),
     ...overrides,
   }
 }
@@ -847,7 +855,7 @@ it('collapses secondary header actions into the More menu on narrow phone widths
   try {
     const dialog = await openBoard()
     const header = dialog.querySelector('header.board-head.one-row')
-    expect(header).not.toBeNull()
+    expect(within(header as HTMLElement).getByRole('heading')).toHaveTextContent(/^Message board$/)
     expect(within(dialog).queryByRole('button', { name: 'Translators' })).toBeNull()
     fireEvent.click(within(dialog).getByRole('button', { name: 'More' }))
     const menu = within(dialog).getByRole('menu')
@@ -903,7 +911,8 @@ it('supports Skelly direct replies inside a thread and SkellyNet hub/heartbeat u
         coins: base.coins - 60,
         network: {
           ...base.network,
-          nodes: base.network.nodes.map(n => n.villageId === 'oaxaca-valley' ? { ...n, rank: 2, upgradeCost: 140 } : n),
+          nodes: base.network.nodes.map(n => n.villageId === 'oaxaca-valley' ? { ...n, rank: 2, upgradeCost: 140, maxLinkKm: 651, reachKm: 243, next: { rank: 3, maxLinkKm: 924, reachKm: 315, links: [], uncovers: 2 } } : n),
+          nearestMiss: [],
         },
       }
     }
@@ -941,12 +950,19 @@ it('supports Skelly direct replies inside a thread and SkellyNet hub/heartbeat u
   fireEvent.click(within(dialog).getByRole('button', { name: 'SkellyNet' }))
   const hubs = within(dialog).getByRole('region', { name: 'SkellyNet hubs' })
   expect(hubs).toHaveTextContent('+8%')
-  fireEvent.click(within(hubs).getAllByRole('button', { name: /Upgrade/ })[0])
+  // What a rank brings stands there before its price.
+  expect(hubs).toHaveTextContent('40 km short of PueblaLinks reach 651 km: PueblaFrees 63 km more land, 4 new placesRank 260')
+  fireEvent.click(within(hubs).getByRole('button', { name: /^Rank 2/ }))
   await waitFor(() => expect(native.asked('upgrade_skellynet_node')).toEqual([{
     sessionId: 'board-session-1',
     input: { villageId: 'oaxaca-valley' },
   }]))
-  fireEvent.click(within(dialog).getByRole('button', { name: /Upgrade heartbeat/ }))
+  // Then it is about the one after that.
+  await waitFor(() => expect(hubs).toHaveTextContent('Links reach 924 kmFrees 72 km more land, 2 new placesRank 3140'))
+  expect(hubs).not.toHaveTextContent('short of')
+  const heartbeat = within(dialog).getByRole('region', { name: 'Heartbeat' })
+  expect(heartbeat).toHaveTextContent('Neighbors write one more reply a day')
+  fireEvent.click(within(heartbeat).getByRole('button', { name: /^Heartbeat 2/ }))
   await waitFor(() => expect(native.asked('upgrade_skellynet_heartbeat')).toEqual([{
     sessionId: 'board-session-1',
   }]))
@@ -1110,4 +1126,21 @@ it('toggles Translate all on and off across headlines, posts, and replies', asyn
   expect(btn).toHaveAttribute('aria-pressed', 'false')
   await waitFor(() => expect(within(dialog).queryByText('EN:¿Pan dulce o tamales en la plaza?')).not.toBeInTheDocument())
   await waitFor(() => expect(within(dialog).queryByText('EN:Hoy hay pan dulce en la plaza.')).not.toBeInTheDocument())
+})
+
+it('says how many coins are missing, and what has to come before a cable', async () => {
+  const dialog = await openBoard(sampleSnapshot({ coins: 25 }))
+  fireEvent.click(within(dialog).getByRole('button', { name: 'SkellyNet' }))
+  const hubs = within(dialog).getByRole('region', { name: 'SkellyNet hubs' })
+  expect(within(hubs).getByRole('button', { name: /^Rank 2/ })).toBeDisabled()
+  expect(hubs).toHaveTextContent('35 more coins')
+  // One rank is too few for a cable, however many coins there are.
+  const cables = within(dialog).getByRole('region', { name: 'Undersea cables' })
+  expect(cables).toHaveTextContent('Oaxaca12,000 kmByblosNews travels between themLay cable450Needs Rank 3')
+  expect(within(cables).getByRole('button', { name: /^Lay cable/ })).toBeDisabled()
+
+  // The other hub has no town in reach of its next rank, and nothing to free there.
+  fireEvent.click(within(dialog).getByRole('tab', { name: /Byblos/ }))
+  expect(hubs).toHaveTextContent('Links reach 388 kmFrees 63 km more land')
+  expect(hubs).not.toHaveTextContent('new places')
 })

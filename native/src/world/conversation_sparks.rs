@@ -5,6 +5,10 @@
 //! can converse (`Beginner` through `Fluent`), ordinary visits and bramble rescues use real local
 //! identity (`known_for`, `areas.yaml`, `place-dossiers.yaml`), SkellyNet board gossip, and a
 //! 16-angle adult spark pool instead of repeating the same 3 fruit/bus/car checklist scripts.
+//!
+//! No two people of a village begin with the same angle, and nobody comes back to one before they have been through all
+//! the others.
+use super::details::Teller;
 use super::here::Here;
 use crate::conversations::visit_prompt::OrganicVisit;
 
@@ -46,18 +50,14 @@ const SPARKS: &[&str] = &[
     "Comment candidly on how strange it feels having the town half-tangled in vines yet finally seeing new travelers show up again, and ask what made the visitor wander into this particular corner of the map.",
 ];
 
-fn fnv1a(seed: u32, parts: &[&str]) -> usize {
-    let mut hash: u64 = 0xcbf29ce484222325 ^ u64::from(seed);
-    for part in parts {
-        for &b in part.as_bytes() {
-            hash ^= u64::from(b);
-            hash = hash.wrapping_mul(0x100000001b3);
-        }
-        hash ^= 0xff;
-        hash = hash.wrapping_mul(0x100000001b3);
-    }
-    (hash as usize) ^ ((hash >> 32) as usize)
-}
+/// The angles that need something the place is known for.
+const LOCAL: [usize; 3] = [0, 1, 13];
+/// The one for news from the message board.
+const NEWS: usize = 3;
+/// So many people live in a village, and each of them takes the next angle. So the second time around in a village nobody
+/// begins with what one of them has begun with before, and neither does anybody in the next one. Seven shares nothing with
+/// 16, or with the 13 that are left where a place is known for nothing, so every angle has its turn before one comes back.
+const PEOPLE: usize = 7;
 
 fn has_board_news(facts: &[String]) -> bool {
     facts
@@ -73,32 +73,42 @@ fn has_local_anchor(facts: &[String]) -> bool {
     })
 }
 
-/// Builds the place-grounded organic visit instructions for `Beginner`..`Fluent` conversations.
+/// Which angle somebody opens a visit with.
+fn angle(here: &Here, teller: Teller, facts: &[String]) -> usize {
+    let anchored = has_local_anchor(facts);
+    let angles = (0..SPARKS.len()).filter(|one| anchored || !LOCAL.contains(one));
+    let angles: Vec<usize> = angles.collect();
+    let round = here.round + teller.visits;
+    let at = |nth: usize| angles[(round * PEOPLE + nth) % angles.len()];
+    // What is new on the board is told by one of them at a time: whoever has that angle anyway, or whose turn it is.
+    let has_it = here.people.iter().any(|nth| at(*nth) == NEWS);
+    let turn = here
+        .people
+        .iter()
+        .cycle()
+        .nth(round % here.people.len().max(1));
+    if has_board_news(facts) && !has_it && turn == Some(&teller.nth) {
+        NEWS
+    } else {
+        at(teller.nth)
+    }
+}
+
+/// Builds the place-grounded organic visit instructions for `Beginner`..`Fluent` conversations. Whoever has `asked`
+/// something with their last message tells something with the next one.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn build(
     here: &Here,
     village_name: &str,
-    villager_id: &str,
     occupation: &str,
     stuck: bool,
-    earlier_visits: u32,
+    teller: Teller,
     facts: &[String],
+    asked: bool,
     mechanical_opening: bool,
     mechanical_reply: bool,
 ) -> OrganicVisit {
-    let visit_salt = earlier_visits.to_string();
-    let base_idx = fnv1a(here.seed, &[&here.region, villager_id, &visit_salt]) % SPARKS.len();
-
-    // When live SkellyNet board news is present, let it surface roughly 1 in 3 visits so the
-    // message board visibly echoes into village talk without monopolizing every encounter.
-    let spark_idx = if has_board_news(facts) && base_idx.is_multiple_of(3) {
-        3
-    } else if !has_local_anchor(facts) && matches!(base_idx, 0 | 1 | 13) {
-        (base_idx + 2) % SPARKS.len()
-    } else {
-        base_idx
-    };
-    let spark = SPARKS[spark_idx];
+    let spark = SPARKS[angle(here, teller, facts)];
 
     let place_label = if matches!(village_name, "Village" | "Sight" | "Wilderness" | "") {
         "this village"
@@ -137,14 +147,22 @@ pub(super) fn build(
         ""
     };
 
-    let followup_directive = format!(
-        "After answering what the learner just said, keep a real, natural conversation going on THIS thread:\n> React genuinely to what they said—answer their question directly, laugh or banter if they joke or tease (including skeleton jokes), engage with their opinion, or immediately drop any topic they say they dislike. Add one concrete thought, candid opinion, or local detail about {place_label}, your work, or the SkellyNet board that connects directly to what was just said.{stuck_progress_note} End with at most one natural follow-up question that grows directly out of this thread. Never jump abruptly to an unrelated textbook question ('do you like fruit?', 'do you see the street?', 'do you see the bus?', 'do you have a car?', or 'red or green?')."
-    );
+    let react = "After answering what the learner just said, keep a real, natural conversation going on THIS thread:\n> React genuinely to what they said—answer their question directly, laugh or banter if they joke or tease (including skeleton jokes), engage with their opinion, or immediately drop any topic they say they dislike.";
+    let followup_directive = if asked {
+        format!(
+            "{react}{stuck_progress_note} Then tell them one concrete thing of your own about {place_label}, your work, or the SkellyNet board that belongs to this thread and that a guest would want to react to or ask about: what happened, what you think of it, or what you are about to do here."
+        )
+    } else {
+        format!(
+            "{react} Add one concrete thought, candid opinion, or local detail about {place_label}, your work, or the SkellyNet board that connects directly to what was just said.{stuck_progress_note} End with at most one natural follow-up question that grows directly out of this thread. Never jump abruptly to an unrelated textbook question ('do you like fruit?', 'do you see the street?', 'do you see the bus?', 'do you have a car?', or 'red or green?')."
+        )
+    };
 
     OrganicVisit {
         situation,
         opening_hook,
         followup_directive,
+        asks_nothing: asked,
         mechanical_opening,
         mechanical_reply,
     }
@@ -153,52 +171,158 @@ pub(super) fn build(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeSet;
 
-    #[test]
-    fn adjacent_towns_and_villagers_get_varied_non_repetitive_sparks() {
-        let mut openings = std::collections::BTreeSet::new();
-        for (idx, region) in [
+    /// One after the other, the way somebody comes to them.
+    fn towns() -> impl Iterator<Item = Here> {
+        let regions = [
             "city-campeche",
             "city-tuxtla",
             "city-tenosique",
             "city-buenos-aires",
             "city-dolores",
             "oaxaca-valley",
-        ]
-        .iter()
-        .enumerate()
-        {
-            let here = Here {
-                region: (*region).to_owned(),
-                seed: 100 + idx as u32 * 37,
-                ..Here::default()
-            };
-            let facts = vec![format!(
-                "{region} is known for local music and stone plazas."
-            )];
-            let visit = build(
-                &here,
-                region,
-                "greeter-neighbor",
-                "notice-board keeper",
-                true,
-                0,
-                &facts,
-                false,
-                false,
-            );
+        ];
+        regions.into_iter().enumerate().map(|(nth, region)| Here {
+            region: region.to_owned(),
+            round: 812 + nth,
+            people: (0..PEOPLE).collect(),
+            ..Here::default()
+        })
+    }
+
+    fn known_for(here: &Here) -> Vec<String> {
+        vec![format!(
+            "{} is known for local music and stone plazas.",
+            here.region
+        )]
+    }
+
+    fn news() -> Vec<String> {
+        vec!["Somebody has written on the SkellyNet board.".to_owned()]
+    }
+
+    /// What they open with, all of them at the same visit.
+    fn opened(here: &Here, visits: usize, facts: &[String]) -> Vec<usize> {
+        let teller = |nth| Teller {
+            nth,
+            visits,
+            ..Teller::default()
+        };
+        (0..PEOPLE)
+            .map(|nth| angle(here, teller(nth), facts))
+            .collect()
+    }
+
+    fn told(here: &Here, facts: &[String], asked: bool) -> OrganicVisit {
+        let (name, keeper) = (here.region.as_str(), "notice-board keeper");
+        let teller = Teller::default();
+        build(here, name, keeper, true, teller, facts, asked, false, false)
+    }
+
+    #[test]
+    fn adjacent_towns_and_villagers_get_varied_non_repetitive_sparks() {
+        let mut openings = BTreeSet::new();
+        for here in towns() {
+            let visit = told(&here, &known_for(&here), false);
             assert!(!visit.situation.contains("market day"));
             assert!(
                 !visit
                     .opening_hook
                     .contains("waiting for the bus for a very long time")
             );
-            openings.insert(visit.opening_hook);
+            openings.insert(visit.opening_hook.replace(&here.region, "the town"));
         }
-        assert!(
-            openings.len() >= 5,
-            "expected varied openings across 6 towns, got only {}",
-            openings.len()
-        );
+        assert_eq!(openings.len(), 6);
+        // Nobody in a town begins like somebody in the one before.
+        let first: Vec<Vec<usize>> = towns()
+            .map(|here| opened(&here, 0, &known_for(&here)))
+            .collect();
+        for two in first.windows(2) {
+            assert!(!two[1].iter().any(|one| two[0].contains(one)), "{two:?}");
+        }
+    }
+
+    /// Two people in one town both talked about the cacao, because what they had to begin with was the same.
+    #[test]
+    fn neighbors_differ_and_nothing_comes_back_before_everything_was_told() {
+        for here in towns() {
+            for (facts, all) in [
+                (known_for(&here), SPARKS.len()),
+                (vec![], SPARKS.len() - LOCAL.len()),
+            ] {
+                let round = |visits| opened(&here, visits, &facts);
+                for visits in 0..2 * all {
+                    let different: BTreeSet<usize> = round(visits).into_iter().collect();
+                    assert_eq!(different.len(), PEOPLE, "{} {visits}", here.region);
+                }
+                for nth in 0..PEOPLE {
+                    let own: BTreeSet<usize> = (0..all).map(|visits| round(visits)[nth]).collect();
+                    assert_eq!(own.len(), all, "{} {nth}", here.region);
+                }
+                // Whoever comes around a second time hears nothing that a neighbor has begun with, as far as there is enough.
+                let before: BTreeSet<usize> = round(0).into_iter().collect();
+                let again = round(1).into_iter().filter(|one| before.contains(one));
+                assert_eq!(again.count(), (2 * PEOPLE).saturating_sub(all));
+            }
+        }
+    }
+
+    #[test]
+    fn a_place_known_for_nothing_has_nobody_who_brings_that_up() {
+        for here in towns() {
+            for visits in 0..SPARKS.len() {
+                let opened = opened(&here, visits, &[]);
+                assert!(!opened.iter().any(|one| LOCAL.contains(one)), "{opened:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn news_from_the_board_is_told_by_one_neighbor_at_a_time() {
+        for here in towns() {
+            let mut tellers = BTreeSet::new();
+            for visits in 0..PEOPLE {
+                let opened = opened(&here, visits, &news());
+                let telling = opened.iter().enumerate().filter(|(_, one)| **one == NEWS);
+                let telling: Vec<usize> = telling.map(|(nth, _)| nth).collect();
+                assert_eq!(telling.len(), 1, "{} {visits}: {opened:?}", here.region);
+                let different: BTreeSet<&usize> = opened.iter().collect();
+                assert_eq!(different.len(), PEOPLE);
+                tellers.extend(telling);
+            }
+            // It is not always the same one.
+            assert!(tellers.len() > 3, "{}: {tellers:?}", here.region);
+            // Not everybody lives there from the first day on.
+            let early = Here {
+                people: vec![2, 1, 0],
+                ..here
+            };
+            for visits in 0..PEOPLE {
+                let opened = opened(&early, visits, &news());
+                let telling = opened[..3].iter().filter(|one| **one == NEWS);
+                assert_eq!(telling.count(), 1, "{visits}: {opened:?}");
+            }
+        }
+    }
+
+    /// 30 messages out of 30 ended in a question, because “at most one” is read as “one”.
+    #[test]
+    fn whoever_has_asked_something_tells_something_and_does_not_hear_of_questions() {
+        let here = towns().next().unwrap();
+        let [asks, tells] = [false, true].map(|asked| told(&here, &known_for(&here), asked));
+        assert!(!asks.asks_nothing && tells.asks_nothing);
+        // What they do with whatever was said is the same.
+        let react = "React genuinely to what they said";
+        for visit in [&asks, &tells] {
+            assert!(visit.followup_directive.contains(react));
+            assert!(visit.followup_directive.contains(&here.region));
+        }
+        assert!(asks.followup_directive.contains("follow-up question"));
+        assert!(!tells.followup_directive.contains("follow-up question"));
+        // Nothing that could be repeated.
+        assert!(!tells.followup_directive.contains(['?', '\'', '“']));
+        // Whoever speaks first asks, whatever was said the last time.
+        assert_eq!(asks.opening_hook, tells.opening_hook);
     }
 }

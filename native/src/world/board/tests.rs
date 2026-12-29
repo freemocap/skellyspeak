@@ -4,6 +4,8 @@ use crate::world::{CreateVillageInput, thorns, villagers};
 use rusqlite::params;
 use tempfile::TempDir;
 
+mod writers;
+
 fn board_world() -> (TempDir, Store) {
     let dir = tempfile::tempdir().unwrap();
     let workspace = Store::open(&dir.path().join("board.sqlite3")).unwrap();

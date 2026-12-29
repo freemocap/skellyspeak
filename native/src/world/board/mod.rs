@@ -5,17 +5,19 @@
 //! reply barrier, bilingual translator/moderator recruitment, and the compact world news ledger.
 pub mod ai;
 pub mod cadence;
+mod gains;
 pub mod ledger;
 pub mod living;
 pub mod network;
 pub mod storyteller;
+mod towns;
 pub mod translators;
 pub mod upgrades;
 
 #[cfg(test)]
 mod tests;
 
-use super::{earnings, store};
+use super::{earnings, overland, store};
 use crate::application::Application;
 use crate::configuration::Registry;
 use crate::model::{AppError, ErrorCode, Result};
@@ -341,7 +343,7 @@ pub fn read_board_snapshot(
         })
         .collect();
 
-    let net = network::compute_network(db, &learner, config)?;
+    let net = network::for_screen(db, &learner, config)?;
     if !unlocked {
         return Ok(BoardSnapshot {
             session_id: session_id.to_owned(),
@@ -487,7 +489,13 @@ pub fn prepare_board_wave(
         ledger::top_news_for_board(db, &learner, 4)?
             .into_iter()
             .unzip();
-    let auto_mediations = translators::select_auto_mediations(db, &learner, tier, &active_threads)?;
+    let auto_mediations = translators::select_auto_mediations(
+        db,
+        &learner,
+        tier,
+        net.heartbeat_level,
+        &active_threads,
+    )?;
     let story = storyteller::plan_wave(
         &net,
         &authors,
@@ -1231,7 +1239,7 @@ pub fn read_skellynet_snapshot(
     config: &Registry,
 ) -> Result<network::SkellyNetSnapshot> {
     let learner = store::learner_id(db)?;
-    network::compute_network(db, &learner, config)
+    network::for_screen(db, &learner, config)
 }
 
 pub fn upgrade_skellynet_node(
@@ -1243,6 +1251,8 @@ pub fn upgrade_skellynet_node(
     let learner = store::learner_id(db)?;
     earnings::settle(db, &learner, config)?;
     upgrades::upgrade_node(db, &learner, config, &input.village_id)?;
+    // The town holds more land now. What lies in there comes into sight just as when a town is freed.
+    overland::settle(db, &learner, config)?;
     read_board_snapshot(db, session_id, config)
 }
 

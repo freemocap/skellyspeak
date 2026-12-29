@@ -4,15 +4,14 @@ import { StrictMode } from 'react'
 import userEvent from '@testing-library/user-event'
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Command, ConversationSnapshot, Receipt, Snapshot, TranscriptionInspectionResult } from '../../generated/contracts'
+import type { Command, ConversationSnapshot, Receipt, Snapshot, UnderstoodTake } from '../../generated/contracts'
 import type { Settings } from '../../types'
 import { createSpectrumFeed, type SpectrumFeed } from '../../domain/audio/spectrum-feed'
-import spectra from '../../../tools/spectrogram-fixture.json'
 
 vi.mock('../../platform/audio/microphones', () => ({ listMicrophones: vi.fn().mockResolvedValue({ source: 'native', devices: [{ id: 'built-in', label: 'Built-in microphone', isDefault: true, channels: 1, sampleRate: 48_000, unavailable: null }] }) }))
 
 const ipc = vi.hoisted(() => ({ invoke: vi.fn(), fault: vi.fn() }))
-const microphone = vi.hoisted(() => ({ transcribe: (_text: string) => {}, recording: false, transcribing: false, spectrum: null as SpectrumFeed | null, lastTranscription: null as TranscriptionInspectionResult | null,
+const microphone = vi.hoisted(() => ({ transcribe: (_text: string) => {}, recording: false, transcribing: false, spectrum: null as SpectrumFeed | null, lastTake: null as UnderstoodTake | null,
   pendingRecordings: [] as { recordingId: string; state: 'processing' | 'completed' | 'failed'; failure: unknown }[], retry: vi.fn() }))
 const chrome = vi.hoisted(() => ({ getSettings: vi.fn(), saveSettings: vi.fn() }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke: ipc.invoke }))
@@ -26,7 +25,7 @@ vi.mock('../../platform/ipc/tauri', () => ({
   languageFor: (code: string) => ({ ...(code === 'english' ? { code: 'english', name: 'English', endonym: 'English' } : { code: 'spanish', name: 'Spanish', endonym: 'Español' }), support: { level: 'full', hears: 'well', misheard: 3, speaks: true, writes: true } }),
 }))
 vi.mock('../../platform/audio/reward-sounds', () => ({ configureRewardSounds: vi.fn(), stopRewardSounds: vi.fn() }))
-vi.mock('../../platform/audio/useMicRecorder', () => ({ useMicRecorder: ({ onTranscribe }: { onTranscribe: (text: string, recordingId: string) => void }) => { microphone.transcribe = text => onTranscribe(text, microphone.lastTranscription?.inspection.recordingId ?? 'recording'); return { lastTranscription: microphone.lastTranscription, silentTake: null, recording: microphone.recording, transcribing: microphone.transcribing, waveSource: null, spectrum: microphone.spectrum, pendingRecordings: microphone.pendingRecordings, retry: microphone.retry, toggleMic: vi.fn(), cancel: vi.fn() } } }))
+vi.mock('../../platform/audio/useMicRecorder', () => ({ useMicRecorder: ({ onTranscribe }: { onTranscribe: (text: string, recordingId: string) => void }) => { microphone.transcribe = text => onTranscribe(text, microphone.lastTake?.recordingId ?? 'recording'); return { lastTake: microphone.lastTake, silentTake: null, recording: microphone.recording, transcribing: microphone.transcribing, waveSource: null, spectrum: microphone.spectrum, pendingRecordings: microphone.pendingRecordings, retry: microphone.retry, toggleMic: vi.fn(), cancel: vi.fn() } } }))
 vi.mock('./coaching/CoachAnalysisPanel', () => ({ CoachAnalysisPanel: ({ coachingContent, tab }: { coachingContent: React.ReactNode; tab: string }) => tab === 'coaching' ? coachingContent : null }))
 vi.mock('./progress/RewardPresentation', () => ({ RewardPresentationProvider: ({ children }: { children: React.ReactNode }) => children }))
 vi.mock('./progress/XpChip', () => ({ XpChip: () => null }))
@@ -122,7 +121,7 @@ beforeEach(async () => {
   HTMLDialogElement.prototype.showModal = function () { this.open = true }
   HTMLDialogElement.prototype.close = function () { this.open = false }
   vi.clearAllMocks()
-  microphone.lastTranscription = null
+  microphone.lastTake = null
   microphone.pendingRecordings = []
   useSessionStore.setState({ ...useSessionStore.getInitialState(), connection: snapshot().connection })
   localStorage.clear()
@@ -816,8 +815,7 @@ it('binds recorded audio to the accepted turn even when a later message repeats 
   render(page())
   await waitFor(() => expect(watches).toHaveLength(1))
   await act(async () => watches[0].resolve(snapshot('a', 1, 'Earlier')))
-  microphone.lastTranscription = { text: 'Hola', audioBase64: '', diagnostics: null,
-    inspection: { ...spectra[0], recordingId: 'recording', owner: { kind: 'conversation', id: 'a' } } } as TranscriptionInspectionResult
+  microphone.lastTake = { recordingId: 'recording', owner: { kind: 'conversation', id: 'a' }, text: 'Hola' }
   act(() => microphone.transcribe('Hola'))
   await waitFor(() => expect(commands().some(command => command.action.kind === 'sendMessage')).toBe(true))
   const next = snapshot('a', 2, 'Hola')

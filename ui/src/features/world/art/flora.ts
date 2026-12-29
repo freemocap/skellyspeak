@@ -7,14 +7,15 @@ import { at, line, outline, put, shade, sprite, stamp, type Sprite } from './pix
  * a fixed picture, so a village never shows the same tree twice in a row. */
 export type PlantKind = WorldPlant | 'flowers' | 'reeds'
 
-interface Lobe { x: number; y: number; r: number; z: number }
+/** One ball of a mass of leaves. */
+export interface Lobe { x: number; y: number; r: number; z: number }
 
 /** Light comes from the upper left everywhere in the world. */
 const LIGHT = { x: -0.52, y: -0.7, z: 0.49 }
 
 /** Paint a mass of leaves as overlapping lit balls, with a clumped texture and a
  * dark seam where one ball passes behind another. */
-function foliage(target: Sprite, lobes: readonly Lobe[], ramp: Ramp, seed: number, floor: number): void {
+export function foliage(target: Sprite, lobes: readonly Lobe[], ramp: Ramp, seed: number, floor: number): void {
   for (let y = 0; y < target.height; y += 1) {
     for (let x = 0; x < target.width; x += 1) {
       let best = -Infinity
@@ -40,7 +41,7 @@ function foliage(target: Sprite, lobes: readonly Lobe[], ramp: Ramp, seed: numbe
   }
 }
 
-function trunk(target: Sprite, cx: number, top: number, bottom: number, width: number, bark: Ramp): void {
+export function trunk(target: Sprite, cx: number, top: number, bottom: number, width: number, bark: Ramp): void {
   for (let y = top; y <= bottom; y += 1) {
     const flare = y > bottom - 3 ? y - (bottom - 3) : 0
     const half = width / 2 + flare * 0.7

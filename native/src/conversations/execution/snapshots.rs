@@ -282,10 +282,10 @@ impl Store {
                 Some(conversation) => {
                     let view = self.graph_runtime.turn_inspection(db, conversation, &id)?;
                     (
-                        Some(view.graph),
-                        Some(view.execution_available),
-                        view.response,
-                        view.preview,
+                        Some(view.graph.clone()),
+                        Some(view.executes),
+                        view.response.clone(),
+                        view.preview.clone(),
                     )
                 }
                 None => (None, None, None, None),

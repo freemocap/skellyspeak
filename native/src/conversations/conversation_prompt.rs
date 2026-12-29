@@ -5,7 +5,7 @@ use crate::{
     configuration::{ConversationPromptContent, LanguageContext, Registry},
     model::*,
 };
-pub(crate) const VERSION: &str = "conversation-50-answers-first";
+pub(crate) const VERSION: &str = "conversation-51-tells-after-asking";
 
 /// What this one message is for, beyond the conversation's standing settings.
 #[derive(Default, Clone, Copy)]

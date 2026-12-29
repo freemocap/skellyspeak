@@ -14,6 +14,10 @@
   user-select: none;
 }
 
+/* On the way down into a village, or up out of one, there is nothing to see but the land. */
+.overland-root > :not(.overland-map), .overland-tags { transition: opacity var(--dur-base) var(--ease-out); }
+.overland-root[data-diving] > :not(.overland-map), .overland-root[data-diving] .overland-tags { opacity: 0; pointer-events: none; }
+
 /* The map with everything on it that can be pressed or pulled. */
 .overland-map {
   position: absolute;
@@ -282,6 +286,8 @@
   color: var(--world-ink-soft);
   font-variant-numeric: tabular-nums;
 }
+.overland-city-rank { display: inline-flex; align-items: center; gap: var(--space-3); }
+.overland-city-facts > .world-button { min-height: var(--control-height-xs); margin-inline-start: auto; padding: 0 var(--space-4); gap: var(--space-3); font-size: var(--type-meta); }
 .overland-about { display: grid; gap: var(--space-2); margin-block-end: var(--space-5); line-height: var(--leading-snug); }
 .overland-about > p { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .overland-about > p + p { font-weight: var(--weight-semibold); }
@@ -293,59 +299,8 @@
 .overland-said > blockquote { margin: 0; }
 .overland-said > figcaption { color: var(--world-ink-soft); font-size: var(--type-meta); }
 
-/* Online SkellyNet hub strip inside a cleared PlaceCard. */
-.overland-hub {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-5);
-  padding: var(--space-4) var(--space-5);
-  border: var(--border-width) solid var(--world-wood-worn);
-  background: var(--world-paper-lit);
-}
-.overland-hub-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  font-size: var(--type-meta);
-}
-.overland-hub-pips {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-.overland-hub-pips > i {
-  width: var(--space-4);
-  height: var(--space-4);
-  background: var(--world-paper-worn);
-  box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge);
-}
-.overland-hub-pips > i[data-on] {
-  background: var(--world-gold);
-}
-.overland-hub-stat {
-  color: var(--world-ink-soft);
-  font-variant-numeric: tabular-nums;
-}
-.overland-hub-badge {
-  padding: 0 var(--space-2);
-  border: var(--border-width) solid var(--world-gold-worn);
-  background: var(--world-paper);
-  color: var(--world-ink);
-  font-weight: var(--weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-.overland-hub-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-.overland-hub-btn {
-  min-height: var(--control-height-sm);
-  padding: 0 var(--space-5);
-  gap: var(--space-3);
-}
+/* What the next rank brings to a town that is on SkellyNet (skellynet.css). */
+.overland-hub:not(:empty) { margin: 0 0 var(--space-5); }
 
 /* The languages of a place beside the ways to go there. */
 .overland-chips { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); margin-inline-start: auto; }

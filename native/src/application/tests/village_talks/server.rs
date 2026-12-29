@@ -160,22 +160,8 @@ impl Server {
     }
 
     async fn serve(self: Arc<Self>, mut socket: tokio::net::TcpStream) {
-        let mut request = Vec::new();
-        let (head, body) = loop {
-            let mut chunk = vec![0; 64 * 1024];
-            let count = socket.read(&mut chunk).await.unwrap_or(0);
-            if count == 0 {
-                return;
-            }
-            request.extend_from_slice(&chunk[..count]);
-            let Some(end) = request.windows(4).position(|four| four == b"\r\n\r\n") else {
-                continue;
-            };
-            let head = String::from_utf8_lossy(&request[..end]).into_owned();
-            let length = header(&head, "content-length").map_or(0, |n| n.parse().unwrap());
-            if request.len() >= end + 4 + length {
-                break (head, request[end + 4..end + 4 + length].to_vec());
-            }
+        let Some((head, body)) = request(&mut socket).await else {
+            return;
         };
         let to = head.split_whitespace().nth(1).unwrap_or_default();
         let (kind, answer) = match to.split('?').next().unwrap_or_default() {
@@ -196,7 +182,7 @@ impl Server {
         let _ = socket.write_all(&answer).await;
     }
 
-    async fn protocol(&self) -> Reply {
+    pub async fn protocol(&self) -> Reply {
         let known = self.tape.lock().unwrap().protocol.clone();
         let said = if known.is_null() {
             let request = self.client.get(format!("{}/protocol", local_ai::BASE));
@@ -269,6 +255,15 @@ impl Server {
     }
 
     async fn operation(&self, body: &[u8]) -> Reply {
+        let mut lines = String::new();
+        for event in self.answer(body).await.1 {
+            lines.push_str(&format!("{event}\n"));
+        }
+        ("application/x-ndjson", lines.into_bytes())
+    }
+
+    /// Which operation was asked for, and the lines that answer it.
+    pub async fn answer(&self, body: &[u8]) -> (String, Vec<Value>) {
         let asked: Value = serde_json::from_slice(body).unwrap();
         let [item] = &asked["items"].as_array().unwrap()[..] else {
             panic!("the application asks for one thing at a time")
@@ -299,15 +294,14 @@ impl Server {
                 }
             }
         };
-        let mut lines = String::new();
-        for mut event in answer.events {
+        let lines = answer.events.into_iter().map(|mut event| {
             if event["type"] != "complete" {
                 event["operation_id"] = id.clone();
                 event["attempt_id"] = attempt.clone();
             }
-            lines.push_str(&format!("{event}\n"));
-        }
-        ("application/x-ndjson", lines.into_bytes())
+            event
+        });
+        (answer.operation, lines.collect())
     }
 
     async fn asks(&self, operation: &str, body: &[u8]) -> Vec<Value> {
@@ -383,6 +377,27 @@ impl Server {
             "application/json",
             answer.events[0].to_string().into_bytes(),
         )
+    }
+}
+
+/// The head of a request and what is in it, or nothing if whoever asked has gone.
+pub(super) async fn request(socket: &mut tokio::net::TcpStream) -> Option<(String, Vec<u8>)> {
+    let mut request = Vec::new();
+    loop {
+        let mut chunk = vec![0; 64 * 1024];
+        let count = socket.read(&mut chunk).await.unwrap_or(0);
+        if count == 0 {
+            return None;
+        }
+        request.extend_from_slice(&chunk[..count]);
+        let Some(end) = request.windows(4).position(|four| four == b"\r\n\r\n") else {
+            continue;
+        };
+        let head = String::from_utf8_lossy(&request[..end]).into_owned();
+        let length = header(&head, "content-length").map_or(0, |n| n.parse().unwrap());
+        if request.len() >= end + 4 + length {
+            return Some((head, request[end + 4..end + 4 + length].to_vec()));
+        }
     }
 }
 

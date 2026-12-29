@@ -291,8 +291,8 @@ export function NeighborAvatar({
     ? tr('Here')
     : profile.hops !== null
       ? profile.distanceKm !== null
-        ? tr('{hops} hops · {km} km', { hops: profile.hops, km: profile.distanceKm })
-        : tr('{hops} hops', { hops: profile.hops })
+        ? tr('{count} towns away · {km} km', { count: profile.hops, km: profile.distanceKm })
+        : tr('{count} towns away', { count: profile.hops })
       : profile.distanceKm !== null
         ? tr('Unlinked · {km} km', { km: profile.distanceKm })
         : tr('Unlinked')
@@ -327,7 +327,7 @@ export function NeighborAvatar({
         <Portrait
           look={profile.look}
           id={profile.npcId}
-          close
+          frame={size === 'sm' ? 24 : 36}
           scale={size === 'sm' ? 0.72 : 1}
         />
       </button>

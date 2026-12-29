@@ -95,7 +95,7 @@
 .sign-list > span + span { border-top: var(--border-width) solid var(--line-soft); }
 .sign-list b { font-weight: var(--weight-semibold); text-align: end; }
 
-.world-heading { margin: 0; font-size: var(--type-title); font-weight: var(--weight-bold); line-height: var(--leading-tight); text-wrap: balance; }
+.world-heading { margin: 0; font-size: var(--type-title); font-weight: var(--weight-bold); line-height: var(--leading-tight); text-wrap-style: balance; }
 .world-note { margin: 0; color: var(--world-ink-soft); font-size: var(--type-ui); line-height: var(--leading-snug); text-wrap: pretty; }
 
 @media (pointer: coarse) {

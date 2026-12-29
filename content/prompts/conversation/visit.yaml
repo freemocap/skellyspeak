@@ -88,17 +88,18 @@ talk:
     this same simple level on every turn. Write in the target language's own writing system, whatever script they use.
   beginner: >-
     The learner follows simple sentences (CEFR A1-A2). Use short, independent sentences with everyday words. About 20
-    words in all, including your brief acknowledgment and what you ask. Keep this same simplicity on every turn, even
-    if the learner writes long or complex messages.
+    words in all, including your brief acknowledgment and whatever you tell or ask. Keep this same simplicity on every
+    turn, even if the learner writes long or complex messages.
   intermediate: >-
     The learner follows everyday talk (CEFR B1). Connect your sentences, and give a concrete detail or a reason. About
-    30 words in all, with what you ask. Keep this everyday level steady across every turn.
+    30 words in all, with whatever you tell or ask. Keep this everyday level steady across every turn.
   advanced: >-
     The learner follows nearly everything (CEFR C1). Talk as you would to somebody from the next valley, with a
-    comparison, dry humor about the situation, or an opinion of your own. About 44 words in all, with what you ask.
+    comparison, dry humor about the situation, or an opinion of your own. About 44 words in all, with whatever you tell
+    or ask.
   fluent: >-
     The learner is as good as anybody here (CEFR C2). Speak naturally as among local neighbors, using local sayings,
-    idioms, subtle hints, and natural flowing sentences. About 60 words in all, with what you ask.
+    idioms, subtle hints, and natural flowing sentences. About 60 words in all, with whatever you tell or ask.
 # `ask` is how much they can say. Where a message wants them to choose something, it stays a choice.
 ask:
   word: >-
@@ -172,6 +173,14 @@ now:
   begins: This message is for the following.
   answers: After answering what the learner just said, deliver this NEW next beat (never repeat your previous message).
   own_words: 'Say it in your own words, and leave out anything already said:'
+# A model that may ask “at most one” question asks one every time: on one morning 30 messages out of 30 ended in a question.
+# So the app says which message asks nothing, and that is the one after a question; see native/src/world/last_said.rs. This
+# is the very last thing that a villager is told then, after the level. At absolute zero every line is written, and nothing
+# changes.
+asks_nothing: >-
+  If the numbered line above that fits tells you to ask something, ask that. Otherwise this message asks nothing, because
+  your last one did: every sentence in it is a statement, there is no question mark, and it ends with what you have told
+  them.
 # The same in the fewest words, the `short` of a beat. For somebody who knows almost nothing of the language it is
 # `whole`: the model says it and leaves nothing out. For everybody else it is what may not be missing.
 in_short:

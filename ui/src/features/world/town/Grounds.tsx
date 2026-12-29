@@ -6,13 +6,16 @@ import type { TownEngine } from './engine'
 const SLIP = 6
 /** A hand that has rested for this long before it lets go has put the view down rather than pushed it. */
 const RESTED = 80
+/** A touchpad sends dozens of these for one stroke, so there is one step in this time. After a longer rest it is a new stroke. */
+const [STEP_MS, STROKE_MS] = [180, 350]
 
 interface Hand { x: number; y: number }
 const between = (one: Hand, other: Hand) => ({ x: (one.x + other.x) / 2, y: (one.y + other.y) / 2, apart: Math.max(1, Math.hypot(one.x - other.x, one.y - other.y)) })
 
 /** The ground of the village and whatever stands on it. A press on open ground is somewhere to
- * walk to; a drag, wherever it begins, moves the view. The wheel or two fingers bring it closer. */
-export function Grounds({ canvas, engine, onPress, onZoomOut, children }: { canvas: RefObject<HTMLCanvasElement | null>; engine: TownEngine | null; onPress: (clientX: number, clientY: number) => void; onZoomOut?: () => void; children: ReactNode }) {
+ * walk to; a drag, wherever it begins, moves the view. The wheel or two fingers bring it closer, or farther off until
+ * they have left: `onZoomOut` says whether they do. */
+export function Grounds({ canvas, engine, onPress, onZoomOut, children }: { canvas: RefObject<HTMLCanvasElement | null>; engine: TownEngine | null; onPress: (clientX: number, clientY: number) => void; onZoomOut?: () => boolean; children: ReactNode }) {
   const ground = useRef<HTMLDivElement>(null)
   /** Every finger that is down, or the mouse. */
   const hands = useRef(new Map<number, Hand>())
@@ -21,38 +24,29 @@ export function Grounds({ canvas, engine, onPress, onZoomOut, children }: { canv
   onZoomOutRef.current = onZoomOut
   /** A drag that began on a house must not also be a press on its door. */
   const dragged = useRef(false)
+  /** These fingers have already left the place that they came down on. */
+  const gone = useRef(false)
   const [dragging, setDragging] = useState(false)
   // React listens to the wheel without being able to keep the page from scrolling.
   useEffect(() => {
     const element = ground.current
     if (!element || !engine) return
-    let last = 0
-    let outBeyond = 0
-    let outReset = 0
+    let last = -Infinity
+    let beyond = 0
     const turn = (event: WheelEvent) => {
       event.preventDefault()
-      // A touchpad sends dozens of these for one stroke.
-      if (Math.abs(event.deltaY) < 3 || event.timeStamp - last < 180) return
+      const since = event.timeStamp - last, nearer = event.deltaY < 0
+      if (Math.abs(event.deltaY) < 3 || since < STEP_MS) return
       last = event.timeStamp
-      const nearer = event.deltaY < 0
-      const moved = engine.zoom(nearer, event.clientX, event.clientY)
-      if (!nearer && !moved) {
-        outBeyond += 1
-        clearTimeout(outReset)
-        outReset = window.setTimeout(() => { outBeyond = 0 }, 900)
-        if (outBeyond >= 2) {
-          outBeyond = 0
-          onZoomOutRef.current?.()
-        }
-      } else {
-        outBeyond = 0
-      }
+      if (engine.zoom(nearer, event.clientX, event.clientY) || nearer) { beyond = 0; return }
+      beyond += 1
+      // A stroke that has only just brought all of the village into view has to go on for a little longer.
+      if (since < STROKE_MS && beyond < 2) return
+      beyond = 0
+      onZoomOutRef.current?.()
     }
     element.addEventListener('wheel', turn, { passive: false })
-    return () => {
-      clearTimeout(outReset)
-      element.removeEventListener('wheel', turn)
-    }
+    return () => element.removeEventListener('wheel', turn)
   }, [engine])
   const take = (event: PointerEvent<HTMLDivElement>) => {
     dragged.current = true
@@ -66,26 +60,26 @@ export function Grounds({ canvas, engine, onPress, onZoomOut, children }: { canv
     if (hands.current.size === 1) { engine?.letGo(); push.current = { x: 0, y: 0, at: event.timeStamp } }
     if (hands.current.size > 0) return
     setDragging(false)
-    if (ran && dragged.current && event.timeStamp - push.current.at < RESTED) engine?.fling(push.current.x, push.current.y)
+    if (ran && dragged.current && !gone.current && event.timeStamp - push.current.at < RESTED) engine?.fling(push.current.x, push.current.y)
   }
   return <div ref={ground} className="town-ground" data-dragging={dragging ? '' : undefined}
     onPointerDown={event => {
       if (event.button !== 0 || hands.current.size > 1) return
       unlockRewardAudio()
       hands.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
-      if (hands.current.size === 1) { dragged.current = false; push.current = { x: 0, y: 0, at: event.timeStamp } }
+      if (hands.current.size === 1) { dragged.current = gone.current = false; push.current = { x: 0, y: 0, at: event.timeStamp } }
       // Two of them never mean a place to go to.
       else take(event)
     }}
     onPointerMove={event => {
       const held = hands.current.get(event.pointerId)
-      if (!held) return
+      if (!held || gone.current) return
       const now = { x: event.clientX, y: event.clientY }
       const other = [...hands.current].find(([id]) => id !== event.pointerId)?.[1]
       if (other) {
         const [was, is] = [between(held, other), between(now, other)]
         engine?.drag(is.x - was.x, is.y - was.y)
-        engine?.pinch(is.apart / was.apart, is.x, is.y)
+        if (engine?.pinch(is.apart / was.apart, is.x, is.y)) gone.current = onZoomOutRef.current?.() ?? false
         hands.current.set(event.pointerId, now)
         return
       }

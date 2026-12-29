@@ -16,16 +16,19 @@ import { useNavigationStore } from '../../state/navigation/navigation'
 import { useOnboardingStore } from '../../state/settings/onboarding'
 import { practise } from '../../state/settings/practised-language'
 import { useSettingsStore } from '../../state/settings/settings'
-import { useBoardStore } from '../../state/world/board'
+import { useBoardStore, type SkellyNetNodeView } from '../../state/world/board'
 import { useSkyStore } from '../../state/world/sky'
 import { useWorldStore, type Coming } from '../../state/world/world'
 import type { AtlasSnapshot } from '../../generated/contracts'
 import { AtlasScreen } from './atlas/AtlasScreen'
 import { BoardScreen } from './board/BoardScreen'
 import { Coins } from './Counters'
+import { Curtain, type CurtainHandle } from './Curtain'
 import type { BeginningPlace } from './overland/Beginnings'
-import type { OverlandEngine } from './overland/engine'
+import type { OverlandEngine, Rise } from './overland/engine'
 import { inksFor } from './overland/inks'
+import { forgetLand } from './overland/kept-land'
+import NetJoined, { newHubs } from './board/NetJoined'
 import OverlandScene, { type Tongues } from './overland/OverlandScene'
 import {
   loadOverlandGlobe,
@@ -33,31 +36,36 @@ import {
   projectOverlandWorld,
   type LoadedOverlandGlobe,
 } from './overland/project'
-import { whereIs, type OverlandSpot } from './overland/state'
+import { whereIs, type OverlandSpot, type OverlandWorld } from './overland/state'
 import { Passage, type Heading, type PassageHandle } from './Passage'
 import { Glyph } from './PixelArt'
 import { SavesPanel } from './SavesPanel'
 import { SoundButton } from './SoundButton'
 import { useWorldSound } from './sound/useWorldSound'
-import { TownScene, type HeldTalk } from './town/TownScene'
+import { drawVillage, sceneryPlan } from './town/studio'
+import { TownScene, type HeldTalk, type Outlook } from './town/TownScene'
 import { Trouble } from './Trouble'
 import { useLanguageChoice } from './useLanguageChoice'
+import { useSights } from './useSights'
 import { WorldRules } from './WorldRules'
 
 /** Somewhere to be: a village, or the overland map risen from `from`, which may be a place with an id of its own,
- * optionally selecting `showing`. */
+ * optionally selecting `showing`. `rise` is what they saw last of a village that they come up from. */
 type Destination =
-  | { kind: 'overland'; from: (At & { id?: string }) | null; showing?: string }
+  | { kind: 'overland'; from: (At & { id?: string }) | null; showing?: string; rise?: Rise }
   | { kind: 'town'; villageId: string }
 
 /** What is on screen. `turn` counts arrivals, so going back to the map opens fresh. */
 type Scene = { turn: number } & Destination
 
 const MINUTE = 60_000
+/** Where nobody sees anything, no picture is drawn either: so long somebody waits for one, in milliseconds. */
+const UNSEEN_MS = 400
 const DEFAULT_HERO: At = { lat: 14.84, lon: -89.14 }
 
-/** The home screen: the overland map of the world, and the villages on it. Only one of them
- * is ever drawn; a closing circle bridges the change from one to the other. */
+/** The home screen: the overland map of the world, and the villages on it. Only one of them is ever drawn. The way from
+ * one to the other is a single movement: the map comes closer until it is the village, which is drawn meanwhile. Where the
+ * way cannot be shown, it gets dark in between. */
 export default function WorldPage({ active, talk: held = null, onTalk, clock }: {
   active: boolean
   /** The conversation being held in the village, for as long as its window is open. */
@@ -88,6 +96,9 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   } = useWorldStore()
 
   const passage = useRef<PassageHandle>(null)
+  const curtain = useRef<CurtainHandle>(null)
+  /** What somebody sees who leaves the village at this moment. */
+  const outlook = useRef<(() => Outlook | null) | null>(null)
   const overlandEngine = useRef<OverlandEngine | null>(null)
   const arrived = useRef<(() => void) | null>(null)
   const travelling = useRef(false)
@@ -100,12 +111,27 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   const favorites = useMemo(() => [...new Set([...(practiced ? [practiced] : []), ...(mine ?? [])])], [mine, practiced])
 
   const skellyNet = useBoardStore(state => state.network)
+  const loadNetwork = useBoardStore(state => state.loadNetwork)
+  /** The hubs that somebody has seen join, or that were there from the start. */
+  const hubsSeen = useRef<ReadonlySet<string> | null>(null)
+  const [joined, setJoined] = useState<SkellyNetNodeView | null>(null)
   const showBoard = useBoardStore(state => state.show)
   const networkOn = useSkyStore(state => state.layers.network)
   const showLayer = useSkyStore(state => state.show)
   const [scene, setScene] = useState<Scene | null>(null)
+  // What is there at first is no news. After that a town that is new shows how it joins, as soon as the map is open.
+  const known = snapshot !== null
+  useEffect(() => { if (known) void loadNetwork() }, [known, loadNetwork])
+  useEffect(() => {
+    if (!skellyNet) return
+    const fresh = hubsSeen.current ? newHubs(hubsSeen.current, skellyNet).at(-1) : undefined
+    if (fresh && scene?.kind !== 'overland') return
+    hubsSeen.current = new Set(skellyNet.nodes.map(({ villageId }) => villageId))
+    if (fresh) setJoined(fresh)
+  }, [skellyNet, scene])
   // Whoever has left the map does not keep it.
-  useEffect(() => () => { overlandEngine.current = null }, [scene?.turn])
+  useEffect(() => () => { overlandEngine.current = null; setJoined(null) }, [scene?.turn])
+  useEffect(() => forgetLand, [])
   const [now, setNow] = useState(() => read.current())
   const [rules, setRules] = useState(false)
   const [savesOpen, setSavesOpen] = useState(false)
@@ -186,30 +212,68 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     else void passage.current?.clear()
   }, [])
 
-  /** Lets the scene go dark, changes it behind that, and lets the new one come once it is drawn. */
-  const travel = useCallback(async (heading: Heading, settled: () => Promise<Destination>) => {
+  const { portray, prepare } = useSights(overlandEngine, useCallback(() => read.current(), []))
+  /** Whether they are on the way down into a village, or up out of one. The map stays as it is until that is over. */
+  const [underway, setUnderway] = useState(false)
+
+  /** Down into a village that is still being drawn: says where they are once they are down there, and null if nothing has
+   * come of it. */
+  const goDown = useCallback(async (map: OverlandEngine, settled: () => Promise<Destination>): Promise<Destination | null> => {
+    const to = await settled(), village = to.kind === 'town' ? useWorldStore.getState().snapshot?.villages.find(({ id }) => id === to.villageId) : undefined
+    if (!village) { map.turnBack?.(); return null }
+    passage.current?.name(headingFor(village))
+    return await map.land?.(await portray(village)) ? to : null
+  }, [headingFor, portray])
+
+  /** From one scene to the next: in one movement down from the map, or up from what somebody `sees` of a village, and
+   * through the dark otherwise. */
+  const travel = useCallback(async (heading: Heading, settled: () => Promise<Destination>, sees: Outlook | null = null) => {
     if (travelling.current) return
     travelling.current = true
     playEffect({ kind: 'clouds' })
-    const [to] = await Promise.all([settled(), passage.current?.cover(heading)])
+    const map = overlandEngine.current?.diving?.() ? overlandEngine.current : null
+    const to = map ? await goDown(map, settled) : sees ? await settled() : (await Promise.all([settled(), passage.current?.cover(heading)]))[0]
+    if (!to) { travelling.current = false; return }
+    const last = map ? map.picture : sees?.picture
+    if (last) curtain.current?.hold(last)
+    if (sees) setUnderway(true)
     const drawn = new Promise<void>(done => { arrived.current = done })
     setScene(from => ({ turn: (from?.turn ?? 0) + 1, ...to }))
     await drawn
     arrived.current = null
     // From here on somebody may turn around and go elsewhere.
     travelling.current = false
-    await passage.current?.clear()
-  }, [])
+    // Another language changes all of the app. On the way it would stumble over that, and here nobody sees it.
+    const there = to.kind === 'town' && useWorldStore.getState().snapshot?.villages.find(({ id }) => id === to.villageId)
+    if (there) await practise(there.languageId, there.varietyId)
+    if (!last) { await passage.current?.clear(); return }
+    // Two pictures later there is something behind it.
+    await new Promise<void>(done => { requestAnimationFrame(() => requestAnimationFrame(() => done())); setTimeout(done, UNSEEN_MS) })
+    await curtain.current?.clear()
+  }, [goDown])
 
-  const enter = useCallback((villageId: string) => {
+  /** Into a village that the learner knows. */
+  const settle = useCallback((villageId: string) => {
     const target = useWorldStore.getState().snapshot?.villages.find(entry => entry.id === villageId)
     if (!target) return
     void travel(headingFor(target), async () => {
-      if (!await settleIn(villageId)) return { kind: 'overland', from: { id: target.regionId, lat: target.globeLat, lon: target.globeLon } }
-      await practise(target.languageId, target.varietyId)
-      return { kind: 'town', villageId }
+      const there = await settleIn(villageId)
+      return there ? { kind: 'town', villageId } : { kind: 'overland', from: { id: target.regionId, lat: target.globeLat, lon: target.globeLon } }
     })
   }, [headingFor, settleIn, travel])
+  const onMap = useRef<OverlandWorld | null>(null)
+  /** The same from wherever they are: over the map the way leads down to it from there. */
+  const enter = useCallback((villageId: string) => {
+    const map = overlandEngine.current, region = useWorldStore.getState().snapshot?.villages.find(entry => entry.id === villageId)?.regionId
+    const spot = map?.land && region !== undefined ? onMap.current?.get(region) : undefined
+    if (spot) map!.goIn(spot)
+    else settle(villageId)
+  }, [settle])
+
+  /** Its picture can be on its way while everything else about a village is settled. Whoever needs it hears of what goes wrong. */
+  const begin = useCallback((village: VillageView) => {
+    if (catalog && overlandEngine.current?.diving?.()) void drawVillage(sceneryPlan(village, catalog, read.current())).catch(() => {})
+  }, [catalog])
 
   /** The language people talk in at a place: one of the learner's own if it is spoken there, or else any that is
    * and that is ready. Where none is, they go on in one of the learner's own, or in whichever is ready. */
@@ -222,11 +286,12 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     return other ? { id: other, theirs: false } : null
   }, [catalog, favorites])
 
-  const enterWildernessAt = useCallback((at: At) => {
+  /** Says `false` where nobody can go. */
+  const enterWildernessAt = useCallback((at: At): boolean => {
     const hint = globeAsset
       ? overlandLandHint(globeAsset.globe, at.lat, at.lon)
       : { land: null, coastal: false, high: 0.15, seaDx: null, seaDy: null, seaNear: null, river: 0 }
-    if (!hint.land) return
+    if (!hint.land || travelling.current) return false
     const heading: Heading = { name: tr('Wilderness'), language: null }
     void travel(heading, async () => {
       const created = await plantFlag({
@@ -242,26 +307,26 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         varietyId: null,
       })
       if (!created) return { kind: 'overland', from: at }
-      await practise(created.languageId, created.varietyId)
+      begin(created)
       return { kind: 'town', villageId: created.id }
     })
-  }, [globeAsset, languageAt, plantFlag, tr, travel])
+    return true
+  }, [begin, globeAsset, languageAt, plantFlag, tr, travel])
 
-  const enterOverlandSpot = useCallback((at: At, spot: OverlandSpot | null) => {
-    if (!spot) {
-      enterWildernessAt(at)
-      return
-    }
+  const enterOverlandSpot = useCallback((at: At, spot: OverlandSpot | null): boolean => {
+    if (travelling.current) return false
+    if (!spot) return enterWildernessAt(at)
     const current = useWorldStore.getState().snapshot
     const existing = current?.villages.find(entry => entry.regionId === spot.place.id)
     if (existing) {
-      enter(existing.id)
-      return
+      begin(existing)
+      settle(existing.id)
+      return true
     }
     const really = whereIs(spot.place)
     const hint = globeAsset
       ? overlandLandHint(globeAsset.globe, really.lat, really.lon)
-      : { land: null, coastal: false, high: 0.15, seaDx: null, seaDy: null, seaNear: null, river: 0 }
+      : { land: null, coastal: false, high: 0.15, seaDx: null, seaDy: null, seaNear: null, seaAround: 0, river: 0 }
     const fallbackName = spot.place.name || tr(spot.place.village ? 'A village' : 'A sight')
     const heading: Heading = { name: fallbackName, language: null }
     void travel(heading, async () => {
@@ -277,21 +342,28 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         seaDx: hint.seaDx,
         seaDy: hint.seaDy,
         seaNear: hint.seaNear,
+        seaAround: hint.seaAround,
         river: hint.river,
       })
       if (!created) return { kind: 'overland', from: spot.place }
-      await practise(created.languageId, created.varietyId)
+      begin(created)
       return { kind: 'town', villageId: created.id }
     })
-  }, [enter, enterPlace, enterWildernessAt, globeAsset, languageAt, tr, travel])
+    return true
+  }, [begin, enterPlace, enterWildernessAt, globeAsset, languageAt, settle, tr, travel])
 
-  /** Up to the overland map, centered over the village being left. */
+  /** Up to the overland map, over the village being left. */
   const leave = useCallback((leaving: VillageView, showing?: string) => {
+    const sees = still || !document.createElement('canvas').getContext('2d') ? null : outlook.current?.() ?? null
     void travel(
       { name: tr('World map'), language: null, farther: true },
-      async () => ({ kind: 'overland', from: { id: leaving.regionId, lat: leaving.globeLat, lon: leaving.globeLon }, showing }),
+      async () => ({
+        kind: 'overland', from: { id: leaving.regionId, lat: leaving.globeLat, lon: leaving.globeLon }, showing,
+        ...(sees ? { rise: { portrait: await portray(leaving, sees.scenery), sight: sees.sight, hero: sees.hero } } : {}),
+      }),
+      sees,
     )
-  }, [travel, tr])
+  }, [portray, still, travel, tr])
 
   /** The story of the beginning takes the place of the whole app. Afterwards they are where they were. */
   const replay = useCallback(async () => {
@@ -341,15 +413,21 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     }
   }, [snapshot, scene?.kind])
 
+  const mapped = useRef<{ overland: unknown; catalog: unknown; turn: number; world: OverlandWorld } | null>(null)
   const overlandWorld = useMemo(
     () => {
       if (!snapshot || scene?.kind !== 'overland') return null
-      return projectOverlandWorld(catalog?.places ?? [], catalog?.regions.regions ?? [], snapshot.overland, now, seenReachRef.current)
+      const { overland } = snapshot, { turn } = scene, last = mapped.current
+      if (last?.turn === turn && (underway || (last.overland === overland && last.catalog === catalog))) return last.world
+      const world = projectOverlandWorld(catalog?.places ?? [], catalog?.regions.regions ?? [], overland, now, seenReachRef.current)
+      mapped.current = { overland, catalog, turn, world }
+      return world
     },
     // Rebuild projection whenever overland data changes or the learner returns to the map.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [catalog, snapshot?.overland, scene?.kind, scene?.turn],
+    [catalog, snapshot?.overland, scene?.kind, scene?.turn, underway],
   )
+  onMap.current = overlandWorld
 
   // Record the newly seen reaches once the overland map has mounted with its expansion animation.
   useEffect(() => {
@@ -417,13 +495,22 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   const initialEye = useMemo(() => back ? { lat: back.globeLat, lon: back.globeLon } : newcomer && tongues.favorites[0] ? homeOf(tongues.favorites[0]) ?? undefined : undefined, [back, newcomer, tongues])
 
   // Goes to a place requested via language choice once the overland engine is ready.
-  const showingId = scene?.kind === 'overland' ? scene.showing : undefined
+  const showingId = scene?.kind === 'overland' ? scene.showing : undefined, asked = showingId && `${scene!.turn} ${showingId}`
+  const shown = useRef<string | undefined>(undefined)
   useEffect(() => {
-    if (!showingId || !overlandWorld || !overlandEngine.current) return
+    // Once: wherever they have gone since, a world that has changed does not take them back there.
+    if (!showingId || shown.current === asked || !overlandWorld || !overlandEngine.current) return
     const spot = overlandWorld.get(showingId)
     if (!spot) return
+    shown.current = asked
     overlandEngine.current.visit(spot)
-  }, [showingId, overlandWorld])
+  }, [showingId, asked, overlandWorld])
+  /** Shows a place on the map: up there out of a village, and on the map itself without leaving it. */
+  const show = (placeId: string) => {
+    if (village) { leave(village, placeId); return }
+    const spot = overlandWorld?.get(placeId)
+    if (spot) overlandEngine.current?.visit(spot)
+  }
 
   async function talk(villageId: string, npcId: string, coming: Coming): Promise<boolean> {
     const opened = await talkTo(villageId, npcId, coming)
@@ -477,6 +564,8 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
           whole={newcomer || back !== null}
           welcome={back ? { name: back.name, place: back.regionId, onBack: () => enter(back.id), onLooked: arrivedHere } : null}
           skipIntro={scene.from !== null}
+          rise={scene.rise}
+          joined={joined?.villageId ?? null}
           still={still}
           active={active}
           news={news}
@@ -484,10 +573,13 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
           onReplay={() => void replay()}
           onSaves={() => setSavesOpen(true)}
           onEnter={enterOverlandSpot}
+          onNear={prepare}
+          onDive={setUnderway}
           onNews={setNews}
           onReady={ready}
           onEngineReady={handleEngineReady}
         >
+          {joined && skellyNet && !underway && <NetJoined node={joined} snapshot={skellyNet} onDone={() => setJoined(null)} />}
           <header className="overland-hud one-row">
             {home && !back ? (
               <button type="button" className="world-button" onClick={() => enter(home.id)}>
@@ -563,6 +655,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         active={active}
         now={now}
         talk={held}
+        outlook={outlook}
         onReady={ready}
         onFailed={failed}
         onLeave={() => leave(village)}
@@ -573,6 +666,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         onIndoors={inside => setIndoors(inside ? scene!.turn : null)}
       />
     )}
+    <Curtain ref={curtain} />
     <Passage ref={passage} first={arriving ? { name: 'SkellySpeak', language: null } : home && headingFor(home)} />
     {rules && catalog && snapshot && (
       <>
@@ -594,15 +688,10 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
       onClose={() => setAtlasOpen(false)}
       onSelectPlace={placeId => {
         setAtlasOpen(false)
-        setScene(was => ({ kind: 'overland', from: null, showing: placeId, turn: (was?.turn ?? 0) + 1 }))
+        show(placeId)
       }}
     />
-    <BoardScreen
-      globe={globeAsset?.globe ?? null}
-      onSelectPlace={placeId => {
-        setScene(was => ({ kind: 'overland', from: null, showing: placeId, turn: (was?.turn ?? 0) + 1 }))
-      }}
-    />
+    <BoardScreen globe={globeAsset?.globe ?? null} onSelectPlace={show} />
     {error && (
       <Trouble {...(snapshot ? { onDismiss: dismissError } : { onRetry: () => void load() })}>
         {error}

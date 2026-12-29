@@ -8,7 +8,7 @@ use std::sync::PoisonError;
 use std::time::Instant;
 
 /// Not more often than this while something changes.
-const EVERY: Duration = Duration::from_secs(300);
+pub(super) const EVERY: Duration = Duration::from_secs(300);
 
 #[derive(Default)]
 pub(super) struct Resources(Mutex<Option<Seen>>);
@@ -54,6 +54,16 @@ impl Application {
                 changes,
                 bytes: bytes.clone(),
             });
+        let talks_told = self
+            .conversation_told
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .len();
+        // What is kept so that a talk is not put together from the beginning with every step.
+        let kept = serde_json::json!({
+            "lastTakeBytes": self.last_take.bytes(), "talksTold": talks_told,
+            "talkViews": self.lock()?.graph_runtime.kept_views(),
+        });
         let mut save = serde_json::Map::new();
         for share in &report.shares {
             let grown = before.as_ref().map(|seen| {
@@ -71,10 +81,9 @@ impl Application {
                 "why": why, "save": save, "saveBytes": report.bytes, "logBytes": report.log_bytes,
                 "practiceAudioBytes": report.practice_audio_bytes,
                 "updateCopiesBytes": report.update_copies_bytes,
-                "memoryBytes": memory(), "busy": meter::take(),
+                "memoryBytes": memory(), "kept": kept, "busy": meter::take(),
             }),
         );
-        self.timings.tell_what_is_over();
         Ok(())
     }
 }

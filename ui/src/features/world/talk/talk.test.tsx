@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bundledLanguages } from '../../../../tests/fixtures/languages'
 import { answerNative } from '../../../../tests/fixtures/native'
@@ -55,7 +55,13 @@ async function talk(npcId: string, { inside = false, errand = null, difficulty =
   const view = render(both(0, QUIET))
   let replies = 0
   const mine = (turn: number) => turn > 0 ? { turn, text: 'Sí' } : null
-  const reply = async (during = () => {}) => { stand.understand(npcId); during(); replies += 1; view.rerender(both(replies, { ...QUIET, mine: mine(replies) })); await waitFor(() => expect(useWorldStore.getState().snapshot).toEqual(stand.snapshot)) }
+  /** They answer, and the chat, which is not here, reads the village again. */
+  const reply = async (during = () => {}) => {
+    stand.understand(npcId); during(); replies += 1
+    view.rerender(both(replies, { ...QUIET, mine: mine(replies) }))
+    await act(() => useWorldStore.getState().refresh())
+    expect(useWorldStore.getState().snapshot).toEqual(stand.snapshot)
+  }
   return {
     onWrite, onLeave, reply,
     hears: (text: string, doing: TalkMoment['doing'] = null) => view.rerender(both(replies, { mine: mine(replies), theirs: { turn: replies, text }, doing, way: 'said' })),

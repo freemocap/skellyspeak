@@ -38,6 +38,18 @@ export function sheetOf(source: Sprite): HTMLCanvasElement {
   paint?.putImageData(pixelsOf(source), 0, 0)
   return art
 }
+/** So many pixels are put on a canvas at once. All of a whole countryside would hold up a phone for longer than a frame. */
+const BAND = 400_000
+/** The same for a large one, a band at a time. */
+export async function largeSheetOf({ width, height, data }: Sprite, breathe: () => Promise<void>): Promise<HTMLCanvasElement> {
+  const { art, paint } = blank(width, height), rows = Math.max(1, Math.floor(BAND / width))
+  for (let y = 0; y < height; y += rows) {
+    if (y > 0) await breathe()
+    const high = Math.min(rows, height - y)
+    paint?.putImageData(pixelsOf({ width, height: high, data: data.subarray(y * width, (y + high) * width) }), 0, y)
+  }
+  return art
+}
 
 /** Finished sprites as something the browser can draw. Each sprite is uploaded
  * once, however many trees share its picture. */
@@ -53,7 +65,7 @@ export function toCanvas(source: Sprite): HTMLCanvasElement {
 }
 const pixelsOf = ({ width, height, data }: Sprite): ImageData => {
   const pixels = new Uint8ClampedArray(width * height * 4)
-  new Uint32Array(pixels.buffer).set(data)
+  new Uint32Array(pixels.buffer).set(data.length === width * height ? data : data.subarray(0, width * height))
   return new ImageData(pixels, width, height)
 }
 

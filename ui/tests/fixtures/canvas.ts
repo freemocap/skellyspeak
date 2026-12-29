@@ -34,10 +34,13 @@ class Recorder {
     this.lay = { flipX, flipY, x, y }
   }
   resetTransform() { this.lay = { flipX: 1, flipY: 1, x: 0, y: 0 } }
+  translate(x: number, y: number) { const { flipX, flipY } = this.lay; this.lay = { ...this.lay, x: this.lay.x + flipX * x, y: this.lay.y + flipY * y } }
   private readonly kept: { alpha: number; blend: string; fill: string; lay: Recorder['lay'] }[] = []
   save() { this.kept.push({ alpha: this.globalAlpha, blend: this.globalCompositeOperation, fill: this.fillStyle, lay: this.lay }) }
   restore() { const was = this.kept.pop(); if (was) { this.globalAlpha = was.alpha; this.globalCompositeOperation = was.blend; this.fillStyle = was.fill; this.lay = was.lay } }
   /** What is cut away is written down all the same. */
+  beginPath() {}
+  rect() {}
   clip() {}
 
   private note(kind: Stroke['kind'], drawn: Area, art: HTMLCanvasElement | null = null, part: Area = NOWHERE) {

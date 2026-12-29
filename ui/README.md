@@ -66,6 +66,11 @@ in `domain/learning/`; reward animation geometry belongs in `domain/rewards/`.
 Browser recording and playback lifecycle belong in `platform/audio/`, and native
 command adapters belong in `platform/ipc/`.
 
+A talk arrives as changes (`domain/conversation/talk-update.ts`), and everything that has not changed stays the same
+object. The texts on the screen go by that: context values around messages have to stay the same as well, or all old
+messages are drawn again with every step of an answer. `useMessageSpeech` starts a voice when the core tells of the
+answer, before the talk has it.
+
 Keep the exact CSS cascade order in `styles/index.css`. Both style tools recurse
 through the subfolders; validation rejects omitted, missing, or duplicate manifest
 imports. Do not add ad hoc stylesheet imports to feature components.
@@ -98,6 +103,18 @@ around the learner. A press on the map sends Skelly there and never moves the ca
 `overland/journey.ts` is the whole of his way, with the land and the water that are drawn
 there, and `overland/traveller.ts` draws him on it, on foot and in his boat. The languages of
 the map (`domain/world/languages.json`) are written by `node ui/tools/survey-languages.ts`.
+
+Between the globe and a village's square there is one movement, and nobody sees anything load. The land is painted at three
+sizes, each four times as fine as the last: pages (`overland/page.ts`), leaves (`overland/leaf.ts`, asked for ahead of where
+somebody is heading by `leaves.ts`), and a village with all the country around it in one still picture (`town/portrait.ts`,
+kept by `overland/portraits.ts`). `useSights.ts` has those drawn for wherever somebody may go next. `overland/dive.ts` is the
+way down and up: it never stops, and goes slower while a picture is still being made. A village begins with exactly what the
+map showed last, under a copy of it (`Curtain.tsx`). What lies around a village comes from `domain/world/outskirts.ts`: open
+country where it is free, brambles only behind a place that is still closed.
+
+`overland/network-painter.ts` draws SkellyNet over the map: whose ground is whose (`network-territory.ts`), the lines
+(`network-ways.ts`), the towns (`network-marks.ts`), and what happens at which moment when one joins (`network-join.ts`).
+What the next rank of a town brings and which town it just does not reach comes from the core (`native/src/world/board/gains.rs`).
 
 Whatever is drawn here is light. A scene gives its memory back the moment it goes (`letGo()` in `art/canvas.ts`), because
 the browser keeps a canvas for as long as it likes, and every cache has a bound. Sprites stay in ordinary memory

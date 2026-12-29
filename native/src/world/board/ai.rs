@@ -306,6 +306,7 @@ pub fn build_wave_messages(ctx: &WavePromptContext) -> Vec<PromptMessage> {
                 "wordBudget": format!("{}-{} words", a.budget.post_min, a.budget.post_max),
                 "placeFacts": a.place_facts,
                 "recentTalkWithSkelly": a.recent_talk,
+                "brambles": a.brambles,
             })
         })
         .collect();
@@ -322,6 +323,7 @@ pub fn build_wave_messages(ctx: &WavePromptContext) -> Vec<PromptMessage> {
                 "variety": a.variety_id,
                 "wordBudget": format!("{}-{} words", a.budget.reply_min, a.budget.reply_max),
                 "recentTalkWithSkelly": a.recent_talk,
+                "brambles": a.brambles,
             })
         })
         .collect();
@@ -356,6 +358,7 @@ Follow storytellerSparks for new posts and replyDirectives for replies (use the 
 Every post MUST have a short, punchy, scannable `title` (4 to 8 words in the author's language, like a newspaper or forum headline) and a grounded `body` that never repeats the title verbatim. \
 Never write generic diary blurbs like 'A skeleton visited me today' unless the spark beat is explicitly 'reputation_echo' (and even then focus on one funny or concrete detail). \
 Favor playful cross-town rivalries, practical rescue pleas for stuck neighbors, concrete dishes/crafts/landmarks from placeFacts, and sharp follow-up questions that invite debate. \
+Brambles are tangled vines that hold some neighbors fast; an author calls them only by the word in `brambles`, where there is one. \
 Use a short lowercase topicTag such as kitchen, craft, market, rescue, rivalry, border, cable, square, music, or story. \
 Write strictly in each author's language and variety within their wordBudget. No emojis, hashtags, filler, or meta-commentary. \
 An author may only reply to a thread in their own language or with a mediation in their language. Return strict JSON.",
@@ -564,12 +567,14 @@ pub fn build_learner_reply_messages(ctx: &LearnerReplyContext) -> Vec<PromptMess
                 "wordBudget": format!("{}-{} words", a.budget.reply_min, a.budget.reply_max),
                 "placeFacts": a.place_facts,
                 "recentTalkWithSkelly": a.recent_talk,
+                "brambles": a.brambles,
             })
         })
         .collect();
     vec![
         msg("system", "Write 1-2 short, natural notice board replies from met villagers reacting directly to Skelly's post. \
 Ground replies in the villager's occupation, placeFacts, or recentTalkWithSkelly when relevant. \
+Brambles are tangled vines that hold some neighbors fast; a villager calls them only by the word in `brambles`, where there is one. \
 Each villager writes strictly in their language and variety within their wordBudget. No emojis or filler. Return strict JSON."),
         msg("user", json!({
             "maxReplies": ctx.max_replies, "postLanguage": ctx.language_id, "postVariety": ctx.variety_id,

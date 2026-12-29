@@ -27,6 +27,7 @@ import {
   upgradeBuilding as ipcUpgradeBuilding,
 } from '../../platform/ipc/world'
 import { isTauri } from '../../platform/ipc/tauri'
+import { keepSame } from '../../domain/conversation/keep-same'
 
 /** What the learner came to say: that they would like something from the shelf, or that something
  * from their bag is for whoever they talk with. */
@@ -92,7 +93,9 @@ export const useWorldStore = create<WorldState>((set, get) => {
   const keep = (number: number, snapshot: WorldSnapshot) => {
     if (number < shown) return
     shown = number
-    set({ snapshot })
+    // Most reads find the village as it was. Then nothing on the screen is drawn again.
+    const before = get().snapshot, kept = keepSame(before, snapshot)
+    if (kept !== before) set({ snapshot: kept })
   }
 
   /** Run one change and keep the village it returns. A refusal becomes the error on

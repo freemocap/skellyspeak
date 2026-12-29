@@ -46,6 +46,52 @@ impl Application {
         result
     }
 
+    /// First somebody has the workspace to themselves, as shortly as they can. Whatever takes longer is read
+    /// afterwards beside whoever writes, and is of the very same moment. Nothing, if the first look says so.
+    #[track_caller]
+    pub(crate) fn read_beside<A, T>(
+        &self,
+        first: impl FnOnce(&Store) -> Result<Option<A>>,
+        then: impl FnOnce(&mut Store, A) -> Result<T>,
+    ) -> Result<Option<T>> {
+        let _open = self
+            .readers
+            .open
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        self.available()?;
+        let idle = || {
+            self.readers
+                .idle
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+        };
+        let known = idle().pop();
+        let mut reader = match known {
+            Some(reader) => reader,
+            None => self.lock()?.reader()?,
+        };
+        let found = {
+            let store = self.lock()?;
+            let found = first(&store)?;
+            if found.is_some() {
+                // What it sees from here on is settled with the first thing that it reads.
+                reader.connection.execute_batch("BEGIN")?;
+                let settle = "SELECT revision FROM metadata";
+                let _: i32 = reader.connection.query_row(settle, [], |r| r.get(0))?;
+            }
+            found
+        };
+        let result = found.map(|found| then(&mut reader, found));
+        if reader.connection.is_autocommit() || reader.connection.execute_batch("COMMIT").is_ok() {
+            let mut idle = idle();
+            if idle.len() < KEPT {
+                idle.push(reader);
+            }
+        }
+        result.transpose()
+    }
+
     /// Whoever would read next.
     #[cfg(test)]
     pub(super) fn with_reader(&self, work: impl FnOnce(&Store)) {

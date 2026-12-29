@@ -76,11 +76,7 @@ async fn provide(
             }
         }
         let stream = crate::speech::graph_audio::producer_id(invocation.identity())?;
-        state
-            .speech_streams
-            .lock()
-            .map_err(|_| internal())?
-            .begin(&stream);
+        let voice = state.voice(stream, &request.source.id, &request.settings.target)?;
         let observed = Mutex::new(None);
         let reached = |stage| state.timings.reached(invocation.identity(), stage);
         let emit = |pcm: &[u8],
@@ -88,11 +84,7 @@ async fn provide(
                     outcome: &audio::SpeechOutcome|
          -> Result<()> {
             authorize()?;
-            state
-                .speech_streams
-                .lock()
-                .map_err(|_| internal())?
-                .append(&stream, pcm, alignment)?;
+            voice.append(pcm, alignment)?;
             reached(Stage::FirstSound);
             let response = evidence(outcome, &request.settings.target.model, &[&key, &source]);
             let mut last = observed.lock().map_err(|_| internal())?;
@@ -139,12 +131,14 @@ async fn provide(
                 &[&key, &source],
             ))
             .map_err(execution::graph_runtime::error)?;
+        let sound = completed.audio?;
+        voice.complete();
         let mut guard = state.lock()?;
         let store: &mut Store = &mut guard;
         store.graph_runtime.stage_audio(
             &store.connection,
             invocation.identity(),
-            completed.audio?,
+            sound,
             completed.alignment,
         )
     }

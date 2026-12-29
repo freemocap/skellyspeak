@@ -1,5 +1,6 @@
 //! What a villager knows as they speak: how things stand in the village at that moment. It is what
 //! keeps a conversation about this place, whatever the learner has made of it so far.
+use super::details::{self, Teller};
 use super::guests::GUEST;
 use super::here::Here;
 use super::scenes;
@@ -20,6 +21,8 @@ pub(super) struct Speaker<'a> {
     pub inside: bool,
     /// What the learner has decided in it, maybe before the village shows it.
     pub chosen: Option<(&'a Wish, String)>,
+    /// Which of the people here they are, so that no two begin with the same thing. Nobody at absolute zero.
+    pub teller: Option<Teller>,
 }
 
 pub(super) fn lower_first(text: &str) -> String {
@@ -181,7 +184,8 @@ pub(super) fn known(
         facts.push(words.seen.replace("{seen}", outdoors.seen()));
     }
     let nth = here.homes.iter().position(|home| home == speaker.home);
-    if let Some(area) = config.areas().of(latitude, longitude) {
+    let area = config.areas().of(latitude, longitude);
+    if let Some(area) = area {
         let [one, other] = area.two(here.seed, nth.unwrap_or(0));
         facts.push(
             words
@@ -204,23 +208,23 @@ pub(super) fn known(
                 .replace("{tie}", &sent.tie),
         );
     }
-    if let Some(flavor) = &here.flavor {
-        if !flavor.known_for.is_empty() {
-            if generic_name {
-                facts.push(format!("This village is known for {}.", flavor.known_for));
-            } else {
-                facts.push(format!("{name} is known for {}.", flavor.known_for));
-            }
-        }
-        if !flavor.gives.is_empty() && !flavor.gives.contains(':') {
-            facts.push(format!("Visitors often come here for {}.", flavor.gives));
-        }
-    }
     let begun: Option<String> = db.query_row(
         "SELECT MIN(created_at) FROM messages WHERE conversation_id=?1",
         [speaker.conversation],
         |r| r.get(0),
     )?;
+    let (teller, talk) = (speaker.teller, speaker.conversation);
+    let written = details::written(db, config, here, teller, talk, begun.as_deref())?;
+    if let Some(flavor) = &here.flavor {
+        if !flavor.known_for.is_empty() {
+            let name = if generic_name { "This village" } else { &name };
+            let more = area.is_some() || !written.is_empty();
+            facts.push(details::known_for(teller, name, &flavor.known_for, more));
+        }
+        if !flavor.gives.is_empty() && !flavor.gives.contains(':') {
+            facts.push(format!("Visitors often come here for {}.", flavor.gives));
+        }
+    }
     if let Some(own) = places.iter().find(|place| place.slot == speaker.home) {
         if own.closed() {
             facts.push(
@@ -289,34 +293,7 @@ pub(super) fn known(
         facts.push(words.all_open.clone());
     }
     facts.extend(chosen(config, here, speaker));
-    // Track 2: Visit-scoped grounded real-world anchor (1 concise detail + optional neighbor hook, <1 ms local).
-    if let Some(dossier) = config.dossier_for_place(&here.region)
-        && !dossier.facts.is_empty()
-    {
-        let discovered = super::atlas::discovered_fact_ids(db, &here.region).unwrap_or_default();
-        let picked = dossier
-            .facts
-            .iter()
-            .find(|f| !discovered.contains(&f.id))
-            .unwrap_or_else(|| {
-                let idx = (super::overland::place_seed(speaker.conversation) as usize)
-                    % dossier.facts.len();
-                &dossier.facts[idx]
-            });
-        facts.push(format!(
-            "A local detail you know firsthand: {}",
-            picked.summary
-        ));
-        if let Some(neighbor) = dossier.neighbors.first() {
-            let target_name = config
-                .dossier_for_place(&neighbor.target_place_id)
-                .map_or(neighbor.target_place_id.as_str(), |d| d.name.as_str());
-            facts.push(format!(
-                "If travel comes up naturally, you know of {target_name}: {}",
-                neighbor.hook
-            ));
-        }
-    }
+    facts.extend(written);
     // Slice 3B: Hop-scoped SkellyNet board memory (0-hop self-memory, 1–2 hop neighbor rumor, ∞-hop clean)
     // falling back to world news ledger reputation (<=2 lines total, <1 ms local, 0 extra LLM calls).
     if let Ok(learner) = super::store::learner_id(db) {

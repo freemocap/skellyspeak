@@ -112,6 +112,8 @@ pub(crate) struct OrganicVisit {
     pub opening_hook: String,
     /// Thread-following conversational directive (used on Turn 1+ when `!mechanical_reply`).
     pub followup_directive: String,
+    /// Their last message asked something, so this one does not.
+    pub asks_nothing: bool,
     /// Keep Turn 0 on the authored scene/beat (e.g. village wish decision, shop/café wares, guest intro).
     pub mechanical_opening: bool,
     /// Keep this reply turn on the authored cue (e.g. just rescued + next-town friend tip).
@@ -298,7 +300,12 @@ impl Visit {
             }
         };
         let manner = self.manner(content, spoken, chosen, direction, &purpose);
-        Some(joined([purpose, manner]))
+        // Whatever stands last is what a small model keeps to.
+        let last = match (&direction.cue, organic) {
+            (Cue::Say(_), Some(org)) if org.asks_nothing => content.visit.asks_nothing.clone(),
+            _ => String::new(),
+        };
+        Some(joined([purpose, manner, last]))
     }
 }
 

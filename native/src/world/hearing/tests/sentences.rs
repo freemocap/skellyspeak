@@ -85,6 +85,10 @@ struct Sentence {
 struct Recording {
     /// The questions as they were put. Once they are put differently, the answers say nothing any more.
     questions: String,
+    /// Where one thing has another name since then, how that was put, by its place in hearing.yaml. This is for a name and
+    /// nothing else, and there is nothing of it left once the answers are recorded again.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    renamed: BTreeMap<String, String>,
     models: BTreeMap<String, Recorded>,
 }
 
@@ -228,10 +232,13 @@ fn given(moment: &Moment, recorded: &BTreeMap<String, BTreeMap<String, u8>>) -> 
 }
 
 /// How sure an answer has to be is not a part of the question, and can be tried out on the same answers.
-fn asked_with(config: &Registry) -> String {
+fn asked_with(config: &Registry, renamed: &BTreeMap<String, String>) -> String {
     use sha2::{Digest, Sha256};
     let mut hearing = serde_json::to_value(&config.conversation_prompt().hearing).unwrap();
     hearing.as_object_mut().unwrap().remove("enough");
+    for (place, before) in renamed {
+        *hearing.pointer_mut(place).unwrap() = before.as_str().into();
+    }
     format!("{:x}", Sha256::digest(hearing.to_string().as_bytes()))
 }
 
@@ -266,7 +273,7 @@ fn what_learners_say_is_heard_in_whatever_words_and_languages() {
         serde_json::from_slice(&std::fs::read(file("sentences.answers.json")).unwrap()).unwrap();
     assert_eq!(
         recording.questions,
-        asked_with(&config),
+        asked_with(&config, &recording.renamed),
         "The questions of hearing.yaml have changed since these answers were recorded. Record them again; \
          see tools/test-fixtures/village-talks/README.md."
     );
@@ -387,8 +394,10 @@ async fn records_what_is_heard_in_the_sentences() {
     if only.is_some() {
         return;
     }
+    let renamed = BTreeMap::new();
     let recording = Recording {
-        questions: asked_with(&config),
+        questions: asked_with(&config, &renamed),
+        renamed,
         models,
     };
     // One line for each sentence, so that a change can be read.

@@ -10,6 +10,9 @@ use std::{
     time::Duration,
 };
 
+#[path = "page_recording_tests.rs"]
+mod page_recording;
+
 // Per-phase hang guard for real HTTP, audio analysis and durable graph work on
 // contended CI runners. These behavior tests do not impose a latency target.
 const FIXTURE_TIMEOUT: Duration = Duration::from_secs(30);
@@ -244,28 +247,42 @@ async fn chat_and_drill_share_recognition_but_publish_independently_and_reuse_af
     crate::ai::inspection::verify_workspace_reads(&app.lock().unwrap());
     assert_eq!(a.text, "Hola");
     assert_eq!(a.text, b.text);
-    assert_eq!(
-        a.diagnostics.as_ref().unwrap()["sourceExecutionId"],
-        b.diagnostics.as_ref().unwrap()["sourceExecutionId"]
-    );
-    assert!(
-        a.diagnostics
-            .as_ref()
-            .unwrap()
-            .get("drill_reliability")
-            .is_some()
-    );
-    let reliability = &a.diagnostics.as_ref().unwrap()["drill_reliability"];
+    let known = |owner| {
+        let store = app.lock().unwrap();
+        let receipts = super::super::transcription::views(&store.connection, owner).unwrap();
+        receipts[0].diagnostics.clone().unwrap()
+    };
+    let (practiced, said) = (known(&drill.owner), known(&chat.owner));
+    let source = &practiced["response"]["sourceExecutionId"];
+    assert!(source.is_string() || source.is_number());
+    assert_eq!(source, &said["response"]["sourceExecutionId"]);
+    let reliability = {
+        let store = app.lock().unwrap();
+        let taken = store.drill_attempts(drill.owner.id(), None, 10).unwrap();
+        taken.attempts[0].comparison["reliability"].clone()
+    };
     assert_eq!(reliability["source"], "segment_logprobs");
     assert!((reliability["confidence"].as_f64().unwrap() - (-0.05_f64).exp()).abs() < 1e-9);
     assert_eq!(reliability["noSpeechProbability"], 0.01);
-    assert!(
-        b.diagnostics
-            .as_ref()
-            .unwrap()
-            .get("drill_reliability")
-            .is_none()
-    );
+    assert!(said["response"].get("drill_reliability").is_none());
+    // The talk shows the recording, and what became of it.
+    let conversation = chat.owner.id().to_owned();
+    let talk = crate::application::conversation_reads::shown(app.clone(), conversation);
+    let shown = talk.await.unwrap()["transcriptionAttempts"][0].clone();
+    assert_eq!(shown["id"], chat.id);
+    assert!(shown["diagnostics"]["sourceExecution"]["state"].is_string());
+    // The sound of what was said in the talk is there for whoever asks for it. Practice keeps its own.
+    let seen = last_take::inspect(&app, &chat.id).await.unwrap();
+    assert_eq!(seen.text, "Hola");
+    assert_eq!(seen.inspection.recording_id, chat.id);
+    assert!(seen.inspection.duration > 0.0 && !seen.inspection.waveform.min.is_empty());
+    use base64::Engine;
+    let sound = base64::engine::general_purpose::STANDARD.decode(&seen.audio_base64);
+    assert_eq!(sound.unwrap(), input.wav);
+    for other in [drill.id.as_str(), "never said"] {
+        let error = last_take::inspect(&app, other).await.unwrap_err();
+        assert_eq!(error.code, ErrorCode::NotFound);
+    }
     let request = worker.join().unwrap();
     let wire = String::from_utf8_lossy(&request);
     assert!(wire.contains("name=\"prompt\"\r\n\r\nes\nHola"));
@@ -340,10 +357,18 @@ async fn chat_and_drill_share_recognition_but_publish_independently_and_reuse_af
     let app = Application::recording_fixture(&dir.path().join("transcription.sqlite3"));
     let mut next = drill.clone();
     next.id = "take-after-restart".into();
-    let result = transcribe(app.clone(), next, input.wav.clone())
+    transcribe(app.clone(), next, input.wav.clone())
         .await
         .unwrap();
-    assert_eq!(result.diagnostics.unwrap()["cacheHit"], true);
+    let practiced = {
+        let store = app.lock().unwrap();
+        super::super::transcription::views(&store.connection, &drill.owner).unwrap()
+    };
+    let again = practiced
+        .iter()
+        .find(|take| take.id == "take-after-restart");
+    let known = again.unwrap().diagnostics.as_ref().unwrap();
+    assert_eq!(known["response"]["cacheHit"], true);
     assert_eq!(
         app.lock()
             .unwrap()
@@ -784,7 +809,7 @@ async fn failed_take_retry(conversation: bool) {
     // The same audio, as a new attempt with its own identity.
     assert!(carries(&worker.join().unwrap(), &input.wav));
     assert_eq!(retried.text, "Hola");
-    assert_ne!(retried.inspection.recording_id, recording.id);
+    assert_ne!(retried.recording_id, recording.id);
     assert!(app.failed_take.lock().unwrap().held.is_none());
     // The failed attempt stays recorded for AI activity.
     let store = app.lock().unwrap();

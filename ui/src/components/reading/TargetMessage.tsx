@@ -6,19 +6,20 @@ import { AddToDrillButton } from './AddToDrillButton'
 import { ProvenanceTip, type MessageProvenance } from './MessageProvenance'
 import { SelectionRing } from './SelectionRing'
 import { MessageTools, type MessageInspect, type MessageTool } from './MessageTools'
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { use, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { keepSame } from '../../domain/conversation/keep-same'
 import type { GlossSegment } from '../../generated/contracts'
 import { errorDetails, errorMessage } from '../../platform/diagnostics/error-details'
 import { ErrorDetails } from '../feedback/ErrorDetails'
 import { ResponseDetails } from '../feedback/ResponseDetails'
 import { useI18n } from '../localization/i18n'
-import { ReadingTemplateContext, useReadingActions, useReadingLookup, useReadingPeek, useReadingScope } from './ReadingContext'
+import { ReadingPeekContext, ReadingTemplateContext, useReadingActions, useReadingLookup, useReadingScope } from './ReadingContext'
 import { useReadAloud } from './useReadAloud'
 import { useReadingAidSpace, useReadingPreferences } from './ReadingPreferences'
 import { SavedGlossText } from './SavedGlossText'
 import { useAllWordsLookedUp, useTranslationLookedUp } from './looking-up'
 import { TargetText } from './TargetText'
-import { useSavedReading } from './SavedReadingProvider'
+import { SavedReadingContext } from './SavedReadingProvider'
 import { TranslationStatus, translationPending } from './TranslationStatus'
 
 /// Where the message sits. `bubble` is a message in a thread with its actions
@@ -110,7 +111,9 @@ export function TargetMessage({
   const tr = useI18n()
   const messageTools = useMessageToolDefinitions()
   const preferences = useReadingPreferences()
-  const scope = useReadingScope(), saved = useSavedReading(), peek = useReadingPeek(), lookup = useReadingLookup()
+  const scope = useReadingScope(), lookup = useReadingLookup()
+  // A message that brings its own meanings is not drawn again whenever one is learned somewhere else.
+  const saved = lookupWords ? use(SavedReadingContext) : null, peek = lookupWords ? use(ReadingPeekContext) : null
   const shared = useReadAloud(text)
   const template = useContext(ReadingTemplateContext)
   const readingActions = useReadingActions()
@@ -127,8 +130,8 @@ export function TargetMessage({
 
   // Every lookup belongs to one source: this text in this reading scope.
   const sourceKey = readingScope ? JSON.stringify([readingScope, text]) : null
-  const local = segments.length ? segments : readingScope ? saved(text, readingScope).filter(part => part.kind === 'gloss') : []
-  const cachedResult = readingScope ? peek({ ...readingScope, text, aid:'word_gloss' }) : null
+  const local = segments.length ? segments : readingScope && saved ? saved(text, readingScope).filter(part => part.kind === 'gloss') : []
+  const cachedResult = readingScope && peek ? peek({ ...readingScope, text, aid:'word_gloss' }) : null
   const cached = cachedResult?.gloss?.segments ?? []
   const [fetchedResult, setFetchedResult] = useState<{ source: string; segments: GlossSegment[] } | null>(null)
   const fetched = fetchedResult !== null && fetchedResult.source === sourceKey ? fetchedResult.segments : []
@@ -137,10 +140,12 @@ export function TargetMessage({
   const lookedUp = cachedResult?.gloss?.coverage === 'complete' || (fetchedResult !== null && fetchedResult.source === sourceKey)
   const resolved = [...local, ...[...cached, ...fetched].filter(part => !local.some(item => item.start < part.end && item.end > part.start))]
   // Prefer one complete cached/fetched result over duplicating equivalent anchors.
-  const known = resolved.filter((part, index) => !resolved.slice(0, index).some(item => item.start < part.end && item.end > part.start)).map(part => {
+  const knownBefore = useRef<GlossSegment[]>([])
+  const known = keepSame(knownBefore.current, resolved.filter((part, index) => !resolved.slice(0, index).some(item => item.start < part.end && item.end > part.start)).map(part => {
     const fresh = fetched.find(item => item.start === part.start && item.end === part.end)
     return fresh ? { ...part, romanization: part.romanization ?? fresh.romanization, pronunciation: part.pronunciation ?? fresh.pronunciation } : part
-  })
+  }))
+  knownBefore.current = known
 
   const aidsEnabled = preferences.autoTranslate || preferences.alwaysRomanize || preferences.alwaysPronunciation
   const [wordsOverride, setWordsOverride] = useState<boolean | null>(null)
@@ -176,7 +181,7 @@ export function TargetMessage({
 
   // A supplied translation wins; otherwise the reading lookup may translate
   // this source on request, through the same translation contract as Chat.
-  const cachedTranslation = readingScope ? peek({ ...readingScope, text, aid: 'translation' })?.translation ?? null : null
+  const cachedTranslation = readingScope && peek ? peek({ ...readingScope, text, aid: 'translation' })?.translation ?? null : null
   const [fetchedTranslation, setFetchedTranslation] = useState<{ source: string; text: string } | null>(null)
   const shownTranslation = translation ?? cachedTranslation ?? (fetchedTranslation !== null && fetchedTranslation.source === sourceKey ? fetchedTranslation.text : null)
   const translating = useSourceRequest(sourceKey)

@@ -14,6 +14,9 @@ export const PW = 168
 export const PH = 128
 export const PXW = PW * T
 export const PXH = PH * T
+/** The same land from closer by (see `leaf.ts`): so many pixels to a tile, and so many tiles to a leaf across and down. */
+export const LT = 64
+export const LEAF = 8
 
 const BAND = 8
 const STRIDE = 40
@@ -124,9 +127,9 @@ export function isWater({ tones, live, pale }: Page, x: number, y: number): bool
   return live[tone] === pale[tone]
 }
 
-const blend = (a: Ramp, b: Ramp, t: number): Ramp => a.map((tone, i) => mix(tone, b[i], t)) as unknown as Ramp
+export const blend = (a: Ramp, b: Ramp, t: number): Ramp => a.map((tone, i) => mix(tone, b[i], t)) as unknown as Ramp
 
-const TURF: Record<Kind, Ramp> = {
+export const TURF: Record<Kind, Ramp> = {
   ice: RAMPS.snow,
   tundra: blend(RAMPS.alpine, RAMPS.limestone, 0.4),
   taiga: blend(RAMPS.alpine, RAMPS.pine, 0.35),
@@ -139,7 +142,7 @@ const TURF: Record<Kind, Ramp> = {
   snowcap: RAMPS.snow,
 }
 
-const LAWN = KINDS.map(k => {
+export const LAWN = KINDS.map(k => {
   const r = TURF[k]
   return {
     broad: [mix(r[3], r[2], 0.34), mix(r[3], r[2], 0.12), r[3], mix(r[3], r[4], 0.3), mix(r[3], r[4], 0.58)],
@@ -151,8 +154,8 @@ const LAWN = KINDS.map(k => {
   }
 })
 
-const COLD = new Set<number>(['ice', 'tundra', 'taiga', 'snowcap'].map(k => KINDS.indexOf(k as Kind)))
-const ICE = KINDS.indexOf('ice')
+export const COLD = new Set<number>(['ice', 'tundra', 'taiga', 'snowcap'].map(k => KINDS.indexOf(k as Kind)))
+export const ICE = KINDS.indexOf('ice')
 
 /** The coast is worked out on a grid of its own, one cell to so many pixels, and somewhat beyond the page. */
 const FINE = 2
@@ -164,7 +167,7 @@ const NEAR_SHORE = 46
 /** Into how many steps a pixel is divided while rivers and trails are drawn. */
 const STEPS = 40
 /** Room that every place has around it, in pixels, also on the smallest island. */
-const FOOTHOLD = 19
+export const FOOTHOLD = 19
 
 /** How far each cell of that grid is from the shore, in pixels: above 0 on land and below it in water. */
 function shoreOf(at: PageAt, outlines: readonly Outline[], places: readonly { x: number; y: number }[]): Float32Array {
@@ -183,7 +186,7 @@ function shoreOf(at: PageAt, outlines: readonly Outline[], places: readonly { x:
   return shoreIn(land, CW, CH, NEAR_SHORE).map(cells => cells * FINE)
 }
 /** The longitude at which a cell begins, near the map's own. */
-const turnedWest = (cell: number, across: number): number => { const west = cell * across; return west - 360 * Math.round(west / 360) }
+export const turnedWest = (cell: number, across: number): number => { const west = cell * across; return west - 360 * Math.round(west / 360) }
 
 /** What grows at a point: what the globe has there, or next to it where it is only water in its larger cells. */
 function growsAt(globe: Pick<Globe, 'ground'>, lat: number, lon: number): number {
@@ -198,9 +201,30 @@ function growsAt(globe: Pick<Globe, 'ground'>, lat: number, lon: number): number
   const far = Math.abs(lat)
   return KINDS.indexOf(far > 70 ? 'ice' : far > 58 ? 'tundra' : far > 26 ? 'temperate' : 'jungle')
 }
-const A = 3
-const EW = PW + A * 2
-const EH = PH + A * 2
+/** A survey goes so many tiles beyond the page on every side. */
+export const A = 3
+export const EW = PW + A * 2
+export const EH = PH + A * 2
+
+/** What a page is painted from, and every finer leaf of it as well: what grows on each tile, how high it lies, where the
+ * shore is, and how one gets from one place to the next. */
+export interface Survey {
+  at: PageAt
+  /** For each tile, `A` of them beyond the page: an index into `KINDS`, from 0 to 1 how high it is, and how far out at sea. */
+  kind: Uint8Array
+  high: Float32Array
+  far: Float32Array
+  /** How far a pixel of the page is from the shore, in pixels: above 0 on land. */
+  ashore: (px: number, py: number) => number
+  /** One of `GROUND` for each tile, without the trails. */
+  ground: Uint8Array
+  /** The trails between places that lie near each other, tile by tile. */
+  ways: readonly (readonly { x: number; y: number }[])[]
+  /** The coasts and rivers that reach into this page. */
+  outlines: readonly Outline[]
+  /** How much memory it takes. */
+  bytes: number
+}
 
 /** Samples slowly-varying noise on a world-aligned lattice so overlapping pages in
  * the same band evaluate identical values at every shared pixel. */
@@ -228,14 +252,13 @@ function between(
   }
 }
 
-/** Paints one overland map page as a resumable generator so it can run either in a
- * Web Worker or in short slices on the main thread. `places` are in page tile coordinates. */
-export function* paintPage(
+/** Looks at the land of one page. `places` are in page tile coordinates. */
+export function* surveyPage(
   at: PageAt,
   globe: Pick<Globe, 'ground' | 'relief' | 'offshore'>,
   outlines: readonly Outline[],
   places: readonly { x: number; y: number }[],
-): Generator<void, Page, void> {
+): Generator<void, Survey, void> {
   const tiles = places.map(p => ({ x: Math.floor(p.x), y: Math.floor(p.y) }))
   const cell = (x: number, y: number) => (y + A) * EW + x + A
   const kind = new Uint8Array(EW * EH)
@@ -309,6 +332,25 @@ export function* paintPage(
   }
   yield
 
+  const upper = at.lat + (PH / 2 + 2) * KM / DEG, lower = at.lat - (PH / 2 + 2) * KM / DEG, half = (PW / 2 + 2) * at.step
+  const reaching = outlines.filter(one => one.south <= upper && one.north >= lower && Math.abs(turned((one.west + one.east) / 2 - at.lon)) - (one.east - one.west) / 2 <= half)
+  return { at, kind, high, far, ashore, ground, ways, outlines: reaching, bytes: [kind, high, far, ground, shore].reduce((sum, { byteLength }) => sum + byteLength, 0) }
+}
+
+/** Paints one overland map page as a resumable generator so it can run either in a
+ * Web Worker or in short slices on the main thread. `places` are in page tile coordinates. */
+export function* paintPage(
+  at: PageAt,
+  globe: Pick<Globe, 'ground' | 'relief' | 'offshore'>,
+  outlines: readonly Outline[],
+  places: readonly { x: number; y: number }[],
+): Generator<void, Page, void> {
+  return yield* paintSurvey(yield* surveyPage(at, globe, outlines, places))
+}
+
+export function* paintSurvey({ at, kind, high, far, ashore, ground: dry, ways, outlines }: Survey): Generator<void, Page, void> {
+  const cell = (x: number, y: number) => (y + A) * EW + x + A
+  const ground = dry.slice()
   // --- Pixel-by-pixel ground and sea ---
   const colors = new Tones()
   const tones = new Uint16Array(PXW * PXH)
@@ -425,11 +467,8 @@ export function* paintPage(
     }
   }
 
-  const upper = at.lat + (PH / 2 + 2) * KM / DEG, lower = at.lat - (PH / 2 + 2) * KM / DEG, half = (PW / 2 + 2) * at.step
   for (const one of outlines) {
-    if (!isRiver(one) || one.south > upper || one.north < lower) continue
-    const middle = turned((one.west + one.east) / 2 - at.lon)
-    if (Math.abs(middle) - (one.east - one.west) / 2 > half) continue
+    if (!isRiver(one)) continue
     const wide = 1.1 + sizeOfRiver(one) * 0.4 + 1.2
     let last: { x: number; y: number } | null = null
     for (let nth = 0; nth < one.lon.length; nth += 1) {

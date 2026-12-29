@@ -76,7 +76,7 @@ export interface TurnShape {
 }
 
 export interface TurnRecording {
-  result: import('../../../generated/contracts').TranscriptionInspectionResult
+  take: import('../speech/useSpokenTake').SpokenTake
   rate: number
   volume: number
   enabled: boolean
@@ -166,7 +166,8 @@ function TurnContents({
   const [inspectorOpen, setInspectorOpen] = useState(false)
   const [partnerInspectorOpen, setPartnerInspectorOpen] = useState(false)
   const [recordingFailure, setRecordingFailure] = useState<unknown>(null)
-  const recordingPlayback = useRecordingPlayback({ audio: recording?.result.audioBase64 || null, duration: recording?.result.inspection.duration ?? 0,
+  const said = recording?.take.seen ?? null
+  const recordingPlayback = useRecordingPlayback({ audio: said?.audioBase64 || null, fetch: recording?.take.look, duration: said?.inspection.duration ?? 0,
     enabled: recording?.enabled ?? false, rate: recording?.rate ?? 1, volume: recording?.volume ?? 1, onError: setRecordingFailure })
   const aidsEnabled = autoTranslate || alwaysRomanize || alwaysPronunciation
   const [userWordsOverride, setUserWordsOverride] = useState<boolean | null>(null)
@@ -213,7 +214,7 @@ function TurnContents({
   const inspectable = recording ?? null
   // A message you spoke plays your recording; a typed one is read aloud.
   const learnerPlay = inspectable
-    ? { playing: recordingPlayback.playing, disabled: !inspectable.enabled || !inspectable.result.audioBase64, onToggle: recordingPlayback.toggle }
+    ? { playing: recordingPlayback.playing, preparing: recordingPlayback.preparing, disabled: !inspectable.enabled, onToggle: recordingPlayback.toggle }
     : readAloud
   const learnerTools: MessageTool[] = userTranslation || translationPending(turn.userTranslationState) || (eligible && turn.userMessageId)
     ? [messageTools.translate({ ariaLabel: tr("Translate your message"),
@@ -251,11 +252,14 @@ function TurnContents({
                 {userReading.status}
                 <GlossAssistance text={turn.user!} assistant={{ savedGloss: turn.userSavedGloss, glossState: turn.userGlossState, glossError: turn.userGlossError, glossOperationId: turn.userGlossOperationId }} onRetryGloss={onRetryGloss} />
                 <EvidenceMappingNotice snapshot={snapshot} chatId={practice?.chatId ?? null} messageId={turn.id} />
-                {inspectable && inspectorOpen && <CompactInspection inspection={inspectable.result.inspection} playback={recordingPlayback}
-                  enabled={inspectable.enabled} onExpand={inspectable.onExpand} />}
+                {inspectable && inspectorOpen && (said ? <CompactInspection inspection={said.inspection} playback={recordingPlayback}
+                  enabled={inspectable.enabled} onExpand={inspectable.onExpand} /> : recordingFailure == null && <p role="status">{tr("Loading…")}</p>)}
                 <MessageTools play={learnerPlay} tools={learnerTools} more={learnerMore(coachTool)}
                   // BACKEND: only the latest recording is kept, in memory, so earlier messages have no audio to inspect (Deferred A16).
-                  inspect={inspectable && { kind: 'available', open: inspectorOpen, onToggle: () => setInspectorOpen(!inspectorOpen) }}
+                  inspect={inspectable && { kind: 'available', open: inspectorOpen, onToggle: () => {
+                    setInspectorOpen(!inspectorOpen)
+                    if (!inspectorOpen && !said) { setRecordingFailure(null); inspectable.take.look().catch(setRecordingFailure) }
+                  } }}
                   actions={<>
                     {/* With errors flagged, Fix it under the bubble is the edit action. */}
                     {onEditUser && flags.length === 0 && <button type="button" className="message-tools-icon" disabled={editDisabled} aria-label={tr("Edit message")} title={tr("Edit message")}

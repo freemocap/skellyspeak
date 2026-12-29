@@ -76,8 +76,10 @@ The app cannot tell whether what a villager says makes sense. Somebody has to re
   is marked `hard: true` and nothing depends on it.
 - After any change to a question in `content/prompts/conversation/hearing.yaml`, or to a moment, run
   `npm run talks -- record sentences` (about three cents). The test refuses answers to other questions.
-- The test allows the newest version 4 wrong ones and the older one 12. When they were last recorded it
-  was 3 and 9 of 209.
+  Where nothing but a name has changed, how it was put before can stand under `renamed` at the beginning of the answers
+  until then.
+- The test allows the newest version 4 wrong ones and the older one 12, the hard ones left out. When they were last
+  recorded, on 29 December, it was 3 and 11 of 215.
 
 ## Your own talks
 

@@ -115,9 +115,34 @@ fn kind_of(table: &str) -> Option<Option<StorageKind>> {
         | "behavioral_state" | "pacing_choices" | "pacing_moves" | "language_profiles"
         | "drill_items" | "drill_attempts" | "drill_candidates" | "drill_previews"
         | "drill_sessions" | "drill_visits" => Progress,
-        "villages" | "village_buildings" | "village_npcs" | "village_visits"
-        | "village_inventory" | "village_wishes" | "village_deeds" | "village_dewdrops"
-        | "village_heard" | "currency_ledger" | "practice_coins" | "place_marks" => World,
+        "villages"
+        | "village_buildings"
+        | "village_npcs"
+        | "village_visits"
+        | "village_inventory"
+        | "village_wishes"
+        | "village_deeds"
+        | "village_dewdrops"
+        | "village_heard"
+        | "currency_ledger"
+        | "practice_coins"
+        | "place_marks"
+        | "atlas_discoveries"
+        | "world_news_ledger"
+        | "cross_town_leads"
+        | "board_state"
+        | "board_seen_state"
+        | "board_threads"
+        | "board_thread_meta"
+        | "board_replies"
+        | "board_reply_links"
+        | "board_reply_votes"
+        | "board_mediations"
+        | "board_translators"
+        | "skellynet_state"
+        | "skellynet_nodes"
+        | "skellynet_cables"
+        | "skellynet_translator_ops" => World,
         "learner"
         | "metadata"
         | "ai_config"
@@ -142,12 +167,12 @@ const OWNERS: &str = "SELECT owner,SUM(bytes),COUNT(*) FROM (SELECT length(paylo
  WHEN EXISTS(SELECT 1 FROM workspace_reading_cache WHERE blob_digest=b.digest) THEN 2
  ELSE 3 END AS owner FROM inference_blobs b) GROUP BY owner";
 
-fn unknown(table: &str) -> AppError {
+fn unknown(tables: &[String]) -> AppError {
     AppError::new(
         ErrorCode::Internal,
         "A part of the workspace belongs to no category.",
     )
-    .with_diagnostics(serde_json::json!({"stage":"storage_report","table":table}))
+    .with_diagnostics(serde_json::json!({"stage":"storage_report","tables":tables}))
 }
 
 fn folder(path: &Path) -> u64 {
@@ -177,16 +202,21 @@ pub(crate) fn report(db: &Connection) -> Result<StorageReport> {
             Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)? as u64, r.get::<_, String>(2)?))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut hidden = Vec::new();
     for (name, size, form) in rows {
         let kind = if form == "index" {
-            Some(Indexes)
+            Some(Some(Indexes))
         } else {
-            kind_of(&name).ok_or_else(|| unknown(&name))?
+            kind_of(&name)
         };
         match kind {
-            Some(kind) => *found.entry(kind).or_default() += size,
-            None => blobs += size,
+            Some(Some(kind)) => *found.entry(kind).or_default() += size,
+            Some(None) => blobs += size,
+            None => hidden.push(name),
         }
+    }
+    if !hidden.is_empty() {
+        return Err(unknown(&hidden));
     }
     // The pages of the sounds and answers are shared out by what is in them.
     let owners = db
@@ -343,6 +373,12 @@ mod tests {
             .collect::<rusqlite::Result<Vec<_>>>()
             .unwrap();
         assert!(tables.len() > 60);
+        // It is the format that everybody has after the update, and nothing older.
+        let format: i32 = store
+            .connection
+            .pragma_query_value(None, "user_version", |r| r.get(0))
+            .unwrap();
+        assert_eq!(format, crate::storage::store::SCHEMA_VERSION);
         let hidden: Vec<_> = tables
             .iter()
             .filter(|table| kind_of(table).is_none())

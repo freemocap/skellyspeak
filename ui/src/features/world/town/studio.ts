@@ -82,7 +82,7 @@ export function sceneryPlan(village: VillageView, catalog: WorldCatalog, now: Da
         west: typeof flavor.west === 'boolean' ? flavor.west : village.globeLon < -30,
         props: readProps(flavor),
         ...(village.kind === 'sight' && isLandmark(icon)
-          ? { sight: { kind: icon, look: localLooks(catalog.regions.regions)({ lat: village.globeLat, lon: village.globeLon }), warm: Math.abs(village.globeLat) < 30 } }
+          ? { sight: { kind: icon, look: localLooks(catalog.regions.regions)({ lat: village.globeLat, lon: village.globeLon }), warm: Math.abs(village.globeLat) < 30, at: { lat: village.globeLat, lon: village.globeLon } } }
           : { centerpiece: village.kind === 'sight' ? sightThingFor(icon, knownFor, seed) : hasOpen ? 'flag' : undefined }),
       },
     }
@@ -97,6 +97,7 @@ export function sceneryPlan(village: VillageView, catalog: WorldCatalog, now: Da
   return {
     setting: village.setting ?? template.setting,
     seed,
+    ...(typeof flavor.variant === 'number' && flavor.variant > 0 ? { variant: flavor.variant } : {}),
     look,
     snowy: look.snowy_winter && isWinter(village.globeLat, now),
     wishes: Object.fromEntries(village.wishes.map(({ id, option }) => [id, option])),
@@ -108,14 +109,14 @@ export function sceneryPlan(village: VillageView, catalog: WorldCatalog, now: Da
 }
 
 /** Everything the drawing depends on, so no village is ever shown another one's. */
-export const planKey = (plan: SceneryPlan): string => JSON.stringify([plan.seed, plan.setting, plan.snowy, plan.look, plan.wishes, plan.slots, plan.wild ?? null, plan.centerpiece ?? null, plan.famous ?? null, plan.indexicalProps ?? null])
+export const planKey = (plan: SceneryPlan): string => JSON.stringify([plan.seed, plan.setting, plan.variant ?? 0, plan.snowy, plan.look, plan.wishes, plan.slots, plan.wild ?? null, plan.centerpiece ?? null, plan.famous ?? null, plan.indexicalProps ?? null])
 
 /** The village that is on screen, and the one that it may turn into. */
 const KEPT = 2
 const drawn = new Map<string, Promise<Scenery>>()
 const ready = new Map<Promise<Scenery>, Scenery>()
 /** What only this village has, and none of the drawings that others have as well. */
-const groundOf = ({ land, bare, waves, wilds }: Scenery) => [land, bare, ...waves, wilds?.behind.art, wilds?.before?.art, wilds?.hem?.art]
+const groundOf = ({ land, waves }: Scenery) => [land, ...waves]
 countsFor('village ground', () => [...ready.values()].reduce((sum, scenery) => sum + bytesIn(...groundOf(scenery)), 0))
 
 /** Draw a village, or hand over the drawing if it was made a moment ago. The

@@ -34,12 +34,29 @@ export function grainOf(zoom: number, ratio: number): number {
 
 export const lensAt = (device: Size, zoom: number): Lens => ({ zoom, width: device.width / zoom, height: device.height / zoom })
 
+/** Something that rises behind a place, from the middle of its foot on: a mountain, or a castle. */
+export interface Rising extends Point { tall: number }
+/** So much shows of the ground before it, with whoever stands there, and of the sky over it. */
+const BEFORE = { ground: 96, over: 14 }
+/** So far away from it nobody looks up at it any more, and from here on less and less. */
+const LEAVES = { from: 110, to: 260 }
+
+/** Whoever stands before something that rises has it in view, all of it where there is room: so far up they look then. */
+export function lookUp(target: Point, lens: Lens, high: Rising | null | undefined): Point {
+  if (!high) return target
+  const away = Math.hypot(target.x - high.x, target.y - high.y), near = 1 - Math.max(0, Math.min(1, (away - LEAVES.from) / (LEAVES.to - LEAVES.from)))
+  const top = high.y - high.tall - BEFORE.over, up = Math.min(lens.height / 2 - BEFORE.ground / 2, target.y - lens.height / 2 - top)
+  return { x: target.x, y: target.y - Math.max(0, up) * near * near * (3 - 2 * near) }
+}
+
 /** From the whole village at a glance to somebody's face. `ratio` is how many device pixels the screen has
- * for each CSS pixel. */
-export function villageZooms(device: Size, world: Size, ratio = 1): Zooms {
-  const usual = Math.max(1, Math.floor(Math.min(device.width / COMFORTABLE.width, device.height / COMFORTABLE.height)))
-  const whole = Math.floor(Math.min(device.width / world.width, device.height / world.height))
-  return { least: Math.min(usual, Math.max(1, Math.ceil(ratio * LEGIBLE), whole)), usual, most: usual + CLOSEST }
+ * for each CSS pixel. A view is never larger than the `land` around the village, and what rises there fits into it. */
+export function villageZooms(device: Size, village: Size, land: Size, ratio = 1, high?: Rising | null): Zooms {
+  const fills = Math.ceil(Math.max(device.width / land.width, device.height / land.height))
+  const comfortable = Math.max(COMFORTABLE.height, high ? high.tall + BEFORE.ground + BEFORE.over : 0)
+  const usual = Math.max(1, fills, Math.floor(Math.min(device.width / COMFORTABLE.width, device.height / comfortable)))
+  const whole = Math.floor(Math.min(device.width / village.width, device.height / village.height))
+  return { least: Math.min(usual, Math.max(1, fills, Math.ceil(ratio * LEGIBLE), whole)), usual, most: usual + CLOSEST }
 }
 
 /** A room is shown whole, with a little of the dark around it. On a narrow screen it comes closer
@@ -81,40 +98,18 @@ export function aim(lens: Lens, target: Point, covered: Covered = NOTHING_COVERE
   return { x: target.x - middle.x, y: target.y - middle.y * (talking ? 1.24 : 1) }
 }
 
-/** One stretch of ground in view: where it lies in the village, and which part of the
- * picture it shows. */
-interface Stretch { start: number; length: number; at: number; flipped: boolean }
-
-/** What of a picture `size` long shows between `from` and `from + length`. Past either end its last `band` goes on
- * as its own mirror image, back and forth: a road or a river runs on, and nothing from farther in turns up again. */
-export function reflected(from: number, length: number, size: number, band = size): Stretch[] {
-  const to = from + length
-  const stretches: Stretch[] = []
-  for (let copy = Math.ceil(-Math.min(0, from) / band) - 1; copy >= 0; copy -= 1) {
-    const start = Math.max(from, -(copy + 1) * band)
-    const end = Math.min(to, -copy * band)
-    if (end > start) stretches.push(copy % 2 === 0 ? { start, length: end - start, at: -end - copy * band, flipped: true } : { start, length: end - start, at: start + (copy + 1) * band, flipped: false })
-  }
-  if (to > 0 && from < size) { const start = Math.max(0, from); stretches.push({ start, length: Math.min(to, size) - start, at: start, flipped: false }) }
-  for (let copy = Math.max(0, Math.floor((from - size) / band)); size + copy * band < to; copy += 1) {
-    const start = Math.max(from, size + copy * band)
-    const end = Math.min(to, size + (copy + 1) * band)
-    if (end > start) stretches.push(copy % 2 === 0 ? { start, length: end - start, at: 2 * size + copy * band - end, flipped: true } : { start, length: end - start, at: start - (copy + 1) * band, flipped: false })
-  }
-  return stretches
+/** A corner from where nothing is in view but the land that there is. */
+export function onLand({ x, y }: Point, lens: Lens, land: { left: number; top: number } & Size): Point {
+  return { x: clamp(x, land.left, land.left + land.width - lens.width), y: clamp(y, land.top, land.top + land.height - lens.height) }
 }
 
-/** The same for waves, which go on with the other end of their picture, `shift` farther along: nobody notices where a
- * wave breaks off, but its mirror image would look like a kaleidoscope. */
-export function repeated(from: number, length: number, size: number, shift = 0): Stretch[] {
-  const stretches: Stretch[] = []
-  for (let start = from; start < from + length;) {
-    const at = (((start - shift) % size) + size) % size
-    const run = Math.min(size - at, from + length - start)
-    stretches.push({ start, length: run, at, flipped: false })
-    start += run
-  }
-  return stretches
+/** What somebody sees of a village: the spot in the middle of the view, in its pixels, and how large each of those is, in
+ * CSS pixels. */
+export interface Sight extends Point { zoom: number }
+/** The first that is to be seen of a village for whoever comes in and looks at `target`. */
+export function firstSight(screen: Size, ratio: number, village: Size, land: { left: number; top: number } & Size, target: Point, high?: Rising | null): Sight {
+  const { usual } = villageZooms(screen, village, land, ratio, high), lens = lensAt(screen, usual), { x, y } = onLand(aim(lens, lookUp(target, lens, high)), lens, land)
+  return { x: x + lens.width / 2, y: y + lens.height / 2, zoom: usual / ratio }
 }
 
 /** Ease towards a point: quick at first, settling softly, the same at any frame rate. */

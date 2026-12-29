@@ -17,9 +17,11 @@ export interface RecordingPlayback {
   scrub: AudibleScrub
 }
 
-export function useRecordingPlayback({ audio, duration, enabled, rate, volume, onError }: {
+export function useRecordingPlayback({ audio, fetch, duration, enabled, rate, volume, onError }: {
   /** The recording as base64 WAV, or null while there is none to play. */
   audio: string | null
+  /** Gets a recording that is not here yet. It is played as soon as it has come. */
+  fetch?: () => Promise<unknown>
   duration: number
   /** False while playback must wait (for example, an attempt is being stored). */
   enabled: boolean
@@ -29,6 +31,7 @@ export function useRecordingPlayback({ audio, duration, enabled, rate, volume, o
 }): RecordingPlayback {
   const [time, setTime] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [wanted, setWanted] = useState(false)
   const playback = useRef<AbortController | null>(null)
   const player = useRef<PlaybackHandle | null>(null)
   const report = useRef(onError)
@@ -42,7 +45,7 @@ export function useRecordingPlayback({ audio, duration, enabled, rate, volume, o
   useEffect(() => { player.current?.setRate(rate) }, [rate])
   useEffect(() => { player.current?.setVolume(volume) }, [volume])
 
-  const stop = () => { playback.current?.abort(); setPlaying(false) }
+  const stop = () => { playback.current?.abort(); setPlaying(false); setWanted(false) }
 
   const play = async (base64: string, startSeconds: number) => {
     playback.current?.abort()
@@ -60,15 +63,25 @@ export function useRecordingPlayback({ audio, duration, enabled, rate, volume, o
     } finally { if (playback.current === controller) setPlaying(false) }
   }
 
+  useEffect(() => {
+    if (!wanted || !audio || !enabled) return
+    setWanted(false)
+    void play(audio, 0)
+  }, [wanted, audio, enabled])
+
   const scrub = useAudibleScrub(audio, enabled, playing, volume, error => report.current(error), stop)
 
   return {
     time,
     playing,
+    preparing: wanted,
     toggle: () => {
-      if (playing) { stop(); return }
-      if (!audio || !enabled) return
-      void play(audio, time < duration ? time : 0)
+      if (playing || wanted) { stop(); return }
+      if (!enabled) return
+      if (audio) { void play(audio, time < duration ? time : 0); return }
+      if (!fetch) return
+      setWanted(true)
+      fetch().catch((error: unknown) => { setWanted(false); report.current(error) })
     },
     seek: seconds => {
       if (!audio || !enabled) return

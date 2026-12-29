@@ -1,7 +1,7 @@
 //! Reads the whole town game as one snapshot. Nothing here writes.
 use super::guests::{self, GUEST};
 use super::here::Here;
-use super::scenes::{Ends, Playing, Telling};
+use super::scenes::{Ends, Message, Playing, Telling};
 use super::*;
 use crate::configuration::{Registry, world::LocationRole};
 use crate::learning::learner::pacing::record::Spot;
@@ -120,14 +120,30 @@ fn read_talk(
     )?;
     let first = visits::had(visits, besides) == 0;
     let ends = current.map(Ends::from).unwrap_or_default();
-    let (answers, asks_for_wares) = playing.answers(&said, ends);
+    // Whatever does not answer what was said is no help.
+    let fits = |playing: &Playing<'_>, said: &[Message], ends| {
+        now.level == Difficulty::AbsoluteZero
+            || playing.keeps_to_story(said, ends, playing.written(&now.level, first).is_some())
+    };
+    let (mut answers, asks_for_wares) = playing.answers(&said, ends);
+    if !fits(playing, &said, ends) {
+        answers.clear();
+    }
     // Once it is a whole one it can still be on screen, until the learner walks away.
     let last = current.or_else(|| telling.last(playing.inside));
     let onward = match last.filter(|visit| visit.onward) {
         Some(visit) => {
-            let said = visits::said(db, &visit.conversation, None)?;
+            let (said, ends) = (
+                visits::said(db, &visit.conversation, None)?,
+                Ends::from(visit),
+            );
             let playing = telling.during(&visit.conversation)?;
-            playing.answers(&said, Ends::from(visit)).0
+            let answers = playing.answers(&said, ends).0;
+            if fits(&playing, &said, ends) {
+                answers
+            } else {
+                Vec::new()
+            }
         }
         None => Vec::new(),
     };
@@ -375,7 +391,9 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
             let globe_lon: f64 = r.get(9)?;
             let look = overland::look_for_place(config, &region_id, globe_lat, globe_lon);
             let dossier = config.dossier_for_place(&region_id);
-            let setting = dossier.map(|d| d.setting);
+            let (template_id, flavor): (String, serde_json::Value) = (r.get(2)?, json(r, 10)?);
+            let written = dossier.map(|d| d.setting);
+            let setting = overland::setting::of_village(written, &template_id, &flavor);
             let indexical_props = dossier
                 .filter(|d| !d.props.is_empty())
                 .map(|d| {
@@ -394,7 +412,7 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
             Ok(VillageView {
                 id: r.get(0)?,
                 region_id,
-                template_id: r.get(2)?,
+                template_id,
                 name: r.get(3)?,
                 kind: r.get(4)?,
                 seed: r.get(5)?,
@@ -410,7 +428,7 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
                 difficulty: Difficulty::AbsoluteZero,
                 next_difficulty: None,
                 pace: pace::PaceView::default(),
-                flavor: json(r, 10)?,
+                flavor,
                 created_at: r.get(11)?,
                 last_visited_at: r.get(12)?,
                 revision: r.get(13)?,

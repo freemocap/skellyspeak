@@ -1,5 +1,6 @@
 //! One live capture feeds bounded utterances into the existing transcription path.
 use super::{
+    browser_capture,
     continuous_policy::{ListeningMode, ListeningSettings, POLICY},
     voice,
 };
@@ -57,7 +58,7 @@ pub struct ListeningStatus {
     pub ignored_takes: u32,
 }
 pub(crate) struct Session {
-    browser: Mutex<Option<super::browser_capture::BrowserCapture>>,
+    browser: Mutex<Option<browser_capture::BrowserCapture>>,
     spectrum: Mutex<Option<crate::speech::analysis::spectrogram::LiveAnalysis>>,
     status: Mutex<ListeningStatus>,
     settings: Mutex<ListeningSettings>,
@@ -194,7 +195,7 @@ pub async fn mic_listen_push(
     recording_id: String,
     sequence: u32,
     sample_rate: u32,
-    samples: Vec<f32>,
+    pcm_base64: String,
 ) -> Result<()> {
     let session = session(&state, &recording_id)?;
     if session.stop.load(Ordering::SeqCst) != 0 {
@@ -206,7 +207,10 @@ pub async fn mic_listen_push(
         .expect("browser capture")
         .as_mut()
         .ok_or("This recording does not accept browser audio.")
-        .and_then(|capture| capture.push(sequence, sample_rate, samples));
+        .and_then(|capture| {
+            let samples = browser_capture::samples(&browser_capture::decoded(&pcm_base64)?);
+            capture.push(sequence, sample_rate, samples)
+        });
     result.map_err(|message| {
         let error = AppError::new(ErrorCode::Validation, message);
         session.error(error.clone());

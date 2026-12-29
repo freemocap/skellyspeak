@@ -1,23 +1,17 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
-import type { RecordingOwner, TranscriptionInspectionResult } from '../../generated/contracts'
+import type { RecordingOwner, UnderstoodTake } from '../../generated/contracts'
+import { pcmText } from './pcm-text'
 import { useMicRecorder } from './useMicRecorder'
-const transcript: TranscriptionInspectionResult = {
-  text: 'fixture transcript', audioBase64: '', diagnostics: null,
-  inspection: { recordingId: 'fixture-recording', owner: { kind: 'conversation', id: 'fixture-conversation' }, duration: 1, sampleRate: 16000,
-    waveform: { binSeconds: 0.5, min: [-0.4, -0.2], max: [0.4, 0.2] },
-    spectrogram: { frameSeconds: 0.5, frameStartSeconds: [0, 0.5], windowSeconds: 0.025, fftSize: 512, bands: [{ lowHz: 50, centerHz: 100, highHz: 200 }, { lowHz: 100, centerHz: 200, highHz: 400 }], minFrequencyHz: 50, maxFrequencyHz: 400, measuredMaxFrequencyHz: 400, melScale: 'htk', normalization: 'unit-peak triangular filters', dbReference: '0 dB = full-scale power (1.0)', dbMin: -80, dbMax: 0, bins: [[-60, -30], [-70, -20]] },
-    activity: { algorithm: 'fixture', noiseFloorDbfs: -60, thresholdDbfs: -40, regions: [{ start: 0.1, end: 0.9 }], pauses: [], limitations: [] },
-    wordTiming: { status: 'unavailable', reason: 'Provider returned text only.', words: [], unsupported: [] } },
-}
+const take: UnderstoodTake = { recordingId: 'fixture-recording', owner: { kind: 'conversation', id: 'fixture-conversation' }, text: 'fixture transcript' }
+/** How long ago somebody stopped speaking goes along with every recording. */
+const sent = { recordingId: 'fixture-recording', stoppedMsAgo: expect.any(Number) }
 const invoke = vi.hoisted(() => vi.fn())
 const fault = vi.hoisted(() => vi.fn())
 const browserStart = vi.hoisted(() => vi.fn())
 vi.mock('./browser-recording', () => ({ startBrowserRecording: browserStart }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke }))
-const words = vi.hoisted(() => ({ tell: (_recordingId: string, _text: string) => {} }))
-vi.mock('../ipc/recording-words', () => ({ onRecordingUnderstood: async (tell: (recordingId: string, text: string) => void) => { words.tell = tell; return () => {} } }))
 const noted = vi.hoisted(() => vi.fn())
 vi.mock('../diagnostics/faults', () => ({ reportFault: fault, noteFault: noted }))
 beforeEach(() => {
@@ -26,19 +20,19 @@ beforeEach(() => {
     if (command === 'mic_start') return { recordingId: 'fixture-recording', samplesPerSecond: 689 }
     if (command === 'mic_wave') return []
     if (command === 'mic_spectrogram') return null
-    if (command === 'mic_transcribe') return transcript
+    if (command === 'mic_transcribe') return take
     if (command === 'mic_cancel') return
     throw new Error(`Unexpected native command: ${command}`)
   })
 })
 it('uses browser capture when native requires it even with a desktop user agent', async () => {
-  const capture = { wave: { samplesPerSecond: 60, read: () => [] }, cancel: vi.fn(), finish: vi.fn().mockResolvedValue('wav-base64') }
+  const capture = { wave: { samplesPerSecond: 60, read: () => [] }, cancel: vi.fn(), finish: vi.fn().mockResolvedValue(undefined) }
   browserStart.mockResolvedValue(capture)
   invoke.mockImplementation(async (command: string) => {
     if (command === 'mic_start') return { recordingId: 'fixture-recording', samplesPerSecond: 750, browserCapture: true, browserDeviceId: 'usb-mic' }
     if (command === 'mic_spectrogram') return null
     if (command === 'mic_push') return
-    if (command === 'mic_transcribe') return transcript
+    if (command === 'mic_transcribe') return take
     throw new Error(`Unexpected native command: ${command}`)
   })
   const { result } = setup()
@@ -46,12 +40,15 @@ it('uses browser capture when native requires it even with a desktop user agent'
   expect(browserStart).toHaveBeenCalledOnce()
   expect(browserStart.mock.calls[0][2]).toBe('usb-mic')
   expect(result.current.waveSource).toBe(capture.wave)
-  // The WAV stays in the browser; native receives copies only for the live spectrogram.
-  expect(browserStart.mock.calls[0][1]).toBeUndefined()
-  await browserStart.mock.calls[0][3]([0.1, 0.2], 48000, 0)
-  expect(invoke).toHaveBeenCalledWith('mic_push', { recordingId: 'fixture-recording', samples: [0.1, 0.2], sampleRate: 48000, sequence: 0 })
+  // The core gets everything while it is heard. A single recording is no longer than two minutes.
+  expect(browserStart.mock.calls[0][3]).toBe(120)
+  const heard = new Float32Array([0.1, 0.2])
+  await browserStart.mock.calls[0][1](heard, 48000, 0)
+  expect(invoke).toHaveBeenCalledWith('mic_push', { recordingId: 'fixture-recording', pcmBase64: pcmText(heard), sampleRate: 48000, sequence: 0 })
+  capture.finish.mockImplementation(async () => { expect(invoke).not.toHaveBeenCalledWith('mic_transcribe', expect.anything()) })
   await act(async () => { await result.current.toggleMic() })
-  expect(invoke).toHaveBeenCalledWith('mic_transcribe', { recordingId: 'fixture-recording', audioBase64: 'wav-base64' })
+  expect(capture.finish).toHaveBeenCalledOnce()
+  expect(invoke).toHaveBeenLastCalledWith('mic_transcribe', sent)
 })
 const conversation = (id: string): RecordingOwner => ({ kind: 'conversation', id })
 function setup() {
@@ -70,12 +67,12 @@ it('transcribes the recording ID once on explicit Stop', async () => {
   const { result, onTranscribe } = setup()
   await act(async () => { await result.current.toggleMic() })
   await act(async () => { await result.current.toggleMic() })
-  expect(invoke).toHaveBeenCalledWith('mic_transcribe', { recordingId: 'fixture-recording' })
+  expect(invoke).toHaveBeenCalledWith('mic_transcribe', sent)
   expect(onTranscribe).toHaveBeenCalledExactlyOnceWith('fixture transcript', 'fixture-recording')
-  expect(result.current.lastTranscription).toEqual(transcript)
+  expect(result.current.lastTake).toEqual(take)
 })
 it('holds a conversation take from Stop until its text arrives', async () => {
-  let finish!: (value: TranscriptionInspectionResult) => void
+  let finish!: (value: UnderstoodTake) => void
   const original = invoke.getMockImplementation()!
   invoke.mockImplementation((command: string, args: unknown) => command === 'mic_transcribe'
     ? new Promise(resolve => { finish = resolve }) : original(command, args))
@@ -84,42 +81,8 @@ it('holds a conversation take from Stop until its text arrives', async () => {
   let stopping!: Promise<void>
   act(() => { stopping = result.current.toggleMic() })
   await waitFor(() => expect(result.current.pendingRecordings).toEqual([{ recordingId: 'fixture-recording', state: 'processing', failure: null }]))
-  await act(async () => { finish(transcript); await stopping })
+  await act(async () => { finish(take); await stopping })
   expect(result.current.pendingRecordings).toEqual([{ recordingId: 'fixture-recording', state: 'completed', failure: null }])
-})
-it('passes the words on as soon as the core knows them, once, and before the sound has come across', async () => {
-  let finish!: (value: TranscriptionInspectionResult) => void, fail!: (error: unknown) => void
-  const original = invoke.getMockImplementation()!
-  invoke.mockImplementation((command: string, args: unknown) => command === 'mic_transcribe'
-    ? new Promise((resolve, reject) => { finish = resolve; fail = reject }) : original(command, args))
-  const { result, onTranscribe } = setup()
-  const speak = async () => {
-    await act(async () => { await result.current.toggleMic() })
-    let stopping!: Promise<void>
-    act(() => { stopping = result.current.toggleMic() })
-    await waitFor(() => expect(invoke).toHaveBeenLastCalledWith('mic_transcribe', { recordingId: 'fixture-recording' }))
-    return stopping
-  }
-  const first = await Promise.race([speak().then(() => 'over'), new Promise(resolve => setTimeout(resolve, 50, 'going on'))])
-  expect(first).toBe('going on')
-  act(() => words.tell('another-recording', 'something else'))
-  expect(onTranscribe).not.toHaveBeenCalled()
-  act(() => words.tell('fixture-recording', 'fixture transcript'))
-  expect(onTranscribe).toHaveBeenCalledExactlyOnceWith('fixture transcript', 'fixture-recording')
-  expect(result.current.pendingRecordings).toEqual([{ recordingId: 'fixture-recording', state: 'completed', failure: null }])
-  await act(async () => { finish(transcript) })
-  await waitFor(() => expect(result.current.transcribing).toBe(false))
-  expect(onTranscribe).toHaveBeenCalledOnce()
-  expect(result.current.lastTranscription).toEqual(transcript)
-  // What goes wrong afterwards takes nothing back of what was said.
-  void speak().catch(() => {})
-  await waitFor(() => expect(result.current.transcribing).toBe(true))
-  act(() => words.tell('fixture-recording', 'said again'))
-  await act(async () => { fail(new Error('no picture of it')) })
-  await waitFor(() => expect(result.current.transcribing).toBe(false))
-  expect(onTranscribe).toHaveBeenLastCalledWith('said again', 'fixture-recording')
-  expect(result.current.failure).toBeNull()
-  expect(noted).toHaveBeenCalled()
 })
 it('retries a failed take by sending its held audio again, and passes the text on as usual', async () => {
   const original = invoke.getMockImplementation()!
@@ -131,14 +94,14 @@ it('retries a failed take by sending its held audio again, and passes the text o
   expect(result.current.pendingRecordings).toEqual([{ recordingId: 'fixture-recording', state: 'failed', failure: expect.any(Error) }])
   expect(onTranscribe).not.toHaveBeenCalled()
   // The retried attempt has its own identity; the take keeps its own.
-  const retried = { ...transcript, inspection: { ...transcript.inspection, recordingId: 'fixture-recording-retry' } }
+  const retried = { ...take, recordingId: 'fixture-recording-retry' }
   invoke.mockImplementation((command: string, args: unknown) => command === 'mic_retry_transcription'
     ? Promise.resolve(retried) : original(command, args))
   await act(async () => { await result.current.retry('fixture-recording') })
   expect(invoke).toHaveBeenCalledWith('mic_retry_transcription', { recordingId: 'fixture-recording' })
   expect(onTranscribe).toHaveBeenCalledExactlyOnceWith('fixture transcript', 'fixture-recording-retry')
   expect(result.current.pendingRecordings).toEqual([{ recordingId: 'fixture-recording', state: 'completed', failure: null }])
-  expect(result.current.lastTranscription).toEqual(retried)
+  expect(result.current.lastTake).toEqual(retried)
   expect(result.current.failure).toBeNull()
 })
 it('cancels capture without transcription when the conversation changes', async () => {
@@ -161,10 +124,10 @@ it('cancels a late capture startup after unmount', async () => {
   expect(invoke).toHaveBeenCalledWith('mic_cancel', { recordingId: 'late-recording' })
 })
 it('keeps transcription exclusive and does not insert a late result into another conversation', async () => {
-  let finish!: (text: TranscriptionInspectionResult) => void
+  let finish!: (take: UnderstoodTake) => void
   invoke.mockImplementation((command: string) => {
     if (command === 'mic_start') return Promise.resolve({ recordingId: 'fixture-recording', samplesPerSecond: 689 })
-    if (command === 'mic_transcribe') return new Promise<TranscriptionInspectionResult>(resolve => { finish = resolve })
+    if (command === 'mic_transcribe') return new Promise<UnderstoodTake>(resolve => { finish = resolve })
     return Promise.resolve([])
   })
   const { result, rerender, onTranscribe } = setup()
@@ -175,7 +138,7 @@ it('keeps transcription exclusive and does not insert a late result into another
   await act(async () => { await result.current.toggleMic() })
   expect(invoke.mock.calls.filter(([command]) => command === 'mic_start')).toHaveLength(1)
   rerender({ owner: conversation('different-conversation') })
-  await act(async () => { finish(transcript); await pending })
+  await act(async () => { finish(take); await pending })
   expect(onTranscribe).not.toHaveBeenCalled()
   expect(result.current.transcribing).toBe(false)
 })
@@ -205,9 +168,9 @@ it('clears the completed inspection when leaving its conversation', async () => 
   await act(async () => { await result.current.toggleMic() })
   await act(async () => { await result.current.toggleMic() })
   rerender({ owner: conversation('different-conversation') })
-  expect(result.current.lastTranscription).toBeNull()
+  expect(result.current.lastTake).toBeNull()
   rerender({ owner: conversation('fixture-conversation') })
-  expect(result.current.lastTranscription).toBeNull()
+  expect(result.current.lastTake).toBeNull()
 })
 it.each([
   ['recording', { recordingId: 'wrong' }],
@@ -216,18 +179,18 @@ it.each([
 ])('rejects a result belonging to another %s', async (_case, wrong) => {
   const { result, onTranscribe } = setup()
   await act(async () => { await result.current.toggleMic() })
-  invoke.mockResolvedValue({ ...transcript, inspection: { ...transcript.inspection, ...wrong } })
+  invoke.mockResolvedValue({ ...take, ...wrong })
   await act(async () => { await result.current.toggleMic() })
   expect(onTranscribe).not.toHaveBeenCalled()
-  expect(result.current.lastTranscription).toBeNull()
+  expect(result.current.lastTake).toBeNull()
   expect(noted).toHaveBeenCalled()
 })
-it('keeps inspection of an empty transcript without changing the composer', async () => {
+it('keeps a take without any words without changing the composer', async () => {
   const { result, onTranscribe } = setup()
   await act(async () => { await result.current.toggleMic() })
-  invoke.mockResolvedValue({ ...transcript, text: '' })
+  invoke.mockResolvedValue({ ...take, text: '' })
   await act(async () => { await result.current.toggleMic() })
-  expect(result.current.lastTranscription?.text).toBe('')
+  expect(result.current.lastTake?.text).toBe('')
   expect(onTranscribe).not.toHaveBeenCalled()
 })
 
@@ -251,7 +214,7 @@ it('notifies publication after navigation even though the old composer discards 
   const { onRecordingPublished } = await import('./recording-events')
   const published = vi.fn()
   const unsubscribe = onRecordingPublished(published)
-  let finish!: (value: TranscriptionInspectionResult) => void
+  let finish!: (value: UnderstoodTake) => void
   const original = invoke.getMockImplementation()!
   invoke.mockImplementation((command: string, args: unknown) => command === 'mic_transcribe'
     ? new Promise(resolve => { finish = resolve }) : original(command, args))
@@ -261,8 +224,8 @@ it('notifies publication after navigation even though the old composer discards 
   act(() => { pending = result.current.toggleMic() })
   await waitFor(() => expect(invoke).toHaveBeenCalledWith('mic_transcribe', expect.anything()))
   unmount()
-  await act(async () => { finish(transcript); await pending })
-  expect(published).toHaveBeenCalledWith(transcript.inspection.owner)
+  await act(async () => { finish(take); await pending })
+  expect(published).toHaveBeenCalledWith(take.owner)
   expect(onTranscribe).not.toHaveBeenCalled()
   unsubscribe()
 })
@@ -377,7 +340,7 @@ it('draws a single recording’s live spectrogram from its own analysis', async 
       const time = cursor++ * .2
       return { endSeconds: time + .2, data: { ...fixture, frameStartSeconds: [time], bins: [fixture.bins[0]] } }
     }
-    if (command === 'mic_transcribe') return transcript
+    if (command === 'mic_transcribe') return take
     throw new Error(`Unexpected native command: ${command}`)
   })
   const { result, unmount } = setup()
@@ -386,7 +349,7 @@ it('draws a single recording’s live spectrogram from its own analysis', async 
   expect(invoke).toHaveBeenCalledWith('mic_spectrogram', { recordingId: 'fixture-recording', afterSeconds: 0 })
   expect(invoke).not.toHaveBeenCalledWith('mic_listen_spectrogram', expect.anything())
   await act(async () => { await result.current.toggleMic() })
-  expect(invoke).toHaveBeenCalledWith('mic_transcribe', { recordingId: 'fixture-recording' })
+  expect(invoke).toHaveBeenCalledWith('mic_transcribe', sent)
   expect(result.current.failure).toBeNull()
   unmount()
 })
@@ -409,7 +372,7 @@ it('moves the threshold of the run in progress without restarting capture', asyn
 
 it('streams phone Auto audio, polls publication, flushes before Stop and releases browser capture', async () => {
   let listening = true
-  const finish = vi.fn(async () => '')
+  const finish = vi.fn(async () => {})
   const cancel = vi.fn()
   browserStart.mockResolvedValue({ finish, cancel, wave: { samplesPerSecond: 750, read: () => [] } })
   invoke.mockImplementation(async (command: string) => {
@@ -420,8 +383,10 @@ it('streams phone Auto audio, polls publication, flushes before Stop and release
   })
   const { result, unmount } = renderHook(() => useMicRecorder({ owner: { kind: 'drillItem', id: 'phrase' }, listening: { pauseMs: 1000, thresholdDb: -50, minTakeMs: 300, silenceTimeoutMs: 10000 }, onTranscribe: vi.fn() }))
   await act(async () => { await result.current.toggleMic() })
-  await browserStart.mock.calls[0][1]([0.1, 0.2], 48000, 0)
-  expect(invoke).toHaveBeenCalledWith('mic_listen_push', { recordingId: 'phone', samples: [0.1, 0.2], sampleRate: 48000, sequence: 0 })
+  const heard = new Float32Array([0.1, 0.2])
+  await browserStart.mock.calls[0][1](heard, 48000, 0)
+  expect(invoke).toHaveBeenCalledWith('mic_listen_push', { recordingId: 'phone', pcmBase64: pcmText(heard), sampleRate: 48000, sequence: 0 })
+  expect(browserStart.mock.calls[0][3]).toBeNull()
   await waitFor(() => expect(result.current.listeningStatus?.recordingId).toBe('phone'))
   await act(async () => { await result.current.toggleMic() })
   await waitFor(() => expect(result.current.recording).toBe(false))
@@ -504,6 +469,47 @@ it('stops missing audio delivery without sending an empty recording for transcri
   } finally { unmount(); vi.useRealTimers() }
 })
 
+it('does not blame the microphone after the page itself was busy, and judges it by what is heard', async () => {
+  vi.useFakeTimers()
+  const capture = { wave: { samplesPerSecond: 750, read: () => [] }, cancel: vi.fn(), finish: vi.fn().mockResolvedValue(undefined) }
+  browserStart.mockResolvedValue(capture)
+  const native = invoke.getMockImplementation()!
+  invoke.mockImplementation((command, args) => command === 'mic_start' ? Promise.resolve({ recordingId: 'fixture-recording', samplesPerSecond: 750, browserCapture: true }) : native(command, args))
+  const { result, unmount } = setup()
+  const clock = performance.now.bind(performance)
+  try {
+    await act(async () => { await result.current.toggleMic() })
+    const heard = browserStart.mock.calls[0][4] as (samples: Float32Array) => void
+    // For four seconds nothing at all has run on the page. The look at the clock comes before the sound that has waited.
+    const later = vi.spyOn(performance, 'now').mockImplementation(() => clock() + 4000)
+    await act(async () => { await vi.advanceTimersByTimeAsync(250) })
+    expect(result.current.recording).toBe(true)
+    act(() => heard(new Float32Array([0.2, -0.2])))
+    await act(async () => { await vi.advanceTimersByTimeAsync(2500) })
+    expect(result.current).toMatchObject({ recording: true, failure: null, health: { signal: 'sound' } })
+    // A microphone that stays silent for good is still noticed.
+    await act(async () => { await vi.advanceTimersByTimeAsync(750) })
+    expect(result.current.recording).toBe(false)
+    later.mockRestore()
+  } finally { unmount(); vi.useRealTimers() }
+})
+
+it('goes on recording when only its picture fails', async () => {
+  vi.useFakeTimers()
+  const native = invoke.getMockImplementation()!
+  const failed = new Error('No picture')
+  invoke.mockImplementation((command, args) => command === 'mic_spectrogram' ? Promise.reject(failed) : command === 'mic_wave' ? Promise.resolve([0.2, -0.2]) : native(command, args))
+  const { result, unmount, onTranscribe } = setup()
+  try {
+    await act(async () => { await result.current.toggleMic() })
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000) })
+    expect(result.current).toMatchObject({ recording: true, failure: null })
+    expect(noted).toHaveBeenCalledExactlyOnceWith('Microphone spectrum', failed)
+    await act(async () => { await result.current.toggleMic() })
+    expect(onTranscribe).toHaveBeenCalledExactlyOnceWith('fixture transcript', 'fixture-recording')
+  } finally { unmount(); vi.useRealTimers() }
+})
+
 it('warns about sustained quiet input without stopping intentional silence', async () => {
   vi.useFakeTimers()
   const native = invoke.getMockImplementation()!
@@ -530,7 +536,7 @@ it('reports a recording that never rose above the floor once it stops, until the
     await act(async () => { await result.current.toggleMic() })
     expect(result.current.silentTake).toEqual({ recordingId: 'fixture-recording' })
     // The take is still transcribed; the notice only adds the likely cause.
-    expect(invoke).toHaveBeenCalledWith('mic_transcribe', { recordingId: 'fixture-recording' })
+    expect(invoke).toHaveBeenCalledWith('mic_transcribe', sent)
     await act(async () => { await result.current.toggleMic() })
     expect(result.current.silentTake).toBeNull()
   } finally { unmount(); vi.useRealTimers() }

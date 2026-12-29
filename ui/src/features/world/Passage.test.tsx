@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Passage, type Heading, type PassageHandle } from './Passage'
 
 const HOME: Heading = { name: 'Oaxaca Valley', language: { text: 'Spanish', tag: 'en' } }
@@ -85,6 +85,25 @@ it('turns around for whoever is quicker than it, and never shows what is not dra
   expect([root.dataset.state, covered]).toEqual(['closed', true])
 })
 
+it('comes out of the dark once, however often it is told to', async () => {
+  const { passage, root, scene } = open()
+  let out = 0
+  await act(async () => { void passage.clear().then(() => { out += 1 }) })
+  const first = moving.length
+  // On the way out, and once more when everybody is there.
+  await act(async () => { void passage.clear().then(() => { out += 1 }) })
+  expect([moving.length, out, root.dataset.state]).toEqual([first, 0, 'opening'])
+  await settle()
+  expect([out, root.dataset.state]).toEqual([2, 'open'])
+  await act(async () => { await passage.clear() })
+  expect([moving, root.dataset.state]).toEqual([[], 'open'])
+  // After the next dark it comes out again.
+  await act(async () => { void passage.cover(AWAY) })
+  await settle()
+  await act(async () => { void passage.clear() })
+  expect(scaleOf(scene)[1]).toBe(1)
+})
+
 it('only fades when motion is reduced', async () => {
   document.documentElement.dataset.motion = 'reduced'
   const { passage, root } = open()
@@ -92,4 +111,18 @@ it('only fades when motion is reduced', async () => {
   expect(moving.map(({ on, from, to }) => [on, from, to])).toEqual([[root, { opacity: 1 }, { opacity: 0 }]])
   await settle()
   expect(root.dataset.state).toBe('open')
+})
+
+it('names the place for whoever sees all of the way there, without any dark, and only for a while', async () => {
+  vi.useFakeTimers()
+  try {
+    const { passage, root } = open()
+    await act(async () => { root.dataset.state = 'open'; passage.name(AWAY) })
+    expect(root.dataset.state).toBe('open')
+    expect(moving).toEqual([])
+    expect(screen.getByRole('status')).toHaveTextContent('Cedar LanesJapanese')
+    expect(screen.getByRole('status').closest('.passage')).toBeNull()
+    await act(async () => { vi.advanceTimersByTime(3000) })
+    expect(document.querySelector('.passage-over')).toBeNull()
+  } finally { vi.useRealTimers() }
 })

@@ -80,3 +80,11 @@ it('takes everything away with it', () => {
   name.click()
   expect(onPress).not.toHaveBeenCalled()
 })
+
+it('writes names under one another that have to be there', () => {
+  const names = writePlaceNames(host, onPress)
+  names.place([named(oaxaca, 200, 100, { order: -3, here: true }), named(puebla, 230, 104, { order: -2, pointed: true }), named(lima, 300, 100, { order: -2, pointed: true })], [])
+  // Each is right under its place, as long as no other one is there.
+  expect([names.under(200, 101), names.under(300, 101)]).toEqual([oaxaca, lima])
+  expect([names.under(230, 110), names.under(230, 124)]).toEqual([null, puebla])
+})

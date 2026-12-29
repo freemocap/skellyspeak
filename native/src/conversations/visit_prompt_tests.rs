@@ -546,6 +546,7 @@ fn organic_visits_free_beginner_plus_from_fruit_bus_checklists_while_preserving_
         situation: "You are a local keeper in Campeche among old coastal walls.".into(),
         opening_hook: "Open with a candid local take on Campeche's coastal walls.".into(),
         followup_directive: "Stay on the learner's thread and respond naturally.".into(),
+        asks_nothing: false,
         mechanical_opening: false,
         mechanical_reply: false,
     };
@@ -593,4 +594,59 @@ fn organic_visits_free_beginner_plus_from_fruit_bus_checklists_while_preserving_
     let inter_rescue = given.system(&rescue_visit);
     assert!(inter_rescue.contains(&rescue_line.say));
     assert!(!inter_rescue.contains(&rescue_line.short));
+}
+
+/// All 30 messages that villagers sent on one morning ended in a question. A small model that may ask “at most one” asks
+/// one every time, so whoever has just asked is told to tell something, and that is the last thing they read.
+#[test]
+fn whoever_has_just_asked_is_told_last_to_ask_nothing() {
+    let mut given = Given::speaking("spanish", "spanish-mexico");
+    let quiet = given.words().asks_nothing.clone();
+    let told = |given: &Given, cue: &Cue, asks_nothing, mechanical_reply| {
+        given.system(&Visit {
+            organic: Some(OrganicVisit {
+                situation: "You are a local keeper in Campeche.".into(),
+                opening_hook: "Open with the coastal walls.".into(),
+                followup_directive: "Stay on the thread.".into(),
+                asks_nothing,
+                mechanical_opening: false,
+                mechanical_reply,
+            }),
+            ..visit(next(cue, &[]))
+        })
+    };
+    let goes_on = Cue::Say(line("Say that you are free."));
+    for level in LEVELS {
+        given.settings.difficulty = level.clone();
+        for freed in [false, true] {
+            let [asks, tells] = [false, true].map(|quiet| told(&given, &goes_on, quiet, freed));
+            assert!(asks.ends_with(&given.manner()) && !asks.contains(&quiet));
+            // Somebody who knows almost nothing of the language is told what to say word for word.
+            if level == Difficulty::AbsoluteZero {
+                assert_eq!(asks, tells);
+            } else {
+                assert_eq!(tells, format!("{asks}\n\n{quiet}"), "{level:?}");
+            }
+        }
+        // Where the talk does not go on, nothing would be asked anyway.
+        for cue in [Cue::Goodbye, Cue::Staying] {
+            assert!(!told(&given, &cue, true, false).contains(&quiet), "{cue:?}");
+        }
+    }
+    // Whoever was not understood asks the same again, and that stands in the list above.
+    assert!(
+        quiet.starts_with(
+            "If the numbered line above that fits tells you to ask something, ask that."
+        )
+    );
+    assert!(given.words().again.contains("the same question"));
+    // Nothing that a small model could repeat, and the levels go with either kind of message.
+    assert!(!quiet.contains(['?', '“']));
+    for level in LEVELS
+        .iter()
+        .filter(|level| **level != Difficulty::AbsoluteZero)
+    {
+        let talk = given.words().talk.at(level);
+        assert!(talk.contains("whatever you tell or ask"), "{talk}");
+    }
 }

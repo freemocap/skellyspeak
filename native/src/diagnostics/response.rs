@@ -142,6 +142,10 @@ pub fn metadata(value: &Value, private: &[&str]) -> Value {
             {
                 json!(s)
             }
+            // Which part of the workspace it is about, and nothing that is in there.
+            Value::String(s) if field == "tables" && crate::storage::store::is_table(s) => {
+                json!(s)
+            }
             Value::String(s) if public_string(field) => json!(scrub(s, private)),
             Value::String(_) => json!(super::policy::get().content_tag),
             _ => v.clone(),
@@ -507,6 +511,20 @@ mod tests {
                 .as_str()
                 .unwrap()
                 .contains("user content redacted")
+        );
+    }
+    #[test]
+    fn a_table_of_the_workspace_is_named_and_whatever_else_stands_there_is_not() {
+        let out = metadata(
+            &json!({"stage":"storage_report","tables":["atlas_discoveries","villages","my diary"],
+                "note":"villages","table":"villages"}),
+            &[],
+        );
+        let hidden = "[user content redacted]";
+        assert_eq!(
+            out,
+            json!({"stage":"storage_report","tables":["atlas_discoveries","villages",hidden],
+                "note":hidden,"table":hidden})
         );
     }
     #[test]

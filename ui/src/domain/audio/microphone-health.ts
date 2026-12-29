@@ -14,10 +14,12 @@ export class MicrophoneMonitor {
   get heard(): boolean { return this.detected }
   /** Milliseconds since the monitor began. */
   elapsed(now: number): number { return now - this.began }
-  update(samples: readonly number[], now: number): MicrophoneHealth {
+  update(samples: ArrayLike<number>, now: number): MicrophoneHealth {
     if (samples.length) {
       this.lastSamples = now
-      const rms = Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length)
+      let power = 0
+      for (let nth = 0; nth < samples.length; nth += 1) power += samples[nth]! ** 2
+      const rms = Math.sqrt(power / samples.length)
       this.level = Math.max(0, Math.min(1, (20 * Math.log10(Math.max(rms, 1e-6)) + 60) / 60))
       if (rms > 0.001) { this.lastSound = now; this.detected = true }
     } else if (now - this.lastSamples > 500) this.level = 0

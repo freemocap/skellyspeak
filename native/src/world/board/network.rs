@@ -1,8 +1,9 @@
 //! Multi-scale SkellyNet topology: population × node-rank × feeder-synergy power,
 //! Gabriel/Delaunay golden roads, Babel Borders, permanent undersea cables, connected clusters,
 //! BFS hop distances, purchasable cable offers, and `< 1 ms` Board → Live Talk memory lookup.
-use super::translators;
+use super::towns::Towns;
 use super::upgrades::{self, cable_spec, heartbeat_upgrade_cost, node_upgrade_cost};
+use super::{gains, translators};
 use crate::configuration::Registry;
 use crate::model::Result;
 use rusqlite::{Connection, OptionalExtension};
@@ -34,6 +35,37 @@ pub struct SkellyNetNodeView {
     pub cluster_id: String,
     /// BFS hop distance from the learner's active village (`None` when unlinked / across unbridged border).
     pub hops: Option<u32>,
+    /// How far the brambles are held back around this town on the map now, in kilometers.
+    pub reach_km: u32,
+    /// What the next rank brings. `None` at rank 4.
+    pub next: Option<SkellyNetRankGain>,
+}
+
+/// What a town has with its next rank, worked out with the rules that apply once it is paid for.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct SkellyNetRankGain {
+    pub rank: u32,
+    pub max_link_km: u32,
+    pub reach_km: u32,
+    /// The names of the towns online that it would link to and does not link to now, the nearest first.
+    pub links: Vec<String>,
+    /// So many places of the map would come out of the brambles' land that are not in sight now.
+    pub uncovers: u32,
+}
+
+/// The closest town that a hub does not link to, only because it is too far.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct SkellyNetNearMissView {
+    pub village_id: String,
+    /// The village where that town is online, and its place on the map where its square is not cleared yet.
+    pub other_id: String,
+    pub other_name: String,
+    /// So many kilometers are missing.
+    pub short_km: u32,
+    /// The lowest rank of this hub that reaches it, if one does.
+    pub rank_that_reaches: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -85,6 +117,8 @@ pub struct SkellyNetSnapshot {
     pub edges: Vec<SkellyNetEdgeView>,
     pub clusters: Vec<SkellyNetClusterView>,
     pub cable_offers: Vec<SkellyNetCableOfferView>,
+    /// At most one for each hub.
+    pub nearest_miss: Vec<SkellyNetNearMissView>,
 }
 
 pub fn haversine_km(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
@@ -170,26 +204,51 @@ pub(crate) fn match_city_people_k(
         .map(|(_, people)| people)
 }
 
-struct RawNode {
-    village_id: String,
-    place_id: String,
-    name: String,
-    lat: f64,
-    lon: f64,
-    language_id: String,
-    variety_id: String,
-    people_k: Option<u32>,
-    rank: u32,
-    base_rad: f64,
-    base_link: f64,
-}
-
-/// Deterministic `< 1 ms` computation of the full multi-scale SkellyNet graph.
+/// Deterministic `< 1 ms` computation of the multi-scale SkellyNet graph, for whoever needs to know who is connected with
+/// whom. What only a screen shows is left out: how far the brambles are held back, what the next rank brings, and what is
+/// just out of reach. See `for_screen`.
 pub fn compute_network(
     db: &Connection,
     learner: &str,
     config: &Registry,
 ) -> Result<SkellyNetSnapshot> {
+    connect(db, learner, &Towns::read(db, learner, config)?)
+}
+
+/// The same with everything the learner decides by.
+pub fn for_screen(db: &Connection, learner: &str, config: &Registry) -> Result<SkellyNetSnapshot> {
+    let towns = Towns::read(db, learner, config)?;
+    let mut network = connect(db, learner, &towns)?;
+    gains::look_ahead(db, learner, config, &towns, &mut network)?;
+    Ok(network)
+}
+
+/// Language pairs bridged either by hired translators or by accepted learner/translator mediations.
+pub(super) fn bridged_pairs(db: &Connection, learner: &str) -> Result<BTreeSet<(String, String)>> {
+    let hired = translators::list_translators(db, learner)?;
+    let mut pairs: BTreeSet<(String, String)> = translators::compute_bridges(&hired)
+        .iter()
+        .map(|b| translators::canonical_pair(&b.lang_a, &b.lang_b))
+        .collect();
+    let mediated = db
+        .prepare(
+            "SELECT DISTINCT t.language_id, m.target_language_id
+             FROM board_mediations m JOIN board_threads t ON t.id=m.thread_id
+             WHERE t.learner_id=?1",
+        )?
+        .query_map([learner], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for (a, b) in mediated {
+        if a != b {
+            pairs.insert(translators::canonical_pair(&a, &b));
+        }
+    }
+    Ok(pairs)
+}
+
+fn connect(db: &Connection, learner: &str, towns: &Towns) -> Result<SkellyNetSnapshot> {
     let heartbeat_level = upgrades::read_heartbeat_level(db, learner)?;
     let active_village_id: Option<String> = db
         .query_row(
@@ -199,59 +258,10 @@ pub fn compute_network(
         )
         .optional()?
         .flatten();
-
-    let node_ranks: BTreeMap<String, u32> = db
-        .prepare("SELECT village_id, rank FROM skellynet_nodes WHERE learner_id=?1")?
-        .query_map([learner], |r| {
-            Ok((r.get::<_, String>(0)?, r.get::<_, u32>(1)?))
-        })?
-        .collect::<rusqlite::Result<_>>()?;
-
-    let rows = db
-        .prepare(
-            "SELECT v.id, v.region_id, v.name, v.globe_lat, v.globe_lon, v.language_id, v.variety_id
-             FROM villages v
-             WHERE v.learner_id=?1 AND v.archived=0
-               AND EXISTS(
-                   SELECT 1 FROM village_buildings b
-                   WHERE b.village_id=v.id AND b.archetype_id='plaza' AND b.tier>=1
-               )
-             ORDER BY v.created_at ASC, v.rowid ASC",
-        )?
-        .query_map([learner], |r| {
-            Ok((
-                r.get::<_, String>(0)?,
-                r.get::<_, String>(1)?,
-                r.get::<_, String>(2)?,
-                r.get::<_, f64>(3)?,
-                r.get::<_, f64>(4)?,
-                r.get::<_, String>(5)?,
-                r.get::<_, String>(6)?,
-            ))
-        })?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-
-    let raw_nodes: Vec<RawNode> = rows
-        .into_iter()
-        .map(|(vid, pid, name, lat, lon, lang, var)| {
-            let people_k = match_city_people_k(config, &pid, &name, lat, lon);
-            let rank = node_ranks.get(&vid).copied().unwrap_or(1).clamp(1, 4);
-            RawNode {
-                village_id: vid,
-                place_id: pid,
-                name,
-                lat,
-                lon,
-                language_id: lang,
-                variety_id: var,
-                people_k,
-                rank,
-                base_rad: base_radius_km(people_k) * rank_radius_mult(rank),
-                base_link: base_link_km(people_k) * rank_link_mult(rank),
-            }
-        })
-        .collect();
-
+    let Towns {
+        list: raw_nodes,
+        dist,
+    } = towns;
     if raw_nodes.is_empty() {
         return Ok(SkellyNetSnapshot {
             heartbeat_level,
@@ -262,87 +272,21 @@ pub fn compute_network(
             edges: Vec::new(),
             clusters: Vec::new(),
             cable_offers: Vec::new(),
+            nearest_miss: Vec::new(),
         });
     }
 
+    // Pass 1: feeder towns attached to each larger hub make it reach farther (multi-scale feeder synergy).
     let n = raw_nodes.len();
-    let mut dist = vec![vec![0.0_f64; n]; n];
-    for i in 0..n {
-        for j in (i + 1)..n {
-            let d = haversine_km(
-                raw_nodes[i].lat,
-                raw_nodes[i].lon,
-                raw_nodes[j].lat,
-                raw_nodes[j].lon,
-            );
-            dist[i][j] = d;
-            dist[j][i] = d;
-        }
-    }
-
-    let is_gabriel = |i: usize, j: usize| -> bool {
-        let d2 = dist[i][j] * dist[i][j] * 0.96;
-        for (k, _) in raw_nodes.iter().enumerate() {
-            if k == i || k == j {
-                continue;
-            }
-            if dist[i][k] * dist[i][k] + dist[j][k] * dist[j][k] < d2 {
-                return false;
-            }
-        }
-        true
-    };
-
-    // Pass 1: count feeder towns attached to each larger hub for multi-scale feeder synergy.
-    let mut feeders = vec![0_u32; n];
-    for i in 0..n {
-        for j in (i + 1)..n {
-            if raw_nodes[i].language_id != raw_nodes[j].language_id {
-                continue;
-            }
-            let reach = raw_nodes[i].base_link.max(raw_nodes[j].base_link);
-            if dist[i][j] > reach || !is_gabriel(i, j) {
-                continue;
-            }
-            let power_i = raw_nodes[i].base_rad;
-            let power_j = raw_nodes[j].base_rad;
-            if power_i > power_j * 1.05 {
-                feeders[i] += 1;
-            } else if power_j > power_i * 1.05 {
-                feeders[j] += 1;
-            }
-        }
-    }
-
+    let feeders = towns.feeders();
     let eff_rad: Vec<f64> = (0..n)
-        .map(|i| raw_nodes[i].base_rad * (1.0 + (f64::from(feeders[i]) * 0.08).min(0.50)))
+        .map(|i| towns.size(i).radius_with(feeders[i]))
         .collect();
     let eff_link: Vec<f64> = (0..n)
-        .map(|i| raw_nodes[i].base_link * (1.0 + (f64::from(feeders[i]) * 0.10).min(0.50)))
+        .map(|i| towns.size(i).link_with(feeders[i]))
         .collect();
 
-    // Language pairs bridged either by hired translators or by accepted learner/translator mediations.
-    let hired = translators::list_translators(db, learner)?;
-    let translator_bridges = translators::compute_bridges(&hired);
-    let mut bridged_pairs: BTreeSet<(String, String)> = translator_bridges
-        .iter()
-        .map(|b| translators::canonical_pair(&b.lang_a, &b.lang_b))
-        .collect();
-    let med_pairs = db
-        .prepare(
-            "SELECT DISTINCT t.language_id, m.target_language_id
-             FROM board_mediations m JOIN board_threads t ON t.id=m.thread_id
-             WHERE t.learner_id=?1",
-        )?
-        .query_map([learner], |r| {
-            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
-        })?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    for (a, b) in med_pairs {
-        if a != b {
-            bridged_pairs.insert(translators::canonical_pair(&a, &b));
-        }
-    }
+    let bridged_pairs = bridged_pairs(db, learner)?;
 
     // Pass 2: build synergy-boosted Gabriel/Delaunay edges + permanent purchased undersea cables.
     let mut edges = Vec::new();
@@ -350,7 +294,7 @@ pub fn compute_network(
     for i in 0..n {
         for j in (i + 1)..n {
             let reach = eff_link[i].max(eff_link[j]);
-            if dist[i][j] > reach || !is_gabriel(i, j) {
+            if dist[i][j] > reach || !towns.neighbors(i, j) {
                 continue;
             }
             let a = &raw_nodes[i];
@@ -368,8 +312,8 @@ pub fn compute_network(
             } else {
                 "border"
             };
-            let feeder =
-                same_lang && (a.base_rad > b.base_rad * 1.15 || b.base_rad > a.base_rad * 1.15);
+            let (rad_a, rad_b) = (towns.size(i).radius, towns.size(j).radius);
+            let feeder = same_lang && (rad_a > rad_b * 1.15 || rad_b > rad_a * 1.15);
             edges.push(SkellyNetEdgeView {
                 id: format!("{}:{}:{}", kind, pair.0, pair.1),
                 village_a: a.village_id.clone(),
@@ -576,6 +520,8 @@ pub fn compute_network(
                 max_link_km: eff_link[i].round() as u32,
                 cluster_id: clusters[comp_of[i]].id.clone(),
                 hops: hops[i],
+                reach_km: 0,
+                next: None,
             }
         })
         .collect();
@@ -589,6 +535,7 @@ pub fn compute_network(
         edges,
         clusters,
         cable_offers,
+        nearest_miss: Vec::new(),
     })
 }
 

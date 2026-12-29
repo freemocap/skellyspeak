@@ -6,6 +6,7 @@ use deeds::Deed;
 use rusqlite::params;
 use tempfile::TempDir;
 
+mod asking;
 mod choosing;
 mod clearing;
 mod doing;
@@ -13,9 +14,12 @@ mod earning;
 mod guests;
 mod knowing;
 mod levels;
+mod neighbors;
 mod overland;
 mod pacing;
+mod reaching;
 mod rooms;
+mod settling;
 mod spending;
 mod telling;
 mod villages;
@@ -313,16 +317,28 @@ fn answer(workspace: &Store, conversation: &str, turn: &str) {
 }
 
 fn answer_with(workspace: &Store, conversation: &str, turn: &str, text: &str) {
+    let reply = format!("assistant in {turn}");
+    let said = [("user", text), ("assistant", reply.as_str())];
+    write_down(workspace, conversation, turn, "persona_reply", &said);
+}
+
+/// Everything that was said in a turn, word for word.
+fn write_down(
+    workspace: &Store,
+    conversation: &str,
+    turn: &str,
+    channel: &str,
+    said: &[(&str, &str)],
+) {
     say(workspace, conversation, turn);
     workspace
         .connection
         .execute(
-            "INSERT INTO turn_execution_owners(turn_id,executor,channel) VALUES(?1,'legacy','persona_reply')",
-            [turn],
+            "INSERT INTO turn_execution_owners(turn_id,executor,channel) VALUES(?1,'legacy',?2)",
+            [turn, channel],
         )
         .unwrap();
-    let reply = format!("assistant in {turn}");
-    for (speaker, said) in [("user", text), ("assistant", &reply)] {
+    for (speaker, said) in said {
         workspace
             .connection
             .execute(

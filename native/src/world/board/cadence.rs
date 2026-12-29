@@ -72,6 +72,8 @@ pub struct EligibleAuthor {
     pub budget: WordBudget,
     pub place_facts: Vec<String>,
     pub recent_talk: Vec<String>,
+    /// What the brambles are called where they are from, as in the talks there.
+    pub brambles: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -444,7 +446,9 @@ pub fn eligible_met_npcs(
             .unwrap_or_else(|| role.clone());
         let place_facts = dossier_facts_for(config, &region_id, &vname);
         let recent_talk = recent_talk_lines(db, &contact_id, &name)?;
+        let brambles = config.phrasebook().thing(&lang, &var, "brambles");
         authors.push(EligibleAuthor {
+            brambles: brambles.map(|name| name.text.clone()),
             npc_id,
             template_npc_id: tpl,
             name,

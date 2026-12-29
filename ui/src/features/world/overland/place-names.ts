@@ -1,6 +1,6 @@
 import { clamp } from './motion'
 import type { Taken } from './sky-names'
-import type { OverlandSpot } from './state'
+import { keepFor, type OverlandSpot, type Renewed } from './state'
 
 /** Names are the larger the more people live there. The style sheet has the same sizes. */
 const LETTERS_PX = [12, 12, 13, 14, 16, 19] as const
@@ -34,6 +34,8 @@ export function writePlaceNames(host: HTMLElement, onPress: (spot: OverlandSpot,
   /** Whether somebody is on the way from a place at a height of `from` down to its name. */
   leadsTo: (spot: OverlandSpot, from: number, x: number, y: number) => boolean
   press: (spot: OverlandSpot) => void
+  /** The same places have become something else: what is written stays. */
+  renew: (now: Renewed) => void
   hide: () => void
   clear: () => void
 } {
@@ -72,6 +74,12 @@ export function writePlaceNames(host: HTMLElement, onPress: (spot: OverlandSpot,
       return box !== undefined && Math.abs(box.x - x) <= box.w / 2 && y >= from && y <= box.y + box.h
     },
     press(spot) { written.get(spot)?.click() },
+    renew(now) {
+      for (const [spot, el] of written) if (!now(spot)) el.remove()
+      keepFor(written, now)
+      for (const [spot, el] of written) owners.set(el, spot)
+      boxes = boxes.flatMap(box => { const spot = now(box.spot); return spot ? [{ ...box, spot }] : [] })
+    },
     place(names, taken) {
       const full = [...taken], now = new Set<OverlandSpot>(), wide = host.clientWidth
       boxes = []
@@ -97,9 +105,12 @@ export function writePlaceNames(host: HTMLElement, onPress: (spot: OverlandSpot,
         if (first) { const [wider, higher] = sizeOf(el); w = Math.max(w, wider); h = Math.max(h, higher) }
         // One that has to be there does not go past the edge.
         const x = first && wide > w ? clamp(name.x, w / 2 + 6, wide - w / 2 - 6) : name.x
-        full.push({ x, y: name.y + h / 2, w, h })
-        boxes.push({ spot, x, y: name.y, w, h })
-        el.style.translate = `calc(${Math.round(x)}px - 50%) ${Math.round(name.y)}px`
+        // Several that have to be there stand under one another.
+        let { y } = name
+        if (first) for (const box of [...boxes].sort((a, b) => a.y - b.y)) if (Math.abs(box.x - x) < (box.w + w) / 2 && y < box.y + box.h && box.y < y + h) y = box.y + box.h + 2
+        full.push({ x, y: y + h / 2, w, h })
+        boxes.push({ spot, x, y, w, h })
+        el.style.translate = `calc(${Math.round(x)}px - 50%) ${Math.round(y)}px`
       }
       for (const [spot, el] of written) {
         if (now.has(spot)) continue

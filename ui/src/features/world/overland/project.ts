@@ -49,6 +49,8 @@ export function loadOverlandGlobe(): Promise<LoadedOverlandGlobe> {
   return cachedGlobe
 }
 
+/** So many fields of the map lie within three of one. */
+const AROUND = 48
 /** Reads the local biome, elevation, river size, and nearby sea direction from the globe grid. */
 export function overlandLandHint(
   globe: Globe,
@@ -61,6 +63,8 @@ export function overlandLandHint(
   seaDx: number | null
   seaDy: number | null
   seaNear: number | null
+  /** How much of everything around it is water, from 0 to 1. Only this tells a small island from a coast. */
+  seaAround: number
   river: number
 } {
   const idx = cellAt(lat, lon)
@@ -103,7 +107,7 @@ export function overlandLandHint(
     seaDy = sumY / len
     seaNear = Math.min(1, nearest / 3)
   }
-  return { land, coastal, high, seaDx, seaDy, seaNear, river }
+  return { land, coastal, high, seaDx, seaDy, seaNear, seaAround: seaHits / AROUND, river }
 }
 
 function dayIndex(iso: string | null | undefined, originMs: number): number {
@@ -111,6 +115,32 @@ function dayIndex(iso: string | null | undefined, originMs: number): number {
   const ms = Date.parse(iso)
   if (!Number.isFinite(ms)) return 1
   return Math.max(1, Math.floor((ms - originMs) / DAY_MS) + 1)
+}
+
+/** What there is to know about places that nothing the learner does ever changes. */
+interface Gazetteer {
+  cities: ReadonlyMap<string, { own: string | undefined; nth: number }>
+  people: ReadonlyMap<string, WorldPlace['people']>
+  capitals: ReadonlySet<string>
+  /** How people build there. It takes a look at every part of the world, so each place is asked about once. */
+  lookAt: (place: { id: string; lat: number; lon: number }) => CityLook
+}
+let gazetteer: { everywhere: readonly WorldPlace[]; regions: readonly WorldRegion[]; about: Gazetteer } | null = null
+function aboutAll(everywhere: readonly WorldPlace[], regions: readonly WorldRegion[]): Gazetteer {
+  if (gazetteer?.everywhere === everywhere && gazetteer.regions === regions) return gazetteer.about
+  const looksAt = localLooks(regions), looks = new Map<string, { lat: number; lon: number; look: CityLook }>()
+  const about: Gazetteer = {
+    cities: new Map(everywhere.filter(({ kind }) => kind === 'city').map(({ id, own }, nth) => [id, { own, nth }])),
+    people: new Map(everywhere.map(place => [place.id, place.people])),
+    capitals: new Set(everywhere.filter(({ capital }) => capital).map(({ id }) => id)),
+    lookAt({ id, lat, lon }) {
+      let known = looks.get(id)
+      if (known?.lat !== lat || known.lon !== lon) looks.set(id, known = { lat, lon, look: { ...looksAt({ lat, lon }), famous: FAMOUS[id] } })
+      return known.look
+    },
+  }
+  gazetteer = { everywhere, regions, about }
+  return about
 }
 
 /** The whole world: everywhere there is somebody to talk with, and what the learner has made of it so far.
@@ -124,9 +154,7 @@ export function projectOverlandWorld(
   now = new Date(),
   previousReach?: ReadonlyMap<string, number> | null,
 ): OverlandWorld {
-  const cities = new Map(everywhere.filter(({ kind }) => kind === 'city').map(({ id, own }, nth) => [id, { own, nth }]))
-  const people = new Map(everywhere.map(place => [place.id, place.people])), capitals = new Set(everywhere.filter(({ capital }) => capital).map(({ id }) => id))
-  const looksAt = localLooks(regions), lookAt = ({ id, lat, lon }: { id: string; lat: number; lon: number }): CityLook => ({ ...looksAt({ lat, lon }), famous: FAMOUS[id] })
+  const { cities, people, capitals, lookAt } = aboutAll(everywhere, regions)
   const known = new Set(snapshot.places.map(({ id }) => id))
   const places: OverlandPlace[] = snapshot.places.map(p => ({
     id: p.id,
@@ -149,10 +177,11 @@ export function projectOverlandWorld(
   for (const { id, name, own, lat, lon, kind, icon, knownFor, who, landing } of everywhere) if (!known.has(id)) {
     places.push({ id, name, own, lat, lon, village: kind !== 'sight', city: cities.get(id)?.nth, people: people.get(id), capital: capitals.has(id), look: lookAt({ id, lat, lon }), icon, known: knownFor, who, gives: '', landing })
   }
-  // The learner's own places stay exactly where they are, and everything else makes room by how much it matters.
+  // The learner's own places stay exactly where they are, and everything else makes room by how much it matters. Of two
+  // that matter as much it is always the same one, whatever somebody has heard of since: otherwise places would move.
   const own = new Set(snapshot.places.filter(({ free, reachKm, kind }) => free || reachKm > 0 || kind === 'flag').map(({ id }) => id))
-  const order = places.map((place, nth) => ({ nth, place, size: place.icon ? 1 as const : citySize(place) }))
-    .sort((a, b) => Number(own.has(b.place.id)) - Number(own.has(a.place.id)) || (b.place.people ?? 0) + (b.place.landing ? 900 : 0) - (a.place.people ?? 0) - (a.place.landing ? 900 : 0) || Number(b.place.name !== '') - Number(a.place.name !== '') || a.nth - b.nth)
+  const order = places.map(place => ({ place, size: place.icon ? 1 as const : citySize(place) }))
+    .sort((a, b) => Number(own.has(b.place.id)) - Number(own.has(a.place.id)) || (b.place.people ?? 0) + (b.place.landing ? 900 : 0) - (a.place.people ?? 0) - (a.place.landing ? 900 : 0) || Number(b.place.name !== '') - Number(a.place.name !== '') || (a.place.id < b.place.id ? -1 : 1))
   moveApart(order.map(({ place: { lat, lon }, size }) => ({ lat, lon, size }))).forEach(({ lat, lon, size }, nth) => {
     const { place } = order[nth]
     const moved = !own.has(place.id) && (lat !== place.lat || lon !== place.lon)

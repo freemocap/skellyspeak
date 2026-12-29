@@ -51,6 +51,12 @@ const CLOSE: &[u8] = b"]}";
 const CHECKSUM: &[u8] = b",\"checksum\":\"";
 const TAIL: usize = CLOSE.len() + CHECKSUM.len() + 64 + b"\"}".len();
 
+/// In tests every continued checkpoint is compared with one that is written out whole, which takes longer than the step
+/// itself. Whoever measures how long a step takes turns that off.
+#[cfg(test)]
+pub(crate) static COMPARED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(true);
+
 impl Checkpoint {
     pub(super) fn evidence_header_reservation(&self) -> usize {
         if self.envelope.payload.supports_evidence() {
@@ -175,11 +181,13 @@ impl Checkpoint {
             open: OnceLock::from(digest),
         };
         #[cfg(test)]
-        assert_eq!(
-            next.bytes,
-            Self::whole(self, engine, limits)?.bytes,
-            "a continued checkpoint differs from a whole one"
-        );
+        if COMPARED.load(std::sync::atomic::Ordering::Relaxed) {
+            assert_eq!(
+                next.bytes,
+                Self::whole(self, engine, limits)?.bytes,
+                "a continued checkpoint differs from a whole one"
+            );
+        }
         Ok(Some(next))
     }
 

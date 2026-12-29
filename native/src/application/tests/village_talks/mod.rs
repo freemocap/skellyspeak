@@ -7,9 +7,11 @@ use std::path::{Path, PathBuf};
 
 mod built;
 mod listening;
+mod pace;
 mod save;
 mod server;
 mod stage;
+mod voices;
 
 fn talks() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../tools/test-fixtures/village-talks")

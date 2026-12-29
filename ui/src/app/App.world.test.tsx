@@ -27,6 +27,7 @@ import App from './App'
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 vi.setConfig({ testTimeout: 60_000 })
+vi.mock('../features/world/town/land-worker', () => import('../../tests/mocks/bare-land'))
 vi.mock('../features/world/overland/project', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../features/world/overland/project')>()
   const ground = new Uint8Array(GW * GH).fill(4)
@@ -239,10 +240,12 @@ it('gets harder after three good answers, says so and why, and lets the learner 
   }
   expect(within(chat()).queryByText(/^(Harder|Easier) now/)).not.toBeInTheDocument()
   fireEvent.click(sign())
-  const page = await until(() => within(screen.getByRole('dialog', { name: 'Difficulty' })).getByRole('radiogroup', { name: 'Comprehension' }).closest('dialog')!)
+  fireEvent.click(screen.getByRole('button', { name: 'Details' }))
+  const levels = () => screen.getByRole('radio', { name: 'Absolute zero' })
+  const page = await until(() => levels().closest('dialog')!)
   expect(page).toHaveTextContent('Good talks: 1 of 2')
   // Whoever puts themselves somewhere is there at once.
-  fireEvent.click(within(within(page).getByRole('radiogroup', { name: 'Comprehension' })).getByRole('radio', { name: 'Absolute zero' }))
+  fireEvent.click(levels())
   await until(() => expect(sign()).toHaveAccessibleName('Difficulty: Absolute zero'))
 })
 
@@ -372,9 +375,10 @@ it('takes a new learner through the beginning to the map, and asks for a sign-in
   const story = () => document.querySelector('.opening-story')
   expect(story()).toHaveTextContent('Hello! We are Skelly.')
   await press('Continue')
-  await press('Continue')
   expect(story()).toHaveTextContent('Oh no. Babel brambles!')
   await press('Continue')
+  await press('Continue')
+  expect(story()).toHaveTextContent('SkellyNet')
   await press('Continue')
   await press('Continue')
   await press(/^Español/)

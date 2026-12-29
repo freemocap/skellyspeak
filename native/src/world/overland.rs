@@ -1,5 +1,8 @@
 //! Overland world state, place resolution, `enter_place`, and conversation place tips.
-//! Ring geometry and sight rules come strictly from `super::ring`.
+//! Ring geometry and sight rules come strictly from `super::ring`, and how far each place reaches from `holds`.
+pub(super) mod holds;
+pub(super) mod setting;
+
 use super::{earnings, ring, snapshot, store, villagers, visits};
 use crate::configuration::{
     Registry,
@@ -9,6 +12,7 @@ use crate::configuration::{
 };
 use crate::conversations::visit_prompt::Line;
 use crate::model::{AppError, ErrorCode, Result};
+use holds::{Land, PlaceRecord, read_marks, replay_marks};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -102,6 +106,11 @@ pub struct EnterPlaceInput {
     pub sea_dx: Option<f64>,
     pub sea_dy: Option<f64>,
     pub sea_near: Option<f64>,
+    /// How much of everything within three fields of the map is water, from 0 to 1. Only this tells a small island from
+    /// a coast.
+    #[serde(default)]
+    #[ts(optional)]
+    pub sea_around: Option<f64>,
     pub river: Option<u32>,
 }
 
@@ -531,6 +540,18 @@ const HIGH: f64 = 0.45;
 /// Further from the equator than this there is snow in winter.
 const SNOWY: f64 = 52.0;
 
+/// How many thousand people live in a place, as far as anybody has counted them.
+fn people_k(config: &Registry, id: &str) -> Option<u32> {
+    let city = config.cities().cities.iter().find(|city| city.id == id);
+    let named = || {
+        config
+            .place_gazetteer()
+            .get(id)
+            .and_then(|text| text.people)
+    };
+    city.map(|city| city.people).or_else(named)
+}
+
 /// What a place is like now, in the words of `local-stories.yaml`. `saved` is what the village keeps
 /// about the land it stands on.
 pub(super) fn tags(
@@ -542,15 +563,7 @@ pub(super) fn tags(
 ) -> Vec<&'static str> {
     let city = config.cities().cities.iter().find(|c| c.id == region_id);
     let land = saved["land"].as_str().unwrap_or("temperate");
-    let people = city
-        .map(|city| city.people)
-        .or_else(|| {
-            config
-                .place_gazetteer()
-                .get(region_id)
-                .and_then(|gaz| gaz.people)
-        })
-        .unwrap_or(0);
+    let people = people_k(config, region_id).unwrap_or(0);
     let mut tags = vec![
         "any",
         if people >= METROPOLIS {
@@ -874,300 +887,6 @@ fn choose_variety(config: &Registry, language_id: &str, lat: f64, lon: f64) -> S
         .unwrap_or_default()
 }
 
-fn choose_template(
-    config: &Registry,
-    place: &ResolvedPlace,
-    land_hint: Option<&str>,
-    coastal: Option<bool>,
-) -> String {
-    if let Some(region) = config.world_regions().region(&place.id) {
-        return region.default_template.clone();
-    }
-    let coastal_icon = matches!(
-        place.icon.as_deref(),
-        Some("lighthouse" | "turtle" | "canoe")
-    );
-    let mountain_icon = matches!(place.icon.as_deref(), Some("volcano"));
-    let hint = land_hint.unwrap_or("").trim().to_ascii_lowercase();
-    if coastal == Some(true) || hint == "sea" || hint == "coast" || coastal_icon {
-        "harbor-market".to_owned()
-    } else if matches!(place.land, Some(LandKind::Rock | LandKind::Snowcap))
-        || matches!(hint.as_str(), "mountains" | "rock" | "snowcap" | "alpine")
-        || mountain_icon
-    {
-        "hillside-hamlet".to_owned()
-    } else {
-        "cozy-crossroads".to_owned()
-    }
-}
-
-#[derive(Debug, Clone)]
-struct MarkRow {
-    place_id: String,
-    kind: String,
-    heart: bool,
-    told_by: String,
-    told_where: String,
-    told_turn_id: Option<String>,
-    told_text: String,
-    created_at: String,
-}
-
-fn read_marks(db: &Connection, learner: &str) -> Result<Vec<MarkRow>> {
-    Ok(db
-        .prepare(
-            "SELECT place_id, kind, heart, told_by, told_where, told_turn_id, told_text, created_at
-             FROM place_marks WHERE learner_id=?1 ORDER BY sequence ASC",
-        )?
-        .query_map([learner], |r| {
-            Ok(MarkRow {
-                place_id: r.get(0)?,
-                kind: r.get(1)?,
-                heart: r.get::<_, i64>(2)? != 0,
-                told_by: r.get(3)?,
-                told_where: r.get(4)?,
-                told_turn_id: r.get(5)?,
-                told_text: r.get(6)?,
-                created_at: r.get(7)?,
-            })
-        })?
-        .collect::<rusqlite::Result<Vec<_>>>()?)
-}
-
-#[derive(Debug, Clone)]
-struct PlaceRecord {
-    seen: bool,
-    freed: bool,
-    planted: bool,
-    heart: bool,
-    order: u32,
-    lost_at: Option<String>,
-    told: Option<(String, String, Option<String>, String, String)>,
-}
-
-fn replay_marks(marks: &[MarkRow]) -> BTreeMap<String, PlaceRecord> {
-    let mut map: BTreeMap<String, PlaceRecord> = BTreeMap::new();
-    let mut next_order = 0u32;
-    for mark in marks {
-        let rec = map.entry(mark.place_id.clone()).or_insert_with(|| {
-            next_order += 1;
-            PlaceRecord {
-                seen: false,
-                freed: false,
-                planted: false,
-                heart: false,
-                order: next_order,
-                lost_at: None,
-                told: None,
-            }
-        });
-        if mark.heart {
-            rec.heart = true;
-        }
-        match mark.kind.as_str() {
-            "seen" => {
-                rec.seen = true;
-            }
-            "planted" => {
-                rec.seen = true;
-                rec.planted = true;
-            }
-            "freed" => {
-                rec.seen = true;
-                rec.freed = true;
-                rec.lost_at = None;
-            }
-            "lost" => {
-                rec.freed = false;
-                rec.lost_at = Some(mark.created_at.clone());
-            }
-            "told" => {
-                rec.told = Some((
-                    mark.told_by.clone(),
-                    mark.told_where.clone(),
-                    mark.told_turn_id.clone(),
-                    mark.told_text.clone(),
-                    mark.created_at.clone(),
-                ));
-            }
-            _ => {}
-        }
-    }
-    map
-}
-
-#[derive(Debug, Clone, Default)]
-struct FlagInfo {
-    name: String,
-    lat: f64,
-    lon: f64,
-    known_for: String,
-    done: u32,
-    cast_total: u32,
-    cleared_patches: u32,
-}
-
-fn read_flag_info(
-    db: &Connection,
-    learner: &str,
-    config: &Registry,
-) -> Result<HashMap<String, FlagInfo>> {
-    struct FlagRow {
-        place_id: String,
-        name: String,
-        lat: f64,
-        lon: f64,
-        flavor_json: String,
-        done: u32,
-        cast_total: u32,
-        cleared_patches: u32,
-    }
-    let rows: Vec<FlagRow> = db
-        .prepare(
-            "SELECT v.region_id, v.name, v.globe_lat, v.globe_lon, v.flavor_json,
-                    (SELECT COUNT(*) FROM village_buildings b
-                     WHERE b.village_id=v.id AND b.archetype_id='camp' AND b.tier>0),
-                    (SELECT COUNT(*) FROM village_buildings b
-                     WHERE b.village_id=v.id AND b.archetype_id='camp'),
-                    (SELECT COALESCE(SUM(
-                        CASE WHEN b.tier>0 THEN 3
-                        ELSE MIN(3, (SELECT COUNT(*) FROM village_dewdrops d
-                                     WHERE d.village_id=v.id AND d.slot_id=b.slot_id))
-                        END
-                     ), 0)
-                     FROM village_buildings b
-                     WHERE b.village_id=v.id AND b.archetype_id='camp')
-             FROM villages v
-             WHERE v.learner_id=?1 AND v.archived=0 AND v.kind='flag'",
-        )?
-        .query_map([learner], |r| {
-            Ok(FlagRow {
-                place_id: r.get(0)?,
-                name: r.get(1)?,
-                lat: r.get(2)?,
-                lon: r.get(3)?,
-                flavor_json: r.get(4)?,
-                done: r.get(5)?,
-                cast_total: r.get(6)?,
-                cleared_patches: r.get(7)?,
-            })
-        })?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    let mut map = HashMap::with_capacity(rows.len());
-    for row in rows {
-        let known_for = serde_json::from_str::<serde_json::Value>(&row.flavor_json)
-            .ok()
-            .and_then(|v| {
-                let slots = v.get("wildSlots")?.as_object()?;
-                let first_id = slots
-                    .get("camp-a")
-                    .or_else(|| slots.values().next())?
-                    .as_str()?;
-                config.wild_catalog().get(first_id).map(|t| t.who.clone())
-            })
-            .unwrap_or_default();
-        map.insert(
-            row.place_id,
-            FlagInfo {
-                name: row.name,
-                lat: row.lat,
-                lon: row.lon,
-                known_for,
-                done: row.done,
-                cast_total: row.cast_total.max(1),
-                cleared_patches: row.cleared_patches,
-            },
-        );
-    }
-    Ok(map)
-}
-
-fn resolve_place_or_flag(
-    config: &Registry,
-    flags: &HashMap<String, FlagInfo>,
-    place_id: &str,
-) -> Option<ResolvedPlace> {
-    if let Some(place) = resolve_place(config, place_id) {
-        return Some(place);
-    }
-    flags.get(place_id).map(|flag| ResolvedPlace {
-        id: place_id.to_owned(),
-        name: flag.name.clone(),
-        kind: "flag",
-        lat: flag.lat,
-        lon: flag.lon,
-        known_for: flag.known_for.clone(),
-        icon: Some("flag".to_owned()),
-        who: String::new(),
-        gives: String::new(),
-        tale: None,
-        landing: false,
-        land: None,
-    })
-}
-
-fn reach_for(place: &ResolvedPlace, rec: &PlaceRecord, flag_done: u32, flag_patches: u32) -> f64 {
-    if place.kind == "flag" {
-        if rec.lost_at.is_some() && !rec.freed {
-            return if rec.heart {
-                ring::REACH_LANDING_KM
-            } else {
-                0.0
-            };
-        }
-        let by_progress =
-            ring::Hold::flag_reach(flag_done).max(ring::Hold::flag_reach_for_patches(flag_patches));
-        let floor = if rec.heart {
-            ring::REACH_LANDING_KM
-        } else {
-            0.0
-        };
-        return by_progress.max(floor);
-    }
-    if rec.freed {
-        if place.kind == "village" {
-            ring::REACH_VILLAGE_KM
-        } else {
-            ring::REACH_SIGHT_KM
-        }
-    } else if rec.heart {
-        ring::REACH_LANDING_KM
-    } else {
-        0.0
-    }
-}
-
-fn active_holds(
-    config: &Registry,
-    flags: &HashMap<String, FlagInfo>,
-    records: &BTreeMap<String, PlaceRecord>,
-) -> Vec<(String, ResolvedPlace, ring::Hold)> {
-    let mut holds = Vec::new();
-    for (id, rec) in records {
-        let Some(place) = resolve_place_or_flag(config, flags, id) else {
-            continue;
-        };
-        let (done, patches) = flags
-            .get(id)
-            .map_or((0, 0), |f| (f.done, f.cleared_patches));
-        let reach_km = reach_for(&place, rec, done, patches);
-        if reach_km > 0.0 {
-            holds.push((
-                id.clone(),
-                place.clone(),
-                ring::Hold {
-                    lat: place.lat,
-                    lon: place.lon,
-                    reach_km,
-                    order: rec.order,
-                    heart: rec.heart,
-                },
-            ));
-        }
-    }
-    holds
-}
-
 pub(crate) fn read_ring_pace(db: &Connection, learner: &str) -> Result<u32> {
     Ok(db
         .query_row(
@@ -1302,8 +1021,7 @@ pub(crate) fn settle_at(
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
 
-    let marks = read_marks(db, learner)?;
-    let mut records = replay_marks(&marks);
+    let records = replay_marks(&read_marks(db, learner)?);
     let mut has_heart = records.values().any(|r| r.heart);
 
     for SettledVillage {
@@ -1388,49 +1106,15 @@ pub(crate) fn settle_at(
     // Living rings: fade and lose outermost non-heart holds when idle past `ring_pace_days`.
     settle_ring_decay_at(db, learner, config, now_iso)?;
 
-    // Re-read after village sync and decay, and mark newly seen places via ring::sees.
-    let marks = read_marks(db, learner)?;
-    records = replay_marks(&marks);
-    let flags = read_flag_info(db, learner, config)?;
-    let active = active_holds(config, &flags, &records);
-    if !active.is_empty() {
-        let holds: Vec<ring::Hold> = active.iter().map(|(_, _, h)| *h).collect();
-        let mut newly_seen = Vec::new();
-        for p in &config.written_places().places {
-            if records.get(&p.id).is_some_and(|r| r.seen) {
-                continue;
-            }
-            if ring::sees(&holds, (p.lat, p.lon)) {
-                newly_seen.push(p.id.as_str());
-            }
-        }
-        for (id, lat, lon) in config
-            .cities()
-            .cities
-            .iter()
-            .map(|c| (&c.id, c.lat, c.lon))
-            .chain(
-                config
-                    .chance_places()
-                    .places
-                    .iter()
-                    .map(|p| (&p.id, p.lat, p.lon)),
-            )
-        {
-            if records.get(id).is_some_and(|r| r.seen) {
-                continue;
-            }
-            if ring::sees(&holds, (lat, lon)) {
-                newly_seen.push(id.as_str());
-            }
-        }
-        for place_id in newly_seen {
-            db.execute(
-                "INSERT INTO place_marks(learner_id, place_id, kind, heart)
-                 VALUES(?1, ?2, 'seen', 0)",
-                params![learner, place_id],
-            )?;
-        }
+    // Re-read after village sync and decay, and mark whatever has come into sight.
+    let land = Land::read(db, learner, config)?;
+    let holds: Vec<ring::Hold> = land.holds(config).iter().map(|(_, _, h)| *h).collect();
+    for place_id in land.uncovered(config, &holds) {
+        db.execute(
+            "INSERT INTO place_marks(learner_id, place_id, kind, heart)
+             VALUES(?1, ?2, 'seen', 0)",
+            params![learner, place_id],
+        )?;
     }
 
     settle_tips(db, learner, config)?;
@@ -1454,10 +1138,8 @@ fn settle_ring_decay_at(
         Some(iso) => db.query_row("SELECT julianday(?1)", [iso], |r| r.get(0))?,
         None => db.query_row("SELECT julianday('now')", [], |r| r.get(0))?,
     };
-    let marks = read_marks(db, learner)?;
-    let records = replay_marks(&marks);
-    let flags = read_flag_info(db, learner, config)?;
-    let mut active = active_holds(config, &flags, &records);
+    let land = Land::read(db, learner, config)?;
+    let mut active = land.holds(config);
     if active.is_empty() {
         return Ok(());
     }
@@ -1479,7 +1161,7 @@ fn settle_ring_decay_at(
             last_talk_by_place.insert(pid, ts);
         }
     }
-    for mark in &marks {
+    for mark in &land.marks {
         if matches!(mark.kind.as_str(), "freed" | "planted") {
             let entry = last_talk_by_place
                 .entry(mark.place_id.clone())
@@ -1606,7 +1288,7 @@ fn unknown_near<'a>(
 }
 
 /// Whether a small place is left out of the map because a city is right beside it.
-fn in_outskirts(config: &Registry, place: &ResolvedPlace) -> bool {
+pub(super) fn in_outskirts(config: &Registry, place: &ResolvedPlace) -> bool {
     let small = config
         .chance_places()
         .places
@@ -1696,12 +1378,13 @@ pub(super) struct Friend {
 }
 
 /// Whoever is the first to be freed at a place knows somebody elsewhere, and says so at once: who that is and where
-/// they are. Nobody else there does.
+/// they are. Nobody else there does. Whoever has `asked` something with their last message only tells.
 pub(super) fn friend_elsewhere(
     db: &Connection,
     config: &Registry,
     learner: &str,
     village_id: &str,
+    asked: bool,
 ) -> Result<Option<Friend>> {
     if has_told(db, village_id)? {
         return Ok(None);
@@ -1712,11 +1395,13 @@ pub(super) fn friend_elsewhere(
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
     )?;
     let from = (lat, lon);
-    let records = replay_marks(&read_marks(db, learner)?);
-    let flags = read_flag_info(db, learner, config)?;
-    let active = active_holds(config, &flags, &records);
-    let holds: Vec<ring::Hold> = active.iter().map(|(_, _, hold)| *hold).collect();
-    Ok(friend_at(config, &records, &holds, from, &kind).map(|(place, far)| {
+    let land = Land::read(db, learner, config)?;
+    let holds: Vec<ring::Hold> = land
+        .holds(config)
+        .iter()
+        .map(|(_, _, hold)| *hold)
+        .collect();
+    Ok(friend_at(config, &land.records, &holds, from, &kind).map(|(place, far)| {
         let km = ((far / 10.0).round() * 10.0).max(10.0) as u32;
         let way = way_to(from, (place.lat, place.lon));
         let tie = config.local_stories().tie(place_seed(&place.id));
@@ -1724,10 +1409,15 @@ pub(super) fn friend_elsewhere(
             name, known_for, ..
         } = &place;
         let who = format!("{tie}, who is at {name}, about {km} km to the {way}");
+        let asks = if asked {
+            ""
+        } else {
+            " Ask whether they can go there one day."
+        };
         Friend {
             tells: Line {
                 say: format!(
-                    "Then tell the learner about somebody you know elsewhere: {who}. Say in a few words what one finds there: {known_for}. Ask whether they can go there one day."
+                    "Then tell the learner about somebody you know elsewhere: {who}. Say in a few words what one finds there: {known_for}.{asks}"
                 ),
                 short: format!("My friend is at {name}. Can you go there?"),
             },
@@ -1848,17 +1538,15 @@ fn settle_tips(db: &Connection, learner: &str, config: &Registry) -> Result<()> 
             )?;
             replies == while_stuck + 1
         };
-        let marks = read_marks(db, learner)?;
-        let records = replay_marks(&marks);
-        let flags = read_flag_info(db, learner, config)?;
-        let active = active_holds(config, &flags, &records);
-        let holds: Vec<ring::Hold> = active.iter().map(|(_, _, h)| *h).collect();
+        let land = Land::read(db, learner, config)?;
+        let holds: Vec<ring::Hold> = land.holds(config).iter().map(|(_, _, h)| *h).collect();
         let from = (lat, lon);
-        let friend = || friend_at(config, &records, &holds, from, &kind).map(|(place, _)| place);
+        let friend =
+            || friend_at(config, &land.records, &holds, from, &kind).map(|(place, _)| place);
         let told = if greets {
             friend()
         } else {
-            named_in(config, &records, &holds, from, &said)
+            named_in(config, &land.records, &holds, from, &said)
         };
         let Some(place) = told else {
             continue;
@@ -2001,10 +1689,7 @@ pub fn plant_flag(
         None => choose_variety(config, language_id, input.lat, input.lon),
     };
 
-    let marks = read_marks(db, &learner)?;
-    let records = replay_marks(&marks);
-    let flags = read_flag_info(db, &learner, config)?;
-    let existing_holds = active_holds(config, &flags, &records);
+    let existing_holds = Land::read(db, &learner, config)?.holds(config);
     let touches_existing = existing_holds.iter().any(|(_, _, h)| {
         ring::km((h.lat, h.lon), (input.lat, input.lon))
             < (h.reach_km + ring::REACH_FLAG_KM[1]) * ring::TOUCH_FACTOR
@@ -2068,8 +1753,7 @@ pub fn plant_flag(
 
 /// Enters an overland place: activates its existing village row, or creates one.
 /// - Sights use `sight-clearing` (open-air landmark with centerpiece prop).
-/// - Overland villages use terrain-matched layouts (`harbor-market`, `hillside-hamlet`, or
-///   `cozy-crossroads`) and start as small villages with 3–4 starter buildings + empty buildable
+/// - Overland villages lie as their land does (see `setting`), with the layout that goes with that, and start as small villages with 3–4 starter buildings + empty buildable
 ///   `lot` slots.
 pub fn enter_place(
     db: &Connection,
@@ -2078,8 +1762,8 @@ pub fn enter_place(
     input: EnterPlaceInput,
 ) -> Result<EnterPlaceResult> {
     let learner = store::learner_id(db)?;
-    let flags = read_flag_info(db, &learner, config)?;
-    let place = resolve_place_or_flag(config, &flags, &input.place_id).ok_or_else(|| {
+    let land = Land::read(db, &learner, config)?;
+    let place = land.place(config, &input.place_id).ok_or_else(|| {
         AppError::new(
             ErrorCode::Validation,
             format!("Unknown place '{}'.", input.place_id),
@@ -2102,11 +1786,45 @@ pub fn enter_place(
         });
     }
 
-    let template_id = match input.template_id.as_deref() {
-        Some(t) => t.to_owned(),
-        None if place.kind == "sight" => "sight-clearing".to_owned(),
-        None => choose_template(config, &place, input.land.as_deref(), input.coastal),
+    let seed = place_seed(&place.id);
+    let land_str = input
+        .land
+        .as_deref()
+        .filter(|s| !s.is_empty() && *s != "sea")
+        .or_else(|| place.land.map(land_name))
+        .unwrap_or("temperate");
+    let high = input.high.unwrap_or(match land_str {
+        "rock" | "snowcap" => 0.6,
+        _ => 0.15,
+    });
+    // How the town lies, and the layout that goes with it. What somebody has written about a place comes first.
+    let written = config.dossier_for_place(&place.id);
+    let lies = written.map_or_else(
+        || {
+            // Water that is close by and on no side of the place is on all of them.
+            let on_all_sides = input.coastal == Some(true) && input.sea_dx.is_none();
+            setting::setting(&setting::Ground {
+                land: land_str,
+                high,
+                river: input.river.unwrap_or(0),
+                sea_near: input.sea_near,
+                sea_around: input
+                    .sea_around
+                    .unwrap_or(f64::from(u8::from(on_all_sides))),
+                people_k: people_k(config, &place.id).unwrap_or(0),
+                seed,
+            })
+        },
+        |dossier| dossier.setting,
+    );
+    let template_id = match (&input.template_id, config.world_regions().region(&place.id)) {
+        (Some(chosen), _) => chosen.clone(),
+        _ if place.kind == "sight" => "sight-clearing".to_owned(),
+        (None, Some(region)) => region.default_template.clone(),
+        (None, None) => setting::template(lies).to_owned(),
     };
+    // Whoever has chosen a layout has chosen how the town lies as well, unless both are the same.
+    let decided = place.kind == "village" && template_id == setting::template(lies);
     let template = config
         .village_templates()
         .template(&template_id)
@@ -2164,23 +1882,13 @@ pub fn enter_place(
     }
 
     // Determine whether this landing starts a new ring (heart) because it touches no existing hold.
-    let marks = read_marks(db, &learner)?;
-    let records = replay_marks(&marks);
-    let existing_holds = active_holds(config, &flags, &records);
-    let touches_existing = existing_holds.iter().any(|(_, _, h)| {
+    let touches_existing = land.holds(config).iter().any(|(_, _, h)| {
         ring::km((h.lat, h.lon), (place.lat, place.lon))
             < (h.reach_km + ring::REACH_LANDING_KM) * ring::TOUCH_FACTOR
     });
     let heart = !touches_existing;
 
     let village_id = Uuid::new_v4().to_string();
-    let seed = place_seed(&place.id);
-    let land_str = input
-        .land
-        .as_deref()
-        .filter(|s| !s.is_empty() && *s != "sea")
-        .or_else(|| place.land.map(land_name))
-        .unwrap_or("temperate");
     let sea_json = match (input.sea_dx, input.sea_dy, input.sea_near) {
         (Some(dx), Some(dy), near) => serde_json::json!({
             "dx": dx,
@@ -2201,9 +1909,9 @@ pub fn enter_place(
         .as_ref()
         .map(|f| f.who.clone())
         .unwrap_or_else(|| place.who.clone());
-    let flavor = serde_json::json!({
+    let mut flavor = serde_json::json!({
         "land": land_str,
-        "high": input.high.unwrap_or(if land_str == "rock" || land_str == "snowcap" { 0.6 } else { 0.15 }),
+        "high": high,
         "sea": sea_json,
         "river": input.river.unwrap_or(0),
         "west": place.lon < -30.0,
@@ -2213,6 +1921,10 @@ pub fn enter_place(
         "gives": place.gives,
         "tale": place.tale,
     });
+    if decided && written.is_none() {
+        flavor["setting"] = serde_json::to_value(lies)?;
+        flavor["variant"] = setting::variant(seed).into();
+    }
     db.execute(
         "INSERT INTO villages(id,learner_id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon,flavor_json,kind,seed)
          VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)",
@@ -2306,9 +2018,7 @@ pub(crate) fn read_overland_snapshot(
     learner: &str,
     config: &Registry,
 ) -> Result<OverlandSnapshot> {
-    let marks = read_marks(db, learner)?;
-    let records = replay_marks(&marks);
-    let flags = read_flag_info(db, learner, config)?;
+    let land = Land::read(db, learner, config)?;
     let pace_days = read_ring_pace(db, learner)?;
 
     // Map place_id -> (village_id, last_talked_at, lat, lon) for existing non-archived villages.
@@ -2339,7 +2049,7 @@ pub(crate) fn read_overland_snapshot(
         village_by_place.insert(region_id, (vid, last_talked, lat, lon, name));
     }
 
-    let active = active_holds(config, &flags, &records);
+    let active = land.holds(config);
     let holds: Vec<ring::Hold> = active.iter().map(|(_, _, h)| *h).collect();
     let groups = ring::rings(&holds);
     let rings: Vec<OverlandRingView> = groups
@@ -2362,10 +2072,10 @@ pub(crate) fn read_overland_snapshot(
 
     // Collect every visible place id: all marked places + all flags + all landing places.
     let mut included = BTreeSet::new();
-    for id in records.keys() {
+    for id in land.records.keys() {
         included.insert(id.clone());
     }
-    for id in flags.keys() {
+    for id in land.flags.keys() {
         included.insert(id.clone());
     }
     for p in &config.written_places().places {
@@ -2376,15 +2086,14 @@ pub(crate) fn read_overland_snapshot(
 
     let mut places = Vec::with_capacity(included.len());
     for id in included {
-        let Some(place) = resolve_place_or_flag(config, &flags, &id) else {
+        let Some(place) = land.place(config, &id) else {
             continue;
         };
-        let rec = records.get(&id);
-        let flag = flags.get(&id);
+        let rec = land.records.get(&id);
+        let flag = land.flags.get(&id);
         let done = flag.map_or(0, |f| f.done);
-        let patches = flag.map_or(0, |f| f.cleared_patches);
         let cast_total = flag.map_or(0, |f| f.cast_total);
-        let reach_km = rec.map_or(0.0, |r| reach_for(&place, r, done, patches));
+        let reach_km = land.reach(&place);
         let free = rec.is_some_and(|r| r.freed)
             || (place.kind == "flag" && done > 0 && rec.is_none_or(|r| r.lost_at.is_none()));
         let seen = rec.is_some_and(|r| r.seen) || ring::sees(&holds, (place.lat, place.lon));

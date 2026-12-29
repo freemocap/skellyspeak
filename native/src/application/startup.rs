@@ -156,7 +156,7 @@ pub fn run() {
             if state.lock().is_ok_and(|store| store.unchecked) {
                 super::scheduler::check_later(&state);
             }
-            tauri::async_runtime::spawn(scheduler(state.clone(), app.handle().clone()));
+            tauri::async_runtime::spawn(scheduler(state.clone()));
             open_main_window(app)?;
             Ok(())
         })
@@ -195,7 +195,7 @@ pub fn run() {
             commands::reading::get_saved_gloss_sources,
             updater::get_update_channel,
             updater::latest_github_release,
-            commands::workspace::read_speech_audio,
+            speech_reads::read_speech_audio,
             commands::workspace::inspect_message_speech,
             commands::cache::get_inference_cache_settings,
             commands::cache::save_inference_cache_settings,
@@ -222,6 +222,7 @@ pub fn run() {
             voice::mic_cancel,
             voice::mic_transcribe,
             voice::mic_retry_transcription,
+            crate::speech::recording::last_take::inspect_take,
             factory_reset::factory_reset,
             factory_reset::export_workspace,
             commands::saves::list_saves,
@@ -322,6 +323,7 @@ pub fn run() {
             crate::statistics::storage::get_storage_report,
             crate::statistics::storage::delete_update_copies,
             super::turn_timing::get_turn_timings,
+            super::turn_timing::note_screen_moments,
             diagnostics::meter::get_busy_report,
         ]))
         .build(context)

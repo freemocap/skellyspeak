@@ -11,13 +11,14 @@ import type { CoachControl, ConversationStartConfig } from '../../generated/cont
 import { AskCoachContext } from '../../components/learning/AskCoachButton'
 import { useI18n } from '../../components/localization/i18n'
 import { TranscriptionInspector } from './speech/TranscriptionInspector'
+import { useSpokenTake } from './speech/useSpokenTake'
+import { useVillageReading } from './session/useVillageReading'
 import { ConversationExport } from './session/ConversationExport'
 import { PracticeDivider } from './messages/PracticeDivider'
 import { LiveCoachReview } from './coaching/LiveCoachReview'
 import { AccessOffer } from './session/AccessOffer'
 import { OpeningStatus } from './session/OpeningStatus'
 import { useNavigationStore } from '../../state/navigation/navigation'
-import { useWorldStore } from '../../state/world/world'
 import { ConversationStart } from './session/ConversationStart'
 import { PersonaProfileDialog } from './partners/PersonaProfileDialog'
 import { DifficultySelect } from '../../components/controls/DifficultySelect'
@@ -52,7 +53,6 @@ import { aiTraySlot } from '../../state/navigation/ai-tray'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { openOverlay } from '../../domain/input/back'
 import { createContact as createContactRequest, executeAction, executeFor, readWorkspace, nativeError } from '../../platform/ipc/workspace'
-import { whenQuiet } from '../../platform/ipc/when-quiet'
 import type { Settings, StoredTurn } from '../../types'
 import type { PersonaDetails } from '../../generated/contracts'
 import type { TalkMoment } from '../../domain/world/talk'
@@ -102,10 +102,6 @@ import { needsProviderSetup } from '../../domain/access/providers'
 /// conversation/message styles and the --chat-stripe-* tokens in tokens.css.
 const CHAT_STRIPES = 5
 
-/** How long the steps after an answer have to rest before the village is read again, and how long that waits at most. */
-const WORLD_REST_MS = 300
-const WORLD_LATEST_MS = 1200
-
 /** What the partner has said in a turn, as far as it has arrived. */
 const spokenBy = (turn: StoredTurn): string => turn.assistant?.reply || turn.execution?.nativePreview?.capture?.text || ''
 
@@ -114,6 +110,7 @@ export interface OpenChat { conversationId: string | null; contactId: string | n
 
 export default function ConversationPage({
   active,
+  nearby = false,
   nativePicker,
   mobileSurface,
   historyOpen = false,
@@ -136,6 +133,8 @@ export default function ConversationPage({
   onRestart,
 }: {
   active: boolean
+  /// The talk is closed, and whoever it was with is still there: what they were about to say is heard to its end.
+  nearby?: boolean
   /// `visit` is the window a conversation with a villager is held in, over their village:
   /// only the conversation and the recorder, with `head` above them, which finds a place for
   /// the chat's own tools. `scene` begins what is said, `news` ends it, `aside` lies between it
@@ -703,22 +702,15 @@ export default function ConversationPage({
     else pending.release(take.recordingId, 'transcribing')
   }, [takeKey])
   const takeFailed = take?.state === 'failed' ? take : null
-  const speech = useMessageSpeech(snapshot, currentChatId, Boolean(settings?.auto_speak), active, voiceSpeed(settings), (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000, mic.recording || mic.transcribing)
+  const speech = useMessageSpeech(snapshot, currentChatId, Boolean(settings?.auto_speak), active, voiceSpeed(settings), (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000, mic.recording || mic.transcribing, nearby)
   stopSpeechRef.current = () => { speech.stop(); interruptSpeech() }
-  const doing = mic.recording ? 'recording' : speech.phase === 'playing' ? 'speaking' : unanswerable ? null : occupied || pendingReply || mic.transcribing ? 'thinking' : answering.puzzled ? 'puzzled' : null
+  // Between an answer and its first sound they are about to speak, and nobody turns away from them.
+  const voicing = speech.phase === 'preparing' || speech.phase === 'buffering'
+  const doing = mic.recording ? 'recording' : speech.phase === 'playing' ? 'speaking' : unanswerable ? null : occupied || pendingReply || mic.transcribing || voicing ? 'thinking' : answering.puzzled ? 'puzzled' : null
   useEffect(() => {
     onMoment?.({ theirs: foretold ? { turn: 0, text: foretold } : theirText === null ? null : { turn: theirTurn, text: theirText }, mine: myText === null ? null : { turn: myTurn, text: myText }, doing, way: answering.way })
   }, [onMoment, foretold, theirTurn, theirText, myTurn, myText, doing, answering.way])
-  // Parallel hearing/assessment can settle deeds or goodbyes after the reply lands.
-  const settledWorldRevision = snapshot && snapshot.turns.some(turn => turn.state === 'succeeded') && !snapshot.turns.some(turn => turn.state === 'pending')
-    ? snapshot.revision
-    : null
-  const [worldSoon] = useState(() => whenQuiet(() => { void useWorldStore.getState().refresh() }, WORLD_REST_MS, WORLD_LATEST_MS))
-  // What the answer itself was good for is seen at once. What comes of it later comes in steps, and is read once they rest.
-  const settledTurns = settledWorldRevision === null ? 0 : snapshot!.turns.filter(turn => turn.state === 'succeeded').length
-  useEffect(() => { if (visiting && settledTurns) void useWorldStore.getState().refresh() }, [visiting, settledTurns])
-  useEffect(() => { if (visiting && settledWorldRevision !== null) worldSoon.ask() }, [visiting, settledWorldRevision, worldSoon])
-  useEffect(() => () => worldSoon.stop(), [worldSoon])
+  useVillageReading({ visiting, conversationId: currentChatId, snapshot, voicing })
   const toggleMic = () => { stopSpeechRef.current(); void mic.toggleMic() }
   // Tap or Hold: in Hold the microphone records while the pad is held down.
   const [voiceMode, setVoiceMode] = useState<'tap' | 'hold'>('tap')
@@ -767,7 +759,8 @@ export default function ConversationPage({
   }, [mobileSurface])
   const latestTurn = activeTurns.at(-1)
   // Bind the recording to the accepted send receipt, never to matching text.
-  const recordingTurnId = sentRecording?.recordingId === mic.lastTranscription?.inspection.recordingId
+  const spoken = useSpokenTake(mic.lastTake)
+  const recordingTurnId = spoken && sentRecording?.recordingId === spoken.recordingId
     ? activeTurns.find(turn => turn.turnId === sentRecording?.turnId)?.id ?? null : null
   const inspectLatest = () => useNavigationStore.getState().inspectAi({ conversationId: snapshot?.conversationId ?? null, turnId: latestTurn?.turnId ?? null, operationKind: null })
   const replyHelp = (turn = latestTurn, inline = false) => (
@@ -805,7 +798,7 @@ export default function ConversationPage({
   const waits = way === 'said' && !mic.recording && input.length > 0
   const help = waits ? null : way === 'said' && answering.offered !== null ? helpSwitches : way === 'picked' ? <>{ideas?.(null)}{helpSwitches}</> : ideas?.(helpSwitches)
   // One thin row for everything else. On a phone the help makes room for what the AI is at, which nobody needs it for.
-  const working = isMobile && doing === 'thinking'
+  const working = isMobile && doing === 'thinking' && !voicing
   // Words to build with bring ideas of their own, which are behind the same key.
   const controls = (own?: ReactNode) => <>{answerSwitch}{!working && (way === 'built' ? <>{own ?? ideas?.(null)}{helpSwitches}</> : <>{help}{own}</>)}{composerActivity}
     {isMobile && <span className="composer-more">{replyHelp()}{coachButton}</span>}</>
@@ -887,7 +880,7 @@ export default function ConversationPage({
       speechError={speech.failure?.messageId === messageId ? speech.failure ?? undefined : undefined}
       retained={retained} time={retained ? speech.time : 0} playing={own && speech.phase === 'playing'} preparing={own && (speech.phase === 'preparing' || speech.phase === 'buffering')}
       quiet={quiet} active={active} rate={voiceSpeed(settings)} volume={(settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000}
-      recording={turn.id === recordingTurnId ? mic.lastTranscription : null}
+      recording={turn.id === recordingTurnId ? spoken : null}
       rtl={rtl} act={act} />
   }
 
@@ -1028,7 +1021,7 @@ export default function ConversationPage({
       {newPersonaOpen && settings && <NewPersonaDialog key="new-persona" language={settings.target_language} romanized={romanized} busy={creatingConversation}
         onCreate={createPersona} onClose={() => setNewPersonaOpen(false)} />}
       {editingPersona && <PersonaProfileDialog key={editingPersona.id} persona={editingPersona} language={targetLanguageLabel(editingPersona.languageId)} romanized={Boolean(languageFor(editingPersona.languageId)?.romanization)} onSave={details.savePersona} onNewPersona={() => { setEditingPersonaId(null); setNewPersonaOpen(true) }} onClose={() => setEditingPersonaId(null)} />}
-      {inspectionOpen && mic.lastTranscription && <TranscriptionInspector key={mic.lastTranscription.inspection.recordingId} result={mic.lastTranscription}
+      {inspectionOpen && spoken?.seen && <TranscriptionInspector key={spoken.recordingId} result={spoken.seen}
         rate={voiceSpeed(settings)} volume={(settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000} enabled={!mic.recording && !mic.transcribing}
         onClose={() => setInspectionOpen(false)} />}
       {revisionConfirmation && <DetailDialog title={tr("Revise earlier message")} onClose={() => setRevisionConfirmation(null)}>

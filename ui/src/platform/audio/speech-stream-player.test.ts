@@ -118,3 +118,24 @@ it('rejects a different completed recording and an out-of-order chunk', async ()
   expect(() => player.finish({ audioBase64: encode(bytes) })).toThrow('does not match')
   player.stop()
 })
+
+const usual = { samplesPerSecond: 24000 * 4, gapMs: 100 }
+it('begins with a little ahead when the last voices from there came in fast', async () => {
+  const fixture = audio(48000), text = 'one two three four'
+  const player = createSpeechStreamPlayer(vi.fn(), vi.fn(), 1, 1, { sourceText: text })
+  await player.play()
+  const first = fixture.bytes.subarray(0, 24000)
+  player.append(encode(first), 0, alignment(text, 'one two ', 0.6), { pieces: 1, firstSamples: 12000, samples: 12000, sinceFirstMs: 0, largestGapMs: 0, usual })
+  expect(sources.length).toBeGreaterThan(0)
+  player.stop()
+})
+
+it('waits as before when this voice comes in slower than those before it', async () => {
+  const fixture = audio(48000), text = 'one two three four'
+  const player = createSpeechStreamPlayer(vi.fn(), vi.fn(), 1, 1, { sourceText: text })
+  await player.play()
+  // Half a second of sound in one second: what is left cannot keep up.
+  player.append(encode(fixture.bytes.subarray(0, 28800)), 0, alignment(text, 'one two ', 0.6), { pieces: 4, firstSamples: 2400, samples: 14400, sinceFirstMs: 1000, largestGapMs: 400, usual })
+  expect(sources).toHaveLength(0)
+  player.stop()
+})

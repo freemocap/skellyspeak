@@ -48,8 +48,8 @@ export function raiseRoom(plan: RoomPlan, village: VillageView, catalog: WorldCa
   signs.set(DOORWAY, { x: out.x * TILE + TILE / 2, y: (out.y + 1) * TILE, box: { left: -16, top: -20, width: 32, height: 20 } })
   const land = toCanvas(drawn.land)
   return {
-    map: laid.map, roam: laid.map, land, bare: land, waves: [], waterBounds: null, things, ...pickedOut(things), signs, sites: signs, air: { snowy: false, petals: false, leaves: false, creatures: false },
-    overgrown: new Uint8Array(laid.map.width * laid.map.height), entry: laid.entry, stuck: new Map(), wilds: null,
+    map: laid.map, roam: laid.map, land, whole: { left: 0, top: 0, width: drawn.land.width, height: drawn.land.height }, waves: [], waterBounds: null, things, ...pickedOut(things), signs, sites: signs, air: { snowy: false, petals: false, leaves: false, creatures: false },
+    overgrown: new Uint8Array(laid.map.width * laid.map.height), held: new Uint8Array(laid.map.width * laid.map.height), entry: laid.entry, stuck: new Map(),
     indoors: { keeper: laid.keeper, meet: laid.meet, seated: new Map(laid.seated.map(({ id, x, y, flip, stop }) => [id, { at: { x, y }, looksLeft: flip, stop }])) },
   }
 }

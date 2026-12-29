@@ -199,6 +199,8 @@ pub struct VisitPrompt {
     pub again: String,
     /// What the message is for.
     pub now: VisitNow,
+    /// Stands at the very end for whoever has asked something with their last message.
+    pub asks_nothing: String,
     /// The same in the fewest words, which every beat has as well.
     pub in_short: VisitInShort,
     /// Introduces what is still to be decided.
@@ -364,6 +366,7 @@ impl VisitPrompt {
             &now.begins,
             &now.answers,
             &now.own_words,
+            &self.asks_nothing,
             &short.begins,
             &short.answers,
             &short.whole,

@@ -11,10 +11,11 @@ impl Runtime {
         node: &str,
         attempt: &str,
     ) -> Result<Option<bool>> {
-        if let Some(view) = self.retained_view(engine, run) {
+        if let Some(view) = self.brought_view(engine, run) {
             return Ok(Some(
-                view.nodes.get(node) == Some(&Disposition::Adopted)
+                view.graph.nodes.get(node) == Some(&Disposition::Adopted)
                     && view
+                        .graph
                         .attempts
                         .get(node)
                         .and_then(|a| a.last())
@@ -43,8 +44,8 @@ impl Runtime {
         engine: &str,
         run: &str,
     ) -> Result<Option<InspectionSnapshot>> {
-        if let Some(view) = self.retained_view(engine, run) {
-            return Ok(Some(view));
+        if let Some(view) = self.brought_view(engine, run) {
+            return Ok(Some(view.graph.clone()));
         }
         let Some(host) = self.engines.get(engine) else {
             return Ok(None);

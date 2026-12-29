@@ -14,6 +14,8 @@ use std::{
 
 mod admission;
 mod answer_lines;
+mod answers;
+use answers::AnswerSink;
 mod budget;
 pub use admission::Admission;
 pub(super) use budget::outstanding;
@@ -31,28 +33,25 @@ mod playback;
 mod speech_requests;
 pub use speech_requests::SpeechCommand;
 mod reply_validation;
-mod retained_views;
 mod routing;
+mod run_views;
 mod speech;
 mod status;
 mod text_authority;
 mod usage;
 pub use execution::Claim;
+pub use run_views::{RunView, RunViews};
 pub use usage::Usage;
 
-pub struct TurnInspection {
-    pub graph: InspectionSnapshot,
-    pub execution_available: bool,
-    pub response: Option<serde_json::Value>,
-    pub preview: Option<AttemptPreview>,
-}
-
 pub struct Runtime {
-    retained_views: BTreeMap<String, BTreeMap<String, InspectionSnapshot>>,
+    known_views: run_views::Known,
+    /// For whoever reads without the engines themselves.
+    brought: RunViews,
     pub partner: partner_host::PartnerHost,
     pub graph: Arc<Executable>,
     pub catalog: String,
     provider: Arc<OnceLock<prose::Provider>>,
+    answers: OnceLock<AnswerSink>,
     catalogs: BTreeMap<String, Vec<Arc<Executable>>>,
     partitions: BTreeMap<String, Partition>,
     engines: BTreeMap<String, DurableEngine>,
@@ -117,12 +116,14 @@ impl Runtime {
         let catalog = graph_store::catalog_id([graph.identity()]).map_err(error)?;
         let mut runtime = Self {
             partner: partner_host::PartnerHost::new()?,
-            retained_views: BTreeMap::new(),
+            known_views: Default::default(),
+            brought: RunViews::new(),
             catalogs: BTreeMap::new(),
             partitions: BTreeMap::new(),
             graph,
             catalog,
             provider,
+            answers: OnceLock::new(),
             engines: BTreeMap::new(),
             quiet: BTreeMap::new(),
             audio: BTreeMap::new(),
@@ -164,8 +165,8 @@ impl Runtime {
         run: &str,
         engine: &str,
     ) -> Result<InspectionSnapshot> {
-        if let Some(view) = self.retained_view(engine, run) {
-            return Ok(view);
+        if let Some(view) = self.brought_view(engine, run) {
+            return Ok(view.graph.clone());
         }
         let export = ExportLimits {
             bytes: 4 * 1024 * 1024,
@@ -180,43 +181,44 @@ impl Runtime {
         }
     }
 
-    /// One owner lookup for the related fields of an immutable product read.
-    /// Response and preview still verify their committed dependency records.
+    /// Everything that is shown of the run that answers a turn.
     pub fn turn_inspection(
         &self,
         db: &Connection,
         conversation: &str,
         run: &str,
-    ) -> Result<TurnInspection> {
-        let engine_id = self.owner_engine(db, conversation, run)?;
-        let graph = self.inspection_for_engine(db, conversation, run, &engine_id)?;
-        let Some(engine) = self.engines.get(&engine_id) else {
-            return Ok(TurnInspection {
-                graph,
-                execution_available: false,
-                response: None,
-                preview: None,
-            });
-        };
-        let view = engine.inspect(run).map_err(error)?;
+    ) -> Result<Arc<RunView>> {
+        let engine = self.owner_engine(db, conversation, run)?;
+        Ok(match self.run_view(db, &engine, run)? {
+            Some(view) => view,
+            None => {
+                RunView::of_history(self.inspection_for_engine(db, conversation, run, &engine)?)
+            }
+        })
+    }
+
+    /// Response and preview still verify their committed dependency records.
+    fn reply_evidence(
+        &self,
+        db: &Connection,
+        host: &DurableEngine,
+        engine: &str,
+        run: &str,
+    ) -> Result<(Option<serde_json::Value>, Option<AttemptPreview>)> {
+        let view = host.inspect(run).map_err(error)?;
         let mut reader = graph_store::ReadStore::from_transaction(
             db.unchecked_transaction()?,
-            self.partition(&engine_id)?,
+            self.partition(engine)?,
         );
         let response = match view.attempts.get(coach_graph::REPLY).and_then(|a| a.last()) {
-            Some(attempt) => engine.read_execution_evidence(attempt.execution, &mut reader).map_err(error)?
+            Some(attempt) => host.read_execution_evidence(attempt.execution, &mut reader).map_err(error)?
                 .map(|evidence| serde_json::json!({"node":coach_graph::REPLY,"observations":evidence.observations,"capture_failed":evidence.evidence_failure.is_some(),"complete":evidence.complete})),
             None => None,
         };
-        let preview = engine
+        let preview = host
             .read_node_preview(run, coach_graph::REPLY, 4 * 1024 * 1024, &mut reader)
             .map_err(error)?;
-        Ok(TurnInspection {
-            graph,
-            execution_available: true,
-            response,
-            preview,
-        })
+        Ok((response, preview))
     }
 
     pub fn prune(&mut self, db: &Connection) -> Result<()> {

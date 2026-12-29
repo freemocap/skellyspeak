@@ -94,6 +94,7 @@
 @import './features/world/pace.css';
 @import './features/world/atlas.css';
 @import './features/world/board.css';
+@import './features/world/skellynet.css';
 
 @import './foundations/motion.css';
 

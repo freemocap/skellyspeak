@@ -1,7 +1,7 @@
 import { EARTH,KM,turned,type At } from '../../../domain/world/land'
 import { atSpot,seenAt } from './globe-painter'
-import { clamp } from './motion'
-import { T,offPage,onPage,pageNear,type PageAt } from './page'
+import { clamp, soft } from './motion'
+import { LT,T,offPage,onPage,pageNear,type PageAt } from './page'
 
 /** One camera for both the globe and the overland map: one place `(lat, lon)`
  * and one scale `s` (device pixels per 15 km tile). */
@@ -26,7 +26,7 @@ export interface Viewport {
   fit: number
   /** Minimum whole-number art pixel scale for the tiled overland map. */
   kmin: number
-  /** Maximum whole-number art pixel scale for the tiled overland map. */
+  /** The largest whole-number scale of it. From closer by there are its leaves. */
   kmax: number
 }
 
@@ -44,6 +44,9 @@ export const PICTURES_GROW = [0.46, 0.68] as const
 export const GROUND_COMES = [0.66, 0.88] as const
 export const PLACES_COME = [0.7, 0.86] as const
 export const THINGS_COME = [0.78, 1] as const
+/** From where to where its leaves come in over that map, which show the same land from closer by. Their pixels are the
+ * smaller ones, so they take over as soon as those are hardly smaller on the screen than the map's have been. */
+const LEAVES_COME = [1.7, 2.6] as const
 
 /** How much of the window panels lie over, from each side and in CSS pixels. */
 export interface Covered { left: number; right: number; top: number; bottom: number }
@@ -86,7 +89,7 @@ export function measureViewport(cssWidth: number, cssHeight: number, devicePixel
   ) {
     kmin += 1
   }
-  const kmax = Math.max(6, kmin + 2, Math.round(5 * ratio))
+  const kmax = Math.max(kmin + 1, Math.floor(kmin * LEAVES_COME[0]))
   return { width, height, ratio, cx: (left + width - right) / 2, cy: (top + height - bottom) / 2, fit, kmin, kmax }
 }
 
@@ -95,10 +98,14 @@ export const baseScale = (vp: Viewport): number => T * vp.kmin
 
 /** From how far away, and from how close, one can look. */
 export const farthest = (vp: Viewport): number => vp.fit * FARTHEST
-export const closest = (vp: Viewport): number => T * vp.kmax
+export const closest = (vp: Viewport): number => LT * Math.max(2, Math.round(1.5 * vp.ratio), Math.ceil(vp.kmin * 0.75))
+/** From which scale on the leaves of the map come in, and from which on there is nothing else. */
+export const leavesFrom = (vp: Viewport): number => T * Math.max(vp.kmin + 1, LEAVES_COME[0] * vp.kmin)
+export const leavesTo = (vp: Viewport): number => leavesFrom(vp) * LEAVES_COME[1] / LEAVES_COME[0]
 
-/** Where the buttons stop: two steps away from the globe, even steps down to the overland map, then whole-number pixel
- * multiples on it. The wheel, and two fingers, stop wherever somebody wants. */
+/** Where the buttons stop: two steps away from the globe, even steps down to the overland map, whole-number pixel
+ * multiples on it, then where its leaves have come, and as close as one can get. The wheel, and two fingers, stop
+ * wherever somebody wants. */
 export function zoomStops(vp: Viewport): number[] {
   const list: number[] = [farthest(vp), farthest(vp) / Math.sqrt(FARTHEST)]
   const base = baseScale(vp)
@@ -107,6 +114,7 @@ export function zoomStops(vp: Viewport): number[] {
   for (let k = vp.kmin; k <= vp.kmax; k += k < 3 * vp.ratio ? 1 : Math.max(1, Math.round(vp.ratio))) {
     list.push(T * k)
   }
+  list.push(wholeNear(leavesTo(vp), LT) ?? leavesTo(vp), closest(vp))
   return list
 }
 
@@ -116,16 +124,29 @@ export function nextZoomStop(vp: Viewport, current: number, way: 1 | -1): number
   return [...list].reverse().find(s => s < current * 0.98) ?? list[0]
 }
 
+/** The whole-number multiple of `unit` next to a scale, if it is so near that nobody sees the difference. */
+const wholeNear = (s: number, unit: number): number | null => { const whole = unit * Math.max(1, Math.round(s / unit)); return Math.abs(Math.log(whole / s)) < 0.07 ? whole : null }
+
 /** Where the zoom comes to rest by itself once nobody moves it, if that is anywhere else than where it is. Halfway
- * between the globe and the map one would go on seeing both. And where the pixels of the map are nearly whole ones, they
- * become whole, so little that nobody sees it move. */
+ * between the globe and the map, or between the map and its leaves, one would go on seeing both. And where the pixels of
+ * the map are nearly whole ones, they become whole, so little that nobody sees it move. */
 export function restingZoom(vp: Viewport, current: number): number | null {
   const base = baseScale(vp), close = current / base
   if (close > GROUND_COMES[0] && close < 1) return base * (close > 0.8 ? 1 : GROUND_COMES[0])
   if (close < 1) return null
-  const whole = T * clamp(Math.round(current / T), vp.kmin, vp.kmax)
-  return Math.abs(Math.log(whole / current)) < 0.07 ? whole : null
+  const [from, to] = [leavesFrom(vp), leavesTo(vp)]
+  if (current > from * 1.02 && current < to * 0.98) return current < Math.sqrt(from * to) ? from : to
+  return wholeNear(current, current < to * 0.98 ? T : LT)
 }
+
+/** How large a pixel of Skelly, and of the picture of a place, is on the map one walks on. They grow with the land, but not
+ * once its leaves are there: from close by a house is a house, and not a district. */
+export function grainOn(vp: Viewport, s: number, end: number): number {
+  const from = leavesFrom(vp), to = closest(vp)
+  return s <= from ? s / T : from / T + (end - from / T) * soft(clamp(Math.log(s / from) / Math.log(to / from), 0, 1))
+}
+export const placeGrain = (vp: Viewport, s: number): number => grainOn(vp, s, Math.ceil(leavesFrom(vp) / T)) * Math.max(1, s / closest(vp))
+export const heroGrain = (vp: Viewport, s: number): number => grainOn(vp, s, Math.max(2, Math.round(1.35 * vp.kmin)))
 
 /** Whether all of the globe is to be seen, and about as large as it can be. */
 export const isWhole = (vp: Viewport, s: number): boolean => Math.abs(Math.log(s / vp.fit)) < 0.22

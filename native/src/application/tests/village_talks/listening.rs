@@ -160,6 +160,7 @@ fn enters(store: &crate::storage::store::Store, visit: &Visit) -> crate::model::
         sea_dx: None,
         sea_dy: None,
         sea_near: None,
+        sea_around: None,
         river: has("river").then_some(5),
     };
     Ok(enter_place(db, session, config, input)?.village_id)

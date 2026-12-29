@@ -205,7 +205,7 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
 
   return <DetailDialog title={title} size="wide" className="board-dialog world-frame" closeControl="content" onClose={hide}>
     <header className="board-head one-row">
-      <h2 className="world-heading">{title}</h2>
+      <h2 className="world-heading">{view === 'feed' && widthTier !== 'full' ? tr('Message board') : title}</h2>
 
       {view === 'feed' && snapshot?.unlocked && uniqueLanguages.length > 1 && (
         <select
@@ -433,10 +433,12 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
             type="button"
             className="board-translate-btn"
             aria-pressed={translateAll === true}
+            aria-label={tr('Translate all')}
+            title={tr('Translate all')}
             onClick={() => setTranslateAll(current => current === true ? false : true)}
           >
             <ToolbarIcon name="translate" size={14} />
-            <span>{tr('Translate all')}</span>
+            <span className="board-btn-label">{tr('Translate all')}</span>
           </button>
 
           {unreadCount > 0 && (

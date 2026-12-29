@@ -1,9 +1,13 @@
-/** Samples go out as text. Five places are finer than the 16 bits they become, and a third as long as all there are. */
-const FINE = 1e5
+/** The core takes at most so many samples at once, whatever their rate. */
+const MOST = 8192
+
+export type PcmSink = (samples: Float32Array, sampleRate: number, sequence: number) => Promise<void>
 
 /** Coalesce worklet frames while IPC is occupied. One request at a time preserves
  * native sequencing, but one delayed acknowledgement must not strand a separate
- * round trip for every tiny frame already waiting behind it. */
+ * round trip for every tiny frame already waiting behind it. So many seconds of
+ * sound may wait (`patience`): whoever listens along has to keep up, while a
+ * recording is only put down and may come late. */
 export class PcmDelivery {
   private chunks: Float32Array[] = []
   private pending = 0
@@ -11,12 +15,12 @@ export class PcmDelivery {
   private stopped = false
   private failure: unknown
   private delivery: Promise<void> | null = null
-  constructor(private rate: number, private push: (samples: number[], rate: number, sequence: number) => Promise<void>, private fail: (error: unknown) => void) {}
+  constructor(private rate: number, private push: PcmSink, private fail: (error: unknown) => void, private patience = 2) {}
 
   enqueue(samples: Float32Array) {
     if (this.stopped) return
     this.pending += samples.length
-    if (this.pending > this.rate * 2) {
+    if (this.pending > this.rate * this.patience) {
       const error = Object.assign(new Error('Microphone audio delivery fell behind. Listening stopped.'), {
         diagnostics: { stage: 'browser_pcm_delivery', sampleRate: this.rate, pendingSamples: this.pending, pendingSeconds: this.pending / this.rate, submittedBatches: this.sequence },
       })
@@ -36,12 +40,13 @@ export class PcmDelivery {
 
   private async drain() {
     while (!this.stopped && this.chunks.length) {
-      const batch: number[] = []
-      // The native transport accepts at most 8192 samples, regardless of rate.
-      while (this.chunks.length && batch.length < 8192) {
-        const chunk = this.chunks[0]
-        const count = Math.min(chunk.length, 8192 - batch.length)
-        for (let i = 0; i < count; i++) batch.push(Math.round(chunk[i] * FINE) / FINE)
+      const batch = new Float32Array(Math.min(MOST, this.pending))
+      let filled = 0
+      while (this.chunks.length && filled < batch.length) {
+        const chunk = this.chunks[0]!
+        const count = Math.min(chunk.length, batch.length - filled)
+        batch.set(chunk.subarray(0, count), filled)
+        filled += count
         if (count === chunk.length) this.chunks.shift()
         else this.chunks[0] = chunk.subarray(count)
       }

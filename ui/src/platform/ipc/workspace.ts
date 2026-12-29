@@ -4,7 +4,8 @@ import { effortPublished } from './effort-events'
 import { errorMessage } from '../diagnostics/error-details'
 import { invoke } from './native'
 import { anythingWritten } from './changes'
-import type { Action,Command,Conversation,ConversationSnapshot,PersonaDetails,Receipt,Snapshot,TurnHistoryPage } from '../../generated/contracts'
+import { followTalk,type Definitions } from '../../domain/conversation/talk-update'
+import type { Action,Command,Conversation,ConversationSnapshot,PersonaDetails,Receipt,Snapshot,TalkUpdate,TurnHistoryPage } from '../../generated/contracts'
 
 let known: Snapshot | null = null
 /** The read that set out last, with what had been written and reported until then. */
@@ -102,12 +103,30 @@ export async function createContact(languageId: string, details: PersonaDetails)
 }
 
 const conversationReads = new Map<string, Promise<ConversationSnapshot>>()
+/** The last answers about the conversations that were watched last, by the name that the core gave each. The next answer
+ * goes on from there, so that a long conversation is not sent as a whole with every step in it. */
+const followed = new Map<string, { name: string; talk: ConversationSnapshot }[]>()
+const definitions: Definitions = new Map()
+const FOLLOWED_CONVERSATIONS = 2, FOLLOWED_ANSWERS = 4
 
+function follow(conversationId: string, update: TalkUpdate): ConversationSnapshot {
+  const known = followed.get(conversationId) ?? []
+  // Whatever goes wrong here, the next answer begins from nothing.
+  followed.delete(conversationId)
+  const talk = followTalk(known.find(({ name }) => name === update.since)?.talk ?? null, update, definitions)
+  followed.set(conversationId, [...known, { name: update.known, talk }].slice(-FOLLOWED_ANSWERS))
+  for (const other of [...followed.keys()].slice(0, -FOLLOWED_CONVERSATIONS)) followed.delete(other)
+  return talk
+}
+
+/** The newest page of a conversation is followed from answer to answer. An older one is asked for as it is. */
 export function watchConversation(conversationId: string, afterRevision = -1, before: number | null = null): Promise<ConversationSnapshot> {
   const key = JSON.stringify([conversationId, afterRevision, before])
   const pending = conversationReads.get(key)
   if (pending) return pending
-  const read = invoke<ConversationSnapshot>('watch_conversation', { conversationId, afterRevision, before }).then(snapshot => {
+  const known = before === null ? { known: followed.get(conversationId)?.at(-1)?.name ?? '' } : {}
+  const read = invoke<ConversationSnapshot | TalkUpdate>('watch_conversation', { conversationId, afterRevision, before, ...known }).then(answer => {
+    const snapshot = 'lists' in answer ? follow(conversationId, answer) : answer
     reported(snapshot.revision)
     connection = snapshot.connection?.revision ?? connection
     for (const turn of snapshot.turns) {

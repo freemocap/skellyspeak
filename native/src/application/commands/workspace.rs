@@ -61,71 +61,6 @@ pub(in crate::application) async fn execute_command(
     .map_err(|cause| crate::diagnostics::failures::join(&cause, "command_worker", internal()))?
 }
 
-#[tauri::command]
-pub(in crate::application) async fn read_speech_audio(
-    state: tauri::State<'_, Arc<Application>>,
-    session_id: String,
-    operation_id: String,
-    sample_offset: Option<u32>,
-    execution_id: Option<String>,
-) -> Result<model::SpeechAudioState> {
-    let state = state.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        let store = state.lock()?;
-        if session_id != store.session_id {
-            return Err(AppError::new(
-                ErrorCode::SessionExpired,
-                "The application session changed. Refresh before continuing.",
-            ));
-        }
-        let audio = store.speech_audio(&operation_id)?;
-        let source_execution = store.speech_stream_execution(&operation_id)?;
-        if !matches!(audio, model::SpeechAudioState::Unavailable { .. })
-            && execution_id
-                .as_ref()
-                .is_some_and(|previous| source_execution.as_ref() != Some(previous))
-        {
-            return Err(AppError::new(
-                ErrorCode::Conflict,
-                "Speech execution changed during playback.",
-            ));
-        }
-        if let model::SpeechAudioState::Pending { message_id, .. } = &audio
-            && let Some(id) = source_execution
-        {
-            let streams = state
-                .speech_streams
-                .lock()
-                .map_err(|_| crate::diagnostics::failures::poisoned(internal()))?;
-            let offset = sample_offset.unwrap_or(0);
-            if let Some(pcm) = streams.read(&id, offset as usize)? {
-                use base64::Engine;
-                let pcm = pcm.to_vec();
-                let alignment = streams.alignment(&id);
-                drop(streams);
-                drop(store);
-                return Ok(model::SpeechAudioState::Streaming {
-                    operation_id,
-                    message_id: message_id.clone(),
-                    execution_id: id.clone(),
-                    sample_offset: offset,
-                    alignment,
-                    audio_base64: base64::engine::general_purpose::STANDARD.encode(pcm),
-                });
-            }
-            if execution_id.is_some() {
-                return Err(AppError::new(
-                    ErrorCode::Conflict,
-                    "Speech stream delivery expired.",
-                ));
-            }
-        }
-        Ok(audio)
-    })
-    .await
-    .map_err(|cause| crate::diagnostics::failures::join(&cause, "speech_audio_read", internal()))?
-}
-
 /// Inspect the exact audio already delivered to playback; never consume delivery twice.
 #[tauri::command]
 pub(in crate::application) async fn inspect_message_speech(
@@ -319,21 +254,36 @@ pub(in crate::application) async fn read_graph_history(
     })?
 }
 
-/// Conditional full snapshots combine observation and hydration without an event gap.
+/// Observation and hydration in one, without an event gap. Whoever says by its name what they know already gets what
+/// has changed since, a `TalkUpdate`; with a name that nobody knows that is all there is. Without one, the talk itself.
 #[tauri::command]
 pub(in crate::application) async fn watch_conversation(
     state: tauri::State<'_, Arc<Application>>,
     conversation_id: String,
     after_revision: i32,
     before: Option<i32>,
+    known: Option<String>,
 ) -> Result<tauri::ipc::Response> {
+    let state = state.inner().clone();
+    let answer = watch(state, conversation_id, after_revision, before, known).await?;
+    // Already-encoded JSON, not a JSON string value.
+    Ok(tauri::ipc::Response::new(answer))
+}
+
+pub(in crate::application) async fn watch(
+    state: Arc<Application>,
+    conversation_id: String,
+    after_revision: i32,
+    before: Option<i32>,
+    known: Option<String>,
+) -> Result<String> {
     let deadline = tokio::time::Instant::now() + Duration::from_secs(20);
     loop {
         let changed = state.conversation_changed.notified();
         tokio::pin!(changed);
         changed.as_mut().enable();
-        if let Some(snapshot) = read_conversation_since(
-            state.inner().clone(),
+        if let Some(talk) = read_conversation_since(
+            state.clone(),
             conversation_id.clone(),
             before,
             after_revision,
@@ -341,7 +291,10 @@ pub(in crate::application) async fn watch_conversation(
         )
         .await?
         {
-            return Ok(snapshot.response());
+            return match known {
+                Some(known) => state.tell_what_changed(&conversation_id, before, &known, &talk),
+                None => Ok(talk.whole()),
+            };
         }
         let next_check = (tokio::time::Instant::now() + Duration::from_secs(2)).min(deadline);
         tokio::select! {

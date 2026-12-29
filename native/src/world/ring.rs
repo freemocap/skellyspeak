@@ -15,7 +15,7 @@ pub const SEEN_MARGIN_KM: f64 = 13.5;
 /// `(a.reach_km + b.reach_km) * TOUCH_FACTOR`.
 pub const TOUCH_FACTOR: f64 = 0.96;
 
-/// Nominal holds in kilometers.
+/// Nominal holds in kilometers. A village with a higher rank on SkellyNet holds more: see `board::network::rank_radius_mult`.
 pub const REACH_VILLAGE_KM: f64 = 180.0;
 pub const REACH_SIGHT_KM: f64 = 135.0;
 pub const REACH_LANDING_KM: f64 = 75.0;
@@ -72,9 +72,11 @@ pub fn inside_km(holds: &[Hold], at: (f64, f64)) -> f64 {
 
 /// Whether any active hold brings `at` into sight (`km < reach_km - 13.5`).
 pub fn sees(holds: &[Hold], at: (f64, f64)) -> bool {
-    holds
-        .iter()
-        .any(|h| h.reach_km > 0.0 && km((h.lat, h.lon), at) < h.reach_km - SEEN_MARGIN_KM)
+    holds.iter().any(|h| {
+        let edge = h.reach_km - SEEN_MARGIN_KM;
+        // No way is shorter than the difference in latitude, which rules out nearly all of the world at once.
+        (h.lat - at.0).abs() * RAD * EARTH_KM < edge && km((h.lat, h.lon), at) < edge
+    })
 }
 
 fn touches(a: &Hold, b: &Hold) -> bool {

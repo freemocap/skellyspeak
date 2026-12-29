@@ -2,7 +2,7 @@ import { DEG, KM, RAD, kmTo, turned, type At } from '../../../domain/world/land'
 import type { Camera, Viewport } from './camera'
 import { clamp, coming } from './motion'
 import { T } from './page'
-import { citySize, type OverlandSpot, type OverlandWorld, type SpotVisibility } from './state'
+import { citySize, keepFor, type OverlandSpot, type OverlandWorld, type Renewed, type SpotVisibility } from './state'
 
 /** Which places are on the screen, and how much of each is there. Nothing pops up. A place is a light first, which
  * grows out of nothing as one comes closer, and then a picture of its houses, which comes little by little. And there
@@ -72,10 +72,18 @@ export class Presence {
   /** Something is still on its way. */
   moving = false
 
-  constructor(private readonly world: OverlandWorld) {}
+  constructor(private world: OverlandWorld) {}
 
   /** The world is another one than before. */
   again(): void { this.chosenFor = null }
+  /** The same places have become something else: whatever is there of their pictures stays. */
+  renew(world: OverlandWorld, now: Renewed): void {
+    this.world = world
+    this.roomy = new Set([...this.roomy].flatMap(s => now(s) ?? []))
+    this.seen = this.seen.flatMap(one => { const s = now(one.s); return s ? [{ ...one, s }] : [] })
+    keepFor(this.pictures, now)
+    this.again()
+  }
 
   /** Chooses what may be on the screen anew once the view has moved on by a part of itself. */
   choose(look: Look): void {

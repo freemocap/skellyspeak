@@ -1,8 +1,10 @@
-import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { reducedMotion } from '../../platform/appearance/motion'
 import { worldIsSeen } from '../../platform/audio/world/world-sound'
 
 export interface PassageHandle {
+  /** Says where somebody is going who sees all of the way there. Nothing gets dark. */
+  name: (to: Heading) => void
   /** Lets one place go dark, naming where the learner is headed. */
   cover: (to: Heading) => Promise<void>
   /** Lets the next one come out of the dark. */
@@ -15,6 +17,8 @@ export interface Heading { name: string; language: { text: string; tag: string |
 const GO = { duration: 380, easing: 'cubic-bezier(0.5, 0, 0.8, 0.5)' }
 const COME = { duration: 620, easing: 'cubic-bezier(0.16, 0.7, 0.3, 1)' }
 const FADE_MS = 180
+/** How long the name of a place stands over it for whoever comes down to it. */
+const NAMED_MS = 2600
 /** How large a place is as one leaves it, and how large the next one is at first: whoever goes in comes closer all the
  * way through, and whoever goes out gets farther away. */
 const SIZES = { closer: { leaving: 1.7, coming: 0.8 }, farther: { leaving: 0.7, coming: 1.35 } } as const
@@ -29,7 +33,14 @@ export function Passage({ ref, first }: { ref: Ref<PassageHandle>; first: Headin
   const farther = useRef(false)
   /** What is on its way. Whoever is quicker than it turns it around. */
   const moving = useRef<Animation[]>([])
+  const opening = useRef<Promise<void>>(Promise.resolve())
   useLayoutEffect(() => { if (root.current) root.current.dataset.state = 'closed' }, [])
+  const [naming, setNaming] = useState<Heading | null>(null)
+  useEffect(() => {
+    if (!naming) return
+    const timer = setTimeout(() => setNaming(null), NAMED_MS)
+    return () => clearTimeout(timer)
+  }, [naming])
 
   useImperativeHandle(ref, () => {
     async function pass(leaving: boolean): Promise<void> {
@@ -53,12 +64,22 @@ export function Passage({ ref, first }: { ref: Ref<PassageHandle>; first: Headin
       } else element.dataset.state = leaving ? 'closed' : 'open'
     }
     return {
+      name: setNaming,
       cover: async to => { farther.current = to.farther === true; setHeading(to); await pass(true) },
-      clear: () => { worldIsSeen(); return pass(false) },
+      clear: () => {
+        worldIsSeen()
+        // Whoever is out of the dark already, or on the way, is not put back into it.
+        const state = root.current?.dataset.state
+        if (state !== 'open' && state !== 'opening') opening.current = pass(false)
+        return opening.current
+      },
     }
   }, [])
 
-  return <div ref={root} className="passage">
-    {shown && <p className="passage-name" role="status"><strong dir="auto">{shown.name}</strong>{shown.language && <span lang={shown.language.tag}>{shown.language.text}</span>}</p>}
-  </div>
+  return <>
+    <div ref={root} className="passage">{shown && !naming && <Name of={shown} />}</div>
+    {naming && <div className="passage-over"><Name of={naming} /></div>}
+  </>
 }
+
+const Name = ({ of: { name, language } }: { of: Heading }) => <p className="passage-name" role="status"><strong dir="auto">{name}</strong>{language && <span lang={language.tag}>{language.text}</span>}</p>

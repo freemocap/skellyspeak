@@ -30,6 +30,15 @@ fn request(socket: &mut std::net::TcpStream) -> String {
     headers + &String::from_utf8(body).unwrap()
 }
 
+/// What has come in of a voice so far.
+fn heard(state: &Application, id: &str) -> Option<Vec<u8>> {
+    use crate::speech::stream_delivery::Piece;
+    match state.speech_streams.lock().unwrap().piece(id, 0).unwrap() {
+        Piece::Sound { pcm, .. } => Some(pcm),
+        _ => None,
+    }
+}
+
 fn respond(socket: &mut std::net::TcpStream, body: serde_json::Value) {
     let body = body.to_string();
     write!(
@@ -193,15 +202,7 @@ async fn revoking_stream_authority_retains_redacted_partial_receipt_without_cach
                     )
                     .optional()
                     .unwrap().flatten();
-                id.is_some_and(|id| {
-                    state
-                        .speech_streams
-                        .lock()
-                        .unwrap()
-                        .read(&id, 0)
-                        .unwrap()
-                        .is_some()
-                })
+                id.is_some_and(|id| heard(&state, &id).is_some())
             };
             if received {
                 break;
@@ -353,7 +354,7 @@ async fn cancellation(cancel_all: bool, reject_blob: bool, streamed: bool) {
             tokio::time::timeout(Duration::from_secs(5), async {
                 loop {
                     let id: String = state.lock().unwrap().connection.query_row("SELECT stream_id FROM workspace_graph_consumers WHERE consumer_id='first'", [], |r|r.get(0)).unwrap();
-                    if state.speech_streams.lock().unwrap().read(&id,0).unwrap().is_some_and(|pcm|pcm.starts_with(&[100,0])) { break; }
+                    if heard(&state, &id).is_some_and(|pcm| pcm.starts_with(&[100, 0])) { break; }
                     tokio::time::sleep(Duration::from_millis(10)).await;
                 }
             }).await.unwrap();

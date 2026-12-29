@@ -11,7 +11,7 @@
 //! sent. Both are held to one code path: there is no software fallback if the
 //! device cannot be opened, and no second recorder to try instead.
 
-use super::wav::encode_wav;
+use super::wav::{LONGEST_SECONDS, encode_wav};
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex};
 
@@ -28,11 +28,6 @@ const WAVE_STRIDE: usize = 64;
 /// the buffer without bound.
 const WAVE_MAX: usize = 8_192;
 
-/// Longest recording accepted, in seconds. A held button or a stuck auto-stop
-/// would otherwise fill memory with audio no one is going to transcribe.
-/// Reaching it is an error, not a silent truncation — see [`Capture::finish`].
-const MAX_SECONDS: u32 = 120;
-
 #[derive(Default)]
 pub(super) struct Buffers {
     /// Every captured sample, mono, for the WAV.
@@ -42,7 +37,7 @@ pub(super) struct Buffers {
     total_samples: usize,
     /// Decimated samples the UI has not drawn yet.
     wave: Vec<f32>,
-    /// Set when `pcm` hit [`MAX_SECONDS`]. The recording is no longer complete,
+    /// Set when `pcm` hit [`LONGEST_SECONDS`]. The recording is no longer complete,
     /// so finishing it must fail rather than hand back a truncated clip.
     overflowed: bool,
     error: Option<String>,
@@ -264,7 +259,7 @@ pub(super) fn start_live(
             let sample_rate = supported.sample_rate();
             let format = supported.sample_format();
             let config: cpal::StreamConfig = supported.into();
-            let limit = (sample_rate * MAX_SECONDS) as usize;
+            let limit = (sample_rate * LONGEST_SECONDS) as usize;
             macro_rules! stream_of {
                 ($sample:ty) => {
                     stream_for::<$sample>(
@@ -364,7 +359,7 @@ impl Capture {
         }
         if b.overflowed {
             return Err(format!(
-                "Recording exceeded {MAX_SECONDS} seconds. Record a shorter message."
+                "Recording exceeded {LONGEST_SECONDS} seconds. Record a shorter message."
             ));
         }
         Ok(std::mem::take(&mut b.wave))
@@ -398,7 +393,7 @@ impl Capture {
         }
         if b.overflowed {
             return Err(format!(
-                "Recording exceeded {MAX_SECONDS} seconds. Record a shorter message."
+                "Recording exceeded {LONGEST_SECONDS} seconds. Record a shorter message."
             ));
         }
         let start = b.analysed.min(b.pcm.len());
@@ -434,7 +429,7 @@ impl Capture {
         }
         if b.overflowed {
             return Err(format!(
-                "That recording passed {MAX_SECONDS} seconds and was not kept. \
+                "That recording passed {LONGEST_SECONDS} seconds and was not kept. \
                  Record a shorter one."
             ));
         }

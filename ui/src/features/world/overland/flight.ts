@@ -14,9 +14,8 @@ export interface Flight {
   sums: number[]
   t: number
   long: number
-  /** What happens once it is over, or a part of the way before, from 0 to 1. */
+  /** What happens once it is over. */
   then?: () => void
-  due: number
 }
 
 export function slerp(a: At, b: At, t: number): At {
@@ -32,25 +31,19 @@ export function slerp(a: At, b: At, t: number): At {
   return { lat: Math.asin(clamp(ry, -1, 1)) / RAD, lon: Math.atan2(rz, rx) / RAD }
 }
 
-/** How long the way down to a place takes whoever goes in there, in seconds. */
-const DIVE = 1.1
-
-/** `dive`: straight down and quickly, for whoever wants to go in. What happens at the end happens halfway already, so
- * that it gets dark while the ground still comes closer. */
 export function planFlight(
   vp: Viewport,
   from: Camera,
   to: At,
   s1: number,
   then?: () => void,
-  dive = false,
 ): Flight {
   const a = { lat: from.lat, lon: from.lon }
   const far = kmTo(a, to) / KM
   const s0 = from.s
   const least = Math.min(vp.fit, s0, s1)
   const low = clamp(Math.min(vp.width, vp.height) * 0.6 / Math.max(1, far), least, Math.min(s0, s1))
-  const dip = dive ? 0 : Math.max(0, (Math.log(s0) + Math.log(s1)) / 2 - Math.log(low))
+  const dip = Math.max(0, (Math.log(s0) + Math.log(s1)) / 2 - Math.log(low))
   let sum = 0
   const sums = [0]
   for (let i = 1; i <= 80; i += 1) {
@@ -62,7 +55,7 @@ export function planFlight(
   const long = far < 0.5 && Math.abs(Math.log(s1 / s0)) < 0.05
     ? 0.01
     : clamp(0.75 + dip * 0.42 + Math.abs(Math.log(s1 / s0)) * 0.16 + Math.min(0.5, far / 200), 0.6, 3.6)
-  return { a, b: to, s0, s1, dip, sums, t: 0, long: dive ? Math.min(long, DIVE) : long, then, due: dive ? 0.5 : 1 }
+  return { a, b: to, s0, s1, dip, sums, t: 0, long, then }
 }
 
 /** Advances a flight by `dt` seconds. Holds at 72% when descending into an unpainted page.

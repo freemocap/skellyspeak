@@ -5,20 +5,24 @@ import type { Globe } from '../../../domain/world/globe-grid'
 import type { At } from '../../../domain/world/land'
 import { mapLanguages, nameIn, type MapLanguage } from '../../../domain/world/languages'
 import { heardAt } from '../../../domain/world/tongues'
+import { openOverlay } from '../../../domain/input/back'
 import { unlockRewardAudio } from '../../../platform/audio/reward-sounds'
+import { playEffect } from '../../../platform/audio/world/world-sound'
 import { reportFault } from '../../../platform/diagnostics/faults'
 import { useBoardStore } from '../../../state/world/board'
 import { useEarthView } from '../../../state/world/sky'
 import { useWorldStore } from '../../../state/world/world'
 import { title } from '../art/title'
 import { VersionMark } from '../beginning/VersionMark'
+import { missOf } from '../board/net'
 import { GlobeSwitches } from '../Layers'
 import { Glyph, PixelArt } from '../PixelArt'
 import { Atlas, type Standing } from './Atlas'
 import { Beginnings, type BeginningPlace } from './Beginnings'
 import { NOTHING, roomBeside, type Camera, type Covered } from './camera'
-import { createOverlandEngine, type OverlandEngine, type OverlandWords } from './engine'
+import { createOverlandEngine, type OverlandEngine, type OverlandWords, type Rise } from './engine'
 import { inksFor } from './inks'
+import { placesIn } from './kept-land'
 import PlaceCard, { enterName, placeName } from './PlaceCard'
 import { whereIs, type OverlandSpot, type OverlandWorld } from './state'
 
@@ -59,7 +63,16 @@ export interface OverlandSceneProps {
   news?: string
   /** Good places to go first, for somebody who has not been anywhere. */
   beginnings?: readonly BeginningPlace[]
-  onEnter: (at: At, spot: OverlandSpot | null) => void
+  /** They come up out of a village. */
+  rise?: Rise | null
+  /** The village that has just joined SkellyNet: its lines go out to the others. */
+  joined?: string | null
+  /** Somebody goes in there. Says `false` if nothing is going to come of it. */
+  onEnter: (at: At, spot: OverlandSpot | null) => boolean | void
+  /** Where they may go to next. */
+  onNear?: (spots: readonly OverlandSpot[]) => void
+  /** They are on their way down into a village or up out of one, or that is over. */
+  onDive?: (under: boolean) => void
   onNews?: (text: string) => void
   onReady?: () => void
   onEngineReady?: (engine: OverlandEngine) => void
@@ -70,7 +83,7 @@ export interface OverlandSceneProps {
 const MOST_CITIES = 8
 const NAME = title()
 
-export default function OverlandScene({ globe, outlines, world, tongues, initialHero, initialEye, skipIntro = false, whole = false, welcome = null, still = false, active = true, news = '', beginnings = [], onReplay, onSaves, onEnter, onNews, onReady, onEngineReady, children }: OverlandSceneProps) {
+export default function OverlandScene({ globe, outlines, world, tongues, initialHero, initialEye, skipIntro = false, whole = false, welcome = null, still = false, active = true, news = '', beginnings = [], rise = null, joined = null, onReplay, onSaves, onEnter, onNear, onDive, onNews, onReady, onEngineReady, children }: OverlandSceneProps) {
   const tr = useI18n()
   const root = useRef<HTMLDivElement>(null)
   const surface = useRef<HTMLDivElement>(null)
@@ -94,9 +107,10 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
   const [greeted, setGreeted] = useState(false)
   /** Whether there is a globe yet that can make room for what lies over it. */
   const [drawn, setDrawn] = useState(false)
+  const [diving, setDiving] = useState(rise !== null)
 
-  const latest = useRef({ onEnter, onNews })
-  latest.current = { onEnter, onNews }
+  const latest = useRef({ onEnter, onNews, onNear, onDive })
+  latest.current = { onEnter, onNews, onNear, onDive }
   const tongue = useCallback((code: string, own: string) => {
     const one = languages?.get(code)
     return { name: one ? nameIn(one, tr.locale) : own, own, supported: tongues.standing(code) === 'villages' }
@@ -113,15 +127,24 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
       : { mercury: tr('Mercury'), venus: tr('Venus'), mars: tr('Mars'), jupiter: tr('Jupiter'), saturn: tr('Saturn'), uranus: tr('Uranus'), neptune: tr('Neptune') }[thing.id],
   }
 
+  /** The land is painted around the places that there are, so only with other ones it takes another map. */
+  const places = useMemo(() => placesIn(world.spots), [world])
+  /** Where he stood and from where one saw it when there were other places under the open map. */
+  const last = useRef<{ places: number; hero: At; eye: Camera } | null>(null)
   useEffect(() => {
     if (!surface.current || !canvas.current || !tags.current) return
+    const before = last.current?.places === places ? null : last.current
     const made = createOverlandEngine({
-      surface: surface.current, canvas: canvas.current, tagsHost: tags.current, globe, outlines, world, initialHero, initialEye, skipIntro, whole,
+      surface: surface.current, canvas: canvas.current, tagsHost: tags.current, globe, outlines, world, skipIntro, whole,
+      initialHero: before?.hero ?? initialHero, initialEye: before?.eye ?? initialEye, rise: before ? null : rise,
       words: () => words.current,
       coveredRects: () => root.current ? [...root.current.querySelectorAll<HTMLElement>('.overland-panel, .overland-hud > *, .overland-switches:not([data-away]) > *')].filter(element => !element.hidden && element.offsetParent !== null).map(element => element.getBoundingClientRect()) : [],
       callbacks: {
         onSelect: setSelected,
         onEnter: (at, spot) => latest.current.onEnter(at, spot),
+        onNear: spots => latest.current.onNear?.(spots),
+        onDive: under => { setDiving(under); latest.current.onDive?.(under) },
+        onLinked: towns => playEffect(towns === 0 ? { kind: 'wave' } : { kind: 'line', nth: towns - 1 }),
         onZoomChange: now => {
           setMeter(before => Math.abs(before - now.meter) > 0.002 ? now.meter : before)
           setFollow(now.follow)
@@ -134,20 +157,29 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
       },
     })
     engine.current = made
+    // A card that is open says what has become of the same place.
+    if (before && selected) made.select(world.get(selected.place.id) ?? null)
     setDrawn(true)
     onEngineReady?.(made)
-    onReady?.()
-    return () => { made.dispose(); engine.current = null }
-    // Made once for this globe and this state of the world.
+    // Somebody who has been looking at the map has nothing to wait for when the world on it changes.
+    if (!before) onReady?.()
+    return () => { last.current = { places, hero: { lat: made.hero.lat, lon: made.hero.lon }, eye: { ...made.eye } }; made.dispose(); engine.current = null }
+    // Made once for this globe and these places.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globe, world])
-  useEffect(() => { engine.current?.setActive(active) }, [active])
-  useEffect(() => { engine.current?.setStill(still) }, [still])
+  }, [globe, places])
+  // Whatever else changes about the world changes on the map that is there, and whoever is doing something on it goes on.
+  useEffect(() => {
+    const map = engine.current
+    if (map?.renew(world) && selected) map.select(world.get(selected.place.id) ?? null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [world])
+  useEffect(() => { engine.current?.setActive(active) }, [active, places])
+  useEffect(() => { engine.current?.setStill(still) }, [still, places])
 
   // One language that is looked at glows alone. Otherwise the learner's own do, each in its color.
   const { favorites } = tongues
   const inks = useMemo(() => inksFor(looked ? [looked] : favorites), [looked, favorites])
-  useEffect(() => { engine.current?.light([...inks].map(([code, { tone }]) => ({ code, ink: tone }))) }, [inks, world])
+  useEffect(() => { engine.current?.light([...inks].map(([code, { tone }]) => ({ code, ink: tone }))) }, [inks, places])
 
   // --- The Earth as it is, and what of it one wants to see ---
   const earth = useEarthView(active)
@@ -160,14 +192,15 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
   useEffect(() => {
     if (active) void loadNetwork()
   }, [active, world, loadNetwork])
-  useEffect(() => { engine.current?.network?.(skellyNet) }, [skellyNet, world])
+  useEffect(() => { engine.current?.network?.(skellyNet) }, [skellyNet, places])
+  useEffect(() => { if (joined !== null) engine.current?.join(joined) }, [joined, places])
   const selectedHub = useMemo(
     () => (selected && skellyNet ? skellyNet.nodes.find(node => node.placeId === selected.place.id) ?? null : null),
     [selected, skellyNet],
   )
   // Whoever looks through all languages sees all of them, until one is looked at.
   const languagesSeen = (atlas || earth.layers.languages) && !looked
-  useEffect(() => { engine.current?.view({ ...earth, layers: { ...earth.layers, languages: languagesSeen } }) }, [earth, languagesSeen, tongue, world])
+  useEffect(() => { engine.current?.view({ ...earth, layers: { ...earth.layers, languages: languagesSeen } }) }, [earth, languagesSeen, tongue, places])
 
   useEffect(() => {
     if (languages || (!languagesSeen && !atlas && !selected)) return
@@ -210,7 +243,7 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
     if (panel) watch.observe(panel)
     if (name) watch.observe(name)
     return () => watch.disconnect()
-  }, [drawn, atlas, layering, languages, greeting, far, world, welcome, selected])
+  }, [drawn, atlas, layering, languages, greeting, far, places, welcome, selected])
 
   // --- Coming back ---
   const begun = useRef(false)
@@ -222,7 +255,7 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
     begun.current = true
     unlockRewardAudio()
     const spot = world.get(welcome.place)
-    if (spot && engine.current) engine.current.goIn(spot, true); else welcome.onBack()
+    if (spot && engine.current) engine.current.goIn(spot); else welcome.onBack()
   }
 
   /** All languages to look through. Where they are spoken is only to be seen on the whole globe. */
@@ -231,6 +264,20 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
     setAtlas(!atlas)
     setLooked(null)
   }
+
+  // The back button of a phone leads one step out: up again for whoever is on the way down, away from whatever lies over
+  // the map, and then to the whole globe. Only from there it leads out of the app.
+  const [steps, setSteps] = useState(0)
+  const stepOut = useRef(() => {})
+  stepOut.current = () => {
+    const map = engine.current
+    if (map?.diving?.()) map.turnBack?.()
+    else if (atlas) { setAtlas(false); setLooked(null) } else if (selected) map?.select(null)
+    else map?.flyGlobe()
+    setSteps(before => before + 1)
+  }
+  const within = active && (diving || atlas || selected !== null || !fits)
+  useEffect(() => within ? openOverlay(() => stepOut.current()) : undefined, [within, steps])
 
   const layout = useCallback((spot: OverlandSpot, rect: DOMRect) => engine.current?.makeRoomForCard(spot, rect), [])
 
@@ -241,7 +288,7 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
   } : undefined
   const lit = useMemo(() => new Map([...inks].map(([code, { css }]) => [code, css])), [inks])
 
-  return <div ref={root} className="overland-root" data-far={far ? '' : undefined} data-welcome={welcome ? '' : undefined}>
+  return <div ref={root} className="overland-root" data-far={far ? '' : undefined} data-welcome={welcome ? '' : undefined} data-diving={diving ? '' : undefined}>
     <div ref={surface} className="overland-map" role="application" aria-label={tr('World map')} tabIndex={0} onPointerDown={onLooked} onWheel={onLooked}>
       <canvas ref={canvas} className="overland-canvas" />
       <div ref={tags} className="overland-tags" />
@@ -272,7 +319,7 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
       onFavorite={tongues.onFavorite} onCity={visit} onChat={tongues.onChat} onClose={() => { setAtlas(false); setLooked(null) }} />}
     {greeting && <Beginnings places={beginnings} onLook={visit} onReplay={onReplay} onClose={() => setGreeted(true)} />}
     {selected && <PlaceCard spot={selected} visibility={world.look(selected)} talked={tongues.talkedAt(whereIs(selected.place))} lit={lit} called={tongue}
-      hub={selectedHub} coins={coinBalance} hubBusy={boardBusy}
+      hub={selectedHub} miss={selectedHub && missOf(skellyNet, selectedHub.villageId)} coins={coinBalance} hubBusy={boardBusy}
       onUpgradeHub={villageId => { void upgradeNode(villageId) }}
       onOpenNetwork={villageId => showBoard('network', villageId)}
       onClose={() => engine.current?.select(null)} onEnter={spot => engine.current?.goIn(spot)} onWhoTold={at => engine.current?.flyTo(at, Math.max(engine.current.eye.s, 32))}

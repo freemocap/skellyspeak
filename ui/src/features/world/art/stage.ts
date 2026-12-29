@@ -192,7 +192,8 @@ export function* underBrambles(items: readonly StageItem[], thickets: readonly T
   const all: StageItem[] = []
   for (const item of items) {
     yield
-    if (!has(item.x, item.y - 2)) { all.push(item); continue }
+    // What people come to see is there to be seen.
+    if (item.key.startsWith('sight-') || !has(item.x, item.y - 2)) { all.push(item); continue }
     const house = item.key.startsWith('plot-') && item.light > 0
     // Wrap climbing Babel vines onto overgrown houses AND town-square structures (well, fountain, notice board, pavilion).
     const tangled = house || /^(well|fountain|board|pavilion)-/.test(item.key)

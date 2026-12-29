@@ -1,6 +1,7 @@
 //! Durable Traveler's Atlas discoveries and cross-town geographic story leads.
 //! Domain learning evidence remains strictly separate (`learning/`); this module stores
 //! real-world cultural/geographic stamps unlocked through grounded talks.
+use super::details::Teller;
 use super::store;
 use crate::model::Result;
 use rusqlite::{Connection, params};
@@ -194,15 +195,31 @@ pub fn resolve_leads_for_place(db: &Connection, place_id: &str) -> Result<usize>
     )?)
 }
 
-/// Fact IDs already stamped for `place_id` by the active learner (<1 ms indexed lookup).
-pub fn discovered_fact_ids(db: &Connection, place_id: &str) -> Result<BTreeSet<String>> {
+/// What the learner knows of a place already, by its ids.
+pub(super) type Known = BTreeSet<String>;
+
+fn known(db: &Connection, sql: &str, place_id: &str, before: Option<&str>) -> Result<Known> {
     let learner = store::learner_id(db)?;
-    let mut stmt = db
-        .prepare("SELECT fact_id FROM atlas_discoveries WHERE learner_id = ?1 AND place_id = ?2")?;
+    let mut stmt = db.prepare(sql)?;
     let ids = stmt
-        .query_map(params![learner, place_id], |r| r.get::<_, String>(0))?
-        .collect::<std::result::Result<BTreeSet<_>, _>>()?;
+        .query_map(params![learner, place_id, before], |r| r.get(0))?
+        .collect::<std::result::Result<_, _>>()?;
     Ok(ids)
+}
+
+/// Fact IDs already stamped for `place_id` by the active learner (<1 ms indexed lookup): all of them, or those from
+/// `before` a moment.
+pub(super) fn known_facts(db: &Connection, place_id: &str, before: Option<&str>) -> Result<Known> {
+    let sql = "SELECT fact_id FROM atlas_discoveries
+               WHERE learner_id = ?1 AND place_id = ?2 AND (?3 IS NULL OR unlocked_at < ?3)";
+    known(db, sql, place_id, before)
+}
+
+/// The same for the places nearby that somebody in `place_id` has told the learner about.
+pub(super) fn known_leads(db: &Connection, place_id: &str, before: Option<&str>) -> Result<Known> {
+    let sql = "SELECT to_place_id FROM cross_town_leads
+               WHERE learner_id = ?1 AND from_place_id = ?2 AND (?3 IS NULL OR pinned_at < ?3)";
+    known(db, sql, place_id, before)
 }
 
 /// Settles Traveler's Atlas stamps and cross-town leads from completed conversations in grounded
@@ -238,15 +255,20 @@ pub(super) fn settle_discoveries(
         let Some(dossier) = config.dossier_for_place(&region_id) else {
             continue;
         };
-        let mut discovered = discovered_fact_ids(db, &region_id)?;
+        let mut discovered = known_facts(db, &region_id, None)?;
         let target_count = (talked as usize).min(dossier.facts.len());
+        if discovered.len() >= target_count {
+            continue;
+        }
+        // The stamp is for what the learner has just been told, and that is what this neighbor began with.
+        let teller = Teller::last(db, config, &village_id)?;
         let mut newly_stamped = 0usize;
-        for fact in &dossier.facts {
-            if discovered.len() >= target_count {
+        while discovered.len() < target_count {
+            let Some(fact) = teller.fact(dossier, &discovered) else {
                 break;
-            }
-            if discovered.contains(&fact.id) {
-                continue;
+            };
+            if !discovered.insert(fact.id.clone()) {
+                break;
             }
             if record_discovery(
                 db,
@@ -261,7 +283,6 @@ pub(super) fn settle_discoveries(
                     turn_id: None,
                 },
             )? {
-                discovered.insert(fact.id.clone());
                 newly_stamped += 1;
                 let _ = super::board::ledger::record_news(
                     db,
@@ -280,10 +301,8 @@ pub(super) fn settle_discoveries(
         }
         if newly_stamped > 0 {
             let _ = resolve_leads_for_place(db, &region_id)?;
-            if let Some(neighbor) = dossier
-                .neighbors
-                .get((discovered.len().saturating_sub(1)) % dossier.neighbors.len().max(1))
-            {
+            let told = known_leads(db, &region_id, None)?;
+            if let Some(neighbor) = teller.lead(dossier, &told) {
                 let _ = pin_lead(
                     db,
                     &LeadRecord {

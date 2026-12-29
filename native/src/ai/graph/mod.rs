@@ -42,6 +42,8 @@ mod stepping;
 mod transitions;
 
 pub use archive::HistoryLimits;
+#[cfg(test)]
+pub(crate) use checkpoint::COMPARED;
 pub use checkpoint::{Checkpoint, CheckpointLimits, Stamp};
 pub use compile::Executable;
 pub use durable::{

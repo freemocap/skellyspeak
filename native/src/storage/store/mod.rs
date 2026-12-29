@@ -17,7 +17,7 @@ mod workspace;
 
 pub(crate) use creation::{create_conversation, create_persona};
 use schema::GENERATION_SCHEMA;
-pub(crate) use schema::SCHEMA_VERSION;
+pub(crate) use schema::{SCHEMA_VERSION, is_table};
 pub(super) use schema::{validate_current_schema, validate_database};
 use snapshot::read_snapshot;
 pub(crate) use workspace::prepare_private_directory as private_directory;

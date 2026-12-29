@@ -19,11 +19,14 @@ import { SoundButton } from '../SoundButton'
 import { SpokenLine } from '../SpokenLine'
 import { Choice, type Offer } from './Choice'
 import { createCosmos, type Cosmos } from './cosmos'
+import { IntroSample } from './IntroSample'
 import { ASKS, FAREWELL, STORY } from './story'
 import { VersionMark } from './VersionMark'
 
 const NAME = title()
-const OUTBREAK_S = 6.5
+const OUTBREAK_S = 3.8
+/** Brisk murmur speed so the intro feels punchy and lively. */
+const INTRO_LETTER_MS = 24
 /** How high he speaks, in Hz: lower than anybody else, and still not like thunder. */
 const VOICE = 82
 /** As many cities as have their lights on at night. */
@@ -125,6 +128,15 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
       cosmos?.overgrow(OUTBREAK_S)
       if (!still) playEffect({ kind: 'brambles', seconds: OUTBREAK_S })
     }
+    if (brings === 'network') {
+      cosmos?.network('roads')
+      if (!still) playEffect({ kind: 'bloom' })
+    } else if (brings === 'bridges') {
+      cosmos?.network('bridges')
+      if (!still) playEffect({ kind: 'bloom' })
+    } else {
+      cosmos?.network('off')
+    }
   }
   const begin = () => {
     unlockRewardAudio()
@@ -172,6 +184,7 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
   }
 
   const says = leaving ? FAREWELL : choosing ? ASKS : line === null ? '' : STORY[line].says
+  const sample = !leaving && !choosing && line !== null ? STORY[line]?.sample : undefined
   return <section className="world-scene globe opening" aria-label="SkellySpeak" data-telling={waiting ? undefined : ''}>
     <canvas ref={canvas} className="globe-canvas" aria-hidden="true" onPointerDown={grab} onPointerMove={drag} onPointerUp={release} onPointerCancel={release} />
     <header className="opening-head one-row">
@@ -192,13 +205,20 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
       </div>
       <Gift><VersionMark /></Gift>
     </footer>}
-    {line !== null && <div ref={story} className="world-frame opening-story" data-choosing={choosing && !leaving ? '' : undefined}>
-      <SpokenLine key={says} text={tr(says)} language={tr.browserLocale} direction={UI_LOCALE_METADATA[tr.locale].direction} voice={VOICE} onSpoken={spoken} />
+    {line !== null && <div ref={story} className="world-frame opening-story" data-choosing={choosing && !leaving ? '' : undefined} data-has-sample={sample ? '' : undefined}>
+      <SpokenLine key={says} text={tr(says)} language={tr.browserLocale} direction={UI_LOCALE_METADATA[tr.locale].direction} voice={VOICE} speedMs={INTRO_LETTER_MS} onSpoken={spoken} />
+      {sample && <IntroSample kind={sample} />}
       {choosing && !leaving && <Choice ready={all ? offers.ready : first} others={all ? offers.others : []} chosen={chosen} ink={inkOf} onToggle={toggle} />}
       {choosing && !leaving && !all && <button type="button" className="md-term" onClick={() => setMore(true)}>{tr('More languages')}</button>}
       {!leaving && (choosing
         ? <button type="button" className="world-button primary" disabled={chosen.length === 0 || busy} onClick={leave}>{tr('Jump down')}</button>
-        : <button key={line} type="button" className="world-button primary" autoFocus onClick={() => tell(line + 1)}>{tr('Continue')}</button>)}
+        : <div className="opening-actions">
+            <span className="opening-pips" aria-hidden="true">
+              {STORY.map((beat, index) => <i key={beat.says} data-state={index === line ? 'now' : index < line ? 'past' : 'next'} />)}
+            </span>
+            {line > 0 && <button type="button" className="world-button" onClick={() => tell(line - 1)}>{tr('Back')}</button>}
+            <button key={line} type="button" className="world-button primary" autoFocus onClick={() => tell(line + 1)}>{tr('Continue')}</button>
+          </div>)}
     </div>}
   </section>
 }

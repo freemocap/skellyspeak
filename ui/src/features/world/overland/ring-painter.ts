@@ -1,12 +1,11 @@
-import { DEG, KINDS, KM, RAD, type Kind } from '../../../domain/world/land'
+import { DEG, KINDS, KM, RAD } from '../../../domain/world/land'
 import { hash2, noise2 } from '../../../domain/world/noise'
 import { bytesIn, css, drawing, letGo, toCanvas } from '../art/canvas'
-import { plant } from '../art/flora'
 import { groundShadow } from '../art/furniture'
-import { mountain } from '../art/ornaments'
 import { RAMPS, channels, color, type Color } from '../art/palette'
-import { sprite, twice, type Sprite } from '../art/pixels'
+import { sprite, type Sprite } from '../art/pixels'
 import { hushed, sunk, thicket } from '../art/thorns'
+import { WOODS, footOf, groveAt, hillOf, isWest, mountainOn, plantsOf, treesIn } from './growth'
 import { coming } from './motion'
 import { GROUND, PH, PW, T, type Page } from './page'
 
@@ -187,6 +186,10 @@ export function stands(
 }
 
 export interface Actor {
+  /** Where it stands, for whoever draws it elsewhere than on the map itself. */
+  x?: number
+  foot?: number
+  /** Whatever is lower down is in front of it. */
   y: number
   draw: (paper: CanvasRenderingContext2D, cx: number, cy: number) => void
 }
@@ -646,11 +649,13 @@ export class RingScene {
       paper.globalCompositeOperation = 'source-over'
     }
 
-    // Sparks rising from the glowing edge
+    this.sparks(clock, cx / T, cy / T, (cx + vw) / T, (cy + vh) / T, (x, y, up, size, tone) => spark(paper, Math.round(x * T - cx), Math.round(y * T - cy - up), size, tone))
+  }
+
+  /** The sparks that rise from the glowing edge in a part of the map: where each is, in tiles, and how far above that. */
+  sparks(clock: number, left: number, top: number, right: number, bottom: number, draw: (x: number, y: number, up: number, size: number, tone: string) => void): void {
     for (const { x: tx, y: ty } of this.rim) {
-      const sx = tx * T - cx
-      const sy = ty * T - cy
-      if (sx < -T || sy < -T || sx > vw || sy > vh + T) continue
+      if (tx < left - 1 || ty < top - 1 || tx > right || ty > bottom + 1) continue
       const lit = this.lightAt(tx + 0.5, ty + 0.5)
       if (!lit) continue
       for (let n = 0; n < 2; n += 1) {
@@ -673,10 +678,10 @@ export class RingScene {
           }
         }
         if (least < 0.45) {
-          spark(
-            paper,
-            Math.round(bx * T - cx),
-            Math.round(by * T - cy - 2 - u * 13),
+          draw(
+            bx,
+            by,
+            2 + u * 13,
             u < 0.15 || u > 0.85 ? 0 : u < 0.3 || u > 0.65 ? 1 : 2 + (hash2(tx, ty, round) > 0.6 ? 1 : 0),
             u > 0.7 ? SPARK_WARM_CSS : SPARK_BRIGHT_CSS,
           )
@@ -708,60 +713,12 @@ export function spark(paper: CanvasRenderingContext2D, x: number, y: number, siz
 }
 
 // --- Populating flora, peaks and bushes on a map page ---
-type Kit = { art: Sprite; ax: number; ay: number }
-type PlantKey = 'pine' | 'palm' | 'oak' | 'birch' | 'olive' | 'agave' | 'banana' | 'cactus' | 'snowy'
-
-let floraCache: { plants: Record<PlantKey, Kit[]>; peak: Kit; crag: Kit } | null = null
-
-function getFlora(): { plants: Record<PlantKey, Kit[]>; peak: Kit; crag: Kit } {
-  if (floraCache) return floraCache
-  const grown = (kind: Parameters<typeof plant>[0], size: number, snowy = false): Kit[] =>
-    [0, 1, 2, 3].map(v => {
-      const art = plant(kind, 40 + v * 17 + kind.length, size, snowy)
-      return { art, ax: art.width >> 1, ay: art.height - 2 }
-    })
-  const hill = (kind: 'peak' | 'crag'): Kit => {
-    const art = twice(mountain(kind))
-    return { art, ax: art.width >> 1, ay: art.height - 2 }
-  }
-  floraCache = {
-    plants: {
-      pine: grown('pine', 0.55),
-      palm: grown('palm', 0.55),
-      oak: grown('oak', 0.55),
-      birch: grown('birch', 0.55),
-      olive: grown('olive', 0.55),
-      agave: grown('agave', 0.55),
-      banana: grown('banana', 0.55),
-      cactus: grown('cactus', 0.5),
-      snowy: grown('pine', 0.55, true),
-    },
-    peak: hill('peak'),
-    crag: hill('crag'),
-  }
-  return floraCache
-}
-
-const WOODS: Record<Kind, { list: readonly PlantKey[]; grove: number; open: number }> = {
-  jungle: { list: ['palm', 'oak', 'banana', 'oak'], grove: 0.4, open: 0.13 },
-  temperate: { list: ['oak', 'oak', 'birch', 'pine'], grove: 0.34, open: 0.08 },
-  taiga: { list: ['pine', 'pine', 'pine', 'birch'], grove: 0.42, open: 0.2 },
-  savanna: { list: ['olive', 'oak'], grove: 0.14, open: 0.04 },
-  steppe: { list: ['birch'], grove: 0.04, open: 0.008 },
-  desert: { list: ['palm'], grove: 0.03, open: 0.008 },
-  tundra: { list: ['pine'], grove: 0.04, open: 0.004 },
-  rock: { list: ['pine'], grove: 0.16, open: 0.05 },
-  snowcap: { list: ['snowy'], grove: 0.1, open: 0.03 },
-  ice: { list: ['snowy'], grove: 0, open: 0 },
-}
-
 /** `places` are in tiles, with half of how wide each of them is. */
 export function sceneOfPage(page: Page, places: readonly { x: number; y: number; wide?: number }[]): RingScene {
   const { at, ground, kind, high } = page
-  const { plants, peak, crag } = getFlora()
   const things: (Bush | Standing)[] = []
   const near = new Uint8Array(PW * PH)
-  const west = at.lon > -170 && at.lon < -30
+  const west = isWest(at.lon)
 
   for (const p of places) {
     // The larger a place, the more room there is around it.
@@ -786,9 +743,7 @@ export function sceneOfPage(page: Page, places: readonly { x: number; y: number;
       const X = x + at.from
       const Y = y + at.row * 777
       const c = hash2(X, Y, 61)
-      const px = (x + 0.5) * T + (hash2(X, Y, 51) - 0.5) * 9
-      const py = (y + 1) * T + (hash2(X, Y, 52) - 0.5) * 7
-      const up = high[n] / 100
+      const { x: px, y: py } = footOf(x, y, X, Y)
       const [row, column] = [Y >> 1, Math.floor((X + ((Y >> 1) & 1)) / 3)]
 
       const wild = noise2(X / 9, Y / 7, 71)
@@ -824,20 +779,15 @@ export function sceneOfPage(page: Page, places: readonly { x: number; y: number;
         continue
       }
 
-      const landKind = KINDS[kind[n]]
-      const woods = WOODS[landKind]
-      const grove = noise2(X / 6, Y / 6, 60)
-      if (up > 0.46 && c < 0.4) {
-        const k = up > 0.7 ? peak : crag
-        things.push(stands(k.art, px, py, k.ax, k.ay, 20))
-      } else if (c < (grove > 0.55 ? woods.grove : woods.open)) {
-        const list: readonly PlantKey[] = west && landKind === 'desert'
-          ? ['cactus', 'cactus', 'agave']
-          : west && landKind === 'savanna'
-            ? [...woods.list, 'agave']
-            : woods.list
-        const k = plants[list[Math.floor(hash2(X, Y, 63) * list.length)]][Math.floor(hash2(X, Y, 64) * 4)]
-        things.push(stands(k.art, px, py, k.ax, k.ay, 13))
+      const landKind = KINDS[kind[n]], up = high[n] / 100
+      const hill = mountainOn(landKind, up, x, y, X, Y)
+      if (hill) {
+        const { art, ax, ay } = hillOf(hill)
+        things.push(stands(art, hill.x, hill.y, ax, ay, 0))
+      } else if (c < (groveAt(X, Y) > 0.55 ? WOODS[landKind].grove : WOODS[landKind].open)) {
+        const list = treesIn(landKind, west)
+        const { art, ax, ay } = plantsOf(list[Math.floor(hash2(X, Y, 63) * list.length)])[Math.floor(hash2(X, Y, 64) * 4)]
+        things.push(stands(art, px, py, ax, ay, 13))
       }
     }
   }

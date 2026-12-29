@@ -1,4 +1,4 @@
-import type { AudioInspection, ListeningSettings, ListeningStatus, LiveSpectrogram, RecordingOwner, RecordingStarted, TranscriptionInspectionResult } from '../../src/generated/contracts'
+import type { AudioInspection, ListeningSettings, ListeningStatus, LiveSpectrogram, RecordingOwner, RecordingStarted, TranscriptionInspectionResult, UnderstoodTake } from '../../src/generated/contracts'
 
 const RATE = 1000
 
@@ -40,7 +40,8 @@ export function createMicrophoneStandIn({ spectrogram, ...recording }: AudioInsp
         case 'mic_listen_tune': settings = (args as { settings: ListeningSettings }).settings; return null
         case 'mic_listen_stop': stopped = performance.now(); return null
         case 'mic_cancel': case 'mic_listen_discard': return null
-        case 'mic_transcribe': return { text, inspection: { ...recording, spectrogram, recordingId: (args as { recordingId: string }).recordingId, owner }, audioBase64: '', diagnostics: null } satisfies TranscriptionInspectionResult
+        case 'mic_transcribe': return { recordingId: (args as { recordingId: string }).recordingId, owner, text } satisfies UnderstoodTake
+        case 'inspect_take': return { text, inspection: { ...recording, spectrogram, recordingId: (args as { recordingId: string }).recordingId, owner }, audioBase64: '', diagnostics: null } satisfies TranscriptionInspectionResult
         default: return undefined
       }
     },

@@ -4,6 +4,8 @@ use crate::model::*;
 use crate::speech::analysis::spectrogram::LiveSpectrogram;
 #[cfg(desktop)]
 use crate::speech::recording::audio;
+use crate::speech::recording::browser_capture::{self, PageCapture};
+use crate::speech::recording::last_take::{self, UnderstoodTake};
 use crate::speech::recording::owner::RecordingOwner;
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -15,11 +17,46 @@ pub struct Recording {
     target: access::ResolvedTarget,
     language: crate::ai::audio::TranscriptionLanguage,
     context: Option<String>,
-    #[cfg(desktop)]
-    capture: audio::Capture,
+    source: Source,
     /// This recording's live spectrogram. A listening run keeps its own
     /// analysis in its session and leaves this one empty.
     live: Arc<Mutex<super::live_view::LiveView>>,
+}
+enum Source {
+    #[cfg(desktop)]
+    Device(audio::Capture),
+    /// The page records, and sends what it hears while it hears it.
+    Page(PageCapture),
+}
+impl Source {
+    /// Phones record in the page.
+    #[cfg_attr(mobile, allow(unused_variables))]
+    fn open(microphone: Option<&str>) -> Result<Self> {
+        #[cfg(desktop)]
+        if !cfg!(mobile) {
+            return audio::start(microphone).map(Self::Device).map_err(fault);
+        }
+        Ok(Self::Page(PageCapture::default()))
+    }
+    fn started(&self, recording_id: String) -> RecordingStarted {
+        match self {
+            #[cfg(desktop)]
+            Self::Device(capture) => RecordingStarted {
+                recording_id,
+                device_label: Some(capture.device_label().to_owned()),
+                browser_capture: false,
+                browser_device_id: None,
+                samples_per_second: capture.wave_samples_per_second(),
+            },
+            Self::Page(_) => RecordingStarted {
+                recording_id,
+                device_label: None,
+                browser_capture: true,
+                browser_device_id: None,
+                samples_per_second: 750.0,
+            },
+        }
+    }
 }
 #[derive(Clone)]
 pub(super) struct Transcription {
@@ -76,7 +113,18 @@ impl Recording {
     }
     #[cfg(desktop)]
     pub(super) fn drain(&self) -> Result<(u32, Vec<f32>)> {
-        self.capture.drain().map_err(fault)
+        match &self.source {
+            Source::Device(capture) => capture.drain().map_err(fault),
+            Source::Page(_) => Err(fault("Browser capture is unavailable.")),
+        }
+    }
+    /// The whole recording. A device is told to stop first.
+    fn finish(self) -> Result<Vec<u8>> {
+        match self.source {
+            #[cfg(desktop)]
+            Source::Device(capture) => capture.finish().map_err(fault),
+            Source::Page(capture) => capture.finish().map_err(fault),
+        }
     }
 }
 fn fault(message: impl Into<String>) -> AppError {
@@ -109,10 +157,28 @@ pub(crate) fn start_capture(
 ) -> Result<RecordingStarted> {
     start_prepared_capture(state, owner, None)
 }
+/// As on a phone, where the page records.
+#[cfg(test)]
+pub(crate) fn start_page_capture(
+    state: &Arc<Application>,
+    owner: RecordingOwner,
+) -> Result<RecordingStarted> {
+    start_from(state, owner, None, |_| {
+        Ok(Source::Page(PageCapture::default()))
+    })
+}
 pub(super) fn start_prepared_capture(
     state: &Arc<Application>,
     owner: RecordingOwner,
     prepared: Option<super::preflight::Prepared>,
+) -> Result<RecordingStarted> {
+    start_from(state, owner, prepared, Source::open)
+}
+fn start_from(
+    state: &Arc<Application>,
+    owner: RecordingOwner,
+    prepared: Option<super::preflight::Prepared>,
+    open: impl FnOnce(Option<&str>) -> Result<Source>,
 ) -> Result<RecordingStarted> {
     let test = state
         .microphone_test
@@ -157,23 +223,11 @@ pub(super) fn start_prepared_capture(
         target,
         language: scope.language,
         context: scope.context,
-        #[cfg(desktop)]
-        capture: audio::start(microphone.as_deref()).map_err(fault)?,
+        source: open(microphone.as_deref())?,
         live: Default::default(),
     };
-    let started = RecordingStarted {
-        #[cfg(desktop)]
-        device_label: Some(recording.capture.device_label().to_owned()),
-        #[cfg(mobile)]
-        device_label: None,
-        recording_id: recording.id.clone(),
-        browser_capture: cfg!(mobile),
-        browser_device_id: if cfg!(mobile) { microphone } else { None },
-        #[cfg(desktop)]
-        samples_per_second: recording.capture.wave_samples_per_second(),
-        #[cfg(mobile)]
-        samples_per_second: 750.0,
-    };
+    let mut started = recording.source.started(recording.id.clone());
+    started.browser_device_id = microphone.filter(|_| started.browser_capture);
     // A new recording supersedes a failed take waiting for Retry.
     failed_take(state)?.start(&recording.id);
     *slot = Some(recording);
@@ -189,15 +243,11 @@ pub fn mic_wave(
             crate::diagnostics::failures::poisoned(fault("Microphone state unavailable."))
         })?;
         if let Some(recording) = slot.as_ref().filter(|r| r.id == recording_id) {
-            #[cfg(desktop)]
-            {
-                return recording.capture.take_wave().map_err(fault);
-            }
-            #[cfg(mobile)]
-            {
-                let _ = recording;
-                return Ok(Vec::new());
-            }
+            return match &recording.source {
+                #[cfg(desktop)]
+                Source::Device(capture) => capture.take_wave().map_err(fault),
+                Source::Page(_) => Ok(Vec::new()),
+            };
         }
     }
     // A listening run releases the microphone before it reports that it has
@@ -209,8 +259,8 @@ pub fn mic_wave(
     Err(fault("Recording is no longer active."))
 }
 /// A single recording's live spectrogram after `after_seconds`: the analysis a
-/// listening run shows, so Chat draws the same stream as Practice. Desktop
-/// capture is analysed as this is polled; browser capture as `mic_push` delivers it.
+/// listening run shows, so Chat draws the same stream as Practice. It is analysed
+/// as this is polled, whoever records it.
 #[tauri::command]
 pub async fn mic_spectrogram(
     state: tauri::State<'_, Arc<Application>>,
@@ -238,17 +288,18 @@ pub(super) fn live_spectrogram(
         ));
     }
     let (live, fresh) = {
-        let slot = state.capture.lock().map_err(|_| {
+        let mut slot = state.capture.lock().map_err(|_| {
             crate::diagnostics::failures::poisoned(fault("Microphone state unavailable."))
         })?;
         let recording = slot
-            .as_ref()
+            .as_mut()
             .filter(|r| r.id == recording_id)
             .ok_or_else(|| fault("Recording is no longer active."))?;
-        #[cfg(desktop)]
-        let fresh = Some(recording.capture.take_unanalysed().map_err(fault)?);
-        #[cfg(mobile)]
-        let fresh: Option<(u32, Vec<f32>)> = None;
+        let fresh = match &mut recording.source {
+            #[cfg(desktop)]
+            Source::Device(capture) => Some(capture.take_unanalysed().map_err(fault)?),
+            Source::Page(capture) => capture.take_unanalysed(),
+        };
         (recording.live.clone(), fresh)
     };
     let mut view = live
@@ -259,39 +310,26 @@ pub(super) fn live_spectrogram(
     }
     Ok(view.snapshot_since(after_seconds))
 }
-/// Browser capture sends ordered copies of its PCM for the live spectrogram;
-/// the recording itself still arrives whole, as the WAV for `mic_transcribe`.
+/// Where the page records, it sends what it hears while it hears it, one piece after the other. That is the whole
+/// recording: nothing of it is left to be sent once somebody has finished speaking.
 #[tauri::command]
 pub async fn mic_push(
     state: tauri::State<'_, Arc<Application>>,
     recording_id: String,
     sequence: u32,
     sample_rate: u32,
-    samples: Vec<f32>,
+    pcm_base64: String,
 ) -> Result<()> {
-    push_live(&state, &recording_id, sequence, sample_rate, samples)
-}
-pub(super) fn push_live(
-    state: &Application,
-    recording_id: &str,
-    sequence: u32,
-    sample_rate: u32,
-    samples: Vec<f32>,
-) -> Result<()> {
-    let live = {
-        let slot = state.capture.lock().map_err(|_| {
-            crate::diagnostics::failures::poisoned(fault("Microphone state unavailable."))
-        })?;
-        slot.as_ref()
-            .filter(|r| r.id == recording_id)
-            .map(|r| r.live.clone())
-            .ok_or_else(|| fault("Recording is no longer active."))?
-    };
-    let mut view = live
-        .lock()
-        .map_err(|_| fault("Live spectrum unavailable."))?;
-    view.push_browser(sequence, sample_rate, samples)
-        .map_err(|message| AppError::new(ErrorCode::Validation, message))
+    let invalid = |message| AppError::new(ErrorCode::Validation, message);
+    let pcm = browser_capture::decoded(&pcm_base64).map_err(invalid)?;
+    let mut slot = state.capture.lock().map_err(|_| {
+        crate::diagnostics::failures::poisoned(fault("Microphone state unavailable."))
+    })?;
+    let recording = slot.as_mut().filter(|r| r.id == recording_id);
+    match recording.map(|recording| &mut recording.source) {
+        Some(Source::Page(capture)) => capture.push(sequence, sample_rate, &pcm).map_err(invalid),
+        _ => Err(fault("Recording is no longer active.")),
+    }
 }
 #[tauri::command]
 pub fn mic_cancel(state: tauri::State<'_, Arc<Application>>, recording_id: String) -> Result<()> {
@@ -308,8 +346,9 @@ pub fn mic_cancel(state: tauri::State<'_, Arc<Application>>, recording_id: Strin
 pub async fn mic_transcribe(
     state: tauri::State<'_, Arc<Application>>,
     recording_id: String,
-    audio_base64: Option<String>,
-) -> Result<crate::speech::analysis::audio_inspection::TranscriptionInspectionResult> {
+    stopped_ms_ago: Option<u32>,
+) -> Result<UnderstoodTake> {
+    state.timings.said(&recording_id, stopped_ms_ago);
     let recording = {
         let mut slot = state.capture.lock().map_err(|_| {
             crate::diagnostics::failures::poisoned(fault("Microphone state unavailable."))
@@ -321,42 +360,11 @@ pub async fn mic_transcribe(
             .ok_or_else(|| fault("Recording is unavailable."))?
     };
     let request = recording.request();
-    #[cfg(desktop)]
-    if audio_base64.is_some() {
-        return Err(fault("Desktop capture does not accept browser audio."));
-    }
-    #[cfg(desktop)]
-    let wav = tauri::async_runtime::spawn_blocking(move || recording.capture.finish())
-        .await
-        .map_err(|cause| {
-            crate::diagnostics::failures::join(
-                &cause,
-                "voice.rs",
-                fault("Audio processing stopped unexpectedly."),
-            )
-        })?
-        .map_err(fault)?;
-    #[cfg(mobile)]
-    let wav = {
-        use base64::Engine;
-        let encoded = audio_base64.ok_or_else(|| fault("Microphone audio is missing."))?;
-        if encoded.len() > 24 * 1024 * 1024 {
-            return Err(fault("Recording exceeds its size limit."));
-        }
-        let bytes = base64::engine::general_purpose::STANDARD
-            .decode(encoded)
-            .map_err(|cause| {
-                crate::diagnostics::failures::base64(
-                    &cause,
-                    "voice.rs_base64",
-                    fault("Invalid recording encoding."),
-                )
-            })?;
-        if bytes.len() < 44 || &bytes[..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
-            return Err(fault("Recording must be WAV audio."));
-        }
-        bytes
-    };
+    let finished = tauri::async_runtime::spawn_blocking(move || recording.finish()).await;
+    let wav = finished.map_err(|cause| {
+        let stopped = fault("Audio processing stopped unexpectedly.");
+        crate::diagnostics::failures::join(&cause, "voice.rs", stopped)
+    })??;
     transcribe_holding_failure(state.inner().clone(), request, wav).await
 }
 
@@ -397,7 +405,7 @@ async fn transcribe_holding_failure(
     state: Arc<Application>,
     request: Transcription,
     wav: Vec<u8>,
-) -> Result<crate::speech::analysis::audio_inspection::TranscriptionInspectionResult> {
+) -> Result<UnderstoodTake> {
     let result = transcribe(state.clone(), request.clone(), wav.clone()).await;
     let mut slot = failed_take(&state)?;
     if slot.latest == request.id {
@@ -414,10 +422,7 @@ async fn transcribe_holding_failure(
 /// the failed attempt stays recorded. Transcription results are cached by the
 /// audio, so provider work that already succeeded is not paid for twice. The
 /// take stays held if this attempt fails too.
-async fn retry_held_take(
-    state: Arc<Application>,
-    take: &str,
-) -> Result<crate::speech::analysis::audio_inspection::TranscriptionInspectionResult> {
+async fn retry_held_take(state: Arc<Application>, take: &str) -> Result<UnderstoodTake> {
     let held = {
         let mut slot = failed_take(&state)?;
         match slot.held.take() {
@@ -448,7 +453,7 @@ async fn retry_held_take(
 pub async fn mic_retry_transcription(
     state: tauri::State<'_, Arc<Application>>,
     recording_id: String,
-) -> Result<crate::speech::analysis::audio_inspection::TranscriptionInspectionResult> {
+) -> Result<UnderstoodTake> {
     retry_held_take(state.inner().clone(), &recording_id).await
 }
 
@@ -459,17 +464,24 @@ pub(crate) async fn transcribe_clip(
     state: Arc<Application>,
     owner: RecordingOwner,
     wav: Vec<u8>,
-) -> Result<(
-    String,
-    crate::speech::analysis::audio_inspection::TranscriptionInspectionResult,
-)> {
+) -> Result<(String, UnderstoodTake)> {
+    transcribe_clip_as(state, owner, uuid::Uuid::new_v4().to_string(), wav).await
+}
+
+#[cfg(test)]
+pub(crate) async fn transcribe_clip_as(
+    state: Arc<Application>,
+    owner: RecordingOwner,
+    id: String,
+    wav: Vec<u8>,
+) -> Result<(String, UnderstoodTake)> {
     let prepared = super::preflight::prepare(&state, &owner).await?;
     let request = {
         let store = state.lock()?;
         let scope = owner.scope(&store)?;
         prepared.validate(&store.connection, &scope.language_context)?;
         Transcription {
-            id: uuid::Uuid::new_v4().to_string(),
+            id,
             install: store.learner_id()?,
             visit: None,
             target: prepared.target,
@@ -482,29 +494,15 @@ pub(crate) async fn transcribe_clip(
     Ok((id, transcribe_holding_failure(state, request, wav).await?))
 }
 
-async fn looked_at(
-    inspecting: tauri::async_runtime::JoinHandle<
-        Result<crate::speech::analysis::audio_inspection::AudioInspection>,
-    >,
-) -> Result<crate::speech::analysis::audio_inspection::AudioInspection> {
-    inspecting.await.map_err(|cause| {
-        crate::diagnostics::failures::join(
-            &cause,
-            "take_inspection",
-            fault("Audio processing stopped unexpectedly."),
-        )
-    })?
-}
-
 // Manual clips and segmented utterances share inspection, admission, receipts,
 // provider execution, and durable publication without a second attempt writer.
 pub(super) async fn transcribe(
     state: Arc<Application>,
     recording: Transcription,
     wav: Vec<u8>,
-) -> Result<crate::speech::analysis::audio_inspection::TranscriptionInspectionResult> {
+) -> Result<UnderstoodTake> {
     let recording_id = recording.id.clone();
-    state.timings.said(&recording_id);
+    state.timings.said(&recording_id, None);
     let validate = || {
         let store = state.lock()?;
         if store.learner_id()? != recording.install {
@@ -539,9 +537,6 @@ pub(super) async fn transcribe(
             recording.visit.as_deref(),
         )?;
     }
-    use base64::Engine;
-    let audio_base64 = base64::engine::general_purpose::STANDARD.encode(&wav);
-
     let input = crate::ai::audio::TranscriptionRequest {
         wav,
         language: recording.language.clone(),
@@ -589,7 +584,7 @@ pub(super) async fn transcribe(
     // Only Practice judges by the picture of a sound. In a talk the words do not wait for it.
     let practice = matches!(recording.owner, RecordingOwner::DrillItem(_));
     let (early, late) = if practice || result.is_err() {
-        (Some(looked_at(inspecting).await), None)
+        (Some(last_take::looked_at(inspecting).await), None)
     } else {
         (None, Some(inspecting))
     };
@@ -640,45 +635,27 @@ pub(super) async fn transcribe(
         )?
     };
     state.timings.understood(&recording_id);
-    // The words can be used from here on. The rest of the answer has the whole sound in it and takes longer.
-    state.announce(
-        "take-understood",
-        serde_json::json!({"recordingId": recording_id, "text": text}),
-    );
-    let mut inspection = match (early, late) {
-        (None, Some(inspecting)) => looked_at(inspecting).await?,
-        (inspection, _) => inspection.ok_or_else(|| fault("Audio processing is missing."))?,
+    let take = UnderstoodTake {
+        recording_id,
+        owner: recording.owner,
+        text,
     };
-    crate::speech::analysis::audio_inspection::attach_words(
-        &mut inspection,
-        evidence.and_then(|understood| understood.timing.as_ref()),
-    );
-    // What was said is known now, and whoever waits for it hears it before the rest is put away.
-    tauri::async_runtime::spawn_blocking({
-        let signal =
-            crate::speech::analysis::audio_inspection::AudioSignal::from_inspection(&inspection);
-        let state = Arc::downgrade(&state);
-        move || {
-            let Some(state) = state.upgrade() else { return };
-            let kept = (|| -> Result<()> {
-                let digest = crate::ai::results::digest(&input.wav);
-                let store = state.lock()?;
-                crate::speech::analysis::signal_cache::save(&store.connection, &digest, &signal)?;
-                store.prune_drill_audio()
-            })();
-            if let Err(error) = kept {
-                crate::diagnostics::failures::report("take_put_away", &error);
-            }
-        }
-    });
-    Ok(
-        crate::speech::analysis::audio_inspection::TranscriptionInspectionResult {
-            text,
-            inspection,
-            audio_base64,
+    let wav = Arc::new(input.wav);
+    if let Some(inspection) = &early {
+        last_take::put_away(&state, wav, inspection);
+    } else if let Some(looking) = late {
+        let timing = evidence.and_then(|understood| understood.timing.clone());
+        last_take::hold(
+            &state,
+            recording.install,
+            take.clone(),
+            wav,
+            timing,
             diagnostics,
-        },
-    )
+            looking,
+        );
+    }
+    Ok(take)
 }
 
 #[cfg(all(test, desktop))]
@@ -699,7 +676,7 @@ pub(super) fn fixture(state: &Application, owner: RecordingOwner, pcm: Vec<f32>)
         target: access::resolve(&store.connection, access::Capability::Transcription).unwrap(),
         language: scope.language,
         context: scope.context,
-        capture: audio::fixture(pcm, 8000),
+        source: Source::Device(audio::fixture(pcm, 8000)),
         live: Default::default(),
     }
 }

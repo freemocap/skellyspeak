@@ -297,6 +297,19 @@ it('does not schedule music notes while muted or inside a conversation', async (
   expect(context.started).toBe(insideStart)
 })
 
+it('lets a town that joins the network be heard, and every line that arrives, however many there are', async () => {
+  sound.setWorldVolumes({ music: 0, effects: 1 })
+  sound.goToPlace({ tune: null, night: false, surroundings: SILENCE })
+  await pass(1)
+  const [context] = contexts, starts = async (effect: Parameters<typeof sound.playEffect>[0]) => { const before = context.started; sound.playEffect(effect); await pass(0.1); return context.started - before }
+  expect(await starts({ kind: 'wave' })).toBeGreaterThan(3)
+  // More of them than there are steps on the scale.
+  for (let nth = 0; nth < 12; nth += 1) expect(await starts({ kind: 'line', nth })).toBe(2)
+  await pass(4)
+  // None of it goes on.
+  expect(context.sounds.every(({ to }) => to <= context.currentTime)).toBe(true)
+})
+
 it('disconnects bird stereo panners once their whistles finish', async () => {
   sound.setWorldVolumes({ music: 0, effects: 1 })
   sound.goToPlace({ tune: null, night: false, surroundings: { ...SILENCE, birds: 'doves' } })

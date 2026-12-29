@@ -30,17 +30,20 @@ impl Runtime {
         let Some((engine, run)) = owner else {
             return Ok(None);
         };
-        let Some(host) = self.engines.get(&engine) else {
-            return Ok(None);
+        fn selecting<V>(definition: &Definition<V>) -> Option<String> {
+            let selects = synthesis_graph::playback::select_operation();
+            let mut nodes = definition.nodes.iter();
+            let (node, _) = nodes.find(|(_, node)| node.operation == selects)?;
+            Some(node.clone())
+        }
+        let node = match (self.brought_view(&engine, &run), self.engines.get(&engine)) {
+            (Some(view), _) => selecting(&view.graph.artifact.definition),
+            (None, Some(host)) => {
+                let view = host.inspect(&run).map_err(error)?;
+                selecting(&view.artifact.definition)
+            }
+            (None, None) => None,
         };
-        let view = host.inspect(&run).map_err(error)?;
-        let node = view
-            .artifact
-            .definition
-            .nodes
-            .iter()
-            .find(|(_, n)| n.operation == synthesis_graph::playback::select_operation())
-            .map(|(n, _)| n);
         node.map(|node| {
             Ok(format!(
                 "graph:{}",
@@ -222,21 +225,19 @@ impl Runtime {
             return Ok(None);
         };
         let (engine, run, node) = playback::identity(db, &operation)?;
-        let Some(host) = self.engines.get(&engine) else {
+        let Some(view) = self.run_view(db, &engine, &run)? else {
             return Ok(None);
         };
-        let view = host.inspect(&run).map_err(error)?;
+        let nodes = &view.graph.nodes;
         // Playback discovery lists requests, while native inspection continues to
         // expose every defined node, including speech that was never requested.
-        if ancestors(&view, &node)?.iter().any(|n| {
-            matches!(
-                view.nodes[n],
-                Disposition::Unrequested | Disposition::Disabled
-            )
-        }) {
+        if definition_ancestors(&view.graph.artifact.definition, &node)?
+            .iter()
+            .any(|n| matches!(nodes[n], Disposition::Unrequested | Disposition::Disabled))
+        {
             return Ok(None);
         }
-        let state = message_view::state(&view.nodes[&node]).unwrap_or_else(|| "unrequested".into());
+        let state = message_view::state(&nodes[&node]).unwrap_or_else(|| "unrequested".into());
         Ok(Some(crate::model::SpeechRequestView {
             id: operation,
             state,

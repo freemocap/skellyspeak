@@ -336,6 +336,7 @@ async fn schedule_batch(state: &Arc<Application>, client: &reqwest::Client) -> R
                 })
             }));
         let session = store.session_id.clone();
+        super::speech_reads::tell_answers(state, store);
         loop {
             let pass_before = super::workspace_version::Version::of(store);
             let claim = store.graph_runtime.next(

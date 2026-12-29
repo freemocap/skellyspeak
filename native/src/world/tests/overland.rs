@@ -7,7 +7,7 @@ use crate::world::{
     },
 };
 
-fn enter(
+pub(super) fn enter(
     workspace: &Store,
     place_id: &str,
     land: Option<&str>,
@@ -29,6 +29,7 @@ fn enter(
             sea_dx: None,
             sea_dy: None,
             sea_near: None,
+            sea_around: None,
             river: None,
         },
     )

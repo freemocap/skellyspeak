@@ -1,17 +1,15 @@
 import { fractal2 } from '../../../domain/world/noise'
-import { TILE } from '../../../domain/world/town'
 import type { Heading, Point } from '../../../domain/world/walker'
 import { css, cssFrom, edgeOf, letGo, mirrorOf, toCanvas } from '../art/canvas'
 import { groundShadow } from '../art/furniture'
 import { coin, dewdrop } from '../art/icons'
 import { RAMPS } from '../art/palette'
 import { PERSON } from '../art/people'
-import { reflected, repeated, type Lens } from './camera'
+import type { Lens } from './camera'
 import { SHEET_ROW } from './folk'
 import { cloudShade, daylight, lampPool, lampStrength } from './light'
 import { picture, type Mote } from './motes'
-import type { Scenery, Thing } from './scenery'
-import type { Layer } from './wilds'
+import type { Box, Scenery, Thing } from './scenery'
 import { FLOWERING, SINKING, type Turn, type Turning } from './turning'
 
 /** Puts one moment of a village on the canvas. It draws at the screen's own
@@ -75,8 +73,6 @@ export interface TownView {
 /** How much of a bramble still shows where it is seen through. */
 const GHOST = 0.2
 const FLUTTER = 7
-/** How much farther along the same waves come again, below each other. */
-const DRIFT = 233
 const once = <T,>(make: () => T) => { let made: T | null = null; return () => (made ??= make()) }
 const clouds = once(() => toCanvas(cloudShade(256, (x, y) => fractal2(x / 52, y / 38, 91, 3))))
 const footShade = once(() => toCanvas(groundShadow(13, 5)))
@@ -128,99 +124,19 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
     view.globalAlpha = 1
     view.globalCompositeOperation = 'source-over'
 
-    // The view runs past the edge of the village. The ground goes on there as its own mirror
-    // image, so neither a road nor a river ends in a line, until there is nothing but thorns.
-    // No house stands out there, so the picture that goes on has no shade in it.
-    const { wilds } = scenery
-    const rim = wilds?.rim ?? { side: TILE, below: TILE, sea: null }
-    const ground = {
-      left: Math.max(Math.floor(eye.x), wilds && !wilds.hem ? wilds.whole.left : -Infinity), right: Math.min(Math.ceil(eye.x + lens.width) + 1, wilds && !wilds.hem ? wilds.whole.right : Infinity),
-      top: Math.max(Math.floor(eye.y), wilds ? wilds.whole.top : -Infinity), bottom: Math.min(Math.ceil(eye.y + lens.height) + 1, wilds && !wilds.hem ? wilds.whole.bottom : Infinity),
+    /** A picture of the ground, as much of it as is in view. */
+    const lay = (art: HTMLCanvasElement, { left, top }: { left: number; top: number }, part: Box = { left, top, width: art.width, height: art.height }) => {
+      const [x1, y1] = [Math.max(part.left, Math.floor(eye.x)), Math.max(part.top, Math.floor(eye.y))]
+      const [x2, y2] = [Math.min(part.left + part.width, Math.ceil(eye.x + lens.width) + 1), Math.min(part.top + part.height, Math.ceil(eye.y + lens.height) + 1)]
+      if (x2 > x1 && y2 > y1) view.drawImage(art, x1 - left, y1 - top, x2 - x1, y2 - y1, sx(x1), sy(y1), sx(x2) - sx(x1), sy(y2) - sy(y1))
     }
-    const lay = (art: HTMLCanvasElement, beyond: HTMLCanvasElement, clip?: { left: number; top: number; width: number; height: number } | null, bottom = ground.bottom) => {
-      if (bottom <= ground.top) return
-      const rows = reflected(ground.top, bottom - ground.top, art.height, rim.below)
-      const cols = reflected(ground.left, ground.right - ground.left, art.width, rim.side)
-      for (const across of cols) {
-        let aAt = across.at
-        let aLen = across.length
-        let aStart = across.start
-        if (clip) {
-          const cLeft = Math.max(aAt, clip.left)
-          const cRight = Math.min(aAt + aLen, clip.left + clip.width)
-          if (cRight <= cLeft) continue
-          if (across.flipped) aStart += (aAt + aLen) - cRight
-          else aStart += cLeft - aAt
-          aAt = cLeft
-          aLen = cRight - cLeft
-        }
-        const width = sx(aStart + aLen) - sx(aStart)
-        for (const down of rows) {
-          let dAt = down.at
-          let dLen = down.length
-          let dStart = down.start
-          if (clip) {
-            const cTop = Math.max(dAt, clip.top)
-            const cBottom = Math.min(dAt + dLen, clip.top + clip.height)
-            if (cBottom <= cTop) continue
-            if (down.flipped) dStart += (dAt + dLen) - cBottom
-            else dStart += cTop - dAt
-            dAt = cTop
-            dLen = cBottom - cTop
-          }
-          const height = sy(dStart + dLen) - sy(dStart)
-          view.setTransform(across.flipped ? -1 : 1, 0, 0, down.flipped ? -1 : 1, sx(aStart) + (across.flipped ? width : 0), sy(dStart) + (down.flipped ? height : 0))
-          view.drawImage(across.flipped || down.flipped ? beyond : art, aAt, dAt, aLen, dLen, 0, 0, width, height)
-        }
-      }
-      view.resetTransform()
-    }
-    /** The waves of a harbor on the open sea: beside it those from its other end, and below it the last ones over and over. */
-    const swell = (wave: HTMLCanvasElement, sea: number) => {
-      const last = wave.height - rim.below
-      const roll = (start: number, length: number, at: number, shift: number) => {
-        for (const across of repeated(ground.left, ground.right - ground.left, wave.width, shift)) {
-          const [x, y] = [sx(across.start), sy(start)]
-          view.drawImage(wave, across.at, at, across.length, length, x, y, sx(across.start + across.length) - x, sy(start + length) - y)
-        }
-      }
-      const [top, bottom] = [Math.max(ground.top, sea), Math.min(ground.bottom, last)]
-      if (bottom > top) roll(top, bottom - top, top, 0)
-      const from = Math.max(ground.top, last)
-      for (const { start, length, at } of repeated(from, ground.bottom - from, rim.below, last)) roll(start, length, last + at, (Math.floor((start - last) / rim.below) + 1) * DRIFT)
-    }
-    /** Fills an area out there with one piece of the thorns after the other. */
-    const overgrow = (piece: HTMLCanvasElement, left: number, top: number, right: number, bottom: number, from = 0) => {
-      const [x1, y1, x2, y2] = [Math.max(left, Math.floor(eye.x)), Math.max(top, Math.floor(eye.y)), Math.min(right, Math.ceil(eye.x + lens.width) + 1), Math.min(bottom, Math.ceil(eye.y + lens.height) + 1)]
-      for (let y = from + Math.floor((y1 - from) / piece.height) * piece.height; y < y2; y += piece.height) for (let x = Math.floor(x1 / piece.width) * piece.width; x < x2; x += piece.width) {
-        const [l, t, r, b] = [Math.max(x, x1), Math.max(y, y1), Math.min(x + piece.width, x2), Math.min(y + piece.height, y2)]
-        if (r > l && b > t) view.drawImage(piece, l - x, t - y, r - l, b - t, sx(l), sy(t), sx(r) - sx(l), sy(b) - sy(t))
-      }
-    }
-    const grow = ({ art, x, y }: Layer) => { if (x < seen.right && y < seen.bottom && x + art.width > seen.left && y + art.height > seen.top) blit(art, x, y, art.width, art.height) }
     if (indoors) {
       // Around a room there is only the dark.
       view.fillStyle = css(RAMPS.black[0])
       view.fillRect(0, 0, canvas.width, canvas.height)
-      blit(scenery.land, 0, 0, scenery.land.width, scenery.land.height)
-    } else {
-      lay(moment.turn?.land ?? scenery.land, scenery.bare)
-      if (scenery.waterBounds) {
-        const wave = scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length]
-        lay(wave, wave, scenery.waterBounds, rim.sea ?? undefined)
-        if (rim.sea !== null) swell(wave, rim.sea)
-      }
-      if (wilds) {
-        const { piece, whole, hem, behind } = wilds
-        overgrow(piece, -Infinity, -Infinity, Infinity, whole.top)
-        const down = hem ? hem.y : Infinity
-        overgrow(piece, -Infinity, whole.top, whole.left, down)
-        overgrow(piece, whole.right, whole.top, Infinity, down)
-        if (!hem) overgrow(piece, whole.left, whole.bottom, whole.right, Infinity)
-        else for (const [left, right] of [[-Infinity, whole.left], [whole.right, Infinity]]) overgrow(hem.art, left, hem.y, right, hem.y + hem.art.height, hem.y)
-        grow(behind)
-      }
     }
+    lay(moment.turn?.land ?? scenery.land, scenery.whole)
+    if (scenery.waterBounds) lay(scenery.waves[still ? 0 : Math.floor(clock * 3) % scenery.waves.length], { left: 0, top: 0 }, scenery.waterBounds)
 
     if (moment.mark) {
       const { x, y, age } = moment.mark
@@ -335,7 +251,6 @@ export function createTownView(canvas: HTMLCanvasElement): TownView {
       if (turn) change(thing as Turning, turn.age); else stand(thing as Thing)
     }
     while (next < moment.figures.length) appear(moment.figures[next++])
-    if (wilds?.before) grow(wilds.before)
 
     const scatter = (mote: Mote) => {
       const { art, alpha } = picture(mote)

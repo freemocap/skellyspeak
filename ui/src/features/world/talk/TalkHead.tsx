@@ -28,9 +28,9 @@ export function TalkHead({ replies, moment, tools, whole, expanded, onExpand, on
 }) {
   const tr = useI18n()
   const talk = useHeldTalk()
-  const { heard, refresh } = useWorldStore()
-  // What a reply brings is counted the next time the village is read, and so is a whole visit.
-  useEffect(() => { heard(replies); void refresh() }, [heard, refresh, replies])
+  const heard = useWorldStore(state => state.heard)
+  // What a reply brings is counted the next time the village is read. The chat reads it, once the voice has begun.
+  useEffect(() => { heard(replies) }, [heard, replies])
   // Chime right when a visible charge lands in the chat header, instead of playing unseen sounds behind it.
   const charged = useRef<{ conversation: string; gained: number }>({ conversation: '', gained: 0 })
   const conversationId = talk?.visit.conversationId ?? ''

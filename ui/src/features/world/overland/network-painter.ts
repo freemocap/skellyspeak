@@ -1,561 +1,246 @@
-import { EARTH, RAD, kmTo, type At } from '../../../domain/world/land'
-import type { SkellyNetNodeView, SkellyNetSnapshot } from '../../../state/world/board'
-import { cssFrom } from '../art/canvas'
-import { geoAt, type Camera, type Viewport } from './camera'
-import type { PageAt } from './page'
+import { EARTH, KM, RAD, kmTo, turned, type At } from '../../../domain/world/land'
+import type { SkellyNetSnapshot } from '../../../state/world/board'
+import { color } from '../art/palette'
+import { missOf, type Net } from '../board/net'
+import { PICTURES_GROW, baseScale, closest, isFlat, leavesFrom, leavesTo, placeGrain, type Camera, type Viewport } from './camera'
+import { coming } from './motion'
+import { joinAt, planJoin, type JoinMoment, type JoinPlan } from './network-join'
+import { drawAim, drawFlash, drawMedal, drawSteps, housesAt, type Box, type Placed } from './network-marks'
+import { PixelSheet, type Grid } from './network-pixels'
+import { Territory } from './network-territory'
+import { LIT, drawGap, drawLink, drawReach, type Lines, type Town } from './network-ways'
+import { offPage, onPage, pageNear, type PageAt } from './page'
 
-type Rgb = readonly [number, number, number]
+/** SkellyNet over the globe and the map one walks on: the ground of each hub, what links it to others, how far it has got,
+ * and the moment in which a town joins. All of it is in the pixels of what is under it. */
 
-const INK_DARK: Rgb = [30, 18, 12]
-const ROAD_GLOW: Rgb = [255, 204, 74]
-const ROAD_CORE: Rgb = [255, 238, 162]
-const FEEDER_CORE: Rgb = [255, 214, 108]
-const BORDER_GLOW: Rgb = [180, 96, 255]
-const BORDER_CORE: Rgb = [228, 182, 255]
-const CABLE_GLOW: Rgb = [64, 224, 194]
-const CABLE_CORE: Rgb = [152, 252, 228]
-const PULSE_CORE: Rgb = [255, 252, 214]
-const HUB_GOLD: Rgb = [255, 222, 114]
-const HUB_TEAL: Rgb = [118, 248, 218]
-const HUB_RING: Rgb = [255, 238, 164]
-const PREVIEW_GOLD: Rgb = [255, 224, 132]
+const SPARK = color('ffcc4a'), REACH = color('ffe084', 200)
+/** For so many seconds it waits for a network that knows the town that has joined. */
+const PATIENCE = 1.5
+/** How many small lights go out with the wave. */
+const SPARKS = 16
+/** Between which distances the medals and the steps of the hubs come, counted from the scale at which the map begins that
+ * one walks on. From farther off there is only room for the lines. */
+const MEDALS_COME = [0.06, 0.1] as const, STEPS_COME = [0.085, 0.125] as const
+/** From where to where all of it goes on the way down into a village, by how close one gets on the map. Its pixels are
+ * those of the map, and beside those of the village they would be blocks. */
+const GOES = [1.05, 1.7] as const
+/** Links from the ones that lie lowest to the ones that lie on top. */
+const LAYERS = ['border', 'road', 'bridge', 'cable']
+const NOBODY: ReadonlySet<string> = new Set()
 
-/** Deterministic warm cartographic washes for Voronoi cells by language, keeping land legible. */
-const LANGUAGE_TINTS: readonly Rgb[] = [
-  [255, 210, 92],
-  [92, 218, 198],
-  [244, 152, 114],
-  [142, 216, 124],
-  [136, 184, 252],
-  [234, 148, 224],
-]
-
-const alphaByte = (a: number) => Math.max(0, Math.min(255, Math.round(a * 255)))
-const tint = (rgb: Rgb, a: number) => cssFrom([rgb[0], rgb[1], rgb[2], alphaByte(a)])
-
-function languageTint(languageId: string): Rgb {
-  let hash = 2166136261
-  for (let i = 0; i < languageId.length; i += 1) {
-    hash = Math.imul(hash ^ languageId.charCodeAt(i), 16777619)
-  }
-  return LANGUAGE_TINTS[(hash >>> 0) % LANGUAGE_TINTS.length]
-}
-
-function unitVec(lat: number, lon: number): [number, number, number] {
-  const phi = lat * RAD
-  const lam = lon * RAD
-  const c = Math.cos(phi)
-  return [c * Math.cos(lam), Math.sin(phi), c * Math.sin(lam)]
-}
-
-/** Great-circle destination point at bearing `brg` (rad) and angular distance `ang` (rad). */
-function stepSphere(latDeg: number, lonDeg: number, brg: number, ang: number): At {
-  const lat1 = latDeg * RAD
-  const lon1 = lonDeg * RAD
-  const sinLat1 = Math.sin(lat1)
-  const cosLat1 = Math.cos(lat1)
-  const sinAng = Math.sin(ang)
-  const cosAng = Math.cos(ang)
-  const lat2 = Math.asin(Math.max(-1, Math.min(1, sinLat1 * cosAng + cosLat1 * sinAng * Math.cos(brg))))
-  const lon2 = lon1 + Math.atan2(Math.sin(brg) * sinAng * cosLat1, cosAng - sinLat1 * Math.sin(lat2))
-  return { lat: lat2 / RAD, lon: ((lon2 / RAD + 540) % 360) - 180 }
-}
-
-/** Interpolates along the great circle between two points (`t` in [0, 1]). */
-function slerpAt(a: [number, number, number], b: [number, number, number], t: number): At {
-  const dot = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))
-  const omega = Math.acos(dot)
-  let x: number
-  let y: number
-  let z: number
-  if (omega < 1e-4) {
-    x = a[0] + (b[0] - a[0]) * t
-    y = a[1] + (b[1] - a[1]) * t
-    z = a[2] + (b[2] - a[2]) * t
-  } else {
-    const sinO = Math.sin(omega)
-    const wa = Math.sin((1 - t) * omega) / sinO
-    const wb = Math.sin(t * omega) / sinO
-    x = a[0] * wa + b[0] * wb
-    y = a[1] * wa + b[1] * wb
-    z = a[2] * wa + b[2] * wb
-  }
-  const len = Math.hypot(x, y, z) || 1
-  return {
-    lat: Math.asin(Math.max(-1, Math.min(1, y / len))) / RAD,
-    lon: Math.atan2(z / len, x / len) / RAD,
-  }
-}
+type Seen = { x: number; y: number; front: number }
+type Project = (at: At) => Seen
 
 export interface SkellyNetDrawArgs {
   vp: Viewport
   eye: Camera
   sheetAt: PageAt | null
   network: SkellyNetSnapshot | null
-  project: (at: At) => { x: number; y: number; front: number }
+  project: Project
   selectedPlaceId: string | null
   clock: number
   still: boolean
   globeGrain: number
-  /** True when zoomed down onto the flat tiled overland map so fills stay translucent over ground art. */
+  /** Over the map that one walks on, and no longer over the globe. */
   onFlatMap?: boolean
+  /** A place of the map by its id. A town that nobody has cleared yet is on the map, but not on the network. */
+  placeOf?: (placeId: string) => Placed | null
+  /** The camera is on its way to where one sees a town join. Until it is there nothing of that town is to be seen. */
+  hold?: boolean
 }
 
-interface PreparedNode {
-  node: SkellyNetNodeView
-  vec: [number, number, number]
-  minDot: number
-  tint: Rgb
-  selected: boolean
+/** Where one gets from a place by going so many kilometers in one direction. */
+function awayFrom({ lat, lon }: At, turn: number, km: number): At {
+  const up = lat * RAD, far = km / EARTH, there = Math.asin(Math.max(-1, Math.min(1, Math.sin(up) * Math.cos(far) + Math.cos(up) * Math.sin(far) * Math.cos(turn))))
+  return { lat: there / RAD, lon: turned(lon + Math.atan2(Math.sin(turn) * Math.sin(far) * Math.cos(up), Math.cos(far) - Math.sin(up) * Math.sin(there)) / RAD) }
+}
+/** The pixels of what is under the network. Those of the globe stay where they are on the screen, and those of the map go
+ * along with the land. */
+function gridUnder({ vp, eye, sheetAt, globeGrain }: SkellyNetDrawArgs): Grid {
+  const grain = globeGrain + (placeGrain(vp, eye.s) - globeGrain) * coming(eye.s / baseScale(vp), ...PICTURES_GROW)
+  if (!sheetAt || !isFlat(vp, eye.s, true)) return { grain, left: 0, top: 0 }
+  const { x, y } = onPage(sheetAt, eye.lat, eye.lon), first = (middle: number, spot: number) => { const off = (middle - spot * eye.s) % grain; return off > 0 ? off - grain : off }
+  return { grain, left: first(vp.cx, x), top: first(vp.cy, y) }
+}
+/** Where a town is on the screen. From close by it stands on the tile that it has on the map, as its picture does. */
+function standing({ vp, eye, sheetAt, project }: SkellyNetDrawArgs): Project {
+  const near = coming(eye.s / baseScale(vp), ...PICTURES_GROW), plane = sheetAt ?? pageNear(eye.lat, eye.lon)
+  return at => {
+    const there = project(at)
+    if (near <= 0) return there
+    const { x, y } = onPage(plane, at.lat, at.lon), on = project(offPage(plane, Math.floor(x) + 0.5, Math.floor(y) + 1))
+    return { x: there.x + (on.x - there.x) * near, y: there.y + (on.y - there.y) * near, front: there.front }
+  }
 }
 
-/** Paints SkellyNet directly onto the 3D spherical globe:
- * 1. Cached pixel-aligned spherical weighted Voronoi territory cells (gold seams & violet Babel Borders)
- * 2. Selected-hub reach rings & dotted near-miss link preview arcs
- * 3. Golden trunk roads, animated feeder synergy capillaries, Babel Borders, & geodesic sea cables
- * 4. Hub rank medallions (1–4 stars/rings). */
+/** A town that joins, as long as that goes on. */
+interface Joined { plan: JoinPlan; now: JoinMoment }
+
 export class SkellyNetPainter {
-  private buffer: HTMLCanvasElement | null = null
-  private bufCtx: CanvasRenderingContext2D | null = null
-  private img: ImageData | null = null
-  private owners = new Int16Array(0)
-  private norms = new Float32Array(0)
-  private cacheKey = ''
-  private bufW = 0
-  private bufH = 0
-  private step = 4
+  private readonly sheet = new PixelSheet()
+  private readonly ground = new Territory()
+  /** What stands over the houses: it waits for them to be drawn. */
+  private marks: (() => void) | null = null
+  /** How much of all this is left, from 0 to 1. */
+  private left = 1
+  private event: { villageId: string; asked: number | null; begun: number | null; plan: JoinPlan | null } | null = null
+  /** The places whose names have to be readable while a town joins. */
+  naming: ReadonlySet<string> = NOBODY
+  /** The place of the town that the chosen hub is a little short of. A line leads there, so there has to be something. */
+  goal: string | null = null
+  /** To how many towns the line of the new one has got by now, from the first picture of its wave on. */
+  linked: number | null = null
 
-  private ensureBuffer(w: number, h: number): CanvasRenderingContext2D | null {
-    if (!this.buffer) {
-      this.buffer = document.createElement('canvas')
-      this.bufCtx = this.buffer.getContext('2d')
+  /** A town is new on the network: with the next pictures its lines go out to the others. */
+  join(villageId: string): void { this.event = { villageId, asked: null, begun: null, plan: null } }
+  /** Whether that still goes on, so that there have to be more pictures. */
+  get joining(): boolean { return this.event !== null }
+
+  private follow({ network, clock, still, hold }: SkellyNetDrawArgs): Joined | null {
+    const { event } = this
+    if (!event) return null
+    event.asked ??= clock
+    event.plan ??= network && planJoin(network, event.villageId)
+    if (event.plan && !hold) event.begun ??= clock
+    const now = event.plan && joinAt(event.plan, event.begun === null ? -1 : clock - event.begun)
+    if (still || now?.over || (!now && clock - event.asked > PATIENCE)) {
+      this.event = null
+      this.naming = NOBODY
+      this.linked = null
+      return null
     }
-    if (!this.bufCtx) return null
-    if (this.buffer.width !== w || this.buffer.height !== h) {
-      this.buffer.width = w
-      this.buffer.height = h
-      this.img = this.bufCtx.createImageData(w, h)
-      this.owners = new Int16Array(w * h)
-      this.norms = new Float32Array(w * h)
-    }
-    this.bufW = w
-    this.bufH = h
-    return this.bufCtx
+    if (now?.begun) this.linked = event.plan!.links.filter(({ villageId }) => now.ran(villageId) === 1).length
+    if (now && now.names.length !== this.naming.size) this.naming = new Set(now.names)
+    return event.plan && now && { plan: event.plan, now }
   }
 
-  private renderVoronoi(args: SkellyNetDrawArgs, nodes: readonly PreparedNode[], bridgedLangs: ReadonlySet<string>): void {
-    const { vp, eye, sheetAt, globeGrain } = args
-    const step = Math.max(globeGrain * 2, Math.ceil(Math.sqrt((vp.width * vp.height) / 72_000)))
-    const w = Math.max(1, Math.ceil(vp.width / step))
-    const h = Math.max(1, Math.ceil(vp.height / step))
-    const bctx = this.ensureBuffer(w, h)
-    if (!bctx || !this.img) return
-    this.step = step
-
-    const owners = this.owners
-    const norms = this.norms
-    const data = this.img.data
-    const count = nodes.length
-
-    for (let gy = 0; gy < h; gy += 1) {
-      const py = (gy + 0.5) * step
-      for (let gx = 0; gx < w; gx += 1) {
-        const idx = gy * w + gx
-        const px = (gx + 0.5) * step
-        const at = geoAt(vp, eye, sheetAt, px, py)
-        if (!at) {
-          owners[idx] = -1
-          continue
-        }
-        const [ux, uy, uz] = unitVec(at.lat, at.lon)
-        let best = -1
-        let bestScore = 1.0001
-        for (let i = 0; i < count; i += 1) {
-          const pn = nodes[i]
-          const dot = ux * pn.vec[0] + uy * pn.vec[1] + uz * pn.vec[2]
-          if (dot < pn.minDot) continue
-          const distKm = Math.acos(Math.min(1, Math.max(-1, dot))) * EARTH
-          const score = distKm / Math.max(1, pn.node.radiusKm)
-          if (score < bestScore) {
-            bestScore = score
-            best = i
-          }
-        }
-        owners[idx] = best
-        norms[idx] = best >= 0 ? bestScore : 0
-      }
-    }
-
-    data.fill(0)
-    for (let gy = 0; gy < h; gy += 1) {
-      for (let gx = 0; gx < w; gx += 1) {
-        const idx = gy * w + gx
-        const owner = owners[idx]
-        if (owner < 0) continue
-
-        const pn = nodes[owner]
-        const nLeft = gx > 0 ? owners[idx - 1] : -1
-        const nRight = gx + 1 < w ? owners[idx + 1] : -1
-        const nUp = gy > 0 ? owners[idx - w] : -1
-        const nDown = gy + 1 < h ? owners[idx + w] : -1
-
-        let otherNeighbor = -1
-        if (nLeft >= 0 && nLeft !== owner) otherNeighbor = nLeft
-        else if (nRight >= 0 && nRight !== owner) otherNeighbor = nRight
-        else if (nUp >= 0 && nUp !== owner) otherNeighbor = nUp
-        else if (nDown >= 0 && nDown !== owner) otherNeighbor = nDown
-
-        const outerEdge = nLeft === -1 || nRight === -1 || nUp === -1 || nDown === -1
-        const off = idx * 4
-
-        if (otherNeighbor >= 0) {
-          const otherLang = nodes[otherNeighbor].node.languageId
-          const sameLang = otherLang === pn.node.languageId
-          const pairKey = pn.node.languageId < otherLang
-            ? `${pn.node.languageId}:${otherLang}`
-            : `${otherLang}:${pn.node.languageId}`
-          const babelSeam = !sameLang && !bridgedLangs.has(pairKey)
-          const rgb = babelSeam ? BORDER_CORE : PULSE_CORE
-          data[off] = rgb[0]
-          data[off + 1] = rgb[1]
-          data[off + 2] = rgb[2]
-          data[off + 3] = babelSeam ? 250 : 235
-        } else if (outerEdge) {
-          const rgb = pn.selected ? PULSE_CORE : ROAD_CORE
-          data[off] = rgb[0]
-          data[off + 1] = rgb[1]
-          data[off + 2] = rgb[2]
-          data[off + 3] = pn.selected ? 250 : 215
-        } else {
-          // Gentle cartographic tint: clear at hub core, warm radial rim toward Voronoi edge.
-          const edgeBoost = norms[idx] * norms[idx]
-          const baseAlpha = (pn.selected ? 0.18 : 0.12) + edgeBoost * (pn.selected ? 0.28 : 0.22)
-          const alpha = args.onFlatMap ? baseAlpha * 0.55 : baseAlpha
-          data[off] = pn.tint[0]
-          data[off + 1] = pn.tint[1]
-          data[off + 2] = pn.tint[2]
-          data[off + 3] = alphaByte(alpha)
-        }
-      }
-    }
-
-    bctx.putImageData(this.img, 0, 0)
-  }
-
+  /** Everything that lies on the ground, before anybody draws the places on it. */
   draw(ctx: CanvasRenderingContext2D, args: SkellyNetDrawArgs): void {
-    const { vp, eye, network, project, selectedPlaceId, clock, still } = args
-    if (!network || network.nodes.length === 0) return
+    const joined = this.follow(args), { vp, eye, sheetAt, project, selectedPlaceId, clock, still, onFlatMap = false, placeOf } = args, network: Net | null = args.network
+    this.goal = this.marks = null
+    this.left = 1 - coming(eye.s / closest(vp), ...GOES)
+    if (!network || network.nodes.length === 0 || this.left === 0) return
+    const { sheet } = this, grid = gridUnder(args), close = eye.s / baseScale(vp), stands = standing(args)
+    const towns = new Map(network.nodes.map((node): [string, Town] => [node.villageId, { node, ...stands(node) }]))
+    const chosen = joined?.plan.hub.villageId ?? network.nodes.find(({ placeId }) => placeId === selectedPlaceId)?.villageId ?? network.activeVillageId
+    const picked = towns.get(chosen ?? ''), focus = picked && picked.front > 0.08 ? picked : null
 
-    const prepared: PreparedNode[] = network.nodes.map(node => ({
-      node,
-      vec: unitVec(node.lat, node.lon),
-      minDot: Math.cos(Math.min(Math.PI, Math.max(1, node.radiusKm) / EARTH)),
-      tint: languageTint(node.languageId),
-      selected: selectedPlaceId !== null
-        ? node.placeId === selectedPlaceId
-        : node.villageId === network.activeVillageId,
+    // Whoever is down on the leaves of the map wants to see the land.
+    const much = 1 - coming(eye.s, leavesFrom(vp), leavesTo(vp)), to = joined?.plan.hub.maxLinkKm ?? 0
+    if (much > 0) {
+      ctx.globalAlpha = much
+      this.ground.draw(ctx, { vp, eye, sheetAt, grid, net: network, chosen, onMap: onFlatMap }, joined && { from: joined.plan.hub.villageId, km: joined.now.wave * to, to, light: joined.now.light })
+      ctx.globalAlpha = 1
+    }
+
+    sheet.open(vp.width, vp.height, grid)
+    const houses = new Map([...towns.values()].flatMap((town): [Town, Box][] => {
+      const { x, y, front, node } = town, beyond = 400
+      const box = front < 0.06 || x < -beyond || y < -beyond || x > vp.width + beyond || y > vp.height + beyond ? null : housesAt(sheet.on(town), placeOf?.(node.placeId))
+      return box ? [[town, box]] : []
     }))
-
-    const byId = new Map<string, PreparedNode & { x: number; y: number; front: number }>()
-    for (const pn of prepared) {
-      const p = project({ lat: pn.node.lat, lon: pn.node.lon })
-      byId.set(pn.node.villageId, { ...pn, ...p })
+    // Houses stand in front of whatever leads to them. Over the globe they are drawn later anyway.
+    const before = onFlatMap ? [...houses.values()] : []
+    const lines: Lines = {
+      sheet, project, ratio: vp.ratio, clock, still,
+      // As fine as the globe from far off, and as broad as a trail on the map.
+      wide: (close < 0.3 ? 1 : close < 0.75 ? 2 : 3) + (vp.ratio / grid.grain > 0.8 ? 1 : 0),
+      hidden: (x, y) => before.some(({ left, right, top, foot }) => x > left && x < right && y > top + 2 && y < foot),
     }
+    if (focus && (!joined || joined.now.wave > 0.97)) {
+      const { maxLinkKm: km } = focus.node, dots = Math.min(720, Math.max(16, Math.round(2 * Math.PI * km / KM * eye.s / grid.grain / (lines.wide + 5))))
+      drawReach(lines, Array.from({ length: dots }, (_, nth) => awayFrom(focus.node, nth / dots * 2 * Math.PI, km)), REACH)
+    }
+    const aim = focus && (!joined || joined.plan.miss) ? this.drawMiss(lines, network, focus, towns, stands, placeOf, joined?.now ?? null) : null
+    this.drawLinks(lines, network, towns, joined, vp)
+    if (joined) this.drawEvent(lines, joined, towns, houses)
 
-    const bridgedLangs = new Set<string>()
-    const linkedPairs = new Set<string>()
-    for (const edge of network.edges) {
-      const pair = edge.villageA < edge.villageB ? `${edge.villageA}|${edge.villageB}` : `${edge.villageB}|${edge.villageA}`
-      linkedPairs.add(pair)
-      if (edge.kind === 'bridge' || edge.kind === 'cable') {
-        const a = byId.get(edge.villageA)
-        const b = byId.get(edge.villageB)
-        if (a && b) {
-          const k = a.node.languageId < b.node.languageId
-            ? `${a.node.languageId}:${b.node.languageId}`
-            : `${b.node.languageId}:${a.node.languageId}`
-          bridgedLangs.add(k)
-        }
+    // The light of a town is a small house. The medal comes out from behind it, and the steps from behind the medal.
+    const house = Math.max(2, Math.round(vp.ratio * (Math.min(vp.width, vp.height) / vp.ratio < 560 ? 1.4 : 2))), radius = Math.round(house * 4.2 / grid.grain) + 2
+    const medals = coming(close, ...MEDALS_COME), steps = coming(close, ...STEPS_COME), awaited = joined && !joined.now.begun ? focus : null
+    /** The village itself is to be seen, and nothing stands for it any more. */
+    const bare = (placeId: string) => (placeOf?.(placeId)?.sign ?? 1) < 0.5
+    const shown = medals > 0 ? [...towns.values()].filter(town => town.front > 0.08 && town !== awaited && !bare(town.node.placeId)) : []
+    for (const town of shown) if (!houses.has(town)) drawMedal(sheet, sheet.on(town), Math.round(radius * medals), town.node.rank, town === focus && medals === 1)
+    this.lay(ctx)
+    if (steps < 0.5) return
+    this.marks = () => {
+      sheet.open(vp.width, vp.height, grid)
+      for (const town of shown) {
+        const { x, y } = sheet.on(town)
+        drawSteps(sheet, { x, y: (houses.get(town)?.top ?? y - radius) - 3 + (1 - steps) * 8 }, lines.wide, town.node.rank)
       }
+      if (aim && !bare(aim.id)) drawAim(sheet, sheet.on(aim.town), aim.houses, lines.wide, still ? 0 : Math.floor(clock * 2.5) % 2)
     }
+  }
+  /** The marks that belong over the houses: what rank a hub has, and which town to aim at. To be called once after each
+   * `draw`, as soon as the places are there. */
+  drawOver(ctx: CanvasRenderingContext2D): void {
+    if (!this.marks) return
+    this.marks()
+    this.marks = null
+    this.lay(ctx)
+  }
+  private lay(ctx: CanvasRenderingContext2D): void {
+    ctx.globalAlpha = this.left
+    this.sheet.lay(ctx)
+    ctx.globalAlpha = 1
+  }
 
-    // 1. Spherical/flat weighted Voronoi territory layer (cached between frames).
-    const netSig = network.nodes.map(n => `${n.villageId}:${n.rank}:${n.radiusKm}`).join(',')
-    const key = [
-      vp.width, vp.height, Math.round(vp.cx), Math.round(vp.cy),
-      eye.lat.toFixed(3), eye.lon.toFixed(3), eye.s.toFixed(3),
-      args.sheetAt?.key ?? 'sphere', args.onFlatMap ? 'flat' : 'globe', selectedPlaceId ?? '', network.edges.length, netSig,
-    ].join('|')
-    if (key !== this.cacheKey) {
-      this.renderVoronoi(args, prepared, bridgedLangs)
-      this.cacheKey = key
+  /** The way to the town that a hub is a little short of. Says where that is, once the way is all there. */
+  private drawMiss(lines: Lines, network: Net, focus: Town, towns: ReadonlyMap<string, Town>, stands: Project, placeOf: SkellyNetDrawArgs['placeOf'], now: JoinMoment | null): { id: string; town: Seen; houses: Box | null } | null {
+    const miss = missOf(network, focus.node.villageId)
+    if (!miss) return null
+    const online = towns.get(miss.otherId), id = online?.node.placeId ?? miss.otherId, placed = placeOf?.(id) ?? null, place = online?.node ?? placed?.at
+    if (!place) return null
+    const town = online ?? stands(place)
+    if (town.front < 0.06) return null
+    this.goal = id
+    // The gap is where the links of the one that reaches farther end.
+    const farther = online !== undefined && online.node.maxLinkKm > focus.node.maxLinkKm, missing = Math.min(1, miss.shortKm / Math.max(1, kmTo(focus.node, place)))
+    drawGap(lines, farther ? town : focus, farther ? focus : town, missing, now?.gap ?? 1)
+    if (now && now.gap < 1) return null
+    const { sheet, wide, hidden } = lines, houses = housesAt(sheet.on(town), placed), light = (now?.flash(miss.otherId) ?? 0) * 0.5
+    if (light > 0) drawFlash(sheet, sheet.on(town), houses, wide, light, false, hidden)
+    return { id, town, houses }
+  }
+
+  private drawLinks(lines: Lines, { edges }: Net, towns: ReadonlyMap<string, Town>, joined: Joined | null, { width, height, ratio }: Viewport): void {
+    const beyond = 180 * ratio, hub = joined?.plan.hub.villageId
+    for (const edge of [...edges].sort((one, other) => LAYERS.indexOf(one.kind) - LAYERS.indexOf(other.kind) || Number(other.feeder) - Number(one.feeder))) {
+      const one = towns.get(edge.villageA), other = towns.get(edge.villageB)
+      if (!one || !other || one.front < 0.06 || other.front < 0.06) continue
+      if (Math.max(one.x, other.x) < -beyond || Math.max(one.y, other.y) < -beyond || Math.min(one.x, other.x) > width + beyond || Math.min(one.y, other.y) > height + beyond) continue
+      // From a new town they go out. Otherwise what travels on them goes from the smaller town to the larger one.
+      const mine = edge.villageA === hub || edge.villageB === hub, turn = mine ? edge.villageB === hub : edge.feeder && one.node.radiusKm > other.node.radiusKm
+      const [from, to] = turn ? [other, one] : [one, other]
+      const ran = !joined || !mine ? 1 : edge.kind === 'border' ? 1 - joined.now.light : joined.now.ran(to.node.villageId)
+      if (ran <= 0) continue
+      const head = drawLink(lines, edge, from, to, ran)
+      if (ran < 1 && edge.kind !== 'border') lines.sheet.sparkle(head.x, head.y, lines.wide + 1 + Math.floor(lines.clock * 14) % 2, SPARK, LIT)
     }
-    if (this.buffer) {
-      ctx.save()
-      ctx.imageSmoothingEnabled = false
-      ctx.drawImage(this.buffer, 0, 0, this.bufW, this.bufH, 0, 0, this.bufW * this.step, this.bufH * this.step)
-      ctx.restore()
+  }
+
+  /** The sparks that fly before the wave, and the light at each town that a line has just reached. */
+  private drawEvent({ sheet, clock, project, wide, hidden }: Lines, { plan: { hub, miss }, now }: Joined, towns: ReadonlyMap<string, Town>, houses: ReadonlyMap<Town, Box>): void {
+    if (now.begun && now.light > 0.15) for (let nth = 0; nth < SPARKS; nth += 1) {
+      const lot = Math.abs(Math.sin(nth * 91.7) * 43758.5453) % 1, spot = project(awayFrom(hub, (nth + lot * 0.8) / SPARKS * 2 * Math.PI, now.wave * hub.maxLinkKm * (1.03 + lot * 0.14)))
+      if (spot.front < 0.06) continue
+      const { x, y } = sheet.on(spot)
+      sheet.sparkle(x, y, wide + (Math.floor(clock * 10) + nth) % 3, SPARK, LIT)
     }
-
-    const ratio = vp.ratio
-    const zoomWhole = eye.s / vp.fit
-    const pad = 180 * ratio
-    const feederAlpha = Math.max(0.45, Math.min(0.95, (zoomWhole - 0.55) * 0.72))
-
-    ctx.save()
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-
-    // 2. Selected/active hub max-link reach ring + dotted near-miss previews for next upgrades.
-    const focus = [...byId.values()].find(n => n.selected) ?? null
-    if (focus && focus.front > 0.08) {
-      const ang = Math.min(Math.PI * 0.45, focus.node.maxLinkKm / EARTH)
-      ctx.setLineDash([5 * ratio, 5 * ratio])
-      ctx.strokeStyle = tint(PREVIEW_GOLD, 0.58)
-      ctx.lineWidth = 1.4 * ratio
-      ctx.beginPath()
-      let started = false
-      const steps = 48
-      for (let i = 0; i <= steps; i += 1) {
-        const pt = stepSphere(focus.node.lat, focus.node.lon, (i / steps) * Math.PI * 2, ang)
-        const s = project(pt)
-        if (s.front < 0.06) { started = false; continue }
-        if (!started) { ctx.moveTo(s.x, s.y); started = true }
-        else ctx.lineTo(s.x, s.y)
-      }
-      ctx.stroke()
+    for (const town of towns.values()) {
+      const { villageId } = town.node, power = villageId === miss?.otherId ? 0 : now.flash(villageId)
+      // The new town itself has its wave, and needs no ring.
+      if (power > 0 && town.front > 0.06) drawFlash(sheet, sheet.on(town), houses.get(town) ?? null, wide, power, villageId !== hub.villageId, hidden)
     }
+  }
 
-    // Near-miss preview arcs between unlinked clusters so players see exact gaps to bridge.
-    const nodeList = [...byId.values()]
-    for (let i = 0; i < nodeList.length; i += 1) {
-      const a = nodeList[i]
-      if (a.front < 0.08) continue
-      for (let j = i + 1; j < nodeList.length; j += 1) {
-        const b = nodeList[j]
-        if (b.front < 0.08) continue
-        if (a.node.clusterId === b.node.clusterId) continue
-        const pair = a.node.villageId < b.node.villageId
-          ? `${a.node.villageId}|${b.node.villageId}`
-          : `${b.node.villageId}|${a.node.villageId}`
-        if (linkedPairs.has(pair)) continue
-        const dKm = kmTo({ lat: a.node.lat, lon: a.node.lon }, { lat: b.node.lat, lon: b.node.lon })
-        const reach = Math.max(a.node.maxLinkKm, b.node.maxLinkKm)
-        if (dKm > reach && dKm <= Math.min(1800, reach * 3.0)) {
-          ctx.setLineDash([6 * ratio, 6 * ratio])
-          ctx.strokeStyle = tint(INK_DARK, 0.55)
-          ctx.lineWidth = 3.6 * ratio
-          ctx.beginPath()
-          ctx.moveTo(a.x, a.y)
-          ctx.lineTo(b.x, b.y)
-          ctx.stroke()
-
-          ctx.strokeStyle = tint(PREVIEW_GOLD, 0.85)
-          ctx.lineWidth = 1.8 * ratio
-          ctx.beginPath()
-          ctx.moveTo(a.x, a.y)
-          ctx.lineTo(b.x, b.y)
-          ctx.stroke()
-        }
-      }
-    }
-
-    // 3. Golden roads, animated feeder capillaries, Babel Borders, & geodesic undersea cables.
-    for (const edge of network.edges) {
-      const a = byId.get(edge.villageA)
-      const b = byId.get(edge.villageB)
-      if (!a || !b || a.front < 0.06 || b.front < 0.06) continue
-      if (
-        (a.x < -pad && b.x < -pad) || (a.x > vp.width + pad && b.x > vp.width + pad)
-        || (a.y < -pad && b.y < -pad) || (a.y > vp.height + pad && b.y > vp.height + pad)
-      ) continue
-
-      const dx = b.x - a.x
-      const dy = b.y - a.y
-      const dist = Math.hypot(dx, dy) || 1
-      const nx = -dy / dist
-      const ny = dx / dist
-      const vis = Math.min(1, Math.min(a.front, b.front) * 3.5)
-
-      if (edge.kind === 'road') {
-        const bend = Math.min(18 * ratio, dist * 0.12)
-        const mx = (a.x + b.x) * 0.5 + nx * bend * 0.35
-        const my = (a.y + b.y) * 0.5 + ny * bend * 0.35
-        const alpha = (edge.feeder ? feederAlpha : 0.96) * vis
-
-        // Dark ink casing so golden roads stay sharp over bright daytime desert/grass too.
-        ctx.setLineDash([])
-        ctx.strokeStyle = tint(INK_DARK, 0.55 * alpha)
-        ctx.lineWidth = (edge.feeder ? 4.4 : 6.4) * ratio
-        ctx.beginPath()
-        ctx.moveTo(a.x, a.y)
-        ctx.quadraticCurveTo(mx, my, b.x, b.y)
-        ctx.stroke()
-
-        ctx.strokeStyle = tint(ROAD_GLOW, 0.42 * alpha)
-        ctx.lineWidth = (edge.feeder ? 3.2 : 5.0) * ratio
-        ctx.beginPath()
-        ctx.moveTo(a.x, a.y)
-        ctx.quadraticCurveTo(mx, my, b.x, b.y)
-        ctx.stroke()
-
-        ctx.strokeStyle = tint(edge.feeder ? FEEDER_CORE : ROAD_CORE, 0.98 * alpha)
-        ctx.lineWidth = (edge.feeder ? 1.6 : 2.5) * ratio
-        ctx.beginPath()
-        ctx.moveTo(a.x, a.y)
-        ctx.quadraticCurveTo(mx, my, b.x, b.y)
-        ctx.stroke()
-
-        // Feeder synergy motes flow from smaller feeder into larger hub.
-        if (!still) {
-          const from = edge.feeder && a.node.radiusKm > b.node.radiusKm ? b : a
-          const to = from === a ? b : a
-          const t = (clock * (edge.feeder ? 0.36 : 0.22) + (a.node.lat + b.node.lon) * 0.05) % 1
-          const k = t < 0 ? t + 1 : t
-          const inv = 1 - k
-          const px = inv * inv * from.x + 2 * inv * k * mx + k * k * to.x
-          const py = inv * inv * from.y + 2 * inv * k * my + k * k * to.y
-          ctx.fillStyle = tint(PULSE_CORE, 0.92 * alpha)
-          ctx.beginPath()
-          ctx.arc(px, py, (edge.feeder ? 2.1 : 2.6) * ratio, 0, Math.PI * 2)
-          ctx.fill()
-        }
-      } else if (edge.kind === 'border') {
-        ctx.setLineDash([])
-        ctx.strokeStyle = tint(INK_DARK, 0.58 * vis)
-        ctx.lineWidth = 6.2 * ratio
-        ctx.beginPath()
-        ctx.moveTo(a.x, a.y)
-        ctx.lineTo(b.x, b.y)
-        ctx.stroke()
-
-        ctx.strokeStyle = tint(BORDER_GLOW, 0.46 * vis)
-        ctx.lineWidth = 4.6 * ratio
-        ctx.beginPath()
-        ctx.moveTo(a.x, a.y)
-        ctx.lineTo(b.x, b.y)
-        ctx.stroke()
-
-        ctx.setLineDash([6 * ratio, 4 * ratio])
-        ctx.strokeStyle = tint(BORDER_CORE, 0.98 * vis)
-        ctx.lineWidth = 2.2 * ratio
-        ctx.beginPath()
-        ctx.moveTo(a.x, a.y)
-        ctx.lineTo(b.x, b.y)
-        ctx.stroke()
-
-        // Midpoint border diamond marker.
-        const midX = (a.x + b.x) * 0.5
-        const midY = (a.y + b.y) * 0.5
-        const d = 4.2 * ratio
-        ctx.setLineDash([])
-        ctx.fillStyle = tint(BORDER_CORE, 0.95 * vis)
-        ctx.strokeStyle = tint(INK_DARK, 0.8 * vis)
-        ctx.lineWidth = 1.2 * ratio
-        ctx.beginPath()
-        ctx.moveTo(midX, midY - d)
-        ctx.lineTo(midX + d, midY)
-        ctx.lineTo(midX, midY + d)
-        ctx.lineTo(midX - d, midY)
-        ctx.closePath()
-        ctx.fill()
-        ctx.stroke()
-      } else if (edge.kind === 'bridge' || edge.kind === 'cable') {
-        const samples = edge.kind === 'cable' ? 18 : 10
-        const pts: { x: number; y: number }[] = []
-        const lift = edge.kind === 'cable' ? Math.min(54 * ratio, dist * 0.18) : Math.min(24 * ratio, dist * 0.12)
-        for (let s = 0; s <= samples; s += 1) {
-          const t = s / samples
-          const geo = slerpAt(a.vec, b.vec, t)
-          const p = project(geo)
-          if (p.front < 0.04) continue
-          const arcLift = Math.sin(t * Math.PI) * lift
-          pts.push({ x: p.x, y: p.y - arcLift })
-        }
-        if (pts.length >= 2) {
-          const trace = () => {
-            ctx.beginPath()
-            ctx.moveTo(pts[0].x, pts[0].y)
-            for (let s = 1; s < pts.length; s += 1) ctx.lineTo(pts[s].x, pts[s].y)
-            ctx.stroke()
-          }
-          ctx.setLineDash([])
-          ctx.strokeStyle = tint(INK_DARK, 0.55 * vis)
-          ctx.lineWidth = (edge.kind === 'cable' ? 6.8 : 5.4) * ratio
-          trace()
-
-          ctx.strokeStyle = tint(CABLE_GLOW, 0.44 * vis)
-          ctx.lineWidth = (edge.kind === 'cable' ? 5.2 : 4.2) * ratio
-          trace()
-
-          ctx.setLineDash(edge.kind === 'cable' ? [8 * ratio, 4 * ratio] : [])
-          ctx.strokeStyle = tint(CABLE_CORE, 0.98 * vis)
-          ctx.lineWidth = (edge.kind === 'cable' ? 2.5 : 2.1) * ratio
-          trace()
-
-          if (!still && edge.kind === 'cable') {
-            const idx = Math.floor(((clock * 0.28) % 1) * (pts.length - 1))
-            const frac = ((clock * 0.28) % 1) * (pts.length - 1) - idx
-            const p0 = pts[idx]
-            const p1 = pts[Math.min(pts.length - 1, idx + 1)]
-            ctx.setLineDash([])
-            ctx.fillStyle = tint(PULSE_CORE, 0.98 * vis)
-            ctx.beginPath()
-            ctx.arc(p0.x + (p1.x - p0.x) * frac, p0.y + (p1.y - p0.y) * frac, 3.3 * ratio, 0, Math.PI * 2)
-            ctx.fill()
-          }
-        }
-      }
-    }
-
-    // 4. Hub Rank medallions (1–4 stars/pips) so Rank 1 vs Rank 4 reads unmistakably from orbit.
-    ctx.setLineDash([])
-    for (const item of byId.values()) {
-      if (item.front < 0.08) continue
-      const { node, x, y, selected } = item
-      const baseR = (5.2 + node.rank * 2.3) * ratio
-      const pulse = still || !selected ? 1 : 1 + 0.07 * Math.sin(clock * 2.8)
-      const ringR = baseR * pulse
-      const mainRgb = node.rank >= 4 ? HUB_TEAL : HUB_GOLD
-
-      ctx.strokeStyle = tint(INK_DARK, 0.72)
-      ctx.lineWidth = (node.rank >= 3 ? 4.2 : 3.2) * ratio
-      ctx.beginPath()
-      ctx.arc(x, y, ringR, 0, Math.PI * 2)
-      ctx.stroke()
-
-      ctx.strokeStyle = tint(mainRgb, selected ? 1 : 0.9)
-      ctx.lineWidth = (node.rank >= 3 ? 2.2 : 1.5) * ratio
-      ctx.beginPath()
-      ctx.arc(x, y, ringR, 0, Math.PI * 2)
-      ctx.stroke()
-
-      if (node.rank >= 3 || selected) {
-        ctx.strokeStyle = tint(HUB_RING, selected ? 0.62 : 0.42)
-        ctx.lineWidth = 1.2 * ratio
-        ctx.beginPath()
-        ctx.arc(x, y, ringR + 4.2 * ratio, 0, Math.PI * 2)
-        ctx.stroke()
-      }
-
-      // Rank pips perched above the hub medallion.
-      const pipCount = Math.max(1, Math.min(4, node.rank))
-      const pipGap = 4.2 * ratio
-      const startX = x - ((pipCount - 1) * pipGap) / 2
-      const pipY = y - ringR - 4.5 * ratio
-      for (let p = 0; p < pipCount; p += 1) {
-        const px = startX + p * pipGap
-        ctx.fillStyle = tint(INK_DARK, 0.85)
-        ctx.beginPath()
-        ctx.arc(px, pipY, 2.2 * ratio, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.fillStyle = tint(mainRgb, 0.98)
-        ctx.beginPath()
-        ctx.arc(px, pipY, 1.4 * ratio, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    }
-
-    ctx.restore()
+  get bytes(): number { return this.sheet.bytes + this.ground.bytes }
+  /** Gives back what it takes. It is there again with the next picture. */
+  rest(): void {
+    this.sheet.rest()
+    this.ground.rest()
   }
 }

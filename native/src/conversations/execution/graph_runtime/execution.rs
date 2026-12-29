@@ -351,12 +351,13 @@ impl Runtime {
                     &engine_id,
                     Event::Adopt {
                         run: run.clone(),
-                        node,
+                        node: node.clone(),
                         attempt,
                     },
                     None,
                     Some((registry, session)),
                 )?;
+                self.tell_answer(db, &engine_id, &run, &node)?;
                 // Adoption can immediately unlock another node. Reinspect this run
                 // in the same pass instead of imposing another scheduler interval.
                 pending.push_front((run, conversation, state, paused, held, engine_id));

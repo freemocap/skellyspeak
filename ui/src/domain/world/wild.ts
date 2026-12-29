@@ -29,10 +29,32 @@ export interface WildAsk {
   river: number
   /** Western hemisphere flag (cactus/agave flora in arid biomes). */
   west: boolean
-  /** Something large that stands behind the clearing: how many tiles it takes from left to right. */
-  sight?: number
+  /** What there is to see here, behind the clearing. */
+  sight?: SightRoom
   /** Slot ids of people to place in this clearing (1..=3). */
   slots: readonly { slotId: string; archetypeId: string; tier: number; thorns?: { gone: number; all: number } }[]
+}
+
+/** The ground that something needs which people come to see. Nobody walks on it, and nothing else grows there. */
+export interface SightRoom {
+  /** How many tiles it takes from left to right, and from the clearing back. */
+  wide: number
+  deep: number
+  /** Land of its own, by tiles to the right of its middle and back from its front edge. */
+  ground?: (right: number, back: number) => Ground | null
+  /** It lies in the sea, which begins right behind the clearing. */
+  sea?: boolean
+}
+
+/** What the same land is like where nobody goes, any number of tiles away. */
+export interface Beyond {
+  ground: (x: number, y: number) => Ground
+  grows: (x: number, y: number) => 'tree' | 'rock' | 'bush' | 'flowers' | null
+  /** Its water is the sea, where no reeds grow. */
+  salt: boolean
+  /** The clearing that the brambles leave free around whoever is there, and around what there is to see: its middle, and
+   * how far that is from its edge. */
+  clearing: { x: number; y: number; wide: number; deep: number }
 }
 
 export interface WildLayout {
@@ -42,8 +64,9 @@ export interface WildLayout {
   posts: ReadonlyMap<string, Tile>
   middle: Tile
   exit: Tile
-  /** Where the foot of what stands behind the clearing is, in its middle. */
+  /** The front edge of what there is to see behind the clearing, in its middle. */
   sight: Tile | null
+  beyond: Beyond
 }
 
 type Grass = RegionLook['grass']
@@ -103,12 +126,17 @@ export function wildLookFor(ask: Pick<WildAsk, 'seed' | 'kind' | 'west'>, forVil
   }
 }
 
+/** A slope is as high as two tiles, and there is another one so many rows farther up. */
+const TERRACE = 10
+/** How far from the clearing it takes until the woods are as thick as they get, in tiles. */
+const THICKENS = 26
+
 /** Generates a deterministic wilderness / sight `TownMap` with trails, water/cliff features,
  * flora/rocks, and guaranteed-reachable standing posts for each person slot. */
 export function layWild(ask: WildAsk): WildLayout {
   const W = WILD_WIDTH
   const H = WILD_HEIGHT
-  const { seed, sea } = ask
+  const { seed, sight: room } = ask
   const grows = GROWS[ask.kind] ?? GROWS.temperate
   const random = sequence(seed * 31 + 7)
   const ground: Ground[] = Array.from({ length: W * H }, () => 'grass')
@@ -119,47 +147,41 @@ export function layWild(ask: WildAsk): WildLayout {
     x: 27 + Math.round((random() - 0.5) * 4),
     y: 22 + Math.round((random() - 0.5) * 2),
   }
-  const slope = ask.high > 0.3 && !(sea && sea.dy < 0.3)
-  const rawBrow = Array.from({ length: W }, (_, x) => 11 + Math.round((noise2(x / 7, 9, seed) - 0.5) * 4))
-  const brow = rawBrow.map((row, x, all) => (x > 0 && x < W - 1 && all[x - 1] === all[x + 1] ? all[x - 1] : row))
+  // What there is to see stands on ground of its own.
+  const site = room ? { x: middle.x, y: middle.y - 4 } : null, half = Math.ceil((room?.wide ?? 0) / 2), deep = room?.deep ?? 0
+  const sea = room?.sea ? { dx: 0, dy: -1, near: 0 } : ask.sea
+  const slope = !room && ask.high > 0.3 && !(sea && sea.dy < 0.3)
+  const rough = (x: number) => 11 + Math.round((noise2(x / 7, 9, seed) - 0.5) * 4)
+  const browAt = (x: number) => rough(x - 1) === rough(x + 1) ? rough(x - 1) : rough(x)
 
   const side = random() < 0.5 ? -1 : 1
-  const bed = middle.x + side * (12 + random() * 5)
+  const bed = middle.x + side * Math.max(12 + random() * 5, half + 4)
   const wide = 0.9 + ask.river * 0.17
   const phase = random() * 6
-  const pond = !sea && !ask.river && (ask.kind === 'temperate' || ask.kind === 'jungle' || ask.kind === 'taiga' || ask.kind === 'tundra') && random() < 0.55
+  const pond = !sea && !room && !ask.river && (ask.kind === 'temperate' || ask.kind === 'jungle' || ask.kind === 'taiga' || ask.kind === 'tundra') && random() < 0.55
     ? { x: middle.x - side * 17, y: middle.y + 7 - random() * 5, r: 3.4 + random() * 1.8 }
     : null
 
-  for (let y = 0; y < H; y += 1) {
-    for (let x = 0; x < W; x += 1) {
-      const drift = (fractal2(x / 8, y / 8, seed + 3, 2) - 0.5) * 0.5
-      if (slope && (y <= 1 || y === brow[x] || y === brow[x] + 1)) {
-        ground[cell(x, y)] = 'cliff'
-      }
-      const low = !slope || y > brow[x] + 1
-      if (
-        ask.river > 0
-        && low
-        && Math.abs(x - bed - Math.sin(y / 4.6 + phase) * 2.2 - (noise2(y / 5, 4, seed) - 0.5) * 3) < wide
-      ) {
-        ground[cell(x, y)] = 'water'
-      }
-      if (pond && low && Math.hypot((x - pond.x) / 1.5, y - pond.y) < pond.r + drift * 5) {
-        ground[cell(x, y)] = 'water'
-      }
-      if (sea && low) {
-        const out = ((x - middle.x) / 27) * sea.dx + ((y - middle.y) / 18) * sea.dy + drift * 0.5
-        if (out > 0.5 + sea.near * 0.1) ground[cell(x, y)] = 'water'
-        else if (out > 0.33 + sea.near * 0.1 && ground[cell(x, y)] === 'grass') ground[cell(x, y)] = 'sand'
-      }
+  /** What the land is like at any spot of it, however far from here. */
+  const landAt = (x: number, y: number): Ground => {
+    const drift = (fractal2(x / 8, y / 8, seed + 3, 2) - 0.5) * 0.5, up = slope ? browAt(x) - y : -2
+    const low = up < -1
+    let is: Ground = up === 0 || up === -1 || (up > 1 && up % TERRACE < 2) ? 'cliff' : 'grass'
+    if (ask.river > 0 && low && Math.abs(x - bed - Math.sin(y / 4.6 + phase) * 2.2 - (noise2(y / 5, 4, seed) - 0.5) * 3) < wide) is = 'water'
+    if (pond && low && Math.hypot((x - pond.x) / 1.5, y - pond.y) < pond.r + drift * 5) is = 'water'
+    if (sea && low) {
+      // Whatever lies in the sea has it right behind the clearing, from one end of the land to the other.
+      const out = room?.sea && site ? 0.5 + (site.y - 1.4 - y) * 0.09 + drift * 0.34 : ((x - middle.x) / 27) * sea.dx + ((y - middle.y) / 18) * sea.dy + drift * 0.5
+      if (out > 0.5 + sea.near * 0.1) is = 'water'
+      else if (out > 0.33 + sea.near * 0.1 && is === 'grass') is = 'sand'
     }
+    return is
   }
-
-  // What there is to see stands on ground of its own, where nobody walks and nothing else grows.
-  const site = ask.sight ? { x: middle.x, y: middle.y - 4 } : null, half = Math.ceil((ask.sight ?? 0) / 2)
-  const onSite = (x: number, y: number, more = 0) => site !== null && Math.abs(x - site.x) <= half + more && y <= site.y + more && y > site.y - 3 - more
-  if (site) for (let y = site.y - 4; y <= site.y + 1; y += 1) for (let x = site.x - half - 1; x <= site.x + half + 1; x += 1) if (within(x, y)) ground[cell(x, y)] = ask.kind === 'desert' ? 'sand' : 'grass'
+  const onSite = (x: number, y: number, more = 0) => site !== null && Math.abs(x - site.x) <= half + more && y <= site.y + more && y > site.y - deep - more
+  for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
+    const own = site && onSite(x, y) ? room?.ground?.(x - site.x, site.y - y) ?? null : null, here = own ?? landAt(x, y)
+    ground[cell(x, y)] = !own && !room?.sea && onSite(x, y, 1) ? 'grass' : here
+  }
 
   // Ensure the center landing tile and immediate ring stay dry walkable ground.
   for (let dy = -1; dy <= 1; dy += 1) {
@@ -209,7 +231,8 @@ export function layWild(ask: WildAsk): WildLayout {
     { x: 0, y: middle.y + Math.round((random() - 0.5) * 8) },
     { x: W - 1, y: middle.y + Math.round((random() - 0.5) * 8) },
     { x: middle.x + Math.round((random() - 0.5) * 16), y: H - 1 },
-    ...(slope ? [] : [{ x: middle.x + Math.round((random() - 0.5) * 16), y: 0 }]),
+    // Nobody makes a road around a mountain, or through a lake.
+    ...(slope || room ? [] : [{ x: middle.x + Math.round((random() - 0.5) * 16), y: 0 }]),
   ]
   const ends = candidateEnds
     .filter(e => within(e.x, e.y) && ground[cell(e.x, e.y)] !== 'water' && ground[cell(e.x, e.y)] !== 'cliff')
@@ -220,6 +243,8 @@ export function layWild(ask: WildAsk): WildLayout {
     for (const e of ends) trail(e, middle)
   }
   if (slope) trail({ x: up, y: 4 }, middle)
+  // Up to what there is to see.
+  if (site && !room?.sea) trail({ x: middle.x, y: site.y + 2 }, middle)
 
   const blocked = new Uint8Array(W * H)
   for (let i = 0; i < blocked.length; i += 1) {
@@ -253,6 +278,8 @@ export function layWild(ask: WildAsk): WildLayout {
     return true
   }
 
+  /** Nobody could be seen there. */
+  const behind = (x: number, y: number) => site !== null && y <= site.y && Math.abs(x - site.x) <= half + 1
   for (let n = 0; n < ask.slots.length; n += 1) {
     let best: Tile | null = null
     let least = Infinity
@@ -260,7 +287,7 @@ export function layWild(ask: WildAsk): WildLayout {
     for (const allowPath of [false, true]) {
       for (let y = 5; y < H - 3; y += 1) {
         for (let x = 4; x < W - 5; x += 1) {
-          if (reach[cell(x, y)] > 60 || !clearAround(x, y, allowPath)) continue
+          if (reach[cell(x, y)] > 60 || behind(x, y) || !clearAround(x, y, allowPath)) continue
           const near = Math.min(...[middle, ...chosenPosts].map(p => Math.hypot(p.x - x, p.y - y)))
           if (near < (allowPath ? 4.5 : 7.5)) continue
           const score = Math.abs(near - wish) * 1.6 + hash2(x, y, seed + n * 7) * 5
@@ -302,6 +329,13 @@ export function layWild(ask: WildAsk): WildLayout {
     return false
   }
 
+  /** What grows on open ground at a spot: more trees where the woods are, and the more the farther it is from here. */
+  const growing = (x: number, y: number): ReturnType<Beyond['grows']> => {
+    const chance = hash2(x, y, seed + 31), far = Math.min(1, Math.hypot(x - middle.x, (y - middle.y) * 1.3) / THICKENS)
+    if (chance < grows.woods * (noise2(x / 5, y / 5, seed + 41) > 0.6 - far * 0.08 ? 1.5 : 0.42) * (0.8 + far)) return 'tree'
+    return chance > 1 - grows.rocks ? 'rock' : chance > 1 - grows.rocks - grows.bushes ? 'bush' : chance > 1 - grows.rocks - grows.bushes - grows.flowers ? 'flowers' : null
+  }
+
   for (let y = 1; y <= H; y += 1) {
     for (let x = 0; x < W; x += 1) {
       const chance = hash2(x, y, seed + 31)
@@ -311,7 +345,7 @@ export function layWild(ask: WildAsk): WildLayout {
       const here = ground[cell(x, row)]
       if (keep.some(k => Math.abs(k.x + 0.5 - wx) < 2.4 && wy > k.y - 1.4 && wy < k.y + 4)) continue
       // Nothing grows in it, and nothing right in front of it that would hide it.
-      if (site && Math.abs(wx - site.x) < half + 1 && wy > site.y - 4 && wy < site.y + 2.4) continue
+      if (site && Math.abs(wx - site.x) < half + 1 && wy > site.y - deep - 1 && wy < site.y + 2.4) continue
       if (here === 'sand' && chance > 0.965 && !crowded(wx, wy, 1.4)) {
         put('rock', wx, wy, Math.floor(chance * 900), true)
         continue
@@ -321,18 +355,14 @@ export function layWild(ask: WildAsk): WildLayout {
         continue
       }
       if (here !== 'grass') continue
-      const rim = Math.min(x, W - 1 - x, y, H - y)
-      const grove = noise2(x / 5, y / 5, seed + 41)
-      const wild = grows.woods * (rim < 2 ? 2.4 : rim < 4 ? 1.5 : grove > 0.6 ? 1.5 : 0.42)
-      if (chance < wild && !beside(x, row, ['path', 'stairs']) && !crowded(wx, wy, 1.7)) {
-        put('tree', wx, wy, Math.floor(hash2(x, y, seed + 34) * 1000), true)
-      } else if (chance > 1 - grows.rocks && !crowded(wx, wy, 1.3)) {
-        put('rock', wx, wy, Math.floor(chance * 9000), true)
-      } else if (chance > 1 - grows.rocks - grows.bushes && !crowded(wx, wy, 1.2) && !beside(x, row, ['path'])) {
-        put('bush', wx, wy, Math.floor(chance * 9000), true)
-      } else if (chance > 1 - grows.rocks - grows.bushes - grows.flowers && !crowded(wx, wy, 0.8)) {
-        put('flowers', wx, wy, Math.floor(chance * 9000), false)
-      }
+      const what = growing(x, y)
+      if (what === 'tree') {
+        if (!beside(x, row, ['path', 'stairs']) && !crowded(wx, wy, 1.7)) put('tree', wx, wy, Math.floor(hash2(x, y, seed + 34) * 1000), true)
+      } else if (what === 'rock') {
+        if (!crowded(wx, wy, 1.3)) put('rock', wx, wy, Math.floor(chance * 9000), true)
+      } else if (what === 'bush') {
+        if (!crowded(wx, wy, 1.2) && !beside(x, row, ['path'])) put('bush', wx, wy, Math.floor(chance * 9000), true)
+      } else if (what === 'flowers' && !crowded(wx, wy, 0.8)) put('flowers', wx, wy, Math.floor(chance * 9000), false)
     }
   }
 
@@ -398,5 +428,6 @@ export function layWild(ask: WildAsk): WildLayout {
     plaza: middle,
     arrival: middle,
   }
-  return { map, look, snowy: Boolean(grows.snowy), posts, middle, exit, sight: site }
+  const clearing = site ? { x: middle.x, y: middle.y + 1 - deep / 2, wide: Math.max(17, half + 7), deep: deep / 2 + 11 } : { x: middle.x, y: middle.y, wide: 17, deep: 13 }
+  return { map, look, snowy: Boolean(grows.snowy), posts, middle, exit, sight: site, beyond: { ground: landAt, grows: growing, salt: sea !== null, clearing } }
 }

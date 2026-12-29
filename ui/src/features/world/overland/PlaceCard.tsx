@@ -4,8 +4,9 @@ import { translatedName, UI_LOCALE_METADATA } from '../../../domain/localization
 import { kmTo, type At } from '../../../domain/world/land'
 import { everybodyAt } from '../../../domain/world/spoken-there'
 import { heardAt, type Tongue } from '../../../domain/world/tongues'
-import { estimatedBaseLinkKm, formatPopulation, type SkellyNetNodeView } from '../../../state/world/board'
-import { Coins } from '../Counters'
+import { estimatedBaseLinkKm, formatPopulation } from '../../../state/world/board'
+import type { NearMiss, NetNode } from '../board/net'
+import { Pips, RankOffer } from '../board/Offer'
 import { useMapPane } from '../map-pane'
 import { Glyph } from '../PixelArt'
 import { wayTo, whereIs, type OverlandSpot, type SpotVisibility } from './state'
@@ -29,8 +30,14 @@ export function enterName(tr: ReturnType<typeof useI18n>, spot: OverlandSpot): s
   return spot.place.name ? tr('Enter {name}', { name: placeName(tr, spot).replace(/^The (?=\p{Ll})/u, 'the ') }) : tr('Enter')
 }
 
+/** Four steps, and in words only where no key with the next rank stands below them. */
+function HubRank({ hub }: { hub: NetNode }) {
+  const tr = useI18n(), rank = tr('Rank {rank}', { rank: hub.rank })
+  return <strong className="overland-city-rank" title={rank}><Pips level={hub.rank} /><span className={hub.upgradeCost > 0 ? 'sr-only' : undefined}>{rank}</span></strong>
+}
+
 /** What there is to know about a place, while Skelly is on his way there, and the way in. */
-export default function PlaceCard({ spot, visibility, talked, lit, called, hub, coins = 0, hubBusy = false, onUpgradeHub, onOpenNetwork, onClose, onEnter, onWhoTold, onLanguage, onLayout }: {
+export default function PlaceCard({ spot, visibility, talked, lit, called, hub, miss = null, coins = 0, hubBusy = false, onUpgradeHub, onOpenNetwork, onClose, onEnter, onWhoTold, onLanguage, onLayout }: {
   spot: OverlandSpot
   visibility: SpotVisibility
   /** In which language people there will talk, and whether it is one of theirs. */
@@ -40,7 +47,9 @@ export default function PlaceCard({ spot, visibility, talked, lit, called, hub, 
   /** What to call a language, and whether there are villages for it. */
   called: (code: string, own: string) => Called
   /** Online SkellyNet hub info when this cleared place is on the network. */
-  hub?: SkellyNetNodeView | null
+  hub?: NetNode | null
+  /** The town that this hub is a little short of. */
+  miss?: NearMiss | null
   coins?: number
   hubBusy?: boolean
   onUpgradeHub?: (villageId: string) => void
@@ -79,48 +88,19 @@ export default function PlaceCard({ spot, visibility, talked, lit, called, hub, 
     <header className="one-row"><h2 className="world-heading"><span dir="auto">{title}</span>{place.own && <small dir="auto">{place.own}</small>}</h2>
       <button type="button" className="world-button icon overland-close" aria-label={tr('Close')} onClick={onClose}><Glyph name="cross" /></button></header>
     <div className="map-pane-body">
-      {showCityFacts && <div className="overland-city-facts">
+      {(showCityFacts || hub) && <div className="overland-city-facts">
         {place.capital && <span className="overland-city-pill">{tr('Capital')}</span>}
         {peopleK && <span className="overland-city-stat">{tr('Pop. {count}', { count: formatPopulation(tr.locale, peopleK) })}</span>}
-        {!hub && <span className="overland-city-stat">{tr('Range {km} km', { km: estimatedBaseLinkKm(peopleK) })}</span>}
+        {hub ? <HubRank hub={hub} />
+          : <span className="overland-city-stat">{tr('Range {km} km', { km: estimatedBaseLinkKm(peopleK) })}</span>}
+        {hub && onOpenNetwork && <button type="button" className="world-button" onClick={() => onOpenNetwork(hub.villageId)}><Glyph name="strand" scale={1} /><span>{tr('SkellyNet')}</span></button>}
       </div>}
       {lines.length > 0 && <div className="overland-about">{lines.map(line => <p key={line}>{line}</p>)}</div>}
       {told && <figure className="overland-said"><blockquote dir="auto">{quote(told.said)}</blockquote>
         <figcaption>{told.where ? tr('{by} in {where}, {km} km {way}', { by: told.by, where: told.where, km, way: tr(wayTo(place, told) || 'nearby') }) : tr('{by}, {km} km {way}', { by: told.by, km, way: tr(wayTo(place, told) || 'nearby') })}
           {' '}<button type="button" className="md-term" onClick={() => onWhoTold(told)}>{tr('Show who mentioned it')}</button></figcaption></figure>}
-      {hub && <div className="overland-hub" role="group" aria-label={tr('SkellyNet')}>
-        <div className="overland-hub-meta">
-          <span className="overland-hub-pips" aria-label={tr('Rank {rank}', { rank: hub.rank })}>
-            {[1, 2, 3, 4].map(step => <i key={step} data-on={step <= hub.rank ? '' : undefined} aria-hidden="true" />)}
-          </span>
-          <strong>{tr('Rank {rank}', { rank: hub.rank })}</strong>
-          <span className="overland-hub-stat">{tr('{km} km', { km: hub.maxLinkKm })}</span>
-          {hub.feederCount > 0 && <span className="overland-hub-badge">+{hub.synergyPct}%</span>}
-          {hub.hops !== null && <span className="overland-hub-stat">{hub.hops === 0 ? tr('Here') : tr('{hops} hops', { hops: hub.hops })}</span>}
-        </div>
-        <div className="overland-hub-actions">
-          {hub.upgradeCost > 0 && onUpgradeHub && (
-            <button
-              type="button"
-              className="world-button overland-hub-btn"
-              disabled={hubBusy || coins < hub.upgradeCost}
-              onClick={() => onUpgradeHub(hub.villageId)}
-            >
-              <span>{tr('Upgrade')}</span>
-              <Coins amount={hub.upgradeCost} small />
-            </button>
-          )}
-          {onOpenNetwork && (
-            <button
-              type="button"
-              className="world-button overland-hub-btn"
-              onClick={() => onOpenNetwork(hub.villageId)}
-            >
-              <Glyph name="strand" scale={1} />
-              <span>{tr('SkellyNet')}</span>
-            </button>
-          )}
-        </div>
+      {hub && onUpgradeHub && <div className="overland-hub" role="group" aria-label={tr('SkellyNet')}>
+        <RankOffer hub={hub} miss={miss} coins={coins} busy={hubBusy} brief onUpgrade={onUpgradeHub} />
       </div>}
       {talked && !talked.theirs && <p className="world-note">{tr('Not supported yet: people here speak {language} with you.', { language: talked.language })}</p>}
     </div>

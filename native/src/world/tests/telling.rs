@@ -42,9 +42,19 @@ struct Talk<'a> {
 
 impl<'a> Talk<'a> {
     fn with(workspace: &'a Store, village: &VillageView, villager: &str) -> Self {
+        Self::at(workspace, village, villager, None)
+    }
+
+    fn at(
+        workspace: &'a Store,
+        village: &VillageView,
+        villager: &str,
+        level: Option<Difficulty>,
+    ) -> Self {
+        let npc = &role(village, villager).id;
         Self {
             workspace,
-            chat: talk(workspace, &village.id, &role(village, villager).id),
+            chat: talk_at(workspace, &village.id, npc, level),
             said: 0,
         }
     }
@@ -348,6 +358,57 @@ fn the_phrases_at_hand_answer_what_was_said_last() {
         "{name} knows who is still stuck."
     );
     assert_eq!(answers("guide"), ["yes", "no", "who-is-it"]);
+}
+
+/// “Small” was at hand as an answer to whether one would like to walk to the square: from the second level on villagers ask
+/// what comes to their mind, and the phrases were still those of the story.
+#[test]
+fn where_the_talk_goes_anywhere_only_what_the_game_is_about_has_phrases_at_hand() {
+    let (_dir, workspace) = world();
+    let village = found(&workspace, "oaxaca-valley", None);
+    let level = || Some(Difficulty::Beginner);
+    let answers = |villager: &str| now(&workspace, villager).talk.answers;
+    let mut guide = Talk::at(&workspace, &village, "guide", level());
+    // The first line that somebody ever hears is one that is written.
+    assert!(now(&workspace, "guide").talk.first_line.is_some());
+    assert_eq!(answers("guide"), ["yes", "a-little", "no"]);
+    guide.say("Sí", "");
+    assert!(answers("guide").is_empty());
+    guide.say("No entiendo", "lost");
+    assert!(answers("guide").is_empty());
+    // What costs something waits for a yes, wherever the talk has gone.
+    let keeper = &role(&village, "shopkeeper").id;
+    let counter = talk_from(&workspace, &village.id, keeper, true, level());
+    exchange(&workspace, &counter, "bread", "Pan", "request warm-loaf");
+    let room = || now(&workspace, "shopkeeper").room.unwrap();
+    assert_eq!(
+        room().answers,
+        workspace.config.phrasebook().suggestions.buying
+    );
+    exchange(&workspace, &counter, "no", "No", "");
+    assert!(room().answers.is_empty());
+}
+
+#[test]
+fn whoever_has_just_got_free_waits_for_a_promise_at_any_level() {
+    let (_dir, workspace) = world();
+    let village = awake(&workspace);
+    let mut keeper = Talk::at(
+        &workspace,
+        &village,
+        "shopkeeper",
+        Some(Difficulty::Beginner),
+    );
+    for text in ["Sí", "Te ayudo", "Sí"] {
+        keeper.say_well(text);
+    }
+    keeper.say("¡Felicidades!", "");
+    let keeper_now = now(&workspace, "shopkeeper").talk;
+    assert_eq!(keeper_now.onward, ["yes", "later", "no"]);
+    // What the next visit begins with is something to decide.
+    assert_eq!(keeper_now.answers, ["red", "blue", "green"]);
+    keeper.say("Sí", "");
+    assert!(now(&workspace, "shopkeeper").talk.onward.is_empty());
 }
 
 /// “Can you help me?” came back as “Let me help you” from a model that had been shown “I’ll help you” as an answer to it.

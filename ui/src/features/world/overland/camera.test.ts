@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { NOTHING, baseScale, closest, farthest, geoAt, isFlat, isWhole, measureViewport, nearness, nextZoomStop, outOfPicture, pinPoint, projectPoint, restingZoom, turnAlong, zoomMeter, zoomStops } from './camera'
-import { pageNear } from './page'
+import { LT, pageNear } from './page'
 
 describe('overland camera', () => {
   const vp = measureViewport(1280, 720, 1)
 
-  it('produces ascending zoom stops ending in whole-number tile multiples', () => {
+  it('produces ascending zoom stops, the last of them where the leaves are drawn as they are painted', () => {
     const stops = zoomStops(vp)
     expect(stops.length).toBeGreaterThan(4)
     for (let i = 1; i < stops.length; i += 1) expect(stops[i]).toBeGreaterThan(stops[i - 1])
@@ -14,7 +14,8 @@ describe('overland camera', () => {
     expect(stops[2]).toBeCloseTo(vp.fit, 6)
     expect(farthest(vp)).toBeLessThan(vp.fit * 0.3)
     expect(closest(vp) / farthest(vp)).toBeGreaterThan(200)
-    expect(stops[stops.length - 1]).toBe(16 * vp.kmax)
+    expect(stops[stops.length - 1]).toBe(closest(vp))
+    expect(closest(vp) % LT).toBe(0)
     expect(nextZoomStop(vp, stops[0], 1)).toBe(stops[1])
     expect(nextZoomStop(vp, stops[1], -1)).toBe(stops[0])
     expect(zoomMeter(vp, stops[0])).toBeCloseTo(0, 6)

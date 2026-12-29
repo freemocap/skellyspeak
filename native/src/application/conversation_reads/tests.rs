@@ -1,6 +1,5 @@
 use super::*;
 use crate::model::Action;
-use tauri::ipc::{InvokeResponseBody, IpcResponse};
 
 fn apply(store: &mut Store, action: Action) -> Receipt {
     store
@@ -38,10 +37,7 @@ fn fixture() -> (tempfile::TempDir, Arc<Application>, String) {
 }
 
 fn json(value: &Prepared) -> serde_json::Value {
-    let InvokeResponseBody::Json(raw) = value.response().body().unwrap() else {
-        panic!("JSON response required")
-    };
-    serde_json::from_str(&raw).unwrap()
+    serde_json::from_str(&value.whole()).unwrap()
 }
 
 async fn read(state: &Arc<Application>, conversation: &str) -> Arc<Prepared> {

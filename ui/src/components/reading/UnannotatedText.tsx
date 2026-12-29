@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { SpeechFollowText } from './SpeechFollowText'
 import { ReadingTemplateContext, useReadingActions, useReadingScope, type ReadingSelection } from './ReadingContext'
 import { languageFor } from '../../platform/ipc/tauri'
@@ -31,8 +31,11 @@ function ReadingWord({ text, selection, whole, start }: { text: string; selectio
     {open && <WordHoverHelp selection={selection} anchor={anchor} pinned={pinned} onEnter={cancel} onLeave={leave} onClose={close} />}</>
 }
 
-/** Word boundaries add actions without changing the source's inline typography. */
-export function UnannotatedText({ text, interactive = true, inline = false, source }: { text: string; interactive?: boolean; inline?: boolean; source?: { text: string; start: number } }) {
+interface Unannotated { text: string; interactive?: boolean; inline?: boolean; source?: { text: string; start: number } }
+
+/** Word boundaries add actions without changing the source's inline typography. The same text is drawn once, however
+ * often what is around it changes. */
+export const UnannotatedText = memo(function UnannotatedText({ text, interactive = true, inline = false, source }: Unannotated) {
   const template = useContext(ReadingTemplateContext)
   const actions = useReadingActions()
   const scope = useReadingScope()
@@ -44,4 +47,5 @@ export function UnannotatedText({ text, interactive = true, inline = false, sour
   return <SpeechFollowText text={text}><span className={inline ? undefined : "target-text"} dir={inline ? undefined : "auto"} lang={locale} data-reading-language={scope.language} data-reading-variety={scope.variety ?? undefined}>{parts.map(part => part.word || part.blank
     ? <ReadingWord key={part.start} text={text.slice(part.start, part.end)} selection={part.selection!} whole={source?.text ?? text} start={(source?.start ?? 0) + part.start} />
     : <span data-speech-source key={part.start}>{text.slice(part.start, part.end)}</span>)}</span></SpeechFollowText>
-}
+}, (before, now) => before.text === now.text && before.interactive === now.interactive && before.inline === now.inline
+  && before.source?.text === now.source?.text && before.source?.start === now.source?.start)

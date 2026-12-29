@@ -13,4 +13,6 @@ const WAITS: [number | null, number, number | null][] = [[640, 1480, 2620], [580
 export const TIMINGS: TurnTiming[] = WAITS.map(([understoodAfterMs, firstWords, firstSound], at) => ({
   turnId: `timed-${at}`, conversationId: 'timed', atMs: Date.UTC(2026, 11, 27, 18, 4 + at * 2), understoodAfterMs, sentAfterMs: understoodAfterMs === null ? null : understoodAfterMs + 15,
   saved: 6, firstRequest: 120, firstWords, answered: firstWords + 180, speechRequest: firstWords + 50, firstSound,
+  recordedAfterMs: understoodAfterMs === null ? null : 90, handedOver: firstWords + 190, handedOverBytes: 420, received: firstWords + 210, voiceAsked: firstWords + 215,
+  soundHandedOver: firstSound && firstSound + 10, soundHandedOverBytes: firstSound && 48_000, playing: firstSound && firstSound + 160,
 }))

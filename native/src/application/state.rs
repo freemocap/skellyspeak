@@ -3,6 +3,7 @@ use super::*;
 pub(crate) struct Application {
     pub(super) scheduler_idle: Mutex<super::scheduler::Idle>,
     pub(super) conversation_reads: Mutex<super::conversation_reads::Cache>,
+    pub(super) conversation_told: Mutex<super::conversation_reads::Told>,
     inspection_cache: Mutex<super::response_cache::Cache>,
     pub(super) learning_reads: Mutex<super::learning_reads::Cache>,
     #[cfg(feature = "workflow-capture")]
@@ -20,6 +21,9 @@ pub(crate) struct Application {
     pub(super) readers: super::readers::Readers,
     /// The window, once there is one.
     pub(super) window: std::sync::OnceLock<tauri::AppHandle>,
+    /// What a window would have been told.
+    #[cfg(test)]
+    pub(super) announced: tokio::sync::broadcast::Sender<(String, serde_json::Value)>,
     /// Requests and answers on their way into the workspace.
     pub(super) content: super::content::Waiting,
     /// Requests that were allowed in the moment in which their step was taken.
@@ -27,6 +31,7 @@ pub(crate) struct Application {
     pub(super) snapshots: Mutex<super::snapshot_reads::Cache>,
     pub(crate) timings: super::turn_timing::Timings,
     pub(super) resources: super::resources::Resources,
+    pub(super) housekeeping: super::housekeeping::Failed,
     pub(super) scheduler_wake: tokio::sync::Notify,
     pub(super) conversation_changed: tokio::sync::Notify,
     /// Protected reports whose storage acknowledgement failed. Never diagnostics
@@ -48,6 +53,7 @@ pub(crate) struct Application {
     pub(crate) capture: Mutex<Option<voice::Recording>>,
     /// Current manual take identity and its failed audio, if available for Retry.
     pub(crate) failed_take: Mutex<voice::RetryTake>,
+    pub(crate) last_take: crate::speech::recording::last_take::LastTake,
     pub(crate) store: Mutex<Option<Store>>,
     /// Why the workspace could not be opened at startup. Commands report it
     /// rather than a generic failure, and the window stays open so the reason
@@ -144,10 +150,15 @@ impl Application {
             .lock()
             .unwrap_or_else(|p| p.into_inner()) = Default::default();
         *self
+            .conversation_told
+            .lock()
+            .unwrap_or_else(|p| p.into_inner()) = Default::default();
+        *self
             .inspection_cache
             .lock()
             .unwrap_or_else(|p| p.into_inner()) = Default::default();
         *self.snapshots.lock().unwrap_or_else(|p| p.into_inner()) = Default::default();
+        self.last_take.forget();
         self.graph_reports
             .lock()
             .unwrap_or_else(|poison| poison.into_inner())
@@ -247,13 +258,17 @@ impl Application {
             save_operations: Mutex::new(()),
             readers: Default::default(),
             window: Default::default(),
+            #[cfg(test)]
+            announced: tokio::sync::broadcast::channel(256).0,
             content: Default::default(),
             handed_over: Default::default(),
             snapshots: Default::default(),
             timings: Default::default(),
             resources: Default::default(),
+            housekeeping: Default::default(),
             scheduler_idle: Default::default(),
             conversation_reads: Default::default(),
+            conversation_told: Default::default(),
             inspection_cache: Default::default(),
             learning_reads: Default::default(),
             #[cfg(feature = "workflow-capture")]
@@ -276,6 +291,7 @@ impl Application {
             microphone_test: Mutex::new(None),
             capture: Mutex::new(None),
             failed_take: Default::default(),
+            last_take: Default::default(),
             listening: Mutex::new(None),
             store: Mutex::new(store),
             refusal: Mutex::new(refusal),
@@ -359,8 +375,9 @@ impl Application {
 
     pub(super) fn clear_runtime_state(&self) {
         self.clear_graph_reports();
+        self.start_housekeeping_anew();
         if let Ok(mut streams) = self.speech_streams.lock() {
-            *streams = Default::default();
+            streams.clear();
         }
         if let Ok(mut take) = self.failed_take.lock() {
             *take = Default::default();
@@ -490,6 +507,11 @@ impl Application {
     }
     /// Tells the screen that something has happened. Nothing depends on whether it hears it.
     pub(crate) fn announce(&self, event: &str, told: impl serde::Serialize + Clone) {
+        #[cfg(test)]
+        let _ = self.announced.send((
+            event.into(),
+            serde_json::to_value(&told).expect("what is told can be written down"),
+        ));
         if let Some(app) = self.window.get() {
             let _ = app.emit(event, told);
         }

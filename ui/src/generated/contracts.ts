@@ -1,5 +1,5 @@
 // Generated from Rust contracts. Run npm run contracts.
-export const diagnosticCommands = ["workflow_control","start_drill_session","end_drill_session","enter_drill_visit","leave_drill_visit","get_drill_storage","set_drill_storage","conversation_drill_candidates","begin_drill_preview","cancel_drill_preview","preview_drill_items","accept_drill_items","discard_drill_preview","create_drill_item","get_practice_sets","preview_practice_set","accept_practice_phrases","get_drill_items","get_last_drill_item","drill_attempts","delete_drill_item","delete_drill_attempt","clear_drill_attempts","get_drill_attempt_audio","inspect_drill_audio","begin_reading","run_reading","get_skill_guide","get_cached_reading_audio","cancel_reading","get_reading_activity","get_saved_gloss_sources","get_update_channel","latest_github_release","read_speech_audio","inspect_message_speech","get_inference_cache_settings","save_inference_cache_settings","record_frontend_diagnostic","share_diagnostic_logs","save_diagnostic_logs","list_microphones","get_microphone","save_microphone","microphone_test_start","microphone_test_samples","microphone_test_stop","mic_start","mic_listen_start","mic_listen_push","mic_listen_status","mic_listen_spectrogram","mic_listen_stop","mic_listen_discard","mic_listen_tune","mic_wave","mic_spectrogram","mic_push","mic_cancel","mic_transcribe","mic_retry_transcription","factory_reset","export_workspace","list_saves","create_save","switch_save","rename_save","delete_save","get_startup_state","retry_credential_cleanup","get_snapshot","preferred_languages","preview_conversation_prompt","inspect_language","execute_command","get_access_settings","save_access_settings","check_access","local_server_available","connect_local_server","open_local_admin","get_connection","save_models","watch_conversation","begin_persona_generation","run_persona_generation","cancel_persona_generation","hosted_sign_in","hosted_account","hosted_diagnostics","hosted_sign_out","cancel_sign_in","select_route","get_profile","get_skill_evidence","get_learner_profile","claim_reward_events","initialize_skill_level_events","claim_skill_level_events","get_effort_progress","refresh_streaks","record_bot_inspection","get_effort_report","claim_effort_awards","export_learner_state","save_learner_state","view_conversation_yaml","save_conversation_yaml","get_reward_settings","get_playback_rate","save_playback_rate","save_reward_settings","save_skill_profile","get_language_totals","open_ai_window","get_practice_view","set_practice_view","list_turn_history","read_graph_history","read_native_graph_attempt","read_original_content","list_original_content","recording_original_content","list_native_workspace_runs","read_native_run_history","read_native_workspace_graph","ai_window_state","dock_ai_window","set_ai_view_selection","get_ai_view_selection","get_cloud_picture","get_lightning_picture","get_world_catalog","get_world_snapshot","enter_place","plant_flag","set_ring_pace","get_pace","steer_pace","build_on_lot","set_active_village","purchase_shop_item","upgrade_building","open_npc_conversation","get_atlas_snapshot","get_board_snapshot","trigger_board_wave","create_board_post","mediate_board_thread","hire_board_translator","upgrade_board_moderator","reply_to_board_thread","toggle_board_vote","mark_board_seen","get_skellynet_snapshot","upgrade_skellynet_node","lay_skellynet_cable","upgrade_skellynet_heartbeat","get_storage_report","delete_update_copies","get_turn_timings","get_busy_report"] as const;
+export const diagnosticCommands = ["workflow_control","start_drill_session","end_drill_session","enter_drill_visit","leave_drill_visit","get_drill_storage","set_drill_storage","conversation_drill_candidates","begin_drill_preview","cancel_drill_preview","preview_drill_items","accept_drill_items","discard_drill_preview","create_drill_item","get_practice_sets","preview_practice_set","accept_practice_phrases","get_drill_items","get_last_drill_item","drill_attempts","delete_drill_item","delete_drill_attempt","clear_drill_attempts","get_drill_attempt_audio","inspect_drill_audio","begin_reading","run_reading","get_skill_guide","get_cached_reading_audio","cancel_reading","get_reading_activity","get_saved_gloss_sources","get_update_channel","latest_github_release","read_speech_audio","inspect_message_speech","get_inference_cache_settings","save_inference_cache_settings","record_frontend_diagnostic","share_diagnostic_logs","save_diagnostic_logs","list_microphones","get_microphone","save_microphone","microphone_test_start","microphone_test_samples","microphone_test_stop","mic_start","mic_listen_start","mic_listen_push","mic_listen_status","mic_listen_spectrogram","mic_listen_stop","mic_listen_discard","mic_listen_tune","mic_wave","mic_spectrogram","mic_push","mic_cancel","mic_transcribe","mic_retry_transcription","inspect_take","factory_reset","export_workspace","list_saves","create_save","switch_save","rename_save","delete_save","get_startup_state","retry_credential_cleanup","get_snapshot","preferred_languages","preview_conversation_prompt","inspect_language","execute_command","get_access_settings","save_access_settings","check_access","local_server_available","connect_local_server","open_local_admin","get_connection","save_models","watch_conversation","begin_persona_generation","run_persona_generation","cancel_persona_generation","hosted_sign_in","hosted_account","hosted_diagnostics","hosted_sign_out","cancel_sign_in","select_route","get_profile","get_skill_evidence","get_learner_profile","claim_reward_events","initialize_skill_level_events","claim_skill_level_events","get_effort_progress","refresh_streaks","record_bot_inspection","get_effort_report","claim_effort_awards","export_learner_state","save_learner_state","view_conversation_yaml","save_conversation_yaml","get_reward_settings","get_playback_rate","save_playback_rate","save_reward_settings","save_skill_profile","get_language_totals","open_ai_window","get_practice_view","set_practice_view","list_turn_history","read_graph_history","read_native_graph_attempt","read_original_content","list_original_content","recording_original_content","list_native_workspace_runs","read_native_run_history","read_native_workspace_graph","ai_window_state","dock_ai_window","set_ai_view_selection","get_ai_view_selection","get_cloud_picture","get_lightning_picture","get_world_catalog","get_world_snapshot","enter_place","plant_flag","set_ring_pace","get_pace","steer_pace","build_on_lot","set_active_village","purchase_shop_item","upgrade_building","open_npc_conversation","get_atlas_snapshot","get_board_snapshot","trigger_board_wave","create_board_post","mediate_board_thread","hire_board_translator","upgrade_board_moderator","reply_to_board_thread","toggle_board_vote","mark_board_seen","get_skellynet_snapshot","upgrade_skellynet_node","lay_skellynet_cable","upgrade_skellynet_heartbeat","get_storage_report","delete_update_copies","get_turn_timings","note_screen_moments","get_busy_report"] as const;
 export type RecordingStarted = { deviceLabel: string | null, recordingId: string, samplesPerSecond: number, browserCapture: boolean, browserDeviceId: string | null, };
 export type StorageKind = "recordings" | "speech" | "talks" | "aiRecords" | "dictionary" | "progress" | "world" | "settings" | "indexes" | "free" | "structure";
 export type StorageShare = { kind: StorageKind, bytes: number,
@@ -36,9 +36,56 @@ export type TurnTiming = { turnId: string, conversationId: string,
  */
 atMs: number,
 /**
- * From the end of what was said to its words, and to the message.
+ * From the end of what was said to the recording, to its words, and to the message.
  */
-understoodAfterMs: number | null, sentAfterMs: number | null, saved: number | null, firstRequest: number | null, firstWords: number | null, answered: number | null, speechRequest: number | null, firstSound: number | null, };
+recordedAfterMs: number | null, understoodAfterMs: number | null, sentAfterMs: number | null, saved: number | null, firstRequest: number | null, firstWords: number | null, answered: number | null,
+/**
+ * The core has told the screen of the answer, in so much, and the screen has heard of it.
+ */
+handedOver: number | null, handedOverBytes: number | null, received: number | null, speechRequest: number | null, firstSound: number | null,
+/**
+ * The screen has asked for the voice, has got the first of it, and it can be heard.
+ */
+voiceAsked: number | null, soundHandedOver: number | null, soundHandedOverBytes: number | null, playing: number | null, };
+export type TalkUpdate = {
+/**
+ * What whoever asks knows from now on.
+ */
+known: string,
+/**
+ * What this goes on from. Without it, this is all there is.
+ */
+since: string | null, revision: number,
+/**
+ * Whatever is no list, as far as it is new or other than it was.
+ */
+fields: Partial<ConversationSnapshot>,
+/**
+ * Fields that are not there any more.
+ */
+gone: Array<string>,
+/**
+ * Each list that is new or other than it was, by its name.
+ */
+lists: { [list in string]: ListUpdate },
+/**
+ * The graphs that these turns run and nobody has been told of yet, by their identity.
+ */
+definitions: { [artifact in string]: import('./graph-contracts').InspectionSnapshot['artifact'] }, };
+export type TalkAnswered = { sessionId: string, conversationId: string, turnId: string, messageId: string, text: string,
+/**
+ * Its voice, if that was asked for together with it.
+ */
+speechOperationId: string | null, };
+export type ListUpdate = {
+/**
+ * What is in it now, in its order.
+ */
+order: Array<string>,
+/**
+ * The entries that are new or other than they were.
+ */
+changed: { [entry in string]: unknown }, };
 export type MicrophoneTestStarted = { browserCapture: boolean, deviceLabel: string | null, };
 export type ContinuousRecordingPolicy = { version: number, pauseOptionsMs: [number, number, number, number, number], defaultPauseMs: number, silenceTimeoutOptionsMs: [number, number, number, number, number], defaultSilenceTimeoutMs: number,
 /**
@@ -501,7 +548,12 @@ coastal: boolean | null,
 /**
  * Optional terrain details from the globe grid for scenic sight rendering.
  */
-high: number | null, seaDx: number | null, seaDy: number | null, seaNear: number | null, river: number | null, };
+high: number | null, seaDx: number | null, seaDy: number | null, seaNear: number | null,
+/**
+ * How much of everything within three fields of the map is water, from 0 to 1. Only this tells a small island from
+ * a coast.
+ */
+seaAround?: number, river: number | null, };
 export type PlantFlagInput = { lat: number, lon: number, land: string | null, high: number | null, seaDx: number | null, seaDy: number | null, seaNear: number | null, river: number | null, languageId: string | null, varietyId: string | null, };
 export type EnterPlaceResult = { snapshot: WorldSnapshot, villageId: string, };
 export type PacingAsks = "word" | "sentence" | "reason";
@@ -677,6 +729,15 @@ export type BoardTranslatorView = { id: string, npcId: string, npcName: string, 
 export type BoardCandidateView = { npcId: string, npcName: string, villageId: string, villageName: string, langA: string, langB: string, hireCost: number, isGuest: boolean, };
 export type BoardPairClue = { langA: string, langB: string, exampleCity: string | null, lat: number | null, lon: number | null, cafeHint: boolean, };
 export type BoardBridgeEdge = { langA: string, langB: string, hops: number, viaLanguage: string | null, };
+export type SkellyNetRankGain = { rank: number, maxLinkKm: number, reachKm: number,
+/**
+ * The names of the towns online that it would link to and does not link to now, the nearest first.
+ */
+links: Array<string>,
+/**
+ * So many places of the map would come out of the brambles' land that are not in sight now.
+ */
+uncovers: number, };
 export type SkellyNetNodeView = { villageId: string, placeId: string, name: string, lat: number, lon: number, languageId: string, varietyId: string,
 /**
  * City population in thousands when grounded to `cities.yaml`.
@@ -685,7 +746,28 @@ peopleK: number | null, rank: number, upgradeCost: number, feederCount: number, 
 /**
  * BFS hop distance from the learner's active village (`None` when unlinked / across unbridged border).
  */
-hops: number | null, };
+hops: number | null,
+/**
+ * How far the brambles are held back around this town on the map now, in kilometers.
+ */
+reachKm: number,
+/**
+ * What the next rank brings. `None` at rank 4.
+ */
+next: SkellyNetRankGain | null, };
+export type SkellyNetNearMissView = { villageId: string,
+/**
+ * The village where that town is online, and its place on the map where its square is not cleared yet.
+ */
+otherId: string, otherName: string,
+/**
+ * So many kilometers are missing.
+ */
+shortKm: number,
+/**
+ * The lowest rank of this hub that reaches it, if one does.
+ */
+rankThatReaches: number | null, };
 export type SkellyNetEdgeView = { id: string, villageA: string, villageB: string,
 /**
  * `"road"`, `"border"`, `"bridge"`, or `"cable"`.
@@ -697,7 +779,11 @@ kind: string, distanceKm: number,
 feeder: boolean, cableKind: string | null, };
 export type SkellyNetClusterView = { id: string, label: string, villageIds: Array<string>, languages: Array<string>, hasBorder: boolean, };
 export type SkellyNetCableOfferView = { villageA: string, villageAName: string, villageB: string, villageBName: string, cableKind: string, distanceKm: number, costCoins: number, requiredRank: number, eligible: boolean, };
-export type SkellyNetSnapshot = { heartbeatLevel: number, heartbeatUpgradeCost: number, activeVillageId: string | null, componentCount: number, nodes: Array<SkellyNetNodeView>, edges: Array<SkellyNetEdgeView>, clusters: Array<SkellyNetClusterView>, cableOffers: Array<SkellyNetCableOfferView>, };
+export type SkellyNetSnapshot = { heartbeatLevel: number, heartbeatUpgradeCost: number, activeVillageId: string | null, componentCount: number, nodes: Array<SkellyNetNodeView>, edges: Array<SkellyNetEdgeView>, clusters: Array<SkellyNetClusterView>, cableOffers: Array<SkellyNetCableOfferView>,
+/**
+ * At most one for each hub.
+ */
+nearestMiss: Array<SkellyNetNearMissView>, };
 export type BoardSnapshot = { sessionId: string, unlocked: boolean, tier: number, coins: number, paidRefreshesRemaining: number, paidRefreshCost: number, learnerPostsRemaining: number, wavePending: boolean, lastSeenAt: string, unreadCount: number, threads: Array<BoardThreadView>, authorProfiles: Array<BoardAuthorProfileView>, translators: Array<BoardTranslatorView>, hireable: Array<BoardCandidateView>, clues: Array<BoardPairClue>, bridges: Array<BoardBridgeEdge>, languages: Array<BoardLanguageOption>, network: SkellyNetSnapshot, };
 export type TriggerBoardWaveInput = { paid: boolean, };
 export type CreateBoardPostInput = { languageId: string, varietyId: string, body: string, };
@@ -748,7 +834,7 @@ export type GlossSegmentKind = "gloss" | "literal" | "unresolved";
 export type GlossCoverage = "complete" | "partial";
 export type GlossSegment = { start: number, end: number, kind: GlossSegmentKind, gloss: string | null, romanization?: string, pronunciation?: string, };
 export type WordGlossView = { sourceMessageId: string, targetLanguageId: string, explanationLanguageId: string, formatVersion: string, templateVersion: string, boundaryPolicy: string, operationId: string, attemptId: string, coverage: GlossCoverage, segments: Array<GlossSegment>, };
-export type DiagnosticCommand = "workflow_control" | "start_drill_session" | "end_drill_session" | "enter_drill_visit" | "leave_drill_visit" | "get_drill_storage" | "set_drill_storage" | "conversation_drill_candidates" | "begin_drill_preview" | "cancel_drill_preview" | "preview_drill_items" | "accept_drill_items" | "discard_drill_preview" | "create_drill_item" | "get_practice_sets" | "preview_practice_set" | "accept_practice_phrases" | "get_drill_items" | "get_last_drill_item" | "drill_attempts" | "delete_drill_item" | "delete_drill_attempt" | "clear_drill_attempts" | "get_drill_attempt_audio" | "inspect_drill_audio" | "begin_reading" | "run_reading" | "get_skill_guide" | "get_cached_reading_audio" | "cancel_reading" | "get_reading_activity" | "get_saved_gloss_sources" | "get_update_channel" | "latest_github_release" | "read_speech_audio" | "inspect_message_speech" | "get_inference_cache_settings" | "save_inference_cache_settings" | "record_frontend_diagnostic" | "share_diagnostic_logs" | "save_diagnostic_logs" | "list_microphones" | "get_microphone" | "save_microphone" | "microphone_test_start" | "microphone_test_samples" | "microphone_test_stop" | "mic_start" | "mic_listen_start" | "mic_listen_push" | "mic_listen_status" | "mic_listen_spectrogram" | "mic_listen_stop" | "mic_listen_discard" | "mic_listen_tune" | "mic_wave" | "mic_spectrogram" | "mic_push" | "mic_cancel" | "mic_transcribe" | "mic_retry_transcription" | "factory_reset" | "export_workspace" | "list_saves" | "create_save" | "switch_save" | "rename_save" | "delete_save" | "get_startup_state" | "retry_credential_cleanup" | "get_snapshot" | "preferred_languages" | "preview_conversation_prompt" | "inspect_language" | "execute_command" | "get_access_settings" | "save_access_settings" | "check_access" | "local_server_available" | "connect_local_server" | "open_local_admin" | "get_connection" | "save_models" | "watch_conversation" | "begin_persona_generation" | "run_persona_generation" | "cancel_persona_generation" | "hosted_sign_in" | "hosted_account" | "hosted_diagnostics" | "hosted_sign_out" | "cancel_sign_in" | "select_route" | "get_profile" | "get_skill_evidence" | "get_learner_profile" | "claim_reward_events" | "initialize_skill_level_events" | "claim_skill_level_events" | "get_effort_progress" | "refresh_streaks" | "record_bot_inspection" | "get_effort_report" | "claim_effort_awards" | "export_learner_state" | "save_learner_state" | "view_conversation_yaml" | "save_conversation_yaml" | "get_reward_settings" | "get_playback_rate" | "save_playback_rate" | "save_reward_settings" | "save_skill_profile" | "get_language_totals" | "open_ai_window" | "get_practice_view" | "set_practice_view" | "list_turn_history" | "read_graph_history" | "read_native_graph_attempt" | "read_original_content" | "list_original_content" | "recording_original_content" | "list_native_workspace_runs" | "read_native_run_history" | "read_native_workspace_graph" | "ai_window_state" | "dock_ai_window" | "set_ai_view_selection" | "get_ai_view_selection" | "get_cloud_picture" | "get_lightning_picture" | "get_world_catalog" | "get_world_snapshot" | "enter_place" | "plant_flag" | "set_ring_pace" | "get_pace" | "steer_pace" | "build_on_lot" | "set_active_village" | "purchase_shop_item" | "upgrade_building" | "open_npc_conversation" | "get_atlas_snapshot" | "get_board_snapshot" | "trigger_board_wave" | "create_board_post" | "mediate_board_thread" | "hire_board_translator" | "upgrade_board_moderator" | "reply_to_board_thread" | "toggle_board_vote" | "mark_board_seen" | "get_skellynet_snapshot" | "upgrade_skellynet_node" | "lay_skellynet_cable" | "upgrade_skellynet_heartbeat" | "get_storage_report" | "delete_update_copies" | "get_turn_timings" | "get_busy_report";
+export type DiagnosticCommand = "workflow_control" | "start_drill_session" | "end_drill_session" | "enter_drill_visit" | "leave_drill_visit" | "get_drill_storage" | "set_drill_storage" | "conversation_drill_candidates" | "begin_drill_preview" | "cancel_drill_preview" | "preview_drill_items" | "accept_drill_items" | "discard_drill_preview" | "create_drill_item" | "get_practice_sets" | "preview_practice_set" | "accept_practice_phrases" | "get_drill_items" | "get_last_drill_item" | "drill_attempts" | "delete_drill_item" | "delete_drill_attempt" | "clear_drill_attempts" | "get_drill_attempt_audio" | "inspect_drill_audio" | "begin_reading" | "run_reading" | "get_skill_guide" | "get_cached_reading_audio" | "cancel_reading" | "get_reading_activity" | "get_saved_gloss_sources" | "get_update_channel" | "latest_github_release" | "read_speech_audio" | "inspect_message_speech" | "get_inference_cache_settings" | "save_inference_cache_settings" | "record_frontend_diagnostic" | "share_diagnostic_logs" | "save_diagnostic_logs" | "list_microphones" | "get_microphone" | "save_microphone" | "microphone_test_start" | "microphone_test_samples" | "microphone_test_stop" | "mic_start" | "mic_listen_start" | "mic_listen_push" | "mic_listen_status" | "mic_listen_spectrogram" | "mic_listen_stop" | "mic_listen_discard" | "mic_listen_tune" | "mic_wave" | "mic_spectrogram" | "mic_push" | "mic_cancel" | "mic_transcribe" | "mic_retry_transcription" | "inspect_take" | "factory_reset" | "export_workspace" | "list_saves" | "create_save" | "switch_save" | "rename_save" | "delete_save" | "get_startup_state" | "retry_credential_cleanup" | "get_snapshot" | "preferred_languages" | "preview_conversation_prompt" | "inspect_language" | "execute_command" | "get_access_settings" | "save_access_settings" | "check_access" | "local_server_available" | "connect_local_server" | "open_local_admin" | "get_connection" | "save_models" | "watch_conversation" | "begin_persona_generation" | "run_persona_generation" | "cancel_persona_generation" | "hosted_sign_in" | "hosted_account" | "hosted_diagnostics" | "hosted_sign_out" | "cancel_sign_in" | "select_route" | "get_profile" | "get_skill_evidence" | "get_learner_profile" | "claim_reward_events" | "initialize_skill_level_events" | "claim_skill_level_events" | "get_effort_progress" | "refresh_streaks" | "record_bot_inspection" | "get_effort_report" | "claim_effort_awards" | "export_learner_state" | "save_learner_state" | "view_conversation_yaml" | "save_conversation_yaml" | "get_reward_settings" | "get_playback_rate" | "save_playback_rate" | "save_reward_settings" | "save_skill_profile" | "get_language_totals" | "open_ai_window" | "get_practice_view" | "set_practice_view" | "list_turn_history" | "read_graph_history" | "read_native_graph_attempt" | "read_original_content" | "list_original_content" | "recording_original_content" | "list_native_workspace_runs" | "read_native_run_history" | "read_native_workspace_graph" | "ai_window_state" | "dock_ai_window" | "set_ai_view_selection" | "get_ai_view_selection" | "get_cloud_picture" | "get_lightning_picture" | "get_world_catalog" | "get_world_snapshot" | "enter_place" | "plant_flag" | "set_ring_pace" | "get_pace" | "steer_pace" | "build_on_lot" | "set_active_village" | "purchase_shop_item" | "upgrade_building" | "open_npc_conversation" | "get_atlas_snapshot" | "get_board_snapshot" | "trigger_board_wave" | "create_board_post" | "mediate_board_thread" | "hire_board_translator" | "upgrade_board_moderator" | "reply_to_board_thread" | "toggle_board_vote" | "mark_board_seen" | "get_skellynet_snapshot" | "upgrade_skellynet_node" | "lay_skellynet_cable" | "upgrade_skellynet_heartbeat" | "get_storage_report" | "delete_update_copies" | "get_turn_timings" | "note_screen_moments" | "get_busy_report";
 export type RewardSettings = { revision: number, fastMode: boolean, effectsEnabled: boolean, rewardSounds: string, masterVolume: number, voiceVolume: number, effectsVolume: number, };
 export type MicrophoneSource = "native" | "browser";
 export type MicrophoneDevice = { id: string, label: string, isDefault: boolean, channels: number | null, sampleRate: number | null, unavailable: string | null, };
@@ -934,7 +1020,7 @@ export type HelpAmount = "minimal" | "balanced" | "generous";
 export type CoachProactivity = "on_request" | "occasional" | "frequent";
 export type PracticeSettings = { difficulty: Difficulty, direction: ConversationDirection, explanationLanguage: string, varietyId: string, explanationVarietyId: string, composingHelp: HelpAmount, coachProactivity: CoachProactivity, translation: boolean, pronunciation: boolean, romanization: boolean, autoSend: boolean, readAloud: boolean, speechVoice: string, };
 export type SpeechUnavailableReason = "notRequested" | "cancelled" | "failed" | "unknownOutcome" | "expired";
-export type SpeechAudioState = { "status": "streaming", operationId: string, messageId: string, executionId: string, sampleOffset: number, audioBase64: string, alignment: SpeechAlignment | null, } | { "status": "pending", operationId: string, messageId: string, } | { "status": "ready", operationId: string, attemptId: string, messageId: string, mime: string, audioBase64: string, alignment: SpeechAlignment | null, } | { "status": "unavailable", operationId: string, messageId: string, reason: SpeechUnavailableReason, message: string, attemptId: string | null, diagnostics: unknown, };
+export type SpeechAudioState = { "status": "streaming", operationId: string, messageId: string, executionId: string, sampleOffset: number, audioBase64: string, alignment: SpeechAlignment | null, delivery: SoundDelivery | null, } | { "status": "pending", operationId: string, messageId: string, } | { "status": "ready", operationId: string, attemptId: string, messageId: string, mime: string, audioBase64: string, alignment: SpeechAlignment | null, } | { "status": "unavailable", operationId: string, messageId: string, reason: SpeechUnavailableReason, message: string, attemptId: string | null, diagnostics: unknown, };
 export type OnboardingStatus = "not_started" | "in_progress" | "skipped" | "completed";
 export type PracticeView = "chat" | "drill";
 export type Preferences = { execution: ExecutionPreferences, practiceView?: PracticeView, theme: Theme, appearance: AppearancePreferences, explanationLanguage: string, explanationVarietyId: string, interfaceLocale: string, targetVarieties: { [key in string]: string }, scriptScales?: { [key in string]: number }, voiceSpeeds?: { [key in string]: number }, pacing?: PacingPreferences, myLanguages: Array<string>, textSize: number, textSpacing: number, highContrast: boolean, onboarding: OnboardingStatus, onboardingRequired: boolean, onboardingLanguage: string | null, onboardingHelp: boolean, };
@@ -1014,6 +1100,7 @@ export type LanguageSupport = { level: SupportLevel, hears: Hearing,
 misheard: number | null, speaks: boolean, writes: boolean, };
 export type TranscriptionAttempt = { diagnostics?: unknown, id: string, route: ConnectionRoute, model: string, state: string, startedAt: string, finishedAt: string | null, error: string | null, };
 export type TranscriptionInspectionResult = { text: string, inspection: AudioInspection, audioBase64: string, diagnostics: unknown | null, };
+export type UnderstoodTake = { recordingId: string, owner: RecordingOwner, text: string, };
 export type AudioInspection = { recordingId: string, owner: RecordingOwner, duration: number, sampleRate: number, waveform: InspectionWaveform, spectrogram: InspectionSpectrogram, activity: InspectionActivity, wordTiming: InspectionWordTiming, };
 export type RecordingOwner = { "kind": "conversation", "id": string } | { "kind": "drillItem", "id": string };
 export type ConversationDrillInput = { scope: ReadingScope, cursor: string | null, limit: number, };
@@ -1071,6 +1158,8 @@ export type TranscriptionResult = { text: string, timing: TranscriptTiming | nul
 export type TranscriptTiming = { text: string, duration: number, words: Array<Word>, };
 export type Word = { word: string, start: number, end: number, };
 export type SpeechAlignment = { sourceText: string, original: CharacterAlignment | null, normalized: CharacterAlignment | null, };
+export type SoundDelivery = { pieces: number, firstSamples: number, samples: number, sinceFirstMs: number, largestGapMs: number, usual: UsualDelivery | null, };
+export type UsualDelivery = { samplesPerSecond: number, gapMs: number, };
 export type CharacterAlignment = { characters: Array<string>, starts: Array<number>, ends: Array<number>, };
 export type SavedGlossQuery = { scope: ReadingScope,
 /**

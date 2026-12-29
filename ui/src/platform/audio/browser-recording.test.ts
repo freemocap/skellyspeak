@@ -1,151 +1,135 @@
-import { expect, it } from 'vitest'
-import { encodeRecording } from './browser-recording'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { startBrowserRecording } from './browser-recording'
 
-it('encodes microphone samples as bounded mono PCM WAV', () => {
-  const buffer = { duration: 0.001, length: 3, sampleRate: 48000, numberOfChannels: 2,
-    getChannelData: () => new Float32Array([-1, 0, 1]) } as unknown as AudioBuffer
-  const bytes = encodeRecording(buffer)
-  const view = new DataView(bytes.buffer)
-  expect(new TextDecoder().decode(bytes.slice(0, 4))).toBe('RIFF')
-  expect(view.getUint16(22, true)).toBe(1)
-  expect(view.getUint32(24, true)).toBe(48000)
-  expect(view.getUint32(40, true)).toBe(6)
-  expect([44, 46, 48].map(offset => view.getInt16(offset, true))).toEqual([-32768, 0, 32767])
-})
-it('rejects recordings exceeding the shared duration limit', () => {
-  expect(() => encodeRecording({ duration: 121 } as AudioBuffer)).toThrow('duration')
-})
+type Heard = (event: { data: Float32Array | string }) => void
+interface Port { onmessage: Heard | null; postMessage: () => void; close: () => void }
 
-it('finishes consecutive captures as WAV and releases their tracks and contexts', async () => {
-  const { vi } = await import('vitest')
-  const { startBrowserRecording } = await import('./browser-recording')
-  const captures: { port: { onmessage: ((event: { data: Float32Array | string }) => void) | null; postMessage: (value: string) => void; close: () => void } }[] = []
-  const stops: ReturnType<typeof vi.fn>[] = []
-  const closes: ReturnType<typeof vi.fn>[] = []
+/** One for each recording: the port of its worklet, and what was let go of. */
+let ports: Port[], stops: ReturnType<typeof vi.fn>[], closes: ReturnType<typeof vi.fn>[]
+/** What the worklet still holds when it is told to finish. */
+let rest: number[]
+
+beforeEach(() => {
+  ports = []; stops = []; closes = []; rest = []
   vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: async () => {
     const stop = vi.fn(); stops.push(stop)
     return { getTracks: () => [{ stop }] }
   } } })
   vi.stubGlobal('AudioContext', class {
     sampleRate = 48000
-    close = vi.fn().mockResolvedValue(undefined)
+    close = vi.fn(async () => {})
     constructor() { closes.push(this.close) }
     audioWorklet = { addModule: async () => {} }
     resume = async () => {}
-    createAnalyser = () => ({ fftSize: 2048, getFloatTimeDomainData: () => {} })
-    createMediaStreamSource = () => ({ connect: () => {}, disconnect: () => {} })
-    createBuffer = (_channels: number, length: number, sampleRate: number) => {
-      const data = new Float32Array(length)
-      return { length, sampleRate, duration: length / sampleRate, numberOfChannels: 1,
-        copyToChannel: (chunk: Float32Array, _channel: number, offset: number) => data.set(chunk, offset), getChannelData: () => data }
-    }
+    createMediaStreamSource = () => ({ connect() {}, disconnect() {} })
   })
   vi.stubGlobal('AudioWorkletNode', class {
-    port = { onmessage: null as ((event: { data: Float32Array | string }) => void) | null,
-      postMessage: () => { this.port.onmessage?.({ data: 'finished' }) }, close: () => {} }
-    constructor() { captures.push(this) }
+    port: Port = { onmessage: null, postMessage: () => { if (rest.length) this.port.onmessage?.({ data: new Float32Array(rest) }); this.port.onmessage?.({ data: 'finished' }) }, close() {} }
+    constructor() { ports.push(this.port) }
     connect() {}
     disconnect() {}
   })
-  try {
-    const onError = vi.fn()
-    for (const sample of [0.25, -0.5, 0.75]) {
-      const recording = await startBrowserRecording(onError)
-      captures.at(-1)!.port.onmessage!({ data: new Float32Array([sample]) })
-      const bytes = Uint8Array.from(atob(await recording.finish()), char => char.charCodeAt(0))
-      expect(new DataView(bytes.buffer).getInt16(44, true)).toBe(Math.round(sample * (sample < 0 ? 32768 : 32767)))
-    }
-    expect(stops).toHaveLength(3)
-    for (const stop of stops) expect(stop).toHaveBeenCalledOnce()
-    for (const close of closes) expect(close).toHaveBeenCalledOnce()
-    expect(onError).not.toHaveBeenCalled()
-  } finally { vi.unstubAllGlobals() }
 })
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
 
-it('streams ordered chunks without encoding a WAV and flushes acknowledged delivery before Stop', async () => {
-  const { vi } = await import('vitest')
-  const { startBrowserRecording } = await import('./browser-recording')
-  let port!: { onmessage: ((event: { data: Float32Array | string }) => void) | null; postMessage: () => void; close: () => void }
-  const stop = vi.fn(), close = vi.fn(async () => {}), encode = vi.fn()
-  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop }] }) } })
-  vi.stubGlobal('AudioContext', class {
-    sampleRate = 48000; close = close; createBuffer = encode
-    audioWorklet = { addModule: async () => {} }; resume = async () => {}
-    createAnalyser = () => ({ fftSize: 2048, getFloatTimeDomainData: () => {} })
-    createMediaStreamSource = () => ({ connect() {}, disconnect() {} })
-  })
-  vi.stubGlobal('AudioWorkletNode', class {
-    port = { onmessage: null as typeof port.onmessage, postMessage: () => { this.port.onmessage?.({ data: new Float32Array([.5]) }); this.port.onmessage?.({ data: 'finished' }) }, close() {} }
-    constructor() { port = this.port }
-    connect() {} disconnect() {}
-  })
-  try {
-    let acknowledge!: () => void
-    const first = new Promise<void>(resolve => { acknowledge = resolve })
-    const push = vi.fn().mockImplementationOnce(() => first).mockResolvedValue(undefined)
-    const recording = await startBrowserRecording(vi.fn(), push)
-    port.onmessage!({ data: new Float32Array([.25]) })
+const hears = (samples: number[]) => ports.at(-1)!.onmessage!({ data: new Float32Array(samples) })
+const sent = (push: ReturnType<typeof vi.fn>) => push.mock.calls.map(([samples, rate, sequence]) => [Array.from(samples as Float32Array), rate, sequence])
+
+it('sends on what is heard while it is heard, for one recording after the other, and lets go of each', async () => {
+  const onError = vi.fn()
+  for (const sample of [0.25, -0.5, 0.75]) {
+    const push = vi.fn().mockResolvedValue(undefined)
+    const recording = await startBrowserRecording(onError, push)
+    hears([sample])
     await Promise.resolve()
-    expect(push).toHaveBeenCalledWith([.25], 48000, 0)
-    const done = recording.finish()
-    expect(stop).not.toHaveBeenCalled()
-    acknowledge()
-    expect(await done).toBe('')
-    expect(push).toHaveBeenLastCalledWith([.5], 48000, 1)
-    expect(encode).not.toHaveBeenCalled()
-    expect(stop).toHaveBeenCalledOnce()
-    expect(close).toHaveBeenCalledOnce()
-  } finally { vi.unstubAllGlobals() }
+    expect(sent(push)).toEqual([[[sample], 48000, 0]])
+    await recording.finish()
+    expect(push).toHaveBeenCalledOnce()
+  }
+  expect(stops).toHaveLength(3)
+  for (const release of [...stops, ...closes]) expect(release).toHaveBeenCalledOnce()
+  expect(onError).not.toHaveBeenCalled()
 })
 
-it('sends ordered copies for the live spectrogram and still finishes the whole WAV', async () => {
-  const { vi } = await import('vitest')
-  const { startBrowserRecording } = await import('./browser-recording')
-  let port!: { onmessage: ((event: { data: Float32Array | string }) => void) | null; postMessage: () => void; close: () => void }
-  const stop = vi.fn()
-  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop }] }) } })
-  vi.stubGlobal('AudioContext', class {
-    sampleRate = 48000; close = vi.fn(async () => {})
-    audioWorklet = { addModule: async () => {} }; resume = async () => {}
-    createMediaStreamSource = () => ({ connect() {}, disconnect() {} })
-    createBuffer = (_channels: number, length: number, sampleRate: number) => {
-      const data = new Float32Array(length)
-      return { length, sampleRate, duration: length / sampleRate, numberOfChannels: 1, getChannelData: () => data }
-    }
-  })
-  vi.stubGlobal('AudioWorkletNode', class {
-    port = { onmessage: null as typeof port.onmessage, postMessage: () => { this.port.onmessage?.({ data: 'finished' }) }, close() {} }
-    constructor() { port = this.port }
-    connect() {} disconnect() {}
-  })
-  try {
-    const analyse = vi.fn().mockResolvedValue(undefined)
-    const recording = await startBrowserRecording(vi.fn(), undefined, null, analyse)
-    // Copies go one request at a time; each acknowledgement lets the next chunk through.
-    port.onmessage!({ data: new Float32Array([.25]) })
-    await new Promise(resolve => setTimeout(resolve, 0))
-    port.onmessage!({ data: new Float32Array([-.5]) })
-    await new Promise(resolve => setTimeout(resolve, 0))
-    const bytes = Uint8Array.from(atob(await recording.finish()), char => char.charCodeAt(0))
-    expect([44, 46].map(offset => new DataView(bytes.buffer).getInt16(offset, true))).toEqual([Math.round(.25 * 32767), -16384])
-    expect(analyse.mock.calls).toEqual([[[.25], 48000, 0], [[-.5], 48000, 1]])
-    expect(stop).toHaveBeenCalledOnce()
-  } finally { vi.unstubAllGlobals() }
+it('is finished once the last of it has been taken', async () => {
+  let acknowledge!: () => void
+  const push = vi.fn().mockImplementationOnce(() => new Promise<void>(resolve => { acknowledge = resolve })).mockResolvedValue(undefined)
+  const recording = await startBrowserRecording(vi.fn(), push)
+  hears([0.25])
+  rest = [0.5]
+  const done = recording.finish()
+  expect(stops[0]).not.toHaveBeenCalled()
+  acknowledge()
+  await done
+  expect(sent(push)).toEqual([[[0.25], 48000, 0], [[0.5], 48000, 1]])
+  expect(stops[0]).toHaveBeenCalledOnce()
+  expect(closes[0]).toHaveBeenCalledOnce()
+})
+
+it('loses nothing of a single recording while the core is busy, and tells at once what is heard', async () => {
+  vi.useFakeTimers()
+  let acknowledge!: () => void
+  const onError = vi.fn(), onHeard = vi.fn()
+  const push = vi.fn().mockImplementationOnce(() => new Promise<void>(resolve => { acknowledge = resolve })).mockResolvedValue(undefined)
+  const recording = await startBrowserRecording(onError, push, null, 120, onHeard)
+  const second = new Array<number>(48000).fill(0.5)
+  for (let nth = 0; nth < 10; nth++) hears(second)
+  expect(onHeard).toHaveBeenCalledTimes(10)
+  expect(push).toHaveBeenCalledOnce()
+  const done = recording.finish()
+  // Longer than the worklet has for its last word.
+  await vi.advanceTimersByTimeAsync(12_000)
+  expect(onError).not.toHaveBeenCalled()
+  acknowledge()
+  await done
+  expect(push.mock.calls.reduce((all, [samples]) => all + (samples as Float32Array).length, 0)).toBe(480_000)
+  expect(onError).not.toHaveBeenCalled()
+  expect(stops[0]).toHaveBeenCalledOnce()
+})
+
+it('has to keep up while it listens, and does not wait forever for a core that takes nothing', async () => {
+  vi.useFakeTimers()
+  const never = () => new Promise<void>(() => {})
+  const listening = vi.fn(), single = vi.fn()
+  await startBrowserRecording(listening, vi.fn(never))
+  for (let nth = 0; nth < 3; nth++) hears(new Array<number>(48000).fill(0.5))
+  expect(listening).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: expect.stringContaining('fell behind') }))
+  const recording = await startBrowserRecording(single, vi.fn(never), null, 120)
+  hears([0.5])
+  const done = expect(recording.finish()).rejects.toThrow('did not finish')
+  await vi.advanceTimersByTimeAsync(30_500)
+  await done
+  expect(single).toHaveBeenCalledOnce()
+})
+
+it('says so when the core does not take what was heard', async () => {
+  const onError = vi.fn(), refused = new Error('The core refused it')
+  const recording = await startBrowserRecording(onError, vi.fn().mockRejectedValue(refused))
+  hears([0.25])
+  await vi.waitFor(() => expect(onError).toHaveBeenCalledExactlyOnceWith(refused))
+  expect(stops[0]).toHaveBeenCalledOnce()
+  await expect(recording.finish()).rejects.toThrow('no longer active')
+})
+
+it('ends a single recording after its longest time, while listening goes on', async () => {
+  vi.useFakeTimers()
+  const single = vi.fn(), listening = vi.fn(), push = vi.fn().mockResolvedValue(undefined)
+  await startBrowserRecording(single, push, null, 120)
+  const second = await startBrowserRecording(listening, push)
+  await vi.advanceTimersByTimeAsync(120_000)
+  expect(single).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: expect.stringContaining('two minutes') }))
+  expect(stops[0]).toHaveBeenCalledOnce()
+  expect(listening).not.toHaveBeenCalled()
+  second.cancel()
 })
 
 it('records from the selected browser device and refuses to substitute another one', async () => {
-  const { vi } = await import('vitest')
-  const { startBrowserRecording } = await import('./browser-recording')
   const missing = Object.assign(new Error('no such device'), { name: 'OverconstrainedError' })
-  const getUserMedia = vi.fn().mockRejectedValue(missing)
+  const getUserMedia = vi.fn().mockRejectedValue(missing), push = vi.fn()
   vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } })
-  const context = vi.fn()
-  vi.stubGlobal('AudioContext', context)
-  try {
-    await expect(startBrowserRecording(vi.fn(), undefined, 'usb-mic')).rejects.toThrow('The selected microphone is not connected')
-    expect(getUserMedia).toHaveBeenCalledWith({ audio: { deviceId: { exact: 'usb-mic' } } })
-    await expect(startBrowserRecording(vi.fn())).rejects.toBe(missing)
-    expect(getUserMedia).toHaveBeenLastCalledWith({ audio: true })
-    expect(context).not.toHaveBeenCalled()
-  } finally { vi.unstubAllGlobals() }
+  await expect(startBrowserRecording(vi.fn(), push, 'usb-mic')).rejects.toThrow('The selected microphone is not connected')
+  expect(getUserMedia).toHaveBeenCalledWith({ audio: { deviceId: { exact: 'usb-mic' } } })
+  await expect(startBrowserRecording(vi.fn(), push)).rejects.toBe(missing)
+  expect(getUserMedia).toHaveBeenLastCalledWith({ audio: true })
+  expect(closes).toHaveLength(0)
 })

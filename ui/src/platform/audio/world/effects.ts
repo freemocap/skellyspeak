@@ -11,10 +11,16 @@ export type Effect =
   | { kind: 'tile' | 'turn' }
   /** On the stairs of how hard talks are: a stone put in place, a step up, and a step down. */
   | { kind: 'stone' | 'climb' | 'descend' }
+  /** A town is on SkellyNet: the wave that goes out from there. And its line has reached another one, the `nth` from 0 on. */
+  | { kind: 'wave' }
+  | { kind: 'line'; nth: number }
   /** Brambles growing over everything, for as long as they take. */
   | { kind: 'brambles'; seconds: number }
   /** One syllable of somebody's voice, at their pitch in Hz. */
   | { kind: 'syllable'; voice: number }
+
+/** Each line rings a step higher than the one before it, on a scale where everything goes together. */
+const STEPS = [64, 67, 69, 72, 74, 76, 79, 81] as const
 
 interface Puff { type: BiquadFilterType; tone: number; sharp: number; long: number; loud: number; to?: number; rise?: number }
 
@@ -97,6 +103,12 @@ export function createEffects(context: BaseAudioContext, out: AudioNode, instrum
       case 'stone': tone(196 * (0.95 + Math.random() * 0.1), now, 0.09, 0.2, 'triangle', 128); puff({ type: 'bandpass', tone: 1700, sharp: 2, long: 0.02, loud: 0.3 }, now); return
       case 'climb': for (const [index, pitch] of [60, 67, 72].entries()) plucked('marimba', pitch, now + index * 0.1, 0.12); return
       case 'descend': for (const [index, pitch] of [64, 57].entries()) plucked('marimba', pitch, now + index * 0.12, 0.09); return
+      // Two notes a fifth apart that swell as the wave spreads, and what is plucked over them stands in the same chord.
+      case 'wave':
+        for (const [low, loud] of [[130.8, 0.15], [196, 0.09]]) { tone(low, now, 1.5, loud); tone(low * 2, now + 0.12, 1.2, loud * 0.4) }
+        for (const [index, pitch] of [48, 55, 60].entries()) plucked('marimba', pitch, now + index * 0.09, 0.13)
+        return
+      case 'line': plucked('bell', STEPS[Math.min(effect.nth, STEPS.length - 1)], now, 0.13); plucked('marimba', STEPS[Math.min(effect.nth, STEPS.length - 1)] - 12, now, 0.08); return
       case 'open': plucked('marimba', 67, now, 0.13); plucked('marimba', 74, now + 0.06, 0.13); return
       case 'close': plucked('marimba', 71, now, 0.1); plucked('marimba', 64, now + 0.06, 0.1); return
       // A latch, hinges, and the door falling to.

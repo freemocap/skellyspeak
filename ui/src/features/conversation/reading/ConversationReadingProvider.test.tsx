@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react'
+import { memo } from 'react'
 import { expect, it, vi } from 'vitest'
 import type { Conversation, ConversationSnapshot } from '../../../generated/contracts'
 import { ConversationReadingProvider } from './ConversationReadingProvider'
@@ -7,6 +8,7 @@ import { ReadingHelp } from '../../../components/reading/ReadingHelp'
 import { ReadingScopeContext } from '../../../components/reading/ReadingContext'
 import { DetailDialog } from '../../../components/dialogs/DetailDialog'
 import { AnalysisContent, type AnalysedTurn } from './AnalysisContent'
+import { useSavedReading } from '../../../components/reading/SavedReadingProvider'
 import { TargetText } from '../../../components/reading/TargetText'
 import { ReplyHelp } from '../composer/ReplyHelp'
 
@@ -101,4 +103,23 @@ it('keeps saved glosses in their captured explanation scope after conversation p
   fireEvent.click(screen.getByRole('button',{name:'playa'}))
   expect(screen.getByText('beach')).toBeVisible()
   expect(read).not.toHaveBeenCalled()
+})
+
+it('is drawn again for a new meaning, and for nothing else that goes on in the talk', () => {
+  const drawn = vi.fn()
+  const Reader = memo(function Reader() { drawn(useSavedReading()('Hola', scope).map(part => part.gloss)); return null })
+  const reader = <Reader />
+  const gloss = { targetLanguageId: 'spanish', explanationLanguageId: 'english', segments: [{ start: 0, end: 4, kind: 'gloss', gloss: 'hello' }] }
+  const talk = (...messages: object[]) => ({ conversationId: 'chat', messages, coachMessages: [] }) as unknown as ConversationSnapshot
+  const at = (snapshot: ConversationSnapshot) => <ConversationReadingProvider snapshot={snapshot} conversation={conversation}>{reader}</ConversationReadingProvider>
+  const first = { id: 'a', text: 'Hola', wordGloss: gloss, readingScope: scope }
+  const view = render(at(talk(first)))
+  expect(drawn).toHaveBeenLastCalledWith(['hello'])
+  const before = drawn.mock.calls.length
+  // The next message, its translation and its state arrive one after the other, and the first is read anew each time.
+  view.rerender(at(talk(structuredClone(first), { id: 'b', text: 'Bien', wordGloss: null })))
+  view.rerender(at(talk(structuredClone(first), { id: 'b', text: 'Bien', wordGloss: null, translation: 'Fine' })))
+  expect(drawn).toHaveBeenCalledTimes(before)
+  view.rerender(at(talk(structuredClone(first), { id: 'b', text: 'Bien', readingScope: scope, wordGloss: { ...gloss, segments: [{ start: 0, end: 4, kind: 'gloss', gloss: 'fine' }] } })))
+  expect(drawn).toHaveBeenCalledTimes(before + 1)
 })

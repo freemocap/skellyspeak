@@ -103,6 +103,8 @@ failure can lose the seconds since the log was last brought in.
 What it costs is in the log: `workspace_opened`, `turn_timing` for each message (also `get_turn_timings`), and
 `resources` at the start, every five minutes while something changes, and in the background. `get_storage_report`
 shares out every byte of the file; a table without a category fails a test.
+`application/housekeeping.rs` brings the log into the file, notes `resources` and packs old records, each by itself: one
+that goes wrong is in the log under its name and rests for five minutes, and the others go on.
 
 `application/learning_reads.rs` applies the same workspace version and exact
 navigation exception to skill evidence, language totals and scoped effort
@@ -127,8 +129,8 @@ not another readiness model or permission to bypass dispatch/adoption validation
 | [src/partners/](src/partners/) | Persona definitions, prompts, generation request projection, and reactions |
 | [src/drill/](src/drill/) | Manual phrases, attempts/comparisons, sessions/visits, reference cache and recording retention; recording and AI execution stay shared |
 | [src/learning/](src/learning/) | Coaching, learner evidence/state, progression, rewards and reward settings |
-| [src/world/](src/world/) | Villages, villagers and their conversations, the coin ledger and building; pays for understood turns already on record. `hearing/` lays out what a message to a villager can do as questions for a decision model and settles what follows from its answers; `deeds.rs` lets it come true with the reply |
-| [src/speech/](src/speech/) | Capture, recording commands, transcription receipts, audio inspection, fluency timing and one-time audio delivery |
+| [src/world/](src/world/) | Villages, villagers and their conversations, the coin ledger and building; pays for understood turns already on record. `hearing/` lays out what a message to a villager can do as questions for a decision model and settles what follows from its answers; `deeds.rs` lets it come true with the reply. `conversation_sparks.rs` says what somebody opens a visit with, `details.rs` which of the people of a town tells what first, and `last_said.rs` which message asks nothing |
+| [src/speech/](src/speech/) | Capture, recording commands, transcription receipts, audio inspection, fluency timing and the delivery of voices |
 | [src/ai/](src/ai/) | Access, credentials, routing, admission, refusals, shared generation lifecycle and receipts, hosted connections and provider transports. `decisions.rs` puts questions with named answers to a decision model; `transport/servers.rs` remembers for a while what a server says it can do |
 | [src/storage/](src/storage/) | Workspace ownership, database initialization and schemas, reset and workspace-copy export |
 | [src/language/](src/language/) | Language lookup, Unicode/emoji handling, existing linguistics code and its fixtures |
@@ -584,6 +586,20 @@ before asynchronous work. Duplicate submission of its ID cannot create another
 product attempt. A removed owner cannot receive a late result, while submitted
 provider work still settles its shared receipt. Continuous listening keeps its
 existing accepted-take queue and captured-visit publication behavior.
+
+A recording that the page makes comes in while somebody speaks (`mic_push`), so that nothing large is sent once they
+have stopped. `mic_transcribe` answers with the words only (`UnderstoodTake`); the sound and what can be seen in it stay
+in memory (`recording/last_take.rs`) until something else is said, for `inspect_last_take`.
+
+### From an answer to its voice
+
+`watch_conversation` returns a whole talk once and after that only what has changed since the version the page names
+(`application/conversation_reads/changes.rs`). An answer does not wait for that: as soon as it is a message, the event
+`talk-answered` tells its text and the operation of its voice (`application/speech_reads.rs`). `read_speech_audio` waits
+for the next sound rather than being asked again and again, and reads a voice that is still coming in without the lock
+on the workspace. With each piece it says how fast the sound came in here, and how fast the last voices did, which is
+what the page decides by when it begins. The log line `turn_timing` of a message has all of these moments, with the size
+of what carried them.
 
 `transcription_attempts` remains the product receipt, marked as a shared-execution
 consumer from reservation. It never independently implies a paid dispatch. Usage

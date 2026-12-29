@@ -122,6 +122,9 @@ pub(super) struct Playing<'a> {
     heard: usize,
     /// Which of the things that they would like to know comes first, so that it is another one at every visit.
     curious: usize,
+    /// They have asked something with their last message, and ask nothing with the next one. That goes for what a line is
+    /// for. The few words for somebody who knows almost nothing of the language stay as they were written.
+    pub asked: bool,
 }
 
 /// Whether the brambles never had whoever tells this.
@@ -367,6 +370,7 @@ impl<'a> Telling<'a> {
             curious: self.here.seed as usize % 1_000
                 + self.villager.bytes().map(usize::from).sum::<usize>()
                 + self.before(besides).count() * QUESTIONS_A_VISIT,
+            asked: false,
         }
     }
 
@@ -617,8 +621,12 @@ impl<'a> Playing<'a> {
             Step::Story(beat) => self.line(beat),
             Step::Question(beat) => Line::from(beat),
             Step::Closing(line, then) => Line {
-                say: format!("{} {} {}", line.say, self.config.stories().onward, then.say),
                 short: format!("{} {}", line.short, then.short),
+                say: if self.asked {
+                    line.say
+                } else {
+                    format!("{} {} {}", line.say, self.config.stories().onward, then.say)
+                },
             },
             Step::Friend(line, None) => line,
             Step::Friend(line, Some(friend)) => Line {
@@ -695,6 +703,21 @@ impl<'a> Playing<'a> {
             answers,
             self.asked_for_wares(said) && cue != Cue::Carry(None),
         )
+    }
+
+    /// Whether these phrases fit what was said last where the talk goes wherever the learner takes it, which is everywhere
+    /// but at the first level. What a villager says then is their own, and “small” is no answer to whether somebody would
+    /// like to walk. Only what the game is about is still said as it is `written`: a first line, whatever there is to
+    /// decide, to buy or to hand over, and whether the learner goes to see somebody.
+    pub fn keeps_to_story(&self, said: &[Message], far: Ends, written: bool) -> bool {
+        let Some((last, before)) = said.split_last() else {
+            return written || self.is_mechanical_opening(said);
+        };
+        match self.next(before, last.turn, last.goes_on(), far, None).0 {
+            Cue::Say(_) => self.is_rescue_celebration_turn(before, far),
+            Cue::Again => self.keeps_to_story(before, far, written),
+            _ => true,
+        }
     }
 
     /// What the learner has decided at this visit, whether the village shows it already or not.

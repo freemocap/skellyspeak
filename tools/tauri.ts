@@ -9,6 +9,7 @@ import { signedDevArgs } from './macos-dev-runner.ts'
 import { signingIdentity } from './macos-signing.ts'
 import { installLinuxDevDesktop } from './linux-desktop.ts'
 import { ensureLinuxDependencies, needsLinuxSetup } from './linux-dependencies.ts'
+import { phoneBuild } from './phone-build.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const require = createRequire(new URL('../ui/package.json', import.meta.url))
@@ -44,6 +45,7 @@ if (process.platform === 'darwin' && args[0] === 'ios' && ['build', 'dev'].inclu
 const child = spawn(process.execPath, [require.resolve('@tauri-apps/cli/tauri.js'), ...args], {
   cwd: resolve(root, 'native'),
   stdio: 'inherit',
+  env: phoneBuild(args, process.env),
 })
 child.on('error', error => { throw error })
 child.on('exit', (code, signal) => {

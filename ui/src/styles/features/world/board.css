@@ -255,13 +255,20 @@
 }
 
 /* ── HN / Old-Reddit controls strip (Sort, Scope, Unread) ───────────────── */
+/* One thin row at every width and in every language. What has no room is a swipe away. */
 .board-controls {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-4);
   padding: var(--space-3) 0;
   border-bottom: var(--border-width) solid var(--world-paper-worn);
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+
+.board-controls > * {
+  flex: none;
 }
 
 .board-seg {
@@ -448,6 +455,11 @@
   background: var(--world-paper-lit);
   overflow: hidden;
   cursor: pointer;
+}
+
+/* The face is as large as the frame at whole screen pixels, and may stand out by less than one of its own. */
+.board-avatar > .portrait {
+  align-self: center;
 }
 
 .board-avatar[data-size='md'] {
@@ -1000,7 +1012,7 @@
   border-color: var(--world-ink);
 }
 
-/* ── Visual SkellyNet topology map & branching upgrade tree ─────────────── */
+/* ── The network on a map, and what can be made of it (offers: skellynet.css) ── */
 .skellynet-board {
   display: grid;
   gap: var(--space-5);
@@ -1101,11 +1113,34 @@
   stroke-dasharray: 5 5;
 }
 
+/* How far it will be with the next rank. */
+.skellynet-reach-ring.is-next {
+  stroke-opacity: 0.42;
+  stroke-dasharray: 2 6;
+}
+
+/* The way to a town that is too far: as far as the links reach, and the part that is missing. */
+.skellynet-gap-way {
+  stroke: var(--world-gold-lit);
+  stroke-opacity: 0.3;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 6;
+}
+
+.skellynet-gap-way[data-mine] {
+  stroke-opacity: 0.75;
+}
+
 .skellynet-gap-line {
   stroke: var(--world-gold-lit);
-  stroke-opacity: 0.85;
-  stroke-width: 1.6;
+  stroke-opacity: 0.45;
+  stroke-width: 2;
   stroke-dasharray: 4 5;
+}
+
+.skellynet-gap-line[data-mine] {
+  stroke-opacity: 1;
+  stroke-width: 3;
 }
 
 .skellynet-gap-label {
@@ -1184,6 +1219,10 @@
 
 .skellynet-node:focus-visible {
   outline: none;
+}
+
+.skellynet-node-room {
+  fill: transparent;
 }
 
 .skellynet-node:focus-visible .skellynet-node-ring {
@@ -1270,6 +1309,10 @@
   background: repeating-linear-gradient(90deg, var(--world-gold) 0 4px, transparent 4px 7px);
 }
 
+.skellynet-swatch.is-bridge {
+  background: var(--success-line);
+}
+
 .skellynet-swatch.is-border {
   background: repeating-linear-gradient(90deg, var(--practice-line) 0 4px, transparent 4px 7px);
 }
@@ -1307,38 +1350,20 @@
   color: var(--world-gold-ink);
 }
 
-.skellynet-hub-tab > small {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.85;
-}
-
-.skellynet-mini-pips {
-  display: inline-flex;
-  gap: var(--space-1);
-}
-
-.skellynet-mini-pips > i {
-  width: 5px;
-  height: 5px;
-  background: var(--world-paper-worn);
-  box-shadow: 0 0 0 var(--space-hairline) var(--world-edge);
-}
-
-.skellynet-mini-pips > i[data-on] {
-  background: var(--world-gold-worn);
-}
-
-.skellynet-hub-tab[aria-selected='true'] .skellynet-mini-pips > i[data-on] {
-  background: var(--world-gold-ink);
-}
-
 .skellynet-tree {
   display: grid;
-  gap: var(--space-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.skellynet-branch:first-child,
+.skellynet-branch.is-wide {
+  grid-column: 1 / -1;
 }
 
 .skellynet-branch {
   display: grid;
+  align-content: start;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
   border: var(--border-width) solid var(--world-wood-worn);
@@ -1348,15 +1373,6 @@
 .skellynet-branch-bar {
   justify-content: space-between;
   gap: var(--space-3);
-}
-
-.skellynet-branch-stats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  font-size: var(--type-meta);
-  color: var(--world-ink-soft);
 }
 
 .skellynet-hub-name {
@@ -1372,204 +1388,17 @@
   font-size: var(--type-meta);
 }
 
-/* Horizontal connected skill-tree track */
-.skellynet-track {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 0;
-}
-
-.skellynet-step {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.skellynet-conduit {
-  position: relative;
-  flex: 0 0 22px;
-  height: 4px;
-  background: var(--world-paper-worn);
-  border-block: var(--border-width) solid var(--world-wood-worn);
-}
-
-.skellynet-conduit::after {
-  content: '';
-  position: absolute;
-  inset-inline-end: calc(-1 * var(--space-1));
-  top: 50%;
-  width: var(--space-3);
-  height: var(--space-5);
-  transform: translateY(-50%);
-  background: var(--world-wood-worn);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-
-[dir='rtl'] .skellynet-conduit::after {
-  clip-path: polygon(100% 0, 0 50%, 100% 100%);
-}
-
-.skellynet-conduit[data-lit='full'] {
-  background: var(--world-gold);
-  border-color: var(--world-edge);
-}
-
-.skellynet-conduit[data-lit='full']::after {
-  background: var(--world-edge);
-}
-
-.skellynet-conduit[data-lit='next'] {
-  background: repeating-linear-gradient(90deg, var(--world-gold) 0 4px, var(--world-paper-worn) 4px 8px);
-  border-color: var(--world-gold-worn);
-}
-
-.skellynet-conduit[data-lit='next']::after {
-  background: var(--world-gold-worn);
-}
-
-.skellynet-skill-node {
-  flex: 1 1 0;
-  min-width: 0;
-  display: grid;
-  align-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border: var(--border-width-strong) solid var(--world-wood-worn);
-  background: var(--world-paper);
-}
-
-.skellynet-skill-node[data-state='unlocked'] {
-  border-color: var(--world-edge);
-  background: color-mix(in srgb, var(--world-gold) 24%, var(--world-paper));
-}
-
-.skellynet-skill-node[data-state='ready'] {
-  border-color: var(--world-gold-worn);
-  background: var(--world-paper-lit);
-  box-shadow: inset 0 0 0 var(--world-pixel-fine) var(--world-gold);
-}
-
-.skellynet-skill-node[data-state='locked'] {
-  opacity: 0.68;
-  background: var(--world-paper-worn);
-}
-
-.skellynet-skill-top {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.skellynet-skill-badge {
-  color: var(--world-ink-soft);
-  font-size: var(--type-meta);
-  font-weight: var(--weight-semibold);
-}
-
-.skellynet-skill-name {
-  color: var(--world-ink);
-  font-size: var(--type-ui);
-  line-height: var(--leading-tight);
-}
-
-.skellynet-skill-foot {
-  display: flex;
-  align-items: center;
-}
-
-.skellynet-skill-status {
-  padding: 0 var(--space-2);
-  border: var(--border-width) solid var(--world-edge);
-  background: var(--world-gold);
-  color: var(--world-gold-ink);
-  font-size: var(--type-meta);
-  font-weight: var(--weight-bold);
-}
-
-.skellynet-skill-locked {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--world-ink-soft);
-  font-size: var(--type-meta);
-  font-weight: var(--weight-semibold);
-}
-
-.skellynet-skill-btn {
-  width: 100%;
-  min-height: var(--control-height-sm);
-  padding: 0 var(--space-3);
-  gap: var(--space-2);
-  font-size: var(--type-meta);
-}
-
-.skellynet-crossings {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.skellynet-cable-grid,
 .skellynet-bridge-list {
   display: grid;
   gap: var(--space-3);
 }
 
-.skellynet-cable-card,
 .skellynet-bridge-node {
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border: var(--border-width) solid var(--world-wood-worn);
   background: var(--world-paper);
-}
-
-.skellynet-cable-card[data-eligible] {
-  border-color: var(--success-ink);
-  background: color-mix(in srgb, var(--success-tint) 38%, var(--world-paper));
-}
-
-.skellynet-cable-route {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--type-ui);
-}
-
-.skellynet-cable-span {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-width: 4ch;
-  border-bottom: var(--border-width-strong) dashed var(--success-ink);
-}
-
-.skellynet-cable-span > i {
-  padding: 0 var(--space-2);
-  margin-bottom: -0.55em;
-  background: var(--world-paper);
-  color: var(--world-ink-soft);
-  font-size: var(--type-meta);
-  font-style: normal;
-  font-variant-numeric: tabular-nums;
-}
-
-.skellynet-cable-card[data-eligible] .skellynet-cable-span > i {
-  background: color-mix(in srgb, var(--success-tint) 38%, var(--world-paper));
-}
-
-.skellynet-cable-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.skellynet-cable-foot .skellynet-skill-btn {
-  width: auto;
-  margin-inline-start: auto;
 }
 
 .skellynet-bridge-meta {
@@ -1658,41 +1487,6 @@
   .board-feed {
     margin-inline: calc(-1 * var(--space-2));
   }
-
-  .skellynet-crossings {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .skellynet-track {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .skellynet-step {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .skellynet-conduit {
-    flex: 0 0 14px;
-    width: 4px;
-    height: 14px;
-    align-self: center;
-    border-block: 0;
-    border-inline: var(--border-width) solid var(--world-wood-worn);
-  }
-
-  .skellynet-conduit::after {
-    inset-inline-end: auto;
-    left: 50%;
-    top: auto;
-    bottom: calc(-1 * var(--space-1));
-    width: var(--space-5);
-    height: var(--space-3);
-    transform: translateX(-50%);
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
-  }
 }
 
 @media (max-width: 600px) {
@@ -1718,13 +1512,12 @@
     width: 2.3rem;
   }
 
-  .board-avatar[data-size='md'] {
-    width: 2.2rem;
-    height: 2.2rem;
-  }
-
   .board-dossier {
     width: min(15.5rem, calc(100vw - 2 * var(--space-6)));
+  }
+
+  .skellynet-tree {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1748,7 +1541,10 @@
   .board-filter,
   .board-more-item,
   .board-submit,
-  .board-row-btn {
+  .board-row-btn,
+  .board-seg-btn,
+  .board-translate-btn,
+  .board-unread-btn {
     min-height: var(--touch-target);
   }
 

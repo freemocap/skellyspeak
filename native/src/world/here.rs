@@ -1,4 +1,5 @@
 //! How things stand in a village at one moment, as far as what its people say depends on it.
+use super::details;
 use super::facts;
 use super::guests::{self, Guest};
 use super::overland::{self, PlaceFlavor};
@@ -39,6 +40,10 @@ pub(super) struct Here {
     /// Where its people belong, in order, and what those of them have talked about who were talked with.
     pub homes: Vec<String>,
     pub told: Vec<(String, String)>,
+    /// Which of the villagers those are, by their number.
+    pub people: Vec<usize>,
+    /// So many places the learner had come to before this one, counted from a number of their own.
+    pub round: usize,
     /// True when this village belongs to a handcrafted `world-regions.yaml` region.
     pub authored_region: bool,
     /// For `kind == "flag"`, maps `slot_id -> wild_traveler_id` from `villages.flavor_json`.
@@ -64,6 +69,8 @@ impl Here {
             longitude,
             hour,
             month,
+            learner,
+            before,
         ): (
             String,
             String,
@@ -75,10 +82,14 @@ impl Here {
             f64,
             f64,
             u32,
+            String,
+            u32,
         ) = db.query_row(
             "SELECT language_id,variety_id,region_id,seed,kind,flavor_json,globe_lat,globe_lon,
                     CAST(strftime('%H','now') AS REAL)+CAST(strftime('%M','now') AS REAL)/60.0,
-                    CAST(strftime('%m','now') AS INTEGER)
+                    CAST(strftime('%m','now') AS INTEGER),learner_id,
+                    (SELECT COUNT(*) FROM villages other
+                     WHERE other.learner_id=villages.learner_id AND other.rowid<villages.rowid)
              FROM villages WHERE id=?1",
             [village],
             |r| {
@@ -93,6 +104,8 @@ impl Here {
                     r.get(7)?,
                     r.get(8)?,
                     r.get(9)?,
+                    r.get(10)?,
+                    r.get(11)?,
                 ))
             },
         )?;
@@ -139,12 +152,14 @@ impl Here {
         if sent.is_some() {
             tags.push("told");
         }
-        let homes = db
+        let live = db
             .prepare(
-                "SELECT slot_id FROM village_npcs WHERE village_id=?1 AND role<>?2 ORDER BY slot_id,id",
+                "SELECT slot_id,template_npc_id FROM village_npcs WHERE village_id=?1 AND role<>?2
+                 ORDER BY slot_id,id",
             )?
-            .query_map([village, guests::GUEST], |r| r.get(0))?
-            .collect::<rusqlite::Result<Vec<String>>>()?;
+            .query_map([village, guests::GUEST], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<Vec<(String, String)>>>()?;
+        let people = live.iter().map(|(_, id)| details::number(config, id));
         let told = db
             .prepare(
                 "SELECT n.slot_id,vv.scene_id FROM village_visits vv
@@ -190,7 +205,9 @@ impl Here {
             icon,
             tags,
             sent,
-            homes,
+            people: people.collect(),
+            homes: live.into_iter().map(|(home, _)| home).collect(),
+            round: overland::place_seed(&learner) as usize % 1_000 + before as usize,
             told,
             authored_region,
             wild_slots,

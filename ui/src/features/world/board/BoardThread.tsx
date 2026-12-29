@@ -424,7 +424,7 @@ export function BoardThread({
     ? isHere
       ? tr('Here')
       : threadNode.hops !== null
-        ? tr('{hops} hops', { hops: threadNode.hops })
+        ? tr('{count} towns away', { count: threadNode.hops })
         : tr('Unlinked')
     : null
   const score = thread.score ?? 1

@@ -1,4 +1,5 @@
 use super::*;
+use std::{collections::BTreeSet, sync::OnceLock};
 
 /// Workspace format, including persisted JSON; every bump requires a migration.
 /// Bump when required stored fields or their meaning change, not only for SQL DDL.
@@ -50,14 +51,34 @@ pub(crate) fn validate_database(connection: &Connection) -> Result<()> {
     Ok(())
 }
 
-/// Check current DDL, including revision constraints, before startup writes.
-pub(crate) fn validate_current_schema(connection: &Connection) -> Result<()> {
+/// A workspace of the newest format with nothing in it.
+fn reference() -> Result<Connection> {
     let reference = Connection::open_in_memory()?;
     for schema in [include_str!("../schemas/schema.sql"), GENERATION_SCHEMA] {
         reference.execute_batch(schema)?;
     }
     create_extensions(&reference)?;
-    validate_objects(connection, &reference, false)
+    Ok(reference)
+}
+
+/// Check current DDL, including revision constraints, before startup writes.
+pub(crate) fn validate_current_schema(connection: &Connection) -> Result<()> {
+    validate_objects(connection, &reference()?, false)
+}
+
+/// Whether this is what a table of the newest format is called. Those names are ours, and tell nothing about anybody.
+pub(crate) fn is_table(name: &str) -> bool {
+    static TABLES: OnceLock<BTreeSet<String>> = OnceLock::new();
+    let read = || -> Result<BTreeSet<String>> {
+        let reference = reference()?;
+        let mut tables = reference.prepare("SELECT name FROM sqlite_master WHERE type='table'")?;
+        let names = tables.query_map([], |r| r.get(0))?;
+        Ok(names.collect::<rusqlite::Result<_>>()?)
+    };
+    // If they cannot be looked up, none is known, and what somebody asks about stays hidden.
+    TABLES
+        .get_or_init(|| read().unwrap_or_default())
+        .contains(name)
 }
 
 pub(super) fn create_extensions(connection: &Connection) -> Result<()> {

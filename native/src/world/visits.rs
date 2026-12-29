@@ -5,15 +5,15 @@
 //! visit is about and where it is held is written down as it begins, and what was heard in every
 //! message. How far it got is read from the turns on record.
 use super::deeds::{self, DeedKind};
+use super::details::{Teller, word_for_word};
 use super::facts::{self, Speaker};
 use super::guests::GUEST;
 use super::hearing::{Circumstances, Turn, record};
 use super::here::Here;
+use super::last_said::{asked, ending, last_words};
 use super::repeats;
-use super::said::without_name;
 use super::scenes::{Ends, Message, Playing, Telling};
 use super::thorns::Place;
-use crate::ai::transport::provider::PromptMessage;
 use crate::configuration::Registry;
 use crate::conversations::visit_prompt::{Cue, Direction, Next, Purpose, Visit};
 use crate::model::{Conversation, Difficulty, Result};
@@ -22,8 +22,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 /// The role of whoever runs the welcome center.
 pub(super) const GUIDE: &str = "guide";
 
-/// What a villager still has in mind of the last visit.
-const REMEMBERED_MESSAGES: u32 = 6;
+/// As much of each message as a villager still has in mind of the last visit.
 const REMEMBERED_LENGTH: usize = 200;
 /// As much of a message as it takes to tell what the next one means.
 const HEARD_LENGTH: usize = 600;
@@ -226,50 +225,6 @@ pub(super) fn had(visits: &[Recorded], besides: Option<&str>) -> u32 {
     u32::try_from(had).unwrap_or(u32::MAX)
 }
 
-fn clipped(text: &str, length: usize) -> String {
-    if text.chars().count() <= length {
-        return text.to_owned();
-    }
-    let mut kept: String = text.chars().take(length - 1).collect();
-    kept.push('…');
-    kept
-}
-
-/// The last things said in a conversation, oldest first, so much of each, without what was said in the
-/// turn that is being `replaced`.
-fn ending(
-    db: &Connection,
-    conversation: &str,
-    replaced: Option<&str>,
-    length: usize,
-) -> Result<Vec<PromptMessage>> {
-    let mut said = db
-        .prepare(
-            "SELECT m.role,m.text FROM messages m
-             WHERE m.conversation_id=?1 AND (?3 IS NULL OR m.turn_id<>?3)
-               AND NOT EXISTS(SELECT 1 FROM turns child WHERE child.replaces_turn_id=m.turn_id)
-               AND EXISTS(SELECT 1 FROM turn_execution_owners o WHERE o.turn_id=m.turn_id
-                            AND o.channel IN ('persona_reply','persona_opening'))
-             ORDER BY m.sequence DESC LIMIT ?2",
-        )?
-        .query_map(params![conversation, REMEMBERED_MESSAGES, replaced], |r| {
-            Ok(PromptMessage {
-                role: r.get(0)?,
-                content: clipped(&r.get::<_, String>(1)?, length),
-            })
-        })?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    said.reverse();
-    Ok(said)
-}
-
-/// What somebody has said last, for a learner who has not understood it. A small model that has its own name in front
-/// of it answers with that, whatever it is asked, so it is left out.
-fn last_words(earlier: &[PromptMessage], name: &str) -> Option<String> {
-    let last = earlier.last().filter(|last| last.role == "assistant")?;
-    Some(without_name(&last.content, name))
-}
-
 /// What a villager says first in this conversation where that is written already, with the scene
 /// it belongs to.
 pub(crate) fn first_line(
@@ -396,11 +351,13 @@ pub(crate) fn for_turn(
     let here = Here::look(db, config, &villager.village)?;
     let visits = recorded(db, config, &here, contact, villager.who())?;
     let telling = Telling::new(config, &here, &villager.id, &villager.home, &visits)?;
-    let playing = telling.during(conversation)?;
+    let mut playing = telling.during(conversation)?;
     let said = match text {
         None => vec![],
         Some(_) => said(db, conversation, replaced)?,
     };
+    // Nobody asks twice in a row. Whoever speaks first asks.
+    playing.asked = text.is_some() && asked(db, config, &here, conversation, replaced, &said)?;
     let chosen = playing.chosen(&said);
     let named = |cue: &Cue, answers: &[String]| {
         let said = cue.line().map_or("", |line| &line.short);
@@ -430,7 +387,8 @@ pub(crate) fn for_turn(
             let learner = super::store::learner_id(db)?;
             // Whoever is freed first knows somebody elsewhere.
             let friend = if playing.rescues() {
-                super::overland::friend_elsewhere(db, config, &learner, &villager.village)?
+                let village = &villager.village;
+                super::overland::friend_elsewhere(db, config, &learner, village, playing.asked)?
             } else {
                 None
             };
@@ -495,6 +453,7 @@ pub(crate) fn for_turn(
         .iter()
         .find(|visit| visit.replies > 0 && visit.conversation != conversation);
     let earlier_visits = had(&visits, Some(conversation));
+    let teller = Teller::new(config, &here.people, &villager.id, earlier_visits);
     let facts = facts::known(
         db,
         config,
@@ -506,6 +465,7 @@ pub(crate) fn for_turn(
             contact,
             inside: playing.inside,
             chosen,
+            teller: (!word_for_word(db, conversation)?).then_some(teller),
         },
     )?;
     let village_name: String = db
@@ -526,11 +486,11 @@ pub(crate) fn for_turn(
     let organic = super::conversation_sparks::build(
         &here,
         &village_name,
-        &villager.id,
         occupation(config, &villager.id),
         stuck,
-        earlier_visits,
+        teller,
         &facts,
+        playing.asked,
         mechanical_opening,
         mechanical_reply,
     );

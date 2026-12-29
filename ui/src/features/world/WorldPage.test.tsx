@@ -4,19 +4,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bundledLanguages } from '../../../tests/fixtures/languages'
 import { answerNative, type NativeStandIn } from '../../../tests/fixtures/native'
 import { pass, until } from '../../../tests/fixtures/pace'
+import { hubAt } from '../../../tests/fixtures/skellynet-sample'
 import { createWorldStandIn, worldCatalog, type StandInOptions, type WorldStandIn } from '../../../tests/fixtures/world'
 import { I18nProvider } from '../../components/localization/i18n'
 import { GH, GW } from '../../domain/world/globe-grid'
-import type { EffortProgress } from '../../generated/contracts'
+import type { EffortProgress, SkellyNetSnapshot } from '../../generated/contracts'
 import { loadLanguages } from '../../platform/ipc/tauri'
 import { EffortProgressContext } from '../../state/learning/EffortProgressContext'
 import { useSettingsStore } from '../../state/settings/settings'
+import { useBoardStore } from '../../state/world/board'
 import { useWorldStore } from '../../state/world/world'
 import type { Settings } from '../../types'
 import type { OverlandEngine } from './overland/engine'
 import WorldPage from './WorldPage'
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
+vi.mock('./town/land-worker', () => import('../../../tests/mocks/bare-land'))
 // Whole villages are drawn and walked through, which takes a slow machine a while.
 vi.setConfig({ testTimeout: 30_000 })
 
@@ -356,5 +359,67 @@ describe('talking to somebody', () => {
     press('Talk', screen.getByRole('dialog', { name }))
     await until(() => expect(onTalk).toHaveBeenCalledTimes(2))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
+describe('a town that is looked up in the list of SkellyNet', () => {
+  /** Opens the list, and has it show a town on the map. */
+  const lookUp = async (name: RegExp) => {
+    act(() => useBoardStore.getState().show('network'))
+    const list = await until(() => screen.getByRole('dialog', { name: 'SkellyNet' }))
+    fireEvent.click(await until(() => within(list).getByRole('tab', { name })))
+    press('Show on map', list)
+    expect(screen.queryByRole('dialog', { name: 'SkellyNet' })).not.toBeInTheDocument()
+  }
+
+  it('is shown on the map that is open already, and only once', async () => {
+    await open({ villages: ['city-merida', 'oaxaca-valley'], coins: 500 })
+    press('World map', await until(() => { const scene = village('Oaxaca Valley'); people(scene); return scene }))
+    await until(() => expect(capturedEngine).not.toBeNull())
+    const theirs = capturedEngine!
+    await lookUp(/^Mérida/)
+    expect(await until(() => screen.getByRole('region', { name: 'Mérida' }))).toBeInTheDocument()
+    expect(capturedEngine).toBe(theirs)
+    // They look at another place, and something about the world changes. Nobody takes them back.
+    await selectOnOverland('oaxaca-valley')
+    const visit = vi.spyOn(theirs, 'visit')
+    await act(async () => { await useBoardStore.getState().upgradeNode(useWorldStore.getState().snapshot!.villages[0].id) })
+    await pass(1)
+    expect(visit).not.toHaveBeenCalled()
+    expect(screen.getByRole('region', { name: 'Oaxaca Valley' })).toBeInTheDocument()
+  })
+
+  it('is where the way up out of a village leads', async () => {
+    await open({ villages: ['city-merida', 'oaxaca-valley'] })
+    await until(() => people(village('Oaxaca Valley')))
+    await lookUp(/^Mérida/)
+    expect(await until(() => screen.getByRole('region', { name: 'Mérida' }))).toBeInTheDocument()
+    expect(map()).toBeInTheDocument()
+  })
+})
+
+describe('SkellyNet', () => {
+  it('says once when a town has joined, as soon as somebody is back on the map', async () => {
+    await open({ villages: ['oaxaca-valley'] })
+    const scene = await until(() => { const scene = village('Oaxaca Valley'); people(scene); return scene })
+    await until(() => expect(native.asked('get_skellynet_snapshot')).toHaveLength(1))
+    // Meanwhile the square of another town is cleared.
+    const { answer } = stand
+    stand.answer = (command, args) => {
+      const given = answer(command, args) as SkellyNetSnapshot
+      return command === 'get_skellynet_snapshot' ? { ...given, nodes: [...given.nodes, hubAt('fresh', -98, { lat: 19, placeId: 'city-puebla', name: 'Puebla' })] } : given
+    }
+    press('World map', scene)
+    const news = await until(() => within(map()).getByRole('button', { name: /^Puebla is on SkellyNet/ }))
+    // What was there from the start is no news.
+    expect(screen.queryByText('Oaxaca Valley is on SkellyNet')).not.toBeInTheDocument()
+    fireEvent.click(news)
+    expect(screen.queryByText('Puebla is on SkellyNet')).not.toBeInTheDocument()
+
+    press('Back to Oaxaca Valley')
+    press('World map', await until(() => { const scene = village('Oaxaca Valley'); people(scene); return scene }))
+    await until(map)
+    await pass(1)
+    expect(screen.queryByText('Puebla is on SkellyNet')).not.toBeInTheDocument()
   })
 })

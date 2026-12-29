@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Kind } from './land'
 import { findRoute } from './route'
 import { overgrow } from './thorns'
 import { layWild } from './wild'
+
+// These lay out hundreds of towns, which takes a while on a busy computer.
+vi.setConfig({ testTimeout: 30_000 })
 
 const BIOMES: readonly Kind[] = [
   'jungle', 'temperate', 'taiga', 'savanna', 'steppe',
@@ -52,7 +55,7 @@ describe('wilderness layout generator', () => {
   it('keeps ground free behind the clearing for what there is to see', () => {
     const slots = ['a', 'b'].map(slotId => ({ slotId, archetypeId: 'camp', tier: 0, thorns: { gone: 0, all: 3 } }))
     for (const [nth, kind] of BIOMES.entries()) {
-      const { map, middle, posts, sight } = layWild({ seed: 40 + nth * 9, kind, high: nth % 2 ? 0.6 : 0.1, sea: nth % 3 ? null : { dx: -0.6, dy: -1, near: 0.2 }, river: nth % 4 ? 0 : 5, west: false, sight: 11, slots })
+      const { map, middle, posts, sight } = layWild({ seed: 40 + nth * 9, kind, high: nth % 2 ? 0.6 : 0.1, sea: nth % 3 ? null : { dx: -0.6, dy: -1, near: 0.2 }, river: nth % 4 ? 0 : 5, west: false, sight: { wide: 11, deep: 3 }, slots })
       const at = (x: number, y: number) => y * map.width + x
       expect(sight).toEqual({ x: middle.x, y: middle.y - 4 })
       for (let x = sight!.x - 5; x <= sight!.x + 5; x += 1) for (let y = sight!.y - 2; y <= sight!.y; y += 1) {

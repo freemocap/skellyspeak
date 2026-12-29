@@ -85,6 +85,13 @@
 @media (min-width: 600px) { .scene-panel.sheet:has(.rules, .save-slots) { width: min(520px, 100% - 2 * var(--space-12)); } }
 
 /* ── From one place to the next ─────────────────────────────────────────── */
+/* The last picture of the scene that has gone, over the next one until that is there. */
+.world-curtain { position: absolute; inset: 0; z-index: var(--z-dropdown); width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.world-curtain[hidden] { display: none; }
+/* The name of a village, over the way down to it. */
+.passage-over { position: absolute; inset: 0; z-index: var(--z-dropdown); overflow: clip; pointer-events: none; animation: passage-named var(--dur-passage) var(--ease-out) both; }
+.passage-over > .passage-name { inset-block-end: 40%; opacity: 1; text-shadow: 0 0 var(--space-6) var(--world-space), 0 var(--space-hairline) var(--space-2) var(--world-space); }
+@keyframes passage-named { 0% { opacity: 0; } 18%, 72% { opacity: 1; } 100% { opacity: 0; } }
 .passage { position: absolute; inset: 0; z-index: var(--z-dropdown); overflow: clip; background: var(--world-space); }
 .passage[data-state='open'] { visibility: hidden; }
 .passage-name { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-2); margin: 0; padding: var(--space-12); color: var(--world-on-scene); text-align: center; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }

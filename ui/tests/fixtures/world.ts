@@ -15,9 +15,11 @@ import type {
 } from '../../src/generated/contracts'
 import { DIFFICULTY_LEVELS } from '../../src/generated/contracts'
 import { askingPrice } from '../../src/domain/world/economy'
+import { kmTo } from '../../src/domain/world/land'
 import { phrasesFor } from '../../src/domain/world/phrasebook'
 import { heardAt } from '../../src/domain/world/tongues'
 import { createPaceStandIn, type PaceStandIn, type Showed } from './pacing'
+import { createNetStandIn, heldKm } from './skellynet'
 
 /// Test and preview fixtures only. The catalog is the bundled content itself. The
 /// stand-in under it keeps one learner's villages in memory and follows the prices
@@ -128,7 +130,7 @@ interface Held { conversationId: string; scene: Scene; inside: boolean; replies:
 /** What stands open in the villages a learner already has, unless they are to be `asleep`. In one that
  * is founded only the welcome center does. */
 const OPEN = ['welcome', 'plaza', 'shop', 'home']
-export interface StandInOptions { regionId?: string; coins?: number; tiers?: Record<string, number>; cleared?: Record<string, number>; wishes?: Record<string, string>; villages?: string[]; asleep?: boolean; /** Where they stand in everything already: how much they follow, and how much they can say. */ stands?: readonly [number, number] }
+export interface StandInOptions { regionId?: string; coins?: number; tiers?: Record<string, number>; cleared?: Record<string, number>; wishes?: Record<string, string>; /** Regions, or any place of the map. One with its language, `city-belmopan:english`, has a translator to the others. */ villages?: string[]; asleep?: boolean; /** Where they stand in everything already: how much they follow, and how much they can say. */ stands?: readonly [number, number] }
 
 export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
   const buildOverland = (villages: VillageView[]): OverlandSnapshot => {
@@ -141,7 +143,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
       const wp = writtenPlaces.find(p => p.id === v.regionId)
       const free = v.awake
       const heart = idx === 0
-      const reachKm = free ? (v.kind === 'village' ? 180 : 135) : heart ? 75 : 0
+      const reachKm = free ? heldKm(v.kind === 'sight', net.rankOf(v.id)) : heart ? 75 : 0
       places.push({
         id: v.regionId,
         name: v.name,
@@ -202,6 +204,17 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     }
   }
 
+  /** How many thousand people live there or right beside it; see `match_city_people_k`. */
+  const peopleAt = (id: string, at: { lat: number; lon: number }): number | null => {
+    const near = (km: number, places: WorldPlace[]) => places.filter(place => place.people && kmTo(place, at) <= km).sort((one, other) => kmTo(one, at) - kmTo(other, at)).at(0)?.people ?? null
+    return worldCatalog.places.find(place => place.id === id)?.people || near(45, worldCatalog.places.filter(({ kind }) => kind === 'city')) || near(25, worldCatalog.places)
+  }
+  const brought = (options.villages ?? []).flatMap(town => town.split(':')[1] ?? [])
+  const net = createNetStandIn({
+    towns: () => state.villages.map(({ id: villageId, regionId: placeId, name, globeLat: lat, globeLon: lon, languageId, varietyId, kind, awake }) => ({ villageId, placeId, name, lat, lon, languageId, varietyId, peopleK: peopleAt(placeId, { lat, lon }), sight: kind === 'sight', online: awake })),
+    places: () => worldCatalog.places,
+    bridged: () => new Set(state.villages.flatMap(({ languageId }) => brought.filter(language => language !== languageId).map(language => [language, languageId].sort().join('|')))),
+  })
   let state: WorldSnapshot = {
     sessionId: 'fixture-session', coinBalance: options.coins ?? policy.onboarding.starting_coins,
     activeVillageId: null, villages: [], inventory: [], recentLedger: [], recentDeeds: [],
@@ -380,7 +393,11 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     change(villageId, current => ({ ...current, npcs }))
   }
 
-  function found(regionId: string, asleep = options.asleep ?? false): WorldSnapshot {
+  function found(town: string, asleep = options.asleep ?? false): WorldSnapshot {
+    const [regionId, languageId = null] = town.split(':')
+    if (worldCatalog.places.some(place => place.id === regionId) && !worldCatalog.regions.regions.some(entry => entry.id === regionId)) {
+      return enterPlace({ placeId: regionId, languageId, varietyId: null, templateId: null, name: null, land: null, coastal: null, high: null, seaDx: null, seaDy: null, seaNear: null, river: null }, asleep).snapshot
+    }
     const region = worldCatalog.regions.regions.find(entry => entry.id === regionId) ?? refuse('Unknown region.')
     const template = content.templates.find(entry => entry.id === region.default_template) ?? refuse('Unknown layout.')
     const speaks = { languageId: region.default_language, varietyId: region.default_variety }
@@ -409,7 +426,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     return state
   }
 
-  function enterPlace(input: EnterPlaceInput): EnterPlaceResult {
+  function enterPlace(input: EnterPlaceInput, asleep = true): EnterPlaceResult {
     const existing = state.villages.find(v => v.regionId === input.placeId)
     if (existing) {
       state = { ...state, activeVillageId: existing.id }
@@ -456,7 +473,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
       buildings: template.layout_slots.map(slot => ({
         slotId: slot.slot_id,
         archetypeId: slot.archetype_id,
-        tier: options.tiers?.[slot.archetype_id] ?? Number(slot.archetype_id === 'welcome'),
+        tier: options.tiers?.[slot.archetype_id] ?? Number(slot.archetype_id === 'welcome' || (!asleep && OPEN.includes(slot.archetype_id))),
         cleared: 0,
         thorns: content.location_archetypes.find(entry => entry.id === slot.archetype_id)!.thorns,
         customName: null,
@@ -518,6 +535,35 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     if (visit !== going) pace.begin(village, visit.conversationId)
     change(villageId, current => ({ ...current, npcs: current.npcs.map(entry => entry.id === npcId ? { ...entry, contactId: `contact-${npcId}` } : entry) }))
     return { snapshot: state, conversationId: visit.conversationId, contactId: `contact-${npcId}`, npcId, languageId: village.languageId, varietyId: village.varietyId, inside, started: !restart && going !== null }
+  }
+  const board = () => ({
+    sessionId: 'fixture-session',
+    unlocked: state.villages.some(v => v.buildings.some(b => b.archetypeId === 'plaza' && b.tier >= 1)),
+    tier: 1,
+    coins: state.coinBalance,
+    paidRefreshesRemaining: 3,
+    paidRefreshCost: 15,
+    learnerPostsRemaining: 3,
+    wavePending: false,
+    threads: [],
+    translators: brought.slice(0, 1).map(langA => {
+      const { id: villageId, name: villageName, languageId: langB, npcs } = state.villages.find(village => village.languageId !== langA) ?? state.villages[0]
+      return { id: 'translator-1', npcId: npcs[0].id, npcName: npcs[0].displayName, villageId, villageName, langA, langB, tier: 1, upgradeCost: 90, feePerTranslation: 3, translationsDone: 4, pausedReason: null }
+    }),
+    hireable: [],
+    clues: [],
+    bridges: [],
+    languages: state.villages.map(v => ({ languageId: v.languageId, varietyId: v.varietyId, recordingConversationId: null })),
+    network: net.snapshot(state.activeVillageId),
+  })
+  /** Something for the network that costs coins, and the board after it. */
+  const improve = (what: string, make: (pay: (price: number) => void) => void) => {
+    make(price => {
+      if (state.coinBalance < price) refuse(`Not enough coins: need ${price}, currently have ${state.coinBalance}.`)
+      record(state.villages[0].id, -price, 'building_upgrade', 'upgrade', fresh(what), { kind: what })
+    })
+    state = { ...state, overland: buildOverland(state.villages) }
+    return board()
   }
   /** The visit somebody is on, which begins in front of their place if nobody has said where. */
   const visitWith = (npcId: string): { village: VillageView; npc: VillageNpcView; visit: Held } => {
@@ -604,59 +650,11 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         case 'open_npc_conversation': return talk(villageId, npcId, inside, difficulty, restart)
         case 'get_pace': return pace.report(args as { languageId: string; varietyId: string })
         case 'get_atlas_snapshot': return { sessionId: 'fixture-session', discoveries: [], leads: [] }
-        case 'get_skellynet_snapshot': return {
-          heartbeatLevel: 1,
-          heartbeatUpgradeCost: 90,
-          activeVillageId: state.activeVillageId,
-          componentCount: state.villages.length > 0 ? 1 : 0,
-          nodes: state.villages.map(v => ({
-            villageId: v.id,
-            placeId: v.regionId,
-            name: v.name,
-            lat: v.globeLat,
-            lon: v.globeLon,
-            languageId: v.languageId,
-            varietyId: v.varietyId,
-            peopleK: null,
-            rank: 1,
-            upgradeCost: 60,
-            feederCount: 0,
-            synergyPct: 0,
-            radiusKm: 90,
-            maxLinkKm: 240,
-            clusterId: 'cluster-1',
-            hops: 0,
-          })),
-          edges: [],
-          clusters: state.villages.length > 0 ? [{ id: 'cluster-1', label: state.villages[0].name, villageIds: state.villages.map(v => v.id), languages: [...new Set(state.villages.map(v => v.languageId))], hasBorder: false }] : [],
-          cableOffers: [],
-        }
-        case 'get_board_snapshot': return {
-          sessionId: 'fixture-session',
-          unlocked: state.villages.some(v => v.buildings.some(b => b.archetypeId === 'plaza' && b.tier >= 1)),
-          tier: 1,
-          coins: state.coinBalance,
-          paidRefreshesRemaining: 3,
-          paidRefreshCost: 15,
-          learnerPostsRemaining: 3,
-          wavePending: false,
-          threads: [],
-          translators: [],
-          hireable: [],
-          clues: [],
-          bridges: [],
-          languages: state.villages.map(v => ({ languageId: v.languageId, varietyId: v.varietyId, recordingConversationId: null })),
-          network: {
-            heartbeatLevel: 1,
-            heartbeatUpgradeCost: 90,
-            activeVillageId: state.activeVillageId,
-            componentCount: 0,
-            nodes: [],
-            edges: [],
-            clusters: [],
-            cableOffers: [],
-          },
-        }
+        case 'get_skellynet_snapshot': return net.snapshot(state.activeVillageId)
+        case 'get_board_snapshot': return board()
+        case 'upgrade_skellynet_node': return improve('hubRank', pay => net.raise((input as { villageId: string }).villageId, pay))
+        case 'lay_skellynet_cable': return improve('cable', pay => net.lay((input as { villageA: string }).villageA, (input as { villageB: string }).villageB, pay))
+        case 'upgrade_skellynet_heartbeat': return improve('heartbeat', pay => net.beat(pay))
         case 'steer_pace': {
           const spoken = input as SteerPaceInput
           pace.steer(spoken); practise(spoken.languageId, 0)

@@ -5,7 +5,7 @@ import { ActiveSurfaceContext } from '../../components/dialogs/useOverlayLayer'
 import { SkillEvidenceContext, useSkillEvidence } from '../../state/learning/useSkillEvidence'
 import { useNavigationStore } from '../../state/navigation/navigation'
 import { useSettingsStore } from '../../state/settings/settings'
-import { useWorldStore } from '../../state/world/world'
+import { deedsIn, useWorldStore } from '../../state/world/world'
 import type { TakeLine } from '../../domain/conversation/answer-ways'
 import { openOverlay } from '../../domain/input/back'
 import { QUIET, talkIn, type TalkMoment } from '../../domain/world/talk'
@@ -76,6 +76,8 @@ export function SurfaceHost() {
     const host = visit && snapshot?.villages.find(village => village.id === visit.villageId)?.npcs.find(npc => npc.id === visit.npcId)
     return host ? talkIn(host, visit.inside).firstLine : null
   })
+  // After a goodbye the last answer is still said, though its window has closed: the learner is standing right there.
+  const parted = useWorldStore(({ snapshot }) => snapshot !== null && partner.conversationId !== null && deedsIn(snapshot, partner.conversationId).at(0)?.kind === 'goodbye')
   const [ready, setReady] = useState<string | null>(null)
   const [moment, setMoment] = useState<TalkMoment>(QUIET)
   const stage = useRef<HTMLDivElement>(null)
@@ -116,12 +118,14 @@ export function SurfaceHost() {
     page === 'guided' && !drilling && !historyOpen && overlay === null,
   )
 
+  const guide = useCallback<RunGuideAction>(async action => {
+    if (!guideAction.current) throw new Error('The conversation is not ready.')
+    await guideAction.current(action)
+    openConversation(action.kind === 'coach' ? 'panel' : 'chat')
+  }, [openConversation])
+
   return (
-    <GuideActionContext value={async action => {
-      if (!guideAction.current) throw new Error('The conversation is not ready.')
-      await guideAction.current(action)
-      openConversation(action.kind === 'coach' ? 'panel' : 'chat')
-    }}><div ref={stage} className="content" {...swipe}>
+    <GuideActionContext value={guide}><div ref={stage} className="content" {...swipe}>
       {skillsOpened && <div className={`page-holder destination-page ${page === 'skills' ? '' : 'hidden'}`} aria-hidden={page !== 'skills'}>
         <ActiveSurfaceContext value={page === 'skills'}><PageBoundary><Suspense fallback={<p role="status">{tr("Loading progress…")}</p>}><SkillsPage onPractice={async (language, variety, skillId) => {
           if (!skillStart.current) throw new Error('The conversation is not ready to start.')
@@ -159,7 +163,7 @@ export function SurfaceHost() {
           {windowed && movable && <WindowGrips grab={grab} nudge={nudge} />}
           <PageBoundary>
             <VisitStrip contactId={partner.contactId} replies={partner.replies} active={conversing} onWrite={write} />
-            <ActiveSurfaceContext value={conversing || visiting}><SkillEvidenceContext value={evidence}><TalkStage replies={partner.replies} said={moment.mine?.turn ?? null}><ConversationPage active={conversing || visiting} mobileSurface={mobileSurface}
+            <ActiveSurfaceContext value={conversing || visiting}><SkillEvidenceContext value={evidence}><TalkStage replies={partner.replies} said={moment.mine?.turn ?? null}><ConversationPage active={conversing || visiting} nearby={inWorld && parted} mobileSurface={mobileSurface}
               layout={windowed ? roomy ? 'visit-roomy' : 'visit' : 'page'}
               head={tools => <TalkHead replies={partner.replies} moment={moment} tools={tools} whole={!movable} expanded={expanded} onExpand={toggle} onLeave={endVisit} />}
               overture={overture}

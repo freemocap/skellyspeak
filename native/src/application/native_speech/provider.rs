@@ -47,22 +47,14 @@ pub(super) async fn provide(
             "UPDATE workspace_graph_consumers SET stream_id=?2 WHERE run_id=?1",
             rusqlite::params![live.upgrade().ok_or_else(internal)?.id(), stream],
         )?;
-        state
-            .speech_streams
-            .lock()
-            .map_err(|_| internal())?
-            .begin(&stream);
+        let voice = state.voice(stream, &request.source.id, &request.settings.target)?;
         let observed = Mutex::new(None);
         let emit = |pcm: &[u8],
                     alignment: Option<&crate::speech::alignment::SpeechAlignment>,
                     outcome: &audio::SpeechOutcome|
          -> Result<()> {
             authorize()?;
-            state
-                .speech_streams
-                .lock()
-                .map_err(|_| internal())?
-                .append(&stream, pcm, alignment)?;
+            voice.append(pcm, alignment)?;
             let response = super::super::graph_speech::evidence(
                 outcome,
                 &request.settings.target.model,
@@ -126,6 +118,7 @@ pub(super) async fn provide(
             ))
             .map_err(error)?;
         let wav = completed.audio?;
+        voice.complete();
         let receipt = graph_audio::reference(context.identity(), &wav)?;
         if completed
             .alignment

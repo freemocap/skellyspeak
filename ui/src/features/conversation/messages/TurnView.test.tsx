@@ -633,7 +633,9 @@ it('inspects the learner message only when that message owns the recording, clos
   }
   const view = render(<TurnView {...props()} onBubbleTap={bubble} />)
   expect(document.querySelector('.msg.me')!.querySelector('[aria-label^="Inspect recording"]')).toBeNull()
-  view.rerender(<TurnView {...props()} onBubbleTap={bubble} recording={{ result, rate: 1, volume: 1, enabled: true, onExpand: expand }} />)
+  const look = vi.fn(() => Promise.resolve())
+  const spoken = (seen: TranscriptionInspectionResult | null) => <TurnView {...props()} onBubbleTap={bubble} recording={{ take: { recordingId: 'recording', seen, look }, rate: 1, volume: 1, enabled: true, onExpand: expand }} />
+  view.rerender(spoken(null))
   const button = screen.getByRole('button', { name: 'Inspect recording' })
   const learner = document.querySelector('.msg.me') as HTMLElement
   expect(button.closest('.msg.me')).toBe(learner)
@@ -641,8 +643,14 @@ it('inspects the learner message only when that message owns the recording, clos
   expect(screen.queryByRole('region', { name: 'Recording inspection' })).toBeNull()
   // One Play on the spoken message, and it plays the recording the inspector draws.
   expect(within(learner).getAllByRole('button', { name: 'Play' })).toHaveLength(1)
+  expect(look).not.toHaveBeenCalled()
   fireEvent.click(button)
   expect(button).toHaveAttribute('aria-pressed', 'true')
+  // Its sound and the picture of it are asked for now, and not before.
+  expect(look).toHaveBeenCalledOnce()
+  expect(within(learner).getByText('Loading…')).toBeVisible()
+  view.rerender(spoken(result))
+  expect(within(learner).queryByText('Loading…')).toBeNull()
   const inspector = screen.getByRole('region', { name: 'Recording inspection' })
   expect(inspector.closest('.msg.me')).toBe(learner)
   expect(within(inspector).queryByRole('button', { name: 'Play' })).toBeNull()

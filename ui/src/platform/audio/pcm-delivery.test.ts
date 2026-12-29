@@ -52,6 +52,21 @@ it('fails explicitly on sustained backlog and never sends queued audio after can
   expect(push).toHaveBeenCalledOnce()
 })
 
+it('keeps a recording until the core takes it, however late that is', async () => {
+  let acknowledge!: () => void
+  const push = vi.fn(async (samples: Float32Array, rate: number, sequence: number) => { void rate; void samples; if (sequence === 0) await new Promise<void>(resolve => { acknowledge = resolve }) })
+  const fail = vi.fn()
+  const delivery = new PcmDelivery(8000, push, fail, 120)
+  for (let second = 0; second < 100; second++) delivery.enqueue(new Float32Array(8000).fill(second / 100))
+  expect(push).toHaveBeenCalledOnce()
+  acknowledge()
+  await delivery.finish()
+  expect(fail).not.toHaveBeenCalled()
+  const taken = push.mock.calls.flatMap(([samples]) => Array.from(samples))
+  expect(taken).toHaveLength(800_000)
+  expect([taken[0], taken[799_999]]).toEqual([0, expect.closeTo(0.99, 5)])
+})
+
 it('retains a rejected native delivery and does not report a successful flush', async () => {
   const error = new Error('Native capture rejected the batch')
   const fail = vi.fn()

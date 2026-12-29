@@ -15,6 +15,7 @@ import { useSettingsStore } from '../../../state/settings/settings'
 import { useWorldStore } from '../../../state/world/world'
 import { TUNES } from '../sound/tunes'
 import { Beginning } from './Beginning'
+import { ASKS, STORY } from './story'
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 vi.setConfig({ testTimeout: 30_000 })
@@ -34,7 +35,7 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear() })
 
-const HELLO = 'Hello! We are Skelly. All of Skelly. And you, little one, are a tiny piece of Us.'
+const HELLO = STORY[0].says
 async function open(preferences: Partial<Preferences> = { onboarding: 'not_started', onboardingRequired: true, myLanguages: [] }, again = false) {
   const workspace = createWorkspaceStandIn({ preferences })
   answerNative((command, args) => {
@@ -84,8 +85,21 @@ it('lets the learner choose the languages they would like, and begins with the f
   await open()
   await press('Begin')
   expect(told()).toBe(HELLO)
-  while (screen.queryByRole('button', { name: 'Continue' })) await press('Continue')
-  expect(told()).toMatch(/^Which languages\?/)
+  // Step through every story beat, checking the instructional visual samples along the way.
+  await press('Continue')
+  expect(told()).toContain('Babel brambles')
+  await press('Continue')
+  expect(document.querySelector('.intro-sample-talk')).toBeInTheDocument()
+  await press('Continue')
+  expect(document.querySelector('.intro-sample-network')).toBeInTheDocument()
+  // Stepping back returns to the previous beat and sample cleanly.
+  await press('Back')
+  expect(document.querySelector('.intro-sample-talk')).toBeInTheDocument()
+  await press('Continue')
+  await press('Continue')
+  expect(document.querySelector('.intro-sample-board')).toBeInTheDocument()
+  await press('Continue')
+  expect(told()).toBe(ASKS)
   // Nobody is sent anywhere without having said where to.
   expect(screen.getByRole('button', { name: 'Jump down' })).toBeDisabled()
   const choice = (name: RegExp) => screen.getByRole('button', { name })

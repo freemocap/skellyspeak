@@ -1,6 +1,7 @@
 import { memo } from 'react'
-import type { CoachControl, TranscriptionInspectionResult } from '../../../generated/contracts'
+import type { CoachControl } from '../../../generated/contracts'
 import type { useMessageSpeech } from '../speech/useMessageSpeech'
+import type { SpokenTake } from '../speech/useSpokenTake'
 import { ConversationErrorScope } from '../reading/ConversationErrorScope'
 import type { PendingMessage } from '../session/usePendingMessage'
 import { TurnView, type TurnShape } from './TurnView'
@@ -53,7 +54,7 @@ export interface ConversationTurnProps {
   active: boolean
   rate: number
   volume: number
-  recording: TranscriptionInspectionResult | null
+  recording: SpokenTake | null
   act: TurnActions
 }
 
@@ -88,7 +89,7 @@ export const ConversationTurn = memo(function ConversationTurn({ turn, conversat
       retained, time, playing, preparing, enabled: active && !quiet, rate, volume,
       seek: seconds => act.seek(messageId, seconds), stop: act.stop, toggle: () => act.play(messageId),
     } : undefined}
-    recording={recording ? { result: recording, rate, volume, enabled: !quiet, onExpand: act.expandRecording } : undefined}
+    recording={recording ? { take: recording, rate, volume, enabled: !quiet, onExpand: act.expandRecording } : undefined}
     rtl={rtl}
     onBubbleTap={act.tap}
     onAddContext={turnId && !turn.replacedBy ? note => act.addContext(turnId, note) : undefined}

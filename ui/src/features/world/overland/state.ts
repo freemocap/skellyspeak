@@ -69,6 +69,16 @@ export interface OverlandRing {
   flare: number
 }
 
+/** The same place after something about the world has changed. */
+export type Renewed = (spot: OverlandSpot) => OverlandSpot | null
+
+/** What somebody knows about places, for when the world they are in is another one. */
+export function keepFor<What>(known: Map<OverlandSpot, What>, now: Renewed): void {
+  const all = [...known]
+  known.clear()
+  for (const [spot, what] of all) { const same = now(spot); if (same) known.set(same, what) }
+}
+
 /** Every place there is can be seen and gone into. The brambles have it, or they have let go of it. */
 export type SpotVisibility = 'free' | 'caught'
 

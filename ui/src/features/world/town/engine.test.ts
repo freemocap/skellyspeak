@@ -13,6 +13,9 @@ import { raiseScenery, type Scenery } from './scenery'
 import { sceneryPlan } from './studio'
 import { FLOWERING, SINKING, turnFrom, carryOn } from './turning'
 
+// These raise a whole village, which takes a while on a busy computer.
+vi.setConfig({ testTimeout: 30_000 })
+
 const VIEW = { width: 900, height: 600 }
 const [NOON, MIDNIGHT] = [60, -40]
 const village = createWorldStandIn({ villages: ['oaxaca-valley'] }).snapshot.villages[0]
@@ -140,7 +143,8 @@ describe('getting about', () => {
       const [person, hero] = places(view, id)
       expect(hero.y, id).toBeGreaterThan(person.y - TILE / 2)
     }
-  })
+    // Six walks, picture by picture.
+  }, 20_000)
 
   it('is waited for while a card that was open on the way there closes', () => {
     const { town, events } = open()

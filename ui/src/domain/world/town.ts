@@ -1,4 +1,5 @@
 import { leftOf, placeGrand, type Grand, type Stood } from './grand'
+import { rearranged, shapeLand, stepsDown, type Room } from './lay-of-land'
 import { hash2, noise2 } from './noise'
 import { findRoute, type Tile } from './route'
 
@@ -21,6 +22,8 @@ export const TOWN_SETTINGS = [
 
 export type TownSetting = (typeof TOWN_SETTINGS)[number]
 export type Ground = 'grass' | 'path' | 'plaza' | 'soil' | 'lot' | 'sand' | 'water' | 'dock' | 'cliff' | 'stairs'
+  /** Fields, which there are only around a village. */
+  | 'wheat' | 'greens' | 'furrows'
 
 export const INDEXICAL_PROP_KINDS = [
   'kiln_pottery',
@@ -105,6 +108,8 @@ export interface TownPlan {
   grand?: readonly Grand[]
   /** Grounded outdoor props bound to dossier facts, placed near their slot affinities. */
   indexicalProps?: readonly IndexicalPropSpec[]
+  /** One of eight ways to lay out the same village: the other way round, and with other people in each house. */
+  variant?: number
 }
 
 const { width: W, height: H } = TOWN_SIZE
@@ -112,75 +117,39 @@ const cell = (x: number, y: number) => y * W + x
 const within = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H
 
 /** On any map, however large: a village, or a room in it. */
-const on = (map: TownMap, x: number, y: number) => x >= 0 && y >= 0 && x < map.width && y < map.height
-export const groundAt = (map: TownMap, x: number, y: number): Ground => on(map, x, y) ? map.ground[y * map.width + x] : 'grass'
+const on = (map: Pick<TownMap, 'width' | 'height'>, x: number, y: number) => x >= 0 && y >= 0 && x < map.width && y < map.height
+export const groundAt = (map: Pick<TownMap, 'width' | 'height' | 'ground'>, x: number, y: number): Ground => on(map, x, y) ? map.ground[y * map.width + x] : 'grass'
 export const canStand = (map: TownMap, x: number, y: number): boolean => on(map, x, y) && map.blocked[y * map.width + x] === 0
 
 /** How much room each kind of place needs: half its width, and its depth behind the front. */
-const ROOM: Record<string, { half: number; depth: number }> = { plaza: { half: 0, depth: 0 }, garden: { half: 5, depth: 5 } }
-const HOUSE = { half: 4, depth: 3 }
+const ROOM: Record<string, Room> = { plaza: { half: 0, depth: 0 }, garden: { half: 5, depth: 5 } }
+const HOUSE: Room = { half: 4, depth: 3 }
+const roomOf = (archetypeId: string): Room => ROOM[archetypeId] ?? HOUSE
 
-/** The row where a hillside drops, for every column, without one-tile chips in it. */
-function brow(seed: number, base = 10, span = 2, ySample = 9): number[] {
-  const rows = Array.from({ length: W }, (_, x) => base + Math.round((noise2(x / 7, ySample, seed) - 0.5) * span))
-  return rows.map((row, x) => x > 0 && x < W - 1 && rows[x - 1] === rows[x + 1] ? rows[x - 1] : row)
+export function layTown(plan: TownPlan): TownMap {
+  const laid = lay({ ...plan, slots: rearranged(plan.slots, plan.variant ?? 0) })
+  return (plan.variant ?? 0) & 1 ? mirrored(laid) : laid
 }
 
-function shapeLand(ground: Ground[], setting: TownSetting, seed: number): void {
-  const slope = brow(seed)
-  const northPass = setting === 'mountain-pass' ? brow(seed, 9, 1.6, 9) : slope
-  const southPass = setting === 'mountain-pass' ? brow(seed + 3, H - 5, 1.2, 19) : slope
-  for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
-    const drift = noise2(x / 6, 3, seed)
-    if (setting === 'harbor') {
-      const shore = H - 5.6 + (drift - 0.5) * 2
-      if (y >= shore) ground[cell(x, y)] = 'water'
-      else if (y >= shore - 2.2) ground[cell(x, y)] = 'sand'
-    } else if (setting === 'crossroads') {
-      // A stream down the east side.
-      const middle = W - 2.6 + Math.sin(y / 4.4 + seed % 7) * 1.1
-      if (Math.abs(x - middle) < 1.35) ground[cell(x, y)] = 'water'
-    } else if (setting === 'hillside') {
-      const edge = slope[x]
-      if (y === edge || y === edge + 1) ground[cell(x, y)] = 'cliff'
-      // A brook runs along the foot of the slope and off the southern edge.
-      const middle = 2.8 + Math.sin(y / 4.2) * 0.9
-      if (y > edge + 1 && Math.abs(x - middle) < 1.1) ground[cell(x, y)] = 'water'
-      if (y <= 1) ground[cell(x, y)] = 'cliff'
-    } else if (setting === 'river-crossing') {
-      // A winding 3-tile river bisecting west and east banks.
-      const middle = 14.5 + Math.sin(y / 4.5 + (seed % 7)) * 0.9
-      if (Math.abs(x - middle) < 1.55) ground[cell(x, y)] = 'water'
-    } else if (setting === 'plaza-cathedral') {
-      // Broad level ground framing the rectilinear cathedral square and northern sightline.
-      ground[cell(x, y)] = 'grass'
-    } else if (setting === 'desert-oasis') {
-      const oasis = ((x - 20) / 13.5) ** 2 + ((y - 14.5) / 9.5) ** 2 + (noise2(x / 6, y / 6, seed + 13) - 0.5) * 0.25
-      const spring = ((x - 20) / 2.6) ** 2 + ((y - 11) / 1.45) ** 2
-      if (spring <= 1) ground[cell(x, y)] = 'water'
-      else if (oasis <= 1) ground[cell(x, y)] = 'grass'
-      else ground[cell(x, y)] = 'sand'
-    } else if (setting === 'mountain-pass') {
-      const northEdge = northPass[x]
-      const southEdge = southPass[x]
-      if (y <= 1 || y === northEdge || y === northEdge + 1 || y === southEdge || y === southEdge + 1) ground[cell(x, y)] = 'cliff'
-    } else if (setting === 'island-ferry') {
-      const southShore = H - 4.4 + (drift - 0.5) * 1.6
-      const westShore = 2.4 + (noise2(3, y / 5, seed + 7) - 0.5) * 1.2
-      const eastShore = W - 3.0 + (noise2(7, y / 5, seed + 11) - 0.5) * 1.2
-      if (y >= southShore || x < westShore || x >= eastShore) ground[cell(x, y)] = 'water'
-      else if (y >= southShore - 2.0 || x < westShore + 1.8 || x >= eastShore - 1.8) ground[cell(x, y)] = 'sand'
-    }
+/** The same village the other way round. */
+function mirrored(map: TownMap): TownMap {
+  const across = <T extends Tile>(tile: T): T => ({ ...tile, x: W - 1 - tile.x }), over = <T extends { x: number }>(at: T): T => ({ ...at, x: W * TILE - at.x })
+  const rows = <T,>(cells: ArrayLike<T>) => (_: unknown, index: number) => cells[index - (index % W) * 2 + W - 1]
+  const { grand, indexicalProps } = map
+  return {
+    ...map, ground: map.ground.map(rows(map.ground)), blocked: map.blocked.map(rows(map.blocked)), plaza: across(map.plaza), arrival: across(map.arrival),
+    plots: map.plots.map(plot => ({ ...plot, x: 1 - plot.x, door: across(plot.door), stop: across(plot.stop), foot: over(plot.foot) })), props: map.props.map(over),
+    ...grand ? { grand: { ...grand, x: W - (grand.wide % 2) - grand.x } } : {},
+    ...indexicalProps ? { indexicalProps: indexicalProps.map(prop => ({ ...over(prop), tile: across(prop.tile) })) } : {},
   }
 }
 
-export function layTown(plan: TownPlan): TownMap {
+function lay(plan: TownPlan): TownMap {
   const { setting, seed } = plan
   const ground: Ground[] = Array.from({ length: W * H }, () => 'grass' as Ground)
   const reserved = new Uint8Array(W * H)
   const blocked = new Uint8Array(W * H)
   const props: Placed[] = []
-  shapeLand(ground, setting, seed)
 
   const plots: Plot[] = plan.slots.map(slot => {
     const x = Math.round(slot.x * W)
@@ -191,9 +160,7 @@ export function layTown(plan: TownPlan): TownMap {
   if (!square) throw new Error('Every village needs a plaza.')
   const plaza = square.door
 
-  // Stone steps where the slope meets the way up from the square.
-  if (setting === 'hillside') for (let y = 2; y < H; y += 1) for (const x of [plaza.x + 3, plaza.x + 4])
-    if (ground[cell(x, y)] === 'cliff') ground[cell(x, y)] = 'stairs'
+  shapeLand({ width: W, height: H, ground }, setting, seed, plots, roomOf)
 
   if (setting === 'plaza-cathedral') {
     for (let y = plaza.y - 3; y <= plaza.y + 3; y += 1) for (let x = plaza.x - 6; x <= plaza.x + 6; x += 1)
@@ -207,67 +174,12 @@ export function layTown(plan: TownPlan): TownMap {
 
   for (const plot of plots) {
     if (plot === square) continue
-    const room = ROOM[plot.archetypeId] ?? HOUSE
+    const room = roomOf(plot.archetypeId)
     for (let y = plot.door.y - room.depth; y < plot.door.y; y += 1) for (let x = plot.door.x - room.half; x <= plot.door.x + room.half; x += 1) {
       if (!within(x, y)) continue
       reserved[cell(x, y)] = 1
-      if (ground[cell(x, y)] === 'water' || (setting === 'mountain-pass' && ground[cell(x, y)] === 'cliff')) ground[cell(x, y)] = 'grass'
+      if (ground[cell(x, y)] === 'water' || ground[cell(x, y)] === 'cliff') ground[cell(x, y)] = 'grass'
       if (plot.tier < 1 && y >= plot.door.y - 2) ground[cell(x, y)] = 'lot'
-    }
-    if (setting === 'mountain-pass' && within(plot.door.x, plot.door.y) && ground[cell(plot.door.x, plot.door.y)] === 'cliff') {
-      ground[cell(plot.door.x, plot.door.y)] = 'grass'
-    }
-  }
-
-  // Carve walkable staircases where mountain-pass roads cross northern and southern cliff ridges.
-  let passSouthStairX = plaza.x + 6
-  if (setting === 'mountain-pass') {
-    const carveStairs = (yMin: number, yMax: number, preferred: readonly number[]): number => {
-      let chosen = preferred[0]
-      let carvedAny = false
-      for (const target of preferred) {
-        let bestX = -1
-        let bestDist = Infinity
-        for (let cx = 2; cx < W - 3; cx += 1) {
-          let blockedBand = false
-          let hasCliff = false
-          for (const col of [cx, cx + 1]) {
-            let colTop: number = H
-            let colBot = -1
-            for (let y = yMin; y <= yMax; y += 1) {
-              if (!within(col, y) || ground[cell(col, y)] !== 'cliff') continue
-              hasCliff = true
-              colTop = Math.min(colTop, y)
-              colBot = Math.max(colBot, y)
-              if (reserved[cell(col, y)]) blockedBand = true
-            }
-            if (colBot >= colTop) {
-              if ((colTop > 0 && reserved[cell(col, colTop - 1)]) || (colBot < H - 1 && reserved[cell(col, colBot + 1)])) {
-                blockedBand = true
-              }
-            }
-          }
-          if (blockedBand || !hasCliff) continue
-          const dist = Math.abs(cx - target)
-          if (dist < bestDist) { bestDist = dist; bestX = cx }
-        }
-        if (bestX >= 0) {
-          for (let y = yMin; y <= yMax; y += 1) for (const col of [bestX, bestX + 1])
-            if (within(col, y) && ground[cell(col, y)] === 'cliff') ground[cell(col, y)] = 'stairs'
-          if (!carvedAny) { chosen = bestX; carvedAny = true }
-        }
-      }
-      return chosen
-    }
-    carveStairs(7, 13, [plaza.x, plaza.x + 3, plaza.x - 4])
-    passSouthStairX = carveStairs(H - 7, H - 2, [plaza.x + 6, plaza.x - 6, plaza.x])
-    // Ensure any door adjacent to a cliff has clear footing to reach the stairs.
-    for (const plot of plots) {
-      if (plot === square) continue
-      for (const [dx, dy] of [[0, 0], [0, 1], [-1, 0], [1, 0]]) {
-        const [nx, ny] = [plot.door.x + dx, plot.door.y + dy]
-        if (within(nx, ny) && !reserved[cell(nx, ny)] && ground[cell(nx, ny)] === 'cliff') ground[cell(nx, ny)] = 'stairs'
-      }
     }
   }
 
@@ -338,7 +250,7 @@ export function layTown(plan: TownPlan): TownMap {
   const arrival: Tile =
     setting === 'harbor' || setting === 'river-crossing' ? { x: 0, y: plaza.y + 2 }
       : setting === 'island-ferry' ? { x: ferryPierX, y: H - 1 }
-        : setting === 'mountain-pass' ? { x: passSouthStairX, y: H - 1 }
+        : setting === 'mountain-pass' ? { x: stepsDown({ width: W, height: H, ground }, plaza.y)?.x ?? plaza.x + 6, y: H - 1 }
           : setting === 'plaza-cathedral' ? { x: plaza.x, y: H - 1 }
             : { x: plaza.x + (setting === 'hillside' ? 6 : 2), y: H - 1 }
 
@@ -577,7 +489,8 @@ function plantWild({ setting, seed, ground, reserved, plots, stages, props, stan
     if (here !== 'grass' || reserved[cell(x, row)] || onSquare(wx, wy)) continue
     const rim = Math.min(x, W - 1 - x, y, (setting === 'harbor' || setting === 'island-ferry' ? H + 6 : H) - y)
     const grove = noise2(x / 5, y / 5, seed + 41)
-    const wild = rim < 2 ? 0.62 : rim < 4 ? 0.34 : grove > 0.62 ? 0.3 : 0.05
+    // Somewhat more of them at the edge, where nobody can go on. They must not stand there like a hedge.
+    const wild = Math.max(rim < 2 ? 0.26 : rim < 4 ? 0.17 : 0.05, grove > 0.62 ? 0.3 : 0)
     if (chance < wild && !hides(wx, wy) && !near(x, row, 1, walked) && !crowded(wx, wy, rim < 3 ? 1.5 : 1.9)) {
       stand('tree', wx, wy, Math.floor(hash2(x, y, seed + 34) * 1000)); standing.push({ x: wx, y: wy })
     } else if (chance > 0.93 && !near(x, row, 0, walked) && !crowded(wx, wy, 1.2) && !(hides(wx, wy) && chance > 0.97)) {

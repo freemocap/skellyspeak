@@ -38,7 +38,7 @@ impl Idle {
     }
 }
 
-pub(super) async fn scheduler(state: Arc<Application>, _app: tauri::AppHandle) {
+pub(super) async fn scheduler(state: Arc<Application>) {
     let client = match provider::client() {
         Ok(client) => client,
         Err(error) => {
@@ -55,7 +55,7 @@ pub(super) async fn scheduler(state: Arc<Application>, _app: tauri::AppHandle) {
             state.stop(error);
             return;
         }
-        look_after(&state, !awakened);
+        housekeeping::look_after(&state, !awakened);
         if awakened {
             state.conversation_changed.notify_waiters();
         }
@@ -64,28 +64,6 @@ pub(super) async fn scheduler(state: Arc<Application>, _app: tauri::AppHandle) {
             _ = tokio::time::sleep(Duration::from_secs(2)) => false,
         };
     }
-}
-/// What has to be done now and then, beside everything else. `quiet` when nothing has happened for a moment.
-fn look_after(state: &Arc<Application>, quiet: bool) {
-    let state = Arc::downgrade(state);
-    let work = move || {
-        let Some(state) = state.upgrade() else { return };
-        let done = state.settle_log(quiet).and_then(|_| {
-            if quiet && state.resources_are_due() {
-                state.note_resources("while_running")?;
-            }
-            if quiet && state.is_quiet() {
-                state.tidy_a_little()?;
-            }
-            Ok(())
-        });
-        if let Err(error) = done
-            && state.available().is_ok()
-        {
-            crate::diagnostics::failures::report("housekeeping", &error);
-        }
-    };
-    tauri::async_runtime::spawn_blocking(work);
 }
 
 /// A large workspace is looked through once somebody can use it. What does not hold together stops everything

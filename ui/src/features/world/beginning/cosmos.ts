@@ -20,6 +20,8 @@ import { createActor, palmOf, type Gesture } from './acting'
 /** Where the learner's journey begins: the sky, the world in it, and the great Skelly, who is larger than
  * the world, shows it to the tiny piece of him that he has on his hand, and sends it down to talk with people. */
 
+export type NetworkStage = 'off' | 'roads' | 'bridges'
+
 export interface Cosmos {
   resize: () => void
   setStill: (still: boolean) => void
@@ -34,6 +36,8 @@ export interface Cosmos {
   hop: () => void
   /** Brambles break out all over the world, in so many seconds. */
   overgrow: (seconds: number) => void
+  /** Shows golden SkellyNet hubs and postal arcs (and cross-language bridges) lighting up on the globe. */
+  network: (stage: NetworkStage) => void
   /** Languages glow wherever they are spoken. */
   light: (tongues: readonly Glowing[]) => void
   turnTo: (at: At) => void
@@ -61,6 +65,46 @@ const SPIN = 5
 const SPROUTS = 340
 /** How far each of them grows, in kilometers, until all of the land is theirs. */
 const SPREADS_KM = 1500
+const ROAD_IGNITE_S = 1.35
+const BRIDGE_IGNITE_S = 1.25
+
+/** Real-world SkellyNet showcase hubs distributed across hemispheres so whichever side faces the learner
+ * displays glowing postal roads, population-scaled antenna rings, and cross-language sea bridges. */
+interface ShowcaseHub extends At { readonly id: string; readonly weight: number }
+const SHOWCASE_HUBS: readonly ShowcaseHub[] = [
+  { id: 'oaxaca', lat: 17.06, lon: -96.72, weight: 0.72 },
+  { id: 'puebla', lat: 19.04, lon: -98.2, weight: 1.0 },
+  { id: 'cdmx', lat: 19.43, lon: -99.13, weight: 1.45 },
+  { id: 'veracruz', lat: 19.17, lon: -96.13, weight: 0.82 },
+  { id: 'belize', lat: 17.5, lon: -88.19, weight: 0.65 },
+  { id: 'new-orleans', lat: 29.95, lon: -90.07, weight: 0.92 },
+  { id: 'tampa', lat: 27.95, lon: -82.46, weight: 0.95 },
+  { id: 'bogota', lat: 4.71, lon: -74.07, weight: 1.2 },
+  { id: 'lima', lat: -12.05, lon: -77.04, weight: 1.25 },
+  { id: 'madrid', lat: 40.42, lon: -3.7, weight: 1.15 },
+  { id: 'paris', lat: 48.86, lon: 2.35, weight: 1.3 },
+  { id: 'london', lat: 51.51, lon: -0.13, weight: 1.3 },
+  { id: 'casablanca', lat: 33.57, lon: -7.59, weight: 1.0 },
+  { id: 'cairo', lat: 30.04, lon: 31.24, weight: 1.4 },
+  { id: 'beirut', lat: 33.89, lon: 35.5, weight: 0.85 },
+  { id: 'istanbul', lat: 41.01, lon: 28.98, weight: 1.3 },
+  { id: 'tokyo', lat: 35.68, lon: 139.65, weight: 1.45 },
+  { id: 'seoul', lat: 37.57, lon: 126.98, weight: 1.3 },
+  { id: 'taipei', lat: 25.03, lon: 121.57, weight: 1.05 },
+]
+const HUB_BY_ID = new Map(SHOWCASE_HUBS.map(hub => [hub.id, hub]))
+const SHOWCASE_ROADS: readonly (readonly [string, string])[] = [
+  ['oaxaca', 'puebla'], ['puebla', 'cdmx'], ['puebla', 'veracruz'], ['oaxaca', 'veracruz'],
+  ['tampa', 'new-orleans'], ['bogota', 'lima'],
+  ['paris', 'london'], ['paris', 'madrid'],
+  ['cairo', 'beirut'], ['cairo', 'casablanca'],
+  ['tokyo', 'seoul'], ['seoul', 'taipei'],
+]
+const SHOWCASE_BRIDGES: readonly (readonly [string, string])[] = [
+  ['veracruz', 'tampa'], ['veracruz', 'belize'], ['belize', 'new-orleans'],
+  ['madrid', 'casablanca'], ['paris', 'cairo'], ['istanbul', 'beirut'],
+  ['london', 'new-orleans'], ['bogota', 'oaxaca'],
+]
 
 const soft = (t: number) => { const s = Math.max(0, Math.min(1, t)); return s * s * (3 - 2 * s) }
 const mixed = (a: number, b: number, t: number) => a + (b - a) * t
@@ -124,7 +168,7 @@ interface Scrap { x: number; y: number; dx: number; dy: number; age: number; lon
 
 export function createCosmos({ canvas, globe, lights }: { canvas: HTMLCanvasElement; globe: Globe; /** Where many people live, the largest first. */ lights: readonly At[] }): Cosmos {
   const front = canvas.getContext('2d', { alpha: false })
-  if (!front) return { resize() {}, setStill() {}, keepClear() {}, rise() {}, act() {}, speak() {}, hop() {}, overgrow() {}, light() {}, turnTo() {}, dress() {}, tell() {}, grab() {}, drag() {}, release() {}, send(_, landed) { landed() }, dispose() {} }
+  if (!front) return { resize() {}, setStill() {}, keepClear() {}, rise() {}, act() {}, speak() {}, hop() {}, overgrow() {}, network() {}, light() {}, turnTo() {}, dress() {}, tell() {}, grab() {}, drag() {}, release() {}, send(_, landed) { landed() }, dispose() {} }
   const paper = front
   const painter = new GlobePainter(globe)
   painter.alone = true
@@ -156,6 +200,9 @@ export function createCosmos({ canvas, globe, lights }: { canvas: HTMLCanvasElem
   /** Since the little one has left the world for the open hand, in units of that jump. */
   let hopped: number | null = null
   let growing = 0
+  let netStage: NetworkStage = 'off'
+  let roadProgress = 0
+  let bridgeProgress = 0
   let flight: { to: At; t: number; landed: () => void } | null = null
   let gone: { at: At; t: number } | null = null
   let eye = { lat: 14, lon: 10 }
@@ -259,6 +306,7 @@ export function createCosmos({ canvas, globe, lights }: { canvas: HTMLCanvasElem
       if (nth < 60 || glows) { dot(a - 1, b, color('ffb545')); dot(a + 1, b, color('ffb545')); dot(a, b - 1, color('ffb545')); dot(a, b + 1, color('ffb545')) }
       dot(a, b, color('fff1c0'))
     })
+    if (roadProgress > 0.01) drawShowcaseNetwork(x, y, r)
     paper.setTransform(scale / step, 0, 0, scale / step, 0, 0)
     for (const scrap of scraps) {
       const fades = 1 - scrap.age / scrap.long
@@ -266,6 +314,72 @@ export function createCosmos({ canvas, globe, lights }: { canvas: HTMLCanvasElem
       put(scrap.art, scrap.x - scrap.art.width / 2, scrap.y - scrap.art.height / 2)
     }
     paper.globalAlpha = 1
+  }
+
+  /** Draws lifted 3D pixel-art SkellyNet arcs, population-scaled antenna halos, and cross-language sea bridges over the globe. */
+  function drawShowcaseNetwork(x: number, y: number, r: number): void {
+    const drawArc = (from: ShowcaseHub, to: ShowcaseHub, progress: number, arch: number, lineTone: Color, pulseTone: Color, phase: number) => {
+      if (progress <= 0.02) return
+      const a = seenAt(eye, from)
+      const b = seenAt(eye, to)
+      if (a.front < -0.25 && b.front < -0.25) return
+      const steps = 22
+      const limit = Math.max(1, Math.round(steps * soft(progress)))
+      for (let i = 0; i <= limit; i += 1) {
+        const s = i / steps
+        const vx = mixed(a.x, b.x, s)
+        const vy = mixed(a.y, b.y, s)
+        const vz = mixed(a.front, b.front, s)
+        const len = Math.hypot(vx, vy, vz) || 1
+        const [nx, ny, nz] = [vx / len, vy / len, vz / len]
+        const lift = 1 + arch * Math.sin(s * Math.PI)
+        // Visible if on the facing hemisphere, or lifted clear above the globe limb.
+        if (nz < 0.02 && (nx * nx + ny * ny) * lift * lift <= 1.02) continue
+        dot(x + nx * r * lift, y + ny * r * lift, lineTone)
+      }
+      if (!still && progress >= 0.85) {
+        const s = (clock * 0.42 + phase) % 1
+        const vx = mixed(a.x, b.x, s)
+        const vy = mixed(a.y, b.y, s)
+        const vz = mixed(a.front, b.front, s)
+        const len = Math.hypot(vx, vy, vz) || 1
+        const [nx, ny, nz] = [vx / len, vy / len, vz / len]
+        const lift = 1 + arch * Math.sin(s * Math.PI)
+        if (nz >= 0.04 || (nx * nx + ny * ny) * lift * lift > 1.02) {
+          glitter(x + nx * r * lift, y + ny * r * lift, 1, pulseTone)
+        }
+      }
+    }
+
+    SHOWCASE_ROADS.forEach(([aId, bId], nth) => {
+      const a = HUB_BY_ID.get(aId)
+      const b = HUB_BY_ID.get(bId)
+      if (a && b) drawArc(a, b, roadProgress, 0.055, RAMPS.gold[4], ACCENTS.white, nth * 0.17)
+    })
+
+    if (bridgeProgress > 0.01) {
+      SHOWCASE_BRIDGES.forEach(([aId, bId], nth) => {
+        const a = HUB_BY_ID.get(aId)
+        const b = HUB_BY_ID.get(bId)
+        if (a && b) drawArc(a, b, bridgeProgress, 0.125, RAMPS.dew[4], RAMPS.dew[5], nth * 0.23 + 0.1)
+      })
+    }
+
+    const haloGain = soft(roadProgress)
+    SHOWCASE_HUBS.forEach((hub, nth) => {
+      const pos = seenAt(eye, hub)
+      if (pos.front < 0.1) return
+      const [hx, hy] = [x + pos.x * r, y + pos.y * r]
+      const pulse = still ? 0 : Math.sin(clock * 2.8 + nth) * 0.6
+      const ring = Math.max(3, Math.round((2.6 + hub.weight * Math.max(2.2, r * 0.048) + pulse) * haloGain))
+      const ringPoints = Math.max(10, Math.round(ring * 4.5))
+      for (let i = 0; i < ringPoints; i += 1) {
+        const theta = (i / ringPoints) * Math.PI * 2
+        dot(hx + Math.cos(theta) * ring, hy + Math.sin(theta) * ring * Math.max(0.55, pos.front), RAMPS.gold[3])
+      }
+      glitter(hx, hy, hub.weight >= 1.2 ? 1 : 0, RAMPS.gold[5])
+      dot(hx, hy, ACCENTS.white)
+    })
   }
 
   /** On top of the world, where the little one walks for as long as it turns. */
@@ -383,6 +497,10 @@ export function createCosmos({ canvas, globe, lights }: { canvas: HTMLCanvasElem
     if (rising) actor.step(dt)
     if (hopped !== null && up >= 0.92) hopped = hopped < 1 ? Math.min(1, hopped + dt / HOP_S) : hopped + dt
     if (growing > 0 && outbreak.now < 1.05) { outbreak.now = Math.min(1.05, outbreak.now + dt / growing); burst() }
+    const roadGoal = netStage === 'off' ? 0 : 1
+    const bridgeGoal = netStage === 'bridges' ? 1 : 0
+    if (roadProgress !== roadGoal) roadProgress = roadProgress < roadGoal ? Math.min(1, roadProgress + dt / ROAD_IGNITE_S) : Math.max(0, roadProgress - dt / 0.45)
+    if (bridgeProgress !== bridgeGoal) bridgeProgress = bridgeProgress < bridgeGoal ? Math.min(1, bridgeProgress + dt / BRIDGE_IGNITE_S) : Math.max(0, bridgeProgress - dt / 0.45)
     scraps = scraps.filter(scrap => scrap.age < scrap.long)
     for (const scrap of scraps) { scrap.age += dt; scrap.x += scrap.dx * dt; scrap.y += scrap.dy * dt; scrap.dx *= 1 - dt * 0.9; scrap.dy += dt * 26 }
     if (aim) {
@@ -431,6 +549,18 @@ export function createCosmos({ canvas, globe, lights }: { canvas: HTMLCanvasElem
     speak(next) { actor.speak(next && !still); wake() },
     hop() { hopped ??= still ? 2 : 0; wake() },
     overgrow(seconds) { growing = seconds; if (still) outbreak.now = 1.05; wake() },
+    network(stage) {
+      netStage = stage
+      if (stage === 'roads') aim = { lat: 21, lon: -92 }
+      else if (stage === 'bridges') aim = { lat: 26, lon: -42 }
+      else aim = null
+      if (still) {
+        roadProgress = stage === 'off' ? 0 : 1
+        bridgeProgress = stage === 'bridges' ? 1 : 0
+        if (aim) eye = aim
+      }
+      wake()
+    },
     light(tongues) {
       for (const code of [...reaches.keys()]) if (!tongues.some(one => one.code === code)) reaches.delete(code)
       painter.tongues = tongues.map(({ code, ink }) => ({ reach: reaches.get(code) ?? (reaches.set(code, reachOf(code, globe.ground)), reaches.get(code)!), ink }))

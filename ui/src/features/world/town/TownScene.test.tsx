@@ -16,6 +16,7 @@ import { useWorldStore, type Coming } from '../../../state/world/world'
 import { TownScene, type HeldTalk } from './TownScene'
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
+vi.mock('./land-worker', () => import('../../../../tests/mocks/bare-land'))
 // Whole villages are drawn and walked through, which takes a slow machine a while.
 vi.setConfig({ testTimeout: 30_000 })
 

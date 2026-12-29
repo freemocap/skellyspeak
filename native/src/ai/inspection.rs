@@ -100,10 +100,14 @@ pub struct PreparedHistory {
 }
 
 pub fn prepare(db: &Connection, engine: &str, run: &str) -> Result<PreparedHistory> {
-    let tx = db.unchecked_transaction()?;
-    let partition = partition(&tx, engine, run)?;
+    // All of one moment. Whoever reads a whole talk has it in view already.
+    let _moment = db
+        .is_autocommit()
+        .then(|| db.unchecked_transaction())
+        .transpose()?;
+    let partition = partition(db, engine, run)?;
     let source =
-        graph_store::DetachedHistory::capture(&tx, &partition, 32 * 1024 * 1024, limits().history)
+        graph_store::DetachedHistory::capture(db, &partition, 32 * 1024 * 1024, limits().history)
             .map_err(graph_error)?;
     if source.stamp().engine != engine {
         return Err(invalid("Graph engine identity differs."));

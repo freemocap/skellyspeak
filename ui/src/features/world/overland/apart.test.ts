@@ -3,6 +3,7 @@ import { worldCatalog } from '../../../../tests/fixtures/world'
 import { kmTo, KM } from '../../../domain/world/land'
 import type { CitySize } from '../art/cityscape'
 import { moveApart } from './apart'
+import { placesIn } from './kept-land'
 import { projectOverlandWorld } from './project'
 import { whereIs } from './state'
 
@@ -24,6 +25,18 @@ it('lets the smaller make room for the larger, and never by far', () => {
   })
   // No two of them stand in one spot.
   drawn.forEach((one, nth) => drawn.slice(nth + 1).forEach(other => expect(kmTo(one, other)).toBeGreaterThan(KM)))
+})
+
+it('moves nothing when somebody hears of places', () => {
+  const [now, all] = [new Date('2026-06-21T18:00:00Z'), worldCatalog.places]
+  const about = (known: typeof all) => projectOverlandWorld(all, worldCatalog.regions.regions, {
+    paceDays: 7, rings: [],
+    places: known.map(({ id, name, lat, lon, kind, icon, knownFor, who, landing }) => ({ id, name, lat, lon, kind, icon, knownFor, who, landing, gives: '', tale: null, status: 'caught', free: false, heart: false, order: 0, reachKm: 0, done: 0, castTotal: 0, languages: [], told: null, lostAt: null, villageId: null })),
+  }, now)
+  const before = about([]), after = about(all.filter((_, nth) => nth % 7 === 3).reverse())
+  expect(after.spots[0].place.id).not.toBe(before.spots[0].place.id)
+  for (const { place } of after.spots) expect(place).toMatchObject({ lat: before.get(place.id)!.place.lat, lon: before.get(place.id)!.place.lon })
+  expect(placesIn(after.spots)).toBe(placesIn(before.spots))
 })
 
 it('keeps in mind where a place really is, for its land, its light and its languages', () => {

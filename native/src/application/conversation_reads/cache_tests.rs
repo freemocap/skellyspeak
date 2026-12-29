@@ -6,10 +6,13 @@ fn version(session: &str, changes: u64) -> Version {
         changes,
     }
 }
+fn talk(text: &str) -> serde_json::Value {
+    serde_json::json!({"text": text, "messages": [], "turns": [], "coachMessages": [], "transcriptionAttempts": [], "revisionSuffixCounts": []})
+}
 fn value(bytes: usize) -> Arc<Prepared> {
     Arc::new(Prepared {
         revision: 7,
-        fields: " ".repeat(bytes).into(),
+        parts: Arc::new(Parts::of(&talk(&" ".repeat(bytes))).unwrap()),
     })
 }
 
@@ -57,16 +60,12 @@ fn byte_budget_evicts_least_recent_pages_and_does_not_retain_oversized_responses
 }
 
 #[test]
-fn prepared_response_is_a_json_object_without_double_encoding() {
-    use tauri::ipc::{InvokeResponseBody, IpcResponse};
-    let response = Prepared {
+fn a_whole_talk_is_a_json_object_without_double_encoding() {
+    let prepared = Prepared {
         revision: 7,
-        fields: r#"{"text":"café 𠮷"}"#.into(),
+        parts: Arc::new(Parts::of(&talk("café 𠮷")).unwrap()),
     };
-    let InvokeResponseBody::Json(json) = response.response().body().unwrap() else {
-        panic!("conversation must remain a JSON IPC response");
-    };
-    let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
+    let parsed: serde_json::Value = serde_json::from_str(&prepared.whole()).unwrap();
     assert_eq!(parsed["revision"], 7);
     assert_eq!(parsed["text"], "café 𠮷");
 }
@@ -81,7 +80,7 @@ fn navigation_advances_only_current_entries_without_copying_their_content() {
     cache.navigation_committed(&old, &new, 8);
     let current = cache.get(&new, "chat", None).unwrap();
     assert_eq!(current.revision, 8);
-    assert!(Arc::ptr_eq(&response.fields, &current.fields));
+    assert!(Arc::ptr_eq(&response.parts, &current.parts));
     cache.navigation_committed(&new, &new, 6); // Idempotent old command receipt.
     assert_eq!(cache.get(&new, "chat", None).unwrap().revision, 8);
     // An unobserved content write between the cached view and navigation must

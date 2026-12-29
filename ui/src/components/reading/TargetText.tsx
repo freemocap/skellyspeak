@@ -6,7 +6,9 @@ import { SavedGlossText } from './SavedGlossText'
 import { anchoredTokenGlosses } from '../../domain/reading/gloss-display'
 import { languageFor } from '../../platform/ipc/tauri'
 import { ReadingPreferencesProvider } from './ReadingPreferences'
-import { createContext, useEffect, type ReactNode } from 'react'
+import { keepSame } from '../../domain/conversation/keep-same'
+import type { SavedGlossSegment } from '../../domain/reading/saved-gloss-index'
+import { createContext, useEffect, useRef, type ReactNode } from 'react'
 import type { GuidedToken, Settings } from '../../types'
 
 export const ReadingSentenceContext = createContext<string | null>(null)
@@ -33,7 +35,10 @@ export function ReadingProvider({ settings, children }: { settings: Settings | n
 export function TargetText({ text, interactive = true }: { text: string; interactive?: boolean }) {
   const saved = useSavedReading()
   const scope = useReadingScope()
-  const segments = scope ? saved(text, scope) : []
+  // Something new is known somewhere. It is drawn again only if that says anything about this text.
+  const before = useRef<SavedGlossSegment[]>([])
+  const segments = keepSame(before.current, scope ? saved(text, scope) : [])
+  before.current = segments
   return segments.length ? <SavedGlossText text={text} segments={segments} interactive={interactive} /> : <UnannotatedText text={text} interactive={interactive} />
 }
 

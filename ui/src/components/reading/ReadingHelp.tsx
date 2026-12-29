@@ -63,6 +63,9 @@ export function ReadingHelp({ services, languages, children }: { services: Readi
     leaving.current = here
     return () => here.abort()
   }, [])
+  // It is asked when somebody presses something, so nothing that offers it is drawn again for a new meaning.
+  const known = useRef(peek)
+  known.current = peek
   const lookup = useCallback<ReadingLookup>(async (input, signal, options) => {
     signal.throwIfAborted()
     if (input.aid === 'speech') throw new Error('Read-aloud is requested through reading actions, not lookup.')
@@ -72,7 +75,7 @@ export function ReadingHelp({ services, languages, children }: { services: Readi
       const selected = options?.selection
       if (accepted && (selected ? accepted.gloss?.segments.some(part => part.kind === 'gloss' && part.start < selected.end && part.end > selected.start) : accepted.gloss?.coverage === 'complete')) return accepted
     }
-    const saved = peek(input)
+    const saved = known.current(input)
     const complete = { word_gloss: saved?.gloss?.coverage === 'complete', translation: saved?.translation != null, explanations: saved?.explanations != null, completions: saved?.explanations != null }[input.aid]
     if (complete && !options?.retry) return saved!
     const read = (signal: AbortSignal) => options?.retry ? services.read(input, signal, { retry: true }) : services.read(input, signal)
@@ -81,7 +84,7 @@ export function ReadingHelp({ services, languages, children }: { services: Readi
     const result = await (options?.keep ? kept.current.get(key)! : read(signal))
     signal.throwIfAborted()
     return result
-  }, [services, peek])
+  }, [services])
   const stop = useCallback(() => { speech.current?.abort(); speech.current = null; setSpeaking(null) }, [])
   useEffect(() => {
     setSelection(null)
@@ -103,7 +106,8 @@ export function ReadingHelp({ services, languages, children }: { services: Readi
     document.addEventListener('visibilitychange', hide)
     return () => document.removeEventListener('visibilitychange', hide)
   }, [stop])
-  return <SavedReadingRegistryContext value={registerSources}><SavedReadingContext value={savedIndex}><ReadingActionsContext value={{ inspect, speak, stop, speaking }}><ReadAloudHostContext value={setInspectorHost}>
+  const actions = useMemo(() => ({ inspect, speak, stop, speaking }), [inspect, speak, stop, speaking])
+  return <SavedReadingRegistryContext value={registerSources}><SavedReadingContext value={savedIndex}><ReadingActionsContext value={actions}><ReadAloudHostContext value={setInspectorHost}>
     <ReadingPeekContext value={peek}><ReadingLookupContext value={lookup}><ReadingCompletionsContext value={SentenceCompletions}>{children}
     {selection && <ReadingInspector key={JSON.stringify(selection)} selection={selection} languages={languages} onClose={() => { stop(); setSelection(null) }} />}
     {(speechError != null || speaking != null) && <ReadAloudStatus speaking={speaking != null} loading={loadingAudio} error={speechError} within={inspectorHost}

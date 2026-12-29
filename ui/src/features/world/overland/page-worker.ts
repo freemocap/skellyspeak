@@ -4,9 +4,10 @@ import { decodeOutlines, landIn, type Outline, type Window } from '../../../doma
 import { paced } from '../../../domain/world/work'
 import { countsFor } from '../../../platform/diagnostics/resources'
 import { breathe } from '../art/canvas'
-import { PH, PW, onPage, pageAt, paintPage, type Page } from './page'
+import { paintLeaf, type Leaf, type LeafAsk } from './leaf'
+import { PH, PW, onPage, pageAt, paintSurvey, surveyPage, type Page, type Survey } from './page'
 
-/** Paints overland map pages off the main thread in a module Web Worker,
+/** Paints overland map pages, and the finer leaves of them, off the main thread in a module Web Worker,
  * falling back cleanly to sliced `paced()` execution on the page if workers fail. */
 
 export interface PageJob {
@@ -21,11 +22,13 @@ type Land = Pick<Globe, 'ground' | 'relief' | 'offshore'>
 export type PageOrder =
   | { kind: 'init'; land: Land; /** Where every coast and river runs, as it lies in its file. */ outlines: Uint8Array; places: At[] }
   | { kind: 'job'; job: PageJob }
+  | { kind: 'leaf'; job: PageJob; ask: LeafAsk }
   | { kind: 'coast'; id: number; window: Window }
 
 export type PageDone =
   | { kind: 'ready' }
-  | { kind: 'page'; id: number; page: Page }
+  | { kind: 'page'; id: number; page: Page; /** How much memory its surveys take. */ surveyed: number }
+  | { kind: 'leaf'; id: number; leaf: Leaf; surveyed: number }
   | { kind: 'coast'; id: number; coast: Coast }
   | { kind: 'late'; id: number }
   | { kind: 'failed'; id: number; message: string }
@@ -34,46 +37,60 @@ export type PageDone =
 export interface Coast { window: Window; land: Uint8Array }
 const coastIn = (outlines: readonly Outline[], window: Window): Coast => ({ window, land: Uint8Array.from(landIn(outlines, window), share => Math.round(share * 255)) })
 
+/** How many surveys are kept: a page and all of its leaves are painted from the same one. */
+const SURVEYS = 3
+/** Whoever paints pages and leaves, on either side: it looks at the land of a page once. */
+function createPainter(globe: Land, outlines: readonly Outline[], places: readonly At[]) {
+  const surveys = new Map<string, Survey>()
+  function* surveyed({ row, col }: PageJob): Generator<void, Survey, void> {
+    const at = pageAt(row, col), known = surveys.get(at.key)
+    const survey = known ?? (yield* surveyPage(at, globe, outlines, places.map(p => onPage(at, p.lat, p.lon)).filter(p => p.x > -2 && p.y > -2 && p.x < PW + 2 && p.y < PH + 2)))
+    surveys.delete(at.key)
+    surveys.set(at.key, survey)
+    if (surveys.size > SURVEYS) surveys.delete(surveys.keys().next().value!)
+    return survey
+  }
+  return {
+    *page(job: PageJob): Generator<void, Page, void> { return yield* paintSurvey(yield* surveyed(job)) },
+    *leaf(job: PageJob, ask: LeafAsk): Generator<void, Leaf, void> { return yield* paintLeaf(yield* surveyed(job), ask) },
+    get bytes(): number { return [...surveys.values()].reduce((sum, { bytes }) => sum + bytes, 0) },
+  }
+}
+
 interface Pending {
   job: PageJob
-  steps: Generator<void, Page, void> | null
+  /** The leaf that is wanted, or the whole page. */
+  ask: LeafAsk | null
+  steps: Generator<void, Page | Leaf, void> | null
 }
 
 /** Runs queued page jobs in ~14 ms slices so incoming cancellations supersede stale jobs. */
 export function createPageWorkshop(post: (done: PageDone, transfer: ArrayBuffer[]) => void): (order: PageOrder) => void {
-  let globe: Land | null = null
+  let painter: ReturnType<typeof createPainter> | null = null
   let outlines: Outline[] = []
-  let places: At[] = []
   let running = false
   const queue: Pending[] = []
   const channel = new MessageChannel()
   channel.port1.onmessage = () => step()
 
-  function start(row: number, col: number): Generator<void, Page, void> {
-    const at = pageAt(row, col)
-    const on = places
-      .map(p => onPage(at, p.lat, p.lon))
-      .filter(p => p.x > -2 && p.y > -2 && p.x < PW + 2 && p.y < PH + 2)
-    return paintPage(at, globe!, outlines, on)
-  }
-
   function step(): void {
-    if (!globe || !queue.length) {
+    if (!painter || !queue.length) {
       running = false
       return
     }
     const next = queue[0]
     try {
-      next.steps ??= start(next.job.row, next.job.col)
+      next.steps ??= next.ask ? painter.leaf(next.job, next.ask) : painter.page(next.job)
       const until = performance.now() + 14
       let res = next.steps.next()
       while (!res.done && performance.now() < until) res = next.steps.next()
       if (res.done) {
         queue.shift()
-        const page = res.value
-        post(
-          { kind: 'page', id: next.job.id, page },
-          [page.tones.buffer, page.live.buffer, page.pale.buffer, page.rag.buffer] as ArrayBuffer[],
+        const made = res.value, surveyed = painter.bytes
+        if ('wet' in made) post({ kind: 'leaf', id: next.job.id, leaf: made, surveyed }, [made.pixels.buffer, made.wet.buffer] as ArrayBuffer[])
+        else post(
+          { kind: 'page', id: next.job.id, page: made, surveyed },
+          [made.tones.buffer, made.live.buffer, made.pale.buffer, made.rag.buffer] as ArrayBuffer[],
         )
       }
     } catch (error) {
@@ -86,9 +103,8 @@ export function createPageWorkshop(post: (done: PageDone, transfer: ArrayBuffer[
 
   return order => {
     if (order.kind === 'init') {
-      globe = order.land
       outlines = decodeOutlines(order.outlines)
-      places = order.places
+      painter = createPainter(order.land, outlines, order.places)
       post({ kind: 'ready' }, [])
       return
     }
@@ -97,15 +113,19 @@ export function createPageWorkshop(post: (done: PageDone, transfer: ArrayBuffer[
       post({ kind: 'coast', id: order.id, coast }, [coast.land.buffer as ArrayBuffer])
       return
     }
-    // Drop unstarted older jobs when the camera moves on.
-    for (let i = queue.length - 1; i >= 0; i -= 1) {
-      if (!queue[i].steps) {
-        const dropped = queue.splice(i, 1)[0]
-        post({ kind: 'late', id: dropped.job.id }, [])
+    if (order.kind === 'leaf') queue.push({ job: order.job, ask: order.ask, steps: null })
+    else {
+      // Drop unstarted older jobs when the camera moves on.
+      for (let i = queue.length - 1; i >= 0; i -= 1) {
+        if (!queue[i].steps && !queue[i].ask) {
+          const dropped = queue.splice(i, 1)[0]
+          post({ kind: 'late', id: dropped.job.id }, [])
+        }
       }
+      // Its leaves can wait: without the page there is nothing to be seen at all.
+      queue.splice(queue[0]?.steps ? 1 : 0, 0, { job: order.job, ask: null, steps: null })
     }
-    queue.push({ job: order.job, steps: null })
-    if (!running && globe) {
+    if (!running && painter) {
       running = true
       channel.port2.postMessage(null)
     }
@@ -114,6 +134,8 @@ export function createPageWorkshop(post: (done: PageDone, transfer: ArrayBuffer[
 
 export interface PageClient {
   request: (row: number, col: number) => Promise<Page | null>
+  /** A part of a page from closer by. */
+  leaf: (row: number, col: number, ask: LeafAsk) => Promise<Leaf | null>
   /** Where exactly the land is in a part of the globe. */
   coast: (window: Window) => Promise<Coast | null>
   dispose: () => void
@@ -126,18 +148,14 @@ export function createPageClient(globe: Globe, packed: Uint8Array, places: reado
   let worker: Worker | null = null
   let fallbackMode = false
   let outlines: Outline[] | null = null
+  let painter: ReturnType<typeof createPainter> | null = null
+  let surveyed = 0
   let uncount = () => {}
   const waiting = new Map<number, (page: Page | null) => void>()
+  const leaves = new Map<number, (leaf: Leaf | null) => void>()
   const coasts = new Map<number, (coast: Coast | null) => void>()
-
-  const runOnPage = (row: number, col: number): Promise<Page | null> => {
-    const at = pageAt(row, col)
-    const on = places
-      .map(p => onPage(at, p.lat, p.lon))
-      .filter(p => p.x > -2 && p.y > -2 && p.x < PW + 2 && p.y < PH + 2)
-    outlines ??= decodeOutlines(packed)
-    return paced(paintPage(at, globe, outlines, on), breathe, 8)
-  }
+  /** Whoever paints here, where there is no worker. */
+  const onPageItself = () => painter ??= createPainter(globe, outlines ??= decodeOutlines(packed), places)
 
   const switchToFallback = () => {
     if (fallbackMode) return
@@ -147,8 +165,13 @@ export function createPageClient(globe: Globe, packed: Uint8Array, places: reado
       worker.terminate()
       worker = null
     }
-    for (const resolve of [...waiting.values(), ...coasts.values()]) resolve(null)
+    letDown()
+  }
+  /** Nobody is going to answer any more. */
+  const letDown = () => {
+    for (const resolve of [...waiting.values(), ...leaves.values(), ...coasts.values()]) resolve(null)
     waiting.clear()
+    leaves.clear()
     coasts.clear()
   }
 
@@ -159,19 +182,17 @@ export function createPageClient(globe: Globe, packed: Uint8Array, places: reado
         const done = event.data
         if (done.kind === 'ready') return
         if (done.kind === 'coast') { coasts.get(done.id)?.(done.coast); coasts.delete(done.id); return }
-        const resolve = waiting.get(done.id)
+        if (done.kind === 'failed') console.error(done.message)
+        if ('surveyed' in done) surveyed = done.surveyed
+        waiting.get(done.id)?.(done.kind === 'page' ? done.page : null)
+        leaves.get(done.id)?.(done.kind === 'leaf' ? done.leaf : null)
         waiting.delete(done.id)
-        if (!resolve) return
-        if (done.kind === 'page') resolve(done.page)
-        else {
-          if (done.kind === 'failed') console.error(done.message)
-          resolve(null)
-        }
+        leaves.delete(done.id)
       }
       worker.onerror = () => switchToFallback()
       // It has a copy of its own, for as long as it is there.
       const { ground, relief, offshore } = globe
-      uncount = countsFor('map worker', () => ground.byteLength + relief.byteLength + offshore.byteLength + packed.byteLength)
+      uncount = countsFor('map worker', () => ground.byteLength + relief.byteLength + offshore.byteLength + packed.byteLength + surveyed)
       worker.postMessage({ kind: 'init', land: { ground, relief, offshore }, outlines: packed, places: places.map(p => ({ lat: p.lat, lon: p.lon })) } satisfies PageOrder)
     } catch {
       switchToFallback()
@@ -182,11 +203,19 @@ export function createPageClient(globe: Globe, packed: Uint8Array, places: reado
 
   return {
     request(row: number, col: number): Promise<Page | null> {
-      if (fallbackMode || !worker) return runOnPage(row, col)
+      if (fallbackMode || !worker) return paced(onPageItself().page({ id: 0, row, col }), breathe, 8)
       return new Promise(resolve => {
         const id = ++nextId
         waiting.set(id, resolve)
         worker!.postMessage({ kind: 'job', job: { id, row, col } } satisfies PageOrder)
+      })
+    },
+    leaf(row: number, col: number, ask: LeafAsk): Promise<Leaf | null> {
+      if (fallbackMode || !worker) return paced(onPageItself().leaf({ id: 0, row, col }, ask), breathe, 8)
+      return new Promise(resolve => {
+        const id = ++nextId
+        leaves.set(id, resolve)
+        worker!.postMessage({ kind: 'leaf', job: { id, row, col }, ask } satisfies PageOrder)
       })
     },
     coast(window: Window): Promise<Coast | null> {
@@ -203,9 +232,7 @@ export function createPageClient(globe: Globe, packed: Uint8Array, places: reado
         worker.terminate()
         worker = null
       }
-      for (const resolve of [...waiting.values(), ...coasts.values()]) resolve(null)
-      waiting.clear()
-      coasts.clear()
+      letDown()
     },
   }
 }

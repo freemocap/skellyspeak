@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type Ref } from 'react'
 import { difficultyLabel } from '../../../components/controls/DifficultySelect'
 import { useI18n } from '../../../components/localization/i18n'
 import { translatedName } from '../../../domain/localization'
@@ -8,6 +8,8 @@ import { phrasesFor } from '../../../domain/world/phrasebook'
 import { darkness, sunHeight } from '../../../domain/world/sun'
 import { overhead, talkIn, type TalkMoment } from '../../../domain/world/talk'
 import { DOORWAY, hasRoom } from '../../../domain/world/interior'
+import { TILE } from '../../../domain/world/town'
+import { standAt, type Point } from '../../../domain/world/walker'
 import { openOverlay } from '../../../domain/input/back'
 import type { VillageNpcView, VillageView, WorldCatalog, WorldSnapshot } from '../../../generated/contracts'
 import { useReducedMotion } from '../../../platform/appearance/motion'
@@ -20,6 +22,7 @@ import { NOTHING_COVERED, type Covered } from '../covered'
 import { muddle } from '../art/thorns'
 import { Patches } from '../Counters'
 import { Glyph, PixelArt } from '../PixelArt'
+import { firstSight, type Sight } from './camera'
 import { Dialogue } from './Dialogue'
 import { createTownEngine, type Footing, type Target, type TownEngine, type TownEvents } from './engine'
 import { GoalChip } from './GoalChip'
@@ -34,7 +37,7 @@ import { RoomBar, ThingCard } from './RoomSigns'
 import { archetypeOf, calledIn, homeOfGuest, keeperOf, placeOf, stuckIn, tierOf, villagersOf } from '../residents'
 import { murmur, pitchOf } from '../sound/voices'
 import { drawVillage, forgetVillages, planKey, sceneryPlan } from './studio'
-import { ROAD, type SceneryPlan } from './scenery'
+import { ROAD, type Scenery, type SceneryPlan } from './scenery'
 import { TownHud } from './TownHud'
 import { useOverheard } from './useOverheard'
 import { usePurse } from './usePurse'
@@ -77,9 +80,13 @@ const captivesOf = (village: VillageView) => stuckIn(village).map(npc => ({ id: 
  * the view its window hides. */
 export interface HeldTalk { npcId: string; moment: TalkMoment; covered: Covered }
 
+/** What somebody sees of a village as they leave it: the picture on the screen, and where that lies in it. Whoever comes out
+ * of a building stands before its door. */
+export interface Outlook { picture: HTMLCanvasElement; scenery: Scenery; sight: Sight; hero: Point }
+
 /** One village on screen. The engine moves it; this names what is there, opens what
  * the learner walks up to, and turns changes in the village into something to see. */
-export function TownScene({ catalog, snapshot, village, active, now, talk: held, onReady, onFailed, onLeave, onCloseTalk, onRules, onTalk, onWater, onIndoors }: {
+export function TownScene({ catalog, snapshot, village, active, now, talk: held, outlook, onReady, onFailed, onLeave, onCloseTalk, onRules, onTalk, onWater, onIndoors }: {
   catalog: WorldCatalog
   snapshot: WorldSnapshot
   village: VillageView
@@ -87,6 +94,8 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   now: Date
   /** The conversation being held here, in a window that covers part of the view. */
   talk: HeldTalk | null
+  /** Says what somebody sees who leaves at this moment, if there is anything. */
+  outlook?: Ref<() => Outlook | null>
   /** The village is drawn and moving. */
   onReady: () => void
   /** It could not be drawn at all. */
@@ -114,7 +123,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   const works = useRef<Promise<void> | null>(null)
   const shown = useRef<Standing | null>(null)
   /** The village as it was last drawn, to come back out to. */
-  const outside = useRef<{ key: string; plan: SceneryPlan; village: VillageView } | null>(null)
+  const outside = useRef<{ key: string; plan: SceneryPlan; village: VillageView; scenery?: Scenery } | null>(null)
   /** The building the learner is in, and the things there that have a name. */
   const [inside, setInside] = useState<string | null>(null)
   const [things, setThings] = useState<readonly string[]>([])
@@ -245,6 +254,15 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     setEngine(made)
     return () => { watch.disconnect(); made.dispose(); shown.current = null; forgetVillages() }
   }, [])
+  useImperativeHandle(outlook, () => () => {
+    const [picture, now, scenery] = [canvas.current, engine?.seen(), outside.current?.scenery]
+    if (!picture) return null
+    if (now) return { picture, ...now }
+    const door = scenery?.map.plots.find(plot => plot.slotId === inside)?.stop
+    if (!scenery || !door) return null
+    const [ratio, hero] = [window.devicePixelRatio || 1, standAt(door)], screen = { width: Math.round(picture.clientWidth * ratio), height: Math.round(picture.clientHeight * ratio) }
+    return { picture, scenery, hero, sight: firstSight(screen, ratio, { width: scenery.map.width * TILE, height: scenery.map.height * TILE }, scenery.whole, { x: hero.x, y: hero.y - 12 }, scenery.high) }
+  }, [engine, inside])
   useEffect(() => engine?.setSun(sun), [engine, sun])
   useEffect(() => engine?.setStill(still), [engine, still])
   // Behind a window that hides all of it, nothing has to be drawn.
@@ -267,6 +285,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     if (before?.village !== current.id) {
       drawVillage(wanted).then(scenery => {
         if (gone) return
+        outside.current!.scenery = scenery
         engine.enter(scenery, cast, 'road')
         engine.setStuck(captives)
         setDrawn(true)
@@ -307,6 +326,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     const landed = letGo && works.current === null ? new Promise<void>(done => engine.pour(letGo.slotId, giver, () => { playEffect({ kind: 'drip' }); done() })) : works.current
     void Promise.all([drawVillage(wanted), landed]).then(([scenery]) => {
       if (gone) return
+      outside.current!.scenery = scenery
       if (letGo) { engine.open(scenery, letGo.slotId); playEffect({ kind: 'bloom' }) }
       else engine.finish(scenery, built?.slotId ?? (decided && current.npcs.find(npc => npc.templateNpcId === WISHES_AT[decided.id])?.slotId) ?? current.buildings[0].slotId)
       if (decided && !letGo) playEffect({ kind: 'bloom' })
@@ -572,9 +592,11 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
       if (open) { setOpen(null); engine?.attend(null) }
       engine?.walkTo(x, y)
     }} onZoomOut={() => {
-      if (open !== null || talking !== null) return
-      if (inside !== null) { void go(null); return }
-      onLeave()
+      if (talking !== null) return false
+      setOpen(null)
+      if (inside !== null) void go(null)
+      else onLeave()
+      return true
     }}><div className="town-labels" inert={talking !== null}><div ref={layer} className="town-layer">
       {engine && inside !== null && things.map(id => {
         const target: Target = { kind: 'building', id }

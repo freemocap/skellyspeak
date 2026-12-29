@@ -1,4 +1,4 @@
-import type { SpeechAlignment } from '../../generated/contracts'
+import type { SoundDelivery, SpeechAlignment } from '../../generated/contracts'
 import { claimSpeechPlayer, releaseSpeechPlayer, type PlaybackHandle, type PlaybackObserver } from './speech-player'
 import { speechPlaybackPermit } from './speech'
 import { speechContext } from './speech-context'
@@ -7,7 +7,7 @@ import { PCM_RATE, PcmTempo, pcmBytes, wavPcm } from './pcm-tempo'
 import { estimatedTotalSpeechSeconds, speechWords } from '../../domain/audio/speech-follow'
 
 export interface SpeechStreamPlayer extends PlaybackHandle {
-  append: (base64: string, sampleOffset: number, alignment?: SpeechAlignment | null) => number
+  append: (base64: string, sampleOffset: number, alignment?: SpeechAlignment | null, delivery?: SoundDelivery | null) => number
   finish: (audio: { audioBase64: string; alignment?: SpeechAlignment | null }) => void
 }
 
@@ -15,11 +15,16 @@ const MIN_RATE_WINDOW_MS = 250
 const MIN_BUFFER_SECONDS = 0.75
 const MAX_BUFFER_SECONDS = 3
 const MIN_DELIVERY_MARGIN = 1.15
+/** So many times as fast as it is said, the last voices from the same place came in. The next one begins with less ahead. */
+const USUALLY_FAST = 1.3
+const MIN_USUAL_BUFFER_SECONDS = 0.3
 const SCHEDULE_AHEAD_SECONDS = 0.75
 
 /** Schedule PCM against the audio clock, not network arrival or animation frames.
  * Observe delivery before starting: a stream slower than playback cannot be made
- * continuous by a small fixed buffer when its eventual length is unknown. */
+ * continuous by a small fixed buffer when its eventual length is unknown. The core
+ * sees every piece come in, and knows how the last voices did. What arrives here
+ * waits for everything else the page does, and says less. */
 export function createSpeechStreamPlayer(onEnd: () => void, onError: (error: unknown) => void, rate = 1, volume = 1, observer?: PlaybackObserver): SpeechStreamPlayer {
   if (!Number.isFinite(rate) || rate < 0.5 || rate > 1.5 || !Number.isFinite(volume) || volume < 0 || volume > 1) throw new Error('Invalid voice playback settings.')
   const context = speechContext()
@@ -31,7 +36,7 @@ export function createSpeechStreamPlayer(onEnd: () => void, onError: (error: unk
   let nextTime = 0; let lastPosition = 0; let audible = false
   let timer: ReturnType<typeof setInterval> | null = null
   let follower: ReturnType<typeof createSpeechFollower> | null = null
-  let firstChunkAt: number | null = null; let firstChunkSamples = 0; let lastChunkAt = 0; let largestArrivalGapMs = 0; let arrivals = 0
+  let came: SoundDelivery & { at: number } | null = null
   let playbackBegun = false; let recovering = false
   let estimatedTotalSeconds: number | null = null
   let alignedThroughSeconds = 0
@@ -53,11 +58,17 @@ export function createSpeechStreamPlayer(onEnd: () => void, onError: (error: unk
       if ((tempo.length - tempo.position) / PCM_RATE >= 0.1 * rate) return false
       recovering = true
     }
-    if (firstChunkAt === null) return false
-    const elapsed = performance.now() - firstChunkAt
-    if (arrivals < 2 || elapsed < MIN_RATE_WINDOW_MS) return false
-    const deliveryRate = (tempo.length - firstChunkSamples) / PCM_RATE / (elapsed / 1000)
-    const safety = Math.min(MAX_BUFFER_SECONDS, Math.max(MIN_BUFFER_SECONDS, largestArrivalGapMs / 500 + 0.3)) * rate
+    if (came === null) return false
+    const elapsed = came.sinceFirstMs + performance.now() - came.at
+    const measured = came.pieces >= 2 && elapsed >= MIN_RATE_WINDOW_MS
+    const deliveryRate = measured ? (came.samples - came.firstSamples) / PCM_RATE / (elapsed / 1000) : null
+    const { usual } = came
+    if (usual && usual.samplesPerSecond / PCM_RATE >= rate * USUALLY_FAST && (deliveryRate === null || deliveryRate >= rate * MIN_DELIVERY_MARGIN)) {
+      playbackBegun = remaining >= Math.max(MIN_USUAL_BUFFER_SECONDS, usual.gapMs / 500 + 0.1) * rate
+      return playbackBegun
+    }
+    if (deliveryRate === null) return false
+    const safety = Math.min(MAX_BUFFER_SECONDS, Math.max(MIN_BUFFER_SECONDS, came.largestGapMs / 500 + 0.3)) * rate
     let target = safety
     if (deliveryRate < rate) {
       // Given estimated total source audio L, current delivery R, source arrival
@@ -111,15 +122,15 @@ export function createSpeechStreamPlayer(onEnd: () => void, onError: (error: unk
     } catch (error) { fail(error) }
   }
   const handle: SpeechStreamPlayer = {
-    append: (encoded, offset, alignment) => {
+    append: (encoded, offset, alignment, delivery) => {
       if (released) return offset
       const bytes = pcmBytes(encoded)
       tempo.append(bytes, offset)
-      const arrivedAt = performance.now()
-      if (firstChunkAt === null) { firstChunkAt = arrivedAt; firstChunkSamples = tempo.length }
-      else largestArrivalGapMs = Math.max(largestArrivalGapMs, arrivedAt - lastChunkAt)
-      lastChunkAt = arrivedAt
-      arrivals++
+      const at = performance.now(), since = came ? at - came.at : 0
+      came = delivery ? { ...delivery, at } : {
+        pieces: (came?.pieces ?? 0) + 1, firstSamples: came?.firstSamples ?? tempo.length, samples: tempo.length,
+        sinceFirstMs: (came?.sinceFirstMs ?? 0) + since, largestGapMs: Math.max(came?.largestGapMs ?? 0, since), usual: null, at,
+      }
       if (alignment) {
         const sourceText = observer?.sourceText ?? alignment.sourceText
         const words = speechWords(sourceText, alignment, true)

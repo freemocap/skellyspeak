@@ -1,25 +1,26 @@
-import type { Kind } from '../../../domain/world/land'
-import { noise2 } from '../../../domain/world/noise'
+import type { At, Kind } from '../../../domain/world/land'
+import { layOutskirts } from '../../../domain/world/outskirts'
 import type { Tile } from '../../../domain/world/route'
 import { postFor } from '../../../domain/world/post'
 import { overgrow } from '../../../domain/world/thorns'
 import { TILE, layTown, type Plot, type TownMap, type TownPlan } from '../../../domain/world/town'
 import { standAt, type Point } from '../../../domain/world/walker'
-import { layWild, type SeaHint } from '../../../domain/world/wild'
+import { layWild, wildLookFor, type SeaHint } from '../../../domain/world/wild'
 import { paced } from '../../../domain/world/work'
 import type { RegionLook } from '../../../generated/contracts'
-import { sheetOf, toCanvas } from '../art/canvas'
+import { largeSheetOf, sheetOf, toCanvas } from '../art/canvas'
 import type { CityLook } from '../art/cityscape'
-import { groundShadow } from '../art/furniture'
-import { paintingGround } from '../art/ground'
 import { famous, shapeOf, type Famous } from '../art/famous'
-import { framesOf, landmark, type Landmark } from '../art/landmarks'
+import type { Landmark } from '../art/landmarks'
 import { CLEAR } from '../art/palette'
-import { glaze, type Sprite } from '../art/pixels'
+import { at, type Sprite } from '../art/pixels'
+import { lifted, sightScene, type Piece } from '../art/sights'
+import type { Drawn } from '../art/sights/heap'
 import { dressingStage, underBrambles, type StageItem } from '../art/stage'
 import { thingSprite } from '../art/things'
-import { HUSHED, hush } from '../art/thorns'
-import { growWilds, type Wilds } from './wilds'
+import type { Rising } from './camera'
+import { landOrder } from './land'
+import { layLand } from './land-worker'
 
 /** A village drawn and ready to be put on screen. */
 
@@ -44,9 +45,13 @@ export interface Scenery {
   roam: TownMap
   /** The building that the whole world knows this city by. */
   grand?: Site | null
+  /** What rises behind the clearing of a sight, which whoever stands before it has to see. */
+  high?: Rising | null
+  /** The ground, village and country, with all the shade that lies on it. */
   land: HTMLCanvasElement
-  /** The same ground before anything stood on it: no shade, for where nothing casts any. */
-  bare: HTMLCanvasElement
+  /** Where that lies, counted from the corner of the village. For a room it is the room. */
+  whole: Box
+  /** What moves of the water in the village itself, from its corner on. */
   waves: readonly HTMLCanvasElement[]
   /** Tight world-pixel bounds of animated water pixels, or null when no waves exist. */
   waterBounds: Box | null
@@ -66,14 +71,13 @@ export interface Scenery {
   sites: ReadonlyMap<string, Site>
   /** What is in the air here. */
   air: { snowy: boolean; petals: boolean; leaves: boolean; creatures: boolean }
-  /** 1 on every tile the brambles have. */
+  /** 1 on every tile the brambles have, in the village and in all of the land. */
   overgrown: Uint8Array
+  held: Uint8Array
   /** Where somebody who walks in is headed. */
   entry: Tile
   /** Where whoever is stuck at a closed place is waiting, by the place. */
   stuck: ReadonlyMap<string, Tile>
-  /** What lies around it. Around a room there is only the dark. */
-  wilds: Wilds | null
   /** Set for a room: where whoever it belongs to stands, and where to stand to talk with them. The same for everybody
    * who sits at a table, whom the picture of the room has already. */
   indoors?: { keeper: Tile; meet: Tile; seated: ReadonlyMap<string, { at: Point; looksLeft: boolean; stop: Tile }> }
@@ -89,17 +93,6 @@ export function extent(art: Sprite, anchor: { x: number; y: number }): Box {
     left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y)
   })
   return right < 0 ? { left: 0, top: 0, width: 0, height: 0 } : { left: left - anchor.x, top: top - anchor.y, width: right - left + 1, height: bottom - top + 1 }
-}
-
-/** Shade lies on the ground, a little to the right of whatever casts it. */
-function castShade(land: Sprite, item: StageItem): void {
-  const shade = groundShadow(item.shade, Math.round(item.shade * 0.3) + 2)
-  const left = item.x - (shade.width >> 1) + 3
-  const top = item.y - (shade.height >> 1)
-  for (let y = 0; y < shade.height; y += 1) for (let x = 0; x < shade.width; x += 1) {
-    const tone = shade.data[y * shade.width + x]
-    if (tone !== CLEAR) glaze(land, left + x, top + y, tone)
-  }
 }
 
 /** Everything in a group, as one area standing on the group's lowest point. */
@@ -132,11 +125,8 @@ export interface WildScenerySpec {
   /** Centerpiece prop key drawn near the clearing center (for planted flags). */
   centerpiece?: string
   /** What there is to see: it stands behind the clearing, as large as a hill. */
-  sight?: { kind: Landmark; look: CityLook; warm: boolean }
+  sight?: { kind: Landmark; look: CityLook; warm: boolean; at: At }
 }
-/** How tall a sight is where one walks up to it, in pixels. */
-const SIGHT_HIGH = 92
-
 /** `wishes` is what the learner has decided for people here, as phrases of the phrasebook. */
 export interface SceneryPlan extends TownPlan {
   look: RegionLook
@@ -156,42 +146,12 @@ const grandSizes = (kind: Famous) => GRAND.shares.map(share => { const high = gr
 /** What the road out of that village goes by, among its places. */
 export const ROAD = 'road'
 
-/** How far the brambles have the land at a pixel, from 0 to 1, with a ragged edge. */
-function hold(tiles: Uint8Array, { width, height }: TownMap): (x: number, y: number) => number {
-  const has = (x: number, y: number) => tiles[Math.max(0, Math.min(height - 1, y)) * width + Math.max(0, Math.min(width - 1, x))]
-  return (x, y) => {
-    const u = x / TILE - 0.5 + (noise2(x / 9, y / 9, 71) - 0.5) * 1.4
-    const v = y / TILE - 0.5 + (noise2(x / 9, y / 9, 72) - 0.5) * 1.4
-    // Out at sea they lose it again.
-    const out = Math.max(0, (v + 0.5 - height) / 2)
-    if (out >= 1) return 0
-    const [left, top] = [Math.floor(u), Math.floor(v)]
-    const [across, down] = [u - left, v - top]
-    const upper = has(left, top) * (1 - across) + has(left + 1, top) * across
-    const lower = has(left, top + 1) * (1 - across) + has(left + 1, top + 1) * across
-    return Math.max(0, Math.min(1, (upper * (1 - down) + lower * down - 0.25) / 0.5)) * (1 - out)
-  }
-}
-
-const ROWS = 24
-/** The color goes out of the ground wherever they have it. */
-function* fading(pictures: readonly Sprite[], held: (x: number, y: number) => number): Generator<void, void, void> {
-  const [{ width, height }] = pictures
-  for (let y = 0; y < height; y += 1) {
-    if (y % ROWS === 0) yield
-    for (let x = 0; x < width; x += 1) {
-      const amount = held(x, y) * HUSHED
-      if (amount > 0) for (const { data } of pictures) data[y * width + x] = hush(data[y * width + x], amount)
-    }
-  }
-}
-
 /** What is looked through many times a second, picked out once. */
 export const pickedOut = (things: readonly Thing[]): Pick<Scenery, 'lights' | 'glows' | 'smokes' | 'fountains' | 'swayers' | 'veilers' | 'brambles'> => ({
   lights: things.filter(thing => thing.light > 0),
   glows: things.filter(thing => thing.glow !== null),
   smokes: things.filter(thing => thing.smoke !== null),
-  fountains: things.filter(thing => thing.key.startsWith('fountain')),
+  fountains: things.filter(({ key }) => key.startsWith('fountain') || key === 'sight-spray'),
   swayers: things.filter(thing => thing.sway > 0 && thing.box.height < 26),
   veilers: things.filter(thing => !thing.flowering && thing.box.height > 34),
   // Brambles are seen through only right around the learner.
@@ -221,16 +181,15 @@ function thingStageItem(kind: string, x: number, y: number, seed: number, slotId
   }
 }
 
-/** The sight itself, in as many pictures as it moves in. */
-function sightStageItem({ kind, look, warm }: NonNullable<WildScenerySpec['sight']>, land: string, seed: number): StageItem {
-  const frames = Array.from({ length: framesOf(kind) }, (_, frame) => landmark(kind, SIGHT_HIGH, seed, { look, warm, land, grounded: true }, frame)), [{ width, height }] = frames
-  const lamp = kind === 'lighthouse' || kind === 'volcano' || kind === 'ash'
-  return { key: `sight-${kind}`, frames, glow: null, x: 0, y: 0, depth: 0, anchor: { x: width >> 1, y: height - 2 }, sway: 0, shade: Math.round(width * 0.5), light: lamp ? 46 : 0, lightRise: lamp ? Math.round(height * 0.78) : 0, bobbing: false, slotId: null, sign: false, smoke: null, flowering: null }
+/** One of the things that a sight is made of. `edge` is the middle of the front edge of its ground. */
+function sightPiece({ key, x, back, up = 0, behind = back, draw, sway = 0, shade = 0, light = 0, rise = 0, bobbing = false, smoke }: Piece, edge: Point): StageItem {
+  const made = draw(), pictures: readonly Drawn[] = 'art' in made ? [made] : made, [{ ax, ay, glow }] = pictures
+  return { key: `sight-${key}`, frames: pictures.map(({ art }) => art), glow: glow ?? null, x: Math.round(edge.x + x), y: Math.round(edge.y - back) - lifted(up), depth: edge.y - behind, anchor: { x: ax, y: ay }, sway, shade, light, lightRise: rise, bobbing, slotId: null, sign: false, smoke: smoke ?? null, flowering: null }
 }
 
 export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<void>): Promise<Scenery> {
   const { seed } = plan
-  const sight = plan.wild?.sight ? sightStageItem(plan.wild.sight, plan.wild.kind, seed) : null
+  const scene = plan.wild?.sight ? sightScene(plan.wild.sight.kind, { ...plan.wild.sight, land: plan.wild.kind, snowy: plan.wild.kind === 'ice' || plan.wild.kind === 'snowcap', trees: wildLookFor({ ...plan.wild, seed }).trees, seed }) : null
   const wildLayout = plan.wild
     ? layWild({
       seed,
@@ -239,7 +198,7 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
       sea: plan.wild.sea,
       river: plan.wild.river,
       west: plan.wild.west,
-      ...(sight ? { sight: Math.ceil(sight.frames[0].width / TILE) } : {}),
+      ...(scene ? { sight: scene } : {}),
       slots: plan.slots,
     })
     : null
@@ -257,9 +216,12 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
   const { grand: stood } = laid
   const thickets = stood ? all.filter(({ x, y }) => y >= stood.y * TILE || y < (stood.y - stood.high) * TILE || Math.abs(x - (stood.x + 0.5) * TILE) > (stood.wide / 2 + 1) * TILE) : all
   await breathe()
-  const ground = await paced(paintingGround(map, look, seed, snowy), breathe)
-  const has = (x: number, y: number) => tiles[Math.max(0, Math.min(map.height - 1, Math.floor(y / TILE))) * map.width + Math.max(0, Math.min(map.width - 1, Math.floor(x / TILE)))] === 1
-  const dressed = await paced(dressingStage(map, look, seed, snowy, plan.wishes), breathe)
+  const country = layOutskirts(map, tiles, seed, thickets, wildLayout?.beyond), { width: across, height: down } = country.map
+  const whole: Box = { left: -country.left * TILE, top: -country.top * TILE, width: across * TILE, height: down * TILE }
+  const has = (x: number, y: number) => country.held[Math.max(0, Math.min(down - 1, Math.floor(y / TILE) + country.top)) * across + Math.max(0, Math.min(across - 1, Math.floor(x / TILE) + country.left))] === 1
+  await breathe()
+  let high: Rising | null = null
+  let dressed = await paced(dressingStage({ ...map, props: [...map.props, ...country.map.props] }, look, seed, snowy, plan.wishes), breathe)
   if (wildLayout && plan.wild) {
     // Draw each wilderness traveler's prop right beside their post, plus any sight/flag centerpiece.
     for (const [slotId, propKey] of Object.entries(plan.wild.props)) {
@@ -268,7 +230,15 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
       const item = thingStageItem(propKey, (post.x + 2) * TILE + 4, (post.y + 1) * TILE - 2, seed + post.x, slotId)
       if (item) dressed.push(item)
     }
-    if (sight && wildLayout.sight) { const y = (wildLayout.sight.y + 1) * TILE; dressed.push({ ...sight, x: (wildLayout.sight.x + 0.5) * TILE, y, depth: y }) }
+    if (scene && wildLayout.sight) {
+      const edge = { x: (wildLayout.sight.x + 0.5) * TILE, y: (wildLayout.sight.y + 1) * TILE }
+      const made: StageItem[] = []
+      for (const piece of scene.pieces) { made.push(sightPiece(piece, edge)); await breathe() }
+      high = { ...edge, tall: Math.max(...made.map(({ y, anchor }) => edge.y - y + anchor.y)) }
+      // Of a tree right behind a mountain only the top would show, as if it stood on its peak.
+      const covers = ({ x, y, depth }: StageItem) => made.some(one => one.depth > depth && at(one.frames[0], x - one.x + one.anchor.x, y - one.y + one.anchor.y - 2) !== CLEAR)
+      dressed = [...dressed.filter(item => !covers(item)), ...made]
+    }
     if (plan.wild.centerpiece) {
       const mid = wildLayout.middle
       const item = thingStageItem(plan.wild.centerpiece, (mid.x + 2) * TILE, (mid.y - 1) * TILE, seed + 19, null)
@@ -299,11 +269,9 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
     dressed.push({ key: `famous-${plan.famous}`, frames: [art], glow: null, x: (laid.grand.x + (laid.grand.wide % 2 ? 0.5 : 0)) * TILE, y, depth: y, anchor: { x: art.width >> 1, y: art.height - 2 }, sway: 0, shade: Math.round(art.width * 0.9), light: Math.round(Math.max(art.width, art.height) * 0.5), lightRise: Math.round(art.height * 0.24), bobbing: false, slotId: null, sign: false, smoke: null, flowering: null })
     dressed.sort((a, b) => a.depth - b.depth)
   }
-  const items = thickets.length > 0 ? await paced(underBrambles(dressed, thickets, look, has), breathe) : dressed
-  const open: Sprite = { ...ground.land, data: ground.land.data.slice() }
-  for (const item of items) if (item.shade > 0) castShade(ground.land, item)
-  if (thickets.length > 0) await paced(fading([ground.land, open, ...ground.waves], hold(tiles, map)), breathe)
-  const bare = sheetOf(open)
+  const overrun = country.thickets.length > 0
+  const items = overrun ? await paced(underBrambles(dressed, country.thickets, look, has), breathe) : dressed
+  const painted = layLand(landOrder(country, map, { look, seed, snowy, overrun, shades: items.flatMap(({ x, y, shade }) => shade > 0 ? [{ x, y, shade }] : []) }), breathe)
   await breathe()
   const measured = new Map<Sprite, Box>()
   const things = items.map((item): Thing => {
@@ -313,24 +281,6 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
   })
   const asleep = map.plots.some(plot => plot.archetypeId === 'plaza' && plot.thorns)
   const air = { snowy, petals: !asleep && look.trees.includes('blossom'), leaves: !asleep && look.trees.includes('maple'), creatures: !asleep }
-  const { land } = ground
-  let [wLeft, wTop, wRight, wBottom] = [land.width, land.height, -1, -1]
-  for (const frame of ground.waves) {
-    const { width, height, data } = frame
-    for (let y = 0; y < height; y += 1) {
-      const row = y * width
-      for (let x = 0; x < width; x += 1) {
-        if (data[row + x] === CLEAR) continue
-        if (x < wLeft) wLeft = x
-        if (x > wRight) wRight = x
-        if (y < wTop) wTop = y
-        if (y > wBottom) wBottom = y
-      }
-    }
-  }
-  const waterBounds = wRight < 0 ? null : { left: wLeft, top: wTop, width: wRight - wLeft + 1, height: wBottom - wTop + 1 }
-  await breathe()
-  const wilds = growWilds(map)
   const signs = areas(map, things, thing => thing.sign)
   // Nobody visits a closed place. They talk with whoever is stuck there.
   for (const { slotId, thorns } of map.plots) if (thorns) signs.delete(slotId)
@@ -339,7 +289,8 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
   const out: Plot = { slotId: ROAD, archetypeId: ROAD, x: 0, y: 0, tier: 1, door: exitTile, stop: exitTile, foot: standAt(exitTile) }
   signs.set(ROAD, { ...standAt(exitTile), box: { left: -26, top: -30, width: 52, height: 40 } })
   const sites = areas(map, things, thing => CENTREPIECES.some(kind => thing.key.startsWith(kind)))
-  const whole = (of: TownMap): TownMap => ({ ...of, plots: [...of.plots, out] })
+  const withRoad = (of: TownMap): TownMap => ({ ...of, plots: [...of.plots, out] })
   const grand = things.find(({ key }) => key.startsWith('famous-')) ?? null
-  return { map: whole(map), roam: whole(roam), signs, grand, sites: new Map([...signs, ...sites]), land: sheetOf(land), bare, waves: waterBounds ? ground.waves.map(sheetOf) : [], waterBounds, things, ...pickedOut(things), air, overgrown: tiles, entry, stuck, wilds }
+  const { land, waves, waterBounds } = await painted
+  return { map: withRoad(map), roam: withRoad(roam), signs, grand, high, sites: new Map([...signs, ...sites]), land: await largeSheetOf(land, breathe), whole, waves: waterBounds ? waves.map(sheetOf) : [], waterBounds, things, ...pickedOut(things), air, overgrown: tiles, held: country.held, entry, stuck }
 }

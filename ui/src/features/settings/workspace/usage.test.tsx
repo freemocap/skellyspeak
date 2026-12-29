@@ -16,7 +16,8 @@ const report = (updateCopiesBytes = 20_000_000): StorageReport => ({
   bytes: 100_000_000, logBytes: 0, practiceAudioBytes: 5_000_000, updateCopiesBytes,
   shares: [share('talks', 9_960_000), share('recordings', 30_000_000, 268_000_000), share('speech', 60_000_000, 268_000_000), share('settings', 40_000), share('free', 0)],
 })
-const timing = (turnId: string, answer: number | null): TurnTiming => ({ turnId, conversationId: 'c', atMs: 0, understoodAfterMs: null, sentAfterMs: null, saved: 5, firstRequest: 20, firstWords: answer, answered: answer, speechRequest: answer, firstSound: answer === null ? null : answer + 1000 })
+const timing = (turnId: string, answer: number | null): TurnTiming => ({ turnId, conversationId: 'c', atMs: 0, understoodAfterMs: null, sentAfterMs: null, saved: 5, firstRequest: 20, firstWords: answer, answered: answer, speechRequest: answer, firstSound: answer === null ? null : answer + 1000,
+  recordedAfterMs: null, handedOver: null, handedOverBytes: null, received: null, voiceAsked: null, soundHandedOver: null, soundHandedOverBytes: null, playing: null })
 const show = (part: React.ReactNode) => render(<I18nProvider locale="english">{part}</I18nProvider>)
 const open = () => { document.querySelector('details')!.open = true }
 const rows = () => screen.getAllByRole('row').map(row => row.textContent)

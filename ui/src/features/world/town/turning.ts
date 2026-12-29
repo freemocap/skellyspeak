@@ -30,8 +30,9 @@ export interface Turn {
   reaches: (at: Point) => number
 }
 
-/** World pixels a second. */
+/** World pixels a second. Far out in the country, where nobody lives, it goes faster. */
 const PACE = 165
+const FAR = { from: 300, pace: 460 }
 /** How long a bramble stays in flower, and how long it then takes to sink away. */
 export const FLOWERING = 0.6
 export const SINKING = 0.42
@@ -42,7 +43,7 @@ interface Patch { x: number; y: number; at: number }
 const waiting = new WeakMap<Turn, { patches: Patch[]; next: number; from: HTMLCanvasElement }>()
 
 export function turnFrom(was: Scenery, is: Scenery, from: Point): Turn {
-  const reaches = ({ x, y }: Point) => Math.hypot(x - from.x, (y - from.y) * 1.2) / PACE
+  const reaches = ({ x, y }: Point) => { const far = Math.hypot(x - from.x, (y - from.y) * 1.2); return Math.min(far, FAR.from) / PACE + Math.max(0, far - FAR.from) / FAR.pace }
   const after = new Map(is.things.map(thing => [thing.key, thing]))
   const before = new Set(was.things.map(thing => thing.key))
   const moment = (thing: Thing) => reaches(thing) + hash2(thing.x, thing.y, 7) * 0.16
@@ -55,16 +56,16 @@ export function turnFrom(was: Scenery, is: Scenery, from: Point): Turn {
   land.width = was.land.width
   land.height = was.land.height
   land.getContext('2d')?.drawImage(was.land, 0, 0)
-  const { width, height } = is.map
+  const { left, top, width: wide, height: high } = is.whole, [width, height] = [wide / TILE, high / TILE]
   /** Whether anything near this tile has changed hands. */
   const changed = (tx: number, ty: number) => {
     for (let y = Math.max(0, ty - 2); y <= Math.min(height - 1, ty + 2); y += 1) for (let x = Math.max(0, tx - 2); x <= Math.min(width - 1, tx + 2); x += 1)
-      if (was.overgrown[y * width + x] !== is.overgrown[y * width + x]) return true
+      if (was.held[y * width + x] !== is.held[y * width + x]) return true
     return false
   }
   const patches: Patch[] = []
-  for (let y = 0; y < land.height; y += PATCH) for (let x = 0; x < land.width; x += PATCH)
-    if (changed(Math.floor(x / TILE), Math.floor(y / TILE))) patches.push({ x, y, at: reaches({ x, y }) + hash2(x, y, 11) * 0.34 })
+  for (let ty = 0; ty < height; ty += 1) for (let tx = 0; tx < width; tx += 1) if (changed(tx, ty))
+    for (let y = ty * TILE; y < (ty + 1) * TILE; y += PATCH) for (let x = tx * TILE; x < (tx + 1) * TILE; x += PATCH) patches.push({ x, y, at: reaches({ x: x + left, y: y + top }) + hash2(x, y, 11) * 0.34 })
   patches.sort((a, b) => a.at - b.at)
   const last = things.reduce((most, { was: old, is: now, at }) => old === now || (old && now && !old.flowering) ? most : Math.max(most, at), 0)
   const turn: Turn = { age: 0, ends: Math.max(last + FLOWERING + SINKING, patches.at(-1)?.at ?? 0), things, land, reaches }

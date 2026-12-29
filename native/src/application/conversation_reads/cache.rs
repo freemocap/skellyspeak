@@ -1,34 +1,25 @@
 //! Display responses derived from a validated, committed workspace snapshot.
 //! This cache never supplies execution inputs or replaces protected storage reads.
 use super::super::workspace_version::Version;
+use super::changes::Parts;
 use crate::model::ConversationSnapshot;
 use std::{collections::VecDeque, sync::Arc};
 
 pub(in crate::application) struct Prepared {
     pub(super) revision: i32,
-    fields: Arc<str>,
+    pub(super) parts: Arc<Parts>,
 }
 impl Prepared {
     pub(super) fn new(snapshot: &ConversationSnapshot) -> crate::model::Result<Arc<Self>> {
         // Keep the observation revision separate: navigation changes it without
         // changing any conversation display field. Encode the remaining fields once.
-        let mut fields = serde_json::to_value(snapshot)?;
-        fields
-            .as_object_mut()
-            .expect("conversation is an object")
-            .remove("revision");
         Ok(Arc::new(Self {
             revision: snapshot.revision,
-            fields: serde_json::to_string(&fields)?.into(),
+            parts: Arc::new(Parts::of(snapshot)?),
         }))
     }
-    pub(in crate::application) fn response(&self) -> tauri::ipc::Response {
-        // A String response is already-encoded JSON, not a JSON string value.
-        tauri::ipc::Response::new(format!(
-            "{{\"revision\":{},{}",
-            self.revision,
-            &self.fields[1..]
-        ))
+    pub(in crate::application) fn whole(&self) -> String {
+        self.parts.whole(self.revision)
     }
 }
 
@@ -40,7 +31,7 @@ struct Entry {
 impl Entry {
     fn bytes(&self) -> usize {
         self.conversation.len()
-            + self.value.fields.len()
+            + self.value.parts.bytes()
             + std::mem::size_of::<Self>()
             + std::mem::size_of::<Prepared>()
             + 2 * std::mem::size_of::<usize>()
@@ -71,7 +62,7 @@ impl Cache {
         for entry in &mut self.entries {
             entry.value = Arc::new(Prepared {
                 revision,
-                fields: entry.value.fields.clone(),
+                parts: entry.value.parts.clone(),
             });
         }
     }

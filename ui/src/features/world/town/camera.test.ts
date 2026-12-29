@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { aim, aimRoom, glide, lensAt, reflected, repeated, roomZooms, villageZooms, within, type Lens } from './camera'
+import { COUNTRY } from '../../../domain/world/outskirts'
+import { TILE } from '../../../domain/world/town'
+import { aim, aimRoom, firstSight, glide, lensAt, lookUp, onLand, roomZooms, villageZooms, within, type Lens } from './camera'
 
 const world = { width: 640, height: 480 }
+/** The village lies in the middle of the country around it. */
+const land = { left: (640 - COUNTRY.width * TILE) / 2, top: (480 - COUNTRY.height * TILE) / 2, width: COUNTRY.width * TILE, height: COUNTRY.height * TILE }
 /** Screens in device pixels, with how many of them make a CSS pixel. */
 const SCREENS = { desktop: [1400, 800, 1], phone: [448 * 2.25, 850 * 2.25, 2.25], tablet: [800, 1280, 1], wide: [3440, 1300, 1], tiny: [340, 480, 1] } as const
-const usual = ([width, height, ratio]: readonly [number, number, number]): Lens => lensAt({ width, height }, villageZooms({ width, height }, world, ratio).usual)
+const usual = ([width, height, ratio]: readonly [number, number, number]): Lens => lensAt({ width, height }, villageZooms({ width, height }, world, land, ratio).usual)
 
 describe('the village camera', () => {
   it.each(Object.entries(SCREENS))('rests on whole pixels on a %s screen, and can go closer and farther off', (_, [width, height, ratio]) => {
-    const { least, usual, most } = villageZooms({ width, height }, world, ratio)
+    const { least, usual, most } = villageZooms({ width, height }, world, land, ratio)
     for (const zoom of [least, usual, most]) expect(Number.isInteger(zoom)).toBe(true)
     expect(least).toBeLessThanOrEqual(usual)
     expect(most).toBe(usual + 3)
@@ -18,7 +22,7 @@ describe('the village camera', () => {
 
   it('shows the whole height of a village on a phone, and as good as its width', () => {
     const [width, height, ratio] = SCREENS.phone
-    const lens = lensAt({ width, height }, villageZooms({ width, height }, world, ratio).least)
+    const lens = lensAt({ width, height }, villageZooms({ width, height }, world, land, ratio).least)
     expect(lens.height).toBeGreaterThan(world.height)
     expect(lens.width).toBeGreaterThan(world.width * 0.75)
   })
@@ -59,38 +63,28 @@ describe('the village camera', () => {
     }
   })
 
-  /** Which part of a picture this wide shows at a place in the village. */
-  const shown = (at: number, size: number, band?: number) => {
-    const { start, length, at: from, flipped } = reflected(at - 7, 20, size, band).find(stretch => stretch.start <= at && at < stretch.start + stretch.length)!
-    return flipped ? from + length - 1 - (at - start) : from + at - start
-  }
-
-  it('sees the ground go on past the edge as its mirror image', () => {
-    expect([-3, -2, -1, 0, 1, 2].map(at => shown(at, 100))).toEqual([2, 1, 0, 0, 1, 2])
-    expect([98, 99, 100, 101].map(at => shown(at, 100))).toEqual([98, 99, 99, 98])
-    // Wholly inside, it is one piece of the picture as it is.
-    expect(reflected(10, 50, 100)).toEqual([{ start: 10, length: 50, at: 10, flipped: false }])
-  })
-
-  it('sees only what is near the edge again, however far it looks', () => {
-    const far = Array.from({ length: 400 }, (_, step) => step)
-    expect(Math.max(...far.map(step => shown(-1 - step, 100, 16)))).toBe(15)
-    expect(Math.min(...far.map(step => shown(100 + step, 100, 16)))).toBe(84)
-    // Back and forth, so that no step is ever a jump.
-    for (const step of far.slice(1)) for (const at of [-step, 99 + step]) expect(Math.abs(shown(at, 100, 16) - shown(at - 1, 100, 16))).toBeLessThanOrEqual(1)
-    // Without a gap, and nothing twice.
-    for (const from of [-90, -16, 3, 84, 100, 131]) {
-      const pieces = reflected(from, 60, 100, 16)
-      expect(pieces[0].start).toBe(from)
-      pieces.forEach((piece, nth) => expect(piece.start + piece.length).toBe(pieces[nth + 1]?.start ?? from + 60))
+  it.each(Object.entries(SCREENS))('never looks past the country around a village on a %s screen', (_, [width, height, ratio]) => {
+    const { least, usual, most } = villageZooms({ width, height }, world, land, ratio)
+    for (const zoom of [least, usual, most]) {
+      const lens = lensAt({ width, height }, zoom)
+      expect(lens.width).toBeLessThanOrEqual(land.width)
+      expect(lens.height).toBeLessThanOrEqual(land.height)
+      for (const at of [{ x: -9999, y: -9999 }, { x: 9999, y: 9999 }, { x: 0, y: 480 }]) {
+        const { x, y } = onLand(aim(lens, at), lens, land)
+        expect(x).toBeGreaterThanOrEqual(land.left)
+        expect(y).toBeGreaterThanOrEqual(land.top)
+        expect(x + lens.width).toBeLessThanOrEqual(land.left + land.width + 1e-6)
+        expect(y + lens.height).toBeLessThanOrEqual(land.top + land.height + 1e-6)
+      }
     }
   })
 
-  it('sees waves go on with the other end of their picture, a little farther along', () => {
-    expect(repeated(10, 50, 100)).toEqual([{ start: 10, length: 50, at: 10, flipped: false }])
-    expect(repeated(-30, 160, 100)).toEqual([{ start: -30, length: 30, at: 70, flipped: false }, { start: 0, length: 100, at: 0, flipped: false }, { start: 100, length: 30, at: 0, flipped: false }])
-    expect(repeated(0, 100, 100, 30)).toEqual([{ start: 0, length: 30, at: 70, flipped: false }, { start: 30, length: 70, at: 0, flipped: false }])
-    expect(repeated(5, -20, 100)).toEqual([])
+  it.each(Object.entries(SCREENS))('says beforehand what is seen first on a %s screen', (_, [width, height, ratio]) => {
+    const look = { x: 320, y: 470 }, sight = firstSight({ width, height }, ratio, world, land, look), lens = usual([width, height, ratio])
+    expect(sight.zoom).toBeCloseTo(lens.zoom / ratio)
+    const corner = onLand(aim(lens, look), lens, land)
+    expect(sight.x - lens.width / 2).toBeCloseTo(corner.x)
+    expect(sight.y - lens.height / 2).toBeCloseTo(corner.y)
   })
 
   it('settles in the same place at any frame rate', () => {
@@ -101,6 +95,28 @@ describe('the village camera', () => {
     expect(smooth.x).toBeCloseTo(choppy.x, 6)
     expect(smooth.x).toBeGreaterThan(98)
   })
+})
+
+describe('something that rises behind a place', () => {
+  const peak = { x: 300, y: 200, tall: 230 }
+  it('is in view with whoever stands before it, wherever the screen has room for both', () => {
+    for (const [width, height, ratio] of Object.values(SCREENS)) {
+      const { usual, least, most } = villageZooms({ width, height }, world, land, ratio, peak), lens = lensAt({ width, height }, usual)
+      expect(Number.isInteger(usual)).toBe(true)
+      expect(least).toBeLessThanOrEqual(usual); expect(most).toBeGreaterThan(usual)
+      if (lens.height < peak.tall + 96) continue
+      const visitor = { x: 300, y: 260 }, { y } = aim(lens, lookUp(visitor, lens, peak))
+      expect(y).toBeLessThanOrEqual(peak.y - peak.tall)
+      expect(y + lens.height).toBeGreaterThan(visitor.y + 20)
+    }
+  })
+  it('is looked at less and less by whoever walks away from it, and without a jump', () => {
+    const lens = lensAt({ width: 1400, height: 800 }, 2), ups = Array.from({ length: 90 }, (_, n) => { const target = { x: 300, y: 210 + n * 4 }; return target.y - lookUp(target, lens, peak).y })
+    expect(ups[0]).toBeGreaterThan(40)
+    expect(ups.at(-1)).toBe(0)
+    for (let n = 1; n < ups.length; n += 1) expect(Math.abs(ups[n] - ups[n - 1])).toBeLessThan(8)
+  })
+  it('changes nothing where there is none', () => { expect(lookUp({ x: 5, y: 9 }, lensAt({ width: 900, height: 700 }, 2), null)).toEqual({ x: 5, y: 9 }) })
 })
 
 describe('a room', () => {

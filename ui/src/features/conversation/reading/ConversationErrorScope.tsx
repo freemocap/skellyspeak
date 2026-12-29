@@ -1,6 +1,6 @@
 import { AiRetryContext } from '../../../components/feedback/AiRetry'
 import { executeAction, readWorkspace } from '../../../platform/ipc/workspace'
-import type { ReactNode } from 'react'
+import { useMemo, useRef, type ReactNode } from 'react'
 import type { TurnView } from '../../../generated/contracts'
 import { ErrorInspectionContext } from '../../../components/feedback/ErrorDetails'
 import { useNavigationStore } from '../../../state/navigation/navigation'
@@ -19,14 +19,19 @@ function errorNode(turn: TurnView, error: string): string | null {
   return null
 }
 
-/** Keep error inspection tied to the recorded exchange, including older messages. */
+/** Keep error inspection tied to the recorded exchange, including older messages. What can be done stays the same for as
+ * long as it is the same exchange, however often that moves on: whatever listens for it is not drawn again. */
 export function ConversationErrorScope({ conversationId, turn, onInspect, children }: {
   conversationId?: string; turn?: TurnView; onInspect?: () => void; children: ReactNode
 }) {
-  const retry = turn && ['failed', 'unknown'].includes(turn.state)
-    ? async () => { await executeAction(await readWorkspace(), {kind:'controlTurn', turnId:turn.id, control:'retry'}) } : null
-  return <AiRetryContext value={retry}><ErrorInspectionContext value={conversationId && turn ? error => {
-    onInspect?.()
-    useNavigationStore.getState().inspectAi({ conversationId, turnId: turn.id, operationKind: errorNode(turn, error) })
-  } : null}>{children}</ErrorInspectionContext></AiRetryContext>
+  const now = useRef({ turn, onInspect })
+  now.current = { turn, onInspect }
+  const turnId = turn?.id, failed = turn !== undefined && ['failed', 'unknown'].includes(turn.state)
+  const retry = useMemo(() => turnId && failed
+    ? async () => { await executeAction(await readWorkspace(), {kind:'controlTurn', turnId, control:'retry'}) } : null, [turnId, failed])
+  const inspect = useMemo(() => conversationId && turnId ? (error: string) => {
+    now.current.onInspect?.()
+    useNavigationStore.getState().inspectAi({ conversationId, turnId, operationKind: errorNode(now.current.turn!, error) })
+  } : null, [conversationId, turnId])
+  return <AiRetryContext value={retry}><ErrorInspectionContext value={inspect}>{children}</ErrorInspectionContext></AiRetryContext>
 }

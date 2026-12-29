@@ -439,14 +439,16 @@ pub fn list_hireable_candidates(
 }
 
 /// Schedules overflow auto-mediations for hired Tier 2/3 translators while keeping the newest
-/// thread open for manual Skelly mediation first.
+/// thread open for manual Skelly mediation first. A stronger heartbeat lets each carry one more.
 pub fn select_auto_mediations(
     db: &Connection,
     learner: &str,
     tier: u32,
+    heartbeat_level: u32,
     threads: &[BoardThreadView],
 ) -> Result<Vec<ai::AutoMediationTask>> {
-    let per_pair = cadence::tier_caps(tier).auto_mediations_per_pair;
+    let per_pair =
+        cadence::tier_caps_with_heartbeat(tier, heartbeat_level).auto_mediations_per_pair;
     if per_pair == 0 || threads.len() < 2 {
         return Ok(Vec::new());
     }

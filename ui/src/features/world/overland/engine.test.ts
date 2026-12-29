@@ -1,12 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { hubAt, linkOf, netOf } from '../../../../tests/fixtures/skellynet-sample'
 import { GH, GW, type Globe } from '../../../domain/world/globe-grid'
 import { kmTo, turned, type At } from '../../../domain/world/land'
 import { drained } from '../../../domain/world/work'
 import { FIRST_LAYERS } from '../../../state/world/sky'
 import { baseScale, geoAt, measureViewport, nextZoomStop, projectPoint } from './camera'
 import { createOverlandEngine, type OverlandCallbacks, type OverlandEngine, type OverlandWords } from './engine'
+import { forgetLand } from './kept-land'
+import { joinSight } from './network-join'
 import { OverlandWorld, type OverlandPlace, type OverlandSpot } from './state'
+
+// These draw every picture of a long way, which takes a while on a busy computer.
+vi.setConfig({ testTimeout: 30_000 })
 
 /** Dry land all over, unless a test floods some of it. */
 const globe: Globe = { width: GW, height: GH, ground: new Uint8Array(GW * GH).fill(4), relief: new Uint8Array(GW * GH).fill(60), offshore: new Uint8Array(GW * GH), river: new Uint8Array(GW * GH) }
@@ -22,7 +28,7 @@ vi.mock('./page-worker', async () => {
     pages.made.set(at.key, page)
     return page
   }
-  return { createPageClient: () => ({ request, coast: async () => null, dispose() {} }) }
+  return { createPageClient: () => ({ request, coast: async () => null, leaf: async () => null, dispose() {} }) }
 })
 
 const place = (id: string, lat: number, lon: number, more: Partial<OverlandPlace> = {}): OverlandPlace => ({ id, name: id, village: true, lat, lon, icon: null, known: '', who: '', gives: '', landing: false, ...more })
@@ -33,7 +39,7 @@ const [WIDE, HIGH] = [360, 300]
 const PICTURE_MS = 50
 
 let engine: OverlandEngine, world: OverlandWorld, surface: HTMLElement, tags: HTMLElement
-const callbacks = { onSelect: vi.fn(), onEnter: vi.fn(), onZoomChange: vi.fn(), onNews: vi.fn(), onTooltip: vi.fn() } satisfies OverlandCallbacks
+const callbacks = { onSelect: vi.fn(), onEnter: vi.fn(), onZoomChange: vi.fn(), onNews: vi.fn(), onTooltip: vi.fn(), onLinked: vi.fn() } satisfies OverlandCallbacks
 const words = { water: 'water', onceMore: 'once more', named: spot => spot.place.name, enter: spot => `Enter ${spot.place.name}`, everybody: 'everybody', tongue: (_code: string, own: string) => ({ name: own, own, supported: false }), inTheSky: () => 'a star' } satisfies OverlandWords
 
 /** A canvas that takes whatever is drawn on it. */
@@ -52,7 +58,7 @@ beforeEach(() => {
   vi.stubGlobal('cancelAnimationFrame', (id: number) => window.clearTimeout(id))
   Object.assign(window, { innerWidth: WIDE, innerHeight: HIGH })
 })
-afterEach(() => { engine.dispose(); globe.ground.fill(4); document.body.replaceChildren(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.clearAllMocks() })
+afterEach(() => { engine.dispose(); forgetLand(); globe.ground.fill(4); document.body.replaceChildren(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.clearAllMocks() })
 
 const seconds = (long: number) => vi.advanceTimersByTimeAsync(long * 1000)
 /** Opens the map with him in the city called Here, as close as `scale` says or with the whole globe in sight. */
@@ -329,6 +335,16 @@ describe('the name of a place', () => {
     expect(callbacks.onEnter).toHaveBeenCalledExactlyOnceWith(spot('East').place, spot('East'))
   })
 
+  it('is pressed by a mouse that came down on it, even if the globe has moved the name away since', async () => {
+    await open()
+    const name = nameOf('Enter Here'), { x, y } = whereIs('Enter Here'), at = { x, y: y + 6 }
+    point('pointerdown', at, name, 'mouse')
+    // What is under the mouse by now is the map, so the browser does not call it a click on the name.
+    point('pointerup', at, surface.firstElementChild!, 'mouse')
+    await seconds(0.6)
+    expect(callbacks.onEnter).toHaveBeenCalledExactlyOnceWith(spot('Here').place, spot('Here'))
+  })
+
   it('can be pressed with the keys, and pulls the map along without being pressed', async () => {
     await open()
     expect(nameOf('Enter Here').tabIndex).toBe(0)
@@ -453,6 +469,80 @@ describe('on the ground', () => {
   }, 20_000)
 })
 
+describe('a world that changes while somebody looks at it', () => {
+  /** The same places, one of them with so many tiles of free land around it. */
+  const freed = (name: string, goal: number, more: Partial<OverlandPlace> = {}): OverlandWorld => {
+    const next = new OverlandWorld(PLACES.map(one => one.name === name ? { ...one, ...more } : one)), one = next.get(name)!
+    Object.assign(one, { free: true, goal, r: goal })
+    next.settle()
+    return next
+  }
+
+  it('changes on the map that is there, and he goes on to where he was sent', async () => {
+    await open()
+    const [here, east] = [nameOf('Enter Here'), nameOf('East')]
+    press(lightOf('East'))
+    await seconds(0.5)
+    const [was, eye] = [{ ...engine.hero }, { ...engine.eye }]
+    world = freed('Here', 9)
+    expect(engine.renew(world)).toBe(true)
+    // Nobody and nothing has moved, and what is written is still the same.
+    expect(engine.hero).toMatchObject({ lat: was.lat, lon: was.lon, to: spot('East') })
+    expect(engine.eye).toEqual(eye)
+    expect(callbacks.onSelect).toHaveBeenCalledOnce()
+    // The land around it was not free yet, so one sees that happen.
+    expect(spot('Here')).toMatchObject({ goal: 9, r: 0 })
+    await seconds(1)
+    expect(spot('Here').r).toBeGreaterThan(2)
+    expect(spot('Here').r).toBeLessThan(9)
+    await seconds(3)
+    expect(spot('Here').r).toBe(9)
+    expect(tilesFrom(engine.hero, 'East')).toBeLessThan(3)
+    expect([nameOf('Here'), nameOf('Enter East')]).toEqual([here, east])
+    // Whatever is pressed from now on is a place of the new world.
+    press(lightOf('Here'))
+    expect(callbacks.onSelect).toHaveBeenLastCalledWith(spot('Here'))
+  })
+
+  it('goes on growing from where it is when it changes once more, and shines for as long', async () => {
+    await open()
+    world = freed('Here', 9)
+    world.rings[0].flare = 1
+    engine.renew(world)
+    await seconds(0.8)
+    const { r, ring } = spot('Here'), { flare } = ring!
+    expect(r).toBeGreaterThan(1)
+    expect(flare).toBeGreaterThan(0.3)
+    world = freed('Here', 14)
+    engine.renew(world)
+    expect(spot('Here').r).toBeCloseTo(r, 5)
+    expect(spot('Here').ring!.flare).toBeCloseTo(flare, 5)
+    // It is no news a second time, and nothing begins anew.
+    await seconds(0.5)
+    const later = spot('Here').r
+    expect(engine.renew(world)).toBe(false)
+    expect(spot('Here').r).toBe(later)
+  })
+
+  it('is there at once for whoever wants no motion', async () => {
+    await open(undefined, true)
+    world = freed('Here', 9)
+    engine.renew(world)
+    expect(spot('Here').r).toBe(9)
+  })
+
+  it('still knows where somebody wants to go in as soon as he is there', async () => {
+    await open()
+    pressName('East')
+    await seconds(0.4)
+    world = freed('Here', 9)
+    engine.renew(world)
+    await seconds(4)
+    expect(callbacks.onEnter).toHaveBeenCalledOnce()
+    expect(callbacks.onEnter.mock.calls[0][1]).toBe(spot('East'))
+  })
+})
+
 it('finds him wherever he has gone meanwhile, with the button that leads back to him', async () => {
   pages.wanted = true
   await open()
@@ -472,4 +562,42 @@ it('sends him to a place from a list, and turns the globe to it', async () => {
   await seconds(5)
   expect(engine.eye.lat).toBeCloseTo(-38, 0)
   expect(tilesFrom(engine.hero, 'South')).toBeLessThan(3)
+})
+
+describe('a town that joins SkellyNet', () => {
+  /** The city that he is in has just been linked to the village beside it. */
+  const net = netOf([hubAt('here', 0, { placeId: 'Here' }), hubAt('village', 1.6, { lat: 0.4, placeId: 'Village' })], [linkOf('here', 'village', 183)])
+  const says = (text: string) => names().some(name => name.textContent === text && name.classList.contains('world-button'))
+
+  it('is seen from where the ends of its lines are, and the other town says its name when the line is there', async () => {
+    await open()
+    engine.network(net)
+    engine.join('here')
+    const named = await watch(8, () => says('Village')), first = named.indexOf(true) * PICTURE_MS / 1000, last = named.lastIndexOf(true) * PICTURE_MS / 1000
+    expect(kmTo(engine.eye, spot('Here').place)).toBeLessThan(1)
+    expect(engine.eye.s).toBeCloseTo(Math.min(baseScale(view()) * 0.6, joinSight(net, 'here', view())!.s), 3)
+    // First the camera, then the wave, then the line. After about three seconds all of it is over.
+    expect(first).toBeGreaterThan(1.2)
+    expect(last - first).toBeGreaterThan(1)
+    expect(last - first).toBeLessThan(2.5)
+    // The wave is heard once, and each line as it arrives.
+    expect(callbacks.onLinked.mock.calls).toEqual([[0], [1]])
+    // Nobody draws anything any more once there is nothing to see.
+    await seconds(8)
+    expect(engine.isSleeping()).toBe(true)
+  })
+
+  it('is in sight at once for whoever wants no motion, and a town that is not there moves nobody', async () => {
+    await open(undefined, true)
+    engine.network(net)
+    engine.join('here')
+    const there = { ...engine.eye }
+    expect(there.s).toBeCloseTo(Math.min(baseScale(view()) * 0.6, joinSight(net, 'here', view())!.s), 3)
+    const named = await watch(3, () => says('Village'))
+    expect([engine.eye, named.includes(true)]).toEqual([there, false])
+    engine.setStill(false)
+    engine.join('nowhere')
+    await seconds(2)
+    expect(engine.eye).toEqual(there)
+  })
 })

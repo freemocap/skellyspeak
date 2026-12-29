@@ -237,7 +237,7 @@ pub(super) async fn perform(path: &Path, mode: Mode, again: Option<usize>) -> te
 }
 
 impl Stage {
-    async fn set(talk: &Talk, server: Arc<Server>) -> Self {
+    pub async fn set(talk: &Talk, server: Arc<Server>) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let app = Application::start(&dir.path().join(SAVE), None);
         server.serves(&app);
@@ -347,7 +347,7 @@ impl Stage {
         }
     }
 
-    fn execute(&self, action: Action) -> String {
+    pub fn execute(&self, action: Action) -> String {
         let mut store = self.app.lock().unwrap();
         let session_id = store.session_id.clone();
         let command = Command {
@@ -358,7 +358,30 @@ impl Stage {
         store.execute(command).unwrap().entity_id
     }
 
-    fn conversation(&self) -> crate::model::Conversation {
+    /// Sends a message the way the screen does, with everything that waits for one.
+    pub async fn sends(&self, text: String, input: InputEvidence) -> String {
+        let action = Action::SendMessage {
+            conversation_id: self.chat.conversation_id.clone(),
+            text,
+            expected_revision: self.conversation().revision,
+            input,
+        };
+        let command = Command {
+            session_id: self.app.version().unwrap().session,
+            action_id: uuid::Uuid::new_v4().to_string(),
+            action,
+        };
+        let app = self.app.clone();
+        let receipt = tokio::task::spawn_blocking(move || {
+            let receipt = app.execute_command(command);
+            app.scheduler_wake.notify_waiters();
+            app.conversation_changed.notify_waiters();
+            receipt
+        });
+        receipt.await.unwrap().unwrap().entity_id
+    }
+
+    pub fn conversation(&self) -> crate::model::Conversation {
         let snapshot = self.app.lock().unwrap().snapshot().unwrap();
         let mut all = snapshot.conversations.into_iter();
         all.find(|known| known.id == self.chat.conversation_id)

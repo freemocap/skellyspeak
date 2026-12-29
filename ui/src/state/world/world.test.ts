@@ -40,6 +40,18 @@ describe('reading the world', () => {
     await world().refresh()
     expect(world().snapshot?.coinBalance).toBe(100 + pay.coins_per_message.typed)
   })
+
+  it('leaves the village as it is when a read finds nothing new, and keeps the parts that are the same', async () => {
+    native = answerNative(async (command, args) => structuredClone(await stand.answer(command, args)))
+    await world().load()
+    const before = world().snapshot!
+    await world().refresh()
+    expect(world().snapshot).toBe(before)
+    stand.understand(KEEPER)
+    await world().refresh()
+    expect(world().snapshot).not.toBe(before)
+    expect(world().snapshot?.coinBalance).toBe(100 + pay.coins_per_message.typed)
+  })
 })
 
 describe('changing the world', () => {

@@ -13,7 +13,7 @@ import { useI18n } from '../localization/i18n'
 import { useUiDirection } from '../localization/useUiDirection'
 import { useReadingPreferences } from './ReadingPreferences'
 import { glossDisplayGroups } from '../../domain/reading/gloss-display'
-import { Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Fragment, memo, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { GlossSegment } from '../../generated/contracts'
 
 function PinnedGlossLayer({ host, onClose }: { host: RefObject<HTMLSpanElement | null>; onClose: () => void }) {
@@ -27,7 +27,7 @@ const GLANCE_MS = 320
 /** Saved UTF-16 anchors select exact source occurrences; reading never requests analysis.
  * `more` is what else can be done with a word, in its open card, and gets what closes that. With `glance` the pointer
  * only gets the meaning, after a moment, and can still press whatever lies under it. */
-export function SavedGlossText({ text, segments, afterSegment, decorateSegment, interactive = true, showAids = true, revealAids = false, showSound, graphTarget, more, glance = false }: { more?: (close: () => void) => ReactNode; glance?: boolean; graphTarget?: Record<string, string>; showSound?: boolean; revealAids?: boolean; showAids?: boolean; interactive?: boolean; text: string; segments: GlossSegment[]; afterSegment?: (start: number, end: number) => ReactNode; decorateSegment?: (node: ReactNode, start: number, end: number) => ReactNode }) {
+export const SavedGlossText = memo(function SavedGlossText({ text, segments, afterSegment, decorateSegment, interactive = true, showAids = true, revealAids = false, showSound, graphTarget, more, glance = false }: { more?: (close: () => void) => ReactNode; glance?: boolean; graphTarget?: Record<string, string>; showSound?: boolean; revealAids?: boolean; showAids?: boolean; interactive?: boolean; text: string; segments: GlossSegment[]; afterSegment?: (start: number, end: number) => ReactNode; decorateSegment?: (node: ReactNode, start: number, end: number) => ReactNode }) {
   const tr = useI18n()
   const uiDirection = useUiDirection()
   const scope = useReadingScope()
@@ -135,4 +135,4 @@ export function SavedGlossText({ text, segments, afterSegment, decorateSegment, 
   if (afterSegment && cursor < text.length) pieces.push(<Fragment key="credit-tail">{afterSegment(cursor, text.length)}</Fragment>)
   // Its letters are those of its language, as in text without notes.
   return <SpeechFollowText text={text}><span className="w preserve-space" dir="auto" lang={scope ? languageFor(scope.language, scope.variety ?? undefined)?.languageTag : undefined}>{pieces}</span></SpeechFollowText>
-}
+})

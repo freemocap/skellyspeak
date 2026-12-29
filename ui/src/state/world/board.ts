@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { translatedName, UI_LOCALE_METADATA } from '../../domain/localization'
-import type { PersonLook } from '../../generated/contracts'
+import type { PersonLook, SkellyNetNearMissView, SkellyNetRankGain } from '../../generated/contracts'
+import { onBoardUpdated } from '../../platform/ipc/board-events'
 import { invoke, isTauri, languageFor, type LanguageInfo } from '../../platform/ipc/tauri'
 import { nativeError } from '../../platform/ipc/workspace'
 import { useWorldStore } from './world'
@@ -154,6 +155,8 @@ export interface SkellyNetNodeView {
   maxLinkKm: number
   clusterId: string
   hops: number | null
+  reachKm: number
+  next: SkellyNetRankGain | null
 }
 
 export interface SkellyNetEdgeView {
@@ -195,6 +198,7 @@ export interface SkellyNetSnapshot {
   edges: SkellyNetEdgeView[]
   clusters: SkellyNetClusterView[]
   cableOffers: SkellyNetCableOfferView[]
+  nearestMiss: SkellyNetNearMissView[]
 }
 
 export interface BoardSnapshot {
@@ -394,14 +398,12 @@ export const useBoardStore = create<BoardState>((set, get) => {
     if (!isTauri || stopListening) return
     let active = true
     stopListening = () => { active = false }
-    void import('@tauri-apps/api/event').then(({ listen }) =>
-      listen<BoardSnapshot>('board-updated', ({ payload }) => {
-        if (!active || !get().open) return
-        if (payload && typeof payload === 'object' && Array.isArray(payload.threads)) {
-          set({ snapshot: payload })
-        }
-      }),
-    ).then(unlisten => {
+    void onBoardUpdated(board => {
+      if (!active || !get().open) return
+      if (board && typeof board === 'object' && 'threads' in board && Array.isArray(board.threads)) {
+        set({ snapshot: board as BoardSnapshot })
+      }
+    }).then(unlisten => {
       if (!active) unlisten()
       else stopListening = () => { active = false; unlisten() }
     }, () => {})

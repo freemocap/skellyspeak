@@ -216,6 +216,9 @@ properties:
     allOf:
     - $ref: '#/definitions/VisitAsks'
     description: How much is asked of them.
+  asks_nothing:
+    description: Stands at the very end for whoever has asked something with their last message.
+    type: string
   choose:
     description: |-
       Whoever answers does so before it is known what the learner's message does. This introduces everything that it can
@@ -293,6 +296,7 @@ required:
 - first
 - again
 - now
+- asks_nothing
 - in_short
 - undecided
 - address
