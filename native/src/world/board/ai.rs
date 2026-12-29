@@ -78,6 +78,8 @@ pub struct MediationCheckContext {
 #[serde(rename_all = "camelCase")]
 pub struct GeneratedPost {
     pub author_npc_id: String,
+    #[serde(default)]
+    pub title: String,
     pub topic_tag: String,
     pub body: String,
 }
@@ -261,9 +263,10 @@ pub fn wave_output_schema() -> Value {
                 "type": "array",
                 "items": {
                     "type": "object", "additionalProperties": false,
-                    "required": ["authorNpcId", "topicTag", "body"],
+                    "required": ["authorNpcId", "title", "topicTag", "body"],
                     "properties": {
                         "authorNpcId": { "type": "string" },
+                        "title": { "type": "string" },
                         "topicTag": { "type": "string" },
                         "body": { "type": "string" }
                     }
@@ -350,8 +353,10 @@ pub fn build_wave_messages(ctx: &WavePromptContext) -> Vec<PromptMessage> {
             "system",
             "Write lively, grounded SkellyNet town board posts and threaded replies for neighbors in a language-learning world. \
 Follow storytellerSparks for new posts and replyDirectives for replies (use the exact threadId and parentReplyId from replyDirectives, or empty string \"\" for a direct reply to the root post). \
-Avoid bland praise or sycophancy—use playful local rivalries, concrete dishes/crafts/landmarks from placeFacts, real details from recentTalkWithSkelly, and sharp follow-up questions. \
-Use a short lowercase topicTag such as kitchen, craft, market, visitor, border, cable, square, music, or story. \
+Every post MUST have a short, punchy, scannable `title` (4 to 8 words in the author's language, like a newspaper or forum headline) and a grounded `body` that never repeats the title verbatim. \
+Never write generic diary blurbs like 'A skeleton visited me today' unless the spark beat is explicitly 'reputation_echo' (and even then focus on one funny or concrete detail). \
+Favor playful cross-town rivalries, practical rescue pleas for stuck neighbors, concrete dishes/crafts/landmarks from placeFacts, and sharp follow-up questions that invite debate. \
+Use a short lowercase topicTag such as kitchen, craft, market, rescue, rivalry, border, cable, square, music, or story. \
 Write strictly in each author's language and variety within their wordBudget. No emojis, hashtags, filler, or meta-commentary. \
 An author may only reply to a thread in their own language or with a mediation in their language. Return strict JSON.",
         ),
@@ -395,6 +400,7 @@ pub fn parse_wave_response(raw: &str, ctx: &WavePromptContext) -> Result<Generat
         .filter_map(|p| {
             Some(GeneratedPost {
                 author_npc_id: p.author_npc_id,
+                title: clean_body(&p.title, 120).unwrap_or_default(),
                 topic_tag: sanitize_tag(&p.topic_tag),
                 body: clean_body(&p.body, 500)?,
             })
@@ -468,6 +474,7 @@ pub fn fallback_wave(config: &Registry, ctx: &WavePromptContext) -> GeneratedWav
                 .unwrap_or_else(|_| a.village_name.clone());
             GeneratedPost {
                 author_npc_id: a.npc_id.clone(),
+                title: a.village_name.clone(),
                 topic_tag: "news".to_owned(),
                 body: format!("{line} — {}", a.village_name),
             }

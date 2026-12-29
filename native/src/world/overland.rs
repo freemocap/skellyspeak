@@ -185,28 +185,40 @@ pub(crate) fn everywhere(config: &Registry) -> Vec<super::WorldPlace> {
                     .map(|guide| guide.romanized_name.clone().unwrap_or(guide.name.clone()))
                     .unwrap_or_default(),
                 landing: true,
-                people: None,
+                people: super::board::network::match_city_people_k(
+                    config,
+                    &region.id,
+                    &region.label,
+                    region.coordinates.lat,
+                    region.coordinates.lon,
+                ),
                 capital: false,
             }),
     );
     // Nothing that was settled by chance lies right on top of any of these.
     let towns: Vec<(f64, f64)> = all.iter().map(|place| (place.lat, place.lon)).collect();
-    all.extend(config.written_places().places.iter().map(|p| WorldPlace {
-        id: p.id.clone(),
-        name: p.name.clone(),
-        own: String::new(),
-        lat: p.lat,
-        lon: p.lon,
-        kind: match p.kind {
-            PlaceKind::Village => WorldPlaceKind::Village,
-            PlaceKind::Sight => WorldPlaceKind::Sight,
-        },
-        icon: p.icon.clone(),
-        known_for: p.known_for.clone(),
-        who: p.who.clone(),
-        landing: p.landing,
-        people: None,
-        capital: false,
+    all.extend(config.written_places().places.iter().map(|p| {
+        WorldPlace {
+            id: p.id.clone(),
+            name: p.name.clone(),
+            own: String::new(),
+            lat: p.lat,
+            lon: p.lon,
+            kind: match p.kind {
+                PlaceKind::Village => WorldPlaceKind::Village,
+                PlaceKind::Sight => WorldPlaceKind::Sight,
+            },
+            icon: p.icon.clone(),
+            known_for: p.known_for.clone(),
+            who: p.who.clone(),
+            landing: p.landing,
+            people: matches!(p.kind, PlaceKind::Village)
+                .then(|| {
+                    super::board::network::match_city_people_k(config, &p.id, &p.name, p.lat, p.lon)
+                })
+                .flatten(),
+            capital: false,
+        }
     }));
     all.extend(
         config
@@ -530,7 +542,15 @@ pub(super) fn tags(
 ) -> Vec<&'static str> {
     let city = config.cities().cities.iter().find(|c| c.id == region_id);
     let land = saved["land"].as_str().unwrap_or("temperate");
-    let people = city.map_or(0, |city| city.people);
+    let people = city
+        .map(|city| city.people)
+        .or_else(|| {
+            config
+                .place_gazetteer()
+                .get(region_id)
+                .and_then(|gaz| gaz.people)
+        })
+        .unwrap_or(0);
     let mut tags = vec![
         "any",
         if people >= METROPOLIS {

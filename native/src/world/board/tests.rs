@@ -862,3 +862,154 @@ fn skellynet_multi_scale_upgrades_cables_tree_replies_and_translator_fee() {
     let tr_list2 = translators::list_translators(&workspace.connection, &learner).unwrap();
     assert_eq!(tr_list2[0].paused_reason.as_deref(), Some("low_coins"));
 }
+
+#[test]
+fn living_board_upvotes_profiles_unread_and_leads_work_end_to_end() {
+    let (_dir, workspace) = board_world();
+    let oaxaca = create_village(&workspace, "oaxaca-valley", true);
+    let _ = meet_and_finish_visit(&workspace, &oaxaca.id, "guide");
+    let _ = open_board(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+    )
+    .unwrap();
+
+    // Run an offline wave to create an NPC thread with metadata + rescue lead (other villagers are still stuck!).
+    let prepared = prepare_board_wave(
+        &workspace.connection,
+        &workspace.config,
+        &TriggerBoardWaveInput { paid: false },
+    )
+    .unwrap()
+    .expect("daily wave should be ready");
+    let generated = ai::fallback_wave(&workspace.config, &prepared.ctx);
+    let snap = adopt_board_wave(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        &prepared,
+        &generated,
+    )
+    .unwrap();
+
+    assert!(!snap.threads.is_empty());
+    assert!(!snap.author_profiles.is_empty());
+    assert!(snap.unread_count >= 1);
+    let first = &snap.threads[0];
+    assert!(first.is_new);
+    assert!(!first.title.is_empty());
+    assert!(first.score >= 1);
+
+    // Author profile carries valid PersonLook, coordinates, and karma.
+    let profile = snap
+        .author_profiles
+        .iter()
+        .find(|p| Some(p.npc_id.as_str()) == first.author_npc_id.as_deref())
+        .expect("author profile present");
+    assert_eq!(profile.village_id, oaxaca.id);
+    assert!(profile.karma >= first.score);
+
+    // Upvote thread: increments score, awards +2 coins ONCE even when toggled repeatedly.
+    let v1 = toggle_board_vote(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        &living::ToggleBoardVoteInput {
+            target_kind: "thread".into(),
+            target_id: first.id.clone(),
+        },
+    )
+    .unwrap();
+    assert!(v1.upvoted);
+    assert_eq!(v1.score, first.score + 1);
+    assert_eq!(v1.coins_awarded, living::THREAD_UPVOTE_COINS);
+
+    let v2 = toggle_board_vote(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        &living::ToggleBoardVoteInput {
+            target_kind: "thread".into(),
+            target_id: first.id.clone(),
+        },
+    )
+    .unwrap();
+    assert!(!v2.upvoted);
+    assert_eq!(v2.coins_awarded, 0);
+
+    let v3 = toggle_board_vote(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        &living::ToggleBoardVoteInput {
+            target_kind: "thread".into(),
+            target_id: first.id.clone(),
+        },
+    )
+    .unwrap();
+    assert!(v3.upvoted);
+    assert_eq!(v3.coins_awarded, 0);
+
+    // Mark seen clears unread_count to 0.
+    let seen = mark_board_seen(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+    )
+    .unwrap();
+    assert_eq!(seen.unread_count, 0);
+    assert!(seen.threads.iter().all(|t| !t.is_new));
+
+    // If a rescue lead was generated, freeing all buildings in the village resolves it and pays out!
+    if let Some(lead_t) = seen.threads.iter().find(|t| t.lead_kind == "rescue") {
+        assert!(!lead_t.lead_resolved);
+        workspace
+            .connection
+            .execute(
+                "UPDATE village_buildings SET tier=1 WHERE village_id=?1",
+                [&oaxaca.id],
+            )
+            .unwrap();
+        let after_rescue = open_board(
+            &workspace.connection,
+            &workspace.session_id,
+            &workspace.config,
+        )
+        .unwrap();
+        let resolved = after_rescue
+            .threads
+            .iter()
+            .find(|t| t.id == lead_t.id)
+            .unwrap();
+        assert!(resolved.lead_resolved);
+        assert!(after_rescue.coins >= seen.coins + i64::from(lead_t.lead_reward_coins));
+    }
+}
+
+#[test]
+fn skellynet_population_lookup_uses_both_cities_and_gazetteer() {
+    let config = crate::configuration::Registry::bundled().unwrap();
+    // Major metro from cities.yaml
+    assert_eq!(
+        network::match_city_people_k(&config, "city-tampa", "Tampa", 27.95, -82.46),
+        Some(3200)
+    );
+    // Regional cities from place-gazetteer.yaml (previously fell back to None / 0!)
+    assert_eq!(
+        network::match_city_people_k(&config, "city-campeche", "Campeche", 19.84, -90.53),
+        Some(220)
+    );
+    assert_eq!(
+        network::match_city_people_k(&config, "city-tuxtla", "Tuxtla Gutiérrez", 16.75, -93.12),
+        Some(481)
+    );
+    assert_eq!(
+        network::match_city_people_k(&config, "w59-65", "Villahermosa", 17.99, -92.93),
+        Some(354)
+    );
+    // Proportionate ranges scale smoothly above the 150 km village floor
+    let campeche_link = network::base_link_km(Some(220));
+    let tuxtla_link = network::base_link_km(Some(481));
+    assert!(campeche_link > 350.0 && tuxtla_link > campeche_link);
+}

@@ -597,6 +597,7 @@ pub fn read_active_threads(db: &Connection, learner: &str) -> Result<Vec<BoardTh
              ORDER BY created_at DESC, rowid DESC LIMIT ?2",
         )?
         .query_map(params![learner, ACTIVE_THREAD_LIMIT], |r| {
+            let created_at: String = r.get(11)?;
             Ok(BoardThreadView {
                 id: r.get(0)?,
                 author_kind: r.get(1)?,
@@ -607,9 +608,22 @@ pub fn read_active_threads(db: &Connection, learner: &str) -> Result<Vec<BoardTh
                 language_id: r.get(6)?,
                 variety_id: r.get(7)?,
                 topic_tag: r.get(8)?,
+                title: String::new(),
                 body: r.get(9)?,
+                context_kind: String::new(),
+                context_label: String::new(),
+                score: 1,
+                learner_upvoted: false,
+                lead_kind: String::new(),
+                lead_village_id: None,
+                lead_place_id: None,
+                lead_npc_name: String::new(),
+                lead_reward_coins: 0,
+                lead_resolved: false,
                 created_day: r.get(10)?,
-                created_at: r.get(11)?,
+                last_activity_at: created_at.clone(),
+                created_at,
+                is_new: false,
                 replies: Vec::new(),
                 mediations: Vec::new(),
             })
@@ -644,6 +658,9 @@ pub fn read_active_threads(db: &Connection, learner: &str) -> Result<Vec<BoardTh
                 language_id: r.get(7)?,
                 variety_id: r.get(8)?,
                 body: r.get(9)?,
+                score: 1,
+                learner_upvoted: false,
+                is_new: false,
                 created_at: r.get(10)?,
             })
         })?

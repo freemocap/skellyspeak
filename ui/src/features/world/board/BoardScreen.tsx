@@ -6,8 +6,13 @@ import { useI18n } from '../../../components/localization/i18n'
 import type { Globe } from '../../../domain/world/globe-grid'
 import {
   boardLanguageName,
+  rankBoardThreads,
+  threadNeedsBridge,
   useBoardStore,
+  type BoardAuthorProfileView,
   type BoardLanguageOption,
+  type BoardScopeMode,
+  type BoardSortMode,
   type BoardViewTab,
   type SkellyNetNodeView,
 } from '../../../state/world/board'
@@ -17,7 +22,8 @@ import { BoardNetwork } from './BoardNetwork'
 import { BoardThread } from './BoardThread'
 import { BoardTranslators } from './BoardTranslators'
 
-/** SkellyNet Town Message Board dialog: tree-arrow feed, voice-first posts/replies/bridging,
+/** SkellyNet Town Message Board dialog: HN/Old-Reddit ranked feed with upvotes,
+ * pixel-art neighbor faces & hover mini-maps, actionable leads, voice-first replies/bridging,
  * SkellyNet hub/cable/heartbeat upgrades, regional clusters, and bilingual translators. */
 export function BoardScreen({ globe = null, onSelectPlace }: { globe?: Globe | null; onSelectPlace?: (placeId: string) => void }) {
   const open = useBoardStore(state => state.open)
@@ -39,6 +45,8 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     triggerWave,
     createPost,
     replyToThread,
+    toggleVote,
+    markSeen,
     mediateThread,
     hireTranslator,
     upgradeModerator,
@@ -49,6 +57,10 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
 
   const [view, setView] = useState<BoardViewTab>(initialView)
   useEffect(() => { setView(initialView) }, [initialView])
+  const [sortMode, setSortMode] = useState<BoardSortMode>('hot')
+  const [scopeMode, setScopeMode] = useState<BoardScopeMode>('all')
+  const [villageFilter, setVillageFilter] = useState<string | null>(null)
+  const [translateAll, setTranslateAll] = useState<boolean | null>(null)
   const [languageFilter, setLanguageFilter] = useState('all')
   const [clusterFilter, setClusterFilter] = useState('all')
   const [composerOpen, setComposerOpen] = useState(false)
@@ -72,6 +84,13 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     }
     return map
   }, [nodeByVillageId])
+  const authorById = useMemo(() => {
+    const map = new Map<string, BoardAuthorProfileView>()
+    for (const profile of snapshot?.authorProfiles ?? []) {
+      map.set(profile.npcId, profile)
+    }
+    return map
+  }, [snapshot?.authorProfiles])
 
   const uniqueLanguages = useMemo(
     () => languages.filter((item, index, list) => list.findIndex(other => other.languageId === item.languageId) === index),
@@ -101,20 +120,69 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     }
   }, [clusterFilter, clusters])
 
-  const filteredThreads = useMemo(() => {
-    const all = snapshot?.threads ?? []
-    const byLang = languageFilter === 'all' ? all : all.filter(thread => thread.languageId === languageFilter)
-    if (clusterFilter === 'all') return byLang
-    const cluster = clusters.find(c => c.id === clusterFilter)
-    if (!cluster) return byLang
-    const allowed = new Set(cluster.villageIds)
-    return byLang.filter(thread => !thread.villageId || allowed.has(thread.villageId))
+  const activeVillageId = snapshot?.network.activeVillageId ?? null
+
+  const baseThreads = useMemo(() => {
+    let list = snapshot?.threads ?? []
+    if (languageFilter !== 'all') {
+      list = list.filter(thread => thread.languageId === languageFilter)
+    }
+    if (clusterFilter !== 'all') {
+      const cluster = clusters.find(c => c.id === clusterFilter)
+      if (cluster) {
+        const allowed = new Set(cluster.villageIds)
+        list = list.filter(thread => !thread.villageId || allowed.has(thread.villageId))
+      }
+    }
+    return list
   }, [snapshot?.threads, languageFilter, clusterFilter, clusters])
 
-  const title = view === 'translators' ? tr('Translators') : view === 'network' ? tr('SkellyNet') : tr('Board')
+  const matchesHere = (thread: { villageId: string | null }) => {
+    if (activeVillageId && thread.villageId === activeVillageId) return true
+    const node = thread.villageId ? nodeByVillageId.get(thread.villageId) : null
+    return node?.hops === 0
+  }
+
+  const matchesConnected = (thread: { authorKind: string; villageId: string | null }) => {
+    if (thread.authorKind === 'learner' && !thread.villageId) return true
+    if (activeVillageId && thread.villageId === activeVillageId) return true
+    const node = thread.villageId ? nodeByVillageId.get(thread.villageId) : null
+    return Boolean(node && node.hops !== null)
+  }
+
+  const scopeCounts = useMemo(() => ({
+    all: baseThreads.length,
+    connected: baseThreads.filter(matchesConnected).length,
+    here: baseThreads.filter(matchesHere).length,
+  }), [baseThreads, activeVillageId, nodeByVillageId])
+
+  const bridgeCount = useMemo(() => {
+    if (uniqueLanguages.length < 2) return 0
+    return baseThreads.filter(t => threadNeedsBridge(t, uniqueLanguages)).length
+  }, [baseThreads, uniqueLanguages])
+
+  const filteredThreads = useMemo(() => {
+    let list = baseThreads
+    if (villageFilter) {
+      list = list.filter(thread =>
+        thread.villageId === villageFilter || thread.replies.some(r => r.villageId === villageFilter))
+    } else if (scopeMode === 'here') {
+      list = list.filter(matchesHere)
+    } else if (scopeMode === 'connected') {
+      list = list.filter(matchesConnected)
+    }
+    if (sortMode === 'bridge') {
+      list = list.filter(thread => threadNeedsBridge(thread, uniqueLanguages))
+    }
+    return rankBoardThreads(list, sortMode, nodeByVillageId)
+  }, [baseThreads, villageFilter, scopeMode, sortMode, activeVillageId, nodeByVillageId, uniqueLanguages])
+
+  const title = view === 'translators' ? tr('Translators') : view === 'network' ? tr('SkellyNet') : tr('SkellyNet Message Board')
   const canMail = Boolean(snapshot && snapshot.unlocked && snapshot.paidRefreshesRemaining > 0)
   const mailDisabled = !snapshot || busy || waving || snapshot.coins < snapshot.paidRefreshCost
   const narrow = widthTier === 'narrow'
+  const unreadCount = snapshot?.unreadCount ?? 0
+  const villageFilterName = villageFilter ? (nodeByVillageId.get(villageFilter)?.name ?? villageFilter) : null
 
   function handleSelectPlace(placeId: string) {
     if (!onSelectPlace) return
@@ -317,6 +385,86 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
 
     {snapshot && snapshot.unlocked && view === 'feed' && (
       <>
+        <div className="board-controls">
+          <div className="board-seg" role="tablist" aria-label={tr('Sort')}>
+            {(['hot', 'latest', 'top'] as const).map(mode => (
+              <button
+                key={mode}
+                type="button"
+                role="tab"
+                aria-selected={sortMode === mode}
+                className="board-seg-btn"
+                onClick={() => setSortMode(mode)}
+              >
+                {mode === 'hot' ? tr('Hot') : mode === 'latest' ? tr('Latest') : tr('Top')}
+              </button>
+            ))}
+            {uniqueLanguages.length > 1 && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={sortMode === 'bridge'}
+                className="board-seg-btn"
+                onClick={() => setSortMode('bridge')}
+              >
+                <span>{tr('Bridge')}</span>
+                {bridgeCount > 0 && <span className="board-seg-count">{tr.number(bridgeCount)}</span>}
+              </button>
+            )}
+          </div>
+
+          <div className="board-seg" role="tablist" aria-label={tr('Scope')}>
+            {(['all', 'connected', 'here'] as const).map(scope => (
+              <button
+                key={scope}
+                type="button"
+                role="tab"
+                aria-selected={!villageFilter && scopeMode === scope}
+                className="board-seg-btn"
+                onClick={() => { setVillageFilter(null); setScopeMode(scope) }}
+              >
+                <span>{scope === 'all' ? tr('All') : scope === 'connected' ? tr('Connected') : tr('Here')}</span>
+                <span className="board-seg-count">{tr.number(scopeCounts[scope])}</span>
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="board-translate-btn"
+            aria-pressed={translateAll === true}
+            onClick={() => setTranslateAll(current => current === true ? false : true)}
+          >
+            <ToolbarIcon name="translate" size={14} />
+            <span>{tr('Translate all')}</span>
+          </button>
+
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              className="board-unread-btn"
+              onClick={() => void markSeen()}
+            >
+              <span>{tr('{count} new', { count: unreadCount })}</span>
+              <span aria-hidden="true">·</span>
+              <span>{tr('Mark read')}</span>
+            </button>
+          )}
+        </div>
+
+        {villageFilterName && (
+          <div className="board-active-filter">
+            <span dir="auto">{villageFilterName}</span>
+            <button
+              type="button"
+              className="board-action"
+              onClick={() => setVillageFilter(null)}
+            >
+              {tr('Clear')}
+            </button>
+          </div>
+        )}
+
         {clusters.length > 1 && (
           <div className="board-clusters" role="tablist" aria-label={tr('Regions')}>
             <button
@@ -402,11 +550,17 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
                 thread={thread}
                 languages={languages}
                 busy={busy}
+                globe={globe}
+                network={snapshot.network}
+                authorById={authorById}
                 onMediate={mediateThread}
                 onReply={replyToThread}
+                onToggleVote={toggleVote}
                 onSelectPlace={onSelectPlace ? handleSelectPlace : undefined}
+                onFilterVillage={vid => { setVillageFilter(vid); setScopeMode('all') }}
                 placeByVillageId={placeByVillageId}
                 nodeByVillageId={nodeByVillageId}
+                translateAll={translateAll}
               />
             ))}
           </div>

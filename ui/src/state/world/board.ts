@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import { translatedName } from '../../domain/localization'
+import { translatedName, UI_LOCALE_METADATA } from '../../domain/localization'
+import type { PersonLook } from '../../generated/contracts'
 import { invoke, isTauri, languageFor, type LanguageInfo } from '../../platform/ipc/tauri'
 import { nativeError } from '../../platform/ipc/workspace'
 import { useWorldStore } from './world'
@@ -8,6 +9,28 @@ export interface BoardLanguageOption {
   languageId: string
   varietyId: string
   recordingConversationId: string | null
+}
+
+export interface BoardAuthorProfileView {
+  npcId: string
+  name: string
+  role: string
+  occupation: string
+  look: PersonLook
+  villageId: string
+  placeId: string
+  villageName: string
+  lat: number
+  lon: number
+  languageId: string
+  varietyId: string
+  hearts: number
+  stuck: boolean
+  hops: number | null
+  distanceKm: number | null
+  postCount: number
+  karma: number
+  lastVisitedAt: string | null
 }
 
 export interface BoardReplyView {
@@ -23,6 +46,9 @@ export interface BoardReplyView {
   languageId: string
   varietyId: string
   body: string
+  score: number
+  learnerUpvoted: boolean
+  isNew: boolean
   createdAt: string
 }
 
@@ -49,9 +75,22 @@ export interface BoardThreadView {
   languageId: string
   varietyId: string
   topicTag: string
+  title: string
   body: string
+  contextKind: string
+  contextLabel: string
+  score: number
+  learnerUpvoted: boolean
+  leadKind: string
+  leadVillageId: string | null
+  leadPlaceId: string | null
+  leadNpcName: string
+  leadRewardCoins: number
+  leadResolved: boolean
   createdDay: number
   createdAt: string
+  lastActivityAt: string
+  isNew: boolean
   replies: BoardReplyView[]
   mediations: BoardMediationView[]
 }
@@ -167,7 +206,10 @@ export interface BoardSnapshot {
   paidRefreshCost: number
   learnerPostsRemaining: number
   wavePending: boolean
+  lastSeenAt?: string
+  unreadCount?: number
   threads: BoardThreadView[]
+  authorProfiles?: BoardAuthorProfileView[]
   translators: BoardTranslatorView[]
   hireable: BoardCandidateView[]
   clues: BoardPairClue[]
@@ -202,6 +244,21 @@ export interface MediateBoardThreadResult {
   snapshot?: BoardSnapshot
 }
 
+export interface ToggleBoardVoteInput {
+  targetKind: 'thread' | 'reply'
+  targetId: string
+}
+
+export interface ToggleBoardVoteResult {
+  snapshot: BoardSnapshot
+  upvoted: boolean
+  score: number
+  coinsAwarded: number
+}
+
+export type BoardSortMode = 'hot' | 'latest' | 'top' | 'bridge'
+export type BoardScopeMode = 'all' | 'connected' | 'here'
+
 type SnapshotCarrier = BoardSnapshot | { snapshot: BoardSnapshot }
 
 const extractSnapshot = (value: SnapshotCarrier): BoardSnapshot =>
@@ -229,6 +286,64 @@ export function boardLanguageName(locale: string, languageId: string, varietyId?
   return variety ? `${language} · ${translatedName(locale, variety.label)}` : language
 }
 
+/** Locale-aware compact population label from thousands (`peopleK`, e.g. `3200 -> "3.2M"`, `481 -> "481K"`). */
+export function formatPopulation(locale: keyof typeof UI_LOCALE_METADATA, peopleK: number): string {
+  const tag = UI_LOCALE_METADATA[locale]?.tag ?? 'en'
+  return new Intl.NumberFormat(tag, { notation: 'compact', maximumFractionDigits: 1 }).format(peopleK * 1000)
+}
+
+/** Matches Rust `network::base_link_km` for scouting a city's Rank-1 SkellyNet reach before clearing it. */
+export function estimatedBaseLinkKm(peopleK?: number | null): number {
+  const p = peopleK && peopleK > 0 ? peopleK : 0
+  return Math.round(Math.min(720, Math.max(150, 150 + 95 * Math.log(1 + p / 20))))
+}
+
+/** True when a thread can be bridged into at least one other met language. */
+export function threadNeedsBridge(thread: BoardThreadView, languages: readonly BoardLanguageOption[]): boolean {
+  const bridged = new Set(thread.mediations.map(m => m.targetLanguageId))
+  return languages.some(l => l.languageId !== thread.languageId && !bridged.has(l.languageId))
+}
+
+/** Hacker News / Reddit-inspired gravity-decay ranking for the SkellyNet feed. */
+export function rankBoardThreads(
+  threads: readonly BoardThreadView[],
+  sort: BoardSortMode,
+  nodeByVillageId: ReadonlyMap<string, SkellyNetNodeView>,
+  nowMs = Date.now(),
+): BoardThreadView[] {
+  const copy = [...threads]
+  const parseMs = (iso?: string | null) => {
+    if (!iso) return 0
+    const parsed = Date.parse(iso)
+    return Number.isFinite(parsed) ? parsed : 0
+  }
+  const createdMs = (t: BoardThreadView) => parseMs(t.createdAt)
+  const activityMs = (t: BoardThreadView) => Math.max(parseMs(t.lastActivityAt), createdMs(t))
+  const hotScore = (t: BoardThreadView) => {
+    // 0.5h gravity offset separates recent posts/replies from older waves within the same play session.
+    const ageHours = Math.max(0, (nowMs - activityMs(t)) / 3_600_000)
+    const node = t.villageId ? nodeByVillageId.get(t.villageId) : null
+    const localBoost = node?.hops === 0 ? 1.5 : node?.hops !== null && node?.hops !== undefined ? 0.6 : 0
+    const leadBoost = t.leadKind && !t.leadResolved ? 3.5 : 0
+    const unreadBoost = t.isNew ? 2.2 : 0
+    const weight = (t.score || 1) + t.replies.length * 1.6 + localBoost + leadBoost + unreadBoost
+    return weight / Math.pow(ageHours + 0.5, 1.6)
+  }
+
+  copy.sort((a, b) => {
+    if (sort === 'latest') {
+      // Strictly newest posts first; tie-break by latest reply activity, never by vote score.
+      return createdMs(b) - createdMs(a) || activityMs(b) - activityMs(a) || b.replies.length - a.replies.length
+    }
+    if (sort === 'top') {
+      return (b.score || 1) - (a.score || 1) || b.replies.length - a.replies.length || createdMs(b) - createdMs(a)
+    }
+    // 'hot' and 'bridge' both sort by live gravity score
+    return hotScore(b) - hotScore(a) || activityMs(b) - activityMs(a) || createdMs(b) - createdMs(a)
+  })
+  return copy
+}
+
 export type BoardViewTab = 'feed' | 'network' | 'translators'
 
 interface BoardState {
@@ -249,6 +364,8 @@ interface BoardState {
   triggerWave: (paid: boolean) => Promise<boolean>
   createPost: (input: CreateBoardPostInput) => Promise<boolean>
   replyToThread: (input: ReplyToBoardThreadInput) => Promise<boolean>
+  toggleVote: (input: ToggleBoardVoteInput) => Promise<ToggleBoardVoteResult | null>
+  markSeen: () => Promise<void>
   mediateThread: (input: MediateBoardThreadInput) => Promise<MediateBoardThreadResult | null>
   hireTranslator: (npcId: string) => Promise<boolean>
   upgradeModerator: (npcId: string) => Promise<boolean>
@@ -353,8 +470,12 @@ export const useBoardStore = create<BoardState>((set, get) => {
     },
 
     hide: () => {
+      const current = get().snapshot
       detachUpdates()
       set({ open: false })
+      if (current && current.unlocked && (current.unreadCount ?? 0) > 0) {
+        void get().markSeen()
+      }
     },
 
     triggerWave: async (paid) => {
@@ -382,6 +503,57 @@ export const useBoardStore = create<BoardState>((set, get) => {
 
     replyToThread: (input) =>
       mutate(sessionId => invoke<SnapshotCarrier>('reply_to_board_thread', { sessionId, input })),
+
+    toggleVote: async (input) => {
+      const current = get().snapshot
+      if (!current) return null
+      // Optimistic toggle for immediate tactile feedback
+      const optimisticThreads = current.threads.map(thread => {
+        if (input.targetKind === 'thread' && thread.id === input.targetId) {
+          const nextUp = !thread.learnerUpvoted
+          return { ...thread, learnerUpvoted: nextUp, score: Math.max(0, (thread.score || 1) + (nextUp ? 1 : -1)) }
+        }
+        if (input.targetKind === 'reply') {
+          let changed = false
+          const replies = thread.replies.map(r => {
+            if (r.id !== input.targetId) return r
+            changed = true
+            const nextUp = !r.learnerUpvoted
+            return { ...r, learnerUpvoted: nextUp, score: Math.max(0, (r.score || 1) + (nextUp ? 1 : -1)) }
+          })
+          if (changed) return { ...thread, replies }
+        }
+        return thread
+      })
+      set({ snapshot: { ...current, threads: optimisticThreads }, error: null })
+      const number = ++sent
+      try {
+        const result = await invoke<ToggleBoardVoteResult>('toggle_board_vote', {
+          sessionId: current.sessionId,
+          input,
+        })
+        if (result?.snapshot) keep(number, result.snapshot)
+        if ((result?.coinsAwarded ?? 0) > 0) void useWorldStore.getState().refresh()
+        return result
+      } catch (reason) {
+        set({ snapshot: current, error: nativeError(reason) })
+        return null
+      }
+    },
+
+    markSeen: async () => {
+      const current = get().snapshot
+      if (!current || !current.unlocked) return
+      const number = ++sent
+      try {
+        const next = await invoke<BoardSnapshot>('mark_board_seen', {
+          sessionId: current.sessionId,
+        })
+        keep(number, next)
+      } catch {
+        // Non-fatal: unread state refreshes next time board opens.
+      }
+    },
 
     mediateThread: async (input) => {
       const { snapshot } = get()

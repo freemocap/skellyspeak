@@ -303,6 +303,26 @@ pub(crate) async fn reply_to_board_thread(
 }
 
 #[tauri::command]
+pub(crate) async fn toggle_board_vote(
+    state: State<'_>,
+    session_id: String,
+    input: board::living::ToggleBoardVoteInput,
+) -> Result<board::living::ToggleBoardVoteResult> {
+    change(&state, Some(session_id), move |db, session, config| {
+        board::toggle_board_vote(db, session, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn mark_board_seen(
+    state: State<'_>,
+    session_id: String,
+) -> Result<board::BoardSnapshot> {
+    change(&state, Some(session_id), board::mark_board_seen).await
+}
+
+#[tauri::command]
 pub(crate) async fn get_skellynet_snapshot(
     state: State<'_>,
 ) -> Result<board::network::SkellyNetSnapshot> {

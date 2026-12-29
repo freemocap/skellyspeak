@@ -489,6 +489,27 @@ impl<'a> Playing<'a> {
         }
     }
 
+    /// Whether the opening turn of this visit has a mechanical game goal (a village wish decision,
+    /// offering priced shop/café wares, or a visiting café guest) that should keep its authored script.
+    pub fn is_mechanical_opening(&self, said: &[Message]) -> bool {
+        self.deciding(said).is_some() || self.opening().wares || self.guest.is_some()
+    }
+
+    /// Whether the current reply turn is the exact turn the villager celebrates being freed from
+    /// brambles (and delivers their next-town friend tip).
+    pub fn is_rescue_celebration_turn(&self, said: &[Message], far: Ends) -> bool {
+        let Some(before) = far.whole.filter(|_| self.rescues()).map(|w| w as usize) else {
+            return false;
+        };
+        if before > said.len() {
+            return false;
+        }
+        let since = said
+            .get(before + 1..)
+            .map_or(0, |after| self.reached(after) + 1);
+        since == 0
+    }
+
     /// What they say first.
     pub fn opening(&self) -> &'a Beat {
         if self.heard > 0 {

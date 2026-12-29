@@ -65,7 +65,11 @@ fn render(
             Some(_) => &content.visit.scene,
             None => &content.subject,
         };
-        parts.push(format!("{intro}{}", quoted(topic)));
+        let text = moment
+            .visit
+            .and_then(|visit| visit.organic_situation(&settings.difficulty))
+            .unwrap_or(topic);
+        parts.push(format!("{intro}{}", quoted(text)));
     }
     if let Some(angle) = moment.angle {
         parts.push(format!("Opening situation (data): {angle}"));

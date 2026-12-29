@@ -122,7 +122,7 @@ pub fn rank_link_mult(rank: u32) -> f64 {
     }
 }
 
-fn match_city_people_k(
+pub(crate) fn match_city_people_k(
     config: &Registry,
     place_id: &str,
     name: &str,
@@ -136,7 +136,12 @@ fn match_city_people_k(
     }) {
         return (city.people > 0).then_some(city.people);
     }
-    config
+    if let Some(gaz) = config.place_gazetteer().get(place_id)
+        && let Some(people) = gaz.people.filter(|&p| p > 0)
+    {
+        return Some(people);
+    }
+    if let Some((_, people)) = config
         .cities()
         .cities
         .iter()
@@ -144,6 +149,22 @@ fn match_city_people_k(
         .filter_map(|c| {
             let d = haversine_km(lat, lon, c.lat, c.lon);
             (d <= 45.0).then_some((d, c.people))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+    {
+        return Some(people);
+    }
+    // Fall back to nearest populated gazetteer town within 25 km (covers world-regions & written places).
+    let gazetteer = config.place_gazetteer();
+    config
+        .chance_places()
+        .places
+        .iter()
+        .filter(|p| (p.lat - lat).abs() <= 0.3 && (p.lon - lon).abs() <= 0.4)
+        .filter_map(|p| {
+            let people = gazetteer.get(&p.id)?.people.filter(|&n| n > 0)?;
+            let d = haversine_km(lat, lon, p.lat, p.lon);
+            (d <= 25.0).then_some((d, people))
         })
         .min_by(|a, b| a.0.total_cmp(&b.0))
         .map(|(_, people)| people)
@@ -670,13 +691,17 @@ pub fn board_memory_for_village(
         }
     }
 
-    // 1–2 hop neighbor gossip or 3+ hop distant cable legend from connected villages.
+    // 1–2 hop neighbor gossip or 3+ hop distant cable legend from connected villages,
+    // prioritizing threads Skelly upvoted or popular community discussions.
     let recent_posts = db
         .prepare(
-            "SELECT author_name, village_id, village_name, body
-             FROM board_threads
-             WHERE learner_id=?1 AND archived=0 AND village_id IS NOT NULL AND village_id<>?2
-             ORDER BY created_at DESC LIMIT 12",
+            "SELECT t.author_name, t.village_id, t.village_name, t.body
+             FROM board_threads t
+             LEFT JOIN board_thread_meta m ON m.thread_id=t.id
+             WHERE t.learner_id=?1 AND t.archived=0 AND t.village_id IS NOT NULL AND t.village_id<>?2
+             ORDER BY COALESCE(m.learner_upvoted, 0) DESC,
+                      (COALESCE(m.npc_upvotes, 1) + COALESCE(m.learner_upvoted, 0)) DESC,
+                      t.created_at DESC LIMIT 12",
         )?
         .query_map(rusqlite::params![learner, village_id], |r| {
             Ok((

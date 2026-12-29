@@ -67,8 +67,8 @@ export function PlacePanel({ building, inside, village, catalog, language, phras
     </Room>}>
     {here.map(npc => <ResidentRow key={npc.id} npc={npc} inside={inside} village={village} catalog={catalog} language={language} busy={busy} onTalk={() => onTalk(npc.id)} />)}
     {archetype.role === 'plaza' && building.tier > 0 && onBoard && (
-      <section className="scene-panel-part" aria-label={tr('Board')}>
-        <button type="button" className="world-button primary" onClick={onBoard}>{tr('Board')}</button>
+      <section className="scene-panel-part" aria-label={tr('SkellyNet Message Board')}>
+        <button type="button" className="world-button primary" onClick={onBoard}>{tr('SkellyNet Message Board')}</button>
       </section>
     )}
     {keeper && <Shelves catalog={catalog} tier={building.tier} keeper={keeper} language={language} goods={phrases?.goods ?? {}} coins={coins} busy={busy} onAsk={onAsk} onPoint={onPoint} />}

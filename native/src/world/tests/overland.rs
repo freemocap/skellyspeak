@@ -239,7 +239,10 @@ fn whoever_starts_from_zero_is_told_what_the_first_talk_in_a_town_is_about() {
         short.begins, short.whole, first.short
     )));
     assert!(!zero.contains(&first.say));
-    assert!(told(Difficulty::Beginner).contains(&first.short));
+    // Beginner+ uses the place-grounded organic opener instead of forcing the first-words `short` script.
+    let beginner = told(Difficulty::Beginner);
+    assert!(!beginner.contains(&short.least));
+    assert!(beginner.contains("Start a genuine, lively neighborly conversation"));
 }
 
 /// In Prague she was “A clockkeeper who dusts the skeleton on the clock (runs the village's welcome center)”. Asked for her
@@ -497,7 +500,17 @@ fn two_people_at_something_to_see_each_have_a_story_that_belongs_there() {
             "",
         ));
     }
-    assert!(purpose(&workspace, &last.unwrap()).contains(&later.last().unwrap().say));
+    let last_turn = last.unwrap();
+    // Sight beat tracking remains intact on the cue for AbsoluteZero while Beginner+ follows the live thread.
+    assert!(
+        last_turn
+            .cue
+            .line()
+            .unwrap()
+            .say
+            .contains(&later.last().unwrap().say)
+    );
+    assert!(purpose(&workspace, &last_turn).contains("keep a real, natural conversation going"));
 }
 
 #[test]

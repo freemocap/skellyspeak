@@ -863,3 +863,59 @@ fn skellynet_v90_preserves_history_and_rolls_back() {
         assert!(rows(&db, table).is_empty(), "{table}");
     }
 }
+
+#[test]
+fn board_living_v91_backfills_and_rolls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = at(&dir.path().join("board91"), 90);
+    let learner: String = db
+        .query_row("SELECT id FROM learner WHERE singleton=1", [], |r| r.get(0))
+        .unwrap();
+    db.execute(
+        "INSERT INTO board_threads(id,learner_id,author_kind,author_name,language_id,variety_id,topic_tag,body,created_day,created_at)
+         VALUES('t-1',?1,'npc','Mateo','spanish','spanish-mexico','kitchen','Pan de yema',10,'2026-12-28T10:00:00.000Z')",
+        [&learner],
+    )
+    .unwrap();
+    db.execute(
+        "INSERT INTO board_replies(id,thread_id,author_kind,author_name,language_id,variety_id,body,created_at)
+         VALUES('r-1','t-1','npc','Diego','spanish','spanish-mexico','Mole poblano','2026-12-28T12:00:00.000Z')",
+        [],
+    )
+    .unwrap();
+    let before_threads = rows(&db, "board_threads");
+    assert!(
+        run_chain(&mut db, 90, 91, &STEPS[..46], |_| Err(AppError::new(
+            ErrorCode::Storage,
+            "injected"
+        )))
+        .is_err()
+    );
+    assert_eq!(version(&db), 90);
+    assert!(
+        db.prepare("SELECT thread_id FROM board_thread_meta")
+            .is_err()
+    );
+
+    run_chain(&mut db, 90, 91, &STEPS[..46], v91_board_living::validate).unwrap();
+    assert_eq!(version(&db), 91);
+    assert_eq!(rows(&db, "board_threads"), before_threads);
+    let (upvotes, last_act): (i64, String) = db
+        .query_row(
+            "SELECT npc_upvotes, last_activity_at FROM board_thread_meta WHERE thread_id='t-1'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(upvotes, 2);
+    assert_eq!(last_act, "2026-12-28T12:00:00.000Z");
+    let reply_votes: i64 = db
+        .query_row(
+            "SELECT npc_upvotes FROM board_reply_votes WHERE reply_id='r-1'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(reply_votes, 1);
+    assert!(rows(&db, "board_seen_state").is_empty());
+}

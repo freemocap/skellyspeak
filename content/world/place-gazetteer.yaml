@@ -2,7 +2,7 @@
 # What the towns and sights of places-by-chance.yaml are called and known for. Written by `node ui/tools/survey-places.ts`; the descriptions came from
 # tools/world-gazetteer/fetch_places.py + validate_and_export.py. Sources: GeoNames (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA 4.0); see WORLD_README.md.
 schema_version: 1
-revision: place-gazetteer-2026-12-26
+revision: place-gazetteer-2026-12-28
 places:
   - id: city-a-coruna
     name: "Santa Comba"
@@ -12,6 +12,7 @@ places:
   - id: city-abakaliki
     name: "Abakaliki"
     people: 134
+    known_for: "capital city of Ebonyi State, Nigeria"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Abakaliki"
   - id: city-abancay
@@ -149,6 +150,7 @@ places:
   - id: city-akure
     name: "Akure"
     people: 730
+    known_for: "capital city of Ondo State, Nigeria"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Akure"
   - id: city-al-ain-city
@@ -377,6 +379,7 @@ places:
   - id: city-amudat
     name: "Amudat"
     people: 15
+    known_for: "the northeastern region of Uganda and border Kenya"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Amudat"
   - id: city-anaheim
@@ -493,6 +496,7 @@ places:
   - id: city-artigas
     name: "Artigas"
     people: 44
+    known_for: "capital city of Artigas Department, Uruguay"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Artigas,_Uruguay"
   - id: city-as-samawah
@@ -503,6 +507,7 @@ places:
   - id: city-as-sulayyil
     name: "As Sulayyil"
     people: 24
+    known_for: "the southern part of the province"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/As_Sulayyil"
   - id: city-as-suwayq
@@ -793,11 +798,13 @@ places:
   - id: city-bibiani
     name: "Bibiani"
     people: 36
+    known_for: "town & District Capital in Western North Region, Ghana"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Bibiani"
   - id: city-bida
     name: "Bida"
     people: 400
+    known_for: "LGA in Niger state"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Bida"
   - id: city-billings
@@ -1202,6 +1209,7 @@ places:
   - id: city-cauquenes
     name: "Cauquenes"
     people: 39
+    known_for: "the Maule Region"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Cauquenes"
   - id: city-cedar-rapids
@@ -1924,6 +1932,7 @@ places:
   - id: city-durazno
     name: "Durazno"
     people: 40
+    known_for: "capital city in Uruguay"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Durazno"
   - id: city-east-florence
@@ -1955,6 +1964,7 @@ places:
     source: "geonames"
   - id: city-edinburgh
     name: "Iona"
+    known_for: "Iona Abbey, though there are other buildings on the island"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Iona"
   - id: city-egbe
@@ -2066,6 +2076,7 @@ places:
   - id: city-eldoret
     name: "Eldoret"
     people: 476
+    known_for: "the Rift Valley region south of the Cherang'any Hills, the local elevation varies from"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Eldoret"
   - id: city-elko
@@ -3555,6 +3566,7 @@ places:
   - id: city-lafiagi
     name: "Lafiagi"
     people: 103
+    known_for: "LGA in Kwara State, Nigeria"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Edu,_Nigeria"
   - id: city-laghouat
@@ -3657,6 +3669,7 @@ places:
   - id: city-lazaro-cardenas
     name: "Lázaro Cárdenas"
     people: 16
+    known_for: "the Pacific Coast of Mexico"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/L%C3%A1zaro_C%C3%A1rdenas,_Baja_California"
   - id: city-le-havre
@@ -3695,6 +3708,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Lenoir,_North_Carolina"
   - id: city-leon-de-los-aldama
     name: "Parícutin"
+    known_for: "the Mexican state of Michoacán, near the city of Uruapan and"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Par%C3%ADcutin"
   - id: city-lethbridge
@@ -3818,6 +3832,7 @@ places:
   - id: city-lokossa
     name: "Lokossa"
     people: 47
+    known_for: "commune and city in Mono Department, Benin"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Lokossa"
   - id: city-londonderry-county-borough
@@ -3868,6 +3883,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Luweero"
   - id: city-luxor
     name: "Dendera"
+    known_for: "its setting by the west bank of the Nile"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Dendera"
   - id: city-lynn-haven
@@ -4023,6 +4039,7 @@ places:
   - id: city-marondera
     name: "Marondera"
     people: 66
+    known_for: "capital city of Mashonaland East Province, Zimbabwe"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Marondera"
   - id: city-marshall
@@ -4256,6 +4273,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Mit%C3%BA"
   - id: city-mixco
     name: "Volcán de Fuego"
+    known_for: "its setting by the borders of Chimaltenango, Escuintla and Sacatepéquez departments"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Volc%C3%A1n_de_Fuego"
   - id: city-mizdah
@@ -4381,6 +4399,7 @@ places:
   - id: city-mount-isa
     name: "Mount Isa"
     people: 18
+    known_for: "topics referred to by the same term"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Mount_Isa,_Queensland"
   - id: city-mount-vernon
@@ -4479,6 +4498,7 @@ places:
   - id: city-nakuru
     name: "Nakuru"
     people: 571
+    known_for: "the Nairobi–Nakuru Highway, 160 kilometres from Nairobi, the capital city of Kenya"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Nakuru"
   - id: city-nalut
@@ -4544,6 +4564,7 @@ places:
   - id: city-navojoa
     name: "Navojoa"
     people: 114
+    known_for: "the southern part of the state"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Navojoa"
   - id: city-ndola
@@ -4617,6 +4638,7 @@ places:
     source: "geonames"
   - id: city-new-york-city
     name: "Long Island"
+    known_for: "populous island in southeastern New York State"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Long_Island"
   - id: city-newcastle-upon-tyne
@@ -4696,6 +4718,7 @@ places:
   - id: city-nueva-guinea
     name: "Nueva Guinea"
     people: 53
+    known_for: "its setting near the South Caribbean Coast"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Nueva_Guinea"
   - id: city-oak-harbor
@@ -4801,6 +4824,7 @@ places:
   - id: city-ouled-djellal
     name: "Ouled Djellal"
     people: 58
+    known_for: "province in Algeria in Ouled Djellal Province"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Ouled_Djellal"
   - id: city-oum-el-bouaghi
@@ -4826,6 +4850,7 @@ places:
   - id: city-owo
     name: "Owo"
     people: 277
+    known_for: "local government area in Ondo State, Nigeria"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Owo"
   - id: city-oxnard
@@ -5007,6 +5032,7 @@ places:
   - id: city-piura
     name: "Piura"
     people: 630
+    known_for: "topics referred to by the same term"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Piura_(disambiguation)"
   - id: city-playa-del-carmen
@@ -5083,6 +5109,7 @@ places:
   - id: city-pouytenga
     name: "Pouytenga"
     people: 96
+    known_for: "capital City of Kouritenga Province, Burkina Faso"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Pouytenga"
   - id: city-pozoblanco
@@ -5243,6 +5270,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Punta_Arenas"
   - id: city-qina
     name: "Wadi Hammamat"
+    known_for: "its setting near the Eastern Desert"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Wadi_Hammamat"
   - id: city-quebec
@@ -5447,6 +5475,7 @@ places:
   - id: city-rivera
     name: "Rivera"
     people: 85
+    known_for: "capital city in Uruguay"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Rivera"
   - id: city-riverside
@@ -5601,6 +5630,7 @@ places:
   - id: city-sabinas
     name: "Sabinas"
     people: 55
+    known_for: "the northeastern quadrant of the state of Coahuila in Mexico"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Sabinas,_Coahuila"
   - id: city-safaga
@@ -5905,6 +5935,7 @@ places:
   - id: city-sangmelima
     name: "Sangmélima"
     people: 80
+    known_for: "its setting near the Lobo River"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Sangm%C3%A9lima"
   - id: city-santa-ana
@@ -5929,6 +5960,7 @@ places:
   - id: city-santa-clara
     name: "Santa Clara"
     people: 251
+    known_for: "the province and Cuba"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Santa_Clara,_Cuba"
   - id: city-santa-cruz-de-barahona
@@ -7214,6 +7246,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Zamora,_Michoac%C3%A1n"
   - id: city-zarqa
     name: "Tel Megiddo"
+    known_for: "historical, geographical, and theological significance, especially under its Greek name Armageddon"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Tel_Megiddo"
   - id: city-zaxo
@@ -7704,6 +7737,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Birr_Castle"
   - id: poi-blackdown-tableland-national-park
     name: "Blackdown Tableland National Park"
+    known_for: "its setting near the Central Highlands"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Blackdown_Tableland_National_Park"
   - id: poi-bloomfield-falls
@@ -7720,6 +7754,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Blue_Lake_/_Warwar"
   - id: poi-blue-mountains-national-park
     name: "Jenolan Caves"
+    known_for: "its setting near the Blue Mountains"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Jenolan_Caves"
   - id: poi-bluefish-caves
@@ -7929,22 +7964,27 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Canyonlands_National_Park"
   - id: poi-cape-blanco-light
     name: "Cape Blanco Light"
+    known_for: "life along Cape Blanco, Oregon, United States, in Cape Blanco State Park"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Cape_Blanco_Light"
   - id: poi-cape-disappointment-light
     name: "Cape Disappointment Light"
+    known_for: "its setting near the Columbia River"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Cape_Disappointment_Light"
   - id: poi-cape-hinchinbrook-light
     name: "Cape Hinchinbrook Light"
+    known_for: "its setting by the southern end of Hinchinbrook Island adjacent to Prince William Sound, in Alaska, United States"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Cape_Hinchinbrook_Light"
   - id: poi-cape-lookout-lighthouse
     name: "Roanoke Island"
+    known_for: "views framed by the Outer Banks of North Carolina"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Roanoke_Island"
   - id: poi-cape-meares-light
     name: "Cape Meares Light"
+    known_for: "life along Cape Meares just south of Tillamook Bay"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Cape_Meares_Light"
   - id: poi-cape-mendocino-light
@@ -7987,6 +8027,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Caral"
   - id: poi-carara-national-park
     name: "Carara National Park"
+    known_for: "its setting by the Pacific coast of Costa Rica"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Carara_National_Park"
   - id: poi-carchemish
@@ -8129,6 +8170,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Cerro_Las_T%C3%B3rtolas"
   - id: poi-cerro-paranal
     name: "Salar de Atacama"
+    known_for: "views framed by mountains and lacks drainage outlets"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Salar_de_Atacama"
   - id: poi-cerro-potosi
@@ -8167,6 +8209,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Champagne_hillsides,_houses_and_cellars"
   - id: poi-chan-chan
     name: "Huaca Prieta"
+    known_for: "its setting near the Chicama Valley"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Huaca_Prieta"
   - id: poi-chanquillo
@@ -8437,6 +8480,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Cumberland_Falls"
   - id: poi-cuquenan-falls
     name: "King George VI Falls"
+    known_for: "its setting near the Oshi River"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/King_George_VI_Falls"
   - id: poi-danger-cave
@@ -8486,10 +8530,12 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Der_(Sumer)"
   - id: poi-deserters-canyon
     name: "Deserters Canyon"
+    known_for: "its setting near the Finlay River"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Deserters_Canyon"
   - id: poi-devils-hole
     name: "Devils Hole"
+    known_for: "views framed by the Ash Meadows National Wildlife Refuge, in Nye County, Nevada, in the Southwestern United States"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Devils_Hole"
   - id: poi-devils-thumb
@@ -8544,6 +8590,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Dubbi_Volcano"
   - id: poi-dulcie-range-national-park
     name: "Dulcie Range National Park"
+    known_for: "its setting by the south-western edge of Dulcie Range"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Dulcie_Range_National_Park"
   - id: poi-dumat-al-jandal
@@ -8578,6 +8625,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/East_Cape_Lighthouse"
   - id: poi-ebor-falls
     name: "Ebor Falls"
+    known_for: "its setting near the Guy Fawkes River"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Ebor_Falls"
   - id: poi-ecrins-national-park
@@ -8744,6 +8792,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Everglades_National_Park"
   - id: poi-faras
     name: "New Kalabsha"
+    known_for: "life along Aswan in Egypt"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/New_Kalabsha"
   - id: poi-farin-ruwa-falls
@@ -8858,6 +8907,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/General_Carrera_Lake"
   - id: poi-georgetown-lighthouse-guyana
     name: "Fort Zeelandia"
+    known_for: "its setting near the Essequibo River"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Fort_Zeelandia_(Guyana)"
   - id: poi-gerisa
@@ -8964,6 +9014,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Grand_Canyon"
   - id: poi-grand-prismatic-spring
     name: "Upper Mesa Falls"
+    known_for: "its setting near the Caribou-Targhee National Forest"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Upper_Mesa_Falls"
   - id: poi-grand-staircaseescalante-national-monume
@@ -8974,6 +9025,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Grand_Staircase%E2%80%93Escalante_National_Monument"
   - id: poi-grand-teton
     name: "Lewis Falls"
+    known_for: "its setting by the Lewis River in Yellowstone National Park, Wyoming, United States"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Lewis_Falls"
   - id: poi-granite-peak
@@ -9449,6 +9501,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Kati_Thanda%E2%80%93Lake_Eyre"
   - id: poi-katmai-national-park-and-preserve
     name: "Katmai National Park and Preserve"
+    known_for: "its setting by the Alaska Peninsula, across from Kodiak Island, with headquarters in nearby King Salmon"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Katmai_National_Park_and_Preserve"
   - id: poi-kejimkujik-national-park
@@ -9517,6 +9570,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Kitt_Peak"
   - id: poi-klootch-canyon
     name: "Klootch Canyon"
+    known_for: "its setting near the Skeena River"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Klootch_Canyon"
   - id: poi-kluane-lake
@@ -9693,6 +9747,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Lake_Bisina"
   - id: poi-lake-bogoria
     name: "Lake Bogoria"
+    known_for: "its setting near the Rift Valley"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Lake_Bogoria"
   - id: poi-lake-carnegie
@@ -9739,6 +9794,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Lake_D%C3%A9bo"
   - id: poi-lake-eildon-national-park
     name: "Lake Eildon National Park"
+    known_for: "its setting near the Central Highlands"
     source: "wikidata+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Lake_Eildon_National_Park"
   - id: poi-lake-fitri
@@ -12255,6 +12311,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Aldabra"
   - id: sight-alderney
     name: "Alderney"
+    known_for: "jurisdiction of the Bailiwick of Guernsey"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Alderney"
   - id: sight-amarna
@@ -12283,6 +12340,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Anglesey"
   - id: sight-antikythera
     name: "Antikythera"
+    known_for: "its setting near the Aegean Sea"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Antikythera"
   - id: sight-appalachian-mountains
@@ -12375,6 +12433,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Cascade_Range"
   - id: sight-cephalonia
     name: "Cephalonia"
+    known_for: "largest of the Ionian Islands, Greece"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Cephalonia"
   - id: sight-chateau-de-montsoreau
@@ -12419,6 +12478,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Dj%C3%A9mila"
   - id: sight-djerba
     name: "Djerba"
+    known_for: "island off of the coast of Tunisia"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Djerba"
   - id: sight-durham-castle
@@ -12487,6 +12547,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Geghard"
   - id: sight-glacier-bay-national-park-and-preserve
     name: "Glacier Bay National Park and Preserve"
+    known_for: "Southeast Alaska west of Juneau"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Glacier_Bay_National_Park_and_Preserve"
   - id: sight-gough-island
@@ -12495,10 +12556,12 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Gough_Island"
   - id: sight-gozo
     name: "Gozo"
+    known_for: "island of the Maltese archipelago in the Mediterranean Sea"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Gozo"
   - id: sight-gran-canaria
     name: "Gran Canaria"
+    known_for: "spanish island in the North Atlantic"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Gran_Canaria"
   - id: sight-great-mosque-of-kairouan
@@ -12507,6 +12570,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Great_Mosque_of_Kairouan"
   - id: sight-gullfoss
     name: "Gullfoss"
+    known_for: "waterfall in Bláskógabyggð and Hrunamannahreppur, Iceland"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Gullfoss"
   - id: sight-hawaii-volcanoes-national-park
@@ -12531,6 +12595,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Hydra_(island)"
   - id: sight-ibiza
     name: "Ibiza"
+    known_for: "spanish island in the Mediterranean Sea"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Ibiza"
   - id: sight-iguazu-falls
@@ -12547,6 +12612,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/%C3%8Ele_Amsterdam"
   - id: sight-ile-saint-paul
     name: "Île Saint-Paul"
+    known_for: "island in the southern Indian Ocean"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/%C3%8Ele_Saint-Paul"
   - id: sight-imbros
@@ -12559,6 +12625,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Isla_de_la_Juventud"
   - id: sight-islay
     name: "Islay"
+    known_for: "Argyll and Bute just south-west of Jura and around 40 kilometres north of the Northern Irish coast"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Islay"
   - id: sight-isle-of-arran
@@ -12583,6 +12650,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Jan_Mayen"
   - id: sight-jarvis-island
     name: "Jarvis Island"
+    known_for: "the South Pacific Ocean, about halfway between Hawaii and the Cook Islands"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Jarvis_Island"
   - id: sight-jura
@@ -12779,6 +12847,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Miletus"
   - id: sight-milos
     name: "Milos"
+    known_for: "its setting near the Aegean Sea"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Milos"
   - id: sight-mojave-desert
@@ -12827,6 +12896,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Navassa_Island"
   - id: sight-nazca-lines
     name: "Nazca lines"
+    known_for: "geoglyphs in the Nazca Desert, Peru"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Nazca_lines"
   - id: sight-new-ireland
@@ -12843,6 +12913,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Nippur"
   - id: sight-north-sentinel-island
     name: "North Sentinel Island"
+    known_for: "island in the Bay of Bengal"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/North_Sentinel_Island"
   - id: sight-northeast-greenland-national-park
@@ -12863,6 +12934,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Palawan_(island)"
   - id: sight-palomar-observatory
     name: "Palomar Observatory"
+    known_for: "astronomical observatory in Southern California"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Palomar_Observatory"
   - id: sight-pamukkale
@@ -12951,6 +13023,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Sabratha"
   - id: sight-saint-croix
     name: "Saint Croix"
+    known_for: "one of the main islands of the United States Virgin Islands"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Saint_Croix"
   - id: sight-sal
@@ -13071,6 +13144,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Stewart_Island"
   - id: sight-stonehenge
     name: "Stonehenge"
+    known_for: "prehistoric monument in England"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Stonehenge"
   - id: sight-suuroy
@@ -13151,6 +13225,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Tyre,_Lebanon"
   - id: sight-ugarit
     name: "Ugarit"
+    known_for: "what is today northern Syria, at a site known in Arabic as Ras Shamra or Tell Shamra"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Ugarit"
   - id: sight-uruk
@@ -13849,6 +13924,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Cape_Fold_Belt"
   - id: w18-135
     name: "Tsitsikamma National Park"
+    known_for: "indigenous forests, dramatic coastline, and the Otter Trail"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Tsitsikamma_National_Park"
   - id: w18-136
@@ -14943,6 +15019,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Itaja%C3%AD"
   - id: w24-140
     name: "Namib-Naukluft National Park"
+    known_for: "views framed by dunes, and Sesriem, a small canyon of the Tsauchab"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Namib-Naukluft_National_Park"
   - id: w24-143
@@ -15017,6 +15094,7 @@ places:
   - id: w24-237
     name: "Maryborough"
     people: 27
+    known_for: "its setting near the Fraser Coast"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Maryborough,_Queensland"
   - id: w24-78
@@ -16011,6 +16089,7 @@ places:
     source: "geonames"
   - id: w29-155
     name: "Hwange National Park"
+    known_for: "the northwest of the country, between Bulawayo and Victoria Falls"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Hwange_National_Park"
   - id: w29-156
@@ -16038,6 +16117,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Monte_Binga"
   - id: w29-160
     name: "Sofala"
+    known_for: "the Sofala Bank in Sofala Province of Mozambique"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Sofala"
   - id: w29-161
@@ -16917,6 +16997,7 @@ places:
     source: "geonames"
   - id: w32-247
     name: "Great Barrier Reef"
+    known_for: "the Coral Sea, off the coast of Queensland, Australia"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Great_Barrier_Reef"
   - id: w32-248
@@ -18480,6 +18561,7 @@ places:
     source: "geonames"
   - id: w38-172
     name: "Mafia Island"
+    known_for: "island of the Mafia Archipelago in Pwani Region, Tanzania"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Mafia_Island"
   - id: w38-226
@@ -19053,6 +19135,7 @@ places:
     source: "geonames"
   - id: w40-172
     name: "Unguja"
+    known_for: "Zanzibar City, the capital of the Zanzibar region"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Unguja"
   - id: w40-223
@@ -19070,6 +19153,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Selayar_Island"
   - id: w40-250
     name: "Lorentz National Park"
+    known_for: "the provinces of Central Papua, Highland Papua and South Papua, in the southwest of western New Guinea"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Lorentz_National_Park"
   - id: w40-251
@@ -19357,6 +19441,7 @@ places:
     source: "geonames"
   - id: w41-251
     name: "Puncak Jaya"
+    known_for: "the Sudirman Range of the highlands of Mimika Regency, Central Papua, Indonesia"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Puncak_Jaya"
   - id: w41-252
@@ -19608,6 +19693,7 @@ places:
     source: "geonames"
   - id: w42-170
     name: "Serengeti National Park"
+    known_for: "eastern Mara Region and northeastern Simiyu Region and contains over 15,000 km2 of savanna"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Serengeti_National_Park"
   - id: w42-171
@@ -19901,6 +19987,7 @@ places:
     source: "geonames"
   - id: w43-172
     name: "Amboseli National Park"
+    known_for: "national park in Kajiado County, Kenya"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Amboseli_National_Park"
   - id: w43-174
@@ -20340,6 +20427,7 @@ places:
   - id: w45-151
     name: "Aconibe"
     people: 17
+    known_for: "mainland Equatorial Guinea, in the eastern portion of the country"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Aconibe"
   - id: w45-152
@@ -21212,6 +21300,7 @@ places:
   - id: w48-87
     name: "Cumaribo"
     people: 24
+    known_for: "the Department of Vichada, Republic of Colombia"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Cumaribo"
   - id: w48-88
@@ -21391,6 +21480,7 @@ places:
   - id: w49-165
     name: "Maridi"
     people: 14
+    known_for: "the Democratic Republic of the Congo–South Sudan border"
     source: "geonames-fallback+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Maridi"
   - id: w49-166
@@ -21885,6 +21975,7 @@ places:
   - id: w51-146
     name: "Gwagwalada"
     people: 346
+    known_for: "city and local government area in Federal Capital Territory, Nigeria"
     source: "geonames-fallback+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Gwagwalada"
   - id: w51-147
@@ -21894,6 +21985,7 @@ places:
   - id: w51-148
     name: "Lafia"
     people: 127
+    known_for: "capital city of Nasarawa State, Nigeria"
     source: "geonames-fallback+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Lafia"
   - id: w51-149
@@ -22146,6 +22238,7 @@ places:
   - id: w52-146
     name: "Minna"
     people: 425
+    known_for: "capital city of Niger State, Nigeria"
     source: "geonames-fallback+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Minna"
   - id: w52-147
@@ -22206,6 +22299,7 @@ places:
   - id: w52-163
     name: "Abyei"
     people: 20
+    known_for: "condominium of South Sudan and Sudan"
     source: "geonames-fallback+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Abyei"
   - id: w52-164
@@ -22680,6 +22774,7 @@ places:
   - id: w54-135
     name: "Koutiala"
     people: 218
+    known_for: "commune and town in Koutiala Region, Mali"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Koutiala"
   - id: w54-136
@@ -22709,6 +22804,7 @@ places:
   - id: w54-143
     name: "Anka"
     people: 12
+    known_for: "LGA and town in Zamfara State, Nigeria"
     source: "geonames-fallback+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Anka,_Nigeria"
   - id: w54-145
@@ -22921,6 +23017,7 @@ places:
   - id: w55-132
     name: "Kolokani"
     people: 49
+    known_for: "commune and town in Koulikoro Region, Mali"
     source: "geonames-fallback+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Kolokani"
   - id: w55-134
@@ -22981,6 +23078,7 @@ places:
   - id: w55-146
     name: "Machina"
     people: 12
+    known_for: "LGA and town in Yobe State, Nigeria"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Machina,_Nigeria"
   - id: w55-147
@@ -23188,6 +23286,7 @@ places:
   - id: w56-126
     name: "Koungheul"
     people: 31
+    known_for: "the region of Kaffrine and is situated between the towns of Kaolack and Tambacounda"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Koungheul"
   - id: w56-129
@@ -23204,6 +23303,7 @@ places:
   - id: w56-132
     name: "Nara"
     people: 24
+    known_for: "commune and town in Koulikoro Region, Mali"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Nara,_Mali"
   - id: w56-133
@@ -23849,6 +23949,7 @@ places:
   - id: w58-64
     name: "Acayucan"
     people: 51
+    known_for: "the state's southeast, in the Olmeca region"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Acayucan"
   - id: w58-65
@@ -24198,6 +24299,7 @@ places:
     source: "geonames"
   - id: w60-190
     name: "Shani Shingnapur"
+    known_for: "popular temple of Shani, the Hindu god associated with the planet Saturn"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Shani_Shingnapur"
   - id: w60-191
@@ -24385,6 +24487,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Qasr_Ibrim"
   - id: w61-158
     name: "Nubian Desert"
+    known_for: "desert east of the Nile in Sudan and Eritrea"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Nubian_Desert"
   - id: w61-159
@@ -24423,6 +24526,7 @@ places:
     source: "geonames"
   - id: w61-189
     name: "Ajanta Caves"
+    known_for: "buddhist cave monuments in Maharashtra, India"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Ajanta_Caves"
   - id: w61-190
@@ -24454,6 +24558,7 @@ places:
     source: "geonames"
   - id: w61-196
     name: "Konark Sun Temple"
+    known_for: "13th-century UNESCO world heritage site in Odisha, India"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Konark_Sun_Temple"
   - id: w61-201
@@ -24479,6 +24584,7 @@ places:
     source: "geonames"
   - id: w61-210
     name: "Fansipan"
+    known_for: "tallest mountain in Vietnam"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Fansipan"
   - id: w61-211
@@ -24571,6 +24677,7 @@ places:
     source: "natural-earth"
   - id: w62-141
     name: "Sahara"
+    known_for: "desert on the African continent"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Sahara"
   - id: w62-143
@@ -25122,6 +25229,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Esna"
   - id: w64-154
     name: "Valley of the Kings"
+    known_for: "necropolis in ancient Egypt"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Valley_of_the_Kings"
   - id: w64-157
@@ -25326,6 +25434,7 @@ places:
   - id: w64-59
     name: "San Fernando"
     people: 29
+    known_for: "the Mexican state of Tamaulipas"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/San_Fernando,_Tamaulipas"
   - id: w65-119
@@ -25777,6 +25886,7 @@ places:
     source: "geonames"
   - id: w66-193
     name: "Kaziranga National Park"
+    known_for: "national park in the state of Assam, India"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Kaziranga_National_Park"
   - id: w66-195
@@ -26523,6 +26633,7 @@ places:
   - id: w69-149
     name: "Sakakah"
     people: 128
+    known_for: "650 metres above sea level just to the north of the An Nafud desert"
     source: "geonames+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Sakaka,_Saudi_Arabia"
   - id: w69-152
@@ -27128,6 +27239,7 @@ places:
   - id: w71-113
     name: "Oulad Frej"
     people: 14
+    known_for: "rural commune and town in Casablanca-Settat, Morocco"
     source: "geonames-fallback+wikipedia"
     wikipedia_url: "https://en.wikipedia.org/wiki/Oulad_Frej"
   - id: w71-114
@@ -27290,6 +27402,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Jiuzhaigou"
   - id: w71-188
     name: "Maijishan Grottoes"
+    known_for: "caves in Gansu, China"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Maijishan_Grottoes"
   - id: w71-189
@@ -27708,6 +27821,7 @@ places:
     source: "geonames"
   - id: w72-208
     name: "Mount Fuji"
+    known_for: "the Japanese island of Honshu, with a summit elevation of 3,776"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Mount_Fuji"
   - id: w72-209
@@ -28315,6 +28429,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Naxos"
   - id: w74-130
     name: "Rhodes"
+    known_for: "its setting near the Mediterranean Sea"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Rhodes"
   - id: w74-132
@@ -28330,6 +28445,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Silifke"
   - id: w74-136
     name: "Antioch"
+    known_for: "northern Syria at the site of modern Antakya, Turkey"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Antioch"
   - id: w74-138
@@ -28679,6 +28795,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Mycenae"
   - id: w75-126
     name: "Sparta"
+    known_for: "city-state in ancient Greece"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Sparta"
   - id: w75-129
@@ -28733,6 +28850,7 @@ places:
     source: "geonames"
   - id: w75-162
     name: "Taklamakan Desert"
+    known_for: "desert in Xinjiang, China"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Taklamakan_Desert"
   - id: w75-167
@@ -29008,6 +29126,7 @@ places:
     source: "geonames"
   - id: w76-135
     name: "Ani"
+    known_for: "Turkey's province of Kars, next to the closed border with Armenia"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Ani"
   - id: w76-136
@@ -29358,6 +29477,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Meteora"
   - id: w77-122
     name: "Mount Athos"
+    known_for: "Eastern Orthodox monasticism"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Mount_Athos"
   - id: w77-123
@@ -29366,6 +29486,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Lemnos"
   - id: w77-124
     name: "Pergamon"
+    known_for: "ancient Greek city in Anatolia"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Pergamon"
   - id: w77-125
@@ -30202,6 +30323,7 @@ places:
     source: "geonames"
   - id: w79-162
     name: "Gobi Desert"
+    known_for: "desert in East Asia"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Gobi_Desert"
   - id: w79-165
@@ -30734,6 +30856,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Belle_Fourche,_South_Dakota"
   - id: w80-43
     name: "Black Hills"
+    known_for: "mountain range in South Dakota and Wyoming, United States"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Black_Hills"
   - id: w80-44
@@ -30801,6 +30924,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Petoskey,_Michigan"
   - id: w80-54
     name: "Lake Michigan"
+    known_for: "one of the Great Lakes of North America"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Lake_Michigan"
   - id: w80-56
@@ -30879,6 +31003,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Lake_Maggiore"
   - id: w81-108
     name: "Postojna Cave"
+    known_for: "cave system in Slovenia"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Postojna_Cave"
   - id: w81-109
@@ -31880,6 +32005,7 @@ places:
     source: "geonames"
   - id: w83-150
     name: "Gorkhi-Terelj National Park"
+    known_for: "national park of Mongolia"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Gorkhi-Terelj_National_Park"
   - id: w83-151
@@ -34498,6 +34624,7 @@ places:
     wikipedia_url: "https://en.wikipedia.org/wiki/Hiiumaa"
   - id: w91-85
     name: "Lake Peipus"
+    known_for: "lake on the Estonia-Russia border"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Lake_Peipus"
   - id: w91-88
@@ -34907,6 +35034,7 @@ places:
     source: "geonames"
   - id: w93-80
     name: "Lake Ladoga"
+    known_for: "lake in Leningrad, Russia"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Lake_Ladoga"
   - id: w93-82
@@ -35190,6 +35318,7 @@ places:
     source: "geonames"
   - id: w95-38
     name: "Nettilling Lake"
+    known_for: "lake in Nunavut, Canada"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Nettilling_Lake"
   - id: w95-39
@@ -35378,6 +35507,7 @@ places:
     source: "natural-earth"
   - id: w96-5
     name: "Big Diomede Island"
+    known_for: "a Russian military base"
     source: "wikidata"
     wikipedia_url: "https://en.wikipedia.org/wiki/Big_Diomede_Island"
   - id: w96-52

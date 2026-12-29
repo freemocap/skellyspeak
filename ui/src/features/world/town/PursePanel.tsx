@@ -20,6 +20,6 @@ export function PursePanel({ snapshot, catalog, onRules, onBoard, onClose }: { s
       </tr>)}</tbody></table>
     </section>}
     <button type="button" className="world-link" onClick={onRules}>{tr('How the village works')}</button>
-    {onBoard && <button type="button" className="world-link" onClick={onBoard}>{tr('Board')}</button>}
+    {onBoard && <button type="button" className="world-link" onClick={onBoard}>{tr('SkellyNet Message Board')}</button>}
   </ScenePanel>
 }

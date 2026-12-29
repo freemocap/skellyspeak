@@ -194,3 +194,67 @@ profiles:
     chimneys: true
     lamp: iron
     default_landmark: pines
+
+  - id: maghreb-medina
+    label: Maghreb Medina
+    paving: cobble
+    stone: limestone
+    cliff: clay
+    wall: stucco
+    paints: [ochre, plaster, rose, cream]
+    roof: flat
+    roof_paint: clay
+    frame: teak
+    accents: [cobalt, teal, gold]
+    arched: true
+    chimneys: false
+    lamp: iron
+    default_landmark: none
+
+  - id: levant-limestone
+    label: Levant Limestone
+    paving: flagstone
+    stone: limestone
+    cliff: limestone
+    wall: stone
+    paints: [limestone, cream, plaster]
+    roof: dome
+    roof_paint: clay
+    frame: wood
+    accents: [cobalt, gold, teal]
+    arched: true
+    chimneys: false
+    lamp: iron
+    default_landmark: none
+
+  - id: french-haussmann
+    label: French Haussmann
+    paving: cobble
+    stone: limestone
+    cliff: stone
+    wall: stone
+    paints: [cream, white, limestone]
+    roof: steep
+    roof_paint: slate
+    frame: charcoal
+    accents: [cobalt, gold, red]
+    arched: true
+    chimneys: true
+    lamp: iron
+    default_landmark: none
+
+  - id: east-asian-tile
+    label: East Asian Tile
+    paving: flagstone
+    stone: stone
+    cliff: charcoal
+    wall: lattice
+    paints: [white, cream, wood]
+    roof: eaves
+    roof_paint: charcoal
+    frame: teak
+    accents: [red, gold, teal]
+    arched: false
+    chimneys: false
+    lamp: paper
+    default_landmark: none

@@ -6,6 +6,7 @@ pub mod atlas;
 pub mod board;
 pub(crate) mod clouds;
 pub(crate) mod commands;
+mod conversation_sparks;
 pub(crate) mod deeds;
 mod earnings;
 pub mod economy;

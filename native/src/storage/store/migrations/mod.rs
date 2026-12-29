@@ -48,6 +48,7 @@ mod v87_pacing_calibration;
 mod v88_atlas_and_leads;
 mod v89_town_message_board;
 mod v90_skellynet;
+mod v91_board_living;
 
 const MIN_VERSION: i32 = 45;
 const BASELINE: &str = include_str!("v45.sql");
@@ -284,6 +285,11 @@ const STEPS: &[Step] = &[
         from: 89,
         apply: v90_skellynet::apply,
         validate: v90_skellynet::validate,
+    },
+    Step {
+        from: 90,
+        apply: v91_board_living::apply,
+        validate: v91_board_living::validate,
     },
 ];
 

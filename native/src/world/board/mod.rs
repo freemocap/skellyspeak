@@ -6,6 +6,7 @@
 pub mod ai;
 pub mod cadence;
 pub mod ledger;
+pub mod living;
 pub mod network;
 pub mod storyteller;
 pub mod translators;
@@ -40,7 +41,10 @@ pub struct BoardSnapshot {
     pub paid_refresh_cost: u32,
     pub learner_posts_remaining: u32,
     pub wave_pending: bool,
+    pub last_seen_at: String,
+    pub unread_count: u32,
     pub threads: Vec<BoardThreadView>,
+    pub author_profiles: Vec<living::BoardAuthorProfileView>,
     pub translators: Vec<BoardTranslatorView>,
     pub hireable: Vec<BoardCandidateView>,
     pub clues: Vec<BoardPairClue>,
@@ -61,10 +65,23 @@ pub struct BoardThreadView {
     pub language_id: String,
     pub variety_id: String,
     pub topic_tag: String,
+    pub title: String,
     pub body: String,
+    pub context_kind: String,
+    pub context_label: String,
+    pub score: u32,
+    pub learner_upvoted: bool,
+    pub lead_kind: String,
+    pub lead_village_id: Option<String>,
+    pub lead_place_id: Option<String>,
+    pub lead_npc_name: String,
+    pub lead_reward_coins: u32,
+    pub lead_resolved: bool,
     #[ts(type = "number")]
     pub created_day: i64,
     pub created_at: String,
+    pub last_activity_at: String,
+    pub is_new: bool,
     pub replies: Vec<BoardReplyView>,
     pub mediations: Vec<BoardMediationView>,
 }
@@ -84,6 +101,9 @@ pub struct BoardReplyView {
     pub language_id: String,
     pub variety_id: String,
     pub body: String,
+    pub score: u32,
+    pub learner_upvoted: bool,
+    pub is_new: bool,
     pub created_at: String,
 }
 
@@ -294,6 +314,7 @@ pub fn open_board(db: &Connection, session_id: &str, config: &Registry) -> Resul
     let today = cadence::current_day(db)?;
     cadence::ensure_unlocked_and_seeded(db, &learner, config, today)?;
     cadence::prune_legacy_welcome_stubs(db, &learner)?;
+    let _ = living::resolve_completed_leads(db, &learner, config)?;
     read_board_snapshot(db, session_id, config)
 }
 
@@ -331,7 +352,10 @@ pub fn read_board_snapshot(
             paid_refresh_cost: cadence::PAID_REFRESH_COST,
             learner_posts_remaining: cadence::MAX_LEARNER_POSTS_REWARDED_PER_DAY,
             wave_pending: false,
+            last_seen_at: String::new(),
+            unread_count: 0,
             threads: Vec::new(),
+            author_profiles: Vec::new(),
             translators: Vec::new(),
             hireable: Vec::new(),
             clues: Vec::new(),
@@ -345,7 +369,10 @@ pub fn read_board_snapshot(
     let bridges = translators::compute_bridges(&translators_list);
     let hireable = translators::list_hireable_candidates(db, &learner, config, &met_languages)?;
     let clues = translators::compute_clues(config, &met_languages, &bridges);
-    let threads = cadence::read_active_threads(db, &learner)?;
+    let mut threads = cadence::read_active_threads(db, &learner)?;
+    let last_seen_at = living::read_last_seen_at(db, &learner)?;
+    let unread_count = living::hydrate_threads(db, &learner, &last_seen_at, &mut threads)?;
+    let author_profiles = living::build_author_profiles(db, &learner, config, &net, &threads)?;
     let last_day = state.as_ref().map_or(0, |s| s.last_generated_day);
     let wave_pending = !cadence::eligible_met_npcs(db, &learner, config)?.is_empty()
         && cadence::wave_plan_with_heartbeat(last_day, today, tier, net.heartbeat_level).waves > 0;
@@ -359,7 +386,10 @@ pub fn read_board_snapshot(
         paid_refresh_cost: cadence::PAID_REFRESH_COST,
         learner_posts_remaining: cadence::learner_posts_remaining(state.as_ref(), today),
         wave_pending,
+        last_seen_at,
+        unread_count,
         threads,
+        author_profiles,
         translators: translators_list,
         hireable,
         clues,
@@ -424,7 +454,10 @@ pub fn prepare_board_wave(
             "Meet at least one villager in conversation before calling the postman.",
         ));
     }
-    let active_threads = cadence::read_active_threads(db, &learner)?;
+    let mut active_threads = cadence::read_active_threads(db, &learner)?;
+    let last_seen_at = living::read_last_seen_at(db, &learner)?;
+    let _ = living::hydrate_threads(db, &learner, &last_seen_at, &mut active_threads)?;
+    let stuck_leads = living::find_stuck_neighbors(db, &learner, &net)?;
     let open_threads = active_threads
         .iter()
         .take(10)
@@ -461,6 +494,7 @@ pub fn prepare_board_wave(
         &reply_authors,
         &active_threads,
         &news_lines,
+        &stuck_leads,
         plan.reply_count,
         today,
     );
@@ -567,16 +601,24 @@ pub fn adopt_board_wave(
         .chain(prepared.ctx.reply_authors.iter())
         .map(|a| (a.npc_id.as_str(), a))
         .collect();
-    for post in &generated.posts {
+    let net = network::compute_network(db, &prepared.learner, config)?;
+    let spark_by_author: BTreeMap<&str, &storyteller::SparkDirective> = prepared
+        .ctx
+        .sparks
+        .iter()
+        .map(|s| (s.author_npc_id.as_str(), s))
+        .collect();
+    for (post_idx, post) in generated.posts.iter().enumerate() {
         let Some(a) = author_map.get(post.author_npc_id.as_str()) else {
             continue;
         };
+        let thread_id = Uuid::new_v4().to_string();
         db.execute(
             "INSERT INTO board_threads(id,learner_id,author_kind,author_npc_id,author_name,
                 village_id,village_name,language_id,variety_id,topic_tag,body,created_day)
              VALUES(?1,?2,'npc',?3,?4,?5,?6,?7,?8,?9,?10,?11)",
             params![
-                Uuid::new_v4().to_string(),
+                thread_id,
                 prepared.learner,
                 a.npc_id,
                 a.name,
@@ -589,6 +631,19 @@ pub fn adopt_board_wave(
                 prepared.day
             ],
         )?;
+        let spark = spark_by_author.get(a.npc_id.as_str()).copied();
+        let meta = living::ThreadMetaSeed {
+            title: post.title.clone(),
+            context_kind: spark.map(|s| s.context_kind.clone()).unwrap_or_default(),
+            context_label: spark.map(|s| s.context_label.clone()).unwrap_or_default(),
+            npc_upvotes: living::initial_npc_upvotes(&net, &a.village_id, post_idx),
+            lead_kind: spark.map(|s| s.lead_kind.clone()).unwrap_or_default(),
+            lead_village_id: spark.and_then(|s| s.lead_village_id.clone()),
+            lead_place_id: spark.and_then(|s| s.lead_place_id.clone()),
+            lead_npc_name: spark.map(|s| s.lead_npc_name.clone()).unwrap_or_default(),
+            lead_reward_coins: spark.map_or(0, |s| s.lead_reward_coins),
+        };
+        living::seed_thread_meta(db, &thread_id, &meta)?;
     }
     insert_npc_replies(db, &author_map, &generated.replies)?;
     ledger::mark_referenced(db, &prepared.news_ids)?;
@@ -632,6 +687,8 @@ fn insert_npc_replies(
                 params![reply_id, reply.parent_reply_id, reply.stance],
             )?;
         }
+        living::seed_reply_vote(db, &reply_id, 1)?;
+        living::touch_thread_activity(db, &reply.thread_id, 1)?;
     }
     Ok(())
 }
@@ -680,6 +737,21 @@ pub fn create_board_post(
             body,
             today
         ],
+    )?;
+    living::seed_thread_meta(
+        db,
+        &thread_id,
+        &living::ThreadMetaSeed {
+            title: String::new(),
+            context_kind: "learner".to_owned(),
+            context_label: village_name.clone(),
+            npc_upvotes: 1,
+            lead_kind: String::new(),
+            lead_village_id: None,
+            lead_place_id: None,
+            lead_npc_name: String::new(),
+            lead_reward_coins: 0,
+        },
     )?;
 
     let used_today = cadence::learner_posts_used_today(Some(&state), today);
@@ -1070,6 +1142,8 @@ pub fn reply_to_board_thread(
          VALUES(?1, ?2, 'learner_reply')",
         params![reply_id, parent_reply_id],
     )?;
+    living::seed_reply_vote(db, &reply_id, 1)?;
+    living::touch_thread_activity(db, &input.thread_id, 1)?;
 
     let used_today = cadence::learner_posts_used_today(Some(&state), today);
     let coins_awarded = if used_today < cadence::MAX_LEARNER_POSTS_REWARDED_PER_DAY {
@@ -1297,4 +1371,32 @@ fn spawn_follow_up_replies(
             app.announce("board-updated", &snap);
         }
     });
+}
+
+pub fn toggle_board_vote(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    input: &living::ToggleBoardVoteInput,
+) -> Result<living::ToggleBoardVoteResult> {
+    let learner = store::learner_id(db)?;
+    earnings::settle(db, &learner, config)?;
+    let (upvoted, score, coins_awarded) = living::toggle_vote(db, &learner, config, input)?;
+    let snapshot = read_board_snapshot(db, session_id, config)?;
+    Ok(living::ToggleBoardVoteResult {
+        snapshot,
+        upvoted,
+        score,
+        coins_awarded,
+    })
+}
+
+pub fn mark_board_seen(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+) -> Result<BoardSnapshot> {
+    let learner = store::learner_id(db)?;
+    let _ = living::mark_seen(db, &learner)?;
+    read_board_snapshot(db, session_id, config)
 }

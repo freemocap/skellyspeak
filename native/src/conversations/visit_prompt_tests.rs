@@ -89,6 +89,7 @@ fn visit(purpose: Purpose) -> Visit {
         remembered: vec![],
         facts: vec![],
         address: None,
+        organic: None,
     }
 }
 
@@ -532,4 +533,64 @@ fn villager_prompts_use_one_dimensional_difficulty_without_ask_constraints() {
             );
         }
     }
+}
+
+#[test]
+fn organic_visits_free_beginner_plus_from_fruit_bus_checklists_while_preserving_absolute_zero() {
+    let mut given = Given::speaking("spanish", "spanish-mexico");
+    let fruit_beat = Line {
+        say: "Say there is a market with fruit. Ask whether the learner likes fruit.".into(),
+        short: "Hello! We have a market here. Do you like fruit?".into(),
+    };
+    let organic = OrganicVisit {
+        situation: "You are a local keeper in Campeche among old coastal walls.".into(),
+        opening_hook: "Open with a candid local take on Campeche's coastal walls.".into(),
+        followup_directive: "Stay on the learner's thread and respond naturally.".into(),
+        mechanical_opening: false,
+        mechanical_reply: false,
+    };
+
+    // AbsoluteZero still uses the predictable first-words `short` script.
+    given.settings.difficulty = Difficulty::AbsoluteZero;
+    let first_visit = Visit {
+        organic: Some(organic.clone()),
+        ..visit(first(Cue::Say(fruit_beat.clone())))
+    };
+    let zero_open = given.system(&first_visit);
+    assert!(zero_open.contains(&fruit_beat.short));
+    assert!(!zero_open.contains(&organic.opening_hook));
+
+    // Beginner+ uses the place-grounded situation + opening hook, NOT the fruit checklist or `in_short.least`.
+    given.settings.difficulty = Difficulty::Intermediate;
+    let inter_open = given.system(&first_visit);
+    assert!(inter_open.contains(&organic.situation));
+    assert!(inter_open.contains(&organic.opening_hook));
+    assert!(!inter_open.contains(&fruit_beat.say));
+    assert!(!inter_open.contains(&fruit_beat.short));
+
+    // Follow-up turns follow the learner's thread instead of railroading onto beat #2.
+    let reply_visit = Visit {
+        organic: Some(organic.clone()),
+        ..visit(next(&Cue::Say(fruit_beat.clone()), &[]))
+    };
+    let inter_reply = given.system(&reply_visit);
+    assert!(inter_reply.contains(&organic.followup_directive));
+    assert!(!inter_reply.contains(&fruit_beat.say));
+    assert!(!inter_reply.contains(&fruit_beat.short));
+
+    // Mechanical rescue turn keeps the celebration & next-town friend lead in `line.say`.
+    let rescue_line = Line {
+        say: "You are free! Greet my friend in Calakmul.".into(),
+        short: "Free! Go to Calakmul.".into(),
+    };
+    let rescue_visit = Visit {
+        organic: Some(OrganicVisit {
+            mechanical_reply: true,
+            ..organic
+        }),
+        ..visit(next(&Cue::Say(rescue_line.clone()), &[]))
+    };
+    let inter_rescue = given.system(&rescue_visit);
+    assert!(inter_rescue.contains(&rescue_line.say));
+    assert!(!inter_rescue.contains(&rescue_line.short));
 }

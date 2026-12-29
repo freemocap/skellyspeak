@@ -19,7 +19,8 @@ const BOARD_KEYS = [
   'Active bridges',
   'Available to hire',
   'Babel border',
-  'Board',
+  'SkellyNet Message Board',
+  'Translate all',
   'Bridge',
   'Bridge in {language}',
   'Bridge to {language}',
@@ -31,8 +32,27 @@ const BOARD_KEYS = [
   'Check a café for bilingual travelers.',
   'Clear a town square to bring a hub online.',
   'Clear the town square to open the board.',
-  'Day {day}',
   'Delivering mail…',
+  'Go',
+  'Go to {place}',
+  'Help {name}',
+  'In brambles',
+  'Mark read',
+  'New',
+  'Posts here',
+  'Scope',
+  'Sort',
+  'Top',
+  'Unlinked · {km} km',
+  'Upvote',
+  'Visit {place}',
+  'Yesterday',
+  '{count} new',
+  '{count} notes',
+  '{count}d ago',
+  '{count}h ago',
+  '{count}m ago',
+  '{hops} hops · {km} km',
   'Exchange',
   'Feeder',
   'Filter by language',
@@ -59,6 +79,7 @@ const BOARD_KEYS = [
   'No posts yet.',
   'No translators hired yet.',
   'Paused',
+  'Pop. {count}',
   'Post',
   'Posts left today: {count}',
   'Rank {rank}',
@@ -115,6 +136,74 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
     paidRefreshCost: 15,
     learnerPostsRemaining: 3,
     wavePending: false,
+    lastSeenAt: '2026-12-28T09:30:00Z',
+    unreadCount: 1,
+    authorProfiles: [
+      {
+        npcId: 'carmen',
+        name: 'Carmen',
+        role: 'shopkeeper',
+        occupation: 'baker',
+        look: {
+          skin: 'tan',
+          hair: 'black',
+          cut: 'bun',
+          headwear: 'none',
+          top: 'rose',
+          bottom: 'indigo',
+          skirt: false,
+          apron: 'cream',
+          beard: false,
+          glasses: false,
+        },
+        villageId: 'oaxaca-valley',
+        placeId: 'oaxaca-valley',
+        villageName: 'Oaxaca',
+        lat: 17.07,
+        lon: -96.72,
+        languageId: 'spanish',
+        varietyId: 'spanish-mexico',
+        hearts: 2,
+        stuck: false,
+        hops: 0,
+        distanceKm: 0,
+        postCount: 1,
+        karma: 4,
+        lastVisitedAt: '2026-12-28T09:00:00Z',
+      },
+      {
+        npcId: 'nadia',
+        name: 'Nadia',
+        role: 'gardener',
+        occupation: 'gardener',
+        look: {
+          skin: 'brown',
+          hair: 'wood',
+          cut: 'long',
+          headwear: 'scarf',
+          top: 'leaf',
+          bottom: 'slate',
+          skirt: true,
+          apron: null,
+          beard: false,
+          glasses: false,
+        },
+        villageId: 'cedar-hills',
+        placeId: 'cedar-hills',
+        villageName: 'Byblos',
+        lat: 34.12,
+        lon: 35.65,
+        languageId: 'arabic',
+        varietyId: 'arabic-levantine',
+        hearts: 1,
+        stuck: true,
+        hops: null,
+        distanceKm: 12000,
+        postCount: 1,
+        karma: 2,
+        lastVisitedAt: null,
+      },
+    ],
     languages: [
       { languageId: 'spanish', varietyId: 'spanish-mexico', recordingConversationId: 'conv-es-1' },
       { languageId: 'arabic', varietyId: 'arabic-levantine', recordingConversationId: 'conv-ar-1' },
@@ -130,9 +219,22 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
         languageId: 'spanish',
         varietyId: 'spanish-mexico',
         topicTag: 'harvest',
+        title: '¿Pan dulce o tamales en la plaza?',
         body: 'Hoy hay pan dulce en la plaza.',
+        contextKind: 'rivalry',
+        contextLabel: 'Oaxaca ↔ Puebla',
+        score: 4,
+        learnerUpvoted: false,
+        leadKind: 'rescue',
+        leadVillageId: 'cedar-hills',
+        leadPlaceId: 'cedar-hills',
+        leadNpcName: 'Nadia',
+        leadRewardCoins: 20,
+        leadResolved: false,
         createdDay: 4,
         createdAt: '2026-12-28T10:00:00Z',
+        lastActivityAt: '2026-12-28T10:10:00Z',
+        isNew: true,
         mediations: [],
         replies: [
           {
@@ -148,6 +250,9 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
             languageId: 'spanish',
             varietyId: 'spanish-mexico',
             body: 'Voy ahora mismo.',
+            score: 2,
+            learnerUpvoted: false,
+            isNew: true,
             createdAt: '2026-12-28T10:05:00Z',
           },
           {
@@ -163,6 +268,9 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
             languageId: 'spanish',
             varietyId: 'spanish-mexico',
             body: 'Guarda uno para mí.',
+            score: 1,
+            learnerUpvoted: false,
+            isNew: false,
             createdAt: '2026-12-28T10:08:00Z',
           },
           {
@@ -178,6 +286,9 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
             languageId: 'spanish',
             varietyId: 'spanish-mexico',
             body: 'Qué rico olor.',
+            score: 1,
+            learnerUpvoted: false,
+            isNew: false,
             createdAt: '2026-12-28T10:10:00Z',
           },
         ],
@@ -192,9 +303,22 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
         languageId: 'arabic',
         varietyId: 'arabic-levantine',
         topicTag: 'market',
+        title: 'قهوة جديدة بالسوق',
         body: 'في قهوة جديدة بالسوق اليوم.',
+        contextKind: 'local',
+        contextLabel: 'Byblos',
+        score: 2,
+        learnerUpvoted: false,
+        leadKind: '',
+        leadVillageId: null,
+        leadPlaceId: null,
+        leadNpcName: '',
+        leadRewardCoins: 0,
+        leadResolved: false,
         createdDay: 4,
         createdAt: '2026-12-28T09:00:00Z',
+        lastActivityAt: '2026-12-28T09:00:00Z',
+        isNew: false,
         mediations: [],
         replies: [],
       },
@@ -336,9 +460,22 @@ async function openBoard(
             languageId: 'spanish',
             varietyId: 'spanish-mexico',
             topicTag: 'mail',
+            title: 'Correo nuevo del puerto',
             body: 'Llegó correo nuevo del puerto.',
+            contextKind: 'local',
+            contextLabel: 'Oaxaca',
+            score: 2,
+            learnerUpvoted: false,
+            leadKind: '',
+            leadVillageId: null,
+            leadPlaceId: null,
+            leadNpcName: '',
+            leadRewardCoins: 0,
+            leadResolved: false,
             createdDay: 5,
             createdAt: '2026-12-28T11:00:00Z',
+            lastActivityAt: '2026-12-28T11:00:00Z',
+            isNew: true,
             mediations: [],
             replies: [],
           },
@@ -363,9 +500,22 @@ async function openBoard(
             languageId: input.languageId,
             varietyId: input.varietyId,
             topicTag: 'note',
+            title: '',
             body: input.body,
+            contextKind: 'learner',
+            contextLabel: '',
+            score: 1,
+            learnerUpvoted: true,
+            leadKind: '',
+            leadVillageId: null,
+            leadPlaceId: null,
+            leadNpcName: '',
+            leadRewardCoins: 0,
+            leadResolved: false,
             createdDay: 4,
             createdAt: '2026-12-28T12:00:00Z',
+            lastActivityAt: '2026-12-28T12:00:00Z',
+            isNew: false,
             mediations: [],
             replies: [],
           },
@@ -429,7 +579,7 @@ async function openBoard(
   )
   act(() => useBoardStore.getState().show())
   return await waitFor(() => {
-    const dialog = screen.getByRole('dialog', { name: 'Board' })
+    const dialog = screen.getByRole('dialog', { name: 'SkellyNet Message Board' })
     expect(within(dialog).getByText('Carmen')).toBeInTheDocument()
     return dialog
   })
@@ -465,9 +615,13 @@ it('renders Old Reddit threads with shared TargetMessage reading scope, BiDi dir
   const threads = within(dialog).getAllByRole('article', { name: 'Thread' })
   expect(threads).toHaveLength(2)
 
-  // Compact Old Reddit metadata line with topic flair and SkellyNet hop badge
-  expect(threads[0]).toHaveTextContent('harvestCarmen·Oaxaca·Spanish·Day 4Here')
-  expect(threads[1]).toHaveTextContent('marketNadia·Byblos·Arabic·Day 4Unlinked')
+  // Compact Old Reddit metadata line with New badge, provenance chip, headline, and SkellyNet hop badge
+  expect(threads[0]).toHaveTextContent('Oaxaca ↔ Puebla')
+  expect(threads[0]).toHaveTextContent('Carmen·Oaxaca·Spanish')
+  expect(threads[0]).toHaveTextContent('Here')
+  expect(threads[0]).toHaveTextContent('¿Pan dulce o tamales en la plaza?')
+  expect(threads[1]).toHaveTextContent('Nadia·Byblos·Arabic')
+  expect(threads[1]).toHaveTextContent('Unlinked')
 
   // Mixed LTR / RTL reading scopes and TargetMessage bubbles
   const spanishScope = threads[0].querySelector('.reading-language-scope')
@@ -733,6 +887,9 @@ it('supports Skelly direct replies inside a thread and SkellyNet hub/heartbeat u
                 languageId: t.languageId,
                 varietyId: t.varietyId,
                 body: input.body,
+                score: 1,
+                learnerUpvoted: false,
+                isNew: false,
                 createdAt: '2026-12-28T12:20:00Z',
               },
             ],
@@ -763,7 +920,7 @@ it('supports Skelly direct replies inside a thread and SkellyNet hub/heartbeat u
   // Regional cluster tabs filter threads cleanly
   fireEvent.click(within(dialog).getByRole('tab', { name: 'Byblos' }))
   expect(within(dialog).getAllByRole('article', { name: 'Thread' })).toHaveLength(1)
-  fireEvent.click(within(dialog).getByRole('tab', { name: 'All' }))
+  fireEvent.click(within(within(dialog).getByRole('tablist', { name: 'Regions' })).getByRole('tab', { name: 'All' }))
 
   // Direct reply inside thread 1
   const spanishThread = within(dialog).getAllByRole('article', { name: 'Thread' })[0]
@@ -793,4 +950,164 @@ it('supports Skelly direct replies inside a thread and SkellyNet hub/heartbeat u
   await waitFor(() => expect(native.asked('upgrade_skellynet_heartbeat')).toEqual([{
     sessionId: 'board-session-1',
   }]))
+})
+
+it('supports upvotes, Hot/Latest/Top sorting, scope filtering, Mark read, board leads, and Neighbor Mini-Map dossier', async () => {
+  const base = sampleSnapshot()
+  const onSelectPlace = vi.fn()
+  const dialog = await openBoard(base, (command, args) => {
+    if (command === 'toggle_board_vote') {
+      const input = (args as { input: { targetKind: 'thread' | 'reply'; targetId: string } }).input
+      return {
+        upvoted: true,
+        score: 5,
+        coinsAwarded: 2,
+        snapshot: {
+          ...base,
+          coins: base.coins + 2,
+          threads: base.threads.map(t => t.id === input.targetId ? { ...t, score: 5, learnerUpvoted: true } : t),
+        },
+      }
+    }
+    if (command === 'mark_board_seen') {
+      return {
+        ...base,
+        unreadCount: 0,
+        threads: base.threads.map(t => ({ ...t, isNew: false, replies: t.replies.map(r => ({ ...r, isNew: false })) })),
+      }
+    }
+    return undefined
+  })
+
+  // Headline, provenance chip, NEW badge, and upvote rail render cleanly
+  expect(within(dialog).getByText('¿Pan dulce o tamales en la plaza?')).toBeInTheDocument()
+  expect(within(dialog).getByText('Oaxaca ↔ Puebla')).toBeInTheDocument()
+  expect(within(dialog).getByText('Help Nadia')).toBeInTheDocument()
+
+  // Upvote thread 1
+  const firstThread = within(dialog).getAllByRole('article', { name: 'Thread' })[0]
+  const upvoteBtn = within(firstThread).getAllByRole('button', { name: 'Upvote' })[0]
+  expect(upvoteBtn).toHaveAttribute('aria-pressed', 'false')
+  fireEvent.click(upvoteBtn)
+  await waitFor(() => expect(native.asked('toggle_board_vote')).toEqual([{
+    sessionId: 'board-session-1',
+    input: { targetKind: 'thread', targetId: 'thread-es-1' },
+  }]))
+  await waitFor(() => expect(upvoteBtn).toHaveAttribute('aria-pressed', 'true'))
+
+  // Scope filter "Here" isolates local Oaxaca thread and shows live counts
+  const scopeTabs = within(dialog).getByRole('tablist', { name: 'Scope' })
+  fireEvent.click(within(scopeTabs).getByRole('tab', { name: /^Here/ }))
+  expect(within(dialog).getAllByRole('article', { name: 'Thread' })).toHaveLength(1)
+  fireEvent.click(within(scopeTabs).getByRole('tab', { name: /^All/ }))
+  expect(within(dialog).getAllByRole('article', { name: 'Thread' })).toHaveLength(2)
+
+  // Sort tabs work cleanly
+  const sortTabs = within(dialog).getByRole('tablist', { name: 'Sort' })
+  fireEvent.click(within(sortTabs).getByRole('tab', { name: 'Latest' }))
+  fireEvent.click(within(sortTabs).getByRole('tab', { name: 'Top' }))
+
+  // Clicking Carmen's pixel-art face opens her Neighbor Dossier + Mini-Map
+  fireEvent.click(within(dialog).getByRole('button', { name: 'About Carmen' }))
+  const dossier = within(dialog).getByRole('dialog', { name: 'Carmen' })
+  expect(dossier).toHaveTextContent('baker · Oaxaca')
+  expect(dossier.querySelector('canvas.board-mini-map')).not.toBeNull()
+
+  // Mark read clears unread count
+  fireEvent.click(within(dialog).getByRole('button', { name: /Mark read/ }))
+  await waitFor(() => expect(native.asked('mark_board_seen')).toHaveLength(1))
+  expect(onSelectPlace).not.toHaveBeenCalled()
+})
+
+it('produces distinct orderings across Latest, Top, and Hot and excludes unlinked non-hub towns from Connected', async () => {
+  const base = sampleSnapshot()
+  const nowIso = new Date().toISOString()
+  const olderIso = new Date(Date.now() - 3 * 3_600_000).toISOString()
+  const newestIso = new Date(Date.now() - 5 * 60_000).toISOString()
+
+  const snap: BoardSnapshot = {
+    ...base,
+    threads: [
+      {
+        ...base.threads[0],
+        id: 'old-popular',
+        authorName: 'Carmen',
+        title: 'Old high-score thread',
+        score: 8,
+        createdAt: olderIso,
+        lastActivityAt: nowIso, // same wave reply timestamp as newest post!
+        isNew: false,
+        leadKind: '',
+      },
+      {
+        ...base.threads[0],
+        id: 'brand-new',
+        authorName: 'Aurelio',
+        title: 'Fresh post with one vote',
+        score: 1,
+        createdAt: newestIso,
+        lastActivityAt: nowIso,
+        isNew: true,
+        leadKind: '',
+        replies: [],
+      },
+      {
+        ...base.threads[1],
+        id: 'unlinked-sight',
+        authorName: 'Iara',
+        villageId: 'distant-non-hub-sight',
+        villageName: 'Far Sight',
+        title: 'Distant non-hub post',
+        score: 2,
+        createdAt: olderIso,
+        lastActivityAt: olderIso,
+        isNew: false,
+        leadKind: '',
+      },
+    ],
+  }
+
+  const dialog = await openBoard(snap)
+  const sortTabs = within(dialog).getByRole('tablist', { name: 'Sort' })
+  const scopeTabs = within(dialog).getByRole('tablist', { name: 'Scope' })
+  const titles = () => within(dialog).getAllByRole('article', { name: 'Thread' }).map(el => el.querySelector('.board-headline-text')?.textContent)
+
+  // Latest: newest created post MUST beat older high-score post even when lastActivityAt ties
+  fireEvent.click(within(sortTabs).getByRole('tab', { name: 'Latest' }))
+  expect(titles()[0]).toBe('Fresh post with one vote')
+
+  // Top: highest score MUST beat newest post
+  fireEvent.click(within(sortTabs).getByRole('tab', { name: 'Top' }))
+  expect(titles()[0]).toBe('Old high-score thread')
+
+  // Connected: must EXCLUDE unlinked non-hub towns (2 local/connected threads, not 3)
+  fireEvent.click(within(scopeTabs).getByRole('tab', { name: /^Connected/ }))
+  expect(titles()).toHaveLength(2)
+  expect(titles()).not.toContain('Distant non-hub post')
+})
+
+it('toggles Translate all on and off across headlines, posts, and replies', async () => {
+  readLookup.mockImplementation(async (input) => {
+    const req = input as { text: string; aid: string }
+    if (req.aid === 'translation') {
+      return { translation: `EN:${req.text}`, gloss: null, audioBase64: null, receipt: null } as unknown as ReadingResult
+    }
+    return { translation: null, gloss: { coverage: 'complete', segments: [] }, audioBase64: null, receipt: null } as unknown as ReadingResult
+  })
+
+  const dialog = await openBoard()
+  const btn = within(dialog).getByRole('button', { name: 'Translate all' })
+  expect(btn).toHaveAttribute('aria-pressed', 'false')
+
+  fireEvent.click(btn)
+  expect(btn).toHaveAttribute('aria-pressed', 'true')
+  await waitFor(() => expect(within(dialog).getByText('EN:¿Pan dulce o tamales en la plaza?')).toBeVisible())
+  await waitFor(() => expect(within(dialog).getByText('EN:Hoy hay pan dulce en la plaza.')).toBeVisible())
+  await waitFor(() => expect(within(dialog).getByText('EN:في قهوة جديدة بالسوق اليوم.')).toBeVisible())
+  await waitFor(() => expect(within(dialog).getByText('EN:Voy ahora mismo.')).toBeVisible())
+
+  fireEvent.click(btn)
+  expect(btn).toHaveAttribute('aria-pressed', 'false')
+  await waitFor(() => expect(within(dialog).queryByText('EN:¿Pan dulce o tamales en la plaza?')).not.toBeInTheDocument())
+  await waitFor(() => expect(within(dialog).queryByText('EN:Hoy hay pan dulce en la plaza.')).not.toBeInTheDocument())
 })

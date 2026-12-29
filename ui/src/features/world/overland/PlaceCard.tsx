@@ -4,7 +4,7 @@ import { translatedName, UI_LOCALE_METADATA } from '../../../domain/localization
 import { kmTo, type At } from '../../../domain/world/land'
 import { everybodyAt } from '../../../domain/world/spoken-there'
 import { heardAt, type Tongue } from '../../../domain/world/tongues'
-import type { SkellyNetNodeView } from '../../../state/world/board'
+import { estimatedBaseLinkKm, formatPopulation, type SkellyNetNodeView } from '../../../state/world/board'
 import { Coins } from '../Counters'
 import { useMapPane } from '../map-pane'
 import { Glyph } from '../PixelArt'
@@ -72,11 +72,18 @@ export default function PlaceCard({ spot, visibility, talked, lit, called, hub, 
   if (spot.lost) lines.push(tr('The brambles grew back here on day {day}.', { day: spot.lost }))
   const km = told ? Math.round(kmTo(told, place) / 10) * 10 : 0
   const title = placeName(tr, spot)
+  const peopleK = hub?.peopleK ?? place.people ?? null
+  const showCityFacts = camp === null && place.village && (Boolean(peopleK) || Boolean(place.capital))
   return <div {...pane} className="overland-panel world-frame map-pane overland-card" role="region" aria-label={title}>
     {grips}
     <header className="one-row"><h2 className="world-heading"><span dir="auto">{title}</span>{place.own && <small dir="auto">{place.own}</small>}</h2>
       <button type="button" className="world-button icon overland-close" aria-label={tr('Close')} onClick={onClose}><Glyph name="cross" /></button></header>
     <div className="map-pane-body">
+      {showCityFacts && <div className="overland-city-facts">
+        {place.capital && <span className="overland-city-pill">{tr('Capital')}</span>}
+        {peopleK && <span className="overland-city-stat">{tr('Pop. {count}', { count: formatPopulation(tr.locale, peopleK) })}</span>}
+        {!hub && <span className="overland-city-stat">{tr('Range {km} km', { km: estimatedBaseLinkKm(peopleK) })}</span>}
+      </div>}
       {lines.length > 0 && <div className="overland-about">{lines.map(line => <p key={line}>{line}</p>)}</div>}
       {told && <figure className="overland-said"><blockquote dir="auto">{quote(told.said)}</blockquote>
         <figcaption>{told.where ? tr('{by} in {where}, {km} km {way}', { by: told.by, where: told.where, km, way: tr(wayTo(place, told) || 'nearby') }) : tr('{by}, {km} km {way}', { by: told.by, km, way: tr(wayTo(place, told) || 'nearby') })}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
 import type { Globe } from '../../../domain/world/globe-grid'
-import { boardLanguageName, type BoardSnapshot, type SkellyNetNodeView } from '../../../state/world/board'
+import { boardLanguageName, formatPopulation, type BoardSnapshot, type SkellyNetNodeView } from '../../../state/world/board'
 import { Coins } from '../Counters'
 import { Glyph } from '../PixelArt'
 import { SkellyNetTopology } from './SkellyNetTopology'
@@ -123,6 +123,10 @@ export function BoardNetwork({ snapshot, globe = null, focusHubId = null, busy, 
               </div>
               <div className="skellynet-branch-stats">
                 <span>{boardLanguageName(tr.locale, selectedHub.languageId, selectedHub.varietyId)}</span>
+                {selectedHub.peopleK != null && selectedHub.peopleK > 0 && <>
+                  <span className="board-sep" aria-hidden="true">·</span>
+                  <span>{tr('Pop. {count}', { count: formatPopulation(tr.locale, selectedHub.peopleK) })}</span>
+                </>}
                 <span className="board-sep" aria-hidden="true">·</span>
                 <span>{tr('{km} km', { km: selectedHub.maxLinkKm })}</span>
                 {selectedHub.feederCount > 0 && <>

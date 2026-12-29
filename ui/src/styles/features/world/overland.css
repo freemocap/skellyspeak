@@ -263,6 +263,25 @@
 /* What people there call it, which may be written the other way round. So there is room on both sides. */
 .overland-card > header > h2 > small { margin-inline: var(--space-4); color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-medium); }
 .overland-card > header > button { width: var(--control-height-xs); min-height: 0; height: var(--control-height-xs); margin-inline-start: auto; }
+.overland-city-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-4);
+  font-size: var(--type-meta);
+}
+.overland-city-pill {
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--world-gold-worn);
+  background: var(--world-paper-lit);
+  color: var(--world-ink);
+  font-weight: var(--weight-semibold);
+}
+.overland-city-stat {
+  color: var(--world-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
 .overland-about { display: grid; gap: var(--space-2); margin-block-end: var(--space-5); line-height: var(--leading-snug); }
 .overland-about > p { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .overland-about > p + p { font-weight: var(--weight-semibold); }

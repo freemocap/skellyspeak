@@ -494,31 +494,60 @@ pub(crate) fn for_turn(
     let before = visits
         .iter()
         .find(|visit| visit.replies > 0 && visit.conversation != conversation);
+    let earlier_visits = had(&visits, Some(conversation));
+    let facts = facts::known(
+        db,
+        config,
+        &here,
+        &Speaker {
+            villager: &villager.id,
+            home: &villager.home,
+            conversation,
+            contact,
+            inside: playing.inside,
+            chosen,
+        },
+    )?;
+    let village_name: String = db
+        .query_row(
+            "SELECT name FROM villages WHERE id=?1",
+            [&here.village],
+            |r| r.get(0),
+        )
+        .unwrap_or_default();
+    let ends = visits
+        .iter()
+        .find(|visit| visit.conversation == conversation)
+        .map(Ends::from)
+        .unwrap_or_default();
+    let stuck = here.place(&villager.home).is_some_and(Place::closed);
+    let mechanical_opening = playing.is_mechanical_opening(&said);
+    let mechanical_reply = playing.is_rescue_celebration_turn(&said, ends);
+    let organic = super::conversation_sparks::build(
+        &here,
+        &village_name,
+        &villager.id,
+        occupation(config, &villager.id),
+        stuck,
+        earlier_visits,
+        &facts,
+        mechanical_opening,
+        mechanical_reply,
+    );
     Ok(Some(Visit {
         purpose,
         address: config
             .phrasebook()
             .address(&here.language)
             .map(str::to_owned),
-        earlier: had(&visits, Some(conversation)),
+        earlier: earlier_visits,
         hearts: villager.friendship / config.behavioral_shaping().growth.friendship_xp_per_heart,
         remembered: before.map_or_else(
             || Ok(Vec::new()),
             |visit| ending(db, &visit.conversation, None, REMEMBERED_LENGTH),
         )?,
-        facts: facts::known(
-            db,
-            config,
-            &here,
-            &Speaker {
-                villager: &villager.id,
-                home: &villager.home,
-                conversation,
-                contact,
-                inside: playing.inside,
-                chosen,
-            },
-        )?,
+        facts,
+        organic: Some(organic),
     }))
 }
 

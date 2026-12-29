@@ -102,6 +102,22 @@ pub(crate) struct Next {
     pub said: Option<String>,
 }
 
+/// Place-grounded organic conversation instructions used for `Beginner`..`Fluent` learners
+/// instead of railroading every turn onto `stories.yaml` first-words checklists.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct OrganicVisit {
+    /// Replaces the generic `stories.yaml` `scene` paragraph under `What is going on with you:`.
+    pub situation: String,
+    /// Grounded adult opening hook (used on Turn 0 when `!mechanical_opening`).
+    pub opening_hook: String,
+    /// Thread-following conversational directive (used on Turn 1+ when `!mechanical_reply`).
+    pub followup_directive: String,
+    /// Keep Turn 0 on the authored scene/beat (e.g. village wish decision, shop/café wares, guest intro).
+    pub mechanical_opening: bool,
+    /// Keep this reply turn on the authored cue (e.g. just rescued + next-town friend tip).
+    pub mechanical_reply: bool,
+}
+
 /// A conversation with a villager is a visit. `world::visits` reads this from the record; here it only
 /// decides which authored lines apply.
 #[derive(Debug, Clone)]
@@ -116,6 +132,8 @@ pub(crate) struct Visit {
     pub remembered: Vec<PromptMessage>,
     /// How things stand in the village as this message is written.
     pub facts: Vec<String>,
+    /// Grounded organic conversation override for `Beginner`..`Fluent` visits.
+    pub organic: Option<OrganicVisit>,
 }
 
 pub(super) fn quoted(text: &str) -> String {
@@ -163,6 +181,19 @@ impl Direction {
 }
 
 impl Visit {
+    /// Grounded situation text that replaces `stories.yaml`'s generic `scene` paragraph for
+    /// `Beginner`..`Fluent` learners on non-mechanical visits.
+    pub(super) fn organic_situation(&self, level: &Difficulty) -> Option<&str> {
+        if *level == Difficulty::AbsoluteZero {
+            return None;
+        }
+        let organic = self.organic.as_ref()?;
+        if organic.mechanical_opening {
+            return None;
+        }
+        Some(organic.situation.as_str())
+    }
+
     /// How well the two know each other, and what they last talked about.
     pub(super) fn acquaintance(&self, content: &VisitPrompt) -> Vec<String> {
         let mut parts = vec![if self.earlier == 0 {
@@ -227,16 +258,37 @@ impl Visit {
         spoken: &str,
         chosen: &Difficulty,
     ) -> Option<String> {
+        let organic = (*chosen != Difficulty::AbsoluteZero)
+            .then_some(self.organic.as_ref())
+            .flatten();
         let (direction, purpose) = match &self.purpose {
             Purpose::First(direction) => {
-                (direction, direction.purpose(&content.visit, chosen, false))
+                let purpose = match organic {
+                    Some(org) if !org.mechanical_opening => org.opening_hook.clone(),
+                    _ => direction.purpose(&content.visit, chosen, false),
+                };
+                (direction, purpose)
             }
             Purpose::Next(next) => {
                 let direction = next
                     .after
                     .get(&Turn::Answered)
                     .or_else(|| next.after.values().next())?;
-                let purpose = direction.purpose(&content.visit, chosen, true);
+                let purpose = match (organic, &direction.cue) {
+                    (Some(org), Cue::Say(_)) if !org.mechanical_reply => {
+                        org.followup_directive.clone()
+                    }
+                    // On mechanical rescue turns for Beginner+, keep the celebration + next-town
+                    // lead in `line.say` without the toddler `in_short.least` clamp.
+                    (Some(_), Cue::Say(line)) => with(
+                        &format!(
+                            "{} {}",
+                            content.visit.now.answers, content.visit.now.own_words
+                        ),
+                        &line.say,
+                    ),
+                    _ => direction.purpose(&content.visit, chosen, true),
+                };
                 // A model that has read its next line says it. So whatever else there is to do stands before that.
                 let answering = match direction.cue {
                     Cue::Say(_) => next.answering(&content.visit, chosen),

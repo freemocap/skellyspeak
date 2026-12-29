@@ -442,13 +442,13 @@ fn validate_facts<'a>(path: &str, facts: &'a [DossierFact]) -> Result<BTreeSet<&
                 "Fact summary exceeds 160 chars.",
             ));
         }
-        if !f.source_url.starts_with("https://en.wikipedia.org/wiki/")
-            && !f.source_url.starts_with("https://es.wikipedia.org/wiki/")
-        {
+        let valid_wiki =
+            f.source_url.starts_with("https://") && f.source_url.contains(".wikipedia.org/wiki/");
+        if !valid_wiki {
             return Err(error(
                 &fpath,
                 "invalid_source_url",
-                "Expected en/es Wikipedia URL.",
+                "Expected Wikipedia URL.",
             ));
         }
     }
@@ -575,10 +575,10 @@ mod tests {
     const DOSSIERS_YAML: &str = include_str!("../../../content/world/place-dossiers.yaml");
 
     #[test]
-    fn bundled_profiles_storylets_and_48_dossiers_validate() {
+    fn bundled_profiles_storylets_and_global_dossiers_validate() {
         let profiles = ArchitecturalProfilesDocument::load_from_yaml(PROFILES_YAML)
             .expect("architectural-profiles.yaml must parse and validate");
-        assert_eq!(profiles.profiles.len(), 12);
+        assert_eq!(profiles.profiles.len(), 16);
 
         let storylets = StoryletsDocument::load_from_yaml(STORYLETS_YAML)
             .expect("storylets.yaml must parse and validate");
@@ -594,26 +594,47 @@ mod tests {
             .expect("place-dossiers.yaml must parse");
         dossiers
             .validate(&profiles)
-            .expect("all 48 dossiers must validate");
-        assert_eq!(dossiers.dossiers.len(), 48);
-        assert_eq!(
+            .expect("all global dossiers must validate");
+        assert_eq!(dossiers.dossiers.len(), 174);
+        assert!(
             dossiers
                 .dossiers
                 .iter()
                 .filter(|d| d.language_id == "spanish")
-                .count(),
-            24
+                .count()
+                >= 50
         );
-        assert_eq!(
+        assert!(
             dossiers
                 .dossiers
                 .iter()
                 .filter(|d| d.language_id == "english")
-                .count(),
-            24
+                .count()
+                >= 48
+        );
+        assert!(
+            dossiers
+                .dossiers
+                .iter()
+                .filter(|d| d.language_id == "french")
+                .count()
+                >= 22
+        );
+        assert!(
+            dossiers
+                .dossiers
+                .iter()
+                .filter(|d| d.language_id == "arabic")
+                .count()
+                >= 26
         );
         assert!(dossiers.get("copan").is_some());
         assert!(dossiers.get("dingle").is_some());
+        assert!(dossiers.get("city-paris").is_some());
+        assert!(dossiers.get("city-cairo").is_some());
+        assert!(dossiers.get("city-campeche").is_some());
+        assert!(dossiers.get("city-tampa").is_some());
+        assert!(dossiers.get("city-tokyo").is_some());
     }
 
     #[test]

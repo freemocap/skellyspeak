@@ -1,10 +1,14 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
+import { useReadingLookup, useReadingScope } from '../../../components/reading/ReadingContext'
 import { ReadingLanguageScope } from '../../../components/reading/ReadingLanguageScope'
 import { TargetMessage } from '../../../components/reading/TargetMessage'
+import { TargetText } from '../../../components/reading/TargetText'
+import type { Globe } from '../../../domain/world/globe-grid'
 import {
   boardLanguageInfo,
   boardLanguageName,
+  type BoardAuthorProfileView,
   type BoardLanguageOption,
   type BoardReplyView,
   type BoardThreadView,
@@ -12,8 +16,13 @@ import {
   type MediateBoardThreadResult,
   type ReplyToBoardThreadInput,
   type SkellyNetNodeView,
+  type SkellyNetSnapshot,
+  type ToggleBoardVoteInput,
+  type ToggleBoardVoteResult,
 } from '../../../state/world/board'
+import { Glyph } from '../PixelArt'
 import { BoardComposer } from './BoardComposer'
+import { NeighborAvatar } from './NeighborMiniCard'
 
 interface ReplyNode {
   reply: BoardReplyView
@@ -51,13 +60,61 @@ function countSubtree(nodes: readonly ReplyNode[]): number {
   return nodes.reduce((sum, n) => sum + 1 + countSubtree(n.children), 0)
 }
 
-/** Renders any board post, reply, or mediation through SkellySpeak's shared reading scope and message tools. */
-function BoardText({ languageId, varietyId, text, side = 'bot', segmentsKey }: {
+function formatAge(tr: ReturnType<typeof useI18n>, iso: string): string {
+  const ms = Date.parse(iso)
+  if (!Number.isFinite(ms)) return tr('Today')
+  const diffMin = Math.max(0, Math.floor((Date.now() - ms) / 60_000))
+  if (diffMin < 2) return tr('Now')
+  if (diffMin < 60) return tr('{count}m ago', { count: diffMin })
+  const diffHr = Math.floor(diffMin / 60)
+  if (diffHr < 24) return tr('{count}h ago', { count: diffHr })
+  const diffDays = Math.floor(diffHr / 24)
+  if (diffDays === 1) return tr('Yesterday')
+  return tr('{count}d ago', { count: diffDays })
+}
+
+/** Renders a scannable headline inside ReadingLanguageScope and fetches its translation when Translate all is on. */
+function BoardHeadline({ text, dir, translateAll }: {
+  text: string
+  dir: 'ltr' | 'rtl' | 'auto'
+  translateAll: boolean | null
+}) {
+  const scope = useReadingScope()
+  const lookup = useReadingLookup()
+  const [translated, setTranslated] = useState<{ source: string; text: string } | null>(null)
+  const sourceKey = scope ? `${scope.language}:${scope.variety ?? ''}:${scope.explanation}:${text}` : null
+
+  useEffect(() => {
+    if (translateAll !== true || !scope || !lookup || !sourceKey) return
+    if (scope.language === scope.explanation) return
+    if (translated?.source === sourceKey) return
+    const controller = new AbortController()
+    void lookup({ ...scope, text, aid: 'translation' }, controller.signal).then(result => {
+      if (!controller.signal.aborted && result.translation) {
+        setTranslated({ source: sourceKey, text: result.translation })
+      }
+    }).catch(() => {})
+    return () => { controller.abort() }
+  }, [translateAll, scope, lookup, sourceKey, text, translated?.source])
+
+  const shownTranslation = translateAll === true && translated?.source === sourceKey ? translated.text : null
+  return <>
+    <h3 className="board-headline-text" dir={dir}>
+      <TargetText text={text} />
+    </h3>
+    {shownTranslation && <div className="board-headline-trans" dir="auto">{shownTranslation}</div>}
+  </>
+}
+
+/** Renders any board headline, post, reply, or mediation through SkellySpeak's shared reading scope and message tools. */
+function BoardText({ languageId, varietyId, text, side = 'bot', segmentsKey, headline = false, translateAll = null }: {
   languageId: string
   varietyId: string
   text: string
   side?: 'me' | 'bot'
   segmentsKey: string
+  headline?: boolean
+  translateAll?: boolean | null
 }) {
   const info = boardLanguageInfo(languageId, varietyId)
   const dir = info?.direction ?? 'auto'
@@ -65,7 +122,10 @@ function BoardText({ languageId, varietyId, text, side = 'bot', segmentsKey }: {
   const safeVariety = info
     ? (info.varieties.some(item => item.id === varietyId) ? varietyId : info.defaultVariety)
     : null
-  const message = (
+  const bulkReading = translateAll === null ? undefined : { translations: translateAll, phonetics: null }
+  const content = headline ? (
+    <BoardHeadline text={text} dir={dir} translateAll={translateAll} />
+  ) : (
     <TargetMessage
       layout="compact"
       side={side}
@@ -77,6 +137,7 @@ function BoardText({ languageId, varietyId, text, side = 'bot', segmentsKey }: {
       pronunciation={null}
       translateLabel={null}
       segmentsPending={false}
+      bulkReading={bulkReading}
       lookupWords
       readAloud
       addToDrill
@@ -89,25 +150,46 @@ function BoardText({ languageId, varietyId, text, side = 'bot', segmentsKey }: {
       rtl={rtl}
     />
   )
-  return <div className="board-message" dir={dir}>
+  return <div className={headline ? 'board-message board-headline' : 'board-message'} dir={dir}>
     {info ? (
       <ReadingLanguageScope language={languageId} variety={safeVariety}>
-        {message}
+        {content}
       </ReadingLanguageScope>
-    ) : message}
+    ) : content}
   </div>
 }
 
-export function BoardThread({ rank, thread, languages, busy, onMediate, onReply, onSelectPlace, placeByVillageId, nodeByVillageId }: {
-  rank: number
+export function BoardThread({
+  thread,
+  languages,
+  busy,
+  globe = null,
+  network = null,
+  authorById,
+  onMediate,
+  onReply,
+  onToggleVote,
+  onSelectPlace,
+  onFilterVillage,
+  placeByVillageId,
+  nodeByVillageId,
+  translateAll = null,
+}: {
+  rank?: number
   thread: BoardThreadView
   languages: readonly BoardLanguageOption[]
   busy: boolean
+  globe?: Globe | null
+  network?: SkellyNetSnapshot | null
+  authorById?: ReadonlyMap<string, BoardAuthorProfileView>
   onMediate: (input: MediateBoardThreadInput) => Promise<MediateBoardThreadResult | null>
   onReply?: (input: ReplyToBoardThreadInput) => Promise<boolean>
+  onToggleVote?: (input: ToggleBoardVoteInput) => Promise<ToggleBoardVoteResult | null>
   onSelectPlace?: (placeId: string) => void
+  onFilterVillage?: (villageId: string) => void
   placeByVillageId?: ReadonlyMap<string, string>
   nodeByVillageId?: ReadonlyMap<string, SkellyNetNodeView>
+  translateAll?: boolean | null
 }) {
   const tr = useI18n()
   const [repliesHidden, setRepliesHidden] = useState(false)
@@ -147,6 +229,7 @@ export function BoardThread({ rank, thread, languages, busy, onMediate, onReply,
     : null
 
   const tree = useMemo(() => buildReplyTree(thread, authorLabel), [thread, authorLabel])
+  const rootProfile = thread.authorNpcId ? authorById?.get(thread.authorNpcId) ?? null : null
 
   function toggleFold(id: string) {
     setFolded(prev => {
@@ -238,8 +321,10 @@ export function BoardThread({ rank, thread, languages, busy, onMediate, onReply,
       const { reply, replyToName, children } = node
       const replyAuthor = reply.authorName || (reply.authorKind === 'learner' ? tr('You') : '')
       const replyLanguage = boardLanguageName(tr.locale, reply.languageId, reply.varietyId)
+      const replyProfile = reply.authorNpcId ? authorById?.get(reply.authorNpcId) ?? null : null
       const isFolded = folded.has(reply.id)
       const hiddenKids = countSubtree(children)
+      const replyScore = reply.score ?? 1
 
       return <div key={reply.id} className="board-tree-group" role="listitem">
         <div className="board-tree-row">
@@ -264,7 +349,12 @@ export function BoardThread({ rank, thread, languages, busy, onMediate, onReply,
             </svg>
           </span>
 
-          <div className="board-tree-card" data-depth={slot} data-learner={reply.authorKind === 'learner' ? '' : undefined}>
+          <div
+            className="board-tree-card"
+            data-depth={slot}
+            data-learner={reply.authorKind === 'learner' ? '' : undefined}
+            data-new={reply.isNew ? '' : undefined}
+          >
             <div className="board-meta">
               {children.length > 0 && <button
                 type="button"
@@ -274,11 +364,23 @@ export function BoardThread({ rank, thread, languages, busy, onMediate, onReply,
               >
                 {isFolded ? `[+${tr.number(hiddenKids)}]` : '[−]'}
               </button>}
+              <NeighborAvatar
+                profile={replyProfile}
+                isLearner={reply.authorKind === 'learner'}
+                size="sm"
+                globe={globe}
+                network={network}
+                onSelectPlace={onSelectPlace}
+                onFilterVillage={onFilterVillage}
+              />
               <strong className="board-author" data-learner={reply.authorKind === 'learner' ? '' : undefined} dir="auto">{replyAuthor}</strong>
               {renderPlace(reply.villageId, reply.villageName)}
               <span className="board-sep" aria-hidden="true">·</span>
               <span>{replyLanguage}</span>
               <span className="board-reply-to" data-depth={slot}>↳ {replyToName}</span>
+              <span className="board-sep" aria-hidden="true">·</span>
+              <span className="board-age">{formatAge(tr, reply.createdAt)}</span>
+              {reply.isNew && <span className="board-new-pill">{tr('New')}</span>}
             </div>
             <BoardText
               languageId={reply.languageId}
@@ -286,16 +388,29 @@ export function BoardThread({ rank, thread, languages, busy, onMediate, onReply,
               text={reply.body}
               side={reply.authorKind === 'learner' ? 'me' : 'bot'}
               segmentsKey={`reply:${reply.id}`}
+              translateAll={translateAll}
             />
-            {onReply && <div className="board-actions">
-              <button
+            <div className="board-actions">
+              {onToggleVote && (
+                <button
+                  type="button"
+                  className="board-reply-vote"
+                  aria-pressed={Boolean(reply.learnerUpvoted)}
+                  aria-label={tr('Upvote')}
+                  onClick={() => void onToggleVote({ targetKind: 'reply', targetId: reply.id })}
+                >
+                  <span aria-hidden="true">▲</span>
+                  <span>{tr.number(replyScore)}</span>
+                </button>
+              )}
+              {onReply && <button
                 type="button"
                 className="board-action"
                 onClick={() => openReply(reply.id, replyAuthor)}
               >
                 {tr('Reply')}
-              </button>
-            </div>}
+              </button>}
+            </div>
           </div>
         </div>
         {!isFolded && children.length > 0 && renderBranch(children, [...ancestorHasMore, !isLast], depth + 1)}
@@ -304,150 +419,234 @@ export function BoardThread({ rank, thread, languages, busy, onMediate, onReply,
   }
 
   const threadNode = thread.villageId ? nodeByVillageId?.get(thread.villageId) ?? null : null
+  const isHere = threadNode?.hops === 0
   const hopLabel = threadNode
-    ? threadNode.hops === 0
+    ? isHere
       ? tr('Here')
       : threadNode.hops !== null
         ? tr('{hops} hops', { hops: threadNode.hops })
         : tr('Unlinked')
     : null
+  const score = thread.score ?? 1
+  const ageLabel = formatAge(tr, thread.lastActivityAt || thread.createdAt)
+  const hasLead = Boolean(thread.leadKind && thread.leadPlaceId)
+  const leadText = thread.leadKind === 'rescue'
+    ? tr('Help {name}', { name: thread.leadNpcName })
+    : tr('Visit {place}', { place: thread.leadNpcName })
 
-  return <article className="board-thread" aria-label={tr('Thread')}>
-    <span className="board-rank" aria-hidden="true">{tr.number(rank)}</span>
-
-    <div className="board-thread-body">
-      <div className="board-meta">
-        {thread.topicTag && <span className="board-tag" dir="auto">{thread.topicTag}</span>}
-        <strong className="board-author" data-learner={thread.authorKind === 'learner' ? '' : undefined} dir="auto">{authorLabel}</strong>
-        {renderPlace(thread.villageId, thread.villageName)}
-        <span className="board-sep" aria-hidden="true">·</span>
-        <span>{sourceLanguage}</span>
-        <span className="board-sep" aria-hidden="true">·</span>
-        <span>{tr('Day {day}', { day: thread.createdDay })}</span>
-        {hopLabel && (
-          <span className="board-hop-badge" data-here={threadNode?.hops === 0 ? '' : undefined}>
-            {hopLabel}
-          </span>
-        )}
+  return (
+    <article
+      className="board-thread"
+      data-here={isHere ? '' : undefined}
+      data-new={thread.isNew ? '' : undefined}
+      aria-label={tr('Thread')}
+    >
+      <div className="board-vote-rail">
+        <button
+          type="button"
+          className="board-vote-btn"
+          aria-pressed={Boolean(thread.learnerUpvoted)}
+          aria-label={tr('Upvote')}
+          title={tr('Upvote')}
+          disabled={!onToggleVote}
+          onClick={() => { if (onToggleVote) void onToggleVote({ targetKind: 'thread', targetId: thread.id }) }}
+        >
+          <span className="board-vote-arrow" aria-hidden="true">▲</span>
+          <span className="board-vote-score">{tr.number(score)}</span>
+        </button>
+        <NeighborAvatar
+          profile={rootProfile}
+          isLearner={thread.authorKind === 'learner'}
+          size="md"
+          globe={globe}
+          network={network}
+          onSelectPlace={onSelectPlace}
+          onFilterVillage={onFilterVillage}
+        />
       </div>
 
-      <BoardText
-        languageId={thread.languageId}
-        varietyId={thread.varietyId}
-        text={thread.body}
-        side={thread.authorKind === 'learner' ? 'me' : 'bot'}
-        segmentsKey={`thread:${thread.id}`}
-      />
-
-      {(onReply || bridgeTargets.length > 0 || thread.replies.length > 0) && <div className="board-actions">
-        {onReply && <button
-          type="button"
-          className="board-action"
-          aria-expanded={replyTarget !== null && replyTarget.parentReplyId === null}
-          onClick={() => openReply(null, authorLabel)}
-        >
-          {tr('Reply')}
-        </button>}
-        {thread.replies.length > 0 && <button
-          type="button"
-          className="board-action"
-          aria-expanded={!repliesHidden}
-          onClick={() => setRepliesHidden(value => !value)}
-        >
-          {repliesHidden ? tr('Show {count} replies', { count: thread.replies.length }) : tr('Hide replies')}
-        </button>}
-        {bridgeTargets.length > 0 && <button
-          type="button"
-          className="board-action"
-          aria-expanded={bridgeOpen}
-          onClick={toggleBridge}
-        >
-          {bridgeOpen
-            ? tr('Hide bridge')
-            : singleTargetLabel
-              ? tr('Bridge to {language}', { language: singleTargetLabel })
-              : tr('Bridge')}
-        </button>}
-      </div>}
-
-      {replyTarget && onReply && (
-        <BoardComposer
-          className="board-mediate"
-          label={tr('Reply to {name}', { name: replyTarget.toName })}
-          language={threadLangOption}
-          value={replyDraft}
-          onChange={setReplyDraft}
-          onSubmit={body => { void submitReply(body) }}
-          onCancel={() => setReplyTarget(null)}
-          submitLabel={tr('Reply')}
-          placeholder={tr('Write a short reply…')}
-          busy={busy}
-          header={<span className="board-mediate-label">{tr('Reply to {name}', { name: replyTarget.toName })}</span>}
-        />
-      )}
-
-      {bridgeOpen && bridgeTarget && (
-        <BoardComposer
-          className="board-mediate"
-          label={tr('Bridge in {language}', { language: targetLabel })}
-          language={bridgeTarget}
-          value={draft}
-          onChange={setDraft}
-          onSubmit={body => { void submitMediation(body) }}
-          onCancel={() => { setBridgeOpen(false); setHint(null) }}
-          submitLabel={checking ? tr('Checking…') : tr('Send relay')}
-          placeholder={tr('Write the relay in {language}…', { language: targetLabel })}
-          busy={checking || busy}
-          hint={hint}
-          header={
-            bridgeTargets.length > 1 ? (
-              <select
-                className="board-filter"
-                aria-label={tr('Language')}
-                value={bridgeTarget.languageId}
-                onChange={event => { setSelectedLangId(event.target.value); setHint(null) }}
-              >
-                {bridgeTargets.map(option => (
-                  <option key={option.languageId} value={option.languageId}>
-                    {boardLanguageName(tr.locale, option.languageId, option.varietyId)}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <span className="board-mediate-label">
-                {tr('Bridge in {language}', { language: targetLabel })}
-              </span>
-            )
-          }
-        />
-      )}
-
-      {thread.mediations.length > 0 && <div className="board-children" role="list" aria-label={tr('Bridges')}>
-        {thread.mediations.map(mediation => {
-          const language = boardLanguageName(tr.locale, mediation.targetLanguageId, mediation.targetVarietyId)
-          return <div key={mediation.id} className="board-child board-mediation" role="listitem">
-            <div className="board-meta">
-              <span>{tr('Bridged to {language}', { language })}</span>
-              <span className="board-sep" aria-hidden="true">·</span>
-              <span dir="auto">{tr('by {name}', { name: mediation.mediatorName })}</span>
-              {mediation.quality === 'partial' && <><span className="board-sep" aria-hidden="true">·</span><span className="board-tag">{tr('Partial')}</span></>}
-            </div>
-            <BoardText
-              languageId={mediation.targetLanguageId}
-              varietyId={mediation.targetVarietyId}
-              text={mediation.body}
-              side={mediation.mediatedBy === 'learner' ? 'me' : 'bot'}
-              segmentsKey={`mediation:${mediation.id}`}
-            />
-          </div>
-        })}
-      </div>}
-
-      {!repliesHidden && tree.length > 0 && (
-        <div className="board-tree" role="list" aria-label={tr('Replies')}>
-          {renderBranch(tree, [], 1)}
+      <div className="board-thread-body">
+        <div className="board-meta">
+          {thread.isNew && <span className="board-new-pill">{tr('New')}</span>}
+          {thread.contextLabel ? (
+            <span className="board-context-chip" data-kind={thread.contextKind || 'local'} dir="auto">
+              {thread.contextLabel}
+            </span>
+          ) : thread.topicTag ? (
+            <span className="board-tag" dir="auto">{thread.topicTag}</span>
+          ) : null}
+          <strong className="board-author" data-learner={thread.authorKind === 'learner' ? '' : undefined} dir="auto">{authorLabel}</strong>
+          {renderPlace(thread.villageId, thread.villageName)}
+          <span className="board-sep" aria-hidden="true">·</span>
+          <span>{sourceLanguage}</span>
+          <span className="board-sep" aria-hidden="true">·</span>
+          <span className="board-age">{ageLabel}</span>
+          {hopLabel && (
+            <span className="board-hop-badge" data-here={isHere ? '' : undefined}>
+              {hopLabel}
+            </span>
+          )}
         </div>
-      )}
-    </div>
-  </article>
+
+        {thread.title && (
+          <BoardText
+            languageId={thread.languageId}
+            varietyId={thread.varietyId}
+            text={thread.title}
+            side={thread.authorKind === 'learner' ? 'me' : 'bot'}
+            segmentsKey={`title:${thread.id}`}
+            headline
+            translateAll={translateAll}
+          />
+        )}
+
+        <BoardText
+          languageId={thread.languageId}
+          varietyId={thread.varietyId}
+          text={thread.body}
+          side={thread.authorKind === 'learner' ? 'me' : 'bot'}
+          segmentsKey={`thread:${thread.id}`}
+          translateAll={translateAll}
+        />
+
+        {hasLead && (
+          <div className="board-lead-bar" data-resolved={thread.leadResolved ? '' : undefined}>
+            <Glyph name={thread.leadKind === 'rescue' ? 'thorn' : 'map'} scale={1.15} />
+            <span className="board-lead-text" dir="auto">{leadText}</span>
+            {thread.leadResolved ? (
+              <span className="board-lead-done">{tr('Done')}</span>
+            ) : (
+              <>
+                {thread.leadRewardCoins > 0 && (
+                  <span className="board-lead-reward">
+                    <Glyph name="coin" scale={1} />
+                    <span>+{tr.number(thread.leadRewardCoins)}</span>
+                  </span>
+                )}
+                {onSelectPlace && thread.leadPlaceId && (
+                  <button
+                    type="button"
+                    className="world-button board-lead-go"
+                    onClick={() => onSelectPlace(thread.leadPlaceId!)}
+                  >
+                    {tr('Go')}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+        {(onReply || bridgeTargets.length > 0 || thread.replies.length > 0) && <div className="board-actions">
+          {onReply && <button
+            type="button"
+            className="board-action"
+            aria-expanded={replyTarget !== null && replyTarget.parentReplyId === null}
+            onClick={() => openReply(null, authorLabel)}
+          >
+            {tr('Reply')}
+          </button>}
+          {thread.replies.length > 0 && <button
+            type="button"
+            className="board-action"
+            aria-expanded={!repliesHidden}
+            onClick={() => setRepliesHidden(value => !value)}
+          >
+            {repliesHidden ? tr('Show {count} replies', { count: thread.replies.length }) : tr('Hide replies')}
+          </button>}
+          {bridgeTargets.length > 0 && <button
+            type="button"
+            className="board-action"
+            aria-expanded={bridgeOpen}
+            onClick={toggleBridge}
+          >
+            {bridgeOpen
+              ? tr('Hide bridge')
+              : singleTargetLabel
+                ? tr('Bridge to {language}', { language: singleTargetLabel })
+                : tr('Bridge')}
+          </button>}
+        </div>}
+
+        {replyTarget && onReply && (
+          <BoardComposer
+            className="board-mediate"
+            label={tr('Reply to {name}', { name: replyTarget.toName })}
+            language={threadLangOption}
+            value={replyDraft}
+            onChange={setReplyDraft}
+            onSubmit={body => { void submitReply(body) }}
+            onCancel={() => setReplyTarget(null)}
+            submitLabel={tr('Reply')}
+            placeholder={tr('Write a short reply…')}
+            busy={busy}
+            header={<span className="board-mediate-label">{tr('Reply to {name}', { name: replyTarget.toName })}</span>}
+          />
+        )}
+
+        {bridgeOpen && bridgeTarget && (
+          <BoardComposer
+            className="board-mediate"
+            label={tr('Bridge in {language}', { language: targetLabel })}
+            language={bridgeTarget}
+            value={draft}
+            onChange={setDraft}
+            onSubmit={body => { void submitMediation(body) }}
+            onCancel={() => { setBridgeOpen(false); setHint(null) }}
+            submitLabel={checking ? tr('Checking…') : tr('Send relay')}
+            placeholder={tr('Write the relay in {language}…', { language: targetLabel })}
+            busy={checking || busy}
+            hint={hint}
+            header={
+              bridgeTargets.length > 1 ? (
+                <select
+                  className="board-filter"
+                  aria-label={tr('Language')}
+                  value={bridgeTarget.languageId}
+                  onChange={event => { setSelectedLangId(event.target.value); setHint(null) }}
+                >
+                  {bridgeTargets.map(option => (
+                    <option key={option.languageId} value={option.languageId}>
+                      {boardLanguageName(tr.locale, option.languageId, option.varietyId)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <span className="board-mediate-label">
+                  {tr('Bridge in {language}', { language: targetLabel })}
+                </span>
+              )
+            }
+          />
+        )}
+
+        {thread.mediations.length > 0 && <div className="board-children" role="list" aria-label={tr('Bridges')}>
+          {thread.mediations.map(mediation => {
+            const language = boardLanguageName(tr.locale, mediation.targetLanguageId, mediation.targetVarietyId)
+            return <div key={mediation.id} className="board-child board-mediation" role="listitem">
+              <div className="board-meta">
+                <span>{tr('Bridged to {language}', { language })}</span>
+                <span className="board-sep" aria-hidden="true">·</span>
+                <span dir="auto">{tr('by {name}', { name: mediation.mediatorName })}</span>
+                {mediation.quality === 'partial' && <><span className="board-sep" aria-hidden="true">·</span><span className="board-tag">{tr('Partial')}</span></>}
+              </div>
+              <BoardText
+                languageId={mediation.targetLanguageId}
+                varietyId={mediation.targetVarietyId}
+                text={mediation.body}
+                side={mediation.mediatedBy === 'learner' ? 'me' : 'bot'}
+                segmentsKey={`mediation:${mediation.id}`}
+              />
+            </div>
+          })}
+        </div>}
+
+        {!repliesHidden && tree.length > 0 && (
+          <div className="board-tree" role="list" aria-label={tr('Replies')}>
+            {renderBranch(tree, [], 1)}
+          </div>
+        )}
+      </div>
+    </article>
+  )
 }
