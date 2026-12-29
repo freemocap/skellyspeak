@@ -28,6 +28,8 @@ export const TONGUES: readonly Tongue[] = packed.map(({ from, ...tongue }) => ({
 }))
 
 const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+const kilometers = (a: V3, b: V3): number => Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) * EARTH
+const heard = (strength: number, share: number): number => share < 1 ? strength * (1 - share * share) ** 2 : 0
 const BESIDE = 0.38
 const cache = new Map<string, readonly Tongue[]>()
 
@@ -45,8 +47,8 @@ export function heardAt(lat: number, lon: number): readonly Tongue[] {
     let most = 0
     let least = Infinity
     for (const h of tongue.from) {
-      const share = Math.acos(Math.max(-1, Math.min(1, dot(h.at, at)))) * EARTH / h.reach
-      if (share < 1) most = Math.max(most, h.strength * (1 - share * share) ** 2)
+      const share = kilometers(h.at, at) / h.reach
+      most = Math.max(most, heard(h.strength, share))
       least = Math.min(least, share / h.strength)
     }
     if (most > 0) all.push({ tongue, much: most })
@@ -63,6 +65,17 @@ export function heardAt(lat: number, lon: number): readonly Tongue[] {
   if (cache.size > 4000) cache.clear()
   cache.set(key, list)
   return list
+}
+
+/** How much of a language is heard at a point, and how many kilometers off it is where nothing of it is. */
+export function wayTo(code: string, at: V3): { much: number; off: number } {
+  let [much, off] = [0, Infinity]
+  for (const { at: center, reach, strength } of TONGUES.filter(tongue => tongue.code === code).flatMap(({ from }) => from)) {
+    const far = kilometers(center, at)
+    much = Math.max(much, heard(strength, far / reach))
+    off = Math.min(off, Math.max(0, far - reach))
+  }
+  return { much, off }
 }
 
 /** The middle of where a language is spoken by most of its land, to turn the globe to. */
@@ -94,8 +107,8 @@ export function reachOf(code: string, ground: Uint8Array): Uint8Array {
         const x = ((mid + e) % GW + GW) % GW
         const n = y * GW + x
         if (!ground[n]) continue
-        const share = Math.acos(Math.max(-1, Math.min(1, dot(h.at, v3(la, (x + 0.5) / GW * 360 - 180))))) * EARTH / h.reach
-        if (share < 1) out[n] = Math.max(out[n], Math.round(h.strength * (1 - share * share) ** 2 * 255))
+        const share = kilometers(h.at, v3(la, (x + 0.5) / GW * 360 - 180)) / h.reach
+        if (share < 1) out[n] = Math.max(out[n], Math.round(heard(h.strength, share) * 255))
       }
     }
   }
@@ -105,6 +118,11 @@ export function reachOf(code: string, ground: Uint8Array): Uint8Array {
 /** Which languages people speak where, on a grid over the whole globe: the two that are heard most in each cell,
  * by their numbers in `codes`, and how much of what is heard there is the first of them, from 0 to 255. */
 export interface Babel { width: number; height: number; codes: readonly string[]; first: Uint16Array; second: Uint16Array; share: Uint8Array }
+
+/** The first of two has more than this of what is heard, where the second one does not count (see `heardAt()`). */
+const ALONE = Math.round(255 / (1 + BESIDE))
+/** The other language that people speak in a cell, or 0 where next to nobody speaks another one. */
+export const secondIn = ({ second, share }: Babel, n: number): number => share[n] <= ALONE ? second[n] : 0
 
 let babelMade: Babel | null = null
 export function babel(): Babel {

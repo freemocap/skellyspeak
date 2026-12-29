@@ -1,11 +1,12 @@
-import type { At, Kind } from '../../../domain/world/land'
-import { layOutskirts } from '../../../domain/world/outskirts'
+import { KINDS, WHITE, type At, type Kind } from '../../../domain/world/land'
+import { hash2 } from '../../../domain/world/noise'
+import { asOnMap, layOutskirts, type Around } from '../../../domain/world/outskirts'
 import type { Tile } from '../../../domain/world/route'
 import { postFor } from '../../../domain/world/post'
 import { overgrow } from '../../../domain/world/thorns'
 import { TILE, layTown, type Plot, type TownMap, type TownPlan } from '../../../domain/world/town'
 import { standAt, type Point } from '../../../domain/world/walker'
-import { layWild, wildLookFor, type SeaHint } from '../../../domain/world/wild'
+import { layWild, wildLookFor, woodsOf, type SeaHint } from '../../../domain/world/wild'
 import { paced } from '../../../domain/world/work'
 import type { RegionLook } from '../../../generated/contracts'
 import { largeSheetOf, sheetOf, toCanvas } from '../art/canvas'
@@ -16,7 +17,7 @@ import { CLEAR } from '../art/palette'
 import { at, type Sprite } from '../art/pixels'
 import { lifted, sightScene, type Piece } from '../art/sights'
 import type { Drawn } from '../art/sights/heap'
-import { dressingStage, underBrambles, type StageItem } from '../art/stage'
+import { dressingStage, underBrambles, type Outside, type StageItem } from '../art/stage'
 import { thingSprite } from '../art/things'
 import type { Rising } from './camera'
 import { landOrder } from './land'
@@ -138,6 +139,10 @@ export interface SceneryPlan extends TownPlan {
   centerpiece?: string
   /** What the whole world knows this city by. */
   famous?: Famous
+  /** What the map has here. */
+  around?: Around
+  /** Where on the globe it lies. */
+  at?: At
 }
 /** As large as it is drawn in its city, in pixels, and in what shares of that where there is less room. */
 const GRAND = { wide: 176, high: 150, shares: [1, 0.9, 0.8, 0.7, 0.6] }
@@ -216,12 +221,19 @@ export async function raiseScenery(plan: SceneryPlan, breathe: () => Promise<voi
   const { grand: stood } = laid
   const thickets = stood ? all.filter(({ x, y }) => y >= stood.y * TILE || y < (stood.y - stood.high) * TILE || Math.abs(x - (stood.x + 0.5) * TILE) > (stood.wide / 2 + 1) * TILE) : all
   await breathe()
-  const country = layOutskirts(map, tiles, seed, thickets, wildLayout?.beyond), { width: across, height: down } = country.map
+  const country = layOutskirts(map, tiles, seed, thickets, plan.around, wildLayout?.beyond), { width: across, height: down } = country.map
   const whole: Box = { left: -country.left * TILE, top: -country.top * TILE, width: across * TILE, height: down * TILE }
   const has = (x: number, y: number) => country.held[Math.max(0, Math.min(down - 1, Math.floor(y / TILE) + country.top)) * across + Math.max(0, Math.min(across - 1, Math.floor(x / TILE) + country.left))] === 1
   await breathe()
   let high: Rising | null = null
-  let dressed = await paced(dressingStage({ ...map, props: [...map.props, ...country.map.props] }, look, seed, snowy, plan.wishes), breathe)
+  const { onMap } = country
+  // Not all trees change at the same distance.
+  const outside: Outside | undefined = onMap && !wildLayout ? (x, y) => {
+    if (asOnMap(x / TILE - 0.5, y / TILE - 1, map, seed) <= 0.3 + hash2(x, y, seed + 421) * 0.4) return null
+    const kind = KINDS[onMap.kinds[Math.max(0, Math.min(down - 1, Math.floor((y - 1) / TILE) + country.top)) * across + Math.max(0, Math.min(across - 1, Math.floor(x / TILE) + country.left))]]
+    return { trees: woodsOf(kind).trees, snowy: WHITE.has(kind) }
+  } : undefined
+  let dressed = await paced(dressingStage({ ...map, props: [...map.props, ...country.map.props] }, look, seed, snowy, plan.wishes, outside), breathe)
   if (wildLayout && plan.wild) {
     // Draw each wilderness traveler's prop right beside their post, plus any sight/flag centerpiece.
     for (const [slotId, propKey] of Object.entries(plan.wild.props)) {

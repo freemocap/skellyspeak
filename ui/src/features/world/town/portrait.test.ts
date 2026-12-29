@@ -17,7 +17,7 @@ let portrait: Portrait
 const breathe = vi.fn(async () => {})
 beforeAll(async () => {
   canvases = recordCanvases()
-  scenery = await raiseScenery(sceneryPlan(village, worldCatalog, new Date('2026-07-01T12:00:00Z')), async () => {})
+  scenery = await raiseScenery(sceneryPlan(village, worldCatalog, new Date('2026-07-01T12:00:00Z'), null), async () => {})
   portrait = await portraitOf(village.regionId, AT, scenery, 60, breathe)
 }, 30_000)
 beforeEach(() => { vi.useRealTimers() })

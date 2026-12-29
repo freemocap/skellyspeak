@@ -18,6 +18,7 @@ import { playEffect } from '../../../platform/audio/world/world-sound'
 import { languageFor } from '../../../platform/ipc/tauri'
 import { deedsIn, lastEntry, useWorldStore, type Coming, type Errand } from '../../../state/world/world'
 import { useBoardStore } from '../../../state/world/board'
+import { useSkyStore } from '../../../state/world/sky'
 import { NOTHING_COVERED, type Covered } from '../covered'
 import { muddle } from '../art/thorns'
 import { Patches } from '../Counters'
@@ -161,9 +162,11 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   const language = languageFor(village.languageId, village.varietyId)
   const phrases = useMemo(() => phrasesFor(catalog.phrasebook, village.languageId, village.varietyId), [catalog, village.languageId, village.varietyId])
   const month = now.getMonth()
+  // The land around it is what the map shows.
+  const holding = useSkyStore(state => state.layers.brambles) ? snapshot.overland.places : null
   // Only the season changes the scenery; the minute hand does not.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const plan = useMemo(() => sceneryPlan(village, catalog, now), [village, catalog, month])
+  const plan = useMemo(() => sceneryPlan(village, catalog, now, holding), [village, catalog, month, holding])
   const key = useMemo(() => planKey(plan), [plan])
   const sun = sunHeight(village.globeLat, village.globeLon, now)
   const { onboardingStep } = snapshot.behavioralState

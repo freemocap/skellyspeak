@@ -1,52 +1,62 @@
 # Where languages are spoken across the globe, without borders or gaps.
 schema_version: 1
-revision: '2026-12-25'
+revision: '2026-12-28'
 tongues:
   - id: "en-northamerica"
     code: "en"
     name: "English"
     own: "English"
-    from: [{ lat: 40.5, lon: -80, reach: 1500, strength: 1 }, { lat: 36, lon: -92, reach: 1300, strength: 1 }, { lat: 41, lon: -100, reach: 1300, strength: 1 }, { lat: 39, lon: -112, reach: 1200, strength: 1 }, { lat: 46, lon: -120, reach: 1100, strength: 1 }, { lat: 37, lon: -120, reach: 900, strength: 1 }, { lat: 33, lon: -85, reach: 1000, strength: 1 }, { lat: 50, lon: -100, reach: 1400, strength: 0.95 }, { lat: 51, lon: -115, reach: 1100, strength: 1 }, { lat: 44, lon: -66, reach: 600, strength: 1 }, { lat: 48, lon: -55, reach: 550, strength: 1 }, { lat: 45, lon: -80, reach: 900, strength: 1 }, { lat: 61, lon: -150, reach: 1100, strength: 0.9 }, { lat: 55, lon: -125, reach: 900, strength: 1 }, { lat: 30, lon: -97, reach: 800, strength: 1 }, { lat: 28, lon: -82, reach: 650, strength: 1 }, { lat: 20.5, lon: -157, reach: 600, strength: 0.9 }]
+    from: [{ lat: 40.5, lon: -80, reach: 1500, strength: 1 }, { lat: 36, lon: -92, reach: 1300, strength: 1 }, { lat: 41, lon: -100, reach: 1300, strength: 1 }, { lat: 39, lon: -112, reach: 1200, strength: 1 }, { lat: 46, lon: -120, reach: 1100, strength: 1 }, { lat: 37, lon: -120, reach: 900, strength: 1 }, { lat: 33, lon: -85, reach: 1000, strength: 1 }, { lat: 50, lon: -100, reach: 1400, strength: 0.95 }, { lat: 51, lon: -115, reach: 1100, strength: 1 }, { lat: 44, lon: -66, reach: 600, strength: 1 }, { lat: 48, lon: -55, reach: 550, strength: 1 }, { lat: 45, lon: -80, reach: 900, strength: 1 }, { lat: 61, lon: -150, reach: 1100, strength: 0.9 }, { lat: 55, lon: -125, reach: 900, strength: 1 }, { lat: 30, lon: -97, reach: 800, strength: 1 }, { lat: 28, lon: -82, reach: 650, strength: 1 }, { lat: 20.5, lon: -157, reach: 600, strength: 0.9 }, { lat: 33.5, lon: -117.6, reach: 260, strength: 1 }, { lat: 42.3, lon: -71.3, reach: 200, strength: 1 }]
   - id: "en-caribbean"
     code: "en"
     name: "English"
     own: "English"
-    from: [{ lat: 17.3, lon: -88.3, reach: 210, strength: 0.95 }, { lat: 16.35, lon: -86.5, reach: 140, strength: 0.95 }, { lat: 12.1, lon: -83.6, reach: 190, strength: 0.85 }, { lat: 9.95, lon: -83, reach: 120, strength: 0.75 }, { lat: 9.3, lon: -82.2, reach: 120, strength: 0.75 }, { lat: 18.1, lon: -77.3, reach: 230, strength: 1 }, { lat: 24.5, lon: -76.5, reach: 420, strength: 1 }, { lat: 13.2, lon: -59.5, reach: 150, strength: 1 }, { lat: 10.5, lon: -61.3, reach: 180, strength: 1 }, { lat: 5.5, lon: -58.8, reach: 420, strength: 1 }, { lat: 17.5, lon: -62.8, reach: 150, strength: 1 }, { lat: 12.1, lon: -61.7, reach: 100, strength: 1 }]
+    from: [{ lat: 17.3, lon: -88.3, reach: 210, strength: 0.95 }, { lat: 16.35, lon: -86.5, reach: 140, strength: 0.95 }, { lat: 12.1, lon: -83.6, reach: 190, strength: 0.85 }, { lat: 9.95, lon: -83, reach: 120, strength: 0.75 }, { lat: 9.3, lon: -82.2, reach: 120, strength: 0.75 }, { lat: 18.1, lon: -77.3, reach: 230, strength: 1 }, { lat: 24.5, lon: -76.5, reach: 420, strength: 1 }, { lat: 13.2, lon: -59.5, reach: 150, strength: 1 }, { lat: 10.5, lon: -61.3, reach: 180, strength: 1 }, { lat: 5.5, lon: -58.8, reach: 420, strength: 1 }, { lat: 17.5, lon: -62.8, reach: 150, strength: 1 }, { lat: 12.1, lon: -61.7, reach: 100, strength: 1 }, { lat: 19.3, lon: -81.3, reach: 60, strength: 1 }, { lat: 21.5, lon: -71.6, reach: 110, strength: 1 }, { lat: 18.2, lon: -64.8, reach: 60, strength: 1 }, { lat: 17, lon: -62, reach: 75, strength: 1 }, { lat: 15.4, lon: -61.35, reach: 45, strength: 0.95 }, { lat: 13.9, lon: -61, reach: 45, strength: 0.95 }, { lat: 13.1, lon: -61.2, reach: 70, strength: 1 }]
   - id: "en-isles"
     code: "en"
     name: "English"
     own: "English"
-    from: [{ lat: 52.5, lon: -1.5, reach: 330, strength: 1 }, { lat: 51, lon: -1, reach: 260, strength: 1 }, { lat: 54.5, lon: -2.5, reach: 260, strength: 1 }, { lat: 56.3, lon: -4, reach: 260, strength: 1 }, { lat: 57.5, lon: -4.5, reach: 250, strength: 0.95 }, { lat: 54.6, lon: -6.6, reach: 140, strength: 1 }, { lat: 53.2, lon: -7.3, reach: 240, strength: 1 }]
+    from: [{ lat: 52.5, lon: -1.5, reach: 330, strength: 1 }, { lat: 51, lon: -1, reach: 260, strength: 1 }, { lat: 54.5, lon: -2.5, reach: 260, strength: 1 }, { lat: 56.3, lon: -4, reach: 260, strength: 1 }, { lat: 57.5, lon: -4.5, reach: 250, strength: 0.95 }, { lat: 54.6, lon: -6.6, reach: 140, strength: 1 }, { lat: 53.2, lon: -7.3, reach: 240, strength: 1 }, { lat: 49.22, lon: -2.12, reach: 30, strength: 1 }, { lat: 49.46, lon: -2.55, reach: 30, strength: 1 }, { lat: 36.14, lon: -5.35, reach: 12, strength: 1 }, { lat: 35.9, lon: 14.45, reach: 40, strength: 0.7 }]
   - id: "en-oceania"
     code: "en"
     name: "English"
     own: "English"
-    from: [{ lat: -33.5, lon: 150, reach: 600, strength: 1 }, { lat: -37.5, lon: 145, reach: 500, strength: 1 }, { lat: -27, lon: 152, reach: 600, strength: 1 }, { lat: -34.5, lon: 138.7, reach: 500, strength: 1 }, { lat: -32, lon: 117, reach: 600, strength: 1 }, { lat: -24, lon: 133, reach: 900, strength: 0.6 }, { lat: -20, lon: 146, reach: 600, strength: 1 }, { lat: -26, lon: 118, reach: 800, strength: 0.6 }, { lat: -17, lon: 128, reach: 700, strength: 0.5 }, { lat: -42.5, lon: 147, reach: 300, strength: 1 }, { lat: -22, lon: 143, reach: 700, strength: 1 }, { lat: -30, lon: 125, reach: 800, strength: 0.6 }, { lat: -30, lon: 137, reach: 700, strength: 0.6 }, { lat: -13, lon: 131.5, reach: 400, strength: 0.6 }, { lat: -43.5, lon: 171.5, reach: 420, strength: 1 }, { lat: -38.5, lon: 176, reach: 380, strength: 1 }, { lat: -9.4, lon: 147.2, reach: 220, strength: 0.5 }]
+    from: [{ lat: -33.5, lon: 150, reach: 600, strength: 1 }, { lat: -37.5, lon: 145, reach: 500, strength: 1 }, { lat: -27, lon: 152, reach: 600, strength: 1 }, { lat: -34.5, lon: 138.7, reach: 500, strength: 1 }, { lat: -32, lon: 117, reach: 600, strength: 1 }, { lat: -24, lon: 133, reach: 900, strength: 0.6 }, { lat: -20, lon: 146, reach: 600, strength: 1 }, { lat: -26, lon: 118, reach: 800, strength: 0.6 }, { lat: -17, lon: 128, reach: 700, strength: 0.5 }, { lat: -42.5, lon: 147, reach: 300, strength: 1 }, { lat: -22, lon: 143, reach: 700, strength: 1 }, { lat: -30, lon: 125, reach: 800, strength: 0.6 }, { lat: -30, lon: 137, reach: 700, strength: 0.6 }, { lat: -13, lon: 131.5, reach: 400, strength: 0.6 }, { lat: -43.5, lon: 171.5, reach: 420, strength: 1 }, { lat: -38.5, lon: 176, reach: 380, strength: 1 }, { lat: -9.4, lon: 147.2, reach: 220, strength: 0.5 }, { lat: -41, lon: 175.3, reach: 260, strength: 1 }, { lat: -29.05, lon: 167.95, reach: 40, strength: 1 }, { lat: -10.45, lon: 105.67, reach: 40, strength: 1 }, { lat: -12.16, lon: 96.83, reach: 40, strength: 0.9 }]
   - id: "en-westafrica"
     code: "en"
     name: "English"
     own: "English"
-    from: [{ lat: 8, lon: 7.5, reach: 520, strength: 0.55 }, { lat: 6.5, lon: -1, reach: 300, strength: 0.55 }, { lat: 6.3, lon: -10, reach: 220, strength: 0.85 }, { lat: 8.4, lon: -12.8, reach: 160, strength: 0.5 }, { lat: 4.8, lon: 9.5, reach: 140, strength: 0.6 }]
+    from: [{ lat: 8, lon: 7.5, reach: 520, strength: 0.55 }, { lat: 6.5, lon: -1, reach: 300, strength: 0.55 }, { lat: 6.3, lon: -10, reach: 220, strength: 0.85 }, { lat: 8.4, lon: -12.8, reach: 160, strength: 0.5 }, { lat: 4.8, lon: 9.5, reach: 140, strength: 0.6 }, { lat: 13.45, lon: -16.4, reach: 110, strength: 0.6 }, { lat: 6.5, lon: 3.4, reach: 110, strength: 0.6 }]
   - id: "en-eastafrica"
     code: "en"
     name: "English"
     own: "English"
-    from: [{ lat: 0, lon: 34, reach: 520, strength: 0.5 }, { lat: -14, lon: 28.5, reach: 450, strength: 0.5 }, { lat: -14, lon: 34, reach: 250, strength: 0.45 }, { lat: -18.8, lon: 31, reach: 330, strength: 0.5 }]
+    from: [{ lat: 0, lon: 34, reach: 520, strength: 0.5 }, { lat: -14, lon: 28.5, reach: 450, strength: 0.5 }, { lat: -14, lon: 34, reach: 250, strength: 0.45 }, { lat: -18.8, lon: 31, reach: 330, strength: 0.5 }, { lat: -1.29, lon: 36.82, reach: 130, strength: 0.5 }, { lat: -1.95, lon: 30.06, reach: 80, strength: 0.45 }, { lat: -4.6, lon: 55.5, reach: 60, strength: 0.5 }]
   - id: "en-southafrica"
     code: "en"
     name: "English"
     own: "English"
-    from: [{ lat: -33.9, lon: 18.6, reach: 180, strength: 0.6 }, { lat: -30, lon: 30.5, reach: 200, strength: 0.5 }, { lat: -26.2, lon: 28.1, reach: 180, strength: 0.6 }, { lat: -22.5, lon: 17, reach: 300, strength: 0.5 }, { lat: -24, lon: 25.5, reach: 260, strength: 0.45 }]
+    from: [{ lat: -33.9, lon: 18.6, reach: 180, strength: 0.6 }, { lat: -30, lon: 30.5, reach: 200, strength: 0.5 }, { lat: -26.2, lon: 28.1, reach: 180, strength: 0.6 }, { lat: -22.5, lon: 17, reach: 300, strength: 0.5 }, { lat: -24, lon: 25.5, reach: 260, strength: 0.45 }, { lat: -26.3, lon: 31.2, reach: 90, strength: 0.5 }, { lat: -29.3, lon: 27.7, reach: 110, strength: 0.5 }, { lat: -33.9, lon: 25.6, reach: 120, strength: 0.6 }]
   - id: "en-india"
     code: "en"
     name: "English"
     own: "English"
-    from: [{ lat: 13, lon: 77.6, reach: 300, strength: 0.42 }, { lat: 19, lon: 73, reach: 180, strength: 0.42 }, { lat: 25.5, lon: 91.9, reach: 180, strength: 0.5 }, { lat: 26, lon: 94.3, reach: 160, strength: 0.55 }, { lat: 28.6, lon: 77.2, reach: 150, strength: 0.42 }, { lat: 22.6, lon: 88.4, reach: 130, strength: 0.42 }, { lat: 7, lon: 80, reach: 130, strength: 0.45 }, { lat: 31.5, lon: 74.3, reach: 200, strength: 0.42 }]
+    from: [{ lat: 13, lon: 77.6, reach: 300, strength: 0.42 }, { lat: 19, lon: 73, reach: 180, strength: 0.42 }, { lat: 25.5, lon: 91.9, reach: 180, strength: 0.5 }, { lat: 26, lon: 94.3, reach: 160, strength: 0.55 }, { lat: 28.6, lon: 77.2, reach: 150, strength: 0.42 }, { lat: 22.6, lon: 88.4, reach: 130, strength: 0.42 }, { lat: 7, lon: 80, reach: 130, strength: 0.45 }, { lat: 31.5, lon: 74.3, reach: 200, strength: 0.42 }, { lat: 27.45, lon: 89.9, reach: 120, strength: 0.5 }, { lat: 3.5, lon: 73.3, reach: 300, strength: 0.45 }]
   - id: "en-seasia"
     code: "en"
     name: "English"
     own: "English"
-    from: [{ lat: 12.5, lon: 122.5, reach: 750, strength: 0.5 }, { lat: 1.35, lon: 103.85, reach: 90, strength: 0.9 }, { lat: 3.1, lon: 101.7, reach: 150, strength: 0.5 }, { lat: 22.3, lon: 114.2, reach: 50, strength: 0.6 }]
+    from: [{ lat: 12.5, lon: 122.5, reach: 750, strength: 0.5 }, { lat: 1.35, lon: 103.85, reach: 45, strength: 1 }, { lat: 14.6, lon: 121, reach: 110, strength: 0.6 }, { lat: 10.3, lon: 123.9, reach: 90, strength: 0.5 }, { lat: 7.1, lon: 125.6, reach: 90, strength: 0.5 }, { lat: 6.9, lon: 122.1, reach: 70, strength: 0.5 }, { lat: 5.4, lon: 100.3, reach: 50, strength: 0.5 }, { lat: 3.1, lon: 101.7, reach: 150, strength: 0.5 }, { lat: 22.3, lon: 114.2, reach: 50, strength: 0.6 }]
+  - id: "en-pacific"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: -17.8, lon: 178.2, reach: 260, strength: 0.6 }, { lat: -13.8, lon: -172, reach: 220, strength: 0.55 }, { lat: -14.3, lon: -170.7, reach: 60, strength: 0.8 }, { lat: -20.5, lon: -175, reach: 250, strength: 0.5 }, { lat: -16.5, lon: 168, reach: 300, strength: 0.5 }, { lat: -9.5, lon: 160, reach: 350, strength: 0.45 }, { lat: -21.2, lon: -159.8, reach: 120, strength: 1 }, { lat: -19.05, lon: -169.9, reach: 60, strength: 0.9 }, { lat: -8.5, lon: 179.2, reach: 120, strength: 0.7 }, { lat: 1.4, lon: 173, reach: 150, strength: 0.7 }, { lat: -0.53, lon: 166.9, reach: 50, strength: 0.9 }, { lat: 7.1, lon: 171.2, reach: 200, strength: 0.8 }, { lat: 6.9, lon: 158.2, reach: 150, strength: 0.9 }, { lat: 7.5, lon: 134.6, reach: 80, strength: 0.9 }, { lat: 13.45, lon: 144.8, reach: 50, strength: 1 }, { lat: 15.15, lon: 145.7, reach: 60, strength: 1 }, { lat: -25.07, lon: -130.1, reach: 40, strength: 1 }, { lat: -17.7, lon: 168.3, reach: 90, strength: 0.6 }]
+  - id: "en-atlantic"
+    code: "en"
+    name: "English"
+    own: "English"
+    from: [{ lat: 32.3, lon: -64.8, reach: 60, strength: 1 }, { lat: -15.95, lon: -5.7, reach: 60, strength: 1 }, { lat: -51.7, lon: -58.6, reach: 160, strength: 1 }, { lat: -54.28, lon: -36.5, reach: 90, strength: 1 }]
   - id: "es-mexico"
     code: "es"
     name: "Spanish"
@@ -66,7 +76,7 @@ tongues:
     code: "es"
     name: "Spanish"
     own: "español"
-    from: [{ lat: 4.6, lon: -74.1, reach: 500, strength: 1 }, { lat: 6.5, lon: -73, reach: 400, strength: 1 }, { lat: 0, lon: -78.5, reach: 400, strength: 1 }, { lat: -12, lon: -76.5, reach: 700, strength: 1 }, { lat: -6, lon: -78.5, reach: 500, strength: 1 }, { lat: -13.5, lon: -72, reach: 500, strength: 0.95 }, { lat: -16.8, lon: -67, reach: 600, strength: 0.95 }, { lat: -17.8, lon: -63.5, reach: 500, strength: 1 }, { lat: -20, lon: -65, reach: 450, strength: 1 }, { lat: 7.5, lon: -71.5, reach: 350, strength: 1 }, { lat: 1.5, lon: -73, reach: 500, strength: 0.7 }, { lat: -4, lon: -74, reach: 400, strength: 0.75 }]
+    from: [{ lat: 4.6, lon: -74.1, reach: 500, strength: 1 }, { lat: 6.5, lon: -73, reach: 400, strength: 1 }, { lat: 0, lon: -78.5, reach: 400, strength: 1 }, { lat: -12, lon: -76.5, reach: 700, strength: 1 }, { lat: -6, lon: -78.5, reach: 500, strength: 1 }, { lat: -13.5, lon: -72, reach: 500, strength: 0.95 }, { lat: -16.8, lon: -67, reach: 600, strength: 0.95 }, { lat: -17.8, lon: -63.5, reach: 500, strength: 1 }, { lat: -20, lon: -65, reach: 450, strength: 1 }, { lat: 7.5, lon: -71.5, reach: 350, strength: 1 }, { lat: 1.5, lon: -73, reach: 500, strength: 0.7 }, { lat: -4, lon: -74, reach: 400, strength: 0.75 }, { lat: -2.2, lon: -79.9, reach: 250, strength: 1 }, { lat: -16.4, lon: -71.5, reach: 200, strength: 1 }, { lat: 10.6, lon: -71.6, reach: 170, strength: 1 }]
   - id: "es-plate"
     code: "es"
     name: "Spanish"
@@ -101,7 +111,7 @@ tongues:
     code: "pt"
     name: "Portuguese"
     own: "português"
-    from: [{ lat: -10.5, lon: 15.5, reach: 650, strength: 0.85 }, { lat: -19, lon: 35, reach: 700, strength: 0.6 }, { lat: -25.5, lon: 32.5, reach: 200, strength: 0.8 }, { lat: -13.5, lon: 39.5, reach: 300, strength: 0.45 }, { lat: 12, lon: -15, reach: 120, strength: 0.5 }, { lat: 15.1, lon: -23.6, reach: 200, strength: 0.5 }, { lat: 0.2, lon: 6.6, reach: 120, strength: 1 }, { lat: -8.8, lon: 125.7, reach: 130, strength: 0.5 }]
+    from: [{ lat: -10.5, lon: 15.5, reach: 650, strength: 0.85 }, { lat: -19, lon: 35, reach: 700, strength: 0.6 }, { lat: -25.5, lon: 32.5, reach: 200, strength: 0.8 }, { lat: -13.5, lon: 39.5, reach: 300, strength: 0.45 }, { lat: 12, lon: -15, reach: 120, strength: 0.5 }, { lat: 15.1, lon: -23.6, reach: 200, strength: 0.5 }, { lat: 0.2, lon: 6.6, reach: 120, strength: 1 }, { lat: -8.8, lon: 125.7, reach: 130, strength: 0.5 }, { lat: 11.86, lon: -15.6, reach: 90, strength: 0.42 }]
   - id: "fr-europe"
     code: "fr"
     name: "French"
@@ -111,37 +121,37 @@ tongues:
     code: "fr"
     name: "French"
     own: "français"
-    from: [{ lat: 47, lon: -71, reach: 700, strength: 1 }, { lat: 49, lon: -76, reach: 700, strength: 1 }, { lat: 48.5, lon: -67, reach: 500, strength: 1 }, { lat: 46.5, lon: -65, reach: 250, strength: 1 }, { lat: 30.2, lon: -92, reach: 250, strength: 0.5 }]
+    from: [{ lat: 47, lon: -71, reach: 700, strength: 1 }, { lat: 49, lon: -76, reach: 700, strength: 1 }, { lat: 48.5, lon: -67, reach: 500, strength: 1 }, { lat: 46.5, lon: -65, reach: 250, strength: 1 }, { lat: 30.2, lon: -92, reach: 250, strength: 0.5 }, { lat: 46.85, lon: -56.2, reach: 40, strength: 1 }]
   - id: "fr-africa"
     code: "fr"
     name: "French"
     own: "français"
-    from: [{ lat: 7, lon: -5, reach: 350, strength: 0.6 }, { lat: 14.7, lon: -17, reach: 220, strength: 0.55 }, { lat: 12.5, lon: -1.5, reach: 260, strength: 0.45 }, { lat: 6.5, lon: 2.3, reach: 160, strength: 0.5 }, { lat: 4, lon: 11, reach: 300, strength: 0.75 }, { lat: 0.4, lon: 9.8, reach: 280, strength: 0.95 }, { lat: -4.3, lon: 15.3, reach: 350, strength: 0.65 }, { lat: 12.6, lon: -8, reach: 220, strength: 0.45 }, { lat: 35.5, lon: 2, reach: 500, strength: 0.5 }, { lat: 33.5, lon: -6.5, reach: 360, strength: 0.48 }, { lat: 36.5, lon: 10, reach: 220, strength: 0.55 }, { lat: -18.9, lon: 47.5, reach: 280, strength: 0.45 }, { lat: 11.6, lon: 43, reach: 110, strength: 0.6 }, { lat: -21.1, lon: 55.5, reach: 120, strength: 1 }, { lat: -20.3, lon: 57.6, reach: 120, strength: 0.7 }, { lat: 10.5, lon: -13, reach: 260, strength: 0.45 }, { lat: 12.1, lon: 15, reach: 200, strength: 0.45 }, { lat: 4.4, lon: 18.6, reach: 250, strength: 0.5 }, { lat: 18, lon: -15.9, reach: 250, strength: 0.42 }, { lat: 13.6, lon: 2, reach: 200, strength: 0.45 }, { lat: -3, lon: 23, reach: 500, strength: 0.42 }, { lat: -11.7, lon: 27.5, reach: 250, strength: 0.45 }]
+    from: [{ lat: 7, lon: -5, reach: 350, strength: 0.6 }, { lat: 14.7, lon: -17, reach: 220, strength: 0.55 }, { lat: 12.5, lon: -1.5, reach: 260, strength: 0.45 }, { lat: 6.5, lon: 2.3, reach: 160, strength: 0.5 }, { lat: 4, lon: 11, reach: 300, strength: 0.75 }, { lat: 0.4, lon: 9.8, reach: 280, strength: 0.95 }, { lat: -4.3, lon: 15.3, reach: 350, strength: 0.65 }, { lat: 12.6, lon: -8, reach: 220, strength: 0.45 }, { lat: 35.5, lon: 2, reach: 500, strength: 0.5 }, { lat: 33.5, lon: -6.5, reach: 360, strength: 0.48 }, { lat: 36.5, lon: 10, reach: 220, strength: 0.55 }, { lat: -18.9, lon: 47.5, reach: 280, strength: 0.45 }, { lat: 11.6, lon: 43, reach: 110, strength: 0.6 }, { lat: -21.1, lon: 55.5, reach: 120, strength: 1 }, { lat: -20.3, lon: 57.6, reach: 120, strength: 0.7 }, { lat: 10.5, lon: -13, reach: 260, strength: 0.45 }, { lat: 12.1, lon: 15, reach: 200, strength: 0.45 }, { lat: 4.4, lon: 18.6, reach: 250, strength: 0.5 }, { lat: 18, lon: -15.9, reach: 250, strength: 0.42 }, { lat: 13.6, lon: 2, reach: 200, strength: 0.45 }, { lat: -3, lon: 23, reach: 500, strength: 0.42 }, { lat: -11.7, lon: 27.5, reach: 250, strength: 0.45 }, { lat: 6.2, lon: 1.2, reach: 140, strength: 0.55 }, { lat: -12, lon: 43.8, reach: 170, strength: 0.45 }, { lat: -12.8, lon: 45.2, reach: 60, strength: 0.8 }, { lat: -4.6, lon: 55.5, reach: 60, strength: 0.45 }, { lat: -49.35, lon: 70.2, reach: 60, strength: 1 }, { lat: 5.4, lon: -4, reach: 110, strength: 0.95 }, { lat: 4.05, lon: 9.75, reach: 90, strength: 1 }, { lat: -4.78, lon: 11.86, reach: 90, strength: 0.7 }]
   - id: "fr-caribbean"
     code: "fr"
     name: "French"
     own: "français"
-    from: [{ lat: 16.2, lon: -61.5, reach: 170, strength: 0.95 }, { lat: 14.6, lon: -61, reach: 150, strength: 0.95 }, { lat: 18.5, lon: -72.3, reach: 170, strength: 0.5 }, { lat: 4, lon: -53, reach: 320, strength: 1 }]
+    from: [{ lat: 16.2, lon: -61.5, reach: 170, strength: 0.95 }, { lat: 14.6, lon: -61, reach: 150, strength: 0.95 }, { lat: 18.5, lon: -72.3, reach: 170, strength: 0.5 }, { lat: 4, lon: -53, reach: 320, strength: 1 }, { lat: 18.07, lon: -63.08, reach: 12, strength: 1 }, { lat: 17.9, lon: -62.84, reach: 12, strength: 1 }]
   - id: "fr-pacific"
     code: "fr"
     name: "French"
     own: "français"
-    from: [{ lat: -21.4, lon: 165.5, reach: 320, strength: 0.95 }, { lat: -17.6, lon: -149.4, reach: 600, strength: 0.85 }, { lat: -16.5, lon: 168, reach: 300, strength: 0.45 }]
+    from: [{ lat: -21.4, lon: 165.5, reach: 320, strength: 0.95 }, { lat: -17.6, lon: -149.4, reach: 600, strength: 0.85 }, { lat: -16.5, lon: 168, reach: 300, strength: 0.45 }, { lat: -13.3, lon: -176.2, reach: 60, strength: 0.9 }, { lat: -17.7, lon: 168.3, reach: 90, strength: 0.45 }]
   - id: "ar-levant"
     code: "ar"
     name: "Arabic"
     own: "العربية"
-    from: [{ lat: 33.5, lon: 36, reach: 340, strength: 1 }, { lat: 31.9, lon: 35.3, reach: 240, strength: 1 }, { lat: 35.5, lon: 37, reach: 280, strength: 1 }, { lat: 31.3, lon: 36.5, reach: 260, strength: 1 }, { lat: 30.6, lon: 34.8, reach: 170, strength: 0.9 }]
+    from: [{ lat: 33.5, lon: 36, reach: 340, strength: 1 }, { lat: 31.9, lon: 35.3, reach: 240, strength: 1 }, { lat: 35.5, lon: 37, reach: 280, strength: 1 }, { lat: 31.3, lon: 36.5, reach: 260, strength: 1 }, { lat: 30.6, lon: 34.8, reach: 170, strength: 0.9 }, { lat: 36.2, lon: 37.2, reach: 130, strength: 1 }]
   - id: "ar-iraq"
     code: "ar"
     name: "Arabic"
     own: "العربية"
-    from: [{ lat: 32.5, lon: 44.5, reach: 420, strength: 1 }, { lat: 35.8, lon: 41.5, reach: 300, strength: 1 }, { lat: 30.7, lon: 47.3, reach: 250, strength: 1 }, { lat: 31.3, lon: 48.6, reach: 170, strength: 0.8 }]
+    from: [{ lat: 32.5, lon: 44.5, reach: 420, strength: 1 }, { lat: 35.8, lon: 41.5, reach: 300, strength: 1 }, { lat: 30.7, lon: 47.3, reach: 250, strength: 1 }, { lat: 31.3, lon: 48.6, reach: 170, strength: 0.8 }, { lat: 36.35, lon: 43.1, reach: 80, strength: 1 }, { lat: 35.45, lon: 44.35, reach: 60, strength: 0.7 }]
   - id: "ar-arabia"
     code: "ar"
     name: "Arabic"
     own: "العربية"
-    from: [{ lat: 25.5, lon: 50, reach: 420, strength: 1 }, { lat: 24, lon: 54, reach: 380, strength: 1 }, { lat: 25.5, lon: 45, reach: 680, strength: 1 }, { lat: 21, lon: 48, reach: 720, strength: 1 }, { lat: 22, lon: 40, reach: 520, strength: 1 }, { lat: 27, lon: 37.5, reach: 450, strength: 1 }, { lat: 15, lon: 44.5, reach: 450, strength: 1 }, { lat: 15.5, lon: 49.5, reach: 450, strength: 1 }, { lat: 22.5, lon: 57.5, reach: 400, strength: 1 }, { lat: 18.5, lon: 54.5, reach: 360, strength: 1 }, { lat: 30, lon: 41, reach: 420, strength: 1 }]
+    from: [{ lat: 25.5, lon: 50, reach: 420, strength: 1 }, { lat: 24, lon: 54, reach: 380, strength: 1 }, { lat: 25.5, lon: 45, reach: 680, strength: 1 }, { lat: 21, lon: 48, reach: 720, strength: 1 }, { lat: 22, lon: 40, reach: 520, strength: 1 }, { lat: 27, lon: 37.5, reach: 450, strength: 1 }, { lat: 15, lon: 44.5, reach: 450, strength: 1 }, { lat: 15.5, lon: 49.5, reach: 450, strength: 1 }, { lat: 22.5, lon: 57.5, reach: 400, strength: 1 }, { lat: 18.5, lon: 54.5, reach: 360, strength: 1 }, { lat: 30, lon: 41, reach: 420, strength: 1 }, { lat: 11.6, lon: 43, reach: 100, strength: 0.5 }]
   - id: "ar-nile"
     code: "ar"
     name: "Arabic"
@@ -156,17 +166,17 @@ tongues:
     code: "ar"
     name: "Arabic"
     own: "العربية"
-    from: [{ lat: 31.5, lon: 16, reach: 570, strength: 1 }, { lat: 27, lon: 15, reach: 680, strength: 1 }, { lat: 31, lon: 21.8, reach: 380, strength: 1 }, { lat: 27, lon: 22, reach: 600, strength: 1 }, { lat: 35, lon: 9.8, reach: 320, strength: 1 }, { lat: 35.5, lon: 3, reach: 470, strength: 1 }, { lat: 32, lon: 3, reach: 620, strength: 1 }, { lat: 36, lon: -0.5, reach: 320, strength: 1 }, { lat: 33, lon: -6.5, reach: 440, strength: 1 }, { lat: 31, lon: -8.5, reach: 350, strength: 1 }, { lat: 34.5, lon: -3.5, reach: 300, strength: 1 }, { lat: 28, lon: -1, reach: 600, strength: 0.85 }, { lat: 25, lon: 1, reach: 500, strength: 0.55 }]
+    from: [{ lat: 31.5, lon: 16, reach: 570, strength: 1 }, { lat: 27, lon: 15, reach: 680, strength: 1 }, { lat: 31, lon: 21.8, reach: 380, strength: 1 }, { lat: 27, lon: 22, reach: 600, strength: 1 }, { lat: 35, lon: 9.8, reach: 320, strength: 1 }, { lat: 35.5, lon: 3, reach: 470, strength: 1 }, { lat: 32, lon: 3, reach: 620, strength: 1 }, { lat: 36, lon: -0.5, reach: 320, strength: 1 }, { lat: 33, lon: -6.5, reach: 440, strength: 1 }, { lat: 31, lon: -8.5, reach: 350, strength: 1 }, { lat: 34.5, lon: -3.5, reach: 300, strength: 1 }, { lat: 28, lon: -1, reach: 600, strength: 0.85 }, { lat: 25, lon: 1, reach: 500, strength: 0.55 }, { lat: 36.6, lon: 10, reach: 200, strength: 1 }, { lat: 35.65, lon: -5.7, reach: 85, strength: 1 }]
   - id: "ar-hassaniya"
     code: "ar"
     name: "Arabic"
     own: "العربية"
-    from: [{ lat: 19, lon: -12, reach: 720, strength: 1 }, { lat: 24, lon: -12, reach: 620, strength: 1 }, { lat: 17, lon: -7.5, reach: 600, strength: 1 }, { lat: 21, lon: -6, reach: 720, strength: 1 }, { lat: 18.5, lon: -1.5, reach: 460, strength: 0.7 }, { lat: 27.5, lon: -9, reach: 350, strength: 0.9 }]
+    from: [{ lat: 19, lon: -12, reach: 720, strength: 1 }, { lat: 24, lon: -12, reach: 620, strength: 1 }, { lat: 17, lon: -7.5, reach: 600, strength: 1 }, { lat: 21, lon: -6, reach: 720, strength: 1 }, { lat: 18.5, lon: -1.5, reach: 460, strength: 0.7 }, { lat: 27.5, lon: -9, reach: 350, strength: 0.9 }, { lat: 18.1, lon: -15.9, reach: 230, strength: 1 }]
   - id: "zh-mandarin"
     code: "zh"
     name: "Mandarin"
     own: "中文"
-    from: [{ lat: 40, lon: 116.5, reach: 540, strength: 1 }, { lat: 45.5, lon: 126.5, reach: 620, strength: 1 }, { lat: 42, lon: 122, reach: 460, strength: 1 }, { lat: 34.5, lon: 113, reach: 500, strength: 1 }, { lat: 35, lon: 106, reach: 470, strength: 1 }, { lat: 38, lon: 112.3, reach: 320, strength: 0.95 }, { lat: 30, lon: 104.5, reach: 470, strength: 1 }, { lat: 26.5, lon: 106.5, reach: 400, strength: 1 }, { lat: 25, lon: 102, reach: 400, strength: 1 }, { lat: 30.7, lon: 112.5, reach: 400, strength: 1 }, { lat: 32.3, lon: 118.5, reach: 300, strength: 1 }, { lat: 37.5, lon: 102.5, reach: 500, strength: 1 }, { lat: 40, lon: 96, reach: 520, strength: 0.95 }, { lat: 43.5, lon: 88, reach: 520, strength: 0.8 }, { lat: 39.5, lon: 78, reach: 400, strength: 0.45 }, { lat: 36.5, lon: 97, reach: 420, strength: 0.85 }, { lat: 24, lon: 121, reach: 240, strength: 0.95 }, { lat: 30.6, lon: 120.8, reach: 230, strength: 0.7 }, { lat: 26.2, lon: 118.6, reach: 230, strength: 0.7 }, { lat: 23, lon: 113.2, reach: 250, strength: 0.55 }, { lat: 28, lon: 113, reach: 330, strength: 0.75 }, { lat: 23.5, lon: 108, reach: 280, strength: 0.75 }, { lat: 19.6, lon: 110, reach: 160, strength: 0.8 }, { lat: 41.5, lon: 109.5, reach: 420, strength: 0.85 }, { lat: 49, lon: 121, reach: 350, strength: 0.8 }, { lat: 30, lon: 92, reach: 300, strength: 0.42 }, { lat: 47, lon: 133, reach: 350, strength: 1 }, { lat: 1.35, lon: 103.85, reach: 90, strength: 0.95 }, { lat: 37, lon: 121, reach: 260, strength: 1 }, { lat: 44.5, lon: 117, reach: 350, strength: 0.7 }, { lat: 22.5, lon: 114, reach: 120, strength: 0.8 }]
+    from: [{ lat: 40, lon: 116.5, reach: 540, strength: 1 }, { lat: 45.5, lon: 126.5, reach: 620, strength: 1 }, { lat: 42, lon: 122, reach: 460, strength: 1 }, { lat: 34.5, lon: 113, reach: 500, strength: 1 }, { lat: 35, lon: 106, reach: 470, strength: 1 }, { lat: 38, lon: 112.3, reach: 320, strength: 0.95 }, { lat: 30, lon: 104.5, reach: 470, strength: 1 }, { lat: 26.5, lon: 106.5, reach: 400, strength: 1 }, { lat: 25, lon: 102, reach: 400, strength: 1 }, { lat: 30.7, lon: 112.5, reach: 400, strength: 1 }, { lat: 32.3, lon: 118.5, reach: 300, strength: 1 }, { lat: 37.5, lon: 102.5, reach: 500, strength: 1 }, { lat: 40, lon: 96, reach: 520, strength: 0.95 }, { lat: 43.5, lon: 88, reach: 520, strength: 0.8 }, { lat: 39.5, lon: 78, reach: 400, strength: 0.45 }, { lat: 36.5, lon: 97, reach: 420, strength: 0.85 }, { lat: 24, lon: 121, reach: 240, strength: 0.95 }, { lat: 30.6, lon: 120.8, reach: 230, strength: 0.7 }, { lat: 26.2, lon: 118.6, reach: 230, strength: 0.7 }, { lat: 23, lon: 113.2, reach: 250, strength: 0.55 }, { lat: 28, lon: 113, reach: 330, strength: 0.75 }, { lat: 23.5, lon: 108, reach: 280, strength: 0.75 }, { lat: 19.6, lon: 110, reach: 160, strength: 0.8 }, { lat: 41.5, lon: 109.5, reach: 420, strength: 0.85 }, { lat: 49, lon: 121, reach: 350, strength: 0.8 }, { lat: 30, lon: 92, reach: 300, strength: 0.42 }, { lat: 47, lon: 133, reach: 350, strength: 1 }, { lat: 1.35, lon: 103.85, reach: 45, strength: 0.95 }, { lat: 25.03, lon: 121.5, reach: 45, strength: 1 }, { lat: 22.8, lon: 120.3, reach: 90, strength: 0.9 }, { lat: 25.2, lon: 110.3, reach: 200, strength: 1 }, { lat: 40.8, lon: 111.7, reach: 130, strength: 1 }, { lat: 37, lon: 121, reach: 260, strength: 1 }, { lat: 44.5, lon: 117, reach: 350, strength: 0.7 }, { lat: 22.5, lon: 114, reach: 120, strength: 0.8 }]
   - id: "yue"
     code: "yue"
     name: "Cantonese"
@@ -181,7 +191,7 @@ tongues:
     code: "nan"
     name: "Min Nan"
     own: "閩南語"
-    from: [{ lat: 24.8, lon: 118.2, reach: 180, strength: 1 }, { lat: 23.5, lon: 120.5, reach: 180, strength: 0.92 }, { lat: 24.9, lon: 121.3, reach: 130, strength: 0.85 }, { lat: 23.5, lon: 116.6, reach: 100, strength: 0.95 }, { lat: 20.2, lon: 109.9, reach: 110, strength: 0.8 }, { lat: 4.5, lon: 100.8, reach: 90, strength: 0.4 }]
+    from: [{ lat: 24.8, lon: 118.2, reach: 180, strength: 1 }, { lat: 23.5, lon: 120.5, reach: 180, strength: 0.92 }, { lat: 24.9, lon: 121.3, reach: 130, strength: 0.85 }, { lat: 23.5, lon: 116.6, reach: 100, strength: 0.95 }, { lat: 20.2, lon: 109.9, reach: 110, strength: 0.8 }, { lat: 4.5, lon: 100.8, reach: 90, strength: 0.4 }, { lat: 5.4, lon: 100.3, reach: 40, strength: 0.8 }]
   - id: "cdo"
     code: "cdo"
     name: "Eastern Min"
@@ -261,7 +271,7 @@ tongues:
     code: "hi"
     name: "Hindi"
     own: "हिन्दी"
-    from: [{ lat: 28.6, lon: 77.5, reach: 420, strength: 1 }, { lat: 26.5, lon: 80.5, reach: 370, strength: 1 }, { lat: 23.5, lon: 78, reach: 440, strength: 1 }, { lat: 26.5, lon: 74.5, reach: 400, strength: 1 }, { lat: 25.5, lon: 85, reach: 270, strength: 1 }, { lat: 21.5, lon: 81.8, reach: 280, strength: 1 }, { lat: 30.5, lon: 78.5, reach: 220, strength: 1 }, { lat: 32, lon: 77, reach: 150, strength: 0.8 }, { lat: 24, lon: 86, reach: 250, strength: 0.6 }, { lat: 21, lon: 79, reach: 250, strength: 0.6 }, { lat: 17.4, lon: 78.5, reach: 130, strength: 0.4 }]
+    from: [{ lat: 28.6, lon: 77.5, reach: 420, strength: 1 }, { lat: 26.5, lon: 80.5, reach: 370, strength: 1 }, { lat: 23.5, lon: 78, reach: 440, strength: 1 }, { lat: 26.5, lon: 74.5, reach: 400, strength: 1 }, { lat: 25.5, lon: 85, reach: 270, strength: 1 }, { lat: 21.5, lon: 81.8, reach: 280, strength: 1 }, { lat: 30.5, lon: 78.5, reach: 220, strength: 1 }, { lat: 32, lon: 77, reach: 150, strength: 0.8 }, { lat: 24, lon: 86, reach: 250, strength: 0.6 }, { lat: 21, lon: 79, reach: 250, strength: 0.6 }, { lat: 17.4, lon: 78.5, reach: 130, strength: 0.4 }, { lat: 19.1, lon: 72.9, reach: 90, strength: 0.6 }, { lat: 23.3, lon: 86.2, reach: 150, strength: 1 }, { lat: 31, lon: 75.6, reach: 170, strength: 0.6 }]
   - id: "ur"
     code: "ur"
     name: "Urdu"
@@ -271,7 +281,7 @@ tongues:
     code: "pa"
     name: "Punjabi"
     own: "ਪੰਜਾਬੀ · پنجابی"
-    from: [{ lat: 31.3, lon: 74, reach: 270, strength: 1 }, { lat: 30, lon: 72, reach: 250, strength: 0.92 }]
+    from: [{ lat: 31.3, lon: 74, reach: 270, strength: 1 }, { lat: 30, lon: 72, reach: 250, strength: 0.92 }, { lat: 30.9, lon: 75.9, reach: 130, strength: 1 }]
   - id: "sd"
     code: "sd"
     name: "Sindhi"
@@ -286,7 +296,7 @@ tongues:
     code: "mr"
     name: "Marathi"
     own: "मराठी"
-    from: [{ lat: 19.2, lon: 75.5, reach: 370, strength: 1 }, { lat: 19, lon: 73.1, reach: 220, strength: 1 }]
+    from: [{ lat: 19.2, lon: 75.5, reach: 370, strength: 1 }, { lat: 19, lon: 73.1, reach: 220, strength: 1 }, { lat: 21, lon: 79, reach: 170, strength: 1 }]
   - id: "kok"
     code: "kok"
     name: "Konkani"
@@ -296,17 +306,17 @@ tongues:
     code: "kn"
     name: "Kannada"
     own: "ಕನ್ನಡ"
-    from: [{ lat: 14.5, lon: 76, reach: 300, strength: 1 }]
+    from: [{ lat: 14.5, lon: 76, reach: 300, strength: 1 }, { lat: 13, lon: 77.5, reach: 150, strength: 1 }]
   - id: "te"
     code: "te"
     name: "Telugu"
     own: "తెలుగు"
-    from: [{ lat: 16.5, lon: 79.8, reach: 370, strength: 1 }]
+    from: [{ lat: 16.5, lon: 79.8, reach: 370, strength: 1 }, { lat: 17.5, lon: 83, reach: 170, strength: 1 }]
   - id: "ta"
     code: "ta"
     name: "Tamil"
     own: "தமிழ்"
-    from: [{ lat: 11, lon: 78.3, reach: 300, strength: 1 }, { lat: 9.5, lon: 80.3, reach: 130, strength: 0.95 }, { lat: 3.1, lon: 101.7, reach: 120, strength: 0.4 }]
+    from: [{ lat: 11, lon: 78.3, reach: 300, strength: 1 }, { lat: 9.5, lon: 80.3, reach: 130, strength: 0.95 }, { lat: 3.1, lon: 101.7, reach: 120, strength: 0.4 }, { lat: 12.9, lon: 80, reach: 180, strength: 1 }, { lat: 8.8, lon: 77.7, reach: 120, strength: 1 }]
   - id: "ml"
     code: "ml"
     name: "Malayalam"
@@ -321,7 +331,7 @@ tongues:
     code: "bn"
     name: "Bengali"
     own: "বাংলা"
-    from: [{ lat: 23.5, lon: 88.3, reach: 270, strength: 1 }, { lat: 23.8, lon: 90.5, reach: 270, strength: 1 }, { lat: 22.5, lon: 91.8, reach: 140, strength: 0.92 }, { lat: 23.9, lon: 91.5, reach: 100, strength: 1 }]
+    from: [{ lat: 23.5, lon: 88.3, reach: 270, strength: 1 }, { lat: 23.8, lon: 90.5, reach: 270, strength: 1 }, { lat: 22.5, lon: 91.8, reach: 140, strength: 0.92 }, { lat: 23.9, lon: 91.5, reach: 100, strength: 1 }, { lat: 25.7, lon: 89.3, reach: 160, strength: 1 }]
   - id: "as"
     code: "as"
     name: "Assamese"
@@ -391,7 +401,7 @@ tongues:
     code: "dz"
     name: "Dzongkha"
     own: "རྫོང་ཁ"
-    from: [{ lat: 27.4, lon: 90.4, reach: 150, strength: 1 }]
+    from: [{ lat: 27.4, lon: 90.4, reach: 150, strength: 1 }, { lat: 27.45, lon: 89.9, reach: 120, strength: 1 }]
   - id: "gon"
     code: "gon"
     name: "Gondi"
@@ -446,7 +456,7 @@ tongues:
     code: "ms"
     name: "Malay"
     own: "Bahasa Melayu"
-    from: [{ lat: 3.7, lon: 102.3, reach: 350, strength: 1 }, { lat: 5.8, lon: 102, reach: 220, strength: 1 }, { lat: 2, lon: 112.5, reach: 400, strength: 0.85 }, { lat: 5.2, lon: 115.3, reach: 270, strength: 0.88 }, { lat: 1.35, lon: 103.85, reach: 100, strength: 0.7 }, { lat: 6.5, lon: 101.3, reach: 130, strength: 0.9 }]
+    from: [{ lat: 3.7, lon: 102.3, reach: 350, strength: 1 }, { lat: 5.8, lon: 102, reach: 220, strength: 1 }, { lat: 2, lon: 112.5, reach: 400, strength: 0.85 }, { lat: 5.2, lon: 115.3, reach: 270, strength: 0.88 }, { lat: 1.35, lon: 103.85, reach: 100, strength: 0.7 }, { lat: 6.5, lon: 101.3, reach: 130, strength: 0.9 }, { lat: 5.4, lon: 100.4, reach: 120, strength: 1 }]
   - id: "iba"
     code: "iba"
     name: "Iban"
@@ -461,7 +471,7 @@ tongues:
     code: "id"
     name: "Indonesian"
     own: "Bahasa Indonesia"
-    from: [{ lat: -2, lon: 103, reach: 700, strength: 0.88 }, { lat: -1, lon: 114, reach: 720, strength: 0.92 }, { lat: -3, lon: 121, reach: 620, strength: 0.88 }, { lat: -6.5, lon: 107, reach: 370, strength: 0.82 }, { lat: -3.5, lon: 129, reach: 620, strength: 0.92 }, { lat: -4.5, lon: 137, reach: 720, strength: 0.92 }, { lat: -9, lon: 121, reach: 520, strength: 0.88 }, { lat: 3, lon: 98, reach: 420, strength: 0.8 }, { lat: -7.5, lon: 111, reach: 350, strength: 0.7 }, { lat: -8.5, lon: 116, reach: 250, strength: 0.7 }]
+    from: [{ lat: -2, lon: 103, reach: 700, strength: 0.88 }, { lat: -1, lon: 114, reach: 720, strength: 0.92 }, { lat: -3, lon: 121, reach: 620, strength: 0.88 }, { lat: -6.5, lon: 107, reach: 370, strength: 0.82 }, { lat: -3.5, lon: 129, reach: 620, strength: 0.92 }, { lat: -4.5, lon: 137, reach: 720, strength: 0.92 }, { lat: -9, lon: 121, reach: 520, strength: 0.88 }, { lat: 3, lon: 98, reach: 420, strength: 0.8 }, { lat: -7.5, lon: 111, reach: 350, strength: 0.7 }, { lat: -8.5, lon: 116, reach: 250, strength: 0.7 }, { lat: 1.05, lon: 104, reach: 60, strength: 1 }]
   - id: "ace"
     code: "ace"
     name: "Acehnese"
@@ -866,7 +876,7 @@ tongues:
     code: "pap"
     name: "Papiamento"
     own: "Papiamentu"
-    from: [{ lat: 12.3, lon: -69, reach: 140, strength: 1 }]
+    from: [{ lat: 12.3, lon: -69, reach: 140, strength: 1 }, { lat: 12.5, lon: -70, reach: 45, strength: 1 }]
   - id: "srn"
     code: "srn"
     name: "Sranan"
@@ -1031,7 +1041,7 @@ tongues:
     code: "de"
     name: "German"
     own: "Deutsch"
-    from: [{ lat: 51, lon: 10, reach: 430, strength: 1 }, { lat: 48.5, lon: 11.5, reach: 340, strength: 1 }, { lat: 47.5, lon: 14, reach: 340, strength: 1 }, { lat: 53, lon: 10.5, reach: 310, strength: 1 }, { lat: 52.5, lon: 13.4, reach: 290, strength: 1 }, { lat: 47.2, lon: 8.3, reach: 160, strength: 1 }, { lat: 48.7, lon: 8.5, reach: 210, strength: 1 }, { lat: 46.7, lon: 11.4, reach: 90, strength: 0.9 }]
+    from: [{ lat: 51, lon: 10, reach: 430, strength: 1 }, { lat: 48.5, lon: 11.5, reach: 340, strength: 1 }, { lat: 47.6, lon: 14, reach: 190, strength: 1 }, { lat: 48.2, lon: 16, reach: 115, strength: 1 }, { lat: 47.3, lon: 11.4, reach: 150, strength: 1 }, { lat: 46.85, lon: 14.6, reach: 95, strength: 1 }, { lat: 47.1, lon: 15.4, reach: 75, strength: 1 }, { lat: 53, lon: 10.5, reach: 310, strength: 1 }, { lat: 52.5, lon: 13.4, reach: 290, strength: 1 }, { lat: 47.2, lon: 8.3, reach: 160, strength: 1 }, { lat: 48.7, lon: 8.5, reach: 210, strength: 1 }, { lat: 46.7, lon: 11.4, reach: 90, strength: 0.9 }]
   - id: "it"
     code: "it"
     name: "Italian"
@@ -1056,12 +1066,12 @@ tongues:
     code: "da"
     name: "Danish"
     own: "dansk"
-    from: [{ lat: 56, lon: 10, reach: 240, strength: 1 }, { lat: 55.6, lon: 12, reach: 130, strength: 1 }]
+    from: [{ lat: 56, lon: 10, reach: 240, strength: 1 }, { lat: 55.6, lon: 12, reach: 130, strength: 1 }, { lat: 64.2, lon: -51.7, reach: 120, strength: 0.5 }, { lat: 62, lon: -6.9, reach: 80, strength: 0.5 }]
   - id: "no"
     code: "no"
     name: "Norwegian"
     own: "norsk"
-    from: [{ lat: 60.5, lon: 8.5, reach: 410, strength: 1 }, { lat: 64, lon: 12, reach: 390, strength: 1 }, { lat: 68, lon: 16, reach: 370, strength: 1 }, { lat: 70, lon: 26, reach: 300, strength: 0.85 }]
+    from: [{ lat: 60.5, lon: 8.5, reach: 410, strength: 1 }, { lat: 64, lon: 12, reach: 390, strength: 1 }, { lat: 68, lon: 16, reach: 370, strength: 1 }, { lat: 70, lon: 26, reach: 300, strength: 0.85 }, { lat: 78.2, lon: 15.6, reach: 150, strength: 1 }]
   - id: "sv"
     code: "sv"
     name: "Swedish"
@@ -1076,7 +1086,7 @@ tongues:
     code: "fi"
     name: "Finnish"
     own: "suomi"
-    from: [{ lat: 62.5, lon: 26, reach: 430, strength: 1 }, { lat: 65.5, lon: 27, reach: 370, strength: 1 }, { lat: 68, lon: 26, reach: 250, strength: 0.85 }]
+    from: [{ lat: 62.5, lon: 26, reach: 430, strength: 1 }, { lat: 65.5, lon: 27, reach: 370, strength: 1 }, { lat: 68, lon: 26, reach: 250, strength: 0.85 }, { lat: 60.6, lon: 24.8, reach: 150, strength: 1 }]
   - id: "et"
     code: "et"
     name: "Estonian"
@@ -1091,7 +1101,7 @@ tongues:
     code: "lt"
     name: "Lithuanian"
     own: "lietuvių"
-    from: [{ lat: 55.3, lon: 23.9, reach: 210, strength: 1 }]
+    from: [{ lat: 55.3, lon: 23.9, reach: 210, strength: 1 }, { lat: 54.8, lon: 25, reach: 110, strength: 1 }]
   - id: "is"
     code: "is"
     name: "Icelandic"
@@ -1131,7 +1141,7 @@ tongues:
     code: "hr"
     name: "Bosnian, Croatian, Serbian"
     own: "bosanski · hrvatski · српски"
-    from: [{ lat: 45.2, lon: 16.5, reach: 240, strength: 1 }, { lat: 44.2, lon: 20.7, reach: 240, strength: 1 }, { lat: 43.3, lon: 17.6, reach: 190, strength: 1 }]
+    from: [{ lat: 45.2, lon: 16.5, reach: 240, strength: 1 }, { lat: 44.2, lon: 20.7, reach: 240, strength: 1 }, { lat: 43.3, lon: 17.6, reach: 190, strength: 1 }, { lat: 42.65, lon: 19.15, reach: 85, strength: 1 }]
   - id: "sq"
     code: "sq"
     name: "Albanian"
@@ -1156,7 +1166,7 @@ tongues:
     code: "el"
     name: "Greek"
     own: "ελληνικά"
-    from: [{ lat: 39.3, lon: 22.3, reach: 290, strength: 1 }, { lat: 37.3, lon: 23.5, reach: 260, strength: 1 }, { lat: 35.3, lon: 25, reach: 190, strength: 1 }, { lat: 35, lon: 33.1, reach: 120, strength: 1 }, { lat: 38.5, lon: 26, reach: 170, strength: 1 }]
+    from: [{ lat: 39.3, lon: 22.3, reach: 290, strength: 1 }, { lat: 37.3, lon: 23.5, reach: 260, strength: 1 }, { lat: 35.3, lon: 25, reach: 190, strength: 1 }, { lat: 35, lon: 33.1, reach: 120, strength: 1 }, { lat: 39.1, lon: 26.4, reach: 55, strength: 1 }, { lat: 38.35, lon: 26, reach: 45, strength: 1 }, { lat: 37.7, lon: 26.7, reach: 55, strength: 1 }, { lat: 36.3, lon: 28, reach: 80, strength: 1 }, { lat: 37.1, lon: 25.4, reach: 120, strength: 1 }]
   - id: "uk"
     code: "uk"
     name: "Ukrainian"
@@ -1301,7 +1311,7 @@ tongues:
     code: "tr"
     name: "Turkish"
     own: "Türkçe"
-    from: [{ lat: 39.3, lon: 33, reach: 540, strength: 1 }, { lat: 38.5, lon: 28.5, reach: 310, strength: 1 }, { lat: 40.5, lon: 38, reach: 360, strength: 1 }, { lat: 37.5, lon: 37.2, reach: 290, strength: 1 }, { lat: 41.2, lon: 27.2, reach: 160, strength: 1 }, { lat: 35.3, lon: 33.3, reach: 80, strength: 0.9 }]
+    from: [{ lat: 39.3, lon: 33, reach: 540, strength: 1 }, { lat: 38.5, lon: 28.5, reach: 310, strength: 1 }, { lat: 40.5, lon: 38, reach: 360, strength: 1 }, { lat: 37.9, lon: 37, reach: 200, strength: 1 }, { lat: 37, lon: 37.4, reach: 90, strength: 1 }, { lat: 37, lon: 35.4, reach: 140, strength: 1 }, { lat: 41.2, lon: 27.2, reach: 160, strength: 1 }, { lat: 35.3, lon: 33.3, reach: 80, strength: 0.9 }, { lat: 38.4, lon: 27.4, reach: 170, strength: 1 }, { lat: 37.9, lon: 40.2, reach: 150, strength: 0.7 }]
   - id: "ku"
     code: "ku"
     name: "Kurdish"
@@ -1356,7 +1366,7 @@ tongues:
     code: "kk"
     name: "Kazakh"
     own: "қазақша"
-    from: [{ lat: 48, lon: 67, reach: 920, strength: 1 }, { lat: 44.5, lon: 77, reach: 520, strength: 1 }, { lat: 50, lon: 80, reach: 520, strength: 1 }, { lat: 48, lon: 53, reach: 520, strength: 1 }, { lat: 46.5, lon: 87, reach: 320, strength: 1 }]
+    from: [{ lat: 48, lon: 67, reach: 920, strength: 1 }, { lat: 44.5, lon: 77, reach: 520, strength: 1 }, { lat: 50, lon: 80, reach: 520, strength: 1 }, { lat: 48, lon: 53, reach: 520, strength: 1 }, { lat: 46.5, lon: 87, reach: 320, strength: 1 }, { lat: 42.3, lon: 69.6, reach: 130, strength: 1 }]
   - id: "ky"
     code: "ky"
     name: "Kyrgyz"
@@ -1451,7 +1461,7 @@ tongues:
     code: "mnk"
     name: "Mandinka"
     own: "Mandinka"
-    from: [{ lat: 13.3, lon: -14.5, reach: 240, strength: 0.92 }]
+    from: [{ lat: 13.3, lon: -14.5, reach: 240, strength: 0.92 }, { lat: 13.4, lon: -16.4, reach: 90, strength: 0.9 }]
   - id: "dyo"
     code: "dyo"
     name: "Jola"
@@ -1616,7 +1626,7 @@ tongues:
     code: "sg"
     name: "Sango"
     own: "Sängö"
-    from: [{ lat: 6.5, lon: 20.5, reach: 500, strength: 1 }, { lat: 5, lon: 23, reach: 350, strength: 0.85 }]
+    from: [{ lat: 6.5, lon: 20.5, reach: 500, strength: 1 }, { lat: 5, lon: 23, reach: 350, strength: 0.85 }, { lat: 4.5, lon: 18.6, reach: 140, strength: 1 }]
   - id: "gba"
     code: "gba"
     name: "Gbaya"
@@ -1626,7 +1636,7 @@ tongues:
     code: "ln"
     name: "Lingala"
     own: "Lingála"
-    from: [{ lat: 1.5, lon: 18.5, reach: 500, strength: 1 }, { lat: -2, lon: 17.5, reach: 400, strength: 0.92 }, { lat: 2.5, lon: 23, reach: 400, strength: 0.85 }]
+    from: [{ lat: 1.5, lon: 18.5, reach: 500, strength: 1 }, { lat: -2, lon: 17.5, reach: 400, strength: 0.92 }, { lat: 2.5, lon: 23, reach: 400, strength: 0.85 }, { lat: -4.35, lon: 15.35, reach: 90, strength: 1 }]
   - id: "kg"
     code: "kg"
     name: "Kikongo"
@@ -1651,7 +1661,7 @@ tongues:
     code: "sw"
     name: "Swahili"
     own: "Kiswahili"
-    from: [{ lat: -6.5, lon: 35.5, reach: 670, strength: 1 }, { lat: -9, lon: 36, reach: 520, strength: 1 }, { lat: -4, lon: 38.8, reach: 370, strength: 1 }, { lat: -1.5, lon: 38, reach: 400, strength: 0.92 }, { lat: -2, lon: 27.5, reach: 500, strength: 0.96 }, { lat: -8, lon: 27.5, reach: 500, strength: 0.96 }, { lat: 0.5, lon: 26.5, reach: 370, strength: 0.75 }, { lat: 0, lon: 36.5, reach: 420, strength: 0.72 }, { lat: -11, lon: 40, reach: 220, strength: 0.65 }]
+    from: [{ lat: -6.5, lon: 35.5, reach: 670, strength: 1 }, { lat: -9, lon: 36, reach: 520, strength: 1 }, { lat: -4, lon: 38.8, reach: 370, strength: 1 }, { lat: -1.5, lon: 38, reach: 400, strength: 0.92 }, { lat: -2, lon: 27.5, reach: 500, strength: 0.96 }, { lat: -8, lon: 27.5, reach: 500, strength: 0.96 }, { lat: 0.5, lon: 26.5, reach: 370, strength: 0.75 }, { lat: 0, lon: 36.5, reach: 420, strength: 0.72 }, { lat: -11, lon: 40, reach: 220, strength: 0.65 }, { lat: -11.66, lon: 27.5, reach: 150, strength: 1 }, { lat: -2.5, lon: 32.9, reach: 170, strength: 0.9 }]
   - id: "ki"
     code: "ki"
     name: "Kikuyu"
@@ -1726,7 +1736,7 @@ tongues:
     code: "am"
     name: "Amharic"
     own: "አማርኛ"
-    from: [{ lat: 11, lon: 38, reach: 350, strength: 1 }, { lat: 9, lon: 39.3, reach: 270, strength: 0.92 }]
+    from: [{ lat: 11, lon: 38, reach: 350, strength: 1 }, { lat: 9, lon: 39.3, reach: 270, strength: 0.92 }, { lat: 9.03, lon: 38.74, reach: 60, strength: 1 }]
   - id: "ti"
     code: "ti"
     name: "Tigrinya"
@@ -1746,12 +1756,12 @@ tongues:
     code: "so"
     name: "Somali"
     own: "Soomaali"
-    from: [{ lat: 5, lon: 46, reach: 680, strength: 1 }, { lat: 9, lon: 46.5, reach: 500, strength: 1 }, { lat: 6.5, lon: 44, reach: 420, strength: 1 }, { lat: 1.5, lon: 43.5, reach: 440, strength: 1 }, { lat: 10.5, lon: 50, reach: 370, strength: 1 }]
+    from: [{ lat: 5, lon: 46, reach: 680, strength: 1 }, { lat: 9, lon: 46.5, reach: 500, strength: 1 }, { lat: 6.5, lon: 44, reach: 420, strength: 1 }, { lat: 1.5, lon: 43.5, reach: 440, strength: 1 }, { lat: 10.5, lon: 50, reach: 370, strength: 1 }, { lat: 11.4, lon: 43, reach: 110, strength: 0.95 }]
   - id: "aa"
     code: "aa"
     name: "Afar"
     own: "Qafar"
-    from: [{ lat: 12.5, lon: 41.3, reach: 250, strength: 1 }]
+    from: [{ lat: 12.5, lon: 41.3, reach: 250, strength: 1 }, { lat: 11.8, lon: 42.5, reach: 120, strength: 0.9 }]
   - id: "sid"
     code: "sid"
     name: "Sidama"
@@ -1771,7 +1781,7 @@ tongues:
     code: "zdj"
     name: "Comorian"
     own: "Shikomori"
-    from: [{ lat: -12, lon: 43.8, reach: 190, strength: 1 }]
+    from: [{ lat: -12, lon: 43.8, reach: 190, strength: 1 }, { lat: -12.8, lon: 45.2, reach: 60, strength: 1 }]
   - id: "mfe"
     code: "mfe"
     name: "Mauritian Creole"
@@ -1866,7 +1876,7 @@ tongues:
     code: "zu"
     name: "Zulu"
     own: "isiZulu"
-    from: [{ lat: -28.5, lon: 30.8, reach: 250, strength: 1 }, { lat: -26.3, lon: 28.3, reach: 170, strength: 0.9 }]
+    from: [{ lat: -28.5, lon: 30.8, reach: 250, strength: 1 }, { lat: -26.3, lon: 28.3, reach: 170, strength: 0.9 }, { lat: -29.8, lon: 30.9, reach: 130, strength: 1 }]
   - id: "ss"
     code: "ss"
     name: "Swazi"
@@ -1876,7 +1886,7 @@ tongues:
     code: "xh"
     name: "Xhosa"
     own: "isiXhosa"
-    from: [{ lat: -32, lon: 27.8, reach: 280, strength: 1 }]
+    from: [{ lat: -32, lon: 27.8, reach: 280, strength: 1 }, { lat: -33.8, lon: 25.7, reach: 150, strength: 0.9 }]
   - id: "ve"
     code: "ve"
     name: "Venda"

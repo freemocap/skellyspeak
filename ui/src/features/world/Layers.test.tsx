@@ -14,33 +14,48 @@ const about = (name: string, nth = 0) => { const tip = screen.getAllByRole('butt
 beforeEach(() => { vi.useFakeTimers({ now: new Date(2026, 5, 21, 9, 0), shouldAdvanceTime: true }); localStorage.clear(); useSkyStore.setState(useSkyStore.getInitialState(), true) })
 afterEach(() => vi.useRealTimers())
 
-it('turns the languages, brambles, and SkellyNet on and off from the outside, each for itself, and keeps that', () => {
-  const onList = vi.fn()
-  render(<GlobeSwitches listed={false} onList={onList} />)
-  const pressed = () => ['Languages', 'Brambles', 'SkellyNet'].map(name => screen.getByRole('button', { name }).getAttribute('aria-pressed'))
-  expect(pressed()).toEqual(['false', 'true', 'true'])
-  fireEvent.click(screen.getByRole('button', { name: 'Languages' }))
-  expect(pressed()).toEqual(['true', 'true', 'true'])
-  fireEvent.click(screen.getByRole('button', { name: 'Brambles' }))
-  expect(pressed()).toEqual(['true', 'false', 'true'])
-  fireEvent.click(screen.getByRole('button', { name: 'SkellyNet' }))
-  expect(pressed()).toEqual(['true', 'false', 'false'])
-  expect(JSON.parse(localStorage.getItem('skellyspeak:layers')!)).toMatchObject({ languages: true, brambles: false, network: false })
+const isOn = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true'
+
+it('has one switch each for the languages, the brambles and SkellyNet, which changes nothing but itself, and keeps that', () => {
+  const lists = { onList: vi.fn(), onHubs: vi.fn() }
+  render(<GlobeSwitches listed={false} net {...lists} />)
+  const names = ['Languages', 'Brambles', 'SkellyNet'], all = () => names.map(isOn)
+  expect(all()).toEqual([true, true, true])
+  names.forEach((name, nth) => {
+    const before = all(), rest = { ...sky().layers }
+    fireEvent.click(screen.getByRole('button', { name }))
+    expect(all()).toEqual(before.map((on, other) => other === nth ? !on : on))
+    expect(Object.entries(sky().layers).filter(([layer, on]) => rest[layer as keyof typeof rest] !== on)).toHaveLength(1)
+  })
+  expect(JSON.parse(localStorage.getItem('skellyspeak:layers')!)).toMatchObject({ languages: false, brambles: false, network: false })
+  // The list beside a switch opens, and switches nothing.
   fireEvent.click(screen.getByRole('button', { name: 'Language list' }))
-  expect(onList).toHaveBeenCalledOnce()
+  fireEvent.click(screen.getByRole('button', { name: 'SkellyNet hubs' }))
+  expect([lists.onList, lists.onHubs].map(({ mock }) => mock.calls.length)).toEqual([1, 1])
+  expect(all()).toEqual([false, false, false])
 })
 
-it('goes, with its panel, where one is too close to see any of it', () => {
-  const onLayers = vi.fn(), away = (gone: boolean) => <GlobeSwitches listed={false} away={gone} onList={() => {}} onLayers={onLayers} />
-  const { rerender } = render(away(false)), group = screen.getByRole('group', { name: 'What the globe shows' })
+it('has nothing to switch SkellyNet on with while no town is on it, and no list of the towns where there is no room for one', () => {
+  const { rerender } = render(<GlobeSwitches listed={false} onList={() => {}} onHubs={() => {}} />), named = () => screen.queryAllByRole('button', { name: /SkellyNet/ }).map(button => button.getAttribute('aria-label') ?? button.textContent)
+  expect(named()).toEqual([])
+  rerender(<GlobeSwitches listed={false} net onList={() => {}} />)
+  expect(named()).toEqual(['SkellyNet'])
+})
+
+it('keeps every switch for as long as there is something to see of it, however close one is', () => {
+  const at = (near: boolean) => <GlobeSwitches listed={false} net near={near} onList={() => {}} onHubs={() => {}} />
+  const { rerender } = render(at(false)), languages = screen.getByRole('button', { name: 'Languages' }).parentElement
   open()
-  expect(screen.getByRole('dialog', { name: 'Layers' })).toBeInTheDocument()
-  rerender(away(true))
-  expect(screen.queryByRole('dialog')).toBeNull()
-  expect(onLayers).toHaveBeenLastCalledWith(false)
-  expect(group).toHaveAttribute('inert')
-  rerender(away(false))
-  expect(group).not.toHaveAttribute('inert')
+  const listed = () => screen.getAllByRole('checkbox').map(box => box.closest('label')!.textContent)
+  expect(listed()).toHaveLength(7)
+  rerender(at(true))
+  expect(languages).toHaveAttribute('inert')
+  for (const name of ['Brambles', 'SkellyNet']) expect(screen.getByRole('button', { name }).closest('[inert]')).toBeNull()
+  // The weather and the sky are not to be seen from there, but every city has its name.
+  expect(listed()).toEqual(['City names'])
+  expect(screen.queryByRole('slider')).toBeNull()
+  rerender(at(false))
+  expect(languages).not.toHaveAttribute('inert')
 })
 
 it('has a switch for the weather, the sky and the names, and says who has seen each of them', async () => {

@@ -1,10 +1,11 @@
 # Languages and their support
 
 - **Status:** [Step A](#in-which-steps), the levels, is in `main` since 2026-12-25 (`87e51d7f`), after 5.1.0.
-  Everything else is a proposal, and the browser waits: "support levels. The language browser waits". The lists were read and the test was made on that day.
-- **Try it:** [try-it.html](languages-and-their-support/try-it.html), a sketch of a browser for all 354 languages of the planned map, with real data. A throwaway;
+  The page of a language is in the app since 2026-12-26. On 2026-12-28 our own test went out, and tests by others came in: see "Who measured it".
+- **Superseded:** [try-it.html](languages-and-their-support/try-it.html), a sketch of a browser for all 354 languages, with the levels of 2026-12-25 and our own test in it. A throwaway;
   its [sources](languages-and-their-support/sketch-source/README.md) are beside it.
-- **The data:** [languages.json](languages-and-their-support/languages.json), one line for each language: its level, why, and what is known about it.
+- **The data:** [languages.json](languages-and-their-support/languages.json), one line for each language: what is known about it. How far each is supported is worked out by the
+  app and written to `ui/src/generated/language-support.json`.
 - **Builds on:** the languages of the planned map (`content/world/tongues.yaml`, branch `procedural-world`), the speech lists
   (`content/speech/speech-routing.yaml`), and the dialog "Languages" (`ui/src/features/languages/`). Goes with
   [answering without a microphone](14-answering-without-a-microphone.md).
@@ -21,79 +22,75 @@
 
 ## In short
 
-**Four levels. They are worked out from the services' own lists and a test, and nobody types one in by hand.**
+**Four levels. They are worked out from the services' own lists and published figures, and nobody types one in by hand.** The numbers in this section are those of 2026-12-28.
 
 | Level | Hears you | Speaks | Reads and writes | What it means | Languages |
 | --- | --- | --- | --- | --- | --- |
-| **Full** | Yes | Yes | Yes | People talk, and you answer in all four ways | 73 |
-| **Partial** | One of the two | | Yes | Today always the same half: people talk, you type, build or pick | 31 |
-| **Text only** | No | No | Yes | You write to each other | 66 |
-| **Unsupported** | – | – | No | On the map, with its page. People greet you in it and go on in another language | 184 |
+| **Full** | Yes | Yes | Yes | People talk, and you answer in all four ways | 70 |
+| **Partial** | One of the two | | Yes | Mostly the same half: people talk, you type, build or pick | 20 |
+| **Text only** | No | No | Yes | You write to each other | 15 |
+| **Unsupported** | – | – | Not known | On the map, with its page | 249 |
 
-- **On 79% of the land** at least one language with full support is spoken, on 11% none that is supported.
-- **The ways without a microphone are what the middle needs.** All 31 of "partial" have a voice and no ear. With the 66 of "text only" that makes 97
-  languages that can be played because one can type, build and pick.
-- **Of the 21 the app teaches 20 are "full".** Irish is "partial": it is heard too poorly.
-- **53 languages have full support and nothing written for them:** Bengali, Punjabi, Marathi, Telugu, Malay, Tamil, Urdu, Javanese, Gujarati and so on. That is
-  the queue.
+- **The ways without a microphone are what the middle needs.** 35 languages, "partial" and "text only", can be played because one can type, build and pick.
+- **Of the 40 the app teaches 39 are "full".** Irish is "partial": it is heard too poorly.
+- **31 languages have full support and nothing written for them.** Which of them come next is in [31](31-coverage-flat-map-and-data-page.md).
 
 ## How a level is worked out
 
 | Question | Who says so | It counts when |
 | --- | --- | --- |
-| Does it hear? | ElevenLabs for Scribe, OpenAI for Whisper, both with figures for each language | At most 25 of 100 words come out wrong |
+| Does it hear? | Somebody who has measured the service that is asked, or else its maker | At most 25 of 100 words come out wrong |
 | Does it speak? | ElevenLabs, for Eleven v4 and v3 | It is on the list |
-| Does it read and write? | Google, for its Gemini models. One of them plays the villagers | It is on the list, or it passes our own test |
+| Does it read and write? | Google, for its Gemini models. One of them plays the villagers | It is on the list, or the app teaches it (Cantonese) |
 
-**Reading and writing comes first.** A voice is no use where the AI does not know the language. That holds back 11 languages that have a voice, Tigrinya, Ewe,
-Wolof and Kashmiri among them.
+**Reading and writing comes first.** A voice is no use where nobody says that the AI knows the language. That holds back 26 languages that have a voice, Tatar, Tigrinya, Ewe
+and Wolof among them.
 
-**Why not everything on a list?** Because 20 languages are listed as heard although more than one word in four comes out wrong. If they counted, 14 would
-rise to "full" (Irish, Yoruba, Amharic, Zulu, Khmer …) and five to "partial". It is one number in a file. For another 17 no figure is published, and they
-do not count either.
+**Why not everything on a list?** Because 22 languages are listed as heard although more than one word in four comes out wrong (Irish, Yoruba, Amharic, Zulu, Khmer …). It is one
+number in a file. For another 17 no figure is published, and they do not count either.
 
-### Our own test
+### Who measured it
 
-Google lists 104 of the 354. For the others nobody says anything, so the model that plays the villagers was tried on sentences that people had translated.
+Decided on 2026-12-28: "you have to use other people's numbers, and those numbers have to be validated against native speakers … if they don't report any numbers,
+then we don't know." Nothing that we have measured ourselves counts or is shown. A figure by somebody else comes before the maker's own, and both name their source.
 
-- **Reading:** it puts them into English without seeing the English. A second model, Jev, compares the meaning.
-- **Writing:** it puts the English into the language. What it writes is compared, letter by letter, with what the human translator wrote (chrF, 0 to 100).
-- **To compare with:** 103 languages that Google does list got the same sentences.
-- **The line:** 70 of 100 sentences understood, and 35 for the writing. That is where the weakest listed languages are. Of the 103 only Yoruba and Krio were
-  understood worse, and only Krio, Meitei, Mandarin and Korean written worse, the last two by one point.
+| Who | What was said | Languages | Of 100 wrong, Scribe v2 and Whisper large-v3 |
+| --- | --- | --- | --- |
+| [Voice of India](https://arxiv.org/html/2604.19151v2), AI4Bharat and Josh Talks | Unscripted phone calls, transcripts checked by native speakers | 12 of India's | Scribe alone: Hindi 7.7, Bengali 10, Malayalam 23, Urdu 25.5 |
+| [Sada-ASR](https://arxiv.org/html/2611.19512), EchoNova | 120 hours of nine kinds of Arabic, written down by speakers | Arabic | 20.7 and 32.6; Lebanese alone 29.4 and 45.4 |
+| [Open ASR Leaderboard](https://arxiv.org/html/2510.06961v4), Hugging Face | Public test sets, mostly read aloud | English, French, German, Italian, Portuguese, Spanish | Spanish 2.3 and 3.7 |
+| [Iberian ASR benchmark](https://arxiv.org/html/2609.36920) | Public sets, read aloud and from broadcasts | Catalan, Galician, Turkish, Basque | Catalan 2.9 and 9.1, Turkish 11.9 and 20.3 |
+| [ElevenLabs](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | It does not say | 90 and more, in classes | "At most 5" and so on |
+| [OpenAI](https://github.com/openai/whisper#available-models-and-languages) | Read aloud (FLEURS, Common Voice) | 60 | In characters for Japanese, Korean, Thai, Mandarin and Cantonese |
 
-| | Languages |
-| --- | --- |
-| Passed | 65: Turkmen, Tatar, Faroese, Kinyarwanda, Luganda, Guaraní, Navajo, Tongan … |
-| Did not | 58: Oromo, Quechua, Akan, Wolof, Bambara, Kashmiri … |
-| No sentences to test with, or fewer than five | 126. All but one of Central America's own languages are here or in the row above |
-
-The sentences come from FLORES-200, from Google's SMOL and from Tatoeba, 3,865 in all, between 5 and 50 for each language. All of it cost 94 cents.
-
-**What the test does not show:** how well the AI hears a learner's mistakes, and what a speaker would say to its sentences. Nobody who speaks one of them has read
-any. The model may have met the sentences before, the listed languages just as well. Twenty-five were close to the line, and are marked in the data (`close`).
+- **The makers' figures can be far off.** OpenAI has 9.6 for Arabic, and the test by others 32.6. ElevenLabs has "at most 5" for Malayalam, and the phone calls 23.
+- **Which service is asked follows from the same figures** (`compared` in `native/src/configuration/speech.rs`). Two services are compared by a test that had both. Without
+  one it is the least that anybody has published for each. The other one is asked where it is wrong half as often, or ten words in a hundred less. So
+  Arabic, Hindi and Catalan went from Whisper to Scribe.
+- **A test of ours is out.** On 2026-12-25 the model that plays the villagers had put 5 to 50 sentences of a language into English and back, and 65 languages that Google does
+  not list "passed". It was too small to tell, and no speaker had looked at it. Whether the AI writes those languages is not known, and so they are "unsupported".
 
 ## What is in the app
 
 - **Every language of the app has a level,** worked out when the app starts and written down nowhere: `native/src/configuration/support.rs`, from
-  `content/speech/speech-routing.yaml` (the makers' lists and figures, and the day they were read) and `content/policies/language-support.yaml` (who
-  reads and writes what, and the three limits).
-- **"Languages" shows it** in a line for each language: "Full support · The app hears you well: about 3 of 100 words come out wrong. It reads aloud."
+  `content/speech/speech-routing.yaml` (the makers' lists, and who measured what) and `content/policies/language-support.yaml` (who
+  reads and writes what, and the limit for hearing).
+- **"Languages" shows it** in a line for each language: "Full support · Words understood 79% Sada-ASR · It reads aloud."
 - **It decides which ways to answer are open** ([14](14-answering-without-a-microphone.md)). Where nobody hears a language, saying is closed.
 - **Irish is open and not the default.** It is heard, but more than one word in four comes out wrong. So it is "partial", saying it stays possible, and whoever has not
   chosen begins by typing.
 - **The lists of voices are the official ones** (finding 1 below). Irish is read aloud by Eleven v4 Turbo now, which lists it, and no longer by v3.
 
-- **The page of a language shows only what the makers publish,** since 2026-12-27, with an **i** right beside each figure that leads to the maker's page. Where nobody publishes
-  anything it says "Not listed". Before that it showed the share of our own test wherever no maker lists a language, for up to 124 of them and out of 5 to 42 sentences: for Aymara 31 %
-  out of 8, with a link to our own repository. That is no source. The test still helps to decide what is open in the app, and nothing more.
+- **The page of a language shows only what others have published,** and whoever measured something stands beside the figure as a link: "Independent test" first, then "Maker's own
+  figure". A service that lists a language without a figure is "Not known", and what no service lists "Not listed". The figure is always about the service that the app asks for that
+  language. Until 2026-12-28 it was the best figure of either service, with the words "measured with native speakers", which ElevenLabs does not say.
 
 ## What this shows about the app today
 
 | | Finding | What to do |
 | --- | --- | --- |
 | 1 | **The list of voices was out of date.** The app knew 93 languages, ElevenLabs lists 129 | Done. 37 are new for v4, Irish among them |
-| 2 | **It may ask the wrong ear.** Whisper is asked first wherever it lists a language. For 9 of our 21 the makers' figures say that Scribe is better. The clearest is Malayalam: at most 5 of 100 wrong for Scribe, and no figure at all for Whisper | Done on 2026-12-27: the other ear is asked where it is wrong at most half as often. Scribe costs $0.22 an hour and Whisper $0.11. Not tried with a recording yet |
+| 2 | **It may ask the wrong ear.** Whisper is asked first wherever it lists a language. For 9 of our 21 the makers' figures say that Scribe is better. The clearest is Malayalam: at most 5 of 100 wrong for Scribe, and no figure at all for Whisper | Done on 2026-12-27: the other ear is asked where it is wrong at most half as often. Scribe costs $0.22 an hour and Whisper $0.11. Since 2026-12-28 by the tests of others as well |
 | 3 | **There is a newer ear,** Scribe v3: 27% fewer wrong words over 102 languages, and better in every one | Look up its price, and try it on the recorded talks |
 | 4 | **Six codes on the map belong to another language:** `yol`, `emb`, `yab`, `fur`, `dog`, `den` | Yolŋu `djr`, Emberá `emp`, Yanomami `guu`, Fur `fvr`, Dogon `dts`, Dene `chp` |
 | 5 | **Ten languages have a voice and are not on the map:** Asturian, Betawi, Bhili, Dogri, Jamaican Creole, Kamba, Luhya, Makasar, Sasak, Zaza | Add them |
@@ -150,8 +147,8 @@ works. The four levels stand below it, and pressing one leaves only its language
 
 | Piece | Where |
 | --- | --- |
-| The makers' lists and figures, and the day they were read | Built: `content/speech/speech-routing.yaml`, `published_errors` |
-| Who reads and writes what: listed, or tested with what result | Built: `content/policies/language-support.yaml` |
+| The makers' lists and figures, and the day they were read | Built: `content/speech/speech-routing.yaml`, `hearing_tests` |
+| Who reads and writes what | Built: `content/policies/language-support.yaml` |
 | Facts for the page | New: `content/world/language-facts.yaml`, made by a tool from the sources above, with their licenses beside it |
 | The level | Built: `native/src/configuration/support.rs`. Worked out when the files are read, never stored in a save, handed to the UI in the contracts (`Language.support`) |
 | Which ear is asked | `Catalog::resolve` in `native/src/configuration/speech.rs`: the best figure first, and the learner's own choice before that |
@@ -165,7 +162,7 @@ Nothing here is a rule for one language. Everything is a list, a figure or a num
 
 | Step | What | Done when |
 | --- | --- | --- |
-| **A** | **Built.** The lists, the figures, the level. No new screens | The levels are those of `languages.json` (compared: all 354 are the same), and no file has a level written in it |
+| **A** | **Built.** The lists, the figures, the level. No new screens | No file that somebody edits has a level written in it |
 | **B** | The better ear. First a few recordings in Malayalam, Hindi, Greek and Cantonese through both, then Scribe v3 on the recorded talks | Each of the 21 is heard by the one that does it best |
 | **C** | The browser in the app | The sketch and the app cannot be told apart, on a phone as well, and each of the 354 has its link |
 | **D** | What a level opens: who speaks what on the map, greetings. The closed ways are built | One village in a language with a voice and no ear. "Type", "build" and "pick" from note 14 are there for it |
@@ -183,6 +180,5 @@ Nothing here is a rule for one language. Everything is a list, a figure or a num
 ## Proposed, and easy to change
 
 1. **Hearing counts from 75 of 100 words right** (`hears_with_at_most_wrong` in `language-support.yaml`). With everything that is on a list, "full" has 93 languages instead of 73.
-2. **The line for reading and writing** is where Google's weakest are.
-3. **Unsupported languages cannot be chosen for learning.** They are for reading about.
-4. **Wikipedia is asked when a page is opened.**
+2. **Unsupported languages cannot be chosen for learning.** They are for reading about.
+3. **Wikipedia is asked when a page is opened.**

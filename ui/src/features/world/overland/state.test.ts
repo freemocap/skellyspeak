@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { worldCatalog } from '../../../../tests/fixtures/world'
 import { KM } from '../../../domain/world/land'
 import { projectOverlandWorld } from './project'
-import { OverlandWorld, citySize, wayTo, type OverlandPlace } from './state'
+import { OverlandWorld, acrossOf, citySize, wayTo, type OverlandPlace } from './state'
 
 const village = (id: string, lat: number, lon: number): OverlandPlace => ({ id, name: id, lat, lon, village: true, icon: null, known: '', who: '', gives: '', landing: false })
 
@@ -21,6 +21,17 @@ describe('overland state', () => {
     // For whoever wants to be left in peace, nothing ever fades.
     world.pace = 0
     expect(world.fresh(copan.ring)).toBe(1)
+  })
+
+  it('gives a place more light the more people live there, and every place some', () => {
+    const across = (people: number | null, landing = false) => acrossOf({ ...village('one', 0, 0), people: people ?? undefined, landing })
+    const lights = [null, 100, 1000, 5000, 11_000, 37_000].map(people => across(people))
+    expect(lights).toEqual([...lights].sort((a, b) => a - b))
+    expect([new Set(lights.slice(1)).size, lights[0]]).toEqual([5, 3])
+    // Four times the people make it about twice as wide, so that Tokyo is a disc and no spot.
+    expect(across(37_000)).toBeGreaterThanOrEqual(14)
+    // Where somebody can begin there is always one that they see.
+    expect(across(null, true)).toBeGreaterThan(across(100))
   })
 
   it('finds what is near across the line where the days change', () => {

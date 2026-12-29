@@ -10,15 +10,15 @@ const village = (id: string, globeLat: number, globeLon: number, languageId: str
 const open = ['english', 'spanish', 'russian']
 
 it('says why nobody talks in the language of the place, and stays away once it is closed', () => {
-  const view = render(<OwnLanguage village={village('nairobi', -1.29, 36.82, 'spanish')} language="Spanish" open={open} />)
-  expect(screen.getByRole('complementary', { name: 'The language of this place' })).toHaveTextContent('Kiswahili')
+  const view = render(<OwnLanguage village={village('tehran', 35.69, 51.39, 'spanish')} language="Spanish" open={open} />)
+  expect(screen.getByRole('complementary', { name: 'The language of this place' })).toHaveTextContent('فارسی')
   expect(screen.getByText('Not supported yet: they speak Spanish.')).toBeVisible()
   fireEvent.click(screen.getByRole('button', { name: 'How to add a language' }))
   expect(openExternalLink).toHaveBeenCalledWith(expect.stringContaining('content/languages'))
   fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   expect(view.container).toBeEmptyDOMElement()
   view.unmount()
-  expect(render(<OwnLanguage village={village('nairobi', -1.29, 36.82, 'spanish')} language="Spanish" open={open} />).container).toBeEmptyDOMElement()
+  expect(render(<OwnLanguage village={village('tehran', 35.69, 51.39, 'spanish')} language="Spanish" open={open} />).container).toBeEmptyDOMElement()
 })
 
 it('is not there where people talk in a language of their own', () => {

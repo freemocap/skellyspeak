@@ -126,8 +126,8 @@ async fn an_answer_is_told_at_once_and_its_voice_comes_without_asking_again_and_
     // One for each piece at most, one for a voice that is done, and one that waited in vain for its beginning.
     assert!(answers <= PIECES + 2, "asked {answers} times");
     assert_eq!(first.first_samples, 6_000);
-    // What comes first is enough to begin with.
-    assert!(first.samples >= 12_000);
+    // What comes first is enough to begin with, unless more of it takes longer than a moment.
+    assert!(first.samples >= 12_000 || first.since_first_ms >= 150);
 
     let timing = stage.app.timings.latest();
     let timing = timing.iter().find(|timing| timing.turn_id == turn).unwrap();

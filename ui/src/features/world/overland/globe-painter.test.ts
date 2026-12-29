@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { GH, GW, cellAt, type Globe } from '../../../domain/world/globe-grid'
+import { babel } from '../../../domain/world/tongues'
+import { babelInks, numbersOf } from './babel-inks'
 import { FINE, GlobeCells, INSIDE, LEAST, OFFSHORE, RELIEF } from './globe-cells'
 import { GlobePainter, angle } from './globe-painter'
 import { SCRIPTS, WEAVE, weave } from './globe-weave'
@@ -108,4 +110,14 @@ it('has brambles that are calm from far off: mostly dark land, with curls and le
   for (const tone of weave) much[tone] += 1 / WEAVE ** 2
   expect(much[0] + much[1]).toBeGreaterThan(0.85)
   for (const tone of much) expect(tone).toBeGreaterThan(0.0008)
+})
+
+it('gives a color to the languages that are wanted, and leaves the land of the others as it is', () => {
+  const one = painter(), all = babel().codes.length + 1, seen = (among: Uint8Array | null) => { one.shown = among; return pictureOf(one, seenFrom(30, 25, 300), 0, 0, true) }
+  one.babel = babelInks([])
+  const [every, none, arabic] = [seen(null), seen(new Uint8Array(all)), seen(numbersOf(new Set(['ar'])))]
+  const colored = (picture: Uint32Array) => picture.reduce((sum, tone, n) => sum + Number(tone !== none[n]), 0)
+  expect(colored(arabic)).toBeGreaterThan(500)
+  expect(colored(every)).toBeGreaterThan(colored(arabic))
+  expect(seen(numbersOf(new Set(['mi'])))).toEqual(none)
 })

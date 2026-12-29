@@ -1,4 +1,4 @@
-import { DEG, KINDS, KM, RAD } from '../../../domain/world/land'
+import { DEG, KINDS, KM, LINE, RAD } from '../../../domain/world/land'
 import { hash2, noise2 } from '../../../domain/world/noise'
 import { bytesIn, css, drawing, letGo, toCanvas } from '../art/canvas'
 import { groundShadow } from '../art/furniture'
@@ -13,8 +13,6 @@ import { GROUND, PH, PW, T, type Page } from './page'
  * pixel sparkles, trees, peaks, and sorted actors. */
 
 export { T }
-/** Offset of the glowing light line in tiles from the edge of free land. */
-export const LINE = -0.35
 
 const pales = new WeakMap<Sprite, Sprite>()
 const paleOf = (art: Sprite): Sprite => {

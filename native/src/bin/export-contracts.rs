@@ -59,6 +59,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         std::fs::write(catalog_path, catalog)?;
     }
+    let support_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../ui/src/generated/language-support.json");
+    let support = language_support()?;
+    if std::env::args().any(|arg| arg == "--check") {
+        if std::fs::read_to_string(support_path)? != support {
+            return Err("Generated language support is stale; run npm run contracts".into());
+        }
+    } else {
+        std::fs::write(support_path, support)?;
+    }
     let speech_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../server/app/inference/speech_catalog.py");
     // The service needs only credential/task availability, not language policy.
@@ -91,6 +101,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::fs::write(speech_path, speech)?;
     }
     Ok(())
+}
+
+/// How far each language of the map is supported, one to a line.
+fn language_support() -> Result<String, Box<dyn std::error::Error>> {
+    let registry = skellyspeak_core::configuration::Registry::bundled()?;
+    let codes: std::collections::BTreeSet<&str> = registry
+        .tongues()
+        .tongues
+        .iter()
+        .map(|one| one.code.as_str())
+        .collect();
+    let mut lines = vec![];
+    for code in codes {
+        let support = serde_json::to_string(&registry.support(code))?;
+        lines.push(format!("{}:{support}", serde_json::to_string(code)?));
+    }
+    Ok(format!("{{\n{}\n}}\n", lines.join(",\n")))
 }
 
 fn source_digest(source: &str) -> String {

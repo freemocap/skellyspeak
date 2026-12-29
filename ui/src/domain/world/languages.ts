@@ -1,4 +1,5 @@
-import { WIKIPEDIAS, type FIGURES_BY } from '../links'
+import type { LanguageSupport } from '../../generated/contracts'
+import { WIKIPEDIAS } from '../links'
 import type { UiLang } from '../localization'
 
 /** What the map says about the languages on it, and which of them the app teaches. */
@@ -10,8 +11,8 @@ export interface MapLanguage {
   own: string
   /** Its name in the languages of the interface, as far as there is one. */
   names: Record<string, string | undefined>
-  /** How far the services behind the app know it; see `native/src/configuration/support.rs`. */
-  level: 'full' | 'partial' | 'text' | 'unsupported'
+  /** How far the services behind the app know it, and who says so; worked out in `native/src/configuration/support.rs`. */
+  support: LanguageSupport
   speakers: number | null
   family: string[]
   /** Its closest relatives on the map, by their codes. */
@@ -21,11 +22,6 @@ export interface MapLanguage {
   remarkable: string[]
   /** The same shown in the language itself: what is said, that in Latin letters, and what it means. */
   examples: Record<string, [text: string, romanized: string | null, means: string | null][] | undefined>
-  /** What the makers of the services behind the app publish about it, and nothing else. Of 100 words so many come out
-   * wrong, or at `most` so many; which voices are listed for it; and whether the model that writes is. */
-  hears: { wrong: number; by: keyof typeof FIGURES_BY; most: boolean } | null
-  speaks: keyof typeof FIGURES_BY | null
-  writes: boolean
   wikipedia: Record<string, string | undefined> & { english: string }
 }
 
@@ -46,7 +42,10 @@ export const codeOf = (language: string): string | null => CODES.get(language) ?
 let read: Promise<ReadonlyMap<string, MapLanguage>> | null = null
 /** Reads all of them, once and only when somebody looks. */
 export function mapLanguages(): Promise<ReadonlyMap<string, MapLanguage>> {
-  read ??= import('./languages.json').then(({ default: all }) => new Map((all as unknown as MapLanguage[]).map(one => [one.code, one]))).catch((error: unknown) => { read = null; throw error })
+  read ??= Promise.all([import('./languages.json'), import('../../generated/language-support.json')]).then(([{ default: all }, { default: known }]) => {
+    const support = known as Record<string, unknown> as Record<string, LanguageSupport>
+    return new Map((all as unknown as Omit<MapLanguage, 'support'>[]).map(one => [one.code, { ...one, support: support[one.code] }]))
+  }).catch((error: unknown) => { read = null; throw error })
   return read
 }
 

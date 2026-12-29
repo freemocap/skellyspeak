@@ -22,7 +22,7 @@ vi.mock('../../platform/diagnostics/log', () => ({ logDiagnostic: vi.fn(), logIn
 vi.mock('../../platform/ipc/tauri', () => ({
   isTauri: true, getSettings: chrome.getSettings, saveSettings: chrome.saveSettings,
   languages: () => [{ code: 'spanish', base: 'spanish', name: 'Spanish', endonym: 'Español' }, { code: 'english', base: 'english', name: 'English', endonym: 'English' }],
-  languageFor: (code: string) => ({ ...(code === 'english' ? { code: 'english', name: 'English', endonym: 'English' } : { code: 'spanish', name: 'Spanish', endonym: 'Español' }), support: { level: 'full', hears: 'well', misheard: 3, speaks: true, writes: true } }),
+  languageFor: (code: string) => ({ ...(code === 'english' ? { code: 'english', name: 'English', endonym: 'English' } : { code: 'spanish', name: 'Spanish', endonym: 'Español' }), support: { level: 'full', hears: 'well', hearsWith: 'whisper-large-v3', heard: [], speaksWith: 'eleven_v4_turbo', writes: 'listed' } }),
 }))
 vi.mock('../../platform/audio/reward-sounds', () => ({ configureRewardSounds: vi.fn(), stopRewardSounds: vi.fn() }))
 vi.mock('../../platform/audio/useMicRecorder', () => ({ useMicRecorder: ({ onTranscribe }: { onTranscribe: (text: string, recordingId: string) => void }) => { microphone.transcribe = text => onTranscribe(text, microphone.lastTake?.recordingId ?? 'recording'); return { lastTake: microphone.lastTake, silentTake: null, recording: microphone.recording, transcribing: microphone.transcribing, waveSource: null, spectrum: microphone.spectrum, pendingRecordings: microphone.pendingRecordings, retry: microphone.retry, toggleMic: vi.fn(), cancel: vi.fn() } } }))

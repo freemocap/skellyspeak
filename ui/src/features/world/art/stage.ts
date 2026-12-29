@@ -83,8 +83,11 @@ const GARDEN_SIGNS: ReadonlySet<Placed['kind']> = new Set(['fence', 'post', 'tre
 /** Pictures repeat: a village has a handful of tree shapes, not one per tree. */
 const VARIETY = 9
 
+/** What stands at a point of the land around, wherever the village no longer has a say in that. */
+export type Outside = (x: number, y: number) => { trees: RegionLook['trees']; snowy: boolean } | null
+
 /** Stands everything up, one thing at a time, nearest the viewer last. */
-export function* dressingStage(map: TownMap, look: RegionLook, seed: number, snowy: boolean, wishes: Wishes = {}): Generator<void, StageItem[], void> {
+export function* dressingStage(map: TownMap, look: RegionLook, seed: number, snowy: boolean, wishes: Wishes = {}, outside?: Outside): Generator<void, StageItem[], void> {
   const cache = new Map<string, Prop>()
   const cached = (key: string, draw: () => Prop): Prop => {
     const known = cache.get(key)
@@ -93,8 +96,8 @@ export function* dressingStage(map: TownMap, look: RegionLook, seed: number, sno
     cache.set(key, made)
     return made
   }
-  const growing = (kind: PlantKind, variant: number, size: number) => cached(`${kind}-${variant % VARIETY}-${size}`, () => {
-    const art = plant(kind, seed + (variant % VARIETY) * 17, size, snowy)
+  const growing = (kind: PlantKind, variant: number, size: number, white = snowy) => cached(`${kind}-${variant % VARIETY}-${size}-${white}`, () => {
+    const art = plant(kind, seed + (variant % VARIETY) * 17, size, white)
     return { art, glow: null, anchor: { x: Math.floor(art.width / 2), y: art.height - 2 } }
   })
   const items: StageItem[] = []
@@ -109,17 +112,18 @@ export function* dressingStage(map: TownMap, look: RegionLook, seed: number, sno
   const roofing = RAMPS[look.roof_paint]
   for (const prop of map.props) {
     yield
+    const land = outside?.(prop.x, prop.y) ?? { trees: look.trees, snowy }, white = land.snowy
     switch (prop.kind) {
       case 'tree': {
-        const kind = look.trees[prop.variant % look.trees.length]
+        const kind = land.trees[prop.variant % land.trees.length]
         const size = [0.92, 1.04, LANDMARKS.tree][Math.floor(prop.variant / 7) % 3]
-        const art = growing(kind, prop.variant, size)
+        const art = growing(kind, prop.variant, size, white)
         add(prop, art, { sway: kind === 'cactus' ? 0 : 1, shade: Math.round(art.art.width * 0.62) })
         break
       }
       case 'fruit': add(prop, growing('citrus', prop.variant, LANDMARKS.fruit), { sway: 1, shade: 20 }); break
-      case 'bush': { const art = growing(look.shrubs[prop.variant % look.shrubs.length], prop.variant, 1); add(prop, art, { shade: Math.round(art.art.width * 0.7) }); break }
-      case 'flowers': if (!snowy) add(prop, growing('flowers', prop.variant, 1), { sway: 0.6 }); break
+      case 'bush': { const art = growing(look.shrubs[prop.variant % look.shrubs.length], prop.variant, 1, white); add(prop, art, { shade: Math.round(art.art.width * 0.7) }); break }
+      case 'flowers': if (!white) add(prop, growing('flowers', prop.variant, 1, false), { sway: 0.6 }); break
       case 'reeds': add(prop, growing('reeds', prop.variant, 1), { sway: 1 }); break
       case 'rock': add(prop, cached(`rock-${prop.variant % 7}`, () => furniture.rock(prop.variant % 7, RAMPS[look.cliff])), { shade: 14 }); break
       case 'lamp': add(prop, look.lamp === 'paper' ? cached('lantern', () => furniture.paperLantern(accent)) : cached('lamp', furniture.lamp), { shade: 8, light: 46, lightRise: look.lamp === 'paper' ? 26 : 34 }); break

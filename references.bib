@@ -3704,6 +3704,47 @@
   review-notes = {Figures read from the text of the chart in the repository.},
   claim = {Word or character error rates of large-v3 on FLEURS for 61 languages and on Common Voice 15 for 57. Performance varies widely by language, and many of the 100 languages with a token, Malayalam among them, are not in the chart. Consulted 2026-12-25.}
 }
+@misc{voice_of_india2026,
+  author = {{AI4Bharat} and {Josh Talks}},
+  title = {Voice of India: A Large-Scale Benchmark for Real-World Speech Recognition in India},
+  year = {2026},
+  url = {https://arxiv.org/html/2604.19151v2},
+  review = {full-text},
+  claim = {Unscripted telephone conversations in 15 Indian languages, 306,230 utterances and 536 hours; native speakers checked the transcripts. Of 100 words ElevenLabs Scribe v2 gets wrong: Hindi 7.7, Bengali 10, Marathi 12.9, Assamese and Punjabi 15.6, Kannada 19.2, Tamil 20.4, Odia 20.7, Gujarati 21.2, Malayalam and Telugu 23, Urdu 25.5. Whisper is not in it. The table calls Kannada ka. Consulted 2026-12-28.}
+}
+@misc{sada_asr2026,
+  author = {Khaled, Mahmoud and Abd-Elnaser, Mohammed and Mohsen, Mahmoud and Ahmed, Hazem and Hafez, Abdelrahman},
+  title = {Sada-ASR: A Production Multidialectal Arabic Speech Recognition System},
+  year = {2026},
+  url = {https://arxiv.org/html/2611.19512},
+  review = {full-text},
+  review-notes = {By EchoNova, who make a recognizer of their own that comes first in most of it. Only the two services that this app uses are taken from it. A sixth of the test set is public, with the transcripts and the scoring.},
+  claim = {Twelve systems on the same 120 hours of standard Arabic and eight dialects, written down by speakers from across the Arab world and reviewed. Mean of the nine: ElevenLabs Scribe v2 20.67 percent wrong, Whisper large-v3 32.56. Standard Arabic 7.80 and 14.66, Egyptian 15.19 and 28.11, Syrian 24.90 and 39.60, Lebanese 29.37 and 45.41. Consulted 2026-12-28.}
+}
+@misc{open_asr_leaderboard2026,
+  author = {{Hugging Face} and others},
+  title = {Open ASR Leaderboard: Towards Reproducible and Transparent Multilingual and Long-Form Speech Recognition Evaluation},
+  year = {2026},
+  url = {https://arxiv.org/html/2510.06961v4},
+  review = {full-text},
+  claim = {Word error rates on shared public test sets, read aloud for the five languages besides English. ElevenLabs Scribe v2 and Whisper large-v3: German 2.27 and 4.26, French 3.28 and 6.36, Italian 2.58 and 4.69, Spanish 2.33 and 3.65, Portuguese 2.83 and 4.96, English 5.83 and 7.44. Consulted 2026-12-28.}
+}
+@misc{iberian_asr_benchmark2026,
+  title = {Benchmarking Automatic Speech Recognition Tools for Iberian Languages},
+  year = {2026},
+  url = {https://arxiv.org/html/2609.36920},
+  review = {full-text},
+  review-notes = {Figures read from the heat map in Figure 3a.},
+  claim = {Seven public data sets, read aloud or cut from broadcasts and written down by hand. ElevenLabs Scribe v2 and Whisper large-v3: Catalan 2.9 and 9.1, Galician 4.2 and 23.8, Turkish 11.9 and 20.3; Basque 7.4 and 51.9. Consulted 2026-12-28.}
+}
+
+% ---------------------------------------------------------------- The world on a flat sheet, 2026-12-28
+@misc{proj_eqearth2026,
+  author = {{PROJ contributors}}, title = {Equal Earth}, year = {2026},
+  url = {https://proj.org/en/stable/operations/projections/eqearth.html},
+  review = {reviewed}, claim = {A projection of the whole world that looks like Robinson's and keeps the relative size of areas, by Šavrič, Patterson and Jenny (The Equal Earth map projection, 2018, doi 10.1080/13658816.2018.1504949, not read here). On a globe with a radius of 1, 122 degrees east and 47 north lie at 1.55 and 0.89.}, used-by = {ui/src/domain/world/flat.ts}
+}
+
 @misc{google_gemini_languages20261225,
   author = {{Google}},
   title = {Supported languages of the general-use Gemini models},

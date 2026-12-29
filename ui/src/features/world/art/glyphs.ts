@@ -18,6 +18,8 @@ const KEY: Record<string, Color> = {
 
 const DRAWINGS = {
   map: ['..BBBBB..', '.BBggBBB.', 'BggggBBgB', 'BgggBBggg', 'BBggBBBgG', 'BBBgBBBBB', 'BBggGBBGB', '.BBgGBBB.', '..bbbbb..'],
+  // The same world on a sheet that has been folded twice.
+  sheet: ['mm.....mm', 'mmmnnnmmm', 'mggngnmBB', 'mggnggmBm', 'mmgngnmmm', 'BmmnnnggB', 'BBmnBnmgm', 'mmmnBnmmm', '...nnn...'],
   bag: ['...www...', '..w...w..', '.lllllll.', 'lwwwwwwwl', 'lwllllwwW', 'wwwyywwwW', 'wwwoowwwW', 'wwwwwwwWW', '.WWWWWWW.'],
   sun: ['....y....', '.y..y..y.', '..yYYYy..', '..YyyYY..', 'yyYyYYYyy', '..YYYYo..', '..yYYoy..', '.y..y..y.', '....y....'],
   moon: ['..mmmm...', '.mmMn....', 'mmMn.....', 'mMMn.....', 'mMMMn...m', 'mmMMMnnMm', '.mmMMMMm.', '..nnnnn..'],
@@ -48,6 +50,8 @@ const DRAWINGS = {
   silent: ['....m....', '...mm....', 'mmmmm.r.r', 'mmmmm..r.', 'mmmmm.r.r', 'nnnnn....', '...nn....', '....n....'],
   // Sheets of a map, one over the other.
   layers: ['....m....', '..mmmmm..', 'mmmmmmmmm', '..mmmmm..', 'g...m...g', '.ggg.ggg.', 'b..ggg..b', '.BBb.bBB.', '...BBB...'],
+  // For the journal of a journey.
+  compass: ['..wwwww..', '.wmmRmmw.', 'wmmmRmmmw', 'wmmrRmmmw', 'wmmrkbmmw', 'wmmmBbmmw', 'wmmmBmmmw', '.wmmBmmw.', '..wwwww..'],
   list: ['yy.mmmmmm', 'oo.nnnnnn', '.........', 'yy.mmmmmm', 'oo.nnnnnn', '.........', 'yy.mmmmmm', 'oo.nnnnnn'],
   // Two who talk at once.
   tongues: ['yyyyyyy..', 'yYYYYYo..', 'yYYYYYo..', 'yYYYYYoqq', 'ooYooooRr', '.yo..qRRr', '.o...qRRr', '.....rrRr', '.......R.'],

@@ -3,8 +3,9 @@ import { DEG, KINDS, KM, RAD, ragAt, turned, type At, type Kind } from '../../..
 import { isRiver, landIn, shoreIn, sizeOfRiver, type Outline } from '../../../domain/world/outlines'
 import { hash2, noise2 } from '../../../domain/world/noise'
 import { findRoute } from '../../../domain/world/route'
-import { RAMPS, mix, type Color, type Ramp } from '../art/palette'
+import { RAMPS, mix, type Color } from '../art/palette'
 import { dusk, litter } from '../art/thorns'
+import { TURF, blend } from '../art/turf'
 
 /** One page of the overland map: 168 by 128 tiles of 16 pixels (15 km each), so a pixel is a kilometer. Coasts, lakes and
  * rivers run where they really do. Pages overlap along each latitude band, and any point looks identical on both. */
@@ -127,21 +128,6 @@ export function isWater({ tones, live, pale }: Page, x: number, y: number): bool
   return live[tone] === pale[tone]
 }
 
-export const blend = (a: Ramp, b: Ramp, t: number): Ramp => a.map((tone, i) => mix(tone, b[i], t)) as unknown as Ramp
-
-export const TURF: Record<Kind, Ramp> = {
-  ice: RAMPS.snow,
-  tundra: blend(RAMPS.alpine, RAMPS.limestone, 0.4),
-  taiga: blend(RAMPS.alpine, RAMPS.pine, 0.35),
-  temperate: RAMPS.meadow,
-  steppe: blend(RAMPS.dry, RAMPS.meadow, 0.35),
-  desert: RAMPS.sand,
-  savanna: blend(RAMPS.dry, RAMPS.meadow, 0.16),
-  jungle: blend(RAMPS.meadow, RAMPS.lush, 0.45),
-  rock: blend(RAMPS.alpine, RAMPS.stone, 0.5),
-  snowcap: RAMPS.snow,
-}
-
 export const LAWN = KINDS.map(k => {
   const r = TURF[k]
   return {
@@ -189,7 +175,7 @@ function shoreOf(at: PageAt, outlines: readonly Outline[], places: readonly { x:
 export const turnedWest = (cell: number, across: number): number => { const west = cell * across; return west - 360 * Math.round(west / 360) }
 
 /** What grows at a point: what the globe has there, or next to it where it is only water in its larger cells. */
-function growsAt(globe: Pick<Globe, 'ground'>, lat: number, lon: number): number {
+export function growsAt(globe: Pick<Globe, 'ground'>, lat: number, lon: number): number {
   const cell = cellAt(lat, lon)
   if (globe.ground[cell]) return globe.ground[cell] - 1
   const [row, column] = [Math.floor(cell / GW), cell % GW]

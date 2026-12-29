@@ -1,13 +1,12 @@
-//! How far a language is supported. The makers of the services say which languages they hear, speak, read and write; a test says it
-//! of the languages that nobody lists for writing. The level follows from that every time it is asked for. No file and no save has a
-//! level in it, so a language moves up as soon as the lists do.
+//! How far a language is supported. The makers of the services say which languages they hear, speak, read and write, and others have
+//! measured how well they are heard. The level follows from that every time it is asked for: no file and no save has a level in it,
+//! so a language moves up as soon as the lists do. Nothing here comes from a test of ours, and what nobody has published is not known.
 use super::{
     Registry, Result, error,
-    speech::{Task, primary},
+    speech::{Preferences, Task, primary},
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
 use ts_rs::TS;
 
 pub const PATH: &str = "policies/language-support.yaml";
@@ -19,26 +18,6 @@ pub struct Listed {
     pub languages: Vec<String>,
 }
 
-/// How the model did in one language.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct TestResult {
-    /// Of 100 sentences, how many it got right.
-    pub understood: u8,
-    /// How close its own sentences are to a human's, from 0 to 100.
-    pub written: u8,
-    pub sentences: u16,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Tested {
-    pub model: String,
-    pub understood_at_least: u8,
-    pub written_at_least: u8,
-    pub results: BTreeMap<String, TestResult>,
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SupportPolicy {
@@ -47,7 +26,6 @@ pub struct SupportPolicy {
     pub read_on: String,
     pub hears_with_at_most_wrong: f64,
     pub listed: Listed,
-    pub tested: Tested,
 }
 
 impl SupportPolicy {
@@ -65,31 +43,6 @@ impl SupportPolicy {
         let code = |code: &String| primary(code) == Some(code.as_str());
         if self.listed.languages.is_empty() || !self.listed.languages.iter().all(code) {
             return fail("listed.languages", "Expected language codes.");
-        }
-        let tested = &self.tested;
-        if tested.model.trim().is_empty() || !tested.results.keys().all(code) {
-            return fail("tested.results", "Expected language codes and the model.");
-        }
-        let share = |value: u8| value <= 100;
-        if !share(tested.understood_at_least)
-            || !share(tested.written_at_least)
-            || tested.results.values().any(|result| {
-                !share(result.understood) || !share(result.written) || result.sentences == 0
-            })
-        {
-            return fail("tested", "Expected 0 to 100, and at least one sentence.");
-        }
-        // Whoever lists a language answers for it. A result beside that would only raise the question which counts.
-        if let Some(twice) = self
-            .listed
-            .languages
-            .iter()
-            .find(|listed| tested.results.contains_key(*listed))
-        {
-            return fail(
-                &format!("tested.results.{twice}"),
-                "This language is listed already.",
-            );
         }
         Ok(())
     }
@@ -110,62 +63,120 @@ pub enum Hearing {
     Well,
     /// Too many words come out wrong to talk by.
     Poorly,
-    /// Somebody lists the language and does not say how well it works.
+    /// Somebody lists the language, and nobody has published how well it works.
     Unrated,
     No,
 }
 
-/// What works in a language, and what follows from it.
+/// Who says that the AI reads and writes a language.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum Writing {
+    /// Whoever makes the model that plays the villagers.
+    Listed,
+    /// Nobody but us: the app teaches it.
+    Taught,
+    Unknown,
+}
+
+/// A published figure for how a language is heard.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct HeardFigure {
+    /// Whoever measured it, by the name that the interface has a page for.
+    pub by: String,
+    /// How many of 100 words came out wrong.
+    pub wrong: f64,
+    /// Measured by somebody else than whoever makes the service.
+    pub independent: bool,
+    /// The upper end of a class.
+    pub at_most: bool,
+    /// Characters were counted, not words.
+    pub characters: bool,
+}
+
+/// What works in a language, who says so, and what follows from it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct LanguageSupport {
     pub level: SupportLevel,
     pub hears: Hearing,
-    /// How many of 100 words come out wrong with the speech recognition that does best, by its maker's figures.
-    pub misheard: Option<f64>,
-    pub speaks: bool,
-    pub writes: bool,
+    /// The model that is asked to hear it.
+    pub hears_with: Option<String>,
+    /// How well that one does: somebody else's figure, then its maker's, as far as there are any. The first one counts.
+    pub heard: Vec<HeardFigure>,
+    /// The model that speaks it.
+    pub speaks_with: Option<String>,
+    pub writes: Writing,
 }
 
 impl Registry {
     /// How far the language of this tag is supported.
     pub fn support(&self, tag: &str) -> LanguageSupport {
-        let Some(code) = primary(tag) else {
-            return LanguageSupport {
-                level: SupportLevel::Unsupported,
-                hears: Hearing::No,
-                misheard: None,
-                speaks: false,
-                writes: false,
-            };
+        let code = primary(tag);
+        let hears_with = self.asked(Task::Transcription, tag);
+        let speaks_with = self.asked(Task::Speech, tag);
+        let heard = match (&hears_with, code) {
+            (Some(model), Some(code)) => self.heard(model, code),
+            _ => vec![],
         };
-        let policy = &self.language_support;
-        let (hears, misheard) = match self.speech.published_error(code) {
-            _ if !self.speech.lists(Task::Transcription, code) => (Hearing::No, None),
-            Some(wrong) if wrong <= policy.hears_with_at_most_wrong => (Hearing::Well, Some(wrong)),
-            Some(wrong) => (Hearing::Poorly, Some(wrong)),
-            None => (Hearing::Unrated, None),
+        let hears = match (&hears_with, heard.first()) {
+            (None, _) => Hearing::No,
+            (_, None) => Hearing::Unrated,
+            (_, Some(figure)) if figure.wrong <= self.language_support.hears_with_at_most_wrong => {
+                Hearing::Well
+            }
+            _ => Hearing::Poorly,
         };
-        let speaks = self.speech.lists(Task::Speech, code);
-        let writes = self.writes(code);
+        let writes = code.map_or(Writing::Unknown, |code| self.writes(code));
         LanguageSupport {
-            level: match (writes, hears == Hearing::Well, speaks) {
-                (false, ..) => SupportLevel::Unsupported,
-                (true, true, true) => SupportLevel::Full,
-                (true, false, false) => SupportLevel::Text,
+            level: match (writes, hears == Hearing::Well, speaks_with.is_some()) {
+                (Writing::Unknown, ..) => SupportLevel::Unsupported,
+                (_, true, true) => SupportLevel::Full,
+                (_, false, false) => SupportLevel::Text,
                 _ => SupportLevel::Partial,
             },
             hears,
-            misheard,
-            speaks,
+            hears_with,
+            heard,
+            speaks_with,
             writes,
         }
     }
 
-    fn writes(&self, code: &str) -> bool {
-        let policy = &self.language_support;
-        let listed = policy.listed.languages.iter().any(|listed| listed == code);
-        // What the app teaches has been written and gone over by people.
+    /// The model that this is asked of while every service is there and nobody has chosen another one.
+    fn asked(&self, task: Task, tag: &str) -> Option<String> {
+        let first = match task {
+            Task::Transcription => &self.speech.defaults.transcription,
+            Task::Speech => &self.speech.defaults.speech,
+        };
+        let default = first.as_ref()?.first()?;
+        let none = Preferences::default();
+        let asked = self.speech.resolve(task, tag, &none, default, None).ok()?;
+        Some(asked.model)
+    }
+
+    /// The first figure by somebody else, and the first by the maker.
+    fn heard(&self, model: &str, code: &str) -> Vec<HeardFigure> {
+        let first = |independent: bool| {
+            let mut all = self.speech.heard_by(model, code);
+            all.find(|(test, _)| test.independent == independent)
+        };
+        [first(true), first(false)]
+            .into_iter()
+            .flatten()
+            .map(|(test, wrong)| HeardFigure {
+                by: test.by.clone(),
+                wrong,
+                independent: test.independent,
+                at_most: test.at_most,
+                characters: test.characters.iter().any(|counted| counted == code),
+            })
+            .collect()
+    }
+
+    fn writes(&self, code: &str) -> Writing {
+        let listed = &self.language_support.listed.languages;
         let taught = || {
             self.languages.iter().any(|language| {
                 language
@@ -175,13 +186,13 @@ impl Registry {
                     == Some(code)
             })
         };
-        let passed = || {
-            policy.tested.results.get(code).is_some_and(|result| {
-                result.understood >= policy.tested.understood_at_least
-                    && result.written >= policy.tested.written_at_least
-            })
-        };
-        listed || taught() || passed()
+        if listed.iter().any(|listed| listed == code) {
+            Writing::Listed
+        } else if taught() {
+            Writing::Taught
+        } else {
+            Writing::Unknown
+        }
     }
 }
 
@@ -201,6 +212,12 @@ mod tests {
         registry().support(tag).level
     }
 
+    /// Who measured it, and how many of 100 words came out wrong.
+    fn figures(tag: &str) -> Vec<(String, f64)> {
+        let heard = registry().support(tag).heard;
+        heard.into_iter().map(|one| (one.by, one.wrong)).collect()
+    }
+
     #[test]
     fn a_level_follows_from_what_is_heard_spoken_and_written() {
         for (tag, expected) in [
@@ -210,16 +227,13 @@ mod tests {
             // A voice, and more than one word in four is misheard.
             ("ga-IE", SupportLevel::Partial),
             ("yo", SupportLevel::Partial),
-            // A voice, and nobody says how well it is heard.
-            ("tt", SupportLevel::Partial),
-            // Nobody hears or speaks it, and the AI has shown that it writes it.
-            ("nv", SupportLevel::Text),
             // Only listed for writing.
             ("haw", SupportLevel::Text),
-            // It has a voice, but the AI does not write it well enough.
+            // It is heard and has a voice, and nobody says that the AI writes it.
+            ("tt", SupportLevel::Unsupported),
             ("ee", SupportLevel::Unsupported),
-            ("quc", SupportLevel::Unsupported),
             // Nothing is known about it.
+            ("nv", SupportLevel::Unsupported),
             ("cab", SupportLevel::Unsupported),
             ("not a tag", SupportLevel::Unsupported),
         ] {
@@ -228,20 +242,66 @@ mod tests {
     }
 
     #[test]
+    fn what_somebody_else_measured_comes_before_what_the_maker_says() {
+        let named = |all: &[(&str, f64)]| -> Vec<(String, f64)> {
+            all.iter().map(|&(by, wrong)| (by.into(), wrong)).collect()
+        };
+        for (tag, expected) in [
+            ("ml", vec![("Voice of India", 23.0), ("ElevenLabs", 5.0)]),
+            ("ar-LB", vec![("Sada-ASR", 20.7), ("ElevenLabs", 20.0)]),
+            ("es", vec![("Open ASR Leaderboard", 3.7), ("OpenAI", 2.8)]),
+            // Nobody else has published one for these.
+            ("et", vec![("ElevenLabs", 5.0)]),
+            ("pl", vec![("OpenAI", 4.6)]),
+            // It is listed, and there is no figure at all.
+            ("tt", vec![]),
+        ] {
+            assert_eq!(figures(tag), named(&expected), "{tag}");
+        }
+        assert_eq!(registry().support("ml").hears, Hearing::Well);
+    }
+
+    #[test]
+    fn a_figure_is_about_the_model_that_is_asked() {
+        let registry = registry();
+        for language in registry.tongues().tongues.iter().map(|one| &one.code) {
+            let support = registry.support(language);
+            let Some(model) = &support.hears_with else {
+                assert!(support.heard.is_empty(), "{language}");
+                continue;
+            };
+            for figure in &support.heard {
+                let tests = &registry.speech.hearing_tests;
+                let test = tests.iter().find(|test| test.by == figure.by).unwrap();
+                assert_eq!(
+                    test.figure(model, language),
+                    Some(figure.wrong),
+                    "{language}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn whatever_is_missing_is_named() {
         let registry = registry();
         let irish = registry.support("ga");
         assert_eq!(irish.hears, Hearing::Poorly);
-        assert!(irish.misheard.unwrap() > 25.0 && irish.speaks && irish.writes);
-        let tatar = registry.support("tt");
-        assert_eq!((tatar.hears, tatar.misheard), (Hearing::Unrated, None));
+        assert!(irish.speaks_with.is_some() && irish.writes == Writing::Listed);
+        assert_eq!(registry.support("tt").hears, Hearing::Unrated);
         let navajo = registry.support("nv");
-        assert_eq!((navajo.hears, navajo.speaks), (Hearing::No, false));
+        assert_eq!((navajo.hears, navajo.hears_with), (Hearing::No, None));
+        assert_eq!(
+            (navajo.speaks_with, navajo.writes),
+            (None, Writing::Unknown)
+        );
         let ewe = registry.support("ee");
-        assert!(ewe.speaks && !ewe.writes);
-        // The better of the two that hear it counts, whichever is asked first.
-        assert_eq!(registry.support("ml").misheard, Some(5.0));
-        assert_eq!(registry.support("es").misheard, Some(2.8));
+        assert!(ewe.speaks_with.is_some() && ewe.writes == Writing::Unknown);
+        // Google does not list it, and the app teaches it all the same.
+        assert_eq!(registry.support("yue").writes, Writing::Taught);
+        // Characters are counted where nobody puts spaces between words.
+        let counted = |tag: &str| registry.support(tag).heard[0].characters;
+        assert!(counted("ja") && !counted("es"));
     }
 
     #[test]
@@ -249,7 +309,10 @@ mod tests {
         let registry = registry();
         for (short, long) in [("ga", "gle"), ("tt", "tat"), ("mt", "mlt"), ("am", "amh")] {
             let (short, long) = (registry.support(short), registry.support(long));
-            assert_eq!((short.hears, short.speaks), (long.hears, long.speaks));
+            assert_eq!(
+                (short.hears, short.speaks_with),
+                (long.hears, long.speaks_with)
+            );
         }
     }
 
@@ -258,8 +321,8 @@ mod tests {
         let mut registry = Registry::bundled().unwrap();
         registry.language_support.hears_with_at_most_wrong = 50.0;
         assert_eq!(registry.support("ga").level, SupportLevel::Full);
-        registry.language_support.tested.written_at_least = 33;
-        assert_eq!(registry.support("quc").level, SupportLevel::Text);
+        registry.language_support.listed.languages.push("nv".into());
+        assert_eq!(registry.support("nv").level, SupportLevel::Text);
     }
 
     #[test]
@@ -278,11 +341,14 @@ mod tests {
     }
 
     #[test]
-    fn a_language_is_not_listed_and_tested_at_once() {
-        let mut policy = registry().language_support.clone();
-        policy.validate().unwrap();
-        let result = *policy.tested.results.values().next().unwrap();
-        policy.tested.results.insert("es".into(), result);
-        assert!(policy.validate().is_err());
+    fn whoever_measured_something_is_a_source_and_never_us() {
+        let speech = &registry().speech;
+        for test in &speech.hearing_tests {
+            assert!(speech.sources.contains(&test.source), "{}", test.by);
+            assert!(!test.by.to_lowercase().contains("skelly"), "{}", test.by);
+        }
+        let mut unnamed = speech.clone();
+        unnamed.hearing_tests[0].source = "our_own_test".into();
+        assert!(unnamed.validate().is_err());
     }
 }

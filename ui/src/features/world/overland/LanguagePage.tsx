@@ -1,15 +1,17 @@
-import { InfoTip } from '../../../components/controls/InfoTip'
+import { MeasuredBy } from '../../../components/controls/MeasuredBy'
 import { SourceLink } from '../../../components/controls/SourceLink'
 import { useI18n } from '../../../components/localization/i18n'
-import { FIGURES_BY } from '../../../domain/links'
+import { heardShare } from '../../../domain/language/language-support'
+import { SERVICES } from '../../../domain/links'
 import { articleOn, nameIn, taughtBy, type MapLanguage } from '../../../domain/world/languages'
+import type { LanguageSupport } from '../../../generated/contracts'
 import { openExternalLink } from '../../../platform/ipc/external-link'
 import { Glyph } from '../PixelArt'
 import type { Standing } from './Atlas'
 import { Differences } from './Differences'
 
 /** One language of the map. First of all it says whether the app supports it: what we have built for it, and then
- * how well the services behind the app know it, in the figures of those who make them. */
+ * how well the services behind the app know it, in the figures of those who measured it. */
 export function LanguagePage({ one, standing, instead, from, kin, cities, onCity, onLook, onChat }: {
   one: MapLanguage
   standing: Standing
@@ -33,7 +35,7 @@ export function LanguagePage({ one, standing, instead, from, kin, cities, onCity
       {standing === 'chat' && <button type="button" className="world-button" onClick={onChat}>{tr('Chat in this language')}</button>}
     </section>
 
-    <Ability one={one} />
+    <Ability support={one.support} />
 
     {cities.length > 0 && <section><h3>{tr('Towns')}</h3><ul className="atlas-cities">{cities.map(({ id, name }) => <li key={id}><button type="button" className="world-button" onClick={() => onCity(id)}>{name}</button></li>)}</ul></section>}
     <Differences one={one} from={from} />
@@ -50,38 +52,30 @@ export function LanguagePage({ one, standing, instead, from, kin, cities, onCity
 
 const SQUARES = 10
 
-type Maker = keyof typeof FIGURES_BY
-
-/** Who says so, right beside it: what was measured or listed, and the page of whoever published it. */
-function Cited({ name, by, children }: { name: string; by: readonly Maker[]; children: string }) {
+/** Hearing, speaking and writing: what others have published about the services that the app asks, each with the page it
+ * is from. What somebody else has measured comes before what the maker says. */
+function Ability({ support: { hears, heard, speaksWith, writes } }: { support: LanguageSupport }) {
   const tr = useI18n()
-  return <InfoTip label={tr('Source: {name}', { name })}><span className="layers-about">
-    <span>{children}</span>
-    <span>{by.map(maker => <button key={maker} type="button" className="md-term" onClick={() => void openExternalLink(FIGURES_BY[maker])}>{maker}</button>)}</span>
-  </span></InfoTip>
-}
-
-/** Hearing, speaking and writing. Only what the makers of the services have published stands here, each time with the
- * page it is from. What we have tried out ourselves is no source. */
-function Ability({ one: { hears, speaks, writes } }: { one: MapLanguage }) {
-  const tr = useI18n()
-  const right = hears ? 100 - hears.wrong : 0
-  const share = tr.number(right / 100, { style: 'percent', maximumFractionDigits: 0 })
-  const [hearing, speaking, writing] = [tr('Understands speech'), tr('Speaks'), tr('Reads and writes')]
+  const [first] = heard
+  const listed = (yes: boolean) => <b className="atlas-figure">{yes ? tr('Yes') : tr('Not listed')}</b>
+  const shown = first ? heardShare(tr, first) : { counted: tr('Understands speech'), share: hears === 'no' ? tr('Not listed') : tr('Not known') }
   return <section className="atlas-ability"><h3>{tr('AI support')}</h3>
     <ul>
-      <li data-can={hears && hears.wrong <= 25 ? 'well' : hears ? 'poorly' : 'no'}>
-        <strong>{hearing}</strong><span className="atlas-figure"><b>{hears ? hears.most ? tr('{share} or more', { share }) : share : tr('Not listed')}</b>
-          <Cited name={hearing} by={hears ? [hears.by] : ['OpenAI Whisper large v3', 'ElevenLabs Scribe v2']}>{hears ? tr('Words understood, measured with native speakers. Learners get lower scores.') : tr('No published figure for this language')}</Cited></span>
-        {hears && <Meter of={right} />}
+      <li data-can={first ? hears : 'no'}>
+        <span className="atlas-by"><strong>{shown.counted}</strong>{!first && <By models={['whisper-large-v3', 'scribe_v2']} />}</span><b className="atlas-figure">{shown.share}</b>
+        {first && <Meter of={100 - first.wrong} />}
+        {heard.map(figure => <p key={figure.by} className="atlas-by">
+          <span>{figure.independent ? tr('Independent test') : tr('Maker’s own figure')}</span><MeasuredBy name={figure.by} />{figure !== first && <span>{heardShare(tr, figure).share}</span>}
+        </p>)}
       </li>
-      <li data-can={speaks ? 'well' : 'no'}><strong>{speaking}</strong><span className="atlas-figure"><b>{speaks ? tr('Yes') : tr('Not listed')}</b>
-        <Cited name={speaking} by={speaks ? [speaks] : ['ElevenLabs v4', 'ElevenLabs v3']}>{tr('Languages of these voices')}</Cited></span></li>
-      <li data-can={writes ? 'well' : 'no'}><strong>{writing}</strong><span className="atlas-figure"><b>{writes ? tr('Yes') : tr('Not listed')}</b>
-        <Cited name={writing} by={['Google Gemini']}>{tr('Languages of the model that writes what villagers say')}</Cited></span></li>
+      <li data-can={speaksWith ? 'well' : 'no'}><span className="atlas-by"><strong>{tr('Speaks')}</strong><By models={speaksWith ? [speaksWith] : ['eleven_v4_turbo', 'eleven_v3']} /></span>{listed(speaksWith !== null)}</li>
+      <li data-can={writes === 'listed' ? 'well' : 'no'}><span className="atlas-by"><strong>{tr('Reads and writes')}</strong><By models={['gemini']} /></span>{listed(writes === 'listed')}</li>
     </ul>
   </section>
 }
+
+/** The makers' own lists. */
+const By = ({ models }: { models: readonly string[] }) => models.map(model => <MeasuredBy key={model} {...SERVICES[model]} />)
 
 /** A figure out of a hundred, in ten squares. */
 const Meter = ({ of }: { of: number }) => <span className="atlas-meter" aria-hidden="true">{Array.from({ length: SQUARES }, (_, nth) => <i key={nth} data-on={of >= (nth + 0.5) * (100 / SQUARES) ? '' : undefined} />)}</span>

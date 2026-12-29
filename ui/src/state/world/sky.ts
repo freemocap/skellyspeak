@@ -4,10 +4,10 @@ import { nativeError } from '../../platform/ipc/workspace'
 import { dayOf, loadClouds, type CloudCover } from '../../platform/world/clouds'
 import { loadThunder, type Thunder } from '../../platform/world/weather'
 
-/** What can be seen on the globe and in the sky around it, each with a switch of its own. At first it is how the
- * learner has made it, under the real sky, and nothing is written on it. */
+/** What can be seen on the globe and in the sky around it, each with a switch of its own that says nothing about any other.
+ * At first it is how the learner has made it, with their languages in color, under the real sky, and nothing is written on it. */
 export const FIRST_LAYERS = {
-  languages: false, brambles: true, network: true, names: false, clouds: true, lightning: true,
+  languages: true, brambles: true, network: true, names: false, clouds: true, lightning: true,
   stars: true, planets: true, constellations: false, skyNames: false,
 }
 export type Layer = keyof typeof FIRST_LAYERS
@@ -18,16 +18,25 @@ interface Seen { clouds: CloudCover; lightning: readonly Thunder[] }
 /** What has come, and what for: a day, or a while that it is good for. */
 type Brought = { readonly [What in Weather]: { of: string; seen: Seen[What] } | null }
 
-const KEPT = 'skellyspeak:layers'
+/** Which languages have a color: the learner's own, those that can be learned, or every one there is. */
+export const AMONG = ['mine', 'supported', 'all'] as const
+export type Among = typeof AMONG[number]
+
+const KEPT = 'skellyspeak:layers', KEPT_AMONG = 'skellyspeak:among'
 const MINUTE = 60_000
 /** Lightning is gathered for a quarter of an hour. */
 const FRESH_MS = 10 * MINUTE
 
-function kept(): Layers {
+/** How the switches were left. */
+function kept(): { layers: Layers; among: Among } {
   try {
     const before = JSON.parse(localStorage.getItem(KEPT) ?? '{}') as Record<string, unknown>
-    return Object.fromEntries(Object.entries(FIRST_LAYERS).map(([layer, on]) => [layer, typeof before[layer] === 'boolean' ? before[layer] : on])) as Layers
-  } catch { return FIRST_LAYERS }
+    const layers = Object.fromEntries(Object.entries(FIRST_LAYERS).map(([layer, on]) => [layer, typeof before[layer] === 'boolean' ? before[layer] : on])) as Layers
+    const among = AMONG.find(one => one === localStorage.getItem(KEPT_AMONG))
+    // Up to 5.6.0 there was nothing to choose among. The learner's own languages had their colors with the switch off as well,
+    // and on it was for all there are. Brambles were off on the globe alone, and not where somebody walks about.
+    return among ? { layers, among } : { layers: { ...layers, languages: true, brambles: true }, among: before.languages === true ? 'all' : 'mine' }
+  } catch { return { layers: FIRST_LAYERS, among: 'mine' } }
 }
 
 /** For what each of them is asked at a moment. Null is what nobody can know: where lightning struck another time than
@@ -48,7 +57,9 @@ interface SkyState {
   weather: Brought
   /** Why something is not there. */
   trouble: Readonly<Partial<Record<Weather, string>>>
+  among: Among
   show: (layer: Layer, on: boolean) => void
+  choose: (among: Among) => void
   /** Turns the clock, or back to now. */
   goTo: (moment: number | null) => void
   /** Brings what is to be seen of the moment that is looked at. */
@@ -68,14 +79,17 @@ export const useSkyStore = create<SkyState>((set, get) => {
       if (asked() === of) set(({ weather, trouble }) => ({ weather: { ...weather, [what]: null }, trouble: { ...trouble, [what]: nativeError(error) } }))
     }
   }
+  /** Both together: `kept()` knows by them whether somebody has used the switches as they are now. */
+  const keep = () => { localStorage.setItem(KEPT, JSON.stringify(get().layers)); localStorage.setItem(KEPT_AMONG, get().among) }
   return {
-    layers: kept(), moment: null, weather: { clouds: null, lightning: null }, trouble: {},
+    ...kept(), moment: null, weather: { clouds: null, lightning: null }, trouble: {},
     show: (layer, on) => {
       const layers = { ...get().layers, [layer]: on }
-      localStorage.setItem(KEPT, JSON.stringify(layers))
       // Whoever wants to see it goes back to now where the clock has been turned.
       set(on && layer === 'lightning' ? { layers, moment: null } : { layers })
+      keep()
     },
+    choose: among => { set({ among }); keep() },
     goTo: moment => set({ moment }),
     bring: async () => { await Promise.all([bringOne('clouds'), bringOne('lightning')]) },
   }
@@ -87,6 +101,9 @@ export interface EarthView {
   moment: number | null
   clouds: CloudCover | null
   lightning: readonly Thunder[]
+  /** A map of languages: a color for each, by the numbers of `babel()`, and which of them have it and a name, by their codes.
+   * Null is all of them. Without it those glow that somebody is here for, and nothing is written there. */
+  chart?: { inks: readonly number[]; among: ReadonlySet<string> | null }
 }
 
 /** How the globe looks, by the switches and the clock. It brings the weather for as long as somebody looks at it. */

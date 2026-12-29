@@ -1,5 +1,5 @@
 import type { At } from '../../../domain/world/land'
-import { color } from '../art/palette'
+import { color, type Color } from '../art/palette'
 import type { PixelSheet, Spot } from './network-pixels'
 import { EDGE, LIT } from './network-ways'
 
@@ -10,8 +10,9 @@ const DISC = color('2b1a2e', 150), EMPTY = color('5a3d58')
 const STEPS = [1, 2, 3, 4]
 
 /** What the map knows about a place: where it is, the picture of its houses, and how much of that is there, from 0 to 1.
- * Without one it is a light. `sign` is how much there is of either: none where the village itself is to be seen. */
-export interface Placed { at: At & { capital?: boolean }; houses: HTMLCanvasElement | null; picture: number; sign?: number }
+ * Without one it is a light, which reaches `light` pixels of the screen from its middle. `sign` is how much there is of
+ * either: none where the village itself is to be seen. */
+export interface Placed { at: At & { capital?: boolean }; houses: HTMLCanvasElement | null; picture: number; sign?: number; light?: number }
 /** The room that something takes, in pixels. */
 export interface Box { left: number; right: number; top: number; foot: number }
 
@@ -44,12 +45,20 @@ export function housesAt({ x, y }: Spot, placed: Placed | null | undefined): Box
   return { left: west + left, right: west + right, top: north + (placed.at.capital ? Math.min(top, -STAR) : top), foot: north + foot }
 }
 
-/** Around the light of a town, which is a small house. */
-export function drawMedal(sheet: PixelSheet, { x, y }: Spot, radius: number, rank: number, chosen: boolean): void {
-  sheet.disc(x, y, radius, DISC)
-  sheet.ring(x, y, radius + 1, EDGE)
-  sheet.ring(x, y, radius, chosen ? LIT : rank === 4 ? TEAL : GOLD)
-  if (chosen) sheet.ring(x, y, radius + 3, RING, 2)
+/** The plate under a hub that has no picture yet: where its middle is, how far it goes, and whose it is. */
+export interface Plate extends Spot { radius: number; rank: number; chosen: boolean }
+/** A disc without the points that one gets above and below from counting whole pixels. */
+function round(sheet: PixelSheet, { x, y }: Spot, radius: number, tone: Color): void {
+  for (let row = -radius; row <= radius; row += 1) sheet.row(x, y + row, Math.floor(Math.sqrt(radius * (radius + 0.8) - row * row)), tone)
+}
+/** What makes a hub out of a town, from the whole globe down to its houses. Plates that touch are one, with one line around
+ * them: from space all the towns of a net that lie close together are one golden shape. */
+export function drawPlates(sheet: PixelSheet, plates: readonly Plate[]): void {
+  const lying = [...plates].sort((one, other) => Number(one.chosen) - Number(other.chosen))
+  for (const plate of lying) round(sheet, plate, plate.radius + 1, EDGE)
+  for (const plate of lying) round(sheet, plate, plate.radius, plate.chosen ? LIT : plate.rank === 4 ? TEAL : GOLD)
+  for (const plate of lying) round(sheet, plate, plate.radius - 1, DISC)
+  for (const { x, y, radius, chosen } of lying) if (chosen) sheet.ring(x, y, radius + 3, RING, 2)
 }
 
 /** What rank a hub has: four steps, of which so many are lit, as on its card. They end at `foot`. */

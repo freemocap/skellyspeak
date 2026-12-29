@@ -2,10 +2,10 @@ import { EARTH, KM, RAD, kmTo, turned, type At } from '../../../domain/world/lan
 import type { SkellyNetSnapshot } from '../../../state/world/board'
 import { color } from '../art/palette'
 import { missOf, type Net } from '../board/net'
-import { PICTURES_GROW, baseScale, closest, isFlat, leavesFrom, leavesTo, placeGrain, type Camera, type Viewport } from './camera'
+import { LIGHTS_COME, PICTURES_GROW, baseScale, closest, isFlat, leavesFrom, leavesTo, lightGrain, placeGrain, type Camera, type Viewport } from './camera'
 import { coming } from './motion'
 import { joinAt, planJoin, type JoinMoment, type JoinPlan } from './network-join'
-import { drawAim, drawFlash, drawMedal, drawSteps, housesAt, type Box, type Placed } from './network-marks'
+import { drawAim, drawFlash, drawPlates, drawSteps, housesAt, type Box, type Placed } from './network-marks'
 import { PixelSheet, type Grid } from './network-pixels'
 import { Territory } from './network-territory'
 import { LIT, drawGap, drawLink, drawReach, type Lines, type Town } from './network-ways'
@@ -19,9 +19,9 @@ const SPARK = color('ffcc4a'), REACH = color('ffe084', 200)
 const PATIENCE = 1.5
 /** How many small lights go out with the wave. */
 const SPARKS = 16
-/** Between which distances the medals and the steps of the hubs come, counted from the scale at which the map begins that
- * one walks on. From farther off there is only room for the lines. */
-const MEDALS_COME = [0.06, 0.1] as const, STEPS_COME = [0.085, 0.125] as const
+/** Between which distances the steps of the hubs come, counted from the scale at which the map begins that one walks on.
+ * Their plates are there with the lights of their towns, before anybody can see a line between them. */
+const STEPS_COME = [0.085, 0.125] as const
 /** From where to where all of it goes on the way down into a village, by how close one gets on the map. Its pixels are
  * those of the map, and beside those of the village they would be blocks. */
 const GOES = [1.05, 1.7] as const
@@ -122,7 +122,9 @@ export class SkellyNetPainter {
     this.left = 1 - coming(eye.s / closest(vp), ...GOES)
     if (!network || network.nodes.length === 0 || this.left === 0) return
     const { sheet } = this, grid = gridUnder(args), close = eye.s / baseScale(vp), stands = standing(args)
-    const towns = new Map(network.nodes.map((node): [string, Town] => [node.villageId, { node, ...stands(node) }]))
+    // Where houses would stand on each other the map moves them apart, and the net goes along with them.
+    const standsAt = (node: { placeId: string } & At): At => placeOf?.(node.placeId)?.at ?? node
+    const towns = new Map(network.nodes.map((node): [string, Town] => [node.villageId, { node, ...stands(standsAt(node)) }]))
     const chosen = joined?.plan.hub.villageId ?? network.nodes.find(({ placeId }) => placeId === selectedPlaceId)?.villageId ?? network.activeVillageId
     const picked = towns.get(chosen ?? ''), focus = picked && picked.front > 0.08 ? picked : null
 
@@ -150,26 +152,27 @@ export class SkellyNetPainter {
     }
     if (focus && (!joined || joined.now.wave > 0.97)) {
       const { maxLinkKm: km } = focus.node, dots = Math.min(720, Math.max(16, Math.round(2 * Math.PI * km / KM * eye.s / grid.grain / (lines.wide + 5))))
-      drawReach(lines, Array.from({ length: dots }, (_, nth) => awayFrom(focus.node, nth / dots * 2 * Math.PI, km)), REACH)
+      drawReach(lines, Array.from({ length: dots }, (_, nth) => awayFrom(standsAt(focus.node), nth / dots * 2 * Math.PI, km)), REACH)
     }
     const aim = focus && (!joined || joined.plan.miss) ? this.drawMiss(lines, network, focus, towns, stands, placeOf, joined?.now ?? null) : null
-    this.drawLinks(lines, network, towns, joined, vp)
-    if (joined) this.drawEvent(lines, joined, towns, houses)
 
-    // The light of a town is a small house. The medal comes out from behind it, and the steps from behind the medal.
-    const house = Math.max(2, Math.round(vp.ratio * (Math.min(vp.width, vp.height) / vp.ratio < 560 ? 1.4 : 2))), radius = Math.round(house * 4.2 / grid.grain) + 2
-    const medals = coming(close, ...MEDALS_COME), steps = coming(close, ...STEPS_COME), awaited = joined && !joined.now.begun ? focus : null
+    // The light of a town is a small house, or larger than one, and its plate comes out from behind it.
+    const house = lightGrain(vp), radiusOf = (placeId: string) => Math.round(Math.max(house * 4.2, (placeOf?.(placeId)?.light ?? 0) + house) / grid.grain) + 2
+    const plates = coming(eye.s / vp.fit, ...LIGHTS_COME), steps = coming(close, ...STEPS_COME), awaited = joined && !joined.now.begun ? focus : null
     /** The village itself is to be seen, and nothing stands for it any more. */
     const bare = (placeId: string) => (placeOf?.(placeId)?.sign ?? 1) < 0.5
-    const shown = medals > 0 ? [...towns.values()].filter(town => town.front > 0.08 && town !== awaited && !bare(town.node.placeId)) : []
-    for (const town of shown) if (!houses.has(town)) drawMedal(sheet, sheet.on(town), Math.round(radius * medals), town.node.rank, town === focus && medals === 1)
+    const shown = plates > 0 ? [...towns.values()].filter(town => town.front > 0.08 && town !== awaited && !bare(town.node.placeId)) : []
+    drawPlates(sheet, shown.filter(town => !houses.has(town)).map(town => ({ ...sheet.on(town), radius: Math.round(radiusOf(town.node.placeId) * plates), rank: town.node.rank, chosen: town === focus && plates === 1 })))
+    // What links them goes from house to house, over the plates.
+    this.drawLinks(lines, network, towns, joined, vp)
+    if (joined) this.drawEvent(lines, joined, standsAt(joined.plan.hub), towns, houses)
     this.lay(ctx)
     if (steps < 0.5) return
     this.marks = () => {
       sheet.open(vp.width, vp.height, grid)
       for (const town of shown) {
         const { x, y } = sheet.on(town)
-        drawSteps(sheet, { x, y: (houses.get(town)?.top ?? y - radius) - 3 + (1 - steps) * 8 }, lines.wide, town.node.rank)
+        drawSteps(sheet, { x, y: (houses.get(town)?.top ?? y - radiusOf(town.node.placeId)) - 3 + (1 - steps) * 8 }, lines.wide, town.node.rank)
       }
       if (aim && !bare(aim.id)) drawAim(sheet, sheet.on(aim.town), aim.houses, lines.wide, still ? 0 : Math.floor(clock * 2.5) % 2)
     }
@@ -223,9 +226,9 @@ export class SkellyNetPainter {
   }
 
   /** The sparks that fly before the wave, and the light at each town that a line has just reached. */
-  private drawEvent({ sheet, clock, project, wide, hidden }: Lines, { plan: { hub, miss }, now }: Joined, towns: ReadonlyMap<string, Town>, houses: ReadonlyMap<Town, Box>): void {
+  private drawEvent({ sheet, clock, project, wide, hidden }: Lines, { plan: { hub, miss }, now }: Joined, from: At, towns: ReadonlyMap<string, Town>, houses: ReadonlyMap<Town, Box>): void {
     if (now.begun && now.light > 0.15) for (let nth = 0; nth < SPARKS; nth += 1) {
-      const lot = Math.abs(Math.sin(nth * 91.7) * 43758.5453) % 1, spot = project(awayFrom(hub, (nth + lot * 0.8) / SPARKS * 2 * Math.PI, now.wave * hub.maxLinkKm * (1.03 + lot * 0.14)))
+      const lot = Math.abs(Math.sin(nth * 91.7) * 43758.5453) % 1, spot = project(awayFrom(from, (nth + lot * 0.8) / SPARKS * 2 * Math.PI, now.wave * hub.maxLinkKm * (1.03 + lot * 0.14)))
       if (spot.front < 0.06) continue
       const { x, y } = sheet.on(spot)
       sheet.sparkle(x, y, wide + (Math.floor(clock * 10) + nth) % 3, SPARK, LIT)
@@ -237,6 +240,8 @@ export class SkellyNetPainter {
     }
   }
 
+  /** Nobody wants to see it at the moment. */
+  hide(): void { this.goal = this.marks = null }
   get bytes(): number { return this.sheet.bytes + this.ground.bytes }
   /** Gives back what it takes. It is there again with the next picture. */
   rest(): void {

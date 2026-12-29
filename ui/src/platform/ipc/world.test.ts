@@ -4,7 +4,7 @@ import type { BuildOnLotInput, EnterPlaceInput, PlantFlagInput, PurchaseShopItem
 const invoke = vi.hoisted(() => vi.fn())
 vi.mock('./native', () => ({ invoke }))
 
-import { buildOnLot, enterPlace, getPace, getWorldCatalog, getWorldSnapshot, openNpcConversation, plantFlag, purchaseShopItem, setActiveVillage, setRingPace, steerPace, upgradeBuilding } from './world'
+import { buildOnLot, enterPlace, getHeldLand, getPace, getWorldCatalog, getWorldSnapshot, openNpcConversation, plantFlag, purchaseShopItem, setActiveVillage, setRingPace, steerPace, upgradeBuilding } from './world'
 
 beforeEach(() => { invoke.mockReset().mockImplementation(async (command: string) => ({ from: command })) })
 
@@ -22,6 +22,7 @@ it.each<[string, () => Promise<unknown>, Record<string, unknown>?]>([
   ['enter_place', () => enterPlace('s-1', place), { sessionId: 's-1', input: place }],
   ['plant_flag', () => plantFlag('s-1', flag), { sessionId: 's-1', input: flag }],
   ['set_ring_pace', () => setRingPace('s-1', 14), { sessionId: 's-1', paceDays: 14 }],
+  ['get_held_land', () => getHeldLand()],
   ['get_pace', () => getPace('spanish', 'spanish-mexico'), { languageId: 'spanish', varietyId: 'spanish-mexico' }],
   ['steer_pace', () => steerPace('s-1', steer), { sessionId: 's-1', input: steer }],
   ['set_active_village', () => setActiveVillage('s-1', 'v-1'), { sessionId: 's-1', villageId: 'v-1' }],

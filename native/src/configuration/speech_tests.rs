@@ -9,7 +9,7 @@ fn capabilities_select_without_language_specific_overrides() {
         ("ast", "scribe_v2"),
         ("ig", "scribe_v2"),
         ("en-US", "whisper-large-v3"),
-        ("ar-LB", "whisper-large-v3"),
+        ("es-MX", "whisper-large-v3"),
         ("zh-Hans", "whisper-large-v3"),
         ("yue", "whisper-large-v3"),
     ] {
@@ -24,7 +24,7 @@ fn capabilities_select_without_language_specific_overrides() {
             .unwrap();
         assert_eq!(resolution.model, expected, "{tag}");
     }
-    // Whoever is published to hear a language wrong at most half as often is asked, as far as it is there.
+    // Whoever is published to hear a language wrong half as often, or ten words in a hundred less, is asked if it is there.
     let heard_by = |tag: &str, available: Option<&[String]>, own: Option<&str>| {
         let preferred = Preferences {
             transcription: own.map(|id| vec![id.to_owned()]),
@@ -42,10 +42,18 @@ fn capabilities_select_without_language_specific_overrides() {
         ("da", "scribe_v2"),
         ("hu", "scribe_v2"),
         ("is", "scribe_v2"),
+        // By its maker Whisper is wrong 9.6 times in Arabic, and in a test that had both 32.6 times to Scribe's 20.7.
+        ("ar-LB", "scribe_v2"),
+        ("ca", "scribe_v2"),
+        ("hi", "scribe_v2"),
         ("pl", "whisper-large-v3"),
         ("nl", "whisper-large-v3"),
         ("ko", "whisper-large-v3"),
-        ("hi", "whisper-large-v3"),
+        // Better, but not by far.
+        ("es", "whisper-large-v3"),
+        ("tr", "whisper-large-v3"),
+        // Scribe is worse in a test by others, and Whisper is in none of them.
+        ("ur", "whisper-large-v3"),
     ] {
         assert_eq!(heard_by(tag, None, None).model, expected, "{tag}");
     }
@@ -55,6 +63,17 @@ fn capabilities_select_without_language_specific_overrides() {
     let only = ["whisper-large-v3".to_owned()];
     assert_eq!(heard_by("el", Some(&only), None).model, only[0]);
     assert_eq!(heard_by("el", None, Some(&only[0])).model, only[0]);
+    // A model that nobody has measured is neither left for another one nor taken for one.
+    let unmeasured = catalog
+        .resolve(
+            Task::Transcription,
+            "el",
+            &Preferences::default(),
+            "whisper-large-v3-turbo",
+            None,
+        )
+        .unwrap();
+    assert_eq!(unmeasured.model, "whisper-large-v3-turbo");
     for task in [Task::Transcription, Task::Speech] {
         for tag in ["chr", "gd"] {
             assert!(

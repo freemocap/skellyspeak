@@ -42,7 +42,7 @@ pub(super) fn read_marks(db: &Connection, learner: &str) -> Result<Vec<MarkRow>>
         .collect::<rusqlite::Result<Vec<_>>>()?)
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub(in crate::world) struct PlaceRecord {
     pub seen: bool,
     pub freed: bool,
@@ -53,44 +53,31 @@ pub(in crate::world) struct PlaceRecord {
     pub told: Option<(String, String, Option<String>, String, String)>,
 }
 
-pub(super) fn replay_marks(marks: &[MarkRow]) -> BTreeMap<String, PlaceRecord> {
-    let mut map: BTreeMap<String, PlaceRecord> = BTreeMap::new();
-    let mut next_order = 0u32;
-    for mark in marks {
-        let rec = map.entry(mark.place_id.clone()).or_insert_with(|| {
-            next_order += 1;
-            PlaceRecord {
-                seen: false,
-                freed: false,
-                planted: false,
-                heart: false,
-                order: next_order,
-                lost_at: None,
-                told: None,
-            }
-        });
+impl PlaceRecord {
+    /// What becomes of a place with one more mark on it.
+    pub fn mark(&mut self, mark: &MarkRow) {
         if mark.heart {
-            rec.heart = true;
+            self.heart = true;
         }
         match mark.kind.as_str() {
             "seen" => {
-                rec.seen = true;
+                self.seen = true;
             }
             "planted" => {
-                rec.seen = true;
-                rec.planted = true;
+                self.seen = true;
+                self.planted = true;
             }
             "freed" => {
-                rec.seen = true;
-                rec.freed = true;
-                rec.lost_at = None;
+                self.seen = true;
+                self.freed = true;
+                self.lost_at = None;
             }
             "lost" => {
-                rec.freed = false;
-                rec.lost_at = Some(mark.created_at.clone());
+                self.freed = false;
+                self.lost_at = Some(mark.created_at.clone());
             }
             "told" => {
-                rec.told = Some((
+                self.told = Some((
                     mark.told_by.clone(),
                     mark.told_where.clone(),
                     mark.told_turn_id.clone(),
@@ -100,6 +87,48 @@ pub(super) fn replay_marks(marks: &[MarkRow]) -> BTreeMap<String, PlaceRecord> {
             }
             _ => {}
         }
+    }
+
+    /// How far around a place with these marks the brambles are held back, in kilometers. `cleared` is how many people of a
+    /// camp have been got out, and how many patches are cleared there, and `rank` is the one of a town on SkellyNet. A town
+    /// that the brambles have taken back holds nothing, whatever its rank, and all of it again once somebody there has been
+    /// understood anew.
+    pub fn reach(&self, place: &ResolvedPlace, cleared: (u32, u32), rank: u32) -> f64 {
+        let landed = if self.heart {
+            ring::REACH_LANDING_KM
+        } else {
+            0.0
+        };
+        if place.kind == "flag" {
+            if self.lost_at.is_some() && !self.freed {
+                return landed;
+            }
+            return ring::Hold::flag_reach(cleared.0)
+                .max(ring::Hold::flag_reach_for_patches(cleared.1))
+                .max(landed);
+        }
+        if !self.freed {
+            landed
+        } else if place.kind == "village" {
+            ring::REACH_VILLAGE_KM * network::rank_radius_mult(rank)
+        } else {
+            ring::REACH_SIGHT_KM
+        }
+    }
+}
+
+pub(super) fn replay_marks(marks: &[MarkRow]) -> BTreeMap<String, PlaceRecord> {
+    let mut map: BTreeMap<String, PlaceRecord> = BTreeMap::new();
+    let mut next_order = 0u32;
+    for mark in marks {
+        let rec = map.entry(mark.place_id.clone()).or_insert_with(|| {
+            next_order += 1;
+            PlaceRecord {
+                order: next_order,
+                ..PlaceRecord::default()
+            }
+        });
+        rec.mark(mark);
     }
     map
 }
@@ -251,36 +280,14 @@ impl Land {
         self.reach_with(place, self.ranks.get(&place.id).copied().unwrap_or(1))
     }
 
-    /// The same if its town had this rank on SkellyNet. A town that the brambles have taken back holds nothing, whatever
-    /// its rank, and all of it again once somebody there has been understood anew.
+    /// The same if its town had this rank on SkellyNet.
     pub fn reach_with(&self, place: &ResolvedPlace, rank: u32) -> f64 {
         let Some(rec) = self.records.get(&place.id) else {
             return 0.0;
         };
-        let landed = if rec.heart {
-            ring::REACH_LANDING_KM
-        } else {
-            0.0
-        };
-        if place.kind == "flag" {
-            if rec.lost_at.is_some() && !rec.freed {
-                return landed;
-            }
-            let (done, patches) = self
-                .flags
-                .get(&place.id)
-                .map_or((0, 0), |flag| (flag.done, flag.cleared_patches));
-            return ring::Hold::flag_reach(done)
-                .max(ring::Hold::flag_reach_for_patches(patches))
-                .max(landed);
-        }
-        if !rec.freed {
-            landed
-        } else if place.kind == "village" {
-            ring::REACH_VILLAGE_KM * network::rank_radius_mult(rank)
-        } else {
-            ring::REACH_SIGHT_KM
-        }
+        let flag = self.flags.get(&place.id);
+        let cleared = flag.map_or((0, 0), |flag| (flag.done, flag.cleared_patches));
+        rec.reach(place, cleared, rank)
     }
 
     /// Whatever holds the brambles back anywhere.

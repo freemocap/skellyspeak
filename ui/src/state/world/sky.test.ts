@@ -20,6 +20,36 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
+it('begins with the learner\'s own languages in color, and with what somebody has chosen before', async () => {
+  expect([sky().layers.languages, sky().among]).toEqual([true, 'mine'])
+  localStorage.setItem('skellyspeak:layers', JSON.stringify({ languages: false, names: true, gone: true }))
+  localStorage.setItem('skellyspeak:among', 'supported')
+  vi.resetModules()
+  const { useSkyStore: later } = await import('./sky')
+  expect(later.getState().layers).toMatchObject({ languages: false, names: true, brambles: true })
+  expect(later.getState().layers).not.toHaveProperty('gone')
+  expect(later.getState().among).toBe('supported')
+})
+
+it('carries over what somebody saw before the switches meant what they say', async () => {
+  const later = async () => { vi.resetModules(); return (await import('./sky')).useSkyStore }
+  // Up to 5.6.0 the learner's own languages were in color although the switch was off, and brambles were off on the globe alone.
+  localStorage.setItem('skellyspeak:layers', JSON.stringify({ languages: false, brambles: false, network: false, names: true }))
+  let store = await later()
+  expect(store.getState()).toMatchObject({ among: 'mine', layers: { languages: true, brambles: true, network: false, names: true } })
+  // On, it showed all there are.
+  localStorage.setItem('skellyspeak:layers', JSON.stringify({ languages: true, brambles: true }))
+  store = await later()
+  expect(store.getState()).toMatchObject({ among: 'all', layers: { languages: true, brambles: true } })
+  // Whatever is pressed from now on stays, the one as well as the other.
+  store.getState().choose('supported'); store = await later()
+  expect(store.getState()).toMatchObject({ among: 'supported', layers: { languages: true } })
+  store.getState().show('languages', false); store.getState().show('brambles', false); store = await later()
+  expect(store.getState()).toMatchObject({ among: 'supported', layers: { languages: false, brambles: false } })
+  localStorage.removeItem('skellyspeak:among'); localStorage.setItem('skellyspeak:layers', '{')
+  expect((await later()).getState()).toMatchObject({ among: 'mine', layers: { languages: true, brambles: true, names: false } })
+})
+
 it('brings the weather of the day that is looked at, and each of it once', async () => {
   sky().goTo(Date.UTC(2026, 6, 4, 12))
   await sky().bring(); await sky().bring()

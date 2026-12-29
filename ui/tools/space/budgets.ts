@@ -45,6 +45,9 @@ export const SCREENS: Record<string, { words: Each; messages?: Each; records?: t
   start: { words: { phone: 22, desktop: 28 } },
   layers: { words: { phone: 31, desktop: 50 } },
   map: { words: { phone: 25, desktop: 35 } },
+  // Both were asked for on 28 December 2026: the names of all languages at once, and a table of them with how much is clear.
+  'languages on the globe': { words: { phone: 62, desktop: 110 } },
+  'flat map': { words: { phone: 50, desktop: 112 } },
   place: { words: { phone: 45, desktop: 70 } },
   // Every language stands there twice, in the reader's words and in its own. That was asked for on 27 December 2026.
   languages: { words: { phone: 70, desktop: 150 } },

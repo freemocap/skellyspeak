@@ -88,6 +88,9 @@ const GROWS: Record<
   ice: { grass: 'alpine', trees: ['pine'], woods: 0, rocks: 0.035, bushes: 0, flowers: 0, snowy: true },
 }
 
+/** The trees of a kind of land, and how much of it is woods, by how much is where most people live. */
+export const woodsOf = (kind: Kind): { trees: RegionLook['trees']; much: number } => ({ trees: GROWS[kind].trees, much: GROWS[kind].woods / GROWS.temperate.woods })
+
 export function wildLookFor(ask: Pick<WildAsk, 'seed' | 'kind' | 'west'>, forVillage = false): RegionLook {
   const g = GROWS[ask.kind] ?? GROWS.temperate
   const pick = <X,>(n: number, list: readonly X[]) => list[Math.floor(hash2(ask.seed, n, 91) * list.length)]

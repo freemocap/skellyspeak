@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { inOneLine, TONGUE_NAMES, writeNames } from './tongue-names'
 
 const own = (_code: string, name: string) => ({ name, own: name, supported: false })
@@ -34,4 +34,23 @@ it('says in the words of whoever reads it what a language is, and which of them 
   expect([...host.children].filter(name => name.hasAttribute('data-supported')).every(name => name.textContent!.startsWith('Arabic'))).toBe(true)
   expect(inOneLine(called('ar', arabic.name))).toBe(`★ Arabic ${arabic.name}`)
   expect(inOneLine(called('eu', 'Euskara'))).toBe('Euskara')
+})
+
+it('leaves out every language that has no name to be written', () => {
+  const host = document.createElement('div'), names = writeNames(host, ({ lat, lon }) => ({ x: lon * 20, y: -lat * 20, front: 1 }), 400, (code, name) => code === 'ar' || code === 'es' ? own(code, name) : null)
+  names.place([])
+  expect(new Set([...host.children].map(name => name.textContent))).toEqual(new Set(TONGUE_NAMES.filter(({ code }) => code === 'ar' || code === 'es').map(({ name }) => name)))
+})
+
+it('keeps every name on a flat sheet, whole', () => {
+  const wide = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(80), high = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(20)
+  const host = document.createElement('div'), sheet = { width: 360, height: 180 }
+  const names = writeNames(host, ({ lat, lon }) => ({ x: lon + 180, y: 90 - lat, front: 1 }), 400, own)
+  const at = () => [...host.children].filter(name => !(name as HTMLElement).hidden).map(name => /translate\((-?\d+)px, ?(-?\d+)px\)/.exec((name as HTMLElement).style.transform)!.slice(1).map(Number))
+  names.place([])
+  expect(at().some(([x, y]) => x < 40 || x > 320 || y < 10 || y > 170)).toBe(true)
+  names.place([], sheet)
+  expect(at().length).toBeGreaterThan(5)
+  for (const [x, y] of at()) expect(x >= 40 && x <= 320 && y >= 10 && y <= 170, `${x}, ${y}`).toBe(true)
+  wide.mockRestore(); high.mockRestore()
 })

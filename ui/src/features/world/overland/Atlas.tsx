@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
 import { findLanguages, nameIn, taughtBy, type MapLanguage } from '../../../domain/world/languages'
+import { useSkyStore } from '../../../state/world/sky'
+import { AmongKeys } from '../Layers'
 import { useMapPane } from '../map-pane'
 import { Glyph } from '../PixelArt'
 import { LanguagePage } from './LanguagePage'
@@ -9,8 +11,8 @@ import { LanguagePage } from './LanguagePage'
  * nothing yet. */
 export type Standing = 'villages' | 'chat' | 'map'
 
-/** Every language of the map to look through, and a page about each. Whatever is looked at glows on the globe
- * behind it, so the globe is the map of where it is spoken. */
+/** The languages of the map to look through, in the colors that they have on the globe behind it, and a page about each.
+ * Its keys say which of them there are, here and there. One that is looked at glows alone. */
 export function Atlas({ languages, readIn, favorites, standing, instead, looked, ink, cities, onLook, onFavorite, onCity, onChat, onClose }: {
   languages: ReadonlyMap<string, MapLanguage>
   /** The language somebody reads the app in, by its code: what is the same there is not remarkable. */
@@ -41,20 +43,23 @@ export function Atlas({ languages, readIn, favorites, standing, instead, looked,
   const open = (code: string | null) => { if (looked === null) left.current = body.current?.scrollTop ?? 0; onLook(code) }
   useEffect(() => { if (body.current) body.current.scrollTop = looked === null ? left.current : 0 }, [looked])
   const found = useMemo(() => findLanguages(languages.values(), wanted), [languages, wanted])
+  const among = useSkyStore(state => state.among)
   const groups = useMemo(() => {
-    const by = (test: (code: string) => boolean) => found.filter(({ code }) => test(code))
+    // Whoever looks for one looks through all of them.
+    const asked = (code: string) => wanted.trim() !== '' || among === 'all' || (among === 'mine' ? favorites.includes(code) : standing(code) === 'villages')
+    const by = (test: (code: string) => boolean) => found.filter(({ code }) => asked(code) && test(code))
     const mine = by(code => favorites.includes(code))
     const others = (supported: boolean) => {
       const list = by(code => !favorites.includes(code) && (standing(code) === 'villages') === supported)
       // Whoever looks for one gets the best match first, and everybody else the languages most people speak.
       return wanted.trim() ? list : list.sort((a, b) => (b.speakers ?? 0) - (a.speakers ?? 0))
     }
-    return [
+    return ([
       [tr('Your languages'), mine],
       [tr('Supported'), others(true)],
       [tr('Not supported yet'), others(false)],
-    ] as const
-  }, [found, favorites, standing, tr, wanted])
+    ] as const).filter(([, list]) => list.length > 0)
+  }, [among, found, favorites, standing, tr, wanted])
   const star = (language: MapLanguage) => {
     const on = favorites.includes(language.code)
     return <button type="button" className="world-button icon atlas-star" aria-pressed={on} aria-label={tr('One of your languages: {language}', { language: nameIn(language, tr.locale) })} title={on ? tr('One of your languages') : tr('Add to your languages')}
@@ -72,9 +77,10 @@ export function Atlas({ languages, readIn, favorites, standing, instead, looked,
       </> : <input type="search" className="field atlas-search" value={wanted} placeholder={tr('Find a language')} aria-label={tr('Find a language')} onChange={event => setWanted(event.target.value)} />}
       <button type="button" className="world-button icon atlas-close" aria-label={tr('Close')} onClick={onClose}><Glyph name="cross" /></button>
     </header>
+    {!one && <AmongKeys />}
     <div ref={body} className="map-pane-body">{one ? <LanguagePage one={one} standing={standing(one.code)} instead={instead(one.code)} from={readIn ? languages.get(readIn) : undefined}
       kin={one.kin.flatMap(code => languages.get(code) ?? [])} cities={cities(one.code)} onCity={onCity} onLook={open} onChat={() => onChat(one.code)} /> : <>
-      {groups.map(([title, list]) => list.length > 0 && <section key={title}><h3>{title}</h3><ul className="atlas-list">{list.map(language => <li key={language.code} style={{ '--tongue': ink(language.code) } as CSSProperties}>
+      {groups.map(([title, list]) => <section key={title} aria-label={title}>{groups.length > 1 && <h3>{title}</h3>}<ul className="atlas-list">{list.map(language => <li key={language.code} style={{ '--tongue': ink(language.code) } as CSSProperties}>
         <button type="button" className="atlas-row" onClick={() => open(language.code)}><i aria-hidden="true" data-lit={ink(language.code) ? '' : undefined} data-standing={standing(language.code)} /><strong data-supported={standing(language.code) === 'villages' || undefined}>{nameIn(language, tr.locale)}</strong><span><bdi lang={language.code}>{nameIn(language, tr.locale) === language.own ? '' : language.own}</bdi></span>{language.speakers && <small>{people(language.speakers)}</small>}</button>
         {taughtBy(language.code) && star(language)}
       </li>)}</ul></section>)}

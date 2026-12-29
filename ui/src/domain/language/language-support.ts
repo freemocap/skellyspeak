@@ -1,4 +1,4 @@
-import type { LanguageSupport } from '../../generated/contracts'
+import type { HeardFigure, LanguageSupport } from '../../generated/contracts'
 import { messageKey } from '../localization'
 
 type Say = (key: string, vars?: Record<string, string | number>) => string
@@ -14,15 +14,18 @@ export function supportLevel(tr: Say, support: LanguageSupport): string {
   return tr(LEVELS[support.level])
 }
 
-/** How well speech recognition gets this language, by its maker's own figures. */
-export function hearingLine(tr: Say, support: LanguageSupport): string {
-  const wrong = Math.max(1, Math.round(support.misheard ?? 0))
-  if (support.hears === 'well') return tr('Hears you well: about {value0} of 100 words wrong', { value0: wrong })
-  if (support.hears === 'poorly') return tr('Often mishears you: about {value0} of 100 words wrong', { value0: wrong })
-  if (support.hears === 'unrated') return tr('Hears you. No published figures.')
-  return tr('Does not hear this language. Type, build or pick.')
+/** What a published figure counted, and the share of it that was right. */
+export function heardShare(tr: Say & { number: (value: number, options?: Intl.NumberFormatOptions) => string }, figure: HeardFigure): { counted: string; share: string } {
+  const share = tr.number((100 - figure.wrong) / 100, { style: 'percent', maximumFractionDigits: 0 })
+  return { counted: figure.characters ? tr('Characters understood') : tr('Words understood'), share: figure.atMost ? tr('{share} or more', { share }) : share }
+}
+
+/** What there is to say where nobody has published a figure. */
+export function hearingLine(tr: Say, support: LanguageSupport): string | null {
+  if (support.hears === 'no') return tr('Does not hear this language. Type, build or pick.')
+  return support.heard.length ? null : tr('Hears you. No published figures.')
 }
 
 export function voiceLine(tr: Say, support: LanguageSupport): string {
-  return support.speaks ? tr('It reads aloud.') : tr('There is no voice that reads aloud.')
+  return support.speaksWith ? tr('It reads aloud.') : tr('There is no voice that reads aloud.')
 }

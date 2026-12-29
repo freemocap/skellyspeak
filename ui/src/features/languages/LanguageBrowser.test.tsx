@@ -26,7 +26,7 @@ const current = { my_languages:['arabic','english'], target_varieties:{}, target
 function report(id='arabic-levantine'): LanguageInspection {
   return {
     guides:[],fingerprint:'content-fingerprint',varietyId:id,review:'needs_review',family:'afro-asiatic',
-    language:{id:'arabic',name:'Arabic',nativeName:'العربية',transcriptionLanguage: null, languageTag:'ar',defaultVariety:'arabic-levantine',fontScale:1.5,direction:'rtl',romanization:'arabic:ala-lc-arabic',varieties:[],greeting:{text:'مرحبا',romanized:'marḥaban'},partner:{name:'نور',romanizedName:'Nūr',vibe:['🏛️']},support:{level:'full',hears:'well',misheard:10.8,speaks:true,writes:true}},
+    language:{id:'arabic',name:'Arabic',nativeName:'العربية',transcriptionLanguage: null, languageTag:'ar',defaultVariety:'arabic-levantine',fontScale:1.5,direction:'rtl',romanization:'arabic:ala-lc-arabic',varieties:[],greeting:{text:'مرحبا',romanized:'marḥaban'},partner:{name:'نور',romanizedName:'Nūr',vibe:['🏛️']},support:{level:'full',hears:'well',hearsWith: 'whisper-large-v3', heard: [{ by: 'Sada-ASR', wrong: 20.7, independent: true, atMost: false, characters: false }], speaksWith: 'eleven_v4_turbo', writes: 'listed'}},
     values:[{field:'font_scale',value:'1.5',source:'languages/arabic.yaml#defaults.scalars.font_scale'}],
     rules:[{scope:'assessment',text:'Preserve learner quotations.',source:'languages/arabic.yaml#guidance.0'}],
     schemes:[{id:'arabic:ala-lc-arabic',label:'ALA-LC Arabic',instructions:'Preserve the source.',examples:[['كتاب','kitāb']],sources:['ala_lc_arabic'],review:'needs_review',source:'languages/arabic.yaml#definitions',selected:true,usedBy:['Arabic — Levantine']}],
@@ -58,12 +58,12 @@ it('shows resolved content and source definitions without writing preferences', 
 it('says how far the language is supported, and why', async () => {
   const { rerender } = render(<LanguageBrowser onClose={vi.fn()} />)
   expect(await screen.findByText('Full support')).toBeInTheDocument()
-  expect(screen.getByText('Full support').parentElement).toHaveTextContent('Full supportHears you well: about 11 of 100 words wrong It reads aloud.')
+  expect(screen.getByText('Full support').parentElement).toHaveTextContent('Full supportWords understood 79% Sada-ASR It reads aloud.')
   const irish = report()
-  irish.language.support = { level: 'partial', hears: 'poorly', misheard: 34.2, speaks: true, writes: true }
+  irish.language.support = { level: 'partial', hears: 'poorly', hearsWith: 'scribe_v2', heard: [{ by: 'ElevenLabs', wrong: 34.2, independent: false, atMost: false, characters: false }], speaksWith: 'eleven_v4_turbo', writes: 'listed' }
   mocks.inspect.mockResolvedValue(irish)
   rerender(<LanguageBrowser key="again" onClose={vi.fn()} />)
-  expect((await screen.findByText('Partial support')).parentElement).toHaveTextContent('Often mishears you: about 34 of 100 words wrong')
+  expect((await screen.findByText('Partial support')).parentElement).toHaveTextContent('Words understood 66% ElevenLabs It reads aloud.')
 })
 it('ignores stale responses after changing the inspected language', async () => {
   let resolve!: (value:LanguageInspection)=>void

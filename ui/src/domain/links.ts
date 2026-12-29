@@ -22,15 +22,24 @@ export const SEEN_BY = {
   constellations: { 'd3-celestial': 'https://github.com/ofrohn/d3-celestial' },
   skyNames: { IAU: 'https://www.iau.org' },
 } as const
-/** Where the makers of the AI services publish how well they know each language. Whatever the app says about that stands
- * next to the page it is from. */
-export const FIGURES_BY = {
-  'OpenAI Whisper large v3': 'https://github.com/openai/whisper#available-models-and-languages',
-  'ElevenLabs Scribe v2': 'https://elevenlabs.io/docs/overview/capabilities/speech-to-text',
-  'ElevenLabs v4': 'https://elevenlabs.io/blog/eleven-v4',
-  'ElevenLabs v3': 'https://elevenlabs.io/docs/help-center/other/what-languages-do-you-support',
-  'Google Gemini': 'https://firebase.google.com/docs/ai-logic/models',
-} as const
+/** Who has measured how well a language is heard, by the names in `content/speech/speech-routing.yaml`: others first, then
+ * the makers of the services. A figure in the app stands next to the page it is from, and none of them is ours. */
+export const FIGURES_BY: Readonly<Record<string, string>> = {
+  'Voice of India': 'https://arxiv.org/html/2604.19151v2',
+  'Sada-ASR': 'https://arxiv.org/html/2611.19512',
+  'Open ASR Leaderboard': 'https://arxiv.org/html/2510.06961v4',
+  'Iberian ASR benchmark': 'https://arxiv.org/html/2609.36920',
+  ElevenLabs: 'https://elevenlabs.io/docs/overview/capabilities/speech-to-text',
+  OpenAI: 'https://github.com/openai/whisper#available-models-and-languages',
+}
+/** The models the app asks, and where their makers say which languages they know. */
+export const SERVICES: Readonly<Record<string, { name: string; page: string }>> = {
+  'whisper-large-v3': { name: 'OpenAI Whisper', page: FIGURES_BY.OpenAI },
+  scribe_v2: { name: 'ElevenLabs Scribe', page: FIGURES_BY.ElevenLabs },
+  eleven_v4_turbo: { name: 'ElevenLabs v4', page: 'https://elevenlabs.io/blog/eleven-v4' },
+  eleven_v3: { name: 'ElevenLabs v3', page: 'https://elevenlabs.io/docs/help-center/other/what-languages-do-you-support' },
+  gemini: { name: 'Google Gemini', page: 'https://firebase.google.com/docs/ai-logic/models' },
+}
 /** The Wikipedia for each language that the app itself can be read in. */
 export const WIKIPEDIAS: Readonly<Record<string, string>> = { english: 'en', spanish: 'es', arabic: 'ar', mandarin: 'zh', cantonese: 'zh-yue', french: 'fr', german: 'de', portuguese: 'pt' }
 

@@ -4,6 +4,7 @@ import type {
   Difficulty,
   EnterPlaceInput,
   EnterPlaceResult,
+  HeldLand,
   OpenNpcConversationResult,
   PaceReport,
   PlantFlagInput,
@@ -32,6 +33,9 @@ export const plantFlag = (sessionId: string, input: PlantFlagInput) =>
 
 export const setRingPace = (sessionId: string, paceDays: number) =>
   invoke<WorldSnapshot>('set_ring_pace', { sessionId, paceDays })
+
+/** Which land was clear of brambles, from when to when, and when it will not be any more if nobody is talked with. */
+export const getHeldLand = () => invoke<HeldLand[]>('get_held_land')
 
 /** How talks follow the learner in one variety, with everything that moved them. */
 export const getPace = (languageId: string, varietyId: string) => invoke<PaceReport>('get_pace', { languageId, varietyId })

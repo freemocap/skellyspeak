@@ -7,8 +7,9 @@ import { useI18n } from '../../components/localization/i18n'
 import { SEEN_BY } from '../../domain/links'
 import { STARS } from '../../domain/world/stars'
 import { openExternalLink } from '../../platform/ipc/external-link'
-import { useSkyStore, type Layer } from '../../state/world/sky'
+import { AMONG, useSkyStore, type Among, type Layer } from '../../state/world/sky'
 import { useMapPane } from './map-pane'
+import type { GlyphName } from './art/glyphs'
 import { Glyph } from './PixelArt'
 
 const DAY_MS = 86_400_000
@@ -18,20 +19,19 @@ const EARTH: readonly Sourced[] = ['names', 'clouds', 'lightning']
 const SKY: readonly Sourced[] = ['stars', 'planets', 'constellations', 'skyNames']
 
 /** The weather, the names and the sky, each with a switch and with who has seen it, and the clock of the globe. Without
- * `places` there is nothing on the globe that has a name. */
-export function LayersButton({ places = true, away = false, onOpen }: { places?: boolean; away?: boolean; onOpen?: (open: boolean) => void }) {
+ * `places` there is nothing on the globe that has a name, and from `near` nothing but names is to be seen of all that. */
+export function LayersButton({ places = true, near = false, onOpen }: { places?: boolean; near?: boolean; onOpen?: (open: boolean) => void }) {
   const tr = useI18n()
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
-  if (away && open) setOpen(false)
   useEffect(() => { onOpen?.(open); return () => { if (open) onOpen?.(false) } }, [onOpen, open])
   return <div className="sound-control layers-control">
-    <button type="button" className="world-button" data-gloss-trigger="" aria-expanded={open} onClick={() => setOpen(!open)}><Glyph name="layers" /><span>{tr('Layers')}</span></button>
-    {open && <LayersPanel places={places} onClose={close} />}
+    <button type="button" className="world-button" data-gloss-trigger="" aria-expanded={open} aria-label={tr('Layers')} title={tr('Layers')} onClick={() => setOpen(!open)}><Glyph name="layers" /><span>{tr('Layers')}</span></button>
+    {open && <LayersPanel places={places} near={near} onClose={close} />}
   </div>
 }
 
-function LayersPanel({ places, onClose }: { places: boolean; onClose: () => void }) {
+function LayersPanel({ places, near, onClose }: { places: boolean; near: boolean; onClose: () => void }) {
   const tr = useI18n()
   // Over the map it hangs on the left, and over the title at the end of the bar.
   const { pane, grips } = useMapPane<HTMLDivElement>({ id: 'map-layers', inner: places ? 'end' : 'start', least: { width: 300, height: 160 } })
@@ -41,10 +41,9 @@ function LayersPanel({ places, onClose }: { places: boolean; onClose: () => void
     <div className="map-pane-body">
       <Switches
         name={tr('Earth')}
-        layers={places ? EARTH : EARTH.filter(layer => layer !== 'names')}
+        layers={EARTH.filter(layer => layer === 'names' ? places : !near)}
       />
-      <Switches name={tr('Sky')} layers={SKY} />
-      <Clock />
+      {!near && <><Switches name={tr('Sky')} layers={SKY} /><Clock /></>}
     </div>
   </div>
 }
@@ -109,18 +108,43 @@ function Clock() {
   </div>
 }
 
-/** What is laid over the globe, one press each, with the rest beside it. */
-export function GlobeSwitches({ listed, away = false, showNetwork = true, onList, onLayers }: { listed: boolean; /** One is too close to see any of it. */ away?: boolean; /** Shown on the live globe, kept off the welcome splash. */ showNetwork?: boolean; onList: () => void; /** The globe makes room for the panel. */ onLayers?: (open: boolean) => void }) {
+/** Which languages a map of them shows. */
+export function AmongKeys() {
+  const tr = useI18n()
+  const { among, choose } = useSkyStore()
+  const names: Readonly<Record<Among, string>> = { mine: tr('Mine'), supported: tr('Supported'), all: tr('All') }
+  return <div className="among-keys" role="group" aria-label={tr('Languages shown')}>
+    {AMONG.map(one => <button key={one} type="button" className="world-button" aria-pressed={among === one} onClick={() => choose(one)}>{names[one]}</button>)}
+  </div>
+}
+
+/** What is laid over the globe, one press each. A switch says whether it is to be seen, and nothing else does; beside it is
+ * the list of what that is. */
+export function GlobeSwitches({ near = false, listed, net = false, onList, onHubs, onLayers }: {
+  /** One is too close to see where which language is spoken. */
+  near?: boolean
+  /** The list of languages is open. */
+  listed: boolean
+  onList: () => void
+  /** There are towns on SkellyNet. While there are none, there is nothing to switch on. */
+  net?: boolean
+  /** Opens the list of them. */
+  onHubs?: () => void
+  onLayers?: (open: boolean) => void
+}) {
   const tr = useI18n()
   const { layers, show } = useSkyStore()
-  const turn = (layer: Layer) => () => show(layer, !layers[layer])
-  return <div className="overland-switches" role="group" aria-label={tr('What the globe shows')} data-away={away ? '' : undefined} inert={away}>
-    <span>
-      <button type="button" className="world-button" aria-pressed={layers.languages} onClick={turn('languages')}><Glyph name="tongues" /><span>{tr('Languages')}</span></button>
+  const key = (layer: Layer, glyph: GlyphName, name: string) => <button type="button" className="world-button" aria-pressed={layers[layer]} onClick={() => show(layer, !layers[layer])}><Glyph name={glyph} /><span>{name}</span></button>
+  return <div className="overland-switches" role="group" aria-label={tr('What the globe shows')}>
+    <span data-away={near ? '' : undefined} inert={near}>
+      {key('languages', 'tongues', tr('Languages'))}
       <button type="button" className="world-button icon" aria-pressed={listed} aria-label={tr('Language list')} title={tr('Language list')} onClick={onList}><Glyph name="list" /></button>
     </span>
-    <button type="button" className="world-button" aria-pressed={layers.brambles} onClick={turn('brambles')}><Glyph name="thorn" /><span>{tr('Brambles')}</span></button>
-    {showNetwork && <button type="button" className="world-button" aria-pressed={layers.network} onClick={turn('network')}><Glyph name="strand" /><span>{tr('SkellyNet')}</span></button>}
-    <LayersButton away={away} onOpen={onLayers} />
+    {key('brambles', 'thorn', tr('Brambles'))}
+    {net && <span>
+      {key('network', 'strand', tr('SkellyNet'))}
+      {onHubs && <button type="button" className="world-button icon" aria-label={tr('SkellyNet hubs')} title={tr('SkellyNet hubs')} onClick={onHubs}><Glyph name="list" /></button>}
+    </span>}
+    <LayersButton near={near} onOpen={onLayers} />
   </div>
 }

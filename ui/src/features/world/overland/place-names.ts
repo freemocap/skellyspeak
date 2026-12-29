@@ -26,7 +26,8 @@ export interface PlaceName {
 /** Writes the names of places into `host`, each as a button: pressing it is the way in. Where Skelly stands and what is
  * pointed at has its name whatever else is there. */
 export function writePlaceNames(host: HTMLElement, onPress: (spot: OverlandSpot, event: MouseEvent) => void): {
-  place: (names: readonly PlaceName[], taken: readonly Taken[]) => void
+  /** Says where there is something now, with what was `taken` before. */
+  place: (names: readonly PlaceName[], taken: readonly Taken[]) => readonly Taken[]
   /** The place whose name something has happened on. */
   of: (target: EventTarget | null) => OverlandSpot | null
   /** The one that a finger means, in CSS pixels: browsers would take whatever button is somewhere near it. */
@@ -117,6 +118,7 @@ export function writePlaceNames(host: HTMLElement, onPress: (spot: OverlandSpot,
         el.hidden = true
         if (written.size > 260) { el.remove(); written.delete(spot) }
       }
+      return full
     },
     hide() {
       boxes = []

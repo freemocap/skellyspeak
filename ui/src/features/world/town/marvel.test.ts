@@ -15,7 +15,7 @@ const paris = cityOf('city-paris')
 const NOW = new Date('2026-07-01T12:00:00Z')
 
 let scenery: Scenery
-beforeAll(async () => { recordCanvases(); scenery = await raiseScenery(sceneryPlan(paris, worldCatalog, NOW), async () => {}) })
+beforeAll(async () => { recordCanvases(); scenery = await raiseScenery(sceneryPlan(paris, worldCatalog, NOW, null), async () => {}) })
 beforeEach(() => { vi.useFakeTimers(); recordCanvases() })
 const running: TownEngine[] = []
 afterEach(() => { for (const town of running.splice(0)) town.dispose(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
@@ -38,7 +38,7 @@ function arrive({ still = false, from = 'road' as const }: { still?: boolean; fr
 
 it('stands in its city, and in no other', () => {
   expect(scenery.things.map(({ key }) => key)).toContain('famous-eiffel')
-  expect(sceneryPlan(cityOf('city-lyon'), worldCatalog, NOW).famous).toBeUndefined()
+  expect(sceneryPlan(cityOf('city-lyon'), worldCatalog, NOW, null).famous).toBeUndefined()
 })
 
 it('is what somebody who comes in looks at first, and then the view comes home to them', () => {

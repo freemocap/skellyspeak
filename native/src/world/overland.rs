@@ -12,7 +12,7 @@ use crate::configuration::{
 };
 use crate::conversations::visit_prompt::Line;
 use crate::model::{AppError, ErrorCode, Result};
-use holds::{Land, PlaceRecord, read_marks, replay_marks};
+use holds::{Land, MarkRow, PlaceRecord, read_marks, replay_marks};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -808,6 +808,65 @@ fn tongue_code_to_language(code: &str) -> Option<&'static str> {
     }
 }
 
+/// What people at a place talk with the learner. The map works that out (`spoken-there.ts`), from what is heard there
+/// and from what is near or related to it; without its word it is what is heard there, or else what the nearest region
+/// speaks.
+fn language_for(
+    config: &Registry,
+    place: &ResolvedPlace,
+    asked: Option<&str>,
+    variety: Option<&str>,
+) -> Result<(String, String)> {
+    let (own, own_variety) = choose_open_language(config, place, asked);
+    let language_id = asked.unwrap_or(&own);
+    if !config.world_regions().open(language_id) {
+        return Err(AppError::new(
+            ErrorCode::Validation,
+            "That language is not open for villages yet.",
+        ));
+    }
+    let variety_id = match variety {
+        Some(variety) => {
+            let language = config.language(language_id)?;
+            if !language.varieties.iter().any(|item| item.id == variety) {
+                return Err(AppError::new(
+                    ErrorCode::Validation,
+                    format!("Variety '{variety}' does not belong to language '{language_id}'."),
+                ));
+            }
+            variety.to_owned()
+        }
+        None if language_id == own => own_variety,
+        None => choose_variety(config, language_id, place.lat, place.lon),
+    };
+    Ok((language_id.to_owned(), variety_id))
+}
+
+/// Has the people of a village talk another language from now on, if the learner has not said a word to any of them
+/// yet: the app has learned theirs since, or something else stands in for it. Whoever has greeted the learner already
+/// does so anew, and what they said stays in the save with the contact that is put away.
+fn talk_anew(db: &Connection, village: &str, language: &str, variety: &str) -> Result<bool> {
+    let changed = db.execute(
+        "UPDATE villages SET language_id=?2,variety_id=?3,revision=revision+1
+         WHERE id=?1 AND language_id<>?2 AND NOT EXISTS(
+           SELECT 1 FROM village_npcs n JOIN conversations c ON c.contact_id=n.contact_id
+           JOIN messages m ON m.conversation_id=c.id WHERE n.village_id=?1 AND m.role='user')",
+        params![village, language, variety],
+    )? > 0;
+    if changed {
+        db.execute(
+            "UPDATE contacts SET archived=1,revision=revision+1
+             WHERE id IN (SELECT contact_id FROM village_npcs WHERE village_id=?1)",
+            [village],
+        )?;
+        db.execute(
+            "UPDATE village_npcs SET contact_id=NULL WHERE village_id=?1",
+            [village],
+        )?;
+    }
+    Ok(changed)
+}
+
 pub(crate) fn choose_open_language(
     config: &Registry,
     place: &ResolvedPlace,
@@ -835,11 +894,6 @@ pub(crate) fn choose_open_language(
                 .into_iter()
                 .filter_map(|t| tongue_code_to_language(&t.code))
                 .find(|lang| regions.open(lang))
-                .map(str::to_owned)
-        })
-        .or_else(|| {
-            preferred
-                .filter(|lang| regions.open(lang))
                 .map(str::to_owned)
         })
         .or_else(|| {
@@ -1144,33 +1198,7 @@ fn settle_ring_decay_at(
         return Ok(());
     }
 
-    // Latest activity timestamp per place (newest dewdrop or newest freed/planted mark).
-    let mut last_talk_by_place: HashMap<String, String> = HashMap::new();
-    let mut stmt = db.prepare(
-        "SELECT v.region_id, MAX(d.created_at)
-         FROM village_dewdrops d
-         JOIN villages v ON v.id=d.village_id
-         WHERE v.learner_id=?1 AND v.archived=0
-         GROUP BY v.region_id",
-    )?;
-    for row in stmt.query_map([learner], |r| {
-        Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?))
-    })? {
-        let (pid, ts) = row?;
-        if let Some(ts) = ts {
-            last_talk_by_place.insert(pid, ts);
-        }
-    }
-    for mark in &land.marks {
-        if matches!(mark.kind.as_str(), "freed" | "planted") {
-            let entry = last_talk_by_place
-                .entry(mark.place_id.clone())
-                .or_insert_with(|| mark.created_at.clone());
-            if mark.created_at > *entry {
-                *entry = mark.created_at.clone();
-            }
-        }
-    }
+    let last_talk_by_place = last_talks(db, learner, &land.marks)?;
 
     let mut holds: Vec<ring::Hold> = active.iter().map(|(_, _, h)| *h).collect();
     let groups = ring::rings(&holds);
@@ -1226,6 +1254,42 @@ fn settle_ring_decay_at(
         }
     }
     Ok(())
+}
+
+/// When somebody was last talked with at each place: its newest dewdrop, or the newest time that it was
+/// planted or freed.
+pub(super) fn last_talks(
+    db: &Connection,
+    learner: &str,
+    marks: &[MarkRow],
+) -> Result<HashMap<String, String>> {
+    let mut last_talk_by_place: HashMap<String, String> = HashMap::new();
+    let mut stmt = db.prepare(
+        "SELECT v.region_id, MAX(d.created_at)
+         FROM village_dewdrops d
+         JOIN villages v ON v.id=d.village_id
+         WHERE v.learner_id=?1 AND v.archived=0
+         GROUP BY v.region_id",
+    )?;
+    for row in stmt.query_map([learner], |r| {
+        Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?))
+    })? {
+        let (pid, ts) = row?;
+        if let Some(ts) = ts {
+            last_talk_by_place.insert(pid, ts);
+        }
+    }
+    for mark in marks {
+        if matches!(mark.kind.as_str(), "freed" | "planted") {
+            let entry = last_talk_by_place
+                .entry(mark.place_id.clone())
+                .or_insert_with(|| mark.created_at.clone());
+            if mark.created_at > *entry {
+                *entry = mark.created_at.clone();
+            }
+        }
+    }
+    Ok(last_talk_by_place)
 }
 
 /// As many places as are near enough to be told about.
@@ -1665,29 +1729,12 @@ pub fn plant_flag(
         landing: false,
         land: None,
     };
-    let (default_lang, default_variety) =
-        choose_open_language(config, &synthetic, input.language_id.as_deref());
-    let language_id = input.language_id.as_deref().unwrap_or(&default_lang);
-    if !config.world_regions().open(language_id) {
-        return Err(AppError::new(
-            ErrorCode::Validation,
-            "That language is not open for villages yet.",
-        ));
-    }
-    let language = config.language(language_id)?;
-    let variety_id = match input.variety_id.as_deref() {
-        Some(v) => {
-            if !language.varieties.iter().any(|item| item.id == v) {
-                return Err(AppError::new(
-                    ErrorCode::Validation,
-                    format!("Variety '{v}' does not belong to language '{language_id}'."),
-                ));
-            }
-            v.to_owned()
-        }
-        None if language_id == default_lang => default_variety,
-        None => choose_variety(config, language_id, input.lat, input.lon),
-    };
+    let (language_id, variety_id) = language_for(
+        config,
+        &synthetic,
+        input.language_id.as_deref(),
+        input.variety_id.as_deref(),
+    )?;
 
     let existing_holds = Land::read(db, &learner, config)?.holds(config);
     let touches_existing = existing_holds.iter().any(|(_, _, h)| {
@@ -1770,6 +1817,13 @@ pub fn enter_place(
         )
     })?;
 
+    let (language_id, variety_id) = language_for(
+        config,
+        &place,
+        input.language_id.as_deref(),
+        input.variety_id.as_deref(),
+    )?;
+
     if let Some(existing_id) = db
         .query_row(
             "SELECT id FROM villages WHERE learner_id=?1 AND region_id=?2 AND archived=0 LIMIT 1",
@@ -1778,6 +1832,9 @@ pub fn enter_place(
         )
         .optional()?
     {
+        if input.language_id.is_some() && talk_anew(db, &existing_id, &language_id, &variety_id)? {
+            villagers::settle_in(db, &learner, config)?;
+        }
         store::activate_village(db, &learner, config, &existing_id)?;
         settle(db, &learner, config)?;
         return Ok(EnterPlaceResult {
@@ -1834,30 +1891,6 @@ pub fn enter_place(
                 format!("Unknown village template '{template_id}'."),
             )
         })?;
-
-    let (default_lang, default_variety) =
-        choose_open_language(config, &place, input.language_id.as_deref());
-    let language_id = input.language_id.as_deref().unwrap_or(&default_lang);
-    if !config.world_regions().open(language_id) {
-        return Err(AppError::new(
-            ErrorCode::Validation,
-            "That language is not open for villages yet.",
-        ));
-    }
-    let language = config.language(language_id)?;
-    let variety_id = match input.variety_id.as_deref() {
-        Some(v) => {
-            if !language.varieties.iter().any(|item| item.id == v) {
-                return Err(AppError::new(
-                    ErrorCode::Validation,
-                    format!("Variety '{v}' does not belong to language '{language_id}'."),
-                ));
-            }
-            v.to_owned()
-        }
-        None if language_id == default_lang => default_variety,
-        None => choose_variety(config, language_id, place.lat, place.lon),
-    };
 
     let fallback_name = if place.name.is_empty() {
         if place.kind == "sight" {

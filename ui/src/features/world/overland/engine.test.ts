@@ -5,6 +5,7 @@ import { GH, GW, type Globe } from '../../../domain/world/globe-grid'
 import { kmTo, turned, type At } from '../../../domain/world/land'
 import { drained } from '../../../domain/world/work'
 import { FIRST_LAYERS } from '../../../state/world/sky'
+import { babelInks } from './babel-inks'
 import { baseScale, geoAt, measureViewport, nextZoomStop, projectPoint } from './camera'
 import { createOverlandEngine, type OverlandCallbacks, type OverlandEngine, type OverlandWords } from './engine'
 import { forgetLand } from './kept-land'
@@ -62,8 +63,8 @@ afterEach(() => { engine.dispose(); forgetLand(); globe.ground.fill(4); document
 
 const seconds = (long: number) => vi.advanceTimersByTimeAsync(long * 1000)
 /** Opens the map with him in the city called Here, as close as `scale` says or with the whole globe in sight. */
-async function open(scale = measureViewport(WIDE, HIGH).fit, still = false): Promise<void> {
-  world = new OverlandWorld(PLACES)
+async function open(scale = measureViewport(WIDE, HIGH).fit, still = false, places = PLACES): Promise<void> {
+  world = new OverlandWorld(places)
   surface = document.createElement('div')
   surface.setPointerCapture = () => {}
   const canvas = document.createElement('canvas')
@@ -147,6 +148,40 @@ describe('a press on a place', () => {
     await open(undefined, true)
     press(lightOf('East'))
     expect(tilesFrom(engine.hero, 'East')).toBeLessThan(3)
+  })
+})
+
+describe('the light of a place', () => {
+  /** Two cities as far from each other as can be, with nothing in between. */
+  const pair = [place('Here', 0, 0, { city: 1, people: 9000 }), place('Tokyo', 0, 40, { city: 0, people: 37_000 }), place('Bremen', 0, -40, { city: 90, people: 5100 })]
+  /** Which of them somebody means who presses so many pixels above the middle of one. */
+  const above = async (name: string, by: number) => {
+    callbacks.onSelect.mockClear()
+    const { x, y } = onScreen(spot(name).place)
+    press({ x, y: y - by })
+    await seconds(0.1)
+    return callbacks.onSelect.mock.calls.flatMap(([found]) => (found as OverlandSpot | null)?.place.name ?? [])
+  }
+
+  it('can be pressed as far as it goes, which is farther the more people live there', async () => {
+    await open(undefined, true, pair)
+    expect([await above('Tokyo', 0), await above('Bremen', 0)]).toEqual([['Tokyo'], ['Bremen']])
+    expect([await above('Tokyo', 16), await above('Bremen', 16)]).toEqual([['Tokyo'], []])
+  })
+
+  it('stays with its name under the colors of the languages, and a map of them has their names as well', async () => {
+    await open()
+    const layers = { ...FIRST_LAYERS, names: true }, written = () => [names().some(name => name.textContent === 'East'), [...tags.querySelectorAll<HTMLElement>('.tongue-name')].some(name => !name.hidden)]
+    const show = async (languages: boolean, chart?: { inks: readonly number[]; among: ReadonlySet<string> | null }) => {
+      engine.view({ layers: { ...layers, languages }, moment: null, clouds: null, lightning: [], chart })
+      await seconds(0.3)
+      return written()
+    }
+    const all = { inks: babelInks([]), among: null }
+    expect([await show(false), await show(true), await show(true, all), await show(false, all)]).toEqual([[true, false], [true, false], [true, true], [true, false]])
+    // Only those that somebody has asked for.
+    await show(true, { ...all, among: new Set(['is']) })
+    expect([...tags.querySelectorAll<HTMLElement>('.tongue-name')].filter(name => !name.hidden).length).toBeLessThan(2)
   })
 })
 

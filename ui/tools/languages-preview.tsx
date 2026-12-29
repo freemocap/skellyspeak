@@ -26,7 +26,7 @@ const catalog = examples.map(([id,name,nativeName,languageTag,variety,label]) =>
   id,name,nativeName,languageTag,defaultVariety:variety,direction:id === 'arabic' ? 'rtl' : 'ltr',
   fontScale:1,romanization:null,transcriptionLanguage:languageTag,
   // One of them stands for a language that is mostly misheard.
-  support:id === 'malayalam' ? {level:'partial',hears:'poorly',misheard:34,speaks:true,writes:true} : {level:'full',hears:'well',misheard:3,speaks:true,writes:true},
+  support:id === 'malayalam' ? {level:'partial',hears:'poorly',hearsWith:'scribe_v2',heard:[{by:'ElevenLabs',wrong:34,independent:false,atMost:false,characters:false}],speaksWith:'eleven_v4_turbo',writes:'listed'} : {level:'full',hears:'well',hearsWith:'whisper-large-v3',heard:[{by:'Open ASR Leaderboard',wrong:3.7,independent:true,atMost:false,characters:false}],speaksWith:'eleven_v4_turbo',writes:'listed'},
   varieties:[{id:variety,name:label,direction:id === 'arabic' ? 'rtl' : 'ltr',fontScale:1,romanization:null,transcriptionLanguage:languageTag}],
 }))
 catalog.find(item => item.id === 'arabic')!.varieties.push({

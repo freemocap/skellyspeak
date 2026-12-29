@@ -299,6 +299,7 @@ pub fn run() {
             crate::world::commands::enter_place,
             crate::world::commands::plant_flag,
             crate::world::commands::set_ring_pace,
+            crate::world::commands::get_held_land,
             crate::world::commands::get_pace,
             crate::world::commands::steer_pace,
             crate::world::commands::build_on_lot,

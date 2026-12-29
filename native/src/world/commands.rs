@@ -3,7 +3,9 @@
 use super::{
     BuildOnLotInput, BuildOnLotResult, OpenNpcConversationResult, PurchaseShopItemInput,
     PurchaseShopItemResult, UpgradeBuildingInput, UpgradeBuildingResult, WorldCatalog,
-    WorldSnapshot, atlas, board, economy, overland, pace, snapshot, store, villagers,
+    WorldSnapshot, atlas, board, economy,
+    held::{self, HeldLand},
+    overland, pace, snapshot, store, villagers,
 };
 use crate::application::Application;
 use crate::configuration::Registry;
@@ -111,6 +113,12 @@ pub(crate) async fn set_ring_pace(
         overland::set_ring_pace(db, session, config, pace_days)
     })
     .await
+}
+
+/// The land that has been cleared since the beginning, and until when each piece of it stays that way.
+#[tauri::command]
+pub(crate) async fn get_held_land(state: State<'_>) -> Result<Vec<HeldLand>> {
+    change(&state, None, |db, _, config| held::held_land(db, config)).await
 }
 
 /// How talks follow the learner in one variety, with everything that moved them.

@@ -170,6 +170,32 @@ describe('travelling', () => {
     expect(native.asked('set_active_village')).toEqual([{ sessionId: 'fixture-session', villageId: stand.snapshot.villages[0].id }])
   })
 
+  it('lets the core decide where people would talk something else today', async () => {
+    await open(two, () => { Object.assign(stand.snapshot.villages[0], { languageId: 'russian', varietyId: bundledLanguages.find(({ id }) => id === 'russian')!.defaultVariety }) })
+    press('World map', await until(() => village('Cedar Lanes')))
+    await selectOnOverland('oaxaca-valley')
+    press('Enter Oaxaca Valley', await until(() => screen.getByRole('region', { name: 'Oaxaca Valley' })))
+    await until(() => people(village('Oaxaca Valley')))
+    expect(native.asked('enter_place')).toEqual([expect.objectContaining({ input: expect.objectContaining({ placeId: 'oaxaca-valley', languageId: 'spanish' }) })])
+    expect(native.asked('set_active_village')).toEqual([])
+  })
+
+  it('lays the whole world flat over the globe, which waits under it, and goes back to it', async () => {
+    await open(two)
+    press('World map', await until(() => village('Cedar Lanes')))
+    fireEvent.click(await until(() => screen.getByRole('button', { name: 'Flat map' })))
+    const page = screen.getByRole('dialog', { name: 'Flat map' }), globe = document.querySelector('.overland-root')!
+    expect(globe).toHaveAttribute('inert')
+    fireEvent.click(within(page).getByRole('button', { name: 'Supported' }))
+    await pass(50)
+    // Both villages lie in land that has been cleared, and nobody has been where Russian is spoken.
+    const none = (name: string) => within(page).getByRole('button', { name }).closest('.flat-row')!.hasAttribute('data-none')
+    expect(['World', 'Japanese', 'Spanish', 'Russian'].map(none)).toEqual([false, false, false, true])
+    fireEvent.click(within(page).getByRole('button', { name: 'Globe' }))
+    expect(screen.queryByRole('dialog', { name: 'Flat map' })).toBeNull()
+    expect(globe).not.toHaveAttribute('inert')
+  })
+
   it('puts Skelly beside the village that was left, where the map draws it', async () => {
     await open({ villages: ['levant-hills'] })
     press('World map', await until(() => village(regionOf('levant-hills').label)))
@@ -267,6 +293,23 @@ describe('the language being practised', () => {
     await pass(3)
     expect(village('Cedar Lanes')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'World map' })).not.toBeInTheDocument()
+  })
+
+  it('changes no color on the globe', async () => {
+    // Several of these would like to have the same one.
+    const own = ['german', 'korean', 'russian', 'mandarin', 'japanese']
+    const colors = async (practiced: string) => {
+      await open(two, () => { practise(practiced); useSettingsStore.setState(({ settings }) => ({ settings: { ...settings!, my_languages: own } })) })
+      press('World map', await until(() => village('Cedar Lanes')))
+      fireEvent.click(await until(() => screen.getByRole('button', { name: 'Language list' })))
+      const rows = await until(() => { const found = within(screen.getByRole('complementary', { name: 'Languages' })).getAllByRole('listitem'); expect(found).toHaveLength(own.length); return found })
+      const seen = rows.map(row => `${row.querySelector('strong')!.textContent}: ${row.style.getPropertyValue('--tongue')}`)
+      cleanup()
+      return seen
+    }
+    const before = await colors('japanese')
+    expect(new Set(before.map(row => row.split(': ')[1])).size).toBe(own.length)
+    expect(await colors('mandarin')).toEqual(before)
   })
 
   it('moves nobody when it changes on another page', async () => {
@@ -399,6 +442,20 @@ describe('a town that is looked up in the list of SkellyNet', () => {
 })
 
 describe('SkellyNet', () => {
+  it('has one switch on the map, with the list of its towns beside it', async () => {
+    await open({ villages: ['oaxaca-valley'] })
+    press('World map', await until(() => { const scene = village('Oaxaca Valley'); people(scene); return scene }))
+    const keys = await until(() => { const found = within(map()).getAllByRole('button', { name: /SkellyNet/ }); expect(found.length).toBeGreaterThan(1); return found })
+    expect(screen.getAllByRole('button', { name: /SkellyNet/ })).toEqual(keys)
+    expect(keys.map(key => [key.getAttribute('aria-label') ?? key.textContent, key.getAttribute('aria-pressed')])).toEqual([['SkellyNet', 'true'], ['SkellyNet hubs', null]])
+    fireEvent.click(keys[0])
+    expect(keys[0]).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(keys[1])
+    await until(() => expect(screen.getByRole('dialog', { name: 'SkellyNet' })).toHaveTextContent('Oaxaca Valley'))
+    // To look at the list of them is not to switch them on.
+    expect(keys[0]).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('says once when a town has joined, as soon as somebody is back on the map', async () => {
     await open({ villages: ['oaxaca-valley'] })
     const scene = await until(() => { const scene = village('Oaxaca Valley'); people(scene); return scene })

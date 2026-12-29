@@ -99,6 +99,9 @@ export const citySize = ({ people, city }: OverlandPlace): CitySize => {
   const count = people ?? 0
   return count >= 10_000 ? 5 : count >= 5000 ? 4 : count >= 2000 ? 3 : city !== undefined && count >= 400 ? 2 : count >= (city === undefined ? 250 : 40) ? 1 : 0
 }
+/** How many pixels of its own the light of a place is across: with four times the people it is about twice as wide, and a
+ * village still has one that can be seen. Where somebody can begin it is never small. */
+export const acrossOf = ({ people, landing }: OverlandPlace): number => Math.round(2.6 + 1.95 * Math.sqrt(Math.max(people ?? 0, landing ? 900 : 0) / 1000))
 /** Somebody works there, and nobody lives there: the stations of Antarctica. */
 export const isStation = ({ icon }: Pick<OverlandPlace, 'icon'>): boolean => icon === 'station' || icon === 'pole'
 

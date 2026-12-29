@@ -1,36 +1,37 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { answerNative } from '../../../../tests/fixtures/native'
 import { createWorldStandIn } from '../../../../tests/fixtures/world'
 import { I18nProvider } from '../../../components/localization/i18n'
 import type { Globe } from '../../../domain/world/globe-grid'
+import { useSkyStore, type EarthView } from '../../../state/world/sky'
 import type { Looking, OverlandCallbacks, Rise } from './engine'
 import OverlandScene from './OverlandScene'
 import { OverlandWorld, type OverlandPlace } from './state'
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 /** The map itself, which only writes down what it is asked for. */
-const map = vi.hoisted(() => ({ says: null as unknown, given: null as unknown, made: null as { eye: object; hero: object; [more: string]: unknown } | null, times: 0, down: false, turnBack: vi.fn(), flyGlobe: vi.fn(), select: vi.fn(), join: vi.fn(), renew: vi.fn() }))
+const map = vi.hoisted(() => ({ says: null as unknown, given: null as unknown, made: null as { eye: object; hero: object; [more: string]: unknown } | null, times: 0, down: false, turnBack: vi.fn(), flyGlobe: vi.fn(), select: vi.fn(), join: vi.fn(), renew: vi.fn(), light: vi.fn(), view: vi.fn(), turnTo: vi.fn() }))
 vi.mock('./engine', () => ({
   createOverlandEngine: (given: { callbacks: OverlandCallbacks }) => {
     map.given = given
     map.says = given.callbacks
     map.times += 1
     const nothing = () => {}
-    return map.made = { eye: { lat: 0, lon: 0, s: 1 }, hero: {}, setActive: nothing, setStill: nothing, light: nothing, view: nothing, network: nothing, keepClear: nothing, makeRoomForCard: nothing, dispose: nothing, diving: () => map.down, turnBack: map.turnBack, flyGlobe: map.flyGlobe, select: map.select, join: map.join, renew: map.renew }
+    return map.made = { eye: { lat: 0, lon: 0, s: 1 }, hero: {}, setActive: nothing, setStill: nothing, light: map.light, view: map.view, turnTo: map.turnTo, network: nothing, keepClear: nothing, makeRoomForCard: nothing, dispose: nothing, diving: () => map.down, turnBack: map.turnBack, flyGlobe: map.flyGlobe, select: map.select, join: map.join, renew: map.renew }
   },
 }))
 const says = () => map.says as OverlandCallbacks
 const globe: Globe = { width: 1, height: 1, ground: new Uint8Array(1), relief: new Uint8Array(1), offshore: new Uint8Array(1), river: new Uint8Array(1) }
 const place: OverlandPlace = { id: 'one', name: 'Oaxaca Valley', village: true, lat: 17, lon: -96.7, icon: null, known: '', who: '', gives: '', landing: false }
 const world = new OverlandWorld([place])
-const tongues = { favorites: [], readIn: null, standing: () => 'none' as never, instead: () => null, talkedAt: () => null, onFavorite: vi.fn(), onChat: vi.fn() }
+const tongues: Parameters<typeof OverlandScene>[0]['tongues'] = { favorites: [], readIn: null, standing: () => 'none' as never, instead: () => null, talkedAt: () => null, onFavorite: vi.fn(), onChat: vi.fn() }
 const looking = (whole: boolean): Looking => ({ meter: 0.5, follow: false, far: whole, above: whole, whole })
 const see = (whole: boolean) => act(() => says().onZoomChange(looking(whole)))
 
-function open(active = true) {
-  const scene = (shown: boolean) => <I18nProvider locale="english"><OverlandScene globe={globe} outlines={new Uint8Array()} world={world} tongues={tongues} initialHero={{ lat: 0, lon: 0 }} active={shown} onEnter={vi.fn()} /></I18nProvider>
+function open(active = true, spoken = tongues) {
+  const scene = (shown: boolean) => <I18nProvider locale="english"><OverlandScene globe={globe} outlines={new Uint8Array()} world={world} tongues={spoken} initialHero={{ lat: 0, lon: 0 }} active={shown} onEnter={vi.fn()} /></I18nProvider>
   const { rerender } = render(scene(active))
   return { show: (shown: boolean) => rerender(scene(shown)) }
 }
@@ -43,6 +44,8 @@ async function back(): Promise<boolean> {
 }
 
 beforeEach(() => {
+  localStorage.clear()
+  useSkyStore.setState(useSkyStore.getInitialState(), true)
   const stand = createWorldStandIn()
   answerNative((command, args) => stand.answer(command, args))
   Object.assign(map, { down: false, times: 0 })
@@ -125,4 +128,50 @@ it('stays where it is when there are other places under it, and says what has be
   expect(onReady).toHaveBeenCalledOnce()
   expect(map.select).toHaveBeenCalledExactlyOnceWith(freed.spots[0])
   expect(screen.getByRole('region', { name: 'Oaxaca Valley' })).toHaveTextContent('A valley of weavers.')
+})
+
+describe('the languages on the globe', () => {
+  const spoken = { ...tongues, favorites: ['es', 'ar'], standing: (code: string) => code === 'hi' ? 'villages' as const : 'map' as const }
+  /** Which languages have their color on the globe, and which of them their names. */
+  const shown = () => {
+    const chart = (map.view.mock.lastCall![0] as EarthView).chart
+    return { glowing: (map.light.mock.lastCall![0] as { code: string }[]).map(({ code }) => code), named: chart ? chart.among && [...chart.among] : [] }
+  }
+  const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+  const isOn = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true'
+  const list = () => screen.findByRole('complementary', { name: 'Languages' })
+
+  it('are the learner\'s own until they ask the list for more, or look at one', async () => {
+    open(true, spoken)
+    see(true)
+    expect(shown()).toEqual({ glowing: ['es', 'ar'], named: [] })
+    press('Language list')
+    const atlas = await list()
+    expect(within(atlas).getAllByRole('listitem')).toHaveLength(2)
+    press('Supported')
+    expect(shown().named).toEqual(['hi'])
+    press('All')
+    // Null is all of them.
+    expect(shown().named).toBeNull()
+    expect(within(atlas).getAllByRole('listitem').length).toBeGreaterThan(300)
+    fireEvent.click(within(atlas).getByRole('button', { name: /^Icelandic/ }))
+    expect(shown()).toEqual({ glowing: ['is'], named: [] })
+    expect(map.turnTo).toHaveBeenCalledExactlyOnceWith('is')
+    press('Close')
+    expect(shown()).toEqual({ glowing: ['es', 'ar'], named: null })
+  })
+
+  it('are to be seen as long as their switch is on, which opening the list does as well', async () => {
+    open(true, spoken)
+    see(true)
+    act(() => useSkyStore.getState().choose('all'))
+    press('Languages')
+    expect([isOn('Languages'), shown().named]).toEqual([false, []])
+    press('Language list')
+    await list()
+    expect([isOn('Languages'), shown().named]).toEqual([true, null])
+    // Closing it changes nothing about what one sees.
+    press('Close')
+    expect([isOn('Languages'), shown().named]).toEqual([true, null])
+  })
 })

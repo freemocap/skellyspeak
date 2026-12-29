@@ -122,6 +122,15 @@ describe.each(layouts)('a village drawn as %s', (_, layout) => {
   })
 })
 
+it('has the trees and the season of the land around, wherever that has nothing to do with the village any more', () => {
+  const { look } = regions[0], map = layTown(planAt(layouts[0][1], 41, 2)), half = map.width * TILE / 2
+  const dressed = (trees: typeof look.trees, snowy: boolean, outside?: Parameters<typeof dressingStage>[5]) => new Map(drained(dressingStage(map, { ...look, trees }, 41, snowy, {}, outside)).filter(({ key }) => key.startsWith('tree-')).map(thing => [thing.key, thing]))
+  const both = dressed(['palm'], true, x => x > half ? { trees: ['pine'], snowy: false } : null), [palms, pines] = [dressed(['palm'], true), dressed(['pine'], false)]
+  let [near, far] = [0, 0]
+  for (const [key, { x, frames }] of both) { if (x > half) far += 1; else near += 1; expect(same(frames[0], (x > half ? pines : palms).get(key)!.frames[0]), key).toBe(true) }
+  expect(Math.min(near, far)).toBeGreaterThan(2)
+})
+
 describe('small things', () => {
   it('gives everything the shop sells its own picture', () => {
     const icons = items.map(item => itemIcon(item.id, item.category))

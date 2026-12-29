@@ -1,6 +1,42 @@
 $schema: http://json-schema.org/draft-07/schema#
 additionalProperties: false
 definitions:
+  HearingTest:
+    additionalProperties: false
+    description: Who has measured how well models hear, and what came out. We measure nothing ourselves.
+    properties:
+      at_most:
+        default: false
+        description: Given in classes, and these are their upper ends.
+        type: boolean
+      by:
+        description: The name it is known by. The interface has its page.
+        type: string
+      characters:
+        default: []
+        description: The languages in which characters were counted, not words.
+        items:
+          type: string
+        type: array
+      independent:
+        default: false
+        description: Made by somebody else than whoever makes the model.
+        type: boolean
+      source:
+        type: string
+      wrong:
+        additionalProperties:
+          additionalProperties:
+            format: double
+            type: number
+          type: object
+        description: By model and language, how many of 100 come out wrong.
+        type: object
+    required:
+    - by
+    - source
+    - wrong
+    type: object
   Model:
     additionalProperties: false
     properties:
@@ -42,6 +78,11 @@ definitions:
 properties:
   defaults:
     $ref: '#/definitions/Preferences'
+  hearing_tests:
+    description: In the order in which they count.
+    items:
+      $ref: '#/definitions/HearingTest'
+    type: array
   language_sets:
     additionalProperties:
       additionalProperties:
@@ -51,14 +92,6 @@ properties:
   models:
     additionalProperties:
       $ref: '#/definitions/Model'
-    type: object
-  published_errors:
-    additionalProperties:
-      additionalProperties:
-        format: double
-        type: number
-      type: object
-    description: How many of 100 words come out wrong, by model and language, as its maker publishes it.
     type: object
   sources:
     items:
@@ -72,7 +105,7 @@ required:
 - version
 - defaults
 - language_sets
-- published_errors
+- hearing_tests
 - models
 - sources
 title: Catalog

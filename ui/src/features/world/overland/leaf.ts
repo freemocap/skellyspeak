@@ -1,14 +1,15 @@
-import { DEG, KINDS, KM, RAD, ragAt, type Kind } from '../../../domain/world/land'
+import { DEG, KINDS, KM, LINE, RAD, TILLED, ragAt } from '../../../domain/world/land'
 import { hash2, noise2 } from '../../../domain/world/noise'
-import { isRiver, landIn, shoreIn, sizeOfRiver } from '../../../domain/world/outlines'
+import { isRiver, landIn, shoreIn, sizeOfRiver, type Outline } from '../../../domain/world/outlines'
 import { groundShadow, rock } from '../art/furniture'
 import { plant } from '../art/flora'
 import { CLEAR, RAMPS, color, mix, type Color } from '../art/palette'
 import type { Sprite } from '../art/pixels'
 import { raiseRange, type Peak } from '../art/relief'
 import { dusk, hushed, litter, sunk, thicket } from '../art/thorns'
+import { blend } from '../art/turf'
 import { WOODS, groveAt, isWest, mountainOn, plantsOf, treesIn } from './growth'
-import { A, COLD, EH, EW, FOOTHOLD, GROUND, ICE, LAWN, LEAF, LT, PH, PW, T, blend, offPage, turnedWest, type Survey } from './page'
+import { A, COLD, EH, EW, FOOTHOLD, GROUND, ICE, LAWN, LEAF, LT, PH, PW, T, offPage, turnedWest, type PageAt, type Survey } from './page'
 
 /** The map from closer by: a page cut into leaves of 8 by 8 tiles, and each tile drawn anew with four times as many pixels
  * across. It is the same land from the same survey, with the same coasts, rivers, trails, woods and mountains in the same
@@ -18,6 +19,42 @@ import { A, COLD, EH, EW, FOOTHOLD, GROUND, ICE, LAWN, LEAF, LT, PH, PW, T, blen
 export const LPX = LT * LEAF
 /** How many of its pixels make one of the page. */
 const K = LT / T
+
+// --- What anybody has to know who draws the same land from still closer by. Spots are counted in tiles of a page. ---
+
+/** Where two kinds of land meet does not follow the tiles: so many tiles off, across or down, lies the one that a spot is like. */
+export const bent = ({ from, row }: PageAt, x: number, y: number, down: 0 | 1): number =>
+  (noise2((from + x) * T / 21, (y * T + row * 9000) / 21, 75 + down) - 0.5) * 19 / T + (noise2((from + x) * LT / 34, (y + row * 1000) * LT / 34, 85 + down) - 0.5) * 0.5
+/** The shore as it is known runs in long straight lines. Bays and headlands are smaller than that: so many pixels of a leaf. */
+export const crooked = ({ from, row }: PageAt, x: number, y: number): number => {
+  const [wx, wy] = [(from + x) * LT, (y + row * 1000) * LT]
+  return (noise2(wx / 27, wy / 27, 83) - 0.5) * 15 + (noise2(wx / 9, wy / 9, 84) - 0.5) * 6
+}
+/** Shallow and deep water lie beside each other, however far it is from the shore. */
+export const swelling = ({ from, row }: PageAt, x: number, y: number): number =>
+  noise2((from + x) * T / 60, (y * T + row * 9000) / 32, 72) - 0.5 + (noise2((from + x) * LT / 70, (y + row * 1000) * LT / 30, 87) - 0.5) * 0.5
+/** Goes along the rivers in a part of a page, from its upper left corner on, dab by dab: where each of them lies, and half of how wide the
+ * river is there. All of it in pixels of a leaf. */
+export function alongRivers(on: PageAt, outlines: readonly Outline[], { x: left, y: top, wide, high }: { x: number; y: number; wide: number; high: number }, dab: (x: number, y: number, r: number) => void): void {
+  const [gx, gy] = [(on.from + left) * LT, (top + on.row * 1000) * LT], room = M + 30
+  for (const one of outlines) {
+    if (!isRiver(one)) continue
+    const most = 2.6 + sizeOfRiver(one) * 1.15
+    let last: { x: number; y: number } | null = null
+    for (let nth = 0; nth < one.lon.length; nth += 1) {
+      const x = (PW / 2 + turnedNear(one.lon[nth] - on.lon) / on.step - left) * LT, y = (PH / 2 - (one.lat[nth] - on.lat) * DEG / KM - top) * LT
+      if (last && Math.abs(x - last.x) < LPX * 4 && Math.min(x, last.x) < wide + room && Math.max(x, last.x) > -room && Math.min(y, last.y) < high + room && Math.max(y, last.y) > -room) {
+        const steps = Math.max(1, Math.ceil(Math.hypot(x - last.x, y - last.y) / 2))
+        for (let step = 0; step < steps; step += 1) {
+          const [ox, oy] = [last.x + (x - last.x) * step / steps, last.y + (y - last.y) * step / steps]
+          dab(ox + (noise2((gx + ox) / 38, (gy + oy) / 38, 88) - 0.5) * 26, oy + (noise2((gx + ox) / 38, (gy + oy) / 38, 89) - 0.5) * 22, Math.min(most, 1.8 + (nth - 1 + step / steps) * 0.9))
+        }
+      }
+      last = { x, y }
+    }
+  }
+}
+
 /** So far around a leaf things stand that reach into it, and roads run. */
 const M = 48
 const WIDE = LPX + M * 2
@@ -82,8 +119,6 @@ const shrubs = once(() => Array.from({ length: 4 }, (_, nth): Stood => { const a
 const shades = new Map<number, Sprite>()
 const shadeOf = (wide: number): Sprite => { const known = shades.get(wide) ?? groundShadow(wide, Math.round(wide * 0.3) + 2); shades.set(wide, known); return known }
 
-/** Where free land ends, in tiles from its edge (see `ring-painter.ts`). */
-const LINE = -0.35
 const GLOW: readonly Color[] = [RAMPS.gold[3], RAMPS.gold[4], RAMPS.gold[5], color('ffffff')]
 const TINT = [0.3, 0.5, 0.68, 0.9] as const
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16)
@@ -92,7 +127,6 @@ const shine = (d: number): number => Math.abs(d) < 0.035 ? 1.25 : d > 0 ? d < 0.
 
 /** What people grow around a place that is free: wheat, something green, and earth that was just turned. */
 const FIELD = { wide: 52, high: 34, from: 0.7, to: 2.3 }
-const TILLED: ReadonlySet<Kind> = new Set(['temperate', 'steppe', 'savanna', 'jungle', 'taiga'])
 
 export function* paintLeaf(survey: Survey, { x: left, y: top, discs, places }: LeafAsk): Generator<void, Leaf, void> {
   const { at, kind, high, far, ashore, ways, outlines } = survey
@@ -126,13 +160,11 @@ export function* paintLeaf(survey: Survey, { x: left, y: top, discs, places }: L
     }
     return (land[0] >= 0.5 ? 1 : -1) * Math.max(EDGE * FINE, Math.abs(ashore((left * LT + px) / K, (top * LT + py) / K)) * K)
   }
-  // The shore as it is known runs in long straight lines. Bays and headlands are smaller than that.
-  const crooked = between(4, (px, py) => (noise2((gx + px) / 27, (gy + py) / 27, 83) - 0.5) * 15 + (noise2((gx + px) / 9, (gy + py) / 9, 84) - 0.5) * 6)
+  const bays = between(4, (px, py) => crooked(at, left + px / LT, top + py / LT))
 
   // --- What grows where ---
   const [px0, py0] = [(at.from + left) * T, top * T + at.row * 9000]
-  const bendX = between(16, (px, py) => (noise2((px0 + px / K) / 21, (py0 + py / K) / 21, 75) - 0.5) * 19 / T + (noise2((gx + px) / 34, (gy + py) / 34, 85) - 0.5) * 0.5)
-  const bendY = between(16, (px, py) => (noise2((px0 + px / K) / 21, (py0 + py / K) / 21, 76) - 0.5) * 19 / T + (noise2((gx + px) / 34, (gy + py) / 34, 86) - 0.5) * 0.5)
+  const [bendX, bendY] = ([0, 1] as const).map(down => between(16, (px, py) => bent(at, left + px / LT, top + py / LT, down)))
   const grows = (px: number, py: number): number => kind[tileOf(Math.floor(left + px / LT + bendX(px, py)), Math.floor(top + py / LT + bendY(px, py)))]
   /** For blocks of 16 pixels: what grows in all of them, or 255 where two kinds meet. */
   const B = 16, blocks = LPX / B
@@ -142,7 +174,7 @@ export function* paintLeaf(survey: Survey, { x: left, y: top, discs, places }: L
 
   const broad = between(6, (px, py) => (noise2((px0 + px / K) / 46, (py0 + py / K) / 38, 60) - 0.5) * 0.5 + 0.5
     + (noise2((gx + px) / 46, (gy + py) / 38, 160) - 0.5) * 0.42 + (noise2((gx + px) / 23, (gy + py) / 19, 161) - 0.5) * 0.2 + (noise2((gx + px) / 12, (gy + py) / 10, 262) - 0.5) * 0.1)
-  const swell = between(8, (px, py) => noise2((px0 + px / K) / 60, (py0 + py / K) / 32, 72) - 0.5 + (noise2((gx + px) / 70, (gy + py) / 30, 87) - 0.5) * 0.5)
+  const swell = between(8, (px, py) => swelling(at, left + px / LT, top + py / LT))
 
   // --- Where the land is free ---
   /** Every half of a tile, as on the page. */
@@ -183,24 +215,7 @@ export function* paintLeaf(survey: Survey, { x: left, y: top, discs, places }: L
     return mask
   }
   const near = (x1: number, y1: number, x2: number, y2: number, room: number) => Math.min(x1, x2) < LPX + room && Math.max(x1, x2) > -room && Math.min(y1, y2) < LPX + room && Math.max(y1, y2) > -room
-  const rivers = line(dab => {
-    for (const one of outlines) {
-      if (!isRiver(one)) continue
-      const wide = 2.6 + sizeOfRiver(one) * 1.15
-      let last: { x: number; y: number } | null = null
-      for (let nth = 0; nth < one.lon.length; nth += 1) {
-        const x = (PW / 2 + turnedNear(one.lon[nth] - at.lon) / at.step - left) * LT, y = (PH / 2 - (one.lat[nth] - at.lat) * DEG / KM - top) * LT
-        if (last && Math.abs(x - last.x) < LPX * 4 && near(x, y, last.x, last.y, M + 30)) {
-          const steps = Math.max(1, Math.ceil(Math.hypot(x - last.x, y - last.y) / 2))
-          for (let step = 0; step < steps; step += 1) {
-            const [ox, oy] = [last.x + (x - last.x) * step / steps, last.y + (y - last.y) * step / steps]
-            dab(ox + (noise2((gx + ox) / 38, (gy + oy) / 38, 88) - 0.5) * 26, oy + (noise2((gx + ox) / 38, (gy + oy) / 38, 89) - 0.5) * 22, Math.min(wide, 1.8 + (nth - 1 + step / steps) * 0.9))
-          }
-        }
-        last = { x, y }
-      }
-    }
-  })
+  const rivers = line(dab => alongRivers(at, outlines, { x: left, y: top, wide: LPX, high: LPX }, dab))
   const trails = line(dab => {
     for (const way of ways) {
       const spots = way.map((p, nth) => nth === 0 || nth === way.length - 1 ? p : { x: (way[nth - 1].x + p.x * 2 + way[nth + 1].x) / 4, y: (way[nth - 1].y + p.y * 2 + way[nth + 1].y) / 4 })
@@ -254,7 +269,7 @@ export function* paintLeaf(survey: Survey, { x: left, y: top, discs, places }: L
       let waver = 0
       const close = from > -26 && from < 40
       if (close) {
-        from += crooked(px, py)
+        from += bays(px, py)
         waver = noise2(wx / 5, wy / 5, 70) * 0.62 + noise2(wx / 2, wy / 2, 71) * 0.38 - 0.5
         from += waver * 2
       }
@@ -355,7 +370,7 @@ export function* paintLeaf(survey: Survey, { x: left, y: top, discs, places }: L
   // --- Whatever stands on it, the farthest from the viewer first ---
   const things: { x: number; y: number; of: Stood; pale: boolean }[] = []
   const put = (x: number, y: number, of: Stood, pale = false) => { if (x + of.art.width > 0 && x - of.art.width < LPX && y > 0 && y - of.art.height < LPX) things.push({ x: Math.round(x), y: Math.round(y), of, pale }) }
-  const dry = (x: number, y: number, least: number) => { const from = inland(x, y); return from > least + 12 || (from > least - 12 && from + crooked(clamp(x, -M, LPX + M - 1), clamp(y, -M, LPX + M - 1)) > least) }
+  const dry = (x: number, y: number, least: number) => { const from = inland(x, y); return from > least + 12 || (from > least - 12 && from + bays(clamp(x, -M, LPX + M - 1), clamp(y, -M, LPX + M - 1)) > least) }
   const steep = (x: number, y: number) => peaks.some(peak => Math.hypot(x - peak.x, (y - peak.y) * 1.6) < peak.reach * 0.92)
   const west = isWest(at.lon)
   const G = { x: 19, y: 13 }

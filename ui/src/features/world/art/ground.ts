@@ -1,8 +1,11 @@
+import { KINDS } from '../../../domain/world/land'
 import { fractal2, hash2, noise2 } from '../../../domain/world/noise'
+import { MAP_TILE, asOnMap, type Outland } from '../../../domain/world/outskirts'
 import { TILE, groundAt, type Ground, type TownMap } from '../../../domain/world/town'
 import type { RegionLook } from '../../../generated/contracts'
 import { ACCENTS, CLEAR, RAMPS, mix, type Color, type Ramp } from './palette'
 import { shade, sprite, type Sprite } from './pixels'
+import { TURF, blend } from './turf'
 
 /** What there is to know of a village to paint its ground. */
 export type GroundMap = Pick<TownMap, 'width' | 'height' | 'setting' | 'ground' | 'plaza'>
@@ -57,12 +60,33 @@ function seams(map: GroundMap): (x: number, y: number) => number {
   }
 }
 
-function turf(ramp: Ramp, seed: number, width: number, height: number): (x: number, y: number) => Color {
+/** The grass of a village and of the land around it, which takes on the colors of the map in so many steps. */
+interface Grass { ramps: readonly Ramp[]; /** Which of them it is at a pixel. */ at: (x: number, y: number) => number; /** How many of the steps it has gone there. */ steps: (x: number, y: number) => number }
+const STEPS = 6
+/** One goes over into the other in patches: so much sooner or later than halfway. */
+const PATCHY = 0.7
+/** Where two kinds of land meet, either has something of the other: so many tiles far. */
+const MEETING = 3
+function grassFrom(own: Ramp, onMap: Outland | null, { width, height }: GroundMap, much: (x: number, y: number) => number, seed: number): Grass {
+  if (!onMap) return { ramps: [own], at: () => 0, steps: () => 0 }
+  const { kinds } = onMap, there = [...new Set(kinds)], nth = Uint8Array.from(kinds, kind => there.indexOf(kind))
+  const ramps = there.flatMap(kind => Array.from({ length: STEPS + 1 }, (_, step) => blend(own, TURF[KINDS[kind]], step / STEPS)))
+  const tile = (x: number, y: number) => Math.max(0, Math.min(height - 1, y)) * width + Math.max(0, Math.min(width - 1, x))
+  // Only on the way from one to the other does it take more than a look at the tile.
+  const whole = Int8Array.from({ length: width * height }, (_, n) => { const [x, y] = [n % width, Math.floor(n / width)], around = [much(x - 1, y - 1), much(x + 1, y - 1), much(x - 1, y + 1), much(x + 1, y + 1)]; return Math.max(...around) === 0 ? 0 : Math.min(...around) === 1 ? STEPS : -1 })
+  const alike = Uint8Array.from({ length: width * height }, (_, n) => { const [x, y] = [n % width, Math.floor(n / width)]; for (const dy of [-MEETING, 0, MEETING]) for (const dx of [-MEETING, 0, MEETING]) if (nth[tile(x + dx, y + dy)] !== nth[n]) return 0; return 1 })
+  const share = lattice(width * TILE, height * TILE, 8, (x, y) => much(x / TILE - 0.5, y / TILE - 0.5) * (1 + PATCHY * 2) - PATCHY + (fractal2(x / 74, y / 58, seed + 62, 3) - 0.5) * PATCHY * 2)
+  const steps = (x: number, y: number) => { const known = whole[(y >> 4) * width + (x >> 4)]; return known >= 0 ? known : Math.max(0, Math.min(STEPS, Math.floor(share(x, y) * (STEPS + 1) + ((x ^ y) & 1) * 0.5 - 0.25))) }
+  const off = (x: number, y: number, which: number) => (noise2(x / 21, y / 21, seed + which) - 0.5) * MEETING * 1.6 * TILE
+  return { ramps, steps, at: (x, y) => { const step = steps(x, y), n = (y >> 4) * width + (x >> 4); return step === 0 ? 0 : step + (STEPS + 1) * nth[alike[n] ? n : tile(Math.floor((x + off(x, y, 63)) / TILE), Math.floor((y + off(x, y, 64)) / TILE))] } }
+}
+
+function turf({ ramps, at }: Grass, seed: number, width: number, height: number): (x: number, y: number) => Color {
   const rolls = lattice(width, height, 4, (x, y) => fractal2(x / 46, y / 38, seed + 60, 3))
-  const [dark, stalk] = [mix(ramp[3], ramp[2], 0.72), mix(ramp[3], ramp[2], 0.5)]
-  const soft = [mix(ramp[3], ramp[2], 0.34), mix(ramp[3], ramp[2], 0.12), ramp[3], mix(ramp[3], ramp[4], 0.3), mix(ramp[3], ramp[4], 0.58)]
+  const tones = ramps.map(ramp => ({ ramp, dark: mix(ramp[3], ramp[2], 0.72), stalk: mix(ramp[3], ramp[2], 0.5), soft: [mix(ramp[3], ramp[2], 0.34), mix(ramp[3], ramp[2], 0.12), ramp[3], mix(ramp[3], ramp[4], 0.3), mix(ramp[3], ramp[4], 0.58)] }))
   let [cell, pick] = [-1, 0]
   return (x, y) => {
+    const { ramp, dark, stalk, soft } = tones[at(x, y)]
     const broad = rolls(x, y) + (((x ^ y) & 1) - 0.5) * 0.014
     const base = soft[broad < 0.38 ? 0 : broad < 0.45 ? 1 : broad < 0.56 ? 2 : broad < 0.64 ? 3 : 4]
     // Little tufts, one to a cell, in a third of the cells.
@@ -216,14 +240,15 @@ export function outToSea({ width, height, ground }: Pick<TownMap, 'width' | 'hei
 const ABOVE = 8
 
 /** Paints the ground a row of tiles at a time, so a caller can spread the work out. `village` is the part of it that people
- * walk about in, in tiles: only there the water moves. */
-export function* paintingGround(map: GroundMap, look: Pick<RegionLook, 'grass' | 'paving' | 'stone' | 'cliff'>, seed: number, snowy: boolean, village = { left: 0, top: 0, width: map.width, height: map.height }): Generator<void, GroundArt, void> {
+ * walk about in, in tiles: only there the water moves. `onMap` is what the map has here, whose colors the country takes on. */
+export function* paintingGround(map: GroundMap, look: Pick<RegionLook, 'grass' | 'paving' | 'stone' | 'cliff'>, seed: number, snowy: boolean, village = { left: 0, top: 0, width: map.width, height: map.height }, onMap: Outland | null = null): Generator<void, GroundArt, void> {
   const width = map.width * TILE
   const height = map.height * TILE
   const land = sprite(width, height)
   const inner = { left: village.left * TILE, top: village.top * TILE, width: village.width * TILE, height: village.height * TILE }
   const waves = Array.from({ length: WATER_FRAMES }, () => sprite(inner.width, inner.height))
-  const grass = RAMPS[snowy ? 'snow' : look.grass]
+  const much = (x: number, y: number) => asOnMap(x - village.left, y - village.top, village, seed)
+  const grass = grassFrom(RAMPS[snowy ? 'snow' : look.grass], onMap, map, much, seed), verge = (x: number, y: number) => grass.ramps[grass.at(x, y)]
   const lawn = turf(grass, seed, width, height)
   yield
   const stone = RAMPS[look.stone]
@@ -235,7 +260,9 @@ export function* paintingGround(map: GroundMap, look: Pick<RegionLook, 'grass' |
   const beach = !hasSand ? lawn : map.setting === 'desert-oasis' ? dunes(sand, seed + 8, width, height) : earth(sand, seed + 8, lattice(width, height, 3, worn(seed + 8)))
   const bed = earth(RAMPS.dirt, seed + 9)
   const cliff = RAMPS[look.cliff]
-  const grows = crops(seed, snowy)
+  // On the map no snow lies on the fields.
+  const [grows, thawed] = [crops(seed, snowy), snowy && grass.ramps.length > 1 ? crops(seed, false) : null]
+  const field = (crop: keyof typeof grows) => thawed ? (x: number, y: number) => (grass.steps(x, y) * 2 > STEPS ? thawed : grows)[crop](x, y) : grows[crop]
   yield
 
   const wet = feather(map, ['water', 'dock'])
@@ -247,7 +274,7 @@ export function* paintingGround(map: GroundMap, look: Pick<RegionLook, 'grass' |
     hasPlaza ? 0.5 + (1 - Math.hypot((x - (map.plaza.x + 0.5) * TILE) / 95, (y - (map.plaza.y + 0.5) * TILE) / 65)) * 2.2 : 0
   const sandy = feather(map, ['sand', 'water', 'dock'])
   const bare = feather(map, ['lot'])
-  const tilled = (['wheat', 'greens', 'furrows'] as const).filter(crop => map.ground.includes(crop)).map(crop => ({ felt: feather(map, [crop]), tone: grows[crop] }))
+  const tilled = (['wheat', 'greens', 'furrows'] as const).filter(crop => map.ground.includes(crop)).map(crop => ({ felt: feather(map, [crop]), tone: field(crop) }))
   const kind = (x: number, y: number) => map.ground[Math.min(map.height - 1, Math.floor(y / TILE)) * map.width + Math.min(map.width - 1, Math.floor(x / TILE))]
 
   // Natural edges are looked up a few pixels off, by an amount that drifts slowly,
@@ -278,22 +305,32 @@ export function* paintingGround(map: GroundMap, look: Pick<RegionLook, 'grass' |
     if (other > 0.5 && noise2(x / 11 + Math.sin(phase * Math.PI * 2) * 0.5, y / 2.6 + phase * 1.6, seed + 73) > 0.8) return deep > 1 ? water[3] : water[5]
     return other > 0.84 ? deep > 1 ? water[1] : water[3] : CLEAR
   }
+  // Farther out it is the sea as the map has it, in as many steps as the grass.
+  const sea = hasWater ? onMap?.sea ?? null : null, at = (of: Float32Array) => lattice(width, height, TILE, (x, y) => of[Math.min(map.height - 1, y / TILE) * map.width + Math.min(map.width - 1, x / TILE)])
+  const [turning, farOut, swell] = sea ? [lattice(width, height, TILE, (x, y) => much(x / TILE, y / TILE)), at(sea.out), at(sea.swell)] : []
+  const stepAt = (x: number, y: number) => turning ? Math.min(STEPS, Math.floor(turning(x - TILE / 2, y - TILE / 2) * STEPS + 0.25 + ((x ^ y) & 1) * 0.5)) : 0
   const ripple = (x: number, y: number, depth: number, deep: number, w: number) => {
     const [ix, iy] = [x - inner.left, y - inner.top]
     if (ix < 0 || iy < 0 || ix >= inner.width || iy >= inner.height || (!alone && hash2(x, y, seed + 79) * 28 > Math.min(ix, iy, inner.width - 1 - ix, inner.height - 1 - iy))) {
       const still = crest(x, y, depth, deep, w, 0)
-      if (still !== CLEAR) land.data[y * width + x] = still
+      if (still !== CLEAR && hash2(x >> 3, y >> 1, seed + 80) * STEPS >= stepAt(x, y)) land.data[y * width + x] = still
       return
     }
     for (let frame = 0; frame < WATER_FRAMES; frame += 1) waves[frame].data[iy * inner.width + ix] = crest(x, y, depth, deep, w, frame)
   }
-  const [paler, darker] = [mix(water[3], water[2], 0.55), mix(water[2], water[1], 0.34)]
-  const seaTone = (deep: number) => deep < 0.72 ? water[4] : deep < 0.94 ? water[3] : deep < 1.06 ? paler : deep < 1.6 ? water[2] : darker
+  const seas = [water[4], water[3], mix(water[3], water[2], 0.55), water[2], mix(water[2], water[1], 0.34)], charted = [mix(water[4], water[5], 0.3), water[4], water[3], mix(water[3], water[2], 0.5), water[2]]
+  const between = Array.from({ length: STEPS + 1 }, (_, step) => seas.map(own => charted.map(there => mix(own, there, step / STEPS))))
+  const seaTone = (x: number, y: number, deep: number) => {
+    const own = deep < 0.72 ? 0 : deep < 0.94 ? 1 : deep < 1.06 ? 2 : deep < 1.6 ? 3 : 4, step = stepAt(x, y)
+    if (step === 0) return seas[own]
+    const out = Math.max(0, farOut!(x - TILE / 2, y - TILE / 2)) / MAP_TILE, down = out + swell!(x, y) * Math.min(2.6, out * 1.4) + (((x ^ y) & 1) - 0.5) * 0.05
+    return between[step][own][down < 0.3 ? 0 : down < 0.62 ? 1 : down < 1.7 ? 2 : down < 3.6 ? 3 : 4]
+  }
   /** Out there the sea gets darker for as long as one can see. */
   const deepAt = (x: number, y: number, depth: number) => depth + deeper(x, y) + Math.max(0, offshore(x, y) - 4) * 0.022
 
   const felt = feltIn(map)
-  const tones: Readonly<Record<number, (x: number, y: number) => Color>> = { [FELT.grass]: lawn, [FELT.sand]: beach, [FELT.wheat]: grows.wheat, [FELT.greens]: grows.greens, [FELT.furrows]: grows.furrows }
+  const tones: Readonly<Record<number, (x: number, y: number) => Color>> = { [FELT.grass]: lawn, [FELT.sand]: beach, [FELT.wheat]: field('wheat'), [FELT.greens]: field('greens'), [FELT.furrows]: field('furrows') }
   for (let ty = 0; ty < map.height; ty += 1) {
     yield
     first = ty * TILE
@@ -305,7 +342,7 @@ export function* paintingGround(map: GroundMap, look: Pick<RegionLook, 'grass' |
       const only = onSquare ? undefined : tones[near]
       if (only) { for (let y = first; y < bottom; y += 1) for (let x = left, n = y * width + left; x < right; x += 1, n += 1) land.data[n] = only(x, y); continue }
       if (near === FELT.wet && kind(left, first) === 'water') {
-        for (let y = first; y < bottom; y += 1) for (let x = left; x < right; x += 1) { const deep = deepAt(x, y, 1); land.data[y * width + x] = seaTone(deep); ripple(x, y, 1, deep, 0) }
+        for (let y = first; y < bottom; y += 1) for (let x = left; x < right; x += 1) { const deep = deepAt(x, y, 1); land.data[y * width + x] = seaTone(x, y, deep); ripple(x, y, 1, deep, 0) }
         continue
       }
       const [wets, paves, sands, lots, fields] = [near & FELT.wet, near & FELT.paved || onSquare, near & FELT.sand || (hasSand && near & FELT.wet), near & FELT.lot, near & (FELT.wheat | FELT.greens | FELT.furrows)]
@@ -317,7 +354,7 @@ export function* paintingGround(map: GroundMap, look: Pick<RegionLook, 'grass' |
           let bank = 0
           while (bank < 6 && isWater(x, y - bank - 1)) bank += 1
           const deep = deepAt(x, y, depth)
-          land.data[y * width + x] = bank < 4 && y > 5 ? (hasSand ? sand[bank < 2 ? 2 : 1] : RAMPS.dirt[bank < 2 ? 2 : 1]) : bank < 6 && y > 5 ? water[1] : seaTone(deep)
+          land.data[y * width + x] = bank < 4 && y > 5 ? (hasSand ? sand[bank < 2 ? 2 : 1] : RAMPS.dirt[bank < 2 ? 2 : 1]) : bank < 6 && y > 5 ? water[1] : seaTone(x, y, deep)
           if ((bank >= 6 || y <= 5) && kind(x, y) !== 'dock') ripple(x, y, depth, deep, w)
           continue
         }
@@ -326,13 +363,13 @@ export function* paintingGround(map: GroundMap, look: Pick<RegionLook, 'grass' |
         if (sands) {
           const shore = sandy(bx, by) + w * 0.42
           if (shore > 0.5) tone = depth > 0.36 ? sand[2] : beach(x, y)
-          else if (shore > 0.44) tone = grass[2]
+          else if (shore > 0.44) tone = verge(x, y)[2]
         }
-        if (fields) for (const { felt: feels, tone: grown } of tilled) { const field = feels(x + (bx - x) * 0.3, y + (by - y) * 0.3) + w * 0.24; if (field > 0.5) tone = grown(x, y); else if (field > 0.42) tone = grass[2] }
+        if (fields) for (const { felt: feels, tone: grown } of tilled) { const tilth = feels(x + (bx - x) * 0.3, y + (by - y) * 0.3) + w * 0.24; if (tilth > 0.5) tone = grown(x, y); else if (tilth > 0.42) tone = verge(x, y)[2] }
         if (lots) {
           const cleared = bare(bx, by) + w * 0.9
           if (cleared > 0.62) tone = bed(x, y)
-          else if (cleared > 0.52) tone = grass[2]
+          else if (cleared > 0.52) tone = verge(x, y)[2]
         }
         if (paves) {
           const trodden = track(x, y)
@@ -341,14 +378,14 @@ export function* paintingGround(map: GroundMap, look: Pick<RegionLook, 'grass' |
           else if (trodden > 0.5) {
             const above = y > 1 ? track(x, y - 2) : 1
             tone = above <= 0.5 ? mix(paving(x, y), RAMPS.dirt[0], 0.4) : trodden < 0.56 && look.paving !== 'dirt' && w < 0.06 ? lawn(x, y) : paving(x, y)
-          } else if (trodden > 0.45) tone = grass[2]
-          else if (trodden > 0.42 && w > 0.02) tone = grass[4]
+          } else if (trodden > 0.45) tone = verge(x, y)[2]
+          else if (trodden > 0.42 && w > 0.02) tone = verge(x, y)[4]
         }
         land.data[y * width + x] = tone
       }
     }
   }
-  if (map.ground.includes('cliff')) { yield; raise(land, map, grass, cliff, seed) }
+  if (map.ground.includes('cliff')) { yield; raise(land, map, verge, cliff, seed) }
   yield
   beds(land, map, kind, seed, snowy)
   boards(land, map, kind)
@@ -373,7 +410,7 @@ function stairsOf({ width, height, ground }: GroundMap): { left: number; right: 
 }
 
 /** Cut the slopes: a grass lip, a rock face in strata, and shade along its foot. */
-function raise(land: Sprite, map: GroundMap, grass: Ramp, rock: Ramp, seed: number): void {
+function raise(land: Sprite, map: GroundMap, grass: (x: number, y: number) => Ramp, rock: Ramp, seed: number): void {
   const { width } = land
   const flights = stairsOf(map)
   const steep = (ground: Ground) => ground === 'cliff' || ground === 'stairs'
@@ -403,8 +440,8 @@ function raise(land: Sprite, map: GroundMap, grass: Ramp, rock: Ramp, seed: numb
           } else land.data[index] = mix(land.data[index], RAMPS.black[0], 0.2)
           continue
         }
-        if (d < 0) land.data[index] = grass[d === -2 ? 4 : 5]
-        else if (d < lip) land.data[index] = grass[d === lip - 1 ? 1 : 2]
+        if (d < 0) land.data[index] = grass(x, y)[d === -2 ? 4 : 5]
+        else if (d < lip) land.data[index] = grass(x, y)[d === lip - 1 ? 1 : 2]
         else if (d < tall) {
           const block = noise2(x / 7, d / 5 + row, seed + 82) * 0.5 + noise2(x / 2.6, d / 3.4 + row, seed + 83) * 0.3
           const strata = Math.abs(((d + Math.round(noise2(x / 13, 5 + row, seed + 84) * 7)) % 9) - 4) < 1 ? -0.2 : 0

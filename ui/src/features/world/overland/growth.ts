@@ -4,7 +4,8 @@ import { plant } from '../art/flora'
 import { RAMPS, type Ramp } from '../art/palette'
 import type { Sprite } from '../art/pixels'
 import { mountainSprite, type Peak } from '../art/relief'
-import { T, TURF } from './page'
+import { TURF } from '../art/turf'
+import { T } from './page'
 
 /** What stands on the land of the map, tile by tile: mountains, and what grows. A page of the map and its finer leaves
  * draw it at different sizes, so both ask here what there is. Nothing in here needs a browser. */

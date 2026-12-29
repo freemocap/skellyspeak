@@ -23,7 +23,7 @@ const everyone: Cast[] = village.npcs.map(({ id, slotId, look }) => ({ id, slotI
 const keeper = village.npcs.find(npc => npc.role === 'shopkeeper')!
 const villager = (id: string): Target => ({ kind: 'villager', id })
 const building = (id: string): Target => ({ kind: 'building', id })
-const raise = (planned?: { slotId: string; tier: number }) => raiseScenery(sceneryPlan(village, worldCatalog, new Date('2026-07-01T12:00:00Z'), planned), async () => {})
+const raise = (planned?: { slotId: string; tier: number }) => raiseScenery(sceneryPlan(village, worldCatalog, new Date('2026-07-01T12:00:00Z'), null, planned), async () => {})
 
 let scenery: Scenery
 let grown: Scenery
@@ -692,7 +692,7 @@ describe('brambles', () => {
   const sleeping = createWorldStandIn({ villages: ['oaxaca-valley'], tiers: { plaza: 0, shop: 0, home: 0 } }).snapshot.villages[0]
   const at = new Date('2026-07-01T12:00:00Z')
   let asleep: Scenery
-  beforeAll(async () => { asleep = await raiseScenery(sceneryPlan(sleeping, worldCatalog, at), async () => {}) })
+  beforeAll(async () => { asleep = await raiseScenery(sceneryPlan(sleeping, worldCatalog, at, null), async () => {}) })
   const guide = village.npcs.find(npc => npc.role === 'guide')!
   const greeter = village.npcs.find(npc => npc.slotId === square)!
   const calling: Cast = { id: greeter.id, slotId: square, look: greeter.look }
@@ -731,7 +731,7 @@ describe('brambles', () => {
   it('are behind whoever stands in front of them, wherever stems lie across the way', async () => {
     // On the coast some lie across the pier, nearer to the viewer than anybody can stand.
     const coast = createWorldStandIn({ villages: ['andalusia-coast'], asleep: true }).snapshot.villages[0]
-    const quay = await raiseScenery(sceneryPlan(coast, worldCatalog, at), async () => {})
+    const quay = await raiseScenery(sceneryPlan(coast, worldCatalog, at, null), async () => {})
     expect(quay.things.some(thing => thing.anchor.y === LYING && thing.flowering)).toBe(true)
     const view = open({ cast: [] })
     view.town.enter(quay, [], 'square')
@@ -791,7 +791,7 @@ describe('brambles', () => {
   })
 
   it('let go of one patch and keep the rest, with whoever is stuck still in them', async () => {
-    const further = await raiseScenery(sceneryPlan({ ...sleeping, buildings: sleeping.buildings.map(place => place.slotId === square ? { ...place, cleared: 3 } : place) }, worldCatalog, at), async () => {})
+    const further = await raiseScenery(sceneryPlan({ ...sleeping, buildings: sleeping.buildings.map(place => place.slotId === square ? { ...place, cleared: 3 } : place) }, worldCatalog, at, null), async () => {})
     const view = enter()
     const before = view.figures().length
     const brambles = (from: Scenery) => from.things.filter(thing => thing.flowering).length

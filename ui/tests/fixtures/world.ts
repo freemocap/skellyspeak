@@ -9,7 +9,7 @@ import policySource from '../../../content/policies/behavioral-shaping.yaml?raw'
 import placesSource from '../../../content/world/places.yaml?raw'
 import citiesSource from '../../../content/world/cities.yaml?raw'
 import type {
-  AnswerWay, BehavioralShapingPolicy, CurrencyLedgerEntry, DeedKind, DeedView, EnterPlaceInput, EnterPlaceResult, OpenNpcConversationResult, OverlandPlaceView, OverlandSnapshot, PersonLook,
+  AnswerWay, BehavioralShapingPolicy, CurrencyLedgerEntry, DeedKind, DeedView, EnterPlaceInput, EnterPlaceResult, HeldLand, OpenNpcConversationResult, OverlandPlaceView, OverlandSnapshot, PersonLook,
   Difficulty, Phrasebook, PhrasebookLanguage, PhrasebookLine, PhrasebookVariety, PurchaseShopItemInput, PurchaseShopItemResult, Resident, SceneProp, TalkView, SteerPaceInput, UpgradeBuildingInput, UpgradeBuildingResult, VillageNpcView, VillageTemplates, VillageView, Ware,
   WorldCatalog, WorldPlace, WorldRegion, WorldRegions, WorldSnapshot,
 } from '../../src/generated/contracts'
@@ -566,6 +566,14 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     return board()
   }
   /** The visit somebody is on, which begins in front of their place if nobody has said where. */
+  /** Every place has been clear for some days, the first one longest, and grew once. The last one falls first. */
+  const heldLand = (): HeldLand[] => {
+    const { places, paceDays } = state.overland, clear = places.filter(({ reachKm }) => reachKm > 0), day = (off: number) => new Date(Date.now() + off * 86_400_000).toISOString()
+    return clear.flatMap(({ id, lat, lon, reachKm, heart }, nth) => {
+      const since = 3 + (clear.length - nth) * 5, until = heart || paceDays === 0 ? null : day(1 + (clear.length - nth) * paceDays)
+      return [{ placeId: id, lat, lon, reachKm: 75, from: day(-since), until: day(2 - since) }, { placeId: id, lat, lon, reachKm, from: day(2 - since), until }]
+    })
+  }
   const visitWith = (npcId: string): { village: VillageView; npc: VillageNpcView; visit: Held } => {
     const village = state.villages.find(entry => entry.npcs.some(npc => npc.id === npcId)) ?? refuse('That villager could not be found.')
     const npc = village.npcs.find(entry => entry.id === npcId)!
@@ -648,6 +656,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         case 'purchase_shop_item': return buy(input)
         case 'upgrade_building': return build(input)
         case 'open_npc_conversation': return talk(villageId, npcId, inside, difficulty, restart)
+        case 'get_held_land': return heldLand()
         case 'get_pace': return pace.report(args as { languageId: string; varietyId: string })
         case 'get_atlas_snapshot': return { sessionId: 'fixture-session', discoveries: [], leads: [] }
         case 'get_skellynet_snapshot': return net.snapshot(state.activeVillageId)

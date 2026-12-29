@@ -59,7 +59,7 @@
     "benchmarks:fixtures:check": "cargo run --locked --manifest-path native/Cargo.toml --bin benchmark_gloss -- export --check",
     "test:reports": "npm run graph && npm run styles:dead",
     "release": "node tools/release.ts",
-    "release:test": "node --test tools/version.test.ts tools/release.test.ts tools/check-appimage.test.ts",
+    "release:test": "node --test tools/version.test.ts tools/release.test.ts tools/check-appimage.test.ts tools/update-feed.test.ts",
     "previews:check": "tsc --noEmit -p ui/tools/tsconfig.previews.json",
     "size:report": "node tools/size-report.ts",
     "localization:audit": "node ui/tools/localization/usage.ts",

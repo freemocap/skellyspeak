@@ -2,7 +2,8 @@
 
 - **Status:** Throwaway, 2026-12-25. Not part of the app, not checked by its tools, and not a model for its code. What it is a sketch of is in
   [the design](../../16-languages-and-their-support.md).
-- **What is meant to stay** is [languages.json](../languages.json). The app's own levels are worked out again from its lists (step A, built) and agree with it. Step C begins with its facts.
+- **What is meant to stay** is [languages.json](../languages.json), with the facts about each language. Since 2026-12-28 it no longer says how far a language is supported, and the results of our own test
+  are gone from it: nothing that we have measured counts. The table and the section below tell how it was.
 
 `node ../../answering-without-a-microphone/sketch-source/build.mjs .` writes [try-it.html](../try-it.html), one page that needs nothing else but a connection for the
 paragraphs from Wikipedia. It takes esbuild like [the other sketch](../../answering-without-a-microphone/sketch-source/README.md), and its look and signs.

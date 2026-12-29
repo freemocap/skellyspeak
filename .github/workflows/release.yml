@@ -264,10 +264,10 @@ jobs:
           APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
           APPLE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_ID_PASSWORD || '' }}
         with:
-          # Writes latest.json — the feed the running app polls. It is served
-          # from the newest PUBLISHED release, so a draft reaches nobody until
-          # the final job publishes it.
-          includeUpdaterJson: true
+          # latest.json, the feed the running app polls, is written by the final
+          # job. The builds run at the same time, and each would read the file,
+          # add its own part and put it back.
+          includeUpdaterJson: false
           tagName: ${{ needs.version.outputs.tag }}
           releaseName: SkellySpeak ${{ needs.version.outputs.tag }}
           releaseBody: |
@@ -495,6 +495,28 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+
+      # It is served from the newest PUBLISHED release, so nobody is offered this
+      # version before the next step.
+      - name: Write the update feed from the signatures of all builds
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --repo "$GH_REPO" --pattern '*.sig' --dir signatures
+          gh release view "$TAG" --repo "$GH_REPO" --json body --jq .body > notes.txt
+          node tools/update-feed.ts signatures "$TAG" "$GH_REPO" notes.txt > latest.json
+          gh release upload "$TAG" latest.json --repo "$GH_REPO" --clobber
+
       - name: Publish the completed release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

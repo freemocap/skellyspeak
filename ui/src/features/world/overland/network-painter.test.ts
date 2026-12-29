@@ -127,6 +127,26 @@ it('shows ranks only from where there is room for them, over the houses and once
   expect(ranks(0.8)).toEqual([true, true])
 })
 
+it('makes one golden shape of towns that lie close together, from as far off as one sees their lights', () => {
+  const gold = ['ffcc4a'], twins = netOf([hubAt('one', 0), hubAt('other', 1.2)])
+  /** What there is in the middle between two towns, and above the first of them, from so far off. */
+  const seen = (s: number, net = twins) => { const eye = { ...EYE, s }, picture = look(new SkellyNetPainter(), net, 0, { eye }), [one, other] = [spotOf(0, eye), spotOf(1.2, eye)]; return [shows(picture, { x: (one.x + other.x) / 2, y: one.y }, gold, 1), shows(picture, { x: one.x, y: one.y - 11 }, gold, 6)] }
+  const whole = vp.fit
+  expect(seen(whole)).toEqual([false, true])
+  // On a marble there is nothing but its colors.
+  expect(seen(whole * 0.27)).toEqual([false, false])
+  // Farther apart each of them has its own.
+  const far = { ...EYE, s: whole }, apart = look(new SkellyNetPainter(), netOf([hubAt('one', -14), hubAt('other', 14)]), 0, { eye: far })
+  expect([-14, 14, 0].map(lon => { const { x, y } = spotOf(lon, far); return shows(apart, { x, y: y - 11 }, gold, 6) })).toEqual([true, true, false])
+})
+
+it('stays with a town that the map has moved out of the way of another', () => {
+  const alone = netOf([hubAt('one', 0)]), moved = (id: string) => id === 'at-one' ? { at: { lat: 0, lon: 5 }, houses: null, picture: 0 } : null
+  const [there, here] = [look(new SkellyNetPainter(), alone, 0, { placeOf: moved }), look(new SkellyNetPainter(), alone)]
+  const at = (seen: PixelPaper, lon: number) => { const { x, y } = spotOf(lon); return shows(seen, { x, y: y - 11 }, ['ffcc4a'], 6) }
+  expect([[at(here, 0), at(here, 5)], [at(there, 0), at(there, 5)]]).toEqual([[true, false], [false, true]])
+})
+
 it('marks no village that is to be seen as it is', () => {
   const marked = (sign?: number) => {
     const painter = new SkellyNetPainter(), { ctx, seen } = screenOf(WIDE, HIGH), before = () => { const { x, y } = spotOf(3); return shows(seen, { x, y: y - 14 }, ['5a3d58'], 9) }

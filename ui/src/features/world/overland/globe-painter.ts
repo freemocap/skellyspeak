@@ -1,5 +1,5 @@
 import { GH, GW, cellAt, type Globe } from '../../../domain/world/globe-grid'
-import { KINDS, KM, RAD, turned, type At } from '../../../domain/world/land'
+import { KINDS, KM, LINE, RAD, turned, type At } from '../../../domain/world/land'
 import { hash2, noise2 } from '../../../domain/world/noise'
 import { sunOverhead } from '../../../domain/world/sun'
 import { babel } from '../../../domain/world/tongues'
@@ -9,12 +9,13 @@ import { bytesIn, letGo } from '../art/canvas'
 import { GLOBE, RAMPS, color, mix, type Color } from '../art/palette'
 import { Heavens, type SkyShows } from '../art/sky'
 import { dusk } from '../art/thorns'
-import { babelInks } from './babel-inks'
+import { dotOf } from './babel-inks'
 import { FINE, GlobeCells, INSIDE, LEAST, OFFSHORE, RELIEF, type GlobeDisc } from './globe-cells'
-import { SCRIPTS, WEAVE, weave } from './globe-weave'
+import { BAYER, BRAMBLE, LAND, NIGHT, STEPS, TONES, blend, depthOf, heightOf } from './globe-tones'
+import { WEAVE, weave } from './globe-weave'
 import { coming } from './motion'
 import type { Coast } from './page-worker'
-import { LINE, ROOMY } from './ring-painter'
+import { ROOMY } from './ring-painter'
 import { Glimmer, type GlobeInPicture } from './weather-painter'
 
 /** Paints the globe at any zoom level, from full orbit down to where the map begins that one walks on: the
@@ -36,26 +37,6 @@ export interface LitTongue {
  * to 1, and how far along that is. */
 export interface Outbreak { width: number; height: number; when: Float32Array; now: number }
 
-const BAYER = Float64Array.from([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], v => (v + 0.5) / 16 - 0.5)
-const NIGHT = color('141a4a')
-const LAND = 6
-const BRAMBLE = LAND + KINDS.length * 3
-
-const TONES: Color[] = [
-  ...GLOBE.ocean,
-  ...KINDS.flatMap(k => GLOBE.land[k].map(t => color(t))),
-  // Land under the brambles, as calm as it can be: two dark tones, their curls, and letters in many colors.
-  color('1f1340'),
-  color('2a1b52'),
-  color('4d3280'),
-  color('6b49a6'),
-  ...['8f79c6', 'a8708f', '5f918f', '9c8a5c', '6a7fb8', 'a37c62'].slice(0, SCRIPTS).map(tone => color(tone)),
-]
-
-/** The same in the night, at dusk, in a low sun, by day, and right under the sun. */
-const STEPS = [0.62, 0.4, 0.2, 0, -1].map(k =>
-  Uint32Array.from(TONES, t => (k > 0 ? mix(t, NIGHT, k) : k < 0 ? mix(t, color('fff6d8'), 0.1) : t)),
-)
 const CLOUD = [0.55, 0.34, 0.16, 0, 0].map(k =>
   Uint32Array.from([GLOBE.cloud[0], GLOBE.cloud[1], GLOBE.cloud[2]], t => mix(t, NIGHT, k)),
 )
@@ -81,12 +62,6 @@ const beside = (row: number, column: number, px: number, py: number) =>
 /** The angle to a point, from 0 to an eighth of a turn, by how steep the way there is (Abramowitz and Stegun 4.4.49). It
  * is off by less than a hundredth of a cell, and ten times as fast as `Math.atan2()`. */
 export const angle = (t: number): number => { const s = t * t; return t * (0.999866 + s * (-0.3302995 + s * (0.180141 + s * (-0.085133 + s * 0.0208351)))) }
-
-/** `mix()` for two colors that nothing shines through, several times as fast. */
-const blend = (from: Color, to: Color, t: number): Color => {
-  const k = (t * 256) | 0, l = 256 - k
-  return (((from & 255) * l + (to & 255) * k) >> 8 | ((from >>> 8 & 255) * l + (to >>> 8 & 255) * k) & 0xff00 | (((from >>> 16 & 255) * l + (to >>> 16 & 255) * k) << 8) & 0xff0000 | 0xff000000) >>> 0
-}
 
 /** The pixels of the golden line around what is free, in one half of the picture. */
 class Rim {
@@ -142,8 +117,10 @@ export class GlobePainter {
   focal = 740
   /** Shows the world without any brambles. */
   bare = false
-  /** Shows every language in a color of its own, wherever it is spoken. */
-  babel = false
+  /** Shows every language wherever it is spoken, each in its color, by the numbers of `babel()`. */
+  babel: readonly Color[] | null = null
+  /** Which of them, by their numbers. Null is all of them. */
+  shown: Uint8Array | null = null
   /** The languages that glow, by where they are spoken (see `reachOf()`). */
   tongues: readonly LitTongue[] = []
   /** How much of that color shows, from 0 to 1. */
@@ -205,7 +182,7 @@ export class GlobePainter {
       if (wide * tall < width * height * ROOMY) this.fit(wide, tall); else this.fit(width, height)
     }
     const { outbreak } = this
-    const from = [width, height, cx, cy, radius, eye.lat, eye.lon, clouds, this.tint, this.bare, this.babel, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
+    const from = [width, height, cx, cy, radius, eye.lat, eye.lon, clouds, this.tint, this.bare, this.babel, this.shown, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
     const moved = from.some((what, nth) => what !== this.from[nth])
     this.from = from
     if (moved && (whole || sized)) { this.look(picture, clouds, 0); this.look(picture, clouds, 1); this.behind = 0 }
@@ -229,7 +206,7 @@ export class GlobePainter {
     }
 
     // It goes with the clouds that it is in, as one comes closer.
-    const lightning = this.babel || clouds <= 0 || this.thunder.length === 0 ? null : this.glimmer.cast(picture, this.thunder, clock || null)
+    const lightning = clouds <= 0 || this.thunder.length === 0 ? null : this.glimmer.cast(picture, this.thunder, clock || null)
     if (lightning) for (let py = 0, s = 0; py < height; py += 1) for (let px = 0; px < width; px += 1, s += 1) {
       const lit = lightning[s]
       if (lit <= 0.03) continue
@@ -252,7 +229,7 @@ export class GlobePainter {
 
   /** Paints one half of the pixels of everything that stands still. */
   private look({ eye, radius, width, height, cx, cy }: GlobeInPicture, clouds: number, half: number): void {
-    const { base, air, discs, tongues, tint, bare, weather, outbreak } = this, { cells, half: every2nd, owner } = this.cells
+    const { base, air, discs, tongues, tint, bare, shown, weather, outbreak } = this, { cells, half: every2nd, owner } = this.cells
     const rim = this.rims[half]
     rim.count = 0
     const stride = this.wide
@@ -272,7 +249,7 @@ export class GlobePainter {
     const sunX = over.x, sunY = -over.y, sunZ = over.front
     const powers = discs.map(d => 0.1 + 0.9 * d.power ** 0.8)
     const all = this.babel ? babel() : null
-    const inks = this.babel ? babelInks() : []
+    const inks = this.babel ?? []
     // Closer by, the land shows through between them, as it looks on the map one walks on: every kind of it, low, hilly and
     // high, under both dark tones.
     const shows = through > 0 ? STEPS.map(tones => Uint32Array.from({ length: PALE.length * 6 }, (_, nth) => blend(tones[BRAMBLE + Math.floor(nth / PALE.length / 3)], PALE[Math.floor(nth / 3) % PALE.length][nth % 3], through))) : null
@@ -308,8 +285,7 @@ export class GlobePainter {
 
         // How high the sun stands there. Dusk is a broad band, as it is on the real one.
         const day = x * sunX + y * sunY + z * sunZ + dither * 0.09
-        // A map of languages is for reading, so it is day everywhere on it.
-        const step = all ? (z > 0.34 + dither * 0.1 ? 3 : 2) : day > 0.97 ? 4 : day > 0.26 ? 3 : day > 0.09 ? 2 : day > -0.1 ? 1 : 0
+        const step = day > 0.97 ? 4 : day > 0.26 ? 3 : day > 0.09 ? 2 : day > -0.1 ? 1 : 0
 
         // The cell it is in, and from close by the four around it, between which everything changes little by little.
         let cell = far ? every2nd[(row >> 1) * (GW / 2) + (column >> 1)] : cells[n]
@@ -368,15 +344,13 @@ export class GlobePainter {
         let tone: Color
         const d = bare ? 9 : outbreak ? (outbreak.when[Math.max(0, Math.min(outbreak.height - 1, row / GH * outbreak.height + dither | 0)) * outbreak.width + Math.max(0, Math.min(outbreak.width - 1, column / GW * outbreak.width + dither | 0))] - outbreak.now + dither * 0.02) * 60 : s - LINE
         if (!ground) {
-          const away = offshore * 1.1 + dither * 2
-          tone = STEPS[step][away < 2.2 ? 0 : away < 5 ? 1 : away < 10 ? 2 : away < 20 ? 3 : away < 38 ? 4 : 5]
+          tone = STEPS[step][depthOf(offshore, dither)]
         } else if (d > 0) {
           if (sharp > 1.2) {
             const other = cells[beside(row, column, px, py)]
             if (other & 15) { cell = other; ground = other & 15 }
           }
-          const relief = cell >>> RELIEF & 255
-          tone = STEPS[step][LAND + (ground - 1) * 3 + (relief > 150 ? 2 : relief > 70 || (relief & 32) ? 1 : 0)]
+          tone = STEPS[step][LAND + (ground - 1) * 3 + heightOf(cell >>> RELIEF & 255)]
         } else {
           // Around the poles, where all the columns meet, the pattern lies flat on the ice instead.
           let across = column, down = row
@@ -394,11 +368,10 @@ export class GlobePainter {
         }
 
         if (ground && all) {
-          // Where two are spoken, dots of both stand side by side.
           const spoken = Math.min(all.height - 1, (row / GH * all.height + dither) | 0) * all.width + ((column / GW * all.width + dither + all.width) | 0) % all.width
-          const one = all.share[spoken] / 255 + dither * 0.62 > 0.5 ? all.first[spoken] : all.second[spoken] || all.first[spoken]
-          // Under brambles its color is darker, and one still sees them.
-          if (one) tone = blend(tone, inks[one], step < 2 ? 0.5 : d > 0 ? 0.72 : 0.56)
+          const one = dotOf(all, spoken, dither, shown)
+          // As strong as the learner's own languages glow without the others, and one still sees the brambles.
+          if (one) tone = blend(tone, inks[one], step < 2 ? 0.6 : 0.78)
         } else if (ground && (bare || d < -1) && tongues.length > 0 && tint > 0) {
           // Where several of them are spoken, their colors stand side by side, dot by dot.
           let most = 0, ink = 0
@@ -410,9 +383,8 @@ export class GlobePainter {
         }
         if (outbreak && ground && d > -2.2 && d <= 0) tone = blend(tone, TONES[BRAMBLE + 2 + (d > -1.1 ? 1 : 0)], 0.75)
 
-        // Over a map of languages they stay above the sea, where there is nothing to read.
         let cloudy = 0
-        if (weather && clouds > 0 && (all ? !ground : bare || outbreak || s <= -7)) {
+        if (weather && clouds > 0 && (bare || outbreak || s <= -7)) {
           const { cover, width: across, height: down } = weather
           let much
           if (soft) {

@@ -1,5 +1,5 @@
 import { DEG, KM, RAD, kmTo, turned, type At } from '../../../domain/world/land'
-import type { Camera, Viewport } from './camera'
+import { LIGHTS_COME, type Camera, type Viewport } from './camera'
 import { clamp, coming } from './motion'
 import { T } from './page'
 import { citySize, keepFor, type OverlandSpot, type OverlandWorld, type Renewed, type SpotVisibility } from './state'
@@ -148,6 +148,6 @@ export class Presence {
   /** How much of its light there is at this distance. `whole` is how much of the globe there is to put lights on: from
    * far off it is a marble. */
   light({ from }: Shown, close: number, whole: number): number {
-    return (from === 0 ? 1 : coming(close, from, from * 1.5)) * coming(whole, 0.4, 0.95)
+    return (from === 0 ? 1 : coming(close, from, from * 1.5)) * coming(whole, ...LIGHTS_COME)
   }
 }

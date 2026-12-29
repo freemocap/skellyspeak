@@ -101,7 +101,9 @@ learner walks it and `Overgrown.map` as everybody else does, and on the map one 
 rows anywhere. They stay where they are, and both scenes cut an X-ray hole into them
 around the learner. A press on the map sends Skelly there and never moves the camera instead:
 `overland/journey.ts` is the whole of his way, with the land and the water that are drawn
-there, and `overland/traveller.ts` draws him on it, on foot and in his boat. The languages of
+there, and `overland/traveller.ts` draws him on it, on foot and in his boat. `overland/FlatMap.tsx`
+lays the whole world flat over the globe (`domain/world/flat.ts`), with the share of the land of every
+language that is clear of brambles, thirty days back and thirty ahead (`domain/world/coverage.ts`). The languages of
 the map (`domain/world/languages.json`) are written by `node ui/tools/survey-languages.ts`.
 
 Between the globe and a village's square there is one movement, and nobody sees anything load. The land is painted at three
@@ -115,6 +117,11 @@ country where it is free, brambles only behind a place that is still closed.
 `overland/network-painter.ts` draws SkellyNet over the map: whose ground is whose (`network-territory.ts`), the lines
 (`network-ways.ts`), the towns (`network-marks.ts`), and what happens at which moment when one joins (`network-join.ts`).
 What the next rank of a town brings and which town it just does not reach comes from the core (`native/src/world/board/gains.rs`).
+
+What lies over the globe has one switch each (`Layers.tsx`, kept by `state/world/sky.ts`), which is lit exactly while that is to be
+seen. No layer asks about the switch of another. From close by, a switch is there as long as its layer is, and brambles that are
+switched off are off in the villages too. The light of a place grows with its people (`acrossOf` in `overland/state.ts`), and a press
+counts as far as its light goes (`hit()` in `overland/engine.ts`).
 
 Whatever is drawn here is light. A scene gives its memory back the moment it goes (`letGo()` in `art/canvas.ts`), because
 the browser keeps a canvas for as long as it likes, and every cache has a bound. Sprites stay in ordinary memory
@@ -311,7 +318,7 @@ is there room in a row that is there already; can it wait behind one press?
 
 `npm run rows:check` holds every `<header>` and everything named `-head`, `-heading` or `-toolbar` to one row, and finds
 styles that would take a row apart. It is part of `check:fast`. `npm run space:check` opens the real app on a phone and
-on a desktop, in English, German and Arabic, walks through 24 screens, and measures rows that are too narrow, buttons
+on a desktop, in English, German and Arabic, walks through 26 screens, and measures rows that are too narrow, buttons
 that are covered, words that are broken in two, text that goes over the edge of its box, words and lines in an answer that
 are cut through or lie over one another, lines of different sizes, the words on each screen and how much of a talk its
 messages have ([budgets.ts](tools/space/budgets.ts)). It takes under a minute and needs an installed

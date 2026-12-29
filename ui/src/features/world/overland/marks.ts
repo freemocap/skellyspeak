@@ -3,10 +3,10 @@ import { STROKES, afloat, boat, boatside } from '../art/boat'
 import { css, drawing, letGo, toCanvas } from '../art/canvas'
 import { cityscape, type CityLook, type CitySize } from '../art/cityscape'
 import { flag } from '../art/ornaments'
-import { ACCENTS, RAMPS, color } from '../art/palette'
+import { ACCENTS, RAMPS, color, type Color } from '../art/palette'
 import { WALK_FRAMES, skelly, type Facing } from '../art/people'
 import { framesOf, landmark, type Landmark } from '../art/landmarks'
-import { fromRows, outline, sprite, stamp, twice } from '../art/pixels'
+import { fromRows, outline, put, sprite, stamp, twice } from '../art/pixels'
 import { snare } from '../art/snared'
 
 /** Overland place sprites (free, snared, blossoming, globe markers) and `land.png` loader. */
@@ -103,9 +103,34 @@ const mark = (rows: string[], key: Record<string, number>, dark: string): HTMLCa
   return toCanvas(art)
 }
 
-/** The larger the city, the more of a star it is. */
-const LIGHTS = [['y'], ['yY', 'yy'], ['.y.', 'yYy', '.y.'], ['.yy.', 'yYYy', 'yYYy', '.yy.'], ['..y..', '.yYy.', 'yYYYy', '.yYy.', '..y..'], ['...y...', '...y...', '..yYy..', 'yyYYYyy', '..yYy..', '...y...', '...y...']]
-const RING = ['...wwwww...', '.ww.....ww.', '.w.......w.', 'w.........w', 'w.........w', 'w.........w', 'w.........w', 'w.........w', '.w.......w.', '.ww.....ww.', '...wwwww...']
+/** People live there: a light that shines through the brambles, the hotter the nearer to its middle. A dark line around it
+ * makes it stand out from any land. */
+const WARM = { core: color('fffbe6'), body: color('ffd968'), edge: color('f3a53a'), line: color('2e1406') }
+/** The same where none of the languages is spoken that somebody is here for. */
+const PALE = { core: color('ffffff'), body: color('d9d0f0'), edge: color('ab9dd2'), line: color('170d2e') }
+
+const round = new Map<string, HTMLCanvasElement>()
+/** Draws something round once, `across` pixels wide without the line around it. */
+function roundly(key: string, across: number, line: Color, toneAt: (off: number) => Color | null): HTMLCanvasElement {
+  const known = round.get(key)
+  if (known) return known
+  const art = sprite(across + 2, across + 2), middle = (across + 1) / 2
+  for (let y = 1; y <= across; y += 1) for (let x = 1; x <= across; x += 1) {
+    const off = Math.hypot(x - middle, y - middle), tone = off <= across / 2 + 0.1 ? toneAt(off) : null
+    if (tone !== null) put(art, x, y, tone)
+  }
+  outline(art, line)
+  const made = toCanvas(art)
+  round.set(key, made)
+  return made
+}
+/** The light of a place, so many pixels across. */
+export function lightOf(across: number, warm: boolean): HTMLCanvasElement {
+  const { core, body, edge, line } = warm ? WARM : PALE
+  return roundly(`${across} ${warm}`, across, line, off => off < across * 0.21 ? core : off < across * 0.39 ? body : edge)
+}
+/** Around the one that was pressed. */
+export const ringOf = (across: number): HTMLCanvasElement => roundly(`${across} ring`, across, WARM.line, off => off > across / 2 - 0.95 ? color('ffffff') : null)
 
 /** The shine around a light, soft on purpose: it is air and not a thing. */
 function halo(): HTMLCanvasElement {
@@ -121,25 +146,22 @@ function halo(): HTMLCanvasElement {
 }
 
 const HOUSE = ['..r..', '.rrr.', 'rrrrr', '.www.', '.wdw.']
+/** Something to see, and nobody's town. Over a whole region there are more of those than of cities, and they are smaller;
+ * whoever walks about has only a few around. */
+const GEM = ['..y..', '.yYy.', 'yYYYy', '.yYy.', '..y..'], LARGE_GEM = ['...y...', '..yYy..', '.yYYYy.', 'yYYYYYy', '.yYYYy.', '..yYy..', '...y...']
 /** A capital, as on any map. From far off there is only room for its middle. */
 const STAR = ['...y...', '...y...', 'yyyYyyy', '.yYYYy.', '..yYy..', '.yy.yy.', '.y...y.'], SPECK = ['.y.', 'yYy', '.y.']
 
 let marksCache: {
   free: HTMLCanvasElement
-  sight: HTMLCanvasElement
-  dimSight: HTMLCanvasElement
+  /** A sight from far off, and from close by. */
+  gems: { warm: HTMLCanvasElement; pale: HTMLCanvasElement }[]
   flag: HTMLCanvasElement
   /** A hut on legs. */
   station: HTMLCanvasElement
   star: HTMLCanvasElement
   speck: HTMLCanvasElement
-  /** People live there: a light that shines through the brambles, by how large the place is. */
-  lights: readonly HTMLCanvasElement[]
-  /** The same where none of the languages is spoken that somebody is looking for. */
-  dim: readonly HTMLCanvasElement[]
   halo: HTMLCanvasElement
-  /** Around the one that was pressed. */
-  ring: HTMLCanvasElement
   asking: HTMLCanvasElement
   skelly: Record<Facing, HTMLCanvasElement[]>
   /** What he crosses the water in: with nobody in it, only its side in front of him, and with him, stroke by stroke. */
@@ -159,16 +181,12 @@ export function getMarks() {
 
   marksCache = {
     free: mark(HOUSE, { r: RAMPS.clay[4], w: RAMPS.cream[5], d: RAMPS.wood[1] }, '4a2a10'),
-    sight: mark(['..y..', '.yYy.', 'yYYYy', '.yYy.', '..y..'], { y: RAMPS.gold[3], Y: RAMPS.gold[5] }, '4a2a10'),
-    dimSight: mark(['..y..', '.yYy.', 'yYYYy', '.yYy.', '..y..'], { y: color('7d6590'), Y: color('a08ab5') }, '1c1036'),
+    gems: [GEM, LARGE_GEM].map(rows => ({ warm: mark(rows, { y: RAMPS.gold[3], Y: RAMPS.gold[5] }, '4a2a10'), pale: mark(rows, { y: PALE.edge, Y: PALE.core }, '170d2e') })),
     flag: mark(['wrrr.', 'wrrrr', 'wrrr.', 'w....', 'w....'], { r: RAMPS.red[3], w: RAMPS.cream[5] }, '2a1020'),
     station: mark(['....m', 'rrrrm', 'rwrwr', 'rrrrr', 'l...l'], { r: RAMPS.red[3], w: ACCENTS.windowHot, m: RAMPS.silver[4], l: RAMPS.black[3] }, '2a1020'),
     star: mark(STAR, { y: color('ffffff'), Y: color('fff1b8') }, '4a2208'),
     speck: mark(SPECK, { y: color('ffffff'), Y: color('fff1b8') }, '4a2208'),
-    lights: LIGHTS.map(rows => mark(rows, { y: color('ffc94d'), Y: color('fff6cf'), w: color('ffffff') }, '4a2208')),
-    dim: LIGHTS.map(rows => mark(rows, { y: color('6f5b9a'), Y: color('8f7cb8'), w: color('a897cc') }, '1c1036')),
     halo: halo(),
-    ring: mark(RING, { w: color('ffffff') }, '4a2208'),
     asking: toCanvas(twice(f)),
     skelly: {
       down: buildFacing('down'),

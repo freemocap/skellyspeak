@@ -12,7 +12,8 @@
 - **Whoever hears a language best is asked.** Whisper was asked first wherever it lists a language, also for Bengali, where half of the words come out wrong. Now
   Scribe is asked wherever it is published to be wrong at most half as often: Bengali, Greek, Malayalam, Danish, Hungarian, Czech, Bulgarian, Macedonian,
   Belarusian, Estonian, Galician, and Bosnian, Croatian, Serbian. The same rule holds for every language, and a figure that nobody publishes counts as bad
-  (`hears_far_better` in `native/src/configuration/speech.rs`).
+  (`hears_far_better` in `native/src/configuration/speech.rs`). Since 2026-12-28 a test that had both services goes before the makers' figures, and ten words in a hundred less are
+  enough: Arabic, Hindi and Catalan are asked of Scribe as well. See "Who measured it" in [16](16-languages-and-their-support.md).
 - **Bosnian, Croatian and Serbian are one language with three varieties** in the app, as on the map. Which one people speak goes by the nearest region.
 
 ## Built

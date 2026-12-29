@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, beforeAll, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { I18nProvider } from '../../../components/localization/i18n'
 import { mapLanguages, type MapLanguage } from '../../../domain/world/languages'
+import { useSkyStore } from '../../../state/world/sky'
 import { openExternalLink } from '../../../platform/ipc/external-link'
 import { Atlas, type Standing } from './Atlas'
 import { meanings, sayings } from './Differences'
@@ -12,6 +13,7 @@ vi.mock('../../../platform/ipc/external-link', () => ({ openExternalLink: vi.fn(
 
 let languages: ReadonlyMap<string, MapLanguage>
 beforeAll(async () => { languages = await mapLanguages() })
+beforeEach(() => useSkyStore.setState({ among: 'all' }))
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 
 const standing = (code: string): Standing => ['es', 'ar', 'en', 'fr'].includes(code) ? 'villages' : ['de', 'ja', 'pt'].includes(code) ? 'chat' : 'map'
@@ -38,6 +40,23 @@ it('lists the learner\'s own languages first, then those with villages, and then
   expect(screen.queryByRole('button', { name: /^One of your languages: Basque/ })).not.toBeInTheDocument()
   fireEvent.click(group('Not supported yet').getByRole('button', { name: /^basque.*euskara/i }))
   expect(onLook).toHaveBeenCalledExactlyOnceWith('eu')
+})
+
+it('has those that the globe shows, by the same three keys, and finds any other by its name', () => {
+  useSkyStore.setState({ among: 'mine' })
+  show(null)
+  const listed = () => screen.getAllByRole('listitem').length, titles = () => screen.queryAllByRole('heading', { level: 3 }).map(heading => heading.textContent)
+  const keys = within(screen.getByRole('group', { name: 'Languages shown' })), on = () => keys.getAllByRole('button').filter(key => key.getAttribute('aria-pressed') === 'true').map(key => key.textContent)
+  // Only one kind of them needs no heading.
+  expect([on(), listed(), titles()]).toEqual([['Mine'], 1, []])
+  fireEvent.click(keys.getByRole('button', { name: 'Supported' }))
+  expect([on(), listed(), titles()]).toEqual([['Supported'], 4, ['Your languages', 'Supported']])
+  fireEvent.click(keys.getByRole('button', { name: 'All' }))
+  expect(listed()).toBeGreaterThan(300)
+  expect([useSkyStore.getState().among, localStorage.getItem('skellyspeak:among')]).toEqual(['all', 'all'])
+  fireEvent.click(keys.getByRole('button', { name: 'Mine' }))
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Find a language' }), { target: { value: 'basque' } })
+  expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(/basque/i)
 })
 
 it('finds a language by its name, and says when there is none', () => {
@@ -82,17 +101,23 @@ it('does not call remarkable what is the same in the language somebody reads in'
   expect(screen.queryByRole('heading', { name: /^What is (different|special)/ })).not.toBeInTheDocument()
 })
 
-it('says first of all whether the app supports a language, and what the makers of the AI publish about it', () => {
+it('says first of all whether the app supports a language, and then who measured how well it is heard', () => {
   show('es')
-  const [support, ability] = document.querySelectorAll('.atlas-page > section')
+  const [support] = document.querySelectorAll('.atlas-page > section')
   expect(support).toHaveTextContent('Supported')
   expect(within(support as HTMLElement).getAllByText('Yes')).toHaveLength(3)
-  expect(ability).toHaveTextContent('97%')
-  // Whoever published a figure stands right beside it, with their own page.
-  const figure = within(ability as HTMLElement).getByText('97%').parentElement!
-  fireEvent.click(within(figure).getByRole('button', { name: 'Source: Understands speech' }))
-  fireEvent.click(within(figure).getByRole('button', { name: 'OpenAI Whisper large v3' }))
-  expect(openExternalLink).toHaveBeenCalledExactlyOnceWith('https://github.com/openai/whisper#available-models-and-languages')
+  cleanup()
+  show('ml')
+  // What somebody else has measured counts. What the maker says about itself stands below it, and each has its page.
+  const heard = document.querySelector<HTMLElement>('.atlas-ability li')!
+  expect(heard).toHaveTextContent('Words understood77%Independent testVoice of IndiaMaker’s own figureElevenLabs95% or more')
+  fireEvent.click(within(heard).getByRole('button', { name: 'Voice of India' }))
+  expect(openExternalLink).toHaveBeenCalledExactlyOnceWith('https://arxiv.org/html/2604.19151v2')
+  expect(heard.querySelectorAll('.atlas-meter > [data-on]')).toHaveLength(8)
+  cleanup()
+  // Where only the maker has published one, it says so.
+  show('et')
+  expect(document.querySelector('.atlas-ability li')).toHaveTextContent('Words understood95% or moreMaker’s own figureElevenLabs')
   cleanup()
   show('qu')
   expect(document.querySelector('.atlas-support')).toHaveTextContent('Not supported yet')
@@ -100,16 +125,17 @@ it('says first of all whether the app supports a language, and what the makers o
 })
 
 it('has no figure of its own where nobody has published one', () => {
-  for (const { code, hears, speaks, writes } of languages.values()) {
-    if (hears || speaks || writes) continue
-    show(code)
-    const ability = document.querySelector('.atlas-ability')!
-    expect(within(ability as HTMLElement).getAllByText('Not listed')).toHaveLength(3)
+  const shown = (of: (one: MapLanguage) => boolean) => {
+    show([...languages.values()].find(of)!.code)
+    const ability = document.querySelector('.atlas-ability') as HTMLElement
     expect(ability.querySelector('.atlas-meter')).toBeNull()
-    expect([...ability.querySelectorAll('.atlas-figure > b')].map(figure => figure.textContent).join('')).not.toMatch(/\d/)
-    return
+    const figures = [...ability.querySelectorAll('.atlas-figure')].map(figure => figure.textContent)
+    expect(ability.querySelectorAll('.atlas-by button').length).toBeGreaterThan(2)
+    cleanup()
+    return figures
   }
-  throw new Error('Every language has figures.')
+  expect(shown(({ support }) => support.hears === 'no' && !support.speaksWith && support.writes === 'unknown')).toEqual(['Not listed', 'Not listed', 'Not listed'])
+  expect(shown(({ support }) => support.hears === 'unrated')[0]).toBe('Not known')
 })
 
 it('tells of a difference only where the language itself can show it, and asks nobody to add examples', () => {

@@ -1,5 +1,5 @@
 import { noise2 } from '../../../domain/world/noise'
-import type { Country } from '../../../domain/world/outskirts'
+import type { Country, Outland } from '../../../domain/world/outskirts'
 import { TILE, type TownMap } from '../../../domain/world/town'
 import type { RegionLook } from '../../../generated/contracts'
 import { groundShadow } from '../art/furniture'
@@ -25,17 +25,19 @@ export interface LandOrder {
   shades: readonly { x: number; y: number; shade: number }[]
   /** Whether there are any brambles at all. */
   overrun: boolean
+  /** What the map has here. */
+  onMap: Outland | null
 }
 export interface LandArt extends GroundArt { /** Where any of the water moves. */ waterBounds: Box | null }
 
-export const landOrder = ({ map, held, left, top }: Country, inside: TownMap, rest: Omit<LandOrder, 'map' | 'held' | 'village'>): LandOrder => ({
-  ...rest, look: { grass: rest.look.grass, paving: rest.look.paving, stone: rest.look.stone, cliff: rest.look.cliff }, held, village: { left, top, width: inside.width, height: inside.height },
+export const landOrder = ({ map, held, left, top, onMap }: Country, inside: TownMap, rest: Omit<LandOrder, 'map' | 'held' | 'village' | 'onMap'>): LandOrder => ({
+  ...rest, onMap, look: { grass: rest.look.grass, paving: rest.look.paving, stone: rest.look.stone, cliff: rest.look.cliff }, held, village: { left, top, width: inside.width, height: inside.height },
   map: { width: map.width, height: map.height, setting: map.setting, ground: map.ground, plaza: map.plaza },
 })
 
 export function* paintingLand(order: LandOrder): Generator<void, LandArt, void> {
-  const { map, look, seed, snowy, village, shades } = order
-  const ground = yield* paintingGround(map, look, seed, snowy, village)
+  const { map, look, seed, snowy, village, shades, onMap } = order
+  const ground = yield* paintingGround(map, look, seed, snowy, village, onMap)
   yield
   for (const shade of shades) castShade(ground.land, shade, village)
   if (order.overrun) yield* fading(ground, order)

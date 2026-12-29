@@ -1,6 +1,7 @@
 # One zoom from the globe to the square, and a net that grows
 
-- **Status:** Implemented on 29 December 2026, on top of 5.5.1. Not in a release yet. What was checked, and what was not, stands at the end.
+- **Status:** Implemented on 29 December 2026 and released with 5.6.0 the same day. What stands under "After 5.6.0" is newer, and goes out
+  with 5.7.0. What was checked, and what was not, stands at the end.
 - **Asked for:** a zoom that goes on from the map into a town instead of popping into it, no walls of brambles around a town that is cleared, better drawn places,
   towns that differ, talks that are worth having, and a SkellyNet that makes somebody want the next town.
 - **Agreed on:** the pictures that are missing between the map and a town are made. Whatever is below somebody is drawn before they get there, so that the zoom is all
@@ -39,6 +40,29 @@
 | One map that stays | The map takes over what has changed. It is only made anew when there are other places. "Show on map" leads there the way one would go: out of the town, over the land | `overland/{engine,state,presence}.ts`, `OverlandScene.tsx`, `WorldPage.tsx` |
 | The message board | Whole faces, one row of filters, "1 town away" and not "1 hops". Neighbors call the brambles what people there call them | `ui/src/features/world/{Portrait.tsx,board/}`, `native/src/world/board/{ai,cadence}.rs` |
 | Fast test builds | A build for a phone is always made the way a release is | `tools/phone-build.ts` |
+
+## After 5.6.0: a town lies in the land of the map
+
+5.6.0 still had squares. They were seen on the way into a town, at the size at which a town and the map around it are on the screen together.
+
+| Seen in 5.6.0 | Cause |
+| --- | --- |
+| A slab of brambles with straight edges around a town that is still closed, in the middle of free land | They filled everything within so many tiles of the village, and the village is a rectangle |
+| A town as a patch of another color, or of snow, on the map | Its grass was the one it was built with, out to the edge of its picture. That differed clearly from the map around 393 of the 803 cities |
+| A dark blue rectangle of sea on land, or a rectangle of land in the sea | The shore of a village went straight on to the edge of its picture, whatever coast the map has there |
+| Rivers cut off, those of the town at the edge of its picture and those of the map in front of it | Neither knew of the other |
+
+What it is now:
+
+- **Brambles** have one ragged patch without corners behind whatever is closed, the road leads in through it, and beyond it the land is open. Where the map itself
+  is closed, they have what the map says.
+- **The ground, the trees and the snow** of a town turn into those of the map on the way out, tile by tile, also where two kinds of land meet.
+- **The shore** of a town meets the one on the map: a harbor on land gets a bay, a town on a small island gets its island, and the sea takes on the colors of the map.
+- **Rivers** of the map run up to the town. One that only the town has is lost in the country around it.
+- What people walk about in is what it was, tile by tile. Nothing of this is in a save.
+
+The town asks the map through the same functions that the map is painted with (`overland/around.ts`, `leaf.ts`), and a test holds the two together: what a town
+is told of its land has to be what the leaves of the map show there. Looking it up takes about 30 ms on this computer, in steps of less than 3 ms.
 
 ## Decided on the way
 

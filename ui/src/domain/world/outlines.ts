@@ -51,11 +51,12 @@ export function encodeOutlines(all: readonly Drawn[]): Uint8Array {
   return Uint8Array.from(bytes)
 }
 
-export function decodeOutlines(bytes: Uint8Array): Outline[] {
+/** Reads the file, one outline after the other. */
+function* eachOutline(bytes: Uint8Array): Generator<Outline, void, void> {
   let at = 0
   const count = () => { let [value, times] = [0, 1]; for (;;) { const byte = bytes[at]; if (byte === undefined) throw new Error('The outlines of the world end too early.'); at += 1; value += (byte & 127) * times; if (byte < 128) return value; times *= 128 } }
   const way = () => { const value = count(); return value % 2 ? -(value + 1) / 2 : value / 2 }
-  return Array.from({ length: count() }, () => {
+  for (let left = count(); left > 0; left -= 1) {
     const kind = count(), size = count()
     const lon = new Float32Array(size), lat = new Float32Array(size)
     let [x, y, west, east, south, north] = [0, 0, Infinity, -Infinity, Infinity, -Infinity]
@@ -64,8 +65,22 @@ export function decodeOutlines(bytes: Uint8Array): Outline[] {
       lon[nth] = x / STEPS; lat[nth] = y / STEPS
       west = Math.min(west, x); east = Math.max(east, x); south = Math.min(south, y); north = Math.max(north, y)
     }
-    return { kind, lon, lat, west: west / STEPS, east: east / STEPS, south: south / STEPS, north: north / STEPS }
-  })
+    yield { kind, lon, lat, west: west / STEPS, east: east / STEPS, south: south / STEPS, north: north / STEPS }
+  }
+}
+export const decodeOutlines = (bytes: Uint8Array): Outline[] => [...eachOutline(bytes)]
+
+/** So many points are read at a time. */
+const AT_ONCE = 8000
+/** The ones that reach into a window, for whoever needs no others. */
+export function* outlinesNear(bytes: Uint8Array, { west, north, across, down, width, height }: Window): Generator<void, Outline[], void> {
+  const near: Outline[] = [], south = north - down * height, east = west + across * width
+  let read = 0
+  for (const one of eachOutline(bytes)) {
+    if (one.south < north && one.north > south && [-360, 0, 360].some(turn => one.west + turn < east && one.east + turn > west)) near.push(one)
+    if ((read += one.lon.length) > AT_ONCE) { read = 0; yield }
+  }
+  return near
 }
 
 export const isRiver = ({ kind }: Outline): boolean => kind > LAKE

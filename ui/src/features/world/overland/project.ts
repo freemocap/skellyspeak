@@ -32,6 +32,9 @@ export interface LoadedOverlandGlobe {
 }
 
 let cachedGlobe: Promise<LoadedOverlandGlobe> | null = null
+let loaded: LoadedOverlandGlobe | null = null
+/** The same, for whoever cannot wait for it: it is there as soon as anybody has seen the globe. */
+export const globeNow = (): LoadedOverlandGlobe | null => loaded
 
 /** Loads the Earth that comes with the app, once. `ui/tools/survey-earth.ts` makes both of its files. */
 export function loadOverlandGlobe(): Promise<LoadedOverlandGlobe> {
@@ -40,7 +43,7 @@ export function loadOverlandGlobe(): Promise<LoadedOverlandGlobe> {
       const outlines = picture.slice(4, 4 + new DataView(picture.buffer).getUint32(0))
       const globe = unpackGlobe(land)
       countsFor('globe data', () => globe.ground.byteLength + globe.relief.byteLength + globe.offshore.byteLength + globe.river.byteLength + outlines.byteLength)
-      return { globe, outlines }
+      return loaded = { globe, outlines }
     }).catch(err => {
       cachedGlobe = null
       throw err

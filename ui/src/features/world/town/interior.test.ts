@@ -85,7 +85,7 @@ describe('a room', () => {
     town.approach({ kind: 'building', id: DOORWAY })
     pass(6)
     expect(events.reached).toHaveBeenLastCalledWith({ kind: 'building', id: DOORWAY })
-    const outside = await raiseScenery(sceneryPlan(village, worldCatalog, NOW), async () => {})
+    const outside = await raiseScenery(sceneryPlan(village, worldCatalog, NOW, null), async () => {})
     town.enter(outside, cast, { slotId: place.slotId })
     expect(apart(hero(), standAt(outside.map.plots.find(plot => plot.slotId === place.slotId)!.stop))).toBeLessThan(TILE)
   })

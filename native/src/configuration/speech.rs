@@ -5,6 +5,10 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Of 100 words. One that is wrong half as often, or this much less often, hears a language far better.
+const FAR_FEWER: f64 = 10.0;
+const ALWAYS_WRONG: f64 = 100.0;
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Preferences {
@@ -44,14 +48,38 @@ pub struct Model {
     pub task: Task,
     pub languages: String,
 }
+/// Who has measured how well models hear, and what came out. We measure nothing ourselves.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct HearingTest {
+    /// The name it is known by. The interface has its page.
+    pub by: String,
+    pub source: String,
+    /// Made by somebody else than whoever makes the model.
+    #[serde(default)]
+    pub independent: bool,
+    /// Given in classes, and these are their upper ends.
+    #[serde(default)]
+    pub at_most: bool,
+    /// The languages in which characters were counted, not words.
+    #[serde(default)]
+    pub characters: Vec<String>,
+    /// By model and language, how many of 100 come out wrong.
+    pub wrong: BTreeMap<String, BTreeMap<String, f64>>,
+}
+impl HearingTest {
+    pub fn figure(&self, model: &str, code: &str) -> Option<f64> {
+        self.wrong.get(model)?.get(code).copied()
+    }
+}
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Catalog {
     pub version: u32,
     pub defaults: Preferences,
     pub language_sets: BTreeMap<String, BTreeMap<String, String>>,
-    /// How many of 100 words come out wrong, by model and language, as its maker publishes it.
-    pub published_errors: BTreeMap<String, BTreeMap<String, f64>>,
+    /// In the order in which they count.
+    pub hearing_tests: Vec<HearingTest>,
     pub models: BTreeMap<String, Model>,
     pub sources: Vec<String>,
 }
@@ -142,25 +170,41 @@ impl Catalog {
                 ));
             }
         }
-        for (id, errors) in &self.published_errors {
+        for test in &self.hearing_tests {
+            self.validate_test(test)?;
+        }
+        self.validate_preferences(&self.defaults)
+    }
+
+    fn validate_test(&self, test: &HearingTest) -> Result<()> {
+        let fail = |message: String| {
+            let path = format!("speech/speech-routing.yaml#hearing_tests.{}", test.by);
+            Err(error(path, "hearing_tests", message))
+        };
+        if test.by.trim().is_empty() || !self.sources.contains(&test.source) {
+            return fail("Name whoever measured it, and one of the sources.".into());
+        }
+        for (id, wrong) in &test.wrong {
             let set = self
                 .models
                 .get(id)
                 .filter(|model| model.task == Task::Transcription)
                 .and_then(|model| self.language_sets.get(&model.languages));
             if set.is_none_or(|set| {
-                errors
+                wrong
                     .iter()
                     .any(|(code, wrong)| !set.contains_key(code) || !(0.0..=100.0).contains(wrong))
             }) {
-                return Err(error(
-                    "speech/speech-routing.yaml",
-                    "published_errors",
-                    format!("{id}: expected 0 to 100 for languages that this model lists."),
+                return fail(format!(
+                    "{id}: expected 0 to 100 for languages that this model lists."
                 ));
             }
         }
-        self.validate_preferences(&self.defaults)
+        let measured = |code: &String| test.wrong.values().any(|wrong| wrong.contains_key(code));
+        if !test.characters.iter().all(measured) {
+            return fail("Characters are counted in a language without a figure.".into());
+        }
+        Ok(())
     }
 
     fn listing(&self, task: Task, code: &str) -> impl Iterator<Item = &String> {
@@ -178,15 +222,27 @@ impl Catalog {
         self.listing(task, code).next().is_some()
     }
 
-    /// The best figure that is published for hearing this language, among the models the app uses.
-    pub fn published_error(&self, code: &str) -> Option<f64> {
-        self.listing(Task::Transcription, code)
-            .filter_map(|id| self.published_errors.get(id)?.get(code).copied())
-            .min_by(f64::total_cmp)
+    /// What is published about how `model` hears a language, somebody else's figures before its maker's.
+    pub fn heard_by(&self, model: &str, code: &str) -> impl Iterator<Item = (&HearingTest, f64)> {
+        self.hearing_tests
+            .iter()
+            .filter_map(move |test| Some((test, test.figure(model, code)?)))
     }
 
-    /// Whoever is published to hear a language wrong at most half as often as `chosen`, the best of them first. A model
-    /// without a figure for a language counts as one that is always wrong there.
+    /// How often two models are wrong in a language. Only a test that had both compares them. Without one it is the least that
+    /// anybody has published for each, and a model without a figure counts as always wrong.
+    fn compared(&self, one: &str, other: &str, code: &str) -> (f64, f64) {
+        let least = |model: &str| {
+            let figures = self.heard_by(model, code).map(|(_, wrong)| wrong);
+            figures.min_by(f64::total_cmp).unwrap_or(ALWAYS_WRONG)
+        };
+        self.hearing_tests
+            .iter()
+            .find_map(|test| Some((test.figure(one, code)?, test.figure(other, code)?)))
+            .unwrap_or_else(|| (least(one), least(other)))
+    }
+
+    /// Whoever is published to hear a language far better than `chosen`, the best of them first.
     fn hears_far_better<'a>(
         &self,
         chosen: &str,
@@ -194,26 +250,31 @@ impl Catalog {
         code: &str,
         available: Option<&[String]>,
     ) -> Option<&'a str> {
-        let wrong = |id: &str| {
-            let published = self.published_errors.get(id)?.get(code);
-            Some(published.copied().unwrap_or(100.0))
-        };
+        let measured = |id: &str| self.hearing_tests.iter().any(|t| t.wrong.contains_key(id));
         let lists = |id: &str| {
-            let model = self.models.get(id)?;
             let there = available.is_none_or(|list| list.iter().any(|m| m == id));
-            let set = &self.language_sets[&model.languages];
-            (there && set.contains_key(code)).then_some(())
+            let set = self
+                .models
+                .get(id)
+                .map(|m| &self.language_sets[&m.languages]);
+            there && set.is_some_and(|set| set.contains_key(code))
         };
-        let most = wrong(chosen)? / 2.0;
+        if !measured(chosen) {
+            return None;
+        }
         among
             .iter()
-            .filter_map(|&(id, _)| lists(id).and_then(|()| wrong(id)).map(|w| (id, w)))
-            .filter(|&(_, w)| w <= most)
+            .filter(|&&(id, _)| id != chosen && measured(id) && lists(id))
+            .filter_map(|&(id, _)| {
+                let (mine, theirs) = self.compared(chosen, id, code);
+                let far = theirs <= mine / 2.0 || mine - theirs >= FAR_FEWER;
+                far.then_some((id, theirs))
+            })
             .min_by(|a, b| a.1.total_cmp(&b.1))
             .map(|(id, _)| id)
     }
 
-    /// Preference order: variety/language, learner's global default, shared fallbacks. Where the makers' own figures say
+    /// Preference order: variety/language, learner's global default, shared fallbacks. Where the published figures say
     /// that another one of these hears the language far better, that one is asked, unless the language names its own.
     /// A supplied availability inventory restricts candidates before selection.
     pub fn resolve(

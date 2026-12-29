@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { decodeOutlines, encodeOutlines, isRiver, landIn, shoreIn, sizeOfRiver, type Drawn } from './outlines'
+import { decodeOutlines, encodeOutlines, isRiver, landIn, outlinesNear, shoreIn, sizeOfRiver, type Drawn } from './outlines'
+import { drained } from './work'
 
 const square = (west: number, south: number, size: number): [number, number][] => [[west, south], [west + size, south], [west + size, south + size], [west, south + size]]
 const island: Drawn = { kind: 0, points: square(10, 10, 10) }
@@ -10,6 +11,14 @@ const window = { west: 8, north: 22, across: 1, down: 1, width: 14, height: 14 }
 const at = (land: Float32Array, lon: number, lat: number) => land[Math.floor(window.north - lat) * window.width + Math.floor(lon - window.west)]
 
 describe('the outlines of the world', () => {
+  it('can be read for one part of it, also where that lies across the edge of the map', () => {
+    const drawn: Drawn[] = [{ kind: 0, points: square(0, 0, 4) }, { kind: 0, points: square(176, 0, 3) }, { kind: 0, points: square(-179, 0, 3) }, { kind: 3, points: [[1, 1], [2, 3]] }, { kind: 0, points: square(40, 40, 2) }], bytes = encodeOutlines(drawn), all = decodeOutlines(bytes)
+    const near = (west: number, north: number) => drained(outlinesNear(bytes, { west, north, across: 0.5, down: 0.5, width: 12, height: 12 }))
+    expect(near(-1, 5)).toEqual([all[0], all[3]])
+    expect(near(177, 4)).toEqual([all[1], all[2]])
+    expect(near(-183, 4)).toEqual([all[1], all[2]])
+    expect(near(90, 4)).toEqual([])
+  })
   it('come back as they were written, half a kilometer exact', () => {
     const wide: Drawn = { kind: 0, points: [[-180, -89.999], [179.9952, 83.1234], [-0.0049, 0.004]] }
     const [first, second, third] = decodeOutlines(encodeOutlines([island, river, wide]))

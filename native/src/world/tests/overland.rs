@@ -132,6 +132,57 @@ fn at_the_pole_somebody_speaks_whatever_the_visitor_does() {
 }
 
 #[test]
+fn people_talk_another_language_only_as_long_as_nobody_has_been_answered() {
+    let (_dir, workspace) = world();
+    let there = |language: &str| {
+        let input = serde_json::json!({ "placeId": "city-tehran", "languageId": language });
+        let entered = enter_place(
+            &workspace.connection,
+            &workspace.session_id,
+            &workspace.config,
+            serde_json::from_value(input).unwrap(),
+        )
+        .unwrap();
+        village_of(&entered.snapshot, &entered.village_id)
+    };
+    let names = |village: &VillageView| -> Vec<String> {
+        let people = village.npcs.iter();
+        people.map(|npc| npc.display_name.clone()).collect()
+    };
+    let before = there("spanish");
+    assert_eq!(before.language_id, "spanish");
+    // Somebody has greeted the learner, who went away without a word.
+    let greeted = |village: &VillageView| {
+        let chat = talk(&workspace, &village.id, &village.npcs[0].id).conversation_id;
+        let opening = "INSERT INTO conversation_openings(conversation_id,opening) VALUES(?1,'{}')";
+        workspace.connection.execute(opening, [&chat]).unwrap();
+        chat
+    };
+    let first = greeted(&before);
+
+    let after = there("urdu");
+    assert_eq!(
+        (after.id.as_str(), after.seed),
+        (before.id.as_str(), before.seed)
+    );
+    assert_eq!(after.language_id, "urdu");
+    assert_eq!(after.npcs.len(), before.npcs.len());
+    assert!(after.npcs.iter().all(|npc| npc.contact_id.is_none()));
+    assert!(
+        names(&after)
+            .iter()
+            .all(|name| !names(&before).contains(name))
+    );
+    let second = greeted(&after);
+    assert_ne!(first, second);
+
+    answer_with(&workspace, &second, "answered", "سلام");
+    let kept = there("spanish");
+    assert_eq!(kept.language_id, "urdu");
+    assert_eq!(names(&kept), names(&after));
+}
+
+#[test]
 fn opening_the_square_frees_the_place_and_expands_sight() {
     let (_dir, workspace) = world();
     let entered = enter(&workspace, "copan", None, Some(false));

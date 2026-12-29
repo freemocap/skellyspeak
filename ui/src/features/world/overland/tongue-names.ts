@@ -22,19 +22,26 @@ export const inOneLine = ({ name, own, supported }: Called): string => `${suppor
 
 interface Written { el: HTMLElement; text: string; wide: number; high: number }
 
+/** What a letter may reach out of its line, in many scripts. */
+const EDGE = 4
+
 /** Writes them into `host`, and none under what lies over the map. `where` is asked for every one of them, at every
- * turn of the globe, and so is what to call it: that is known a moment later, and may change. */
-export function writeNames(host: HTMLElement, where: (at: At) => { x: number; y: number; front: number }, most: number, called: (code: string, own: string) => Called): { place: (covered: readonly Taken[]) => void; hide: () => void; clear: () => void } {
+ * turn of the globe, and so is what to call it: that is known a moment later, and may change. Those that are not to be
+ * called anything are left out. On a flat sheet a name near the edge moves inwards until all of it is on the sheet. */
+export function writeNames(host: HTMLElement, where: (at: At) => { x: number; y: number; front: number }, most: number, called: (code: string, own: string) => Called | null): { place: (covered: readonly Taken[], sheet?: { width: number; height: number }) => void; hide: () => void; clear: () => void } {
   const written = new Map<string, Written>()
   return {
-    place(covered) {
+    place(covered, sheet) {
+      const inside = (at: number, long: number, all: number | undefined) => all === undefined ? at : Math.max(long / 2 + EDGE, Math.min(all - long / 2 - EDGE, at))
       const taken: { x: number; y: number; w: number; h: number }[] = []
       const now = new Set<string>()
       for (const name of TONGUE_NAMES) {
         if (now.size >= most) break
-        const { x, y, front } = where(name)
+        const { x: right, y: down, front } = where(name)
         if (front < 0.32) continue
-        const one = called(name.code, name.name), text = inOneLine(one)
+        const one = called(name.code, name.name)
+        if (!one) continue
+        const text = inOneLine(one)
         let entry = written.get(name.id)
         if (entry?.text !== text) {
           const el = entry?.el ?? document.createElement('b')
@@ -54,7 +61,7 @@ export function writeNames(host: HTMLElement, where: (at: At) => { x: number; y:
           entry = { el, text, wide: el.offsetWidth || 60, high: el.offsetHeight || 16 }
           written.set(name.id, entry)
         }
-        const { el, wide, high } = entry
+        const { el, wide, high } = entry, x = inside(right, wide, sheet?.width), y = inside(down, high, sheet?.height)
         if (taken.some(other => Math.abs(other.x - x) < (other.w + wide) / 2 + 8 && Math.abs(other.y - y) < (other.h + high) / 2 + 4) || covered.some(other => Math.abs(other.x - x) < (other.w + wide) / 2 && Math.abs(other.y - y) < (other.h + high) / 2)) continue
         taken.push({ x, y, w: wide, h: high })
         now.add(name.id)

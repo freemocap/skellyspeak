@@ -37,6 +37,9 @@ const MOST_TILES = { across: 62, down: 48 }
 const STEP = 2.1
 /** How small the globe can get, compared with all of it filling the window: a marble, with the sky around it. */
 const FARTHEST = 0.26
+/** From where to where, by how much of the globe there is, a marble gets the lights of its cities, and the towns of
+ * SkellyNet their plates. */
+export const LIGHTS_COME = [0.3, 0.6] as const
 /** From where to where, by how close it is to the first whole scale of the map one walks on, one gets from the globe to
  * that map. The pictures of the places become those that they have on the map, and stay where they are, while the
  * ground of the map comes in under them, the places on it, and at last trees and brambles. */
@@ -65,6 +68,8 @@ export function roomBeside(all: DOMRect, over: DOMRect): Covered {
 
 /** How large a pixel of the globe is, in pixels of the screen. There are about half a million of them at most. */
 export const globeGrain = (width: number, height: number, ratio: number): number => Math.max(Math.ceil(ratio * 0.75), Math.ceil(Math.sqrt(width * height / 520000)))
+/** How large a pixel of the light of a place is on the globe: a small window has smaller ones. */
+export const lightGrain = ({ width, height, ratio }: Viewport): number => Math.max(2, Math.round(ratio * (Math.min(width, height) / ratio < 560 ? 1.4 : 2)))
 /** How many pixels of its own the map needs for each CSS pixel to look the same. */
 const ENOUGH = 1.75
 /** How many it has. A pixel of the globe is three of the screen's on a phone, and the map draws it as two that are larger:

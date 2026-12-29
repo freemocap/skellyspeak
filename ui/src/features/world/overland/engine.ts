@@ -19,6 +19,7 @@ import { firstSight, type Sight } from '../town/camera'
 import type { Portrait } from '../town/portrait'
 import {
   GROUND_COMES,
+  LIGHTS_COME,
   NOTHING,
   PICTURES_GROW,
   PLACES_COME,
@@ -34,6 +35,7 @@ import {
   landingScale,
   leavesFrom,
   leavesTo,
+  lightGrain,
   measureViewport,
   nearness,
   nextZoomStop,
@@ -52,12 +54,13 @@ import {
 } from './camera'
 import { Dive, PER_TILE, partway } from './dive'
 import { planFlight, stepFlight, type Flight } from './flight'
+import { numbersOf } from './babel-inks'
 import { GlobePainter } from './globe-painter'
 import { ahead, isAfloat, layOver, paceFrom, setOff, stepJourney, untilSeen, whereabouts, type Journey } from './journey'
 import { LEAVES_KEPT, keepLand, placesIn, takeLand, type Sheet } from './kept-land'
 import type { LeafAsk } from './leaf'
 import { Leaves } from './leaves'
-import { getMarks, looksOf, looksReady } from './marks'
+import { getMarks, lightOf, looksOf, looksReady, ringOf } from './marks'
 import { clamp, coming, glide, soft, wheelTurn } from './motion'
 import { LEAF, LT, PH, PW, T, isWater, offPage, onPage, pageBytes, pageNear, type PageAt } from './page'
 import { createPageClient, type PageClient } from './page-worker'
@@ -67,7 +70,7 @@ import { Presence, extentOf, type Shown } from './presence'
 import { ROOMY, Stage, sceneOfPage, shadeOf, spark, type Actor, type Light } from './ring-painter'
 import { writeSkyNames } from './sky-names'
 import { inOneLine, writeNames, type Called } from './tongue-names'
-import { OverlandWorld, citySize, isStation, keepFor, type OverlandSpot, type Renewed, whereIs } from './state'
+import { OverlandWorld, acrossOf, citySize, isStation, keepFor, type OverlandSpot, type Renewed, whereIs } from './state'
 import { trailOver } from './trail'
 import { Traveller } from './traveller'
 
@@ -157,8 +160,6 @@ export interface OverlandEngine {
   view: (view: EarthView) => void
   /** Updates the SkellyNet golden-roads & sea-cable overlay on the living globe and flat overland map. */
   network: (snapshot: SkellyNetSnapshot | null) => void
-  /** Temporarily previews the SkellyNet overlay while hovering the HUD toggle. */
-  peekNetwork: (on: boolean) => void
   /** Steps back so far that one sees whom a new hub is linked to, and lets its lines go out to them. */
   join: (villageId: string) => void
   /** Turns the whole globe to where a language is at home. */
@@ -192,7 +193,7 @@ export interface OverlandEngine {
 export interface Rise { portrait: Portrait; sight: Sight; hero: Point }
 
 /** A place on the screen: where, and how much there is of its light and of its picture. */
-interface Seen extends Shown { x: number; y: number; light: number; picture: number }
+interface Seen extends Shown { x: number; y: number; facing: number; light: number; picture: number }
 
 const MIN_FRAME_MS = 1000 / 60
 /** How long ambient motion (sparkles, waves, clouds) runs after the last input before sleeping. */
@@ -207,9 +208,22 @@ const UNSEEN_S = 2.5
 
 /** How far around Skelly the brambles are seen through on the map, in pixels of its art. */
 const XRAY = 34
+/** Free land without an end, in tiles, for whoever wants to see no brambles. */
+const EVERYWHERE = 2000
 /** Up to here, by how close it is to the map one walks on, one looks at the whole world. From here on it is a part of
  * the land. */
 const HOUSES = 0.3
+/** Up to here one sees the land from above, and from here on the map one walks on comes. The colors of languages have gone by
+ * then. */
+const ABOVE = 0.6
+/** How large the lights of places are on the whole globe, compared with the land seen from above, and how many pixels more
+ * they are across for whoever walks about. There the large places have pictures, and only small ones are lights. */
+const FAR_OFF = 0.62, AFOOT = 3
+/** How much there is of the lights that nobody is here for, compared with the others, and of the sights that lie between the
+ * towns: there are more of those, and the towns are what somebody looks for. */
+const COOLER = 0.88, QUIETER = 0.6
+/** How thick the clouds are at most. One still sees what lies under them. */
+const CLOUDY = 0.55
 /** From here on, by how much closer than the whole globe, there is room for a star with its points. */
 const STARRY = 2.1
 /** About as many brambles as are on the screen at once. From farther off one sees fewer of them, not smaller ones. */
@@ -221,7 +235,7 @@ const PAGE_COMES = 0.5
 /** So much time of one picture may go into drawing places that nobody has seen yet, in milliseconds. */
 const DRAWING_MS = 4
 /** From so far off on, by how much of the globe there is, one does not point at places any more. */
-const POINTED = 0.8
+const POINTED = 0.6
 /** How far from a place one may press for it, in CSS pixels: with a finger, and in the middle of the screen with the keys. */
 const [FINGER, KEYS] = [26, 70]
 /** How soon after the first press the second one belongs to it, in milliseconds. For as long a card that opens lets presses
@@ -345,7 +359,6 @@ export function createOverlandEngine({
       zoomTo(s) { eye.s = s },
       light() {},
       network() {},
-      peekNetwork() {},
       join() {},
       view() {},
       turnTo() {},
@@ -478,15 +491,20 @@ export function createOverlandEngine({
     return { x: vp.cx + (q.x - c.x) * eye.s, y: vp.cy + (q.y - c.y) * eye.s, front: 1 }
   }
 
+  /** Nobody wants to see any brambles, so all land looks as if it were free. */
+  const bare = () => !view.layers.brambles
+  /** The map of languages, if somebody wants to see one. */
+  const chart = () => view.layers.languages ? view.chart ?? null : null
+
   const lights = (): Light[] =>
-    world.rings.map(r => ({
+    bare() ? [{ power: 1, flare: 0, dry: 0 }] : world.rings.map(r => ({
       power: world.fresh(r),
       flare: r.flare,
       dry: clamp(Math.floor((0.7 - world.fresh(r)) / 0.7 * 4), 0, 3),
     }))
 
   function layOn(on: Sheet, quick = false): void {
-    const list = world.spots
+    const list = bare() ? [{ x: PW / 2, y: PH / 2, r: EVERYWHERE, ring: 0 }] : world.spots
       .filter(s => s.r > 0 || s.goal > 0)
       .map(s => ({ ...placeTile(on.at, s), r: s.r, ring: Math.max(0, world.rings.indexOf(s.ring!)) }))
       .filter(d => d.x > -24 && d.y > -24 && d.x < PW + 24 && d.y < PH + 24)
@@ -581,7 +599,7 @@ export function createOverlandEngine({
   function around(at: PageAt, x: number, y: number): LeafAsk & { sign: string } {
     const near = world.near(offPage(at, x + LEAF / 2, y + LEAF / 2), 900).map(s => ({ s, ...placeTile(at, s) }))
     // It is painted for when a ring has grown as far as it does.
-    const discs = near.filter(({ s, x: px, y: py }) => s.goal > 0 && Math.hypot(px - x - LEAF / 2, py - y - LEAF / 2) < s.goal + LEAF + 4).map(({ s, x: px, y: py }) => ({ x: px, y: py, r: s.goal, power: Math.round(world.fresh(s.ring) * 6) / 6 }))
+    const discs = bare() ? [{ x: x + LEAF / 2, y: y + LEAF / 2, r: EVERYWHERE, power: 1 }] : near.filter(({ s, x: px, y: py }) => s.goal > 0 && Math.hypot(px - x - LEAF / 2, py - y - LEAF / 2) < s.goal + LEAF + 4).map(({ s, x: px, y: py }) => ({ x: px, y: py, r: s.goal, power: Math.round(world.fresh(s.ring) * 6) / 6 }))
     const places = near.filter(({ x: px, y: py }) => px > x - 4 && py > y - 4 && px < x + LEAF + 4 && py < y + LEAF + 4).map(({ s, x: px, y: py }) => ({ x: px, y: py, wide: s.camp !== null ? 0.4 : extentOf(s)[0] / 2 / T * 0.7, tilled: s.camp === null && world.look(s) === 'free' }))
     return { x, y, discs, places, sign: [...discs.map(({ x: px, y: py, r, power }) => [px, py, r.toFixed(1), power.toFixed(1)].join(',')), ...places.map(({ x: px, y: py, tilled }) => `${px},${py},${tilled}`)].join(' ') }
   }
@@ -833,14 +851,16 @@ export function createOverlandEngine({
       // Where there is no room for a picture, or not yet, there is its light.
       const light = presence.light(one, close, whole) * (1 - presence.picture(s)) * here * signOf(s)
       if (light > 0.02) {
-        const art = markOf(one)
         list.push({
           x,
           foot: y,
           y: y - 2,
           draw: (paper, ox, oy) => {
-            paper.globalAlpha = light * (lit(s) ? 0.9 : 0.6)
-            paper.drawImage(art, Math.round(x - ox) - (art.width >> 1), Math.round(y - oy) - art.height + 2)
+            const [X, Y] = [Math.round(x - ox), Math.round(y - oy)]
+            drawMark(paper, one, X, Y, 1, light)
+            if (!s.place.capital) return
+            paper.globalAlpha = light
+            paper.drawImage(marks.star, X - (marks.star.width >> 1), Y - (marks.star.height >> 1))
             paper.globalAlpha = 1
           },
         })
@@ -861,7 +881,7 @@ export function createOverlandEngine({
           },
         })
       }
-      const knot = knots.get(s) ?? 0
+      const knot = as === 'free' ? knots.get(s) ?? 0 : 0, caught = as !== 'free' && !bare()
       list.push({
         x,
         foot: y,
@@ -880,7 +900,7 @@ export function createOverlandEngine({
             paper.ellipse(X, Y + 1, seen.w * 0.72, seen.w * 0.34, 0, 0, Math.PI * 2)
             paper.fill()
           }
-          if (as !== 'free') {
+          if (caught) {
             paper.drawImage(seen.snared, left - seen.dx, top - seen.dy)
           } else {
             const frames = seen.free
@@ -952,7 +972,7 @@ export function createOverlandEngine({
     if (!still) on.scene.sparks(clock, left, top, right, bottom, (x, y, up, size, tone) => { const spot = spotOf(x, y); front.setTransform(q * 0.6, 0, 0, q * 0.6, Math.round(spot.x), Math.round(spot.y)); spark(front, 0, -Math.round(up), size, tone) })
     for (const one of presence.seen) {
       const { x, y } = placeTile(on.at, one.s), picture = presence.picture(one.s) * signOf(one.s)
-      if (picture > 0.02 && one.as !== 'free') { front.setTransform(1, 0, 0, 1, 0, 0); drawShine({ ...one, ...spotOf(x, y), light: 0, picture }, 1, 1) }
+      if (picture > 0.02 && one.as !== 'free') { front.setTransform(1, 0, 0, 1, 0, 0); drawShine({ ...one, ...spotOf(x, y), picture }, 1, 1) }
     }
     const actors = actorsOn(on.at, Math.floor(left * T), Math.floor(top * T), Math.ceil((right - left) * T), Math.ceil((bottom - top) * T)), him = onPage(on.at, hero.lat, hero.lon).y * T
     for (const actor of [...actors, null].sort((a, b) => (a?.y ?? him) - (b?.y ?? him))) {
@@ -995,7 +1015,7 @@ export function createOverlandEngine({
 
   function drawHalos(): void {
     const far = clamp(1.4 - eye.s / (base() * 0.3), 0, 1)
-    if (!far || !view.layers.brambles || view.layers.languages) return
+    if (!far || bare()) return
     front.globalCompositeOperation = 'lighter'
     for (const ring of world.rings) {
       let lat = 0
@@ -1025,16 +1045,44 @@ export function createOverlandEngine({
 
   let view: EarthView = { layers: FIRST_LAYERS, moment: null, clouds: null, lightning: [] }
   let skellyNet: SkellyNetSnapshot | null = null
-  let networkPeek = false
   /** To how many towns the line of the one that joins had got in the last picture. */
   let links: number | null = null
-  /** What stands for a place where there is no picture of it. */
-  function markOf({ s, weight, size }: Shown): HTMLCanvasElement {
-    const own = weight >= 9, bright = own || lit(s) || s === hovered || s === shown
-    if (own) return s.camp !== null ? marks.flag : s.place.village ? marks.free : marks.sight
+  /** How many of its own pixels the light of a place is across at the moment. From far off there is less room for all of
+   * them, and least at the edge of the globe, which one sees from the side: `facing` is 0 there and 1 in the middle. The one
+   * that is pointed at is a little larger. */
+  const cellsOf = (s: OverlandSpot, facing = 1): number => {
+    const close = eye.s / base(), room = (FAR_OFF + (1 - FAR_OFF) * coming(close, 0.02, 0.1)) * clamp(eye.s / vp.fit, 0.5, 1) * (0.5 + 0.5 * coming(facing, 0, 0.6))
+    return Math.max(2, Math.round(acrossOf(s.place) * room + AFOOT * coming(close, 0.2, 0.7))) + (s === hovered || s === shown ? 2 : 0)
+  }
+  /** What stands for a place that is more than a city: the learner's own, a sight, or a station. */
+  function signFor({ s, weight }: Shown): HTMLCanvasElement | null {
+    const { warm, pale } = marks.gems[eye.s < base() * PICTURES_GROW[0] ? 0 : 1]
+    if (weight >= 9) return s.camp !== null ? marks.flag : s.place.village ? marks.free : warm
     if (isStation(s.place)) return marks.station
-    if (s.place.icon) return bright ? marks.sight : marks.dimSight
-    return (bright ? marks.lights : marks.dim)[weight >= 2.4 && size === 0 ? 2 : size]
+    return !s.place.icon ? null : lit(s) || s === hovered || s === shown ? warm : pale
+  }
+  /** How large one of the pixels is that the lights are drawn in: those of the map on the map, and larger ones on the globe. */
+  const lightGrid = () => eye.s > base() * PLACES_COME[1] ? placeGrain(vp, eye.s) : lightGrain(vp)
+  /** How far the light of a place reaches from its middle, with the line around it. */
+  const halfOf = (one: Shown, facing: number): number => Math.max(cellsOf(one.s, facing) + 2, signFor(one)?.width ?? 0) / 2 * lightGrid()
+  /** The light of a place, and its sign, around a spot of `on`, where one of their pixels is `k` wide. */
+  function drawMark(on: CanvasRenderingContext2D, one: Shown, x: number, y: number, k: number, shows: number, facing = 1): void {
+    if (shows < 0.02) return
+    const { s, weight } = one, first = s === hovered || s === shown, own = weight >= 9, warm = own || first || lit(s), cells = cellsOf(s, facing), sign = signFor(one)
+    const put = (art: HTMLCanvasElement, grain: number) => on.drawImage(art, Math.round(x - art.width * grain / 2), Math.round(y - art.height * grain / 2), Math.round(art.width * grain), Math.round(art.height * grain))
+    // A house of their own stands in the light of its city, where that is larger.
+    if (!sign || (own && cells > sign.width - 2)) {
+      if (warm && cells > 4) {
+        const r = cells * k * 1.7
+        on.globalAlpha = shows * 0.34
+        on.drawImage(marks.halo, x - r, y - r, r * 2, r * 2)
+      }
+      on.globalAlpha = shows * (warm ? 1 : COOLER)
+      put(lightOf(cells, warm), k)
+    }
+    on.globalAlpha = shows * (own || first || !s.place.icon ? 1 : QUIETER)
+    if (sign) put(sign, first ? k * 1.4 : k)
+    on.globalAlpha = 1
   }
   /** Where a place is. From close by it stands on the tile that it has on the map. */
   function standsAt({ place }: OverlandSpot, near: number): { x: number; y: number; front: number } {
@@ -1048,16 +1096,15 @@ export function createOverlandEngine({
   function drawPlaces(much: number, ground: number): void {
     const close = eye.s / base(), whole = eye.s / vp.fit, near = coming(close, ...PICTURES_GROW)
     front.globalAlpha = much
-    // Over the map of languages stand their names, and nothing else.
-    if (view.layers.languages && close < HOUSES) { drawHero(); return }
     const here = presence.seen.flatMap((one): Seen[] => {
       const { x, y, front: facing } = standsAt(one.s, near)
-      return facing < 0.06 || x < -160 || y < -160 || x > vp.width + 160 || y > vp.height + 160 ? [] : [{ ...one, x, y, light: (one.s === hovered || one.s === shown ? 1 : presence.light(one, close, whole) * Math.min(1, facing * 4)) * signOf(one.s), picture: presence.picture(one.s) * signOf(one.s) }]
+      return facing < 0.06 || x < -160 || y < -160 || x > vp.width + 160 || y > vp.height + 160 ? [] : [{ ...one, x, y, facing, light: (one.s === hovered || one.s === shown ? 1 : presence.light(one, close, whole) * Math.min(1, facing * 4)) * signOf(one.s), picture: presence.picture(one.s) * signOf(one.s) }]
     })
     const pictured = here.filter(({ picture }) => picture > 0.02).sort((a, b) => a.y - b.y)
     for (const one of pictured) drawShine(one, much * (1 - coming(ground, 0, 0.8)), near)
-    // The lights of large cities lie on top of those of small ones.
-    for (const one of here.sort((a, b) => a.weight - b.weight)) drawLight(one, whole, much)
+    // Small lights lie on top of large ones, so that all of them can be seen, and the learner's own on top of all.
+    const [own, others] = [here.filter(({ weight }) => weight >= 9), here.filter(({ weight }) => weight < 9)]
+    for (const one of [...others.sort((a, b) => acrossOf(b.s.place) - acrossOf(a.s.place)), ...own]) drawLight(one, whole, much)
     for (const one of pictured) drawPicture(one, much, near)
     front.globalAlpha = 1
     skellyNetPainter.drawOver(front)
@@ -1065,33 +1112,28 @@ export function createOverlandEngine({
     drawHero()
   }
   function drawLight(one: Seen, whole: number, much: number): void {
-    const { s, weight, size, star, x, y, light, picture } = one
-    const dot = Math.max(2, Math.round(vp.ratio * (Math.min(vp.width, vp.height) / vp.ratio < 560 ? 1.4 : 2)))
-    const first = s === hovered || s === shown, dim = !lit(s) && !first && weight < 9
-    const put = (art: HTMLCanvasElement, k: number, shows: number) => {
-      if (shows < 0.02) return
-      front.globalAlpha = much * shows
-      front.drawImage(art, Math.round(x - art.width * k / 2), Math.round(y - art.height * k / 2), Math.round(art.width * k), Math.round(art.height * k))
-    }
-    const shows = light * (1 - picture) * (dim ? 0.5 : 1), art = markOf(one), k = dot * (first ? 1.6 : 1)
-    if (!dim && size > 2 && shows > 0.02) {
-      const r = art.width * k * (1.5 + size * 0.22)
-      front.globalAlpha = much * shows * (0.14 + size * 0.06)
-      front.drawImage(marks.halo, x - r, y - r, r * 2, r * 2)
-    }
-    put(art, k, shows)
+    const { s, star, x, y, light, picture } = one, dot = lightGrain(vp), first = s === hovered || s === shown, gone = 1 - picture
+    drawMark(front, one, x, y, dot, much * light * gone, one.facing)
     if (star) {
       // From far off there is only room for its middle.
-      const points = first ? 1 : coming(whole, STARRY * 0.8, STARRY * 1.3), there = coming(whole, 0.4, 0.95) * (1 - picture) * (dim ? 0.5 : 0.85), fine = Math.max(1, dot * 0.5) * (first ? 1.5 : 1)
-      put(marks.speck, fine, there * (1 - points))
-      put(marks.star, fine, there * points)
+      const points = first ? 1 : coming(whole, STARRY * 0.8, STARRY * 1.3), there = much * coming(whole, ...LIGHTS_COME) * gone, fine = Math.max(1, dot * 0.5) * (first ? 1.5 : 1)
+      for (const [art, shows] of [[marks.speck, there * (1 - points)], [marks.star, there * points]] as const) {
+        if (shows < 0.02) continue
+        front.globalAlpha = shows
+        front.drawImage(art, Math.round(x - art.width * fine / 2), Math.round(y - art.height * fine / 2), Math.round(art.width * fine), Math.round(art.height * fine))
+      }
     }
-    if (s === shown && picture < 1) put(marks.ring, dot * (still ? 1 : 1 + 0.12 * Math.sin(clock * 5)), 1 - picture)
+    if (s === shown && gone > 0) {
+      const ring = ringOf(Math.max(11, cellsOf(s, one.facing) + 6)), r = ring.width * dot * (still ? 1 : 1 + 0.08 * Math.sin(clock * 5)) / 2
+      front.globalAlpha = much * gone
+      front.drawImage(ring, x - r, y - r, r * 2, r * 2)
+    }
+    front.globalAlpha = much
   }
 
   /** Halfway down, places are houses, drawn in the same pixels as the land they stand on, with light around them. On the
    * way to the map they grow to the size that they have there. */
-  function drawShine({ s, as, x, y, picture }: Seen, much: number, near: number): void {
+  function drawShine({ s, as, x, y, picture }: Pick<Seen, 's' | 'as' | 'x' | 'y' | 'picture'>, much: number, near: number): void {
     const q = placeGrid(near), first = s === hovered || s === shown
     if (as !== 'free' && !lit(s) && !first) return
     const r = (extentOf(s)[0] * 0.7 + 20) * q * (first ? 1.3 : 1)
@@ -1099,7 +1141,7 @@ export function createOverlandEngine({
     front.drawImage(marks.halo, x - r, y - 6 * q - r * 0.8, r * 2, r * 1.6)
   }
   function drawPicture({ s, as, picture, x, y }: Seen, much: number, near: number): void {
-    const q = placeGrid(near), art = looks(s), { star } = marks, [picked, dx, dy] = as === 'free' ? [art.free[0], 0, 0] : [art.snared, art.dx, art.dy]
+    const q = placeGrid(near), art = looks(s), { star } = marks, [picked, dx, dy] = as === 'free' || bare() ? [art.free[0], 0, 0] : [art.snared, art.dx, art.dy]
     const [left, top] = [Math.round(x - (art.w >> 1) * q), Math.round(y + (8 - art.h + (1 - picture) * 4) * q)]
     front.globalAlpha = much * picture
     front.drawImage(picked, left - Math.round(dx * q), top - Math.round(dy * q), Math.round(picked.width * q), Math.round(picked.height * q))
@@ -1186,15 +1228,12 @@ export function createOverlandEngine({
       const gh = Math.ceil(vp.height / P)
       lookCloser((ROUND * eye.s) / P, gw, gh)
       // From close by one wants to see the land, and not where a language is spoken.
-      globePainter.tint = clamp(1.25 - eye.s / (base() * 0.34), 0, 1)
-      const { layers } = view
+      globePainter.tint = view.layers.languages ? 1 - coming(eye.s / base(), HOUSES, ABOVE) : 0
       globePainter.moment = new Date(view.moment ?? Date.now())
       // Whoever steps back sees more of the sky.
       globePainter.focal = Math.min(gw, gh) * (1.05 + 0.3 * clamp(eye.s / vp.fit, 0, 1))
-      globePainter.bare = !layers.brambles
-      globePainter.babel = layers.languages
       // Clouds are in the way of whoever wants to find a place.
-      const clouds = clamp(1.7 - eye.s / vp.fit / 1.6, 0, 1) * (layers.brambles && !layers.languages ? 0.42 : 0.9)
+      const clouds = clamp(1.7 - eye.s / vp.fit / 1.6, 0, 1) * CLOUDY
       globePainter.paint({ eye, radius: ROUND * eye.s / P, width: gw, height: gh, cx: vp.cx / P, cy: vp.cy / P }, still ? 0 : clock, clouds, still)
       front.imageSmoothingEnabled = false
       front.drawImage(globePainter.canvas, 0, 0, gw, gh, 0, 0, gw * P, gh * P)
@@ -1210,7 +1249,8 @@ export function createOverlandEngine({
       if (!done) drawSheet(sheet, older ? alpha * soft(fade) : alpha, closer > 0)
       if (closer > 0) drawLeaves(sheet, closer)
     }
-    if ((view.layers.network || networkPeek || skellyNetPainter.joining) && !view.layers.languages && !alone) {
+    if (!view.layers.network && !skellyNetPainter.joining) skellyNetPainter.hide()
+    else if (!alone) {
       skellyNetPainter.draw(front, {
         vp,
         eye,
@@ -1224,7 +1264,7 @@ export function createOverlandEngine({
         onFlatMap: alpha > 0.5,
         placeOf: id => {
           const spot = world.get(id), picture = spot ? presence.picture(spot) : 0
-          return spot ? { at: spot.place, houses: picture > 0 ? looks(spot).free[0] : null, picture, sign: signOf(spot) } : null
+          return spot ? { at: spot.place, houses: picture > 0 ? looks(spot).free[0] : null, picture, sign: signOf(spot), light: (cellsOf(spot, flat() ? 1 : seen(spot.place).front) / 2 + 1) * lightGrid() } : null
         },
         hold: flight !== null || way !== null,
       })
@@ -1253,7 +1293,7 @@ export function createOverlandEngine({
   // --- Names ---
   // What comes from the keys, or from a finger, has come down on nothing before.
   const placeNames = writePlaceNames(tagsHost, (spot, event) => { if (event.detail === 0 || spot === pressing) pressName(spot, event.detail > 1) })
-  const names = writeNames(tagsHost, at => { const { x, y, front } = seen(at); return { x: x / vp.ratio, y: y / vp.ratio, front } }, 34, (code, own) => words().tongue(code, own))
+  const names = writeNames(tagsHost, at => { const { x, y, front } = seen(at); return { x: x / vp.ratio, y: y / vp.ratio, front } }, 34, (code, own) => chart()?.among?.has(code) === false ? null : words().tongue(code, own))
   const skyNames = writeSkyNames(tagsHost)
   /** How the sky is seen, in the pixels of the globe. */
   const outlook = (): Outlook => { const P = globeGrid(); return { eye, at: globePainter.moment, cx: vp.cx / P, cy: vp.cy / P, focal: globePainter.focal } }
@@ -1277,27 +1317,28 @@ export function createOverlandEngine({
     const taken = panels()
     if (far && layers.skyNames) writeSky(taken)
     else skyNames.hide()
-    if (far && layers.languages) { placeNames.hide(); names.place(taken); return }
-    names.hide()
     // On a marble nobody can tell where he is.
     const stands = eye.s / vp.fit < POINTED ? null : there
-    placeNames.place(presence.seen.flatMap((one): PlaceName[] => {
+    const written = placeNames.place(presence.seen.flatMap((one): PlaceName[] => {
       const { s, as, weight, size } = one, here = s === stands, pointed = s === hovered || s === shown || skellyNetPainter.naming.has(s.place.id)
       if (!here && !pointed && (!layers.names || (s.camp !== null && !s.place.name) || Math.max(presence.picture(s), far ? presence.light(one, closeness, eye.s / vp.fit) : 0) < 0.6)) return []
       const p = stood(s)
       if (p.front < 0.16 || p.x < -60 || p.y < -30 || p.x > vp.width + 60 || p.y > vp.height + 30) return []
-      const drop = closeness > 0.84 ? 9 * placeGrain(vp, eye.s) : far ? 5 * vp.ratio : 8 * globeGrid()
+      const drop = presence.picture(s) < 0.5 ? halfOf(one, p.front) + vp.ratio : closeness > 0.84 ? 9 * placeGrain(vp, eye.s) : 8 * globeGrid()
       return [{
         spot: s, text: here ? words().enter(s) : words().named(s), x: p.x / vp.ratio, y: (p.y + drop) / vp.ratio, size, far, here, pointed,
         kind: as === 'free' ? (s.camp !== null ? 'flag' : 'free') : s.place.icon ? 'sight' : 'tangled',
         order: here ? -3 : pointed ? -2 : weight >= 9 ? -1 : s.place.city ?? 2000 - weight * 100,
       }]
     }), taken)
+    // Those of languages find room around them.
+    if (far && chart()) names.place(written)
+    else names.hide()
   }
 
   // --- Frame loop with 60 fps cap & idle sleep ---
   function hasActiveMotion(): boolean {
-    if (skellyNetPainter.joining && !view.layers.languages) return true
+    if (skellyNetPainter.joining) return true
     if (flight || way || journey || wish || turning || portraits.moving || leaves.moving || traveller.moving || held.size > 0 || fade < 1 || arrived < 1 || presence.moving || (globeSeen && globePainter.unfinished) || under !== clear) return true
     if (sheet?.scene.isStirring) return true
     for (const s of world.spots) if (s.r !== s.goal) return true
@@ -1458,7 +1499,7 @@ export function createOverlandEngine({
     tidy(dt)
     needsDraw = false
     // On the way to a village and back nothing of what that is for is to be seen.
-    if (!way) callbacks.onZoomChange({ meter: zoomMeter(vp, eye.s), follow, far: eye.s < base() * 0.3, above: eye.s < base() * 0.6, whole: isWhole(vp, eye.s) })
+    if (!way) callbacks.onZoomChange({ meter: zoomMeter(vp, eye.s), follow, far: eye.s < base() * 0.3, above: eye.s < base() * ABOVE, whole: isWhole(vp, eye.s) })
   }
 
   function frame(nowMs: number): void {
@@ -1485,16 +1526,17 @@ export function createOverlandEngine({
     if (whole < POINTED) return null
     const grain = placeGrid(coming(close, ...PICTURES_GROW))
     for (const one of presence.seen) {
-      const { s, weight, star } = one, big = presence.picture(s) > 0.5
+      const { s, star } = one, big = presence.picture(s) > 0.5
       if (!big && !star && presence.light(one, close, whole) < 0.35) continue
       const p = stood(s)
       if (p.front < 0.1) continue
       const [w, h] = extentOf(s)
       const tall = big ? (h / 2 - 3) * grain : 0
-      const r = Math.max((reach || (big ? 18 : 13)) * vp.ratio, big ? w * 0.56 * grain : 0)
+      const half = big ? 0 : halfOf(one, p.front)
+      const r = Math.max((reach || (big ? 18 : 13)) * vp.ratio, big ? w * 0.56 * grain : half + (reach ? 14 : 6) * vp.ratio)
       const d = Math.hypot(p.x - px, p.y - tall - py)
-      // Of two that lie close together the larger one is meant, unless it is clearly the other.
-      const weighed = d - (big ? 0 : Math.min(5, weight) * 2 * vp.ratio)
+      // Of two that lie close together the one is meant whose edge is nearer, and so the larger one between them.
+      const weighed = d - half * 0.8
       if (d < r && weighed < least) {
         least = weighed
         best = s
@@ -1531,7 +1573,7 @@ export function createOverlandEngine({
     const above = hovered ? null : overhead(px, py)
     if (above) callbacks.onTooltip({ text: above, x, y })
     // A place says its name under itself. What is spoken around there belongs to the map of the languages.
-    if (above || !view.layers.languages) return
+    if (above || !chart()) return
     const spoken = (at: At) => heardAt(at.lat, at.lon).map(({ code, own }) => inOneLine(words().tongue(code, own))).join(', ')
     if (hovered) callbacks.onTooltip({ text: everybodyAt(whereIs(hovered.place).lat) ? words().everybody : spoken(whereIs(hovered.place)), x, y })
     else if (!flat()) restTimer = window.setTimeout(() => {
@@ -2119,19 +2161,23 @@ export function createOverlandEngine({
       else go()
     },
     view(next) {
+      const before = view, tongues = next.layers.languages ? next.chart : undefined
       view = next
       globePainter.weather = next.clouds
       globePainter.thunder = next.lightning
       globePainter.shows = next.layers
+      globePainter.bare = bare()
+      globePainter.babel = tongues?.inks ?? null
+      globePainter.shown = tongues?.among ? numbersOf(tongues.among) : null
+      if (before.layers.brambles !== next.layers.brambles) {
+        leaves.again()
+        // Nobody has seen it yet, or somebody wants no motion.
+        if (sheet) layOn(sheet, still || clock === 0)
+      }
       wake()
     },
     network(next) {
       skellyNet = next
-      wake()
-    },
-    peekNetwork(on) {
-      if (networkPeek === on) return
-      networkPeek = on
       wake()
     },
     join(villageId) {

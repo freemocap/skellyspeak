@@ -22,7 +22,7 @@ vi.mock('../../../../platform/audio/microphones', () => ({ listMicrophones: nati
 const NO_FORMS = { state: null, error: null }
 const NOTHING: AnswerLinesView = { picked: { lines: null, state: null, error: null }, built: { lines: null, state: null, error: null, forms: NO_FORMS } }
 const THERE: AnswerLinesView = { picked: { lines: ANSWER_LINES.spanish.pick, state: 'succeeded', error: null }, built: { lines: ANSWER_LINES.spanish.build, state: 'succeeded', error: null, forms: { state: 'succeeded', error: null } } }
-const language = (hears: LanguageSupport['hears'] = 'well') => ({ code: 'spanish', transcriptionLanguage: 'es', support: { level: 'full', hears, misheard: 5, speaks: true, writes: true } }) as unknown as LanguageInfo
+const language = (hears: LanguageSupport['hears'] = 'well') => ({ code: 'spanish', transcriptionLanguage: 'es', support: { level: 'full', hears, hearsWith: 'whisper-large-v3', heard: [], speaksWith: 'eleven_v4_turbo', writes: 'listed' } }) as unknown as LanguageInfo
 const MICROPHONE = { source: 'native', devices: [{ id: 'one', label: 'One', isDefault: true, channels: 1, sampleRate: 48_000, unavailable: null }] }
 
 const submit = vi.fn<(text: string, evidence: InputEvidence) => void>()

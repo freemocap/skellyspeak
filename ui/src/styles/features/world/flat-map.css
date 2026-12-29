@@ -1,0 +1,71 @@
+/* The flat map: the whole world on a sheet, the line of what is clear on it, and the table of the languages. */
+
+/* Three keys of which one is on: here, and in the list of the languages. */
+.among-keys { display: flex; flex: none; gap: var(--world-pixel-fine); }
+.among-keys > .world-button { padding-inline: var(--space-6); }
+.among-keys > .world-button[aria-pressed='true'] { color: var(--world-gold-ink); background: var(--world-gold); }
+
+.flat-page {
+  position: absolute; inset: 0; z-index: var(--z-dropdown); box-sizing: border-box;
+  display: grid; grid-template: 'head table' auto 'room table' minmax(0, 1fr) 'line table' auto / minmax(0, 1fr) min(400px, 34cqw); gap: var(--space-7) var(--space-11);
+  padding: var(--space-7) var(--space-10) var(--space-10); background: var(--world-space); color: var(--world-on-scene); font-size: var(--type-ui); animation: hydrate-arrive var(--dur-base) var(--ease-out);
+}
+.flat-head { grid-area: head; justify-content: space-between; gap: var(--space-6); }
+
+.flat-room { grid-area: room; display: grid; place-content: center; min-width: 0; min-height: 0; overflow: clip; }
+/* A map is the same way round in every language. */
+.flat-sheet { position: relative; direction: ltr; cursor: pointer; touch-action: manipulation; }
+.flat-sheet > canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.flat-names { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.flat-names > .tongue-name { font-size: var(--type-meta); }
+.flat-names > .tongue-name[data-size='large'] { font-size: var(--type-ui); }
+.flat-names > .tongue-name > small { display: none; }
+
+.flat-line { grid-area: line; display: grid; gap: var(--space-4); min-width: 0; }
+.flat-one { gap: var(--space-6); }
+.flat-one > i { flex: none; width: var(--space-6); height: var(--space-6); background: var(--tongue); box-shadow: 0 0 0 var(--space-hairline) var(--world-edge); }
+.flat-one > h2 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; text-wrap: nowrap; }
+.flat-one > strong { font-size: var(--type-title); font-variant-numeric: tabular-nums; }
+/* The name of the language is the last thing to be cut. */
+.flat-one > .row-name { flex-shrink: 100; color: color-mix(in srgb, var(--world-on-scene) 72%, transparent); font-weight: var(--weight-medium); }
+.flat-one > .flat-day { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.flat-one > .info-tip { flex: none; margin: 0; }
+
+.cleared-line { position: relative; display: grid; gap: var(--space-2); color: color-mix(in srgb, var(--world-on-scene) 72%, transparent); font-size: var(--type-meta); }
+.cleared-top { position: absolute; top: 0; left: 0; line-height: var(--leading-none); font-variant-numeric: tabular-nums; pointer-events: none; }
+.cleared-plot { position: relative; height: clamp(72px, 16cqh, 150px); border-block: var(--border-width) solid color-mix(in srgb, var(--world-on-scene) 24%, transparent); cursor: crosshair; touch-action: pan-y; }
+.cleared-plot:focus-visible { outline: var(--focus-width) solid var(--world-focus); outline-offset: var(--space-2); }
+.cleared-plot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cleared-plot :is(line, polyline) { fill: none; vector-effect: non-scaling-stroke; }
+.cleared-plot polyline { stroke: var(--world-gold-lit); stroke-width: 2; stroke-linejoin: round; }
+.cleared-plot .cleared-ahead { stroke-dasharray: 5 5; }
+.cleared-plot .cleared-now { stroke: color-mix(in srgb, var(--world-on-scene) 24%, transparent); stroke-width: 1; }
+/* The day that is looked at. */
+.cleared-plot > i { position: absolute; width: var(--space-5); height: var(--space-5); margin: calc(var(--space-5) / -2); background: var(--world-gold-lit); box-shadow: 0 0 0 var(--space-1) var(--world-space); }
+.cleared-days { display: flex; justify-content: space-between; }
+
+.flat-table { grid-area: table; display: flex; flex-direction: column; min-height: 0; max-height: 100%; align-self: start; padding: var(--space-4) var(--space-6); font-variant-numeric: tabular-nums; }
+.flat-rows { flex: 0 1 auto; min-height: 0; padding-inline-end: var(--space-6); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--world-wood) transparent; }
+.flat-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem 5.5rem; align-items: center; gap: var(--space-5); min-height: var(--control-height-sm); padding-inline: var(--space-4); content-visibility: auto; contain-intrinsic-height: auto var(--control-height-sm); }
+.flat-row > :not(:first-child) { text-align: end; }
+.flat-row > [role='cell']:last-child { color: var(--world-ink-soft); }
+.flat-heads { flex: none; min-height: 0; padding-block: var(--space-2); padding-inline-end: calc(var(--space-4) + var(--space-6)); content-visibility: visible; color: var(--world-ink-soft); font-size: var(--type-meta); font-weight: var(--weight-semibold); }
+.flat-row[data-none] { color: var(--world-ink-soft); }
+.flat-row button { display: flex; align-items: center; gap: var(--space-5); width: 100%; min-height: inherit; padding: 0; color: inherit; background: none; border: 0; font: var(--weight-semibold) var(--type-ui) var(--font-sans); text-align: start; cursor: pointer; }
+.flat-row button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flat-row button > i { flex: none; width: var(--space-6); height: var(--space-6); background: var(--tongue); }
+/* All of the line is the key. */
+.flat-row button::after { content: ''; position: absolute; inset: 0; }
+.flat-row:hover { background: var(--world-paper-lit); }
+.flat-row:has(> [role='rowheader'] > [aria-pressed='true']) { background: var(--world-paper-worn); }
+
+@media (pointer: coarse) { .flat-row:not(.flat-heads) { min-height: var(--touch-target); contain-intrinsic-height: auto var(--touch-target); } }
+
+@container world (max-width: 900px) {
+  .flat-page { grid-template: 'head' auto 'room' auto 'line' auto 'table' minmax(0, 1fr) / minmax(0, 1fr); gap: var(--space-6); padding: var(--space-7) var(--space-8) var(--space-8); }
+  .flat-room { height: min(48cqw, 40cqh); margin-inline: calc(-1 * var(--space-6)); }
+  .cleared-plot { height: 72px; }
+}
+@container world (max-width: 420px) { :is(.flat-head > .world-button > canvas, .flat-one > .row-name) { display: none; } }
+
+:where(:root[data-motion='reduced']) .flat-page { animation: none; }

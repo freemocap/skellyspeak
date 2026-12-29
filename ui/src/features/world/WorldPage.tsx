@@ -4,7 +4,7 @@ import { languageLabel } from '../../domain/language/language-label'
 import { translatedName } from '../../domain/localization'
 import type { At } from '../../domain/world/land'
 import { codeOf, taughtBy } from '../../domain/world/languages'
-import { talkableAt } from '../../domain/world/spoken-there'
+import { talkedWith } from '../../domain/world/spoken-there'
 import { homeOf } from '../../domain/world/tongues'
 import type { VillageView } from '../../generated/contracts'
 import { useReducedMotion } from '../../platform/appearance/motion'
@@ -115,9 +115,6 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   /** The hubs that somebody has seen join, or that were there from the start. */
   const hubsSeen = useRef<ReadonlySet<string> | null>(null)
   const [joined, setJoined] = useState<SkellyNetNodeView | null>(null)
-  const showBoard = useBoardStore(state => state.show)
-  const networkOn = useSkyStore(state => state.layers.network)
-  const showLayer = useSkyStore(state => state.show)
   const [scene, setScene] = useState<Scene | null>(null)
   // What is there at first is no news. After that a town that is new shows how it joins, as soon as the map is open.
   const known = snapshot !== null
@@ -272,19 +269,11 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
 
   /** Its picture can be on its way while everything else about a village is settled. Whoever needs it hears of what goes wrong. */
   const begin = useCallback((village: VillageView) => {
-    if (catalog && overlandEngine.current?.diving?.()) void drawVillage(sceneryPlan(village, catalog, read.current())).catch(() => {})
+    const places = useWorldStore.getState().snapshot?.overland.places
+    if (catalog && places && overlandEngine.current?.diving?.()) void drawVillage(sceneryPlan(village, catalog, read.current(), useSkyStore.getState().layers.brambles ? places : null)).catch(() => {})
   }, [catalog])
 
-  /** The language people talk in at a place: one of the learner's own if it is spoken there, or else any that is
-   * and that is ready. Where none is, they go on in one of the learner's own, or in whichever is ready. */
-  const languageAt = useCallback(({ lat, lon }: At): { id: string; theirs: boolean } | null => {
-    const ready = catalog?.regions.open_languages ?? []
-    const heard = talkableAt(lat, lon, ready)
-    const theirs = favorites.find(id => heard.includes(id)) ?? heard[0]
-    if (theirs) return { id: theirs, theirs: true }
-    const other = favorites.find(id => ready.includes(id)) ?? ready[0]
-    return other ? { id: other, theirs: false } : null
-  }, [catalog, favorites])
+  const languageAt = useCallback(({ lat, lon }: At) => talkedWith(lat, lon, catalog?.regions.open_languages ?? [], favorites), [catalog, favorites])
 
   /** Says `false` where nobody can go. */
   const enterWildernessAt = useCallback((at: At): boolean => {
@@ -318,12 +307,14 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     if (!spot) return enterWildernessAt(at)
     const current = useWorldStore.getState().snapshot
     const existing = current?.villages.find(entry => entry.regionId === spot.place.id)
-    if (existing) {
+    const really = whereIs(spot.place)
+    const speaks = languageAt(really)?.id ?? null
+    // Where they talk something else by now than when it was made, the core sees whether anybody has been talked to.
+    if (existing && (!speaks || existing.languageId === speaks)) {
       begin(existing)
       settle(existing.id)
       return true
     }
-    const really = whereIs(spot.place)
     const hint = globeAsset
       ? overlandLandHint(globeAsset.globe, really.lat, really.lon)
       : { land: null, coastal: false, high: 0.15, seaDx: null, seaDy: null, seaNear: null, seaAround: 0, river: 0 }
@@ -332,7 +323,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     void travel(heading, async () => {
       const created = await enterPlace({
         placeId: spot.place.id,
-        languageId: languageAt(really)?.id ?? null,
+        languageId: speaks,
         varietyId: null,
         templateId: null,
         name: null,
@@ -443,7 +434,8 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   }
   const open = catalog?.regions.open_languages
   const tongues = useMemo((): Omit<Tongues, 'talkedAt' | 'instead'> => ({
-    favorites: favorites.flatMap(id => codeOf(id) ?? []),
+    // In the order they were chosen in, whichever is practiced: so each keeps its color when somebody changes over to another.
+    favorites: [...new Set([...(mine ?? []), ...favorites])].flatMap(id => codeOf(id) ?? []),
     readIn: codeOf(tr.locale),
     standing: code => { const id = taughtBy(code); return !id ? 'map' : open?.includes(id) ? 'villages' : 'chat' },
     onFavorite: (code, on) => {
@@ -464,7 +456,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
       const language = id && languageFor(id)
       if (id && language) void practise(id, language.defaultVariety).then(() => useNavigationStore.getState().openConversation('chat'))
     },
-  }), [favorites, open, tr.locale])
+  }), [favorites, mine, open, tr.locale])
   const beginnings = useMemo((): BeginningPlace[] => {
     if (!catalog || !snapshot || snapshot.villages.length > 0) return []
     const { regions, open_languages: ready } = catalog.regions
@@ -492,7 +484,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   // Somebody who has not been anywhere sees the whole globe, turned to where their first language is at home.
   const newcomer = snapshot !== null && snapshot.villages.length === 0
   const back = arriving && scene?.turn === 0 ? home : null
-  const initialEye = useMemo(() => back ? { lat: back.globeLat, lon: back.globeLon } : newcomer && tongues.favorites[0] ? homeOf(tongues.favorites[0]) ?? undefined : undefined, [back, newcomer, tongues])
+  const initialEye = useMemo(() => back ? { lat: back.globeLat, lon: back.globeLon } : newcomer ? homeOf(codeOf(favorites[0] ?? '') ?? '') ?? undefined : undefined, [back, newcomer, favorites])
 
   // Goes to a place requested via language choice once the overland engine is ready.
   const showingId = scene?.kind === 'overland' ? scene.showing : undefined, asked = showingId && `${scene!.turn} ${showingId}`
@@ -591,41 +583,14 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
             )}
             <div className="overland-hud-actions">
               <SoundButton />
-              {!back && skellyNet && skellyNet.nodes.length > 0 && (
-                <span className="overland-net-group">
-                  <button
-                    type="button"
-                    className="world-button overland-net-toggle"
-                    aria-pressed={networkOn}
-                    aria-label={tr('SkellyNet')}
-                    title={tr('SkellyNet')}
-                    onPointerEnter={() => overlandEngine.current?.peekNetwork?.(true)}
-                    onPointerLeave={() => overlandEngine.current?.peekNetwork?.(false)}
-                    onFocus={() => overlandEngine.current?.peekNetwork?.(true)}
-                    onBlur={() => overlandEngine.current?.peekNetwork?.(false)}
-                    onClick={() => showLayer('network', !networkOn)}
-                  >
-                    <Glyph name="strand" scale={2.4} />
-                    <span className="overland-net-label">{tr('SkellyNet')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="world-button icon"
-                    aria-label={tr('SkellyNet hubs')}
-                    title={tr('SkellyNet hubs')}
-                    onClick={() => showBoard('network', skellyNet.activeVillageId)}
-                  >
-                    <Glyph name="list" scale={2.4} />
-                  </button>
-                </span>
-              )}
               <button
                 type="button"
                 className="world-button icon"
                 aria-label={tr('Atlas')}
+                title={tr('Atlas')}
                 onClick={() => setAtlasOpen(true)}
               >
-                <Glyph name="layers" scale={2.4} />
+                <Glyph name="compass" scale={2.4} />
               </button>
               <button
                 type="button"

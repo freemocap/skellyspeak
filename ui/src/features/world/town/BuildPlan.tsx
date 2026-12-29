@@ -24,7 +24,7 @@ export function BuildPlan({ building, village, catalog, now, coins, busy, onBuil
   const upgrade = nextUpgrade(building, archetype)
   const wanted = upgrade?.tier.tier ?? null
   const picture = useMemo(
-    () => wanted === null ? null : drawVillage(sceneryPlan(village, catalog, now, { slotId, tier: wanted })),
+    () => wanted === null ? null : drawVillage(sceneryPlan(village, catalog, now, null, { slotId, tier: wanted })),
     // Only a change to what stands here changes the picture; the minute hand does not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [village.id, village.buildings, catalog, slotId, wanted],

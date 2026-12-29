@@ -7,10 +7,14 @@ a listed language capability and an available server model. Since 25 December 20
 both list Irish and Cantonese; Lingala and Chichewa are listed for v3 only. A
 provider failure is never retried on another model.
 
-`published_errors` holds how many of 100 words each speech recognition gets wrong,
-by its maker's own figures. Nothing chooses a model by them yet: Whisper is still
-asked first wherever it lists a language. They decide, together with the language
-lists and `../policies/language-support.yaml`, how far a language is supported; see
+`hearing_tests` holds how many of 100 words each speech recognition gets wrong, by
+whoever measured and published it: others first, then the makers. Nothing in it is
+measured by us, and a language that is missing is not known. Whisper is asked first
+wherever it lists a language, unless the figures say that Scribe hears it far better:
+wrong half as often, or ten words in a hundred less. Two services are compared by a
+test that had both, and by the least that anybody has published for each where there
+is none. Together with the language lists and `../policies/language-support.yaml` the
+figures decide how far a language is supported; see
 [languages and their support](../../docs/notes/town-game-transition/16-languages-and-their-support.md).
 The server implements each model's timestamp endpoint and advertises both when
 credentials and a voice are configured. Availability is not a voice-quality test.
