@@ -39,7 +39,10 @@ function LayersPanel({ places, onClose }: { places: boolean; onClose: () => void
   return <div {...pane} className="world-frame sound-panel map-pane layers-panel" role="dialog" aria-label={tr('Layers')}>
     {grips}
     <div className="map-pane-body">
-      <Switches name={tr('Earth')} layers={places ? EARTH : EARTH.filter(layer => layer !== 'names')} />
+      <Switches
+        name={tr('Earth')}
+        layers={places ? EARTH : EARTH.filter(layer => layer !== 'names')}
+      />
       <Switches name={tr('Sky')} layers={SKY} />
       <Clock />
     </div>
@@ -107,7 +110,7 @@ function Clock() {
 }
 
 /** What is laid over the globe, one press each, with the rest beside it. */
-export function GlobeSwitches({ listed, away = false, onList, onLayers }: { listed: boolean; /** One is too close to see any of it. */ away?: boolean; onList: () => void; /** The globe makes room for the panel. */ onLayers?: (open: boolean) => void }) {
+export function GlobeSwitches({ listed, away = false, showNetwork = true, onList, onLayers }: { listed: boolean; /** One is too close to see any of it. */ away?: boolean; /** Shown on the live globe, kept off the welcome splash. */ showNetwork?: boolean; onList: () => void; /** The globe makes room for the panel. */ onLayers?: (open: boolean) => void }) {
   const tr = useI18n()
   const { layers, show } = useSkyStore()
   const turn = (layer: Layer) => () => show(layer, !layers[layer])
@@ -117,6 +120,7 @@ export function GlobeSwitches({ listed, away = false, onList, onLayers }: { list
       <button type="button" className="world-button icon" aria-pressed={listed} aria-label={tr('Language list')} title={tr('Language list')} onClick={onList}><Glyph name="list" /></button>
     </span>
     <button type="button" className="world-button" aria-pressed={layers.brambles} onClick={turn('brambles')}><Glyph name="thorn" /><span>{tr('Brambles')}</span></button>
+    {showNetwork && <button type="button" className="world-button" aria-pressed={layers.network} onClick={turn('network')}><Glyph name="strand" /><span>{tr('SkellyNet')}</span></button>}
     <LayersButton away={away} onOpen={onLayers} />
   </div>
 }

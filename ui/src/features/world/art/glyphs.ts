@@ -51,6 +51,8 @@ const DRAWINGS = {
   list: ['yy.mmmmmm', 'oo.nnnnnn', '.........', 'yy.mmmmmm', 'oo.nnnnnn', '.........', 'yy.mmmmmm', 'oo.nnnnnn'],
   // Two who talk at once.
   tongues: ['yyyyyyy..', 'yYYYYYo..', 'yYYYYYo..', 'yYYYYYoqq', 'ooYooooRr', '.yo..qRRr', '.o...qRRr', '.....rrRr', '.......R.'],
+  // Clean 3-node connected network triangle (SkellyNet).
+  strand: ['...yyy...', '...yYo...', '..c.o.c..', '.c.....c.', '.c.....c.', 'yy.....yy', 'yYoccccyY', 'oo.....oo', '.........'],
   book: ['rrrr.rrrr', 'rmmmrmmmR', 'rmnnrnnmR', 'rmmmrmmmR', 'rmnnrnnmR', 'rmmmrmmmR', 'RRRRRRRRR'],
 } as const
 

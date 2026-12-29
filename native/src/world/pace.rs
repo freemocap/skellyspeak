@@ -740,11 +740,9 @@ fn events(db: &Connection, spot: Spot<'_>) -> Result<Vec<PaceEvent>> {
 
 fn offer(
     db: &Connection,
-    config: &Registry,
     spot: Spot<'_>,
     rule: &Numbers<'_>,
     understanding: Place,
-    speaking: Place,
 ) -> Result<Option<PaceOffer>> {
     if let Some(last) = record::latest_talk(db, spot, Side::Understanding, rule.policy)? {
         if last.below > 0 && last.tally.went() == Went::Badly {
@@ -772,27 +770,6 @@ fn offer(
             }));
         }
     }
-    let min_ready = config
-        .behavioral_shaping()
-        .difficulty
-        .ready_speaking_offer_min_turns;
-    if let Some(last) = record::latest_talk(db, spot, Side::Speaking, rule.policy)?
-        && last.below == 0
-        && speaking.step == last.step
-        && speaking.step > 0
-    {
-        let strained = last.tally.went() == Went::Badly;
-        let heavy_ready = last.tally.good == 0 && last.tally.ready_used >= min_ready;
-        if strained || heavy_ready {
-            return Ok(Some(PaceOffer {
-                conversation_id: last.conversation_id,
-                side: Side::Speaking,
-                from: speaking.step,
-                to: speaking.step - 1,
-                warmup: false,
-            }));
-        }
-    }
     Ok(None)
 }
 
@@ -810,7 +787,7 @@ pub(super) fn view(db: &Connection, config: &Registry, spot: Spot<'_>) -> Result
     };
     let chosen = chosen(db, spot)?;
     let offer = if chosen.is_none() {
-        offer(db, config, spot, &rule, understanding_place, speaking_place)?
+        offer(db, spot, &rule, understanding_place)?
     } else {
         None
     };

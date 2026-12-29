@@ -15,8 +15,10 @@ import { BoardScreen } from './BoardScreen'
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 
 const BOARD_KEYS = [
+  'Active',
   'Active bridges',
   'Available to hire',
+  'Babel border',
   'Board',
   'Bridge',
   'Bridge in {language}',
@@ -27,40 +29,71 @@ const BOARD_KEYS = [
   'Café guest',
   'Call the postman',
   'Check a café for bilingual travelers.',
+  'Clear a town square to bring a hub online.',
   'Clear the town square to open the board.',
   'Day {day}',
   'Delivering mail…',
+  'Exchange',
+  'Feeder',
   'Filter by language',
+  'Grand hub',
   'Heard near {city}',
+  'Heartbeat',
+  'Heartbeat {level}',
+  'Here',
   'Hide bridge',
   'Hide replies',
   'Hire',
   'Hired',
+  'Lay cable',
+  'Locked',
   'Mail',
   'Moderator',
+  'Needs Rank {rank}',
   'New post',
   'No active bridges yet.',
   'No bilingual locals ready yet.',
+  'No distant hubs ready for a cable yet.',
   'No posts in this language.',
   'No posts left today.',
   'No posts yet.',
   'No translators hired yet.',
+  'Paused',
   'Post',
   'Posts left today: {count}',
+  'Rank {rank}',
+  'Regions',
+  'Relay',
   'Replies',
+  'Reply',
+  'Reply to {name}',
+  'Road',
+  'Sea cable',
   'Send relay',
-  'Show {count} more',
   'Show {count} replies',
+  'Show on map',
+  'SkellyNet',
+  'SkellyNet hubs',
   'Thread',
   'Tier {tier}',
   'Translator',
   'Translators',
+  'Undersea cables',
+  'Unlinked',
   'Upgrade',
+  'Upgrade heartbeat',
   'Upgrade to moderator',
   'via {language}',
   'Where to look',
   'Write a short note…',
+  'Write a short reply…',
   'Write the relay in {language}…',
+  '{count} feeders',
+  '{count} hubs',
+  '{count} links',
+  '{fee} coins/msg',
+  '{hops} hops',
+  '{km} km',
 ] as const
 
 beforeAll(() => {
@@ -105,6 +138,8 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
           {
             id: 'reply-1',
             threadId: 'thread-es-1',
+            parentReplyId: null,
+            stance: 'local_comparison',
             authorKind: 'npc',
             authorNpcId: 'mateo',
             authorName: 'Mateo',
@@ -118,6 +153,8 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
           {
             id: 'reply-2',
             threadId: 'thread-es-1',
+            parentReplyId: 'reply-1',
+            stance: 'friendly_disagreement',
             authorKind: 'npc',
             authorNpcId: 'rosa',
             authorName: 'Rosa',
@@ -131,6 +168,8 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
           {
             id: 'reply-3',
             threadId: 'thread-es-1',
+            parentReplyId: null,
+            stance: 'curious_followup',
             authorKind: 'npc',
             authorNpcId: 'diego',
             authorName: 'Diego',
@@ -171,6 +210,9 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
         langB: 'arabic',
         tier: 1,
         upgradeCost: 140,
+        feePerTranslation: 3,
+        translationsDone: 2,
+        pausedReason: null,
       },
     ],
     hireable: [
@@ -193,6 +235,68 @@ function sampleSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
       { langA: 'spanish', langB: 'arabic', exampleCity: 'Tangier', lat: 35.76, lon: -5.8, cafeHint: false },
       { langA: 'arabic', langB: 'english', exampleCity: null, lat: null, lon: null, cafeHint: true },
     ],
+    network: {
+      heartbeatLevel: 1,
+      heartbeatUpgradeCost: 90,
+      activeVillageId: 'oaxaca-valley',
+      componentCount: 2,
+      nodes: [
+        {
+          villageId: 'oaxaca-valley',
+          placeId: 'oaxaca-valley',
+          name: 'Oaxaca',
+          lat: 17.07,
+          lon: -96.72,
+          languageId: 'spanish',
+          varietyId: 'spanish-mexico',
+          peopleK: 300,
+          rank: 1,
+          upgradeCost: 60,
+          feederCount: 1,
+          synergyPct: 8,
+          radiusKm: 150,
+          maxLinkKm: 420,
+          clusterId: 'cluster-1',
+          hops: 0,
+        },
+        {
+          villageId: 'cedar-hills',
+          placeId: 'cedar-hills',
+          name: 'Byblos',
+          lat: 34.12,
+          lon: 35.65,
+          languageId: 'arabic',
+          varietyId: 'arabic-levantine',
+          peopleK: 40,
+          rank: 1,
+          upgradeCost: 60,
+          feederCount: 0,
+          synergyPct: 0,
+          radiusKm: 90,
+          maxLinkKm: 250,
+          clusterId: 'cluster-2',
+          hops: null,
+        },
+      ],
+      edges: [],
+      clusters: [
+        { id: 'cluster-1', label: 'Oaxaca', villageIds: ['oaxaca-valley'], languages: ['spanish'], hasBorder: false },
+        { id: 'cluster-2', label: 'Byblos', villageIds: ['cedar-hills'], languages: ['arabic'], hasBorder: false },
+      ],
+      cableOffers: [
+        {
+          villageA: 'oaxaca-valley',
+          villageAName: 'Oaxaca',
+          villageB: 'cedar-hills',
+          villageBName: 'Byblos',
+          cableKind: 'ocean',
+          distanceKm: 12000,
+          costCoins: 450,
+          requiredRank: 3,
+          eligible: false,
+        },
+      ],
+    },
     ...overrides,
   }
 }
@@ -290,6 +394,9 @@ async function openBoard(
             langB: picked.langB,
             tier: 1,
             upgradeCost: 140,
+            feePerTranslation: 3,
+            translationsDone: 0,
+            pausedReason: null,
           },
         ],
       }
@@ -358,9 +465,9 @@ it('renders Old Reddit threads with shared TargetMessage reading scope, BiDi dir
   const threads = within(dialog).getAllByRole('article', { name: 'Thread' })
   expect(threads).toHaveLength(2)
 
-  // Compact Old Reddit metadata line with topic flair
-  expect(threads[0]).toHaveTextContent('harvestCarmen·Oaxaca·Spanish·Day 4')
-  expect(threads[1]).toHaveTextContent('marketNadia·Byblos·Arabic·Day 4')
+  // Compact Old Reddit metadata line with topic flair and SkellyNet hop badge
+  expect(threads[0]).toHaveTextContent('harvestCarmen·Oaxaca·Spanish·Day 4Here')
+  expect(threads[1]).toHaveTextContent('marketNadia·Byblos·Arabic·Day 4Unlinked')
 
   // Mixed LTR / RTL reading scopes and TargetMessage bubbles
   const spanishScope = threads[0].querySelector('.reading-language-scope')
@@ -380,16 +487,21 @@ it('renders Old Reddit threads with shared TargetMessage reading scope, BiDi dir
   )
 })
 
-it('folds nested replies beyond two behind Show more and lets the user hide replies', async () => {
+it('renders explicit tree-arrow replies with subtree folding and lets the user hide replies', async () => {
   const dialog = await openBoard()
   const spanishThread = within(dialog).getAllByRole('article', { name: 'Thread' })[0]
 
   expect(within(spanishThread).getByText('Voy ahora mismo.')).toBeInTheDocument()
   expect(within(spanishThread).getByText('Guarda uno para mí.')).toBeInTheDocument()
-  expect(within(spanishThread).queryByText('Qué rico olor.')).toBeNull()
-
-  fireEvent.click(within(spanishThread).getByRole('button', { name: 'Show 1 more' }))
   expect(within(spanishThread).getByText('Qué rico olor.')).toBeInTheDocument()
+  expect(spanishThread.querySelectorAll('.board-tree-svg')).toHaveLength(3)
+  expect(within(spanishThread).getByText('↳ Mateo')).toBeInTheDocument()
+
+  // Folding Mateo's branch hides Rosa's child reply while leaving Diego's root-level reply visible
+  fireEvent.click(within(spanishThread).getByRole('button', { name: '[−]' }))
+  expect(within(spanishThread).queryByText('Guarda uno para mí.')).toBeNull()
+  expect(within(spanishThread).getByText('Qué rico olor.')).toBeInTheDocument()
+  expect(within(spanishThread).getByRole('button', { name: '[+1]' })).toBeInTheDocument()
 
   fireEvent.click(within(spanishThread).getByRole('button', { name: 'Hide replies' }))
   expect(within(spanishThread).queryByText('Voy ahora mismo.')).toBeNull()
@@ -591,4 +703,94 @@ it('collapses secondary header actions into the More menu on narrow phone widths
   } finally {
     window.matchMedia = originalMatchMedia
   }
+})
+
+it('supports Skelly direct replies inside a thread and SkellyNet hub/heartbeat upgrades', async () => {
+  const base = sampleSnapshot({ coins: 300 })
+  const dialog = await openBoard(base, (command, args) => {
+    if (command === 'reply_to_board_thread') {
+      const input = (args as { input: { threadId: string; parentReplyId: string | null; body: string } }).input
+      return {
+        replyId: 'reply-skelly-1',
+        coinsAwarded: 6,
+        snapshot: {
+          ...base,
+          coins: base.coins + 6,
+          threads: base.threads.map(t => t.id === input.threadId ? {
+            ...t,
+            replies: [
+              ...t.replies,
+              {
+                id: 'reply-skelly-1',
+                threadId: t.id,
+                parentReplyId: input.parentReplyId,
+                stance: 'learner_reply',
+                authorKind: 'learner' as const,
+                authorNpcId: null,
+                authorName: 'Skelly',
+                villageId: 'oaxaca-valley',
+                villageName: 'Oaxaca',
+                languageId: t.languageId,
+                varietyId: t.varietyId,
+                body: input.body,
+                createdAt: '2026-12-28T12:20:00Z',
+              },
+            ],
+          } : t),
+        },
+      }
+    }
+    if (command === 'upgrade_skellynet_node') {
+      return {
+        ...base,
+        coins: base.coins - 60,
+        network: {
+          ...base.network,
+          nodes: base.network.nodes.map(n => n.villageId === 'oaxaca-valley' ? { ...n, rank: 2, upgradeCost: 140 } : n),
+        },
+      }
+    }
+    if (command === 'upgrade_skellynet_heartbeat') {
+      return {
+        ...base,
+        coins: base.coins - 90,
+        network: { ...base.network, heartbeatLevel: 2, heartbeatUpgradeCost: 200 },
+      }
+    }
+    return undefined
+  })
+
+  // Regional cluster tabs filter threads cleanly
+  fireEvent.click(within(dialog).getByRole('tab', { name: 'Byblos' }))
+  expect(within(dialog).getAllByRole('article', { name: 'Thread' })).toHaveLength(1)
+  fireEvent.click(within(dialog).getByRole('tab', { name: 'All' }))
+
+  // Direct reply inside thread 1
+  const spanishThread = within(dialog).getAllByRole('article', { name: 'Thread' })[0]
+  const replyButtons = within(spanishThread).getAllByRole('button', { name: 'Reply' })
+  fireEvent.click(replyButtons[0])
+  fireEvent.click(within(spanishThread).getByRole('radio', { name: 'Type' }))
+  fireEvent.change(within(spanishThread).getByPlaceholderText('Write a short reply…'), { target: { value: '¡Llevo chocolate!' } })
+  const form = within(spanishThread).getByRole('form', { name: 'Reply to Carmen' })
+  fireEvent.click(within(form).getByRole('button', { name: 'Reply' }))
+
+  await waitFor(() => expect(native.asked('reply_to_board_thread')).toEqual([{
+    sessionId: 'board-session-1',
+    input: { threadId: 'thread-es-1', parentReplyId: null, body: '¡Llevo chocolate!' },
+  }]))
+  await waitFor(() => expect(within(spanishThread).getByText('¡Llevo chocolate!')).toBeInTheDocument())
+
+  // Open SkellyNet tab and upgrade hub + heartbeat
+  fireEvent.click(within(dialog).getByRole('button', { name: 'SkellyNet' }))
+  const hubs = within(dialog).getByRole('region', { name: 'SkellyNet hubs' })
+  expect(hubs).toHaveTextContent('+8%')
+  fireEvent.click(within(hubs).getAllByRole('button', { name: /Upgrade/ })[0])
+  await waitFor(() => expect(native.asked('upgrade_skellynet_node')).toEqual([{
+    sessionId: 'board-session-1',
+    input: { villageId: 'oaxaca-valley' },
+  }]))
+  fireEvent.click(within(dialog).getByRole('button', { name: /Upgrade heartbeat/ }))
+  await waitFor(() => expect(native.asked('upgrade_skellynet_heartbeat')).toEqual([{
+    sessionId: 'board-session-1',
+  }]))
 })

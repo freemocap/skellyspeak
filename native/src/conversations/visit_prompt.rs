@@ -3,7 +3,7 @@
 //! answer it (`world::hearing`), because waiting for that would take as long as the answer itself. So they
 //! are told everything that it can be at that moment (`Next::answering`), and what the story says comes after that.
 use crate::ai::transport::provider::PromptMessage;
-use crate::configuration::difficulty::{self, Asks};
+use crate::configuration::difficulty;
 use crate::configuration::hearing::fill;
 use crate::configuration::stories::Beat;
 use crate::configuration::{ConversationPromptContent, VisitPrompt};
@@ -74,8 +74,6 @@ pub(crate) struct Direction {
     pub cue: Cue,
     /// What it names, in English and as people here say it. The learner has the same words to answer with.
     pub named: Vec<(String, String)>,
-    /// It wants one of several things for an answer, and cannot be asked any other way.
-    pub choice: bool,
 }
 
 /// What a villager's message depends on.
@@ -109,8 +107,6 @@ pub(crate) struct Next {
 #[derive(Debug, Clone)]
 pub(crate) struct Visit {
     pub purpose: Purpose,
-    /// How much the learner is asked to say.
-    pub asks: Asks,
     /// How people there say “you”, where there is more than one way.
     pub address: Option<String>,
     /// Visits with this villager before this one.
@@ -158,16 +154,6 @@ impl Direction {
         }
     }
 
-    /// Whether there is a question in it that can be put in more than one way. For somebody who knows almost nothing
-    /// a line comes with its question, which a word answers.
-    fn puts(&self, asks: Asks, level: &Difficulty) -> bool {
-        let question = !matches!(self.cue, Cue::Goodbye | Cue::Staying | Cue::Carry(None));
-        let put = *level == Difficulty::AbsoluteZero
-            && asks == Asks::Word
-            && matches!(self.cue, Cue::Say(_) | Cue::Undecided(_));
-        question && !put && !(self.choice && asks == Asks::Reason)
-    }
-
     /// The words that are there already for what it names.
     fn wording(&self, content: &VisitPrompt) -> Option<String> {
         let named = self.named.iter();
@@ -210,9 +196,8 @@ impl Visit {
             .then(|| format!("{}{}", content.facts.intro, facts.collect::<String>()))
     }
 
-    /// How a message has to be written, in the language that is `spoken`: how hard it may be to follow, and what
-    /// it may ask for. Both are what the learner sees as well, and nothing here changes them. `above` is what the
-    /// message is for.
+    /// How a message has to be written, in the language that is `spoken`: controlled solely by
+    /// the learner's single difficulty level (`AbsoluteZero`..`Fluent`).
     fn manner(
         &self,
         content: &ConversationPromptContent,
@@ -228,9 +213,6 @@ impl Visit {
         }
         let address = self.address.as_ref();
         parts.extend(address.map(|word| fill(&visit.address, &[("address", word)])));
-        if direction.puts(self.asks, level) {
-            parts.push(visit.ask.at(self.asks).to_owned());
-        }
         if *level == Difficulty::AbsoluteZero {
             parts.extend(direction.wording(visit));
         }

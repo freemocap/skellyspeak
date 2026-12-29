@@ -4,7 +4,9 @@ import { everybodyAt } from '../../../domain/world/spoken-there'
 import { heardAt, homeOf, reachOf } from '../../../domain/world/tongues'
 import { headingFor } from '../../../domain/world/walker'
 import { countsFor } from '../../../platform/diagnostics/resources'
+import type { SkellyNetSnapshot } from '../../../state/world/board'
 import { FIRST_LAYERS, type EarthView } from '../../../state/world/sky'
+import { SkellyNetPainter } from './network-painter'
 import { bytesIn, css, cssFrom, letGo } from '../art/canvas'
 import { PLAIN } from '../art/cityscape'
 import { color, type Color } from '../art/palette'
@@ -128,6 +130,10 @@ export interface OverlandEngine {
   light: (tongues: readonly Glowing[]) => void
   /** What the globe and the sky around it show, at which moment, and in which weather. */
   view: (view: EarthView) => void
+  /** Updates the SkellyNet golden-roads & sea-cable overlay on the living globe and flat overland map. */
+  network: (snapshot: SkellyNetSnapshot | null) => void
+  /** Temporarily previews the SkellyNet overlay while hovering the HUD toggle. */
+  peekNetwork: (on: boolean) => void
   /** Turns the whole globe to where a language is at home. */
   turnTo: (code: string) => void
   /** Turns to a place, sends Skelly there and says what there is to know about it. */
@@ -279,6 +285,8 @@ export function createOverlandEngine({
       zoomStep() {},
       zoomTo(s) { eye.s = s },
       light() {},
+      network() {},
+      peekNetwork() {},
       view() {},
       turnTo() {},
       visit(spot) {
@@ -299,6 +307,7 @@ export function createOverlandEngine({
   }
   const front: CanvasRenderingContext2D = ctx
   const globePainter = new GlobePainter(globe)
+  const skellyNetPainter = new SkellyNetPainter()
   /** Where each of the languages that glow is spoken. */
   let reaches: ReadonlyMap<string, Uint8Array> = new Map()
   const stage = new Stage()
@@ -863,6 +872,8 @@ export function createOverlandEngine({
   }
 
   let view: EarthView = { layers: FIRST_LAYERS, moment: null, clouds: null, lightning: [] }
+  let skellyNet: SkellyNetSnapshot | null = null
+  let networkPeek = false
   /** What stands for a place where there is no picture of it. */
   function markOf({ s, weight, size }: Shown): HTMLCanvasElement {
     const own = weight >= 9, bright = own || lit(s) || s === hovered || s === shown
@@ -1027,11 +1038,27 @@ export function createOverlandEngine({
       globePainter.paint({ eye, radius: ROUND * eye.s / P, width: gw, height: gh, cx: vp.cx / P, cy: vp.cy / P }, still ? 0 : clock, clouds, still)
       front.imageSmoothingEnabled = false
       front.drawImage(globePainter.canvas, 0, 0, gw, gh, 0, 0, gw * P, gh * P)
-      if (alpha < 1) drawHalos()
+      if (alpha < 1) {
+        drawHalos()
+      }
     }
     if (sheet && alpha > 0) {
       if (older && fade < 1) drawSheet(older, alpha)
       drawSheet(sheet, older ? alpha * soft(fade) : alpha)
+    }
+    if ((view.layers.network || networkPeek) && !view.layers.languages) {
+      skellyNetPainter.draw(front, {
+        vp,
+        eye,
+        sheetAt: flat() ? sheet?.at ?? null : null,
+        network: skellyNet,
+        project: seen,
+        selectedPlaceId: shown?.place.id ?? hovered?.place.id ?? null,
+        clock,
+        still,
+        globeGrain: globeGrid(),
+        onFlatMap: alpha > 0.5,
+      })
     }
     // Places never leave the screen on the way from the globe to the map: they go when the same ones are there.
     const over = 1 - coming(alpha * coming(eye.s / base(), ...PLACES_COME), 0.8, 1)
@@ -1743,6 +1770,15 @@ export function createOverlandEngine({
       globePainter.weather = next.clouds
       globePainter.thunder = next.lightning
       globePainter.shows = next.layers
+      wake()
+    },
+    network(next) {
+      skellyNet = next
+      wake()
+    },
+    peekNetwork(on) {
+      if (networkPeek === on) return
+      networkPeek = on
       wake()
     },
     turnTo(code) {

@@ -157,6 +157,73 @@
   gap: var(--space-5);
 }
 
+.overland-net-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--world-pixel-fine);
+}
+
+.overland-net-toggle[aria-pressed='true'] {
+  color: var(--world-gold-ink);
+  background: var(--world-gold);
+}
+
+/* On desktop screens, keep the HUD inside the 42px thin-row budget while giving icon controls
+   bolder presence (20% larger glyphs and wider button targets). */
+@container world (min-width: 701px) {
+  .overland-hud-actions {
+    gap: var(--space-4);
+  }
+
+  .overland-hud-actions > .world-button.icon,
+  .overland-hud-actions > .sound-control > .world-button.icon,
+  .overland-hud-actions .overland-net-group > .world-button.icon {
+    width: calc(var(--control-height) * 1.2);
+    min-height: calc(var(--control-height) + var(--space-1));
+  }
+
+  .overland-hud-actions .overland-net-toggle {
+    min-height: calc(var(--control-height) + var(--space-1));
+    padding-inline: var(--space-5);
+  }
+
+  /* While the centered globe switch bar already shows "SkellyNet", keep the HUD toggle compact
+     so it never crowds the Layers dropdown; expand to the full label once zoomed down to the map. */
+  .overland-root:not(:has(.overland-switches[data-away])) .overland-net-label {
+    display: none;
+  }
+
+  .overland-root:not(:has(.overland-switches[data-away])) .overland-net-toggle {
+    width: calc(var(--control-height) * 1.2);
+    padding: 0;
+  }
+
+  .overland-hud-actions > .world-chip {
+    min-height: calc(var(--control-height) + var(--space-1));
+  }
+}
+
+@container world (max-width: 700px) {
+  .overland-net-label {
+    display: none;
+  }
+
+  .overland-net-toggle {
+    width: var(--control-height);
+    padding: 0;
+  }
+}
+
+@container world (max-width: 480px) {
+  .overland-hud-actions {
+    gap: var(--space-3);
+  }
+
+  .overland-net-group > .icon {
+    display: none;
+  }
+}
+
 .overland-zoom {
   inset-inline-end: var(--space-9);
   top: calc(var(--control-height) + 2 * var(--space-10));
@@ -206,6 +273,60 @@
 .overland-said { margin: 0 0 var(--space-6); padding: var(--space-5) var(--space-6); background: var(--world-paper-lit); }
 .overland-said > blockquote { margin: 0; }
 .overland-said > figcaption { color: var(--world-ink-soft); font-size: var(--type-meta); }
+
+/* Online SkellyNet hub strip inside a cleared PlaceCard. */
+.overland-hub {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--world-wood-worn);
+  background: var(--world-paper-lit);
+}
+.overland-hub-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--type-meta);
+}
+.overland-hub-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.overland-hub-pips > i {
+  width: var(--space-4);
+  height: var(--space-4);
+  background: var(--world-paper-worn);
+  box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge);
+}
+.overland-hub-pips > i[data-on] {
+  background: var(--world-gold);
+}
+.overland-hub-stat {
+  color: var(--world-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.overland-hub-badge {
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--world-gold-worn);
+  background: var(--world-paper);
+  color: var(--world-ink);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.overland-hub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.overland-hub-btn {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-5);
+  gap: var(--space-3);
+}
 
 /* The languages of a place beside the ways to go there. */
 .overland-chips { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); margin-inline-start: auto; }
@@ -292,6 +413,10 @@
   .overland-root > .overland-welcome { margin-bottom: calc(var(--control-height) + 3 * var(--space-8)); }
   .overland-news { bottom: calc(var(--control-height) + 3 * var(--space-8)); }
   .overland-hud > .world-button { max-width: none; }
+}
+@container world (max-width: 560px) {
+  .overland-switches { gap: var(--space-3); inset-inline: var(--space-4); }
+  .overland-switches .world-button:not(.icon) { padding-inline: var(--space-4); }
 }
 @container world (max-width: 420px) { .overland-switches .world-button:not(.icon) > canvas { display: none; } }
 

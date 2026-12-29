@@ -16,6 +16,8 @@ import { useNavigationStore } from '../../state/navigation/navigation'
 import { useOnboardingStore } from '../../state/settings/onboarding'
 import { practise } from '../../state/settings/practised-language'
 import { useSettingsStore } from '../../state/settings/settings'
+import { useBoardStore } from '../../state/world/board'
+import { useSkyStore } from '../../state/world/sky'
 import { useWorldStore, type Coming } from '../../state/world/world'
 import type { AtlasSnapshot } from '../../generated/contracts'
 import { AtlasScreen } from './atlas/AtlasScreen'
@@ -97,6 +99,10 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   const practiced = useSettingsStore(state => state.settings?.target_language)
   const favorites = useMemo(() => [...new Set([...(practiced ? [practiced] : []), ...(mine ?? [])])], [mine, practiced])
 
+  const skellyNet = useBoardStore(state => state.network)
+  const showBoard = useBoardStore(state => state.show)
+  const networkOn = useSkyStore(state => state.layers.network)
+  const showLayer = useSkyStore(state => state.show)
   const [scene, setScene] = useState<Scene | null>(null)
   // Whoever has left the map does not keep it.
   useEffect(() => () => { overlandEngine.current = null }, [scene?.turn])
@@ -493,13 +499,41 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
             )}
             <div className="overland-hud-actions">
               <SoundButton />
+              {!back && skellyNet && skellyNet.nodes.length > 0 && (
+                <span className="overland-net-group">
+                  <button
+                    type="button"
+                    className="world-button overland-net-toggle"
+                    aria-pressed={networkOn}
+                    aria-label={tr('SkellyNet')}
+                    title={tr('SkellyNet')}
+                    onPointerEnter={() => overlandEngine.current?.peekNetwork?.(true)}
+                    onPointerLeave={() => overlandEngine.current?.peekNetwork?.(false)}
+                    onFocus={() => overlandEngine.current?.peekNetwork?.(true)}
+                    onBlur={() => overlandEngine.current?.peekNetwork?.(false)}
+                    onClick={() => showLayer('network', !networkOn)}
+                  >
+                    <Glyph name="strand" scale={2.4} />
+                    <span className="overland-net-label">{tr('SkellyNet')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="world-button icon"
+                    aria-label={tr('SkellyNet hubs')}
+                    title={tr('SkellyNet hubs')}
+                    onClick={() => showBoard('network', skellyNet.activeVillageId)}
+                  >
+                    <Glyph name="list" scale={2.4} />
+                  </button>
+                </span>
+              )}
               <button
                 type="button"
                 className="world-button icon"
                 aria-label={tr('Atlas')}
                 onClick={() => setAtlasOpen(true)}
               >
-                <Glyph name="layers" />
+                <Glyph name="layers" scale={2.4} />
               </button>
               <button
                 type="button"
@@ -507,7 +541,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
                 aria-label={tr('How the village works')}
                 onClick={() => setRules(true)}
               >
-                <Glyph name="book" />
+                <Glyph name="book" scale={2.4} />
               </button>
               {snapshot.villages.length > 0 && (
                 <span className="world-chip">
@@ -563,7 +597,12 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         setScene(was => ({ kind: 'overland', from: null, showing: placeId, turn: (was?.turn ?? 0) + 1 }))
       }}
     />
-    <BoardScreen />
+    <BoardScreen
+      globe={globeAsset?.globe ?? null}
+      onSelectPlace={placeId => {
+        setScene(was => ({ kind: 'overland', from: null, showing: placeId, turn: (was?.turn ?? 0) + 1 }))
+      }}
+    />
     {error && (
       <Trouble {...(snapshot ? { onDismiss: dismissError } : { onRetry: () => void load() })}>
         {error}

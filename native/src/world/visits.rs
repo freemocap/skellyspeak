@@ -9,7 +9,6 @@ use super::facts::{self, Speaker};
 use super::guests::GUEST;
 use super::hearing::{Circumstances, Turn, record};
 use super::here::Here;
-use super::pace;
 use super::repeats;
 use super::said::without_name;
 use super::scenes::{Ends, Message, Playing, Telling};
@@ -17,7 +16,6 @@ use super::thorns::Place;
 use crate::ai::transport::provider::PromptMessage;
 use crate::configuration::Registry;
 use crate::conversations::visit_prompt::{Cue, Direction, Next, Purpose, Visit};
-use crate::learning::learner::pacing::record::Spot;
 use crate::model::{Conversation, Difficulty, Result};
 use rusqlite::{Connection, OptionalExtension, params};
 
@@ -413,16 +411,15 @@ pub(crate) fn for_turn(
             .map(|(meaning, text)| (meaning.to_owned(), text.to_owned()))
             .collect()
     };
-    let direction = |(cue, answers): (Cue, Vec<String>), choice: bool| Direction {
+    let direction = |(cue, answers): (Cue, Vec<String>)| Direction {
         named: named(&cue, &answers),
         cue,
-        choice,
     };
     let purpose = match text {
         None => {
             let beat = playing.opening();
             let say = (Cue::Say(playing.line(beat)), beat.answers.clone());
-            Purpose::First(direction(say, playing.wants_a_choice(&said, None)))
+            Purpose::First(direction(say))
         }
         Some(text) => {
             let ends = visits
@@ -441,13 +438,9 @@ pub(crate) fn for_turn(
             let after = Turn::ALL
                 .into_iter()
                 .map(|turn| {
-                    let choice = playing.wants_a_choice(&said, Some(turn));
                     (
                         turn,
-                        direction(
-                            playing.next(&said, turn, turn.goes_on(), ends, tells),
-                            choice,
-                        ),
+                        direction(playing.next(&said, turn, turn.goes_on(), ends, tells)),
                     )
                 })
                 .collect();
@@ -501,15 +494,8 @@ pub(crate) fn for_turn(
     let before = visits
         .iter()
         .find(|visit| visit.replies > 0 && visit.conversation != conversation);
-    let learner = super::store::learner_id(db)?;
-    let spot = Spot {
-        learner: &learner,
-        language: &here.language,
-        variety: &here.variety,
-    };
     Ok(Some(Visit {
         purpose,
-        asks: pace::now(db, config, spot, Some(conversation))?.asks,
         address: config
             .phrasebook()
             .address(&here.language)

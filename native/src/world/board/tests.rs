@@ -370,11 +370,15 @@ fn hard_monolingual_reply_barrier_blocks_unmediated_cross_language_replies() {
         replies: vec![
             ai::GeneratedReply {
                 thread_id: es_thread_id.clone(),
+                parent_reply_id: None,
+                stance: String::new(),
                 author_npc_id: fr_npc,
                 body: "Bonjour sans traduction!".into(),
             },
             ai::GeneratedReply {
                 thread_id: es_thread_id.clone(),
+                parent_reply_id: None,
+                stance: "local_comparison".into(),
                 author_npc_id: es_npc,
                 body: "¡Qué buena noticia!".into(),
             },
@@ -436,6 +440,9 @@ fn two_hop_relay_bfs_and_overlap_clues_work_dynamically() {
             lang_b: "spanish".into(),
             tier: 1,
             upgrade_cost: 140,
+            fee_per_translation: 3,
+            translations_done: 0,
+            paused_reason: None,
         },
         BoardTranslatorView {
             id: "t2".into(),
@@ -447,6 +454,9 @@ fn two_hop_relay_bfs_and_overlap_clues_work_dynamically() {
             lang_b: "spanish".into(),
             tier: 1,
             upgrade_cost: 140,
+            fee_per_translation: 3,
+            translations_done: 0,
+            paused_reason: None,
         },
     ];
     let bridges = translators::compute_bridges(&hired);
@@ -676,4 +686,179 @@ fn news_ledger_sifts_top_four_for_board_and_two_nearby_for_village_facts() {
             .unwrap()
             .is_empty()
     );
+}
+
+#[test]
+fn skellynet_multi_scale_upgrades_cables_tree_replies_and_translator_fee() {
+    let (_dir, workspace) = board_world();
+    let oaxaca = create_village(&workspace, "oaxaca-valley", true);
+    let kyoto = create_village(&workspace, "kyoto-lanes", true);
+    let learner = crate::world::store::learner_id(&workspace.connection).unwrap();
+    give_coins(&workspace, 1500);
+
+    let initial = open_board(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+    )
+    .unwrap();
+    assert_eq!(initial.network.nodes.len(), 2);
+    assert_eq!(initial.network.component_count, 2);
+    assert_eq!(initial.network.heartbeat_level, 1);
+
+    // Upgrade both hubs to Rank 3 to qualify for a trans-oceanic cable (Oaxaca <-> Kyoto).
+    for _ in 0..2 {
+        upgrade_skellynet_node(
+            &workspace.connection,
+            &workspace.session_id,
+            &workspace.config,
+            SkellyNetNodeInput {
+                village_id: oaxaca.id.clone(),
+            },
+        )
+        .unwrap();
+        upgrade_skellynet_node(
+            &workspace.connection,
+            &workspace.session_id,
+            &workspace.config,
+            SkellyNetNodeInput {
+                village_id: kyoto.id.clone(),
+            },
+        )
+        .unwrap();
+    }
+    let ranked = read_skellynet_snapshot(&workspace.connection, &workspace.config).unwrap();
+    assert!(ranked.nodes.iter().all(|n| n.rank == 3));
+    assert!(
+        ranked
+            .cable_offers
+            .iter()
+            .any(|c| c.eligible && c.cable_kind == "ocean")
+    );
+
+    // Lay permanent trans-oceanic cable -> fuses the 2 disconnected clusters into 1 component!
+    let cabled = lay_skellynet_cable(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        SkellyNetCableInput {
+            village_a: oaxaca.id.clone(),
+            village_b: kyoto.id.clone(),
+        },
+    )
+    .unwrap();
+    assert_eq!(cabled.network.component_count, 1);
+    assert!(cabled.network.edges.iter().any(|e| e.kind == "cable"));
+
+    // Upgrade Heartbeat 1 -> 2.
+    let boosted = upgrade_skellynet_heartbeat(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+    )
+    .unwrap();
+    assert_eq!(boosted.network.heartbeat_level, 2);
+
+    // Direct Skelly tree reply targeting root, then nested reply targeting Skelly's reply.
+    let (posted, _) = create_board_post(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        CreateBoardPostInput {
+            language_id: "spanish".into(),
+            variety_id: "spanish-mexico".into(),
+            body: "El pan de yema de Oaxaca es el mejor.".into(),
+        },
+    )
+    .unwrap();
+    let (r1, _) = reply_to_board_thread(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        ReplyToBoardThreadInput {
+            thread_id: posted.thread_id.clone(),
+            parent_reply_id: None,
+            body: "Totalmente de acuerdo.".into(),
+        },
+    )
+    .unwrap();
+    assert_eq!(r1.coins_awarded, cadence::LEARNER_REPLY_COINS);
+
+    let (r2, _) = reply_to_board_thread(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        ReplyToBoardThreadInput {
+            thread_id: posted.thread_id.clone(),
+            parent_reply_id: Some(r1.reply_id.clone()),
+            body: "Sobre todo con chocolate caliente.".into(),
+        },
+    )
+    .unwrap();
+    let thread = r2
+        .snapshot
+        .threads
+        .iter()
+        .find(|t| t.id == posted.thread_id)
+        .unwrap();
+    assert_eq!(thread.replies.len(), 2);
+    assert_eq!(thread.replies[0].parent_reply_id, None);
+    assert_eq!(
+        thread.replies[1].parent_reply_id.as_deref(),
+        Some(r1.reply_id.as_str())
+    );
+
+    // Per-translation fee: deducts fee when coins are available, gracefully pauses when broke.
+    let tid = "tr-fee-test";
+    workspace
+        .connection
+        .execute(
+            "INSERT INTO board_translators(id,learner_id,npc_id,npc_name,village_id,village_name,lang_a,lang_b,tier)
+             VALUES(?1,?2,'npc-tr','Marcus',?3,'Belize City','english','spanish',1)",
+            rusqlite::params![tid, learner, oaxaca.id],
+        )
+        .unwrap();
+    let paid = translators::charge_auto_mediation_fee(
+        &workspace.connection,
+        &learner,
+        &workspace.config,
+        "npc-tr",
+        &posted.thread_id,
+        "english",
+    )
+    .unwrap();
+    assert!(paid);
+    let tr_list = translators::list_translators(&workspace.connection, &learner).unwrap();
+    assert_eq!(tr_list[0].translations_done, 1);
+    assert_eq!(tr_list[0].fee_per_translation, 3);
+    assert_eq!(tr_list[0].paused_reason, None);
+
+    // Drain balance to 0 -> fee pauses gracefully with zero error!
+    let bal = crate::world::earnings::balance(&workspace.connection, &learner).unwrap();
+    crate::world::earnings::record(
+        &workspace.connection,
+        &learner,
+        &workspace.config,
+        crate::world::earnings::Entry {
+            village: None,
+            delta: -bal,
+            reason: "shop_purchase",
+            source_kind: "transaction",
+            source: "drain-for-pause-test",
+            details: serde_json::json!({}),
+        },
+    )
+    .unwrap();
+    let paused = translators::charge_auto_mediation_fee(
+        &workspace.connection,
+        &learner,
+        &workspace.config,
+        "npc-tr",
+        &posted.thread_id,
+        "french",
+    )
+    .unwrap();
+    assert!(!paused);
+    let tr_list2 = translators::list_translators(&workspace.connection, &learner).unwrap();
+    assert_eq!(tr_list2[0].paused_reason.as_deref(), Some("low_coins"));
 }

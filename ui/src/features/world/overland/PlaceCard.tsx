@@ -4,6 +4,8 @@ import { translatedName, UI_LOCALE_METADATA } from '../../../domain/localization
 import { kmTo, type At } from '../../../domain/world/land'
 import { everybodyAt } from '../../../domain/world/spoken-there'
 import { heardAt, type Tongue } from '../../../domain/world/tongues'
+import type { SkellyNetNodeView } from '../../../state/world/board'
+import { Coins } from '../Counters'
 import { useMapPane } from '../map-pane'
 import { Glyph } from '../PixelArt'
 import { wayTo, whereIs, type OverlandSpot, type SpotVisibility } from './state'
@@ -28,7 +30,7 @@ export function enterName(tr: ReturnType<typeof useI18n>, spot: OverlandSpot): s
 }
 
 /** What there is to know about a place, while Skelly is on his way there, and the way in. */
-export default function PlaceCard({ spot, visibility, talked, lit, called, onClose, onEnter, onWhoTold, onLanguage, onLayout }: {
+export default function PlaceCard({ spot, visibility, talked, lit, called, hub, coins = 0, hubBusy = false, onUpgradeHub, onOpenNetwork, onClose, onEnter, onWhoTold, onLanguage, onLayout }: {
   spot: OverlandSpot
   visibility: SpotVisibility
   /** In which language people there will talk, and whether it is one of theirs. */
@@ -37,6 +39,12 @@ export default function PlaceCard({ spot, visibility, talked, lit, called, onClo
   lit: ReadonlyMap<string, string>
   /** What to call a language, and whether there are villages for it. */
   called: (code: string, own: string) => Called
+  /** Online SkellyNet hub info when this cleared place is on the network. */
+  hub?: SkellyNetNodeView | null
+  coins?: number
+  hubBusy?: boolean
+  onUpgradeHub?: (villageId: string) => void
+  onOpenNetwork?: (villageId: string) => void
   onClose: () => void
   onEnter: (spot: OverlandSpot) => void
   onWhoTold: (at: At) => void
@@ -73,6 +81,40 @@ export default function PlaceCard({ spot, visibility, talked, lit, called, onClo
       {told && <figure className="overland-said"><blockquote dir="auto">{quote(told.said)}</blockquote>
         <figcaption>{told.where ? tr('{by} in {where}, {km} km {way}', { by: told.by, where: told.where, km, way: tr(wayTo(place, told) || 'nearby') }) : tr('{by}, {km} km {way}', { by: told.by, km, way: tr(wayTo(place, told) || 'nearby') })}
           {' '}<button type="button" className="md-term" onClick={() => onWhoTold(told)}>{tr('Show who mentioned it')}</button></figcaption></figure>}
+      {hub && <div className="overland-hub" role="group" aria-label={tr('SkellyNet')}>
+        <div className="overland-hub-meta">
+          <span className="overland-hub-pips" aria-label={tr('Rank {rank}', { rank: hub.rank })}>
+            {[1, 2, 3, 4].map(step => <i key={step} data-on={step <= hub.rank ? '' : undefined} aria-hidden="true" />)}
+          </span>
+          <strong>{tr('Rank {rank}', { rank: hub.rank })}</strong>
+          <span className="overland-hub-stat">{tr('{km} km', { km: hub.maxLinkKm })}</span>
+          {hub.feederCount > 0 && <span className="overland-hub-badge">+{hub.synergyPct}%</span>}
+          {hub.hops !== null && <span className="overland-hub-stat">{hub.hops === 0 ? tr('Here') : tr('{hops} hops', { hops: hub.hops })}</span>}
+        </div>
+        <div className="overland-hub-actions">
+          {hub.upgradeCost > 0 && onUpgradeHub && (
+            <button
+              type="button"
+              className="world-button overland-hub-btn"
+              disabled={hubBusy || coins < hub.upgradeCost}
+              onClick={() => onUpgradeHub(hub.villageId)}
+            >
+              <span>{tr('Upgrade')}</span>
+              <Coins amount={hub.upgradeCost} small />
+            </button>
+          )}
+          {onOpenNetwork && (
+            <button
+              type="button"
+              className="world-button overland-hub-btn"
+              onClick={() => onOpenNetwork(hub.villageId)}
+            >
+              <Glyph name="strand" scale={1} />
+              <span>{tr('SkellyNet')}</span>
+            </button>
+          )}
+        </div>
+      </div>}
       {talked && !talked.theirs && <p className="world-note">{tr('Not supported yet: people here speak {language} with you.', { language: talked.language })}</p>}
     </div>
     <div className="overland-row">

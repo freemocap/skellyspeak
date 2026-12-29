@@ -5,18 +5,18 @@ import { SegmentedChoice } from '../../../components/controls/SegmentedChoice'
 import { supportsPopover } from '../../../components/controls/popover-support'
 import { useI18n } from '../../../components/localization/i18n'
 import { drawnOn, STEPS, type Standing } from '../../../domain/world/pace'
-import { DIFFICULTY_LEVELS, type PaceView, type PacingSide, type TalkView } from '../../../generated/contracts'
+import { DIFFICULTY_LEVELS, type PaceView, type TalkView } from '../../../generated/contracts'
 import { usePaceStore } from '../../../state/world/pace'
 import { gauge } from '../art/stairs'
 import { Meter } from '../Counters'
 import { PixelArt } from '../PixelArt'
-import { STEP_WORDS, TITLES } from './words'
+import { LEVEL_WORDS } from './words'
 
-/** What comes next on one side, in words. */
-export function useNext(): (side: PacingSide, standing: Standing, follows: boolean) => string {
+/** What comes next on the difficulty ladder, in words. */
+export function useNext(): (standing: Standing, follows: boolean) => string {
   const tr = useI18n()
-  return (side, { count, step, next, laid, enough }, follows) => !follows ? tr('Fixed')
-    : next !== step ? tr('Next talk: {step}', { step: tr(STEP_WORDS[side][next].name) })
+  return ({ count, step, next, laid, enough }, follows) => !follows ? tr('Fixed')
+    : next !== step ? tr('Next talk: {step}', { step: tr(LEVEL_WORDS[next].name) })
     : step + 1 >= count ? tr('Highest level')
     : tr('Good talks: {done} of {total}', { done: tr.number(Math.round(laid * enough)), total: tr.number(enough) })
 }
@@ -34,29 +34,27 @@ export function PaceGauge({ pace, talk = null, quick = false }: {
   const tr = useI18n()
   const next = useNext()
   const { show, steer, busy } = usePaceStore()
-  const sides = drawnOn(pace, talk)
-  const { count, step, laid, enough } = sides.understanding
+  const current = drawnOn(pace, talk).understanding
+  const { count, step, laid, enough } = current
   const art = useMemo(() => gauge({ count, step, laid, enough, now: step }), [count, step, laid, enough])
-  const level = tr(STEP_WORDS.understanding[step].name), asks = tr(STEP_WORDS.speaking[sides.speaking.step].name)
+  const level = tr(LEVEL_WORDS[step].name)
 
   if (!quick) {
     return <InfoTip label={`${tr('Difficulty')}: ${level}`} onPress={() => show(pace)}
       trigger={<span className="pace-gauge"><PixelArt art={art} /><span>{level}</span></span>}>
       <strong className="sign-title">{tr('Difficulty')}: {level}</strong>
-      <span className="sign-towards">{pace.follows && <Meter share={laid} />}<span>{next('understanding', sides.understanding, pace.follows)}</span></span>
-      <span>{tr(TITLES.speaking)}: {asks}</span>
+      <span className="sign-towards">{pace.follows && <Meter share={laid} />}<span>{next(current, pace.follows)}</span></span>
     </InfoTip>
   }
 
-  return <QuickPaceGauge pace={pace} sides={sides} art={art} level={level} asks={asks} busy={busy} onSteer={steer} onDetails={() => show(pace)} />
+  return <QuickPaceGauge pace={pace} current={current} art={art} level={level} busy={busy} onSteer={steer} onDetails={() => show(pace)} />
 }
 
-function QuickPaceGauge({ pace, sides, art, level, asks, busy, onSteer, onDetails }: {
+function QuickPaceGauge({ pace, current, art, level, busy, onSteer, onDetails }: {
   pace: PaceView
-  sides: Record<PacingSide, Standing>
+  current: Standing
   art: ReturnType<typeof gauge>
   level: string
-  asks: string
   busy: boolean
   onSteer: ReturnType<typeof usePaceStore.getState>['steer']
   onDetails: () => void
@@ -68,7 +66,7 @@ function QuickPaceGauge({ pace, sides, art, level, asks, busy, onSteer, onDetail
   const panel = useRef<HTMLDivElement>(null)
   const shown = useRef(false)
   const id = useId()
-  const { step } = sides.understanding
+  const { step } = current
   const spoken = { languageId: pace.languageId, varietyId: pace.varietyId }
 
   useEffect(() => {
@@ -106,7 +104,6 @@ function QuickPaceGauge({ pace, sides, art, level, asks, busy, onSteer, onDetail
 
   const popover = <div ref={panel} id={id} className="info-tip-content pace-quick" role="dialog" aria-label={tr('Difficulty')} popover={nativePopover ? 'manual' : undefined}>
     <strong className="sign-title">{tr('Difficulty')}: {level}</strong>
-    <span className="pace-quick-sub">{tr(TITLES.speaking)}: {asks}</span>
     <div className="pace-quick-steps">
       <button type="button" className="world-button" disabled={busy || step <= 0} onClick={() => nudge(-1)}>{tr('Simpler')}</button>
       <button type="button" className="world-button" disabled={busy || step + 1 >= STEPS.understanding} onClick={() => nudge(1)}>{tr('Richer')}</button>

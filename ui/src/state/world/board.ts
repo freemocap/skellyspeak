@@ -13,6 +13,8 @@ export interface BoardLanguageOption {
 export interface BoardReplyView {
   id: string
   threadId: string
+  parentReplyId: string | null
+  stance: string
   authorKind: 'npc' | 'learner'
   authorNpcId: string | null
   authorName: string
@@ -64,6 +66,9 @@ export interface BoardTranslatorView {
   langB: string
   tier: 1 | 2
   upgradeCost: number
+  feePerTranslation: number
+  translationsDone: number
+  pausedReason: string | null
 }
 
 export interface BoardCandidateView {
@@ -93,6 +98,66 @@ export interface BoardBridgeEdge {
   viaLanguage: string | null
 }
 
+export interface SkellyNetNodeView {
+  villageId: string
+  placeId: string
+  name: string
+  lat: number
+  lon: number
+  languageId: string
+  varietyId: string
+  peopleK: number | null
+  rank: number
+  upgradeCost: number
+  feederCount: number
+  synergyPct: number
+  radiusKm: number
+  maxLinkKm: number
+  clusterId: string
+  hops: number | null
+}
+
+export interface SkellyNetEdgeView {
+  id: string
+  villageA: string
+  villageB: string
+  kind: 'road' | 'border' | 'bridge' | 'cable'
+  distanceKm: number
+  feeder: boolean
+  cableKind: string | null
+}
+
+export interface SkellyNetClusterView {
+  id: string
+  label: string
+  villageIds: string[]
+  languages: string[]
+  hasBorder: boolean
+}
+
+export interface SkellyNetCableOfferView {
+  villageA: string
+  villageAName: string
+  villageB: string
+  villageBName: string
+  cableKind: string
+  distanceKm: number
+  costCoins: number
+  requiredRank: number
+  eligible: boolean
+}
+
+export interface SkellyNetSnapshot {
+  heartbeatLevel: number
+  heartbeatUpgradeCost: number
+  activeVillageId: string | null
+  componentCount: number
+  nodes: SkellyNetNodeView[]
+  edges: SkellyNetEdgeView[]
+  clusters: SkellyNetClusterView[]
+  cableOffers: SkellyNetCableOfferView[]
+}
+
 export interface BoardSnapshot {
   sessionId: string
   unlocked: boolean
@@ -108,11 +173,18 @@ export interface BoardSnapshot {
   clues: BoardPairClue[]
   bridges: BoardBridgeEdge[]
   languages: BoardLanguageOption[]
+  network: SkellyNetSnapshot
 }
 
 export interface CreateBoardPostInput {
   languageId: string
   varietyId: string
+  body: string
+}
+
+export interface ReplyToBoardThreadInput {
+  threadId: string
+  parentReplyId: string | null
   body: string
 }
 
@@ -157,22 +229,32 @@ export function boardLanguageName(locale: string, languageId: string, varietyId?
   return variety ? `${language} · ${translatedName(locale, variety.label)}` : language
 }
 
+export type BoardViewTab = 'feed' | 'network' | 'translators'
+
 interface BoardState {
   snapshot: BoardSnapshot | null
+  network: SkellyNetSnapshot | null
   open: boolean
+  initialView: BoardViewTab
+  focusHubId: string | null
   loading: boolean
   waving: boolean
   busy: boolean
   error: string | null
 
   load: () => Promise<void>
-  show: () => void
+  loadNetwork: () => Promise<void>
+  show: (view?: BoardViewTab, hubId?: string | null) => void
   hide: () => void
   triggerWave: (paid: boolean) => Promise<boolean>
   createPost: (input: CreateBoardPostInput) => Promise<boolean>
+  replyToThread: (input: ReplyToBoardThreadInput) => Promise<boolean>
   mediateThread: (input: MediateBoardThreadInput) => Promise<MediateBoardThreadResult | null>
   hireTranslator: (npcId: string) => Promise<boolean>
   upgradeModerator: (npcId: string) => Promise<boolean>
+  upgradeNode: (villageId: string) => Promise<boolean>
+  layCable: (villageA: string, villageB: string) => Promise<boolean>
+  upgradeHeartbeat: () => Promise<boolean>
   dismissError: () => void
 }
 
@@ -183,7 +265,7 @@ export const useBoardStore = create<BoardState>((set, get) => {
   const keep = (number: number, snapshot: BoardSnapshot) => {
     if (number < shown) return
     shown = number
-    set({ snapshot })
+    set({ snapshot, network: snapshot.network ?? get().network })
   }
 
   function detachUpdates() {
@@ -209,12 +291,16 @@ export const useBoardStore = create<BoardState>((set, get) => {
   }
 
   async function mutate(work: (sessionId: string) => Promise<SnapshotCarrier>): Promise<boolean> {
-    const { snapshot, busy } = get()
-    if (!snapshot || busy) return false
+    if (get().busy) return false
     set({ busy: true, error: null })
     const number = ++sent
     try {
-      const result = await work(snapshot.sessionId)
+      let current = get().snapshot
+      if (!current) {
+        current = await invoke<BoardSnapshot>('get_board_snapshot')
+        keep(number, current)
+      }
+      const result = await work(current.sessionId)
       keep(number, extractSnapshot(result))
       set({ busy: false })
       void useWorldStore.getState().refresh()
@@ -227,7 +313,10 @@ export const useBoardStore = create<BoardState>((set, get) => {
 
   return {
     snapshot: null,
+    network: null,
     open: false,
+    initialView: 'feed',
+    focusHubId: null,
     loading: false,
     waving: false,
     busy: false,
@@ -248,8 +337,17 @@ export const useBoardStore = create<BoardState>((set, get) => {
       }
     },
 
-    show: () => {
-      set({ open: true, error: null })
+    loadNetwork: async () => {
+      try {
+        const network = await invoke<SkellyNetSnapshot>('get_skellynet_snapshot')
+        set({ network })
+      } catch {
+        // Non-fatal: globe overlay stays empty if SkellyNet isn't ready yet.
+      }
+    },
+
+    show: (view = 'feed', hubId = null) => {
+      set({ open: true, initialView: view, focusHubId: hubId, error: null })
       attachUpdates()
       void get().load()
     },
@@ -282,6 +380,9 @@ export const useBoardStore = create<BoardState>((set, get) => {
     createPost: (input) =>
       mutate(sessionId => invoke<SnapshotCarrier>('create_board_post', { sessionId, input })),
 
+    replyToThread: (input) =>
+      mutate(sessionId => invoke<SnapshotCarrier>('reply_to_board_thread', { sessionId, input })),
+
     mediateThread: async (input) => {
       const { snapshot } = get()
       if (!snapshot) return null
@@ -308,6 +409,15 @@ export const useBoardStore = create<BoardState>((set, get) => {
 
     upgradeModerator: (npcId) =>
       mutate(sessionId => invoke<SnapshotCarrier>('upgrade_board_moderator', { sessionId, input: { npcId } })),
+
+    upgradeNode: (villageId) =>
+      mutate(sessionId => invoke<SnapshotCarrier>('upgrade_skellynet_node', { sessionId, input: { villageId } })),
+
+    layCable: (villageA, villageB) =>
+      mutate(sessionId => invoke<SnapshotCarrier>('lay_skellynet_cable', { sessionId, input: { villageA, villageB } })),
+
+    upgradeHeartbeat: () =>
+      mutate(sessionId => invoke<SnapshotCarrier>('upgrade_skellynet_heartbeat', { sessionId })),
 
     dismissError: () => set({ error: null }),
   }

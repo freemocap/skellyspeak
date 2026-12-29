@@ -7,7 +7,9 @@ import { mapLanguages, nameIn, type MapLanguage } from '../../../domain/world/la
 import { heardAt } from '../../../domain/world/tongues'
 import { unlockRewardAudio } from '../../../platform/audio/reward-sounds'
 import { reportFault } from '../../../platform/diagnostics/faults'
+import { useBoardStore } from '../../../state/world/board'
 import { useEarthView } from '../../../state/world/sky'
+import { useWorldStore } from '../../../state/world/world'
 import { title } from '../art/title'
 import { VersionMark } from '../beginning/VersionMark'
 import { GlobeSwitches } from '../Layers'
@@ -149,6 +151,20 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
 
   // --- The Earth as it is, and what of it one wants to see ---
   const earth = useEarthView(active)
+  const skellyNet = useBoardStore(state => state.network)
+  const loadNetwork = useBoardStore(state => state.loadNetwork)
+  const upgradeNode = useBoardStore(state => state.upgradeNode)
+  const showBoard = useBoardStore(state => state.show)
+  const boardBusy = useBoardStore(state => state.busy)
+  const coinBalance = useWorldStore(state => state.snapshot?.coinBalance ?? 0)
+  useEffect(() => {
+    if (active) void loadNetwork()
+  }, [active, world, loadNetwork])
+  useEffect(() => { engine.current?.network?.(skellyNet) }, [skellyNet, world])
+  const selectedHub = useMemo(
+    () => (selected && skellyNet ? skellyNet.nodes.find(node => node.placeId === selected.place.id) ?? null : null),
+    [selected, skellyNet],
+  )
   // Whoever looks through all languages sees all of them, until one is looked at.
   const languagesSeen = (atlas || earth.layers.languages) && !looked
   useEffect(() => { engine.current?.view({ ...earth, layers: { ...earth.layers, languages: languagesSeen } }) }, [earth, languagesSeen, tongue, world])
@@ -231,7 +247,7 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
       <div ref={tags} className="overland-tags" />
     </div>
     {children}
-    <GlobeSwitches away={!above} listed={atlas} onList={list} onLayers={setLayering} />
+    <GlobeSwitches away={!above} showNetwork={!welcome} listed={atlas} onList={list} onLayers={setLayering} />
 
     <div className="overland-panel world-frame overland-zoom">
       <button type="button" className="world-button icon" aria-label={tr('Zoom in')} title={tr('Zoom in')} onClick={() => engine.current?.zoomStep(1)}>+</button>
@@ -256,6 +272,9 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
       onFavorite={tongues.onFavorite} onCity={visit} onChat={tongues.onChat} onClose={() => { setAtlas(false); setLooked(null) }} />}
     {greeting && <Beginnings places={beginnings} onLook={visit} onReplay={onReplay} onClose={() => setGreeted(true)} />}
     {selected && <PlaceCard spot={selected} visibility={world.look(selected)} talked={tongues.talkedAt(whereIs(selected.place))} lit={lit} called={tongue}
+      hub={selectedHub} coins={coinBalance} hubBusy={boardBusy}
+      onUpgradeHub={villageId => { void upgradeNode(villageId) }}
+      onOpenNetwork={villageId => showBoard('network', villageId)}
       onClose={() => engine.current?.select(null)} onEnter={spot => engine.current?.goIn(spot)} onWhoTold={at => engine.current?.flyTo(at, Math.max(engine.current.eye.s, 32))}
       onLanguage={tongue => { setAtlas(true); look(tongue.code) }} onLayout={layout} />}
     {news && <div className="overland-panel world-frame overland-news" role="status">{news}</div>}

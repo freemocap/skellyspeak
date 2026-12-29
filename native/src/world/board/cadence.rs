@@ -16,6 +16,7 @@ pub const PAID_REFRESH_COST: u32 = 15;
 pub const MAX_PAID_REFRESHES_PER_DAY: u32 = 3;
 pub const MAX_LEARNER_POSTS_REWARDED_PER_DAY: u32 = 3;
 pub const LEARNER_POST_COINS: u32 = 8;
+pub const LEARNER_REPLY_COINS: u32 = 6;
 pub const MEDIATION_COINS: u32 = 12;
 pub const ACTIVE_THREAD_LIMIT: i64 = 60;
 
@@ -148,9 +149,31 @@ pub fn tier_caps(tier: u32) -> TierCaps {
     }
 }
 
+pub fn tier_caps_with_heartbeat(tier: u32, heartbeat_level: u32) -> TierCaps {
+    let base = tier_caps(tier);
+    if tier == 0 {
+        return base;
+    }
+    let boost = usize::try_from(heartbeat_level.saturating_sub(1).min(3)).unwrap_or(0);
+    TierCaps {
+        max_posts: (base.max_posts + boost / 2).min(6),
+        max_replies: (base.max_replies + boost).min(7),
+        auto_mediations_per_pair: base.auto_mediations_per_pair + usize::from(boost >= 2),
+    }
+}
+
 /// Lazy daily catch-up strictly capped at `min(elapsed, 1)` wave (`+1` digest post if `elapsed >= 3`).
 pub fn wave_plan(last_generated_day: i64, today: i64, tier: u32) -> WavePlan {
-    let caps = tier_caps(tier);
+    wave_plan_with_heartbeat(last_generated_day, today, tier, 1)
+}
+
+pub fn wave_plan_with_heartbeat(
+    last_generated_day: i64,
+    today: i64,
+    tier: u32,
+    heartbeat_level: u32,
+) -> WavePlan {
+    let caps = tier_caps_with_heartbeat(tier, heartbeat_level);
     let elapsed = today.saturating_sub(last_generated_day).max(0);
     let waves = if tier == 0 || caps.max_posts == 0 {
         0
@@ -174,12 +197,17 @@ pub fn wave_plan(last_generated_day: i64, today: i64, tier: u32) -> WavePlan {
     }
 }
 
-/// Paid refresh ("Call the Postman"): 1 new thread + 1–2 replies on open threads.
+/// Paid refresh ("Call the Postman"): 1 new thread + 1–3 replies on open threads.
 pub fn paid_wave_plan(tier: u32) -> WavePlan {
+    paid_wave_plan_with_heartbeat(tier, 1)
+}
+
+pub fn paid_wave_plan_with_heartbeat(tier: u32, heartbeat_level: u32) -> WavePlan {
+    let boost = usize::from(heartbeat_level >= 2) + usize::from(heartbeat_level >= 4);
     WavePlan {
         waves: 1,
-        post_count: 1,
-        reply_count: if tier >= 2 { 2 } else { 1 },
+        post_count: 1 + usize::from(heartbeat_level >= 3),
+        reply_count: (if tier >= 2 { 2 } else { 1 }) + boost,
         digest: false,
     }
 }
@@ -595,14 +623,19 @@ pub fn read_active_threads(db: &Connection, learner: &str) -> Result<Vec<BoardTh
     for reply in db
         .prepare(
             "SELECT r.id,r.thread_id,r.author_kind,r.author_npc_id,r.author_name,
-                    r.village_id,r.village_name,r.language_id,r.variety_id,r.body,r.created_at
-             FROM board_replies r JOIN board_threads t ON t.id=r.thread_id
+                    r.village_id,r.village_name,r.language_id,r.variety_id,r.body,r.created_at,
+                    l.parent_reply_id,COALESCE(l.stance, '')
+             FROM board_replies r
+             JOIN board_threads t ON t.id=r.thread_id
+             LEFT JOIN board_reply_links l ON l.reply_id=r.id
              WHERE t.learner_id=?1 AND t.archived=0 ORDER BY r.created_at ASC, r.rowid ASC",
         )?
         .query_map([learner], |r| {
             Ok(BoardReplyView {
                 id: r.get(0)?,
                 thread_id: r.get(1)?,
+                parent_reply_id: r.get(11)?,
+                stance: r.get(12)?,
                 author_kind: r.get(2)?,
                 author_npc_id: r.get(3)?,
                 author_name: r.get(4)?,

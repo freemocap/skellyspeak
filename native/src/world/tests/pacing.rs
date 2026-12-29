@@ -297,7 +297,7 @@ fn strained_warmup_after_break_offers_staying_easier() {
 }
 
 #[test]
-fn repeated_ready_phrases_offer_easier_speaking() {
+fn speaking_axis_never_emits_step_down_offer() {
     let mut me = Talking::to("oaxaca-valley", "guide");
     me.steer(&Steer::Place {
         side: Side::Speaking,
@@ -313,11 +313,7 @@ fn repeated_ready_phrases_offer_easier_speaking() {
         me.say_with("Gracias", &ready);
     });
     assert_eq!(me.stands().1, 2);
-    let offer = me.report().pace.offer.expect("speaking ready-phrase offer");
-    assert_eq!(
-        (offer.side, offer.from, offer.to, offer.warmup),
-        (Side::Speaking, 2, 1, false)
-    );
+    assert_eq!(me.report().pace.offer, None);
 }
 
 #[test]

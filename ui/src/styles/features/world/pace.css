@@ -12,7 +12,6 @@
 /* Compact in-talk quick adjust popover and post-talk calibration chip */
 .info-tip.on-sign > .info-tip-content.pace-quick { pointer-events: auto; }
 .pace-quick { display: grid; gap: var(--space-4); width: auto; min-width: 210px; padding: var(--space-5) var(--space-6); }
-.pace-quick-sub { color: var(--world-ink-soft); font-size: var(--type-meta); }
 .pace-quick-steps { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
 .pace-quick-steps > .world-button { min-height: var(--control-height-sm); padding: 0 var(--space-5); }
 .pace-quick > .segmented { border: 0; border-radius: 0; background: var(--world-paper-worn); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-wood-worn); }
@@ -39,7 +38,7 @@
 .pace-others > .world-link { min-height: 0; color: var(--world-ink-soft); }
 .pace-trouble { margin: 0 0 var(--space-6); color: var(--world-heart); font-size: var(--type-ui); }
 
-.pace-sides { display: grid; grid-template-columns: 5fr 3fr; gap: var(--space-6); margin-top: var(--space-2); }
+.pace-sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); margin-top: var(--space-2); }
 .pace-side { display: flex; flex-direction: column; min-width: 0; padding: var(--space-5) var(--space-6); background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-wood-worn); }
 .pace-side > :is(p, h3) { position: relative; z-index: var(--z-raised); margin: 0; pointer-events: none; }
 .pace-side > .world-note { text-align: center; }

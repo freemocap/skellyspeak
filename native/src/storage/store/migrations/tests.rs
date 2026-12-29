@@ -786,7 +786,7 @@ fn town_message_board_v89_preserves_history_and_rolls_back() {
     let mut db = at(&dir.path().join("board89"), 88);
     let before = rows(&db, "learner");
     assert!(
-        run_chain(&mut db, 88, 89, STEPS, |_| Err(AppError::new(
+        run_chain(&mut db, 88, 89, &STEPS[..44], |_| Err(AppError::new(
             ErrorCode::Storage,
             "injected"
         )))
@@ -795,7 +795,14 @@ fn town_message_board_v89_preserves_history_and_rolls_back() {
     assert_eq!(version(&db), 88);
     assert_eq!(rows(&db, "learner"), before);
     assert!(db.prepare("SELECT id FROM board_threads").is_err());
-    run_chain(&mut db, 88, 89, STEPS, v89_town_message_board::validate).unwrap();
+    run_chain(
+        &mut db,
+        88,
+        89,
+        &STEPS[..44],
+        v89_town_message_board::validate,
+    )
+    .unwrap();
     assert_eq!(version(&db), 89);
     assert_eq!(rows(&db, "learner"), before);
     for table in [
@@ -805,6 +812,53 @@ fn town_message_board_v89_preserves_history_and_rolls_back() {
         "board_replies",
         "board_mediations",
         "board_translators",
+    ] {
+        assert!(rows(&db, table).is_empty(), "{table}");
+    }
+}
+
+#[test]
+fn skellynet_v90_preserves_history_and_rolls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = at(&dir.path().join("skellynet90"), 89);
+    let learner: String = db
+        .query_row("SELECT id FROM learner WHERE singleton=1", [], |r| r.get(0))
+        .unwrap();
+    db.execute(
+        "INSERT INTO board_threads(id,learner_id,author_kind,author_name,language_id,variety_id,topic_tag,body,created_day)
+         VALUES('t-old',?1,'npc','Mateo','spanish','es-MX','kitchen','Pan de yema',10)",
+        [&learner],
+    )
+    .unwrap();
+    db.execute(
+        "INSERT INTO board_replies(id,thread_id,author_kind,author_name,language_id,variety_id,body)
+         VALUES('r-old','t-old','npc','Diego','spanish','es-MX','Mole poblano')",
+        [],
+    )
+    .unwrap();
+    let before_threads = rows(&db, "board_threads");
+    let before_replies = rows(&db, "board_replies");
+    assert!(
+        run_chain(&mut db, 89, 90, &STEPS[..45], |_| Err(AppError::new(
+            ErrorCode::Storage,
+            "injected"
+        )))
+        .is_err()
+    );
+    assert_eq!(version(&db), 89);
+    assert_eq!(rows(&db, "board_threads"), before_threads);
+    assert!(db.prepare("SELECT id FROM skellynet_cables").is_err());
+
+    run_chain(&mut db, 89, 90, &STEPS[..45], v90_skellynet::validate).unwrap();
+    assert_eq!(version(&db), 90);
+    assert_eq!(rows(&db, "board_threads"), before_threads);
+    assert_eq!(rows(&db, "board_replies"), before_replies);
+    for table in [
+        "board_reply_links",
+        "skellynet_state",
+        "skellynet_nodes",
+        "skellynet_cables",
+        "skellynet_translator_ops",
     ] {
         assert!(rows(&db, table).is_empty(), "{table}");
     }

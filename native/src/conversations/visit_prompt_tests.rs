@@ -3,7 +3,7 @@ use super::super::direction::TopicChoice;
 use super::*;
 use crate::configuration::{
     LanguageContext, Registry,
-    difficulty::{self, ASKS, Asks, LEVELS},
+    difficulty::{self, ASKS, LEVELS},
 };
 use crate::model::{PersonaDetails, PracticeSettings};
 use crate::world::deeds::Ware;
@@ -71,24 +71,19 @@ impl Given {
             .unwrap()
     }
 
-    /// How a message is to be written: how hard it may be to follow, and what it may ask for, if anything.
-    fn manner(&self, asks: Option<Asks>) -> String {
+    /// How a message is to be written: controlled solely by the learner's difficulty level.
+    fn manner(&self) -> String {
         let spoken = self.spoken();
         let content = self.registry.conversation_prompt();
         let level = &self.settings.difficulty;
         let talk = self.words().talk.at(level);
-        let steps = match asks {
-            Some(asks) => format!("{talk}\n\n{}", self.words().ask.at(asks)),
-            None => talk.to_owned(),
-        };
-        difficulty::described(content, &spoken, level, &steps)
+        difficulty::described(content, &spoken, level, talk)
     }
 }
 
 fn visit(purpose: Purpose) -> Visit {
     Visit {
         purpose,
-        asks: Asks::Sentence,
         earlier: 0,
         hearts: 0,
         remembered: vec![],
@@ -106,11 +101,7 @@ fn line(say: &str) -> Line {
 }
 
 fn first(cue: Cue) -> Purpose {
-    Purpose::First(Direction {
-        cue,
-        named: vec![],
-        choice: false,
-    })
+    Purpose::First(Direction { cue, named: vec![] })
 }
 
 /// Whatever the message does, it is for this.
@@ -119,7 +110,6 @@ fn next(cue: &Cue, named: &[(&str, &str)]) -> Purpose {
     let direction = Direction {
         cue: cue.clone(),
         named: named.iter().map(owned).collect(),
-        choice: false,
     };
     let registry = Registry::bundled().unwrap();
     Purpose::Next(Box::new(Next {
@@ -185,7 +175,7 @@ fn a_visit_is_face_to_face_and_begins_with_what_is_going_on() {
     let words = given.words();
     // What a beginner is told in a village leaves room to answer as well.
     assert_eq!(given.settings.difficulty, Difficulty::Beginner);
-    let manner = given.manner(Some(Asks::Sentence));
+    let manner = given.manner();
     let hello = given.system(&Visit {
         facts: vec!["The shop is open.".into(), "It is evening.".into()],
         ..visit(first(Cue::Say(line("Ask for\nbread."))))
@@ -245,7 +235,7 @@ fn how_well_they_know_each_other_is_told_before_what_the_message_does() {
     assert!(given.system(&again(9, 3, vec![])).contains(&words.friend));
     // Parallel reply renders the default beat and difficulty manner directly into the system prompt.
     let response = &given.registry.conversation_prompt().response;
-    let manner = given.manner(None);
+    let manner = given.manner();
     assert!(back.contains(response.as_str()));
     assert!(back.ends_with(&format!("{}\n\n{manner}", words.staying)));
 }
@@ -269,7 +259,7 @@ fn whoever_answers_is_told_what_the_message_can_be() {
     let plain = told(&|_| ());
     assert!(plain.contains(&format!("{list}\n1. {bye}\n2. {other}\n\n{answer}\n\n")));
     assert!(!plain.contains(&words.first) && !plain.contains(&words.undecided));
-    let manner = given.manner(Some(Asks::Sentence));
+    let manner = given.manner();
     assert!(plain.ends_with(&manner));
     let lost = told(&|next| next.said = Some("¿Ve el autobús?".into()));
     let again = words.again.replace("{said}", "¿Ve el autobús?");
@@ -353,7 +343,6 @@ fn whoever_answers_is_told_what_the_message_can_be() {
         let asks = Direction {
             cue: Cue::Undecided(line("Ask for a color.")),
             named: vec![],
-            choice: true,
         };
         next.after.insert(Turn::Undecided, asks);
     });
@@ -422,18 +411,15 @@ fn every_message_has_one_purpose_right_before_the_level() {
         "{bread}\n\n{}\n> In short: Ask for bread.",
         words.in_short.least
     );
-    let sentence = Some(Asks::Sentence);
     let answering = given.ending(&visit(next(&Cue::Say(say()), &[])));
-    let manner = given.manner(sentence);
+    let manner = given.manner();
     assert!(answering.ends_with(&format!("\n\n{}{whole}\n\n{manner}", now(words, true))));
-    for (cue, own, rest, asks) in [
-        (Cue::Undecided(say()), &words.undecided, bread, sentence),
-        // Whoever says goodbye asks nothing.
-        (Cue::Goodbye, &words.goodbye, "", None),
-        (Cue::Staying, &words.staying, "", None),
-        (Cue::Carry(Some(say())), &words.deeds.carry, bread, sentence),
+    for (cue, own, rest) in [
+        (Cue::Undecided(say()), &words.undecided, bread),
+        (Cue::Goodbye, &words.goodbye, ""),
+        (Cue::Staying, &words.staying, ""),
+        (Cue::Carry(Some(say())), &words.deeds.carry, bread),
     ] {
-        let manner = given.manner(asks);
         let told = given.ending(&visit(next(&cue, &[])));
         // What it can be is only there where the story goes on.
         assert_eq!(told, format!("{own}{rest}\n\n{manner}"), "{cue:?}");
@@ -505,12 +491,7 @@ fn somebody_starting_from_zero_hears_what_it_is_about() {
         say: "Say that the town needs its name back, and ask which color.".into(),
         short: "Hello! A new sign for our town! Red, blue or green?".into(),
     };
-    let told = |given: &Given, cue: Cue| {
-        given.system(&Visit {
-            asks: Asks::Word,
-            ..visit(first(cue))
-        })
-    };
+    let told = |given: &Given, cue: Cue| given.system(&visit(first(cue)));
     given.settings.difficulty = Difficulty::AbsoluteZero;
     let words = given.words().clone();
     let zero = told(&given, Cue::Say(sign.clone()));
@@ -523,64 +504,32 @@ fn somebody_starting_from_zero_hears_what_it_is_about() {
     let beginner = told(&given, Cue::Say(sign.clone()));
     let least = format!("{}\n> {}", words.in_short.least, sign.short);
     assert!(beginner.contains(&sign.say) && beginner.contains(&least));
-    assert!(beginner.contains(&words.ask.word));
+    // No artificial word/sentence/reason question-shape constraint is injected.
+    assert!(!beginner.contains(&words.ask.word));
 }
 
-/// Following and speaking are two abilities, and each has words of its own.
+/// Difficulty is strictly one-dimensional: every level uses its own `talk` rule and never injects
+/// artificial `ask` (word / sentence / reason) question-shape constraints.
 #[test]
-fn a_villager_talks_at_one_level_and_asks_at_another() {
+fn villager_prompts_use_one_dimensional_difficulty_without_ask_constraints() {
     let mut given = Given::speaking("spanish", "spanish-mexico");
     for level in LEVELS {
         given.settings.difficulty = level.clone();
-        for asks in ASKS {
-            let visit = Visit {
-                asks,
-                ..visit(next(&Cue::Say(line("Ask for bread.")), &[]))
-            };
-            let told = given.system(&visit);
-            // At absolute zero a line has its question in it, and a word is enough to answer that.
-            let put = level == Difficulty::AbsoluteZero && asks == Asks::Word;
+        let visit = visit(next(&Cue::Say(line("Ask for bread.")), &[]));
+        let told = given.system(&visit);
+        assert!(told.ends_with(&given.manner()), "{level:?}");
+        let words = given.words();
+        let others = LEVELS.iter().filter(|other| **other != level);
+        assert!(
+            others
+                .map(|other| words.talk.at(other))
+                .all(|text| !told.contains(text))
+        );
+        for ask_tier in ASKS {
             assert!(
-                told.ends_with(&given.manner((!put).then_some(asks))),
-                "{level:?} {asks:?}"
-            );
-            let words = given.words();
-            let others = LEVELS.iter().filter(|other| **other != level);
-            assert!(
-                others
-                    .map(|other| words.talk.at(other))
-                    .all(|text| !told.contains(text))
-            );
-            let others = ASKS.into_iter().filter(|other| *other != asks);
-            assert!(
-                others
-                    .map(|other| words.ask.at(other))
-                    .all(|text| !told.contains(text))
+                !told.contains(words.ask.at(ask_tier)),
+                "unexpected ask constraint {ask_tier:?} at {level:?}"
             );
         }
-    }
-}
-
-/// “Coffee or tea?” is a question that nobody can put so that it wants a reason.
-#[test]
-fn where_something_is_to_be_chosen_it_stays_a_choice() {
-    let given = Given::speaking("spanish", "spanish-mexico");
-    let told = |asks, choice| {
-        let Purpose::Next(mut next) = next(&Cue::Say(line("Coffee or tea?")), &[]) else {
-            unreachable!()
-        };
-        for direction in next.after.values_mut() {
-            direction.choice = choice;
-        }
-        given.system(&Visit {
-            asks,
-            ..visit(Purpose::Next(next))
-        })
-    };
-    let words = given.words();
-    assert!(told(Asks::Reason, false).contains(&words.ask.reason));
-    assert!(!told(Asks::Reason, true).contains(&words.ask.reason));
-    for asks in [Asks::Word, Asks::Sentence] {
-        assert!(told(asks, true).contains(words.ask.at(asks)));
     }
 }

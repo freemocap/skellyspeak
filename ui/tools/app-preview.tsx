@@ -15,6 +15,7 @@ import chanceSource from '../../content/world/places-by-chance.yaml?raw'
 import { DEFAULT_APPEARANCE, type AppearancePreferences, type AudioInspection, type Difficulty } from '../src/generated/contracts'
 import { countedResources } from '../src/platform/diagnostics/resources'
 import { useNavigationStore } from '../src/state/navigation/navigation'
+import { useBoardStore } from '../src/state/world/board'
 import { useSkyStore } from '../src/state/world/sky'
 import { useWorldStore } from '../src/state/world/world'
 import { createMicrophoneStandIn } from '../tests/fixtures/microphone'
@@ -77,5 +78,5 @@ mockIPC(async (command, args) => {
   return structuredClone(answer)
 }, { shouldMockEvents: true })
 
-Object.assign(window, { workspace, unanswered, resources: countedResources, store: useWorldStore, sky: useSkyStore, navigation: useNavigationStore })
+Object.assign(window, { workspace, unanswered, resources: countedResources, store: useWorldStore, sky: useSkyStore, board: useBoardStore, navigation: useNavigationStore })
 await import('../src/app/main')

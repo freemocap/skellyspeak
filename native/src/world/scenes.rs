@@ -607,14 +607,6 @@ impl<'a> Playing<'a> {
         }
     }
 
-    /// Whether what they say next wants the learner to choose something: what to have, or what to decide.
-    /// `turn` is what the learner's last message did, and nothing where they have not said anything yet.
-    pub fn wants_a_choice(&self, said: &[Message], turn: Option<Turn>) -> bool {
-        let reached = self.reached(said) + usize::from(turn.is_some_and(Turn::goes_on));
-        let decides = |wish: &Wish| self.here.decision(&wish.id).is_none();
-        self.step(reached).wares() || (reached == 0 && self.wish.is_some_and(decides))
-    }
-
     /// Whether they have asked last what the learner would like to have, after everything the learner has `said`.
     pub fn asked_for_wares(&self, said: &[Message]) -> bool {
         self.step(self.reached(said)).wares()

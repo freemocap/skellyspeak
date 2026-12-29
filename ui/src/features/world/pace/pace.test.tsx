@@ -32,10 +32,10 @@ async function open(options: StandInOptions = {}, before = () => {}) {
   before()
   render(<I18nProvider locale="english"><PaceScreen /></I18nProvider>)
   act(() => usePaceStore.getState().show(SPANISH))
-  return await waitFor(() => { const page = screen.getByRole('dialog', { name: 'Difficulty' }); expect(side('Comprehension')).toBeInTheDocument(); return page })
+  return await waitFor(() => { const page = screen.getByRole('dialog', { name: 'Difficulty' }); expect(ladder()).toBeInTheDocument(); return page })
 }
-const side = (name: string) => screen.getByRole('region', { name })
-const step = (name: string, of = 'Comprehension') => within(side(of)).getByRole('radio', { name })
+const ladder = () => screen.getByRole('region', { name: 'Difficulty' })
+const step = (name: string) => within(ladder()).getByRole('radio', { name })
 /** So many talks, one after the other, each with these messages. */
 const talks = (many: number, ...messages: object[]) => {
   for (let nth = 0; nth < many; nth += 1) {
@@ -58,20 +58,18 @@ it('shows only the name of the step one stands on where they would run into each
     return this.matches('.pace-step > span') ? new DOMRect(nth * 60, 0, 70, 12) : new DOMRect()
   })
   await open({ stands: [1, 0] })
-  const names = within(side('Comprehension')).getByRole('radiogroup')
+  const names = within(ladder()).getByRole('radiogroup')
   expect(names).toHaveAttribute('data-crowded')
-  // Whoever has it read aloud still hears all of them.
   expect(within(names).getAllByRole('radio').map(one => one.textContent)).toEqual(['Absolute zero', 'Beginner', 'Intermediate', 'Advanced', 'Fluent'])
   wide.mockRestore()
 })
 
-it('shows where the learner stands on both sides, and how many good talks it is to the next step', async () => {
+it('shows a single 1D difficulty ladder without the speaking word/sentence/reason axis', async () => {
   await open({ stands: [1, 0] }, () => talks(1, {}, {}, { lookedUp: 1 }))
   expect(step('Beginner')).toBeChecked()
-  // What a step is like stands in its tip.
-  expect(within(side('Comprehension')).getByRole('heading')).toHaveAttribute('title', 'Short sentences, everyday words')
-  expect(side('Comprehension')).toHaveTextContent('Good talks: 1 of 2')
-  expect(side('Speaking')).toHaveTextContent('Good talks: 1 of 2')
+  expect(within(ladder()).getByRole('heading')).toHaveAttribute('title', 'Short sentences, everyday words')
+  expect(ladder()).toHaveTextContent('Good talks: 1 of 2')
+  expect(screen.queryByRole('region', { name: 'Speaking' })).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
@@ -84,7 +82,7 @@ it('keeps light lookups free and steps down after dense talks', async () => {
   })
   expect(step('Beginner')).toBeChecked()
   expect(screen.getByRole('region', { name: 'Rules' })).toHaveTextContent('Free lookups Up to 10% of words stay free')
-  expect(screen.getByRole('region', { name: 'History' })).toHaveTextContent(/Carmen.*Comprehension 3 went wrong/)
+  expect(screen.getByRole('region', { name: 'History' })).toHaveTextContent(/Carmen.*3 went wrong/)
   expect(screen.getByRole('region', { name: 'History' })).toHaveTextContent('▼')
 })
 
@@ -101,13 +99,14 @@ it('opens a quick difficulty popover inside a talk and lets the learner nudge si
 
   fireEvent.click(screen.getByRole('button', { name: 'Difficulty: Intermediate' }))
   const popover = screen.getByRole('dialog', { name: 'Difficulty' })
+  expect(popover).not.toHaveTextContent('Speaking')
   fireEvent.click(within(popover).getByRole('button', { name: 'Simpler' }))
   await waitFor(() => expect(native.asked('steer_pace').at(-1)).toEqual({
     sessionId: 'fixture-session',
     input: { ...SPANISH, steer: { kind: 'place', side: 'understanding', step: 1 } },
   }))
   fireEvent.click(within(popover).getByRole('button', { name: 'Details' }))
-  await waitFor(() => expect(side('Comprehension')).toBeInTheDocument())
+  await waitFor(() => expect(ladder()).toBeInTheDocument())
 })
 
 it('offers a non-punitive post-talk step-down chip after a strained talk or warmup', async () => {
@@ -153,13 +152,9 @@ it('puts them on any step they press, and stays there if that is what they want'
   await waitFor(() => expect(step('Advanced')).toBeChecked())
   expect(playEffect).toHaveBeenLastCalledWith({ kind: 'climb' })
   expect(screen.getByRole('radio', { name: 'Adaptive' })).toBeChecked()
-  fireEvent.click(step('A reason', 'Speaking'))
-  await waitFor(() => expect(step('A reason', 'Speaking')).toBeChecked())
   fireEvent.click(screen.getByRole('radio', { name: 'Fixed' }))
   await waitFor(() => expect(screen.getByRole('radio', { name: 'Fixed' })).toBeChecked())
   expect(stand.pace.view(SPANISH)).toMatchObject({ follows: false, chosen: 'advanced' })
-  // One choice is all there is then: what they ask for goes with it.
-  expect(within(side('Speaking')).queryByRole('radio')).toBeNull()
   fireEvent.click(step('Absolute zero'))
   await waitFor(() => expect(stand.pace.view(SPANISH).chosen).toBe('absolute_zero'))
   await waitFor(() => expect(playEffect).toHaveBeenLastCalledWith({ kind: 'descend' }))
@@ -183,10 +178,9 @@ it('goes as fast as the learner sets it', async () => {
 })
 
 it('tells how every talk went, and what came of it', async () => {
-  await open({ stands: [1, 0] }, () => { talks(2, {}, {}); talks(2, { unclear: true }, { unclear: true }); talks(1) })
+  await open({ stands: [1, 0] }, () => { talks(2, {}, {}); talks(2, { translated: true }, { translated: true }); talks(1) })
   const history = screen.getByRole('region', { name: 'History' })
-  expect(within(history).getAllByRole('listitem').filter(one => one.dataset.way).map(one => one.textContent!.replace(/\d+\/.*$/, ''))).toEqual(['▼Speaking: A wordHard talks', '▲Speaking: A sentenceGood talks', '▲Comprehension: IntermediateGood talks', '▲Comprehension: BeginnerYour choice'])
-  expect(history).toHaveTextContent('Speaking 2 went wrong')
+  expect(within(history).getAllByRole('listitem').filter(one => one.dataset.way).map(one => one.textContent!.replace(/\d+\/.*$/, ''))).toEqual(['▼BeginnerHard talks', '▲IntermediateGood talks', '▲BeginnerYour choice'])
 })
 
 it('shows word for word what the AI is told, and where all of it comes from', async () => {
@@ -194,7 +188,7 @@ it('shows word for word what the AI is told, and where all of it comes from', as
   // Both wait behind one press each.
   const fold = (title: string) => { const found = screen.getByText(title).closest('details')!; expect(found.open).toBe(false); found.open = true; return found }
   const told = fold('AI prompt')
-  expect([...told.querySelectorAll('details details[open]')].map(open => open.textContent)).toEqual(['BeginnerHow to talk at beginner.', 'A wordHow to ask for a word.'])
+  expect([...told.querySelectorAll('details details[open]')].map(open => open.textContent)).toEqual(['BeginnerHow to talk at beginner.'])
   const why = within(fold('Sources'))
   expect(why.getAllByRole('listitem').map(line => line.textContent)).toEqual(['Up-down method of hearing tests Levitt 1971', 'Games that adapt are played up to 9% longer. Xue et al. 2017', 'Source code'])
   for (const [name, address] of [['Levitt 1971', 'https://doi.org/10.1121/1.1912375'], ['Xue et al. 2017', 'https://doi.org/10.1145/3041021.3054170']]) {

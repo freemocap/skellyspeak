@@ -3,27 +3,34 @@ import { ToolbarIcon } from '../../../components/controls/ToolbarIcon'
 import { DetailDialog } from '../../../components/dialogs/DetailDialog'
 import { useWidthTier } from '../../../components/layout/useWidthTier'
 import { useI18n } from '../../../components/localization/i18n'
+import type { Globe } from '../../../domain/world/globe-grid'
 import {
   boardLanguageName,
   useBoardStore,
   type BoardLanguageOption,
+  type BoardViewTab,
+  type SkellyNetNodeView,
 } from '../../../state/world/board'
 import { Glyph } from '../PixelArt'
 import { BoardComposer } from './BoardComposer'
+import { BoardNetwork } from './BoardNetwork'
 import { BoardThread } from './BoardThread'
 import { BoardTranslators } from './BoardTranslators'
 
-/** Town Message Board dialog: Old Reddit compact thread feed, voice-first posts & mediation, and bilingual translators. */
-export function BoardScreen() {
+/** SkellyNet Town Message Board dialog: tree-arrow feed, voice-first posts/replies/bridging,
+ * SkellyNet hub/cable/heartbeat upgrades, regional clusters, and bilingual translators. */
+export function BoardScreen({ globe = null, onSelectPlace }: { globe?: Globe | null; onSelectPlace?: (placeId: string) => void }) {
   const open = useBoardStore(state => state.open)
-  return open && <Opened />
+  return open && <Opened globe={globe} onSelectPlace={onSelectPlace} />
 }
 
-function Opened() {
+function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?: (placeId: string) => void }) {
   const tr = useI18n()
   const widthTier = useWidthTier()
   const {
     snapshot,
+    initialView,
+    focusHubId,
     loading,
     waving,
     busy,
@@ -31,19 +38,41 @@ function Opened() {
     hide,
     triggerWave,
     createPost,
+    replyToThread,
     mediateThread,
     hireTranslator,
     upgradeModerator,
+    upgradeNode,
+    layCable,
+    upgradeHeartbeat,
   } = useBoardStore()
 
-  const [view, setView] = useState<'feed' | 'translators'>('feed')
+  const [view, setView] = useState<BoardViewTab>(initialView)
+  useEffect(() => { setView(initialView) }, [initialView])
   const [languageFilter, setLanguageFilter] = useState('all')
+  const [clusterFilter, setClusterFilter] = useState('all')
   const [composerOpen, setComposerOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [postLangKey, setPostLangKey] = useState('')
   const [postBody, setPostBody] = useState('')
 
   const languages = useMemo(() => snapshot?.languages ?? [], [snapshot?.languages])
+  const clusters = useMemo(() => snapshot?.network?.clusters ?? [], [snapshot?.network?.clusters])
+  const nodeByVillageId = useMemo(() => {
+    const map = new Map<string, SkellyNetNodeView>()
+    for (const node of snapshot?.network?.nodes ?? []) {
+      map.set(node.villageId, node)
+    }
+    return map
+  }, [snapshot?.network?.nodes])
+  const placeByVillageId = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const [villageId, node] of nodeByVillageId) {
+      map.set(villageId, node.placeId)
+    }
+    return map
+  }, [nodeByVillageId])
+
   const uniqueLanguages = useMemo(
     () => languages.filter((item, index, list) => list.findIndex(other => other.languageId === item.languageId) === index),
     [languages],
@@ -66,15 +95,32 @@ function Opened() {
     }
   }, [languageFilter, uniqueLanguages])
 
+  useEffect(() => {
+    if (clusterFilter !== 'all' && clusters.length > 0 && !clusters.some(item => item.id === clusterFilter)) {
+      setClusterFilter('all')
+    }
+  }, [clusterFilter, clusters])
+
   const filteredThreads = useMemo(() => {
     const all = snapshot?.threads ?? []
-    return languageFilter === 'all' ? all : all.filter(thread => thread.languageId === languageFilter)
-  }, [snapshot?.threads, languageFilter])
+    const byLang = languageFilter === 'all' ? all : all.filter(thread => thread.languageId === languageFilter)
+    if (clusterFilter === 'all') return byLang
+    const cluster = clusters.find(c => c.id === clusterFilter)
+    if (!cluster) return byLang
+    const allowed = new Set(cluster.villageIds)
+    return byLang.filter(thread => !thread.villageId || allowed.has(thread.villageId))
+  }, [snapshot?.threads, languageFilter, clusterFilter, clusters])
 
-  const title = view === 'translators' ? tr('Translators') : tr('Board')
+  const title = view === 'translators' ? tr('Translators') : view === 'network' ? tr('SkellyNet') : tr('Board')
   const canMail = Boolean(snapshot && snapshot.unlocked && snapshot.paidRefreshesRemaining > 0)
   const mailDisabled = !snapshot || busy || waving || snapshot.coins < snapshot.paidRefreshCost
   const narrow = widthTier === 'narrow'
+
+  function handleSelectPlace(placeId: string) {
+    if (!onSelectPlace) return
+    hide()
+    onSelectPlace(placeId)
+  }
 
   async function submitPost(body: string) {
     if (!selectedLanguage || !snapshot || busy || snapshot.learnerPostsRemaining <= 0) return
@@ -110,7 +156,7 @@ function Opened() {
       )}
 
       <div className="board-head-actions">
-        {view === 'translators' ? (
+        {view !== 'feed' ? (
           <button
             type="button"
             className="world-button board-head-btn"
@@ -144,6 +190,19 @@ function Opened() {
                 <Glyph name="coin" scale={1} />
                 <span className="board-btn-label">{tr('Mail')}</span>
                 <span className="board-cost">{tr.number(snapshot.paidRefreshCost)}</span>
+              </button>
+            )}
+
+            {!narrow && (
+              <button
+                type="button"
+                className="world-button board-head-btn"
+                aria-label={tr('SkellyNet')}
+                title={tr('SkellyNet')}
+                onClick={() => { setComposerOpen(false); setView('network') }}
+              >
+                <Glyph name="strand" scale={1} />
+                <span className="board-btn-label">{tr('SkellyNet')}</span>
               </button>
             )}
 
@@ -191,6 +250,15 @@ function Opened() {
                       type="button"
                       role="menuitem"
                       className="board-more-item"
+                      onClick={() => { setMoreOpen(false); setComposerOpen(false); setView('network') }}
+                    >
+                      <Glyph name="strand" scale={1} />
+                      <span>{tr('SkellyNet')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="board-more-item"
                       onClick={() => { setMoreOpen(false); setComposerOpen(false); setView('translators') }}
                     >
                       <Glyph name="tongues" scale={1} />
@@ -224,6 +292,20 @@ function Opened() {
       <p className="world-note board-empty">{tr('Clear the town square to open the board.')}</p>
     )}
 
+    {snapshot && snapshot.unlocked && view === 'network' && (
+      <BoardNetwork
+        snapshot={snapshot}
+        globe={globe}
+        focusHubId={focusHubId}
+        busy={busy}
+        onUpgradeNode={upgradeNode}
+        onLayCable={layCable}
+        onUpgradeHeartbeat={upgradeHeartbeat}
+        onSelectPlace={onSelectPlace ? handleSelectPlace : undefined}
+        onOpenTranslators={() => setView('translators')}
+      />
+    )}
+
     {snapshot && snapshot.unlocked && view === 'translators' && (
       <BoardTranslators
         snapshot={snapshot}
@@ -235,6 +317,33 @@ function Opened() {
 
     {snapshot && snapshot.unlocked && view === 'feed' && (
       <>
+        {clusters.length > 1 && (
+          <div className="board-clusters" role="tablist" aria-label={tr('Regions')}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={clusterFilter === 'all'}
+              className="board-cluster-tab"
+              onClick={() => setClusterFilter('all')}
+            >
+              {tr('All')}
+            </button>
+            {clusters.map(cluster => (
+              <button
+                key={cluster.id}
+                type="button"
+                role="tab"
+                aria-selected={clusterFilter === cluster.id}
+                className="board-cluster-tab"
+                dir="auto"
+                onClick={() => setClusterFilter(cluster.id)}
+              >
+                {cluster.label}
+              </button>
+            ))}
+          </div>
+        )}
+
         {composerOpen && (
           <BoardComposer
             className="board-compose"
@@ -294,6 +403,10 @@ function Opened() {
                 languages={languages}
                 busy={busy}
                 onMediate={mediateThread}
+                onReply={replyToThread}
+                onSelectPlace={onSelectPlace ? handleSelectPlace : undefined}
+                placeByVillageId={placeByVillageId}
+                nodeByVillageId={nodeByVillageId}
               />
             ))}
           </div>

@@ -68,8 +68,11 @@ pub fn can_npc_reply_to_thread(
 pub fn list_translators(db: &Connection, learner: &str) -> Result<Vec<BoardTranslatorView>> {
     let rows = db
         .prepare(
-            "SELECT id,npc_id,npc_name,village_id,village_name,lang_a,lang_b,tier
-             FROM board_translators WHERE learner_id=?1 ORDER BY hired_at ASC, rowid ASC",
+            "SELECT t.id,t.npc_id,t.npc_name,t.village_id,t.village_name,t.lang_a,t.lang_b,t.tier,
+                    COALESCE(o.translations_done, 0), o.paused_reason
+             FROM board_translators t
+             LEFT JOIN skellynet_translator_ops o ON o.translator_id=t.id
+             WHERE t.learner_id=?1 ORDER BY t.hired_at ASC, t.rowid ASC",
         )?
         .query_map([learner], |r| {
             let tier: u32 = r.get(7)?;
@@ -83,10 +86,76 @@ pub fn list_translators(db: &Connection, learner: &str) -> Result<Vec<BoardTrans
                 lang_b: r.get(6)?,
                 tier,
                 upgrade_cost: if tier < 2 { MODERATOR_UPGRADE_COST } else { 0 },
+                fee_per_translation: super::upgrades::translator_fee_for_tier(tier),
+                translations_done: r.get(8)?,
+                paused_reason: r.get(9)?,
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(rows)
+}
+
+/// Charges the translator's per-translation operating fee before persisting an automated mediation.
+/// Returns `Ok(true)` if paid (or fee is 0), or `Ok(false)` and marks `paused_reason='low_coins'`
+/// gracefully without debt or error when the learner's coin balance is below the fee.
+pub fn charge_auto_mediation_fee(
+    db: &Connection,
+    learner: &str,
+    config: &Registry,
+    translator_npc_id: &str,
+    thread_id: &str,
+    target_language_id: &str,
+) -> Result<bool> {
+    let row: Option<(String, u32)> = db
+        .query_row(
+            "SELECT id, tier FROM board_translators WHERE learner_id=?1 AND npc_id=?2",
+            params![learner, translator_npc_id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    let Some((translator_id, tier)) = row else {
+        return Ok(true);
+    };
+    let fee = super::upgrades::translator_fee_for_tier(tier);
+    let balance = earnings::balance(db, learner)?;
+    if fee > 0 && balance < i64::from(fee) {
+        db.execute(
+            "INSERT INTO skellynet_translator_ops(translator_id, translations_done, paused_reason, updated_at)
+             VALUES(?1, 0, 'low_coins', strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+             ON CONFLICT(translator_id) DO UPDATE SET
+               paused_reason='low_coins', updated_at=excluded.updated_at",
+            [&translator_id],
+        )?;
+        return Ok(false);
+    }
+    if fee > 0 {
+        earnings::record(
+            db,
+            learner,
+            config,
+            earnings::Entry {
+                village: None,
+                delta: -i64::from(fee),
+                reason: "shop_purchase",
+                source_kind: "transaction",
+                source: &format!("translator_fee:{translator_id}:{thread_id}:{target_language_id}"),
+                details: serde_json::json!({
+                    "kind": "translator_fee",
+                    "translatorId": translator_id,
+                    "threadId": thread_id,
+                    "targetLanguageId": target_language_id
+                }),
+            },
+        )?;
+    }
+    db.execute(
+        "INSERT INTO skellynet_translator_ops(translator_id, translations_done, paused_reason, updated_at)
+         VALUES(?1, 1, NULL, strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+         ON CONFLICT(translator_id) DO UPDATE SET
+           translations_done=translations_done + 1, paused_reason=NULL, updated_at=excluded.updated_at",
+        [&translator_id],
+    )?;
+    Ok(true)
 }
 
 /// Computes direct (1-hop) and relay (2-hop) language bridges across all hired translators.
@@ -529,6 +598,9 @@ pub fn hire(
         lang_b: candidate.lang_b,
         tier: 1,
         upgrade_cost: MODERATOR_UPGRADE_COST,
+        fee_per_translation: super::upgrades::translator_fee_for_tier(1),
+        translations_done: 0,
+        paused_reason: None,
     })
 }
 
@@ -603,5 +675,6 @@ pub fn upgrade(
 
     translator.tier = 2;
     translator.upgrade_cost = 0;
+    translator.fee_per_translation = super::upgrades::translator_fee_for_tier(2);
     Ok(translator)
 }

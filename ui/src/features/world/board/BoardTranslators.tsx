@@ -31,6 +31,12 @@ export function BoardTranslators({ snapshot, busy, onHire, onUpgrade }: {
               <span className="board-pair">{pairLabel(item.langA, item.langB)}</span>
               <span className="board-sep" aria-hidden="true">·</span>
               <span className="board-tag">{item.tier >= 2 ? tr('Moderator') : tr('Translator')}</span>
+              <span className="board-sep" aria-hidden="true">·</span>
+              <span>{tr('{fee} coins/msg', { fee: item.feePerTranslation })}</span>
+              {item.pausedReason === 'low_coins' && <>
+                <span className="board-sep" aria-hidden="true">·</span>
+                <span className="board-tag">{tr('Paused')}</span>
+              </>}
             </div>
             {item.tier === 1 && <button
               type="button"

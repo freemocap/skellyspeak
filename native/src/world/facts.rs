@@ -317,12 +317,28 @@ pub(super) fn known(
             ));
         }
     }
-    // Track 3: Preceding reputation from the Town Message Board & world news ledger (<=2 lines, <1 ms local).
-    if let Ok(learner) = super::store::learner_id(db)
-        && let Ok(reputation) =
-            super::board::ledger::preceding_reputation_for_village(db, &learner, &here.village, 2)
-    {
-        facts.extend(reputation);
+    // Slice 3B: Hop-scoped SkellyNet board memory (0-hop self-memory, 1–2 hop neighbor rumor, ∞-hop clean)
+    // falling back to world news ledger reputation (<=2 lines total, <1 ms local, 0 extra LLM calls).
+    if let Ok(learner) = super::store::learner_id(db) {
+        let mut board_lines = super::board::network::board_memory_for_village(
+            db,
+            config,
+            &learner,
+            &here.village,
+            speaker.contact,
+        )
+        .unwrap_or_default();
+        if board_lines.len() < 2
+            && let Ok(reputation) = super::board::ledger::preceding_reputation_for_village(
+                db,
+                &learner,
+                &here.village,
+                2 - board_lines.len(),
+            )
+        {
+            board_lines.extend(reputation);
+        }
+        facts.extend(board_lines);
     }
     Ok(facts)
 }

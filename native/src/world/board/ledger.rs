@@ -120,10 +120,27 @@ pub fn format_news_line(record: &NewsRecord) -> String {
             let lang_b = arg_str(&record.args, "langB");
             match (lang_a, lang_b) {
                 (Some(a), Some(b)) => {
-                    format!("{npc} in {place} joined the postman relay between {a} and {b}.")
+                    format!("{npc} in {place} joined the SkellyNet relay between {a} and {b}.")
                 }
-                _ => format!("{npc} in {place} joined the town board relay."),
+                _ => format!("{npc} in {place} joined the SkellyNet relay."),
             }
+        }
+        "learner_replied" => match text {
+            Some(snippet) => format!(
+                "Skelly replied on the SkellyNet board: \"{}\"",
+                clipped(snippet, 90)
+            ),
+            None => "Skelly replied on the SkellyNet board.".to_owned(),
+        },
+        "skellynet_node_upgraded" => {
+            let rank = record.args.get("rank").and_then(Value::as_u64).unwrap_or(2);
+            format!("Skelly upgraded the SkellyNet hub in {place} to Rank {rank}.")
+        }
+        "skellynet_cable_laid" => {
+            let from = arg_str(&record.args, "from").unwrap_or(place);
+            let to = arg_str(&record.args, "to").unwrap_or("a distant shore");
+            let kind = arg_str(&record.args, "cableKind").unwrap_or("sea");
+            format!("Skelly laid a {kind} cable linking {from} and {to} on SkellyNet.")
         }
         _ => match text {
             Some(snippet) => clipped(snippet, 100),

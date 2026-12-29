@@ -1,6 +1,7 @@
 //! Deterministic prompt builders, strict JSON schemas & response parsers, live provider dispatch
 //! via `ai::transport::provider`, and safe offline fallback generation for the Town Message Board.
 use super::cadence::EligibleAuthor;
+use super::storyteller::{ReplyDirective, SparkDirective};
 use crate::ai::connections::access::{self, Capability, ResolvedTarget};
 use crate::ai::connections::configuration as ai_config;
 use crate::ai::transport::provider::{self, PromptMessage, RequestOutput};
@@ -23,6 +24,8 @@ pub struct OpenThreadPrompt {
     pub variety_id: String,
     pub body: String,
     pub mediations: Vec<(String, String)>,
+    pub reply_ids: Vec<String>,
+    pub recent_replies: Vec<(String, String, String)>,
 }
 
 #[derive(Debug, Clone)]
@@ -45,11 +48,14 @@ pub struct WavePromptContext {
     pub post_count: usize,
     pub reply_count: usize,
     pub auto_mediations: Vec<AutoMediationTask>,
+    pub sparks: Vec<SparkDirective>,
+    pub reply_arcs: Vec<ReplyDirective>,
 }
 
 #[derive(Debug, Clone)]
 pub struct LearnerReplyContext {
     pub thread_id: String,
+    pub parent_reply_id: Option<String>,
     pub language_id: String,
     pub variety_id: String,
     pub learner_body: String,
@@ -80,6 +86,10 @@ pub struct GeneratedPost {
 #[serde(rename_all = "camelCase")]
 pub struct GeneratedReply {
     pub thread_id: String,
+    #[serde(default)]
+    pub parent_reply_id: Option<String>,
+    #[serde(default)]
+    pub stance: String,
     pub author_npc_id: String,
     pub body: String,
 }
@@ -263,9 +273,11 @@ pub fn wave_output_schema() -> Value {
                 "type": "array",
                 "items": {
                     "type": "object", "additionalProperties": false,
-                    "required": ["threadId", "authorNpcId", "body"],
+                    "required": ["threadId", "parentReplyId", "stance", "authorNpcId", "body"],
                     "properties": {
                         "threadId": { "type": "string" },
+                        "parentReplyId": { "type": "string" },
+                        "stance": { "type": "string" },
                         "authorNpcId": { "type": "string" },
                         "body": { "type": "string" }
                     }
@@ -319,6 +331,11 @@ pub fn build_wave_messages(ctx: &WavePromptContext) -> Vec<PromptMessage> {
                 "author": t.author_name,
                 "language": t.language_id,
                 "body": t.body,
+                "recentReplies": t
+                    .recent_replies
+                    .iter()
+                    .map(|(rid, author, body)| json!({"replyId": rid, "author": author, "body": body}))
+                    .collect::<Vec<_>>(),
                 "mediatedLanguages": t
                     .mediations
                     .iter()
@@ -331,9 +348,10 @@ pub fn build_wave_messages(ctx: &WavePromptContext) -> Vec<PromptMessage> {
     vec![
         msg(
             "system",
-            "Write lively, specific village notice board posts and replies for neighbors in a language-learning world. \
-Each post must be a concrete local update, question, craft note, market tip, or reaction grounded in the author's occupation, placeFacts, recentTalkWithSkelly, or recentWorldNews—never a bare greeting like 'Hola' or 'Hello'. \
-Use a short lowercase topicTag such as market, kitchen, craft, square, visitor, weather, music, or story. \
+            "Write lively, grounded SkellyNet town board posts and threaded replies for neighbors in a language-learning world. \
+Follow storytellerSparks for new posts and replyDirectives for replies (use the exact threadId and parentReplyId from replyDirectives, or empty string \"\" for a direct reply to the root post). \
+Avoid bland praise or sycophancy—use playful local rivalries, concrete dishes/crafts/landmarks from placeFacts, real details from recentTalkWithSkelly, and sharp follow-up questions. \
+Use a short lowercase topicTag such as kitchen, craft, market, visitor, border, cable, square, music, or story. \
 Write strictly in each author's language and variety within their wordBudget. No emojis, hashtags, filler, or meta-commentary. \
 An author may only reply to a thread in their own language or with a mediation in their language. Return strict JSON.",
         ),
@@ -343,6 +361,8 @@ An author may only reply to a thread in their own language or with a mediation i
                 "requestedPosts": ctx.post_count,
                 "requestedReplies": ctx.reply_count,
                 "recentWorldNews": ctx.news_lines,
+                "storytellerSparks": ctx.sparks,
+                "replyDirectives": ctx.reply_arcs,
                 "postAuthors": post_authors,
                 "replyAuthors": reply_authors,
                 "openThreads": threads,
@@ -382,6 +402,17 @@ pub fn parse_wave_response(raw: &str, ctx: &WavePromptContext) -> Result<Generat
         .take(ctx.post_count)
         .collect();
 
+    let valid_reply_ids: std::collections::BTreeMap<&str, BTreeSet<&str>> = ctx
+        .open_threads
+        .iter()
+        .map(|t| {
+            (
+                t.thread_id.as_str(),
+                t.reply_ids.iter().map(String::as_str).collect(),
+            )
+        })
+        .collect();
+
     let replies = parsed
         .replies
         .into_iter()
@@ -390,8 +421,26 @@ pub fn parse_wave_response(raw: &str, ctx: &WavePromptContext) -> Result<Generat
                 && valid_threads.contains(r.thread_id.as_str())
         })
         .filter_map(|r| {
+            let parent_reply_id = r
+                .parent_reply_id
+                .as_deref()
+                .map(str::trim)
+                .filter(|id| {
+                    !id.is_empty()
+                        && valid_reply_ids
+                            .get(r.thread_id.as_str())
+                            .is_some_and(|ids| ids.contains(*id))
+                })
+                .map(str::to_owned);
+            let stance = sanitize_tag(&r.stance);
             Some(GeneratedReply {
                 thread_id: r.thread_id,
+                parent_reply_id,
+                stance: if stance == "news" && r.stance.trim().is_empty() {
+                    String::new()
+                } else {
+                    stance
+                },
                 author_npc_id: r.author_npc_id,
                 body: clean_body(&r.body, 360)?,
             })
@@ -443,8 +492,14 @@ pub fn fallback_wave(config: &Registry, ctx: &WavePromptContext) -> GeneratedWav
                 .starter_greeting(&a.language_id, Some(&a.variety_id))
                 .map(|g| g.text)
                 .unwrap_or_else(|_| a.name.clone());
+            let directive = ctx
+                .reply_arcs
+                .iter()
+                .find(|d| d.thread_id == thread.thread_id);
             replies.push(GeneratedReply {
                 thread_id: thread.thread_id.clone(),
+                parent_reply_id: directive.and_then(|d| d.parent_reply_id.clone()),
+                stance: directive.map(|d| d.stance.clone()).unwrap_or_default(),
                 author_npc_id: a.npc_id.clone(),
                 body: line,
             });
@@ -551,6 +606,8 @@ pub fn parse_learner_reply_response(
         .filter_map(|r| {
             Some(GeneratedReply {
                 thread_id: ctx.thread_id.clone(),
+                parent_reply_id: ctx.parent_reply_id.clone(),
+                stance: "followup".to_owned(),
                 author_npc_id: r.author_npc_id,
                 body: clean_body(&r.body, 360)?,
             })
@@ -573,6 +630,8 @@ pub fn fallback_learner_replies(
                 .unwrap_or_else(|_| a.name.clone());
             GeneratedReply {
                 thread_id: ctx.thread_id.clone(),
+                parent_reply_id: ctx.parent_reply_id.clone(),
+                stance: "followup".to_owned(),
                 author_npc_id: a.npc_id.clone(),
                 body: line,
             }

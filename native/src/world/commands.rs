@@ -292,3 +292,60 @@ pub(crate) async fn upgrade_board_moderator(
     })
     .await
 }
+
+#[tauri::command]
+pub(crate) async fn reply_to_board_thread(
+    state: State<'_>,
+    session_id: String,
+    input: board::ReplyToBoardThreadInput,
+) -> Result<board::BoardReplyResult> {
+    board::reply_to_board_thread_async(state.inner().clone(), session_id, input).await
+}
+
+#[tauri::command]
+pub(crate) async fn get_skellynet_snapshot(
+    state: State<'_>,
+) -> Result<board::network::SkellyNetSnapshot> {
+    let app = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let workspace = app.lock()?;
+        board::read_skellynet_snapshot(&workspace.connection, &workspace.config)
+    })
+    .await
+    .map_err(|err| AppError::new(ErrorCode::Internal, format!("World task failed: {err}")))?
+}
+
+#[tauri::command]
+pub(crate) async fn upgrade_skellynet_node(
+    state: State<'_>,
+    session_id: String,
+    input: board::SkellyNetNodeInput,
+) -> Result<board::BoardSnapshot> {
+    change(&state, Some(session_id), |db, session, config| {
+        board::upgrade_skellynet_node(db, session, config, input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn lay_skellynet_cable(
+    state: State<'_>,
+    session_id: String,
+    input: board::SkellyNetCableInput,
+) -> Result<board::BoardSnapshot> {
+    change(&state, Some(session_id), |db, session, config| {
+        board::lay_skellynet_cable(db, session, config, input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn upgrade_skellynet_heartbeat(
+    state: State<'_>,
+    session_id: String,
+) -> Result<board::BoardSnapshot> {
+    change(&state, Some(session_id), |db, session, config| {
+        board::upgrade_skellynet_heartbeat(db, session, config)
+    })
+    .await
+}

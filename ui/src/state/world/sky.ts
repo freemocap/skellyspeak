@@ -7,7 +7,7 @@ import { loadThunder, type Thunder } from '../../platform/world/weather'
 /** What can be seen on the globe and in the sky around it, each with a switch of its own. At first it is how the
  * learner has made it, under the real sky, and nothing is written on it. */
 export const FIRST_LAYERS = {
-  languages: false, brambles: true, names: false, clouds: true, lightning: true,
+  languages: false, brambles: true, network: true, names: false, clouds: true, lightning: true,
   stars: true, planets: true, constellations: false, skyNames: false,
 }
 export type Layer = keyof typeof FIRST_LAYERS

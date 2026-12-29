@@ -604,6 +604,33 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         case 'open_npc_conversation': return talk(villageId, npcId, inside, difficulty, restart)
         case 'get_pace': return pace.report(args as { languageId: string; varietyId: string })
         case 'get_atlas_snapshot': return { sessionId: 'fixture-session', discoveries: [], leads: [] }
+        case 'get_skellynet_snapshot': return {
+          heartbeatLevel: 1,
+          heartbeatUpgradeCost: 90,
+          activeVillageId: state.activeVillageId,
+          componentCount: state.villages.length > 0 ? 1 : 0,
+          nodes: state.villages.map(v => ({
+            villageId: v.id,
+            placeId: v.regionId,
+            name: v.name,
+            lat: v.globeLat,
+            lon: v.globeLon,
+            languageId: v.languageId,
+            varietyId: v.varietyId,
+            peopleK: null,
+            rank: 1,
+            upgradeCost: 60,
+            feederCount: 0,
+            synergyPct: 0,
+            radiusKm: 90,
+            maxLinkKm: 240,
+            clusterId: 'cluster-1',
+            hops: 0,
+          })),
+          edges: [],
+          clusters: state.villages.length > 0 ? [{ id: 'cluster-1', label: state.villages[0].name, villageIds: state.villages.map(v => v.id), languages: [...new Set(state.villages.map(v => v.languageId))], hasBorder: false }] : [],
+          cableOffers: [],
+        }
         case 'get_board_snapshot': return {
           sessionId: 'fixture-session',
           unlocked: state.villages.some(v => v.buildings.some(b => b.archetypeId === 'plaza' && b.tier >= 1)),
@@ -618,7 +645,17 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
           hireable: [],
           clues: [],
           bridges: [],
-          languages: state.villages.map(v => ({ languageId: v.languageId, varietyId: v.varietyId })),
+          languages: state.villages.map(v => ({ languageId: v.languageId, varietyId: v.varietyId, recordingConversationId: null })),
+          network: {
+            heartbeatLevel: 1,
+            heartbeatUpgradeCost: 90,
+            activeVillageId: state.activeVillageId,
+            componentCount: 0,
+            nodes: [],
+            edges: [],
+            clusters: [],
+            cableOffers: [],
+          },
         }
         case 'steer_pace': {
           const spoken = input as SteerPaceInput
